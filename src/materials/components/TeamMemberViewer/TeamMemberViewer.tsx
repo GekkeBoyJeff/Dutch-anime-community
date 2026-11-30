@@ -2,9 +2,10 @@
 
 // TeamMemberViewer is one person of the team on the full screen, opened from "Bekijk ledenkaart" on their card: their
 // member card large on a surface in the colour of their rank, with the gold lines of the card around it, who they are
-// and what they do beside it, and the way to the previous and the next person of the team. The card tilts towards the
-// pointer in 3D, and going to another person turns it over its edge to the next card. Its back, with the QR code,
-// stays the member's own, so it cannot be turned round here. The view fits the screen and never scrolls.
+// and what they do beside it, and at the foot the faces of the whole team to go to anyone, with an arrow on each side.
+// The card tilts towards the pointer in 3D, going to another person turns it over its edge to the next card, and the
+// surface flows into the colour of the next rank. Its back, with the QR code, stays the member's own, so it cannot be
+// turned round here. The view fits the screen and never scrolls.
 
 // 'use client' makes this component also run in the browser: it opens as a dialog, listens to the arrow keys and
 // measures the room for the card.
@@ -12,10 +13,11 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useState } from 'react';
 import type { AnimationEvent, KeyboardEvent } from 'react';
 
-import { breakpoints } from '@/design-system/breakpoints.mjs';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
+import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import Media from '@/materials/basics/Media/Media';
 import { STAGE_COLORSETS } from '@/materials/components/CardStage/CardStage';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { ResponsiveMemberCardSize } from '@/materials/components/MemberCard/MemberCard';
@@ -31,7 +33,8 @@ export type TeamMemberViewerProps = {
 	value: number;
 	// Called with the new state when the view opens or closes (the close button, Escape).
 	onOpenChange: (open: boolean) => void;
-	// Called with the place in items of the person to show next: the previous or the next button, or the arrow keys.
+	// Called with the place in items of the person to show next: a face at the foot, the arrows beside them, or the
+	// arrow keys.
 	onValueChange: (value: number) => void;
 };
 
@@ -44,9 +47,8 @@ type LeavingCard = {
 	step: TeamMemberStep;
 };
 
-// A phone: narrower than the tablet width. There the buttons to the previous and the next person show only their
-// arrow. The static export has no screen, so there it is not a phone.
-const PHONE_QUERY = `not all and (min-width: ${breakpoints.tablet})`;
+// The width of the photo file in a face at the foot, as wide as the face of the person who shows.
+const FACE_SIZE = 56;
 
 // The card is size M on a phone and L from a tablet up; it only gets smaller when the screen has no room for it.
 const CARD_SIZE: ResponsiveMemberCardSize = {
@@ -86,6 +88,16 @@ const fitCardToStage = (stage: HTMLDivElement | null) => {
 	return () => observer.disconnect();
 };
 
+// Keeps the face of the person who shows in view when the row of faces is wider than the screen (a large team on a
+// phone). React calls this when that face becomes the current one.
+const scrollFaceIntoView = (face: HTMLButtonElement | null) => {
+	face?.scrollIntoView({
+		block: 'nearest',
+		inline: 'center',
+		behavior: 'smooth',
+	});
+};
+
 const TeamMemberViewer = ({
 	open,
 	items,
@@ -93,7 +105,6 @@ const TeamMemberViewer = ({
 	onOpenChange,
 	onValueChange,
 }: TeamMemberViewerProps) => {
-	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [step, setStep] = useState<TeamMemberStep>('next');
 	const [leavingCard, setLeavingCard] = useState<LeavingCard>();
 
@@ -106,20 +117,27 @@ const TeamMemberViewer = ({
 	// The team runs round: before the first person comes the last, after the last the first.
 	const previousIndex = (value - 1 + items.length) % items.length;
 	const nextIndex = (value + 1) % items.length;
-	// Both places exist whenever the person does; the fallback only tells TypeScript so.
-	const previousName = (items[previousIndex] ?? person).card.name;
-	const nextName = (items[nextIndex] ?? person).card.name;
 	const { card, role, groupTitle, responsibilities = [] } = person;
 	const firstName = card.name.split(' ')[0];
 	const hasMoreThanOne = items.length > 1;
 
-	const handleStep = (newStep: TeamMemberStep) => {
+	// Goes to the person at that place: the card turns over the way the team was gone through.
+	const handleGoTo = (index: number, newStep: TeamMemberStep) => {
+		if (index === value) {
+			return;
+		}
+
 		setStep(newStep);
 		setLeavingCard({
 			person,
 			step: newStep,
 		});
-		onValueChange(newStep === 'next' ? nextIndex : previousIndex);
+		onValueChange(index);
+	};
+
+	// A face further on in the row turns the card on; one before it turns the card back.
+	const handleFaceClick = (index: number) => () => {
+		handleGoTo(index, index > value ? 'next' : 'previous');
 	};
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -128,11 +146,11 @@ const TeamMemberViewer = ({
 		}
 
 		if (event.key === 'ArrowLeft') {
-			handleStep('previous');
+			handleGoTo(previousIndex, 'previous');
 		}
 
 		if (event.key === 'ArrowRight') {
-			handleStep('next');
+			handleGoTo(nextIndex, 'next');
 		}
 	};
 
@@ -204,6 +222,7 @@ const TeamMemberViewer = ({
 									<MemberCard
 										{...leavingCard.person.card}
 										size={CARD_SIZE}
+										className="team-member-viewer-member-card"
 									/>
 								</div>
 							) : (
@@ -217,6 +236,7 @@ const TeamMemberViewer = ({
 										isInteractive
 										canTurn={false}
 										turnIn={TURN_IN[step]}
+										className="team-member-viewer-member-card"
 									/>
 								</div>
 							)}
@@ -229,29 +249,17 @@ const TeamMemberViewer = ({
 							className="team-member-viewer-text"
 						>
 							{role && (
-								<p
-									className="body team-member-viewer-role"
-								>
+								<p className="body team-member-viewer-role">
 									{role}
 									{groupTitle && <span className="team-member-viewer-group">· {groupTitle}</span>}
 								</p>
 							)}
-							<Dialog.Title
-								className="title is-h1 team-member-viewer-name"
-							>
-								{card.name}
-							</Dialog.Title>
+							<Dialog.Title className="title is-h1 team-member-viewer-name">{card.name}</Dialog.Title>
 							{hasOwnName(card) && (
-								<Dialog.Description
-									className="body is-large team-member-viewer-handle"
-								>
-									{card.handle}
-								</Dialog.Description>
+								<Dialog.Description className="body is-large team-member-viewer-handle">{card.handle}</Dialog.Description>
 							)}
 							{responsibilities.length > 0 && (
-								<div
-									className="team-member-viewer-duties"
-								>
+								<div className="team-member-viewer-duties">
 									<p className="body is-caption team-member-viewer-label">Wat {firstName} doet</p>
 									<ul className="team-member-viewer-list">
 										{responsibilities.map((responsibility) => (
@@ -273,30 +281,42 @@ const TeamMemberViewer = ({
 							<Button
 								variant="secondary"
 								icon="arrow-left"
-								iconPosition="start"
-								value={isPhone ? undefined : previousName}
-								ariaLabel={`Vorige: ${previousName}`}
-								onClick={() => handleStep('previous')}
-								className="team-member-viewer-button"
+								ariaLabel="Vorige"
+								onClick={() => handleGoTo(previousIndex, 'previous')}
+								className="team-member-viewer-button team-member-viewer-arrow"
 							/>
-							<span
-								className="team-member-viewer-dots"
-								aria-hidden="true"
+							<div
+								className="team-member-viewer-faces"
+								role="group"
+								aria-label="Het team"
 							>
 								{items.map((item, index) => (
-									<span
+									<Interactive
 										key={`${item.card.handle}-${index}`}
-										className={classNames('team-member-viewer-dot', index === value && 'is-current')}
-									/>
+										ref={index === value ? scrollFaceIntoView : undefined}
+										ariaLabel={item.card.name}
+										ariaCurrent={index === value ? 'step' : undefined}
+										onClick={handleFaceClick(index)}
+										className={classNames('team-member-viewer-face', `is-${item.card.rank}`, index === value && 'is-current')}
+									>
+										<span className="team-member-viewer-ring" />
+										<Media
+											variant="plain"
+											src={item.card.photoUrl || AMELIA_PHOTO}
+											alt=""
+											size={FACE_SIZE}
+											ratio="1by1"
+											className="team-member-viewer-photo"
+										/>
+									</Interactive>
 								))}
-							</span>
+							</div>
 							<Button
 								variant="secondary"
 								icon="arrow-right"
-								value={isPhone ? undefined : nextName}
-								ariaLabel={`Volgende: ${nextName}`}
-								onClick={() => handleStep('next')}
-								className="team-member-viewer-button"
+								ariaLabel="Volgende"
+								onClick={() => handleGoTo(nextIndex, 'next')}
+								className="team-member-viewer-button team-member-viewer-arrow"
 							/>
 						</div>
 					)}

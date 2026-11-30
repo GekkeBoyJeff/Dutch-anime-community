@@ -1,10 +1,31 @@
 @use "sass:map";
 
-$team-member-viewer-card-width: map.get(map.get($member-card-sizes, l), width);
+$team-member-viewer-card-m: map.get(map.get($member-card-sizes, m), width);
+$team-member-viewer-card-l: map.get(map.get($member-card-sizes, l), width);
 $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
+$team-member-viewer-light-ranks: member, stand-staff, event-manager, trial-yakuza;
 $team-member-viewer-stagger: 0.05s;
 $team-member-viewer-turn-away: 0.22s;
+$team-member-viewer-surface-change: 0.7s;
 $team-member-viewer-short: "(max-height: 30rem)";
+
+@property --team-member-viewer-top {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --team-member-viewer-bottom {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --team-member-viewer-light {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
 
 @mixin team-member-viewer-arrive($order) {
 	animation: team-member-viewer-arrive $speed $ease ($order * $team-member-viewer-stagger) both;
@@ -18,11 +39,14 @@ $team-member-viewer-short: "(max-height: 30rem)";
 	flex-direction: column;
 	overflow: hidden;
 	isolation: isolate;
-	background: var(--team-member-viewer-surface);
+	background: linear-gradient(180deg, var(--team-member-viewer-top) 0%, var(--team-member-viewer-bottom) 100%);
 	color: $color;
 	transition:
 		opacity $speed $ease,
-		background $speed $ease;
+		color $team-member-viewer-surface-change $ease,
+		--team-member-viewer-top $team-member-viewer-surface-change $ease,
+		--team-member-viewer-bottom $team-member-viewer-surface-change $ease,
+		--team-member-viewer-light $team-member-viewer-surface-change $ease;
 
 	&[data-starting-style],
 	&[data-ending-style] {
@@ -41,7 +65,8 @@ $team-member-viewer-short: "(max-height: 30rem)";
 
 	@each $rank in $ranks {
 		&.is-#{$rank} {
-			--team-member-viewer-surface: var(--rank-#{$rank}-stage);
+			--team-member-viewer-top: var(--rank-#{$rank}-stage-top);
+			--team-member-viewer-bottom: var(--rank-#{$rank}-stage-bottom);
 			--team-member-viewer-light: var(--rank-#{$rank}-stage-light);
 			--team-member-viewer-dot: var(--rank-#{$rank}-accent);
 		}
@@ -85,6 +110,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 			display: flex;
 			flex-direction: column;
 			color: $color-tertiary;
+			transition: color $team-member-viewer-surface-change $ease;
 
 			.team-member-viewer-count {
 				color: $color;
@@ -97,22 +123,23 @@ $team-member-viewer-short: "(max-height: 30rem)";
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: spacing(xl);
+		gap: spacing(2xl);
 		min-block-size: 0;
-		padding: spacing(l) spacing(l) spacing(xl);
+		padding: spacing(xl) spacing(l);
 
 		@include bp(tablet) {
-			gap: spacing(2xl);
-			padding: spacing(xl) spacing(4xl) spacing(2xl);
+			padding: spacing(2xl) spacing(4xl);
 		}
 
 		@media (orientation: landscape) {
 			flex-direction: row;
 			align-items: center;
+			justify-content: center;
+			gap: spacing(3xl);
 		}
 
 		@include bp(desktop) {
-			padding-inline: spacing(6xl);
+			gap: spacing(5xl);
 		}
 
 		@media #{$team-member-viewer-short} {
@@ -125,9 +152,23 @@ $team-member-viewer-short: "(max-height: 30rem)";
 			flex: 1;
 			align-self: stretch;
 			min-block-size: 0;
-			perspective: $team-member-viewer-card-width * 5;
+			perspective: $team-member-viewer-card-l * 5;
 
 			@include soft-lines(260%);
+
+			@media (orientation: landscape) {
+				flex: 0 1 calc(#{$team-member-viewer-card-m} + #{spacing(2xl)} * 2);
+			}
+
+			@include bp(tablet) {
+				@media (orientation: landscape) {
+					flex-basis: calc(#{$team-member-viewer-card-l} + #{spacing(3xl)} * 2);
+				}
+			}
+
+			&::before {
+				transition: background-color $team-member-viewer-surface-change $ease;
+			}
 
 			&::after {
 				content: '';
@@ -148,6 +189,10 @@ $team-member-viewer-short: "(max-height: 30rem)";
 				&.is-leaving {
 					animation: team-member-viewer-turn-away $team-member-viewer-turn-away cubic-bezier(0.55, 0, 1, 0.45) both;
 				}
+
+				.team-member-viewer-member-card {
+					--member-card-shadow: #{$shadow-large};
+				}
 			}
 		}
 
@@ -164,7 +209,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 			}
 
 			@media (orientation: landscape) {
-				flex: 1 1 0;
+				flex: 0 1 $measure;
 			}
 
 			.team-member-viewer-role {
@@ -283,11 +328,12 @@ $team-member-viewer-short: "(max-height: 30rem)";
 		display: flex;
 		flex: none;
 		align-items: center;
-		justify-content: space-between;
-		gap: spacing(l);
+		justify-content: center;
+		gap: spacing(s);
 		padding: 0 spacing(l) spacing(l);
 
 		@include bp(tablet) {
+			gap: spacing(l);
 			padding: 0 spacing(xl) spacing(xl);
 		}
 
@@ -295,24 +341,77 @@ $team-member-viewer-short: "(max-height: 30rem)";
 			padding-block-end: spacing(s);
 		}
 
-		.team-member-viewer-dots {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: center;
-			gap: spacing(s);
+		.team-member-viewer-arrow {
+			flex: none;
+		}
 
-			.team-member-viewer-dot {
-				inline-size: spacing(s);
-				block-size: spacing(s);
+		.team-member-viewer-faces {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			min-inline-size: 0;
+			padding: spacing(xs) spacing(l);
+			overflow-x: auto;
+			scrollbar-width: none;
+			mask-image: linear-gradient(90deg, transparent, $color spacing(l), $color calc(100% - #{spacing(l)}), transparent);
+
+			.team-member-viewer-face {
+				--team-member-viewer-face: #{spacing(2xl)};
+				position: relative;
+				flex: none;
+				inline-size: var(--team-member-viewer-face);
+				aspect-ratio: 1;
 				border-radius: $rounded-full;
-				background-color: $border-strong;
+				opacity: 0.6;
 				transition:
 					inline-size $speed $ease,
-					background-color $speed $ease;
+					opacity $speed $ease;
+
+				@include bp(tablet) {
+					--team-member-viewer-face: calc(#{spacing(2xl)} + #{spacing(s)});
+				}
+
+				@include interactive {
+					opacity: 1;
+				}
 
 				&.is-current {
-					inline-size: spacing(xl);
-					background-color: $color;
+					--team-member-viewer-face: calc(#{spacing(2xl)} + #{spacing(m)});
+					opacity: 1;
+
+					@include bp(tablet) {
+						--team-member-viewer-face: calc(#{spacing(3xl)} + #{spacing(s)});
+					}
+				}
+
+				@each $rank in $ranks {
+					&.is-#{$rank} {
+						--team-member-viewer-ring: var(--rank-#{$rank}-ring);
+					}
+				}
+
+				.team-member-viewer-ring {
+					position: absolute;
+					inset: 0;
+					padding: $line-strong;
+					border-radius: $rounded-full;
+					background: var(--team-member-viewer-ring);
+					mask:
+						linear-gradient($color 0 0) content-box,
+						linear-gradient($color 0 0);
+					mask-composite: exclude;
+				}
+
+				.team-member-viewer-photo {
+					position: absolute;
+					inset: spacing(xs);
+
+					.media-asset {
+						inline-size: 100%;
+						block-size: 100%;
+						border-radius: $rounded-full;
+						object-fit: cover;
+					}
 				}
 			}
 		}
@@ -334,6 +433,18 @@ $team-member-viewer-short: "(max-height: 30rem)";
 			.team-member-viewer-stage {
 				&::before {
 					background-color: $metal-gold-text-on-dark;
+				}
+			}
+		}
+
+		.team-member-viewer-steps {
+			.team-member-viewer-faces {
+				.team-member-viewer-face {
+					@each $rank in $team-member-viewer-light-ranks {
+						&.is-#{$rank} {
+							--team-member-viewer-ring: var(--rank-#{$rank}-ring-on-dark);
+						}
+					}
 				}
 			}
 		}
