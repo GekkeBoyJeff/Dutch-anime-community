@@ -68,12 +68,15 @@ Notes:
   `supabase db push --db-url "$(grep '^TEST_DATABASE_URL=' .env.local | cut -d= -f2-)"`. Run it with `--dry-run`
   first.
 
-## State on 29 Nov 2026
+## State on 30 Nov 2026
 
 - **Test:** all 43 migrations, the old seed data (pages, events, test accounts) and the auth settings from
-  `config.toml`. Discord is switched on by hand.
+  `config.toml`. Discord is switched on by hand. Since 30 Nov the Edge Functions `trigger-deploy`, `send-push` and
+  `mail-sync` run there with their secrets (`DEPLOY_SITE=test`), and the Vault holds `supabase_url` and
+  `supabase_secret_key`: publishing builds the test site, and so does the nightly job; mail-sync copies the real mailbox
+  contact@ every minute. discord-sync, kofi-webhook and amelia-webhook are not deployed.
 - **Live:** all 43 migrations (the last pushed on 30 Nov with the owner's go-ahead), but no rows: no pages, no
-  members. No Edge Functions are deployed on either project yet. The
-  vault holds no deploy secrets yet, so the scheduled jobs (the nightly build and the rest) do nothing there. Stored
+  members. No Edge Functions are deployed there yet; only the VAPID secrets of send-push are
+  set. The vault holds no deploy secrets yet, so the scheduled jobs (the nightly build and the rest) do nothing there. Stored
   data exists only in the test project, so renames are still cheap.
   - Before go-live, live needs its pages: Home first, with its menu bar and footer, then the rest.
