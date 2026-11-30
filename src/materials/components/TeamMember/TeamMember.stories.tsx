@@ -9,7 +9,7 @@ const meta: Meta<typeof TeamMember> = {
 		docs: {
 			description: {
 				component:
-					'One person of the team: their card on a CardStage in the colour of their rank, and the three things they are responsible for. Large on Het team (the card at L from the desktop up, with the role), small on Over DAC (the card at M, with "Is verantwoordelijk voor").',
+					'One person of the team: their face in the ring of their rank, their name and their role. Point at it or give it focus, and the face turns into their member card with the three things they are responsible for beside it (under it on a phone). opensTo says which way the card and the list grow, for a face near the right edge.',
 			},
 		},
 	},
@@ -55,11 +55,5 @@ export const RoleBesideRank: Story = {
 			'De pagina’s van de site aanpassen',
 			'Samen met de web-developer, die het goedkeurt',
 		],
-	},
-};
-
-export const Small: Story = {
-	args: {
-		size: 'small',
 	},
 };

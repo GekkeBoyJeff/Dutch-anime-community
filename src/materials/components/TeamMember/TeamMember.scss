@@ -1,55 +1,329 @@
+@use "sass:map";
+
+$team-member-card-m: map.get($member-card-sizes, m);
+$team-member-card-l: map.get($member-card-sizes, l);
+$team-member-ray: color-mix(in srgb, #{$primary-text} 40%, transparent);
+$team-member-metal-ranks: yakuza, head-yakuza, oyabun;
+$team-member-spring: cubic-bezier(0.2, 1.35, 0.35, 1);
+$team-member-slow: $speed * 2;
+
+@keyframes team-member-spin {
+	to {
+		rotate: 1turn;
+	}
+}
+
+@mixin team-member-beside($side) {
+	inset-block-start: calc(var(--team-member-face) / 2);
+	flex-direction: row;
+	align-items: center;
+
+	@if $side == end {
+		inset-inline: calc(var(--team-member-face) / 2) auto;
+		translate: calc(var(--team-member-card-width) / -2) -50%;
+	} @else {
+		inset-inline: auto calc(100% - var(--team-member-face) / 2);
+		translate: calc(var(--team-member-card-width) / 2) -50%;
+		flex-direction: row-reverse;
+	}
+}
+
 .team-member {
+	--team-member-face: #{map.get($team-member-card-m, avatar)};
+	--team-member-card-width: #{map.get($team-member-card-m, width)};
+	position: relative;
 	display: flex;
 	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(m);
+	outline: none;
+	cursor: pointer;
 
-	&.is-large {
-		.team-member-role {
-			margin-block-start: spacing(l);
-			color: $color-tertiary;
-			text-transform: uppercase;
-		}
+	@include bp(tablet) {
+		--team-member-face: #{map.get($team-member-card-l, avatar)};
+	}
 
-		.team-member-list {
-			margin-block-start: spacing(l);
-			padding-inline-start: spacing(l);
-			list-style: disc;
-			color: $color-secondary;
-		}
-
-		.team-member-role + .team-member-list {
-			margin-block-start: spacing(s);
+	@each $rank in $ranks {
+		&.is-#{$rank} {
+			--team-member-ring: var(--rank-#{$rank}-ring);
+			--team-member-dot: var(--rank-#{$rank}-accent);
 		}
 	}
 
-	&.is-small {
-		.team-member-label {
-			margin-block-start: spacing(xl);
-			color: $color-tertiary;
+	@each $rank in $team-member-metal-ranks {
+		&.is-#{$rank} {
+			--team-member-dot: var(--rank-#{$rank}-ring);
+		}
+	}
+
+	.team-member-face {
+		position: relative;
+		display: block;
+		inline-size: var(--team-member-face);
+		aspect-ratio: 1;
+		margin-block-end: spacing(xs);
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: transform $speed $ease;
 		}
 
-		.team-member-list {
-			margin-block-start: spacing(m);
-			padding: 0;
-			list-style: none;
-			border-block-start: $line solid $border-strong;
+		.team-member-ring {
+			position: absolute;
+			inset: 0;
+			padding: $line-strong;
+			border-radius: $rounded-full;
+			background: var(--team-member-ring);
+			mask:
+				linear-gradient($color 0 0) content-box,
+				linear-gradient($color 0 0);
+			mask-composite: exclude;
 
-			.team-member-item {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				min-block-size: $tap-target;
-				padding-block: spacing(s);
-				border-block-end: $line solid $border;
-				color: $color;
+			@media (prefers-reduced-motion: no-preference) {
+				transition: rotate $team-member-slow $ease;
+			}
+		}
 
-				&::before {
-					content: '';
-					flex: none;
-					inline-size: spacing(s);
-					aspect-ratio: 1;
-					border-radius: $rounded-full;
-					background: $color-tertiary;
+		.team-member-photo {
+			position: absolute;
+			inset: spacing(s);
+
+			.media-asset {
+				inline-size: 100%;
+				block-size: 100%;
+				border-radius: $rounded-full;
+				object-fit: cover;
+			}
+		}
+	}
+
+	.team-member-role {
+		&::before {
+			content: '';
+			flex: none;
+			inline-size: spacing(s);
+			aspect-ratio: 1;
+			border-radius: $rounded-full;
+			background: var(--team-member-dot);
+		}
+	}
+
+	.team-member-turn {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: 0 auto;
+		z-index: $z-base;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(l);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0s $speed-fast;
+
+		.team-member-flip {
+			position: relative;
+			flex: none;
+
+			&::before,
+			&::after {
+				content: '';
+				position: absolute;
+				inset-block-start: 50%;
+				inset-inline-start: 50%;
+				translate: -50% -50%;
+				border-radius: $rounded-full;
+				opacity: 0;
+				transition: opacity $speed-fast $ease;
+
+				@media (prefers-reduced-motion: no-preference) {
+					scale: 0.4;
+					transition:
+						opacity $speed-fast $ease,
+						scale $speed-fast $ease;
 				}
+			}
+
+			&::before {
+				inline-size: calc(var(--team-member-card-width) * 2.25);
+				aspect-ratio: 1;
+				background: repeating-conic-gradient($team-member-ray 0deg 0.5deg, transparent 0.5deg 10deg);
+				mask-image: radial-gradient(closest-side, $color 40%, transparent 84%);
+
+				@media (prefers-reduced-motion: no-preference) {
+					animation: team-member-spin 60s linear infinite;
+				}
+			}
+
+			&::after {
+				inline-size: calc(var(--team-member-card-width) * 1.5);
+				aspect-ratio: 1;
+				border: $line-strong dotted $team-member-ray;
+			}
+
+			.team-member-card {
+				position: relative;
+				opacity: 0;
+				transition: opacity $speed-fast;
+
+				@media (prefers-reduced-motion: no-preference) {
+					transform: perspective(calc(var(--team-member-card-width) * 4.4)) rotateY(-90deg) scale(0.55);
+					transition:
+						transform $speed-fast ease-in,
+						opacity $speed-fast;
+				}
+			}
+		}
+
+		.team-member-duties {
+			position: relative;
+			flex: none;
+			inline-size: var(--team-member-card-width);
+			padding: $card-padding;
+			border-radius: $card-radius;
+			background-color: $card;
+			box-shadow: $shadow-large;
+			color: $color;
+			cursor: default;
+			opacity: 0;
+			transition: opacity $speed-fast;
+
+			@media (prefers-reduced-motion: no-preference) {
+				translate: 0 calc(-1 * #{spacing(l)});
+				transition:
+					opacity $speed-fast,
+					translate $speed-fast;
+			}
+
+			.team-member-label {
+				color: $color-tertiary;
+			}
+
+			.team-member-duties-role {
+				margin-block-start: spacing(xs);
+			}
+
+			.team-member-list {
+				margin-block-start: spacing(m);
+				padding: 0;
+				list-style: none;
+				color: $color-secondary;
+
+				.team-member-item {
+					position: relative;
+					padding-inline-start: spacing(l);
+
+					& + .team-member-item {
+						margin-block-start: spacing(s);
+					}
+
+					&::before {
+						content: '';
+						position: absolute;
+						inset-block-start: calc(0.5lh - #{spacing(xs)} / 2);
+						inset-inline-start: 0;
+						inline-size: spacing(xs);
+						aspect-ratio: 1;
+						border-radius: $rounded-full;
+						background: $primary-text;
+					}
+				}
+			}
+		}
+	}
+
+	&.is-opens-start {
+		.team-member-turn {
+			inset-inline: auto 0;
+			align-items: flex-end;
+		}
+	}
+
+	@include bp(tablet) {
+		&.is-opens-end {
+			.team-member-turn {
+				@include team-member-beside(end);
+			}
+		}
+
+		&.is-opens-start {
+			.team-member-turn {
+				@include team-member-beside(start);
+			}
+		}
+
+		&.is-opens-end-tablet {
+			.team-member-turn {
+				@include team-member-beside(end);
+			}
+		}
+
+		&.is-opens-start-tablet {
+			.team-member-turn {
+				@include team-member-beside(start);
+			}
+		}
+	}
+
+	@include bp(desktop) {
+		&.is-opens-end-desktop {
+			.team-member-turn {
+				@include team-member-beside(end);
+			}
+		}
+
+		&.is-opens-start-desktop {
+			.team-member-turn {
+				@include team-member-beside(start);
+			}
+		}
+	}
+
+	&:hover,
+	&:focus-within {
+		z-index: $z-base;
+
+		.team-member-face {
+			@media (prefers-reduced-motion: no-preference) {
+				transform: perspective(calc(var(--team-member-face) * 5)) rotateY(90deg) scale(1.2);
+				transition: transform $speed-fast ease-in;
+			}
+
+			.team-member-ring {
+				rotate: 200deg;
+			}
+		}
+
+		.team-member-turn {
+			opacity: 1;
+			transition: opacity 0s;
+
+			.team-member-flip {
+				&::before,
+				&::after {
+					opacity: 1;
+					scale: 1;
+					transition:
+						opacity $speed $speed-fast $ease,
+						scale $team-member-slow $speed-fast $ease;
+				}
+
+				.team-member-card {
+					opacity: 1;
+					transform: none;
+					pointer-events: auto;
+					transition:
+						transform $team-member-slow $speed-fast $team-member-spring,
+						opacity $speed-fast $speed-fast;
+				}
+			}
+
+			.team-member-duties {
+				opacity: 1;
+				translate: 0 0;
+				pointer-events: auto;
+				transition:
+					opacity $speed $speed,
+					translate $speed $speed $ease;
 			}
 		}
 	}

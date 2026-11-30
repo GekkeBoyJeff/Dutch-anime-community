@@ -79,20 +79,11 @@ export const teamGridEditor: BlockEditor = {
 			title: 'Hoe',
 			fields: [
 				{
-					kind: 'choice',
-					path: 'cardSize',
-					label: 'Kaarten',
-					options: [
-						{
-							value: 'large',
-							label: 'Kaart groot',
-						},
-						{
-							value: 'small',
-							label: 'Kaart klein',
-						},
-					],
-					defaultValue: 'large',
+					kind: 'toggle',
+					path: 'hasGroups',
+					label: 'Met de groepen',
+					hint: 'Elke groep met wat ze doet, naast de gezichten. Uit: alleen de gezichten.',
+					isOnByDefault: true,
 				},
 			],
 		},

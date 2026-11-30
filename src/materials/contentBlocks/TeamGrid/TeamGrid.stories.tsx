@@ -1,5 +1,5 @@
 // Storybook stories for the TeamGrid block, with example people in place of what loadTeam reads from Supabase: Default
-// is the large layout of "Het team", Small the row on Over DAC.
+// is the wall with the groups beside it ("Het team"), FacesOnly the wall alone ("Over DAC").
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -161,7 +161,7 @@ const meta: Meta<typeof TeamGrid> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The people who run DAC, each with their own card on a stage in the colour of their rank and what they are responsible for. Large on Het team: per group a short head beside the cards, two to a row. Small on Over DAC: one grid of three, a row that scrolls sideways on a tablet and a phone.',
+				component: 'The people who run DAC as a wall of faces with their name and role. With the groups (Het team) the groups stand beside the wall; pointing at one or picking it keeps only its faces in colour. Without them (Over DAC) the wall stands alone. A face turns into the person’s member card, with what they are responsible for beside it.',
 			},
 		},
 	},
@@ -178,7 +178,7 @@ export const Default: Story = {
 	args: teamGridEditor.startProps,
 };
 
-export const Small: Story = {
+export const FacesOnly: Story = {
 	args: {
 		...teamGridEditor.startProps,
 		heading: {
@@ -190,7 +190,7 @@ export const Small: Story = {
 				url: '/team',
 			},
 		},
-		cardSize: 'small',
+		hasGroups: false,
 		note: {
 			title: 'Rollen worden gevraagd, niet verdiend',
 			text: 'Iedereen begint als lid. Soms zoeken we vrijwilligers voor de stand, events of de site; de leiding vraagt mensen als er plek is.',
