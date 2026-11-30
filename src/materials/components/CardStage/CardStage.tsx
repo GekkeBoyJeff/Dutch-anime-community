@@ -13,8 +13,9 @@ export type CardStageProps = {
 	className?: string;
 };
 
-// The colorset of the surface for each rank, which sets the colour of the dots around the card (theme.scss).
-const STAGE_COLORSETS: Record<MemberCardRank, string> = {
+// The colorset of the surface for each rank, which sets the colour of the dots around the card and of any text on the
+// surface (theme.scss). TeamMemberViewer uses it for the surface a person of the team stands on.
+export const STAGE_COLORSETS: Record<MemberCardRank, string> = {
 	member: 'light',
 	'stand-staff': 'primary',
 	'event-manager': 'primary',

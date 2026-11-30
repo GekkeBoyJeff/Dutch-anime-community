@@ -1,5 +1,5 @@
 // Storybook stories for the TeamGrid block, with example people in place of what loadTeam reads from Supabase: Default
-// is the wall with the groups beside it ("Het team"), FacesOnly the wall alone ("Over DAC").
+// has the pills for the groups above the cards ("Het team"), CardsOnly the cards alone ("Over DAC").
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -161,7 +161,7 @@ const meta: Meta<typeof TeamGrid> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The people who run DAC as a wall of faces with their name and role. With the groups (Het team) the groups stand beside the wall; pointing at one or picking it keeps only its faces in colour. Without them (Over DAC) the wall stands alone. A face turns into the person’s member card, with what they are responsible for beside it.',
+				component: 'The people who run DAC, each as a card with their face, name, Discord username, group, role and what they do. With the groups (Het team) a pill per group above the cards keeps only that group. Without them (Over DAC) only the cards. "Bekijk ledenkaart" opens the person’s member card large, from where the previous and the next person are one click or arrow key away. Try it on Plum: that is how Het team stands.',
 			},
 		},
 	},
@@ -178,7 +178,7 @@ export const Default: Story = {
 	args: teamGridEditor.startProps,
 };
 
-export const FacesOnly: Story = {
+export const CardsOnly: Story = {
 	args: {
 		...teamGridEditor.startProps,
 		heading: {

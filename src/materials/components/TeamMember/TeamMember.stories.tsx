@@ -6,10 +6,11 @@ const meta: Meta<typeof TeamMember> = {
 	title: 'Components/TeamMember',
 	component: TeamMember,
 	parameters: {
+		column: 3,
 		docs: {
 			description: {
 				component:
-					'One person of the team: their face in the ring of their rank, their name and their role. Point at it or give it focus, and the face turns into their member card with the three things they are responsible for beside it (under it on a phone). opensTo says which way the card and the list grow, for a face near the right edge.',
+					'One person of the team as a card: a band with the lines of the member card and their role, their face in the ring of their rank, their name with their Discord username and group, what they do, and "Bekijk ledenkaart", which opens their member card large. Someone without a name of their own shows their username once. The colours come from the colorset the card stands on; on Plum the ranks with a dark ring get a light one.',
 			},
 		},
 	},
@@ -24,6 +25,7 @@ const meta: Meta<typeof TeamMember> = {
 			photoUrl: '/media/demo-avatar.jpg',
 		},
 		role: 'Oyabun',
+		groupTitle: 'De leiding',
 		responsibilities: [
 			'De leiding van DAC',
 			'Beslissen over geld, met de penningmeester',
@@ -50,10 +52,32 @@ export const RoleBesideRank: Story = {
 			photoUrl: '/media/demo-avatar.jpg',
 		},
 		role: 'Redacteur',
+		groupTitle: 'De site',
 		responsibilities: [
 			'Het nieuws en de bedankposts',
 			'De pagina’s van de site aanpassen',
 			'Samen met de web-developer, die het goedkeurt',
+		],
+	},
+};
+
+export const UsernameOnly: Story = {
+	args: {
+		card: {
+			rank: 'trial-yakuza',
+			rankLabel: 'Trial yakuza',
+			name: 'name.surname',
+			handle: '@name.surname',
+			favoriteAnime: 'Mob Psycho 100',
+			visits: 31,
+			photoUrl: '/media/demo-avatar.jpg',
+		},
+		role: 'Trial yakuza',
+		groupTitle: 'De moderatie',
+		responsibilities: [
+			'Meelezen bij tickets',
+			'Een warn voorstellen; een yakuza beslist',
+			'Een proefperiode van 30 dagen',
 		],
 	},
 };

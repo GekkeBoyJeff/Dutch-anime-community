@@ -1,8 +1,4 @@
-$team-grid-groups: leadership, moderation, events, site;
-
 .team-grid {
-	overflow-x: clip;
-
 	.team-grid-head {
 		margin-block-end: $section-head-gap;
 	}
@@ -13,116 +9,24 @@ $team-grid-groups: leadership, moderation, events, site;
 	}
 
 	.team-grid-body {
-		row-gap: $section-head-gap;
 		padding-block-start: $section-head-gap;
 		border-block-start: $line solid $border-strong;
 
-		.team-grid-group-intro {
-			color: $color-secondary;
-		}
-
 		.team-grid-groups {
-			display: none;
+			display: flex;
+			gap: spacing(s);
+			margin-block-end: spacing(xl);
+
+			@include bp(tablet, true) {
+				margin-inline-end: calc(-1 * #{$section-padding-inline});
+				padding-inline-end: $section-padding-inline;
+				overflow-x: auto;
+				scrollbar-width: none;
+			}
 
 			@include bp(tablet) {
-				display: flex;
-				flex-direction: column;
-				align-items: flex-start;
-				gap: spacing(l);
-			}
-
-			.team-grid-group-list {
-				align-self: stretch;
-				row-gap: spacing(xs);
-				margin-inline: calc(-1 * #{spacing(l)});
-
-				.team-grid-group {
-					display: flex;
-					flex-direction: column;
-					align-items: stretch;
-					gap: spacing(s);
-					inline-size: 100%;
-					padding-block: spacing(m);
-					padding-inline: spacing(l);
-					border-radius: $rounded-s;
-					text-align: start;
-
-					@include interactive {
-						background-color: $hover;
-					}
-
-					&.is-picked {
-						background-color: $hover;
-					}
-
-					.team-grid-group-top {
-						display: flex;
-						align-items: center;
-						justify-content: space-between;
-						gap: spacing(m);
-
-						.team-grid-group-faces {
-							display: flex;
-							flex: none;
-
-							.team-grid-group-face + .team-grid-group-face {
-								margin-inline-start: calc(-1 * #{spacing(s)});
-							}
-						}
-					}
-				}
-			}
-		}
-
-		.team-grid-wall {
-			row-gap: spacing(2xl);
-
-			@include bp(tablet) {
-				row-gap: spacing(3xl);
-			}
-
-			.team-grid-wall-head {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(xs);
-
-				&:not(:first-child) {
-					margin-block-start: spacing(l);
-					padding-block-start: spacing(2xl);
-					border-block-start: $line solid $border;
-				}
-
-				@include bp(tablet) {
-					display: none;
-				}
-			}
-
-			.team-grid-cell {
-				transition:
-					opacity $speed $ease,
-					filter $speed $ease,
-					translate $speed $ease;
-
-				&.is-lit {
-					translate: 0 calc(-1 * #{spacing(s)});
-				}
-
-				&.is-dimmed:not(:hover, :focus-within) {
-					opacity: 0.3;
-					filter: grayscale(1);
-				}
-			}
-		}
-
-		@each $group in $team-grid-groups {
-			&:has(.team-grid-wall .team-grid-cell.is-#{$group}:is(:hover, :focus-within)) {
-				.team-grid-groups {
-					.team-grid-group-list {
-						.team-grid-group.is-#{$group} {
-							background-color: $hover;
-						}
-					}
-				}
+				flex-wrap: wrap;
+				margin-block-end: spacing(2xl);
 			}
 		}
 	}

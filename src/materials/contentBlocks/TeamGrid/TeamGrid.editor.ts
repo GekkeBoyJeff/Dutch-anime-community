@@ -82,7 +82,7 @@ export const teamGridEditor: BlockEditor = {
 					kind: 'toggle',
 					path: 'hasGroups',
 					label: 'Met de groepen',
-					hint: 'Elke groep met wat ze doet, naast de gezichten. Uit: alleen de gezichten.',
+					hint: 'Een knop per groep boven de kaarten. Uit: alleen de kaarten.',
 					isOnByDefault: true,
 				},
 			],

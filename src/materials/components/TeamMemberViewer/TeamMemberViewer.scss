@@ -1,0 +1,241 @@
+@use "sass:map";
+
+$team-member-viewer-card-width: map.get(map.get($member-card-sizes, l), width);
+$team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
+
+.team-member-viewer {
+	position: fixed;
+	inset: 0;
+	z-index: $z-modal;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden auto;
+	isolation: isolate;
+	background: var(--team-member-viewer-surface);
+	color: $color;
+	transition: opacity $speed $ease;
+
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 0;
+	}
+
+	@each $rank in $ranks {
+		&.is-#{$rank} {
+			--team-member-viewer-surface: var(--rank-#{$rank}-stage);
+			--team-member-viewer-light: var(--rank-#{$rank}-stage-light);
+			--team-member-viewer-dot: var(--rank-#{$rank}-accent);
+		}
+	}
+
+	@each $rank in $team-member-viewer-metal-ranks {
+		&.is-#{$rank} {
+			--team-member-viewer-dot: var(--rank-#{$rank}-ring);
+		}
+	}
+
+	.team-member-viewer-top {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: spacing(l);
+		padding: spacing(l) spacing(l) 0;
+
+		@include bp(tablet) {
+			padding: spacing(xl) spacing(xl) 0;
+		}
+
+		.team-member-viewer-place {
+			display: flex;
+			flex-direction: column;
+			color: $color-tertiary;
+
+			.team-member-viewer-count {
+				color: $color;
+			}
+		}
+	}
+
+	.team-member-viewer-main {
+		flex: 1;
+		align-content: center;
+		align-items: center;
+		row-gap: spacing(2xl);
+		padding: spacing(xl) spacing(l);
+		animation: team-member-viewer-arrive $speed $ease;
+
+		@include bp(tablet) {
+			padding: spacing(2xl) spacing(4xl);
+		}
+
+		@include bp(desktop) {
+			padding-inline: spacing(6xl);
+		}
+
+		.team-member-viewer-stage {
+			position: relative;
+			isolation: isolate;
+			display: flex;
+			justify-content: center;
+			perspective: $team-member-viewer-card-width * 5;
+
+			@include soft-lines(260%);
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset: -25%;
+				z-index: -1;
+				background: radial-gradient(closest-side, var(--team-member-viewer-light), transparent);
+				pointer-events: none;
+			}
+
+			.team-member-viewer-card {
+				transform: rotateX(3deg) rotateY(10deg);
+
+				@include bp(desktop) {
+					transform: rotateX(4deg) rotateY(14deg);
+				}
+			}
+		}
+
+		.team-member-viewer-text {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			max-inline-size: $measure;
+
+			@include bp(tablet) {
+				justify-self: center;
+			}
+
+			@include bp(desktop) {
+				justify-self: start;
+			}
+
+			.team-member-viewer-role {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(s);
+				font-weight: $weight-medium;
+
+				&::before {
+					content: '';
+					flex: none;
+					inline-size: spacing(s);
+					aspect-ratio: 1;
+					border-radius: $rounded-full;
+					background: var(--team-member-viewer-dot);
+				}
+
+				.team-member-viewer-group {
+					color: $color-tertiary;
+					font-weight: $weight-regular;
+				}
+			}
+
+			.team-member-viewer-name {
+				margin-block-start: spacing(l);
+			}
+
+			.team-member-viewer-handle {
+				margin-block-start: spacing(s);
+				color: $color-tertiary;
+			}
+
+			.team-member-viewer-duties {
+				align-self: stretch;
+				margin-block-start: spacing(xl);
+				padding-block-start: spacing(xl);
+				border-block-start: $line solid $border-strong;
+
+				@include bp(tablet) {
+					margin-block-start: spacing(3xl);
+				}
+
+				.team-member-viewer-label {
+					color: $color-tertiary;
+				}
+
+				.team-member-viewer-list {
+					margin-block-start: spacing(m);
+					padding: 0;
+					list-style: none;
+					color: $color-secondary;
+
+					.team-member-viewer-item {
+						position: relative;
+						padding-inline-start: spacing(l);
+
+						& + .team-member-viewer-item {
+							margin-block-start: spacing(s);
+						}
+
+						&::before {
+							content: '';
+							position: absolute;
+							inset-block-start: calc(0.5lh - #{spacing(xs)} / 2);
+							inset-inline-start: 0;
+							inline-size: spacing(xs);
+							aspect-ratio: 1;
+							border-radius: $rounded-full;
+							background: $primary-text;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	.team-member-viewer-steps {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
+		padding: 0 spacing(l) spacing(l);
+
+		@include bp(tablet) {
+			padding: 0 spacing(xl) spacing(xl);
+		}
+
+		.team-member-viewer-dots {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: spacing(s);
+
+			.team-member-viewer-dot {
+				inline-size: spacing(s);
+				block-size: spacing(s);
+				border-radius: $rounded-full;
+				background-color: $border-strong;
+				transition:
+					inline-size $speed $ease,
+					background-color $speed $ease;
+
+				&.is-current {
+					inline-size: spacing(xl);
+					background-color: $color;
+				}
+			}
+		}
+	}
+
+	&[data-colorset='dark'] {
+		.team-member-viewer-main {
+			.team-member-viewer-stage {
+				&::before {
+					background-color: $metal-gold-text-on-dark;
+				}
+			}
+		}
+	}
+}
+
+@keyframes team-member-viewer-arrive {
+	from {
+		opacity: 0;
+		translate: 0 spacing(s);
+	}
+}

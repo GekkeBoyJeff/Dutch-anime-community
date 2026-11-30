@@ -92,6 +92,7 @@ import '@/materials/components/VideoLightbox/VideoLightbox.scss';
 import '@/materials/components/Swiper/Swiper.scss';
 import '@/materials/components/Tabs/Tabs.scss';
 import '@/materials/components/TeamMember/TeamMember.scss';
+import '@/materials/components/TeamMemberViewer/TeamMemberViewer.scss';
 import '@/materials/components/ThankYou/ThankYou.scss';
 import '@/materials/components/UserChip/UserChip.scss';
 

@@ -53,6 +53,8 @@
 	--rank-member-edge: #f1e7d0;
 	--rank-member-stage: linear-gradient(180deg, #f8f2e4 0%, #ede2c9 100%);
 	--rank-member-stage-light: #{rgba(#ffffff, 0.9)};
+	--rank-member-accent-on-dark: #fbf8f1;
+	--rank-member-ring-on-dark: #{rgba(#fbf8f1, 0.5)};
 	--rank-stand-staff-surface: linear-gradient(165deg, #fff9e6 0%, #f9ebbe 55%, #f1d98c 100%);
 	--rank-stand-staff-accent: #9a6e0e;
 	--rank-stand-staff-frame: #{rgba(#a87b12, 0.42)};
@@ -60,6 +62,8 @@
 	--rank-stand-staff-edge: #f1d98c;
 	--rank-stand-staff-stage: linear-gradient(180deg, #fcf3d6 0%, #f2dc98 100%);
 	--rank-stand-staff-stage-light: #{rgba(#fffdf0, 0.95)};
+	--rank-stand-staff-accent-on-dark: #f2dc98;
+	--rank-stand-staff-ring-on-dark: #{rgba(#f2dc98, 0.7)};
 	--rank-event-manager-surface: linear-gradient(165deg, #fce29a 0%, #f6c658 55%, #eeae34 100%);
 	--rank-event-manager-accent: #1f1620;
 	--rank-event-manager-frame: #{rgba(#7a4a09, 0.38)};
@@ -67,6 +71,8 @@
 	--rank-event-manager-edge: #eeae34;
 	--rank-event-manager-stage: linear-gradient(180deg, #fbe6aa 0%, #efc056 100%);
 	--rank-event-manager-stage-light: #{rgba(#fff8de, 0.9)};
+	--rank-event-manager-accent-on-dark: #efc056;
+	--rank-event-manager-ring-on-dark: #{rgba(#efc056, 0.8)};
 	--rank-trial-yakuza-surface: linear-gradient(165deg, #f7f3f9 0%, #ece3f1 55%, #ded0e7 100%);
 	--rank-trial-yakuza-accent: #6b55a5;
 	--rank-trial-yakuza-frame: #{rgba(#6b55a5, 0.38)};
@@ -74,6 +80,8 @@
 	--rank-trial-yakuza-edge: #ded0e7;
 	--rank-trial-yakuza-stage: linear-gradient(180deg, #f3edf6 0%, #ddd0e7 100%);
 	--rank-trial-yakuza-stage-light: #{rgba(#ffffff, 0.85)};
+	--rank-trial-yakuza-accent-on-dark: #b09ade;
+	--rank-trial-yakuza-ring-on-dark: #{rgba(#b09ade, 0.8)};
 	--rank-yakuza-surface: linear-gradient(165deg, #463350 0%, #2e2130 55%, #211722 100%);
 	--rank-yakuza-accent: #e4d9ee;
 	--rank-yakuza-frame: var(--metal-silver);
