@@ -414,7 +414,7 @@ verify_jwt = false
 
 # Called by the database (private.request_deploy() in migration create_content) with the secret key, not a user's
 # session, so the platform's JWT check is off; the function (auth: 'secret') checks the key itself. Its secrets
-# GITHUB_DEPLOY_TOKEN and GITHUB_REPOSITORY are set only on the hosted project.
+# GITHUB_DEPLOY_TOKEN, GITHUB_REPOSITORY and DEPLOY_SITE ('test' or 'live') are set only on the hosted projects.
 [functions.trigger-deploy]
 verify_jwt = false
 

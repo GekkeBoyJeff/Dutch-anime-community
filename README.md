@@ -227,8 +227,12 @@ you work in the matching folders; a person can read them as a handbook.
 
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, a build against the test project, and the
   pgTAP tests in a fresh local database.
-- **Deploy** (`.github/workflows/deploy-directadmin.yml`, started by hand in GitHub Actions): builds the site from the
-  live project and copies `out/` to the web host with rsync.
+- **Deploy** (`.github/workflows/deploy-directadmin.yml`): builds one of the two sites and copies `out/` to the web host
+  with rsync. Start it by hand in GitHub Actions and pick the site; the Edge Function `trigger-deploy` starts it too,
+  after something is published, for the site of its own project (its secret `DEPLOY_SITE`):
+  - `test`: https://test.dutchanimecommunity.nl, built from the test project. It gets a `robots.txt` and an
+    `X-Robots-Tag` header, so search engines and AI crawlers stay away from the test data;
+  - `live`: https://dutchanimecommunity.nl, built from the live project.
 - **Storybook** (`.github/workflows/deploy-storybook.yml`, on every push to `main`): builds Storybook and copies it with
   rsync to its own subdomain on the web host, https://storybook.dutchanimecommunity.nl, with the same SSH secrets as
   the deploy. Storybook has no Supabase, so nothing from the database is published.
@@ -238,8 +242,7 @@ The workflows read these repository secrets (Settings › Secrets and variables 
 
 | Secret | Value | Used by |
 | --- | --- | --- |
-| `TEST_SUPABASE_URL`, `TEST_SUPABASE_PUBLISHABLE_KEY` | the test project's address and publishable key | checks |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | the live project's address and publishable key | deploy |
+| `TEST_SUPABASE_URL`, `TEST_SUPABASE_PUBLISHABLE_KEY` | the test project's address and publishable key | checks, deploy of `test` |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | the live project's address and publishable key | deploy of `live` |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | the public half of the push key pair | deploy |
 | `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY` | the web host | deploy, Storybook |
-| `REMOTE_DIR` | the folder of the site on the web host | deploy |
