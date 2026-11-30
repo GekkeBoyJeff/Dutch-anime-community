@@ -1,0 +1,129 @@
+.dashboard-shell {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	min-block-size: 100dvh;
+	background-color: $page;
+
+	@include bp(tablet) {
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-rows: none;
+	}
+
+	&:has(.dashboard-header-bar) {
+		.dashboard-shell-menu {
+			.dashboard-menu-tabs {
+				@include bp(tablet, true) {
+					display: none;
+				}
+			}
+		}
+	}
+
+	.dashboard-shell-menu {
+		@include bp(tablet) {
+			position: sticky;
+			inset-block-start: 0;
+			block-size: 100dvh;
+			overflow-y: auto;
+			scrollbar-width: none;
+		}
+	}
+
+	.dashboard-shell-panel {
+		--grid-gap: #{spacing(l)};
+
+		display: flex;
+		flex-direction: column;
+		gap: spacing(2xl);
+		min-inline-size: 0;
+		margin-inline: spacing(s);
+		padding: spacing(xl) spacing(l) spacing(5xl);
+		border-start-start-radius: var(--panel-radius);
+		border-start-end-radius: var(--panel-radius);
+		background-color: $background;
+		color: $color;
+
+		@include bp(tablet) {
+			--grid-gap: #{spacing(xl)};
+
+			margin: spacing(m) spacing(m) spacing(m) 0;
+			padding: spacing(2xl) spacing(2xl) spacing(4xl);
+			border-radius: var(--panel-radius);
+		}
+
+		@include bp(desktop) {
+			padding: spacing(3xl) spacing(3xl) spacing(4xl);
+		}
+
+		> .empty-state.is-page {
+			flex: 1;
+		}
+
+		&:has(.dashboard-header-bar) {
+			@include bp(tablet, true) {
+				padding-block-end: spacing(6xl);
+			}
+		}
+	}
+}
+
+.dashboard-shell-notifications {
+	position: fixed;
+	inset-block: spacing(m);
+	inset-inline-start: calc(#{panel-width(rail)} + #{spacing(s)});
+	z-index: $z-overlay;
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	inline-size: panel-width(s);
+	max-inline-size: calc(100vw - #{panel-width(rail)} - #{spacing(xl)});
+	padding: spacing(xl);
+	border-radius: $rounded-m;
+	background-color: $background;
+	box-shadow: $shadow-xlarge;
+	color: $color;
+	transition: opacity $speed-fast $ease;
+
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 0;
+	}
+
+	@include bp(desktop) {
+		inset-inline-start: calc(#{panel-width(sidebar)} + #{spacing(s)});
+	}
+
+	.dashboard-shell-notifications-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+
+		.dashboard-shell-notifications-read {
+			@include link-underline;
+			@include type(small);
+		}
+	}
+
+	.dashboard-shell-notifications-list {
+		flex: 1;
+		min-block-size: 0;
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+
+	.dashboard-shell-notifications-settings {
+		justify-content: flex-start;
+		margin-block-start: auto;
+		color: $color-secondary;
+		@include type(small);
+
+		.icon {
+			color: $color-tertiary;
+		}
+
+		@include interactive {
+			color: $color;
+		}
+	}
+}

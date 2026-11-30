@@ -1,0 +1,57 @@
+.card-panel {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	.card-panel-stage {
+		position: relative;
+
+		.card-panel-open {
+			position: absolute;
+			inset-block-end: spacing(l);
+			inset-inline-end: spacing(l);
+			z-index: $z-base;
+			display: inline-flex;
+			align-items: center;
+			gap: spacing(s);
+			padding: spacing(s) spacing(m);
+			border-radius: $rounded-full;
+			background: $glass;
+			box-shadow: $shadow-small;
+			backdrop-filter: blur($glass-blur);
+			@include type(caption);
+			color: $color;
+
+			.card-panel-open-label {
+				position: absolute;
+				inline-size: $line;
+				block-size: $line;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
+
+			&:focus-visible {
+				.card-panel-open-label {
+					position: static;
+					inline-size: auto;
+					block-size: auto;
+					clip-path: none;
+				}
+			}
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				.card-panel-open {
+					.card-panel-open-label {
+						position: static;
+						inline-size: auto;
+						block-size: auto;
+						clip-path: none;
+					}
+				}
+			}
+		}
+	}
+}

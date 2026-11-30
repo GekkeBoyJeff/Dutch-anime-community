@@ -1,0 +1,13 @@
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: spacing(s) spacing(l);
+	@include type(small);
+	color: $color-secondary;
+
+	.meta-item {
+		display: inline-flex;
+		align-items: center;
+		gap: spacing(s);
+	}
+}

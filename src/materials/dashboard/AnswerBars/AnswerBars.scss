@@ -1,0 +1,37 @@
+.answer-bars {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+	margin: 0;
+
+	.answer-bars-row {
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+		@include type(small);
+
+		.answer-bars-label {
+			flex: 0 0 40%;
+			min-inline-size: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.answer-bars-bar {
+			flex: 1;
+			block-size: spacing(s);
+			background-color: $tag;
+
+			.progress-bar {
+				background-color: $chart-plum;
+			}
+		}
+
+		.answer-bars-percent {
+			flex: none;
+			min-inline-size: spacing(2xl);
+			font-weight: $weight-medium;
+			font-variant-numeric: tabular-nums;
+			text-align: end;
+		}
+	}
+}

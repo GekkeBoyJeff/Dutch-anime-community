@@ -1,0 +1,2818 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          actor_member_id: number | null
+          created_at: string
+          details: Json
+          id: number
+          subject_member_id: number | null
+        }
+        Insert: {
+          action: string
+          actor_member_id?: number | null
+          created_at?: string
+          details?: Json
+          id?: never
+          subject_member_id?: number | null
+        }
+        Update: {
+          action?: string
+          actor_member_id?: number | null
+          created_at?: string
+          details?: Json
+          id?: never
+          subject_member_id?: number | null
+        }
+        Relationships: []
+      }
+      bans: {
+        Row: {
+          also_in_discord: boolean
+          banned_by: number | null
+          created_at: string
+          id: number
+          lifted_at: string | null
+          member_id: number
+          reason: string
+          ticket_id: number | null
+        }
+        Insert: {
+          also_in_discord?: boolean
+          banned_by?: number | null
+          created_at?: string
+          id?: never
+          lifted_at?: string | null
+          member_id: number
+          reason: string
+          ticket_id?: number | null
+        }
+        Update: {
+          also_in_discord?: boolean
+          banned_by?: number | null
+          created_at?: string
+          id?: never
+          lifted_at?: string | null
+          member_id?: number
+          reason?: string
+          ticket_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bans_banned_by_fkey"
+            columns: ["banned_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bans_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bans_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blocks: {
+        Row: {
+          day_id: number
+          ends_at: string
+          id: number
+          starts_at: string
+        }
+        Insert: {
+          day_id: number
+          ends_at: string
+          id?: never
+          starts_at: string
+        }
+        Update: {
+          day_id?: number
+          ends_at?: string
+          id?: never
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocks_day_id_fkey"
+            columns: ["day_id"]
+            isOneToOne: false
+            referencedRelation: "convention_days"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      convention_days: {
+        Row: {
+          closes_at: string
+          day: string
+          event_id: number
+          id: number
+          opens_at: string
+        }
+        Insert: {
+          closes_at: string
+          day: string
+          event_id: number
+          id?: never
+          opens_at: string
+        }
+        Update: {
+          closes_at?: string
+          day?: string
+          event_id?: number
+          id?: never
+          opens_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convention_days_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conventions: {
+        Row: {
+          block_minutes: number
+          event_id: number
+          max_per_block: number
+          min_per_block: number
+          needs_con_ticket: boolean
+          setup_at: string | null
+          signup_closes_at: string | null
+          staff_entrance: string | null
+          stand: string | null
+          ticket_url: string | null
+        }
+        Insert: {
+          block_minutes?: number
+          event_id: number
+          max_per_block?: number
+          min_per_block?: number
+          needs_con_ticket?: boolean
+          setup_at?: string | null
+          signup_closes_at?: string | null
+          staff_entrance?: string | null
+          stand?: string | null
+          ticket_url?: string | null
+        }
+        Update: {
+          block_minutes?: number
+          event_id?: number
+          max_per_block?: number
+          min_per_block?: number
+          needs_con_ticket?: boolean
+          setup_at?: string | null
+          signup_closes_at?: string | null
+          staff_entrance?: string | null
+          stand?: string | null
+          ticket_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conventions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      costs: {
+        Row: {
+          amount_cents: number
+          category: Database["public"]["Enums"]["cost_category"] | null
+          created_at: string
+          created_by: number | null
+          description: string
+          event_id: number | null
+          expense_claim_id: number | null
+          id: number
+          paid_with: Database["public"]["Enums"]["cost_paid_with"] | null
+          receipt_path: string | null
+          spent_on: string
+        }
+        Insert: {
+          amount_cents: number
+          category?: Database["public"]["Enums"]["cost_category"] | null
+          created_at?: string
+          created_by?: number | null
+          description: string
+          event_id?: number | null
+          expense_claim_id?: number | null
+          id?: never
+          paid_with?: Database["public"]["Enums"]["cost_paid_with"] | null
+          receipt_path?: string | null
+          spent_on: string
+        }
+        Update: {
+          amount_cents?: number
+          category?: Database["public"]["Enums"]["cost_category"] | null
+          created_at?: string
+          created_by?: number | null
+          description?: string
+          event_id?: number | null
+          expense_claim_id?: number | null
+          id?: never
+          paid_with?: Database["public"]["Enums"]["cost_paid_with"] | null
+          receipt_path?: string | null
+          spent_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "costs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "costs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "costs_expense_claim_id_fkey"
+            columns: ["expense_claim_id"]
+            isOneToOne: true
+            referencedRelation: "expense_claims"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discord_actions: {
+        Row: {
+          ban_id: number | null
+          created_at: string
+          discord_id: string
+          done_at: string | null
+          failed_reason: string | null
+          id: number
+          kind: Database["public"]["Enums"]["discord_action_kind"]
+          reason: string
+          warn_id: number | null
+        }
+        Insert: {
+          ban_id?: number | null
+          created_at?: string
+          discord_id: string
+          done_at?: string | null
+          failed_reason?: string | null
+          id?: never
+          kind: Database["public"]["Enums"]["discord_action_kind"]
+          reason: string
+          warn_id?: number | null
+        }
+        Update: {
+          ban_id?: number | null
+          created_at?: string
+          discord_id?: string
+          done_at?: string | null
+          failed_reason?: string | null
+          id?: never
+          kind?: Database["public"]["Enums"]["discord_action_kind"]
+          reason?: string
+          warn_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discord_actions_ban_id_fkey"
+            columns: ["ban_id"]
+            isOneToOne: false
+            referencedRelation: "bans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discord_actions_warn_id_fkey"
+            columns: ["warn_id"]
+            isOneToOne: false
+            referencedRelation: "warns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discord_rank_roles: {
+        Row: {
+          discord_role_id: string
+          discord_role_name: string | null
+          rank: Database["public"]["Enums"]["member_rank"]
+        }
+        Insert: {
+          discord_role_id: string
+          discord_role_name?: string | null
+          rank: Database["public"]["Enums"]["member_rank"]
+        }
+        Update: {
+          discord_role_id?: string
+          discord_role_name?: string | null
+          rank?: Database["public"]["Enums"]["member_rank"]
+        }
+        Relationships: []
+      }
+      event_addresses: {
+        Row: {
+          address: string
+          event_id: number
+        }
+        Insert: {
+          address: string
+          event_id: number
+        }
+        Update: {
+          address?: string
+          event_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_addresses_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          age_note: string | null
+          bring_along: string | null
+          contribution: string | null
+          created_at: string
+          created_by: number | null
+          description: string | null
+          ends_at: string | null
+          has_waitlist: boolean
+          id: number
+          is_weekly: boolean
+          kind: Database["public"]["Enums"]["event_kind"]
+          name: string
+          photo_path: string | null
+          place: string | null
+          short_description: string | null
+          signup_limit: number | null
+          slug: string
+          starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
+        }
+        Insert: {
+          age_note?: string | null
+          bring_along?: string | null
+          contribution?: string | null
+          created_at?: string
+          created_by?: number | null
+          description?: string | null
+          ends_at?: string | null
+          has_waitlist?: boolean
+          id?: never
+          is_weekly?: boolean
+          kind: Database["public"]["Enums"]["event_kind"]
+          name: string
+          photo_path?: string | null
+          place?: string | null
+          short_description?: string | null
+          signup_limit?: number | null
+          slug: string
+          starts_at: string
+          status?: Database["public"]["Enums"]["event_status"]
+        }
+        Update: {
+          age_note?: string | null
+          bring_along?: string | null
+          contribution?: string | null
+          created_at?: string
+          created_by?: number | null
+          description?: string | null
+          ends_at?: string | null
+          has_waitlist?: boolean
+          id?: never
+          is_weekly?: boolean
+          kind?: Database["public"]["Enums"]["event_kind"]
+          name?: string
+          photo_path?: string | null
+          place?: string | null
+          short_description?: string | null
+          signup_limit?: number | null
+          slug?: string
+          starts_at?: string
+          status?: Database["public"]["Enums"]["event_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      expense_claims: {
+        Row: {
+          account_holder: string | null
+          amount_cents: number
+          decided_at: string | null
+          decided_by: number | null
+          description: string
+          event_id: number | null
+          iban: string | null
+          id: number
+          member_id: number
+          paid_at: string | null
+          paid_by: number | null
+          receipt_date: string
+          receipt_path: string
+          rejection_message: string | null
+          rejection_reason: string | null
+          status: Database["public"]["Enums"]["expense_claim_status"]
+          submitted_at: string
+        }
+        Insert: {
+          account_holder?: string | null
+          amount_cents: number
+          decided_at?: string | null
+          decided_by?: number | null
+          description: string
+          event_id?: number | null
+          iban?: string | null
+          id?: never
+          member_id?: number
+          paid_at?: string | null
+          paid_by?: number | null
+          receipt_date: string
+          receipt_path: string
+          rejection_message?: string | null
+          rejection_reason?: string | null
+          status?: Database["public"]["Enums"]["expense_claim_status"]
+          submitted_at?: string
+        }
+        Update: {
+          account_holder?: string | null
+          amount_cents?: number
+          decided_at?: string | null
+          decided_by?: number | null
+          description?: string
+          event_id?: number | null
+          iban?: string | null
+          id?: never
+          member_id?: number
+          paid_at?: string | null
+          paid_by?: number | null
+          receipt_date?: string
+          receipt_path?: string
+          rejection_message?: string | null
+          rejection_reason?: string | null
+          status?: Database["public"]["Enums"]["expense_claim_status"]
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expense_claims_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expense_claims_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expense_claims_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expense_claims_paid_by_fkey"
+            columns: ["paid_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      form_messages: {
+        Row: {
+          created_at: string
+          email: string
+          fields: Json
+          handled_at: string | null
+          id: number
+          message: string
+          name: string
+          page: string
+          subject: string
+          topic: Database["public"]["Enums"]["message_topic"]
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          fields?: Json
+          handled_at?: string | null
+          id?: never
+          message: string
+          name: string
+          page: string
+          subject: string
+          topic: Database["public"]["Enums"]["message_topic"]
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          fields?: Json
+          handled_at?: string | null
+          id?: never
+          message?: string
+          name?: string
+          page?: string
+          subject?: string
+          topic?: Database["public"]["Enums"]["message_topic"]
+        }
+        Relationships: []
+      }
+      incomes: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          created_by: number | null
+          description: string | null
+          event_id: number | null
+          id: number
+          kind: Database["public"]["Enums"]["income_kind"]
+          kofi_transaction_id: string | null
+          received_on: string
+          source: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          created_by?: number | null
+          description?: string | null
+          event_id?: number | null
+          id?: never
+          kind: Database["public"]["Enums"]["income_kind"]
+          kofi_transaction_id?: string | null
+          received_on: string
+          source: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          created_by?: number | null
+          description?: string | null
+          event_id?: number | null
+          id?: never
+          kind?: Database["public"]["Enums"]["income_kind"]
+          kofi_transaction_id?: string | null
+          received_on?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incomes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incomes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kofi_names: {
+        Row: {
+          linked_at: string
+          linked_by: number | null
+          member_id: number
+          name: string
+        }
+        Insert: {
+          linked_at?: string
+          linked_by?: number | null
+          member_id: number
+          name: string
+        }
+        Update: {
+          linked_at?: string
+          linked_by?: number | null
+          member_id?: number
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kofi_names_linked_by_fkey"
+            columns: ["linked_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kofi_names_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mail_attachments: {
+        Row: {
+          content_type: string
+          file_name: string
+          id: number
+          mail_message_id: number
+          size_bytes: number
+          storage_path: string
+        }
+        Insert: {
+          content_type: string
+          file_name: string
+          id?: never
+          mail_message_id: number
+          size_bytes: number
+          storage_path: string
+        }
+        Update: {
+          content_type?: string
+          file_name?: string
+          id?: never
+          mail_message_id?: number
+          size_bytes?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_attachments_mail_message_id_fkey"
+            columns: ["mail_message_id"]
+            isOneToOne: false
+            referencedRelation: "mail_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mail_messages: {
+        Row: {
+          archived_at: string | null
+          body: string
+          created_at: string
+          direction: Database["public"]["Enums"]["mail_direction"]
+          form_message_id: number | null
+          from_address: string
+          from_name: string | null
+          id: number
+          imap_uid: number | null
+          in_reply_to: string | null
+          message_id: string | null
+          read_at: string | null
+          reply_to_mail_id: number | null
+          send_error: string | null
+          sent_at: string | null
+          sent_by: number | null
+          sent_or_received_at: string
+          subject: string
+          to_address: string
+          topic: Database["public"]["Enums"]["message_topic"] | null
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          direction: Database["public"]["Enums"]["mail_direction"]
+          form_message_id?: number | null
+          from_address: string
+          from_name?: string | null
+          id?: never
+          imap_uid?: number | null
+          in_reply_to?: string | null
+          message_id?: string | null
+          read_at?: string | null
+          reply_to_mail_id?: number | null
+          send_error?: string | null
+          sent_at?: string | null
+          sent_by?: number | null
+          sent_or_received_at?: string
+          subject?: string
+          to_address: string
+          topic?: Database["public"]["Enums"]["message_topic"] | null
+        }
+        Update: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          direction?: Database["public"]["Enums"]["mail_direction"]
+          form_message_id?: number | null
+          from_address?: string
+          from_name?: string | null
+          id?: never
+          imap_uid?: number | null
+          in_reply_to?: string | null
+          message_id?: string | null
+          read_at?: string | null
+          reply_to_mail_id?: number | null
+          send_error?: string | null
+          sent_at?: string | null
+          sent_by?: number | null
+          sent_or_received_at?: string
+          subject?: string
+          to_address?: string
+          topic?: Database["public"]["Enums"]["message_topic"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_messages_form_message_id_fkey"
+            columns: ["form_message_id"]
+            isOneToOne: false
+            referencedRelation: "form_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mail_messages_reply_to_mail_id_fkey"
+            columns: ["reply_to_mail_id"]
+            isOneToOne: false
+            referencedRelation: "mail_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mail_messages_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media: {
+        Row: {
+          alt: string | null
+          created_at: string
+          event_id: number | null
+          file_name: string
+          id: number
+          path: string
+          uploaded_by: number | null
+        }
+        Insert: {
+          alt?: string | null
+          created_at?: string
+          event_id?: number | null
+          file_name: string
+          id?: never
+          path: string
+          uploaded_by?: number | null
+        }
+        Update: {
+          alt?: string | null
+          created_at?: string
+          event_id?: number | null
+          file_name?: string
+          id?: never
+          path?: string
+          uploaded_by?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_internal_roles: {
+        Row: {
+          granted_at: string
+          granted_by: number | null
+          internal_role: Database["public"]["Enums"]["internal_role"]
+          member_id: number
+        }
+        Insert: {
+          granted_at?: string
+          granted_by?: number | null
+          internal_role: Database["public"]["Enums"]["internal_role"]
+          member_id: number
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: number | null
+          internal_role?: Database["public"]["Enums"]["internal_role"]
+          member_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_internal_roles_granted_by_fkey"
+            columns: ["granted_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_internal_roles_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_links: {
+        Row: {
+          added_by: number | null
+          created_at: string
+          id: number
+          kind: Database["public"]["Enums"]["link_kind"]
+          member_id: number
+          note: string
+          other_member_id: number
+          ticket_id: number | null
+        }
+        Insert: {
+          added_by?: number | null
+          created_at?: string
+          id?: never
+          kind: Database["public"]["Enums"]["link_kind"]
+          member_id: number
+          note: string
+          other_member_id: number
+          ticket_id?: number | null
+        }
+        Update: {
+          added_by?: number | null
+          created_at?: string
+          id?: never
+          kind?: Database["public"]["Enums"]["link_kind"]
+          member_id?: number
+          note?: string
+          other_member_id?: number
+          ticket_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_links_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_links_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_links_other_member_id_fkey"
+            columns: ["other_member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_links_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_notes: {
+        Row: {
+          body: string
+          created_at: string
+          id: number
+          member_id: number
+          written_by: number | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: never
+          member_id: number
+          written_by?: number | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: never
+          member_id?: number
+          written_by?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_notes_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_notes_written_by_fkey"
+            columns: ["written_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      members: {
+        Row: {
+          auth_user_id: string | null
+          card_photo: Database["public"]["Enums"]["card_photo"]
+          card_photo_url: string | null
+          card_token: string
+          created_at: string
+          discord_avatar_url: string | null
+          discord_handle: string
+          discord_id: string
+          discord_name: string
+          display_name: string | null
+          favourite_anime: string | null
+          id: number
+          in_server: boolean
+          joined_at: string | null
+          last_seen_at: string | null
+          rank: Database["public"]["Enums"]["member_rank"]
+          rank_synced_at: string | null
+          show_on_thank_you_wall: boolean
+        }
+        Insert: {
+          auth_user_id?: string | null
+          card_photo?: Database["public"]["Enums"]["card_photo"]
+          card_photo_url?: string | null
+          card_token?: string
+          created_at?: string
+          discord_avatar_url?: string | null
+          discord_handle: string
+          discord_id: string
+          discord_name: string
+          display_name?: string | null
+          favourite_anime?: string | null
+          id?: never
+          in_server?: boolean
+          joined_at?: string | null
+          last_seen_at?: string | null
+          rank?: Database["public"]["Enums"]["member_rank"]
+          rank_synced_at?: string | null
+          show_on_thank_you_wall?: boolean
+        }
+        Update: {
+          auth_user_id?: string | null
+          card_photo?: Database["public"]["Enums"]["card_photo"]
+          card_photo_url?: string | null
+          card_token?: string
+          created_at?: string
+          discord_avatar_url?: string | null
+          discord_handle?: string
+          discord_id?: string
+          discord_name?: string
+          display_name?: string | null
+          favourite_anime?: string | null
+          id?: never
+          in_server?: boolean
+          joined_at?: string | null
+          last_seen_at?: string | null
+          rank?: Database["public"]["Enums"]["member_rank"]
+          rank_synced_at?: string | null
+          show_on_thank_you_wall?: boolean
+        }
+        Relationships: []
+      }
+      module_access: {
+        Row: {
+          access: Database["public"]["Enums"]["access"]
+          id: number
+          internal_role: Database["public"]["Enums"]["internal_role"] | null
+          module: Database["public"]["Enums"]["dashboard_module"]
+          rank: Database["public"]["Enums"]["member_rank"] | null
+        }
+        Insert: {
+          access: Database["public"]["Enums"]["access"]
+          id?: never
+          internal_role?: Database["public"]["Enums"]["internal_role"] | null
+          module: Database["public"]["Enums"]["dashboard_module"]
+          rank?: Database["public"]["Enums"]["member_rank"] | null
+        }
+        Update: {
+          access?: Database["public"]["Enums"]["access"]
+          id?: never
+          internal_role?: Database["public"]["Enums"]["internal_role"] | null
+          module?: Database["public"]["Enums"]["dashboard_module"]
+          rank?: Database["public"]["Enums"]["member_rank"] | null
+        }
+        Relationships: []
+      }
+      money_years: {
+        Row: {
+          start_balance_cents: number
+          updated_at: string
+          updated_by: number | null
+          year: number
+        }
+        Insert: {
+          start_balance_cents: number
+          updated_at?: string
+          updated_by?: number | null
+          year: number
+        }
+        Update: {
+          start_balance_cents?: number
+          updated_at?: string
+          updated_by?: number | null
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "money_years_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_preferences: {
+        Row: {
+          kind: Database["public"]["Enums"]["notification_kind"]
+          member_id: number
+          push: boolean
+        }
+        Insert: {
+          kind: Database["public"]["Enums"]["notification_kind"]
+          member_id?: number
+          push: boolean
+        }
+        Update: {
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          member_id?: number
+          push?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          href: string | null
+          id: number
+          kind: Database["public"]["Enums"]["notification_kind"]
+          member_id: number
+          read_at: string | null
+          title: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          href?: string | null
+          id?: never
+          kind: Database["public"]["Enums"]["notification_kind"]
+          member_id: number
+          read_at?: string | null
+          title: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          href?: string | null
+          id?: never
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          member_id?: number
+          read_at?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packing_list: {
+        Row: {
+          event_id: number
+          id: number
+          is_packed: boolean
+          is_taken_home: boolean
+          name: string
+          staff_id: number
+        }
+        Insert: {
+          event_id: number
+          id?: never
+          is_packed?: boolean
+          is_taken_home?: boolean
+          name: string
+          staff_id: number
+        }
+        Update: {
+          event_id?: number
+          id?: never
+          is_packed?: boolean
+          is_taken_home?: boolean
+          name?: string
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packing_list_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "packing_list_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      page_versions: {
+        Row: {
+          active_menu_url: string | null
+          blocks: Json
+          decided_at: string | null
+          decided_by: number | null
+          description: string | null
+          edited_at: string
+          edited_by: number | null
+          footer: Json | null
+          id: number
+          is_visible: boolean
+          message: string | null
+          navigation: Json | null
+          page_id: number
+          path: string
+          return_message: string | null
+          sent_at: string | null
+          sent_by: number | null
+          share_image_path: string | null
+          status: Database["public"]["Enums"]["page_version_status"]
+          title: string
+        }
+        Insert: {
+          active_menu_url?: string | null
+          blocks?: Json
+          decided_at?: string | null
+          decided_by?: number | null
+          description?: string | null
+          edited_at?: string
+          edited_by?: number | null
+          footer?: Json | null
+          id?: never
+          is_visible: boolean
+          message?: string | null
+          navigation?: Json | null
+          page_id: number
+          path: string
+          return_message?: string | null
+          sent_at?: string | null
+          sent_by?: number | null
+          share_image_path?: string | null
+          status?: Database["public"]["Enums"]["page_version_status"]
+          title: string
+        }
+        Update: {
+          active_menu_url?: string | null
+          blocks?: Json
+          decided_at?: string | null
+          decided_by?: number | null
+          description?: string | null
+          edited_at?: string
+          edited_by?: number | null
+          footer?: Json | null
+          id?: never
+          is_visible?: boolean
+          message?: string | null
+          navigation?: Json | null
+          page_id?: number
+          path?: string
+          return_message?: string | null
+          sent_at?: string | null
+          sent_by?: number | null
+          share_image_path?: string | null
+          status?: Database["public"]["Enums"]["page_version_status"]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_versions_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_versions_edited_by_fkey"
+            columns: ["edited_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_versions_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_versions_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pages: {
+        Row: {
+          active_menu_url: string | null
+          created_at: string
+          created_by: number | null
+          description: string | null
+          icon: string
+          id: number
+          is_visible: boolean
+          live_version_id: number | null
+          old_paths: string[]
+          path: string
+          share_image_path: string | null
+          title: string
+        }
+        Insert: {
+          active_menu_url?: string | null
+          created_at?: string
+          created_by?: number | null
+          description?: string | null
+          icon?: string
+          id?: never
+          is_visible?: boolean
+          live_version_id?: number | null
+          old_paths?: string[]
+          path: string
+          share_image_path?: string | null
+          title: string
+        }
+        Update: {
+          active_menu_url?: string | null
+          created_at?: string
+          created_by?: number | null
+          description?: string | null
+          icon?: string
+          id?: never
+          is_visible?: boolean
+          live_version_id?: number | null
+          old_paths?: string[]
+          path?: string
+          share_image_path?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pages_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pages_live_version_id_fkey"
+            columns: ["live_version_id"]
+            isOneToOne: false
+            referencedRelation: "page_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_partnerships: {
+        Row: {
+          amount_cents: number
+          income_id: number | null
+          live_until: string
+          post_id: number
+        }
+        Insert: {
+          amount_cents: number
+          income_id?: number | null
+          live_until: string
+          post_id: number
+        }
+        Update: {
+          amount_cents?: number
+          income_id?: number | null
+          live_until?: string
+          post_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_partnerships_income_id_fkey"
+            columns: ["income_id"]
+            isOneToOne: true
+            referencedRelation: "incomes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_partnerships_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      posts: {
+        Row: {
+          body: string
+          created_by: number | null
+          event_id: number | null
+          figures: Json
+          id: number
+          intro: string
+          is_with_partner: boolean
+          kind: Database["public"]["Enums"]["post_kind"]
+          partner_button: string | null
+          partner_line: string | null
+          partner_logo_path: string | null
+          partner_name: string | null
+          partner_url: string | null
+          photo_path: string | null
+          photo_paths: string[]
+          published_at: string | null
+          published_by: number | null
+          show_figures: boolean
+          show_photos: boolean
+          show_thanks: boolean
+          slug: string | null
+          status: Database["public"]["Enums"]["post_status"]
+          thanks_names: string[]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string
+          created_by?: number | null
+          event_id?: number | null
+          figures?: Json
+          id?: never
+          intro?: string
+          is_with_partner?: boolean
+          kind: Database["public"]["Enums"]["post_kind"]
+          partner_button?: string | null
+          partner_line?: string | null
+          partner_logo_path?: string | null
+          partner_name?: string | null
+          partner_url?: string | null
+          photo_path?: string | null
+          photo_paths?: string[]
+          published_at?: string | null
+          published_by?: number | null
+          show_figures?: boolean
+          show_photos?: boolean
+          show_thanks?: boolean
+          slug?: string | null
+          status?: Database["public"]["Enums"]["post_status"]
+          thanks_names?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_by?: number | null
+          event_id?: number | null
+          figures?: Json
+          id?: never
+          intro?: string
+          is_with_partner?: boolean
+          kind?: Database["public"]["Enums"]["post_kind"]
+          partner_button?: string | null
+          partner_line?: string | null
+          partner_logo_path?: string | null
+          partner_name?: string | null
+          partner_url?: string | null
+          photo_path?: string | null
+          photo_paths?: string[]
+          published_at?: string | null
+          published_by?: number | null
+          show_figures?: boolean
+          show_photos?: boolean
+          show_thanks?: boolean
+          slug?: string | null
+          status?: Database["public"]["Enums"]["post_status"]
+          thanks_names?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_published_by_fkey"
+            columns: ["published_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      programme_items: {
+        Row: {
+          duration_minutes: number | null
+          event_id: number
+          host_member_id: number | null
+          id: number
+          note: string | null
+          starts_at: string
+          title: string
+        }
+        Insert: {
+          duration_minutes?: number | null
+          event_id: number
+          host_member_id?: number | null
+          id?: never
+          note?: string | null
+          starts_at: string
+          title: string
+        }
+        Update: {
+          duration_minutes?: number | null
+          event_id?: number
+          host_member_id?: number | null
+          id?: never
+          note?: string | null
+          starts_at?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "programme_items_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "programme_items_host_member_id_fkey"
+            columns: ["host_member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth_secret: string
+          created_at: string
+          endpoint: string
+          id: number
+          member_id: number
+          p256dh_key: string
+        }
+        Insert: {
+          auth_secret: string
+          created_at?: string
+          endpoint: string
+          id?: never
+          member_id?: number
+          p256dh_key: string
+        }
+        Update: {
+          auth_secret?: string
+          created_at?: string
+          endpoint?: string
+          id?: never
+          member_id?: number
+          p256dh_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roster_entries: {
+        Row: {
+          assigned_by: number | null
+          block_id: number
+          created_at: string
+          staff_id: number
+        }
+        Insert: {
+          assigned_by?: number | null
+          block_id: number
+          created_at?: string
+          staff_id: number
+        }
+        Update: {
+          assigned_by?: number | null
+          block_id?: number
+          created_at?: string
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roster_entries_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roster_entries_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roster_entries_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roster_withdrawals: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: number | null
+          ends_at: string
+          id: number
+          reason: string | null
+          staff_id: number
+          starts_at: string
+          status: Database["public"]["Enums"]["withdrawal_status"]
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: number | null
+          ends_at: string
+          id?: never
+          reason?: string | null
+          staff_id: number
+          starts_at: string
+          status?: Database["public"]["Enums"]["withdrawal_status"]
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: number | null
+          ends_at?: string
+          id?: never
+          reason?: string | null
+          staff_id?: number
+          starts_at?: string
+          status?: Database["public"]["Enums"]["withdrawal_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roster_withdrawals_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roster_withdrawals_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scans: {
+        Row: {
+          day_id: number
+          event_id: number
+          id: number
+          is_first_visit: boolean
+          member_id: number
+          scanned_at: string
+          scanned_by: number | null
+        }
+        Insert: {
+          day_id: number
+          event_id: number
+          id?: never
+          is_first_visit: boolean
+          member_id: number
+          scanned_at?: string
+          scanned_by?: number | null
+        }
+        Update: {
+          day_id?: number
+          event_id?: number
+          id?: never
+          is_first_visit?: boolean
+          member_id?: number
+          scanned_at?: string
+          scanned_by?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scans_day_id_fkey"
+            columns: ["day_id"]
+            isOneToOne: false
+            referencedRelation: "convention_days"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scans_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scans_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scans_scanned_by_fkey"
+            columns: ["scanned_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      signups: {
+        Row: {
+          created_at: string
+          event_id: number
+          id: number
+          member_id: number
+          offer_expires_at: string | null
+          status: Database["public"]["Enums"]["signup_status"]
+        }
+        Insert: {
+          created_at?: string
+          event_id: number
+          id?: never
+          member_id: number
+          offer_expires_at?: string | null
+          status: Database["public"]["Enums"]["signup_status"]
+        }
+        Update: {
+          created_at?: string
+          event_id?: number
+          id?: never
+          member_id?: number
+          offer_expires_at?: string | null
+          status?: Database["public"]["Enums"]["signup_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signups_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signups_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff: {
+        Row: {
+          added_by: number | null
+          created_at: string
+          event_id: number
+          id: number
+          member_id: number | null
+          name: string | null
+        }
+        Insert: {
+          added_by?: number | null
+          created_at?: string
+          event_id: number
+          id?: never
+          member_id?: number | null
+          name?: string | null
+        }
+        Update: {
+          added_by?: number | null
+          created_at?: string
+          event_id?: number
+          id?: never
+          member_id?: number | null
+          name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_days: {
+        Row: {
+          can_come: boolean
+          day_id: number
+          staff_id: number
+        }
+        Insert: {
+          can_come: boolean
+          day_id: number
+          staff_id: number
+        }
+        Update: {
+          can_come?: boolean
+          day_id?: number
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_days_day_id_fkey"
+            columns: ["day_id"]
+            isOneToOne: false
+            referencedRelation: "convention_days"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_days_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_answers: {
+        Row: {
+          choices: number[] | null
+          question_id: number
+          rating: number | null
+          response_id: string
+          text_answer: string | null
+        }
+        Insert: {
+          choices?: number[] | null
+          question_id: number
+          rating?: number | null
+          response_id: string
+          text_answer?: string | null
+        }
+        Update: {
+          choices?: number[] | null
+          question_id?: number
+          rating?: number | null
+          response_id?: string
+          text_answer?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "survey_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_answers_response_id_fkey"
+            columns: ["response_id"]
+            isOneToOne: false
+            referencedRelation: "survey_responses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_participants: {
+        Row: {
+          member_id: number
+          survey_id: number
+        }
+        Insert: {
+          member_id: number
+          survey_id: number
+        }
+        Update: {
+          member_id?: number
+          survey_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_participants_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_participants_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_questions: {
+        Row: {
+          id: number
+          is_required: boolean
+          kind: Database["public"]["Enums"]["survey_question_kind"]
+          options: string[]
+          position: number
+          survey_id: number
+          title: string
+        }
+        Insert: {
+          id?: never
+          is_required?: boolean
+          kind: Database["public"]["Enums"]["survey_question_kind"]
+          options?: string[]
+          position?: number
+          survey_id: number
+          title: string
+        }
+        Update: {
+          id?: never
+          is_required?: boolean
+          kind?: Database["public"]["Enums"]["survey_question_kind"]
+          options?: string[]
+          position?: number
+          survey_id?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_questions_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_responses: {
+        Row: {
+          discord_handle: string | null
+          id: string
+          member_id: number | null
+          mode: Database["public"]["Enums"]["survey_fill_mode"]
+          survey_id: number
+        }
+        Insert: {
+          discord_handle?: string | null
+          id?: string
+          member_id?: number | null
+          mode: Database["public"]["Enums"]["survey_fill_mode"]
+          survey_id: number
+        }
+        Update: {
+          discord_handle?: string | null
+          id?: string
+          member_id?: number | null
+          mode?: Database["public"]["Enums"]["survey_fill_mode"]
+          survey_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_responses_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_responses_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      surveys: {
+        Row: {
+          closes_on: string
+          created_at: string
+          created_by: number | null
+          event_id: number | null
+          fill_modes: Database["public"]["Enums"]["survey_fill_mode"][]
+          id: number
+          response_count: number
+          sent_at: string | null
+          sent_by: number | null
+          status: Database["public"]["Enums"]["survey_status"]
+          title: string
+        }
+        Insert: {
+          closes_on?: string
+          created_at?: string
+          created_by?: number | null
+          event_id?: number | null
+          fill_modes?: Database["public"]["Enums"]["survey_fill_mode"][]
+          id?: never
+          response_count?: number
+          sent_at?: string | null
+          sent_by?: number | null
+          status?: Database["public"]["Enums"]["survey_status"]
+          title: string
+        }
+        Update: {
+          closes_on?: string
+          created_at?: string
+          created_by?: number | null
+          event_id?: number | null
+          fill_modes?: Database["public"]["Enums"]["survey_fill_mode"][]
+          id?: never
+          response_count?: number
+          sent_at?: string | null
+          sent_by?: number | null
+          status?: Database["public"]["Enums"]["survey_status"]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "surveys_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "surveys_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "surveys_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_participants: {
+        Row: {
+          avatar_url: string | null
+          discord_id: string
+          message_count: number
+          name: string
+          ticket_id: number
+        }
+        Insert: {
+          avatar_url?: string | null
+          discord_id: string
+          message_count?: number
+          name: string
+          ticket_id: number
+        }
+        Update: {
+          avatar_url?: string | null
+          discord_id?: string
+          message_count?: number
+          name?: string
+          ticket_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_participants_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tickets: {
+        Row: {
+          closed_at: string
+          closed_by_discord_id: string | null
+          closed_by_name: string | null
+          created_at: string
+          id: number
+          log_message_url: string | null
+          message_count: number | null
+          messages: Json
+          number: string
+          opened_at: string | null
+          opened_by_discord_id: string | null
+          opened_by_name: string | null
+          subject: string
+          transcript_url: string | null
+        }
+        Insert: {
+          closed_at: string
+          closed_by_discord_id?: string | null
+          closed_by_name?: string | null
+          created_at?: string
+          id?: never
+          log_message_url?: string | null
+          message_count?: number | null
+          messages?: Json
+          number: string
+          opened_at?: string | null
+          opened_by_discord_id?: string | null
+          opened_by_name?: string | null
+          subject: string
+          transcript_url?: string | null
+        }
+        Update: {
+          closed_at?: string
+          closed_by_discord_id?: string | null
+          closed_by_name?: string | null
+          created_at?: string
+          id?: never
+          log_message_url?: string | null
+          message_count?: number | null
+          messages?: Json
+          number?: string
+          opened_at?: string | null
+          opened_by_discord_id?: string | null
+          opened_by_name?: string | null
+          subject?: string
+          transcript_url?: string | null
+        }
+        Relationships: []
+      }
+      warns: {
+        Row: {
+          colour: Database["public"]["Enums"]["warn_colour"]
+          counts_until: string
+          created_at: string
+          discord_link: string | null
+          given_by: number | null
+          id: number
+          is_combined: boolean
+          member_id: number
+          merged_into: number | null
+          reason: string
+          revoke_reason: string | null
+          revoked_at: string | null
+          revoked_by: number | null
+          ticket_id: number | null
+        }
+        Insert: {
+          colour: Database["public"]["Enums"]["warn_colour"]
+          counts_until: string
+          created_at?: string
+          discord_link?: string | null
+          given_by?: number | null
+          id?: never
+          is_combined?: boolean
+          member_id: number
+          merged_into?: number | null
+          reason: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: number | null
+          ticket_id?: number | null
+        }
+        Update: {
+          colour?: Database["public"]["Enums"]["warn_colour"]
+          counts_until?: string
+          created_at?: string
+          discord_link?: string | null
+          given_by?: number | null
+          id?: never
+          is_combined?: boolean
+          member_id?: number
+          merged_into?: number | null
+          reason?: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: number | null
+          ticket_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warns_given_by_fkey"
+            columns: ["given_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warns_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warns_merged_into_fkey"
+            columns: ["merged_into"]
+            isOneToOne: false
+            referencedRelation: "warns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warns_revoked_by_fkey"
+            columns: ["revoked_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warns_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      approve_expense_claim: {
+        Args: { target_claim: number }
+        Returns: undefined
+      }
+      approve_page_version: {
+        Args: { seen_at?: string; target_version: number }
+        Returns: undefined
+      }
+      assign_to_block: {
+        Args: { target_block: number; target_staff: number }
+        Returns: undefined
+      }
+      ban_member: {
+        Args: {
+          also_in_discord?: boolean
+          reason: string
+          target_member: number
+          target_ticket?: number
+        }
+        Returns: number
+      }
+      cancel_signup: { Args: { target_event: number }; Returns: string }
+      choose_blocks: {
+        Args: { can_come: boolean; chosen_blocks: number[]; target_day: number }
+        Returns: undefined
+      }
+      close_survey: { Args: { target_survey: number }; Returns: undefined }
+      con_staff: {
+        Args: { target_event: number }
+        Returns: {
+          avatar_url: string
+          handle: string
+          member_id: number
+          name: string
+          rank: Database["public"]["Enums"]["member_rank"]
+          staff_id: number
+        }[]
+      }
+      content_people: {
+        Args: { member_ids: number[] }
+        Returns: {
+          avatar_url: string
+          is_editor: boolean
+          member_id: number
+          name: string
+        }[]
+      }
+      count_staff: { Args: never; Returns: number }
+      create_con_survey: { Args: { target_event: number }; Returns: number }
+      decide_withdrawal: {
+        Args: { remove: boolean; target_withdrawal: number }
+        Returns: undefined
+      }
+      delete_event: {
+        Args: { message?: string; target_event: number }
+        Returns: number
+      }
+      delete_my_account: { Args: never; Returns: undefined }
+      delete_my_survey_response: {
+        Args: { target_survey: number }
+        Returns: undefined
+      }
+      event_claims: {
+        Args: { target_event: number }
+        Returns: {
+          amount_cents: number
+          claim_id: number
+          description: string
+          member_id: number
+          name: string
+          receipt_date: string
+          status: Database["public"]["Enums"]["expense_claim_status"]
+        }[]
+      }
+      event_hosts: {
+        Args: never
+        Returns: {
+          event_id: number
+          name: string
+          photo_url: string
+          rank: Database["public"]["Enums"]["member_rank"]
+        }[]
+      }
+      event_people: {
+        Args: { target_event: number }
+        Returns: {
+          avatar_url: string
+          member_id: number
+          name: string
+          rank: Database["public"]["Enums"]["member_rank"]
+        }[]
+      }
+      generate_blocks: { Args: { target_day: number }; Returns: number }
+      give_warn: {
+        Args: {
+          discord_link?: string
+          reason: string
+          target_member: number
+          target_ticket?: number
+          warn_colour: Database["public"]["Enums"]["warn_colour"]
+        }
+        Returns: {
+          became_red: boolean
+          suggests_ban: boolean
+          warn_id: number
+        }[]
+      }
+      mark_expense_claims_paid: {
+        Args: { target_claims: number[] }
+        Returns: number
+      }
+      money_people: {
+        Args: { member_ids: number[] }
+        Returns: {
+          avatar_url: string
+          handle: string
+          member_id: number
+          name: string
+          tier: Database["public"]["Enums"]["supporter_tier"]
+        }[]
+      }
+      my_access: {
+        Args: never
+        Returns: {
+          access: Database["public"]["Enums"]["access"]
+          module: Database["public"]["Enums"]["dashboard_module"]
+        }[]
+      }
+      my_ban: {
+        Args: never
+        Returns: {
+          created_at: string
+          reason: string
+        }[]
+      }
+      my_card_token: { Args: never; Returns: string }
+      my_role_access: {
+        Args: never
+        Returns: {
+          access: Database["public"]["Enums"]["access"]
+          granted_at: string
+          internal_role: Database["public"]["Enums"]["internal_role"]
+          module: Database["public"]["Enums"]["dashboard_module"]
+        }[]
+      }
+      my_supporter_tier: {
+        Args: never
+        Returns: Database["public"]["Enums"]["supporter_tier"]
+      }
+      my_warns: {
+        Args: never
+        Returns: {
+          colour: Database["public"]["Enums"]["warn_colour"]
+          counts_until: string
+          created_at: string
+          id: number
+          is_combined: boolean
+          merged_into: number
+          reason: string
+        }[]
+      }
+      post_authors: {
+        Args: never
+        Returns: {
+          name: string
+          post_id: number
+        }[]
+      }
+      publish_post: {
+        Args: { new_slug: string; target_post: number }
+        Returns: undefined
+      }
+      reject_expense_claim: {
+        Args: { message?: string; reason: string; target_claim: number }
+        Returns: undefined
+      }
+      reply_to_message: {
+        Args: { body?: string; form_message_id?: number; mail_id?: number }
+        Returns: number
+      }
+      request_withdrawal: {
+        Args: { chosen_blocks: number[]; reason?: string }
+        Returns: number
+      }
+      return_page_version: {
+        Args: { message: string; target_version: number }
+        Returns: undefined
+      }
+      revoke_warn: {
+        Args: { reason: string; target_warn: number }
+        Returns: undefined
+      }
+      roster_phase: { Args: { target_event: number }; Returns: string }
+      save_member_file: { Args: { entries: Json }; Returns: number }
+      save_module_access: { Args: { changes: Json }; Returns: undefined }
+      scan_member_card: {
+        Args: { card: string; target_event: number }
+        Returns: {
+          banned_since: string
+          favourite_anime: string
+          handle: string
+          is_banned: boolean
+          is_counted: boolean
+          name: string
+          photo_url: string
+          rank: Database["public"]["Enums"]["member_rank"]
+          scanned_today: number
+          visits: number
+        }[]
+      }
+      scans_per_hour: {
+        Args: { target_event: number }
+        Returns: {
+          day: string
+          hour: number
+          scans: number
+        }[]
+      }
+      search_hosts: {
+        Args: { search: string }
+        Returns: {
+          avatar_url: string
+          member_id: number
+          name: string
+        }[]
+      }
+      search_money_members: {
+        Args: { search: string }
+        Returns: {
+          avatar_url: string
+          handle: string
+          member_id: number
+          name: string
+          rank: Database["public"]["Enums"]["member_rank"]
+        }[]
+      }
+      send_page_for_approval: {
+        Args: { message?: string; target_version: number }
+        Returns: undefined
+      }
+      send_survey: {
+        Args: {
+          audience: Database["public"]["Enums"]["survey_audience"]
+          target_survey: number
+        }
+        Returns: undefined
+      }
+      sign_up: {
+        Args: { target_event: number }
+        Returns: Database["public"]["Enums"]["signup_status"]
+      }
+      stand_visits: {
+        Args: { event_ids: number[] }
+        Returns: {
+          event_id: number
+          visits: number
+        }[]
+      }
+      submit_form_message: {
+        Args: {
+          email: string
+          fields?: Json
+          message: string
+          name: string
+          page: string
+          subject: string
+          topic: Database["public"]["Enums"]["message_topic"]
+          website?: string
+        }
+        Returns: undefined
+      }
+      submit_survey_response: {
+        Args: {
+          answers: Json
+          discord_name?: string
+          fill_mode: Database["public"]["Enums"]["survey_fill_mode"]
+          target_survey: number
+        }
+        Returns: undefined
+      }
+      survey_results: { Args: { target_survey: number }; Returns: Json }
+      take_offered_spot: {
+        Args: { target_event: number }
+        Returns: Database["public"]["Enums"]["signup_status"]
+      }
+      team_members: {
+        Args: never
+        Returns: {
+          favourite_anime: string
+          handle: string
+          name: string
+          photo_url: string
+          rank: Database["public"]["Enums"]["member_rank"]
+          site_roles: Database["public"]["Enums"]["internal_role"][]
+          visits: number
+        }[]
+      }
+      thank_you_wall: {
+        Args: never
+        Returns: {
+          name: string
+          tier: Database["public"]["Enums"]["supporter_tier"]
+        }[]
+      }
+      treasurer_name: { Args: never; Returns: string }
+      web_developer_name: { Args: never; Returns: string }
+      who_goes: {
+        Args: { target_slugs: string[] }
+        Returns: {
+          face_names: string[]
+          face_photos: string[]
+          going: number
+          places_left: number
+          slug: string
+          starts_at: string
+        }[]
+      }
+      year_overview: {
+        Args: { target_year: number }
+        Returns: {
+          claims_to_pay_cents: number
+          end_balance_cents: number
+          paid_cents: number
+          received_cents: number
+          start_balance_cents: number
+        }[]
+      }
+    }
+    Enums: {
+      access: "none" | "read" | "edit"
+      card_photo: "discord" | "amelia"
+      cost_category:
+        | "print"
+        | "material"
+        | "stand_rent"
+        | "travel"
+        | "transport"
+        | "prizes"
+        | "hosting"
+      cost_paid_with: "dac_account" | "cash"
+      dashboard_module:
+        | "start"
+        | "events"
+        | "members"
+        | "money"
+        | "content"
+        | "messages"
+        | "manage"
+        | "me"
+      discord_action_kind: "dm" | "ban"
+      event_kind: "online" | "meetup" | "con"
+      event_status: "concept" | "published"
+      expense_claim_status: "open" | "approved" | "rejected" | "paid"
+      income_kind: "kofi" | "sale" | "sponsor" | "contribution" | "other"
+      internal_role: "editor" | "treasurer" | "web_developer"
+      link_kind: "fight" | "drove_away" | "same_person" | "other"
+      mail_direction: "in" | "out"
+      member_rank:
+        | "member"
+        | "stand_staff"
+        | "event_manager"
+        | "trial_yakuza"
+        | "yakuza"
+        | "head_yakuza"
+        | "oyabun"
+      message_topic: "contact" | "cons" | "partners" | "pers" | "help_mee"
+      notification_kind:
+        | "events"
+        | "reminders"
+        | "waitlist"
+        | "surveys"
+        | "moderation"
+        | "expense_claims"
+        | "internal_roles"
+        | "content"
+      page_version_status:
+        | "draft"
+        | "waiting"
+        | "returned"
+        | "live"
+        | "replaced"
+      post_kind: "news" | "thank_you"
+      post_status: "draft" | "published" | "ended"
+      signup_status: "signed_up" | "offered" | "waitlist"
+      supporter_tier: "shatei" | "kaikei" | "kyoudai"
+      survey_audience:
+        | "everyone"
+        | "meetup_visitors"
+        | "staff"
+        | "scanned"
+        | "con_staff"
+      survey_fill_mode: "anonymous" | "discord_name" | "account"
+      survey_question_kind: "single" | "multiple" | "rating" | "open"
+      survey_status: "draft" | "open" | "closed"
+      warn_colour: "yellow" | "red"
+      withdrawal_status: "open" | "kept" | "removed"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      access: ["none", "read", "edit"],
+      card_photo: ["discord", "amelia"],
+      cost_category: [
+        "print",
+        "material",
+        "stand_rent",
+        "travel",
+        "transport",
+        "prizes",
+        "hosting",
+      ],
+      cost_paid_with: ["dac_account", "cash"],
+      dashboard_module: [
+        "start",
+        "events",
+        "members",
+        "money",
+        "content",
+        "messages",
+        "manage",
+        "me",
+      ],
+      discord_action_kind: ["dm", "ban"],
+      event_kind: ["online", "meetup", "con"],
+      event_status: ["concept", "published"],
+      expense_claim_status: ["open", "approved", "rejected", "paid"],
+      income_kind: ["kofi", "sale", "sponsor", "contribution", "other"],
+      internal_role: ["editor", "treasurer", "web_developer"],
+      link_kind: ["fight", "drove_away", "same_person", "other"],
+      mail_direction: ["in", "out"],
+      member_rank: [
+        "member",
+        "stand_staff",
+        "event_manager",
+        "trial_yakuza",
+        "yakuza",
+        "head_yakuza",
+        "oyabun",
+      ],
+      message_topic: ["contact", "cons", "partners", "pers", "help_mee"],
+      notification_kind: [
+        "events",
+        "reminders",
+        "waitlist",
+        "surveys",
+        "moderation",
+        "expense_claims",
+        "internal_roles",
+        "content",
+      ],
+      page_version_status: ["draft", "waiting", "returned", "live", "replaced"],
+      post_kind: ["news", "thank_you"],
+      post_status: ["draft", "published", "ended"],
+      signup_status: ["signed_up", "offered", "waitlist"],
+      supporter_tier: ["shatei", "kaikei", "kyoudai"],
+      survey_audience: [
+        "everyone",
+        "meetup_visitors",
+        "staff",
+        "scanned",
+        "con_staff",
+      ],
+      survey_fill_mode: ["anonymous", "discord_name", "account"],
+      survey_question_kind: ["single", "multiple", "rating", "open"],
+      survey_status: ["draft", "open", "closed"],
+      warn_colour: ["yellow", "red"],
+      withdrawal_status: ["open", "kept", "removed"],
+    },
+  },
+} as const
+

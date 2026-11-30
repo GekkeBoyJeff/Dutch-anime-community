@@ -1,0 +1,20 @@
+.event-grid {
+	.event-grid-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.event-grid-empty {
+		padding-block: spacing(2xl);
+		color: $color-secondary;
+	}
+
+	.event-grid-item {
+		&:nth-child(n + 3) {
+			@include bp(tablet) {
+				@include bp(desktop, true) {
+					display: none;
+				}
+			}
+		}
+	}
+}

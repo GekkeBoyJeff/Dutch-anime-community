@@ -1,0 +1,178 @@
+.berichten-inbox {
+	display: flex;
+	flex-direction: column;
+	gap: $group-gap;
+
+	@include bp(desktop, max) {
+		&.has-open .berichten-filters,
+		&.has-open .berichten-inbox-list,
+		&:not(.has-open) .berichten-inbox-open {
+			display: none;
+		}
+
+		&:not(.has-open) .message-list-row.is-selected {
+			background: none;
+		}
+	}
+
+	.berichten-filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
+
+		.berichten-search {
+			inline-size: 100%;
+
+			@include bp(tablet) {
+				inline-size: auto;
+				min-inline-size: panel-width(menu);
+			}
+		}
+	}
+
+	.berichten-inbox-open {
+		.berichten-back {
+			margin-block-end: spacing(l);
+
+			@include bp(desktop) {
+				display: none;
+			}
+		}
+
+		.berichten-card {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(l);
+
+			@include bp(desktop) {
+				padding: $card-padding;
+				border-radius: $card-radius;
+				box-shadow: inset 0 0 0 $line $border;
+			}
+
+			h2,
+			p {
+				margin: 0;
+			}
+
+			.berichten-open-head {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: spacing(m);
+
+				.berichten-meta {
+					display: flex;
+					flex-wrap: wrap;
+					align-items: center;
+					gap: spacing(s);
+					color: $color-secondary;
+				}
+			}
+
+			.berichten-fields {
+				.fact-list-label {
+					font-weight: $weight-regular;
+					color: $color-secondary;
+				}
+
+				.fact-list-value {
+					font-weight: $weight-medium;
+					color: $color;
+					text-align: end;
+					overflow-wrap: anywhere;
+				}
+			}
+
+			.berichten-quote {
+				padding: spacing(l);
+				border-radius: $rounded-m;
+				background: $hover;
+			}
+
+			.berichten-text {
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+
+			.berichten-files {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+
+				.berichten-file {
+					display: flex;
+					flex-wrap: wrap;
+					align-items: center;
+					gap: spacing(s);
+					padding: spacing(m) spacing(l);
+					border-radius: $rounded-m;
+					box-shadow: inset 0 0 0 $line $border;
+
+					& + .berichten-file {
+						margin-block-start: spacing(s);
+					}
+
+					.berichten-file-name {
+						padding: 0;
+						border: 0;
+						background: none;
+						color: $color;
+						font-weight: $weight-medium;
+						text-align: start;
+						cursor: pointer;
+						overflow-wrap: anywhere;
+
+						@include interactive {
+							text-decoration: underline;
+						}
+					}
+
+					.berichten-file-size {
+						color: $color-secondary;
+						white-space: nowrap;
+					}
+
+					.berichten-file-action {
+						margin-inline-start: auto;
+						white-space: nowrap;
+					}
+				}
+			}
+
+			.berichten-answer,
+			.berichten-reply {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+				padding: spacing(l);
+				border-radius: $rounded-m;
+				box-shadow: inset 0 0 0 $line $border;
+			}
+
+			.berichten-reply {
+				box-shadow: inset 0 0 0 $line-strong $color;
+			}
+
+			.berichten-answer-head {
+				display: flex;
+				align-items: center;
+				gap: spacing(s);
+				color: $color-secondary;
+			}
+
+			.berichten-actions {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(m);
+
+				@include bp(tablet, true) {
+					display: none;
+				}
+			}
+		}
+	}
+}

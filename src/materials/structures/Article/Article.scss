@@ -1,0 +1,110 @@
+.article {
+	.breadcrumb {
+		margin-block-end: spacing(xl);
+	}
+
+	.article-photo {
+		margin-block-end: $section-head-gap;
+	}
+
+	.article-main {
+		display: flex;
+		flex-direction: column;
+		gap: $group-gap;
+
+		.article-head {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: spacing(l);
+			padding-block-end: $group-gap;
+			border-block-end: $line solid $border-strong;
+
+			.article-paid {
+				background-color: $status-warning;
+				color: $status-warning-text;
+			}
+
+			.article-intro {
+				max-inline-size: $measure;
+				color: $color-secondary;
+			}
+		}
+
+		.article-figures {
+			.article-figure {
+				display: flex;
+				align-items: baseline;
+				gap: spacing(s);
+				padding: spacing(l);
+				border-radius: $card-radius;
+				background-color: $card;
+				box-shadow: inset 0 0 0 $line $border;
+
+				@include bp(tablet) {
+					flex-direction: column;
+					align-items: flex-start;
+					gap: spacing(xs);
+				}
+
+				.article-figure-label {
+					color: $color-secondary;
+				}
+			}
+		}
+
+		.article-thanks {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(m);
+
+			.article-thanks-list {
+				display: flex;
+				flex-wrap: wrap;
+				gap: spacing(s);
+				padding: 0;
+				list-style: none;
+			}
+
+			.article-thanks-note {
+				color: $color-tertiary;
+			}
+		}
+
+		.article-author {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding-block-start: $group-gap;
+			border-block-start: $line solid $border-strong;
+
+			.article-author-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+
+				.article-author-role {
+					color: $color-tertiary;
+				}
+			}
+		}
+	}
+
+	.article-side {
+		display: flex;
+		flex-direction: column;
+		gap: $group-gap;
+		margin-block-start: $group-gap;
+		padding-block-start: $group-gap;
+		border-block-start: $line solid $border-strong;
+
+		@include bp(desktop) {
+			position: sticky;
+			inset-block-start: spacing(2xl);
+			align-self: start;
+			margin-block-start: 0;
+			padding-block-start: 0;
+			border-block-start: 0;
+		}
+	}
+}

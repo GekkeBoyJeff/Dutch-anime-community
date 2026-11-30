@@ -1,0 +1,46 @@
+name: Deploy to DirectAdmin
+
+# Builds the static site and copies it to the web host. Started by hand (Actions › Run workflow).
+on:
+  workflow_dispatch:
+
+# One deploy at a time; a second one waits instead of cutting off a running copy.
+concurrency:
+  group: deploy-directadmin
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Build the static site into out/
+        env:
+          # Only the public URL and publishable key: the browser uses them, so they are not secret in
+          # the build either. The secret key never goes into a build.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # The public half of the push key pair: the browser needs it to sign up for notifications (subscribeToPush).
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+        run: npm run build
+      - name: Copy out/ to DirectAdmin with rsync over SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          # The web root, relative to the SSH home. Explicit, because the account also has a test.<domain> root.
+          REMOTE_DIR: ${{ secrets.REMOTE_DIR }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          # --delete makes the host an exact copy of out/, so removed pages do not linger.
+          # The trailing slash on ./out/ copies what is inside the folder, not the folder itself.
+          rsync -az --delete \
+            -e "ssh -p 22 -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20" \
+            ./out/ "$SSH_USER@$SSH_HOST:$REMOTE_DIR"

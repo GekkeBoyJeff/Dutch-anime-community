@@ -1,0 +1,35 @@
+.date-tile {
+	display: inline-flex;
+	flex: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: spacing(xs);
+	min-inline-size: spacing(3xl);
+	padding: spacing(s) spacing(m);
+	border-radius: $rounded-s;
+	background-color: $card;
+	box-shadow: inset 0 0 0 $line $border;
+	color: $color;
+	text-align: center;
+
+	.date-tile-weekday {
+		color: $color-tertiary;
+		@include type(caption);
+		line-height: 1;
+		text-transform: lowercase;
+	}
+
+	.date-tile-day {
+		@include type-size(title-4);
+		font-weight: $weight-regular;
+		line-height: 1;
+	}
+
+	.date-tile-month {
+		color: $color-tertiary;
+		@include type(caption);
+		line-height: 1;
+		text-transform: uppercase;
+	}
+}

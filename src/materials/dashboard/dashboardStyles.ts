@@ -1,0 +1,30 @@
+// The stylesheet of every component in src/materials/dashboard, in the order the browser reads them. The dashboard's
+// layout imports it once (and Storybook's preview does), after the global styles (design-system/globalStyles.ts), which
+// hold the design system and the components the dashboard shares with the site.
+
+// The order: a component after the components it uses, so its own rules win over theirs. A new dashboard component
+// adds its stylesheet here, after what it uses.
+import '@/materials/dashboard/Amount/Amount.scss';
+import '@/materials/dashboard/AnswerBars/AnswerBars.scss';
+import '@/materials/dashboard/Category/Category.scss';
+import '@/materials/dashboard/CopyLink/CopyLink.scss';
+import '@/materials/dashboard/Hint/Hint.scss';
+import '@/materials/dashboard/CostDrawer/CostDrawer.scss';
+import '@/materials/dashboard/DashboardHeader/DashboardHeader.scss';
+import '@/materials/dashboard/DashboardMenu/DashboardMenu.scss';
+import '@/materials/dashboard/EmptyState/EmptyState.scss';
+import '@/materials/dashboard/DashboardSearch/DashboardSearch.scss';
+import '@/materials/dashboard/EventList/EventList.scss';
+import '@/materials/dashboard/InlineError/InlineError.scss';
+import '@/materials/dashboard/MessageList/MessageList.scss';
+import '@/materials/dashboard/MoneyList/MoneyList.scss';
+import '@/materials/dashboard/SegmentedControl/SegmentedControl.scss';
+import '@/materials/dashboard/NotificationList/NotificationList.scss';
+import '@/materials/dashboard/NumberTile/NumberTile.scss';
+import '@/materials/dashboard/PersonChip/PersonChip.scss';
+import '@/materials/dashboard/PrintSheet/PrintSheet.scss';
+import '@/materials/dashboard/Quote/Quote.scss';
+import '@/materials/dashboard/Roster/Roster.scss';
+import '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog.scss';
+import '@/materials/dashboard/Timeline/Timeline.scss';
+import '@/materials/dashboard/WarnStatus/WarnStatus.scss';

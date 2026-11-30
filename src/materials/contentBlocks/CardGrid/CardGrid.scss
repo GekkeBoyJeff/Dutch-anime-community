@@ -1,0 +1,60 @@
+.card-grid {
+	.card-grid-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.card-grid-card {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: $card-padding;
+		border-radius: $card-radius;
+		background-color: $card;
+		box-shadow: $card-shadow;
+
+		.card-grid-marks {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			margin-block-end: spacing(xl);
+
+			.card-grid-number {
+				@include type(caption);
+				color: $color-tertiary;
+			}
+
+			.card-grid-icon {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				inline-size: spacing(3xl);
+				block-size: spacing(3xl);
+				border-radius: $rounded-s;
+				background-color: $background;
+				color: $metal-gold-text-on-light;
+				font-size: spacing(xl);
+			}
+
+			.card-grid-code {
+				padding: spacing(s);
+				border-radius: $rounded-xs;
+				background-color: $background;
+				color: $primary-text;
+				@include type(small);
+				font-family: $font-mono;
+				font-weight: $weight-medium;
+				line-height: spacing(l);
+			}
+		}
+
+		.card-grid-text {
+			flex: 1;
+			margin-block-start: spacing(s);
+			color: $color-secondary;
+		}
+
+		.card-grid-action {
+			margin-block-start: spacing(xl);
+		}
+	}
+}

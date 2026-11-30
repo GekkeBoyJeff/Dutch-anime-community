@@ -1,0 +1,145 @@
+.button {
+	padding-block: spacing(l);
+	padding-inline: spacing(xl);
+	border-radius: $rounded-full;
+	box-shadow: $control-shadow;
+	white-space: nowrap;
+
+	@include interactive {
+		box-shadow: $control-shadow-hover;
+		transform: translateY($lift-button);
+	}
+
+	&.is-primary {
+		background-color: $action;
+		box-shadow: $action-shadow;
+		color: $on-action;
+
+		@include interactive {
+			background-color: $action-hover;
+			box-shadow: $action-shadow;
+		}
+	}
+
+	&.is-outline {
+		background-color: transparent;
+		box-shadow: inset 0 0 0 $line $border-strong;
+
+		@include interactive {
+			background-color: $control;
+			box-shadow: $control-shadow-hover;
+		}
+
+		&:disabled,
+		&[aria-disabled='true'] {
+			background-color: transparent;
+			box-shadow: inset 0 0 0 $line $border;
+		}
+	}
+
+	&.is-outline-on-photo {
+		background-color: $photo-fill;
+		box-shadow: inset 0 0 0 $line $photo-outline;
+		color: $on-photo;
+		backdrop-filter: blur($glass-blur);
+
+		@include interactive {
+			background-color: $photo-fill-hover;
+			box-shadow: inset 0 0 0 $line $photo-outline;
+		}
+	}
+
+	&.is-discord {
+		background-color: $discord;
+		box-shadow: $discord-shadow;
+		color: $on-discord;
+
+		@include interactive {
+			background-color: $discord-hover;
+		}
+	}
+
+	&.is-danger {
+		background-color: $status-error-border;
+		box-shadow: none;
+		color: $on-danger;
+
+		@include interactive {
+			background-color: $status-error-text;
+			box-shadow: none;
+		}
+	}
+
+	&.is-small {
+		padding-block: spacing(m);
+		line-height: 1.375;
+	}
+
+	&.is-nav {
+		padding-block: spacing(m);
+		padding-inline: spacing(l);
+		@include type-size(small);
+		line-height: spacing(l);
+	}
+
+	&.is-compact {
+		padding-block: spacing(s);
+		padding-inline: spacing(m);
+		border-radius: $rounded-xs;
+		@include type(small);
+		font-weight: $weight-medium;
+
+		&:focus-visible {
+			outline: none;
+		}
+
+		@include interactive {
+			transform: none;
+		}
+
+		&.is-secondary {
+			box-shadow: inset 0 0 0 $line $border-strong;
+
+			@include interactive {
+				background-color: $hover;
+				box-shadow: inset 0 0 0 $line $border-strong;
+			}
+		}
+
+		&.is-outline {
+			@include interactive {
+				background-color: $hover;
+				box-shadow: inset 0 0 0 $line $border-strong;
+			}
+		}
+
+		&.is-icon-only {
+			padding: spacing(s);
+			border-radius: $rounded-xs;
+			@include type-size(small);
+		}
+	}
+
+	&.is-icon-only {
+		padding: calc((#{$tap-target} - 1em) / 2);
+		aspect-ratio: 1;
+		border-radius: 50%;
+		@include type-size(body);
+
+		&.is-small,
+		&.is-nav {
+			padding: spacing(m);
+		}
+	}
+
+	&.is-wide {
+		width: 100%;
+	}
+
+	&:disabled,
+	&[aria-disabled='true'] {
+		background-color: $border;
+		box-shadow: none;
+		color: $color-tertiary;
+	}
+}

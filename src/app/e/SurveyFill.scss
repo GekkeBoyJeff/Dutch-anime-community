@@ -1,0 +1,121 @@
+.survey-fill {
+	display: flex;
+	flex-direction: column;
+	min-block-size: 100dvh;
+	background-color: $page;
+
+	.survey-fill-brand {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		align-self: flex-start;
+		padding: spacing(l) spacing(xl);
+		color: $color;
+
+		.survey-fill-logo {
+			flex: none;
+			inline-size: spacing(2xl) + spacing(s);
+			block-size: spacing(2xl) + spacing(s);
+		}
+
+		.survey-fill-name {
+			max-inline-size: spacing(6xl);
+			font-weight: $weight-medium;
+			@include type(small);
+		}
+	}
+
+	.survey-fill-panel {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		margin-inline: spacing(s);
+		padding: spacing(xl) spacing(l) 0;
+		border-start-start-radius: var(--panel-radius);
+		border-start-end-radius: var(--panel-radius);
+		background-color: $background;
+		color: $color;
+
+		@include bp(tablet) {
+			flex: none;
+			inline-size: calc(100% - #{spacing(2xl)});
+			max-inline-size: panel-width(m);
+			margin: 0 auto spacing(3xl);
+			padding: spacing(2xl) spacing(2xl) 0;
+			border-radius: var(--panel-radius);
+		}
+
+		> .empty-state.is-page {
+			flex: 1;
+		}
+
+		.survey-fill-body {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(l);
+			padding-block-end: spacing(2xl);
+
+			h1,
+			p {
+				margin: 0;
+			}
+
+			.survey-fill-amelia {
+				inline-size: spacing(6xl);
+			}
+
+			.survey-fill-meta {
+				color: $tint-purple-text;
+				font-weight: $weight-medium;
+				@include type(small);
+			}
+
+			.survey-fill-note,
+			.survey-fill-step {
+				color: $color-secondary;
+			}
+
+			.survey-fill-error {
+				color: $status-error-text;
+			}
+
+			.survey-fill-progress {
+				block-size: spacing(s);
+				background-color: $tag;
+
+				.progress-bar {
+					background-color: $chart-plum;
+				}
+			}
+
+			.survey-fill-choices {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+			}
+		}
+
+		.survey-fill-foot {
+			position: sticky;
+			inset-block-end: 0;
+			display: flex;
+			gap: spacing(m);
+			margin-inline: calc(-1 * #{spacing(l)});
+			padding: spacing(l);
+			background-color: $background;
+			box-shadow: 0 calc(-1 * #{$line}) 0 $border;
+
+			.button:last-child {
+				flex: 1;
+			}
+
+			@include bp(tablet) {
+				margin-inline: calc(-1 * #{spacing(2xl)});
+				padding-inline: spacing(2xl);
+				border-end-start-radius: var(--panel-radius);
+				border-end-end-radius: var(--panel-radius);
+			}
+		}
+	}
+}

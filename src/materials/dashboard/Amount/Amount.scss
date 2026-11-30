@@ -1,0 +1,18 @@
+.amount {
+	display: flex;
+	align-items: baseline;
+	gap: spacing(s);
+	padding-block-end: spacing(l);
+	border-block-end: $line solid $border;
+
+	.amount-currency {
+		color: $color-tertiary;
+		@include type(title-3);
+		font-weight: $weight-light;
+	}
+
+	.amount-value {
+		@include type(title-1);
+		font-variant-numeric: tabular-nums;
+	}
+}

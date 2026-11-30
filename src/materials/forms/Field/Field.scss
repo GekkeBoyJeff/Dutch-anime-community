@@ -1,0 +1,46 @@
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	.field-label {
+		color: $color;
+		@include type(small);
+		font-weight: $weight-medium;
+	}
+
+	.field-description,
+	.field-error {
+		margin: 0;
+		@include type(caption);
+		font-weight: $weight-regular;
+	}
+
+	.field-description {
+		color: $color-tertiary;
+	}
+
+	.field-error {
+		color: $status-error-text;
+	}
+
+	&[data-invalid] {
+		.field-description {
+			display: none;
+		}
+	}
+
+	&:has(.is-small, .is-compact) {
+		gap: 0;
+
+		.field-label {
+			margin-block-end: spacing(s);
+			@include type(caption);
+		}
+
+		.field-description,
+		.field-error {
+			margin-block-start: spacing(xs);
+		}
+	}
+}

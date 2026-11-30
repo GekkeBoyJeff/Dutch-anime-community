@@ -1,0 +1,49 @@
+.cost-drawer {
+	.modal-content {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+	}
+
+	.cost-drawer-amount {
+		.number-field-input {
+			@include type(title-2);
+		}
+	}
+
+	.cost-drawer-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+
+		.cost-drawer-category {
+			display: inline-flex;
+			align-items: center;
+			gap: spacing(s);
+
+			&::before {
+				content: '';
+				flex: none;
+				inline-size: spacing(m);
+				block-size: spacing(m);
+				border-radius: spacing(xs);
+			}
+
+			@each $category in $categories {
+				&.is-#{$category}::before {
+					background-color: var(--category-#{$category});
+				}
+			}
+		}
+	}
+
+	.cost-drawer-pair {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(l);
+
+		> * {
+			flex: 1 1 spacing(6xl);
+		}
+	}
+}

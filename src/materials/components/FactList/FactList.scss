@@ -1,0 +1,29 @@
+.fact-list {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	column-gap: spacing(xl);
+
+	.fact-list-row {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		align-items: baseline;
+		padding-block: spacing(m);
+		border-block-start: $line solid $border-strong;
+
+		&:last-child {
+			border-block-end: $line solid $border-strong;
+		}
+
+		.fact-list-label {
+			@include type(body);
+			font-weight: $weight-medium;
+			color: $color;
+		}
+
+		.fact-list-value {
+			@include type(body);
+			color: $color-secondary;
+		}
+	}
+}

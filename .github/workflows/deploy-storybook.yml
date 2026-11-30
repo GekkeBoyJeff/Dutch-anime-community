@@ -1,0 +1,45 @@
+name: Deploy Storybook to storybook.dutchanimecommunity.nl
+
+# Builds Storybook, the library of every component on its own, and copies it to its subdomain on the web host
+# (DirectAdmin), next to the site. Runs on every push to main, or by hand (Actions › Run workflow). Storybook has no
+# Supabase (.storybook/main.js), so nothing from the database is published.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One copy at a time; a newer push replaces one that is still waiting.
+concurrency:
+  group: deploy-storybook
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Build Storybook into storybook-static/
+        run: npm run build-storybook
+      - name: Copy storybook-static/ to DirectAdmin with rsync over SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          # The subdomain's web root, relative to the SSH home. --delete makes it an exact copy of storybook-static/,
+          # so removed stories do not linger. The trailing slash copies what is inside the folder, not the folder.
+          rsync -az --delete \
+            -e "ssh -p 22 -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20" \
+            ./storybook-static/ "$SSH_USER@$SSH_HOST:domains/storybook.dutchanimecommunity.nl/public_html/"

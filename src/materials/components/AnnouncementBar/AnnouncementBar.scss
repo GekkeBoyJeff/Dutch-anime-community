@@ -1,0 +1,28 @@
+.announcement-bar {
+	position: relative;
+	z-index: calc(#{$z-sticky} + 1);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: spacing(xs) spacing(s);
+	padding: spacing(s) spacing(m);
+	background: $background;
+	color: $color;
+	text-align: center;
+	@include type(small);
+
+	.announcement-bar-text {
+		margin: 0;
+
+		strong {
+			font-weight: $weight-medium;
+		}
+	}
+
+	.announcement-bar-link {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+}

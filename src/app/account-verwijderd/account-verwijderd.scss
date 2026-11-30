@@ -1,0 +1,72 @@
+.account-deleted {
+	display: flex;
+	flex-direction: column;
+	min-block-size: 100dvh;
+	background-color: $page;
+	color: $color;
+
+	.account-deleted-bar {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding: spacing(m);
+
+		@include bp(tablet) {
+			padding: spacing(l) spacing(xl);
+		}
+
+		.account-deleted-logo {
+			flex: none;
+			inline-size: spacing(2xl) + spacing(s);
+			block-size: spacing(2xl) + spacing(s);
+		}
+
+		.account-deleted-name {
+			@include type(small);
+			font-weight: $weight-medium;
+		}
+	}
+
+	.account-deleted-panel {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		margin-inline: spacing(s);
+		padding: spacing(xl) spacing(l) spacing(5xl);
+		border-start-start-radius: var(--panel-radius);
+		border-start-end-radius: var(--panel-radius);
+		background-color: $background;
+
+		@include bp(tablet) {
+			margin: 0 spacing(m) spacing(m);
+			padding: spacing(2xl);
+			border-radius: var(--panel-radius);
+		}
+
+		> .empty-state {
+			@include bp(tablet) {
+				flex: 1;
+			}
+
+			.empty-state-action {
+				@include bp(tablet, max) {
+					display: none;
+				}
+			}
+		}
+
+		.account-deleted-bottom {
+			position: fixed;
+			inset-inline: spacing(s);
+			inset-block-end: 0;
+			z-index: $z-sticky;
+			padding: spacing(m) spacing(l) spacing(xl);
+			background-color: $background;
+			box-shadow: 0 calc(-1 * #{$line}) 0 $border;
+
+			@include bp(tablet) {
+				display: none;
+			}
+		}
+	}
+}

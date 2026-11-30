@@ -1,0 +1,74 @@
+.download-rows {
+	.download-rows-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.download-rows-row {
+		& + .download-rows-row {
+			margin-block-start: $group-gap;
+			padding-block-start: $group-gap;
+			border-block-start: $line solid $border-strong;
+		}
+
+		.download-rows-text {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+
+			.download-rows-description {
+				margin-block-start: spacing(s);
+				color: $color-secondary;
+			}
+
+			.download-rows-download {
+				margin-block-start: spacing(xl);
+			}
+
+			.download-rows-note {
+				margin-block-start: spacing(m);
+				color: $color-tertiary;
+			}
+		}
+
+		.download-rows-cell {
+			&.is-main {
+				.download-rows-panel {
+					aspect-ratio: 4 / 3;
+				}
+
+				@include bp(tablet) {
+					grid-row: span 2;
+				}
+			}
+
+			&.is-side {
+				@include bp(tablet) {
+					contain: size;
+
+					.media {
+						--media-block-size: 100%;
+					}
+
+					.download-rows-panel {
+						block-size: 100%;
+						aspect-ratio: auto;
+					}
+				}
+			}
+
+			.download-rows-panel {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				aspect-ratio: 16 / 10;
+				border-radius: $card-radius;
+				background-color: $background;
+				box-shadow: inset 0 0 0 $line $border-strong;
+
+				.download-rows-logo {
+					inline-size: 40%;
+				}
+			}
+		}
+	}
+}

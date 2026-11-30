@@ -1,0 +1,28 @@
+.copy-link {
+	display: flex;
+	align-items: center;
+	gap: spacing(m);
+	padding: spacing(xs) spacing(xs) spacing(xs) spacing(l);
+	border-radius: $rounded-field;
+	background-color: $card;
+	color: $color;
+	@include type(small);
+
+	.copy-link-address {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: spacing(s);
+		min-inline-size: 0;
+
+		.icon {
+			color: $color-tertiary;
+		}
+
+		.copy-link-text {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+}

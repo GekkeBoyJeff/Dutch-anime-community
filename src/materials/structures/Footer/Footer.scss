@@ -1,0 +1,120 @@
+.footer {
+	padding-block: $section-padding-s spacing(2xl);
+	padding-inline: $section-padding-inline;
+	border-radius: var(--panel-radius);
+	background-color: $background;
+	color: $color;
+
+	.footer-top {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(xl);
+		padding-block-end: $section-head-gap;
+		border-block-end: $line solid $border-strong;
+
+		@include bp(tablet) {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.footer-brand {
+			display: inline-flex;
+			align-items: center;
+			gap: spacing(l);
+			@include type(title-3);
+
+			.footer-logo {
+				inline-size: spacing(3xl);
+
+				.media-asset {
+					inline-size: 100%;
+					block-size: auto;
+				}
+			}
+		}
+
+		.footer-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(m);
+			inline-size: 100%;
+
+			.button {
+				flex: 1;
+			}
+
+			@include bp(tablet) {
+				inline-size: auto;
+
+				.button {
+					flex: none;
+				}
+			}
+		}
+	}
+
+	.footer-middle {
+		row-gap: spacing(2xl);
+		padding-block: $section-head-gap;
+
+		.footer-about {
+			color: $color-secondary;
+		}
+
+		.footer-socials {
+			display: flex;
+			gap: spacing(s);
+			margin-block-start: spacing(xl);
+		}
+
+		.footer-columns {
+			row-gap: spacing(2xl);
+
+			.footer-heading {
+				color: $color-tertiary;
+			}
+
+			.footer-links {
+				display: flex;
+				flex-direction: column;
+				align-items: flex-start;
+				gap: spacing(m);
+				margin-block-start: spacing(m);
+			}
+		}
+	}
+
+	.footer-legal {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		padding-block-start: spacing(xl);
+		border-block-start: $line solid $border-strong;
+		color: $color-tertiary;
+
+		@include bp(tablet) {
+			flex-direction: row;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			gap: spacing(s) spacing(xl);
+		}
+
+		.footer-legal-links {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(l);
+
+			@include bp(tablet) {
+				gap: spacing(xl);
+			}
+
+			.footer-legal-link {
+				@include link-underline;
+				color: inherit;
+				font-weight: $weight-regular;
+			}
+		}
+	}
+}

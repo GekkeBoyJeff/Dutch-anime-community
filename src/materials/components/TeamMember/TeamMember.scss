@@ -1,0 +1,56 @@
+.team-member {
+	display: flex;
+	flex-direction: column;
+
+	&.is-large {
+		.team-member-role {
+			margin-block-start: spacing(l);
+			color: $color-tertiary;
+			text-transform: uppercase;
+		}
+
+		.team-member-list {
+			margin-block-start: spacing(l);
+			padding-inline-start: spacing(l);
+			list-style: disc;
+			color: $color-secondary;
+		}
+
+		.team-member-role + .team-member-list {
+			margin-block-start: spacing(s);
+		}
+	}
+
+	&.is-small {
+		.team-member-label {
+			margin-block-start: spacing(xl);
+			color: $color-tertiary;
+		}
+
+		.team-member-list {
+			margin-block-start: spacing(m);
+			padding: 0;
+			list-style: none;
+			border-block-start: $line solid $border-strong;
+
+			.team-member-item {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				min-block-size: $tap-target;
+				padding-block: spacing(s);
+				border-block-end: $line solid $border;
+				color: $color;
+
+				&::before {
+					content: '';
+					flex: none;
+					inline-size: spacing(s);
+					aspect-ratio: 1;
+					border-radius: $rounded-full;
+					background: $color-tertiary;
+				}
+			}
+		}
+	}
+}

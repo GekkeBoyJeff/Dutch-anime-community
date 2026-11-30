@@ -1,0 +1,54 @@
+.send-survey-dialog {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	p {
+		margin: 0;
+	}
+
+	.send-survey-dialog-summary {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+
+		.send-survey-dialog-icon {
+			display: inline-flex;
+			padding: spacing(s);
+			border-radius: $rounded-xs;
+			background-color: $tag;
+			color: $color-secondary;
+		}
+
+		.send-survey-dialog-text {
+			display: flex;
+			flex-direction: column;
+
+			.body.is-small {
+				color: $color-secondary;
+			}
+		}
+	}
+
+	.send-survey-dialog-part {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		> .body.is-small {
+			color: $color-secondary;
+		}
+
+		.send-survey-dialog-label {
+			font-weight: $weight-medium;
+			@include type(small);
+		}
+	}
+
+	.send-survey-dialog-closing {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		color: $color-secondary;
+	}
+}

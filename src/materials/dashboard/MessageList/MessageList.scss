@@ -1,0 +1,87 @@
+.message-list {
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	list-style: none;
+	border-radius: $card-radius;
+	box-shadow: inset 0 0 0 $line $border;
+
+	li + li {
+		border-block-start: $line solid $border;
+	}
+
+	.message-list-row {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+		padding: spacing(m) spacing(l);
+		color: $color;
+		text-decoration: none;
+
+		@include interactive {
+			background: $hover;
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: inset $focus-ring;
+		}
+
+		&.is-selected {
+			background: $hover;
+		}
+
+		.message-list-row-top,
+		.message-list-row-bottom {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			min-inline-size: 0;
+		}
+
+		.message-list-row-top {
+			justify-content: space-between;
+
+			.message-list-row-sender {
+				display: flex;
+				align-items: center;
+				gap: spacing(s);
+				font-weight: $weight-medium;
+			}
+		}
+
+		&.is-new {
+			.message-list-row-top {
+				.message-list-row-sender::before {
+					content: '';
+					inline-size: spacing(xs);
+					block-size: spacing(xs);
+					border-radius: $rounded-full;
+					background: $tint-purple-text;
+				}
+			}
+		}
+
+		.message-list-row-top .message-list-row-time,
+		.message-list-row-bottom .message-list-row-preview {
+			color: $color-secondary;
+		}
+
+		.message-list-row-title,
+		.message-list-row-bottom .message-list-row-preview {
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+
+		.message-list-row-bottom {
+			> * {
+				flex: none;
+			}
+
+			> .message-list-row-preview {
+				flex: 1;
+			}
+		}
+	}
+}

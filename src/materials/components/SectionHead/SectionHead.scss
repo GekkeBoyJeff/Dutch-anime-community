@@ -1,0 +1,28 @@
+.section-head {
+	row-gap: spacing(l);
+
+	@include bp(tablet) {
+		row-gap: spacing(xl);
+	}
+
+	.section-head-label {
+		margin-block-end: spacing(l);
+		@include type(caption);
+		color: $color-tertiary;
+	}
+
+	.section-head-aside {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(xl);
+
+		.section-head-intro {
+			color: $color-secondary;
+		}
+	}
+
+	&.is-stacked {
+		row-gap: spacing(l);
+	}
+}

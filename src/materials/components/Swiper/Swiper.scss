@@ -1,0 +1,190 @@
+.swiper {
+	--swiper-radius: #{$rounded-s};
+	--swiper-gap: #{spacing(m)};
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	.swiper-viewport {
+		overflow: hidden;
+		border-radius: var(--swiper-radius);
+		cursor: grab;
+
+		&.is-dragging {
+			cursor: grabbing;
+			user-select: none;
+
+			.swiper-track {
+				.swiper-slide {
+					.swiper-frame {
+						.swiper-link,
+						.swiper-play {
+							cursor: grabbing;
+
+							&:active {
+								transform: none;
+							}
+						}
+
+						@media (prefers-reduced-motion: no-preference) {
+							scale: 0.98;
+						}
+					}
+				}
+			}
+		}
+
+		.swiper-track {
+			display: flex;
+			gap: var(--swiper-gap);
+
+			.swiper-slide {
+				flex: 0 0 100%;
+				min-inline-size: 0;
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+
+				.swiper-frame {
+					position: relative;
+					overflow: hidden;
+					border-radius: var(--swiper-radius);
+					background-color: $tag;
+					--media-radius: 0;
+					--media-block-size: 100%;
+
+					transition: scale $speed $ease;
+
+					.swiper-link,
+					.swiper-play {
+						display: block;
+						inline-size: 100%;
+						block-size: 100%;
+					}
+
+					.swiper-play {
+						position: relative;
+
+						.swiper-play-icon {
+							position: absolute;
+							inset-block-start: 50%;
+							inset-inline-start: 50%;
+							translate: -50% -50%;
+							inline-size: 3.5rem;
+							block-size: 3.5rem;
+							border-radius: $rounded-full;
+							background-color: var(--background-white);
+							box-shadow: $shadow-medium;
+
+							transition: scale $speed-fast $ease;
+
+							&::after {
+								content: '';
+								position: absolute;
+								inset-block-start: 50%;
+								inset-inline-start: 54%;
+								translate: -50% -50%;
+								border-block: 0.6rem solid transparent;
+								border-inline-start: 1rem solid $action;
+							}
+						}
+
+						@include interactive {
+							.swiper-play-icon {
+								scale: 1.08;
+							}
+						}
+					}
+
+					@include on-colorset(dark) {
+						background-color: $tag;
+					}
+				}
+
+				.caption {
+					display: flex;
+					flex-direction: column;
+					gap: spacing(s);
+
+					.swiper-caption-title {
+						margin: 0;
+						font-weight: $weight-medium;
+					}
+
+					.swiper-caption-text {
+						@include type-size(small);
+						margin: 0;
+						color: $color-secondary;
+					}
+				}
+			}
+		}
+	}
+
+	.swiper-controls {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: spacing(m);
+
+		.swiper-counter {
+			@include type-size(small);
+			margin: 0;
+			color: $color-secondary;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.swiper-control {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			inline-size: 2.5rem;
+			block-size: 2.5rem;
+			border-radius: $rounded-full;
+			background-color: transparent;
+			color: $color;
+			@include type-size(title-3);
+			line-height: 1;
+			cursor: pointer;
+			box-shadow: inset 0 0 0 0.0625rem $border;
+
+			transition:
+				background-color $speed-fast $ease,
+				opacity $speed-fast $ease;
+
+			@include interactive {
+				background-color: $tag;
+
+				@include on-colorset(dark) {
+					background-color: $tag;
+				}
+			}
+
+			&:disabled,
+			&[aria-disabled='true'] {
+				opacity: 0.4;
+				cursor: not-allowed;
+			}
+		}
+	}
+
+	&.is-rounded-s {
+		--swiper-radius: #{$rounded-s};
+	}
+
+	&.is-rounded-m {
+		--swiper-radius: #{$rounded-s};
+	}
+
+	&.is-rounded-l {
+		--swiper-radius: #{$rounded-m};
+	}
+
+	&.is-rounded-xl {
+		--swiper-radius: #{$rounded-m};
+	}
+
+	&.is-rounded-full {
+		--swiper-radius: #{$rounded-full};
+	}
+}

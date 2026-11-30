@@ -1,0 +1,74 @@
+.number-field {
+	.number-field-group {
+		@include field-control;
+		display: flex;
+		align-items: stretch;
+		padding-inline: 0;
+		overflow: hidden;
+
+		.number-field-input {
+			flex: 1;
+			min-inline-size: 0;
+			border: none;
+			background-color: transparent;
+			color: inherit;
+			font: inherit;
+			font-variant-numeric: tabular-nums;
+			text-align: center;
+			outline: none;
+		}
+
+		&:not(:has(.number-field-step)) {
+			padding-inline: spacing(l);
+
+			.number-field-input {
+				text-align: start;
+			}
+		}
+
+		.number-field-step {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			padding-inline: spacing(m);
+			border: none;
+			background-color: transparent;
+			color: $color;
+			font: inherit;
+			cursor: pointer;
+			transition: background-color $speed-fast $ease;
+
+			.number-field-step-icon {
+				font-size: 1.1em;
+			}
+
+			&:not([data-disabled]) {
+				@include interactive {
+					background-color: $hover;
+				}
+			}
+
+			&[data-disabled] {
+				opacity: $disabled-opacity;
+				cursor: not-allowed;
+			}
+		}
+
+		&.is-compact {
+			padding-block: 0;
+			padding-inline: 0;
+
+			.number-field-input {
+				padding-block: spacing(s);
+			}
+
+			.number-field-step {
+				padding-inline: spacing(s);
+			}
+
+			&:not(:has(.number-field-step)) {
+				padding-inline: spacing(m);
+			}
+		}
+	}
+}

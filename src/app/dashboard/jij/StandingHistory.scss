@@ -1,0 +1,119 @@
+.standing-history {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	.standing-history-event {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		column-gap: spacing(l);
+		padding-block-end: spacing(2xl);
+		padding-inline-start: calc(spacing(xl) + spacing(l));
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: spacing(2xl) 0;
+			inset-inline-start: calc(spacing(m) - #{$line});
+			inline-size: $line-strong;
+			border-radius: $rounded-full;
+			background: $border;
+		}
+
+		&:last-child {
+			padding-block-end: 0;
+
+			&::before {
+				display: none;
+			}
+		}
+
+		@include bp(tablet) {
+			flex-wrap: nowrap;
+			padding-inline-start: 0;
+
+			&::before {
+				inset-inline-start: calc(spacing(6xl) + spacing(l) + spacing(m) - #{$line});
+			}
+		}
+
+		.standing-history-date {
+			flex-basis: 100%;
+			margin-block-end: spacing(xs);
+			color: $color-tertiary;
+
+			@include bp(tablet) {
+				flex: none;
+				inline-size: spacing(6xl);
+				margin: 0;
+				padding-block-start: spacing(xs);
+				text-align: end;
+			}
+		}
+
+		.standing-history-dot {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-start: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			inline-size: spacing(xl);
+			aspect-ratio: 1;
+			border-radius: $rounded-full;
+			background: $tag;
+
+			&::after {
+				content: '';
+				inline-size: spacing(s);
+				aspect-ratio: 1;
+				border-radius: $rounded-full;
+				background: var(--standing-history-dot);
+			}
+
+			@include bp(tablet) {
+				position: static;
+				flex: none;
+			}
+		}
+
+		.standing-history-body {
+			flex: 1;
+			min-inline-size: 0;
+
+			.standing-history-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(s) spacing(m);
+			}
+
+			.standing-history-reason {
+				margin-block-start: spacing(s);
+				max-inline-size: $measure;
+				color: $color-secondary;
+			}
+
+			.standing-history-meta {
+				margin-block-start: spacing(s);
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	.is-yellow {
+		--standing-history-dot: #{$status-warning-dot};
+	}
+
+	.is-red {
+		--standing-history-dot: #{$status-error-dot};
+	}
+
+	.is-ban {
+		--standing-history-dot: #{$color};
+	}
+}

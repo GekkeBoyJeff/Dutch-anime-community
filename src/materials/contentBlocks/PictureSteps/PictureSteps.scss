@@ -1,0 +1,50 @@
+.picture-steps {
+	.picture-steps-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.picture-steps-row {
+		row-gap: spacing(2xl);
+
+		.picture-steps-step {
+			align-items: center;
+			row-gap: spacing(xl);
+
+			@include bp(desktop) {
+				align-items: start;
+			}
+
+			.picture-steps-text {
+				display: flex;
+				flex-direction: column;
+				align-items: flex-start;
+
+				.picture-steps-number {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					inline-size: spacing(2xl);
+					block-size: spacing(2xl);
+					border-radius: $rounded-full;
+					background-color: $selected;
+					color: $on-selected;
+					@include type(small);
+					font-weight: $weight-medium;
+				}
+
+				.picture-steps-title {
+					margin-block-start: spacing(m);
+				}
+
+				.picture-steps-description {
+					margin-block-start: spacing(s);
+					color: $color-secondary;
+				}
+
+				.picture-steps-link {
+					margin-block-start: spacing(l);
+				}
+			}
+		}
+	}
+}

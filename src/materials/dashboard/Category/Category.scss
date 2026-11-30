@@ -1,0 +1,24 @@
+.category {
+	display: inline-flex;
+	align-items: center;
+	gap: spacing(s);
+	color: $color-secondary;
+	@include type(small);
+	white-space: nowrap;
+
+	.category-square {
+		flex: none;
+		inline-size: spacing(m);
+		block-size: spacing(m);
+		border-radius: spacing(xs);
+		background-color: currentColor;
+	}
+
+	@each $category in $categories {
+		&.is-#{$category} {
+			.category-square {
+				background-color: var(--category-#{$category});
+			}
+		}
+	}
+}

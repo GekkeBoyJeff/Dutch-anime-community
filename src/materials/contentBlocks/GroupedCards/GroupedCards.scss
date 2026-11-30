@@ -1,0 +1,89 @@
+.grouped-cards {
+	.grouped-cards-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.grouped-cards-group {
+		row-gap: spacing(l);
+		padding-block: $group-gap;
+		border-block-start: $line solid $border-strong;
+
+		&:last-child {
+			padding-block-end: 0;
+		}
+
+		.grouped-cards-group-intro {
+			margin-block-start: spacing(m);
+			color: $color-secondary;
+		}
+
+		.grouped-cards-group-count {
+			margin-block-start: spacing(l);
+			color: $color-tertiary;
+		}
+
+		.grouped-cards-poster {
+			position: relative;
+			aspect-ratio: 4 / 3;
+			padding: spacing(l);
+			overflow: hidden;
+			border-radius: $card-radius;
+
+			&.is-green {
+				background-color: $tint-green;
+			}
+
+			&.is-orange {
+				background-color: $tint-orange;
+			}
+
+			&.is-blue {
+				background-color: $tint-blue;
+			}
+
+			.grouped-cards-poster-tag {
+				position: relative;
+				z-index: $z-base;
+			}
+
+			.grouped-cards-poster-picture {
+				position: absolute;
+				inset-block-end: 0;
+				inset-inline: 0;
+				block-size: 86%;
+
+				.media-asset {
+					block-size: 100%;
+					inline-size: auto;
+					max-inline-size: none;
+					margin-inline: auto;
+				}
+			}
+		}
+
+		.grouped-cards-con-name {
+			margin-block-start: spacing(m);
+		}
+
+		.grouped-cards-con-line {
+			margin-block-start: spacing(xs);
+			color: $color-secondary;
+		}
+
+		.grouped-cards-date {
+			display: inline-flex;
+			align-items: center;
+			gap: spacing(s);
+			margin-block-start: spacing(m);
+			color: $color-tertiary;
+
+			.icon {
+				color: $color-tertiary;
+			}
+
+			&.is-set {
+				color: $color;
+			}
+		}
+	}
+}

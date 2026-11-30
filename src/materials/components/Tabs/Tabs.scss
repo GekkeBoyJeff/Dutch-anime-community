@@ -1,0 +1,79 @@
+.tabs {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(2xl);
+
+	.tabs-list {
+		display: flex;
+		gap: spacing(xl);
+		overflow-x: auto;
+		border-block-end: $line solid $border;
+		scrollbar-width: none;
+
+		@include bp(desktop, true) {
+			mask-image: linear-gradient(to right, $color calc(100% - #{spacing(3xl)}), transparent);
+		}
+
+		.tabs-tab {
+			position: relative;
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			gap: spacing(s);
+			padding-block: spacing(m);
+			padding-inline: 0;
+			border: 0;
+			background: none;
+			color: $color-secondary;
+			font: inherit;
+			@include type(small);
+			font-weight: $weight-medium;
+			white-space: nowrap;
+			cursor: pointer;
+			transition: color $speed-fast $ease;
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset-inline: 0;
+				inset-block-end: 0;
+				block-size: $line-strong;
+				border-radius: $rounded-full;
+				background-color: transparent;
+				transition: background-color $speed-fast $ease;
+			}
+
+			.tabs-count {
+				background-color: $tag;
+				color: $color-secondary;
+			}
+
+			@include interactive {
+				color: $color;
+
+				&::after {
+					background-color: $border-strong;
+				}
+			}
+
+			&:focus-visible {
+				border-radius: $rounded-xs;
+				outline: $ring solid $focus;
+				outline-offset: calc(-1 * #{$ring});
+			}
+
+			&[aria-current='page'] {
+				color: $color;
+
+				&::after {
+					background-color: $color;
+				}
+
+				.tabs-count {
+					background-color: $selected;
+					color: $on-selected;
+				}
+			}
+		}
+	}
+}

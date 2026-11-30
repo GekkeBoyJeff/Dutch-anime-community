@@ -1,0 +1,73 @@
+.photo-placeholder {
+	display: flex;
+	flex-direction: column;
+	max-inline-size: 100%;
+	block-size: var(--media-block-size, auto);
+
+	.photo-placeholder-frame {
+		position: relative;
+		overflow: hidden;
+		block-size: var(--media-block-size, auto);
+		border-radius: var(--media-radius, #{$card-radius});
+		background-color: $border;
+		@include media-ratios;
+
+		.photo-placeholder-icon {
+			position: absolute;
+			inset: 0;
+			margin: auto;
+			font-size: spacing(xl);
+		}
+
+		.photo-placeholder-amelia {
+			position: absolute;
+			inset-inline: 0;
+			inset-block-end: -8%;
+			block-size: 90%;
+
+			.media-asset {
+				block-size: 100%;
+				inline-size: auto;
+				max-inline-size: none;
+				margin-inline: auto;
+			}
+		}
+	}
+
+	&.is-online {
+		.photo-placeholder-frame {
+			background-color: $tint-purple;
+			color: $tint-purple-text;
+		}
+	}
+
+	&.is-creative {
+		.photo-placeholder-frame {
+			background-color: $tint-purple;
+		}
+	}
+
+	&.is-dusk {
+		.photo-placeholder-frame {
+			background-color: $tint-blue;
+		}
+	}
+
+	&.is-clay {
+		.photo-placeholder-frame {
+			background-color: $tint-orange;
+		}
+	}
+
+	&.is-butter {
+		.photo-placeholder-frame {
+			background-color: $tint-yellow;
+		}
+	}
+
+	&.is-sage {
+		.photo-placeholder-frame {
+			background-color: $tint-green;
+		}
+	}
+}

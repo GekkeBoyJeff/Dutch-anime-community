@@ -1,0 +1,21 @@
+.avatar-stack {
+	display: flex;
+	align-items: center;
+	gap: spacing(m);
+
+	.avatar-stack-faces {
+		display: flex;
+		flex: none;
+
+		.avatar-stack-face {
+			& + .avatar-stack-face {
+				margin-inline-start: calc(-1 * #{spacing(s)});
+			}
+		}
+	}
+
+	.avatar-stack-text {
+		@include type(small);
+		color: $color-secondary;
+	}
+}

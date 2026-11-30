@@ -1,0 +1,194 @@
+'use client';
+
+// 'use client' makes this component also run in the browser: it keeps the search and the chosen block in state.
+
+import { useState } from 'react';
+
+import { BLOCK_GROUPS } from '@/lib/blockEditor';
+import { classNames } from '@/lib/classNames';
+import type { PageBlock } from '@/lib/pageVersion';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Modal from '@/materials/components/Modal/Modal';
+import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
+import TextInput from '@/materials/forms/TextInput/TextInput';
+
+import SitePreview from '../SitePreview';
+
+import BlockIcon from './BlockIcon';
+import { BLOCKS, SITE_PARTS } from './pageBlocks';
+
+// "Blok toevoegen": every kind of block the editor knows, per group, with a search on its name, and the chosen block
+// beside them as it will look on the site.
+
+type AddBlockDialogProps = {
+	// Whether the dialog is open.
+	open: boolean;
+	// Where the new block goes, said under the title: "onder Vragen" or "boven Vragen". Defaults to none, on an empty
+	// page.
+	placeLabel?: string;
+	// Called with the name of the chosen kind of block ("History").
+	onAdd: (blockName: string) => void;
+	// Called when the dialog opens or closes.
+	onOpenChange: (open: boolean) => void;
+};
+
+// The groups of "Blok toevoegen" in their order, and last "Overig" for a block that has no group yet: every block the
+// editor knows is always in the list, whether it was given a group or not.
+const GROUP_NAMES = [...BLOCK_GROUPS, 'Overig'];
+
+// Each kind is a button with the icon of its group and its name, in a list that scrolls on its own so "Toevoegen" stays
+// in view. The chosen block shows with the content it starts with (its startProps), in one frame of the site that loads
+// at the first choice and is given the next block without loading again; on a phone that frame stands above the list
+// once a block is chosen. The page puts the new block where it was asked for and opens it, so its fields can be filled
+// in right away.
+const AddBlockDialog = ({
+	open,
+	placeLabel,
+	onAdd,
+	onOpenChange,
+}: AddBlockDialogProps) => {
+	const [search, setSearch] = useState('');
+	const [picked, setPicked] = useState<string>();
+	const query = search.trim().toLowerCase();
+	// The menu bar and the footer are parts of every page, changed on their own record, never added to a page.
+	const addable = Object.entries(BLOCKS).filter(([name]) => !(name in SITE_PARTS));
+	const matching = addable.filter(([, definition]) => !query || definition.label.toLowerCase().includes(query));
+	const pickedDefinition = picked ? BLOCKS[picked] : undefined;
+	// The chosen block as it would be added, for the frame.
+	const previewBlocks: PageBlock[] = picked
+		? [{
+			id: 'voorbeeld',
+			block: picked,
+			props: structuredClone(pickedDefinition?.startProps ?? {}) as PageBlock['props'],
+		}]
+		: [];
+
+	const handleOpenChange = (isOpen: boolean) => {
+		if (!isOpen) {
+			setSearch('');
+			setPicked(undefined);
+		}
+
+		onOpenChange(isOpen);
+	};
+
+	const handleAdd = () => {
+		if (picked) {
+			onAdd(picked);
+			handleOpenChange(false);
+		}
+	};
+
+	return (
+		<Modal
+			open={open}
+			onOpenChange={handleOpenChange}
+			size="wide"
+			title="Blok toevoegen"
+			text={placeLabel
+				? `Komt ${placeLabel}. Kies een blok en zie hoe het eruitziet; daarna vul je het in.`
+				: 'Kies een blok en zie hoe het eruitziet; daarna vul je het in.'}
+			confirmLabel="Toevoegen"
+			isConfirmDisabled={!picked}
+			onConfirm={handleAdd}
+			className="add-block"
+			content={(
+				<Columns className="add-block-columns">
+					<Column
+						span={{
+							default: 12,
+							desktop: 7,
+						}}
+						className="add-block-body"
+					>
+						<TextInput
+							type="search"
+							size="small"
+							icon="search"
+							placeholder="Zoek een blok"
+							aria-label="Zoek een blok"
+							value={search}
+							onChange={(change) => setSearch(change.target.value)}
+						/>
+						{GROUP_NAMES.map((category) => {
+							const inCategory = matching.filter(([, definition]) => (definition.group ?? 'Overig') === category);
+
+							if (inCategory.length === 0) {
+								return null;
+							}
+
+							return (
+								<section
+									key={category}
+									className="add-block-group"
+								>
+									<h3 className="add-block-group-title">{category}</h3>
+									<div
+										className="add-block-options"
+										role="radiogroup"
+										aria-label={category}
+									>
+										{inCategory.map(([name, definition]) => (
+											<button
+												key={name}
+												type="button"
+												role="radio"
+												aria-checked={picked === name}
+												className={classNames('add-block-option', picked === name && 'is-picked')}
+												onClick={() => setPicked(name)}
+												onDoubleClick={() => {
+													onAdd(name);
+													handleOpenChange(false);
+												}}
+											>
+												<BlockIcon definition={definition} />
+												{definition.label}
+											</button>
+										))}
+									</div>
+								</section>
+							);
+						})}
+						{matching.length === 0 && <p className="body is-small add-block-none">Geen blok met dat woord.</p>}
+					</Column>
+					<Column
+						span={{
+							default: 12,
+							desktop: 5,
+						}}
+						className={classNames('add-block-aside', picked && 'is-picked')}
+					>
+						<div className="add-block-preview">
+							{picked && (
+								<SitePreview
+									src="/voorbeeld/?blok"
+									blocks={previewBlocks}
+									title={`Voorbeeld van ${pickedDefinition?.label ?? 'het blok'}`}
+									isInert
+									className="add-block-frame"
+								/>
+							)}
+							{!picked && (
+								<EmptyState
+									icon="layers"
+									title="Nog geen blok gekozen"
+									text="Kies er links een, dan zie je hier hoe het op de site staat."
+								/>
+							)}
+						</div>
+						{pickedDefinition && (
+							<p className="body is-small add-block-note">
+								{pickedDefinition.dataFrom
+									? `${pickedDefinition.label} met voorbeeldtekst; de rest komt uit ${pickedDefinition.dataFrom}.`
+									: `${pickedDefinition.label} met voorbeeldtekst. Na het toevoegen pas je alles aan.`}
+							</p>
+						)}
+					</Column>
+				</Columns>
+			)}
+		/>
+	);
+};
+
+export default AddBlockDialog;

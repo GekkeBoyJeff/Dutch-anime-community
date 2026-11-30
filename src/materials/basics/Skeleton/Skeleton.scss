@@ -1,0 +1,19 @@
+.skeleton {
+	display: block;
+	inline-size: 100%;
+	block-size: 1em;
+	border-radius: $rounded-xs;
+	background-image: linear-gradient(90deg, $border 0%, $hover 50%, $border 100%);
+	background-size: 200% 100%;
+	animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+	from {
+		background-position: 100% 0;
+	}
+
+	to {
+		background-position: -100% 0;
+	}
+}

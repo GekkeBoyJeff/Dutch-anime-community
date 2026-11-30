@@ -1,0 +1,15 @@
+.section {
+	padding-block: $section-padding-m;
+	padding-inline: $section-padding-inline;
+	border-radius: $section-radius;
+	background-color: $background;
+	color: $color;
+
+	&.is-s {
+		padding-block: $section-padding-s;
+	}
+
+	&.is-l {
+		padding-block: $section-padding-l;
+	}
+}

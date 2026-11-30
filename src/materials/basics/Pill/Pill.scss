@@ -1,0 +1,30 @@
+.pill {
+	padding-block: spacing(m);
+	padding-inline: spacing(l);
+	border-radius: $rounded-full;
+	background-color: $control;
+	box-shadow: $control-shadow;
+	color: $color-secondary;
+	@include type(small);
+	font-weight: $weight-medium;
+	line-height: 1;
+	white-space: nowrap;
+
+	&:not(.is-active) {
+		@include interactive {
+			box-shadow: $control-shadow-hover;
+			color: $color;
+		}
+	}
+
+	&.is-active {
+		background-color: $selected;
+		box-shadow: none;
+		color: $on-selected;
+	}
+
+	&:disabled,
+	&[aria-disabled='true'] {
+		opacity: $disabled-opacity;
+	}
+}

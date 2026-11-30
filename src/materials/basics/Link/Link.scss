@@ -1,0 +1,30 @@
+.link {
+	@include link-underline;
+
+	.link-text {
+		background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% $line;
+		padding-block-end: spacing(xs);
+		transition: background-size $speed $ease;
+	}
+
+	&.has-icon {
+		display: inline-flex;
+		align-items: center;
+		gap: spacing(s);
+		padding-block-end: 0;
+		background: none;
+		@include type(body);
+		font-weight: $weight-medium;
+		white-space: nowrap;
+
+		@include interactive {
+			.link-text {
+				background-size: 100% $line;
+			}
+		}
+	}
+
+	&[aria-disabled='true'] {
+		color: $color-tertiary;
+	}
+}

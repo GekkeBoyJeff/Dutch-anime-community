@@ -1,0 +1,40 @@
+.team-grid {
+	.team-grid-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.team-grid-empty {
+		padding-block: spacing(2xl);
+		color: $color-secondary;
+	}
+
+	.team-grid-group {
+		row-gap: spacing(xl);
+		padding-block-start: $section-head-gap;
+		border-block-start: $line solid $border-strong;
+
+		& + .team-grid-group {
+			margin-block-start: $section-head-gap;
+		}
+
+		.team-grid-group-head {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(m);
+
+			.team-grid-group-intro {
+				color: $color-secondary;
+			}
+		}
+	}
+
+	.team-grid-members {
+		@include bp(desktop) {
+			row-gap: spacing(3xl);
+		}
+	}
+
+	.team-grid-note {
+		margin-block-start: $section-head-gap;
+	}
+}

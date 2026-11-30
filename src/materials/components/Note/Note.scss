@@ -1,0 +1,25 @@
+.note {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(l);
+	padding: spacing(xl);
+	border-radius: $card-radius;
+	box-shadow: inset 0 0 0 $line $border-strong;
+
+	@include bp(tablet) {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(xl);
+	}
+
+	.note-text {
+		margin-block-start: spacing(xs);
+		color: $color-secondary;
+	}
+
+	.note-action {
+		flex: none;
+	}
+}

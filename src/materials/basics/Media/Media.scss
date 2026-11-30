@@ -1,0 +1,95 @@
+.media {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+	max-inline-size: 100%;
+	margin: 0;
+	block-size: var(--media-block-size, auto);
+
+	.media-frame {
+		position: relative;
+		overflow: hidden;
+		block-size: var(--media-block-size, auto);
+		border-radius: var(--media-radius, #{$card-radius});
+		background-color: $border;
+		@include media-ratios;
+
+		.media-asset {
+			position: absolute;
+			inset: 0;
+			inline-size: 100%;
+			block-size: 100%;
+			object-position: var(--media-crop);
+
+			@include bp(tablet) {
+				object-position: var(--media-crop-tablet);
+			}
+
+			@include bp(desktop) {
+				object-position: var(--media-crop-desktop);
+			}
+		}
+
+		.media-play {
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-start: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: spacing(xl);
+			border-radius: 50%;
+			background-color: $glass;
+			color: $on-glass;
+			font-size: spacing(l);
+			backdrop-filter: blur($glass-blur);
+			transform: translate(-50%, -50%);
+			transition: background-color $speed-fast $ease, box-shadow $speed-fast $ease;
+
+			.icon {
+				fill: currentColor;
+				stroke: none;
+			}
+
+			@include interactive {
+				background-color: $glass-hover;
+			}
+
+			&:focus-visible {
+				outline: none;
+				box-shadow: 0 0 0 $ring $on-photo, 0 0 0 $ring * 2 $on-glass;
+			}
+		}
+	}
+
+	.media-caption {
+		@include type-size(small);
+		color: $color-secondary;
+	}
+
+	&.is-plain {
+		display: inline-flex;
+
+		.media-asset {
+			inline-size: auto;
+			block-size: auto;
+			max-inline-size: 100%;
+		}
+	}
+
+	&.is-fill {
+		.media-frame {
+			.media-asset {
+				object-fit: cover;
+			}
+		}
+	}
+
+	&.is-fit {
+		.media-frame {
+			.media-asset {
+				object-fit: contain;
+			}
+		}
+	}
+}

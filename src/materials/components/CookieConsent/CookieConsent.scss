@@ -1,0 +1,157 @@
+.cookie-consent {
+	--cookie-consent-width: 34rem;
+	--cookie-consent-inset: #{spacing(l)};
+	--cookie-checkbox-size: 1.25rem;
+
+	position: fixed;
+	z-index: $z-sticky;
+	inset-block-end: var(--cookie-consent-inset);
+	inset-inline: var(--cookie-consent-inset);
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+
+	.cookie-consent-panel {
+		inline-size: 100%;
+		max-inline-size: var(--cookie-consent-width);
+		padding: spacing(xl);
+		border-radius: $rounded-m;
+		box-shadow: inset 0 0 0 0.0625rem $border, $shadow-medium;
+		pointer-events: auto;
+		animation: cookie-consent-in $speed $ease both;
+
+		.cookie-consent-body {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+
+			.cookie-consent-cookie-title {
+				margin: 0;
+				font-weight: $weight-medium;
+			}
+
+			.cookie-consent-cookie-text {
+				margin: 0;
+				color: $color-secondary;
+				@include type-size(small);
+			}
+		}
+
+		.cookie-consent-categories {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(m);
+			margin-block: spacing(l) 0;
+			padding: 0;
+			list-style: none;
+
+			.cookie-consent-category {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+
+				.cookie-consent-category-control {
+					display: flex;
+					align-items: center;
+					gap: spacing(s);
+					font-weight: $weight-medium;
+					cursor: pointer;
+
+					.cookie-consent-control {
+						display: inline-flex;
+						align-items: center;
+						justify-content: center;
+						inline-size: var(--cookie-checkbox-size);
+						block-size: var(--cookie-checkbox-size);
+						flex-shrink: 0;
+						padding: 0;
+						border: none;
+						border-radius: $rounded-s;
+						background-color: $background;
+						box-shadow: inset 0 0 0 0.0625rem $color-secondary;
+						color: var(--color-on-light);
+						cursor: pointer;
+
+						transition:
+							background-color $speed-fast $ease,
+							box-shadow $speed-fast $ease,
+							scale $speed-fast $ease;
+
+						&:not([data-checked]):not([data-disabled]) {
+							@include interactive {
+								box-shadow: inset 0 0 0 0.0625rem $border;
+							}
+
+							&:active {
+								scale: 0.94;
+							}
+						}
+
+						&[data-checked] {
+							background-color: $action;
+							box-shadow: none;
+						}
+
+						&[data-disabled] {
+							opacity: 0.5;
+							cursor: not-allowed;
+						}
+
+						.cookie-consent-indicator {
+							display: inline-flex;
+							align-items: center;
+							justify-content: center;
+							font-size: 0.875em;
+
+							&[data-unchecked] {
+								display: none;
+							}
+						}
+					}
+				}
+
+				&.is-locked {
+					.cookie-consent-category-control {
+						cursor: default;
+					}
+				}
+
+				.cookie-consent-category-description {
+					margin-inline-start: calc(var(--cookie-checkbox-size) + #{spacing(s)});
+					color: $color-secondary;
+					@include type-size(small);
+				}
+			}
+		}
+
+		.cookie-consent-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+			justify-content: flex-end;
+			align-items: center;
+			margin-block-start: spacing(l);
+
+			.cookie-consent-link {
+				margin-inline-end: auto;
+				color: $primary-text;
+				@include type-size(small);
+				font-weight: $weight-medium;
+				text-decoration: underline;
+				text-underline-offset: 0.2em;
+			}
+		}
+	}
+}
+
+@keyframes cookie-consent-in {
+	from {
+		opacity: 0;
+		transform: translateY(spacing(m));
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}

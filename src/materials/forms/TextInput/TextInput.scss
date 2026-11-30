@@ -1,0 +1,32 @@
+.text-input {
+	@include field-control;
+	display: flex;
+	align-items: center;
+	gap: spacing(s);
+	inline-size: 100%;
+	min-inline-size: 0;
+
+	.text-input-control {
+		flex: 1;
+		min-inline-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+		outline: none;
+		appearance: none;
+
+		&::placeholder {
+			color: $color-tertiary;
+		}
+	}
+
+	&.is-small,
+	&.is-compact {
+		.icon {
+			color: $color-tertiary;
+		}
+	}
+}

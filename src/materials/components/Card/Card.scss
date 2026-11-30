@@ -1,0 +1,183 @@
+.card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+
+	border-radius: $rounded-s;
+	background-color: $background;
+	color: $color;
+	box-shadow: inset 0 0 0 0.0625rem $border, $card-shadow;
+
+	@include bp(tablet) {
+		border-radius: $rounded-m;
+	}
+
+	@include on-colorset(dark) {
+		box-shadow: inset 0 0 0 0.0625rem $border;
+	}
+
+	.card-media {
+		position: relative;
+		--media-radius: 0;
+	}
+
+	.card-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(m);
+		padding: $card-padding;
+
+		.card-tagline {
+			@include type-size(small);
+			margin: 0;
+			color: $color-secondary;
+			font-weight: $weight-medium;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+
+		.card-header,
+		.card-content {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+		}
+
+		.card-meta {
+			@include type-size(small);
+			margin: 0;
+			margin-block-start: auto;
+			color: $color-secondary;
+		}
+	}
+
+	.card-footer {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(l);
+		padding-inline: $card-padding;
+		border-block-start: 0.0625rem solid $border;
+
+		.interactive {
+			position: relative;
+			z-index: $z-base;
+		}
+	}
+
+	.card-link {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+	}
+
+	&.is-clickable {
+		transition:
+			box-shadow $speed $ease,
+			transform $speed $ease;
+
+		.card-media .media-asset {
+			transition: transform $speed $ease;
+		}
+
+		&:not([aria-disabled='true']) {
+			&:hover {
+				box-shadow: inset 0 0 0 0.0625rem $border, $shadow-medium;
+			}
+		}
+
+		&:focus-within {
+			outline: 0.125rem solid $primary-text;
+			outline-offset: 0.125rem;
+		}
+	}
+
+	&.is-flat {
+		background-color: transparent;
+		box-shadow: none;
+
+		.card-body {
+			padding-inline: 0;
+		}
+	}
+
+	&.is-panel {
+		background-color: $tag;
+		box-shadow: inset 0 0 0 0.0625rem $border;
+
+		@include on-colorset(dark) {
+			background-color: $tag;
+		}
+	}
+
+	&.has-media {
+		.card-body {
+			padding-block-start: spacing(l);
+		}
+	}
+
+	&.is-polaroid {
+		padding: spacing(s);
+		border-radius: $rounded-s;
+		box-shadow: $shadow-medium;
+
+		@include on-colorset(dark) {
+			box-shadow: none;
+			outline: 0.0625rem solid $border;
+		}
+
+		.card-media {
+			overflow: hidden;
+			border-radius: $rounded-s;
+		}
+
+		.card-body {
+			gap: spacing(s);
+			padding: spacing(m) spacing(s) spacing(s);
+		}
+	}
+
+	&.is-bare {
+		gap: spacing(m);
+		overflow: visible;
+		border-radius: 0;
+		background-color: transparent;
+		box-shadow: none;
+
+		.card-media {
+			--media-radius: #{$rounded-s};
+		}
+
+		.card-body {
+			padding: 0;
+		}
+
+		.card-footer {
+			padding: 0;
+			border-block-start: 0;
+		}
+
+		&.is-clickable {
+			.card-body {
+				.card-header {
+					transition: color $speed-fast $ease;
+				}
+			}
+
+			&:not([aria-disabled='true']) {
+				&:hover {
+					box-shadow: none;
+					transform: translateY(-0.125rem);
+
+					.card-body {
+						.card-header {
+							color: $primary-text;
+						}
+					}
+				}
+			}
+		}
+	}
+}

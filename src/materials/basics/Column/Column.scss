@@ -1,0 +1,27 @@
+.column {
+	grid-column-end: span 12;
+
+	@for $i from 1 through 12 {
+		&.is-#{$i} {
+			grid-column-end: span #{$i};
+		}
+
+		&.is-offset-#{$i} {
+			grid-column-start: #{$i + 1};
+		}
+	}
+
+	@each $bp, $width in $breakpoints {
+		@include bp($bp) {
+			@for $i from 1 through 12 {
+				&.is-#{$i}-#{$bp} {
+					grid-column-end: span #{$i};
+				}
+
+				&.is-offset-#{$i}-#{$bp} {
+					grid-column-start: #{$i + 1};
+				}
+			}
+		}
+	}
+}

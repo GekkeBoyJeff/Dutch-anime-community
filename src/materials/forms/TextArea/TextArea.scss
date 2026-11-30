@@ -1,0 +1,8 @@
+.text-area {
+	@include field-control;
+	display: block;
+	inline-size: 100%;
+	min-inline-size: 0;
+	line-height: 1.5;
+	resize: vertical;
+}

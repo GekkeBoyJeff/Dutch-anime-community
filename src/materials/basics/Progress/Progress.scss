@@ -1,0 +1,15 @@
+.progress {
+	inline-size: 100%;
+	block-size: spacing(xs);
+	border-radius: $rounded-full;
+	background-color: $border;
+	overflow: hidden;
+
+	.progress-bar {
+		display: block;
+		block-size: 100%;
+		border-radius: inherit;
+		background-color: $color;
+		transition: inline-size $speed ease;
+	}
+}

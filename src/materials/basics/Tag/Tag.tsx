@@ -1,0 +1,55 @@
+// Tag is a small label for a fact, a kind or a status. Tags are labels, never buttons: they have no hover or focus. For
+// something you can click, use Pill or Button.
+
+import { classNames } from '@/lib/classNames';
+import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
+
+// How a tag looks:
+// default: a fact such as a price, a tier or a date, or a kind ("Meetup") or rank ("Lid"), on the surface's tag colour.
+// purple: a kind or rank that stands out, such as "Con" or "Stand-staff".
+// glass, dark: a tag on top of a photo, light or dark.
+// good, yellow, red, expired: a status, with a dot: all in order (or live), a yellow warning (or something to
+// check), a red warning or a ban, and something that is over or not open (also a draft).
+// count: a small number, such as how many things wait behind a tab.
+export type TagTone = 'default' | 'purple' | 'glass' | 'dark' | 'good' | 'yellow' | 'red' | 'expired' | 'count';
+
+export type TagProps = {
+	// The visible text: a word or two, never a sentence.
+	value: string;
+	// How the tag looks (see TagTone). Defaults to default.
+	tone?: TagTone;
+	// An icon before the text, such as an eye before "Alleen lezen". Defaults to none.
+	icon?: IconName;
+	// Draws the tag as a lower, fully rounded pill: the status and kind pills in the dashboard's rows and the kind
+	// above a post. Defaults to false.
+	isPill?: boolean;
+	// Extra class names on the root element, for the consumer's own styling.
+	className?: string;
+};
+
+// The tones that are a status, and so get a dot before the text.
+const STATUS_TONES: TagTone[] = ['good', 'yellow', 'red', 'expired'];
+
+const Tag = ({
+	value,
+	tone = 'default',
+	icon,
+	isPill = false,
+	className,
+}: TagProps) => {
+	return (
+		<span className={classNames('tag', `is-${tone}`, isPill && 'is-pill', className)}>
+			{STATUS_TONES.includes(tone) && (
+				<span
+					className="tag-dot"
+					aria-hidden="true"
+				/>
+			)}
+			{icon && <Icon name={icon} />}
+			{value}
+		</span>
+	);
+};
+
+export default Tag;

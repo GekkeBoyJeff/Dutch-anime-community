@@ -1,0 +1,212 @@
+// What: loads the published posts from "Inhoud › Posts", each as its article at /nieuws/<slug> and as a news card for
+// the lists (Home, the news overview, "Meer nieuws").
+// Why: the news pages and the PostGrid and PostOverview blocks read one list, shaped in one place. RLS gives anon (the
+// build) the published posts only: never a draft, and never a paid partnership after its last day (end_expired_posts()
+// ends it).
+// Use: const posts = await loadSitePosts(supabase); (the build's client, or the signed-in client in the preview)
+
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { cache } from 'react';
+
+import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
+import type { ArticlePost } from '@/materials/structures/Article/Article';
+import type { PostAsideProps } from '@/materials/structures/Article/PostAside';
+import type { Database } from '@/types/database.types';
+
+// One published post, as an article and as a card.
+export type SitePost = {
+	// The last part of the address: /nieuws/<slug>.
+	slug: string;
+	// The post as its own page.
+	article: ArticlePost;
+	// The post as a news card in the lists.
+	card: PostOverviewItem;
+};
+
+// Every date on the site is Dutch time, also when the build runs on a server elsewhere.
+const TIME_ZONE = 'Europe/Amsterdam';
+
+const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
+	timeZone: TIME_ZONE,
+	day: 'numeric',
+	month: 'long',
+});
+const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, day: 'numeric' });
+const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, month: 'short' });
+
+// Every post is written by an editor; the site says so under the text.
+const AUTHOR_ROLE = 'Redacteur';
+
+// What each kind is called in the line above the title of a news card. A paid partnership is called "Samenwerking";
+// the word "betaald" never shows on the site.
+const KIND_LABELS: Record<PostKind, string> = {
+	news: 'Nieuws',
+	thankYou: 'Bedankpost',
+	partnership: 'Samenwerking',
+};
+
+// The address of a photo: a file of the site itself ("/media/…") or a file in the public bucket media.
+const getPhotoUrl = (path: string, supabase: SupabaseClient<Database>): string => {
+	if (path.startsWith('/')) {
+		return path;
+	}
+
+	return supabase.storage.from('media').getPublicUrl(path).data.publicUrl;
+};
+
+// The published posts with what each one links to: its partnership (a paid post has a row there) and its event.
+const loadPostRows = async (supabase: SupabaseClient<Database>) => {
+	const { data, error } = await supabase
+		.from('posts')
+		.select(`
+			id, kind, slug, title, intro, body, photo_path, published_at,
+			is_with_partner, partner_name, partner_line, partner_button, partner_url, partner_logo_path,
+			show_figures, show_photos, show_thanks, figures, photo_paths, thanks_names,
+			post_partnerships (post_id),
+			events (name, slug, starts_at, place)
+		`)
+		// RLS gives the build (anon) only published posts. The preview runs signed in, as an editor who also sees drafts,
+		// so the site's rule is written out here as well.
+		.eq('status', 'published')
+		.order('published_at', { ascending: false });
+
+	if (error) {
+		throw error;
+	}
+
+	return data;
+};
+
+type PostRow = Awaited<ReturnType<typeof loadPostRows>>[number];
+
+// Beside the text: the partner of news with a partner, otherwise the event the post is about.
+const buildPostAside = (post: PostRow, supabase: SupabaseClient<Database>): PostAsideProps | undefined => {
+	const event = post.events;
+
+	if (post.is_with_partner && post.partner_name) {
+		return {
+			label: 'Over de partner',
+			title: post.partner_name,
+			text: post.partner_line ?? undefined,
+			logoUrl: post.partner_logo_path ? getPhotoUrl(post.partner_logo_path, supabase) : undefined,
+			action: post.partner_button && post.partner_url
+				? {
+					value: post.partner_button,
+					url: post.partner_url,
+					target: '_blank',
+					variant: 'outline',
+				}
+				: undefined,
+		};
+	}
+
+	if (!event) {
+		return undefined;
+	}
+
+	const startsAt = new Date(event.starts_at);
+
+	return {
+		label: 'Over dit evenement',
+		title: event.name,
+		detail: [DATE_FORMAT.format(startsAt), event.place].filter(Boolean).join(' · '),
+		date: {
+			day: DAY_FORMAT.format(startsAt),
+			month: SHORT_MONTH_FORMAT.format(startsAt).replace('.', ''),
+		},
+		link: {
+			value: 'Bekijk in de agenda',
+			url: `/events/${event.slug}`,
+		},
+	};
+};
+
+// A post as its article. Only a thank-you post has figures, photos and staff, each only when the editor left it on.
+const toArticle = (post: PostRow, slug: string, publishedAt: string, authorName: string, supabase: SupabaseClient<Database>): ArticlePost => {
+	const isThankYou = post.kind === 'thank_you';
+	const isPaid = post.post_partnerships !== null;
+	let kind: ArticlePost['kind'] = 'news';
+
+	if (isThankYou) {
+		kind = 'thankYou';
+	} else if (isPaid) {
+		kind = 'partnership';
+	}
+
+	// A thank-you post's figures, photos and staff, each only when the editor left it on.
+	let thanks: ArticlePost['thanks'];
+
+	if (isThankYou) {
+		thanks = {
+			figures: post.show_figures ? (post.figures as { value: string; label: string }[]) : [],
+			photos: post.show_photos ? post.photo_paths.map((path) => ({ src: getPhotoUrl(path, supabase), alt: '' })) : [],
+			staff: post.show_thanks ? post.thanks_names : [],
+		};
+	}
+
+	return {
+		slug,
+		kind,
+		date: DATE_FORMAT.format(new Date(publishedAt)),
+		title: post.title,
+		intro: post.intro,
+		media: post.photo_path
+			? {
+				src: getPhotoUrl(post.photo_path, supabase),
+				alt: '',
+			}
+			: undefined,
+		author: {
+			name: authorName,
+			role: AUTHOR_ROLE,
+		},
+		paidBy: isPaid ? post.partner_name ?? undefined : undefined,
+		text: post.body || undefined,
+		aside: buildPostAside(post, supabase),
+		thanks,
+	};
+};
+
+// Every published post, newest first, as its article and as a card. post_authors() gives who published each one,
+// because anon may not read the members table. A deleted account shows "Verwijderd lid", as the database names it.
+// cache() (from React) keeps the result for one render, so generateMetadata and the page share a single load.
+export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): Promise<SitePost[]> => {
+	const [rows, authorsResult] = await Promise.all([loadPostRows(supabase), supabase.rpc('post_authors')]);
+
+	if (authorsResult.error) {
+		throw authorsResult.error;
+	}
+
+	const posts: SitePost[] = [];
+
+	for (const row of rows) {
+		// A published post always has its slug and the moment it was published (a check on posts); the generated type
+		// cannot know that.
+		if (!row.slug || !row.published_at) {
+			continue;
+		}
+
+		const authorName = authorsResult.data.find((author) => author.post_id === row.id)?.name ?? 'Verwijderd lid';
+		const article = toArticle(row, row.slug, row.published_at, authorName, supabase);
+
+		posts.push({
+			slug: row.slug,
+			article,
+			card: {
+				title: article.title,
+				label: KIND_LABELS[article.kind],
+				kind: article.kind,
+				date: article.date,
+				intro: article.intro,
+				media: article.media,
+				author: {
+					name: article.author.name,
+					role: article.author.role,
+				},
+				url: `/nieuws/${row.slug}`,
+			},
+		});
+	}
+
+	return posts;
+});

@@ -1,0 +1,460 @@
+// What: the map of the dashboard: every module and its pages, with their names, addresses and order, and where an
+// address is in that map (findPlace).
+// Why: the menu, the page header and the search all read this one list, so they always agree on what exists and where
+// it is. A module is one area of work (Geld, Leden …); its pages are the entries under it in the menu. Which of them
+// someone sees comes from their access per module, which the database gives through my_access(). Hiding a module here
+// protects nothing: the database refuses the data to anyone without access.
+// Use: const map = buildViewerMap(viewer); const { module, page } = findPlace(map.allModules, pathname);
+
+import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { Database } from '@/types/database.types';
+
+// What the signed-in member may do in a module: change things (edit), only look (read), or nothing (none). It comes
+// from their rank and internal roles; the database enforces it, the menu only follows it.
+export type Access = 'edit' | 'read' | 'none';
+
+// One page of a module, such as Declaraties under Geld.
+export type DashboardPage = {
+	// The name in the menu, the breadcrumb and the tabs ("Declaraties").
+	label: string;
+	// Where the page is ("/dashboard/geld/declaraties/"). A detail under it (one declaration) has a longer url that
+	// starts with this one, so the page stays marked while you look at the detail.
+	url: string;
+	// How many things wait on the page, beside its name. Leave it out when nothing waits.
+	count?: number;
+	// The page is in the menu but not one of the tabs under the title on a tablet and a phone, such as a page without
+	// a screen yet. Defaults to false.
+	isMenuOnly?: boolean;
+	// Addresses outside this page's own url whose screens belong under it, as details of this page ("the plan form
+	// belongs under Concepten"). Defaults to none.
+	otherUrls?: string[];
+};
+
+// One module of the dashboard (Start, Evenementen, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
+export type DashboardModule = {
+	// The name in the menu ("Geld").
+	label: string;
+	// The icon before the name.
+	icon: IconName;
+	// Where the module opens: the url of its first page, or of the module itself when it has no pages (Start).
+	url: string;
+	// What the signed-in member may do in it (see Access). A module with 'none' is left out of the menu.
+	access: Access;
+	// Its pages, in menu order. Start has none.
+	pages?: DashboardPage[];
+};
+
+// A link at the foot of the menu, under Help.
+export type DashboardLink = {
+	// The visible text ("Handboek").
+	label: string;
+	// Where it goes.
+	url: string;
+	// The icon before the text.
+	icon: IconName;
+};
+
+// Where a path is in the dashboard: its module, the page that stays marked, and whether the path is a detail under
+// that page (one event, one member) rather than the page itself.
+export type DashboardPlace = {
+	module?: DashboardModule;
+	page?: DashboardPage;
+	isDetail: boolean;
+};
+
+// The part of a path that names the page: everything before its query or anchor.
+export const getPagePath = (url: string): string => url.split(/[?#]/)[0] ?? url;
+
+// Finds where `currentPath` is: the page (or module without pages) whose url is the longest start of the path. A
+// detail ("/dashboard/leden/lid/?id=7") starts with its list's url ("/dashboard/leden/"), so that list is the page
+// that stays marked. A page's otherUrls count as its own, for a screen whose address lies elsewhere. The menu and the
+// page header both call this, so they can never disagree about where you are.
+export const findPlace = (modules: DashboardModule[], currentPath: string): DashboardPlace => {
+	const path = getPagePath(currentPath);
+	let place: DashboardPlace = { isDetail: false };
+	let matchLength = -1;
+
+	for (const dashboardModule of modules) {
+		const pages = dashboardModule.pages ?? [];
+		// A module without pages (Start) counts as one page, at the module's own url. It has no details either, so only
+		// its own url matches: Start is at /dashboard/, the start of every path, and would otherwise claim them all.
+		if (pages.length === 0) {
+			if (path === dashboardModule.url && dashboardModule.url.length > matchLength) {
+				matchLength = dashboardModule.url.length;
+				place = {
+					module: dashboardModule,
+					isDetail: false,
+				};
+			}
+
+			continue;
+		}
+
+		for (const page of pages) {
+			for (const url of [page.url, ...(page.otherUrls ?? [])]) {
+				if (path.startsWith(url) && url.length > matchLength) {
+					matchLength = url.length;
+					place = {
+						module: dashboardModule,
+						page,
+						isDetail: path !== page.url,
+					};
+				}
+			}
+		}
+	}
+
+	return place;
+};
+
+// Whether the viewer may change things in the module at `url` ("/dashboard/evenementen/"), to show the buttons that
+// change it. Hiding a button protects nothing; the database refuses the change to anyone without edit access.
+export const hasEditAccess = (modules: DashboardModule[], url: string): boolean => {
+	const dashboardModule = modules.find((candidate) => candidate.url === url);
+
+	return dashboardModule?.access === 'edit';
+};
+
+// A module as the database names it ('money' for Geld).
+export type ModuleKey = Database['public']['Enums']['dashboard_module'];
+
+// A rank from Discord ('head_yakuza' for hoofd yakuza).
+export type Rank = Database['public']['Enums']['member_rank'];
+
+// The ranks as the dashboard writes them: under the member's name in the menu, on the member card, in the header of
+// Jij.
+export const RANK_LABELS: Record<Rank, string> = {
+	member: 'Lid',
+	stand_staff: 'Stand-staff',
+	event_manager: 'Event manager',
+	trial_yakuza: 'Trial yakuza',
+	yakuza: 'Yakuza',
+	head_yakuza: 'Hoofd yakuza',
+	oyabun: 'Oyabun',
+};
+
+// Who looks at the dashboard: what they may do per module, and their rank (a few pages depend on the rank).
+export type Viewer = {
+	access: Record<ModuleKey, Access>;
+	rank: Rank;
+};
+
+// One page in the map. `shows` leaves a page out for some people, on top of the access to its module. `isMenuOnly`
+// keeps it in the menu but out of the tabs under the title on a tablet and a phone. `otherUrls` are addresses
+// elsewhere whose screens belong under this page: the menu marks it there, and the breadcrumb names it.
+type PageEntry = {
+	label: string;
+	url: string;
+	shows?: (viewer: Viewer) => boolean;
+	isMenuOnly?: boolean;
+	otherUrls?: string[];
+};
+
+// One module in the map.
+type ModuleEntry = {
+	key: ModuleKey;
+	label: string;
+	icon: IconName;
+	url: string;
+	pages: PageEntry[];
+};
+
+// The modules and pages the viewer sees, plus the full map with their access, for finding a page they may not open.
+export type ViewerMap = {
+	modules: DashboardModule[];
+	ownModule: DashboardModule;
+	help: DashboardLink[];
+	allModules: DashboardModule[];
+};
+
+// Tickets are conversations with the moderators, so only the moderation ranks see them; an editor or a treasurer
+// never does through their internal role.
+const MODERATION_RANKS: Rank[] = ['trial_yakuza', 'yakuza', 'head_yakuza', 'oyabun'];
+
+// The modules in menu order. Start has no pages. A module opens on its first page, so that page has the module's
+// url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static export.
+// Beheer › Rollen reads it too, for the rows of the access table.
+export const MODULES: ModuleEntry[] = [
+	{
+		key: 'start',
+		label: 'Start',
+		icon: 'home',
+		url: '/dashboard/',
+		pages: [],
+	},
+	{
+		key: 'events',
+		label: 'Evenementen',
+		icon: 'calendar',
+		url: '/dashboard/evenementen/',
+		pages: [
+			{
+				label: 'Overzicht',
+				url: '/dashboard/evenementen/',
+			},
+			{
+				label: 'Mijn aanmeldingen',
+				url: '/dashboard/evenementen/aanmeldingen/',
+			},
+			{
+				label: 'Concepten',
+				url: '/dashboard/evenementen/concepten/',
+				// A draft is an event still being planned, so only those who plan events see the drafts.
+				shows: (viewer) => viewer.access.events === 'edit',
+				// The plan form makes a new event or changes a concept, so it belongs under Concepten
+				// ("Evenementen › Concepten › Nieuw evenement"), and is closed to whoever does not see Concepten.
+				otherUrls: ['/dashboard/evenementen/plannen/'],
+			},
+		],
+	},
+	{
+		key: 'members',
+		label: 'Leden',
+		icon: 'users',
+		url: '/dashboard/leden/',
+		pages: [
+			{
+				label: 'Iedereen',
+				url: '/dashboard/leden/',
+			},
+			{
+				label: 'Tickets',
+				url: '/dashboard/leden/tickets/',
+				shows: (viewer) => MODERATION_RANKS.includes(viewer.rank),
+			},
+			{
+				label: 'Bans',
+				url: '/dashboard/leden/bans/',
+			},
+			{
+				label: 'Logboek',
+				url: '/dashboard/leden/logboek/',
+			},
+		],
+	},
+	{
+		key: 'money',
+		label: 'Geld',
+		icon: 'euro',
+		url: '/dashboard/geld/',
+		pages: [
+			{
+				label: 'Kosten',
+				url: '/dashboard/geld/',
+			},
+			{
+				label: 'Inkomsten',
+				url: '/dashboard/geld/inkomsten/',
+			},
+			{
+				label: 'Declaraties',
+				url: '/dashboard/geld/declaraties/',
+			},
+			{
+				label: 'Jaaroverzicht',
+				url: '/dashboard/geld/jaaroverzicht/',
+			},
+		],
+	},
+	{
+		key: 'content',
+		label: 'Inhoud',
+		icon: 'layers',
+		url: '/dashboard/inhoud/',
+		pages: [
+			{
+				label: 'Pagina’s',
+				url: '/dashboard/inhoud/',
+			},
+			{
+				label: 'Posts',
+				url: '/dashboard/inhoud/posts/',
+			},
+			{
+				label: 'Media',
+				url: '/dashboard/inhoud/media/',
+			},
+			{
+				label: 'Enquêtes',
+				url: '/dashboard/inhoud/enquetes/',
+			},
+		],
+	},
+	{
+		key: 'messages',
+		label: 'Berichten',
+		icon: 'mail',
+		url: '/dashboard/berichten/',
+		pages: [
+			{
+				label: 'Formulieren',
+				url: '/dashboard/berichten/',
+			},
+			{
+				label: 'Mail',
+				url: '/dashboard/berichten/mail/',
+			},
+		],
+	},
+	{
+		key: 'manage',
+		label: 'Beheer',
+		icon: 'sliders',
+		url: '/dashboard/beheer/',
+		pages: [
+			{
+				label: 'Rollen',
+				url: '/dashboard/beheer/',
+			},
+			{
+				label: 'Interne rollen',
+				url: '/dashboard/beheer/interne-rollen/',
+			},
+			{
+				label: 'Logboek',
+				url: '/dashboard/beheer/logboek/',
+			},
+			{
+				label: 'Koppelingen',
+				url: '/dashboard/beheer/koppelingen/',
+				// It has no screen yet ("Binnenkort"), so it is not one of Beheer's tabs on a tablet and a phone.
+				isMenuOnly: true,
+			},
+		],
+	},
+];
+
+// Jij, the member's own module. It is not in the list of modules: it opens from the member's name at the foot of
+// the menu.
+const OWN_MODULE: ModuleEntry = {
+	key: 'me',
+	label: 'Jij',
+	icon: 'user',
+	url: '/dashboard/jij/',
+	pages: [
+		{
+			label: 'Overzicht',
+			url: '/dashboard/jij/',
+		},
+		{
+			label: 'Declaraties',
+			url: '/dashboard/jij/declaraties/',
+			// Declarations are expenses paid for DAC, so they are for the staff: everyone above a plain member.
+			shows: (viewer) => viewer.rank !== 'member',
+		},
+		{
+			label: 'Meldingen',
+			url: '/dashboard/jij/meldingen/',
+		},
+		{
+			label: 'Gegevens',
+			url: '/dashboard/jij/gegevens/',
+		},
+	],
+};
+
+// The pages that have a place in the dashboard but no screen yet ("Binnenkort"). Koppelingen is a page of Beheer
+// above; Help and the handbook stand on their own.
+const HELP_PAGE: DashboardLink = {
+	label: 'Help',
+	url: '/dashboard/help/',
+	icon: 'info',
+};
+
+const HANDBOOK_PAGE: DashboardLink = {
+	label: 'Handboek',
+	url: '/dashboard/handboek/',
+	icon: 'book',
+};
+
+// The pages of Jij that the member menu (beside the member's name) leads to.
+export const OWN_PAGE_URLS = {
+	card: '/dashboard/jij/',
+	details: '/dashboard/jij/gegevens/',
+	notifications: '/dashboard/jij/meldingen/',
+};
+
+// The notifications as a page of their own, where the bell on a phone leads; a tablet and a computer open them in a
+// panel beside the menu. The page belongs to no module, so everyone may open it.
+export const NOTIFICATIONS_URL = '/dashboard/meldingen/';
+
+// Turns a module of the map into a module of the menu, with the viewer's access and only the pages they see.
+const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: boolean): DashboardModule => ({
+	label: entry.label,
+	icon: entry.icon,
+	url: entry.url,
+	access: viewer.access[entry.key],
+	pages: entry.pages
+		.filter((page) => hasAllPages || !page.shows || page.shows(viewer))
+		.map((page) => ({
+			label: page.label,
+			url: page.url,
+			isMenuOnly: page.isMenuOnly,
+			otherUrls: page.otherUrls,
+		})),
+});
+
+// The dashboard as this viewer sees it. The modules keep their access, also 'none', so the header and the
+// no-access check can still find where a path belongs; the menu leaves those out itself.
+export const buildViewerMap = (viewer: Viewer): ViewerMap => ({
+	modules: MODULES.map((entry) => toDashboardModule(entry, viewer, false)),
+	ownModule: toDashboardModule(OWN_MODULE, viewer, false),
+	// The handbook is for the moderators, so Help shows for those with access to Leden.
+	help: viewer.access.members === 'none' ? [] : [HANDBOOK_PAGE],
+	allModules: [...MODULES, OWN_MODULE].map((entry) => toDashboardModule(entry, viewer, true)),
+});
+
+// The viewer's modules with these keys (as my_access() and the database name them), in menu order. A key the viewer
+// has no module for is left out.
+export const filterModulesByKeys = (map: ViewerMap, keys: ModuleKey[]): DashboardModule[] => {
+	const urls = MODULES.filter((entry) => keys.includes(entry.key)).map((entry) => entry.url);
+
+	return map.modules.filter((module) => urls.includes(module.url));
+};
+
+// Whether the page at `path` is closed to the viewer. A path in a module without access is closed, and so is a page
+// that the viewer's map leaves out (Concepten without edit access). A path outside the modules (Help, Handboek) is
+// open.
+export const isClosedToViewer = (map: ViewerMap, path: string): boolean => {
+	const { module, page } = findPlace(map.allModules, path);
+
+	if (!module) {
+		return false;
+	}
+
+	if (module.access === 'none') {
+		return true;
+	}
+
+	const visibleModule = [...map.modules, map.ownModule].find((item) => item.label === module.label);
+
+	if (!page) {
+		return false;
+	}
+
+	return !(visibleModule?.pages ?? []).some((item) => item.url === page.url);
+};
+
+// Everything the search can open for this viewer: each page they see, and Help and the handbook when they have them.
+export const getSearchablePages = (map: ViewerMap): DashboardLink[] => {
+	const modules = [...map.modules, map.ownModule].filter((module) => module.access !== 'none');
+	const pages = modules.flatMap((module) => {
+		const modulePages = module.pages ?? [];
+
+		if (modulePages.length === 0) {
+			return [{
+				label: module.label,
+				url: module.url,
+				icon: module.icon,
+			}];
+		}
+
+		return modulePages.map((page) => ({
+			label: `${module.label} › ${page.label}`,
+			url: page.url,
+			icon: module.icon,
+		}));
+	});
+
+	return [...pages, HELP_PAGE, ...map.help];
+};

@@ -1,0 +1,189 @@
+.weekly-event-tabs {
+	.weekly-event-tabs-body {
+		display: flex;
+		flex-direction: column;
+		gap: $section-head-gap;
+
+		.weekly-event-tabs-empty {
+			padding-block: spacing(2xl);
+			color: $color-secondary;
+		}
+
+		.weekly-event-tabs-days {
+			display: flex;
+			gap: spacing(s);
+
+			.weekly-event-tabs-day {
+				display: inline-flex;
+				flex: 1;
+				align-items: center;
+				justify-content: center;
+				gap: spacing(s);
+				padding: spacing(l) spacing(s);
+				border: 0;
+				border-radius: $rounded-full;
+				background-color: $control;
+				box-shadow: $control-shadow;
+				color: $color;
+				font: inherit;
+				@include type(body);
+				line-height: 1.25;
+				white-space: nowrap;
+				cursor: pointer;
+				transition:
+					background-color $speed-fast $ease,
+					box-shadow $speed-fast $ease;
+
+				@include bp(tablet) {
+					flex: none;
+					padding-inline: spacing(xl);
+				}
+
+				&:not([data-active]) {
+					@include interactive {
+						box-shadow: $control-shadow-hover;
+					}
+				}
+
+				&:focus-visible {
+					outline: none;
+					box-shadow: $focus-ring;
+				}
+
+				&[data-active] {
+					background-color: $selected;
+					box-shadow: none;
+					color: $on-selected;
+
+					.weekly-event-tabs-day-time {
+						color: color-mix(in srgb, #{$on-selected} 75%, transparent);
+					}
+
+					&:focus-visible {
+						box-shadow: $focus-ring;
+					}
+				}
+
+				.weekly-event-tabs-day-name {
+					font-weight: $weight-medium;
+
+					.weekly-event-tabs-day-rest {
+						display: none;
+
+						@include bp(tablet) {
+							display: inline;
+						}
+					}
+				}
+
+				.weekly-event-tabs-day-time {
+					color: $color-tertiary;
+				}
+			}
+		}
+
+		.weekly-event-tabs-card {
+			--every-week-print-width: calc(#{spacing(6xl)} + #{spacing(5xl)});
+			--every-week-print-end: calc(#{$card-padding} + #{spacing(xs)});
+			position: relative;
+			isolation: isolate;
+			display: flex;
+			flex-direction: column;
+			margin-block-start: spacing(m);
+			overflow: hidden;
+			padding: spacing(xl) $card-padding 0;
+			border-radius: $card-radius;
+			background-color: $card;
+			box-shadow: $card-shadow;
+
+			@include bp(tablet) {
+				--every-week-print-end: #{spacing(2xl)};
+				flex-direction: row;
+				align-items: center;
+				margin-block-start: spacing(xl);
+				padding: spacing(2xl);
+				padding-inline-end: calc(var(--every-week-print-width) + var(--every-week-print-end) + #{spacing(2xl)});
+			}
+
+			@include bp(desktop) {
+				--every-week-print-width: calc(#{spacing(6xl) * 2} + #{spacing(5xl)});
+				--every-week-print-end: #{spacing(4xl)};
+				padding: spacing(3xl);
+				padding-inline-end: calc(var(--every-week-print-width) + var(--every-week-print-end) + #{spacing(4xl)});
+			}
+
+			.weekly-event-tabs-lines {
+				position: absolute;
+				z-index: -1;
+				inset-block-end: spacing(xl);
+				inset-inline-end: calc(var(--every-week-print-end) - var(--every-week-print-width) / 2);
+				inline-size: calc(var(--every-week-print-width) * 2);
+				@include soft-lines(100%);
+			}
+
+			.weekly-event-tabs-text {
+				display: flex;
+				flex-direction: column;
+				align-items: flex-start;
+				min-inline-size: 0;
+
+				.weekly-event-tabs-soon {
+					margin-block-end: spacing(m);
+					padding: spacing(xs) spacing(m);
+					border-radius: $rounded-full;
+					background-color: $action;
+					color: $on-action;
+					white-space: nowrap;
+				}
+
+				.weekly-event-tabs-meta {
+					color: $color-tertiary;
+					font-weight: $weight-medium;
+				}
+
+				.weekly-event-tabs-title {
+					margin-block-start: spacing(s);
+				}
+
+				.weekly-event-tabs-intro {
+					max-inline-size: $measure;
+					margin-block-start: spacing(l);
+					color: $color-secondary;
+				}
+
+				.weekly-event-tabs-foot {
+					display: flex;
+					flex-wrap: wrap;
+					align-items: center;
+					gap: spacing(l) spacing(2xl);
+					margin-block-start: spacing(xl);
+
+					@include bp(tablet) {
+						margin-block-start: spacing(2xl);
+					}
+				}
+			}
+
+			.weekly-event-tabs-print {
+				--media-radius: calc(#{$rounded-xs} / 2);
+				align-self: flex-end;
+				inline-size: var(--every-week-print-width);
+				max-inline-size: 100%;
+				margin-block: spacing(xl) calc(-1 * #{spacing(xl)});
+				margin-inline-end: spacing(xs);
+				padding: spacing(s);
+				border-radius: $rounded-xs;
+				background-color: $control;
+				box-shadow: $shadow-large;
+				transform: rotate(-2.5deg);
+
+				@include bp(tablet) {
+					position: absolute;
+					inset-block-start: spacing(4xl);
+					inset-inline-end: var(--every-week-print-end);
+					margin: 0;
+				}
+			}
+		}
+	}
+}

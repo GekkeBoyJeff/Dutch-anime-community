@@ -1,0 +1,9 @@
+.checkbox-group {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	&.is-row {
+		gap: spacing(xs);
+	}
+}

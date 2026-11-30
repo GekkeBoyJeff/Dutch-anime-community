@@ -1,0 +1,141 @@
+'use client';
+
+// Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
+// next, and two buttons. As a drawer (`isDrawer`) it is a panel from the right instead, for a form you fill without
+// leaving the list behind it.
+
+// 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state.
+
+import { Dialog } from '@base-ui/react/dialog';
+import type { ReactNode } from 'react';
+
+import { classNames } from '@/lib/classNames';
+import Button from '@/materials/basics/Button/Button';
+import type { IconName } from '@/materials/basics/Icon/Icon';
+
+export type ModalProps = {
+	// Whether it is open. The parent keeps track of it.
+	open: boolean;
+	// The question or the action, as the heading ("Samen naar de bios verwijderen?"), or for a drawer what you are
+	// adding ("Kosten toevoegen").
+	title: string;
+	// The line under the title that says what happens next. Every dialog has one: it is there for a decision that
+	// needs a second look. A drawer may leave it out, or say where the new row ends up ("Geld › Kosten"). Defaults to
+	// none.
+	text?: string;
+	// What the decision needs, between the title and the buttons: a field, the facts it affects. In a drawer, the
+	// form; it scrolls between the heading and the buttons when it is taller than the screen.
+	content?: ReactNode;
+	// 'danger' makes the main button red, for a dialog that removes or rejects something. Defaults to 'default'.
+	variant?: 'default' | 'danger';
+	// 'wide' gives a dialog with a row of choice cards more room, such as the kinds of question in "Vraag toevoegen".
+	// Defaults to 'default'.
+	size?: 'default' | 'wide';
+	// Slides in from the right over a list, with a body that scrolls, for a form you fill without leaving the list
+	// (a cost in "Geld › Kosten"): the list stays visible behind it, so you see where the new row will land. Defaults to
+	// false.
+	isDrawer?: boolean;
+	// The text of the main button ("Publiceren", "Verwijderen").
+	confirmLabel: string;
+	// An icon after the text of the main button, such as a paper plane on "Versturen".
+	confirmIcon?: IconName;
+	// Keeps the main button from being pressed until the decision is complete, e.g. until "VERWIJDEREN" is typed.
+	// Defaults to false.
+	isConfirmDisabled?: boolean;
+	// The text of the button that closes the dialog without doing anything. Defaults to 'Annuleren'. Empty for a
+	// dialog whose main button is the only way on, such as "Terug naar bewerken".
+	cancelLabel?: string;
+	// Called when the main button is pressed. The dialog stays open until the parent closes it.
+	onConfirm?: () => void;
+	// Called with the new state every time it opens or closes (the close button, Escape, a click beside it).
+	onOpenChange: (open: boolean) => void;
+	// Extra class names on the dialog, for the consumer's own styling.
+	className?: string;
+};
+
+// On a phone a dialog is a panel that slides up from the bottom, with the main button nearest the thumb; a dialog
+// taller than the screen moves up and scrolls instead of running off the screen. A drawer is the same on every screen.
+// Base UI's Dialog keeps focus inside, locks the page scroll and closes on Escape, as a dialog must for keyboard and
+// screen-reader users.
+const Modal = ({
+	open,
+	title,
+	text,
+	content,
+	variant = 'default',
+	size = 'default',
+	isDrawer = false,
+	confirmLabel,
+	confirmIcon,
+	isConfirmDisabled = false,
+	cancelLabel = 'Annuleren',
+	onConfirm,
+	onOpenChange,
+	className,
+}: ModalProps) => {
+	return (
+		<Dialog.Root
+			open={open}
+			onOpenChange={onOpenChange}
+		>
+			<Dialog.Portal>
+				<Dialog.Backdrop className="modal-backdrop" />
+
+				{/* A drawer is fixed to the right edge of the screen, so the viewport that centres and scrolls a dialog
+				does not move it. */}
+				<Dialog.Viewport className="modal-viewport">
+					<Dialog.Popup
+						className={classNames('modal', size === 'wide' && 'is-wide', isDrawer && 'is-drawer', className)}
+						data-colorset="white"
+					>
+						<div className="modal-head">
+							<div>
+								<Dialog.Title className="modal-title">{title}</Dialog.Title>
+								{text && (
+									<Dialog.Description className="modal-description">{text}</Dialog.Description>
+								)}
+							</div>
+							<Dialog.Close
+								render={(
+									<Button
+										variant="secondary"
+										size="small"
+										icon="close"
+										ariaLabel="Sluiten"
+										className="modal-close"
+									/>
+								)}
+							/>
+						</div>
+
+						{content && <div className="modal-content">{content}</div>}
+
+						<div className="modal-actions">
+							{cancelLabel && (
+								<Dialog.Close
+									render={(
+										<Button
+											variant="outline"
+											size="small"
+											value={cancelLabel}
+										/>
+									)}
+								/>
+							)}
+							<Button
+								variant={variant === 'danger' ? 'danger' : 'primary'}
+								size="small"
+								value={confirmLabel}
+								icon={confirmIcon}
+								disabled={isConfirmDisabled}
+								onClick={onConfirm}
+							/>
+						</div>
+					</Dialog.Popup>
+				</Dialog.Viewport>
+			</Dialog.Portal>
+		</Dialog.Root>
+	);
+};
+
+export default Modal;

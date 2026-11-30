@@ -1,0 +1,185 @@
+.moment-list {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.moment {
+	--moment-line: 1.4rem;
+	--moment-dot-inset: calc(#{spacing(s)} + var(--moment-line) / 2);
+
+	--moment-accent: #{$color-tertiary};
+	--moment-halo: #{$hover};
+	--moment-dot-size: 0.625rem;
+	--moment-dot-fill: #{$background};
+	--moment-dot-ring: inset 0 0 0 0.125rem var(--moment-accent);
+
+	display: grid;
+	grid-template-columns: 4.5rem 1.25rem 1fr auto;
+	grid-template-areas: "marker rail body trailing";
+	align-items: start;
+	column-gap: spacing(s);
+	padding-block: spacing(s);
+
+	&.is-past {
+		--moment-dot-size: 0.5rem;
+		--moment-dot-fill: var(--moment-accent);
+		--moment-dot-ring: none;
+
+		color: $color-secondary;
+	}
+
+	&.is-now {
+		--moment-accent: #{$action};
+		--moment-dot-size: 0.8125rem;
+		--moment-dot-fill: var(--moment-accent);
+		--moment-dot-ring: 0 0 0 0.25rem var(--moment-halo);
+	}
+
+	&.is-positive {
+		--moment-accent: #{$status-success};
+		--moment-halo: #{$status-success-dot};
+	}
+
+	&.is-warning {
+		--moment-accent: #{$status-warning};
+		--moment-halo: #{$status-warning-dot};
+	}
+
+	&.is-negative {
+		--moment-accent: #{$status-error};
+		--moment-halo: #{$status-error-border};
+	}
+
+	.moment-rail {
+		position: relative;
+		grid-area: rail;
+		justify-self: center;
+		inline-size: 0.0625rem;
+		block-size: calc(100% + #{spacing(s)} + #{spacing(s)});
+		margin-block: calc(0rem - #{spacing(s)});
+		background-color: $border;
+
+		.moment-dot {
+			position: absolute;
+			inset-block-start: var(--moment-dot-inset);
+			inset-inline-start: 50%;
+			inline-size: var(--moment-dot-size);
+			block-size: var(--moment-dot-size);
+			border-radius: $rounded-full;
+			background-color: var(--moment-dot-fill);
+			box-shadow: var(--moment-dot-ring);
+			translate: -50% -50%;
+		}
+	}
+
+	&:first-child {
+		.moment-rail {
+			background: linear-gradient(to bottom, transparent 0 var(--moment-dot-inset), $border var(--moment-dot-inset));
+		}
+	}
+
+	&:last-child {
+		.moment-rail {
+			background: linear-gradient(to bottom, $border 0 var(--moment-dot-inset), transparent var(--moment-dot-inset));
+		}
+	}
+
+	&:only-child {
+		.moment-rail {
+			background: none;
+		}
+	}
+
+	.moment-marker {
+		grid-area: marker;
+		justify-self: end;
+		color: $color-secondary;
+		@include type-size(caption);
+		font-weight: $weight-medium;
+		font-variant-numeric: tabular-nums;
+		line-height: var(--moment-line);
+		text-align: end;
+
+		.skeleton {
+			block-size: spacing(m);
+		}
+	}
+
+	&.is-past {
+		.moment-marker {
+			font-weight: $weight-medium;
+		}
+	}
+
+	&.is-now {
+		.moment-marker {
+			padding-inline: spacing(s);
+			border-radius: $rounded-full;
+			color: $primary-text;
+			background-color: $hover;
+		}
+	}
+
+	.moment-link {
+		display: contents;
+		color: inherit;
+		text-decoration: none;
+
+		&:focus-visible {
+			.moment-body {
+				outline: none;
+				border-radius: $rounded-s;
+				box-shadow: $focus-ring;
+			}
+		}
+	}
+
+	.moment-body {
+		display: flex;
+		grid-area: body;
+		flex-direction: column;
+		min-inline-size: 0;
+
+		.moment-title {
+			color: $color;
+			@include type-size(small);
+			font-weight: $weight-medium;
+			line-height: var(--moment-line);
+
+			.skeleton {
+				block-size: spacing(l);
+			}
+		}
+
+		.moment-meta {
+			color: $color-tertiary;
+			@include type-size(caption);
+		}
+	}
+
+	&.is-past {
+		.moment-body {
+			.moment-title {
+				color: inherit;
+				font-weight: $weight-regular;
+			}
+		}
+	}
+
+	&.is-now {
+		.moment-body {
+			.moment-title {
+				font-weight: $weight-medium;
+			}
+		}
+	}
+
+	.moment-trailing {
+		grid-area: trailing;
+		color: $color-secondary;
+		@include type-size(caption);
+	}
+}

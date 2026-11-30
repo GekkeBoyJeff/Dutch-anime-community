@@ -1,0 +1,171 @@
+.event-team-overview {
+	.event-team-overview-part {
+		display: flex;
+		flex-direction: column;
+		gap: $grid-gap;
+
+		.event-team-overview-shared {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+
+			.event-team-overview-shared-icon {
+				display: inline-flex;
+				flex: none;
+				padding: spacing(m);
+				border-radius: $rounded-xs;
+				background-color: $tint-purple;
+				color: $tint-purple-text;
+			}
+
+			.event-team-overview-shared-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+
+				.body.is-caption {
+					overflow: hidden;
+					color: $color-secondary;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+				}
+
+				.event-team-overview-shared-title {
+					font-weight: $weight-medium;
+				}
+			}
+		}
+	}
+}
+
+.sign-up-sheet {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	p {
+		margin: 0;
+	}
+
+	.sign-up-sheet-when {
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+
+		.sign-up-sheet-when-text {
+			display: flex;
+			flex-direction: column;
+
+			.body.is-small {
+				color: $color-secondary;
+			}
+		}
+	}
+
+	.sign-up-sheet-note {
+		display: flex;
+		align-items: flex-start;
+		gap: spacing(m);
+		padding: spacing(l);
+		border-radius: $section-radius;
+		background-color: $card;
+
+		.icon {
+			flex: none;
+			margin-block-start: spacing(xs);
+			color: $color-secondary;
+		}
+	}
+}
+
+.after-con-chart {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	.after-con-chart-plot {
+		position: relative;
+		block-size: spacing(6xl) + spacing(4xl);
+		margin-block-start: spacing(l);
+		padding-inline-start: spacing(2xl);
+
+		.after-con-chart-line {
+			position: absolute;
+			inset-inline: 0;
+			border-block-end: $line solid $border;
+
+			.body.is-caption {
+				position: absolute;
+				inset-block-end: 0;
+				inset-inline-start: 0;
+				color: $color-tertiary;
+				line-height: 1;
+			}
+		}
+
+		.after-con-chart-bars {
+			position: relative;
+			display: flex;
+			gap: spacing(s);
+			block-size: 100%;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+
+			li {
+				display: flex;
+				flex: 1;
+				align-items: flex-end;
+				justify-content: center;
+			}
+
+			.after-con-chart-bar {
+				inline-size: min(100%, #{spacing(xl)});
+				border-start-start-radius: spacing(xs);
+				border-start-end-radius: spacing(xs);
+				background-color: $tint-purple;
+
+				&.is-busiest {
+					background-color: $chart-plum;
+				}
+			}
+		}
+	}
+
+	.after-con-chart-hours {
+		display: flex;
+		gap: spacing(s);
+		margin: 0;
+		padding: 0;
+		padding-inline-start: spacing(2xl);
+		color: $color-secondary;
+		list-style: none;
+
+		li {
+			flex: 1;
+			text-align: center;
+		}
+	}
+}
+
+.event-costs {
+	.event-costs-tools {
+		display: flex;
+		justify-content: flex-end;
+	}
+}
+
+.sign-up-card {
+	&.is-empty-on-phone {
+		@include bp(tablet, true) {
+			display: none;
+		}
+	}
+
+	.sign-up-card-main {
+		@include bp(tablet, true) {
+			display: none;
+		}
+	}
+}

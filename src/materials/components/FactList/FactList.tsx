@@ -1,0 +1,41 @@
+// FactList is a list of short facts, each a label with what it says: the programme of an event (a time and what
+// happens), what is good to know before you go, or who Amelia is. The labels line up in one column, as wide as the
+// longest label.
+
+import { classNames } from '@/lib/classNames';
+
+// One row: a short label and what it says.
+export type Fact = {
+	// The short label in front: 'Leeftijd', '13:00', 'Gebouwd door'.
+	label: string;
+	// What it says: 'Iedereen, onder de 16 met toestemming van je ouders.'.
+	value: string;
+};
+
+export type FactListProps = {
+	// The rows, in the order they are read. Defaults to none.
+	items?: Fact[];
+	// Extra class names on the root element, for the consumer's own styling.
+	className?: string;
+};
+
+const FactList = ({
+	items = [],
+	className,
+}: FactListProps) => {
+	return (
+		<dl className={classNames('fact-list', className)}>
+			{items.map((fact) => (
+				<div
+					key={fact.label}
+					className="fact-list-row"
+				>
+					<dt className="fact-list-label">{fact.label}</dt>
+					<dd className="fact-list-value">{fact.value}</dd>
+				</div>
+			))}
+		</dl>
+	);
+};
+
+export default FactList;

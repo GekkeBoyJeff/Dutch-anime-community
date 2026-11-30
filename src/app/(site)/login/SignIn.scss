@@ -1,0 +1,50 @@
+.sign-in {
+	.sign-in-row {
+		align-items: center;
+		row-gap: spacing(3xl);
+
+		.sign-in-text {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: spacing(l);
+
+			.sign-in-error {
+				color: $status-error-text;
+			}
+
+			.sign-in-button {
+				margin-block-start: spacing(l);
+
+				@include bp(tablet, true) {
+					align-self: stretch;
+				}
+			}
+
+			.sign-in-note {
+				max-inline-size: $measure;
+				color: $color-secondary;
+			}
+
+			.sign-in-join {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(l);
+				align-self: stretch;
+				margin-block-start: spacing(l);
+				padding-block-start: spacing(xl);
+				box-shadow: inset 0 $line 0 $border;
+				color: $color-secondary;
+			}
+		}
+
+		.sign-in-card {
+			border-radius: $section-radius;
+
+			.member-card {
+				transform: rotate(-4deg);
+			}
+		}
+	}
+}

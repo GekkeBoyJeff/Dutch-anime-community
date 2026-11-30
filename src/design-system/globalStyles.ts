@@ -1,0 +1,135 @@
+// The global styles: every stylesheet that every page shares, in the order the browser reads them. First the design
+// system (the colour palette, then the reset and the type classes), then the stylesheet of every component in
+// src/materials except the dashboard's own, which the dashboard's layout adds (materials/dashboard/dashboardStyles.ts).
+// The root layout imports this once, and so does Storybook's preview. One list makes one fixed cascade: when two rules
+// are equally specific, the later one wins, and here that is decided by this list instead of by how the bundler happens
+// to split files.
+
+// The order of the components: the tiers from small to large, and within a tier a component after the components it
+// uses, so its own rules win over theirs. A new component adds its stylesheet here, in its tier, after what it uses.
+
+// The design system.
+import '@/design-system/theme.scss';
+import '@/design-system/base.scss';
+
+// Basics: the smallest pieces.
+import '@/materials/basics/Icon/Icon.scss';
+import '@/materials/basics/Interactive/Interactive.scss';
+import '@/materials/basics/Button/Button.scss';
+import '@/materials/basics/Actions/Actions.scss';
+import '@/materials/basics/Content/Content.scss';
+import '@/materials/basics/Alert/Alert.scss';
+import '@/materials/basics/Media/Media.scss';
+import '@/materials/basics/Avatar/Avatar.scss';
+import '@/materials/basics/Breadcrumb/Breadcrumb.scss';
+import '@/materials/basics/Column/Column.scss';
+import '@/materials/basics/Columns/Columns.scss';
+import '@/materials/basics/Container/Container.scss';
+import '@/materials/basics/DateLine/DateLine.scss';
+import '@/materials/basics/DateTile/DateTile.scss';
+import '@/materials/basics/Divider/Divider.scss';
+import '@/materials/basics/Link/Link.scss';
+import '@/materials/basics/ListItem/ListItem.scss';
+import '@/materials/basics/Meta/Meta.scss';
+import '@/materials/basics/Pill/Pill.scss';
+import '@/materials/basics/Progress/Progress.scss';
+import '@/materials/basics/Rating/Rating.scss';
+import '@/materials/basics/Section/Section.scss';
+import '@/materials/basics/Shortcut/Shortcut.scss';
+import '@/materials/basics/Skeleton/Skeleton.scss';
+import '@/materials/basics/Spinner/Spinner.scss';
+import '@/materials/basics/Tag/Tag.scss';
+
+// Forms: the fields.
+import '@/materials/forms/Checkbox/Checkbox.scss';
+import '@/materials/forms/TextInput/TextInput.scss';
+import '@/materials/forms/Select/Select.scss';
+import '@/materials/forms/CheckboxGroup/CheckboxGroup.scss';
+import '@/materials/forms/Field/Field.scss';
+import '@/materials/forms/FieldSet/FieldSet.scss';
+import '@/materials/forms/FileUpload/FileUpload.scss';
+import '@/materials/forms/Form/Form.scss';
+import '@/materials/forms/NumberField/NumberField.scss';
+import '@/materials/forms/RadioGroup/RadioGroup.scss';
+import '@/materials/forms/Slider/Slider.scss';
+import '@/materials/forms/Switch/Switch.scss';
+import '@/materials/forms/TextArea/TextArea.scss';
+
+// Components: pieces built from basics.
+import '@/materials/components/Accordion/Accordion.scss';
+import '@/materials/components/AccountStatus/AccountStatus.scss';
+import '@/materials/components/MemberCard/MemberCard.scss';
+import '@/materials/components/AmountPicker/AmountPicker.scss';
+import '@/materials/components/AnnouncementBar/AnnouncementBar.scss';
+import '@/materials/components/AvatarStack/AvatarStack.scss';
+import '@/materials/components/Card/Card.scss';
+import '@/materials/components/CardStage/CardStage.scss';
+import '@/materials/components/CardViewer/CardViewer.scss';
+import '@/materials/components/CardPanel/CardPanel.scss';
+import '@/materials/components/CookieConsent/CookieConsent.scss';
+import '@/materials/components/PhotoPlaceholder/PhotoPlaceholder.scss';
+import '@/materials/components/EventCard/EventCard.scss';
+import '@/materials/components/FactList/FactList.scss';
+import '@/materials/components/FeaturedEvent/FeaturedEvent.scss';
+import '@/materials/components/Pagination/Pagination.scss';
+import '@/materials/components/PostCard/PostCard.scss';
+import '@/materials/components/ItemCardGrid/ItemCardGrid.scss';
+import '@/materials/components/List/List.scss';
+import '@/materials/components/MarqueeTicker/MarqueeTicker.scss';
+import '@/materials/components/Menu/Menu.scss';
+import '@/materials/components/Modal/Modal.scss';
+import '@/materials/components/Moment/Moment.scss';
+import '@/materials/components/NewsletterForm/NewsletterForm.scss';
+import '@/materials/components/Note/Note.scss';
+import '@/materials/components/Notification/Notification.scss';
+import '@/materials/components/PhotoCard/PhotoCard.scss';
+import '@/materials/components/QuoteCard/QuoteCard.scss';
+import '@/materials/components/ScrollProgress/ScrollProgress.scss';
+import '@/materials/components/SectionHead/SectionHead.scss';
+import '@/materials/components/StepPicture/StepPicture.scss';
+import '@/materials/components/Steps/Steps.scss';
+import '@/materials/components/VideoLightbox/VideoLightbox.scss';
+import '@/materials/components/Swiper/Swiper.scss';
+import '@/materials/components/Tabs/Tabs.scss';
+import '@/materials/components/TeamMember/TeamMember.scss';
+import '@/materials/components/ThankYou/ThankYou.scss';
+import '@/materials/components/UserChip/UserChip.scss';
+
+// Content blocks: the blocks a page is built from.
+import '@/materials/contentBlocks/CardGrid/CardGrid.scss';
+import '@/materials/contentBlocks/CellGrid/CellGrid.scss';
+import '@/materials/contentBlocks/CollageHeader/CollageHeader.scss';
+import '@/materials/contentBlocks/ContactForm/ContactForm.scss';
+import '@/materials/contentBlocks/DonationPicker/DonationPicker.scss';
+import '@/materials/contentBlocks/DownloadRows/DownloadRows.scss';
+import '@/materials/contentBlocks/EventDetail/EventDetail.scss';
+import '@/materials/contentBlocks/EventGrid/EventGrid.scss';
+import '@/materials/contentBlocks/EventHighlights/EventHighlights.scss';
+import '@/materials/contentBlocks/EventTimeline/EventTimeline.scss';
+import '@/materials/contentBlocks/FaqList/FaqList.scss';
+import '@/materials/contentBlocks/Gallery/Gallery.scss';
+import '@/materials/contentBlocks/GroupedCards/GroupedCards.scss';
+import '@/materials/contentBlocks/Hero/Hero.scss';
+import '@/materials/contentBlocks/MediaGrid/MediaGrid.scss';
+import '@/materials/contentBlocks/MediaText/MediaText.scss';
+import '@/materials/contentBlocks/MemberCardFan/MemberCardFan.scss';
+import '@/materials/contentBlocks/NumberedList/NumberedList.scss';
+import '@/materials/contentBlocks/PageHeader/PageHeader.scss';
+import '@/materials/contentBlocks/PhotoCardGrid/PhotoCardGrid.scss';
+import '@/materials/contentBlocks/PhotoTimeline/PhotoTimeline.scss';
+import '@/materials/contentBlocks/PictureSteps/PictureSteps.scss';
+import '@/materials/contentBlocks/PostGrid/PostGrid.scss';
+import '@/materials/contentBlocks/PostOverview/PostOverview.scss';
+import '@/materials/contentBlocks/QuoteWall/QuoteWall.scss';
+import '@/materials/contentBlocks/StatusTable/StatusTable.scss';
+import '@/materials/contentBlocks/SupporterCloud/SupporterCloud.scss';
+import '@/materials/contentBlocks/TeamGrid/TeamGrid.scss';
+import '@/materials/contentBlocks/TextWithContents/TextWithContents.scss';
+import '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs.scss';
+
+// Structures: the frame of the site.
+import '@/materials/structures/Article/MoreNews.scss';
+import '@/materials/structures/Article/PostAside.scss';
+import '@/materials/structures/Article/Article.scss';
+import '@/materials/structures/Footer/Footer.scss';
+import '@/materials/structures/Navigation/Navigation.scss';

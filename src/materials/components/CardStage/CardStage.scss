@@ -1,0 +1,41 @@
+.card-stage {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: spacing(3xl) spacing(xl);
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: $card-radius;
+	background: var(--card-stage-surface);
+
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+	}
+
+	&::before {
+		background: radial-gradient(65% 65% at 50% 46%, var(--card-stage-light), transparent 72%);
+	}
+
+	&::after {
+		background-image: radial-gradient(circle, $border-strong $line, transparent $line-strong);
+		background-size: spacing(l) spacing(l);
+		mask-image: radial-gradient(closest-side, transparent 40%, $color 100%);
+	}
+
+	&[data-colorset='dark']::after {
+		background-image: radial-gradient(circle, $border $line, transparent $line-strong);
+	}
+
+	@each $rank in $ranks {
+		&.is-#{$rank} {
+			--card-stage-surface: var(--rank-#{$rank}-stage);
+			--card-stage-light: var(--rank-#{$rank}-stage-light);
+		}
+	}
+}

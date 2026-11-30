@@ -1,0 +1,383 @@
+$event-timeline-tilts: (
+	1: -4deg,
+	2: 3.5deg,
+	3: -2.5deg,
+	4: 4deg,
+	5: -3.5deg,
+	6: 2.5deg,
+);
+
+@mixin event-timeline-card-active {
+	box-shadow: $card-shadow-hover;
+
+	.event-timeline-text {
+		.event-timeline-title {
+			text-decoration-line: underline;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.event-timeline-print {
+			transform: rotate(calc(var(--agenda-tilt) * 0.2));
+		}
+
+		.event-timeline-lines {
+			transform: rotate(10deg);
+		}
+	}
+}
+
+.event-timeline {
+	--agenda-date-width: calc(#{spacing(2xl)} + #{spacing(s)});
+	--agenda-rail-width: calc(#{spacing(l)} + #{spacing(xs)});
+	--agenda-dot-size: #{spacing(m)};
+	--agenda-dot-top: #{spacing(xl)};
+
+	@include bp(tablet) {
+		--agenda-date-width: #{spacing(4xl)};
+		--agenda-rail-width: calc(#{spacing(2xl)} + #{spacing(s)});
+		--agenda-dot-size: #{spacing(l)};
+		--agenda-dot-top: calc(#{spacing(2xl)} + #{spacing(s)});
+	}
+
+	@include bp(desktop) {
+		--agenda-date-width: #{spacing(5xl)};
+		--agenda-rail-width: calc(#{spacing(4xl)} + #{spacing(s)});
+		--agenda-dot-top: #{spacing(3xl)};
+	}
+
+	.event-timeline-body {
+		display: flex;
+		flex-direction: column;
+		gap: $section-head-gap;
+
+		.event-timeline-bar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(l);
+
+			.event-timeline-filters {
+				display: flex;
+				gap: spacing(s);
+
+				@include bp(tablet, true) {
+					margin-block: calc(-1 * #{spacing(xs)});
+					margin-inline-end: calc(-1 * #{$section-padding-inline});
+					padding-block: spacing(xs);
+					padding-inline-end: $section-padding-inline;
+					overflow-x: auto;
+					scrollbar-width: none;
+				}
+
+				@include bp(tablet) {
+					flex-wrap: wrap;
+				}
+			}
+		}
+
+		.event-timeline-empty {
+			padding-block: spacing(2xl);
+			color: $color-secondary;
+		}
+
+		.event-timeline-month {
+			.event-timeline-month-title {
+				display: flex;
+				align-items: baseline;
+				gap: spacing(m);
+				margin-block-end: spacing(xl);
+
+				.event-timeline-month-year {
+					color: $color-tertiary;
+				}
+			}
+
+			.event-timeline-days {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				gap: spacing(m);
+
+				@include bp(tablet) {
+					gap: spacing(l);
+				}
+
+				&::before {
+					content: '';
+					position: absolute;
+					inset-block: calc(var(--agenda-dot-top) + var(--agenda-dot-size) / 2) spacing(4xl);
+					inset-inline-start: calc(var(--agenda-date-width) + var(--agenda-rail-width) / 2 - #{$line});
+					border-inline-start: $line-strong dotted color-mix(in srgb, #{$primary-text} 60%, transparent);
+				}
+
+				.event-timeline-day {
+					display: flex;
+					align-items: flex-start;
+
+					@each $slot, $tilt in $event-timeline-tilts {
+						&:nth-child(6n + #{$slot}) {
+							--agenda-tilt: #{$tilt};
+						}
+					}
+
+					.event-timeline-date {
+						display: flex;
+						flex: none;
+						flex-direction: column;
+						inline-size: var(--agenda-date-width);
+						padding-block-start: spacing(l);
+
+						@include bp(tablet) {
+							padding-block-start: spacing(xl);
+						}
+
+						.event-timeline-date-number {
+							@include type(title-2);
+							line-height: 1;
+
+							@include bp(tablet) {
+								@include type(title-1);
+							}
+						}
+
+						.event-timeline-date-weekday {
+							margin-block-start: spacing(xs);
+							@include type(small);
+							font-weight: $weight-medium;
+							color: $color-tertiary;
+							white-space: nowrap;
+						}
+					}
+
+					.event-timeline-dot {
+						position: relative;
+						flex: none;
+						inline-size: var(--agenda-dot-size);
+						block-size: var(--agenda-dot-size);
+						margin-block-start: var(--agenda-dot-top);
+						margin-inline: calc((var(--agenda-rail-width) - var(--agenda-dot-size)) / 2);
+						border-radius: 50%;
+						background-color: $background;
+						box-shadow: inset 0 0 0 calc(#{$line-strong} + #{$line}) $primary-text;
+					}
+
+					.event-timeline-card {
+						--agenda-print-width: calc(#{spacing(6xl)} + #{spacing(3xl)});
+						--agenda-print-end: calc(#{$card-padding} + #{spacing(xs)});
+						position: relative;
+						isolation: isolate;
+						display: flex;
+						flex: 1;
+						flex-direction: column;
+						min-inline-size: 0;
+						overflow: hidden;
+						padding: $card-padding $card-padding 0;
+						border-radius: $card-radius;
+						background-color: $card;
+						box-shadow: $card-shadow;
+						color: $color;
+						transition: box-shadow $speed-fast $ease;
+
+						@include bp(tablet) {
+							--agenda-print-end: #{spacing(xl)};
+							flex-direction: row;
+							align-items: center;
+							padding: $card-padding;
+							padding-inline-end: calc(var(--agenda-print-width) + var(--agenda-print-end) + #{spacing(2xl)});
+						}
+
+						@include bp(desktop) {
+							--agenda-print-width: calc(#{spacing(6xl)} + #{spacing(4xl)} + #{spacing(l)});
+							--agenda-print-end: #{spacing(2xl)};
+							padding: spacing(2xl);
+							padding-inline-end: calc(var(--agenda-print-width) + var(--agenda-print-end) + #{spacing(2xl)});
+						}
+
+						@media (hover: hover) {
+							&:hover {
+								@include event-timeline-card-active;
+							}
+						}
+
+						&:has(.event-timeline-link:focus-visible) {
+							@include event-timeline-card-active;
+							box-shadow: $focus-ring;
+						}
+
+						.event-timeline-lines {
+							position: absolute;
+							z-index: -1;
+							inset-block-end: spacing(xl);
+							inset-inline-end: calc(var(--agenda-print-end) - var(--agenda-print-width) / 2);
+							inline-size: calc(var(--agenda-print-width) * 2);
+							aspect-ratio: 1;
+							translate: 0 50%;
+							background-color: $metal-gold-text-on-light;
+							mask-image: url('/media/card-rays.svg'), radial-gradient(closest-side, $color 55%, transparent 100%);
+							mask-size: 100% 100%;
+							mask-repeat: no-repeat;
+							mask-composite: intersect;
+							pointer-events: none;
+							transition: transform $speed $ease;
+						}
+
+						.event-timeline-text {
+							display: flex;
+							flex-direction: column;
+							align-items: flex-start;
+							min-inline-size: 0;
+
+							.event-timeline-next {
+								margin-block-end: spacing(m);
+								padding: spacing(xs) spacing(m);
+								border-radius: $rounded-full;
+								background-color: $action;
+								color: $on-action;
+								white-space: nowrap;
+							}
+
+							.event-timeline-kind {
+								color: $color-tertiary;
+								font-weight: $weight-medium;
+							}
+
+							.event-timeline-title {
+								margin-block-start: spacing(s);
+								text-decoration-thickness: $line;
+								text-underline-offset: spacing(xs);
+
+								.event-timeline-link {
+									display: inline;
+									color: inherit;
+									text-align: start;
+
+									&::after {
+										content: '';
+										position: absolute;
+										inset: 0;
+										z-index: $z-base;
+									}
+
+									&:focus-visible {
+										outline: none;
+									}
+								}
+							}
+
+							.event-timeline-place {
+								display: flex;
+								align-items: center;
+								gap: spacing(xs);
+								margin-block-start: spacing(s);
+								color: $color-secondary;
+
+								.icon {
+									flex: none;
+								}
+							}
+
+							.event-timeline-facts {
+								display: flex;
+								flex-wrap: wrap;
+								align-items: center;
+								gap: spacing(xs) spacing(l);
+								margin-block-start: spacing(l);
+
+								@include bp(tablet) {
+									gap: spacing(s) spacing(xl);
+								}
+
+								.event-timeline-going {
+									.avatar {
+										box-shadow: 0 0 0 $line-strong $card;
+									}
+
+									.avatar-stack-face:nth-child(n + 4) {
+										@include bp(desktop, true) {
+											display: none;
+										}
+									}
+
+									.avatar-stack-text {
+										font-weight: $weight-medium;
+										white-space: nowrap;
+									}
+								}
+
+								.event-timeline-cost {
+									color: $color-tertiary;
+
+									&.is-few {
+										color: $metal-gold-text-on-light;
+										font-weight: $weight-medium;
+									}
+								}
+							}
+						}
+
+						.event-timeline-print {
+							--media-radius: calc(#{$rounded-xs} / 2);
+							align-self: flex-end;
+							inline-size: var(--agenda-print-width);
+							max-inline-size: 100%;
+							margin-block: spacing(l) calc(-1 * #{spacing(xl)});
+							margin-inline-end: spacing(xs);
+							padding: spacing(s);
+							border-radius: $rounded-xs;
+							background-color: $control;
+							box-shadow: $shadow-large;
+							transform: rotate(var(--agenda-tilt));
+							transition: transform $speed $ease;
+
+							@include bp(tablet) {
+								position: absolute;
+								inset-block-start: spacing(l);
+								inset-inline-end: var(--agenda-print-end);
+								margin: 0;
+							}
+
+							@include bp(desktop) {
+								inset-block-start: spacing(xl);
+							}
+						}
+					}
+
+					&.is-next {
+						.event-timeline-dot {
+							background-color: $action;
+							box-shadow: 0 0 0 spacing(s) color-mix(in srgb, #{$action} 25%, transparent);
+						}
+
+						.event-timeline-card {
+							--agenda-print-width: calc(#{spacing(6xl)} + #{spacing(5xl)});
+
+							@include bp(desktop) {
+								--agenda-print-width: calc(#{spacing(6xl) * 2} + #{spacing(3xl)});
+							}
+
+							.event-timeline-text {
+								.event-timeline-title {
+									@include bp(tablet) {
+										@include type(title-2);
+									}
+								}
+							}
+
+							.event-timeline-print {
+								@include bp(tablet) {
+									inset-block-start: spacing(2xl);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		.event-timeline-more {
+			display: flex;
+			justify-content: center;
+		}
+	}
+}

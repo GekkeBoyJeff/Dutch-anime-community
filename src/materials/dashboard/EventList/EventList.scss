@@ -1,0 +1,257 @@
+.event-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.event-list-month {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		& + .event-list-month {
+			margin-block-start: spacing(2xl);
+		}
+
+		.event-list-month-title {
+			margin: 0;
+			@include type(title-4);
+		}
+
+		.event-list-day {
+			display: flex;
+			gap: spacing(l);
+
+			& + .event-list-day {
+				border-block-start: $line solid $border;
+			}
+
+			.event-list-date {
+				display: none;
+				flex: none;
+				flex-direction: column;
+				gap: spacing(xs);
+				inline-size: spacing(6xl);
+				margin: 0;
+				padding-block-start: spacing(l);
+
+				.event-list-date-day {
+					@include type(title-4);
+				}
+
+				.event-list-date-weekday {
+					color: $color-secondary;
+					@include type(small);
+				}
+			}
+
+			.event-list-items {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+			}
+		}
+	}
+
+	.event-list-row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(m);
+		border-radius: $rounded-s;
+
+		.event-list-text {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.event-list-when,
+			.event-list-place {
+				display: none;
+			}
+
+			.event-list-when {
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(s);
+				margin: 0;
+				color: $color-secondary;
+				@include type(caption);
+
+				.event-list-weekly {
+					display: inline-flex;
+					align-items: center;
+					gap: spacing(xs);
+					color: $tint-purple-text;
+				}
+			}
+
+			.event-list-title {
+				margin: 0;
+				@include type(title-4);
+
+				a {
+					color: inherit;
+					text-decoration: none;
+
+					&::after {
+						content: '';
+						position: absolute;
+						inset: 0;
+						border-radius: inherit;
+					}
+
+					&:focus-visible {
+						outline: none;
+
+						&::after {
+							box-shadow: $focus-ring;
+						}
+					}
+				}
+			}
+
+			.event-list-place,
+			.event-list-short {
+				align-items: center;
+				gap: spacing(s);
+				margin: 0;
+				overflow: hidden;
+				color: $color-secondary;
+				@include type(small);
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.event-list-status {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(s);
+				margin: 0;
+				color: $color-secondary;
+				@include type(small);
+
+				> .icon {
+					display: none;
+				}
+
+				&.is-good {
+					color: $status-success-text;
+				}
+
+				&.is-warning {
+					color: $status-warning-text;
+				}
+
+				.event-list-bar {
+					display: none;
+					inline-size: spacing(6xl);
+
+					.progress-bar {
+						background-color: $chart-plum;
+					}
+				}
+			}
+		}
+
+		.event-list-actions {
+			position: relative;
+			z-index: $z-base;
+			display: none;
+			align-self: flex-start;
+		}
+
+		.event-list-photo {
+			--media-radius: #{$rounded-s};
+
+			flex: none;
+			inline-size: spacing(4xl);
+		}
+
+		&:hover {
+			.event-list-text {
+				.event-list-title {
+					text-decoration: underline;
+				}
+			}
+		}
+	}
+
+	&.is-rows > li + li,
+	.event-list-month .event-list-day .event-list-items > li + li {
+		border-block-start: $line solid $border;
+	}
+
+	&.is-timeline {
+		@include bp(tablet) {
+			.event-list-month {
+				.event-list-day {
+					.event-list-date {
+						display: flex;
+					}
+
+					& + .event-list-day {
+						border-block-start: none;
+					}
+
+					.event-list-items {
+						gap: spacing(l);
+
+						> li + li {
+							border-block-start: none;
+						}
+					}
+				}
+			}
+
+			.event-list-row {
+				gap: spacing(l);
+				padding: spacing(l) spacing(l) spacing(l) spacing(xl);
+				border-radius: $card-radius;
+				background-color: $background;
+				box-shadow: inset 0 0 0 $line $border;
+				transition: box-shadow $speed-fast $ease;
+
+				&:hover {
+					box-shadow: inset 0 0 0 $line $border-strong, $card-shadow-hover;
+				}
+
+				.event-list-tile,
+				.event-list-text .event-list-short {
+					display: none;
+				}
+
+				.event-list-text .event-list-status > .icon,
+				.event-list-text .event-list-status .event-list-bar,
+				.event-list-actions {
+					display: block;
+				}
+
+				.event-list-text {
+					.event-list-when,
+					.event-list-place {
+						display: flex;
+					}
+
+					.event-list-status > .icon {
+						display: inline-flex;
+					}
+				}
+
+				.event-list-photo {
+					inline-size: calc(#{spacing(6xl)} + #{spacing(xl)});
+				}
+			}
+		}
+	}
+}

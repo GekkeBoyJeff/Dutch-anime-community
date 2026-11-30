@@ -1,0 +1,40 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+
+import Title from './Title';
+
+const meta: Meta<typeof Title> = {
+	title: 'Basics/Title',
+	component: Title,
+	parameters: {
+		docs: { description: { component: 'A heading. `size` sets how big it looks (display, then 1 to 4) and `element` sets the HTML tag, so an `<h2>` can look like a size-4 title.' } },
+	},
+	argTypes: {
+		size: {
+			control: 'select',
+			options: ['display', 1, 2, 3, 4],
+		},
+		element: {
+			control: 'select',
+			options: [undefined, 'h1', 'h2', 'h3', 'h4', 'p', 'span', 'div'],
+			description: 'The HTML tag. Omit to use the heading that matches the size.',
+		},
+	},
+};
+
+export default meta;
+
+type Story = StoryObj<typeof Title>;
+
+export const Default: Story = {
+	args: {
+		value: 'Tot op Discord.',
+	},
+};
+
+export const Display: Story = {
+	args: {
+		value: 'Dit gaat er gebeuren.',
+		size: 'display',
+	},
+};
+

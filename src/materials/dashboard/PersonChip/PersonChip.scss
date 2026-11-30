@@ -1,0 +1,70 @@
+.person-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: spacing(s);
+	padding: spacing(xs) spacing(m) spacing(xs) spacing(xs);
+	border-radius: $rounded-full;
+	background-color: $control;
+	box-shadow: inset 0 0 0 $line $border-strong;
+	color: $color;
+	@include type(small);
+	font-weight: $weight-medium;
+	max-inline-size: 100%;
+	white-space: nowrap;
+
+	.person-chip-avatar {
+		flex-shrink: 0;
+		box-shadow: none;
+	}
+
+	.person-chip-name {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.person-chip-remove {
+		margin-inline-start: calc(-1 * #{spacing(xs)});
+		border-radius: $rounded-full;
+		color: $color-tertiary;
+
+		@include interactive {
+			color: $color;
+		}
+	}
+
+	&.is-me {
+		background-color: $status-warning;
+		box-shadow: inset 0 0 0 $line-strong $status-warning-dot;
+		color: $status-warning-text;
+	}
+
+	&.is-new {
+		background-color: $status-success;
+		box-shadow: inset 0 0 0 $line-strong $status-success-dot;
+		color: $status-success-text;
+	}
+
+	&.is-past {
+		background-color: transparent;
+		color: $color-tertiary;
+	}
+
+	&.is-off {
+		opacity: $disabled-opacity;
+		text-decoration: line-through;
+	}
+
+	&.is-add {
+		padding-inline: spacing(m);
+		background-color: transparent;
+		box-shadow: none;
+		outline: $line-strong dashed $border-strong;
+		outline-offset: calc(-1 * #{$line-strong});
+		color: $color-secondary;
+
+		@include interactive {
+			color: $color;
+		}
+	}
+}

@@ -1,0 +1,19 @@
+.print-sheet {
+	display: none;
+
+	@media print {
+		display: block;
+		color: $color;
+	}
+}
+
+@media print {
+	@page {
+		size: A4;
+		margin: spacing(3xl);
+	}
+
+	body > :not(.print-sheet) {
+		display: none;
+	}
+}

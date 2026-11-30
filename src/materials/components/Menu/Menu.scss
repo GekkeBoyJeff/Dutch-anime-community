@@ -1,0 +1,66 @@
+.menu-positioner {
+	z-index: $z-popover;
+}
+
+.menu {
+	min-inline-size: max-content;
+	max-inline-size: panel-width(menu);
+	padding: spacing(xs);
+	border-radius: $rounded-s;
+	background-color: $background;
+	box-shadow: $shadow-large;
+	color: $color;
+	outline: none;
+
+	@include popup-enter-exit;
+
+	.menu-item {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		padding: spacing(s);
+		border-radius: $rounded-xs;
+		@include type(small);
+		font-weight: $weight-medium;
+		white-space: nowrap;
+		cursor: pointer;
+		outline: none;
+
+		.menu-item-icon {
+			flex: none;
+			color: $color-tertiary;
+		}
+
+		.menu-item-tick {
+			display: flex;
+			margin-inline-start: auto;
+			padding-inline-start: spacing(l);
+		}
+
+		.menu-item-shortcut {
+			margin-inline-start: auto;
+			padding-inline-start: spacing(xl);
+			color: $color-tertiary;
+			font: inherit;
+			font-weight: $weight-regular;
+		}
+
+		&[data-highlighted],
+		&[data-checked] {
+			background-color: $hover;
+		}
+
+		&.is-danger {
+			color: $status-error-text;
+
+			.menu-item-icon {
+				color: inherit;
+			}
+		}
+
+		&[data-disabled] {
+			color: $color-tertiary;
+			cursor: default;
+		}
+	}
+}

@@ -1,0 +1,35 @@
+.alert {
+	display: flex;
+	align-items: flex-start;
+	gap: spacing(m);
+	padding-block: spacing(m);
+	padding-inline: spacing(l);
+	border-radius: $rounded-s;
+	@include type(small);
+
+	.alert-body {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+		min-inline-size: 0;
+
+		.alert-title {
+			font-weight: $weight-medium;
+		}
+	}
+
+	&.is-info {
+		background-color: $tint-blue;
+		color: $tint-blue-text;
+	}
+
+	&.is-warning {
+		background-color: $status-warning;
+		color: $status-warning-text;
+	}
+
+	&.is-error {
+		background-color: $status-error;
+		color: $status-error-text;
+	}
+}

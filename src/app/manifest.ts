@@ -1,0 +1,39 @@
+import type { MetadataRoute } from 'next';
+
+// The web app manifest, at /manifest.webmanifest: what a phone or computer needs to install the site and the dashboard
+// as one app. Next.js links it from every page.
+
+// The page background colour of the design system (`--secondary` in src/design-system/theme.scss).
+// A manifest cannot read CSS, so the value is repeated here; change both together.
+const CANVAS_COLOUR = '#f2ebd7';
+
+// The static export writes the manifest to a file once, at build time.
+export const dynamic = 'force-static';
+
+const manifest = (): MetadataRoute.Manifest => {
+	return {
+		name: 'Dutch Anime Community',
+		short_name: 'DAC',
+		description: 'De Nederlandse anime-community.',
+		lang: 'nl',
+		start_url: '/',
+		scope: '/',
+		display: 'standalone',
+		background_color: CANVAS_COLOUR,
+		theme_color: CANVAS_COLOUR,
+		icons: [
+			{
+				src: '/icon-192.png',
+				sizes: '192x192',
+				type: 'image/png',
+			},
+			{
+				src: '/icon-512.png',
+				sizes: '512x512',
+				type: 'image/png',
+			},
+		],
+	};
+};
+
+export default manifest;

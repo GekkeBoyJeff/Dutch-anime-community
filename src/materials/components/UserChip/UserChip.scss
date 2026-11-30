@@ -1,0 +1,109 @@
+$user-chip-layouts: face, name, full;
+
+@mixin user-chip-layout($layout) {
+	@if $layout == face {
+		padding: spacing(xs);
+
+		.user-chip-avatar {
+			--avatar-size: #{spacing(2xl)};
+		}
+
+		.user-chip-text,
+		.user-chip-chevron {
+			display: none;
+		}
+	} @else {
+		padding: spacing(xs);
+		padding-inline-end: spacing(l);
+
+		.user-chip-avatar {
+			--avatar-size: #{spacing(2xl)};
+		}
+
+		.user-chip-text {
+			display: flex;
+		}
+
+		.user-chip-chevron {
+			@if $layout == full {
+				display: inline-block;
+			} @else {
+				display: none;
+			}
+		}
+
+		@include bp(tablet) {
+			padding-inline-start: spacing(s);
+
+			.user-chip-avatar {
+				--avatar-size: #{spacing(2xl) + spacing(s)};
+			}
+		}
+	}
+}
+
+.user-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: spacing(s);
+	border-radius: $rounded-full;
+	background-color: $control;
+	box-shadow: $control-shadow;
+	color: $color;
+	@include type(body);
+	font-weight: $weight-medium;
+	white-space: nowrap;
+	transition: box-shadow $speed-fast $ease;
+
+	@include interactive {
+		box-shadow: $control-shadow-hover;
+	}
+
+	&:not(:disabled):not([aria-disabled='true']):focus-visible {
+		outline: none;
+		box-shadow: $control-shadow-hover, $focus-ring;
+	}
+
+	.user-chip-avatar {
+		box-shadow: none;
+	}
+
+	.user-chip-text {
+		flex-direction: column;
+		align-items: flex-start;
+		min-inline-size: 0;
+
+		.user-chip-name,
+		.user-chip-detail {
+			max-inline-size: 100%;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.user-chip-detail {
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+		}
+	}
+
+	.user-chip-chevron {
+		font-size: spacing(l);
+	}
+
+	@each $layout in $user-chip-layouts {
+		&.is-#{$layout} {
+			@include user-chip-layout($layout);
+		}
+	}
+
+	@each $bp, $width in $breakpoints {
+		@include bp($bp) {
+			@each $layout in $user-chip-layouts {
+				&.is-#{$layout}-#{$bp} {
+					@include user-chip-layout($layout);
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,183 @@
+.radio-group {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	.radio-field {
+		display: inline-flex;
+		align-items: center;
+		gap: spacing(m);
+		color: $color;
+		cursor: pointer;
+
+		.radio {
+			display: inline-block;
+			flex: none;
+			inline-size: spacing(xl);
+			block-size: spacing(xl);
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background-color: $control;
+			box-shadow: inset 0 0 0 $line-strong $border-strong;
+			cursor: pointer;
+			transition: box-shadow $speed-fast $ease;
+
+			@media (hover: hover) {
+				&:hover:not([data-disabled], [data-readonly], [data-checked]) {
+					box-shadow: inset 0 0 0 $line-strong $color-tertiary;
+				}
+			}
+
+			&:focus-visible {
+				outline: none;
+				box-shadow: inset 0 0 0 $line-strong $color-tertiary, $focus-ring;
+			}
+
+			&[data-checked] {
+				box-shadow: inset 0 0 0 spacing(s) $selected;
+
+				&:focus-visible {
+					box-shadow: inset 0 0 0 spacing(s) $selected, $focus-ring;
+				}
+			}
+
+			&[data-invalid] {
+				box-shadow: inset 0 0 0 $line-strong $status-error-border;
+			}
+
+			&[data-disabled] {
+				opacity: $disabled-opacity;
+				cursor: not-allowed;
+			}
+		}
+
+		.radio-text {
+			display: flex;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.radio-label {
+				@include type(body);
+			}
+
+			.radio-description {
+				color: $color-tertiary;
+				@include type(small);
+			}
+		}
+
+		&:has(.radio[data-disabled]) {
+			cursor: not-allowed;
+		}
+
+		&.is-default:has(.radio[data-disabled]) {
+			.radio-text {
+				opacity: $disabled-opacity;
+			}
+		}
+
+		&.is-card {
+			display: flex;
+			padding: spacing(m);
+			border-radius: $rounded-s;
+			box-shadow: inset 0 0 0 $line $border-strong;
+			transition: box-shadow $speed-fast $ease;
+
+			.radio-text {
+				flex: 1;
+
+				.radio-label {
+					@include type(small);
+					font-weight: $weight-medium;
+				}
+
+				.radio-description {
+					margin-block-start: spacing(xs);
+					@include type(caption);
+					font-weight: $weight-regular;
+				}
+			}
+
+			.radio {
+				&:focus-visible {
+					box-shadow: inset 0 0 0 $line-strong $color-tertiary;
+				}
+
+				&[data-checked]:focus-visible {
+					box-shadow: inset 0 0 0 spacing(s) $selected;
+				}
+			}
+
+			@media (hover: hover) {
+				&:hover:not(:has(.radio[data-disabled], .radio[data-checked])) {
+					box-shadow: inset 0 0 0 $line $color-tertiary;
+				}
+			}
+
+			&:has(.radio:focus-visible) {
+				box-shadow: inset 0 0 0 $line $color-tertiary, $focus-ring;
+			}
+
+			&:has(.radio[data-checked]) {
+				box-shadow: inset 0 0 0 $line-strong $selected;
+			}
+
+			&:has(.radio[data-checked]:focus-visible) {
+				box-shadow: inset 0 0 0 $line-strong $selected, $focus-ring;
+			}
+
+			&:has(.radio[data-disabled]) {
+				opacity: $disabled-opacity;
+			}
+		}
+	}
+
+	&.is-horizontal {
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: spacing(l);
+	}
+
+	&.is-grid {
+		.radio-field {
+			&.is-card {
+				position: relative;
+				flex-direction: column;
+				align-items: flex-start;
+				gap: spacing(xs);
+				block-size: 100%;
+				padding: spacing(l);
+
+				.icon {
+					margin-block-end: spacing(xs);
+					color: $color-secondary;
+					@include type-size(title-4);
+				}
+
+				.radio-text {
+					.radio-label {
+						@include type(body);
+						font-weight: $weight-medium;
+					}
+
+					.radio-description {
+						margin-block-start: 0;
+					}
+				}
+
+				&:not(:has(.icon)) {
+					.radio-text {
+						padding-inline-end: spacing(xl);
+					}
+				}
+
+				.radio {
+					position: absolute;
+					inset-block-start: spacing(m);
+					inset-inline-end: spacing(m);
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,8 @@
+.hint {
+	display: flex;
+	align-items: center;
+	gap: spacing(s);
+	color: $color-tertiary;
+	@include type(caption);
+	font-weight: $weight-regular;
+}

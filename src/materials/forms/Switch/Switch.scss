@@ -1,0 +1,133 @@
+.switch {
+	display: flex;
+	align-items: center;
+	gap: spacing(l);
+	min-block-size: spacing(4xl);
+	padding-block: spacing(m);
+	border-block-start: $line solid $border;
+	color: $color;
+	cursor: pointer;
+
+	.switch-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-inline-size: 0;
+
+		.switch-label {
+			@include type(body);
+			font-weight: $weight-medium;
+		}
+
+		.switch-description {
+			margin-block-start: spacing(xs);
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+		}
+	}
+
+	.switch-control {
+		position: relative;
+		display: inline-block;
+		flex: none;
+		inline-size: spacing(3xl);
+		block-size: spacing(2xl);
+		padding: 0;
+		border: 0;
+		border-radius: $rounded-full;
+		background-color: $border-strong;
+		cursor: pointer;
+		transition:
+			background-color $speed-fast $ease,
+			box-shadow $speed-fast $ease;
+
+		@media (hover: hover) {
+			&:hover:not([data-disabled]) {
+				box-shadow: 0 0 0 spacing(xs) $focus-glow;
+			}
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: $focus-ring;
+		}
+
+		&[data-checked] {
+			background-color: $selected;
+
+			@include on-colorset(dark) {
+				background-color: $action;
+			}
+		}
+
+		&[data-disabled] {
+			opacity: $disabled-opacity;
+			cursor: not-allowed;
+		}
+
+		.switch-thumb {
+			position: absolute;
+			inset-block-start: spacing(xs);
+			inset-inline-start: spacing(xs);
+			inline-size: spacing(xl);
+			block-size: spacing(xl);
+			border-radius: 50%;
+			background-color: var(--background-white);
+			box-shadow: $shadow-small;
+			transition: inset-inline-start $speed-fast $ease;
+
+			&[data-checked] {
+				inset-inline-start: calc(#{spacing(3xl)} - #{spacing(xl)} - #{spacing(xs)});
+			}
+		}
+	}
+
+	&:last-child {
+		border-block-end: $line solid $border;
+	}
+
+	&.is-disabled {
+		cursor: not-allowed;
+
+		.switch-text {
+			opacity: $disabled-opacity;
+		}
+	}
+
+	&.is-compact {
+		gap: spacing(m);
+		min-block-size: 0;
+		padding-block: 0;
+		border-block: 0;
+
+		.switch-text {
+			.switch-label {
+				@include type(small);
+				font-weight: $weight-medium;
+			}
+
+			.switch-description {
+				margin-block-start: 0;
+			}
+		}
+
+		.switch-control {
+			inline-size: spacing(2xl);
+			block-size: spacing(xl);
+
+			&:focus-visible {
+				box-shadow: 0 0 0 spacing(xs) $focus-glow;
+			}
+
+			.switch-thumb {
+				inline-size: spacing(l);
+				block-size: spacing(l);
+
+				&[data-checked] {
+					inset-inline-start: calc(#{spacing(2xl)} - #{spacing(l)} - #{spacing(xs)});
+				}
+			}
+		}
+	}
+}

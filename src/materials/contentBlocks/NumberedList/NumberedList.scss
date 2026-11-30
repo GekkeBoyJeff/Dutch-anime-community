@@ -1,0 +1,28 @@
+.numbered-list {
+	.numbered-list-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.numbered-list-items {
+		row-gap: 0;
+
+		.numbered-list-item {
+			display: flex;
+			gap: spacing(l);
+			padding-block: spacing(xl);
+			border-block-start: $line solid $border-strong;
+
+			.numbered-list-number {
+				flex: none;
+				inline-size: spacing(3xl);
+				padding-block-start: spacing(xs);
+				color: $color-tertiary;
+			}
+
+			.numbered-list-text {
+				margin-block-start: spacing(xs);
+				color: $color-secondary;
+			}
+		}
+	}
+}

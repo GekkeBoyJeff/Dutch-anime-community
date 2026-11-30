@@ -1,0 +1,69 @@
+.text-with-contents {
+	.section-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.text-with-contents-body {
+		row-gap: $group-gap;
+
+		.text-with-contents-contents {
+			display: flex;
+			flex-direction: column;
+			padding: spacing(l) spacing(xl);
+			border-radius: $card-radius;
+			background-color: $card;
+
+			@include bp(desktop) {
+				padding: 0;
+				border-radius: 0;
+				background-color: transparent;
+			}
+
+			.text-with-contents-contents-label {
+				margin-block-end: spacing(m);
+				color: $color-tertiary;
+			}
+
+			.text-with-contents-contents-link {
+				padding-block: spacing(xs);
+				color: $color-secondary;
+
+				&:hover {
+					color: $color;
+				}
+
+				&[aria-current] {
+					color: $color;
+					font-weight: $weight-medium;
+				}
+
+				@include bp(desktop) {
+					padding-block: spacing(s);
+					padding-inline-start: spacing(m);
+					border-inline-start: $line-strong solid $border-strong;
+
+					&[aria-current] {
+						border-inline-start-color: $color;
+					}
+				}
+			}
+		}
+
+		.text-with-contents-updated {
+			color: $color-tertiary;
+		}
+
+		.text-with-contents-part {
+			margin-block-start: spacing(3xl);
+
+			&:first-of-type {
+				margin-block-start: spacing(2xl);
+			}
+
+			.text-with-contents-text {
+				margin-block-start: spacing(m);
+				color: $color-secondary;
+			}
+		}
+	}
+}

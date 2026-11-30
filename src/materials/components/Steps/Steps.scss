@@ -1,0 +1,44 @@
+.steps {
+	display: flex;
+	gap: spacing(xl);
+	margin: 0;
+	padding: 0;
+	overflow-x: auto;
+	border-block-end: 1px solid $border;
+	list-style: none;
+	scrollbar-width: none;
+
+	.steps-step {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: spacing(s);
+		padding-block: spacing(m);
+		color: $color-tertiary;
+		@include type-size(body);
+		white-space: nowrap;
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset-inline: 0;
+			inset-block-end: -1px;
+			block-size: 2px;
+			border-radius: $rounded-full;
+			background-color: transparent;
+		}
+
+		&.is-done {
+			color: $color-secondary;
+		}
+
+		&.is-current {
+			color: $color;
+			font-weight: $weight-medium;
+
+			&::after {
+				background-color: $color;
+			}
+		}
+	}
+}

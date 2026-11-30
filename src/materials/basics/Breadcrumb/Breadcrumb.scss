@@ -1,0 +1,39 @@
+.breadcrumb {
+	color: $color-tertiary;
+
+	ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(xs);
+
+		li {
+			display: inline-flex;
+			align-items: center;
+			gap: spacing(xs);
+		}
+	}
+
+	.breadcrumb-link {
+		border-radius: $rounded-xs;
+
+		@include interactive {
+			color: $color;
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: $focus-ring;
+		}
+	}
+
+	.breadcrumb-step {
+		&.is-current {
+			color: $color;
+		}
+	}
+
+	.breadcrumb-separator {
+		user-select: none;
+	}
+}

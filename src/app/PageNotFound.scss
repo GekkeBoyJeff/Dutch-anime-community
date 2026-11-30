@@ -1,0 +1,34 @@
+.page-not-found {
+	.page-not-found-content {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: spacing(l);
+		padding-block: spacing(4xl);
+		text-align: center;
+
+		.page-not-found-amelia {
+			.media-asset {
+				inline-size: spacing(6xl);
+				block-size: spacing(6xl);
+				object-fit: contain;
+			}
+		}
+
+		.page-not-found-text {
+			max-inline-size: $measure;
+			color: $color-secondary;
+		}
+
+		.page-not-found-actions {
+			justify-content: center;
+			margin-block-start: spacing(m);
+		}
+	}
+
+	.page-not-found-footer {
+		padding-block-start: spacing(xl);
+		color: $color-secondary;
+		text-align: center;
+	}
+}

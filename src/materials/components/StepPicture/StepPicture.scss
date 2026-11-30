@@ -1,0 +1,227 @@
+.step-picture {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 4 / 3;
+	padding: spacing(xl);
+	border-radius: $card-radius;
+	overflow: hidden;
+	text-align: start;
+
+	@include bp(tablet) {
+		padding: spacing(l);
+	}
+
+	@include bp(desktop) {
+		aspect-ratio: 1;
+		padding: spacing(xl);
+	}
+
+	.step-picture-card {
+		inline-size: 100%;
+		padding: spacing(l);
+		border-radius: $rounded-s;
+		box-shadow: $shadow-large;
+
+		.step-picture-server {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+
+			.step-picture-server-logo {
+				flex: none;
+
+				.media-asset {
+					inline-size: spacing(3xl);
+					block-size: spacing(3xl);
+					padding: spacing(xs);
+					border-radius: $rounded-s;
+					background-color: $hover;
+				}
+			}
+
+			.step-picture-server-name {
+				@include type(body);
+				font-weight: $weight-medium;
+			}
+
+			.step-picture-server-counts {
+				display: flex;
+				flex-wrap: wrap;
+				column-gap: spacing(m);
+				@include type(caption);
+				font-weight: $weight-regular;
+				color: $color-tertiary;
+				white-space: nowrap;
+
+				.step-picture-status {
+					display: inline-flex;
+					align-items: center;
+					gap: spacing(xs);
+
+					&::before {
+						content: '';
+						inline-size: spacing(s);
+						block-size: spacing(s);
+						border-radius: 50%;
+						background-color: $color-tertiary;
+					}
+
+					&.is-online::before {
+						background-color: $status-success-dot;
+					}
+				}
+			}
+		}
+
+		.step-picture-button {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: spacing(s);
+			margin-block-start: spacing(l);
+			padding: spacing(m);
+			border-radius: $rounded-full;
+			@include type(body);
+			font-weight: $weight-medium;
+			line-height: 1.25;
+
+			&.is-action {
+				background-color: $action;
+				box-shadow: $action-shadow;
+				color: $on-action;
+			}
+
+			&.is-discord {
+				background-color: $discord;
+				color: $on-discord;
+			}
+		}
+
+		.step-picture-rules {
+			margin-block-start: spacing(s);
+			padding-inline-start: spacing(l);
+			@include type(caption);
+			font-weight: $weight-regular;
+			list-style: decimal;
+		}
+
+		.step-picture-check {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			margin-block-start: spacing(m);
+			padding-block-start: spacing(m);
+			border-block-start: $line solid $border;
+			@include type(caption);
+
+			.step-picture-checkbox {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				inline-size: spacing(xl);
+				block-size: spacing(xl);
+				border-radius: $rounded-xs;
+				background-color: $selected;
+				color: $on-selected;
+				font-size: spacing(l);
+			}
+		}
+
+		.step-picture-question {
+			margin-block-start: spacing(m);
+			@include type(caption);
+		}
+
+		.step-picture-roles {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+			margin-block-start: spacing(s);
+
+			.step-picture-role {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(xs);
+				padding: spacing(xs) spacing(m);
+				border-radius: $rounded-full;
+				box-shadow: inset 0 0 0 $line $border-strong;
+				@include type(caption);
+				color: $color-secondary;
+
+				&.is-picked {
+					background-color: $selected;
+					box-shadow: none;
+					color: $on-selected;
+				}
+			}
+		}
+
+		.step-picture-site {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			@include type(caption);
+			font-weight: $weight-regular;
+			color: $color-tertiary;
+
+			.step-picture-site-logo {
+				inline-size: spacing(2xl);
+				block-size: spacing(2xl);
+			}
+		}
+
+		.step-picture-login-title {
+			margin-block-start: spacing(m);
+			@include type(title-4);
+		}
+
+		.step-picture-login-text {
+			margin-block-start: spacing(xs);
+			@include type(caption);
+			font-weight: $weight-regular;
+			color: $color-secondary;
+		}
+	}
+
+	.step-picture-channel {
+		@include type(caption);
+		color: $color-tertiary;
+	}
+
+	.step-picture-chat {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+		inline-size: 100%;
+
+		.step-picture-message {
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(m);
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			box-shadow: $shadow-large;
+
+			& + .step-picture-message {
+				margin-inline-start: spacing(2xl);
+			}
+
+			.step-picture-message-name {
+				@include type(caption);
+			}
+
+			.step-picture-message-text {
+				@include type(small);
+			}
+		}
+	}
+
+	&.is-invite {
+		background-color: $tint-blue;
+	}
+
+	&.is-rules {
+		background-color: $tint-purple;
+	}
+}

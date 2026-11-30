@@ -1,0 +1,133 @@
+.receipt-camera {
+	position: fixed;
+	inset: 0;
+	z-index: $z-modal;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: spacing(xl);
+	padding: spacing(l) spacing(l) spacing(2xl);
+	background-color: $background;
+	color: $color;
+
+	.receipt-camera-top {
+		display: flex;
+		align-items: center;
+		align-self: stretch;
+		gap: spacing(m);
+
+		.title {
+			flex: 1;
+			margin: 0;
+			text-align: center;
+		}
+
+		.receipt-camera-top-space {
+			inline-size: spacing(2xl) + spacing(s);
+		}
+	}
+
+	.receipt-camera-view {
+		position: relative;
+		display: flex;
+		flex: 1;
+		align-items: center;
+		align-self: stretch;
+		justify-content: center;
+		min-block-size: 0;
+		overflow: hidden;
+		border-radius: $rounded-m;
+
+		.receipt-camera-video {
+			position: absolute;
+			inset: 0;
+			inline-size: 100%;
+			block-size: 100%;
+			object-fit: cover;
+		}
+
+		.receipt-camera-frame {
+			position: relative;
+			inline-size: min(75%, #{panel-width(s)});
+			max-block-size: 90%;
+			aspect-ratio: 3 / 4;
+
+			.receipt-camera-corner {
+				position: absolute;
+				inline-size: spacing(2xl) + spacing(s);
+				block-size: spacing(2xl) + spacing(s);
+				border: $line-strong solid $status-warning-dot;
+
+				&.is-top-start {
+					inset-block-start: 0;
+					inset-inline-start: 0;
+					border-block-end: 0;
+					border-inline-end: 0;
+					border-start-start-radius: $rounded-xs;
+				}
+
+				&.is-top-end {
+					inset-block-start: 0;
+					inset-inline-end: 0;
+					border-block-end: 0;
+					border-inline-start: 0;
+					border-start-end-radius: $rounded-xs;
+				}
+
+				&.is-bottom-start {
+					inset-block-end: 0;
+					inset-inline-start: 0;
+					border-block-start: 0;
+					border-inline-end: 0;
+					border-end-start-radius: $rounded-xs;
+				}
+
+				&.is-bottom-end {
+					inset-block-end: 0;
+					inset-inline-end: 0;
+					border-block-start: 0;
+					border-inline-start: 0;
+					border-end-end-radius: $rounded-xs;
+				}
+			}
+		}
+	}
+
+	.receipt-camera-hint {
+		max-inline-size: $measure;
+		margin: 0;
+		color: $color-secondary;
+		text-align: center;
+	}
+
+	.receipt-camera-controls {
+		position: relative;
+		display: flex;
+		align-items: center;
+		align-self: stretch;
+		justify-content: center;
+
+		.receipt-camera-gallery {
+			position: absolute;
+			inset-inline-start: 0;
+		}
+
+		.receipt-camera-shutter {
+			inline-size: spacing(4xl);
+			aspect-ratio: 1;
+			padding: 0;
+			border: 0;
+			border-radius: $rounded-full;
+			background-color: $color;
+			box-shadow:
+				0 0 0 spacing(xs) $background,
+				0 0 0 calc(#{spacing(xs)} + #{$ring}) $color;
+			cursor: pointer;
+
+			@include interactive {
+				outline: $ring solid $focus;
+				outline-offset: spacing(s);
+			}
+		}
+	}
+}

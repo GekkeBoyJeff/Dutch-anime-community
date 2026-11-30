@@ -1,0 +1,22 @@
+.post-grid {
+	.post-grid-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.post-grid-empty {
+		padding-block: spacing(2xl);
+		color: $color-secondary;
+	}
+
+	.post-grid-posts {
+		.post-grid-post {
+			&:nth-child(3) {
+				display: none;
+
+				@include bp(desktop) {
+					display: block;
+				}
+			}
+		}
+	}
+}

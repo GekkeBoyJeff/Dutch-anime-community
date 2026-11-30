@@ -1,0 +1,38 @@
+.avatar {
+	--avatar-size: #{spacing(2xl) + spacing(s)};
+	display: inline-flex;
+	flex: none;
+	inline-size: var(--avatar-size);
+	block-size: var(--avatar-size);
+	border-radius: 50%;
+	box-shadow: 0 0 0 $avatar-ring $background;
+
+	.avatar-image {
+		inline-size: 100%;
+		block-size: 100%;
+
+		.media-asset {
+			inline-size: 100%;
+			block-size: 100%;
+			border-radius: 50%;
+			background-color: $tag;
+			object-fit: cover;
+		}
+	}
+
+	&.is-24 {
+		--avatar-size: #{spacing(xl)};
+	}
+
+	&.is-32 {
+		--avatar-size: #{spacing(2xl)};
+	}
+
+	&.is-48 {
+		--avatar-size: #{spacing(3xl)};
+	}
+
+	&.is-64 {
+		--avatar-size: #{spacing(4xl)};
+	}
+}

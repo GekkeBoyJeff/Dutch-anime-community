@@ -1,0 +1,18 @@
+.inline-error {
+	display: flex;
+	align-items: center;
+	gap: spacing(m);
+	padding-block: spacing(m);
+	border-block-end: $line solid $border;
+	color: $status-error-text;
+	@include type(small);
+
+	.inline-error-text {
+		flex: 1;
+	}
+
+	.inline-error-retry {
+		flex: none;
+		@include link-underline;
+	}
+}

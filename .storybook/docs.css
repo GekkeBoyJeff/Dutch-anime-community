@@ -1,0 +1,46 @@
+/* The site's stylesheet is loaded into Storybook's docs page so components render for real; it also
+   reaches Storybook's own text there. These rules give that text's code a readable monospace font,
+   and let the area around a story follow the colour theme picked in the toolbar. */
+
+.sbdocs {
+	--sb-code-font: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+}
+
+.sbdocs :not(.docs-story, .docs-story *) > code {
+	font-family: var(--sb-code-font);
+	font-size: 0.875em;
+}
+
+.sbdocs pre.prismjs {
+	font-family: var(--sb-code-font);
+	tab-size: 2;
+}
+
+.docs-story {
+	background: var(--background);
+	color: var(--color);
+}
+
+/* The setting `onPhoto` (preview.tsx): a part shown on a photo, as buttons and tags sit on the hero. */
+.story-on-photo {
+	display: flex;
+	align-items: flex-end;
+	gap: 0.75rem;
+	min-block-size: 16rem;
+	padding: 1.5rem;
+	border-radius: 1.5rem;
+	background: linear-gradient(to top, rgb(31 22 32 / 0.55), transparent 60%), url('/media/demo-photo.jpg') center / cover;
+}
+
+/* The setting `grid` (preview.tsx): a 12-column row whose Column cells are tinted, so spans and offsets show.
+   A Columns story inside it fills the whole row. */
+.story-grid .column {
+	padding: 1rem;
+	border-radius: 0.5rem;
+	background: color-mix(in srgb, currentColor 12%, transparent);
+	text-align: center;
+}
+
+.story-grid > .columns {
+	grid-column: 1 / -1;
+}

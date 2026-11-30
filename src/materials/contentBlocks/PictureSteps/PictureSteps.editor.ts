@@ -1,0 +1,315 @@
+// What the page editor knows about the PictureSteps block ("Stappen met plaatjes"): its group in "Blok toevoegen", the
+// props a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its
+// fields change together.
+
+import type { BlockEditor } from '@/lib/blockEditor';
+import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
+import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
+
+export const pictureStepsEditor: BlockEditor = {
+	label: 'Stappen met plaatjes',
+	group: 'Lijsten',
+	startProps: {
+		heading: {
+			label: 'Zo word je lid',
+			title: 'In vier stappen.',
+			intro: 'Het kost niets en je zit nergens aan vast. Binnen tien minuten doe je mee.',
+		},
+		items: [
+			{
+				picture: {
+					step: 'invite',
+					server: 'Dutch Anime Community',
+					online: '1.000+ online',
+					members: '4.500+ leden',
+					button: 'Lid worden',
+				},
+				title: 'Kom op Discord',
+				text: 'Daar gebeurt het meeste. Je hebt alleen een Discord-account nodig.',
+			},
+			{
+				picture: {
+					step: 'rules',
+					channel: '# regels',
+					rules: ['Wees aardig, ook als grap.', 'Spoilers met een spoilertag.'],
+					agreement: 'Ik heb de regels gelezen',
+					question: 'Kies je rollen',
+					roles: [
+						{
+							name: 'Aankondigingen',
+							isPicked: true,
+						},
+						{
+							name: 'Events',
+							isPicked: true,
+						},
+						{
+							name: 'Anime',
+							isPicked: true,
+						},
+						{
+							name: 'Gaming',
+						},
+					],
+				},
+				title: 'Lees de regels en kies je rollen',
+				text: 'Dat is de verificatie: daarna zie je alle kanalen. Met je rollen kies je ook waar je meldingen van krijgt, zoals aankondigingen en events.',
+			},
+			{
+				picture: {
+					step: 'general',
+					channel: '# general',
+					messages: [
+						{
+							name: 'Name Surname',
+							text: 'Wie gaat er zaterdag mee naar de bios?',
+						},
+						{
+							name: 'Name Surname',
+							text: 'Ik! Eerste keer, kan ik gewoon aanschuiven?',
+						},
+					],
+				},
+				title: 'Praat mee in #general',
+				text: 'Daar is het het drukst. Meepraten in een ander kanaal mag ook, zoals over anime of games.',
+			},
+			{
+				picture: {
+					step: 'login',
+					address: 'dutchanimecommunity.nl',
+					title: 'Log in op de site',
+					text: 'Met je Discord-account. Je kaart staat dan klaar.',
+					button: 'Inloggen met Discord',
+				},
+				title: 'Log in voor je kaart',
+				text: 'Log op de site in met Discord. Je kaart staat dan klaar, met je naam en je favoriete anime.',
+				action: {
+					value: 'Inloggen met Discord',
+					url: '/login/',
+				},
+			},
+		],
+	},
+	sections: [
+		{
+			title: 'Kop',
+			fields: HEADING_FIELDS,
+		},
+		{
+			title: 'Stappen',
+			fields: [
+				{
+					kind: 'list',
+					path: 'items',
+					label: 'Stappen',
+					noun: ['stap', 'stappen'],
+					fields: [
+						{
+							kind: 'choice',
+							path: 'picture.step',
+							label: 'Plaatje',
+							options: [
+								{
+									value: 'invite',
+									label: 'Uitnodiging',
+								},
+								{
+									value: 'rules',
+									label: 'Regels',
+								},
+								{
+									value: 'general',
+									label: '#general',
+								},
+								{
+									value: 'login',
+									label: 'Inloggen',
+								},
+							],
+							defaultValue: 'invite',
+						},
+						{
+							kind: 'text',
+							path: 'picture.server',
+							label: 'Naam van de server',
+							max: 40,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['invite'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'picture.online',
+							label: 'Hoeveel er online zijn',
+							max: 20,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['invite'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'picture.members',
+							label: 'Hoeveel leden',
+							max: 20,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['invite'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'picture.button',
+							label: 'Op de knop in het plaatje',
+							max: 30,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['invite', 'login'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'picture.channel',
+							label: 'Kanaal',
+							max: 20,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['rules', 'general'],
+							},
+						},
+						{
+							kind: 'lines',
+							path: 'picture.rules',
+							label: 'Regels in het plaatje',
+							noun: ['regel', 'regels'],
+							max: 40,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['rules'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'picture.agreement',
+							label: 'Naast het vinkje',
+							max: 40,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['rules'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'picture.question',
+							label: 'Vraag boven de rollen',
+							max: 30,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['rules'],
+							},
+						},
+						{
+							kind: 'list',
+							path: 'picture.roles',
+							label: 'Rollen',
+							noun: ['rol', 'rollen'],
+							fields: [
+								{
+									kind: 'text',
+									path: 'name',
+									label: 'Naam',
+									max: 40,
+								},
+								{
+									kind: 'toggle',
+									path: 'isPicked',
+									label: 'Gekozen',
+									hint: 'Met een vinkje in het plaatje',
+								},
+							],
+							onlyFor: {
+								path: 'picture.step',
+								values: ['rules'],
+							},
+						},
+						{
+							kind: 'list',
+							path: 'picture.messages',
+							label: 'Berichten',
+							noun: ['bericht', 'berichten'],
+							fields: [
+								{
+									kind: 'text',
+									path: 'name',
+									label: 'Van',
+									max: 30,
+								},
+								{
+									kind: 'text',
+									path: 'text',
+									label: 'Bericht',
+									max: 80,
+								},
+							],
+							onlyFor: {
+								path: 'picture.step',
+								values: ['general'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'picture.address',
+							label: 'Adres in de balk',
+							max: 40,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['login'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'picture.title',
+							label: 'Titel in het plaatje',
+							max: 40,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['login'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'picture.text',
+							label: 'Regel eronder',
+							max: 80,
+							onlyFor: {
+								path: 'picture.step',
+								values: ['login'],
+							},
+						},
+						{
+							kind: 'text',
+							path: 'title',
+							label: 'Titel',
+							max: 60,
+						},
+						{
+							kind: 'textarea',
+							path: 'text',
+							label: 'Tekst',
+							max: 200,
+						},
+						{
+							kind: 'link',
+							path: 'action',
+							label: 'Link',
+							max: 30,
+							hint: 'Mag leeg.',
+						},
+					],
+				},
+			],
+		},
+		ANCHOR_SECTION,
+	],
+};

@@ -1,0 +1,25 @@
+.field-set {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+
+	> * + * {
+		margin-block-start: spacing(l);
+	}
+
+	> .field-set-legend {
+		padding: 0;
+		color: $color;
+		@include type(body);
+		font-weight: $weight-medium;
+	}
+
+	+ .field-set {
+		margin-block-start: spacing(xl);
+		padding-block-start: spacing(xl);
+		border-block-start: $line solid $border;
+	}
+}

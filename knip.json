@@ -1,0 +1,17 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"entry": [
+		"src/sw.ts",
+		"serwist.config.mjs"
+	],
+	"ignore": [
+		"src/design-system/_tokens.scss",
+		"src/design-system/_interactions.scss",
+		"src/types/database.types.ts",
+		"supabase/functions/**"
+	],
+	"ignoreExportsUsedInFile": true,
+	"ignoreBinaries": [
+		"supabase"
+	]
+}

@@ -1,0 +1,174 @@
+// Storybook stories for DashboardHeader: the header of a detail (Default), of a module's page (Page), and of a detail
+// inside a detail with its parent in the breadcrumb (DetailInADetail).
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+
+import DashboardHeader from './DashboardHeader';
+
+const meta: Meta<typeof DashboardHeader> = {
+	title: 'Dashboard/DashboardHeader',
+	component: DashboardHeader,
+	parameters: {
+		layout: 'padded',
+		docs: {
+			description: {
+				component: 'The header of every dashboard page: back, the breadcrumb, the title with its facts, the actions (only with edit access) and the tabs of a detail. It reads the same modules as the menu.',
+			},
+		},
+	},
+	args: {
+		modules: [
+			{
+				label: 'Start',
+				icon: 'home',
+				url: '/dashboard/',
+				access: 'edit',
+			},
+			{
+				label: 'Evenementen',
+				icon: 'calendar',
+				url: '/dashboard/evenementen/',
+				access: 'edit',
+				pages: [
+					{
+						label: 'Overzicht',
+						url: '/dashboard/evenementen/',
+					},
+					{
+						label: 'Mijn aanmeldingen',
+						url: '/dashboard/evenementen/aanmeldingen/',
+					},
+					{
+						label: 'Concepten',
+						url: '/dashboard/evenementen/concepten/',
+						count: 1,
+					},
+				],
+			},
+			{
+				label: 'Inhoud',
+				icon: 'layers',
+				url: '/dashboard/inhoud/',
+				access: 'read',
+				pages: [
+					{
+						label: 'Pagina’s',
+						url: '/dashboard/inhoud/',
+					},
+					{
+						label: 'Posts',
+						url: '/dashboard/inhoud/posts/',
+					},
+					{
+						label: 'Media',
+						url: '/dashboard/inhoud/media/',
+					},
+					{
+						label: 'Enquêtes',
+						url: '/dashboard/inhoud/enquetes/',
+					},
+				],
+			},
+		],
+		ownModule: {
+			label: 'Jij',
+			icon: 'user',
+			url: '/dashboard/jij/',
+			access: 'edit',
+		},
+	},
+};
+
+export default meta;
+
+type Story = StoryObj<typeof DashboardHeader>;
+
+export const Default: Story = {
+	args: {
+		currentPath: '/dashboard/evenementen/evenement/?id=dcc-winter&deel=rooster',
+		title: 'Dutch Comic Con winter',
+		pictureUrl: '/media/dcc-2024-groep.webp',
+		facts: [
+			{
+				text: '21 en 22 november',
+				icon: 'calendar',
+			},
+			{
+				text: 'Jaarbeurs Utrecht',
+				icon: 'map-pin',
+			},
+		],
+		tag: {
+			value: 'Con',
+			tone: 'purple',
+		},
+		actions: [
+			{
+				value: 'Aanpassen',
+				variant: 'outline',
+				icon: 'edit',
+			},
+		],
+		tabs: [
+			{
+				label: 'Overzicht',
+				url: '/dashboard/evenementen/evenement/?id=dcc-winter',
+			},
+			{
+				label: 'Programma',
+				url: '/dashboard/evenementen/evenement/?id=dcc-winter&deel=programma',
+			},
+			{
+				label: 'Staff',
+				url: '/dashboard/evenementen/evenement/?id=dcc-winter&deel=staff',
+				count: 10,
+			},
+			{
+				label: 'Rooster',
+				url: '/dashboard/evenementen/evenement/?id=dcc-winter&deel=rooster',
+				count: 1,
+			},
+			{
+				label: 'Kosten',
+				url: '/dashboard/evenementen/evenement/?id=dcc-winter&deel=kosten',
+			},
+			{
+				label: 'Na afloop',
+				url: '/dashboard/evenementen/evenement/?id=dcc-winter&deel=na-afloop',
+			},
+		],
+	},
+};
+
+export const Page: Story = {
+	args: {
+		currentPath: '/dashboard/evenementen/',
+		title: 'Evenementen',
+		actions: [
+			{
+				value: 'Nieuw evenement',
+				icon: 'plus',
+			},
+		],
+	},
+};
+
+export const DetailInADetail: Story = {
+	args: {
+		currentPath: '/dashboard/inhoud/enquetes/enquete/antwoorden/?id=2&vraag=8',
+		title: 'Nog een idee?',
+		parent: {
+			value: 'Welke meetup wil je in 2027?',
+			url: '/dashboard/inhoud/enquetes/enquete/?id=2',
+		},
+		facts: [{ text: '88 antwoorden' }],
+		actions: [
+			{
+				value: 'Exporteren',
+				variant: 'outline',
+				icon: 'download',
+				iconPosition: 'end',
+			},
+		],
+	},
+};

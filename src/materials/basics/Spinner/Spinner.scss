@@ -1,0 +1,22 @@
+.spinner {
+	display: inline-flex;
+	--spinner-size: 1.5em;
+
+	.spinner-ring {
+		inline-size: var(--spinner-size);
+		block-size: var(--spinner-size);
+		border-radius: $rounded-full;
+		border: 2px solid $border;
+		border-block-start-color: $color;
+
+		@media (prefers-reduced-motion: no-preference) {
+			animation: spinner-rotate 0.7s linear infinite;
+		}
+	}
+}
+
+@keyframes spinner-rotate {
+	to {
+		transform: rotate(1turn);
+	}
+}

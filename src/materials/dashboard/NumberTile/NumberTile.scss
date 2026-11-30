@@ -1,0 +1,55 @@
+.number-tile {
+	display: flex;
+	flex-direction: column;
+	padding: $card-padding;
+	border-radius: $card-radius;
+	background-color: $control;
+	box-shadow: inset 0 0 0 $line $border;
+
+	.number-tile-label {
+		color: $color-secondary;
+		@include type(caption);
+	}
+
+	.number-tile-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: spacing(xs) spacing(m);
+		margin-block-start: spacing(s);
+
+		.number-tile-value {
+			@include type(title-3);
+			font-weight: $weight-light;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		.number-tile-change {
+			padding: spacing(xs) spacing(s);
+			border-radius: $rounded-full;
+			background-color: $tag;
+			color: $color-secondary;
+			@include type(caption);
+			white-space: nowrap;
+
+			&.is-good {
+				background-color: $status-success;
+				color: $status-success-text;
+			}
+
+			&.is-bad {
+				background-color: $status-error;
+				color: $status-error-text;
+			}
+		}
+	}
+
+	.number-tile-context {
+		margin-block-start: auto;
+		padding-block-start: spacing(s);
+		color: $color-tertiary;
+		@include type(caption);
+		font-weight: $weight-regular;
+	}
+}

@@ -1,0 +1,31 @@
+.gallery {
+	.gallery-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.gallery-picture {
+		&.is-blue {
+			.media-frame {
+				background-color: $tint-blue;
+			}
+		}
+
+		&.is-purple {
+			.media-frame {
+				background-color: $tint-purple;
+			}
+		}
+
+		&.is-orange {
+			.media-frame {
+				background-color: $tint-orange;
+			}
+		}
+
+		&.is-green {
+			.media-frame {
+				background-color: $tint-green;
+			}
+		}
+	}
+}

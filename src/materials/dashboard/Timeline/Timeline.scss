@@ -1,0 +1,70 @@
+.timeline {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	.timeline-step {
+		position: relative;
+		display: flex;
+		align-items: flex-start;
+		gap: spacing(l);
+
+		& + .timeline-step::before {
+			position: absolute;
+			inset-block-end: 100%;
+			inset-inline-start: spacing(l);
+			block-size: spacing(l);
+			border-inline-start: $line solid $border-strong;
+			content: '';
+		}
+
+		.timeline-circle {
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			justify-content: center;
+			padding: spacing(s);
+			border-radius: $rounded-full;
+			background-color: $tag;
+			color: $color-secondary;
+		}
+
+		&.is-done {
+			.timeline-circle {
+				background-color: $status-success;
+				color: $status-success-text;
+			}
+		}
+
+		&.is-waiting {
+			.timeline-circle {
+				background-color: $status-warning;
+				color: $status-warning-text;
+			}
+		}
+
+		&.is-stopped {
+			.timeline-circle {
+				background-color: $status-error;
+				color: $status-error-text;
+			}
+		}
+
+		.timeline-text {
+			display: flex;
+			flex-direction: column;
+			padding-block-start: spacing(xs);
+
+			.timeline-title {
+				font-weight: $weight-medium;
+			}
+
+			.timeline-sub {
+				color: $color-secondary;
+			}
+		}
+	}
+}

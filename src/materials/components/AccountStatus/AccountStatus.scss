@@ -1,0 +1,90 @@
+.account-status {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+
+	.account-status-title {
+		margin-block-start: spacing(m);
+	}
+
+	.account-status-description {
+		margin-block-start: spacing(s);
+		color: $color-secondary;
+	}
+
+	.account-status-meters {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+		margin: spacing(xl) 0 0;
+
+		.account-status-meter {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			column-gap: spacing(l);
+			row-gap: spacing(xs);
+
+			.account-status-meter-label {
+				min-inline-size: spacing(3xl);
+				font-weight: $weight-medium;
+				color: $color;
+			}
+
+			.account-status-meter-bar {
+				display: flex;
+				gap: spacing(xs);
+				margin: 0;
+
+				.account-status-meter-step {
+					inline-size: spacing(2xl);
+					block-size: spacing(s);
+					border-radius: $rounded-full;
+					background: $border-strong;
+				}
+
+				&.is-yellow {
+					.account-status-meter-step {
+						&.is-counted {
+							background: $status-warning-dot;
+						}
+					}
+				}
+
+				&.is-red {
+					.account-status-meter-step {
+						&.is-counted {
+							background: $status-error-dot;
+						}
+					}
+				}
+			}
+
+			.account-status-meter-text {
+				margin: 0;
+				color: $color-secondary;
+			}
+		}
+	}
+
+	.account-status-note {
+		margin-block-start: spacing(l);
+		color: $color;
+	}
+
+	.account-status-appeal {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(s) spacing(l);
+		align-self: stretch;
+		margin-block-start: spacing(xl);
+		padding-block-start: spacing(l);
+		border-block-start: $line solid $border;
+
+		.account-status-question {
+			color: $color-tertiary;
+		}
+	}
+}

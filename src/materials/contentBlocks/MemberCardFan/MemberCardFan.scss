@@ -1,0 +1,93 @@
+.member-card-fan {
+	overflow: hidden;
+
+	.member-card-fan-row {
+		align-items: center;
+
+		.member-card-fan-text {
+			position: relative;
+			z-index: $z-base;
+
+			.member-card-fan-label {
+				margin-block-end: spacing(l);
+				@include type(caption);
+				color: $color-tertiary;
+			}
+
+			.member-card-fan-intro {
+				margin-block-start: spacing(xl);
+				color: $color-secondary;
+			}
+
+			.member-card-fan-note {
+				margin-block-start: spacing(xl);
+				color: $color-secondary;
+
+				strong {
+					font-weight: $weight-medium;
+					color: $color;
+				}
+			}
+
+			.member-card-fan-actions {
+				margin-block-start: spacing(2xl);
+
+				@include bp(tablet, true) {
+					flex-wrap: nowrap;
+
+					.button {
+						flex: 1;
+					}
+				}
+			}
+		}
+
+		.member-card-fan-fan {
+			position: relative;
+			isolation: isolate;
+			display: grid;
+			place-items: center;
+			margin-block: spacing(xl) calc(-1 * (#{$section-padding-s} + #{spacing(2xl)}));
+			margin-inline: calc(-1 * #{$section-padding-inline});
+			padding-block-start: spacing(l);
+			background: radial-gradient(closest-side, $card, transparent);
+			pointer-events: none;
+
+			@include bp(tablet) {
+				margin-block-end: 0;
+				margin-inline: 0;
+				padding-block: spacing(4xl);
+			}
+
+			@include bp(desktop) {
+				margin-block-start: 0;
+			}
+
+			@include soft-lines(200%);
+
+			.member-card-fan-card {
+				grid-area: 1 / 1;
+
+				&.is-middle {
+					z-index: $z-base;
+				}
+
+				&.is-left {
+					transform: translate(calc(-1 * #{spacing(2xl)}), spacing(xl)) rotate(-9deg);
+
+					@include bp(tablet) {
+						transform: translate(-60%, spacing(2xl)) rotate(-9deg);
+					}
+				}
+
+				&.is-right {
+					transform: translate(spacing(2xl), spacing(xl)) rotate(9deg);
+
+					@include bp(tablet) {
+						transform: translate(60%, spacing(2xl)) rotate(9deg);
+					}
+				}
+			}
+		}
+	}
+}

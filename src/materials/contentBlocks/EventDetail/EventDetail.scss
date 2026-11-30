@@ -1,0 +1,158 @@
+.event-detail {
+	.event-detail-missing {
+		padding-block: spacing(2xl);
+		color: $color-secondary;
+	}
+
+	.event-detail-breadcrumb {
+		margin-block-end: $group-gap;
+	}
+
+	.event-detail-layout {
+		@include bp(desktop, true) {
+			display: flex;
+			flex-direction: column;
+			gap: 0;
+		}
+
+		.event-detail-side,
+		.event-detail-main {
+			@include bp(desktop, true) {
+				display: contents;
+			}
+		}
+
+		.event-detail-part {
+			margin-block-start: spacing(2xl);
+
+			.event-detail-part-title {
+				margin-block-end: spacing(m);
+			}
+		}
+
+		.event-detail-side {
+			.event-detail-photo {
+				order: 1;
+			}
+
+			.event-detail-host {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				order: 3;
+				margin-block-start: spacing(xl);
+				padding-block-start: spacing(l);
+				border-block-start: $line solid $border-strong;
+
+				.event-detail-host-label {
+					color: $color-tertiary;
+				}
+			}
+
+			.event-detail-programme {
+				order: 5;
+			}
+		}
+
+		.event-detail-main {
+			.event-detail-head {
+				order: 2;
+
+				@include bp(desktop, true) {
+					margin-block-start: $group-gap;
+				}
+
+				.event-detail-tags {
+					display: flex;
+					flex-wrap: wrap;
+					gap: spacing(s);
+					margin-block-end: spacing(l);
+				}
+
+				.event-detail-fact {
+					display: flex;
+					align-items: center;
+					gap: spacing(l);
+					margin-block-start: spacing(l);
+
+					.event-detail-fact-icon {
+						display: inline-flex;
+						flex: none;
+						padding: spacing(l);
+						border-radius: $rounded-s;
+						background-color: $card;
+						box-shadow: inset 0 0 0 $line $border;
+						color: $color;
+						font-size: spacing(l);
+					}
+				}
+
+				.event-detail-fact-note {
+					color: $color-secondary;
+				}
+
+				.event-detail-ticket {
+					margin-block-start: $group-gap;
+					padding: $card-padding;
+					border-radius: $card-radius;
+					background-color: $card;
+					box-shadow: $card-shadow;
+
+					.event-detail-ticket-top {
+						display: flex;
+						flex-wrap: wrap;
+						align-items: center;
+						justify-content: space-between;
+						gap: spacing(l);
+
+						.event-detail-ticket-words {
+							flex: 1 1 calc(#{spacing(6xl)} + #{spacing(2xl)});
+						}
+					}
+
+					.event-detail-ticket-row {
+						justify-content: space-between;
+						margin-block-start: spacing(l);
+						padding-block-start: spacing(l);
+						border-block-start: $line solid $border;
+					}
+				}
+			}
+
+			.event-detail-about {
+				order: 4;
+
+				.event-detail-about-text {
+					color: $color-secondary;
+				}
+			}
+
+			.event-detail-good-to-know {
+				order: 6;
+			}
+		}
+	}
+
+	.event-detail-phone-bar {
+		display: none;
+
+		@include bp(tablet, true) {
+			position: sticky;
+			inset-block-end: spacing(s);
+			z-index: $z-sticky;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(m);
+			margin-block-start: spacing(xl);
+			padding: spacing(m) spacing(m) spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $background;
+			color: $color;
+		}
+
+		.event-detail-phone-bar-line {
+			color: $color-secondary;
+		}
+	}
+}

@@ -1,0 +1,162 @@
+@use "sass:list";
+
+$photo-timeline-tilts: -4deg, 3.5deg, -2.5deg, 4deg;
+
+.photo-timeline {
+	.photo-timeline-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.photo-timeline-line {
+		position: relative;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: spacing(xl);
+			inset-inline-start: calc(#{spacing(s)} - #{$line});
+			border-inline-start: $line-strong dotted $primary-text;
+			opacity: 0.5;
+
+			@include bp(tablet) {
+				inset-inline-start: calc(50% - #{$line});
+			}
+		}
+
+		.photo-timeline-moment {
+			position: relative;
+			padding-block-end: spacing(3xl);
+			padding-inline-start: spacing(3xl);
+
+			@include bp(tablet) {
+				padding-block: spacing(2xl);
+				padding-inline-start: 0;
+			}
+
+			$slot: 0;
+
+			@each $tilt in $photo-timeline-tilts {
+				$slot: $slot + 1;
+
+				&:nth-child(#{list.length($photo-timeline-tilts)}n + #{$slot}) {
+					.photo-timeline-row {
+						.photo-timeline-what {
+							.photo-timeline-print {
+								transform: rotate($tilt);
+							}
+						}
+					}
+				}
+			}
+
+			.photo-timeline-dot {
+				position: absolute;
+				inset-block-start: spacing(m);
+				inset-inline-start: 0;
+				z-index: $z-base;
+				inline-size: spacing(l);
+				block-size: spacing(l);
+				border-radius: $rounded-full;
+				background-color: $background;
+				box-shadow: inset 0 0 0 $line-strong $primary-text;
+
+				@include bp(tablet) {
+					inset-block-start: calc(50% - #{spacing(s)});
+					inset-inline-start: calc(50% - #{spacing(s)});
+				}
+			}
+
+			.photo-timeline-row {
+				align-items: center;
+				row-gap: spacing(l);
+
+				.photo-timeline-when {
+					@include bp(tablet) {
+						display: flex;
+						justify-content: flex-end;
+						padding-inline-end: spacing(3xl);
+					}
+
+					.photo-timeline-year {
+						@include type(display);
+					}
+				}
+
+				.photo-timeline-what {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					gap: spacing(l);
+
+					@include bp(tablet) {
+						padding-inline-start: spacing(3xl);
+					}
+
+					.photo-timeline-print {
+						--media-radius: #{$rounded-xs};
+						display: block;
+						inline-size: min(100%, #{spacing(6xl) * 2});
+						padding: spacing(s);
+						border-radius: $rounded-s;
+						background-color: $card;
+						box-shadow: $shadow-large;
+					}
+
+					.photo-timeline-text {
+						max-inline-size: spacing(6xl) * 3;
+						color: $color-secondary;
+					}
+				}
+			}
+
+			.photo-timeline-next {
+				margin-block-start: spacing(m);
+
+				span {
+					color: $color-tertiary;
+				}
+			}
+
+			&.is-flipped {
+				.photo-timeline-row {
+					.photo-timeline-when {
+						@include bp(tablet) {
+							order: 2;
+							justify-content: flex-start;
+							padding-inline: spacing(3xl) 0;
+						}
+					}
+
+					.photo-timeline-what {
+						@include bp(tablet) {
+							order: 1;
+							align-items: flex-end;
+							padding-inline: 0 spacing(3xl);
+							text-align: end;
+						}
+					}
+				}
+			}
+
+			&.is-end {
+				display: flex;
+				flex-direction: column;
+				padding-block: spacing(l) 0;
+
+				@include bp(tablet) {
+					align-items: center;
+				}
+
+				.photo-timeline-dot {
+					position: relative;
+					inset: auto;
+					background-color: $action;
+					box-shadow: 0 0 0 spacing(xs) color-mix(in srgb, var(--action) 30%, transparent);
+				}
+			}
+		}
+	}
+}

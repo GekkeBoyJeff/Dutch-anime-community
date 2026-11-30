@@ -1,0 +1,10 @@
+.date-line {
+	@include type(body);
+	color: $color;
+	font-weight: $weight-medium;
+
+	.date-line-day {
+		color: $color-tertiary;
+		font-weight: $weight-regular;
+	}
+}

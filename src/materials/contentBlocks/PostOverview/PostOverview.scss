@@ -1,0 +1,58 @@
+.post-overview {
+	display: flex;
+	flex-direction: column;
+	gap: $section-head-gap;
+
+	.post-overview-link {
+		&.is-phone {
+			align-self: flex-start;
+			justify-content: flex-start;
+
+			@include bp(tablet) {
+				display: none;
+			}
+		}
+	}
+
+	.post-overview-list {
+		display: flex;
+		flex-direction: column;
+		gap: $section-head-gap;
+
+		.post-overview-filters {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+
+			@include bp(tablet, true) {
+				margin-inline-end: calc(-1 * #{$section-padding-inline});
+				overflow-x: auto;
+				scrollbar-width: none;
+			}
+
+			@include bp(tablet) {
+				flex-wrap: wrap;
+			}
+
+			.post-overview-link {
+				&.is-wide {
+					margin-inline-start: auto;
+					white-space: nowrap;
+
+					@include bp(tablet, true) {
+						display: none;
+					}
+				}
+			}
+		}
+
+		.post-overview-empty {
+			padding-block: spacing(2xl);
+			color: $color-secondary;
+		}
+
+		.post-overview-more {
+			align-self: center;
+		}
+	}
+}

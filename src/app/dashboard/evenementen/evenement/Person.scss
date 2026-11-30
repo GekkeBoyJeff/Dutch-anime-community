@@ -1,0 +1,37 @@
+.person {
+	display: flex;
+	align-items: center;
+	gap: spacing(m);
+	inline-size: 100%;
+	padding: spacing(s) 0;
+	text-align: start;
+
+	@include bp(desktop, true) {
+		min-block-size: $tap-target;
+	}
+
+	.person-avatar {
+		flex-shrink: 0;
+	}
+
+	.person-info {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-inline-size: 0;
+
+		.person-name {
+			overflow: hidden;
+			color: $color;
+			@include type-size(body);
+			font-weight: $weight-medium;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+
+		.person-role {
+			color: $color-secondary;
+			@include type-size(small);
+		}
+	}
+}

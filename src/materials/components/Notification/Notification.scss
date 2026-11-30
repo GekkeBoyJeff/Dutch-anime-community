@@ -1,0 +1,81 @@
+.notification {
+	position: fixed;
+	z-index: $z-toast;
+	inset-inline: 0;
+	inset-block-end: spacing(2xl);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: spacing(s);
+	padding-inline: spacing(l);
+	pointer-events: none;
+
+	@include bp(tablet, true) {
+		inset-block-end: spacing(5xl);
+		align-items: stretch;
+	}
+
+	.notification-toast {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(l);
+		padding-inline: spacing(l) spacing(s);
+		border-radius: $rounded-s;
+		background-color: $selected;
+		box-shadow: $shadow-xlarge;
+		color: $on-selected;
+		@include type(small);
+		font-weight: $weight-medium;
+		pointer-events: auto;
+		transition: opacity $speed $ease;
+
+		@include bp(tablet) {
+			white-space: nowrap;
+		}
+
+		.notification-icon {
+			flex: none;
+			font-size: spacing(l);
+			color: $status-success-dot;
+		}
+
+		.notification-title {
+			padding-inline-end: spacing(s);
+		}
+
+		.notification-undo {
+			flex: none;
+			margin-inline-start: auto;
+			padding: 0;
+			padding-inline-end: spacing(s);
+			border: 0;
+			background: none;
+			color: $action;
+			font: inherit;
+			cursor: pointer;
+
+			@include interactive {
+				text-decoration: underline;
+			}
+
+			&:focus-visible {
+				border-radius: $rounded-xs;
+				outline: $ring solid $action;
+			}
+		}
+
+		&.is-error .notification-icon {
+			color: $status-error-dot;
+		}
+
+		&[data-starting-style],
+		&[data-ending-style] {
+			opacity: 0;
+		}
+
+		&[data-limited] {
+			display: none;
+		}
+	}
+}

@@ -1,0 +1,102 @@
+.notification-list {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(m);
+
+	> .empty-state {
+		align-self: stretch;
+		padding-block: spacing(2xl);
+	}
+
+	.notification-list-group {
+		display: flex;
+		flex-direction: column;
+		align-self: stretch;
+
+		.notification-list-group-label {
+			margin: spacing(s) spacing(xs) spacing(xs);
+			color: $color-tertiary;
+			@include type(caption);
+		}
+
+		.notification-list-rows {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+
+			.notification-list-row {
+				position: relative;
+				justify-content: flex-start;
+				align-items: flex-start;
+				gap: spacing(m);
+				inline-size: 100%;
+				padding: spacing(m);
+				border-radius: $rounded-s;
+				text-align: start;
+
+				@include interactive {
+					background-color: $hover;
+				}
+
+				&.is-new {
+					background-color: $card;
+
+					&::after {
+						content: '';
+						position: absolute;
+						inset-block-start: spacing(l);
+						inset-inline-end: spacing(m);
+						inline-size: spacing(s);
+						block-size: spacing(s);
+						border-radius: $rounded-full;
+						background-color: $tint-purple-text;
+					}
+				}
+
+				.notification-list-icon {
+					display: flex;
+					flex: none;
+					align-items: center;
+					justify-content: center;
+					inline-size: spacing(2xl) + spacing(s);
+					block-size: spacing(2xl) + spacing(s);
+					border-radius: $rounded-s;
+					background-color: $tag;
+					color: $color-secondary;
+					font-size: spacing(l);
+				}
+
+				.notification-list-text {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
+					gap: spacing(xs);
+					min-inline-size: 0;
+					padding-inline-end: spacing(l);
+
+					.notification-list-title {
+						color: $color;
+						@include type(small);
+						font-weight: $weight-medium;
+					}
+
+					.notification-list-sub {
+						color: $color-tertiary;
+						@include type(caption);
+						font-weight: $weight-regular;
+					}
+				}
+
+				.notification-list-when {
+					flex: none;
+					align-self: flex-end;
+					color: $color-tertiary;
+					@include type(caption);
+					font-weight: $weight-regular;
+					white-space: nowrap;
+				}
+			}
+		}
+	}
+}

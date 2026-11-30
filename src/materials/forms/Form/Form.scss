@@ -1,0 +1,17 @@
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+	inline-size: 100%;
+
+	> .field-set + .field-set {
+		margin-block-start: spacing(s);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(m);
+		margin-block-start: spacing(s);
+	}
+}

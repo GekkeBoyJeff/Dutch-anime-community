@@ -1,0 +1,342 @@
+'use client';
+
+// DashboardSearch is the search of the dashboard, opened with ⌘K or from the menu: a field, the scopes, the results
+// grouped by kind, a preview of the chosen one and the keys at the foot. It only finds what your rank may open, and
+// says so. It runs in the browser ('use client': React code that also runs on the visitor's device) because it reacts to
+// every key you type.
+
+import { Command } from 'cmdk';
+import { useRouter } from 'next/navigation';
+import { useCallback, useState } from 'react';
+
+import { useOverlay } from '@/hooks/useOverlay';
+import { classNames } from '@/lib/classNames';
+import Avatar from '@/materials/basics/Avatar/Avatar';
+import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
+import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import Pill from '@/materials/basics/Pill/Pill';
+import Shortcut from '@/materials/basics/Shortcut/Shortcut';
+import Tag from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
+import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
+
+import { useHotkey } from './useHotkey';
+
+// What a result is: a member, an event, a page of the dashboard, or something to do ("Warn geven aan …").
+export type SearchKind = 'member' | 'event' | 'page' | 'action';
+
+// The scope chosen above the results: everything, or one kind.
+export type SearchScope = 'all' | SearchKind;
+
+// A fact in the preview of a result ("Laatst gezien · Vandaag").
+export type SearchFact = {
+	// What the fact is about ("Laatst gezien").
+	label: string;
+	// The fact ("Vandaag").
+	value: string;
+};
+
+// What the preview beside the results shows for the chosen result, on a tablet and a desktop.
+export type SearchPreview = {
+	// The line under the name in the preview ("@namesurname · Lid").
+	subtitle?: string;
+	// A few facts. Defaults to none.
+	facts?: SearchFact[];
+	// The buttons at the foot of the preview ("Dossier", "Warn geven"). Defaults to none.
+	actions?: ButtonProps[];
+};
+
+// One result.
+export type SearchResult = {
+	// A unique id.
+	id: string;
+	// What it is (see SearchKind). It decides the group and the scope it is under.
+	kind: SearchKind;
+	// The name ("Name Surname", "Kerst-watchparty", "Warn geven aan Name Surname").
+	title: string;
+	// One line under the name ("@namesurname · lid sinds maart 2023").
+	detail?: string;
+	// Where choosing it goes.
+	url?: string;
+	// For a member: their photo. Without it Amelia shows.
+	avatarUrl?: string;
+	// For anything else: the icon, shown in a small coloured square. Defaults to a page icon ('file').
+	icon?: IconName;
+	// A status at the end of the row, such as a warn or "Gekoppeld".
+	tag?: TagProps;
+	// The key that does it, for something to do ("W").
+	shortcut?: string;
+	// What the preview shows when this result is chosen. Without it there is no preview.
+	preview?: SearchPreview;
+};
+
+export type DashboardSearchProps = {
+	// Whether the search is open.
+	open: boolean;
+	// What was found for the query, only what the member's rank may open. Defaults to none.
+	items?: SearchResult[];
+	// Called with the query on every keystroke, to find new results.
+	onQueryChange?: (query: string) => void;
+	// Called when it wants to open or close: ⌘K, Escape, the esc key in the field, or a click beside it.
+	onOpenChange?: (open: boolean) => void;
+	// Extra classes on the root element.
+	className?: string;
+};
+
+// One scope above the results, with its name. A kind's name is also the heading of its group.
+type ScopeOption = {
+	scope: SearchScope;
+	label: string;
+};
+
+// The scopes above the results, in order.
+const SCOPES: ScopeOption[] = [
+	{
+		scope: 'all',
+		label: 'Alles',
+	},
+	{
+		scope: 'member',
+		label: 'Leden',
+	},
+	{
+		scope: 'event',
+		label: 'Evenementen',
+	},
+	{
+		scope: 'page',
+		label: 'Pagina’s',
+	},
+	{
+		scope: 'action',
+		label: 'Doen',
+	},
+];
+
+// On a phone it fills the screen, so it also works at the door of a con. The list and its arrow keys come from the cmdk
+// library.
+const DashboardSearch = ({
+	open,
+	items = [],
+	onQueryChange,
+	onOpenChange,
+	className,
+}: DashboardSearchProps) => {
+	const router = useRouter();
+	const [query, setQuery] = useState('');
+	const [scope, setScope] = useState<SearchScope>('all');
+	const [chosenId, setChosenId] = useState('');
+
+	const handleClose = useCallback(() => onOpenChange?.(false), [onOpenChange]);
+	const handleToggle = useCallback(() => onOpenChange?.(!open), [onOpenChange, open]);
+
+	useHotkey('mod+k', handleToggle);
+	useOverlay(open, handleClose);
+
+	if (!open) {
+		return null;
+	}
+
+	const visibleResults = items.filter((result) => scope === 'all' || result.kind === scope);
+	const kindScopes = SCOPES.filter((item) => item.scope !== 'all');
+	const allGroups = kindScopes.map((item) => ({
+		label: item.label,
+		results: visibleResults.filter((result) => result.kind === item.scope),
+	}));
+	const groups = allGroups.filter((group) => group.results.length > 0);
+	const chosen = visibleResults.find((result) => result.id === chosenId) ?? visibleResults[0];
+	const previewFacts = chosen?.preview?.facts ?? [];
+	const previewActions = chosen?.preview?.actions ?? [];
+
+	const handleQueryChange = (next: string) => {
+		setQuery(next);
+		onQueryChange?.(next);
+	};
+
+	const handleSelect = (result: SearchResult) => {
+		if (result.url) {
+			router.push(result.url);
+		}
+
+		handleClose();
+	};
+
+	return (
+		// A click beside the panel closes the search; the panel stops its own clicks from reaching this backdrop.
+		<div
+			className={classNames('dashboard-search', className)}
+			onClick={handleClose}
+		>
+			<Command
+				label="Zoeken"
+				// The page finds the results (only what your rank may open), so cmdk must not filter them again.
+				shouldFilter={false}
+				loop
+				value={chosen?.id ?? ''}
+				onValueChange={setChosenId}
+				className="dashboard-search-panel"
+				data-colorset="white"
+				onClick={(event) => event.stopPropagation()}
+			>
+				<div className="dashboard-search-field">
+					<Icon name="search" />
+					<Command.Input
+						className="dashboard-search-input"
+						placeholder="Zoeken"
+						value={query}
+						onValueChange={handleQueryChange}
+						autoFocus
+					/>
+					<Interactive
+						ariaLabel="Sluiten"
+						className="dashboard-search-close"
+						onClick={handleClose}
+					>
+						<Shortcut value="esc" />
+					</Interactive>
+				</div>
+
+				<div className="dashboard-search-scopes">
+					{SCOPES.map((item) => (
+						<Pill
+							key={item.scope}
+							value={item.label}
+							isActive={item.scope === scope}
+							onClick={() => setScope(item.scope)}
+						/>
+					))}
+				</div>
+
+				<div className="dashboard-search-body">
+					<Command.List className="dashboard-search-list">
+						<Command.Empty>
+							<EmptyState
+								icon="search"
+								text={`Niets gevonden voor “${query}”.`}
+							/>
+						</Command.Empty>
+
+						{groups.map((group) => (
+							<Command.Group
+								key={group.label}
+								heading={group.label}
+								className="dashboard-search-group"
+							>
+								{group.results.map((result) => (
+									<Command.Item
+										key={result.id}
+										value={result.id}
+										className="dashboard-search-item"
+										onSelect={() => handleSelect(result)}
+									>
+										{result.kind === 'member' && (
+											<Avatar
+												src={result.avatarUrl}
+												size={32}
+												className="dashboard-search-avatar"
+											/>
+										)}
+										{result.kind !== 'member' && (
+											<span className={classNames('dashboard-search-tile', `is-${result.kind}`)}>
+												<Icon name={result.icon ?? 'file'} />
+											</span>
+										)}
+										<span className="dashboard-search-text">
+											<span className="dashboard-search-title">{result.title}</span>
+											{result.detail && (
+												<span className="dashboard-search-detail">{result.detail}</span>
+											)}
+										</span>
+										{result.tag && (
+											<Tag
+												{...result.tag}
+												isPill
+											/>
+										)}
+										{result.shortcut && (
+											<Shortcut value={result.shortcut} />
+										)}
+									</Command.Item>
+								))}
+							</Command.Group>
+						))}
+					</Command.List>
+
+					{chosen?.preview && (
+						<aside className="dashboard-search-preview">
+							<div className="dashboard-search-preview-head">
+								{chosen.kind === 'member' && (
+									<Avatar
+										src={chosen.avatarUrl}
+										size={48}
+										className="dashboard-search-avatar"
+									/>
+								)}
+								{chosen.kind !== 'member' && (
+									<span className={classNames('dashboard-search-tile', `is-${chosen.kind}`)}>
+										<Icon name={chosen.icon ?? 'file'} />
+									</span>
+								)}
+								<div>
+									<p className="dashboard-search-preview-title">{chosen.title}</p>
+									{chosen.preview.subtitle && (
+										<p className="dashboard-search-detail">{chosen.preview.subtitle}</p>
+									)}
+								</div>
+							</div>
+							{chosen.tag && (
+								<Tag
+									{...chosen.tag}
+									isPill
+								/>
+							)}
+							{previewFacts.length > 0 && (
+								<dl className="dashboard-search-facts">
+									{previewFacts.map((fact) => (
+										<div key={fact.label}>
+											<dt>{fact.label}</dt>
+											<dd>{fact.value}</dd>
+										</div>
+									))}
+								</dl>
+							)}
+							{previewActions.length > 0 && (
+								<div className="dashboard-search-preview-actions">
+									{previewActions.map((action) => (
+										<Button
+											key={action.value}
+											size="small"
+											{...action}
+										/>
+									))}
+								</div>
+							)}
+						</aside>
+					)}
+				</div>
+
+				<footer className="dashboard-search-footer">
+					<span className="dashboard-search-key">
+						<Shortcut value="↑" />
+						<Shortcut value="↓" />
+						kiezen
+					</span>
+					<span className="dashboard-search-key">
+						<Shortcut value="↵" />
+						openen
+					</span>
+					<span className="dashboard-search-key">
+						<Shortcut value="esc" />
+						sluiten
+					</span>
+					<span className="dashboard-search-note">Alleen wat jouw rang mag openen</span>
+				</footer>
+			</Command>
+		</div>
+	);
+};
+
+export default DashboardSearch;

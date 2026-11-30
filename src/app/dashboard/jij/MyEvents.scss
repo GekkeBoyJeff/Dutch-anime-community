@@ -1,0 +1,14 @@
+.my-events {
+	margin-block-start: $grid-gap;
+
+	.my-events-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
+
+		p {
+			margin: 0;
+		}
+	}
+}

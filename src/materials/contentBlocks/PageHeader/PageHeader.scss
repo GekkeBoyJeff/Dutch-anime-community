@@ -1,0 +1,49 @@
+.page-header {
+	.page-header-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.page-header-next-con {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(l);
+		margin-block-start: $grid-gap;
+		padding: spacing(l);
+		border-radius: $card-radius;
+		background-color: $card;
+		box-shadow: $card-shadow;
+
+		@include bp(tablet) {
+			flex-wrap: nowrap;
+			padding-inline-start: spacing(xl);
+		}
+
+		.page-header-next-con-text {
+			flex: 1;
+			min-inline-size: 0;
+
+			.page-header-next-con-sub {
+				margin-block-start: spacing(xs);
+				color: $color-secondary;
+			}
+		}
+
+		.page-header-next-con-tags {
+			display: flex;
+			flex: 1;
+			flex-wrap: wrap;
+			gap: spacing(s);
+
+			@include bp(desktop, true) {
+				display: none;
+			}
+		}
+
+		.page-header-next-con-action {
+			@include bp(tablet, true) {
+				inline-size: 100%;
+			}
+		}
+	}
+}

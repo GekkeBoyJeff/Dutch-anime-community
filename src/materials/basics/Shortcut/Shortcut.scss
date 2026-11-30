@@ -1,0 +1,11 @@
+.shortcut {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 1lh;
+	padding-inline: spacing(xs);
+	border-radius: $rounded-xs;
+	background-color: $tag;
+	color: $color-secondary;
+	@include type(caption);
+}

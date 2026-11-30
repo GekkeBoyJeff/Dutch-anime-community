@@ -1,0 +1,109 @@
+.photo-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	aspect-ratio: 4 / 5;
+	padding: $card-padding;
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: $card-radius;
+	background-color: $border;
+	color: $on-photo;
+	transition: box-shadow $speed $ease;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--color-on-light) 78%, transparent) 100%);
+	}
+
+	.photo-card-media {
+		--media-radius: 0;
+		--media-block-size: 100%;
+		position: absolute;
+		inset: 0;
+		z-index: -2;
+		transition: filter $speed-fast $ease;
+
+		&.is-creative .photo-placeholder-amelia {
+			block-size: 70%;
+		}
+	}
+
+	.photo-card-text {
+		.photo-card-line {
+			opacity: 0.8;
+		}
+
+		.photo-card-title {
+			margin-block-start: spacing(xs);
+
+			.photo-card-link {
+				display: inline;
+				color: inherit;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
+
+				&:focus-visible {
+					outline: none;
+				}
+			}
+		}
+	}
+
+	&.is-linked {
+		@media (hover: hover) {
+			&:has(.photo-card-link:hover) {
+				box-shadow: $shadow-large;
+			}
+
+			&:not(.is-text-on-top):has(.photo-card-link:hover) .photo-card-media {
+				filter: brightness(1.04);
+			}
+		}
+
+		&:has(.photo-card-link:focus-visible) {
+			box-shadow: $shadow-large, $focus-ring;
+		}
+	}
+
+	&.is-text-on-top {
+		justify-content: flex-start;
+
+		&::before {
+			background: linear-gradient(180deg, color-mix(in srgb, var(--color-on-light) 62%, transparent) 0%, color-mix(in srgb, var(--color-on-light) 18%, transparent) 34%, transparent 52%);
+		}
+
+		.photo-card-text {
+			.photo-card-title {
+				margin-block-start: 0;
+				font-weight: $weight-medium;
+
+				.photo-card-link {
+					display: inline-flex;
+				}
+			}
+		}
+	}
+
+	&.has-placeholder {
+		color: var(--color-on-light);
+
+		&::before {
+			content: none;
+		}
+
+		.photo-card-text {
+			.photo-card-line {
+				opacity: 0.7;
+			}
+		}
+	}
+}

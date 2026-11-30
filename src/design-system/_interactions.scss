@@ -1,0 +1,181 @@
+@use "tokens" as *;
+
+@mixin interactive {
+	&:not(:disabled):not([aria-disabled='true']) {
+		@media (hover: hover) {
+			&:hover {
+				@content;
+			}
+		}
+
+		&:focus-visible {
+			@content;
+		}
+	}
+}
+
+@mixin link-underline {
+	display: inline;
+	color: $color;
+	font-weight: $weight-medium;
+	text-decoration: none;
+	background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px;
+	padding-block-end: 0.125rem;
+
+	transition: background-size $speed $ease;
+
+	&:hover:not([aria-disabled='true']),
+	&:focus-visible {
+		background-size: 100% 1px;
+	}
+}
+
+@mixin overlay-backdrop($color: $overlay) {
+	position: fixed;
+	inset: 0;
+	z-index: $z-overlay;
+	background-color: $color;
+	transition: opacity $speed $ease;
+
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 0;
+	}
+}
+
+@mixin popup-enter-exit($scale: null) {
+	transition:
+		opacity $speed $ease,
+		transform $speed $ease;
+
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 0;
+		@if $scale != null {
+			transform: scale($scale);
+		}
+	}
+}
+
+@mixin field-control {
+	padding: spacing(l);
+	border: 0;
+	border-radius: $rounded-field;
+	background-color: $control;
+	box-shadow: $control-shadow;
+	color: $color;
+	font: inherit;
+	@include type(body);
+	line-height: 1.25;
+	outline: none;
+	transition: box-shadow $speed-fast $ease;
+
+	&::placeholder {
+		color: $color-tertiary;
+	}
+
+	@media (hover: hover) {
+		&:hover:not(:disabled, [data-disabled], [readonly], [data-readonly], [data-invalid], :has(:disabled, [readonly], [data-invalid])) {
+			box-shadow: $control-shadow-hover;
+		}
+	}
+
+	&:focus-visible,
+	&[data-focused],
+	&[data-popup-open],
+	&:has(:focus-visible) {
+		box-shadow: inset 0 0 0 1.5px $focus, 0 0 0 4px $focus-glow;
+	}
+
+	&[data-invalid],
+	&:has([data-invalid]) {
+		box-shadow: inset 0 0 0 1.5px $status-error-border;
+	}
+
+	&[readonly],
+	&[data-readonly],
+	&:has([readonly]) {
+		background-color: transparent;
+		box-shadow: inset 0 0 0 1px $border;
+		color: $color-secondary;
+	}
+
+	&:disabled,
+	&[data-disabled],
+	&:has(:disabled) {
+		background-color: $border;
+		box-shadow: none;
+		color: $color-tertiary;
+		cursor: not-allowed;
+	}
+
+	&.is-small {
+		padding: spacing(m);
+		line-height: 1.375;
+
+		&:focus-visible,
+		&[data-focused],
+		&[data-popup-open],
+		&:has(:focus-visible) {
+			box-shadow: inset 0 0 0 2px $focus;
+		}
+
+		&[data-invalid],
+		&:has([data-invalid]) {
+			box-shadow: inset 0 0 0 2px $status-error-border;
+		}
+	}
+
+	&.is-compact {
+		padding: spacing(s) spacing(m);
+		border-radius: $rounded-xs;
+		box-shadow: inset 0 0 0 $line $border-strong;
+		@include type(small);
+
+		@media (hover: hover) {
+			&:hover:not(:disabled, [data-disabled], [readonly], [data-readonly], [data-invalid], :has(:disabled, [readonly], [data-invalid])) {
+				box-shadow: inset 0 0 0 $line color-mix(in srgb, $border-strong, $color 12%);
+			}
+		}
+
+		&:focus-visible,
+		&[data-focused],
+		&[data-popup-open],
+		&:has(:focus-visible) {
+			box-shadow: inset 0 0 0 $line color-mix(in srgb, $border-strong, $color 12%);
+		}
+
+		&[data-invalid],
+		&:has([data-invalid]) {
+			box-shadow: inset 0 0 0 $line $status-error-border;
+		}
+
+		&[readonly],
+		&[data-readonly],
+		&:has([readonly]) {
+			box-shadow: inset 0 0 0 $line $border;
+		}
+
+		&:disabled,
+		&[data-disabled],
+		&:has(:disabled) {
+			box-shadow: none;
+		}
+	}
+}
+
+@mixin soft-lines($size) {
+	&::before {
+		content: '';
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 50%;
+		z-index: -1;
+		inline-size: $size;
+		aspect-ratio: 8 / 5;
+		translate: -50% -50%;
+		background-color: $metal-gold-text-on-light;
+		mask: url('/media/card-lines.svg') center / contain no-repeat;
+		pointer-events: none;
+	}
+}

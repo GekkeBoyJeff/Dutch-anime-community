@@ -1,0 +1,119 @@
+'use client';
+
+// Checkbox is a single tick-box, with or without a label beside it. It has the checkbox role for screen readers
+// (including the "mixed" state) and a hidden <input>, so it submits with a normal form. With a label the whole label
+// or row is clickable; without one it is just the box, for a cell in a table, so pass ariaLabel.
+
+// 'use client' makes this component also run in the browser: Base UI's checkbox and useHaptics use React hooks, which
+// Next.js allows only there.
+import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
+
+import { useHaptics } from '@/hooks/useHaptics';
+import { classNames } from '@/lib/classNames';
+import Icon from '@/materials/basics/Icon/Icon';
+
+// How a checkbox with a label looks:
+// default: the box with its label beside it.
+// row: a selectable row in a list, for doing many at once (paying out several declarations): the box, a title
+// with a line under it, and an optional detail such as an amount at the end. A row that cannot be selected is
+// disabled and says why in its line ("Je eigen declaratie. Iemand anders betaalt hem uit.").
+export type CheckboxVariant = 'default' | 'row';
+
+export type CheckboxProps = {
+	// The key the checkbox is submitted under in a form; a CheckboxGroup passes it. Defaults to none.
+	name?: string;
+	// Whether it is ticked; left out inside a CheckboxGroup, which keeps the ticked values itself.
+	checked?: boolean;
+	// Called with the new ticked state when it is toggled; defaults to none (a locked box).
+	onCheckedChange?: (checked: boolean) => void;
+	// Shows a dash: neither ticked nor unticked, e.g. for "select all" when only some are selected. Defaults to false.
+	indeterminate?: boolean;
+	// Shows a lock and keeps the box as it is: it belongs to someone else, or the roster is fixed. Ticked or not,
+	// it still shows which. Defaults to false.
+	isLocked?: boolean;
+	// The value submitted when ticked; a CheckboxGroup passes it. Defaults to "on".
+	value?: string;
+	// Blocks interaction and dims the box; defaults to false.
+	disabled?: boolean;
+	// The look of a checkbox with a label (see CheckboxVariant). Defaults to default.
+	variant?: CheckboxVariant;
+	// The text beside the box; leave it out for just the box. Defaults to none.
+	label?: string;
+	// A line under the label; on a disabled row, why it cannot be selected. Defaults to none.
+	description?: string;
+	// A short text at the end of a row, such as an amount ("€ 18,40"); defaults to none.
+	detail?: string;
+	// Accessible name, needed when there is no visible label. Defaults to none.
+	ariaLabel?: string;
+	// Extra classes on the root element: the label, or the box when there is no label.
+	className?: string;
+};
+
+const Checkbox = ({
+	name,
+	checked,
+	onCheckedChange,
+	indeterminate,
+	isLocked = false,
+	value,
+	disabled,
+	variant = 'default',
+	label,
+	description,
+	detail,
+	ariaLabel,
+	className,
+}: CheckboxProps) => {
+	// playHaptic() gives a short vibration on a phone, the same feedback every control gives when it is used.
+	const { playHaptic } = useHaptics();
+
+	const handleCheckedChange = (isChecked: boolean) => {
+		playHaptic();
+		onCheckedChange?.(isChecked);
+	};
+
+	// The box is used both on its own and inside a label or row, so it is built once here.
+	const box = (
+		<BaseCheckbox.Root
+			name={name}
+			checked={checked}
+			indeterminate={indeterminate}
+			value={value}
+			readOnly={isLocked}
+			disabled={disabled}
+			className={classNames('checkbox', isLocked && 'is-locked', !label && className)}
+			aria-label={ariaLabel}
+			onCheckedChange={handleCheckedChange}
+		>
+			{isLocked && (
+				<Icon name="lock" />
+			)}
+			{!isLocked && (
+				<BaseCheckbox.Indicator className="checkbox-indicator">
+					<Icon name={indeterminate ? 'minus' : 'check'} />
+				</BaseCheckbox.Indicator>
+			)}
+		</BaseCheckbox.Root>
+	);
+
+	if (!label) {
+		return box;
+	}
+
+	return (
+		<label className={classNames('checkbox-field', `is-${variant}`, className)}>
+			{box}
+			<span className="checkbox-text">
+				<span className="checkbox-label">{label}</span>
+				{description && (
+					<span className="checkbox-description">{description}</span>
+				)}
+			</span>
+			{variant === 'row' && detail && (
+				<span className="checkbox-detail">{detail}</span>
+			)}
+		</label>
+	);
+};
+
+export default Checkbox;

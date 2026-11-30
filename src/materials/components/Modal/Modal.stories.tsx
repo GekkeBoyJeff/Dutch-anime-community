@@ -1,0 +1,66 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+
+import Modal from './Modal';
+
+const meta: Meta<typeof Modal> = {
+	title: 'Components/Modal',
+	component: Modal,
+	parameters: {
+		layout: 'fullscreen',
+		docs: {
+			description: {
+				component:
+					'A dialog for a decision that needs a second look. It always says what happens next; on a phone it is a panel from the bottom. As a drawer (`isDrawer`) it is a panel from the right for adding something to a list without leaving it; the form goes in `content`.',
+			},
+			// An open dialog covers the page, so each story gets its own frame on the docs page.
+			story: {
+				inline: false,
+				iframeHeight: 520,
+			},
+		},
+	},
+};
+
+export default meta;
+
+type Story = StoryObj<typeof Modal>;
+
+export const Default: Story = {
+	args: {
+		open: true,
+		title: 'Samen naar de bios publiceren?',
+		text: 'Er komt niets vanzelf in Discord. Wil je het daar delen, kopieer dan de link.',
+		confirmLabel: 'Publiceren',
+	},
+};
+
+export const Danger: Story = {
+	args: {
+		open: true,
+		variant: 'danger',
+		title: 'Samen naar de bios verwijderen?',
+		text: 'De 12 aanmeldingen krijgen een melding dat het niet doorgaat. Het verdwijnt van de site en uit de agenda. Dit kan niet terug.',
+		confirmLabel: 'Verwijderen',
+	},
+};
+
+export const Wide: Story = {
+	args: {
+		open: true,
+		size: 'wide',
+		title: 'Enquête versturen',
+		text: 'Daarna kan hij niet meer veranderen: iedereen beantwoordt dezelfde vragen.',
+		confirmLabel: 'Versturen',
+		cancelLabel: 'Niet versturen',
+	},
+};
+
+export const Drawer: Story = {
+	args: {
+		open: true,
+		isDrawer: true,
+		title: 'Kosten toevoegen',
+		text: 'Geld › Kosten',
+		confirmLabel: 'Toevoegen',
+	},
+};

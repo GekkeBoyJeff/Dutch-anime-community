@@ -1,0 +1,772 @@
+@use "sass:list";
+@use "sass:map";
+
+@property --member-card-reveal {
+	syntax: '<angle>';
+	inherits: false;
+	initial-value: 0deg;
+}
+
+@mixin member-card-size($size) {
+	$values: map.get($member-card-sizes, $size);
+
+	@each $key, $value in $values {
+		--member-card-#{$key}: #{$value};
+	}
+
+	@if $size == l {
+		--member-card-gap-s: #{spacing(s)};
+		--member-card-gap-m: #{spacing(l)};
+		--member-card-gap-l: #{spacing(xl)};
+	} @else {
+		--member-card-gap-s: #{spacing(xs)};
+		--member-card-gap-m: #{spacing(m)};
+		--member-card-gap-l: #{spacing(l)};
+	}
+}
+
+@mixin card-type($step, $size-key) {
+	$values: map.get($type-steps, $step);
+	font-size: var(--member-card-#{$size-key});
+	font-weight: list.nth($values, 4);
+	line-height: list.nth($values, 3);
+	letter-spacing: list.nth($values, 5);
+}
+
+@mixin card-line($width) {
+	padding: $width;
+	mask:
+		linear-gradient($color 0 0) content-box,
+		linear-gradient($color 0 0);
+	mask-composite: exclude;
+}
+
+.member-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: spacing(xl);
+	flex: none;
+	--member-card-edge: var(--background-dark);
+	@include member-card-size(l);
+
+	&.is-m {
+		@include member-card-size(m);
+	}
+
+	@each $name, $width in $breakpoints {
+		@include bp($name) {
+			@each $size in (l, m) {
+				&.is-#{$size}-#{$name} {
+					@include member-card-size($size);
+				}
+			}
+		}
+	}
+
+	.member-card-body {
+		position: relative;
+		transition: transform $speed $ease;
+
+		.member-card-edge {
+			position: absolute;
+			inset: calc(spacing(2xl) * -1);
+			width: calc(100% + spacing(2xl) * 2);
+			max-width: none;
+			height: calc(100% + spacing(2xl) * 2);
+			pointer-events: none;
+			color: var(--member-card-edge);
+		}
+
+		.member-card-turn {
+			position: relative;
+			width: var(--member-card-width);
+			aspect-ratio: 17 / 24;
+			transform-style: preserve-3d;
+
+			.member-card-face {
+				position: absolute;
+				inset: 0;
+				display: flex;
+				flex-direction: column;
+				padding: var(--member-card-padding);
+				overflow: hidden;
+				isolation: isolate;
+				border-radius: var(--member-card-radius);
+				background: var(--member-card-surface);
+				box-shadow: var(--member-card-shadow);
+				color: $color;
+				backface-visibility: hidden;
+
+				.member-card-pattern,
+				.member-card-mark,
+				.member-card-frame,
+				.member-card-rim,
+				.member-card-shine,
+				.member-card-light {
+					position: absolute;
+					pointer-events: none;
+				}
+
+				.member-card-pattern {
+					inset: 0;
+					z-index: -1;
+					background: var(--member-card-pattern);
+					background-size: var(--member-card-pattern-size, auto);
+					opacity: var(--member-card-pattern-opacity, 1);
+					mask-image: linear-gradient(to bottom, $color 30%, transparent 64%);
+				}
+
+				.member-card-mark {
+					top: 31%;
+					right: -17%;
+					z-index: -1;
+					width: 68%;
+					aspect-ratio: 1;
+					background: currentColor;
+					opacity: 0.06;
+					mask: url('/media/dac-logo.svg') center / contain no-repeat;
+				}
+
+				.member-card-frame {
+					inset: var(--member-card-frame);
+					border-radius: calc(var(--member-card-radius) - var(--member-card-frame));
+					background: var(--member-card-frame-color);
+					@include card-line($line);
+
+					&.is-inner {
+						inset: var(--member-card-inner-frame);
+						border-radius: calc(var(--member-card-radius) - var(--member-card-inner-frame));
+						opacity: 0.6;
+					}
+				}
+
+				.member-card-rim {
+					inset: 0;
+					border-radius: inherit;
+					@include card-line($line-strong);
+
+					&.is-shatei {
+						background: $metal-silver;
+					}
+
+					&.is-kaikei {
+						background: $metal-gold;
+					}
+
+					&.is-kyoudai {
+						background: $metal-opal-ring;
+						animation: member-card-opal calc($speed * 20) ease-in-out infinite alternate;
+					}
+
+					&.is-revealing {
+						mask:
+							conic-gradient(from -45deg, $color calc(var(--member-card-reveal) - 40deg), transparent var(--member-card-reveal)),
+							linear-gradient($color 0 0) content-box,
+							linear-gradient($color 0 0);
+						mask-composite: intersect, exclude;
+						animation: member-card-reveal calc($speed * 3) ease-in-out both;
+					}
+
+					&.is-kyoudai.is-revealing {
+						animation:
+							member-card-reveal calc($speed * 3) ease-in-out both,
+							member-card-opal calc($speed * 20) ease-in-out infinite alternate;
+					}
+
+					&.is-leaving {
+						animation: member-card-leave $speed $ease both;
+					}
+				}
+
+				.member-card-shine {
+					display: none;
+					inset: 0;
+					background: linear-gradient(118deg, transparent 28%, $glass 41%, transparent 58%);
+					mix-blend-mode: soft-light;
+				}
+
+				.member-card-light {
+					inset: 0;
+					background: radial-gradient(circle at var(--member-card-light-x, 50%) var(--member-card-light-y, 30%), $glass, transparent 60%);
+					mix-blend-mode: soft-light;
+					opacity: 0;
+					transition: opacity $speed $ease;
+				}
+
+				.member-card-head {
+					position: relative;
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					gap: spacing(s);
+					@include card-type(caption, small-text);
+
+					.member-card-brand,
+					.member-card-role {
+						display: flex;
+						align-items: center;
+						gap: spacing(s);
+					}
+
+					.member-card-brand {
+						min-inline-size: 0;
+
+						.member-card-logo {
+							flex: none;
+							width: var(--member-card-logo);
+							aspect-ratio: 1;
+							background: currentColor;
+							mask: url('/media/dac-logo.svg') center / contain no-repeat;
+						}
+					}
+
+					.member-card-role {
+						flex: none;
+						white-space: nowrap;
+
+						.member-card-role-dot {
+							flex: none;
+							width: spacing(s);
+							aspect-ratio: 1;
+							border-radius: $rounded-full;
+							background: var(--member-card-dot);
+						}
+					}
+				}
+
+				.member-card-photo {
+					position: relative;
+					flex: none;
+					width: var(--member-card-avatar);
+					aspect-ratio: 1;
+					margin-block-start: var(--member-card-avatar-gap);
+
+					.member-card-ring {
+						position: absolute;
+						inset: 0;
+						border-radius: $rounded-full;
+						background: var(--member-card-ring);
+						@include card-line($line-strong);
+					}
+
+					.member-card-photo-image,
+					.member-card-photo-empty {
+						position: absolute;
+						inset: spacing(s);
+						width: calc(100% - spacing(s) * 2);
+						height: calc(100% - spacing(s) * 2);
+						border-radius: $rounded-full;
+					}
+
+					.member-card-photo-image {
+						.media-asset {
+							inline-size: 100%;
+							block-size: 100%;
+							border-radius: $rounded-full;
+							object-fit: cover;
+						}
+					}
+
+					.member-card-photo-empty {
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						background: $border;
+						color: $color-secondary;
+						font-size: var(--member-card-name);
+					}
+				}
+
+				.member-card-name {
+					position: relative;
+					margin-block-start: var(--member-card-gap-m);
+					@include card-type(title-1, name);
+					line-height: 1;
+					overflow-wrap: anywhere;
+				}
+
+				.member-card-handle {
+					position: relative;
+					margin-block-start: var(--member-card-gap-s);
+					@include card-type(small, handle);
+					color: $color-secondary;
+				}
+
+				.member-card-favorite {
+					position: relative;
+					margin-block-start: var(--member-card-gap-l);
+
+					.member-card-label {
+						@include card-type(caption, small-text);
+						color: $color-secondary;
+					}
+
+					.member-card-favorite-title {
+						margin-block-start: spacing(xs);
+						@include card-type(title-4, favorite);
+					}
+				}
+
+				.member-card-foot {
+					position: relative;
+					display: flex;
+					align-items: flex-end;
+					justify-content: space-between;
+					gap: spacing(m);
+					margin-block-start: auto;
+					padding-block-start: var(--member-card-gap-m);
+					border-block-start: $line solid $border-strong;
+
+					.member-card-visits {
+						display: flex;
+						align-items: flex-end;
+						gap: spacing(m);
+
+						.member-card-count {
+							@include card-type(display, count);
+							line-height: 0.8;
+						}
+					}
+
+					.member-card-visits .member-card-visits-text,
+					.member-card-supporter {
+						@include card-type(small, small-text);
+						line-height: 1.3;
+						color: $color-secondary;
+					}
+
+					.member-card-supporter {
+						text-align: end;
+
+						.member-card-tier {
+							display: block;
+							@include card-type(caption, handle);
+							color: var(--member-card-tier-text);
+						}
+					}
+				}
+
+				.member-card-qr {
+					position: relative;
+					align-self: center;
+					width: 44%;
+					box-sizing: content-box;
+					margin-block-start: var(--member-card-qr-gap);
+					padding: var(--member-card-qr-padding);
+					border-radius: $rounded-s;
+					box-shadow: $shadow-small;
+					aspect-ratio: 1;
+
+					.member-card-qr-image {
+						display: block;
+						width: 100%;
+						height: 100%;
+					}
+				}
+
+				.member-card-scan {
+					position: relative;
+					margin-block-start: var(--member-card-gap-l);
+					@include card-type(title-4, favorite);
+					text-align: center;
+
+					.member-card-keep {
+						white-space: nowrap;
+					}
+				}
+
+				&.is-back {
+					.member-card-handle {
+						text-align: center;
+					}
+				}
+
+				.member-card-scan-note {
+					position: relative;
+					margin-block-start: auto;
+					@include card-type(small, small-text);
+					color: $color-secondary;
+					text-align: center;
+				}
+			}
+		}
+	}
+
+	.member-card-hint {
+		display: inline-flex;
+		align-items: center;
+		gap: spacing(s);
+		padding: spacing(s) spacing(m);
+		border-radius: $rounded-full;
+		background: $glass;
+		box-shadow: inset 0 0 0 $line $border;
+		backdrop-filter: blur($glass-blur);
+		@include type(caption);
+		color: $color-secondary;
+
+		@include on-colorset(dark) {
+			background: $glass-dark;
+		}
+	}
+
+	.member-card-sides {
+		display: inline-flex;
+		flex: none;
+		padding: spacing(xs);
+		border-radius: $rounded-full;
+		background: $glass;
+		box-shadow: inset 0 0 0 $line $border;
+
+		@include on-colorset(dark) {
+			background: $glass-dark;
+		}
+
+		.member-card-side {
+			padding: spacing(s) spacing(l);
+			border-radius: $rounded-full;
+			@include type(small);
+			font-weight: $weight-medium;
+			color: $color-secondary;
+
+			@include interactive {
+				color: $color;
+			}
+
+			&.is-current {
+				background: $card;
+				color: $color;
+				box-shadow: $shadow-small;
+			}
+		}
+	}
+
+	@each $rank in $ranks {
+		&.is-#{$rank} {
+			--member-card-edge: var(--rank-#{$rank}-edge);
+
+			.member-card-body {
+				.member-card-turn {
+					.member-card-face {
+						--member-card-surface: var(--rank-#{$rank}-surface);
+						--member-card-frame-color: var(--rank-#{$rank}-frame);
+						--member-card-ring: var(--rank-#{$rank}-ring);
+						--member-card-dot: var(--rank-#{$rank}-accent);
+					}
+				}
+			}
+		}
+	}
+
+	&.is-member,
+	&.is-stand-staff {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					--member-card-pattern: radial-gradient(circle, #{$border-strong} #{$line}, transparent #{$line-strong});
+					--member-card-pattern-size: #{spacing(l)} #{spacing(l)};
+				}
+			}
+		}
+	}
+
+	&.is-event-manager,
+	&.is-trial-yakuza {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					--member-card-pattern: var(--member-card-frame-color);
+					--member-card-pattern-opacity: 0.6;
+
+					.member-card-pattern {
+						mask-size: 100% 100%;
+						mask-repeat: no-repeat;
+						mask-composite: intersect;
+					}
+				}
+			}
+		}
+	}
+
+	&.is-event-manager {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					.member-card-pattern {
+						mask-image: url('/media/card-waves.svg'), linear-gradient(to bottom, $color 30%, transparent 64%);
+					}
+				}
+			}
+		}
+	}
+
+	&.is-trial-yakuza {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					.member-card-pattern {
+						mask-image: url('/media/card-arcs.svg'), linear-gradient(to bottom, $color 30%, transparent 64%);
+					}
+				}
+			}
+		}
+	}
+
+	&.is-yakuza,
+	&.is-head-yakuza {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					--member-card-pattern: repeating-radial-gradient(circle at 26% 29%, transparent 0 calc(#{spacing(xl)} - #{$line}), #{$border-strong} calc(#{spacing(xl)} - #{$line}) #{spacing(xl)});
+				}
+			}
+		}
+	}
+
+	&.is-head-yakuza {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					--member-card-pattern: repeating-radial-gradient(circle at 26% 29%, transparent 0 calc(#{spacing(xl)} - #{$line}), #{$metal-gold-text-on-dark} calc(#{spacing(xl)} - #{$line}) #{spacing(xl)});
+					--member-card-pattern-opacity: 0.32;
+				}
+			}
+		}
+	}
+
+	&.is-oyabun {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					--member-card-pattern: repeating-conic-gradient(from 0deg at 26% 29%, #{$metal-gold-text-on-dark} 0deg 0.4deg, transparent 0.4deg 5deg);
+					--member-card-pattern-opacity: 0.28;
+				}
+			}
+		}
+	}
+
+	&.has-shine {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					.member-card-shine {
+						display: block;
+					}
+				}
+			}
+		}
+	}
+
+	&.is-shatei,
+	&.is-kaikei,
+	&.is-kyoudai {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					--member-card-ring: var(--member-card-metal);
+				}
+			}
+		}
+	}
+
+	&.is-shatei {
+		--member-card-metal: #{$metal-silver};
+		--member-card-edge: #{$metal-silver-text-on-dark};
+
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					--member-card-tier-text: #{$metal-silver-text-on-light};
+
+					&[data-colorset='dark'] {
+						--member-card-tier-text: #{$metal-silver-text-on-dark};
+					}
+				}
+			}
+		}
+	}
+
+	&.is-kaikei {
+		--member-card-metal: #{$metal-gold};
+		--member-card-edge: #{$metal-gold-text-on-dark};
+
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					--member-card-tier-text: #{$metal-gold-text-on-light};
+
+					&[data-colorset='dark'] {
+						--member-card-tier-text: #{$metal-gold-text-on-dark};
+					}
+				}
+			}
+		}
+	}
+
+	&.is-kyoudai {
+		--member-card-metal: #{$metal-opal-ring};
+		--member-card-edge: #{$metal-opal-text-on-light};
+
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					--member-card-tier-text: #{$metal-opal-text-on-light};
+
+					&[data-colorset='dark'] {
+						--member-card-tier-text: #{$metal-opal-text-on-dark};
+					}
+				}
+			}
+		}
+	}
+
+	&.is-kyoudai {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					.member-card-name {
+						background: linear-gradient(100deg, $metal-gold-text-on-light, var(--primary-text-on-light) 46%, $metal-gold-text-on-light);
+						background-clip: text;
+						color: transparent;
+					}
+
+					&[data-colorset='dark'] {
+						.member-card-name {
+							background-image: $metal-gold;
+						}
+					}
+
+					.member-card-mark {
+						background: $metal-gold;
+						opacity: 0.5;
+					}
+				}
+			}
+		}
+	}
+
+	.member-card-body {
+		.member-card-turn {
+			.member-card-face {
+				&[data-colorset='dark'] {
+					.member-card-mark {
+						opacity: 0.08;
+					}
+
+					.member-card-shine {
+						background: linear-gradient(118deg, transparent 28%, $photo-fill-hover 41%, transparent 58%);
+						mix-blend-mode: screen;
+					}
+				}
+			}
+		}
+	}
+
+	&.has-long-name {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					.member-card-name {
+						font-size: var(--member-card-long-name);
+					}
+				}
+			}
+		}
+	}
+
+	&.is-empty {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face {
+					.member-card-name,
+					.member-card-handle,
+					.member-card-favorite .member-card-favorite-title {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+	}
+
+	&.is-interactive {
+		.member-card-body {
+			cursor: grab;
+			-webkit-user-select: none;
+			user-select: none;
+			touch-action: pan-y;
+
+			&:active {
+				cursor: grabbing;
+			}
+
+			.member-card-turn {
+				.member-card-face {
+					.member-card-photo {
+						.member-card-photo-image {
+							pointer-events: none;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	&.is-3d {
+		.member-card-body {
+			.member-card-turn {
+				.member-card-face.is-front {
+					translate: 0 0 calc(var(--member-card-depth) / 2);
+				}
+
+				.member-card-face.is-back {
+					translate: 0 0 calc(var(--member-card-depth) / -2);
+					rotate: y 180deg;
+				}
+			}
+
+			@media (hover: hover) {
+				&:hover {
+					transform: translateY($lift-member-card);
+
+					.member-card-turn {
+						.member-card-face {
+							.member-card-light {
+								opacity: 1;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+@keyframes member-card-reveal {
+	from {
+		--member-card-reveal: 0deg;
+	}
+
+	to {
+		--member-card-reveal: 400deg;
+	}
+}
+
+@keyframes member-card-leave {
+	from {
+		opacity: 1;
+	}
+
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes member-card-opal {
+	from {
+		filter: hue-rotate(0deg);
+	}
+
+	to {
+		filter: hue-rotate(50deg);
+	}
+}

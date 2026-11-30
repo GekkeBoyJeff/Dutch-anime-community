@@ -1,0 +1,93 @@
+// What: where a member stands in the Discord server: how many yellow and red warns count right now, and whether they
+// are banned.
+// Why: Leden (the list, a dossier, a ticket), Jij and Start all show it, so they count the same way here. The database
+// counts the same way in give_warn() (migration create_moderation): a warn counts until its end date, unless it was
+// revoked or merged into a red one.
+// Use: const standing = getStanding(member.warns, member.bans.length > 0);
+
+import type { Database } from '@/types/database.types';
+
+type WarnColour = Database['public']['Enums']['warn_colour'];
+
+// What the count needs to know about one warn. A member's own warns (my_warns) come without revoked_at, because the
+// revoked ones are left out there.
+export type CountedWarn = {
+	colour: WarnColour;
+	counts_until: string;
+	merged_into: number | null;
+	revoked_at?: string | null;
+};
+
+export type Standing = {
+	yellow: number;
+	red: number;
+	isBanned: boolean;
+};
+
+// Whether a warn counts right now.
+export const isCounting = (warn: CountedWarn, now = new Date()): boolean => !warn.revoked_at
+	&& warn.merged_into === null
+	&& new Date(warn.counts_until) > now;
+
+// How many yellow and red warns count, and whether there is a ban.
+export const getStanding = (warns: CountedWarn[], isBanned: boolean): Standing => {
+	let yellow = 0;
+	let red = 0;
+
+	for (const warn of warns) {
+		if (!isCounting(warn)) {
+			continue;
+		}
+
+		if (warn.colour === 'yellow') {
+			yellow += 1;
+		} else {
+			red += 1;
+		}
+	}
+
+	return {
+		yellow,
+		red,
+		isBanned,
+	};
+};
+
+// The status pill: "Gebannen", "1 rode warn", "1 gele warn", or the words for "all is well", which differ per screen
+// ("In orde" in a list, "Alles in orde" under Jij).
+export const getStandingTag = (standing: Standing, fineLabel = 'In orde'): { value: string; tone: 'good' | 'yellow' | 'red' } => {
+	if (standing.isBanned) {
+		return {
+			value: 'Gebannen',
+			tone: 'red',
+		};
+	}
+
+	const redLabel = standing.red === 1 ? '1 rode warn' : `${standing.red} rode warns`;
+
+	if (standing.red > 0 && standing.yellow > 0) {
+		return {
+			value: `${standing.red} rode en ${standing.yellow} gele warn`,
+			tone: 'red',
+		};
+	}
+
+	if (standing.red > 0) {
+		return {
+			value: redLabel,
+			tone: 'red',
+		};
+	}
+
+	if (standing.yellow > 0) {
+		return {
+			value: `${standing.yellow} gele warn`,
+			tone: 'yellow',
+		};
+	}
+
+	return {
+		value: fineLabel,
+		tone: 'good',
+	};
+};

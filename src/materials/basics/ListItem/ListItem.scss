@@ -1,0 +1,60 @@
+.list-item {
+	display: flex;
+	align-items: center;
+	gap: spacing(l);
+	inline-size: 100%;
+	padding: spacing(m) spacing(l);
+	border-radius: $rounded-s;
+	color: $color;
+	text-align: start;
+	transition: background-color $speed-fast $ease, box-shadow $speed-fast $ease;
+
+	.list-item-icon {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: spacing(3xl);
+		block-size: spacing(3xl);
+		border-radius: $rounded-s;
+		background-color: $tag;
+		color: $color;
+		font-size: spacing(xl);
+	}
+
+	.list-item-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-inline-size: 0;
+
+		.list-item-title {
+			@include type(title-4);
+		}
+
+		.list-item-sub {
+			@include type(small);
+			color: $color-secondary;
+		}
+	}
+
+	.list-item-trail {
+		display: flex;
+		flex: none;
+		align-items: center;
+		color: $color-secondary;
+		font-size: spacing(l);
+	}
+
+	&.is-interactive {
+		@include interactive {
+			background-color: $hover;
+			box-shadow: $card-shadow;
+		}
+
+		&:not(:disabled):not([aria-disabled='true']):focus-visible {
+			outline: none;
+			box-shadow: $card-shadow, $focus-ring;
+		}
+	}
+}

@@ -1,0 +1,131 @@
+.more-news {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	color: $color;
+
+	.more-news-label {
+		@include type(title-4);
+	}
+
+	.more-news-posts {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xl);
+
+		.more-news-post {
+			position: relative;
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(l);
+
+			.more-news-photo {
+				position: relative;
+				flex: none;
+				inline-size: clamp(#{spacing(5xl)}, 33%, #{spacing(6xl)});
+				aspect-ratio: 4 / 3;
+				overflow: hidden;
+				border-radius: $rounded-s;
+				background-color: $border;
+				transition: box-shadow $speed-fast $ease;
+
+				.more-news-media {
+					--media-radius: 0;
+					--media-block-size: 100%;
+					position: absolute;
+					inset: 0;
+					transition: filter $speed-fast $ease;
+				}
+			}
+
+			.more-news-text {
+				flex: 1;
+				min-inline-size: 0;
+
+				.more-news-line {
+					display: flex;
+					align-items: center;
+					gap: spacing(s);
+					min-inline-size: 0;
+					color: $color-tertiary;
+					@include type(caption);
+					white-space: nowrap;
+
+					.more-news-kind {
+						flex: none;
+						color: $color;
+					}
+
+					.more-news-dot {
+						flex: none;
+						inline-size: spacing(xs);
+						block-size: spacing(xs);
+						border-radius: 50%;
+						background-color: currentColor;
+					}
+
+					.more-news-date {
+						overflow: hidden;
+						text-overflow: ellipsis;
+					}
+				}
+
+				.more-news-title {
+					margin-block-start: spacing(s);
+					@include type(body);
+					font-weight: $weight-medium;
+					text-decoration-thickness: $line;
+					text-underline-offset: spacing(xs);
+
+					.more-news-link {
+						display: inline;
+						color: inherit;
+
+						&::after {
+							content: '';
+							position: absolute;
+							inset: 0;
+						}
+
+						&:focus-visible {
+							outline: none;
+						}
+					}
+				}
+			}
+
+			@media (hover: hover) {
+				&:has(.more-news-link:hover) {
+					.more-news-text {
+						.more-news-title {
+							text-decoration-line: underline;
+						}
+					}
+
+					.more-news-photo {
+						.more-news-media {
+							filter: brightness(0.9);
+						}
+					}
+				}
+			}
+
+			&:has(.more-news-link:focus-visible) {
+				.more-news-text {
+					.more-news-title {
+						text-decoration-line: underline;
+					}
+				}
+
+				.more-news-photo {
+					box-shadow: $focus-ring;
+				}
+			}
+		}
+	}
+
+	.more-news-all {
+		align-self: flex-start;
+		margin-block-start: spacing(xs);
+	}
+}

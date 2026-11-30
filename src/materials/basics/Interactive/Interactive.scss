@@ -1,0 +1,27 @@
+.interactive {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: spacing(s);
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: inherit;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		background-color $speed-fast $ease,
+		color $speed-fast $ease,
+		box-shadow $speed-fast $ease;
+
+	&:focus-visible {
+		outline: $ring solid $focus;
+		outline-offset: $ring;
+	}
+
+	&:disabled,
+	&[aria-disabled='true'] {
+		cursor: not-allowed;
+	}
+}

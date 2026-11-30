@@ -1,0 +1,60 @@
+.warn-status {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(l);
+
+	.warn-status-meters {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+		align-self: stretch;
+		margin: 0;
+
+		.warn-status-meter {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+
+			dt {
+				min-inline-size: spacing(3xl);
+				color: $color-secondary;
+			}
+
+			.warn-status-bar {
+				display: flex;
+				flex: 1;
+				gap: spacing(xs);
+				margin: 0;
+
+				.warn-status-step {
+					flex: 1;
+					block-size: spacing(s);
+					border-radius: $rounded-full;
+					background: $border;
+
+					&.is-counted {
+						background: $status-warning-dot;
+					}
+				}
+
+				&.is-red {
+					.warn-status-step.is-counted {
+						background: $status-error-dot;
+					}
+				}
+			}
+
+			.warn-status-count {
+				margin: 0;
+				font-weight: $weight-medium;
+				white-space: nowrap;
+			}
+		}
+	}
+
+	.warn-status-rule {
+		margin: 0;
+		color: $color-secondary;
+	}
+}

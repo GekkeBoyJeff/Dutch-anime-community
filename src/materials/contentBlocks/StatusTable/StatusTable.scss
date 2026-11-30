@@ -1,0 +1,47 @@
+.status-table {
+	.status-table-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.status-table-table {
+		border-block-end: $line solid $border-strong;
+
+		.status-table-headings {
+			display: none;
+			padding-block-end: spacing(m);
+			@include type(caption);
+			color: $color-tertiary;
+
+			@include bp(desktop) {
+				display: grid;
+			}
+		}
+
+		.status-table-row {
+			align-items: start;
+			padding-block: spacing(xl);
+			border-block-start: $line solid $border-strong;
+
+			.status-table-subtitle {
+				margin-block-start: spacing(xs);
+				color: $color-secondary;
+			}
+
+			.status-table-task {
+				color: $color-secondary;
+			}
+
+			.status-table-status {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(m);
+
+				@include bp(desktop) {
+					flex-direction: column;
+					align-items: flex-start;
+				}
+			}
+		}
+	}
+}

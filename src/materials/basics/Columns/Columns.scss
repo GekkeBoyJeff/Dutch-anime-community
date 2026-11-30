@@ -1,0 +1,41 @@
+@mixin scrolling-row($cell-width) {
+	display: flex;
+	margin-inline: calc(-1 * #{$section-padding-inline});
+	padding-inline: $section-padding-inline;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scroll-padding-inline: $section-padding-inline;
+	scrollbar-width: none;
+
+	> .column {
+		flex: none;
+		inline-size: $cell-width;
+		scroll-snap-align: start;
+	}
+}
+
+.columns {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: $grid-gap;
+	align-items: stretch;
+
+	&.is-scroll {
+		@include bp(tablet, true) {
+			@include scrolling-row(var(--scroll-width));
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: $focus-ring;
+		}
+	}
+
+	&.is-scroll-tablet {
+		@include bp(tablet) {
+			@include bp(desktop, true) {
+				@include scrolling-row(var(--scroll-width-tablet));
+			}
+		}
+	}
+}

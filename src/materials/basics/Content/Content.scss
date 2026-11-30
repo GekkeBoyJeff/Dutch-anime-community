@@ -1,0 +1,44 @@
+.content {
+	> * + * {
+		margin-block-start: spacing(m);
+	}
+
+	> * + :is(h2, h3, h4) {
+		margin-block-start: spacing(2xl);
+	}
+
+	h2 {
+		@include type(title-3);
+	}
+
+	h3,
+	h4 {
+		@include type(title-4);
+	}
+
+	a {
+		@include link-underline;
+	}
+
+	strong,
+	b {
+		font-weight: $weight-medium;
+	}
+
+	ul,
+	ol {
+		padding-inline-start: spacing(xl);
+	}
+
+	ul {
+		list-style: disc;
+	}
+
+	ol {
+		list-style: decimal;
+	}
+
+	li + li {
+		margin-block-start: spacing(xs);
+	}
+}

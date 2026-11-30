@@ -1,0 +1,142 @@
+.dashboard-header {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	.dashboard-header-trail {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		min-inline-size: 0;
+	}
+
+	.dashboard-header-main {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(l);
+
+		@include bp(desktop) {
+			flex-direction: row;
+			align-items: flex-end;
+			justify-content: space-between;
+			gap: spacing(xl);
+		}
+
+		.dashboard-header-identity {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+			min-inline-size: 0;
+
+			.dashboard-header-picture {
+				flex: none;
+
+				.media-asset {
+					inline-size: spacing(4xl);
+					block-size: spacing(4xl);
+					border-radius: $rounded-s;
+					object-fit: cover;
+				}
+			}
+
+			.dashboard-header-text {
+				min-inline-size: 0;
+
+				.dashboard-header-title {
+					display: flex;
+					flex-wrap: wrap;
+					align-items: center;
+					gap: spacing(s) spacing(l);
+
+					.dashboard-header-page-title {
+						@include bp(desktop, true) {
+							display: none;
+						}
+					}
+
+					.dashboard-header-module-title {
+						@include bp(desktop) {
+							display: none;
+						}
+					}
+				}
+
+				.dashboard-header-facts {
+					row-gap: spacing(xs);
+					margin-block-start: spacing(s);
+
+					.icon {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+
+		.dashboard-header-actions {
+			display: flex;
+			flex: none;
+			flex-wrap: wrap;
+			gap: spacing(m);
+
+			@include bp(tablet, true) {
+				inline-size: 100%;
+
+				.button {
+					flex: 1 1 0;
+					min-inline-size: max-content;
+				}
+			}
+		}
+
+		.is-hidden-on-phone {
+			@include bp(tablet, true) {
+				display: none;
+			}
+		}
+	}
+
+	.dashboard-header-bar {
+		position: fixed;
+		inset-inline: spacing(s);
+		inset-block-end: 0;
+		z-index: $z-sticky;
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(m);
+		padding: spacing(m) spacing(l) spacing(2xl);
+		background-color: $background;
+		box-shadow: 0 calc(-1 * #{$line}) 0 $border;
+
+		.button {
+			flex: 1 1 0;
+			min-inline-size: max-content;
+		}
+
+		@include bp(tablet, true) {
+			&:has(> .button:nth-child(2):last-child) {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+
+				.button {
+					min-inline-size: 0;
+					padding-inline: spacing(s);
+				}
+			}
+		}
+
+		@include bp(tablet) {
+			display: none;
+		}
+	}
+
+	.dashboard-header-tabs {
+		margin-block-start: spacing(s);
+
+		&.is-module-pages {
+			@include bp(desktop) {
+				display: none;
+			}
+		}
+	}
+}

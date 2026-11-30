@@ -1,0 +1,60 @@
+.newsletter-form {
+	> .form {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		text-align: start;
+
+		.newsletter-form-field {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+
+			.newsletter-form-row {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+
+				@include bp(tablet) {
+					flex-direction: row;
+				}
+
+				.text-input {
+					flex: 1;
+				}
+			}
+		}
+
+		.newsletter-form-error {
+			margin: 0;
+			color: $status-error-text;
+			@include type-size(small);
+		}
+
+		.newsletter-form-privacy {
+			margin: 0;
+			color: $color-secondary;
+			@include type-size(small);
+
+			a {
+				color: inherit;
+				text-decoration: underline;
+
+				transition: text-decoration-thickness $speed-fast $ease;
+
+				@include interactive {
+					text-decoration-thickness: 0.125rem;
+				}
+			}
+		}
+	}
+
+	> .newsletter-form-success {
+		margin: 0;
+		padding: spacing(m);
+		border-radius: $rounded-s;
+		background-color: $status-success;
+		color: $status-success-text;
+		font-weight: $weight-medium;
+	}
+}

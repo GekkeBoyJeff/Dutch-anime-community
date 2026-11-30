@@ -1,0 +1,192 @@
+.post-card {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	row-gap: spacing(xl);
+	block-size: 100%;
+	padding: spacing(xl) spacing(xl) 0;
+	overflow: hidden;
+	border-radius: $card-radius;
+	background-color: $card;
+	color: $color;
+
+	@include bp(tablet) {
+		padding: spacing(2xl) spacing(2xl) 0;
+	}
+
+	.post-card-words {
+		.post-card-line {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			min-inline-size: 0;
+			color: $color-tertiary;
+			@include type(caption);
+			white-space: nowrap;
+
+			.post-card-label {
+				flex: none;
+				color: $color;
+			}
+
+			.post-card-dot {
+				flex: none;
+				inline-size: spacing(xs);
+				block-size: spacing(xs);
+				border-radius: 50%;
+				background-color: currentColor;
+			}
+
+			.post-card-date {
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+		}
+
+		.post-card-title {
+			margin-block-start: spacing(m);
+			text-decoration-thickness: $line;
+			text-underline-offset: spacing(xs);
+
+			.post-card-link {
+				display: inline;
+				color: inherit;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
+
+				&:focus-visible {
+					outline: none;
+				}
+			}
+		}
+
+		.post-card-intro {
+			display: -webkit-box;
+			margin-block-start: spacing(s);
+			overflow: hidden;
+			color: $color-secondary;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+		}
+
+		.post-card-author {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			margin-block-start: spacing(l);
+
+			.post-card-author-name {
+				@include type(small);
+				font-weight: $weight-medium;
+			}
+
+			.post-card-author-role {
+				color: $color-tertiary;
+				font-weight: $weight-regular;
+			}
+		}
+	}
+
+	.post-card-print {
+		position: relative;
+		align-self: flex-end;
+		inline-size: min(76%, #{spacing(6xl) * 2});
+		margin-block: auto calc(-1 * #{spacing(2xl)});
+		pointer-events: none;
+
+		.post-card-lines {
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-start: 50%;
+			z-index: -1;
+			inline-size: 160%;
+			max-inline-size: none;
+			aspect-ratio: 1;
+			translate: -50% -50%;
+			mask-image: radial-gradient(closest-side, #000 0, rgba(0, 0, 0, 0.8) 55%, transparent 100%);
+			transition: rotate $speed $ease;
+
+			line,
+			circle {
+				fill: none;
+				stroke: $metal-gold-text-on-light;
+				stroke-width: $line;
+				vector-effect: non-scaling-stroke;
+			}
+
+			.post-card-lines-rays {
+				line {
+					stroke-opacity: 0.32;
+				}
+			}
+
+			.post-card-lines-rings {
+				circle {
+					stroke-opacity: 0.45;
+
+					&.is-dotted {
+						stroke-dasharray: 2 6;
+					}
+				}
+			}
+
+			.post-card-lines-stars {
+				path {
+					fill: $metal-gold-text-on-light;
+					fill-opacity: 0.55;
+				}
+			}
+		}
+
+		.post-card-print-photo {
+			--media-radius: 0;
+			padding: spacing(s);
+			border-radius: $rounded-xs;
+			background-color: $background;
+			box-shadow: $shadow-medium;
+			rotate: var(--post-card-tilt);
+			transition: rotate $speed $ease;
+		}
+	}
+
+	@media (hover: hover) {
+		&:has(.post-card-link:hover) {
+			.post-card-words {
+				.post-card-title {
+					text-decoration-line: underline;
+				}
+			}
+
+			.post-card-print {
+				.post-card-lines {
+					rotate: 10deg;
+				}
+
+				.post-card-print-photo {
+					rotate: calc(var(--post-card-tilt) * 0.2);
+				}
+			}
+		}
+	}
+
+	&:has(.post-card-link:focus-visible) {
+		box-shadow: $focus-ring;
+
+		.post-card-words {
+			.post-card-title {
+				text-decoration-line: underline;
+			}
+		}
+
+		.post-card-print {
+			.post-card-print-photo {
+				rotate: calc(var(--post-card-tilt) * 0.2);
+			}
+		}
+	}
+}

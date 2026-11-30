@@ -1,0 +1,78 @@
+.accordion {
+	border-block-end: $line solid $border-strong;
+
+	.accordion-item {
+		border-block-start: $line solid $border-strong;
+
+		.accordion-header {
+			margin: 0;
+
+			.accordion-trigger {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: spacing(xl);
+				inline-size: 100%;
+				padding-block: spacing(xl);
+				padding-inline: 0;
+				border: 0;
+				background: none;
+				color: $color;
+				font: inherit;
+				text-align: start;
+				cursor: pointer;
+				outline: none;
+				transition: padding-block-end $speed $ease;
+
+				&:focus-visible {
+					border-radius: $rounded-xs;
+					box-shadow: $focus-ring;
+				}
+
+				.accordion-title {
+					@include type(title-4);
+				}
+
+				.accordion-open-icon,
+				.accordion-close-icon {
+					flex: none;
+					color: $color-secondary;
+				}
+
+				.accordion-close-icon {
+					display: none;
+				}
+
+				&[data-panel-open] {
+					padding-block-end: spacing(m);
+
+					.accordion-open-icon {
+						display: none;
+					}
+
+					.accordion-close-icon {
+						display: block;
+					}
+				}
+			}
+		}
+
+		.accordion-panel {
+			overflow: hidden;
+			block-size: var(--accordion-panel-height);
+			transition: block-size $speed $ease;
+
+			&[data-starting-style],
+			&[data-ending-style] {
+				block-size: 0;
+			}
+
+			.accordion-answer {
+				max-inline-size: $measure;
+				padding-block-end: spacing(xl);
+				color: $color-secondary;
+				@include type(body);
+			}
+		}
+	}
+}

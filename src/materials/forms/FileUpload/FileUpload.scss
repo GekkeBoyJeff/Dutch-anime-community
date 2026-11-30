@@ -1,0 +1,94 @@
+.file-upload {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	inline-size: 100%;
+
+	.file-upload-dropzone {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: spacing(s);
+		padding-block: spacing(3xl);
+		padding-inline: spacing(l);
+		border-radius: $rounded-m;
+		background-color: $hover;
+		color: $color;
+		text-align: center;
+		cursor: pointer;
+
+		transition:
+			background-color $speed $ease,
+			box-shadow $speed $ease;
+
+		.file-upload-glyph {
+			@include type-size(title-4);
+			color: $color;
+		}
+
+		.file-upload-prompt {
+			font-weight: $weight-medium;
+		}
+
+		.file-upload-hint {
+			color: $color-secondary;
+		}
+
+		.file-upload-button {
+			margin-block-start: spacing(s);
+			padding: spacing(s) spacing(l);
+			border-radius: $rounded-full;
+			box-shadow: inset 0 0 0 $line $border-strong;
+			@include type(small);
+			font-weight: $weight-medium;
+		}
+
+		.file-upload-input {
+			position: absolute;
+			inline-size: 0.0625rem;
+			block-size: 0.0625rem;
+			padding: 0;
+			margin: -0.0625rem;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+			white-space: nowrap;
+			border: 0;
+		}
+	}
+
+	&:not(.is-disabled, .is-invalid) {
+		.file-upload-dropzone {
+			@media (hover: hover) {
+				&:hover {
+					box-shadow: $card-shadow-hover;
+				}
+			}
+
+			&:has(:focus-visible) {
+				outline: $ring solid $focus;
+				outline-offset: $ring;
+			}
+		}
+	}
+
+	&.is-invalid {
+		.file-upload-dropzone {
+			background-color: $status-error;
+			box-shadow: inset 0 0 0 1.5px $status-error-border;
+		}
+	}
+
+	.file-upload-rejected {
+		margin: 0;
+		color: $status-error-text;
+		@include type-size(caption);
+	}
+
+	&.is-disabled {
+		opacity: $disabled-opacity;
+
+		.file-upload-dropzone {
+			cursor: not-allowed;
+		}
+	}
+}

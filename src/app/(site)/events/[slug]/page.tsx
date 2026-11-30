@@ -1,0 +1,136 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+
+import { buildEventPageUrl } from '@/lib/loadEvents';
+import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
+import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
+import { loadSiteEvents } from '@/materials/contentBlocks/loadSiteEvents';
+
+import { getBuildSupabase } from '../../getBuildSupabase';
+import { loadPageFrame } from '../../loadPage';
+import SiteFrame from '../../SiteFrame';
+
+import ConnectedEvent from './ConnectedEvent';
+
+// One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up. Then the
+// questions of someone who comes for the first time, and three other events from the agenda. The site is a static
+// export, so the build makes one page per published event (loadSiteEvents.ts); publishing an event starts a new build.
+
+type EventPageProps = {
+	// The [slug] part of the address. Next.js hands a page its address parts as a promise.
+	params: Promise<{ slug: string }>;
+};
+
+// How many coming events "Ook in de agenda" shows.
+const MORE_EVENTS_COUNT = 3;
+
+// A static export stops with an error when a [slug] page has no page to build at all. Without a published event the
+// build makes this one address, which is a 404 like every address that is not an event: a slug never has an underscore.
+const NO_EVENTS_SLUG = '_';
+
+// Only the published events exist; any other address is a 404.
+export const dynamicParams = false;
+
+// generateStaticParams tells Next.js which addresses of this [slug] page to build: one per published event.
+export const generateStaticParams = async () => {
+	const events = await loadSiteEvents(getBuildSupabase());
+
+	if (events.length === 0) {
+		return [{ slug: NO_EVENTS_SLUG }];
+	}
+
+	return events.map((event) => ({
+		slug: event.slug,
+	}));
+};
+
+// The <title> and the description for Google: the event's own.
+export const generateMetadata = async ({ params }: EventPageProps): Promise<Metadata> => {
+	const { slug } = await params;
+	const event = (await loadSiteEvents(getBuildSupabase())).find((published) => published.slug === slug);
+
+	return {
+		title: event?.page.title,
+		description: event?.description,
+	};
+};
+
+const EventPage = async ({ params }: EventPageProps) => {
+	const { slug } = await params;
+	const [events, frame] = await Promise.all([
+		loadSiteEvents(getBuildSupabase()),
+		// No page of the editor is at this address, so it gets the menu bar and footer of the page above it (buildPageFrame).
+		loadPageFrame(`/events/${slug}`),
+	]);
+	const event = events.find((published) => published.slug === slug);
+
+	if (!event) {
+		notFound();
+	}
+
+	const otherEvents = events.filter((published) => published.isComing && published.slug !== slug).slice(0, MORE_EVENTS_COUNT);
+
+	return (
+		<SiteFrame
+			navigation={frame.navigation}
+			footer={frame.footer}
+		>
+			<ConnectedEvent
+				event={event.page}
+				path={`/events/${slug}/`}
+				signUpUrl={buildEventPageUrl(event.id)}
+			/>
+
+			<FaqList
+				heading={{
+					label: 'Vragen',
+					title: 'Voor het eerst?',
+					intro: 'Staat je vraag er niet bij? Stel hem in #help op Discord, dan antwoordt iemand van het team.',
+					link: {
+						value: 'Naar #help op Discord',
+						url: 'https://discord.gg/dutchanimecommunity',
+					},
+				}}
+				items={[
+					{
+						id: 'iemand-kennen',
+						title: 'Moet ik iemand kennen?',
+						text: 'Nee. De host vangt je op, en de meeste mensen komen voor het eerst alleen.',
+					},
+					{
+						id: 'kosten',
+						title: 'Kost het iets?',
+						text: 'Meestal niets. Kost iets geld, zoals een kaartje of je eigen drinken, dan staat dat bovenaan bij het evenement.',
+					},
+					{
+						id: 'meenemen',
+						title: 'Kan ik iemand meenemen?',
+						text: 'Ja, graag. Laat die zich ook aanmelden, dan weet de host hoeveel mensen er komen.',
+					},
+					{
+						id: 'afmelden',
+						title: 'Wat als ik toch niet kan?',
+						text: 'Meld je even af, dan gaat je plek naar wie op de wachtlijst staat.',
+					},
+				]}
+			/>
+
+			{otherEvents.length > 0 && (
+				<EventGrid
+					heading={{
+						label: 'Agenda',
+						title: 'Ook in de agenda.',
+						intro: 'Meer meetups, online avonden en cons.',
+						link: {
+							value: 'Hele agenda',
+							url: '/agenda',
+						},
+					}}
+					items={otherEvents.map((other) => other.card)}
+				/>
+			)}
+		</SiteFrame>
+	);
+};
+
+export default EventPage;

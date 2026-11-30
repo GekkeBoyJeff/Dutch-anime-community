@@ -1,0 +1,142 @@
+.money-list {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xl);
+
+	.money-list-month {
+		display: flex;
+		flex-direction: column;
+
+		.money-list-month-head {
+			display: flex;
+			justify-content: space-between;
+			gap: spacing(l);
+			margin: 0;
+			padding-block-end: spacing(m);
+			box-shadow: inset 0 calc(-1 * $line) 0 $border;
+			font-weight: $weight-medium;
+
+			.money-list-month-total {
+				color: $color-secondary;
+			}
+		}
+
+		.money-list-rows {
+			margin: 0;
+			padding: 0;
+			list-style: none;
+
+			li + li {
+				box-shadow: inset 0 $line 0 $border;
+			}
+
+			.money-list-row {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(xs) spacing(l);
+				inline-size: 100%;
+				padding: spacing(l) 0;
+				border: 0;
+				background: none;
+				color: $color;
+				text-align: start;
+
+				&.is-button {
+					@include interactive;
+					cursor: pointer;
+				}
+
+				@include bp(tablet) {
+					flex-wrap: nowrap;
+				}
+
+				.money-list-date {
+					flex: 0 0 100%;
+					color: $color-secondary;
+
+					@include bp(tablet) {
+						flex: 0 0 spacing(5xl);
+					}
+				}
+
+				.money-list-text {
+					display: flex;
+					flex: 1 1 0;
+					flex-direction: column;
+					min-inline-size: 0;
+
+					.money-list-sub {
+						overflow: hidden;
+						color: $color-secondary;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+
+						.money-list-note {
+							&.is-good {
+								color: $status-success-text;
+							}
+
+							&.is-waiting {
+								color: $status-warning-text;
+							}
+
+							&.is-action {
+								color: $color;
+								font-weight: $weight-medium;
+							}
+						}
+					}
+				}
+
+				.money-list-category {
+					display: none;
+
+					@include bp(tablet) {
+						display: inline-flex;
+						flex: 0 0 spacing(6xl);
+					}
+				}
+
+				.money-list-amount {
+					font-weight: $weight-medium;
+					white-space: nowrap;
+
+					&.is-income {
+						color: $status-success-text;
+					}
+				}
+
+				.money-list-chevron {
+					display: none;
+					color: $color-tertiary;
+
+					@include bp(tablet) {
+						display: inline-flex;
+					}
+				}
+			}
+		}
+	}
+
+	.money-list-total {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: spacing(l);
+		margin: 0;
+		padding-block-start: spacing(l);
+		box-shadow: inset 0 $line 0 $border;
+
+		.body {
+			color: $color-secondary;
+		}
+	}
+
+	.money-list-more {
+		display: flex;
+		justify-content: flex-end;
+		padding-block-start: spacing(l);
+		box-shadow: inset 0 $line 0 $border;
+	}
+}
