@@ -11,14 +11,15 @@
 // thick as a bank card, lit by a light that follows the pointer. The canvas lies behind the faces, and CSS
 // and three.js use the same view distance and the same rotation, so the edge meets the faces exactly. That
 // is why the card never becomes 0 px wide while it turns: seen from the side, the edge is still there.
-// three.js is only loaded in the browser, and only for a card you can turn (`isInteractive`). Without WebGL,
+// three.js is only loaded in the browser, and only for an interactive card (`isInteractive`). Without WebGL,
 // or when someone asked for less motion, the card is flat and shows the other side straight away when turned.
 //
 // How you turn it. Drag it with a mouse, finger or pen and it turns under the pointer; let go and a spring
 // brings it to the nearest face, carrying the speed of your swipe, so a quick flick turns it over. A tap or a
 // click turns it over too, and so do the arrow keys and, where it is shown, the switch below it (Voorkant,
 // Achterkant). One animation loop draws the faces and the edge, so both always show the same angle. The three.js
-// scene and that loop are in createCardScene.ts.
+// scene and that loop are in createCardScene.ts. Someone else's card (a person of the team) only tilts towards the
+// pointer (`canTurn` off), and can swing in from its edge when it appears (`turnIn`).
 
 // 'use client' makes this component also run in the browser: the side that shows, the drag and the 3D scene are state
 // and effects that only exist there.
@@ -101,6 +102,13 @@ export type MemberCardProps = {
 	// Called by a tap or click on an interactive card in place of turning it, such as opening the card in the large
 	// view on a phone. Dragging, the arrow keys and the switch below still turn it. Leave it out and a tap turns the card.
 	onTap?: () => void;
+	// Lets an interactive card turn round: by dragging, a tap, the arrow keys and the switch. Off, it only tilts towards
+	// the pointer with the light over it, for a card that is not the visitor's own: its back is the member's scan code.
+	// Defaults to true.
+	canTurn?: boolean;
+	// The angle in degrees an interactive card swings in from when it appears: 90 or -90 starts it on its edge, and the
+	// spring of a turn brings it to its front. Without 3D it is there at once. Defaults to none.
+	turnIn?: number;
 	// Shows "Voorkant" and "Achterkant" under an interactive card, as in the large view and on "Jij". Without it the card itself
 	// is the stop for the keyboard (the arrow keys turn it). Defaults to false.
 	hasSideSwitch?: boolean;
@@ -287,6 +295,8 @@ const MemberCard = ({
 	size = 'l',
 	isInteractive = false,
 	onTap,
+	canTurn = true,
+	turnIn,
 	hasSideSwitch = false,
 	dragHint,
 	backHint,
@@ -373,12 +383,19 @@ const MemberCard = ({
 	// the effect returns stops the loop and frees three.js when the card goes or these values change.
 	useEffect(() => {
 		const body = bodyRef.current;
+		// A card that swings in stands on its edge (the style on its turn) until the loop turns it. Without 3D that
+		// style goes, so the flat card shows at once.
+		const showFlat = () => turnRef.current?.style.removeProperty('transform');
 
 		if (!isInteractive || !body) {
+			showFlat();
+
 			return undefined;
 		}
 
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !canUseWebGL()) {
+			showFlat();
+
 			return undefined;
 		}
 
@@ -414,11 +431,16 @@ const MemberCard = ({
 					cardScene = createCardScene(THREE, canvas, body, isMetal);
 				} catch {
 					setIs3d(false);
+					showFlat();
 
 					return;
 				}
 
 				const loop = startCardLoop(cardScene, turn, body, motionRef.current);
+
+				if (turnIn !== undefined) {
+					motionRef.current.turn = turnIn;
+				}
 
 				wakeRef.current = loop.wake;
 				recolorRef.current = loop.recolor;
@@ -439,7 +461,7 @@ const MemberCard = ({
 			isCancelled = true;
 			cleanUp();
 		};
-	}, [isInteractive, isMetal]);
+	}, [isInteractive, isMetal, turnIn]);
 
 	// A press on the card: it may become a tap (which turns the card through the click) or a drag.
 	const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -612,6 +634,7 @@ const MemberCard = ({
 	// Without 3D only the side that shows is drawn; in 3D both are, back to back.
 	const isFrontShown = is3d || visibleSide === 'front';
 	const isBackShown = is3d || visibleSide === 'back';
+	const isTurnable = isInteractive && canTurn;
 
 	return (
 		<div
@@ -623,13 +646,13 @@ const MemberCard = ({
 				name.length > LONG_NAME_LENGTH && 'has-long-name',
 				(rank !== 'member' || tier) && 'has-shine',
 				isEmpty && 'is-empty',
-				isInteractive && 'is-interactive',
+				isTurnable && 'is-interactive',
 				is3d && 'is-3d',
 				// Lets a surrounding view react to the back (the full-screen view turns white for the scanner).
 				visibleSide === 'back' && 'is-turned',
 				className,
 			)}
-			onKeyDown={isInteractive ? handleKeyDown : undefined}
+			onKeyDown={isTurnable ? handleKeyDown : undefined}
 		>
 			{/* With the switch below, tabIndex -1: a click on the card gives it focus, so the arrow keys work after it,
 			without a second stop in the Tab order (the switch is the one for the keyboard). Without the switch the card is
@@ -640,14 +663,14 @@ const MemberCard = ({
 				ref={bodyRef}
 				className="member-card-body"
 				style={is3d ? { perspective: VIEW_DISTANCE } : undefined}
-				tabIndex={isInteractive ? bodyTabIndex : undefined}
-				aria-label={isInteractive && !hasSideSwitch ? 'Je kaart. Draai hem met de pijltjes.' : undefined}
-				onPointerDown={isInteractive ? handlePointerDown : undefined}
+				tabIndex={isTurnable ? bodyTabIndex : undefined}
+				aria-label={isTurnable && !hasSideSwitch ? 'Je kaart. Draai hem met de pijltjes.' : undefined}
+				onPointerDown={isTurnable ? handlePointerDown : undefined}
 				onPointerMove={isInteractive ? handlePointerMove : undefined}
-				onPointerUp={isInteractive ? handlePointerEnd : undefined}
-				onPointerCancel={isInteractive ? handlePointerEnd : undefined}
+				onPointerUp={isTurnable ? handlePointerEnd : undefined}
+				onPointerCancel={isTurnable ? handlePointerEnd : undefined}
 				onPointerLeave={isInteractive ? handlePointerLeave : undefined}
-				onClick={isInteractive ? handleCardClick : undefined}
+				onClick={isTurnable ? handleCardClick : undefined}
 			>
 				{is3d && (
 					<canvas
@@ -659,6 +682,7 @@ const MemberCard = ({
 				<div
 					ref={turnRef}
 					className="member-card-turn"
+					style={turnIn === undefined ? undefined : { transform: `rotateY(${turnIn}deg)` }}
 				>
 					{isFrontShown && (
 						<div
@@ -775,7 +799,7 @@ const MemberCard = ({
 
 			{/* The switch between the two sides: the same as tapping the card, for the keyboard and for anyone who does
 			not guess that the card itself turns. */}
-			{isInteractive && hasSideSwitch && (
+			{isTurnable && hasSideSwitch && (
 				<div
 					className="member-card-sides"
 					role="group"
@@ -793,14 +817,14 @@ const MemberCard = ({
 				</div>
 			)}
 
-			{isInteractive && visibleSide === 'back' && backHint && (
+			{isTurnable && visibleSide === 'back' && backHint && (
 				<p className="member-card-hint">
 					<Icon name="sun" />
 					{backHint}
 				</p>
 			)}
 
-			{isInteractive && (visibleSide === 'front' || !backHint) && dragHint && (
+			{isTurnable && (visibleSide === 'front' || !backHint) && dragHint && (
 				<p className="member-card-hint">
 					<Icon name="rotate" />
 					{dragHint}

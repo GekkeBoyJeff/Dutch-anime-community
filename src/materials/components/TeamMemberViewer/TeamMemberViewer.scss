@@ -2,6 +2,13 @@
 
 $team-member-viewer-card-width: map.get(map.get($member-card-sizes, l), width);
 $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
+$team-member-viewer-stagger: 0.05s;
+$team-member-viewer-turn-away: 0.22s;
+$team-member-viewer-short: "(max-height: 30rem)";
+
+@mixin team-member-viewer-arrive($order) {
+	animation: team-member-viewer-arrive $speed $ease ($order * $team-member-viewer-stagger) both;
+}
 
 .team-member-viewer {
 	position: fixed;
@@ -9,15 +16,27 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 	z-index: $z-modal;
 	display: flex;
 	flex-direction: column;
-	overflow: hidden auto;
+	overflow: hidden;
 	isolation: isolate;
 	background: var(--team-member-viewer-surface);
 	color: $color;
-	transition: opacity $speed $ease;
+	transition:
+		opacity $speed $ease,
+		background $speed $ease;
 
 	&[data-starting-style],
 	&[data-ending-style] {
 		opacity: 0;
+	}
+
+	&.is-next {
+		--team-member-viewer-from: #{spacing(xl)};
+		--team-member-viewer-away: 90deg;
+	}
+
+	&.is-previous {
+		--team-member-viewer-from: calc(-1 * #{spacing(xl)});
+		--team-member-viewer-away: -90deg;
 	}
 
 	@each $rank in $ranks {
@@ -34,8 +53,21 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 		}
 	}
 
+	.team-member-viewer-button {
+		background-color: $glass;
+		box-shadow: $shadow-small;
+		color: $on-glass;
+		backdrop-filter: blur($glass-blur);
+
+		@include interactive {
+			background-color: $glass-hover;
+			box-shadow: $shadow-medium;
+		}
+	}
+
 	.team-member-viewer-top {
 		display: flex;
+		flex: none;
 		align-items: flex-start;
 		justify-content: space-between;
 		gap: spacing(l);
@@ -45,6 +77,10 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 			padding: spacing(xl) spacing(xl) 0;
 		}
 
+		@media #{$team-member-viewer-short} {
+			padding-block-start: spacing(s);
+		}
+
 		.team-member-viewer-place {
 			display: flex;
 			flex-direction: column;
@@ -52,31 +88,43 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 
 			.team-member-viewer-count {
 				color: $color;
+				@include team-member-viewer-arrive(0);
 			}
 		}
 	}
 
 	.team-member-viewer-main {
+		display: flex;
 		flex: 1;
-		align-content: center;
-		align-items: center;
-		row-gap: spacing(2xl);
-		padding: spacing(xl) spacing(l);
-		animation: team-member-viewer-arrive $speed $ease;
+		flex-direction: column;
+		gap: spacing(xl);
+		min-block-size: 0;
+		padding: spacing(l) spacing(l) spacing(xl);
 
 		@include bp(tablet) {
-			padding: spacing(2xl) spacing(4xl);
+			gap: spacing(2xl);
+			padding: spacing(xl) spacing(4xl) spacing(2xl);
+		}
+
+		@media (orientation: landscape) {
+			flex-direction: row;
+			align-items: center;
 		}
 
 		@include bp(desktop) {
 			padding-inline: spacing(6xl);
 		}
 
+		@media #{$team-member-viewer-short} {
+			padding-block: spacing(s);
+		}
+
 		.team-member-viewer-stage {
 			position: relative;
 			isolation: isolate;
-			display: flex;
-			justify-content: center;
+			flex: 1;
+			align-self: stretch;
+			min-block-size: 0;
 			perspective: $team-member-viewer-card-width * 5;
 
 			@include soft-lines(260%);
@@ -91,26 +139,32 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 			}
 
 			.team-member-viewer-card {
-				transform: rotateX(3deg) rotateY(10deg);
+				position: absolute;
+				inset-block-start: 50%;
+				inset-inline-start: 50%;
+				translate: -50% -50%;
+				scale: var(--team-member-viewer-fit, 1);
 
-				@include bp(desktop) {
-					transform: rotateX(4deg) rotateY(14deg);
+				&.is-leaving {
+					animation: team-member-viewer-turn-away $team-member-viewer-turn-away cubic-bezier(0.55, 0, 1, 0.45) both;
 				}
 			}
 		}
 
 		.team-member-viewer-text {
 			display: flex;
+			flex: none;
 			flex-direction: column;
 			align-items: flex-start;
 			max-inline-size: $measure;
 
 			@include bp(tablet) {
-				justify-self: center;
+				align-self: center;
+				inline-size: 100%;
 			}
 
-			@include bp(desktop) {
-				justify-self: start;
+			@media (orientation: landscape) {
+				flex: 1 1 0;
 			}
 
 			.team-member-viewer-role {
@@ -119,6 +173,7 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 				align-items: center;
 				gap: spacing(s);
 				font-weight: $weight-medium;
+				@include team-member-viewer-arrive(0);
 
 				&::before {
 					content: '';
@@ -136,22 +191,44 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 			}
 
 			.team-member-viewer-name {
-				margin-block-start: spacing(l);
+				margin-block-start: spacing(m);
+				@include team-member-viewer-arrive(1);
+
+				@include bp(tablet) {
+					margin-block-start: spacing(l);
+				}
+
+				@media #{$team-member-viewer-short} {
+					margin-block-start: spacing(xs);
+					@include type(title-2);
+				}
 			}
 
 			.team-member-viewer-handle {
-				margin-block-start: spacing(s);
+				margin-block-start: spacing(xs);
 				color: $color-tertiary;
+				@include team-member-viewer-arrive(2);
+
+				@include bp(tablet) {
+					margin-block-start: spacing(s);
+				}
 			}
 
 			.team-member-viewer-duties {
 				align-self: stretch;
-				margin-block-start: spacing(xl);
-				padding-block-start: spacing(xl);
+				margin-block-start: spacing(l);
+				padding-block-start: spacing(l);
 				border-block-start: $line solid $border-strong;
+				@include team-member-viewer-arrive(3);
 
 				@include bp(tablet) {
-					margin-block-start: spacing(3xl);
+					margin-block-start: spacing(2xl);
+					padding-block-start: spacing(xl);
+				}
+
+				@media #{$team-member-viewer-short} {
+					margin-block-start: spacing(m);
+					padding-block-start: spacing(m);
 				}
 
 				.team-member-viewer-label {
@@ -159,7 +236,7 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 				}
 
 				.team-member-viewer-list {
-					margin-block-start: spacing(m);
+					margin-block-start: spacing(s);
 					padding: 0;
 					list-style: none;
 					color: $color-secondary;
@@ -168,8 +245,22 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 						position: relative;
 						padding-inline-start: spacing(l);
 
+						@media #{$team-member-viewer-short} {
+							@include type(small);
+						}
+
+						@for $order from 1 through 3 {
+							&:nth-child(#{$order}) {
+								@include team-member-viewer-arrive(3 + $order);
+							}
+						}
+
 						& + .team-member-viewer-item {
-							margin-block-start: spacing(s);
+							margin-block-start: spacing(xs);
+
+							@include bp(tablet) {
+								margin-block-start: spacing(s);
+							}
 						}
 
 						&::before {
@@ -190,6 +281,7 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 
 	.team-member-viewer-steps {
 		display: flex;
+		flex: none;
 		align-items: center;
 		justify-content: space-between;
 		gap: spacing(l);
@@ -197,6 +289,10 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 
 		@include bp(tablet) {
 			padding: 0 spacing(xl) spacing(xl);
+		}
+
+		@media #{$team-member-viewer-short} {
+			padding-block-end: spacing(s);
 		}
 
 		.team-member-viewer-dots {
@@ -223,6 +319,17 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 	}
 
 	&[data-colorset='dark'] {
+		.team-member-viewer-button {
+			background-color: $photo-fill;
+			box-shadow: inset 0 0 0 $line $photo-outline;
+			color: $on-photo;
+
+			@include interactive {
+				background-color: $photo-fill-hover;
+				box-shadow: inset 0 0 0 $line $photo-outline;
+			}
+		}
+
 		.team-member-viewer-main {
 			.team-member-viewer-stage {
 				&::before {
@@ -236,6 +343,17 @@ $team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
 @keyframes team-member-viewer-arrive {
 	from {
 		opacity: 0;
-		translate: 0 spacing(s);
+		translate: var(--team-member-viewer-from, 0) 0;
+	}
+}
+
+@keyframes team-member-viewer-turn-away {
+	80% {
+		opacity: 1;
+	}
+
+	to {
+		opacity: 0;
+		transform: rotateY(var(--team-member-viewer-away));
 	}
 }

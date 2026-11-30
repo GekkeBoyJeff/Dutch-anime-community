@@ -5,8 +5,7 @@
 
 import { classNames } from '@/lib/classNames';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
-import Icon from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
+import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCard';
@@ -105,16 +104,18 @@ const TeamMember = ({
 					</ul>
 				</div>
 			)}
-			{/* The link covers the whole card (its ::after), so a click anywhere opens the member card; the name in the
-			    label tells a screen reader whose card it opens. */}
-			<Interactive
+			{/* The button covers the whole card (its ::after), so a click anywhere opens the member card; the name in
+			    the label tells a screen reader whose card it opens. */}
+			<Button
+				value="Bekijk ledenkaart"
+				variant="secondary"
+				size="small"
+				icon="arrow-right"
+				isWide
 				ariaLabel={`Bekijk ledenkaart van ${card.name}`}
 				onClick={onOpen}
 				className="team-member-open"
-			>
-				<span>Bekijk ledenkaart</span>
-				<Icon name="arrow-right" />
-			</Interactive>
+			/>
 		</article>
 	);
 };

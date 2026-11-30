@@ -2,21 +2,23 @@
 
 // TeamMemberViewer is one person of the team on the full screen, opened from "Bekijk ledenkaart" on their card: their
 // member card large on a surface in the colour of their rank, with the gold lines of the card around it, who they are
-// and what they do beside it, and the way to the previous and the next person of the team. The back of the card, with
-// the QR code, stays the member's own, so the card here cannot be turned.
+// and what they do beside it, and the way to the previous and the next person of the team. The card tilts towards the
+// pointer in 3D, and going to another person turns it over its edge to the next card. Its back, with the QR code,
+// stays the member's own, so it cannot be turned round here. The view fits the screen and never scrolls.
 
-// 'use client' makes this component also run in the browser: it opens as a dialog and listens to the arrow keys.
+// 'use client' makes this component also run in the browser: it opens as a dialog, listens to the arrow keys and
+// measures the room for the card.
 import { Dialog } from '@base-ui/react/dialog';
-import type { KeyboardEvent } from 'react';
+import { useState } from 'react';
+import type { AnimationEvent, KeyboardEvent } from 'react';
 
 import { breakpoints } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import Column from '@/materials/basics/Column/Column';
-import Columns from '@/materials/basics/Columns/Columns';
 import { STAGE_COLORSETS } from '@/materials/components/CardStage/CardStage';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
+import type { ResponsiveMemberCardSize } from '@/materials/components/MemberCard/MemberCard';
 import { hasOwnName } from '@/materials/components/TeamMember/TeamMember';
 import type { TeamMemberPerson } from '@/materials/components/TeamMember/TeamMember';
 
@@ -33,9 +35,56 @@ export type TeamMemberViewerProps = {
 	onValueChange: (value: number) => void;
 };
 
+// Which way the team was gone through last, so the cards and the text move that way.
+type TeamMemberStep = 'next' | 'previous';
+
+// The card that turns away while the next one turns in.
+type LeavingCard = {
+	person: TeamMemberPerson;
+	step: TeamMemberStep;
+};
+
 // A phone: narrower than the tablet width. There the buttons to the previous and the next person show only their
 // arrow. The static export has no screen, so there it is not a phone.
 const PHONE_QUERY = `not all and (min-width: ${breakpoints.tablet})`;
+
+// The card is size M on a phone and L from a tablet up; it only gets smaller when the screen has no room for it.
+const CARD_SIZE: ResponsiveMemberCardSize = {
+	default: 'm',
+	tablet: 'l',
+};
+
+// Where a card comes in from, in degrees: on its edge, so it turns over that edge to its front. Going on, the card
+// comes from the right and the old one turns away to the left; going back the other way round.
+const TURN_IN: Record<TeamMemberStep, number> = {
+	next: -90,
+	previous: 90,
+};
+
+// Keeps the card inside the room it has, so the view never scrolls: it measures the stage and shrinks the card when the
+// card is taller or wider than the stage, never larger than its own size. React calls this with the stage when it
+// appears, and the function it returns when the stage goes.
+const fitCardToStage = (stage: HTMLDivElement | null) => {
+	if (!stage) {
+		return undefined;
+	}
+
+	const fit = () => {
+		const card = stage.querySelector<HTMLElement>('.team-member-viewer-card');
+
+		if (!card) {
+			return;
+		}
+
+		const scale = Math.min(1, stage.clientHeight / card.offsetHeight, stage.clientWidth / card.offsetWidth);
+		stage.style.setProperty('--team-member-viewer-fit', String(scale));
+	};
+	const observer = new ResizeObserver(fit);
+
+	observer.observe(stage);
+
+	return () => observer.disconnect();
+};
 
 const TeamMemberViewer = ({
 	open,
@@ -45,6 +94,8 @@ const TeamMemberViewer = ({
 	onValueChange,
 }: TeamMemberViewerProps) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
+	const [step, setStep] = useState<TeamMemberStep>('next');
+	const [leavingCard, setLeavingCard] = useState<LeavingCard>();
 
 	const person = items[value];
 
@@ -62,36 +113,63 @@ const TeamMemberViewer = ({
 	const firstName = card.name.split(' ')[0];
 	const hasMoreThanOne = items.length > 1;
 
+	const handleStep = (newStep: TeamMemberStep) => {
+		setStep(newStep);
+		setLeavingCard({
+			person,
+			step: newStep,
+		});
+		onValueChange(newStep === 'next' ? nextIndex : previousIndex);
+	};
+
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (!hasMoreThanOne) {
 			return;
 		}
 
 		if (event.key === 'ArrowLeft') {
-			onValueChange(previousIndex);
+			handleStep('previous');
 		}
 
 		if (event.key === 'ArrowRight') {
-			onValueChange(nextIndex);
+			handleStep('next');
 		}
+	};
+
+	// Only the end of the card's own turn counts, not an animation on the card inside it.
+	const handleLeavingEnd = (event: AnimationEvent<HTMLDivElement>) => {
+		if (event.target === event.currentTarget) {
+			setLeavingCard(undefined);
+		}
+	};
+
+	// A card still turning away when the view closes must not turn away again when it opens.
+	const handleOpenChange = (isOpen: boolean) => {
+		setLeavingCard(undefined);
+		onOpenChange(isOpen);
 	};
 
 	// Base UI's Dialog keeps focus inside, locks the page scroll and closes on Escape.
 	return (
 		<Dialog.Root
 			open={open}
-			onOpenChange={onOpenChange}
+			onOpenChange={handleOpenChange}
 		>
 			<Dialog.Portal>
 				<Dialog.Popup
-					className={classNames('team-member-viewer', `is-${card.rank}`)}
+					className={classNames('team-member-viewer', `is-${card.rank}`, `is-${step}`)}
 					data-colorset={STAGE_COLORSETS[card.rank]}
 					onKeyDown={handleKeyDown}
 				>
 					<div className="team-member-viewer-top">
 						<p className="body is-small team-member-viewer-place">
 							Het team
-							<span className="title is-h4 team-member-viewer-count">{value + 1} van {items.length}</span>
+							<span
+								key={value}
+								className="title is-h4 team-member-viewer-count"
+							>
+								{value + 1} van {items.length}
+							</span>
 						</p>
 						<Dialog.Close
 							render={(
@@ -99,51 +177,81 @@ const TeamMemberViewer = ({
 									variant="secondary"
 									icon="close"
 									ariaLabel="Sluiten"
+									className="team-member-viewer-button"
 								/>
 							)}
 						/>
 					</div>
 
-					{/* The key makes the card and the text appear anew for every person, so the change shows. */}
-					<Columns
-						key={value}
-						className="team-member-viewer-main"
-					>
-						<Column
-							span={{
-								default: 12,
-								desktop: 6,
-							}}
+					{/* The card and the text stand side by side when the screen is wider than tall, and under each other
+					    when it is taller, so both always fit. That follows the shape of the screen, not its width, which is
+					    why this is not a Columns row. */}
+					<div className="team-member-viewer-main">
+						<div
+							ref={fitCardToStage}
 							className="team-member-viewer-stage"
 						>
-							<MemberCard
-								{...card}
-								size={{
-									default: 'm',
-									tablet: 'l',
-								}}
-								className="team-member-viewer-card"
-							/>
-						</Column>
-						<Column
-							span={{
-								default: 12,
-								desktop: 6,
-							}}
+							{/* First the old card turns away to its edge; then the new one turns in from the other side of that
+							    edge, so it looks like one card turning over to the next person. Each has its own key, so its
+							    animation plays anew. */}
+							{leavingCard ? (
+								<div
+									key={`leaving-${value}`}
+									className={classNames('team-member-viewer-card', 'is-leaving', `is-${leavingCard.step}`)}
+									aria-hidden="true"
+									onAnimationEnd={handleLeavingEnd}
+								>
+									<MemberCard
+										{...leavingCard.person.card}
+										size={CARD_SIZE}
+									/>
+								</div>
+							) : (
+								<div
+									key={value}
+									className="team-member-viewer-card"
+								>
+									<MemberCard
+										{...card}
+										size={CARD_SIZE}
+										isInteractive
+										canTurn={false}
+										turnIn={TURN_IN[step]}
+									/>
+								</div>
+							)}
+						</div>
+
+						{/* The key makes the text come in anew for every person: each line a moment after the one above it,
+						    from the side the card turns from. */}
+						<div
+							key={value}
 							className="team-member-viewer-text"
 						>
 							{role && (
-								<p className="body team-member-viewer-role">
+								<p
+									className="body team-member-viewer-role"
+								>
 									{role}
 									{groupTitle && <span className="team-member-viewer-group">· {groupTitle}</span>}
 								</p>
 							)}
-							<Dialog.Title className="title is-h1 team-member-viewer-name">{card.name}</Dialog.Title>
+							<Dialog.Title
+								className="title is-h1 team-member-viewer-name"
+							>
+								{card.name}
+							</Dialog.Title>
 							{hasOwnName(card) && (
-								<Dialog.Description className="body is-large team-member-viewer-handle">{card.handle}</Dialog.Description>
+								<Dialog.Description
+									className="body is-large team-member-viewer-handle"
+								>
+									{card.handle}
+								</Dialog.Description>
 							)}
 							{responsibilities.length > 0 && (
-								<div className="team-member-viewer-duties">
+								<div
+									className="team-member-viewer-duties"
+								>
 									<p className="body is-caption team-member-viewer-label">Wat {firstName} doet</p>
 									<ul className="team-member-viewer-list">
 										{responsibilities.map((responsibility) => (
@@ -157,8 +265,8 @@ const TeamMemberViewer = ({
 									</ul>
 								</div>
 							)}
-						</Column>
-					</Columns>
+						</div>
+					</div>
 
 					{hasMoreThanOne && (
 						<div className="team-member-viewer-steps">
@@ -168,7 +276,8 @@ const TeamMemberViewer = ({
 								iconPosition="start"
 								value={isPhone ? undefined : previousName}
 								ariaLabel={`Vorige: ${previousName}`}
-								onClick={() => onValueChange(previousIndex)}
+								onClick={() => handleStep('previous')}
+								className="team-member-viewer-button"
 							/>
 							<span
 								className="team-member-viewer-dots"
@@ -186,7 +295,8 @@ const TeamMemberViewer = ({
 								icon="arrow-right"
 								value={isPhone ? undefined : nextName}
 								ariaLabel={`Volgende: ${nextName}`}
-								onClick={() => onValueChange(nextIndex)}
+								onClick={() => handleStep('next')}
+								className="team-member-viewer-button"
 							/>
 						</div>
 					)}

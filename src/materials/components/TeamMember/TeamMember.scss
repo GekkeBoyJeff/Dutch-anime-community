@@ -21,6 +21,9 @@ $team-member-light-ranks: member, stand-staff, event-manager, trial-yakuza;
 	}
 
 	.team-member-open {
+		background-color: $selected;
+		color: $on-selected;
+
 		.icon {
 			translate: spacing(xs) 0;
 		}
@@ -67,6 +70,12 @@ $team-member-light-ranks: member, stand-staff, event-manager, trial-yakuza;
 	@media (hover: hover) {
 		&:hover {
 			@include team-member-lifted;
+		}
+	}
+
+	&:not(:has(.team-member-duties)) {
+		.team-member-names {
+			margin-block-end: spacing(xl);
 		}
 	}
 
@@ -182,7 +191,7 @@ $team-member-light-ranks: member, stand-staff, event-manager, trial-yakuza;
 	}
 
 	.team-member-duties {
-		margin: spacing(l) spacing(m) 0;
+		margin: spacing(l) spacing(m) spacing(xl);
 		padding-block-start: spacing(m);
 		border-block-start: $line solid $border;
 
@@ -219,13 +228,14 @@ $team-member-light-ranks: member, stand-staff, event-manager, trial-yakuza;
 	}
 
 	.team-member-open {
-		display: flex;
-		justify-content: space-between;
 		margin-block-start: auto;
-		padding: spacing(xl) spacing(m) spacing(m);
+		background-color: $control;
+		box-shadow: $control-shadow;
 		color: $color;
-		@include type(small);
-		font-weight: $weight-medium;
+
+		@include interactive {
+			transform: none;
+		}
 
 		&::after {
 			content: '';
