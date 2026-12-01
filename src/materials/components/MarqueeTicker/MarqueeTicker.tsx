@@ -1,6 +1,7 @@
 // MarqueeTicker is a strip of short texts or logos that scrolls sideways without end, for announcements, highlights or
-// the organisations behind them. The motion is pure CSS; it stops under the pointer, where the item under it grows and
-// the rest fade, and it stands still for visitors who ask for reduced motion.
+// the organisations behind them. The motion is pure CSS. It stops under the pointer, where the item under it grows and
+// the rest fade; it stops when the consumer's pause button says so; and it stands still for visitors who ask for reduced
+// motion.
 
 import type { CSSProperties } from 'react';
 
@@ -14,7 +15,7 @@ import type { MediaProps } from '@/materials/basics/Media/Media';
 // One item in the strip.
 export type MarqueeItem = {
 	// The text, or for a logo the name of whose logo it is. The text shows while there is no logo.
-	label: string;
+	value: string;
 	// An optional icon before the text.
 	icon?: IconName;
 	// A logo shown instead of the text, as heavy as the logos beside it. Defaults to none: the text.
@@ -31,13 +32,16 @@ export type MarqueeTickerProps = {
 	// The look of the strip: a band of colour ('primary', 'dark', 'light'), or 'plain' on the section's own colour, with
 	// large text and logos that fade out at both ends. Defaults to 'primary'.
 	variant?: 'primary' | 'dark' | 'light' | 'plain';
-	// The name a screen reader reads for the whole strip. Defaults to 'Scrolling announcements'.
-	ariaLabel?: string;
+	// Whether the strip stands still. Something that moves by itself for longer than five seconds needs a way to stop it,
+	// also without a mouse (WCAG 2.2.2), so the consumer shows a pause button and passes its state here. Defaults to
+	// false.
+	isPaused?: boolean;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
 
 type MarqueeTickerItemProps = {
+	// The item to show.
 	item: MarqueeItem;
 	// Whether a screen reader skips it: every copy after the first.
 	isHidden: boolean;
@@ -61,7 +65,7 @@ const MarqueeTickerItem = ({
 				<Logo
 					media={{
 						src: item.media.src,
-						alt: item.media.alt || item.label,
+						alt: item.media.alt || item.value,
 					}}
 					className="marquee-ticker-logo"
 				/>
@@ -71,7 +75,7 @@ const MarqueeTickerItem = ({
 					<Content
 						element="span"
 						className="marquee-ticker-label"
-						value={item.label}
+						value={item.value}
 					/>
 				</>
 			)}
@@ -84,7 +88,7 @@ const MarqueeTicker = ({
 	speed = 30,
 	direction = 'left',
 	variant = 'primary',
-	ariaLabel = 'Scrolling announcements',
+	isPaused = false,
 	className,
 }: MarqueeTickerProps) => {
 	if (items.length === 0) {
@@ -105,9 +109,8 @@ const MarqueeTicker = ({
 	// repeats and the second copy are hidden from it.
 	return (
 		<div
-			className={classNames('marquee-ticker', `is-${variant}`, className)}
+			className={classNames('marquee-ticker', `is-${variant}`, isPaused && 'is-paused', className)}
 			style={style}
-			aria-label={ariaLabel}
 		>
 			<div className="marquee-ticker-viewport">
 				<div className="marquee-ticker-track">

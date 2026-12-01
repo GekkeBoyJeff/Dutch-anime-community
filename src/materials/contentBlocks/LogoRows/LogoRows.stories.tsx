@@ -52,6 +52,6 @@ export const WithLogos: Story = {
 export const OnHome: Story = {
 	args: {
 		...WithLogos.args,
-		layout: 'strip',
+		rows: 1,
 	},
 };

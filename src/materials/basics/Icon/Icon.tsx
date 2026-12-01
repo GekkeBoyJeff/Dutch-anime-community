@@ -54,6 +54,7 @@ import {
 	MessageSquare,
 	Minus,
 	Monitor,
+	Pause,
 	Pencil,
 	Play,
 	Plus,
@@ -219,6 +220,8 @@ const ICONS = {
 	minus: Minus,
 	// A computer, a tablet and a phone: the screen a preview is shown on.
 	monitor: Monitor,
+	// Stops something that moves by itself; play sets it going again.
+	pause: Pause,
 	play: Play,
 	plus: Plus,
 	// Turns the member card around.

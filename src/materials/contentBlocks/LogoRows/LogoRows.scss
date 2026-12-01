@@ -13,4 +13,13 @@
 			gap: spacing(l);
 		}
 	}
+
+	.logo-rows-pause {
+		display: flex;
+		margin: spacing(l) 0 0 auto;
+
+		@media (prefers-reduced-motion: reduce) {
+			display: none;
+		}
+	}
 }

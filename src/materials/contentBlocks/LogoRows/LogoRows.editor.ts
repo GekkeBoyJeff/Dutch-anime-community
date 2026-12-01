@@ -76,20 +76,12 @@ export const logoRowsEditor: BlockEditor = {
 			title: 'Hoe',
 			fields: [
 				{
-					kind: 'choice',
-					path: 'layout',
-					label: 'Hoe',
-					options: [
-						{
-							value: 'grid',
-							label: 'Twee rijen',
-						},
-						{
-							value: 'strip',
-							label: 'Eén rij',
-						},
-					],
-					defaultValue: 'grid',
+					kind: 'number',
+					path: 'rows',
+					label: 'Rijen',
+					min: 1,
+					max: 2,
+					hint: 'Leeg is twee. Met minder dan zes logo’s staat alles op één rij.',
 				},
 			],
 		},

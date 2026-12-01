@@ -9,7 +9,7 @@ const meta: Meta<typeof MarqueeTicker> = {
 		docs: {
 			description: {
 				component:
-					'A strip of short texts or logos that scrolls sideways without end. Pure CSS; under the pointer it stops and the item under it grows while the rest fade, and it stands still under reduced motion.',
+					'A strip of short texts or logos that scrolls sideways without end. Pure CSS; under the pointer it stops and the item under it grows while the rest fade, the consumer\'s pause button stops it with isPaused, and it stands still under reduced motion.',
 			},
 		},
 	},
@@ -35,10 +35,10 @@ export const Default: Story = {
 		direction: 'left',
 		variant: 'primary',
 		items: [
-			{ label: 'New episodes every Friday' },
-			{ label: 'Community watch parties' },
-			{ label: 'Subtitles in Dutch and English' },
-			{ label: 'Join 12,000+ members' },
+			{ value: 'New episodes every Friday' },
+			{ value: 'Community watch parties' },
+			{ value: 'Subtitles in Dutch and English' },
+			{ value: 'Join 12,000+ members' },
 		],
 	},
 };
@@ -56,9 +56,9 @@ export const WithIcons: Story = {
 	args: {
 		...Default.args,
 		items: [
-			{ label: 'Trending now', icon: 'star' },
-			{ label: 'Live events', icon: 'calendar' },
-			{ label: 'Top rated', icon: 'heart' },
+			{ value: 'Trending now', icon: 'star' },
+			{ value: 'Live events', icon: 'calendar' },
+			{ value: 'Top rated', icon: 'heart' },
 		],
 	},
 };
@@ -70,18 +70,18 @@ export const Logos: Story = {
 		variant: 'plain',
 		items: [
 			{
-				label: 'AnimeCon',
+				value: 'AnimeCon',
 				media: { src: '/media/demo-logo-animecon.svg' },
 			},
 			{
-				label: 'Heroes Made in Asia',
+				value: 'Heroes Made in Asia',
 				media: { src: '/media/demo-logo-heroes-made-in-asia.svg' },
 			},
 			{
-				label: 'Castlefest',
+				value: 'Castlefest',
 				media: { src: '/media/demo-logo-castlefest.svg' },
 			},
-			{ label: 'Elfia' },
+			{ value: 'Elfia' },
 		],
 	},
 };

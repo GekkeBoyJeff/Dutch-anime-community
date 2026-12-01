@@ -1,7 +1,13 @@
-// LogoRows is the "Logo’s" block: a section head, and under it the logos of a list of organisations, such as the cons DAC
-// goes to, sliding past from edge to edge in two rows that move the opposite way, or in one row on Home. Each logo is as
-// heavy as the next, and one without a logo shows its name.
+'use client';
 
+// LogoRows is the "Logo’s" block: a section head, and under it the logos of a list of organisations, such as the cons DAC
+// goes to, sliding past from edge to edge in two rows that move the opposite way, or in one row. Each logo is as heavy as
+// the next, and one without a logo shows its name. A button under the rows stops them and sets them going again.
+
+// 'use client' makes this block also run in the browser: whether the rows stand still is state there.
+import { useState } from 'react';
+
+import Button from '@/materials/basics/Button/Button';
 import Container from '@/materials/basics/Container/Container';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
@@ -27,13 +33,15 @@ export type LogoRowsProps = {
 	level?: 1 | 2;
 	// The organisations, in their order. Defaults to none.
 	items?: LogoRowsItem[];
-	// grid: two rows (Over DAC); strip: one row, so the page stays short (Home). Defaults to grid.
-	layout?: 'grid' | 'strip';
+	// How many rows the logos slide in: 2, or 1 so the page stays short (Home). With fewer than six logos they always
+	// stand in one row (see MIN_ITEMS_FOR_TWO_ROWS). Defaults to 2.
+	rows?: 1 | 2;
 	// The section's colour, one of the five colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 };
 
-// Below this many logos two rows would each hold the same few logos over and over, so they stay in one row.
+// Below this many logos two rows would each hold the same two or three logos over and over, so they stay in one row.
+// The editor says so under "Rijen".
 const MIN_ITEMS_FOR_TWO_ROWS = 6;
 
 // Seconds for one logo to pass; each row's speed follows from how many logos it holds.
@@ -41,8 +49,8 @@ const SECONDS_PER_ITEM = 8;
 
 // The logos per row: one row, or two that share them out in turn (the first, third, fifth logo in the top row), so
 // both rows are mixed and equally long.
-const splitIntoRows = (items: MarqueeItem[], layout: LogoRowsProps['layout']): MarqueeItem[][] => {
-	if (layout === 'strip' || items.length < MIN_ITEMS_FOR_TWO_ROWS) {
+const splitIntoRows = (items: MarqueeItem[], rows: 1 | 2): MarqueeItem[][] => {
+	if (rows === 1 || items.length < MIN_ITEMS_FOR_TWO_ROWS) {
 		return [items];
 	}
 
@@ -56,14 +64,20 @@ const LogoRows = ({
 	heading,
 	level = 2,
 	items = [],
-	layout = 'grid',
+	rows = 2,
 	colorset = 'white',
 }: LogoRowsProps) => {
+	const [isPaused, setIsPaused] = useState(false);
+
 	const logos: MarqueeItem[] = items.map((item) => ({
-		label: item.name,
+		value: item.name,
 		media: item.media,
 	}));
-	const rows = splitIntoRows(logos, layout);
+	const logosPerRow = splitIntoRows(logos, rows);
+
+	const handleTogglePause = () => {
+		setIsPaused(!isPaused);
+	};
 
 	return (
 		<Section
@@ -80,21 +94,34 @@ const LogoRows = ({
 				</Container>
 			)}
 
-			{/* The rows run from edge to edge of the section, wider than the page's columns, so they stand outside the
-			    Container and its Columns. */}
 			{logos.length > 0 && (
-				<div className="logo-rows-logos">
-					{rows.map((row, index) => (
-						<MarqueeTicker
-							key={index}
-							items={row}
-							variant="plain"
-							speed={row.length * SECONDS_PER_ITEM}
-							direction={index % 2 === 0 ? 'left' : 'right'}
-							ariaLabel="Logo’s"
+				<>
+					{/* The rows run from edge to edge of the section, wider than the page's columns, so they stand outside
+					    the Container and its Columns. */}
+					<div className="logo-rows-logos">
+						{logosPerRow.map((rowLogos, index) => (
+							<MarqueeTicker
+								// The rows never change order, so their place is their key.
+								key={index}
+								items={rowLogos}
+								variant="plain"
+								speed={rowLogos.length * SECONDS_PER_ITEM}
+								direction={index % 2 === 0 ? 'left' : 'right'}
+								isPaused={isPaused}
+							/>
+						))}
+					</div>
+					<Container>
+						<Button
+							variant="secondary"
+							size="small"
+							icon={isPaused ? 'play' : 'pause'}
+							ariaLabel={isPaused ? 'Logo’s weer laten bewegen' : 'Logo’s stilzetten'}
+							onClick={handleTogglePause}
+							className="logo-rows-pause"
 						/>
-					))}
-				</div>
+					</Container>
+				</>
 			)}
 		</Section>
 	);

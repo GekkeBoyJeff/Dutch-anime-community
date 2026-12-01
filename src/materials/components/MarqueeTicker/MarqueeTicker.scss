@@ -62,6 +62,14 @@
 		}
 	}
 
+	&.is-paused {
+		.marquee-ticker-viewport {
+			.marquee-ticker-track {
+				animation-play-state: paused;
+			}
+		}
+	}
+
 	&.is-plain {
 		--marquee-gap: #{spacing(3xl)};
 
