@@ -59,6 +59,8 @@ import { postGridEditor } from './PostGrid/PostGrid.editor';
 import { loadAllPosts } from './PostOverview/loadAllPosts';
 import PostOverview from './PostOverview/PostOverview';
 import { postOverviewEditor } from './PostOverview/PostOverview.editor';
+import QuoteSwiper from './QuoteSwiper/QuoteSwiper';
+import { quoteSwiperEditor } from './QuoteSwiper/QuoteSwiper.editor';
 import QuoteWall from './QuoteWall/QuoteWall';
 import { quoteWallEditor } from './QuoteWall/QuoteWall.editor';
 import SlidingRows from './SlidingRows/SlidingRows';
@@ -187,9 +189,9 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		editor: postOverviewEditor,
 		load: loadAllPosts,
 	},
-	QuoteWall: {
-		component: QuoteWall,
-		editor: quoteWallEditor,
+	QuoteSwiper: {
+		component: QuoteSwiper,
+		editor: quoteSwiperEditor,
 	},
 	SlidingRows: {
 		component: SlidingRows,
