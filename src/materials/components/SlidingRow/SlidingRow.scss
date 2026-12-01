@@ -1,6 +1,6 @@
-.marquee-ticker {
-	--marquee-item-duration: 8s;
-	--marquee-gap: #{spacing(3xl)};
+.sliding-row {
+	--sliding-row-item-duration: 8s;
+	--sliding-row-gap: #{spacing(3xl)};
 
 	overflow: hidden;
 	inline-size: 100%;
@@ -9,30 +9,30 @@
 	mask-image: linear-gradient(90deg, transparent, $color 10%, $color 90%, transparent);
 
 	@include bp(tablet) {
-		--marquee-gap: #{spacing(4xl)};
+		--sliding-row-gap: #{spacing(4xl)};
 	}
 
 	@include bp(desktop) {
-		--marquee-gap: #{spacing(5xl)};
+		--sliding-row-gap: #{spacing(5xl)};
 	}
 
-	.marquee-ticker-viewport {
+	.sliding-row-viewport {
 		display: flex;
 
-		.marquee-ticker-track {
+		.sliding-row-track {
 			display: flex;
 			flex-shrink: 0;
 			align-items: center;
 			justify-content: space-around;
 			min-inline-size: 100%;
-			gap: var(--marquee-gap);
-			padding-inline-end: var(--marquee-gap);
+			gap: var(--sliding-row-gap);
+			padding-inline-end: var(--sliding-row-gap);
 
 			@media (prefers-reduced-motion: no-preference) {
-				animation: marquee-scroll calc(var(--marquee-items) * var(--marquee-item-duration)) linear infinite;
+				animation: sliding-row-scroll calc(var(--sliding-row-items) * var(--sliding-row-item-duration)) linear infinite;
 			}
 
-			.marquee-ticker-item {
+			.sliding-row-item {
 				display: inline-flex;
 				flex: none;
 				align-items: center;
@@ -43,7 +43,7 @@
 					opacity $speed $ease,
 					scale $speed $ease;
 
-				.marquee-ticker-logo {
+				.sliding-row-logo {
 					--logo-size: 4.5rem;
 
 					@include bp(tablet) {
@@ -59,16 +59,16 @@
 	}
 
 	&.is-right {
-		.marquee-ticker-viewport {
-			.marquee-ticker-track {
+		.sliding-row-viewport {
+			.sliding-row-track {
 				animation-direction: reverse;
 			}
 		}
 	}
 
 	&.is-paused {
-		.marquee-ticker-viewport {
-			.marquee-ticker-track {
+		.sliding-row-viewport {
+			.sliding-row-track {
 				animation-play-state: paused;
 			}
 		}
@@ -76,11 +76,11 @@
 
 	@media (hover: hover) {
 		&:hover {
-			.marquee-ticker-viewport {
-				.marquee-ticker-track {
+			.sliding-row-viewport {
+				.sliding-row-track {
 					animation-play-state: paused;
 
-					.marquee-ticker-item {
+					.sliding-row-item {
 						opacity: 0.35;
 
 						&:hover {
@@ -94,7 +94,7 @@
 	}
 }
 
-@keyframes marquee-scroll {
+@keyframes sliding-row-scroll {
 	from {
 		transform: translateX(0);
 	}

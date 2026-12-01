@@ -12,10 +12,10 @@ import Container from '@/materials/basics/Container/Container';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import MarqueeTicker from '@/materials/components/MarqueeTicker/MarqueeTicker';
-import type { MarqueeItem } from '@/materials/components/MarqueeTicker/MarqueeTicker';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import SlidingRow from '@/materials/components/SlidingRow/SlidingRow';
+import type { SlidingItem } from '@/materials/components/SlidingRow/SlidingRow';
 
 // One organisation with its logo.
 export type LogoRowsItem = {
@@ -46,7 +46,7 @@ const MIN_ITEMS_FOR_TWO_ROWS = 6;
 
 // The logos per row: one row, or two that share them out in turn (the first, third, fifth logo in the top row), so
 // both rows are mixed and equally long.
-const splitIntoRows = (items: MarqueeItem[], rows: 1 | 2): MarqueeItem[][] => {
+const splitIntoRows = (items: SlidingItem[], rows: 1 | 2): SlidingItem[][] => {
 	if (rows === 1 || items.length < MIN_ITEMS_FOR_TWO_ROWS) {
 		return [items];
 	}
@@ -66,7 +66,7 @@ const LogoRows = ({
 }: LogoRowsProps) => {
 	const [isPaused, setIsPaused] = useState(false);
 
-	const logos: MarqueeItem[] = items.map((item) => ({
+	const logos: SlidingItem[] = items.map((item) => ({
 		value: item.name,
 		media: item.media,
 	}));
@@ -97,7 +97,7 @@ const LogoRows = ({
 					    the Container and its Columns. */}
 					<div className="logo-rows-logos">
 						{logosPerRow.map((rowLogos, index) => (
-							<MarqueeTicker
+							<SlidingRow
 								// The rows never change order, so their place is their key.
 								key={index}
 								items={rowLogos}

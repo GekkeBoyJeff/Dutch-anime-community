@@ -1,10 +1,13 @@
+// Storybook stories for SlidingRow: Default is a row of logos, where an item without a logo shows its name; TextOnly is
+// a row of texts without any picture.
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import MarqueeTicker from './MarqueeTicker';
+import SlidingRow from './SlidingRow';
 
-const meta: Meta<typeof MarqueeTicker> = {
-	title: 'Components/MarqueeTicker',
-	component: MarqueeTicker,
+const meta: Meta<typeof SlidingRow> = {
+	title: 'Components/SlidingRow',
+	component: SlidingRow,
 	parameters: {
 		docs: {
 			description: {
@@ -17,7 +20,7 @@ const meta: Meta<typeof MarqueeTicker> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MarqueeTicker>;
+type Story = StoryObj<typeof SlidingRow>;
 
 export const Default: Story = {
 	args: {
@@ -36,6 +39,18 @@ export const Default: Story = {
 				media: { src: '/media/demo-logo-castlefest.svg' },
 			},
 			{ value: 'Elfia' },
+		],
+	},
+};
+
+export const TextOnly: Story = {
+	args: {
+		direction: 'left',
+		items: [
+			{ value: 'Dutch Comic Con' },
+			{ value: 'Abunai!' },
+			{ value: 'Elfia' },
+			{ value: 'Fantasy Fest' },
 		],
 	},
 };
