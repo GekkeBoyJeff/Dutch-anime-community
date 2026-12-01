@@ -1,6 +1,6 @@
 // CardStage is a member card at its own size on a surface in the colour of the card's rank, with a soft light behind
 // the card and a fine dot pattern around it. A card is never shown scaled down in a white panel: wherever a card is
-// shown ("Jij", "Start", the team on "Over DAC") it stands on a CardStage.
+// shown ("Jij", "Start", the login page) it stands on a CardStage.
 
 import { classNames } from '@/lib/classNames';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';

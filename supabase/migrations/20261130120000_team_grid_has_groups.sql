@@ -1,7 +1,7 @@
--- The TeamGrid block ("Teamkaarten") shows the team as a wall of faces. Its choice between large cards per group (Het
--- team) and small cards in a row (Over DAC) becomes whether the groups stand beside the faces: `cardSize` 'large'
--- becomes `hasGroups` true, and 'small' becomes false. This rewrites every version of every page, history included;
--- every other value stays as it is.
+-- The TeamGrid block ("Teamkaarten") shows everyone as the same card. Its choice between large cards per group (Het
+-- team) and small cards in a row (Over DAC) becomes whether a row of pills for the groups stands above the cards:
+-- `cardSize` 'large' becomes `hasGroups` true, and 'small' becomes false. This rewrites every version of every page,
+-- history included; every other value stays as it is.
 
 
 -- ---------------------------------------------------------------------------------------------------

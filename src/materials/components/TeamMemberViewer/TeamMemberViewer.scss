@@ -2,12 +2,8 @@
 
 $team-member-viewer-card-m: map.get(map.get($member-card-sizes, m), width);
 $team-member-viewer-card-l: map.get(map.get($member-card-sizes, l), width);
-$team-member-viewer-metal-ranks: yakuza, head-yakuza, oyabun;
-$team-member-viewer-light-ranks: member, stand-staff, event-manager, trial-yakuza;
-$team-member-viewer-stagger: 0.05s;
-$team-member-viewer-turn-away: 0.22s;
-$team-member-viewer-surface-change: 0.7s;
-$team-member-viewer-short: "(max-height: 30rem)";
+$team-member-viewer-stagger: $speed-fast * 0.25;
+$team-member-viewer-surface-change: $speed * 1.5;
 
 @property --team-member-viewer-top {
 	syntax: '<color>';
@@ -72,7 +68,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 		}
 	}
 
-	@each $rank in $team-member-viewer-metal-ranks {
+	@each $rank in $metal-ranks {
 		&.is-#{$rank} {
 			--team-member-viewer-dot: var(--rank-#{$rank}-ring);
 		}
@@ -102,7 +98,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 			padding: spacing(xl) spacing(xl) 0;
 		}
 
-		@media #{$team-member-viewer-short} {
+		@media (max-height: $short-screen-height) {
 			padding-block-start: spacing(s);
 		}
 
@@ -142,7 +138,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 			gap: spacing(5xl);
 		}
 
-		@media #{$team-member-viewer-short} {
+		@media (max-height: $short-screen-height) {
 			padding-block: spacing(s);
 		}
 
@@ -187,7 +183,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 				scale: var(--team-member-viewer-fit, 1);
 
 				&.is-leaving {
-					animation: team-member-viewer-turn-away $team-member-viewer-turn-away cubic-bezier(0.55, 0, 1, 0.45) both;
+					animation: team-member-viewer-turn-away $speed-fast $ease-in both;
 				}
 
 				.team-member-viewer-member-card {
@@ -243,7 +239,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 					margin-block-start: spacing(l);
 				}
 
-				@media #{$team-member-viewer-short} {
+				@media (max-height: $short-screen-height) {
 					margin-block-start: spacing(xs);
 					@include type(title-2);
 				}
@@ -271,7 +267,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 					padding-block-start: spacing(xl);
 				}
 
-				@media #{$team-member-viewer-short} {
+				@media (max-height: $short-screen-height) {
 					margin-block-start: spacing(m);
 					padding-block-start: spacing(m);
 				}
@@ -290,7 +286,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 						position: relative;
 						padding-inline-start: spacing(l);
 
-						@media #{$team-member-viewer-short} {
+						@media (max-height: $short-screen-height) {
 							@include type(small);
 						}
 
@@ -337,7 +333,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 			padding: 0 spacing(xl) spacing(xl);
 		}
 
-		@media #{$team-member-viewer-short} {
+		@media (max-height: $short-screen-height) {
 			padding-block-end: spacing(s);
 		}
 
@@ -440,7 +436,7 @@ $team-member-viewer-short: "(max-height: 30rem)";
 		.team-member-viewer-steps {
 			.team-member-viewer-faces {
 				.team-member-viewer-face {
-					@each $rank in $team-member-viewer-light-ranks {
+					@each $rank in $light-ranks {
 						&.is-#{$rank} {
 							--team-member-viewer-ring: var(--rank-#{$rank}-ring-on-dark);
 						}

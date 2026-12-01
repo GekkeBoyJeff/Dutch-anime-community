@@ -1,5 +1,5 @@
-// Storybook stories for the TeamGrid block, with example people in place of what loadTeam reads from Supabase: Default
-// has the pills for the groups above the cards ("Het team"), CardsOnly the cards alone ("Over DAC").
+// The Storybook story for the TeamGrid block as a new block starts, with example people in place of what loadTeam
+// reads from Supabase.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -176,29 +176,4 @@ type Story = StoryObj<typeof TeamGrid>;
 
 export const Default: Story = {
 	args: teamGridEditor.startProps,
-};
-
-export const CardsOnly: Story = {
-	args: {
-		...teamGridEditor.startProps,
-		heading: {
-			label: 'Het team',
-			title: 'Wie wat doet.',
-			intro: 'Allemaal vrijwilligers, met hun kaart in de kleur van hun rol. Twee kanten: moderatie op Discord, en events in het echt.',
-			link: {
-				value: 'Het hele team',
-				url: '/team',
-			},
-		},
-		hasGroups: false,
-		note: {
-			title: 'Rollen worden gevraagd, niet verdiend',
-			text: 'Iedereen begint als lid. Soms zoeken we vrijwilligers voor de stand, events of de site; de leiding vraagt mensen als er plek is.',
-			action: {
-				value: 'Wat er nu open staat',
-				url: '/help-mee',
-				icon: 'arrow-right',
-			},
-		},
-	},
 };

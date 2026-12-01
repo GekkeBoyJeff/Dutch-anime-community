@@ -4,6 +4,7 @@
 // works on every colorset.
 
 import { classNames } from '@/lib/classNames';
+import { hasOwnName } from '@/lib/hasOwnName';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
@@ -32,14 +33,6 @@ export type TeamMemberProps = TeamMemberPerson & {
 
 // The width of the photo file inside the ring, which is as wide as the photo on a member card of size M.
 const PHOTO_SIZE = 72;
-
-// Whether the person gave a name of their own. Without one the name is their Discord username, so the username under
-// it would only repeat it. TeamMemberViewer asks the same.
-export const hasOwnName = (card: MemberCardProps): boolean => {
-	const username = card.handle.replace(/^@/, '');
-
-	return card.name.toLocaleLowerCase() !== username.toLocaleLowerCase();
-};
 
 const TeamMember = ({
 	card,

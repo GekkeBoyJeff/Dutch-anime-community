@@ -1,11 +1,10 @@
 'use client';
 
 // TeamMemberViewer is one person of the team on the full screen, opened from "Bekijk ledenkaart" on their card: their
-// member card large on a surface in the colour of their rank, with the gold lines of the card around it, who they are
-// and what they do beside it, and at the foot the faces of the whole team to go to anyone, with an arrow on each side.
-// The card tilts towards the pointer in 3D, going to another person turns it over its edge to the next card, and the
-// surface flows into the colour of the next rank. Its back, with the QR code, stays the member's own, so it cannot be
-// turned round here. The view fits the screen and never scrolls.
+// member card large on a surface in the colour of their rank, who they are and what they do beside it, and at the foot
+// the faces of the whole team to go to anyone. Going to another person turns the card over its edge to the next one,
+// and the surface flows into the colour of the next rank. The card only tilts towards the pointer: its back, with the
+// QR code, is the member's own, so it cannot be turned round here.
 
 // 'use client' makes this component also run in the browser: it opens as a dialog, listens to the arrow keys and
 // measures the room for the card.
@@ -14,6 +13,7 @@ import { useState } from 'react';
 import type { AnimationEvent, KeyboardEvent } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import { hasOwnName } from '@/lib/hasOwnName';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -21,7 +21,6 @@ import Media from '@/materials/basics/Media/Media';
 import { STAGE_COLORSETS } from '@/materials/components/CardStage/CardStage';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { ResponsiveMemberCardSize } from '@/materials/components/MemberCard/MemberCard';
-import { hasOwnName } from '@/materials/components/TeamMember/TeamMember';
 import type { TeamMemberPerson } from '@/materials/components/TeamMember/TeamMember';
 
 export type TeamMemberViewerProps = {

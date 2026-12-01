@@ -1,9 +1,9 @@
 'use client';
 
-// TeamGrid is the "Teamkaarten" block: everyone who runs DAC, each as a card with their face, name, Discord username,
-// role and what they do (TeamMember). With the groups ("Het team") a row of pills above the cards picks one group.
-// "Bekijk ledenkaart" on a card opens that person's member card large (TeamMemberViewer), from where a visitor goes
-// through the rest of the team. Under the cards a note that roles are asked for, never earned.
+// TeamGrid is the "Teamkaarten" block: everyone who runs DAC as a card (TeamMember), with the groups on a row of pills
+// above the cards to pick one group, and under them a note that roles are asked for, never earned. "Bekijk ledenkaart"
+// on a card opens that person's member card large (TeamMemberViewer), from where a visitor goes through the rest of
+// the team.
 
 // 'use client' makes this block also run in the browser: the picked group and the open member card are state there.
 
@@ -115,8 +115,8 @@ const TeamGrid = ({
 
 	const people = sortByGroup(items);
 	const groupsInTeam = GROUPS.filter((group) => people.some((person) => person.group === group));
-	const shownPeople = pickedGroup ? people.filter((person) => person.group === pickedGroup) : people;
-	const members = shownPeople.map(toTeamMember);
+	const visiblePeople = pickedGroup ? people.filter((person) => person.group === pickedGroup) : people;
+	const members = visiblePeople.map(toTeamMember);
 
 	// Picking a group starts the large view at its first person, so it never points past the shown cards.
 	const handlePickGroup = (group?: TeamGroup) => () => {

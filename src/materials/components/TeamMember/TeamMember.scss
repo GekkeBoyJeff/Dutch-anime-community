@@ -1,8 +1,6 @@
 @use "sass:map";
 
 $team-member-face: map.get(map.get($member-card-sizes, m), avatar);
-$team-member-metal-ranks: yakuza, head-yakuza, oyabun;
-$team-member-light-ranks: member, stand-staff, event-manager, trial-yakuza;
 
 @mixin team-member-lifted {
 	translate: 0 $lift-card;
@@ -52,14 +50,14 @@ $team-member-light-ranks: member, stand-staff, event-manager, trial-yakuza;
 		}
 	}
 
-	@each $rank in $team-member-metal-ranks {
+	@each $rank in $metal-ranks {
 		&.is-#{$rank} {
 			--team-member-dot: var(--rank-#{$rank}-ring);
 		}
 	}
 
 	@include on-colorset(dark) {
-		@each $rank in $team-member-light-ranks {
+		@each $rank in $light-ranks {
 			&.is-#{$rank} {
 				--team-member-ring: var(--rank-#{$rank}-ring-on-dark);
 				--team-member-dot: var(--rank-#{$rank}-accent-on-dark);
