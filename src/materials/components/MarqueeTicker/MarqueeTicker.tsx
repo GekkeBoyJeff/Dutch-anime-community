@@ -1,14 +1,11 @@
-// MarqueeTicker is a strip of short texts or logos that scrolls sideways without end, for announcements, highlights or
-// the organisations behind them. The motion is pure CSS. It stops under the pointer, where the item under it grows and
-// the rest fade; it stops when the consumer's pause button says so; and it stands still for visitors who ask for reduced
-// motion.
+// MarqueeTicker is a row of logos or short texts that slides sideways without end, fading out at both ends. The motion
+// is pure CSS. It stops under the pointer, where the item under it grows and the rest fade; it stops when the consumer's
+// pause button says so; and it stands still for visitors who ask for reduced motion.
 
 import type { CSSProperties } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Content from '@/materials/basics/Content/Content';
-import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Logo from '@/materials/basics/Logo/Logo';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 
@@ -16,8 +13,6 @@ import type { MediaProps } from '@/materials/basics/Media/Media';
 export type MarqueeItem = {
 	// The text, or for a logo the name of whose logo it is. The text shows while there is no logo.
 	value: string;
-	// An optional icon before the text.
-	icon?: IconName;
 	// A logo shown instead of the text, as heavy as the logos beside it. Defaults to none: the text.
 	media?: MediaProps;
 };
@@ -27,9 +22,6 @@ export type MarqueeTickerProps = {
 	items: MarqueeItem[];
 	// Which way the items move. Defaults to 'left'.
 	direction?: 'left' | 'right';
-	// The look of the strip: a band of colour ('primary', 'dark', 'light'), or 'plain' on the section's own colour, with
-	// large text and logos that fade out at both ends. Defaults to 'primary'.
-	variant?: 'primary' | 'dark' | 'light' | 'plain';
 	// Whether the strip stands still. Something that moves by itself for longer than five seconds needs a way to stop it,
 	// also without a mouse (WCAG 2.2.2), so the consumer shows a pause button and passes its state here. Defaults to
 	// false.
@@ -49,7 +41,7 @@ type MarqueeTickerItemProps = {
 // gaps between them.
 const MIN_ITEMS_PER_TRACK = 6;
 
-// One item: its logo, or its text with an optional icon.
+// One item: its logo, or its text.
 const MarqueeTickerItem = ({
 	item,
 	isHidden,
@@ -68,14 +60,11 @@ const MarqueeTickerItem = ({
 					className="marquee-ticker-logo"
 				/>
 			) : (
-				<>
-					{item.icon && <Icon name={item.icon} className="marquee-ticker-icon" />}
-					<Content
-						element="span"
-						className="marquee-ticker-label"
-						value={item.value}
-					/>
-				</>
+				<Content
+					element="span"
+					className="marquee-ticker-label"
+					value={item.value}
+				/>
 			)}
 		</div>
 	);
@@ -84,7 +73,6 @@ const MarqueeTickerItem = ({
 const MarqueeTicker = ({
 	items,
 	direction = 'left',
-	variant = 'primary',
 	isPaused = false,
 	className,
 }: MarqueeTickerProps) => {
@@ -108,7 +96,6 @@ const MarqueeTicker = ({
 		<div
 			className={classNames(
 				'marquee-ticker',
-				`is-${variant}`,
 				direction === 'right' && 'is-right',
 				isPaused && 'is-paused',
 				className,

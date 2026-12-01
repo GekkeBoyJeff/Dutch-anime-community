@@ -1,11 +1,20 @@
 .marquee-ticker {
 	--marquee-item-duration: 8s;
-	--marquee-gap: #{spacing(2xl)};
+	--marquee-gap: #{spacing(3xl)};
 
 	overflow: hidden;
 	inline-size: 100%;
 	padding-block: spacing(m);
 	user-select: none;
+	mask-image: linear-gradient(90deg, transparent, $color 10%, $color 90%, transparent);
+
+	@include bp(tablet) {
+		--marquee-gap: #{spacing(4xl)};
+	}
+
+	@include bp(desktop) {
+		--marquee-gap: #{spacing(5xl)};
+	}
 
 	.marquee-ticker-viewport {
 		display: flex;
@@ -27,36 +36,25 @@
 				display: inline-flex;
 				flex: none;
 				align-items: center;
-				gap: spacing(xs);
 				white-space: nowrap;
-				font-weight: $weight-medium;
+				@include type(title-3);
+				color: $color;
 				transition:
 					opacity $speed $ease,
 					scale $speed $ease;
 
-				.marquee-ticker-icon {
-					font-size: 1.1em;
+				.marquee-ticker-logo {
+					--logo-size: 4.5rem;
+
+					@include bp(tablet) {
+						--logo-size: 6.5rem;
+					}
+
+					@include bp(desktop) {
+						--logo-size: 8rem;
+					}
 				}
 			}
-		}
-	}
-
-	&.is-primary {
-		background-color: $action;
-		color: var(--color-on-light);
-	}
-
-	&.is-dark {
-		background-color: $color;
-		color: var(--background-white);
-	}
-
-	&.is-light {
-		background-color: $tag;
-		color: $color;
-
-		@include on-colorset(dark) {
-			background-color: $tag;
 		}
 	}
 
@@ -72,41 +70,6 @@
 		.marquee-ticker-viewport {
 			.marquee-ticker-track {
 				animation-play-state: paused;
-			}
-		}
-	}
-
-	&.is-plain {
-		--marquee-gap: #{spacing(3xl)};
-
-		mask-image: linear-gradient(90deg, transparent, $color 10%, $color 90%, transparent);
-
-		@include bp(tablet) {
-			--marquee-gap: calc(#{spacing(4xl)} + #{spacing(s)});
-		}
-
-		@include bp(desktop) {
-			--marquee-gap: calc(#{spacing(5xl)} + #{spacing(s)});
-		}
-
-		.marquee-ticker-viewport {
-			.marquee-ticker-track {
-				.marquee-ticker-item {
-					@include type(title-3);
-					color: $color;
-
-					.marquee-ticker-logo {
-						--logo-size: calc(#{spacing(4xl)} + #{spacing(s)});
-
-						@include bp(tablet) {
-							--logo-size: calc(#{spacing(5xl)} + #{spacing(s)});
-						}
-
-						@include bp(desktop) {
-							--logo-size: #{spacing(6xl)};
-						}
-					}
-				}
 			}
 		}
 	}

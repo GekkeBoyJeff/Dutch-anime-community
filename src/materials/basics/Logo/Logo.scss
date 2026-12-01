@@ -1,5 +1,5 @@
 .logo {
-	--logo-size: #{spacing(4xl)};
+	--logo-size: 4rem;
 	--logo-ratio: 1;
 
 	display: inline-flex;
@@ -7,12 +7,8 @@
 
 	.logo-image {
 		.media-asset {
-			inline-size: var(--logo-size);
+			inline-size: calc(var(--logo-size) * sqrt(var(--logo-ratio)));
 			max-inline-size: none;
-
-			@supports (inline-size: calc(1px * sqrt(4))) {
-				inline-size: calc(var(--logo-size) * sqrt(var(--logo-ratio)));
-			}
 		}
 	}
 }

@@ -17,8 +17,8 @@ export type LogoProps = {
 
 // Logo.scss gives every logo the area of a square of --logo-size: a logo twice as wide as high is √2 times as wide as
 // that square and √2 times as low. CSS cannot read the shape of a picture, so this measures it: the loaded picture's
-// width divided by its height, set as --logo-ratio. A browser without sqrt() in CSS shows every logo as wide as the
-// square. React calls this with the logo when it appears, and the function it returns when the logo goes.
+// width divided by its height, set as --logo-ratio. React calls this with the logo when it appears, and the function it
+// returns when the logo goes.
 const measureLogo = (logo: HTMLDivElement | null) => {
 	const image = logo?.querySelector('img');
 

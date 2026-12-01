@@ -101,7 +101,6 @@ const LogoRows = ({
 								// The rows never change order, so their place is their key.
 								key={index}
 								items={rowLogos}
-								variant="plain"
 								direction={index % 2 === 0 ? 'left' : 'right'}
 								isPaused={isPaused}
 							/>

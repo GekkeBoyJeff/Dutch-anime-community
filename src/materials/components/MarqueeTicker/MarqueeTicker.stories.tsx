@@ -9,7 +9,7 @@ const meta: Meta<typeof MarqueeTicker> = {
 		docs: {
 			description: {
 				component:
-					'A strip of short texts or logos that scrolls sideways without end. Pure CSS; under the pointer it stops and the item under it grows while the rest fade, the consumer\'s pause button stops it with isPaused, and it stands still under reduced motion.',
+					'A row of logos or short texts that slides sideways without end, fading out at both ends. Pure CSS; under the pointer it stops and the item under it grows while the rest fade, the consumer\'s pause button stops it with isPaused, and it stands still under reduced motion. An item without a logo shows its text.',
 			},
 		},
 	},
@@ -22,40 +22,6 @@ type Story = StoryObj<typeof MarqueeTicker>;
 export const Default: Story = {
 	args: {
 		direction: 'left',
-		variant: 'primary',
-		items: [
-			{ value: 'New episodes every Friday' },
-			{ value: 'Community watch parties' },
-			{ value: 'Subtitles in Dutch and English' },
-			{ value: 'Join 12,000+ members' },
-		],
-	},
-};
-
-export const Reverse: Story = {
-	...Default,
-	args: {
-		...Default.args,
-		direction: 'right'
-	}
-};
-
-export const WithIcons: Story = {
-	...Default,
-	args: {
-		...Default.args,
-		items: [
-			{ value: 'Trending now', icon: 'star' },
-			{ value: 'Live events', icon: 'calendar' },
-			{ value: 'Top rated', icon: 'heart' },
-		],
-	},
-};
-
-export const Logos: Story = {
-	args: {
-		direction: 'left',
-		variant: 'plain',
 		items: [
 			{
 				value: 'AnimeCon',

@@ -1,25 +1,10 @@
-// Storybook stories for the LogoRows block: Default is a new block, the names until logos are uploaded; WithLogos the two
-// rows of Over DAC, where three cons have a demo logo; OnHome the single row on Home.
+// Storybook stories for the LogoRows block: Default is a new block, with the names until logos are uploaded; WithLogos
+// is the same list where three cons have a demo logo (in .storybook/public/media).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import LogoRows from './LogoRows';
-import type { LogoRowsItem } from './LogoRows';
 import { logoRowsEditor } from './LogoRows.editor';
-
-// The demo logos in .storybook/public/media, by the con they stand in for.
-const DEMO_LOGOS: Record<string, string> = {
-	'Heroes Made in Asia': '/media/demo-logo-heroes-made-in-asia.svg',
-	AnimeCon: '/media/demo-logo-animecon.svg',
-	Castlefest: '/media/demo-logo-castlefest.svg',
-};
-
-const startItems = (logoRowsEditor.startProps?.items ?? []) as LogoRowsItem[];
-const itemsWithLogos: LogoRowsItem[] = startItems.map((item) => {
-	const src = DEMO_LOGOS[item.name];
-
-	return src ? { ...item, media: { src } } : item;
-});
 
 const meta: Meta<typeof LogoRows> = {
 	title: 'ContentBlocks/Beeld/LogoRows',
@@ -45,13 +30,23 @@ export const Default: Story = {
 export const WithLogos: Story = {
 	args: {
 		...logoRowsEditor.startProps,
-		items: itemsWithLogos,
-	},
-};
-
-export const OnHome: Story = {
-	args: {
-		...WithLogos.args,
-		rows: 1,
+		items: [
+			{ name: 'Dutch Comic Con' },
+			{
+				name: 'Heroes Made in Asia',
+				media: { src: '/media/demo-logo-heroes-made-in-asia.svg' },
+			},
+			{ name: 'Abunai!' },
+			{
+				name: 'AnimeCon',
+				media: { src: '/media/demo-logo-animecon.svg' },
+			},
+			{
+				name: 'Castlefest',
+				media: { src: '/media/demo-logo-castlefest.svg' },
+			},
+			{ name: 'Elfia' },
+			{ name: 'Fantasy Fest' },
+		],
 	},
 };
