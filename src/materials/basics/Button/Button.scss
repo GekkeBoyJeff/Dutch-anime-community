@@ -7,7 +7,7 @@
 
 	@include interactive {
 		box-shadow: $control-shadow-hover;
-		transform: translateY($lift-button);
+		transform: translateY(-0.0625rem);
 	}
 
 	&.is-primary {

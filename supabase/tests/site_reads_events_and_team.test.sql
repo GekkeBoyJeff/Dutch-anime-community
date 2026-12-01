@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(22);
+select plan(23);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('d4000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-site-' || number || '@test.invalid', '{"provider": "email"}', '{}'
@@ -60,6 +60,8 @@ from public.convention_days as day
 join public.events as event on event.id = day.event_id
 cross join public.members as member
 where event.slug = 'pgtap-site-con' and member.discord_handle = 'site_staff';
+
+update public.members set about = 'Ik sta graag op de stand.' where discord_handle = 'site_staff';
 
 -- The team row of one test person, or nothing when they are not in the team.
 create function pg_temp.team_row(member_handle text)
@@ -168,6 +170,11 @@ select results_eq(
 select ok(
 	(select not ('tier' = any(proargnames)) from pg_proc where oid = 'public.team_members()'::regprocedure),
 	'team_members gives no supporter tier'
+);
+select results_eq(
+	$$ select about from public.team_members() where handle = 'site_staff' $$,
+	$$ values ('Ik sta graag op de stand.'::text) $$,
+	'team_members gives the words someone wrote about themselves, for the back of their card'
 );
 select results_eq(
 	$$ select photo_url from pg_temp.team_row('site_amelia') $$,

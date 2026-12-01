@@ -24,11 +24,12 @@ insert into public.members (
 	display_name,
 	favourite_anime,
 	card_photo,
-	show_on_thank_you_wall
+	show_on_thank_you_wall,
+	about
 )
 values
-	('60000000000000001', 'd0000000-0000-4000-8000-000000000001', 'Name Surname', 'delete_leaving', 'https://cdn.test.invalid/1.png', 'stand_staff', 'Name S.', 'Frieren', 'amelia', true),
-	('60000000000000002', 'd0000000-0000-4000-8000-000000000002', 'Name Surname', 'delete_staying', 'https://cdn.test.invalid/2.png', 'member', 'Name S.', 'Frieren', 'discord', true);
+	('60000000000000001', 'd0000000-0000-4000-8000-000000000001', 'Name Surname', 'delete_leaving', 'https://cdn.test.invalid/1.png', 'stand_staff', 'Name S.', 'Frieren', 'amelia', true, 'Ik sta graag op de stand.'),
+	('60000000000000002', 'd0000000-0000-4000-8000-000000000002', 'Name Surname', 'delete_staying', 'https://cdn.test.invalid/2.png', 'member', 'Name S.', 'Frieren', 'discord', true, 'Ik kijk vooral slice of life.');
 
 insert into public.member_internal_roles (member_id, internal_role)
 select id, 'editor' from public.members where discord_handle in ('delete_leaving', 'delete_staying');
@@ -115,6 +116,7 @@ select ok(
 			and discord_avatar_url is null
 			and display_name is null
 			and favourite_anime is null
+			and about is null
 			and card_photo = 'discord'
 			and not show_on_thank_you_wall
 		from public.members
@@ -171,6 +173,7 @@ select ok(
 			and discord_handle = 'delete_staying'
 			and display_name = 'Name S.'
 			and favourite_anime = 'Frieren'
+			and about = 'Ik kijk vooral slice of life.'
 			and show_on_thank_you_wall
 		from public.members
 		where discord_handle = 'delete_staying'

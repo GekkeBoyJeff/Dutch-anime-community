@@ -1,0 +1,25 @@
+.sliding-rows {
+	.sliding-rows-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.sliding-rows-names {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		margin-inline: calc(-1 * #{$section-padding-inline});
+
+		@include bp(tablet) {
+			gap: spacing(l);
+		}
+	}
+
+	.sliding-rows-pause {
+		display: flex;
+		margin: spacing(l) 0 0 auto;
+
+		@media (prefers-reduced-motion: reduce) {
+			display: none;
+		}
+	}
+}

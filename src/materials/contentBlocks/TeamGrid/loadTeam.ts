@@ -10,22 +10,22 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { getTeamGroup } from '@/lib/getTeamGroup';
 import type { BlockLoader } from '@/lib/pageVersion';
 import type { MemberCardProps, MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import type { Database } from '@/types/database.types';
 
-import type { TeamGroup, TeamPerson, TeamGridProps } from './TeamGrid';
+import type { TeamPerson, TeamGridProps } from './TeamGrid';
 
 type Rank = Database['public']['Enums']['member_rank'];
 
 type TeamRow = Database['public']['Functions']['team_members']['Returns'][number];
 
-// How a rank shows in the team: its card, the name on the card, the role under the card and its group.
+// How a rank shows in the team: its card, the name on the card and the role under the card.
 type RankInTeam = {
 	card: MemberCardRank;
 	cardLabel: string;
 	role: string;
-	group?: TeamGroup;
 };
 
 const RANKS_IN_TEAM: Record<Rank, RankInTeam> = {
@@ -38,46 +38,39 @@ const RANKS_IN_TEAM: Record<Rank, RankInTeam> = {
 		card: 'stand-staff',
 		cardLabel: 'Standcrew',
 		role: 'Stand-staff',
-		group: 'events',
 	},
 	event_manager: {
 		card: 'event-manager',
 		cardLabel: 'Eventmanager',
 		role: 'Event manager',
-		group: 'events',
 	},
 	trial_yakuza: {
 		card: 'trial-yakuza',
 		cardLabel: 'Trial yakuza',
 		role: 'Trial yakuza',
-		group: 'moderation',
 	},
 	yakuza: {
 		card: 'yakuza',
 		cardLabel: 'Yakuza',
 		role: 'Yakuza',
-		group: 'moderation',
 	},
 	head_yakuza: {
 		card: 'head-yakuza',
 		cardLabel: 'Hoofd yakuza',
 		role: 'Hoofd yakuza',
-		group: 'leadership',
 	},
 	oyabun: {
 		card: 'oyabun',
 		cardLabel: 'Oyabun',
 		role: 'Oyabun',
-		group: 'leadership',
 	},
 };
 
-// One person of the team as their card shows them. A member or stand-staff who writes or builds the site stands in
-// "De site", with that role under their card (a redacteur's card can be a stand-staff card); everyone else stands in
-// the group of their rank.
+// One person of the team as their card shows them, in their group (getTeamGroup). Someone in "De site" has their site
+// role under their card (a redacteur's card can be a stand-staff card); everyone else the role of their rank.
 const toTeamPerson = (row: TeamRow): TeamPerson => {
 	const rank = RANKS_IN_TEAM[row.rank];
-	const isSitePerson = (row.rank === 'member' || row.rank === 'stand_staff') && row.site_roles.length > 0;
+	const group = getTeamGroup(row.rank, row.site_roles);
 	const card: MemberCardProps = {
 		rank: rank.card,
 		rankLabel: rank.cardLabel,
@@ -87,20 +80,22 @@ const toTeamPerson = (row: TeamRow): TeamPerson => {
 		visits: row.visits,
 		// The photo on their card; without one (or when they keep theirs hidden) the card shows Amelia.
 		photoUrl: row.photo_url ?? undefined,
+		// What they wrote about themselves, for the back of their card. The function gives null when they wrote nothing.
+		about: row.about ?? undefined,
 	};
 
-	if (isSitePerson) {
+	if (group === 'site') {
 		return {
 			card,
 			role: row.site_roles.includes('web_developer') ? 'Web-developer' : 'Redacteur',
-			group: 'site',
+			group,
 		};
 	}
 
 	return {
 		card,
 		role: rank.role,
-		group: rank.group,
+		group,
 	};
 };
 

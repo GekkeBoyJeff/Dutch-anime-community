@@ -1,6 +1,6 @@
 ---
 name: writing-scss
-description: Writes and restructures the SCSS of this project so its nesting follows the component's own markup as deep as it goes, and every rule is targeted for a reason. Use when writing, changing, reviewing or restructuring any .scss file, when a style applies in the wrong place or not at all, or when the user says scss, styling, stylesheet, nesten, genest, diep, selector, specificity, css, "waarom wordt dit getarget".
+description: Writes and restructures the SCSS of this project so its nesting follows the component's own markup as deep as it goes, every rule is targeted for a reason, the design system's tokens are used for spacing, text and colour, and every other value lives in the component that needs it, with sizes per screen width through classes. Use when writing, changing, reviewing or restructuring any .scss file, when adding a size, a breakpoint or a token, when a style applies in the wrong place or not at all, or when the user says scss, styling, stylesheet, nesten, genest, diep, selector, specificity, css, tokens, spacing, breakpoint, maten, "waarom wordt dit getarget".
 paths:
   - "**/*.scss"
 ---
@@ -28,7 +28,90 @@ it gets that style.
    selectors.
 6. **Target by class.** Use an element selector (`li`, `p`, `a`) only where there is no class to target, such as rich text
    from the editor.
-7. Tokens only, no SCSS comments, root class = the component's name, modifiers `is-*`/`has-*` (CLAUDE.md §7).
+7. **The tokens are the design system; every other value belongs to the component that needs it.** See "Values: tokens
+   or the component" and "Sizes and screen widths" below.
+8. **No SCSS comments.** The root class is the component's name; modifiers are `is-*` and `has-*`.
+
+## Values: tokens or the component
+
+The build puts `src/design-system/_tokens.scss` and `_interactions.scss` in front of every `.scss` file
+(`styles.config.mjs`), so their variables, functions and mixins work everywhere without `@use`. Together they are the
+design system.
+
+**Always from the tokens:**
+
+| What | Token |
+| --- | --- |
+| padding, margin, gap, and the offset of a positioned part (`inset`, `inset-block-start`, `inset-inline-end` …) | `spacing(step)`: `xs` 4, `s` 8, `m` 12, `l` 16, `xl` 24, `2xl` 32, `3xl` 48, `4xl` 64, `5xl` 96, `6xl` 128 px |
+| text | `@include type(step)`, or the classes in the markup (`title is-h3`, `body is-small`) |
+| every colour | a colour role: `$background`, `$color`, `$color-secondary`, `$border`, `$action` … |
+| corners, lines, shadows, motion, layers | `$rounded-*`, `$line` / `$line-strong`, `$shadow-*`, `$speed` / `$ease`, `$z-*` |
+
+- A distance between two steps takes the nearest step: a pixel off is better than a loose value. The bullet before a line
+  of `body is-small` text (line 20.3 px high, bullet 4 px) sits `spacing(s)` from the top, not `calc(0.5lh - …)`.
+- Units that step outside the scale (`lh`, `ch`) are not used for spacing and offsets. Only when nothing else works.
+- No fixed heights: a height comes from the line height of the text plus the padding.
+
+**Everything else lives in the component:** a width, the size of a dot or a face, a lift on hover, the measurements of the
+member card, a screen height a media query asks for. It is written where it is used, so nobody searches for it:
+- **used by one rule**: in that rule (`inline-size: 0.5rem;` on a dot);
+- **used by several rules of the component**: a custom property on their nearest shared class.
+  `.team-member { --team-member-face: 6rem; }`, read as `var(--team-member-face)` by the band and the face under it;
+- **needed in a media query**: a `$` variable at the top of the rule block that uses it
+  (`.card-viewer { $short-screen-height: 30rem; … }`), because `var()` does not work inside `@media`.
+
+No mixin that only holds values: write the values on the class and override them where they change (next section). A
+mixin in a component file is for something that does work, such as picking a type step for the card's own sizes
+(`card-type` in MemberCard) or joining two media conditions (`card-viewer-phone`).
+
+Never put one component's value in `_tokens.scss`. It holds only the design system and the few lists that components
+share without containing each other (`$ranks`, `$metal-ranks`).
+
+## Sizes and screen widths
+
+The screen widths are `$breakpoints` (`_breakpoints.scss`, written from `breakpoints.mjs`): `tablet` 48rem, `desktop`
+80rem. Everything is mobile-first:
+- the rule itself is the phone;
+- `@include bp(tablet) { … }` changes it from the tablet width up, `@include bp(desktop) { … }` from the desktop width up;
+- `@include bp(tablet, true) { … }` is only below the tablet width, for what a phone needs and wider screens must not get.
+
+**A component's own look per screen width is written in its own rule, with `bp()`.** No class is named after a
+breakpoint for it: saying "from this width" is what `bp()` is for. A variant is a plain class chosen with a prop
+(`size="m"` → `.is-m`), and a variant that changes with the screen width says so inside its own rule:
+
+```scss
+.member-card {
+	--member-card-width: 21.25rem;
+	--member-card-avatar: 7.5rem;
+
+	&.is-m {
+		--member-card-width: 17rem;
+		--member-card-avatar: 6rem;
+
+		@include bp(tablet) {
+			--member-card-width: 21.25rem;
+			--member-card-avatar: 7.5rem;
+		}
+	}
+}
+```
+
+L is the card's own size, so it stands on `.member-card`. `size="m"` gives `.is-m`: M on a phone, so the card fits beside
+the margins, and L again from the tablet width up, where there is room. The consumer only picks the variant; when the
+card grows is the card's own design.
+
+**The exception: the layout pieces a consumer places per screen width.** Column (`span`), Media and PhotoPlaceholder
+(`ratio`) and UserChip (`layout`) are building blocks of a layout. The same Column is 12 wide in one block and 4 in
+another, and the same photo is square in one place and wide in the next. So the block that places them must name a value
+per screen width. They take a responsive prop (`src/lib/responsive.ts`): one value, or `{ default, tablet, desktop }`,
+where `default` is the phone and each value holds from that width up. `buildResponsiveClasses('is', span)` turns
+`{ default: 12, desktop: 6 }` into `is-12 is-6-desktop`, and their stylesheet makes those classes with a loop over
+`$breakpoints` inside `bp()` (`Column.scss`, the `media-ratios` mixin). Only these layout pieces do that. A component's own
+size or look per screen width never does.
+
+**A component that holds another one** passes the variant (`size="l"`) and never reads its numbers. If it must make room
+for it, it holds it in its flow and takes its room from it: the stage of CardViewer is a flex box with the card
+in it, so the stage is as wide as the card plus its margin, whatever size the card has.
 
 ## Why deep
 - You see where an element is, so the reason it is targeted is visible without opening the TSX.
@@ -52,6 +135,11 @@ component's root. Nest those parts under the popup's own root class, as the DOM 
 
 **The same class at two depths.** If one class appears under two different parents, put its rule at their nearest common
 ancestor. Do not copy it.
+
+**Two classes that share a style.** Two classes at the same depth, under the same parent, may share one rule
+(`.card-viewer-name, .card-viewer-handle { … }` inside the text). Two different classes under different
+parents never do: each goes under its own parent, also when that repeats a declaration (`.member-card-favorite-title`
+under the favourite, `.member-card-team-title` under the team line).
 
 ## Restructuring a file
 1. Open the `.tsx` next to it and write down the tree of the component's own classes (indentation = nesting). Include the
