@@ -2,31 +2,29 @@
 
 // TeamGrid is the "Teamkaarten" block: everyone who runs DAC as a card (TeamMember), with the groups on a row of pills
 // above the cards to pick one group, and under them a note that roles are asked for, never earned. "Bekijk ledenkaart"
-// on a card opens that person's member card large (TeamMemberViewer), from where a visitor goes through the rest of
+// on a card opens that person's member card large (CardViewer), from where a visitor goes through the rest of
 // the team.
 
 // 'use client' makes this block also run in the browser: the picked group and the open member card are state there.
 
 import { useState } from 'react';
 
+import { TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
+import type { TeamGroup } from '@/lib/getTeamGroup';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Pill from '@/materials/basics/Pill/Pill';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
+import CardViewer from '@/materials/components/CardViewer/CardViewer';
+import type { CardViewerItem } from '@/materials/components/CardViewer/CardViewer';
 import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCard';
 import Note from '@/materials/components/Note/Note';
 import type { NoteProps } from '@/materials/components/Note/Note';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import TeamMember from '@/materials/components/TeamMember/TeamMember';
-import type { TeamMemberPerson } from '@/materials/components/TeamMember/TeamMember';
-import TeamMemberViewer from '@/materials/components/TeamMemberViewer/TeamMemberViewer';
-
-// The groups of the team, each named after what it does: the leaders (oyabun, hoofd yakuza), the moderators
-// (yakuza, trial yakuza), the event team (event manager, stand-staff) and the site (redacteur, web-developer).
-export type TeamGroup = 'leadership' | 'moderation' | 'events' | 'site';
 
 // One person in the team, as loadTeam fills them and the page stores what the editor wrote for them.
 export type TeamPerson = {
@@ -64,15 +62,6 @@ export type TeamGridProps = {
 	id?: string;
 };
 
-// The name of each group, on its pill and after the username on a card. The groups are fixed (they follow the roles),
-// so their names are written here, not in the page editor.
-const GROUP_TITLES: Record<TeamGroup, string> = {
-	leadership: 'De leiding',
-	moderation: 'De moderatie',
-	events: 'Events en de stand',
-	site: 'De site',
-};
-
 // The groups in the order they stand on the page.
 const GROUPS: TeamGroup[] = ['leadership', 'moderation', 'events', 'site'];
 
@@ -90,13 +79,21 @@ const sortByGroup = (people: TeamPerson[]): TeamPerson[] => {
 	return sorted;
 };
 
-// A person as their card and the large view show them: the name of their group in place of its key.
-const toTeamMember = (person: TeamPerson): TeamMemberPerson => ({
-	card: person.card,
-	role: person.role,
-	groupTitle: person.group && GROUP_TITLES[person.group],
-	responsibilities: person.responsibilities,
-});
+// A person as their card and the large view show them: the name of their group in place of its key. Their member card
+// says that group at its foot, in place of the visits to the stand.
+const toTeamMember = (person: TeamPerson): CardViewerItem => {
+	const groupTitle = person.group && TEAM_GROUP_TITLES[person.group];
+
+	return {
+		card: {
+			...person.card,
+			teamGroup: groupTitle,
+		},
+		role: person.role,
+		groupTitle,
+		responsibilities: person.responsibilities,
+	};
+};
 
 const TeamGrid = ({
 	colorset = 'white',
@@ -155,7 +152,7 @@ const TeamGrid = ({
 								{groupsInTeam.map((group) => (
 									<Pill
 										key={group}
-										value={GROUP_TITLES[group]}
+										value={TEAM_GROUP_TITLES[group]}
 										isActive={pickedGroup === group}
 										onClick={handlePickGroup(group)}
 									/>
@@ -184,10 +181,11 @@ const TeamGrid = ({
 							))}
 						</Columns>
 
-						<TeamMemberViewer
+						<CardViewer
 							open={isViewerOpen}
 							items={members}
 							value={viewerIndex}
+							canTurn
 							onOpenChange={setIsViewerOpen}
 							onValueChange={setViewerIndex}
 						/>

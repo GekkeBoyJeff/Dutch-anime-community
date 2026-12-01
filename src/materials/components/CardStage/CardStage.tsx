@@ -14,7 +14,7 @@ export type CardStageProps = {
 };
 
 // The colorset of the surface for each rank, which sets the colour of the dots around the card and of any text on the
-// surface (theme.scss). TeamMemberViewer uses it for the surface a person of the team stands on.
+// surface (theme.scss). CardViewer uses it for the surface a card stands on in the full screen view.
 export const STAGE_COLORSETS: Record<MemberCardRank, string> = {
 	member: 'light',
 	'stand-staff': 'primary',

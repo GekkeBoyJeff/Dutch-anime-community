@@ -4,29 +4,17 @@
 // works on every colorset.
 
 import { classNames } from '@/lib/classNames';
-import { hasOwnName } from '@/lib/hasOwnName';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCard';
+import type { CardViewerItem } from '@/materials/components/CardViewer/CardViewer';
+import { hasOwnName } from '@/materials/components/MemberCard/MemberCard';
 
-// One person of the team as the site shows them: on their card here, and large in TeamMemberViewer.
-export type TeamMemberPerson = {
-	// The person's member card. The face, the name and the username come from it, and its rank decides the colour of
-	// the ring around the face.
-	card: MemberCardProps;
-	// What the person does in the team, as a tag on the card: 'Oyabun', 'Redacteur'. It can differ from the rank on the
-	// card: a redacteur's card can be a stand-staff card. Without it there is no tag.
-	role?: string;
-	// The group the person stands in, after their username: 'De leiding'. Without it only the username shows.
-	groupTitle?: string;
-	// What the person is responsible for: three short points under "Wat Yuki doet". Defaults to none, which leaves out
-	// the list.
-	responsibilities?: string[];
-};
-
-export type TeamMemberProps = TeamMemberPerson & {
+// The person as the team shows them (see CardViewerItem, the same item opens large in CardViewer): their member card
+// gives the face, the name, the username and the colour of the ring; the role is a tag on the band, the group follows
+// the username.
+export type TeamMemberProps = CardViewerItem & {
 	// Called by "Bekijk ledenkaart", or a click anywhere on the card: the team opens this person's member card large.
 	onOpen: () => void;
 };

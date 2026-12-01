@@ -1,28 +1,92 @@
+$card-viewer-stagger: $speed-fast * 0.25;
+$card-viewer-surface-change: $speed * 1.5;
+
+@property --card-viewer-top {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --card-viewer-bottom {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --card-viewer-light {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@mixin card-viewer-arrive($order) {
+	animation: card-viewer-arrive $speed $ease ($order * $card-viewer-stagger) both;
+}
+
+@mixin card-viewer-phone {
+	@include bp(tablet, true) {
+		@media (orientation: portrait) {
+			@content;
+		}
+	}
+}
+
 .card-viewer {
+	$short-screen-height: 30rem;
 	position: fixed;
 	inset: 0;
 	z-index: $z-modal;
 	display: flex;
 	flex-direction: column;
-	overflow: hidden auto;
+	overflow: hidden;
 	isolation: isolate;
-	background-color: $background;
+	background: linear-gradient(180deg, var(--card-viewer-top) 0%, var(--card-viewer-bottom) 100%);
 	color: $color;
-	transition: opacity $speed $ease;
+	transition:
+		opacity $speed $ease,
+		color $card-viewer-surface-change $ease,
+		--card-viewer-top $card-viewer-surface-change $ease,
+		--card-viewer-bottom $card-viewer-surface-change $ease,
+		--card-viewer-light $card-viewer-surface-change $ease;
 
 	&[data-starting-style],
 	&[data-ending-style] {
 		opacity: 0;
 	}
 
-	@include soft-lines(160%);
+	&.is-next {
+		--card-viewer-from: #{spacing(xl)};
+		--card-viewer-away: 90deg;
+	}
 
-	@include bp(tablet) {
-		@include soft-lines(110%);
+	&.is-previous {
+		--card-viewer-from: calc(-1 * #{spacing(xl)});
+		--card-viewer-away: -90deg;
+	}
+
+	@each $rank in $ranks {
+		&.is-#{$rank} {
+			--card-viewer-top: var(--rank-#{$rank}-stage-top);
+			--card-viewer-bottom: var(--rank-#{$rank}-stage-bottom);
+			--card-viewer-light: var(--rank-#{$rank}-stage-light);
+		}
+	}
+
+	.card-viewer-button {
+		background-color: $glass;
+		box-shadow: $shadow-small;
+		color: $on-glass;
+		backdrop-filter: blur($glass-blur);
+
+		@include interactive {
+			background-color: $glass-hover;
+			box-shadow: $shadow-medium;
+		}
 	}
 
 	.card-viewer-top {
 		display: flex;
+		flex: none;
 		align-items: flex-start;
 		justify-content: space-between;
 		gap: spacing(l);
@@ -32,28 +96,481 @@
 			padding: spacing(xl) spacing(xl) 0;
 		}
 
-		.card-viewer-handle {
-			color: $color-secondary;
+		@media (max-height: $short-screen-height) {
+			padding-block-start: spacing(s);
+		}
+
+		.card-viewer-place {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			transition: color $card-viewer-surface-change $ease;
+
+			.card-viewer-subtitle {
+				color: $color-secondary;
+			}
+
+			.card-viewer-count {
+				color: $color;
+				font-variant-numeric: tabular-nums;
+
+				.card-viewer-number {
+					animation: card-viewer-fade-in $speed $ease both;
+
+					&.is-leaving {
+						animation: card-viewer-fade-out $speed-fast $ease-in both;
+					}
+				}
+			}
+		}
+
+		.card-viewer-actions {
+			display: flex;
+			flex: none;
+			align-items: center;
+			gap: spacing(s);
 		}
 	}
 
-	.card-viewer-stage {
+	.card-viewer-main {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
+		gap: spacing(2xl);
+		min-block-size: 0;
+		padding: spacing(xl) spacing(l);
+
+		@include bp(tablet) {
+			padding: spacing(2xl) spacing(4xl);
+		}
+
+		@media (orientation: landscape) {
+			flex-direction: row;
+			align-items: center;
+			justify-content: center;
+			gap: spacing(3xl);
+		}
+
+		@include bp(desktop) {
+			gap: spacing(5xl);
+		}
+
+		@media (max-height: $short-screen-height) {
+			padding-block: spacing(s);
+		}
+
+		@include card-viewer-phone {
+			gap: spacing(l);
+			padding: 0 spacing(l) spacing(l);
+		}
+
+		.card-viewer-stage {
+			position: relative;
+			isolation: isolate;
+			display: flex;
+			flex: 1;
+			align-items: center;
+			align-self: stretch;
+			justify-content: center;
+			min-inline-size: 0;
+			min-block-size: 0;
+			perspective: 100rem;
+
+			@include soft-lines(260%);
+
+			@media (orientation: landscape) {
+				flex: 0 1 auto;
+			}
+
+			&::before {
+				transition: background-color $card-viewer-surface-change $ease;
+			}
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset: -25%;
+				z-index: -1;
+				background: radial-gradient(closest-side, var(--card-viewer-light), transparent);
+				pointer-events: none;
+			}
+
+			.card-viewer-card {
+				flex: none;
+				scale: var(--card-viewer-fit, 1);
+				-webkit-user-select: none;
+				user-select: none;
+				-webkit-touch-callout: none;
+
+				@media (orientation: landscape) {
+					margin-inline: spacing(2xl);
+				}
+
+				@include bp(tablet) {
+					@media (orientation: landscape) {
+						margin-inline: spacing(3xl);
+					}
+				}
+
+				&.is-leaving {
+					animation: card-viewer-turn-away $speed-fast $ease-in both;
+				}
+
+				.card-viewer-member-card {
+					--member-card-shadow: #{$shadow-large};
+				}
+			}
+		}
+
+		.card-viewer-text {
+			display: flex;
+			flex: none;
+			flex-direction: column;
+			align-items: flex-start;
+			max-inline-size: $measure;
+
+			@include bp(tablet) {
+				align-self: center;
+				inline-size: 100%;
+			}
+
+			@media (orientation: landscape) {
+				flex: 0 1 $measure;
+			}
+
+			@each $rank in $ranks {
+				&.is-#{$rank} {
+					--card-viewer-dot: var(--rank-#{$rank}-accent);
+				}
+			}
+
+			@each $rank in $metal-ranks {
+				&.is-#{$rank} {
+					--card-viewer-dot: var(--rank-#{$rank}-ring);
+				}
+			}
+
+			&.is-leaving {
+				animation: card-viewer-fade-out $speed-fast $ease-in both;
+			}
+
+			.card-viewer-role {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(s);
+				font-weight: $weight-medium;
+				@include card-viewer-arrive(0);
+
+				@include card-viewer-phone {
+					display: none;
+				}
+
+				&::before {
+					content: '';
+					flex: none;
+					inline-size: 0.5rem;
+					aspect-ratio: 1;
+					border-radius: $rounded-full;
+					background: var(--card-viewer-dot);
+				}
+
+				.card-viewer-group {
+					color: $color-tertiary;
+					font-weight: $weight-regular;
+				}
+			}
+
+			.card-viewer-name {
+				margin-block-start: spacing(m);
+				@include card-viewer-arrive(1);
+
+				@include bp(tablet) {
+					margin-block-start: spacing(l);
+				}
+
+				@media (max-height: $short-screen-height) {
+					margin-block-start: spacing(xs);
+					@include type(title-2);
+				}
+			}
+
+			.card-viewer-handle {
+				margin-block-start: spacing(xs);
+				color: $color-tertiary;
+				@include card-viewer-arrive(2);
+
+				@include bp(tablet) {
+					margin-block-start: spacing(s);
+				}
+			}
+
+			.card-viewer-name,
+			.card-viewer-handle {
+				@include card-viewer-phone {
+					position: absolute;
+					inline-size: $line;
+					block-size: $line;
+					margin: calc(-1 * #{$line});
+					overflow: hidden;
+					clip-path: inset(50%);
+					white-space: nowrap;
+				}
+			}
+
+			.card-viewer-duties {
+				$tall-phone-height: 48rem;
+				align-self: stretch;
+				margin-block-start: spacing(l);
+				padding-block-start: spacing(l);
+				border-block-start: $line solid $border-strong;
+				@include card-viewer-arrive(3);
+
+				@include bp(tablet) {
+					margin-block-start: spacing(2xl);
+					padding-block-start: spacing(xl);
+				}
+
+				@media (max-height: $short-screen-height) {
+					margin-block-start: spacing(m);
+					padding-block-start: spacing(m);
+				}
+
+				@include card-viewer-phone {
+					margin-block-start: 0;
+					padding-block-start: 0;
+					border-block-start: 0;
+
+					@media (max-height: $tall-phone-height) {
+						display: none;
+					}
+				}
+
+				.card-viewer-label {
+					color: $color-tertiary;
+				}
+
+				.card-viewer-list {
+					margin-block-start: spacing(s);
+					padding: 0;
+					list-style: none;
+					color: $color-secondary;
+
+					.card-viewer-item {
+						position: relative;
+						padding-inline-start: spacing(l);
+
+						@media (max-height: $short-screen-height) {
+							@include type(small);
+						}
+
+						@for $order from 1 through 3 {
+							&:nth-child(#{$order}) {
+								@include card-viewer-arrive(3 + $order);
+							}
+						}
+
+						& + .card-viewer-item {
+							margin-block-start: spacing(xs);
+
+							@include bp(tablet) {
+								margin-block-start: spacing(s);
+							}
+						}
+
+						&::before {
+							content: '';
+							position: absolute;
+							inset-block-start: spacing(m);
+							inset-inline-start: 0;
+							inline-size: 0.25rem;
+							aspect-ratio: 1;
+							border-radius: $rounded-full;
+							background: $primary-text;
+
+							@media (max-height: $short-screen-height) {
+								inset-block-start: spacing(s);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	.card-viewer-steps {
+		display: flex;
+		flex: none;
 		align-items: center;
 		justify-content: center;
-		gap: spacing(l);
-		padding: spacing(xl) spacing(l) spacing(2xl);
+		gap: spacing(s);
+		padding: 0 spacing(l) spacing(l);
+
+		@include bp(tablet) {
+			gap: spacing(l);
+			padding: 0 spacing(xl) spacing(xl);
+		}
+
+		@media (max-height: $short-screen-height) {
+			padding-block-end: spacing(s);
+		}
+
+		.card-viewer-arrow {
+			flex: none;
+		}
+
+		.card-viewer-faces {
+			--card-viewer-current-face: 2.75rem;
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			min-inline-size: 0;
+			min-block-size: calc(var(--card-viewer-current-face) + #{spacing(xs)} * 2);
+			padding: spacing(xs) spacing(l);
+			overflow-x: auto;
+			scrollbar-width: none;
+			mask-image: linear-gradient(90deg, transparent, $color spacing(l), $color calc(100% - #{spacing(l)}), transparent);
+
+			@include bp(tablet) {
+				--card-viewer-current-face: 3.5rem;
+			}
+
+			.card-viewer-face {
+				--card-viewer-face: 2rem;
+				position: relative;
+				flex: none;
+				inline-size: var(--card-viewer-face);
+				aspect-ratio: 1;
+				border-radius: $rounded-full;
+				opacity: 0.6;
+				transition:
+					inline-size $speed $ease,
+					opacity $speed $ease;
+
+				@include bp(tablet) {
+					--card-viewer-face: 2.5rem;
+				}
+
+				@include interactive {
+					opacity: 1;
+				}
+
+				&.is-current {
+					--card-viewer-face: var(--card-viewer-current-face);
+					opacity: 1;
+				}
+
+				@each $rank in $ranks {
+					&.is-#{$rank} {
+						--card-viewer-ring: var(--rank-#{$rank}-ring);
+					}
+				}
+
+				.card-viewer-ring {
+					position: absolute;
+					inset: 0;
+					padding: $line-strong;
+					border-radius: $rounded-full;
+					background: var(--card-viewer-ring);
+					mask:
+						linear-gradient($color 0 0) content-box,
+						linear-gradient($color 0 0);
+					mask-composite: exclude;
+				}
+
+				.card-viewer-photo {
+					position: absolute;
+					inset: spacing(xs);
+
+					.media-asset {
+						inline-size: 100%;
+						block-size: 100%;
+						border-radius: $rounded-full;
+						object-fit: cover;
+					}
+				}
+			}
+		}
+	}
+
+	&[data-colorset='dark'] {
+		.card-viewer-button {
+			background-color: $photo-fill;
+			box-shadow: inset 0 0 0 $line $photo-outline;
+			color: $on-photo;
+
+			@include interactive {
+				background-color: $photo-fill-hover;
+				box-shadow: inset 0 0 0 $line $photo-outline;
+			}
+		}
+
+		.card-viewer-main {
+			.card-viewer-stage {
+				&::before {
+					background-color: $metal-gold-text-on-dark;
+				}
+			}
+		}
+
+		.card-viewer-steps {
+			.card-viewer-faces {
+				.card-viewer-face {
+					@each $rank in $light-ranks {
+						&.is-#{$rank} {
+							--card-viewer-ring: var(--rank-#{$rank}-ring-on-dark);
+						}
+					}
+				}
+			}
+		}
 	}
 
 	@include bp(tablet, true) {
-		&:has(.member-card.is-turned) {
-			background-color: var(--background-white);
+		&:has(.member-card.is-turned .member-card-qr) {
+			--color: var(--color-on-light);
+			--color-secondary: var(--color-secondary-on-light);
+			--color-tertiary: var(--color-tertiary-on-light);
+			background: var(--background-white);
 
-			&::before {
-				display: none;
+			.card-viewer-main {
+				.card-viewer-stage {
+					&::before,
+					&::after {
+						display: none;
+					}
+				}
 			}
 		}
+	}
+}
+
+@keyframes card-viewer-arrive {
+	from {
+		opacity: 0;
+		translate: var(--card-viewer-from, 0) 0;
+	}
+}
+
+@keyframes card-viewer-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes card-viewer-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes card-viewer-turn-away {
+	80% {
+		opacity: 1;
+	}
+
+	to {
+		opacity: 0;
+		transform: rotateY(var(--card-viewer-away));
 	}
 }

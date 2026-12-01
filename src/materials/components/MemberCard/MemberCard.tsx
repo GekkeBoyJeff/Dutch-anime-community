@@ -1,9 +1,10 @@
 'use client';
 
 // MemberCard is the card every DAC member gets when they log in: on the front their photo, name, Discord handle,
-// favourite anime and how often the card was scanned at the DAC stand at a convention; on the back the QR code that is
-// scanned there. Its colour and pattern come from the member's rank, and a supporter (someone who gave on Ko-fi) gets a
-// rim in the metal of their tier.
+// favourite anime and how often the card was scanned at the DAC stand at a convention (or, for someone in the team, who
+// is at the stand to work, the group they are in); on the back the QR code that is scanned there. Its colour and
+// pattern come from the member's rank, and a supporter (someone who gave on Ko-fi) gets a rim in the metal of their
+// tier.
 //
 // How the 3D works. The two faces stay real HTML, so the text is crisp, selectable and read by screen readers.
 // CSS turns them in 3D: the front sits half the card's thickness in front of the middle, the back half behind
@@ -28,7 +29,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AnimationEvent, KeyboardEvent, PointerEvent } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { buildResponsiveClasses } from '@/lib/responsive';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -54,18 +54,17 @@ export type MemberCardRank =
 // gold, Kyoudai (from €12,50) opal, with the name in gold foil and the emblem in gold.
 export type MemberCardTier = 'shatei' | 'kaikei' | 'kyoudai';
 
-// The two sizes of the card: l is 340 x 480, m is 272 x 384. Each has its own type, so a card is never scaled.
+// The two sizes of the card: l is 340 x 480 on every screen; m is 272 x 384 on a phone, so a card fits beside the
+// margins, and grows to l from the tablet width up, where there is room. Each has its own type, so a card is never
+// scaled.
 export type MemberCardSize = 'l' | 'm';
 
-// One size for every screen, or one per screen such as `{ default: 'm', desktop: 'l' }`. `default` is the phone;
-// each value holds from that width up.
-export type ResponsiveMemberCardSize = MemberCardSize | {
-	// The size on a phone, and on wider screens unless a value below says otherwise.
-	default: MemberCardSize;
-	// The size from the tablet width up.
-	tablet?: MemberCardSize;
-	// The size from the desktop width up.
-	desktop?: MemberCardSize;
+// Whether a member gave a name of their own, or their name is only their Discord username. Who shows the username under
+// the name (the team card, CardViewer) leaves it out when it would only repeat the name.
+export const hasOwnName = (card: MemberCardProps): boolean => {
+	const username = card.handle.replace(/^@/, '');
+
+	return card.name.toLocaleLowerCase() !== username.toLocaleLowerCase();
 };
 
 // The two sides of the card: the front with the member, the back with the QR code.
@@ -84,6 +83,9 @@ export type MemberCardProps = {
 	favoriteAnime: string;
 	// How many times the card was scanned at the DAC stand.
 	visits: number;
+	// The group of the team the member is in, e.g. 'De moderatie'. It stands at the foot as "In het team" in place of
+	// the visits: someone in the team is at the stand to work. Defaults to none, which shows the visits.
+	teamGroup?: string;
 	// The photo the member picked for their card: their Discord photo. Without it (no Discord photo, or they keep theirs
 	// hidden) the card shows Amelia.
 	photoUrl?: string;
@@ -91,10 +93,13 @@ export type MemberCardProps = {
 	tier?: MemberCardTier;
 	// The card's own code (the member's card_token), drawn as the QR code on the back, which the stand scans.
 	cardToken?: string;
+	// What the member wrote about themselves under "Jij › Gegevens", on the back of a card without its code: someone's
+	// card on Het team. Without it that back says they wrote nothing yet. A card with its code shows the QR code there.
+	about?: string;
 	// The empty card of the login page, that signing in fills: the words in grey and no photo. Defaults to false.
 	isEmpty?: boolean;
-	// The size (see ResponsiveMemberCardSize). Defaults to l.
-	size?: ResponsiveMemberCardSize;
+	// The size (see MemberCardSize): l, or m, which is m on a phone and l from the tablet width up. Defaults to l.
+	size?: MemberCardSize;
 	// A card you can play with: it tilts towards the pointer with a light over it, and turns around in 3D when you
 	// drag it, tap it, press the arrow keys or the switch below it. Only where the card itself is the subject.
 	// Defaults to false.
@@ -288,9 +293,11 @@ const MemberCard = ({
 	handle,
 	favoriteAnime,
 	visits,
+	teamGroup,
 	photoUrl,
 	tier,
 	cardToken,
+	about,
 	isEmpty = false,
 	size = 'l',
 	isInteractive = false,
@@ -640,7 +647,7 @@ const MemberCard = ({
 		<div
 			className={classNames(
 				'member-card',
-				buildResponsiveClasses('is', size),
+				`is-${size}`,
 				`is-${rank}`,
 				tier && `is-${tier}`,
 				name.length > LONG_NAME_LENGTH && 'has-long-name',
@@ -731,14 +738,21 @@ const MemberCard = ({
 							)}
 
 							<div className="member-card-foot">
-								<p className="member-card-visits">
-									<span className="member-card-count">{visits}</span>
-									<span className="member-card-visits-text">
-										keer bij de
-										<br />
-										DAC-stand
-									</span>
-								</p>
+								{teamGroup ? (
+									<div className="member-card-team">
+										<p className="member-card-label">In het team</p>
+										<p className="member-card-team-title">{teamGroup}</p>
+									</div>
+								) : (
+									<p className="member-card-visits">
+										<span className="member-card-count">{visits}</span>
+										<span className="member-card-visits-text">
+											keer bij de
+											<br />
+											DAC-stand
+										</span>
+									</p>
+								)}
 								{tier && (
 									<p className="member-card-supporter">
 										<span className="member-card-tier">{TIER_LABELS[tier]}</span>
@@ -767,31 +781,42 @@ const MemberCard = ({
 								onRimAnimationEnd={handleRimAnimationEnd}
 							/>
 
-							<div
-								className="member-card-qr"
-								data-colorset="white"
-							>
-								{qrCode && (
-									<svg
-										viewBox={`0 0 ${qrCode.size} ${qrCode.size}`}
-										role="img"
-										aria-label={`QR-code van de kaart van ${name}`}
-										className="member-card-qr-image"
+							{/* The member's own card carries its code: the QR code for the stand. Anyone else's card (on Het team)
+							    has no code, and shows what that person wrote about themselves. */}
+							{qrCode ? (
+								<>
+									<div
+										className="member-card-qr"
+										data-colorset="white"
 									>
-										<path
-											d={qrCode.path}
-											fill="currentColor"
-										/>
-									</svg>
-								)}
-							</div>
-							<p className="member-card-scan">
-								Laat je kaart scannen bij de
-								{' '}
-								<span className="member-card-keep">DAC-stand.</span>
-							</p>
-							<p className="member-card-handle">{handle}</p>
-							<p className="member-card-scan-note">Elke scan telt als standbezoek.</p>
+										<svg
+											viewBox={`0 0 ${qrCode.size} ${qrCode.size}`}
+											role="img"
+											aria-label={`QR-code van de kaart van ${name}`}
+											className="member-card-qr-image"
+										>
+											<path
+												d={qrCode.path}
+												fill="currentColor"
+											/>
+										</svg>
+									</div>
+									<p className="member-card-scan">
+										Laat je kaart scannen bij de
+										{' '}
+										<span className="member-card-keep">DAC-stand.</span>
+									</p>
+									<p className="member-card-handle">{handle}</p>
+									<p className="member-card-scan-note">Elke scan telt als standbezoek.</p>
+								</>
+							) : (
+								<>
+									<p className={classNames('member-card-about', !about && 'is-empty')}>
+										{about || 'Nog niets over zichzelf geschreven.'}
+									</p>
+									<p className="member-card-handle">{handle}</p>
+								</>
+							)}
 						</div>
 					)}
 				</div>

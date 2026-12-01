@@ -153,7 +153,12 @@ Where the widths come from:
 
 Stylesheets have no comments, so the tools they use are explained here. Every `.scss` file gets
 `src/design-system/_tokens.scss` and `_interactions.scss` put in front of it by the build (`styles.config.mjs`), so no
-file writes `@use`. Use only these tokens: no raw px or rem sizes, no fixed heights.
+file writes `@use`. These tokens are the design system: every padding, margin, gap and offset is a `spacing()` step (the
+nearest one, no `lh` or `ch`), all text a `type()` step, every colour a colour role. Any other value (a width, the size
+of a dot, the measurements of the member card) belongs to the one component that needs it, in its own stylesheet, on the
+deepest class that uses it. A variant is a plain class chosen with a prop (`size="m"` → `.is-m`), and what changes with
+the screen width is written inside the rule with `@include bp()`. Only the layout pieces (Column, Media, PhotoPlaceholder,
+UserChip) take a value per screen width as a prop, because the block that places them decides it. No fixed heights.
 
 | Tool | What it does | Example |
 | --- | --- | --- |

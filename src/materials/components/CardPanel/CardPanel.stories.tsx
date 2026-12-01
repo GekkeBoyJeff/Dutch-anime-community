@@ -23,10 +23,7 @@ const meta: Meta<typeof CardPanel> = {
 			visits: 3,
 			photoUrl: '/media/demo-avatar.jpg',
 			cardToken: 'dac-demo-7f3k9q2m',
-			size: {
-				default: 'm',
-				desktop: 'l',
-			},
+			size: 'm',
 		},
 	},
 };

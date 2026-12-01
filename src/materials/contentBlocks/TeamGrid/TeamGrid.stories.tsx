@@ -18,6 +18,7 @@ const MEMBERS: TeamPerson[] = [
 			favoriteAnime: 'Frieren: Beyond Journey’s End',
 			visits: 64,
 			photoUrl: '/media/demo-avatar.jpg',
+			about: 'Sinds 2019 bij DAC. Kijkt alles van Ghibli en staat elk jaar op Abunai.',
 		},
 		role: 'Oyabun',
 		responsibilities: [
