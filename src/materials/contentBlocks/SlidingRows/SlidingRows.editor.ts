@@ -1,47 +1,44 @@
-// What the page editor knows about the CellGrid block ("Cellen"): its group in "Blok toevoegen", the props a new block
-// starts with, and the fields an editor may change. It sits beside the block, so its props and its fields change
-// together.
+// What the page editor knows about the SlidingRows block ("Schuivende rijen"): its group in "Blok toevoegen", the props
+// a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
+// change together.
 
 import type { BlockEditor } from '@/lib/blockEditor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
 
-export const cellGridEditor: BlockEditor = {
-	label: 'Cellen',
-	group: 'Kaarten',
+export const slidingRowsEditor: BlockEditor = {
+	label: 'Schuivende rijen',
+	group: 'Beeld',
 	startProps: {
 		heading: {
 			label: 'Cons',
 			title: 'Hier waren we.',
 			intro: 'Op de beurscons met een stand, op de anime-cons met events in de zaal en op de festivals met een meetup.',
+			link: {
+				value: 'Voor cons en partners',
+				url: '/partners',
+			},
 		},
 		items: [
 			{
 				name: 'Dutch Comic Con',
-				line: 'Stand en DAC Meet',
 			},
 			{
 				name: 'Heroes Made in Asia',
-				line: 'Stand en DAC Meet',
 			},
 			{
 				name: 'Abunai!',
-				line: 'Events in de zaal',
 			},
 			{
 				name: 'AnimeCon',
-				line: 'Events in de zaal',
 			},
 			{
 				name: 'Castlefest',
-				line: 'Meetup',
 			},
 			{
 				name: 'Elfia',
-				line: 'Meetup',
 			},
 			{
 				name: 'Fantasy Fest',
-				line: 'Meetup',
 			},
 		],
 	},
@@ -51,25 +48,25 @@ export const cellGridEditor: BlockEditor = {
 			fields: HEADING_FIELDS,
 		},
 		{
-			title: 'Cons',
+			title: 'Namen en logo’s',
 			fields: [
 				{
 					kind: 'list',
 					path: 'items',
-					label: 'Cons',
-					noun: ['con', 'cons'],
+					label: 'Namen en logo’s',
+					noun: ['naam', 'namen'],
 					fields: [
 						{
 							kind: 'text',
 							path: 'name',
 							label: 'Naam',
 							max: 30,
+							hint: 'Staat er zolang er geen logo is, en een schermlezer leest hem voor.',
 						},
 						{
-							kind: 'text',
-							path: 'line',
-							label: 'Wat we er doen',
-							max: 30,
+							kind: 'image',
+							path: 'media.src',
+							label: 'Logo',
 						},
 					],
 				},
@@ -79,20 +76,12 @@ export const cellGridEditor: BlockEditor = {
 			title: 'Hoe',
 			fields: [
 				{
-					kind: 'choice',
-					path: 'layout',
-					label: 'Hoe',
-					options: [
-						{
-							value: 'grid',
-							label: 'Vier op een rij',
-						},
-						{
-							value: 'strip',
-							label: 'Alles op één rij',
-						},
-					],
-					defaultValue: 'grid',
+					kind: 'number',
+					path: 'rows',
+					label: 'Rijen',
+					min: 1,
+					max: 2,
+					hint: 'Leeg is twee. Met minder dan zes namen staat alles op één rij.',
 				},
 			],
 		},

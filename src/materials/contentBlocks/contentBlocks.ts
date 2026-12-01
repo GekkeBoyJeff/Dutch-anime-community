@@ -9,8 +9,6 @@ import type { BlockLoader } from '@/lib/pageVersion';
 
 import CardGrid from './CardGrid/CardGrid';
 import { cardGridEditor } from './CardGrid/CardGrid.editor';
-import CellGrid from './CellGrid/CellGrid';
-import { cellGridEditor } from './CellGrid/CellGrid.editor';
 import CollageHeader from './CollageHeader/CollageHeader';
 import { collageHeaderEditor } from './CollageHeader/CollageHeader.editor';
 import ContactForm from './ContactForm/ContactForm';
@@ -63,6 +61,8 @@ import PostOverview from './PostOverview/PostOverview';
 import { postOverviewEditor } from './PostOverview/PostOverview.editor';
 import QuoteWall from './QuoteWall/QuoteWall';
 import { quoteWallEditor } from './QuoteWall/QuoteWall.editor';
+import SlidingRows from './SlidingRows/SlidingRows';
+import { slidingRowsEditor } from './SlidingRows/SlidingRows.editor';
 import StatusTable from './StatusTable/StatusTable';
 import { statusTableEditor } from './StatusTable/StatusTable.editor';
 import { loadSupporters } from './SupporterCloud/loadSupporters';
@@ -92,10 +92,6 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 	CardGrid: {
 		component: CardGrid,
 		editor: cardGridEditor,
-	},
-	CellGrid: {
-		component: CellGrid,
-		editor: cellGridEditor,
 	},
 	CollageHeader: {
 		component: CollageHeader,
@@ -194,6 +190,10 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 	QuoteWall: {
 		component: QuoteWall,
 		editor: quoteWallEditor,
+	},
+	SlidingRows: {
+		component: SlidingRows,
+		editor: slidingRowsEditor,
 	},
 	StatusTable: {
 		component: StatusTable,
