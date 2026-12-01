@@ -12,7 +12,7 @@ const meta: Meta<typeof Avatar> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'A member\'s round photo, or Amelia when they have none or keep theirs hidden.',
+				component: 'A member\'s round photo. Without one it shows the first letters of `name`, or Amelia when no name is given.',
 			},
 		},
 	},
@@ -31,6 +31,7 @@ type Story = StoryObj<typeof Avatar>;
 export const Default: Story = {
 	args: {
 		src: '/media/demo-avatar.jpg',
+		name: 'Name Surname',
 		alt: 'Name Surname',
 		size: 40,
 	},

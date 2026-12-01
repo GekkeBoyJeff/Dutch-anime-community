@@ -20,6 +20,18 @@
 		}
 	}
 
+	.avatar-letters {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 100%;
+		block-size: 100%;
+		border-radius: 50%;
+		background-color: $tag;
+		color: $color;
+		@include type(caption);
+	}
+
 	&.is-24 {
 		--avatar-size: #{spacing(xl)};
 	}
