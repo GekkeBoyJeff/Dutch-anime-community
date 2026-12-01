@@ -1,6 +1,5 @@
 .marquee-ticker {
-	--marquee-speed: 30s;
-	--marquee-direction: normal;
+	--marquee-item-duration: 8s;
 	--marquee-gap: #{spacing(2xl)};
 
 	overflow: hidden;
@@ -21,8 +20,7 @@
 			padding-inline-end: var(--marquee-gap);
 
 			@media (prefers-reduced-motion: no-preference) {
-				animation: marquee-scroll var(--marquee-speed) linear infinite;
-				animation-direction: var(--marquee-direction);
+				animation: marquee-scroll calc(var(--marquee-items) * var(--marquee-item-duration)) linear infinite;
 			}
 
 			.marquee-ticker-item {
@@ -59,6 +57,14 @@
 
 		@include on-colorset(dark) {
 			background-color: $tag;
+		}
+	}
+
+	&.is-right {
+		.marquee-ticker-viewport {
+			.marquee-ticker-track {
+				animation-direction: reverse;
+			}
 		}
 	}
 

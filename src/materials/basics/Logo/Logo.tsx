@@ -15,10 +15,10 @@ export type LogoProps = {
 	className?: string;
 };
 
-// Every logo covers the area of a square of --logo-size, so a logo twice as wide as high is √2 times as wide as that
-// square and √2 times as low. Only the loaded picture knows its shape, so this sets the square root of its width divided
-// by its height as --logo-width-factor, and Logo.scss multiplies the size with it. React calls this with the logo when
-// it appears, and the function it returns when the logo goes.
+// Logo.scss gives every logo the area of a square of --logo-size: a logo twice as wide as high is √2 times as wide as
+// that square and √2 times as low. CSS cannot read the shape of a picture, so this measures it: the loaded picture's
+// width divided by its height, set as --logo-ratio. A browser without sqrt() in CSS shows every logo as wide as the
+// square. React calls this with the logo when it appears, and the function it returns when the logo goes.
 const measureLogo = (logo: HTMLDivElement | null) => {
 	const image = logo?.querySelector('img');
 
@@ -26,20 +26,20 @@ const measureLogo = (logo: HTMLDivElement | null) => {
 		return undefined;
 	}
 
-	const setWidthFactor = () => {
+	const setRatio = () => {
 		if (image.naturalWidth > 0 && image.naturalHeight > 0) {
-			logo.style.setProperty('--logo-width-factor', String(Math.sqrt(image.naturalWidth / image.naturalHeight)));
+			logo.style.setProperty('--logo-ratio', String(image.naturalWidth / image.naturalHeight));
 		}
 	};
 
 	// A picture from the browser's cache has loaded before React gets here, and fires no load event any more.
 	if (image.complete) {
-		setWidthFactor();
+		setRatio();
 	}
 
-	image.addEventListener('load', setWidthFactor);
+	image.addEventListener('load', setRatio);
 
-	return () => image.removeEventListener('load', setWidthFactor);
+	return () => image.removeEventListener('load', setRatio);
 };
 
 const Logo = ({

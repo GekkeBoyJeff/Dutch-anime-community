@@ -23,10 +23,8 @@ export type MarqueeItem = {
 };
 
 export type MarqueeTickerProps = {
-	// The items that scroll past, in order.
+	// The items that scroll past, in order. They move at the same pace however many there are.
 	items: MarqueeItem[];
-	// Seconds for the items to pass once; lower is faster. Defaults to 30.
-	speed?: number;
 	// Which way the items move. Defaults to 'left'.
 	direction?: 'left' | 'right';
 	// The look of the strip: a band of colour ('primary', 'dark', 'light'), or 'plain' on the section's own colour, with
@@ -85,7 +83,6 @@ const MarqueeTickerItem = ({
 
 const MarqueeTicker = ({
 	items,
-	speed = 30,
 	direction = 'left',
 	variant = 'primary',
 	isPaused = false,
@@ -95,13 +92,13 @@ const MarqueeTicker = ({
 		return null;
 	}
 
-	// The items repeat until one pass holds enough of them, and the strip then takes as much longer per loop, so the
-	// items move just as fast however few there are.
+	// The items repeat until one pass holds enough of them.
 	const repeats = Math.ceil(MIN_ITEMS_PER_TRACK / items.length);
 	const track = Array.from({ length: repeats }, () => items).flat();
+	// A pass takes longer the more items it holds, so every strip moves at the same pace. CSS cannot count the items in
+	// every browser yet, so their number goes to MarqueeTicker.scss as --marquee-items, which works out the time of a pass.
 	const style = {
-		'--marquee-speed': `${speed * repeats}s`,
-		'--marquee-direction': direction === 'right' ? 'reverse' : 'normal',
+		'--marquee-items': track.length,
 	} as CSSProperties;
 
 	// The track is drawn twice, one copy right after the other, so the loop never shows a gap or a jump. Each copy is
@@ -109,7 +106,13 @@ const MarqueeTicker = ({
 	// repeats and the second copy are hidden from it.
 	return (
 		<div
-			className={classNames('marquee-ticker', `is-${variant}`, isPaused && 'is-paused', className)}
+			className={classNames(
+				'marquee-ticker',
+				`is-${variant}`,
+				direction === 'right' && 'is-right',
+				isPaused && 'is-paused',
+				className,
+			)}
 			style={style}
 		>
 			<div className="marquee-ticker-viewport">

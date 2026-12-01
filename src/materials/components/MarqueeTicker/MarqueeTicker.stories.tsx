@@ -13,16 +13,6 @@ const meta: Meta<typeof MarqueeTicker> = {
 			},
 		},
 	},
-	argTypes: {
-		speed: {
-			control: {
-				type: 'range',
-				min: 5,
-				max: 60,
-				step: 1,
-			},
-		},
-	},
 };
 
 export default meta;
@@ -31,7 +21,6 @@ type Story = StoryObj<typeof MarqueeTicker>;
 
 export const Default: Story = {
 	args: {
-		speed: 30,
 		direction: 'left',
 		variant: 'primary',
 		items: [
@@ -65,7 +54,6 @@ export const WithIcons: Story = {
 
 export const Logos: Story = {
 	args: {
-		speed: 30,
 		direction: 'left',
 		variant: 'plain',
 		items: [

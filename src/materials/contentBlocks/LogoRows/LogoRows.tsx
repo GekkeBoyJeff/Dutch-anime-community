@@ -44,9 +44,6 @@ export type LogoRowsProps = {
 // The editor says so under "Rijen".
 const MIN_ITEMS_FOR_TWO_ROWS = 6;
 
-// Seconds for one logo to pass; each row's speed follows from how many logos it holds.
-const SECONDS_PER_ITEM = 8;
-
 // The logos per row: one row, or two that share them out in turn (the first, third, fifth logo in the top row), so
 // both rows are mixed and equally long.
 const splitIntoRows = (items: MarqueeItem[], rows: 1 | 2): MarqueeItem[][] => {
@@ -105,7 +102,6 @@ const LogoRows = ({
 								key={index}
 								items={rowLogos}
 								variant="plain"
-								speed={rowLogos.length * SECONDS_PER_ITEM}
 								direction={index % 2 === 0 ? 'left' : 'right'}
 								isPaused={isPaused}
 							/>
