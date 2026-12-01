@@ -61,8 +61,8 @@ import { postGridEditor } from './PostGrid/PostGrid.editor';
 import { loadAllPosts } from './PostOverview/loadAllPosts';
 import PostOverview from './PostOverview/PostOverview';
 import { postOverviewEditor } from './PostOverview/PostOverview.editor';
-import QuoteWall from './QuoteWall/QuoteWall';
-import { quoteWallEditor } from './QuoteWall/QuoteWall.editor';
+import QuoteSwiper from './QuoteSwiper/QuoteSwiper';
+import { quoteSwiperEditor } from './QuoteSwiper/QuoteSwiper.editor';
 import StatusTable from './StatusTable/StatusTable';
 import { statusTableEditor } from './StatusTable/StatusTable.editor';
 import { loadSupporters } from './SupporterCloud/loadSupporters';
@@ -191,9 +191,9 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		editor: postOverviewEditor,
 		load: loadAllPosts,
 	},
-	QuoteWall: {
-		component: QuoteWall,
-		editor: quoteWallEditor,
+	QuoteSwiper: {
+		component: QuoteSwiper,
+		editor: quoteSwiperEditor,
 	},
 	StatusTable: {
 		component: StatusTable,
