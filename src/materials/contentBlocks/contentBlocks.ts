@@ -61,8 +61,6 @@ import PostOverview from './PostOverview/PostOverview';
 import { postOverviewEditor } from './PostOverview/PostOverview.editor';
 import QuoteSwiper from './QuoteSwiper/QuoteSwiper';
 import { quoteSwiperEditor } from './QuoteSwiper/QuoteSwiper.editor';
-import QuoteWall from './QuoteWall/QuoteWall';
-import { quoteWallEditor } from './QuoteWall/QuoteWall.editor';
 import SlidingRows from './SlidingRows/SlidingRows';
 import { slidingRowsEditor } from './SlidingRows/SlidingRows.editor';
 import StatusTable from './StatusTable/StatusTable';

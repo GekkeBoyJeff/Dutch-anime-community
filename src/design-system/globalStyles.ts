@@ -121,7 +121,6 @@ import '@/materials/contentBlocks/PictureSteps/PictureSteps.scss';
 import '@/materials/contentBlocks/PostGrid/PostGrid.scss';
 import '@/materials/contentBlocks/PostOverview/PostOverview.scss';
 import '@/materials/contentBlocks/QuoteSwiper/QuoteSwiper.scss';
-import '@/materials/contentBlocks/QuoteWall/QuoteWall.scss';
 import '@/materials/contentBlocks/SlidingRows/SlidingRows.scss';
 import '@/materials/contentBlocks/StatusTable/StatusTable.scss';
 import '@/materials/contentBlocks/SupporterCloud/SupporterCloud.scss';
