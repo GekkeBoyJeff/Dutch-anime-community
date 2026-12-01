@@ -20,6 +20,7 @@ import '@/materials/basics/Actions/Actions.scss';
 import '@/materials/basics/Content/Content.scss';
 import '@/materials/basics/Alert/Alert.scss';
 import '@/materials/basics/Media/Media.scss';
+import '@/materials/basics/Logo/Logo.scss';
 import '@/materials/basics/Avatar/Avatar.scss';
 import '@/materials/basics/Breadcrumb/Breadcrumb.scss';
 import '@/materials/basics/Column/Column.scss';
@@ -97,7 +98,6 @@ import '@/materials/components/UserChip/UserChip.scss';
 
 // Content blocks: the blocks a page is built from.
 import '@/materials/contentBlocks/CardGrid/CardGrid.scss';
-import '@/materials/contentBlocks/CellGrid/CellGrid.scss';
 import '@/materials/contentBlocks/CollageHeader/CollageHeader.scss';
 import '@/materials/contentBlocks/ContactForm/ContactForm.scss';
 import '@/materials/contentBlocks/DonationPicker/DonationPicker.scss';
@@ -110,6 +110,7 @@ import '@/materials/contentBlocks/FaqList/FaqList.scss';
 import '@/materials/contentBlocks/Gallery/Gallery.scss';
 import '@/materials/contentBlocks/GroupedCards/GroupedCards.scss';
 import '@/materials/contentBlocks/Hero/Hero.scss';
+import '@/materials/contentBlocks/LogoRows/LogoRows.scss';
 import '@/materials/contentBlocks/MediaGrid/MediaGrid.scss';
 import '@/materials/contentBlocks/MediaText/MediaText.scss';
 import '@/materials/contentBlocks/MemberCardFan/MemberCardFan.scss';

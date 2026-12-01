@@ -9,7 +9,7 @@ const meta: Meta<typeof MarqueeTicker> = {
 		docs: {
 			description: {
 				component:
-					'A strip of short texts that scrolls sideways without end. Pure CSS; it pauses on hover and under reduced motion.',
+					'A strip of short texts or logos that scrolls sideways without end. Pure CSS; under the pointer it stops and the item under it grows while the rest fade, and it stands still under reduced motion.',
 			},
 		},
 	},
@@ -59,6 +59,29 @@ export const WithIcons: Story = {
 			{ label: 'Trending now', icon: 'star' },
 			{ label: 'Live events', icon: 'calendar' },
 			{ label: 'Top rated', icon: 'heart' },
+		],
+	},
+};
+
+export const Logos: Story = {
+	args: {
+		speed: 30,
+		direction: 'left',
+		variant: 'plain',
+		items: [
+			{
+				label: 'AnimeCon',
+				media: { src: '/media/demo-logo-animecon.svg' },
+			},
+			{
+				label: 'Heroes Made in Asia',
+				media: { src: '/media/demo-logo-heroes-made-in-asia.svg' },
+			},
+			{
+				label: 'Castlefest',
+				media: { src: '/media/demo-logo-castlefest.svg' },
+			},
+			{ label: 'Elfia' },
 		],
 	},
 };

@@ -27,10 +27,14 @@
 
 			.marquee-ticker-item {
 				display: inline-flex;
+				flex: none;
 				align-items: center;
 				gap: spacing(xs);
 				white-space: nowrap;
 				font-weight: $weight-medium;
+				transition:
+					opacity $speed $ease,
+					scale $speed $ease;
 
 				.marquee-ticker-icon {
 					font-size: 1.1em;
@@ -58,11 +62,55 @@
 		}
 	}
 
-	&:hover {
+	&.is-plain {
+		--marquee-gap: #{spacing(3xl)};
+
+		mask-image: linear-gradient(90deg, transparent, $color 10%, $color 90%, transparent);
+
+		@include bp(tablet) {
+			--marquee-gap: calc(#{spacing(4xl)} + #{spacing(s)});
+		}
+
+		@include bp(desktop) {
+			--marquee-gap: calc(#{spacing(5xl)} + #{spacing(s)});
+		}
+
 		.marquee-ticker-viewport {
 			.marquee-ticker-track {
-				@media (prefers-reduced-motion: no-preference) {
+				.marquee-ticker-item {
+					@include type(title-3);
+					color: $color;
+
+					.marquee-ticker-logo {
+						--logo-size: calc(#{spacing(4xl)} + #{spacing(s)});
+
+						@include bp(tablet) {
+							--logo-size: calc(#{spacing(5xl)} + #{spacing(s)});
+						}
+
+						@include bp(desktop) {
+							--logo-size: #{spacing(6xl)};
+						}
+					}
+				}
+			}
+		}
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			.marquee-ticker-viewport {
+				.marquee-ticker-track {
 					animation-play-state: paused;
+
+					.marquee-ticker-item {
+						opacity: 0.35;
+
+						&:hover {
+							opacity: 1;
+							scale: 1.08;
+						}
+					}
 				}
 			}
 		}

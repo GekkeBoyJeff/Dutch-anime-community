@@ -1,0 +1,16 @@
+.logo-rows {
+	.logo-rows-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.logo-rows-logos {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		margin-inline: calc(-1 * #{$section-padding-inline});
+
+		@include bp(tablet) {
+			gap: spacing(l);
+		}
+	}
+}

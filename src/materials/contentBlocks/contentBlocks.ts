@@ -9,8 +9,6 @@ import type { BlockLoader } from '@/lib/pageVersion';
 
 import CardGrid from './CardGrid/CardGrid';
 import { cardGridEditor } from './CardGrid/CardGrid.editor';
-import CellGrid from './CellGrid/CellGrid';
-import { cellGridEditor } from './CellGrid/CellGrid.editor';
 import CollageHeader from './CollageHeader/CollageHeader';
 import { collageHeaderEditor } from './CollageHeader/CollageHeader.editor';
 import ContactForm from './ContactForm/ContactForm';
@@ -39,6 +37,8 @@ import GroupedCards from './GroupedCards/GroupedCards';
 import { groupedCardsEditor } from './GroupedCards/GroupedCards.editor';
 import Hero from './Hero/Hero';
 import { heroEditor } from './Hero/Hero.editor';
+import LogoRows from './LogoRows/LogoRows';
+import { logoRowsEditor } from './LogoRows/LogoRows.editor';
 import MediaGrid from './MediaGrid/MediaGrid';
 import { mediaGridEditor } from './MediaGrid/MediaGrid.editor';
 import MediaText from './MediaText/MediaText';
@@ -93,10 +93,6 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		component: CardGrid,
 		editor: cardGridEditor,
 	},
-	CellGrid: {
-		component: CellGrid,
-		editor: cellGridEditor,
-	},
 	CollageHeader: {
 		component: CollageHeader,
 		editor: collageHeaderEditor,
@@ -148,6 +144,10 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 	Hero: {
 		component: Hero,
 		editor: heroEditor,
+	},
+	LogoRows: {
+		component: LogoRows,
+		editor: logoRowsEditor,
 	},
 	MediaGrid: {
 		component: MediaGrid,

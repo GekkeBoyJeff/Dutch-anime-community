@@ -1,5 +1,6 @@
-// MarqueeTicker is a strip of short texts that scrolls sideways without end, for announcements or highlights. The motion
-// is pure CSS; it pauses on hover and for visitors who ask for reduced motion.
+// MarqueeTicker is a strip of short texts or logos that scrolls sideways without end, for announcements, highlights or
+// the organisations behind them. The motion is pure CSS; it stops under the pointer, where the item under it grows and
+// the rest fade, and it stands still for visitors who ask for reduced motion.
 
 import type { CSSProperties } from 'react';
 
@@ -7,28 +8,75 @@ import { classNames } from '@/lib/classNames';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Logo from '@/materials/basics/Logo/Logo';
+import type { MediaProps } from '@/materials/basics/Media/Media';
 
 // One item in the strip.
 export type MarqueeItem = {
-	// The text.
+	// The text, or for a logo the name of whose logo it is. The text shows while there is no logo.
 	label: string;
 	// An optional icon before the text.
 	icon?: IconName;
+	// A logo shown instead of the text, as heavy as the logos beside it. Defaults to none: the text.
+	media?: MediaProps;
 };
 
 export type MarqueeTickerProps = {
 	// The items that scroll past, in order.
 	items: MarqueeItem[];
-	// Seconds for one full loop; lower is faster. Defaults to 30.
+	// Seconds for the items to pass once; lower is faster. Defaults to 30.
 	speed?: number;
 	// Which way the items move. Defaults to 'left'.
 	direction?: 'left' | 'right';
-	// The colour of the strip. Defaults to 'primary'.
-	variant?: 'primary' | 'dark' | 'light';
+	// The look of the strip: a band of colour ('primary', 'dark', 'light'), or 'plain' on the section's own colour, with
+	// large text and logos that fade out at both ends. Defaults to 'primary'.
+	variant?: 'primary' | 'dark' | 'light' | 'plain';
 	// The name a screen reader reads for the whole strip. Defaults to 'Scrolling announcements'.
 	ariaLabel?: string;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
+};
+
+type MarqueeTickerItemProps = {
+	item: MarqueeItem;
+	// Whether a screen reader skips it: every copy after the first.
+	isHidden: boolean;
+};
+
+// Each pass of the strip holds at least this many items, so a few short items still fill a wide screen without wide
+// gaps between them.
+const MIN_ITEMS_PER_TRACK = 6;
+
+// One item: its logo, or its text with an optional icon.
+const MarqueeTickerItem = ({
+	item,
+	isHidden,
+}: MarqueeTickerItemProps) => {
+	return (
+		<div
+			className="marquee-ticker-item"
+			aria-hidden={isHidden || undefined}
+		>
+			{item.media?.src ? (
+				<Logo
+					media={{
+						src: item.media.src,
+						alt: item.media.alt || item.label,
+					}}
+					className="marquee-ticker-logo"
+				/>
+			) : (
+				<>
+					{item.icon && <Icon name={item.icon} className="marquee-ticker-icon" />}
+					<Content
+						element="span"
+						className="marquee-ticker-label"
+						value={item.label}
+					/>
+				</>
+			)}
+		</div>
+	);
 };
 
 const MarqueeTicker = ({
@@ -39,14 +87,22 @@ const MarqueeTicker = ({
 	ariaLabel = 'Scrolling announcements',
 	className,
 }: MarqueeTickerProps) => {
+	if (items.length === 0) {
+		return null;
+	}
+
+	// The items repeat until one pass holds enough of them, and the strip then takes as much longer per loop, so the
+	// items move just as fast however few there are.
+	const repeats = Math.ceil(MIN_ITEMS_PER_TRACK / items.length);
+	const track = Array.from({ length: repeats }, () => items).flat();
 	const style = {
-		'--marquee-speed': `${speed}s`,
+		'--marquee-speed': `${speed * repeats}s`,
 		'--marquee-direction': direction === 'right' ? 'reverse' : 'normal',
 	} as CSSProperties;
 
-	// The items are rendered twice, one copy right after the other, so the loop never shows a gap or a jump. Each copy
-	// is at least as wide as the strip on its own, so the pair covers the strip however few items there are. The second
-	// copy is hidden from screen readers, so they hear every item once.
+	// The track is drawn twice, one copy right after the other, so the loop never shows a gap or a jump. Each copy is
+	// at least as wide as the strip on its own, so the pair covers the strip. A screen reader hears every item once: the
+	// repeats and the second copy are hidden from it.
 	return (
 		<div
 			className={classNames('marquee-ticker', `is-${variant}`, className)}
@@ -55,27 +111,25 @@ const MarqueeTicker = ({
 		>
 			<div className="marquee-ticker-viewport">
 				<div className="marquee-ticker-track">
-					{items.map((item) => (
-						<span className="marquee-ticker-item" key={item.label}>
-							{item.icon && <Icon name={item.icon} className="marquee-ticker-icon" />}
-							<Content
-								element="span"
-								className="marquee-ticker-label"
-								value={item.label}
-							/>
-						</span>
+					{track.map((item, index) => (
+						<MarqueeTickerItem
+							// The same item can be in the track more than once, and the track never changes order.
+							key={index}
+							item={item}
+							isHidden={index >= items.length}
+						/>
 					))}
 				</div>
-				<div className="marquee-ticker-track" aria-hidden="true">
-					{items.map((item) => (
-						<span className="marquee-ticker-item" key={item.label}>
-							{item.icon && <Icon name={item.icon} className="marquee-ticker-icon" />}
-							<Content
-								element="span"
-								className="marquee-ticker-label"
-								value={item.label}
-							/>
-						</span>
+				<div
+					className="marquee-ticker-track"
+					aria-hidden="true"
+				>
+					{track.map((item, index) => (
+						<MarqueeTickerItem
+							key={index}
+							item={item}
+							isHidden={false}
+						/>
 					))}
 				</div>
 			</div>
