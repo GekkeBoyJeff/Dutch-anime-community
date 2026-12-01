@@ -1,9 +1,9 @@
-.logo-rows {
-	.logo-rows-head {
+.sliding-rows {
+	.sliding-rows-head {
 		margin-block-end: $section-head-gap;
 	}
 
-	.logo-rows-logos {
+	.sliding-rows-names {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(s);
@@ -14,7 +14,7 @@
 		}
 	}
 
-	.logo-rows-pause {
+	.sliding-rows-pause {
 		display: flex;
 		margin: spacing(l) 0 0 auto;
 

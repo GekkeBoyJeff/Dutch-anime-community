@@ -37,8 +37,6 @@ import GroupedCards from './GroupedCards/GroupedCards';
 import { groupedCardsEditor } from './GroupedCards/GroupedCards.editor';
 import Hero from './Hero/Hero';
 import { heroEditor } from './Hero/Hero.editor';
-import LogoRows from './LogoRows/LogoRows';
-import { logoRowsEditor } from './LogoRows/LogoRows.editor';
 import MediaGrid from './MediaGrid/MediaGrid';
 import { mediaGridEditor } from './MediaGrid/MediaGrid.editor';
 import MediaText from './MediaText/MediaText';
@@ -63,6 +61,8 @@ import PostOverview from './PostOverview/PostOverview';
 import { postOverviewEditor } from './PostOverview/PostOverview.editor';
 import QuoteWall from './QuoteWall/QuoteWall';
 import { quoteWallEditor } from './QuoteWall/QuoteWall.editor';
+import SlidingRows from './SlidingRows/SlidingRows';
+import { slidingRowsEditor } from './SlidingRows/SlidingRows.editor';
 import StatusTable from './StatusTable/StatusTable';
 import { statusTableEditor } from './StatusTable/StatusTable.editor';
 import { loadSupporters } from './SupporterCloud/loadSupporters';
@@ -145,10 +145,6 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		component: Hero,
 		editor: heroEditor,
 	},
-	LogoRows: {
-		component: LogoRows,
-		editor: logoRowsEditor,
-	},
 	MediaGrid: {
 		component: MediaGrid,
 		editor: mediaGridEditor,
@@ -194,6 +190,10 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 	QuoteWall: {
 		component: QuoteWall,
 		editor: quoteWallEditor,
+	},
+	SlidingRows: {
+		component: SlidingRows,
+		editor: slidingRowsEditor,
 	},
 	StatusTable: {
 		component: StatusTable,

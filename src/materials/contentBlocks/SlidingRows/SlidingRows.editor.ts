@@ -1,12 +1,12 @@
-// What the page editor knows about the LogoRows block ("Logo’s"): its group in "Blok toevoegen", the props a new block
-// starts with, and the fields an editor may change. It sits beside the block, so its props and its fields change
-// together.
+// What the page editor knows about the SlidingRows block ("Schuivende rijen"): its group in "Blok toevoegen", the props
+// a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
+// change together.
 
 import type { BlockEditor } from '@/lib/blockEditor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
 
-export const logoRowsEditor: BlockEditor = {
-	label: 'Logo’s',
+export const slidingRowsEditor: BlockEditor = {
+	label: 'Schuivende rijen',
 	group: 'Beeld',
 	startProps: {
 		heading: {
@@ -48,13 +48,13 @@ export const logoRowsEditor: BlockEditor = {
 			fields: HEADING_FIELDS,
 		},
 		{
-			title: 'Logo’s',
+			title: 'Namen en logo’s',
 			fields: [
 				{
 					kind: 'list',
 					path: 'items',
-					label: 'Logo’s',
-					noun: ['logo', 'logo’s'],
+					label: 'Namen en logo’s',
+					noun: ['naam', 'namen'],
 					fields: [
 						{
 							kind: 'text',
@@ -81,7 +81,7 @@ export const logoRowsEditor: BlockEditor = {
 					label: 'Rijen',
 					min: 1,
 					max: 2,
-					hint: 'Leeg is twee. Met minder dan zes logo’s staat alles op één rij.',
+					hint: 'Leeg is twee. Met minder dan zes namen staat alles op één rij.',
 				},
 			],
 		},
