@@ -1,18 +1,15 @@
 'use client';
 
-// Swiper is a row of slides you swipe, drag or step through one at a time, with the next slide peeking in at the edge.
-// Under the row, a dash per slide shows where you are, and two round buttons go back and on; the arrow keys do the
-// same. Each child is one slide, whatever it holds. The sliding itself comes from the Embla Carousel library.
-//
-// The consumer sets two sizes in its own stylesheet: --swiper-slide-size, how wide a slide is (the full width by
-// default; less lets the next one peek in), and --swiper-bleed, how far the row runs on past its right edge, such as
-// to the edge of the section (none by default).
+// Swiper is a row of slides (each child is one) that you swipe, drag or step through one at a time, with a dash per
+// slide and two round buttons under it; the arrow keys work too, and the sliding comes from the Embla Carousel library.
+// The consumer's stylesheet sets --swiper-slide-size (how wide a slide is: the full width by default, less lets the next
+// one peek in) and --swiper-bleed (how far the row runs on past its right edge, such as to the edge of the section).
 
 // 'use client' makes this component also run in the browser: the current slide is React state. The slides come in as
 // children, so a page rendered on the server can still fill them.
 
 import useEmblaCarousel from 'embla-carousel-react';
-import { Children, useCallback, useEffect, useState } from 'react';
+import { Children, useEffect, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -44,8 +41,8 @@ const Swiper = ({
 	const [canNext, setCanNext] = useState(false);
 	const [isDragging, setIsDragging] = useState(false);
 
-	const handleScrollPrev = useCallback(() => embla?.scrollPrev(), [embla]);
-	const handleScrollNext = useCallback(() => embla?.scrollNext(), [embla]);
+	const handleScrollPrev = () => embla?.scrollPrev();
+	const handleScrollNext = () => embla?.scrollNext();
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
 		if (event.key === 'ArrowLeft') {

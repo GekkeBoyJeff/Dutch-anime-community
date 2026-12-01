@@ -4,7 +4,7 @@
 	flex: none;
 	inline-size: var(--avatar-size);
 	block-size: var(--avatar-size);
-	border-radius: 50%;
+	border-radius: $rounded-full;
 	box-shadow: 0 0 0 $avatar-ring $background;
 
 	.avatar-image {
@@ -14,7 +14,7 @@
 		.media-asset {
 			inline-size: 100%;
 			block-size: 100%;
-			border-radius: 50%;
+			border-radius: $rounded-full;
 			background-color: $tag;
 			object-fit: cover;
 		}
@@ -26,7 +26,7 @@
 		justify-content: center;
 		inline-size: 100%;
 		block-size: 100%;
-		border-radius: 50%;
+		border-radius: $rounded-full;
 		background-color: $tag;
 		color: $color;
 		@include type(caption);

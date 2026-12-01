@@ -26,7 +26,7 @@
 				transition: opacity $speed $ease;
 
 				&.is-off {
-					opacity: $disabled-opacity;
+					opacity: 0.45;
 				}
 			}
 		}
@@ -51,8 +51,8 @@
 			min-inline-size: 0;
 
 			.swiper-dash {
-				flex: 0 1 spacing(2xl);
-				min-inline-size: spacing(s);
+				flex: 0 1 2rem;
+				min-inline-size: 0.5rem;
 				block-size: $line-strong;
 				border-radius: $rounded-full;
 				background-color: $border-strong;
@@ -60,7 +60,7 @@
 				transition: background-color $speed-fast $ease;
 
 				@include bp(tablet) {
-					flex-basis: spacing(4xl);
+					flex-basis: 4rem;
 				}
 
 				&.is-active {

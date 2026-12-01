@@ -21,15 +21,10 @@
 	&::before {
 		content: '“';
 		display: block;
-		block-size: spacing(2xl);
 		margin-block-end: spacing(s);
 		color: $primary-text;
 		@include type-size(title-1);
-		line-height: 1;
-
-		@include bp(tablet) {
-			block-size: spacing(3xl);
-		}
+		line-height: 0.75;
 	}
 
 	.quote-card-quote {

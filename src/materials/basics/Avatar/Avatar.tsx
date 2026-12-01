@@ -55,30 +55,27 @@ const Avatar = ({
 	size = 40,
 	className,
 }: AvatarProps) => {
-	// The letters are hidden from screen readers: the name they come from stands beside the avatar.
-	if (!src && name) {
-		return (
-			<span className={classNames('avatar', `is-${size}`, className)}>
+	// Without a photo, a name gives its letters and no name gives Amelia. The letters are hidden from screen readers: the
+	// name they come from stands beside the avatar.
+	return (
+		<span className={classNames('avatar', `is-${size}`, className)}>
+			{!src && name ? (
 				<span
 					className="avatar-letters"
 					aria-hidden="true"
 				>
 					{getInitials(name)}
 				</span>
-			</span>
-		);
-	}
-
-	return (
-		<span className={classNames('avatar', `is-${size}`, className)}>
-			<Media
-				variant="plain"
-				src={src || AMELIA_PHOTO}
-				alt={alt}
-				size={size}
-				ratio="1by1"
-				className="avatar-image"
-			/>
+			) : (
+				<Media
+					variant="plain"
+					src={src || AMELIA_PHOTO}
+					alt={alt}
+					size={size}
+					ratio="1by1"
+					className="avatar-image"
+				/>
+			)}
 		</span>
 	);
 };

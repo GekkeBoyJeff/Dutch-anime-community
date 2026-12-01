@@ -40,6 +40,9 @@ The fix is one question, asked before every prop, variant, default or fallback:
 8. **Every component has a story**, also every new or moved one. A story shows what the component *is*. Everything
    that changes through props is tried with the controls, so it does not need a story of its own.
    - `args` are the props. No `render`, no decorators, no wrapper `<div>`, no `style`, no JSX in args.
+   - The one exception: a component whose job is to hold other components (Section, Container, Columns, Column, Card,
+     Form, Field, FieldSet, Swiper) takes them as `children`. Its story puts a few in with `render`; every other prop
+     still comes from `args`.
    - An environment comes from a parameter plus the shared `withSetting` decorator in `.storybook/preview.tsx`.
    - Write `Default`, plus one story for each variant that looks really different (a card layout next to a row
      layout).
