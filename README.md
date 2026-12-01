@@ -233,14 +233,18 @@ you work in the matching folders; a person can read them as a handbook.
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, a build against the test project, and the
   pgTAP tests in a fresh local database.
 - **Deploy** (`.github/workflows/deploy-directadmin.yml`): builds one of the two sites and copies `out/` to the web host
-  with rsync. Start it by hand in GitHub Actions and pick the site; the Edge Function `trigger-deploy` starts it too,
-  after something is published, for the site of its own project (its secret `DEPLOY_SITE`):
-  - `test`: https://test.dutchanimecommunity.nl, built from the test project. It gets a `robots.txt` and an
-    `X-Robots-Tag` header, so search engines and AI crawlers stay away from the test data;
-  - `live`: https://dutchanimecommunity.nl, built from the live project.
-- **Storybook** (`.github/workflows/deploy-storybook.yml`, on every push to `main`): builds Storybook and copies it with
-  rsync to its own subdomain on the web host, https://storybook.dutchanimecommunity.nl, with the same SSH secrets as
-  the deploy. Storybook has no Supabase, so nothing from the database is published.
+  with rsync. Every push to `develop` (a merged pull request) builds the test site. The Edge Function `trigger-deploy`
+  starts it too, after something is published, for the site of its own project (its secret `DEPLOY_SITE`). By hand in
+  GitHub Actions, pick the branch and the site that belong together:
+  - `test`: https://test.dutchanimecommunity.nl, built from `develop` and the test project. It gets a `robots.txt` and
+    an `X-Robots-Tag` header, so search engines and AI crawlers stay away from the test data;
+  - `live`: https://dutchanimecommunity.nl, built from `main` and the live project.
+- **Storybook** (`.github/workflows/deploy-storybook.yml`, on every push to `develop`): builds Storybook and copies it
+  with rsync to its own subdomain on the web host, https://storybook.dutchanimecommunity.nl, with the same SSH secrets
+  as the deploy. Storybook has no Supabase, so nothing from the database is published.
+- **Rules for `develop` and `main`** (GitHub › Settings › Rules): they cannot be deleted or force-pushed, and a pull
+  request into them merges only when "checks" and "database" are green. After a merge GitHub deletes the feature branch
+  by itself; `develop` and `main` stay.
 
 The workflows read these repository secrets (Settings › Secrets and variables › Actions). The values are in your
 `.env.local`; the database addresses, the secret key and the test accounts' password are never needed in GitHub:

@@ -1,12 +1,13 @@
 name: Deploy Storybook to storybook.dutchanimecommunity.nl
 
 # Builds Storybook, the library of every component on its own, and copies it to its subdomain on the web host
-# (DirectAdmin), next to the site. Runs on every push to main, or by hand (Actions › Run workflow). Storybook has no
-# Supabase (.storybook/main.js), so nothing from the database is published.
+# (DirectAdmin), next to the site. Runs on every push to develop (a merged pull request), so it shows the components as
+# the test site has them, or by hand (Actions › Run workflow). Storybook has no Supabase (.storybook/main.js), so nothing
+# from the database is published.
 on:
   push:
     branches:
-      - main
+      - develop
   workflow_dispatch:
 
 permissions:
