@@ -2,8 +2,8 @@
 // web host (.github/workflows/deploy-directadmin.yml). The site is a static export, so a published page or post only
 // reaches the site through a new build. The database calls this function after publishing (approving a page, publishing
 // a post, removing a page, a partnership that ended), through private.request_deploy() in migration create_content, with
-// the project's secret key. Each project builds its own site: the test project the test site, the live project the
-// live one (DEPLOY_SITE).
+// the project's secret key. Each project builds its own site from its own branch: the test project the test site from
+// develop, the live project the live one from main (DEPLOY_SITE).
 //
 // The workflow has "concurrency: cancel-in-progress: false", so several publishes in a row each queue one build and
 // none is cut off.
@@ -16,9 +16,8 @@
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
 
-// The workflow file and the branch it builds.
+// The workflow file it starts.
 const WORKFLOW = 'deploy-directadmin.yml';
-const BRANCH = 'main';
 
 export default {
 	// auth: 'secret': only a caller with the project's secret key gets in. That is the database, which reads the key
@@ -34,6 +33,10 @@ export default {
 			return Response.json({ status: 'not_configured' });
 		}
 
+		// The test site shows develop, where merged pull requests land first; the live site shows main. Every push to
+		// develop also builds the test site, so a publish must build the same branch or the test site would jump back.
+		const branch = site === 'live' ? 'main' : 'develop';
+
 		const response = await fetch(`https://api.github.com/repos/${repository}/actions/workflows/${WORKFLOW}/dispatches`, {
 			method: 'POST',
 			headers: {
@@ -42,7 +45,7 @@ export default {
 				'X-GitHub-Api-Version': '2022-11-28',
 			},
 			body: JSON.stringify({
-				ref: BRANCH,
+				ref: branch,
 				inputs: { site },
 			}),
 		});
