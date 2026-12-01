@@ -7,24 +7,6 @@
 	initial-value: 0deg;
 }
 
-@mixin member-card-size($size) {
-	$values: map.get($member-card-sizes, $size);
-
-	@each $key, $value in $values {
-		--member-card-#{$key}: #{$value};
-	}
-
-	@if $size == l {
-		--member-card-gap-s: #{spacing(s)};
-		--member-card-gap-m: #{spacing(l)};
-		--member-card-gap-l: #{spacing(xl)};
-	} @else {
-		--member-card-gap-s: #{spacing(xs)};
-		--member-card-gap-m: #{spacing(m)};
-		--member-card-gap-l: #{spacing(l)};
-	}
-}
-
 @mixin card-type($step, $size-key) {
 	$values: map.get($type-steps, $step);
 	font-size: var(--member-card-#{$size-key});
@@ -47,20 +29,70 @@
 	align-items: center;
 	gap: spacing(xl);
 	flex: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
 	--member-card-edge: var(--background-dark);
-	@include member-card-size(l);
+	--member-card-width: 21.25rem;
+	--member-card-padding: 1.75rem;
+	--member-card-frame: 0.625rem;
+	--member-card-inner-frame: 0.875rem;
+	--member-card-logo: 1.625rem;
+	--member-card-small-text: 0.75rem;
+	--member-card-avatar: 7.5rem;
+	--member-card-avatar-gap: 1.5rem;
+	--member-card-name: 2.125rem;
+	--member-card-long-name: 1.75rem;
+	--member-card-handle: 0.84375rem;
+	--member-card-favorite: 1rem;
+	--member-card-count: 3rem;
+	--member-card-qr-gap: 2rem;
+	--member-card-qr-padding: 1rem;
+	--member-card-gap-s: #{spacing(s)};
+	--member-card-gap-m: #{spacing(l)};
+	--member-card-gap-l: #{spacing(xl)};
+	--member-card-radius: #{$rounded-m};
+	--member-card-shadow: var(--shadow-xlarge);
 
 	&.is-m {
-		@include member-card-size(m);
-	}
+		--member-card-width: 17rem;
+		--member-card-padding: 1.5rem;
+		--member-card-frame: 0.5rem;
+		--member-card-inner-frame: 0.6875rem;
+		--member-card-logo: 1.375rem;
+		--member-card-small-text: 0.6875rem;
+		--member-card-avatar: 6rem;
+		--member-card-avatar-gap: 1rem;
+		--member-card-name: 1.75rem;
+		--member-card-long-name: 1.5rem;
+		--member-card-handle: 0.75rem;
+		--member-card-favorite: 0.875rem;
+		--member-card-count: 2.5rem;
+		--member-card-qr-gap: 1.5rem;
+		--member-card-qr-padding: 0.75rem;
+		--member-card-gap-s: #{spacing(xs)};
+		--member-card-gap-m: #{spacing(m)};
+		--member-card-gap-l: #{spacing(l)};
 
-	@each $name, $width in $breakpoints {
-		@include bp($name) {
-			@each $size in (l, m) {
-				&.is-#{$size}-#{$name} {
-					@include member-card-size($size);
-				}
-			}
+		@include bp(tablet) {
+			--member-card-width: 21.25rem;
+			--member-card-padding: 1.75rem;
+			--member-card-frame: 0.625rem;
+			--member-card-inner-frame: 0.875rem;
+			--member-card-logo: 1.625rem;
+			--member-card-small-text: 0.75rem;
+			--member-card-avatar: 7.5rem;
+			--member-card-avatar-gap: 1.5rem;
+			--member-card-name: 2.125rem;
+			--member-card-long-name: 1.75rem;
+			--member-card-handle: 0.84375rem;
+			--member-card-favorite: 1rem;
+			--member-card-count: 3rem;
+			--member-card-qr-gap: 2rem;
+			--member-card-qr-padding: 1rem;
+			--member-card-gap-s: #{spacing(s)};
+			--member-card-gap-m: #{spacing(l)};
+			--member-card-gap-l: #{spacing(xl)};
 		}
 	}
 
@@ -227,7 +259,7 @@
 
 						.member-card-role-dot {
 							flex: none;
-							width: spacing(s);
+							width: 0.5rem;
 							aspect-ratio: 1;
 							border-radius: $rounded-full;
 							background: var(--member-card-dot);
@@ -260,6 +292,8 @@
 					}
 
 					.member-card-photo-image {
+						pointer-events: none;
+
 						.media-asset {
 							inline-size: 100%;
 							block-size: 100%;
@@ -293,14 +327,14 @@
 					color: $color-secondary;
 				}
 
+				.member-card-label {
+					@include card-type(caption, small-text);
+					color: $color-secondary;
+				}
+
 				.member-card-favorite {
 					position: relative;
 					margin-block-start: var(--member-card-gap-l);
-
-					.member-card-label {
-						@include card-type(caption, small-text);
-						color: $color-secondary;
-					}
 
 					.member-card-favorite-title {
 						margin-block-start: spacing(xs);
@@ -326,6 +360,13 @@
 						.member-card-count {
 							@include card-type(display, count);
 							line-height: 0.8;
+						}
+					}
+
+					.member-card-team {
+						.member-card-team-title {
+							margin-block-start: spacing(xs);
+							@include card-type(title-4, favorite);
 						}
 					}
 
@@ -379,6 +420,18 @@
 				&.is-back {
 					.member-card-handle {
 						text-align: center;
+					}
+				}
+
+				.member-card-about {
+					position: relative;
+					margin-block: auto;
+					@include card-type(title-4, favorite);
+					text-align: center;
+					overflow-wrap: anywhere;
+
+					&.is-empty {
+						color: $color-secondary;
 					}
 				}
 
@@ -691,8 +744,6 @@
 	&.is-interactive {
 		.member-card-body {
 			cursor: grab;
-			-webkit-user-select: none;
-			user-select: none;
 			touch-action: pan-y;
 
 			&:active {
@@ -726,7 +777,7 @@
 
 			@media (hover: hover) {
 				&:hover {
-					transform: translateY($lift-member-card);
+					transform: translateY(-0.375rem);
 
 					.member-card-turn {
 						.member-card-face {

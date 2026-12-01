@@ -957,6 +957,7 @@ export type Database = {
       }
       members: {
         Row: {
+          about: string | null
           auth_user_id: string | null
           card_photo: Database["public"]["Enums"]["card_photo"]
           card_photo_url: string | null
@@ -977,6 +978,7 @@ export type Database = {
           show_on_thank_you_wall: boolean
         }
         Insert: {
+          about?: string | null
           auth_user_id?: string | null
           card_photo?: Database["public"]["Enums"]["card_photo"]
           card_photo_url?: string | null
@@ -997,6 +999,7 @@ export type Database = {
           show_on_thank_you_wall?: boolean
         }
         Update: {
+          about?: string | null
           auth_user_id?: string | null
           card_photo?: Database["public"]["Enums"]["card_photo"]
           card_photo_url?: string | null
@@ -2510,6 +2513,7 @@ export type Database = {
       team_members: {
         Args: never
         Returns: {
+          about: string
           favourite_anime: string
           handle: string
           name: string

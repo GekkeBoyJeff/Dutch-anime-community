@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(80);
+select plan(83);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people: one per rank, one per internal role (on top of the member rank) and the combinations
@@ -468,10 +468,16 @@ select throws_ok(
 	'a member cannot change what comes from Discord'
 );
 select lives_ok(
-	$$ update public.members set display_name = 'Name S.', favourite_anime = 'Frieren', card_photo = 'amelia', show_on_thank_you_wall = true where discord_handle = 'member' $$,
+	$$ update public.members set display_name = 'Name S.', favourite_anime = 'Frieren', card_photo = 'amelia', show_on_thank_you_wall = true, about = 'Ik kijk vooral slice of life.' where discord_handle = 'member' $$,
 	'a member changes his own profile fields'
 );
-update public.members set favourite_anime = 'Changed by someone else' where discord_handle = 'yakuza';
+select throws_ok(
+	$$ update public.members set about = repeat('a', 201) where discord_handle = 'member' $$,
+	'23514',
+	null,
+	'what a member writes about themselves fits on a card: at most 200 characters'
+);
+update public.members set favourite_anime = 'Changed by someone else', about = 'Changed by someone else' where discord_handle = 'yakuza';
 select is((select count(*)::int from public.members), 1, 'a member without Leden sees only himself');
 
 select pg_temp.sign_in('yakuza');
@@ -491,6 +497,16 @@ select is(
 	(select favourite_anime from public.members where discord_handle = 'yakuza'),
 	null,
 	'a member cannot change someone else''s profile'
+);
+select is(
+	(select about from public.members where discord_handle = 'member'),
+	'Ik kijk vooral slice of life.',
+	'a member writes their own words for the back of their card'
+);
+select is(
+	(select about from public.members where discord_handle = 'yakuza'),
+	null,
+	'a member cannot write someone else''s words'
 );
 
 set local role anon;

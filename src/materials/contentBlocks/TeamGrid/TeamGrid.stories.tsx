@@ -1,5 +1,5 @@
-// Storybook stories for the TeamGrid block, with example people in place of what loadTeam reads from Supabase: Default
-// is the large layout of "Het team", Small the row on Over DAC.
+// The Storybook story for the TeamGrid block as a new block starts, with example people in place of what loadTeam
+// reads from Supabase.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -18,6 +18,7 @@ const MEMBERS: TeamPerson[] = [
 			favoriteAnime: 'Frieren: Beyond Journey’s End',
 			visits: 64,
 			photoUrl: '/media/demo-avatar.jpg',
+			about: 'Sinds 2019 bij DAC. Kijkt alles van Ghibli en staat elk jaar op Abunai.',
 		},
 		role: 'Oyabun',
 		responsibilities: [
@@ -161,7 +162,7 @@ const meta: Meta<typeof TeamGrid> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The people who run DAC, each with their own card on a stage in the colour of their rank and what they are responsible for. Large on Het team: per group a short head beside the cards, two to a row. Small on Over DAC: one grid of three, a row that scrolls sideways on a tablet and a phone.',
+				component: 'The people who run DAC, each as a card with their face, name, Discord username, group, role and what they do. With the groups (Het team) a pill per group above the cards keeps only that group. Without them (Over DAC) only the cards. "Bekijk ledenkaart" opens the person’s member card large, from where the previous and the next person are one click or arrow key away. Try it on Plum: that is how Het team stands.',
 			},
 		},
 	},
@@ -176,29 +177,4 @@ type Story = StoryObj<typeof TeamGrid>;
 
 export const Default: Story = {
 	args: teamGridEditor.startProps,
-};
-
-export const Small: Story = {
-	args: {
-		...teamGridEditor.startProps,
-		heading: {
-			label: 'Het team',
-			title: 'Wie wat doet.',
-			intro: 'Allemaal vrijwilligers, met hun kaart in de kleur van hun rol. Twee kanten: moderatie op Discord, en events in het echt.',
-			link: {
-				value: 'Het hele team',
-				url: '/team',
-			},
-		},
-		cardSize: 'small',
-		note: {
-			title: 'Rollen worden gevraagd, niet verdiend',
-			text: 'Iedereen begint als lid. Soms zoeken we vrijwilligers voor de stand, events of de site; de leiding vraagt mensen als er plek is.',
-			action: {
-				value: 'Wat er nu open staat',
-				url: '/help-mee',
-				icon: 'arrow-right',
-			},
-		},
-	},
 };
