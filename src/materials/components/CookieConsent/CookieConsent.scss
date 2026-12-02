@@ -5,7 +5,7 @@
 
 	position: fixed;
 	z-index: $z-sticky;
-	inset-block-end: var(--cookie-consent-inset);
+	inset-block-end: max(var(--cookie-consent-inset), env(safe-area-inset-bottom));
 	inset-inline: var(--cookie-consent-inset);
 	display: flex;
 	justify-content: center;

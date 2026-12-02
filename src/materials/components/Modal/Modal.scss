@@ -94,7 +94,7 @@
 		@include bp(tablet, true) {
 			max-inline-size: none;
 			max-block-size: 100%;
-			padding: spacing(m) spacing(l) spacing(2xl);
+			padding: spacing(m) spacing(l) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
 			overflow-y: auto;
 			border-end-start-radius: 0;
 			border-end-end-radius: 0;
