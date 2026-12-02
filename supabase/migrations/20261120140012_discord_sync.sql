@@ -12,7 +12,7 @@
 -- 1. Which Discord role stands for which rank
 -- ---------------------------------------------------------------------------------------------------
 
--- One row per Discord role that gives a DAC rank. Kept in a table so Jeffrey can change it without code:
+-- One row per Discord role that gives a DAC rank. Kept in a table so the owner can change it without code:
 -- in Supabase Studio (Table Editor › discord_rank_roles) add a row with the role's ID (in Discord: Server
 -- Settings › Roles › right-click a role › Copy Role ID, with Developer Mode on) and pick the rank.
 --

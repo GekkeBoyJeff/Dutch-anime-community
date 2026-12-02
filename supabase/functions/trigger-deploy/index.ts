@@ -5,8 +5,8 @@
 // the project's secret key. Each project builds its own site from its own branch: the test project the test site from
 // develop, the live project the live one from main (DEPLOY_SITE).
 //
-// The workflow has "concurrency: cancel-in-progress: false", so several publishes in a row each queue one build and
-// none is cut off.
+// The workflow runs one build per site at a time and never cuts off a running one. Of the builds that wait behind it,
+// GitHub keeps only the newest, and that one builds everything published so far.
 //
 // Answers, as JSON { status }:
 //   started         GitHub accepted the request; the build runs

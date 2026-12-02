@@ -1,4 +1,4 @@
-// Edge Function amelia-webhook: where Amelia (the DAC bot, run by Jeffrey) hands what happens in Discord to the
+// Edge Function amelia-webhook: where Amelia (the DAC bot, run by the owner) hands what happens in Discord to the
 // dashboard (decision V22). One POST per event, as JSON with a `type`:
 //
 //   ticket       Ticket Tool closed a ticket and posted it in #ticket-logs; Amelia read it. Writes the ticket (by its

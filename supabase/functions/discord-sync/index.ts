@@ -7,7 +7,7 @@
 // the column grants in the members migration). This function writes them with the secret key.
 //
 // How the rank is found: Discord lists the member's role IDs; the table public.discord_rank_roles says which
-// role ID stands for which rank (Jeffrey keeps it up to date in Supabase Studio). The highest rank wins; with
+// role ID stands for which rank (the owner keeps it up to date in Supabase Studio). The highest rank wins; with
 // none of those roles, someone is a 'member'.
 //
 // Answers, as JSON { status }:
