@@ -66,6 +66,13 @@ export const navigationEditor: BlockEditor = {
 							max: 30,
 						},
 						{
+							kind: 'text',
+							path: 'text',
+							label: 'Regel onder de naam',
+							max: 60,
+							hint: 'Op de telefoon en de tablet staat hij in het menu onder de naam.',
+						},
+						{
 							kind: 'address',
 							path: 'url',
 							label: 'Naar',

@@ -21,6 +21,10 @@
 		}
 	}
 
+	&.is-secondary {
+		background-color: $control;
+	}
+
 	&.is-outline {
 		background-color: transparent;
 		box-shadow: inset 0 0 0 $line $border-strong;

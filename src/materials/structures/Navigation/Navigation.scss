@@ -1,4 +1,5 @@
 .navigation {
+	--navigation-dot: 0.4375rem;
 	position: relative;
 	interpolate-size: allow-keywords;
 	z-index: $z-sticky;
@@ -31,6 +32,7 @@
 			}
 
 			.navigation-logo {
+				flex: none;
 				inline-size: calc(#{spacing(2xl)} + #{spacing(s)});
 
 				@include bp(desktop) {
@@ -44,14 +46,9 @@
 			}
 
 			.navigation-wordmark {
-				display: none;
 				max-inline-size: 12ch;
 				@include type(small);
 				font-weight: $weight-medium;
-
-				@include bp(tablet) {
-					display: block;
-				}
 			}
 		}
 
@@ -137,28 +134,63 @@
 						flex-direction: column;
 						padding-block: spacing(s);
 
+						> li {
+							position: relative;
+
+							& + li::before {
+								content: '';
+								position: absolute;
+								inset-block-start: 0;
+								inset-inline: spacing(l);
+								block-size: $line;
+								background-color: $border;
+							}
+						}
+
 						.navigation-dropdown-link {
 							display: block;
 							padding-block: spacing(m);
-							padding-inline: spacing(l);
-							border-radius: $rounded-s;
+							padding-inline: calc(#{spacing(l)} + var(--navigation-dot) + #{spacing(m)}) spacing(l);
 							color: $color;
 							text-align: start;
 							text-decoration: none;
 
 							@include interactive {
-								background-color: $hover;
+								&:not(.is-active) .navigation-dropdown-title::before {
+									background-color: $color-tertiary;
+								}
+							}
+
+							&:active .navigation-dropdown-title::before {
+								background-color: $color;
 							}
 
 							&:focus-visible {
 								outline: none;
+								border-radius: $rounded-s;
 								box-shadow: $focus-ring;
+							}
+
+							&.is-active .navigation-dropdown-title::before {
+								background-color: $color;
 							}
 
 							.navigation-dropdown-title {
 								display: block;
 								@include type(body);
 								font-weight: $weight-medium;
+
+								&::before {
+									content: '';
+									display: inline-block;
+									inline-size: var(--navigation-dot);
+									aspect-ratio: 1;
+									margin-inline: calc(-1 * (var(--navigation-dot) + #{spacing(m)})) spacing(m);
+									border-radius: 50%;
+									background-color: $border-strong;
+									vertical-align: middle;
+									transition: background-color $speed-fast $ease;
+								}
 							}
 
 							.navigation-dropdown-description {
@@ -190,29 +222,17 @@
 				}
 			}
 
-			.navigation-support,
-			.navigation-cta {
-				display: none;
-
-				@include bp(desktop) {
-					display: inline-flex;
-				}
-			}
-
-			.navigation-support-compact {
+			.navigation-support {
 				display: none;
 
 				@include bp(tablet) {
 					display: inline-flex;
 				}
-
-				@include bp(desktop) {
-					display: none;
-				}
 			}
 
-			.navigation-cta-compact,
 			.navigation-toggle {
+				padding: calc(#{spacing(l)} + (1lh - 1em) / 2);
+
 				@include bp(desktop) {
 					display: none;
 				}
@@ -278,31 +298,6 @@
 			}
 		}
 
-		&.is-compact {
-			flex-direction: row;
-			align-items: center;
-			justify-content: flex-start;
-			gap: spacing(l);
-			margin-block-start: spacing(s);
-			padding: spacing(l);
-
-			.navigation-featured-image {
-				flex: none;
-				inline-size: spacing(4xl);
-				margin: 0;
-			}
-
-			.navigation-featured-text {
-				.navigation-featured-title {
-					@include type(body);
-					font-weight: $weight-medium;
-				}
-
-				.navigation-featured-link {
-					margin-block-start: spacing(s);
-				}
-			}
-		}
 	}
 
 	.navigation-menu {
@@ -346,42 +341,38 @@
 			display: flex;
 			flex: 1;
 			flex-direction: column;
+			gap: spacing(m);
 			min-block-size: 0;
-			padding-inline: spacing(xl);
-			--navigation-panel-radius: var(--panel-radius);
-			border-radius: var(--navigation-panel-radius);
-			background-color: $background;
-			color: $color;
-			animation: navigation-unfold $speed $ease;
 
 			@include bp(tablet) {
 				position: absolute;
 				inset-block-start: 0;
 				inset-inline-end: calc(var(--page-margin) + var(--section-gap));
+				flex: none;
 				inline-size: panel-width(s);
 				max-block-size: calc(100% - var(--page-margin));
-				overflow-y: auto;
-				--navigation-panel-radius: #{$card-radius};
+				padding: spacing(m);
+				border-radius: calc(#{$card-radius} + #{spacing(m)});
+				background-color: $background;
 				box-shadow: $shadow-xlarge;
 			}
 
-			@media (prefers-reduced-motion: reduce) {
-				animation: none;
-			}
-
 			.navigation-list {
-				flex: 1;
+				--navigation-list-radius: #{$card-radius};
+				flex: 0 1 auto;
 				min-block-size: 0;
-				padding-block-start: spacing(s);
+				padding: spacing(s);
 				overflow-y: auto;
+				border-radius: var(--navigation-list-radius);
+				box-shadow: $shadow-small;
+				animation: navigation-unfold $speed $ease;
 
-				@include bp(tablet) {
-					flex: none;
-					overflow: visible;
+				@media (prefers-reduced-motion: reduce) {
+					animation: none;
 				}
 
 				.navigation-row {
-					border-block-end: $line solid $border;
+					position: relative;
 					animation: navigation-fade-in $speed $ease both;
 
 					@for $index from 1 through 8 {
@@ -394,116 +385,120 @@
 						animation: none;
 					}
 
+					& + .navigation-row::before {
+						content: '';
+						position: absolute;
+						inset-block-start: 0;
+						inset-inline: spacing(l);
+						block-size: $line;
+						background-color: $border;
+					}
+
 					.navigation-row-link {
-						display: flex;
+						display: grid;
+						grid-template-columns: 1fr auto;
+						gap: 0 spacing(m);
 						align-items: center;
-						justify-content: space-between;
-						gap: spacing(l);
 						inline-size: 100%;
-						padding-block: spacing(l);
-						padding-inline: 0;
+						padding-block: spacing(m);
+						padding-inline: calc(#{spacing(l)} + var(--navigation-dot) + #{spacing(m)}) spacing(l);
 						color: $color;
-						@include type(title-3);
-						font-weight: $weight-medium;
 						text-align: start;
 						text-decoration: none;
 
-						.icon {
-							flex: none;
-							color: $color-tertiary;
-							transition: transform $speed-fast $ease;
+						@include interactive {
+							&:not(.is-active) .navigation-row-label::before {
+								background-color: $color-tertiary;
+							}
+						}
+
+						&:active .navigation-row-label::before {
+							background-color: $color;
 						}
 
 						&:focus-visible {
 							outline: none;
-							border-radius: $rounded-xs;
+							border-radius: $rounded-s;
 							box-shadow: $focus-ring;
 						}
 
-						&.is-active {
-							.navigation-row-label {
-								&::after {
+						&.is-active .navigation-row-label::before {
+							background-color: $color;
+						}
+
+						.navigation-row-label {
+							@include type(body-large);
+							font-weight: $weight-medium;
+
+							&::before {
+								content: '';
+								display: inline-block;
+								inline-size: var(--navigation-dot);
+								aspect-ratio: 1;
+								margin-inline: calc(-1 * (var(--navigation-dot) + #{spacing(m)})) spacing(m);
+								border-radius: 50%;
+								background-color: $border-strong;
+								vertical-align: middle;
+								transition: background-color $speed-fast $ease;
+							}
+						}
+
+						.navigation-row-description {
+							display: -webkit-box;
+							grid-column: 1;
+							overflow: hidden;
+							color: $color-tertiary;
+							-webkit-box-orient: vertical;
+							-webkit-line-clamp: 2;
+						}
+
+						.icon {
+							grid-row: 1;
+							grid-column: 2;
+							color: $color-tertiary;
+							transition: transform $speed-fast $ease, color $speed-fast $ease;
+						}
+					}
+
+					.navigation-row-menu {
+						display: grid;
+						grid-template-rows: 0fr;
+						transition: grid-template-rows $speed-fast $ease-in;
+
+						@media (prefers-reduced-motion: reduce) {
+							transition: none;
+						}
+
+						> ul {
+							min-block-size: 0;
+							padding-inline-start: spacing(xl);
+							overflow: hidden;
+
+							> li {
+								position: relative;
+
+								& + li::before {
 									content: '';
-									display: inline-block;
-									inline-size: spacing(s);
-									aspect-ratio: 1;
-									margin-inline-start: spacing(m);
-									border-radius: 50%;
-									background-color: $color;
-									vertical-align: middle;
+									position: absolute;
+									inset-block-start: 0;
+									inset-inline: spacing(l);
+									block-size: $line;
+									background-color: $border;
 								}
 							}
 						}
 					}
 
 					&.is-open {
-						.navigation-row-link {
-							.icon {
-								color: $color;
-								transform: rotate(180deg);
-							}
-						}
-					}
-
-					.navigation-row-menu {
-						padding-block-end: spacing(l);
-						overflow: clip;
-						animation: navigation-expand $speed $ease;
-
-						> ul > li,
-						> :not(ul) {
-							animation: navigation-fade-in $speed $ease both;
-						}
-
-						@for $index from 1 through 5 {
-							> ul > li:nth-child(#{$index}) {
-								animation-delay: $speed-fast * 0.2 * $index;
-							}
-						}
-
-						> :not(ul) {
-							animation-delay: $speed-fast * 1.2;
-						}
-
-						@media (prefers-reduced-motion: reduce) {
-							animation: none;
-
-							> *,
-							> ul > li {
-								animation: none;
-							}
-						}
-
-						.navigation-row-menu-link {
-							display: block;
-							padding-block: spacing(s);
+						> .navigation-row-link .icon {
 							color: $color;
-							text-decoration: none;
+							transform: rotate(180deg);
+						}
 
-							@include interactive {
-								.navigation-row-menu-title {
-									text-decoration: underline;
-									text-decoration-thickness: $line;
-									text-underline-offset: spacing(xs);
-								}
-							}
-
-							&:focus-visible {
-								outline: none;
-								border-radius: $rounded-xs;
-								box-shadow: $focus-ring;
-							}
-
-							.navigation-row-menu-title {
-								display: block;
-								@include type(title-4);
-							}
-
-							.navigation-row-menu-description {
-								display: block;
-								margin-block-start: spacing(xs);
-								color: $color-tertiary;
-							}
+						.navigation-row-menu {
+							grid-template-rows: 1fr;
+							transition-duration: $speed;
+							transition-timing-function: $ease;
 						}
 					}
 				}
@@ -513,7 +508,7 @@
 				display: flex;
 				flex: none;
 				gap: spacing(s);
-				padding-block: spacing(m) spacing(xl);
+				margin-block-start: auto;
 				animation: navigation-fade-in $speed $ease both;
 				animation-delay: $speed-fast * 1.4;
 
@@ -523,7 +518,7 @@
 				}
 
 				@include bp(tablet) {
-					padding-block-start: spacing(xl);
+					margin-block-start: 0;
 				}
 
 				@media (prefers-reduced-motion: reduce) {
@@ -531,9 +526,7 @@
 				}
 
 				&.is-raised {
-					box-shadow:
-						0 calc(-1 * #{$line}) 0 $border,
-						0 calc(-1 * #{spacing(l)}) spacing(xl) calc(-1 * #{spacing(l)}) color-mix(in srgb, #{$overlay} 35%, transparent);
+					box-shadow: 0 calc(-1 * #{spacing(l)}) spacing(xl) calc(-1 * #{spacing(l)}) color-mix(in srgb, #{$overlay} 35%, transparent);
 
 					@include bp(tablet) {
 						box-shadow: none;
@@ -547,6 +540,24 @@
 				}
 			}
 		}
+
+		&.is-closing {
+			animation: navigation-fade-out $speed-fast $ease-in forwards;
+
+			@media (prefers-reduced-motion: reduce) {
+				animation-duration: 1ms;
+			}
+
+			.navigation-panel {
+				.navigation-list {
+					animation: navigation-fold $speed-fast $ease-in forwards;
+
+					@media (prefers-reduced-motion: reduce) {
+						animation: none;
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -556,19 +567,28 @@
 	}
 }
 
-@keyframes navigation-unfold {
-	from {
-		clip-path: inset(0 0 100% 0 round var(--navigation-panel-radius));
-	}
-
+@keyframes navigation-fade-out {
 	to {
-		clip-path: inset(0 0 0 0 round var(--navigation-panel-radius));
+		opacity: 0;
 	}
 }
 
-@keyframes navigation-expand {
+@keyframes navigation-unfold {
 	from {
-		block-size: 0;
-		padding-block-end: 0;
+		clip-path: inset(0 0 100% 0 round var(--navigation-list-radius));
+	}
+
+	to {
+		clip-path: inset(0 0 0 0 round var(--navigation-list-radius));
+	}
+}
+
+@keyframes navigation-fold {
+	from {
+		clip-path: inset(0 0 0 0 round var(--navigation-list-radius));
+	}
+
+	to {
+		clip-path: inset(0 0 100% 0 round var(--navigation-list-radius));
 	}
 }

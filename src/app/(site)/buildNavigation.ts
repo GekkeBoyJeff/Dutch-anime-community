@@ -30,6 +30,8 @@ type SiteNavMenuLink = {
 type SiteNavItem = {
 	// The name in the bar, e.g. "Agenda".
 	value?: string;
+	// One line under the name in the phone and tablet menu. Defaults to none.
+	text?: string;
 	// Where the item goes.
 	url?: string;
 	// The links under the item and the card beside them. Defaults to none.
@@ -113,6 +115,7 @@ export const buildNavigation = (navigation: SiteNavigation, teamFaces: AvatarPro
 		if (links.length === 0) {
 			items.push({
 				value: item.value,
+				text: item.text,
 				url: item.url,
 				isActive,
 			});
@@ -121,6 +124,7 @@ export const buildNavigation = (navigation: SiteNavigation, teamFaces: AvatarPro
 
 		items.push({
 			value: item.value,
+			text: item.text,
 			url: item.url,
 			isActive,
 			menu: {
