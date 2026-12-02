@@ -36,8 +36,7 @@ Everything under "Git" in CLAUDE.md holds here too. On top of it:
    adds or moves files, components, routes, rules, workflows or database objects goes through the skill review-changes
    first (CLAUDE.md, "Done means"). Fix what fails first. Nothing red gets committed.
 3. **Branch.** On `develop` or `main`: `git fetch origin`, and if `develop` is behind, `git pull --ff-only`. Then
-   `git switch -c feature/<what-it-does>`, in lower case with hyphens, saying the change
-   (`feature/deploy-test-from-develop`). Already on a feature branch for this change: stay there.
+   `git switch -c <branch>`, named as CLAUDE.md ("Git") says. Already on a feature branch for this change: stay there.
 4. **Stage by name.** `git add <file> …` with the files of this change only. A moved file goes with `git mv`; a
    removed one is already staged by `git rm`.
 5. **Commit from a file.** Write the message (see "The commit message") to a file in the scratchpad, then run
