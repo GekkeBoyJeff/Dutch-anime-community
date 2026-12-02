@@ -1,6 +1,6 @@
-// SupporterCloud is the "Wolk van supporters" block: the names of everyone who gave to DAC (by their supporter tier) or
-// helped at the stand or a meetup, scattered around one big word, as on Steun DAC. Members turn their own name on or
-// off under Jij, so the list is whoever chose to be on it.
+// SupporterNames is the "Namen van supporters" block: the names of everyone who gave to DAC (by their supporter tier) or
+// helped at the stand or a meetup, in lines under one big word, as on Steun DAC. Members turn their own name on or off
+// under Jij, so the list is whoever chose to be on it.
 
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -10,12 +10,12 @@ import type { Colorset } from '@/materials/basics/Section/Section';
 import ThankYou from '@/materials/components/ThankYou/ThankYou';
 import type { ThankYouLegendItem, ThankYouPerson } from '@/materials/components/ThankYou/ThankYou';
 
-export type SupporterCloudProps = {
+export type SupporterNamesProps = {
 	// The section's colour, one of the five colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// A word above the names, the word from the menu: 'Supporters'.
 	label?: string;
-	// The big word in the middle: 'Thank you'.
+	// The big word above the names: 'Thank you'.
 	title: string;
 	// Everyone who gave or helped and chose to show their name, each with what they did. loadSupporters fills it.
 	// Defaults to none.
@@ -43,7 +43,7 @@ const describeAnonymous = (count: number): string => {
 	return `En ${count} mensen die liever anoniem blijven.`;
 };
 
-const SupporterCloud = ({
+const SupporterNames = ({
 	colorset = 'white',
 	label,
 	title,
@@ -51,14 +51,14 @@ const SupporterCloud = ({
 	legend = [],
 	note,
 	anonymousCount = 0,
-}: SupporterCloudProps) => {
+}: SupporterNamesProps) => {
 	// The note with the count after it, as one line under the legend.
 	const visibleNote = [note, describeAnonymous(anonymousCount)].filter(Boolean).join(' ');
 
 	return (
 		<Section
 			colorset={colorset}
-			className="supporter-cloud"
+			className="supporter-names"
 		>
 			<Container>
 				<Columns>
@@ -71,7 +71,7 @@ const SupporterCloud = ({
 							note={visibleNote || undefined}
 						/>
 						{items.length === 0 && (
-							<p className="body supporter-cloud-empty">Hier komen de namen van wie DAC steunt.</p>
+							<p className="body supporter-names-empty">Hier komen de namen van wie DAC steunt.</p>
 						)}
 					</Column>
 				</Columns>
@@ -80,4 +80,4 @@ const SupporterCloud = ({
 	);
 };
 
-export default SupporterCloud;
+export default SupporterNames;

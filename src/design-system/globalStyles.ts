@@ -123,7 +123,7 @@ import '@/materials/contentBlocks/PostOverview/PostOverview.scss';
 import '@/materials/contentBlocks/QuoteSwiper/QuoteSwiper.scss';
 import '@/materials/contentBlocks/SlidingRows/SlidingRows.scss';
 import '@/materials/contentBlocks/StatusTable/StatusTable.scss';
-import '@/materials/contentBlocks/SupporterCloud/SupporterCloud.scss';
+import '@/materials/contentBlocks/SupporterNames/SupporterNames.scss';
 import '@/materials/contentBlocks/TeamGrid/TeamGrid.scss';
 import '@/materials/contentBlocks/TextWithContents/TextWithContents.scss';
 import '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs.scss';

@@ -1,10 +1,10 @@
-// What: reads the names for the SupporterCloud block from thank_you_wall(): everyone who gave (with their supporter
+// What: reads the names for the SupporterNames block from thank_you_wall(): everyone who gave (with their supporter
 // tier) or helped at the stand (a helper has no tier), and how many of them stay anonymous.
 // Why: the site is built ahead of time, so the block shows who is on the list at the build; the page editor's preview
 // reads the same in the browser. Who did not turn their own name on under Jij comes without a name, and is only
 // counted.
 // Use: `load: loadSupporters` in contentBlocks.ts. Once per page, the site and the preview run
-// `const fill = await loadSupporters(supabase);`, then `fill(block.props)` for each SupporterCloud block.
+// `const fill = await loadSupporters(supabase);`, then `fill(block.props)` for each SupporterNames block.
 
 import type { BlockLoader } from '@/lib/pageVersion';
 import type { ThankYouPerson } from '@/materials/components/ThankYou/ThankYou';
@@ -19,6 +19,7 @@ export const loadSupporters: BlockLoader = async (supabase) => {
 	const people: ThankYouPerson[] = [];
 	let anonymousCount = 0;
 
+	// thank_you_wall() returns the highest tier first and the helpers last; the block shows the names in that order.
 	for (const supporter of data) {
 		// The generated type cannot know that a column of a function's result can be empty; here both can be.
 		const name: string | null = supporter.name;

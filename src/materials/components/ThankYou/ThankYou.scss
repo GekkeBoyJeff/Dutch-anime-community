@@ -10,82 +10,59 @@
 		color: $color-tertiary;
 	}
 
-	.thank-you-field {
-		position: relative;
+	.thank-you-title {
+		margin-block-end: $section-head-gap;
+	}
+
+	.thank-you-names {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: baseline;
+		gap: spacing(s) spacing(l);
 		inline-size: 100%;
-		aspect-ratio: 9 / 20;
+		max-inline-size: 70rem;
 
 		@include bp(tablet) {
-			aspect-ratio: 11 / 10;
+			gap: spacing(s) spacing(xl);
 		}
 
 		@include bp(desktop) {
-			aspect-ratio: 2;
+			gap: spacing(m) spacing(2xl);
 		}
 
-		.thank-you-title {
-			position: absolute;
-			inset-block-start: 50%;
-			inset-inline-start: 50%;
-			transform: translate(-50%, -50%);
-			white-space: nowrap;
-		}
+		.thank-you-name {
+			display: inline-flex;
+			align-items: baseline;
+			gap: spacing(s);
+			color: $color;
+			overflow-wrap: anywhere;
 
-		.thank-you-names {
-			.thank-you-name {
-				position: absolute;
-				inset-block-start: var(--phone-y);
-				inset-inline-start: var(--phone-x);
-				display: inline-flex;
-				align-items: center;
-				gap: spacing(s);
-				transform: translate(-50%, -50%);
-				color: $color;
+			&.is-kyoudai {
+				@include type(title-2);
+			}
+
+			&.is-kaikei {
+				@include type(title-3);
+			}
+
+			&.is-shatei,
+			&.is-helper {
+				@include type-size(body-large);
 				line-height: 1.2;
-				white-space: nowrap;
+			}
 
-				@include bp(tablet) {
-					inset-block-start: var(--tablet-y);
-					inset-inline-start: var(--tablet-x);
-				}
-
-				@include bp(desktop) {
-					inset-block-start: var(--desktop-y);
-					inset-inline-start: var(--desktop-x);
-				}
-
-				&.is-kyoudai {
-					@include type-size(title-3);
-
-					@include bp(desktop) {
-						@include type-size(title-2);
-					}
-				}
-
-				&.is-kaikei {
-					@include type-size(title-4);
-
-					@include bp(desktop) {
-						@include type-size(title-3);
-					}
-				}
-
-				&.is-shatei,
-				&.is-helper {
-					@include type-size(body-large);
-				}
-
-				&.is-shatei {
-					color: $color-secondary;
-				}
+			&.is-shatei {
+				color: $color-secondary;
 			}
 		}
 	}
 
 	.thank-you-dot {
 		flex: none;
-		inline-size: spacing(s);
-		block-size: spacing(s);
+		align-self: center;
+		inline-size: 0.5rem;
+		block-size: 0.5rem;
 		border-radius: 50%;
 	}
 

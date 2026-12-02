@@ -8,7 +8,7 @@ const meta: Meta<typeof ThankYou> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'The names of everyone who gave or helped, scattered around one big word, in fixed spots per screen width. The dot shows the metal of the supporter tier, or a ring for a helper.',
+				component: 'The names of everyone who gave or helped, in lines under one big word: the highest tier first and largest, then the helpers. The dot shows the metal of the supporter tier, or a ring for a helper.',
 			},
 		},
 	},
@@ -29,71 +29,7 @@ export const Default: Story = {
 			},
 			{
 				name: 'Name Surname',
-				kind: 'shatei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'kaikei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'helper',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'shatei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'kaikei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'shatei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'helper',
-			},
-			{
-				name: 'Name Surname',
 				kind: 'kyoudai',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'shatei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'kaikei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'shatei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'helper',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'shatei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'kaikei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'shatei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'helper',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'shatei',
 			},
 			{
 				name: 'Name Surname',
@@ -105,15 +41,7 @@ export const Default: Story = {
 			},
 			{
 				name: 'Name Surname',
-				kind: 'shatei',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'helper',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'shatei',
+				kind: 'kaikei',
 			},
 			{
 				name: 'Name Surname',
@@ -121,15 +49,87 @@ export const Default: Story = {
 			},
 			{
 				name: 'Name Surname',
+				kind: 'kaikei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'kaikei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'kaikei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'shatei',
+			},
+			{
+				name: 'Name Surname',
 				kind: 'helper',
 			},
 			{
 				name: 'Name Surname',
-				kind: 'shatei',
+				kind: 'helper',
 			},
 			{
 				name: 'Name Surname',
-				kind: 'shatei',
+				kind: 'helper',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'helper',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'helper',
+			},
+			{
+				name: 'Name Surname',
+				kind: 'helper',
 			},
 			{
 				name: 'Name Surname',
