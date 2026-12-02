@@ -111,7 +111,7 @@ export const buildNavigation = (navigation: SiteNavigation, teamFaces: AvatarPro
 		// Current when the page chose it, when the page is at its address or under it, or when one of its links is.
 		const isActive = item.url === activeMenuUrl || isOnOrAbove(item.url, path) || links.some((link) => link.isActive);
 
-		// An item with a menu opens it instead of going to its address, so a menu without links would lead nowhere.
+		// An item without links in its menu has no menu: it is a plain link to its address.
 		if (links.length === 0) {
 			items.push({
 				value: item.value,

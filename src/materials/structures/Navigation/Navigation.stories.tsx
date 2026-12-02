@@ -9,7 +9,7 @@ const meta: Meta<typeof Navigation> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The site\'s top bar above the page: the logo and name, the pages in a white pill (Community and Over DAC open a menu), and Inloggen, Steun DAC and Word lid. On a phone and a tablet a round button with a hamburger opens the same pages as a list in a white card, with a line under each name; Community and Over DAC open in place. All pages and links come in as props.',
+				component: 'The site\'s top bar above the page: the logo and name, the pages in a white pill (Community and Over DAC open a menu), and Inloggen, Steun DAC and Word lid. On a phone and a tablet a round button with a hamburger opens the same pages in the white panel, with a line under each name; Community and Over DAC open in place on a phone and in a second column on a tablet. All pages and links come in as props.',
 			},
 		},
 		nextjs: {
