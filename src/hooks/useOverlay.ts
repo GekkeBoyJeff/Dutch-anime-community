@@ -6,9 +6,13 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
-export const useOverlay = (isOpen: boolean, onClose?: () => void) => {
+export const useOverlay = (isOpen: boolean, onClose: () => void) => {
+	// Escape calls the latest onClose without being a reason to run the effect again: a caller passes a new function on
+	// every render, which would otherwise unlock and lock the page again each time.
+	const handleEscape = useEffectEvent(onClose);
+
 	useEffect(() => {
 		if (!isOpen) {
 			return undefined;
@@ -42,7 +46,7 @@ export const useOverlay = (isOpen: boolean, onClose?: () => void) => {
 
 		const closeOnEscape = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
-				onClose?.();
+				handleEscape();
 			}
 		};
 
@@ -59,5 +63,5 @@ export const useOverlay = (isOpen: boolean, onClose?: () => void) => {
 
 			document.removeEventListener('keydown', closeOnEscape);
 		};
-	}, [isOpen, onClose]);
+	}, [isOpen]);
 };

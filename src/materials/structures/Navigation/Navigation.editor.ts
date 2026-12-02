@@ -126,7 +126,7 @@ export const navigationEditor: BlockEditor = {
 							path: 'menu.featured.text',
 							label: 'Kaart: zin onder de titel',
 							max: 120,
-							hint: 'Alleen de computer laat hem zien.',
+							hint: 'De computer en de tablet laten hem zien.',
 						},
 						{
 							kind: 'link',
