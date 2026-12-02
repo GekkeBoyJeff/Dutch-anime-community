@@ -8,11 +8,10 @@
 // 'use client' makes this component also run in the browser: which menu is open is React state, and it reads the
 // current address (usePathname) to close the menu when the visitor goes to another page. Which item is current comes in
 // with the data (isActive).
+import { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type AnimationEvent as ReactAnimationEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { breakpoints } from '@/design-system/breakpoints.mjs';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -73,7 +72,7 @@ export type NavItem = {
 	value: string;
 	// One line under the name in the phone and tablet menu, e.g. "Meetups, online avonden en de cons". Defaults to none.
 	text?: string;
-	// Where the page is. With a menu, the item opens its menu instead of going there.
+	// Where the page is. An item with a menu is a page too: its name goes there.
 	url: string;
 	// The pages under this one: opened from the bar on the desktop, in place on a phone and in the second column on a
 	// tablet. Defaults to none: the item is a plain link.
@@ -110,15 +109,28 @@ type NavigationFeaturedProps = {
 	featured: NavFeatured;
 };
 
+type NavigationLabelProps = {
+	// The page name, e.g. "Regels en veiligheid".
+	value: string;
+	// Its class: navigation-row-label in the phone and tablet menu, navigation-dropdown-title in the desktop menu.
+	className: string;
+};
+
 // A mouse opens a menu after resting on its page a moment, and closes it a moment after leaving, so crossing the
 // gap to the menu or brushing past a page does not flicker it.
 const HOVER_OPEN_DELAY_MS = 80;
 const HOVER_CLOSE_DELAY_MS = 200;
 
-// Below the tablet width the groups open in place; from there they show in a second column.
-const PHONE_QUERY = `not all and (min-width: ${breakpoints.tablet})`;
+// The name of a page in a menu, with the dot in front of it. While its link waits for the page to come in, the dot
+// pulses (is-pending); a page that was loaded beforehand opens at once and never shows it. useLinkStatus only works
+// inside the link, which is why this is a component of its own.
+const NavigationLabel = ({ value, className }: NavigationLabelProps) => {
+	const { pending } = useLinkStatus();
 
-// The featured block of a page's menu on the desktop: a picture or faces, a caption, a title and a link.
+	return <span className={classNames(className, pending && 'is-pending')}>{value}</span>;
+};
+
+// The featured block of a page's menu: a picture or faces, a caption, a title and a link.
 const NavigationFeatured = ({ featured }: NavigationFeaturedProps) => {
 	return (
 		<div className="navigation-featured">
@@ -176,23 +188,29 @@ const Navigation = ({
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const [isMenuClosing, setIsMenuClosing] = useState(false);
 	const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+	// A group of the phone and tablet menu opens in place on a phone (openRow) and fills the second column on a tablet
+	// (selectedGroup). Both are kept, and the stylesheet shows the one that belongs to the screen width.
 	const [openRow, setOpenRow] = useState<string | null>(null);
+	const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
 	const [isListCut, setIsListCut] = useState(false);
 	const pathname = usePathname();
-	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [previousPathname, setPreviousPathname] = useState(pathname);
 	const headerRef = useRef<HTMLElement | null>(null);
 	const pillRef = useRef<HTMLElement | null>(null);
 	const hoverTimerRef = useRef<number | undefined>(undefined);
 	const pointerTypeRef = useRef('');
 
-	// Close the menus when the route changes, so the new page shows. Setting state during render is React's pattern
-	// for resetting on a prop change; it saves an effect and a second render.
+	// A new page has come in: the phone and tablet menu folds away over it, so the page and the menu change together,
+	// and a desktop menu fades out. Setting state during render is React's pattern for reacting to a prop change; it
+	// saves an effect and a second render.
 	if (pathname !== previousPathname) {
 		setPreviousPathname(pathname);
-		setIsMenuOpen(false);
-		setIsMenuClosing(false);
 		setOpenDropdown(null);
+
+		if (isMenuOpen) {
+			setIsMenuOpen(false);
+			setIsMenuClosing(true);
+		}
 	}
 
 	// Closing plays the opening backwards: the white panel folds up, then the cream behind it fades, and the menu goes
@@ -216,10 +234,22 @@ const Navigation = ({
 
 		const currentGroup = items.find((item) => item.menu?.items.some((link) => link.isActive));
 		const firstGroup = items.find((item) => item.menu);
-		const groupToOpen = isPhone ? currentGroup : currentGroup ?? firstGroup;
-		setOpenRow(groupToOpen ? groupToOpen.value : null);
+		const groupToSelect = currentGroup ?? firstGroup;
+		setOpenRow(currentGroup?.value ?? null);
+		setSelectedGroup(groupToSelect?.value ?? null);
 		setIsMenuClosing(false);
 		setIsMenuOpen(true);
+	};
+
+	// Whether a link leads to the page you are on now; the addresses end in a slash or not, depending on who wrote them.
+	const isCurrentPage = (url: string) => url.replace(/\/+$/, '') === pathname.replace(/\/+$/, '');
+
+	// A link in the phone and tablet menu leaves it open until its page has come in (see above). A link to the page you
+	// are already on loads nothing, so it closes the menu at once.
+	const handleMenuLinkClick = (url: string) => {
+		if (isCurrentPage(url)) {
+			handleCloseMenu();
+		}
 	};
 
 	const handleMenuAnimationEnd = (event: ReactAnimationEvent<HTMLElement>) => {
@@ -228,17 +258,22 @@ const Navigation = ({
 		}
 	};
 
-	// On a phone a tap on a group opens or closes it in place; on a tablet it shows that group in the second column.
-	const toggleRow = (label: string) => {
-		if (!isPhone) {
-			setOpenRow(label);
+	const toggleRow = (label: string) => setOpenRow(openRow === label ? null : label);
+
+	const selectedItem = items.find((item) => item.value === selectedGroup && item.menu);
+
+	// With a mouse, resting on a group row selects it for the second column, a moment after the mouse arrives, so moving
+	// past it on the way elsewhere changes nothing. On a phone there is no second column, so this shows nothing there.
+	const handleGroupPointerEnter = (event: ReactPointerEvent<HTMLElement>, label: string) => {
+		if (event.pointerType !== 'mouse') {
 			return;
 		}
 
-		setOpenRow(openRow === label ? null : label);
+		window.clearTimeout(hoverTimerRef.current);
+		hoverTimerRef.current = window.setTimeout(() => setSelectedGroup(label), HOVER_OPEN_DELAY_MS);
 	};
 
-	const shownGroup = items.find((item) => item.value === openRow && item.menu);
+	const handleGroupPointerLeave = () => window.clearTimeout(hoverTimerRef.current);
 
 	// On a phone the foot of the menu stays put and the card with the list scrolls above it; while the list runs on
 	// under the foot, the foot gets a soft edge. It is measured again when the list scrolls and when a group has
@@ -438,31 +473,49 @@ const Navigation = ({
 											</Interactive>
 										)}
 
+										{/* A page with a menu is a page itself: its name goes there. The menu opens on hover, or with the chevron
+										    for a keyboard or a touch screen. */}
 										{menu && (
-											<Interactive
-												className={classNames('navigation-link', isActive && 'is-active', isDropdownOpen && 'is-open')}
-												ariaExpanded={isDropdownOpen}
-												onClick={(event) => toggleDropdown(event, item.value)}
-											>
-												{item.value}
-												<Icon name="chevron-down" />
-											</Interactive>
+											<span className={classNames('navigation-link', 'has-menu', isActive && 'is-active', isDropdownOpen && 'is-open')}>
+												<Interactive
+													url={item.url}
+													className="navigation-link-page"
+													ariaCurrent={isActive ? 'page' : undefined}
+												>
+													{item.value}
+												</Interactive>
+												<Interactive
+													className="navigation-link-toggle"
+													ariaLabel={`Pagina's onder ${item.value}`}
+													ariaExpanded={isDropdownOpen}
+													onClick={(event) => toggleDropdown(event, item.value)}
+												>
+													<Icon name="chevron-down" />
+												</Interactive>
+											</span>
 										)}
 
-										{menu && isDropdownOpen && (
+										{/* The menu is always in the page and shown with is-open, so the stylesheet can fade it in and out. */}
+										{menu && (
 											<div
-												className={classNames('navigation-dropdown', isEndDropdown && 'is-end')}
+												className={classNames('navigation-dropdown', isEndDropdown && 'is-end', isDropdownOpen && 'is-open')}
 												data-colorset="white"
 											>
 												<ul className="navigation-dropdown-links">
 													{menu.items.map((link) => (
-														<li key={link.url}>
+														<li
+															key={link.url}
+															className="navigation-dropdown-item"
+														>
 															<Interactive
 																url={link.url}
 																className={classNames('navigation-dropdown-link', link.isActive && 'is-active')}
 																ariaCurrent={link.isActive ? 'page' : undefined}
 															>
-																<span className="navigation-dropdown-title">{link.value}</span>
+																<NavigationLabel
+																	value={link.value}
+																	className="navigation-dropdown-title"
+																/>
 																<span className="body is-small navigation-dropdown-description">{link.text}</span>
 															</Interactive>
 														</li>
@@ -540,37 +593,71 @@ const Navigation = ({
 								{items.map((item, index) => {
 									const { menu } = item;
 									const isRowOpen = openRow === item.value;
+									const isSelected = selectedGroup === item.value;
 									const groupId = `navigation-group-${index}`;
 
 									return (
 										<li
 											key={item.value}
-											className={classNames('navigation-row', isRowOpen && 'is-open')}
+											className={classNames('navigation-row', isRowOpen && 'is-open', isSelected && 'is-selected')}
 										>
 											{!menu && (
-												<Interactive
-													url={item.url}
-													onClick={handleCloseMenu}
-													className={classNames('navigation-row-link', item.isActive && 'is-active')}
-													ariaCurrent={item.isActive ? 'page' : undefined}
-												>
-													<span className="navigation-row-label">{item.value}</span>
-													{item.text && <span className="body is-small navigation-row-description">{item.text}</span>}
-												</Interactive>
+												<div className="navigation-row-head">
+													<Interactive
+														url={item.url}
+														onClick={() => handleMenuLinkClick(item.url)}
+														className={classNames('navigation-row-link', item.isActive && 'is-active')}
+														ariaCurrent={item.isActive ? 'page' : undefined}
+													>
+														<NavigationLabel
+															value={item.value}
+															className="navigation-row-label"
+														/>
+														{item.text && <span className="body is-small navigation-row-description">{item.text}</span>}
+													</Interactive>
+												</div>
 											)}
 
-											{/* On a phone the group's pages open under it; on a tablet they show in the second column. */}
+											{/* A group is a page itself: its name goes there. The chevron at the end shows its pages: on a phone
+											    the first button opens them under it, on a tablet the second shows them in the second column. The
+											    stylesheet shows each button only at its own width. */}
 											{menu && (
-												<Interactive
-													onClick={() => toggleRow(item.value)}
-													className="navigation-row-link"
-													ariaExpanded={isRowOpen}
-													aria-controls={isPhone ? groupId : 'navigation-group'}
+												<div
+													className="navigation-row-head"
+													onPointerEnter={(event) => handleGroupPointerEnter(event, item.value)}
+													onPointerLeave={handleGroupPointerLeave}
 												>
-													<span className="navigation-row-label">{item.value}</span>
-													{item.text && <span className="body is-small navigation-row-description">{item.text}</span>}
-													<Icon name="chevron-down" />
-												</Interactive>
+													<Interactive
+														url={item.url}
+														onClick={() => handleMenuLinkClick(item.url)}
+														className={classNames('navigation-row-link', isCurrentPage(item.url) && 'is-active')}
+														ariaCurrent={isCurrentPage(item.url) ? 'page' : undefined}
+													>
+														<NavigationLabel
+															value={item.value}
+															className="navigation-row-label"
+														/>
+														{item.text && <span className="body is-small navigation-row-description">{item.text}</span>}
+													</Interactive>
+													<Interactive
+														onClick={() => toggleRow(item.value)}
+														className="navigation-row-toggle"
+														ariaLabel={`Pagina's onder ${item.value}`}
+														ariaExpanded={isRowOpen}
+														aria-controls={groupId}
+													>
+														<Icon name="chevron-down" />
+													</Interactive>
+													<Interactive
+														onClick={() => setSelectedGroup(item.value)}
+														className="navigation-row-select"
+														ariaLabel={`Pagina's onder ${item.value}`}
+														ariaExpanded={isSelected}
+														aria-controls="navigation-group"
+													>
+														<Icon name="chevron-right" />
+													</Interactive>
+												</div>
 											)}
 
 											{/* A group's pages are always here, so they can slide open and closed. A closed group is inert: its
@@ -581,16 +668,22 @@ const Navigation = ({
 													className="navigation-row-menu"
 													inert={!isRowOpen}
 												>
-													<ul>
+													<ul className="navigation-row-pages">
 														{menu.items.map((link) => (
-															<li key={link.url}>
+															<li
+																key={link.url}
+																className="navigation-row-page"
+															>
 																<Interactive
 																	url={link.url}
-																	onClick={handleCloseMenu}
+																	onClick={() => handleMenuLinkClick(link.url)}
 																	className={classNames('navigation-row-link', link.isActive && 'is-active')}
 																	ariaCurrent={link.isActive ? 'page' : undefined}
 																>
-																	<span className="navigation-row-label">{link.value}</span>
+																	<NavigationLabel
+																		value={link.value}
+																		className="navigation-row-label"
+																	/>
 																	<span className="body is-small navigation-row-description">{link.text}</span>
 																</Interactive>
 															</li>
@@ -604,32 +697,38 @@ const Navigation = ({
 							</ul>
 						</nav>
 
-						{/* The second column on a tablet: the pages of the chosen group and its featured block. The key makes React
-						    draw it anew for another group, so it rises in again. */}
-						{shownGroup?.menu && (
+						{/* The second column on a tablet: the pages of the selected group and its featured block. The key makes
+						    React draw it anew for another group, so it rises in again. */}
+						{selectedItem?.menu && (
 							<div
-								key={shownGroup.value}
+								key={selectedItem.value}
 								id="navigation-group"
 								className="navigation-group"
 							>
-								<p className="body is-caption navigation-group-caption">{shownGroup.value}</p>
-								<ul>
-									{shownGroup.menu.items.map((link) => (
-										<li key={link.url}>
+								<p className="body is-caption navigation-group-caption">{selectedItem.value}</p>
+								<ul className="navigation-group-pages">
+									{selectedItem.menu.items.map((link) => (
+										<li
+											key={link.url}
+											className="navigation-group-page"
+										>
 											<Interactive
 												url={link.url}
-												onClick={handleCloseMenu}
+												onClick={() => handleMenuLinkClick(link.url)}
 												className={classNames('navigation-row-link', link.isActive && 'is-active')}
 												ariaCurrent={link.isActive ? 'page' : undefined}
 											>
-												<span className="navigation-row-label">{link.value}</span>
+												<NavigationLabel
+													value={link.value}
+													className="navigation-row-label"
+												/>
 												<span className="body is-small navigation-row-description">{link.text}</span>
 											</Interactive>
 										</li>
 									))}
 								</ul>
-								{shownGroup.menu.featured && (
-									<NavigationFeatured featured={shownGroup.menu.featured} />
+								{selectedItem.menu.featured && (
+									<NavigationFeatured featured={selectedItem.menu.featured} />
 								)}
 							</div>
 						)}
@@ -640,7 +739,7 @@ const Navigation = ({
 									url={support.url}
 									variant="outline"
 									value={support.value}
-									onClick={handleCloseMenu}
+									onClick={() => handleMenuLinkClick(support.url)}
 									className="navigation-foot-support"
 								/>
 							)}
@@ -649,7 +748,8 @@ const Navigation = ({
 									url={login.url}
 									variant="secondary"
 									value={login.value}
-									onClick={handleCloseMenu}
+									onClick={() => handleMenuLinkClick(login.url)}
+									className="navigation-foot-login"
 								/>
 							)}
 						</div>

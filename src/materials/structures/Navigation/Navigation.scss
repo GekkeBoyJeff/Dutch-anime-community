@@ -89,6 +89,11 @@
 
 					.icon {
 						opacity: 0.7;
+						transition: transform $speed $ease;
+
+						@media (prefers-reduced-motion: reduce) {
+							transition: none;
+						}
 					}
 
 					@include interactive {
@@ -102,11 +107,45 @@
 
 					&.is-open {
 						color: $color;
+
+						.icon {
+							transform: rotate(180deg);
+						}
 					}
 
 					&.is-active {
 						background-color: $background;
 						color: $color;
+					}
+
+					&.has-menu {
+						gap: 0;
+						padding: 0;
+
+						.navigation-link-page {
+							padding-block: spacing(m);
+							padding-inline: spacing(l) spacing(xs);
+							border-radius: $rounded-full;
+							color: inherit;
+							text-decoration: none;
+
+							&:focus-visible {
+								outline: none;
+								box-shadow: $focus-ring;
+							}
+						}
+
+						.navigation-link-toggle {
+							align-self: stretch;
+							padding-inline: 0 spacing(l);
+							border-radius: $rounded-full;
+							color: inherit;
+
+							&:focus-visible {
+								outline: none;
+								box-shadow: $focus-ring;
+							}
+						}
 					}
 				}
 
@@ -114,7 +153,7 @@
 					position: absolute;
 					inset-block-start: calc(100% + #{spacing(l)});
 					inset-inline-start: calc(-1 * #{spacing(s)});
-					display: flex;
+					display: none;
 					gap: spacing(s);
 					inline-size: panel-width(m);
 					padding: spacing(s);
@@ -122,10 +161,70 @@
 					background-color: $background;
 					box-shadow: $shadow-xlarge;
 					color: $color;
+					opacity: 0;
+					transform: translateY(calc(-1 * #{spacing(s)}));
 					cursor: default;
+					transition:
+						opacity $speed-fast $ease ($speed + $speed-fast * 0.8 - $speed-fast),
+						transform $speed $ease ($speed-fast * 0.8),
+						display ($speed + $speed-fast * 0.8) allow-discrete;
+
+					@media (prefers-reduced-motion: reduce) {
+						transition: none;
+					}
+
+					.navigation-featured {
+						animation: navigation-sink $speed $ease ($speed-fast * 0.4) forwards;
+
+						@media (prefers-reduced-motion: reduce) {
+							animation: none;
+						}
+					}
 
 					&.is-end {
 						inset-inline: auto calc(-1 * #{spacing(s)});
+					}
+
+					&.is-open {
+						display: flex;
+						opacity: 1;
+						transform: none;
+						transition:
+							opacity $speed-fast $ease,
+							transform $speed $ease,
+							display $speed-fast allow-discrete;
+
+						@starting-style {
+							opacity: 0;
+							transform: translateY(calc(-1 * #{spacing(s)}));
+						}
+
+						@media (prefers-reduced-motion: reduce) {
+							transition: none;
+						}
+
+						.navigation-dropdown-links .navigation-dropdown-item {
+							animation: navigation-rise $speed $ease both;
+
+							@for $index from 1 through 6 {
+								&:nth-child(#{$index}) {
+									animation-delay: $speed-fast * 0.2 * $index;
+								}
+							}
+
+							@media (prefers-reduced-motion: reduce) {
+								animation: none;
+							}
+						}
+
+						.navigation-featured {
+							animation: navigation-rise $speed $ease both;
+							animation-delay: $speed-fast * 0.4;
+
+							@media (prefers-reduced-motion: reduce) {
+								animation: none;
+							}
+						}
 					}
 
 					.navigation-dropdown-links {
@@ -134,10 +233,21 @@
 						flex-direction: column;
 						padding-block: spacing(s);
 
-						> li {
+						.navigation-dropdown-item {
 							position: relative;
+							animation: navigation-sink $speed $ease forwards;
 
-							& + li::before {
+							@for $index from 1 through 6 {
+								&:nth-last-child(#{$index}) {
+									animation-delay: $speed-fast * 0.2 * ($index - 1);
+								}
+							}
+
+							@media (prefers-reduced-motion: reduce) {
+								animation: none;
+							}
+
+							& + .navigation-dropdown-item::before {
 								content: '';
 								position: absolute;
 								inset-block-start: 0;
@@ -145,58 +255,67 @@
 								block-size: $line;
 								background-color: $border;
 							}
-						}
 
-						.navigation-dropdown-link {
-							display: block;
-							padding-block: spacing(m);
-							padding-inline: calc(#{spacing(l)} + var(--navigation-dot) + #{spacing(m)}) spacing(l);
-							color: $color;
-							text-align: start;
-							text-decoration: none;
-
-							@include interactive {
-								&:not(.is-active) .navigation-dropdown-title::before {
-									background-color: $color-tertiary;
-								}
-							}
-
-							&:active .navigation-dropdown-title::before {
-								background-color: $color;
-							}
-
-							&:focus-visible {
-								outline: none;
-								border-radius: $rounded-s;
-								box-shadow: $focus-ring;
-							}
-
-							&.is-active .navigation-dropdown-title::before {
-								background-color: $color;
-							}
-
-							.navigation-dropdown-title {
+							.navigation-dropdown-link {
 								display: block;
-								@include type(body);
-								font-weight: $weight-medium;
+								padding-block: spacing(m);
+								padding-inline: calc(#{spacing(l)} + var(--navigation-dot) + #{spacing(m)}) spacing(l);
+								color: $color;
+								text-align: start;
+								text-decoration: none;
 
-								&::before {
-									content: '';
-									display: inline-block;
-									inline-size: var(--navigation-dot);
-									aspect-ratio: 1;
-									margin-inline: calc(-1 * (var(--navigation-dot) + #{spacing(m)})) spacing(m);
-									border-radius: 50%;
-									background-color: $border-strong;
-									vertical-align: middle;
-									transition: background-color $speed-fast $ease;
+								@include interactive {
+									&:not(.is-active) .navigation-dropdown-title::before {
+										background-color: $color-tertiary;
+									}
 								}
-							}
 
-							.navigation-dropdown-description {
-								display: block;
-								margin-block-start: spacing(xs);
-								color: $color-tertiary;
+								&:active .navigation-dropdown-title::before {
+									background-color: $color;
+								}
+
+								&:focus-visible {
+									outline: none;
+									border-radius: $rounded-s;
+									box-shadow: $focus-ring;
+								}
+
+								&.is-active .navigation-dropdown-title::before {
+									background-color: $color;
+								}
+
+								.navigation-dropdown-title {
+									display: block;
+									@include type(body);
+									font-weight: $weight-medium;
+
+									&::before {
+										content: '';
+										display: inline-block;
+										inline-size: var(--navigation-dot);
+										aspect-ratio: 1;
+										margin-inline: calc(-1 * (var(--navigation-dot) + #{spacing(m)})) spacing(m);
+										border-radius: 50%;
+										background-color: $border-strong;
+										vertical-align: middle;
+										transition: background-color $speed-fast $ease;
+									}
+
+									&.is-pending::before {
+										background-color: $color;
+										animation: navigation-pulse $speed * 2 $ease infinite;
+
+										@media (prefers-reduced-motion: reduce) {
+											animation: none;
+										}
+									}
+								}
+
+								.navigation-dropdown-description {
+									display: block;
+									margin-block-start: spacing(xs);
+									color: $color-tertiary;
+								}
 							}
 						}
 					}
@@ -231,7 +350,7 @@
 			}
 
 			.navigation-toggle {
-				padding: calc(#{spacing(l)} + (1lh - 1em) / 2);
+				padding: calc((3.6rem - 1em) / 2);
 
 				@include bp(desktop) {
 					display: none;
@@ -297,7 +416,6 @@
 				margin-block-start: spacing(l);
 			}
 		}
-
 	}
 
 	.navigation-menu {
@@ -394,6 +512,15 @@
 						vertical-align: middle;
 						transition: background-color $speed-fast $ease;
 					}
+
+					&.is-pending::before {
+						background-color: $color;
+						animation: navigation-pulse $speed * 2 $ease infinite;
+
+						@media (prefers-reduced-motion: reduce) {
+							animation: none;
+						}
+					}
 				}
 
 				.navigation-row-description {
@@ -403,17 +530,6 @@
 					color: $color-tertiary;
 					-webkit-box-orient: vertical;
 					-webkit-line-clamp: 2;
-				}
-
-				.icon {
-					grid-row: 1;
-					grid-column: 2;
-					color: $color-tertiary;
-					transition: transform $speed $ease, color $speed-fast $ease;
-
-					@include bp(tablet) {
-						transform: rotate(-90deg);
-					}
 				}
 			}
 
@@ -452,15 +568,63 @@
 						background-color: $border;
 					}
 
-					> .navigation-row-link {
-						padding-block: spacing(l);
+					.navigation-row-head {
+						display: flex;
 
-						.navigation-row-label {
-							@include type(title-3);
-							font-weight: $weight-medium;
+						.navigation-row-link {
+							flex: 1;
+							min-inline-size: 0;
+							padding-block: spacing(l);
 
+							&:not(:last-child) {
+								padding-inline-end: 0;
+							}
+
+							.navigation-row-label {
+								@include type(title-3);
+								font-weight: $weight-medium;
+
+								@include bp(tablet) {
+									font-weight: $weight-regular;
+								}
+							}
+						}
+
+						.navigation-row-toggle,
+						.navigation-row-select {
+							flex: none;
+							margin-inline-end: calc(var(--navigation-row-inset) - #{spacing(m)});
+							padding-inline: spacing(m);
+							color: $color-tertiary;
+
+							@include interactive {
+								color: $color;
+							}
+
+							&:focus-visible {
+								outline: none;
+								border-radius: $rounded-s;
+								box-shadow: $focus-ring;
+							}
+						}
+
+						.navigation-row-toggle {
 							@include bp(tablet) {
-								font-weight: $weight-regular;
+								display: none;
+							}
+
+							.icon {
+								transition: transform $speed $ease;
+
+								@media (prefers-reduced-motion: reduce) {
+									transition: none;
+								}
+							}
+						}
+
+						.navigation-row-select {
+							@include bp(tablet, true) {
+								display: none;
 							}
 						}
 					}
@@ -468,7 +632,7 @@
 					.navigation-row-menu {
 						display: grid;
 						grid-template-rows: 0fr;
-						transition: grid-template-rows $speed-fast $ease-in;
+						transition: grid-template-rows $speed $ease $speed-fast * 0.5;
 
 						@include bp(tablet) {
 							display: none;
@@ -478,21 +642,21 @@
 							transition: none;
 						}
 
-						> ul {
+						.navigation-row-pages {
 							min-block-size: 0;
 							padding-inline-start: spacing(xl);
 							overflow: hidden;
 							opacity: 0;
-							transition: opacity $speed-fast $ease-in;
+							transition: opacity $speed $ease;
 
 							@media (prefers-reduced-motion: reduce) {
 								transition: none;
 							}
 
-							> li {
+							.navigation-row-page {
 								position: relative;
 
-								& + li::before {
+								& + .navigation-row-page::before {
 									content: '';
 									position: absolute;
 									inset-block-start: 0;
@@ -505,25 +669,27 @@
 					}
 
 					&.is-open {
-						> .navigation-row-link .icon {
+						.navigation-row-head .navigation-row-toggle {
 							color: $color;
-							transform: rotate(180deg);
 
-							@include bp(tablet) {
-								transform: rotate(-90deg);
+							.icon {
+								transform: rotate(180deg);
 							}
 						}
 
 						.navigation-row-menu {
 							grid-template-rows: 1fr;
-							transition-duration: $speed;
-							transition-timing-function: $ease;
+							transition: grid-template-rows $speed $ease;
 
-							> ul {
+							.navigation-row-pages {
 								opacity: 1;
 								transition: opacity $speed $ease $speed-fast * 0.5;
 							}
 						}
+					}
+
+					&.is-selected .navigation-row-head .navigation-row-select {
+						color: $color;
 					}
 				}
 			}
@@ -549,13 +715,13 @@
 					color: $color-tertiary;
 				}
 
-				> ul {
+				.navigation-group-pages {
 					margin-block-start: spacing(xs);
 
-					> li {
+					.navigation-group-page {
 						position: relative;
 
-						& + li::before {
+						& + .navigation-group-page::before {
 							content: '';
 							position: absolute;
 							inset-block-start: 0;
@@ -579,11 +745,6 @@
 				animation: navigation-rise $speed $ease both;
 				animation-delay: $speed-fast * 1.4;
 
-				> * {
-					flex: 1;
-					justify-content: center;
-				}
-
 				@include bp(tablet) {
 					grid-area: foot;
 					border-inline-end: $line solid $border;
@@ -597,6 +758,12 @@
 					box-shadow: 0 calc(-1 * #{spacing(l)}) spacing(xl) calc(-1 * #{spacing(l)}) color-mix(in srgb, #{$overlay} 35%, transparent);
 				}
 
+				.navigation-foot-support,
+				.navigation-foot-login {
+					flex: 1;
+					justify-content: center;
+				}
+
 				.navigation-foot-support {
 					@include bp(tablet) {
 						display: none;
@@ -606,7 +773,7 @@
 		}
 
 		&.is-closing {
-			animation: navigation-fade-out $speed-fast $ease-in $speed-fast forwards;
+			animation: navigation-fade-out $speed-fast $ease ($speed + $speed-fast * 1.4 - $speed-fast) forwards;
 
 			@media (prefers-reduced-motion: reduce) {
 				animation-duration: 1ms;
@@ -614,16 +781,36 @@
 			}
 
 			.navigation-panel {
-				animation: navigation-fold $speed-fast * 1.5 $ease forwards;
+				animation: navigation-fold $speed $ease ($speed-fast * 1.4) forwards;
 
 				@media (prefers-reduced-motion: reduce) {
 					animation: none;
 				}
 
-				.navigation-list,
-				.navigation-group,
+				.navigation-list .navigation-row {
+					animation: navigation-sink $speed $ease forwards;
+
+					@for $index from 1 through 8 {
+						&:nth-child(#{$index}) {
+							animation-delay: $speed-fast * 1.4 - $speed-fast * 0.2 * $index;
+						}
+					}
+
+					@media (prefers-reduced-motion: reduce) {
+						animation: none;
+					}
+				}
+
+				.navigation-group {
+					animation: navigation-sink $speed $ease ($speed-fast * 1.4) forwards;
+
+					@media (prefers-reduced-motion: reduce) {
+						animation: none;
+					}
+				}
+
 				.navigation-foot {
-					animation: navigation-fade-out $speed-fast $ease forwards;
+					animation: navigation-sink $speed $ease forwards;
 
 					@media (prefers-reduced-motion: reduce) {
 						animation: none;
@@ -670,6 +857,24 @@
 	from {
 		opacity: 0;
 		transform: translateY(#{spacing(s)});
+	}
+}
+
+@keyframes navigation-sink {
+	to {
+		opacity: 0;
+		transform: translateY(#{spacing(s)});
+	}
+}
+
+@keyframes navigation-pulse {
+	from,
+	to {
+		background-color: $color;
+	}
+
+	50% {
+		background-color: $border-strong;
 	}
 }
 
