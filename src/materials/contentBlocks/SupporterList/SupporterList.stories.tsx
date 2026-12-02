@@ -1,14 +1,14 @@
-// Storybook stories for the SupporterNames block. Default shows the editor's startProps with example names in place of
+// Storybook stories for the SupporterList block. Default shows the editor's startProps with example names in place of
 // what loadSupporters reads from Supabase.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import SupporterNames from './SupporterNames';
-import { supporterNamesEditor } from './SupporterNames.editor';
+import SupporterList from './SupporterList';
+import { supporterListEditor } from './SupporterList.editor';
 
-const meta: Meta<typeof SupporterNames> = {
-	title: 'ContentBlocks/Beeld/SupporterNames',
-	component: SupporterNames,
+const meta: Meta<typeof SupporterList> = {
+	title: 'ContentBlocks/Lijsten/SupporterList',
+	component: SupporterList,
 	parameters: {
 		layout: 'fullscreen',
 		docs: {
@@ -174,8 +174,8 @@ const meta: Meta<typeof SupporterNames> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SupporterNames>;
+type Story = StoryObj<typeof SupporterList>;
 
 export const Default: Story = {
-	args: supporterNamesEditor.startProps,
+	args: supporterListEditor.startProps,
 };

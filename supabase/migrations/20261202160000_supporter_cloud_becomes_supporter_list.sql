@@ -1,6 +1,6 @@
 -- The SupporterCloud block ("Wolk van supporters") no longer scatters the names of supporters around one big word: it
 -- shows them in lines under it, the highest tier first. It is named after that form: SupporterCloud becomes
--- SupporterNames ("Namen van supporters"). Only the block's name changes; its props stay as they are. This rewrites
+-- SupporterList ("Lijst van supporters"). Only the block's name changes; its props stay as they are. This rewrites
 -- every version of every page, history included.
 
 
@@ -12,7 +12,7 @@ update public.page_versions as version
 set blocks = (
 	select jsonb_agg(
 		case
-			when listed.block ->> 'block' = 'SupporterCloud' then listed.block || jsonb_build_object('block', 'SupporterNames')
+			when listed.block ->> 'block' = 'SupporterCloud' then listed.block || jsonb_build_object('block', 'SupporterList')
 			else listed.block
 		end
 		order by listed.position

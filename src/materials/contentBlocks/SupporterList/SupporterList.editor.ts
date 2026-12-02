@@ -1,12 +1,12 @@
-// What the page editor knows about the SupporterNames block ("Namen van supporters"): its group in "Blok toevoegen", the
+// What the page editor knows about the SupporterList block ("Lijst van supporters"): its group in "Blok toevoegen", the
 // props a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its
 // fields change together.
 
 import type { BlockEditor } from '@/lib/blockEditor';
 
-export const supporterNamesEditor: BlockEditor = {
-	label: 'Namen van supporters',
-	group: 'Beeld',
+export const supporterListEditor: BlockEditor = {
+	label: 'Lijst van supporters',
+	group: 'Lijsten',
 	dataFrom: 'de leden',
 	startProps: {
 		label: 'Supporters',

@@ -65,9 +65,9 @@ import SlidingRows from './SlidingRows/SlidingRows';
 import { slidingRowsEditor } from './SlidingRows/SlidingRows.editor';
 import StatusTable from './StatusTable/StatusTable';
 import { statusTableEditor } from './StatusTable/StatusTable.editor';
-import { loadSupporters } from './SupporterNames/loadSupporters';
-import SupporterNames from './SupporterNames/SupporterNames';
-import { supporterNamesEditor } from './SupporterNames/SupporterNames.editor';
+import { loadSupporters } from './SupporterList/loadSupporters';
+import SupporterList from './SupporterList/SupporterList';
+import { supporterListEditor } from './SupporterList/SupporterList.editor';
 import { loadTeam } from './TeamGrid/loadTeam';
 import TeamGrid from './TeamGrid/TeamGrid';
 import { teamGridEditor } from './TeamGrid/TeamGrid.editor';
@@ -199,9 +199,9 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		component: StatusTable,
 		editor: statusTableEditor,
 	},
-	SupporterNames: {
-		component: SupporterNames,
-		editor: supporterNamesEditor,
+	SupporterList: {
+		component: SupporterList,
+		editor: supporterListEditor,
 		load: loadSupporters,
 	},
 	TeamGrid: {
