@@ -1,15 +1,15 @@
 'use client';
 
-// Navigation is the site's top bar above the page, staying at the top while the page scrolls. On the desktop it shows
-// the logo and name, the pages in a white pill (a page with a menu opens it on hover, click, tap, Enter or Space), and
-// "Inloggen", "Steun DAC" and "Word lid". On a phone and a tablet a "Menu" button opens the same pages as rows on white:
-// on a phone in place of the page, on a tablet as a card on the right.
+// Navigation is the site's top bar above the page, staying at the top while the page scrolls: the logo and name, the
+// pages, and "Inloggen", "Steun DAC" and "Word lid". On the desktop the pages sit in a white pill (a page with a menu
+// opens it on hover, click, tap, Enter or Space). On a phone and a tablet a white round button with a hamburger opens
+// them as a list in a white card: on a phone in place of the page, on a tablet as a card on the right.
 
 // 'use client' makes this component also run in the browser: which menu is open is React state, and it reads the
 // current address (usePathname) to close the menu when the visitor goes to another page. Which item is current comes in
 // with the data (isActive).
 import { usePathname } from 'next/navigation';
-import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type AnimationEvent as ReactAnimationEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
@@ -69,6 +69,8 @@ export type NavMenu = {
 export type NavItem = {
 	// The page name, e.g. "Agenda".
 	value: string;
+	// One line under the name in the phone and tablet menu, e.g. "Meetups, online avonden en de cons". Defaults to none.
+	text?: string;
 	// Where the page is. With a menu, the item opens its menu instead of going there.
 	url: string;
 	// The pages under this one, opened from the bar on the desktop and in place in the phone and tablet menu.
@@ -81,7 +83,7 @@ export type NavItem = {
 
 // The logo and name on the left of the bar. Both link to the home page.
 export type NavBrand = {
-	// The name next to the logo, from the tablet width up, on two lines.
+	// The name next to the logo, on two lines.
 	title: string;
 	// The address of the logo image.
 	src: string;
@@ -104,10 +106,6 @@ export type NavigationProps = {
 type NavigationFeaturedProps = {
 	// The featured block to show.
 	featured: NavFeatured;
-	// The small version in the phone and tablet menu: a row, smaller faces, no sentence.
-	isCompact: boolean;
-	// Called when its link is followed, so the phone and tablet menu closes. Defaults to none.
-	onNavigate?: () => void;
 };
 
 // A mouse opens a menu after resting on its page a moment, and closes it a moment after leaving, so crossing the
@@ -115,14 +113,10 @@ type NavigationFeaturedProps = {
 const HOVER_OPEN_DELAY_MS = 80;
 const HOVER_CLOSE_DELAY_MS = 200;
 
-// The featured block of a page's menu: a picture or faces, a caption, a title and a link.
-const NavigationFeatured = ({
-	featured,
-	isCompact,
-	onNavigate,
-}: NavigationFeaturedProps) => {
+// The featured block of a page's menu on the desktop: a picture or faces, a caption, a title and a link.
+const NavigationFeatured = ({ featured }: NavigationFeaturedProps) => {
 	return (
-		<div className={classNames('navigation-featured', isCompact && 'is-compact')}>
+		<div className="navigation-featured">
 			{featured.imageUrl && (
 				<Media
 					variant="plain"
@@ -143,7 +137,7 @@ const NavigationFeatured = ({
 							// The faces have no id of their own and never change order.
 							key={index}
 							src={face.src}
-							size={isCompact ? 32 : 40}
+							size={40}
 						/>
 					))}
 				</span>
@@ -151,7 +145,7 @@ const NavigationFeatured = ({
 			<div className="navigation-featured-text">
 				<p className="body is-caption navigation-featured-caption">{featured.caption}</p>
 				<p className="navigation-featured-title">{featured.title}</p>
-				{!isCompact && featured.text && (
+				{featured.text && (
 					<p className="body is-small navigation-featured-description">{featured.text}</p>
 				)}
 				{featured.action && (
@@ -159,7 +153,6 @@ const NavigationFeatured = ({
 						url={featured.action.url}
 						value={featured.action.value}
 						icon="arrow-right"
-						onClick={onNavigate}
 						className="navigation-featured-link"
 					/>
 				)}
@@ -176,6 +169,7 @@ const Navigation = ({
 	action,
 }: NavigationProps) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const [isMenuClosing, setIsMenuClosing] = useState(false);
 	const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 	const [openRow, setOpenRow] = useState<string | null>(null);
 	const [isListCut, setIsListCut] = useState(false);
@@ -191,18 +185,45 @@ const Navigation = ({
 	if (pathname !== previousPathname) {
 		setPreviousPathname(pathname);
 		setIsMenuOpen(false);
+		setIsMenuClosing(false);
 		setOpenDropdown(null);
 	}
 
-	const handleCloseMenu = () => setIsMenuOpen(false);
+	// Closing plays the opening backwards: the menu stays on screen while it folds up, and goes when that animation ends
+	// (handleMenuAnimationEnd). Under "reduce motion" that animation lasts a moment, so the menu goes at once.
+	const handleCloseMenu = () => {
+		if (!isMenuOpen) {
+			return;
+		}
 
-	const handleToggleMenu = () => setIsMenuOpen(!isMenuOpen);
+		setIsMenuOpen(false);
+		setIsMenuClosing(true);
+	};
+
+	// The menu opens with the group of the page you are on already open, so you see where you are.
+	const handleToggleMenu = () => {
+		if (isMenuOpen) {
+			handleCloseMenu();
+			return;
+		}
+
+		const currentGroup = items.find((item) => item.menu?.items.some((link) => link.isActive));
+		setOpenRow(currentGroup ? currentGroup.value : null);
+		setIsMenuClosing(false);
+		setIsMenuOpen(true);
+	};
+
+	const handleMenuAnimationEnd = (event: ReactAnimationEvent<HTMLElement>) => {
+		if (event.target === event.currentTarget && event.animationName === 'navigation-fade-out') {
+			setIsMenuClosing(false);
+		}
+	};
 
 	const toggleRow = (label: string) => setOpenRow(openRow === label ? null : label);
 
-	// On a phone the foot of the menu stays put and the list scrolls above it; while the list runs on under the foot,
-	// the foot gets a soft edge. It is measured again when the list scrolls and when an opened row has finished
-	// sliding open, because only then does the list have its full height.
+	// On a phone the foot of the menu stays put and the card with the list scrolls above it; while the list runs on
+	// under the foot, the foot gets a soft edge. It is measured again when the list scrolls and when a group has
+	// finished opening or closing, because only then does the list have its full height.
 	const measureList = (list: HTMLElement | null) => {
 		setIsListCut(list !== null && list.scrollTop + list.clientHeight < list.scrollHeight - 1);
 	};
@@ -295,8 +316,9 @@ const Navigation = ({
 		}
 
 		const previouslyFocused = document.activeElement as HTMLElement | null;
+		// The links of a closed group are still in the page (so the group can slide open), but inert: they are skipped.
 		const findVisibleFocusables = () => Array.from(header.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
-			.filter((element) => element.getClientRects().length > 0);
+			.filter((element) => element.getClientRects().length > 0 && !element.closest('[inert]'));
 
 		header.querySelector<HTMLElement>('.navigation-list a, .navigation-list button')?.focus();
 
@@ -428,10 +450,7 @@ const Navigation = ({
 													))}
 												</ul>
 												{menu.featured && (
-													<NavigationFeatured
-														featured={menu.featured}
-														isCompact={false}
-													/>
+													<NavigationFeatured featured={menu.featured} />
 												)}
 											</div>
 										)}
@@ -443,9 +462,8 @@ const Navigation = ({
 				)}
 
 				<div className="navigation-end">
-					{/* The two buttons are there twice, at two sizes: the stylesheet shows the large ones on the desktop and
-					    the compact ones (size "nav") below it. A phone has no room for the compact support button; it
-					    sits at the foot of the menu instead. */}
+					{/* The buttons have one size everywhere. "Inloggen" shows from the desktop width and "Steun DAC" from the
+					    tablet width; below those they sit at the foot of the menu. */}
 					{login && (
 						<Link
 							url={login.url}
@@ -461,15 +479,6 @@ const Navigation = ({
 							className="navigation-support"
 						/>
 					)}
-					{support && (
-						<Button
-							url={support.url}
-							variant="outline"
-							size="nav"
-							value={support.value}
-							className="navigation-support-compact"
-						/>
-					)}
 					{action && (
 						<Button
 							url={action.url}
@@ -478,21 +487,11 @@ const Navigation = ({
 							className="navigation-cta"
 						/>
 					)}
-					{action && (
-						<Button
-							url={action.url}
-							size="nav"
-							value={action.value}
-							icon="arrow-up-right"
-							className="navigation-cta-compact"
-						/>
-					)}
 					{items.length > 0 && (
 						<Button
 							variant="secondary"
-							size="nav"
-							value={isMenuOpen ? 'Sluiten' : 'Menu'}
 							icon={isMenuOpen ? 'close' : 'menu'}
+							ariaLabel={isMenuOpen ? 'Sluiten' : 'Menu'}
 							ariaExpanded={isMenuOpen}
 							aria-controls="navigation-menu"
 							onClick={handleToggleMenu}
@@ -502,30 +501,29 @@ const Navigation = ({
 				</div>
 			</div>
 
-			{isMenuOpen && (
+			{(isMenuOpen || isMenuClosing) && (
 				<div
 					id="navigation-menu"
-					className="navigation-menu"
+					className={classNames('navigation-menu', isMenuClosing && 'is-closing')}
+					onAnimationEnd={handleMenuAnimationEnd}
 				>
 					<div
 						className="navigation-backdrop"
 						onClick={handleCloseMenu}
 					/>
-					<div
-						className="navigation-panel"
-						data-colorset="white"
-					>
+					<div className="navigation-panel">
 						<nav
 							className="navigation-list"
+							data-colorset="white"
 							aria-label="Menu"
 							onScroll={(event) => measureList(event.currentTarget)}
-							onAnimationEnd={(event) => measureList(event.currentTarget)}
+							onTransitionEnd={(event) => measureList(event.currentTarget)}
 						>
 							<ul>
-								{items.map((item) => {
+								{items.map((item, index) => {
 									const { menu } = item;
-									const isActive = item.isActive === true;
 									const isRowOpen = openRow === item.value;
+									const groupId = `navigation-group-${index}`;
 
 									return (
 										<li
@@ -536,50 +534,50 @@ const Navigation = ({
 												<Interactive
 													url={item.url}
 													onClick={handleCloseMenu}
-													className={classNames('navigation-row-link', isActive && 'is-active')}
-													ariaCurrent={isActive ? 'page' : undefined}
+													className={classNames('navigation-row-link', item.isActive && 'is-active')}
+													ariaCurrent={item.isActive ? 'page' : undefined}
 												>
 													<span className="navigation-row-label">{item.value}</span>
+													{item.text && <span className="body is-small navigation-row-description">{item.text}</span>}
 												</Interactive>
 											)}
 
 											{menu && (
 												<Interactive
 													onClick={() => toggleRow(item.value)}
-													className={classNames('navigation-row-link', isActive && 'is-active')}
+													className="navigation-row-link"
 													ariaExpanded={isRowOpen}
+													aria-controls={groupId}
 												>
 													<span className="navigation-row-label">{item.value}</span>
+													{item.text && <span className="body is-small navigation-row-description">{item.text}</span>}
 													<Icon name="chevron-down" />
 												</Interactive>
 											)}
 
-											{/* The opened row's lines slide open to their own height. A browser that cannot animate
-											    to an automatic height (CSS interpolate-size) shows them at once. */}
-											{menu && isRowOpen && (
-												<div className="navigation-row-menu">
+											{/* A group's pages are always here, so they can slide open and closed. A closed group is inert: its
+											    links cannot be reached with Tab or by a screen reader. */}
+											{menu && (
+												<div
+													id={groupId}
+													className="navigation-row-menu"
+													inert={!isRowOpen}
+												>
 													<ul>
 														{menu.items.map((link) => (
 															<li key={link.url}>
 																<Interactive
 																	url={link.url}
 																	onClick={handleCloseMenu}
-																	className={classNames('navigation-row-menu-link', link.isActive && 'is-active')}
+																	className={classNames('navigation-row-link', link.isActive && 'is-active')}
 																	ariaCurrent={link.isActive ? 'page' : undefined}
 																>
-																	<span className="navigation-row-menu-title">{link.value}</span>
-																	<span className="body is-small navigation-row-menu-description">{link.text}</span>
+																	<span className="navigation-row-label">{link.value}</span>
+																	<span className="body is-small navigation-row-description">{link.text}</span>
 																</Interactive>
 															</li>
 														))}
 													</ul>
-													{menu.featured && (
-														<NavigationFeatured
-															featured={menu.featured}
-															isCompact
-															onNavigate={handleCloseMenu}
-														/>
-													)}
 												</div>
 											)}
 										</li>
