@@ -15,6 +15,11 @@ Claude Code lists the skills and the agent by itself; the README ("Rules") gives
 - Committing, pushing and merging go through `/commit-and-merge`, which only the owner starts: a feature branch, a
   pull request into `develop`, green checks, a merge. Never commit on `develop` or `main`, and never merge into `main`
   unless the owner asks for it.
+- A branch is named after what it does: `feature/<verb>-<what>-<kind>`, in lower case with hyphens. The verb says what
+  happens (`add`, `change`, `remove`, `fix`), then the part by its own name, then the kind of part in this project's
+  word for it (`content-block`, `component`, `page`, `rule`, `skill`, `workflow`, `migration` …); a change across
+  several parts takes the part it is about: `feature/change-thank-you-content-block`, `feature/change-branch-name-rule`.
+  Never a name that only says the topic, such as `feature/thank-you-names`.
 - To put a file back to HEAD use `git show HEAD:<path> > <path>`, never `git checkout` or `git restore`.
 - Never name Claude, AI or an assistant in a commit, a pull request or a comment, and never add a co-author. The hook in
   `.claude/settings.json` refuses such a commit message, and one without "What:", "How:" and "Why:".
