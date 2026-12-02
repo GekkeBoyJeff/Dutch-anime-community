@@ -6,7 +6,8 @@ name: Deploy to DirectAdmin
 # - live: https://dutchanimecommunity.nl, built from main and the live project.
 # Started by every push to develop (a merged pull request), which builds the test site; by the Edge Function
 # trigger-deploy of either project after something is published there, which picks its own site and branch; or by hand
-# (Actions › Run workflow: develop with test, or main with live).
+# (Actions › Run workflow: develop with test, or main with live). Every build of the test site first brings the test
+# database up to date; the live database gets its migrations from migrate-live.yml.
 on:
   push:
     branches:
@@ -30,7 +31,30 @@ permissions:
   contents: read
 
 jobs:
+  # Every build of the test site first brings the test database up to date, so the code is never built against a
+  # database that lacks what it expects. Also a build after a publish: when several start at once, GitHub keeps only the
+  # newest waiting run, and that may not be the push that brought the migration. With nothing new, the push changes
+  # nothing. A push has no inputs, so it counts as test.
+  migrate-test:
+    if: inputs.site != 'live'
+    runs-on: ubuntu-latest
+    # The environment "test" holds DATABASE_URL, the address of the test database, and only develop may use it.
+    environment: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0, pinned: this job holds a database password
+        with:
+          version: 2.109.1
+      # Applies, in date order, the migrations the test database does not have yet. --yes answers the CLI's question.
+      - name: Push new migrations to the test database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: supabase db push --db-url "$DATABASE_URL" --yes
+
   build-deploy:
+    needs: migrate-test
+    # After the test database is up to date, or when that job was skipped (the live site); never after it failed.
+    if: ${{ !cancelled() && needs.migrate-test.result != 'failure' }}
     runs-on: ubuntu-latest
     # The site to build. A push to develop has no inputs, so it builds the test site.
     env:
