@@ -14,38 +14,17 @@ export const eventHighlightsEditor: BlockEditor = {
 			label: 'Agenda',
 			title: 'Dit gaat er gebeuren.',
 			intro: 'Online elke week, en een paar keer per maand in het echt. Kies wat je leuk vindt.',
+			link: {
+				value: 'Hele agenda',
+				url: '/agenda',
+			},
 		},
-		filters: [
-			{
-				value: 'Alles',
-			},
-			{
-				value: 'Online',
-				kind: 'online',
-			},
-			{
-				value: 'Meetups',
-				kind: 'meetup',
-			},
-			{
-				value: 'Cons',
-				kind: 'con',
-			},
-			{
-				value: 'Creatief',
-				kind: 'creative',
-			},
-		],
-		weeklyTitle: 'Elke week',
-		action: {
-			value: 'Hele agenda',
-			url: '/agenda/',
-		},
+		ideasUrl: 'https://discord.gg/dutchanimecommunity',
 	},
 	sections: [
 		{
 			title: 'Wat erin staat',
-			text: 'Uit Evenementen: dit zet de site er zelf in.',
+			text: 'Uit Evenementen: de volgende drie. Dit zet de site er zelf in.',
 			fields: [],
 		},
 		{
@@ -53,72 +32,14 @@ export const eventHighlightsEditor: BlockEditor = {
 			fields: HEADING_FIELDS,
 		},
 		{
-			title: 'Filters',
+			title: 'Niets gepland',
+			text: 'Staat er niets in de agenda, dan vraagt het blok leden om zelf iets voor te stellen.',
 			fields: [
 				{
-					kind: 'list',
-					path: 'filters',
-					label: 'Filters',
-					noun: ['filter', 'filters'],
-					fields: [
-						{
-							kind: 'text',
-							path: 'value',
-							label: 'Naam',
-							max: 20,
-						},
-						{
-							kind: 'choice',
-							path: 'kind',
-							label: 'Welke soort',
-							options: [
-								{
-									value: '',
-									label: 'Alles',
-								},
-								{
-									value: 'online',
-									label: 'Online',
-								},
-								{
-									value: 'meetup',
-									label: 'Meetups',
-								},
-								{
-									value: 'con',
-									label: 'Cons',
-								},
-								{
-									value: 'creative',
-									label: 'Creatief',
-								},
-							],
-							defaultValue: '',
-						},
-					],
-					isFixed: true,
-				},
-			],
-		},
-		{
-			title: 'Elke week',
-			fields: [
-				{
-					kind: 'text',
-					path: 'weeklyTitle',
-					label: 'Titel boven de vaste avonden',
-					max: 30,
-				},
-			],
-		},
-		{
-			title: 'Onderaan',
-			fields: [
-				{
-					kind: 'link',
-					path: 'action',
-					label: 'Link naar de hele agenda',
-					max: 30,
+					kind: 'address',
+					path: 'ideasUrl',
+					label: 'Kanaal voor ideeën op Discord',
+					hint: 'Waar "Zelf iets voorstellen" heen gaat. Leeg: geen knop.',
 				},
 			],
 		},

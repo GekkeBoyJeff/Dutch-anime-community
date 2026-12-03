@@ -8,7 +8,7 @@ const meta: Meta<typeof SectionHead> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'The head a section opens with: the word from the menu, a title of one sentence and an intro, under each other in one column. A link, or the one button of a page head, sits under the intro. Stacked fills a narrow column beside its content, with the intro in body size.',
+				component: 'The head a section opens with: the word from the menu, a title of one sentence and an intro, under each other in one column. A link, or the one button of a page head, sits under the intro. Stacked fills a narrow column beside its content, with the intro in body size. Beside fills a column beside its content on a desktop, with the intro as large as in the default head, and is the default head on a tablet and a phone.',
 			},
 		},
 	},
@@ -54,5 +54,18 @@ export const Stacked: Story = {
 			url: 'https://discord.gg/',
 		},
 		layout: 'stacked',
+	},
+};
+
+export const Beside: Story = {
+	args: {
+		label: 'Agenda',
+		title: 'Dit gaat er gebeuren.',
+		intro: 'Online elke week, en een paar keer per maand in het echt. Kies wat je leuk vindt.',
+		link: {
+			value: 'Hele agenda',
+			url: '/agenda/',
+		},
+		layout: 'beside',
 	},
 };

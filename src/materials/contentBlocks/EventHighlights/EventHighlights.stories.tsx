@@ -1,7 +1,10 @@
-// Storybook stories for the EventHighlights block. Default shows the editor's startProps with example events in place
-// of what loadEventHighlights reads from Supabase.
+// Storybook stories for the EventHighlights block. Default shows the editor's startProps with three example events in
+// place of what loadEventHighlights reads from Supabase; the other stories show how the block changes with what is
+// planned.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+
+import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
 
 import EventHighlights from './EventHighlights';
 import { eventHighlightsEditor } from './EventHighlights.editor';
@@ -13,7 +16,7 @@ const meta: Meta<typeof EventHighlights> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'What happens next: filters by kind of event, the next meetup large, the events after it as cards, the evenings that happen every week and a link to the whole agenda. A filter hides the events of the other kinds.',
+				component: 'The next three events as the rows of the agenda: beside the head on a desktop, under it on a tablet and a phone. The first event of a later month has its month in gold above its day. Fewer events make a shorter block; with nothing planned one card asks members to propose something on Discord.',
 			},
 		},
 	},
@@ -23,100 +26,104 @@ export default meta;
 
 type Story = StoryObj<typeof EventHighlights>;
 
+const MOVIE: EventRowsItem = {
+	kind: 'meetup',
+	day: '6',
+	weekday: 'Zo',
+	month: 'December',
+	shortMonth: 'dec',
+	year: '2026',
+	time: '19:30',
+	title: 'Samen naar de bios',
+	place: 'Kinepolis Leiden',
+	media: {
+		src: '/media/dcc-2024-groep.webp',
+		alt: '',
+	},
+	url: '/events/samen-naar-de-bios/',
+};
+
+const DRAWING: EventRowsItem = {
+	kind: 'meetup',
+	day: '13',
+	weekday: 'Zo',
+	month: 'December',
+	shortMonth: 'dec',
+	year: '2026',
+	time: '14:00',
+	title: 'Tekenmiddag',
+	place: 'Bibliotheek Neude, Utrecht',
+	placeholder: 'clay',
+	url: '/events/tekenmiddag/',
+};
+
+const WATCHPARTY: EventRowsItem = {
+	kind: 'online',
+	day: '19',
+	weekday: 'Za',
+	month: 'December',
+	shortMonth: 'dec',
+	year: '2026',
+	time: '20:00',
+	title: 'Kerst-watchparty',
+	place: 'Discord, #cinema',
+	placeholder: 'dusk',
+	url: '/events/kerst-watchparty/',
+};
+
 export const Default: Story = {
 	args: {
 		...eventHighlightsEditor.startProps,
-		featured: {
-			kind: 'meetup',
-			title: 'Spelletjesmiddag',
-			label: 'Eerstvolgende meetup',
-			dateLabel: 'Zaterdag 29 november',
-			text: 'Bordspellen, kaartspellen en de rest van de middag kletsen. Neem gerust een spel mee.',
-			timeLabel: '13:00 – 18:00',
-			placeLabel: 'Den Haag',
-			media: {
-				src: '/media/spelletjesmiddag.webp',
-				alt: 'Leden kletsen en spelen tijdens een spelletjesmiddag',
-			},
-			signUpUrl: '/events/spelletjesmiddag/',
-			url: '/events/spelletjesmiddag/',
-		},
+		items: [
+			MOVIE,
+			DRAWING,
+			WATCHPARTY,
+		],
+	},
+};
+
+export const NewMonth: Story = {
+	args: {
+		...eventHighlightsEditor.startProps,
 		items: [
 			{
-				kind: 'con',
-				title: 'Dutch Comic Con',
-				dateLabel: '21 november',
-				weekdayLabel: 'zaterdag',
-				text: 'De DAC-stand staat in de Fan Village. Zaterdag om 15:00 is de DAC Meet, de grote groepsfoto.',
-				timeLabel: 'Za en zo, hele dag',
-				placeLabel: 'Jaarbeurs Utrecht',
-				tag: 'Eigen conticket',
-				media: {
-					src: '/media/dac-stand.webp',
-					alt: '',
-				},
-				hostLabel: 'Het standteam',
-				hostAvatarUrl: '/media/dac-logo.svg',
-				url: '/events/dutch-comic-con/',
-				calendarUrl: '/events/dutch-comic-con/',
+				...WATCHPARTY,
+				day: '18',
+				weekday: 'Vr',
 			},
 			{
-				kind: 'meetup',
-				title: 'Samen naar de bios',
-				dateLabel: '6 december',
-				weekdayLabel: 'zaterdag',
-				text: 'Een anime-film op het grote scherm, daarna nog wat drinken in de stad.',
-				timeLabel: '19:30',
-				placeLabel: 'Leiden',
-				tag: 'Eigen kaartje',
-				media: {
-					src: '/media/hmia-2024-groep.webp',
-					alt: '',
-					crop: '50% 0%',
-				},
-				hostLabel: 'Name Surname organiseert',
-				hostAvatarUrl: '/media/demo-avatar.jpg',
-				url: '/events/samen-naar-de-bios/',
-				calendarUrl: '/events/samen-naar-de-bios/',
+				...DRAWING,
+				day: '10',
+				weekday: 'Zo',
+				month: 'Januari',
+				shortMonth: 'jan',
+				year: '2027',
 			},
 			{
-				kind: 'online',
-				title: 'Kerst-watchparty',
-				dateLabel: '19 december',
-				weekdayLabel: 'vrijdag',
-				text: 'Drie kerstafleveringen, samen kijken en kletsen in de chat.',
-				timeLabel: '20:00',
-				placeLabel: 'Discord, #cinema',
-				tag: 'Gratis',
-				placeholder: 'online',
-				hostLabel: 'Name Surname organiseert',
-				hostAvatarUrl: '/media/demo-avatar.jpg',
-				url: '/events/kerst-watchparty/',
-				calendarUrl: '/events/kerst-watchparty/',
-			},
-		],
-		weekly: [
-			{
-				title: 'Gamenight',
-				sub: 'Elke woensdag · 20:30 · Discord',
-				icon: 'gamepad',
-				trailingIcon: 'arrow-right',
-				url: '/agenda/',
-			},
-			{
-				title: 'Watchparty',
-				sub: 'Elke vrijdag · 20:00 · #cinema',
-				icon: 'tv',
-				trailingIcon: 'arrow-right',
-				url: '/agenda/',
-			},
-			{
-				title: 'Tekenuurtje',
-				sub: 'Elke zondag · 15:00 · Discord',
-				icon: 'brush',
-				trailingIcon: 'arrow-right',
-				url: '/agenda/',
+				...MOVIE,
+				day: '23',
+				weekday: 'Za',
+				month: 'Januari',
+				shortMonth: 'jan',
+				year: '2027',
 			},
 		],
 	},
+};
+
+export const FewerThanThree: Story = {
+	args: {
+		...eventHighlightsEditor.startProps,
+		items: [
+			{
+				...WATCHPARTY,
+				day: '18',
+				weekday: 'Vr',
+			},
+		],
+	},
+};
+
+export const NothingPlanned: Story = {
+	args: eventHighlightsEditor.startProps,
 };

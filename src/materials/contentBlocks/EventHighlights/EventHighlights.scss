@@ -1,49 +1,127 @@
 .event-highlights {
-	.event-highlights-head {
-		margin-block-end: $section-head-gap;
-	}
+	.event-highlights-columns {
+		row-gap: $section-head-gap;
 
-	.event-highlights-filters {
-		display: flex;
-		gap: spacing(s);
-		margin-block-end: spacing(xl);
+		.event-highlights-rows {
+			--event-rows-date-width: 2.25rem;
+			--event-rows-rail-width: 2rem;
+			--event-rows-date-align: end;
 
-		@include bp(tablet, true) {
-			margin-inline-end: calc(-1 * #{$section-padding-inline});
-			overflow-x: auto;
-			scrollbar-width: none;
-		}
-
-		@include bp(tablet) {
-			flex-wrap: wrap;
-		}
-	}
-
-	.event-highlights-event {
-		&.is-lone {
 			@include bp(tablet) {
-				@include bp(desktop, true) {
-					display: none;
+				--event-rows-date-width: 3rem;
+				--event-rows-rail-width: 2.25rem;
+				--event-rows-card-min-size: 11rem;
+			}
+
+			@include bp(desktop) {
+				--event-rows-date-width: 4.25rem;
+				--event-rows-rail-width: 2.75rem;
+				--event-rows-card-min-size: 12.25rem;
+			}
+		}
+
+		.event-highlights-empty {
+			--event-highlights-print-width: 12rem;
+			--event-highlights-print-end: #{spacing(xs)};
+			position: relative;
+			isolation: isolate;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+			padding-block: spacing(xl) 0;
+			padding-inline: $card-padding;
+			border-radius: $card-radius;
+			background-color: $card;
+			box-shadow: $card-shadow;
+			color: $color;
+
+			@include bp(tablet) {
+				--event-highlights-print-end: #{spacing(xl)};
+				flex-direction: row;
+				align-items: center;
+				gap: spacing(xl);
+				padding-block: spacing(2xl);
+				padding-inline: spacing(xl) var(--event-highlights-print-end);
+			}
+
+			@include bp(desktop) {
+				--event-highlights-print-end: #{spacing(2xl)};
+				gap: spacing(3xl);
+				padding-inline-start: spacing(2xl);
+			}
+
+			.event-highlights-empty-lines {
+				position: absolute;
+				z-index: -1;
+				inset-block-end: spacing(xl);
+				inset-inline-end: calc(var(--event-highlights-print-end) - var(--event-highlights-print-width) / 2);
+				inline-size: calc(var(--event-highlights-print-width) * 2);
+				aspect-ratio: 1;
+				translate: 0 50%;
+				background-color: $metal-gold-text-on-light;
+				mask-image: url('/media/card-rays.svg'), radial-gradient(closest-side, $color 55%, transparent 100%);
+				mask-size: 100% 100%;
+				mask-repeat: no-repeat;
+				mask-composite: intersect;
+				pointer-events: none;
+			}
+
+			.event-highlights-empty-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				align-items: flex-start;
+				min-inline-size: 0;
+
+				.event-highlights-empty-title {
+					@include type(title-3);
+
+					@include bp(tablet) {
+						@include type(title-2);
+					}
+				}
+
+				.event-highlights-empty-note {
+					max-inline-size: 27.5rem;
+					margin-block-start: spacing(m);
+					color: $color-secondary;
+				}
+
+				.event-highlights-empty-actions {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					gap: spacing(l);
+					margin-block-start: spacing(xl);
+
+					@include bp(tablet) {
+						flex-direction: row;
+						flex-wrap: wrap;
+						align-items: center;
+						gap: spacing(l) spacing(xl);
+					}
+				}
+			}
+
+			.event-highlights-empty-print {
+				--media-radius: calc(#{$rounded-xs} / 2);
+				flex: none;
+				align-self: flex-end;
+				inline-size: var(--event-highlights-print-width);
+				max-inline-size: 100%;
+				margin-block: spacing(xl) calc(-1 * #{spacing(xl)});
+				margin-inline-end: spacing(xs);
+				padding: spacing(s);
+				border-radius: $rounded-xs;
+				background-color: $control;
+				box-shadow: $shadow-large;
+				transform: rotate(-2.5deg);
+
+				@include bp(tablet) {
+					align-self: center;
+					margin: 0;
 				}
 			}
 		}
-	}
-
-	.event-highlights-empty {
-		padding-block: spacing(2xl);
-		color: $color-secondary;
-	}
-
-	.event-highlights-weekly {
-		margin-block-start: $group-gap;
-
-		.event-highlights-weekly-title {
-			margin-block-end: spacing(m);
-			color: $color-tertiary;
-		}
-	}
-
-	.event-highlights-link {
-		margin-block-start: spacing(xl);
 	}
 }
