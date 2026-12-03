@@ -5,7 +5,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
-import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
+import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
@@ -269,6 +269,8 @@ const PageEditor = () => {
 	const [isPageOnly, setIsPageOnly] = useState(false);
 	// Below the desktop width the bar has no screen picker: the page shows as it does on the screen it is edited on.
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
+	// On a phone the fields of a block cover the page, so the space above them shows that block alone.
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [message, setMessage] = useState('');
 	const [openVersionId, setOpenVersionId] = useState<number>();
 	const [savedAt, setSavedAt] = useState<string>();
@@ -782,6 +784,7 @@ const PageEditor = () => {
 					<Column
 						span={{
 							default: 12,
+							tablet: 4,
 							desktop: 3,
 						}}
 						className="page-editor-left"
@@ -796,6 +799,7 @@ const PageEditor = () => {
 					<Column
 						span={{
 							default: 12,
+							tablet: 8,
 							desktop: 6,
 						}}
 						className="page-editor-middle"
@@ -876,6 +880,9 @@ const PageEditor = () => {
 	}
 
 	const previewDevice = isBelowDesktop ? 'screen' : device;
+	// The block whose fields are open on a phone, shown alone above them while you type. Not the menu bar or the footer:
+	// they are no block of their own.
+	const blockPreview = isPhone && isSheetOpen && panel === 'block' ? selected : undefined;
 	const changes = findVersionChanges({
 		blocks: page.liveBlocks,
 		settings: liveSettings,
@@ -1093,9 +1100,18 @@ const PageEditor = () => {
 
 	return (
 		<div
-			className={classNames('page-editor', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only')}
+			className={classNames('page-editor', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
 			data-colorset="secondary"
 		>
+			{/* Below the desktop width the fields open as a sheet over a dim layer: a click on that layer closes the sheet,
+			    as "Klaar" does. */}
+			{isSheetOpen && (
+				<div
+					className="page-editor-backdrop"
+					aria-hidden="true"
+					onClick={() => setIsSheetOpen(false)}
+				/>
+			)}
 			<EditorBar
 				title={settings.title || page.row.title}
 				status={status}
@@ -1117,6 +1133,7 @@ const PageEditor = () => {
 				<Column
 					span={{
 						default: 12,
+						tablet: 4,
 						desktop: 3,
 					}}
 					className="page-editor-left"
@@ -1176,14 +1193,15 @@ const PageEditor = () => {
 				<Column
 					span={{
 						default: 12,
+						tablet: 8,
 						desktop: 6,
 					}}
 					className="page-editor-middle"
 				>
 					<SitePreview
 						src={previewSrc}
-						blocks={blocks}
-						frame={previewFrame}
+						blocks={blockPreview ? [blockPreview] : blocks}
+						frame={blockPreview ? undefined : previewFrame}
 						selectedId={panel === 'block' ? selectedId : undefined}
 						selectedLabel={marked ? getBlockDefinition(marked).label : undefined}
 						hoveredId={hoveredId}
