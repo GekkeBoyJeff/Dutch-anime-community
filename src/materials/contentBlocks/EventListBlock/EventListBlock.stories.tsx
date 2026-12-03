@@ -1,17 +1,17 @@
-// Storybook stories for the EventHighlights block. Default shows the editor's startProps with three example events in
-// place of what loadEventHighlights reads from Supabase; the other stories show how the block changes with what is
+// Storybook stories for the EventListBlock block. Default shows the editor's startProps with three example events in
+// place of what loadEventList reads from Supabase; empty the events in the controls to see the card for nothing
 // planned.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
 
-import EventHighlights from './EventHighlights';
-import { eventHighlightsEditor } from './EventHighlights.editor';
+import EventListBlock from './EventListBlock';
+import { eventListBlockEditor } from './EventListBlock.editor';
 
-const meta: Meta<typeof EventHighlights> = {
-	title: 'ContentBlocks/Agenda en nieuws/EventHighlights',
-	component: EventHighlights,
+const meta: Meta<typeof EventListBlock> = {
+	title: 'ContentBlocks/Agenda en nieuws/EventListBlock',
+	component: EventListBlock,
 	parameters: {
 		layout: 'fullscreen',
 		docs: {
@@ -24,7 +24,7 @@ const meta: Meta<typeof EventHighlights> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventHighlights>;
+type Story = StoryObj<typeof EventListBlock>;
 
 const MOVIE: EventRowsItem = {
 	kind: 'meetup',
@@ -73,57 +73,11 @@ const WATCHPARTY: EventRowsItem = {
 
 export const Default: Story = {
 	args: {
-		...eventHighlightsEditor.startProps,
+		...eventListBlockEditor.startProps,
 		items: [
 			MOVIE,
 			DRAWING,
 			WATCHPARTY,
 		],
 	},
-};
-
-export const NewMonth: Story = {
-	args: {
-		...eventHighlightsEditor.startProps,
-		items: [
-			{
-				...WATCHPARTY,
-				day: '18',
-				weekday: 'Vr',
-			},
-			{
-				...DRAWING,
-				day: '10',
-				weekday: 'Zo',
-				month: 'Januari',
-				shortMonth: 'jan',
-				year: '2027',
-			},
-			{
-				...MOVIE,
-				day: '23',
-				weekday: 'Za',
-				month: 'Januari',
-				shortMonth: 'jan',
-				year: '2027',
-			},
-		],
-	},
-};
-
-export const FewerThanThree: Story = {
-	args: {
-		...eventHighlightsEditor.startProps,
-		items: [
-			{
-				...WATCHPARTY,
-				day: '18',
-				weekday: 'Vr',
-			},
-		],
-	},
-};
-
-export const NothingPlanned: Story = {
-	args: eventHighlightsEditor.startProps,
 };

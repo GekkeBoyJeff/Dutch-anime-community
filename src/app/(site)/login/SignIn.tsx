@@ -225,7 +225,6 @@ const SignIn = () => {
 							label="Jouw DAC"
 							title={isSignedIn ? 'Je wordt ingelogd…' : 'Log in en bekijk je kaart.'}
 							intro="Je DAC-kaart, je gegevens en je status in de server, op één plek. Inloggen gaat met je Discord-account."
-							layout="stacked"
 							level={1}
 						/>
 

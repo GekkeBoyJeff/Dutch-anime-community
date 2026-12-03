@@ -1,28 +1,38 @@
 .section-head {
-	row-gap: spacing(l);
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(l);
 
 	@include bp(tablet) {
-		row-gap: spacing(xl);
+		gap: spacing(xl);
 	}
 
-	.section-head-label {
-		margin-block-end: spacing(l);
-		@include type(caption);
-		color: $color-tertiary;
+	.section-head-title {
+		max-inline-size: 55rem;
+
+		.section-head-label {
+			margin-block-end: spacing(l);
+			@include type(caption);
+			color: $color-tertiary;
+		}
 	}
 
-	.section-head-aside {
+	.section-head-body {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: spacing(xl);
+		max-inline-size: 37.5rem;
+
+		@include bp(tablet) {
+			@include bp(desktop, true) {
+				max-inline-size: 35rem;
+			}
+		}
 
 		.section-head-intro {
 			color: $color-secondary;
 		}
-	}
-
-	&.is-stacked {
-		row-gap: spacing(l);
 	}
 }

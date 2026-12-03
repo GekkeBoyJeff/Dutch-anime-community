@@ -87,8 +87,8 @@ const FILTER_LABELS: Record<EventRowsKind, string> = {
 	creative: 'Creatief',
 };
 
-// The past meetups are written up as posts, so "Ook eerder geweest" leads to the news.
-const PAST_URL = '/nieuws';
+// The past events stand lower on the agenda page, in the section with the anchor "geweest".
+const PAST_URL = '/agenda#geweest';
 
 const EventTimeline = ({
 	heading,

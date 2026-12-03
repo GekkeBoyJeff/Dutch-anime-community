@@ -1,12 +1,12 @@
-// What the page editor knows about the EventHighlights block ("Uitgelichte evenementen"): its group in "Blok
+// What the page editor knows about the EventListBlock block ("Lijst van evenementen"): its group in "Blok
 // toevoegen", the props a new block starts with, and the fields an editor may change. It sits beside the block, so its
 // props and its fields change together.
 
 import type { BlockEditor } from '@/lib/blockEditor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
 
-export const eventHighlightsEditor: BlockEditor = {
-	label: 'Uitgelichte evenementen',
+export const eventListBlockEditor: BlockEditor = {
+	label: 'Lijst van evenementen',
 	group: 'Agenda en nieuws',
 	dataFrom: 'Evenementen',
 	startProps: {

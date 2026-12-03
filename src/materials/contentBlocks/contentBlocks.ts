@@ -23,9 +23,9 @@ import { loadEvent } from './EventDetail/loadEvent';
 import EventGrid from './EventGrid/EventGrid';
 import { eventGridEditor } from './EventGrid/EventGrid.editor';
 import { loadEventGrid } from './EventGrid/loadEventGrid';
-import EventHighlights from './EventHighlights/EventHighlights';
-import { eventHighlightsEditor } from './EventHighlights/EventHighlights.editor';
-import { loadEventHighlights } from './EventHighlights/loadEventHighlights';
+import EventListBlock from './EventListBlock/EventListBlock';
+import { eventListBlockEditor } from './EventListBlock/EventListBlock.editor';
+import { loadEventList } from './EventListBlock/loadEventList';
 import EventTimeline from './EventTimeline/EventTimeline';
 import { eventTimelineEditor } from './EventTimeline/EventTimeline.editor';
 import { loadEventTimeline } from './EventTimeline/loadEventTimeline';
@@ -119,10 +119,10 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		editor: eventGridEditor,
 		load: loadEventGrid,
 	},
-	EventHighlights: {
-		component: EventHighlights,
-		editor: eventHighlightsEditor,
-		load: loadEventHighlights,
+	EventListBlock: {
+		component: EventListBlock,
+		editor: eventListBlockEditor,
+		load: loadEventList,
 	},
 	EventTimeline: {
 		component: EventTimeline,

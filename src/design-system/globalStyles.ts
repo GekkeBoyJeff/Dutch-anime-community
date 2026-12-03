@@ -102,7 +102,7 @@ import '@/materials/contentBlocks/DonationPicker/DonationPicker.scss';
 import '@/materials/contentBlocks/DownloadRows/DownloadRows.scss';
 import '@/materials/contentBlocks/EventDetail/EventDetail.scss';
 import '@/materials/contentBlocks/EventGrid/EventGrid.scss';
-import '@/materials/contentBlocks/EventHighlights/EventHighlights.scss';
+import '@/materials/contentBlocks/EventListBlock/EventListBlock.scss';
 import '@/materials/contentBlocks/EventTimeline/EventTimeline.scss';
 import '@/materials/contentBlocks/FaqList/FaqList.scss';
 import '@/materials/contentBlocks/Gallery/Gallery.scss';

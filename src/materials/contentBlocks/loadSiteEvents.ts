@@ -1,6 +1,6 @@
 // What: loads the published events from Evenementen, each in every shape the site shows it: its own page at
 // /events/<slug>, a card, a day on the agenda and, for a weekly evening, its tab among the evenings of every week.
-// Why: the event pages and the blocks that show events (EventTimeline, EventDetail, EventHighlights, EventGrid,
+// Why: the event pages and the blocks that show events (EventTimeline, EventDetail, EventListBlock, EventGrid,
 // WeeklyEventTabs) read one list, shaped in one place. Who goes and the places left change with every signup, so they
 // are not here: the agenda's loader adds them as they are at the build (loadEventTimeline, loadWhoGoes), and the
 // browser brings them up to date (useWhoGoes).

@@ -4,6 +4,7 @@
 
 import type { BlockEditor } from '@/lib/blockEditor';
 import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
 
 export const photoCardGridEditor: BlockEditor = {
@@ -162,5 +163,6 @@ export const photoCardGridEditor: BlockEditor = {
 				},
 			],
 		},
+		ANCHOR_SECTION,
 	],
 };
