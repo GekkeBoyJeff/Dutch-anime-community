@@ -8,7 +8,7 @@ const meta: Meta<typeof AmountPicker> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'Choosing how much to give to DAC, once, on Ko-fi: the chosen amount large with its tier, which is also the field for an amount of your own (click it or choose "Eigen bedrag"). The page keeps the choice (value), so clicking here does not change a story; the amounts as chips; what you get, as tall as the longest list; the button with the amount in it. It stands on the white panel beside the member card that shows the edge of the chosen tier.',
+				component: 'Choosing how much to give to DAC, once, on Ko-fi: the chosen amount large with its tier, which is also the field for an amount of your own (click it or choose "Eigen bedrag"); the amounts as chips; what you get, as tall as the longest list; the button with the amount in it. It stands on the white panel beside the member card that shows the edge of the chosen tier. The page keeps the choice (value): try another amount or your own in the controls.',
 			},
 		},
 	},
@@ -63,66 +63,6 @@ export const Default: Story = {
 		value: {
 			option: 'kaikei',
 			ownAmount: '',
-		},
-	},
-};
-
-export const Shatei: Story = {
-	args: {
-		...Default.args,
-		value: {
-			option: 'shatei',
-			ownAmount: '',
-		},
-	},
-};
-
-export const Kyoudai: Story = {
-	args: {
-		...Default.args,
-		value: {
-			option: 'kyoudai',
-			ownAmount: '',
-		},
-	},
-};
-
-export const OwnAmountEmpty: Story = {
-	args: {
-		...Default.args,
-		value: {
-			option: 'own',
-			ownAmount: '',
-		},
-	},
-};
-
-export const OwnAmountReachesKaikei: Story = {
-	args: {
-		...Default.args,
-		value: {
-			option: 'own',
-			ownAmount: '8',
-		},
-	},
-};
-
-export const OwnAmountWithoutRim: Story = {
-	args: {
-		...Default.args,
-		value: {
-			option: 'own',
-			ownAmount: '3',
-		},
-	},
-};
-
-export const BelowKoFiMinimum: Story = {
-	args: {
-		...Default.args,
-		value: {
-			option: 'own',
-			ownAmount: '0,50',
 		},
 	},
 };
