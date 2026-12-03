@@ -138,7 +138,6 @@ const GiveRoleDialog = ({
 			confirmLabel="Rol geven"
 			isConfirmDisabled={!chosen || !role || isGiving}
 			onConfirm={handleGive}
-			className="beheer-dialog"
 			content={(
 				<>
 					<Field label="Wie">

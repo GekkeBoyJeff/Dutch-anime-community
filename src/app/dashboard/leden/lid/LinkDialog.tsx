@@ -140,8 +140,9 @@ const LinkDialog = ({
 			confirmLabel="Toevoegen"
 			isConfirmDisabled={!other || note.trim() === '' || isSaving}
 			onConfirm={handleConfirm}
+			className="leden-dialog"
 			content={(
-				<div className="leden-dialog">
+				<>
 					<Field label="Met wie">
 						<TextInput
 							type="search"
@@ -218,7 +219,7 @@ const LinkDialog = ({
 						icon="lock"
 						text={`Komt bij ${member.name} en bij ${other?.name ?? 'het andere lid'} onder Koppelingen. Alleen de yakuza zien het.`}
 					/>
-				</div>
+				</>
 			)}
 		/>
 	);

@@ -284,7 +284,7 @@ const ProgrammeCard = ({
 				confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}
 				onConfirm={handleSave}
 				content={draft && (
-					<div className="event-programme-form">
+					<>
 						<div className="event-form-pair">
 							<Field label="Tijd">
 								<TextInput
@@ -368,7 +368,7 @@ const ProgrammeCard = ({
 								))}
 							</ul>
 						)}
-					</div>
+					</>
 				)}
 			/>
 		</section>

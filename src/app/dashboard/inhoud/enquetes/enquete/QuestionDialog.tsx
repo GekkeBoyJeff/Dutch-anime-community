@@ -105,7 +105,7 @@ const QuestionDialog = ({
 			onConfirm={onSave}
 			size="wide"
 			content={draft && (
-				<div className="content-form">
+				<>
 					<RadioGroup
 						ariaLabel="Soort vraag"
 						variant="card"
@@ -154,7 +154,7 @@ const QuestionDialog = ({
 							isRequired,
 						})}
 					/>
-				</div>
+				</>
 			)}
 		/>
 	);

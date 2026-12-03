@@ -383,14 +383,6 @@
 	}
 }
 
-.beheer-dialog {
-	.modal-content {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(l);
-	}
-}
-
 .beheer-roles-column {
 	@include bp(tablet, max) {
 		display: none;

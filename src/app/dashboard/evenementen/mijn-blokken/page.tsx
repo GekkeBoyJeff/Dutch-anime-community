@@ -457,7 +457,7 @@ const MyBlocksPage = () => {
 				isConfirmDisabled={!askedStretch}
 				onConfirm={handleAsk}
 				content={(
-					<div className="con-staff-dialog">
+					<>
 						<RadioGroup
 							variant="card"
 							ariaLabel="Welke blokken"
@@ -478,7 +478,7 @@ const MyBlocksPage = () => {
 								onChange={(change) => setReason(change.target.value)}
 							/>
 						</Field>
-					</div>
+					</>
 				)}
 			/>
 		</>

@@ -111,7 +111,7 @@ const SettingsDialog = ({
 			isConfirmDisabled={!isComplete}
 			onConfirm={onSave}
 			content={draft && (
-				<div className="content-form">
+				<>
 					<Field label="Titel">
 						<TextInput
 							size="small"
@@ -152,7 +152,7 @@ const SettingsDialog = ({
 							})}
 						/>
 					</Field>
-				</div>
+				</>
 			)}
 		/>
 	);

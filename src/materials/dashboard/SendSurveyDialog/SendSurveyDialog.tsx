@@ -111,8 +111,9 @@ const SendSurveyDialog = ({
 			cancelLabel="Niet versturen"
 			onConfirm={handleConfirm}
 			size="wide"
+			className="send-survey-dialog"
 			content={(
-				<div className="send-survey-dialog">
+				<>
 					<p className="send-survey-dialog-summary">
 						<span className="send-survey-dialog-icon">
 							<Icon name="list" />
@@ -150,7 +151,7 @@ const SendSurveyDialog = ({
 						<Icon name="clock" />
 						{`Sluit ${closingDay} om 23:59.`}
 					</p>
-				</div>
+				</>
 			)}
 		/>
 	);

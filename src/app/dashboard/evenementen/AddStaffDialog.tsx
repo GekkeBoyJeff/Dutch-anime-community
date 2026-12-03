@@ -107,7 +107,7 @@ const AddStaffDialog = ({
 			isConfirmDisabled={mode === 'member' ? !chosen : !newName.trim()}
 			onConfirm={handleAdd}
 			content={(
-				<div className="con-staff-dialog">
+				<>
 					<SegmentedControl
 						items={[
 							{
@@ -167,7 +167,7 @@ const AddStaffDialog = ({
 							/>
 						</>
 					)}
-				</div>
+				</>
 			)}
 		/>
 	);

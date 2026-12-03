@@ -75,6 +75,9 @@
 	}
 
 	.modal-content {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
 		margin-block-start: spacing(l);
 	}
 

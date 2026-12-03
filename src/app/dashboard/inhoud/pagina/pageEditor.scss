@@ -1706,9 +1706,7 @@
 	}
 
 	.modal-content {
-		display: flex;
 		flex: 1;
-		flex-direction: column;
 		min-block-size: 0;
 	}
 
@@ -1847,12 +1845,6 @@
 }
 
 .send-dialog {
-	.send-dialog-body {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(l);
-	}
-
 	.send-dialog-rows {
 		display: flex;
 		flex-direction: column;
