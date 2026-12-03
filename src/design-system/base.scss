@@ -86,6 +86,7 @@ body:has(.page-frame) {
 }
 
 .page-frame-scroll {
+	position: relative;
 	display: flex;
 	flex: 1;
 	flex-direction: column;

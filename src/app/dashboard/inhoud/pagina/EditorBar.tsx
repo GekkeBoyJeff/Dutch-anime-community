@@ -12,8 +12,8 @@ import type { TagTone } from '@/materials/basics/Tag/Tag';
 import type { PreviewDevice } from '../SitePreview';
 
 // The bar on top of the page editor: back to the pages and the name of the page, the screen to look at it on, then where
-// the page stands beside the steps that change that (undo and redo, the gear of the page itself, "Voorbeeld" and the
-// next step).
+// the page stands beside the steps that change that (undo and redo, the gear of the page itself, the eye that shows only
+// the page, and the next step).
 
 type EditorBarProps = {
 	// The name of the page ("Over DAC").
@@ -38,8 +38,10 @@ type EditorBarProps = {
 	isSettingsOpen?: boolean;
 	// Called by the gear that opens or closes the settings. Defaults to none, which hides the gear.
 	onSettings?: () => void;
-	// Called by "Voorbeeld".
-	onPreview: () => void;
+	// Whether only the page shows, with the blocks and the fields slid aside.
+	isPageOnly: boolean;
+	// Called by the eye with whether only the page should show.
+	onPageOnlyChange: (isPageOnly: boolean) => void;
 	// The next steps, last the main one: "Ter goedkeuring", "Publiceren", or "Terugsturen" and "Goedkeuren en
 	// publiceren".
 	actions: ButtonProps[];
@@ -77,7 +79,8 @@ const EditorBar = ({
 	onRedo,
 	isSettingsOpen = false,
 	onSettings,
-	onPreview,
+	isPageOnly,
+	onPageOnlyChange,
 	actions,
 }: EditorBarProps) => {
 	return (
@@ -168,14 +171,16 @@ const EditorBar = ({
 						className={classNames('editor-bar-settings', isSettingsOpen && 'is-on')}
 					/>
 				)}
+				<Button
+					variant="outline"
+					size="small"
+					icon={isPageOnly ? 'eye-off' : 'eye'}
+					ariaLabel="Alleen de pagina tonen"
+					ariaPressed={isPageOnly}
+					onClick={() => onPageOnlyChange(!isPageOnly)}
+					className={classNames('editor-bar-page-only', isPageOnly && 'is-on')}
+				/>
 				<span className="editor-bar-actions">
-					<Button
-						variant="outline"
-						size="small"
-						value="Voorbeeld"
-						icon="eye"
-						onClick={onPreview}
-					/>
 					{actions.map((action) => (
 						<Button
 							key={action.value}
