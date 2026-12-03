@@ -35,7 +35,7 @@ const PublishDialog = ({
 			confirmLabel="Publiceren"
 			onConfirm={onConfirm}
 			content={(
-				<ul className="publish-dialog-list">
+				<ul>
 					<li>
 						<ListItem
 							title="Op de site, in de agenda"

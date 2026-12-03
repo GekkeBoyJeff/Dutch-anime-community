@@ -109,9 +109,6 @@
 			display: flex;
 			gap: spacing(s);
 			block-size: 100%;
-			margin: 0;
-			padding: 0;
-			list-style: none;
 
 			li {
 				display: flex;
@@ -136,11 +133,8 @@
 	.after-con-chart-hours {
 		display: flex;
 		gap: spacing(s);
-		margin: 0;
-		padding: 0;
 		padding-inline-start: spacing(2xl);
 		color: $color-secondary;
-		list-style: none;
 
 		li {
 			flex: 1;

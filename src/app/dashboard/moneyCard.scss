@@ -22,8 +22,6 @@
 
 	&.money-own-claims {
 		gap: 0;
-		margin: 0;
-		list-style: none;
 
 		li + li {
 			box-shadow: inset 0 $line 0 $border;

@@ -353,7 +353,7 @@ const ProgrammeCard = ({
 							/>
 						</Field>
 						{!draft.host && hostResults.length > 0 && (
-							<ul className="event-host-results">
+							<ul>
 								{hostResults.map((host) => (
 									<li key={host.id}>
 										<ListItem

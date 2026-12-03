@@ -83,6 +83,10 @@ already says it, leave the comment out.
 ## Code shape
 
 - **Write the obvious version.** A `for` loop with a named total beats a `reduce` with `Math.min` inside.
+- **Write a thing once (DRY).** What means the same in two places, so that changing one means changing the other,
+  lives in one place: a named constant, a function, one rule. What only looks alike stays apart, and so does anything
+  whose shared version is harder to read than the copies; a shared version that needs an `if` on who is calling is the
+  usual sign. Where a shared style goes: `scss.md`.
 - **No nested ternaries**, and no two ternaries in one line: give each part a name.
 - **No chain of more than two array methods**: name the in-between (`const people = …; const sortedPeople = …`).
 - **Return early** instead of nesting `if`s. A function of more than about 40 lines gets split or simplified: first

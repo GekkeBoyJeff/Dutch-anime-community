@@ -354,8 +354,6 @@ $card-viewer-surface-change: $speed * 1.5;
 
 				.card-viewer-list {
 					margin-block-start: spacing(s);
-					padding: 0;
-					list-style: none;
 					color: $color-secondary;
 
 					.card-viewer-item {

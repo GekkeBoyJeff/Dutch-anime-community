@@ -216,9 +216,6 @@
 .leden-history {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	.leden-history-entry {
 		position: relative;
@@ -347,9 +344,6 @@
 .leden-links {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;
@@ -410,9 +404,6 @@
 	display: flex;
 	flex-direction: column;
 	gap: spacing(l);
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;
@@ -438,9 +429,6 @@
 .leden-people {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;

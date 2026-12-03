@@ -53,7 +53,8 @@ steps, what `npm run check` does, deploy and secrets, and an overview of the rul
   file, folder, library, config entry or experimental flag for what the framework or an existing file already covers,
   and nothing built only for local use. Little code for a small thing.
 - **One place, one source.** Nothing is described twice: no second list kept by hand next to the thing it describes, no
-  two components or helpers that do the same job. Similar things are unified (one viewer, one loader) and reused.
+  two components or helpers that do the same job. The same things are unified (one viewer, one loader) and reused;
+  what only looks alike stays apart (`readable-code.md`).
 - When a feature is removed, its files, tables and packages go with it in the same change. `npm run unused` (knip) must
   stay clean.
 - Ask before you assume. If a request can mean two things, say both and ask. When something comes up that the request
@@ -81,15 +82,17 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
   `handleSave`, `url`), and the same thing has the same prop name everywhere (`items`, `media`, `url`, `heading`,
   `value`, `text`, `icon`). Every file starts with what it is and why; a helper with What, Why and Use. Never point at
   what a reader cannot see (a board, a decision code, a date). Code and names in English; text on the site in Dutch.
-- **Code shape** (`readable-code.md`): the obvious version, no nested ternaries, return early, `type` and never
-  `interface`; arrow-function components, tabs, single quotes, more than two props one per line.
+- **Code shape** (`readable-code.md`): the obvious version, the same thing written once, no nested ternaries, return
+  early, `type` and never `interface`; arrow-function components, tabs, single quotes, more than two props one per line.
 - **Components** (`components.md`): one job, with its meaning sentence as the header comment. Props describe data
   (`icon="arrow-right"`, never `hasArrow`); no prop nobody passes; every picture through Media, every link or button
   through Button, Link or Interactive (also in a page); a story is data.
 - **Content blocks** (`content-blocks.md`): named after their form, not their one use; one folder plus one line in
   `contentBlocks.ts`; every value a visitor sees can be reached in the editor.
-- **Styling** (`scss.md`): SCSS nested as deep as the markup; `spacing()`, `type()` and the colour roles from the
-  tokens, every other value in the component that needs it; no SCSS comments.
+- **Styling** (`scss.md`): SCSS nested as deep as the markup; another component only through the class you give its
+  root and the custom properties it reads; a modifier that changes at one width inside the element's `bp()`;
+  `spacing()`, `type()` and the colour roles from the tokens, every other value in the component that needs it; no
+  SCSS comments.
 - **Database** (`database.md`): RLS on every table is the only real security; a pgTAP test for every policy and
   SQL function; one migration per change.
 - **A change that must look the same** (the skill compare-before-after): compare before and after, and explain

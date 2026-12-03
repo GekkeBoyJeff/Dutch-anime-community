@@ -355,9 +355,6 @@
 						display: flex;
 						flex-wrap: wrap;
 						gap: spacing(s);
-						margin: 0;
-						padding: 0;
-						list-style: none;
 
 						.post-editor-thanks-photo {
 							--media-radius: #{$rounded-xs};
@@ -385,9 +382,6 @@
 						display: flex;
 						flex-wrap: wrap;
 						gap: spacing(s);
-						margin: 0;
-						padding: 0;
-						list-style: none;
 
 						.post-editor-thanks-off-name {
 							padding: 0;
@@ -632,10 +626,7 @@
 		flex-wrap: wrap;
 		gap: spacing(m);
 		max-block-size: 50vh;
-		margin: 0;
-		padding: 0;
 		overflow-y: auto;
-		list-style: none;
 
 		li {
 			flex: 0 0 calc((100% - 2 * spacing(m)) / 3);

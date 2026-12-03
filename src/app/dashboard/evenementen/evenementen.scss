@@ -133,10 +133,6 @@
 }
 
 .event-programme {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-
 	.event-programme-row {
 		display: flex;
 		align-items: center;
@@ -185,12 +181,6 @@
 	}
 }
 
-.event-host-results {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
 .event-signups {
 	inline-size: 100%;
 	border-collapse: collapse;
@@ -226,9 +216,6 @@
 .event-waitlist {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;
@@ -245,12 +232,6 @@
 		flex: 1;
 		font-weight: $weight-medium;
 	}
-}
-
-.publish-dialog-list {
-	margin: 0;
-	padding: 0;
-	list-style: none;
 }
 
 .event-form {
@@ -404,9 +385,6 @@
 			display: flex;
 			flex-direction: column;
 			gap: spacing(s);
-			margin: 0;
-			padding: 0;
-			list-style: none;
 		}
 
 		li {
@@ -439,9 +417,6 @@
 	ul {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-		padding: 0;
-		list-style: none;
 	}
 
 	li {
@@ -501,9 +476,6 @@
 	.publish-checklist-list {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-		padding: 0;
-		list-style: none;
 
 		li {
 			display: flex;
@@ -566,9 +538,6 @@
 .con-todo {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li + li {
 		border-block-start: $line solid $border;
@@ -647,11 +616,8 @@
 	.con-staff-list {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-		padding: 0;
 		border-radius: $card-radius;
 		box-shadow: inset 0 0 0 $line $border;
-		list-style: none;
 
 		li {
 			display: flex;
@@ -1001,9 +967,6 @@
 	display: flex;
 	flex-direction: column;
 	gap: spacing(s);
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	@include bp(tablet, true) {
 		gap: 0;

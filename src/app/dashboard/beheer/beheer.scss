@@ -36,9 +36,6 @@
 			display: flex;
 			flex-wrap: wrap;
 			gap: spacing(l);
-			margin: 0;
-			padding: 0;
-			list-style: none;
 		}
 	}
 
@@ -188,9 +185,6 @@
 	.beheer-people {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-		padding: 0;
-		list-style: none;
 
 		.beheer-person {
 			flex-basis: 50%;
@@ -280,9 +274,6 @@
 	.beheer-roles {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-		padding: 0;
-		list-style: none;
 
 		li + li {
 			border-block-start: $line solid $border;
@@ -374,9 +365,6 @@
 	display: flex;
 	flex-direction: column;
 	gap: spacing(l);
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;
