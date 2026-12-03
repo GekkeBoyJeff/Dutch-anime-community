@@ -259,6 +259,8 @@
 					}
 
 					.page-editor-middle {
+						position: relative;
+						z-index: $z-base;
 						display: flex;
 						block-size: 40%;
 					}

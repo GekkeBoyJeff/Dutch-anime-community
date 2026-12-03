@@ -1212,8 +1212,10 @@ const PageEditor = () => {
 						title={`Voorbeeld van ${settings.title}`}
 						isInert={!isPageOnly}
 						onBlockHover={setHoveredId}
-						onBlockClick={handleBlockClick}
-						onDeselect={deselectBlock}
+						// Above a block's fields on a phone the block can be scrolled; a tap on it closes the sheet, as a tap beside
+						// the sheet does.
+						onBlockClick={blockPreview ? () => setIsSheetOpen(false) : handleBlockClick}
+						onDeselect={blockPreview ? () => setIsSheetOpen(false) : deselectBlock}
 						onBlockMenu={canArrange ? handleBlockMenu : undefined}
 						onBlockMove={canArrange ? handleBlockMove : undefined}
 						onKey={handleKey}
