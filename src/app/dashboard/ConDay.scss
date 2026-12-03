@@ -94,9 +94,6 @@
 					z-index: $z-base;
 					display: flex;
 					gap: spacing(s);
-					margin: 0;
-					padding: 0;
-					list-style: none;
 
 					li {
 						display: flex;
@@ -180,9 +177,6 @@
 		.con-day-tasks {
 			display: flex;
 			flex-direction: column;
-			margin: 0;
-			padding: 0;
-			list-style: none;
 
 			li + li {
 				border-block-start: $line solid $border;

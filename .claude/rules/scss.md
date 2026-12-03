@@ -16,6 +16,12 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    the tree of the component's own classes.
 2. **Skip what belongs to another component.** Wrappers such as Columns/Column, Container and Section have their own
    classes; nest through this component's classes only, so a basic can change its markup without breaking this file.
+   A component you place (Media in a card) is styled only through the class you give its root, nested inside your own
+   classes (`.member-card … .member-card-photo .member-card-photo-image`), so no older or other rule overrides it.
+   What it lets you change inside comes from a custom property it reads, with today's value as its fallback
+   (`--media-radius`, `--media-background`); never target its own classes (`.media-asset`, `.icon`). When it has no
+   handle for a value you need, give it one. A different look rather than a value (a type step, a layout) is a variant
+   of that component once a second consumer needs it; until then, put it to the owner.
 3. **One root per file**: the component's name (`.card-grid`), and everything inside it. Global utilities (`.title`,
    `.body`, `.sr-only`) live in `src/design-system/base.scss` and are not nested.
 4. **Modifiers and states sit on the element they belong to**: `&.is-active`, `&:hover`, `&:focus-visible`,
@@ -23,7 +29,24 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    (`&.is-numbered`) with the same path inside it down to that element, so it always has one class more than the base
    rule and always wins.
 5. **A media query sits inside the rule it changes** (`@include bp(tablet) { … }`), never in a block at the bottom
-   that repeats selectors.
+   that repeats selectors. **A modifier that changes only at one width goes inside the element's `bp()` for that
+   width**, not into a `bp()` of its own:
+   ```scss
+   .card-grid {
+   	.card-grid-card {
+   		@include bp(desktop) {
+   			display: none;
+
+   			&.is-featured {
+   				display: flex;
+   			}
+   		}
+   	}
+   }
+   ```
+   never `&.is-featured { @include bp(desktop) { display: flex; } }` beside the element's own. A modifier with styles
+   at other widths too keeps its `bp()` inside itself, so the modifier stays in one place; a child element keeps its
+   own `bp()` in its own rule (rule 1).
 6. **Target by class.** An element selector (`li`, `p`, `a`) only where there is no class to target, such as rich text
    from the editor.
 7. **The tokens are the design system; every other value belongs to the component that needs it** (below).
@@ -61,6 +84,10 @@ lines behind a member card).
   (`calc(spacing(4xl) + spacing(s))` is 72 px, so it becomes `spacing(4xl)`).
 - `lh` and `ch` are not used for spacing and offsets, only when nothing else works.
 - No fixed heights: a height comes from the line height of the text plus the padding.
+- `base.scss` already takes the margin off every element, the padding and bullets off every list (`ul`, `ol`), and
+  the padding, border and background off every `button`; a component never repeats that. A `margin: 0` or
+  `padding: 0` that undoes what a parent or another class on the same element gives (the space FieldSet or Content
+  puts between their children, a card's padding) is not a repeat.
 
 **Everything else lives in the component:** a width, the size of a dot, a face or a logo, a lift on hover, the
 measurements of the member card, a screen height a media query asks for. A size is never built from `spacing()`; it is
@@ -140,15 +167,17 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
   used to lose, or the other way round, with no error message. Check every property two rules both set: of two rules
   with the same strength, the later one wins, and nesting one of them deeper ends that.
 - **A consumer that styles another component's insides** (`.footer .media-asset`) loses when the component's own rule
-  is deeper. Best: style another component only through the class you pass to its root (`className`), or through a
-  custom property it reads (`--logo-size` on the class passed to Logo). Where you must reach inside, nest the full
-  path, so the consumer has at least as many classes; its stylesheet loads later, so on equal strength it wins.
+  is deeper, and breaks when the component changes its markup: rule 2 forbids it. The class the consumer gives the
+  root (`className`), nested in the consumer's own classes, always has the stronger selector.
 - **Portals:** Base UI renders popups (Menu, Select, Modal, Tooltip, toasts) at the end of `<body>`, outside the
   component's root. Nest those parts under the popup's own root class, as the DOM really is, not as the JSX reads.
 - **The same class at two depths:** put its rule at their nearest common ancestor; do not copy it.
-- **Two classes that share a style:** at the same depth, under the same parent, they may share one rule
-  (`.card-viewer-name, .card-viewer-handle { … }`). Under different parents never: each goes under its own parent, also
-  when that repeats a declaration.
+- **Two classes that share a style:** at the same depth under the same parent, when they are the same kind of part
+  (two lines of running text, two side panels), what they share goes in one rule
+  (`.card-viewer-name, .card-viewer-handle { … }`) and each keeps its own rule for the rest. One line that two
+  different parts happen to have in common is no reason to share. Under different parents never: each keeps its own
+  rule, also when that repeats a declaration. An inherited property (colour, font) that every part repeats goes on
+  the root once; other lines that repeat under many parents mean the part is a component of its own.
 
 ## Restructuring a stylesheet
 

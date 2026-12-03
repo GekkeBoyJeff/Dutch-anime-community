@@ -427,9 +427,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: spacing(xs);
-		margin: 0;
-		padding: 0;
-		list-style: none;
 
 		.block-list-insert {
 			position: relative;
@@ -1255,9 +1252,6 @@
 				display: flex;
 				flex-direction: column;
 				gap: spacing(s);
-				margin: 0;
-				padding: 0;
-				list-style: none;
 
 				.block-fields-line {
 					position: relative;
@@ -1369,9 +1363,6 @@
 				display: flex;
 				flex-direction: column;
 				gap: spacing(s);
-				margin: 0;
-				padding: 0;
-				list-style: none;
 
 				.block-fields-item {
 					position: relative;
@@ -1495,8 +1486,6 @@
 		display: flex;
 		flex-direction: column;
 		margin: spacing(l) 0 0;
-		padding: 0;
-		list-style: none;
 
 		&::before {
 			content: '';
@@ -1868,9 +1857,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: spacing(s);
-		margin: 0;
-		padding: 0;
-		list-style: none;
 
 		.send-dialog-row {
 			display: flex;
