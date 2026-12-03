@@ -34,22 +34,20 @@
 				.donation-picker-panel-columns {
 					gap: 0;
 
-					.donation-picker-stage {
-						.donation-picker-card {
-							position: relative;
-							isolation: isolate;
-							display: flex;
-							flex-direction: column;
-							align-items: center;
-							justify-content: center;
-							block-size: 100%;
-							overflow: hidden;
-							padding: spacing(xl) spacing(l);
-							@include soft-lines(200%);
+					.donation-picker-card {
+						position: relative;
+						isolation: isolate;
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						justify-content: center;
+						block-size: 100%;
+						overflow: hidden;
+						padding: spacing(xl) spacing(l);
+						@include soft-lines(200%);
 
-							@include bp(tablet) {
-								padding: spacing(3xl) spacing(l);
-							}
+						@include bp(tablet) {
+							padding-block: spacing(3xl);
 						}
 					}
 
@@ -80,9 +78,6 @@
 					color: $color;
 				}
 
-				.donation-picker-help-link {
-					font-weight: $weight-medium;
-				}
 			}
 		}
 	}

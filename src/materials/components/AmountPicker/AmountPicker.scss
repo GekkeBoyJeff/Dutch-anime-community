@@ -38,10 +38,7 @@
 				padding: 0;
 				border: 0;
 				background: none;
-				color: inherit;
-				font: inherit;
 				letter-spacing: inherit;
-				line-height: inherit;
 				outline: none;
 
 				&::placeholder {
@@ -66,7 +63,7 @@
 					flex: none;
 					inline-size: 0.5rem;
 					block-size: 0.5rem;
-					border-radius: 50%;
+					border-radius: $rounded-full;
 
 					&.is-shatei {
 						background: $metal-silver;
@@ -158,8 +155,7 @@
 				gap: spacing(s);
 				@include type(body);
 
-				.icon {
-					flex: none;
+				.amount-picker-check {
 					margin-block-start: spacing(xs);
 					color: $tint-green-text;
 				}

@@ -4,6 +4,10 @@
 // frame whose shape you give it, or a picture at its own size without a frame (a logo, an illustration). A video shows
 // its poster (the picture until it plays) and either plays at once, muted, or waits for the play button.
 
+// A consumer changes the frame through custom properties on the class it passes (className), never through Media's own
+// classes: --media-radius (the corners), --media-background (behind a picture with clear parts, and while it loads) and
+// --media-block-size (a fixed height instead of the shape).
+
 // 'use client' makes this component also run in the browser: pressing the play button of a video is React state.
 
 // The picture itself is next/image. It writes the <img> with a srcset of the image's widths (src/lib/imageWidths.mjs)

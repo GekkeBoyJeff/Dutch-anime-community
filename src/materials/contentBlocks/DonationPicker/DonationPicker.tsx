@@ -4,8 +4,12 @@
 // an amount for Ko-fi, as at the top of Steun DAC. Whoever gives gets a metal rim on their card, and the card in the
 // panel shows the rim of the amount being chosen, so you see what you get.
 
+// 'use client' makes this block also run in the browser: it keeps the chosen amount in state, so the card shows the rim
+// of that amount.
+
 import { useState } from 'react';
 
+import type { Action } from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -47,6 +51,37 @@ const START_CHOICE: AmountChoice = {
 	option: 'kaikei',
 	ownAmount: '',
 };
+
+type HelpLineProps = {
+	// The words in bold at the start: 'Liever helpen dan geven?'.
+	title: string;
+	// The sentence after it. Defaults to none.
+	text?: string;
+	// The link at the end, to Help mee. Defaults to none.
+	action?: Action;
+};
+
+// The line for someone who would rather help than give: a title in bold, a sentence and a link.
+const HelpLine = ({
+	title,
+	text,
+	action,
+}: HelpLineProps) => (
+	<p className="body is-small donation-picker-help-text">
+		<strong className="donation-picker-help-title">{title}</strong>
+		{text && ` ${text}`}
+		{action?.url && (
+			<>
+				{' '}
+				<Link
+					value={action.value}
+					url={action.url}
+					icon="arrow-right"
+				/>
+			</>
+		)}
+	</p>
+);
 
 const DonationPicker = ({
 	colorset = 'light',
@@ -100,8 +135,8 @@ const DonationPicker = ({
 						className="donation-picker-panel-column"
 					>
 						{/* One white panel on every colour set: the card on its own yellow surface, and the choice beside it. From
-						    the tablet width the card is size L (21.25rem), so the card and the choice each take half of the
-						    panel: a smaller share would not hold the card. */}
+						    the tablet width the card is size L, so the card and the choice each take half of the panel: a smaller
+						    share would not hold the card. */}
 						<div
 							className="donation-picker-panel"
 							data-colorset="white"
@@ -112,7 +147,6 @@ const DonationPicker = ({
 										default: 12,
 										tablet: 6,
 									}}
-									className="donation-picker-stage"
 								>
 									<div
 										className="donation-picker-card"
@@ -155,21 +189,11 @@ const DonationPicker = ({
 							}}
 							className="donation-picker-help"
 						>
-							<p className="body is-small donation-picker-help-text">
-								<strong className="donation-picker-help-title">{help.title}</strong>
-								{help.text && ` ${help.text}`}
-								{help.action?.url && (
-									<>
-										{' '}
-										<Link
-											value={help.action.value}
-											url={help.action.url}
-											icon="arrow-right"
-											className="donation-picker-help-link"
-										/>
-									</>
-								)}
-							</p>
+							<HelpLine
+								title={help.title}
+								text={help.text}
+								action={help.action}
+							/>
 						</Column>
 					)}
 				</Columns>
