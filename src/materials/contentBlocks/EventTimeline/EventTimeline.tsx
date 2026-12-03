@@ -34,7 +34,7 @@ export type EventTimelineProps = {
 	colorset?: Colorset;
 };
 
-const KINDS: EventRowsKind[] = ['online', 'meetup', 'con', 'creative'];
+const KINDS: EventRowsKind[] = ['online', 'meetup', 'con'];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -84,7 +84,6 @@ const FILTER_LABELS: Record<EventRowsKind, string> = {
 	online: 'Online',
 	meetup: 'Meetups',
 	con: 'Cons',
-	creative: 'Creatief',
 };
 
 // The past events stand lower on the agenda page, in the section with the anchor "geweest".

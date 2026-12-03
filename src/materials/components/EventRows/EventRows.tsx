@@ -13,8 +13,8 @@ import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
-// The kinds of event.
-export type EventRowsKind = 'online' | 'meetup' | 'con' | 'creative';
+// The kinds of event, as Evenementen knows them.
+export type EventRowsKind = 'online' | 'meetup' | 'con';
 
 // One event on the line.
 export type EventRowsItem = {
@@ -82,7 +82,6 @@ const KIND_LABELS: Record<EventRowsKind, string> = {
 	online: 'Online',
 	meetup: 'Meetup',
 	con: 'Con',
-	creative: 'Creatief',
 };
 
 // The most faces beside the count; a phone and a tablet show one fewer (EventRows.scss).
