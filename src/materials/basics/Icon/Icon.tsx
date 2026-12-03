@@ -36,6 +36,7 @@ import {
 	Flag,
 	Gamepad2,
 	GripVertical,
+	Hash,
 	Heart,
 	History,
 	Home,
@@ -200,6 +201,8 @@ const ICONS = {
 	gamepad: Gamepad2,
 	// The handle you drag a row by.
 	grip: GripVertical,
+	// The sign before a channel on Discord.
+	hash: Hash,
 	heart: Heart,
 	'heart-filled': HeartFilled,
 	// The versions of a page: what changed when.

@@ -36,3 +36,10 @@ export const Default: Story = {
 		size: 40,
 	},
 };
+
+export const Letters: Story = {
+	args: {
+		name: 'Noor Bakker',
+		size: 40,
+	},
+};

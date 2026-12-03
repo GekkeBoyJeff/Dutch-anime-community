@@ -12,7 +12,11 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 // good, yellow, red, expired: a status, with a dot: all in order (or live), a yellow warning (or something to
 // check), a red warning or a ban, and something that is over or not open (also a draft).
 // count: a small number, such as how many things wait behind a tab.
-export type TagTone = 'default' | 'purple' | 'glass' | 'dark' | 'good' | 'yellow' | 'red' | 'expired' | 'count';
+// ink: in the colour of the text, with the surface's colour on it: "Bot" beside a name in a chat.
+export type TagTone = 'default' | 'purple' | 'glass' | 'dark' | 'good' | 'yellow' | 'red' | 'expired' | 'count' | 'ink';
+
+// How large a tag is: default (30 high), or small (18 high, in capitals) beside a name.
+export type TagSize = 'default' | 'small';
 
 export type TagProps = {
 	// The visible text: a word or two, never a sentence.
@@ -21,6 +25,8 @@ export type TagProps = {
 	tone?: TagTone;
 	// An icon before the text, such as an eye before "Alleen lezen". Defaults to none.
 	icon?: IconName;
+	// How large the tag is (see TagSize). Defaults to default.
+	size?: TagSize;
 	// Draws the tag as a lower, fully rounded pill: the status and kind pills in the dashboard's rows and the kind
 	// above a post. Defaults to false.
 	isPill?: boolean;
@@ -35,11 +41,12 @@ const Tag = ({
 	value,
 	tone = 'default',
 	icon,
+	size = 'default',
 	isPill = false,
 	className,
 }: TagProps) => {
 	return (
-		<span className={classNames('tag', `is-${tone}`, isPill && 'is-pill', className)}>
+		<span className={classNames('tag', `is-${tone}`, size !== 'default' && `is-${size}`, isPill && 'is-pill', className)}>
 			{STATUS_TONES.includes(tone) && (
 				<span
 					className="tag-dot"

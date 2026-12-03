@@ -1,0 +1,31 @@
+.question-chat {
+	.question-chat-columns {
+		row-gap: $section-head-gap;
+
+		.question-chat-chat {
+			@include bp(desktop) {
+				grid-row: span 2;
+			}
+		}
+
+		.question-chat-note {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: spacing(s);
+
+			@include bp(desktop) {
+				align-self: end;
+			}
+
+			.question-chat-note-text {
+				max-inline-size: 21.25rem;
+				color: $color-secondary;
+			}
+
+			.question-chat-note-link {
+				margin-block-start: spacing(s);
+			}
+		}
+	}
+}

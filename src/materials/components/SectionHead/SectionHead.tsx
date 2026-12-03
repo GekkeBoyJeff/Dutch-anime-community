@@ -22,9 +22,11 @@ export type SectionHeadLink = {
 
 // How the head is laid out. In every layout the intro sits under the title.
 // default: on the left edge, the title on up to eight columns and the intro on six, the head of nearly every section.
-// stacked: the title and the intro take the whole width they are given, the intro in body size, for a head that stands
-// in a narrow column beside its content ("Vragen", with the questions beside it).
-export type SectionHeadLayout = 'default' | 'stacked';
+// stacked: the title and the intro take the whole width they are given at every screen width, the intro in body size
+// ("Vragen", with the questions beside it).
+// beside: the title takes the whole width it is given; the intro stays large and keeps the default head's nine columns
+// on a tablet, and takes the whole width on a desktop, where the head stands in a column beside the content.
+export type SectionHeadLayout = 'default' | 'stacked' | 'beside';
 
 export type SectionHeadProps = {
 	// A word above the title, the word from the menu that leads to this part: 'Agenda'.
@@ -54,6 +56,7 @@ const TITLE_SPANS: Record<SectionHeadLayout, ResponsiveSpan> = {
 		desktop: 8,
 	},
 	stacked: 12,
+	beside: 12,
 };
 
 // Where the intro and the link sit per layout: on a short line, nine columns on a tablet and six on a desktop. Together
@@ -65,6 +68,11 @@ const ASIDE_SPANS: Record<SectionHeadLayout, ResponsiveSpan> = {
 		desktop: 6,
 	},
 	stacked: 12,
+	beside: {
+		default: 12,
+		tablet: 9,
+		desktop: 12,
+	},
 };
 
 const SectionHead = ({

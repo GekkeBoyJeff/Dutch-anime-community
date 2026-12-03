@@ -78,6 +78,23 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	&.is-ink {
+		background-color: $selected;
+		color: $on-selected;
+	}
+
+	&.is-small {
+		gap: spacing(xs);
+		padding-block: 0;
+		padding-inline: spacing(xs);
+		border-radius: 0.3125rem;
+		font-size: 0.625rem;
+		font-weight: $weight-medium;
+		letter-spacing: 0.05em;
+		line-height: 1.125rem;
+		text-transform: uppercase;
+	}
+
 	&.is-pill {
 		padding-block: spacing(xs);
 		border-radius: $rounded-full;

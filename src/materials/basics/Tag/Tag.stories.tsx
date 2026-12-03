@@ -63,3 +63,11 @@ export const Count: Story = {
 		tone: 'count',
 	},
 };
+
+export const Small: Story = {
+	args: {
+		value: 'Bot',
+		tone: 'ink',
+		size: 'small',
+	},
+};

@@ -64,11 +64,11 @@ export const General: Story = {
 		channel: '# general',
 		messages: [
 			{
-				name: 'Name Surname',
+				name: 'Mika',
 				text: 'Wie gaat er zaterdag mee naar de bios?',
 			},
 			{
-				name: 'Name Surname',
+				name: 'Noor',
 				text: 'Ik! Eerste keer, kan ik gewoon aanschuiven?',
 			},
 		],
