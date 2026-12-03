@@ -3,10 +3,10 @@
 // own tint, so the four read as a row.
 
 import { classNames } from '@/lib/classNames';
-import Avatar from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import type { Colorset } from '@/materials/basics/Section/Section';
+import ChatMessage from '@/materials/components/ChatMessage/ChatMessage';
 
 // The four steps of joining DAC, in order: the invite to the Discord server, the rules and the roles you pick, a
 // chat in #general, and logging in on the site for your member card.
@@ -163,21 +163,21 @@ const StepPicture = (props: StepPictureProps) => {
 			{props.step === 'general' && (
 				<div className="step-picture-chat">
 					<p className="step-picture-channel">{props.channel}</p>
-					{props.messages.map((message) => (
-						<div
-							key={message.text}
-							className="step-picture-message"
-							data-colorset="white"
-						>
-							<Avatar
-								size={32}
+					{/* The messages are white on the yellow surface, so they take the white colour set; the list itself
+					    stays see-through (StepPicture.scss). */}
+					<div
+						className="step-picture-messages"
+						data-colorset="white"
+					>
+						{props.messages.map((message) => (
+							<ChatMessage
+								key={message.text}
+								name={message.name}
+								text={message.text}
+								className="step-picture-message"
 							/>
-							<div>
-								<p className="step-picture-message-name">{message.name}</p>
-								<p className="step-picture-message-text">{message.text}</p>
-							</div>
-						</div>
-					))}
+						))}
+					</div>
 				</div>
 			)}
 

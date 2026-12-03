@@ -23,7 +23,8 @@ export type AvatarProps = {
 	alt?: string;
 	// The diameter in pixels. Defaults to 40.
 	size?: AvatarSize;
-	// Extra class names on the root element, for the consumer's own styling.
+	// Extra class names on the root element, for the consumer's own styling. Behind a drawn face, such as Amelia's, the
+	// consumer can set the colour with --avatar-fill.
 	className?: string;
 };
 

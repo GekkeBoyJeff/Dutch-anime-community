@@ -78,6 +78,20 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	&.is-ink {
+		background-color: $selected;
+		color: $on-selected;
+	}
+
+	&.is-small {
+		gap: spacing(xs);
+		padding-block: 0;
+		padding-inline: spacing(xs);
+		border-radius: 0.3125rem;
+		@include type(caption);
+		text-transform: uppercase;
+	}
+
 	&.is-pill {
 		padding-block: spacing(xs);
 		border-radius: $rounded-full;

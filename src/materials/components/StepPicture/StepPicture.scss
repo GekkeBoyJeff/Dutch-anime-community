@@ -195,24 +195,16 @@
 		gap: spacing(m);
 		inline-size: 100%;
 
-		.step-picture-message {
+		.step-picture-messages {
 			display: flex;
-			align-items: flex-start;
+			flex-direction: column;
 			gap: spacing(m);
-			padding: spacing(m) spacing(l);
-			border-radius: $rounded-s;
-			box-shadow: $shadow-large;
+			background-color: transparent;
 
-			& + .step-picture-message {
-				margin-inline-start: spacing(2xl);
-			}
-
-			.step-picture-message-name {
-				@include type(caption);
-			}
-
-			.step-picture-message-text {
-				@include type(small);
+			.step-picture-message {
+				& + .step-picture-message {
+					margin-inline-start: spacing(2xl);
+				}
 			}
 		}
 	}
