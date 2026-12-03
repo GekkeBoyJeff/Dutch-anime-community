@@ -50,7 +50,6 @@ const FaqList = ({
 						<SectionHead
 							{...heading}
 							level={level}
-							layout="stacked"
 						/>
 					</Column>
 
