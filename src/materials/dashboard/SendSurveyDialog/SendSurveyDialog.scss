@@ -1,12 +1,4 @@
 .send-survey-dialog {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-
-	p {
-		margin: 0;
-	}
-
 	.send-survey-dialog-summary {
 		display: flex;
 		align-items: center;

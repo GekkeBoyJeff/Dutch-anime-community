@@ -164,12 +164,6 @@
 	}
 }
 
-.event-programme-form {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-}
-
 .event-form-pair {
 	display: flex;
 	flex-wrap: wrap;
@@ -712,12 +706,6 @@
 	}
 }
 
-.con-staff-dialog {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-}
-
 .con-roster {
 	display: flex;
 	flex-direction: column;
@@ -1058,12 +1046,6 @@
 		flex-direction: column;
 		gap: spacing(l);
 	}
-}
-
-.con-form-day-sheet {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
 }
 
 .con-form-staff {

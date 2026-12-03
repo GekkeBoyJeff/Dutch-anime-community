@@ -263,7 +263,7 @@ const MediaPage = () => {
 				confirmLabel={canEdit ? 'Opslaan' : 'Sluiten'}
 				onConfirm={canEdit ? handleSave : () => setOpened(undefined)}
 				content={opened && (
-					<div className="content-form">
+					<>
 						<Media
 							src={getMediaUrl(opened.path)}
 							alt={opened.alt ?? ''}
@@ -301,7 +301,7 @@ const MediaPage = () => {
 								onClick={handleRemove}
 							/>
 						)}
-					</div>
+					</>
 				)}
 			/>
 		</>

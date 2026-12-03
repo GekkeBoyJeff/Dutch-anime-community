@@ -1,10 +1,4 @@
 .cost-drawer {
-	.modal-content {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(l);
-	}
-
 	.cost-drawer-amount {
 		.number-field-input {
 			@include type(title-2);

@@ -177,12 +177,6 @@
 }
 
 .money-form {
-	.modal-content {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(l);
-	}
-
 	.money-form-amount input {
 		@include type(title-1);
 	}

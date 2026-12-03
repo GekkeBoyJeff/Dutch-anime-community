@@ -131,7 +131,7 @@ const SendDialog = ({
 			onConfirm={onSend}
 			className="send-dialog"
 			content={(
-				<div className="send-dialog-body">
+				<>
 					<h3 className="editor-panel-group-title">Wat er verandert</h3>
 					<PageDiff items={changes} />
 					<Field label={`Bericht voor ${developerName} · niet verplicht`}>
@@ -143,7 +143,7 @@ const SendDialog = ({
 							onChange={(event) => onMessageChange(event.target.value)}
 						/>
 					</Field>
-				</div>
+				</>
 			)}
 		/>
 	);

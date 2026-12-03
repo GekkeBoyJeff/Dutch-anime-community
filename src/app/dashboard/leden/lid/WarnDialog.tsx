@@ -112,8 +112,9 @@ const WarnDialog = ({
 			confirmLabel={colour === 'yellow' ? 'Gele warn geven' : 'Rode warn geven'}
 			isConfirmDisabled={!isComplete || isSaving}
 			onConfirm={handleConfirm}
+			className="leden-dialog"
 			content={(
-				<div className="leden-dialog">
+				<>
 					{fixedTicket && (
 						<div className="leden-dialog-ticket">
 							<span
@@ -218,7 +219,7 @@ const WarnDialog = ({
 						icon="discord"
 						text="Amelia stuurt een DM met de reden."
 					/>
-				</div>
+				</>
 			)}
 		/>
 	);

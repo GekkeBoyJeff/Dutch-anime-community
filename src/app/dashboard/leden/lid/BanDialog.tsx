@@ -90,8 +90,9 @@ const BanDialog = ({
 			confirmLabel="Bannen"
 			isConfirmDisabled={reason.trim() === '' || isSaving}
 			onConfirm={handleConfirm}
+			className="leden-dialog"
 			content={(
-				<div className="leden-dialog">
+				<>
 					{ticket && (
 						<div className="leden-dialog-ticket">
 							<span
@@ -127,7 +128,7 @@ const BanDialog = ({
 						variant="info"
 						value={`Een ban heeft geen einddatum. Wil ${member.name} terug, dan vraagt die dat aan op de unban-server.`}
 					/>
-				</div>
+				</>
 			)}
 		/>
 	);

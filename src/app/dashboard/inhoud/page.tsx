@@ -403,8 +403,9 @@ const SitePagesPage = () => {
 				confirmLabel="Maken"
 				isConfirmDisabled={!newTitle.trim() || !newAddress || newPathProblem !== undefined}
 				onConfirm={handleCreate}
+				className="content-form"
 				content={(
-					<div className="content-form">
+					<>
 						<Field label="Titel">
 							<TextInput
 								size="small"
@@ -439,7 +440,7 @@ const SitePagesPage = () => {
 								}}
 							/>
 						</Field>
-					</div>
+					</>
 				)}
 			/>
 

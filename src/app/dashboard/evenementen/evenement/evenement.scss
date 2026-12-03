@@ -40,14 +40,6 @@
 }
 
 .sign-up-sheet {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-
-	p {
-		margin: 0;
-	}
-
 	.sign-up-sheet-when {
 		display: flex;
 		align-items: center;

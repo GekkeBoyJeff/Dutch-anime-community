@@ -561,7 +561,7 @@ const ConPlanning = ({
 				cancelLabel=""
 				onConfirm={() => setEditingIndex(undefined)}
 				content={editing && editingIndex !== undefined && (
-					<div className="con-form-day-sheet">
+					<>
 						<Field label="Datum">
 							<TextInput
 								type="date"
@@ -600,7 +600,7 @@ const ConPlanning = ({
 								onClick={() => handleRemoveDay(editingIndex)}
 							/>
 						</div>
-					</div>
+					</>
 				)}
 			/>
 
@@ -658,12 +658,10 @@ const ConPlanning = ({
 				cancelLabel=""
 				onConfirm={() => setIsRosterOpen(false)}
 				content={(
-					<div className="con-form-day-sheet">
-						<RosterFields
-							value={value}
-							onChange={onChange}
-						/>
-					</div>
+					<RosterFields
+						value={value}
+						onChange={onChange}
+					/>
 				)}
 			/>
 

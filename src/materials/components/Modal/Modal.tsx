@@ -24,7 +24,8 @@ export type ModalProps = {
 	// none.
 	text?: string;
 	// What the decision needs, between the title and the buttons: a field, the facts it affects. In a drawer, the
-	// form; it scrolls between the heading and the buttons when it is taller than the screen.
+	// form; it scrolls between the heading and the buttons when it is taller than the screen. Its parts stack with the
+	// dialog's own space between them: pass them as a fragment, not in a wrapper of your own.
 	content?: ReactNode;
 	// 'danger' makes the main button red, for a dialog that removes or rejects something. Defaults to 'default'.
 	variant?: 'default' | 'danger';
