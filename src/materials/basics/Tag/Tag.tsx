@@ -15,7 +15,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 // ink: in the colour of the text, with the surface's colour on it: "Bot" beside a name in a chat.
 export type TagTone = 'default' | 'purple' | 'glass' | 'dark' | 'good' | 'yellow' | 'red' | 'expired' | 'count' | 'ink';
 
-// How large a tag is: default (30 high), or small (18 high, in capitals) beside a name.
+// How large a tag is: default (30 high), or small (as high as its caption text, in capitals) beside a name.
 export type TagSize = 'default' | 'small';
 
 export type TagProps = {

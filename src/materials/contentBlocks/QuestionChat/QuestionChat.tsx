@@ -107,7 +107,6 @@ const QuestionChat = ({
 							<SectionHead
 								{...heading}
 								level={level}
-								layout="beside"
 							/>
 						</Column>
 					)}

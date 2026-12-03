@@ -10,7 +10,7 @@ const meta: Meta<typeof ChatMessage> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'One message as on Discord: the face of who wrote it, the name and the time, and the text with a word in bold. A bot carries the small tag "Bot" beside its name. The face shows the letters of the name without a photo.',
+				component: 'One message as on Discord: the face of who wrote it, the name and the time, and the text with a word in bold. A bot carries the small tag "Bot" beside its name (isBot in the controls). The face shows the letters of the name without a photo.',
 			},
 		},
 	},
@@ -25,15 +25,5 @@ export const Default: Story = {
 		name: 'Noor',
 		time: '19:42',
 		text: 'Kost het iets om lid te worden?',
-	},
-};
-
-export const FromTheBot: Story = {
-	args: {
-		name: 'Amelia',
-		avatar: { src: '/media/amelia-gluurt.webp' },
-		time: '19:42',
-		text: 'Nee, lid zijn is <strong>gratis</strong>. Wie wil, steunt DAC één keer, als het uitkomt.',
-		isBot: true,
 	},
 };
