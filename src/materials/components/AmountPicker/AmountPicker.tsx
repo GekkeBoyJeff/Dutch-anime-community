@@ -61,6 +61,9 @@ export type AmountPickerProps = AmountPickerContent & {
 // The smallest amount Ko-fi takes, in euros.
 const MINIMUM_AMOUNT = 1;
 
+// The most characters your own amount may have, such as 9999,99: more would make the large amount wider than the picker.
+const MAX_AMOUNT_LENGTH = 7;
+
 // An amount the Dutch way, without cents when there are none: 5 → '5', 7.5 → '7,50'.
 const AMOUNT_FORMAT = new Intl.NumberFormat('nl-NL', {
 	minimumFractionDigits: 2,
@@ -175,6 +178,7 @@ const AmountPicker = ({
 						inputMode="decimal"
 						value={fieldValue}
 						size={Math.max(fieldValue.length, 2)}
+						maxLength={MAX_AMOUNT_LENGTH}
 						placeholder="20"
 						onClick={handleFieldClick}
 						onFocus={handleFieldFocus}
