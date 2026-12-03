@@ -1373,16 +1373,15 @@
 			align-items: center;
 			justify-content: center;
 			inline-size: spacing(5xl);
-			block-size: spacing(4xl);
+			aspect-ratio: 16 / 10;
 			overflow: hidden;
 			border-radius: $rounded-xs;
 			background-color: $tag;
 			color: $color-tertiary;
 
-			img {
+			.page-settings-share-media {
+				--media-radius: #{$rounded-xs};
 				inline-size: 100%;
-				block-size: 100%;
-				object-fit: cover;
 			}
 		}
 
