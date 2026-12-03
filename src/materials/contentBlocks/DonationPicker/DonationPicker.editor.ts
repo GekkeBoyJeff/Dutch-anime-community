@@ -19,6 +19,7 @@ export const donationPickerEditor: BlockEditor = {
 			favoriteAnime: 'Frieren: Beyond Journey’s End',
 			visits: 3,
 			cardToken: 'dac-demo-7f3k9q2m',
+			dragHint: 'Sleep om je kaart te draaien',
 		},
 		picker: {
 			title: 'Kies een bedrag',
@@ -59,10 +60,8 @@ export const donationPickerEditor: BlockEditor = {
 				'Je naam op de Thank you-pagina, als je wilt',
 				'Je helpt de stand, meetups en de server',
 			],
-			minimumLabel: 'vanaf €1',
 			url: 'https://ko-fi.com/dutchanimecommunity',
-			note: 'Je rondt het af op Ko-fi. Je naam en tier zetten we daarna zelf op je kaart.',
-			footnote: 'Eenmalig. Geen abonnement, je zit nergens aan vast.',
+			note: 'Je rondt het af op Ko-fi. Je naam en tier zetten we daarna zelf op je kaart. Eenmalig. Geen abonnement, je zit nergens aan vast.',
 		},
 		help: {
 			title: 'Liever tijd dan geld?',
@@ -189,13 +188,6 @@ export const donationPickerEditor: BlockEditor = {
 					max: 60,
 				},
 				{
-					kind: 'text',
-					path: 'picker.minimumLabel',
-					label: 'Naast je eigen bedrag',
-					max: 20,
-					hint: 'Het kleinste bedrag dat Ko-fi neemt: vanaf €1.',
-				},
-				{
 					kind: 'address',
 					path: 'picker.url',
 					label: 'De pagina op Ko-fi',
@@ -204,14 +196,8 @@ export const donationPickerEditor: BlockEditor = {
 				{
 					kind: 'textarea',
 					path: 'picker.note',
-					label: 'Boven de knop',
-					max: 160,
-				},
-				{
-					kind: 'text',
-					path: 'picker.footnote',
 					label: 'Onder de knop',
-					max: 80,
+					max: 240,
 				},
 			],
 		},
@@ -233,7 +219,7 @@ export const donationPickerEditor: BlockEditor = {
 				{
 					kind: 'link',
 					path: 'help.action',
-					label: 'Knop',
+					label: 'Link',
 					max: 30,
 				},
 			],
