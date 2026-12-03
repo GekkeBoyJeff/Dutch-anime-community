@@ -59,14 +59,18 @@
 
 	&.is-page-only {
 		.page-editor-body {
+			@include bp(tablet) {
+				grid-template-columns: repeat(4, minmax(0, 0fr)) repeat(8, minmax(0, 1fr));
+				column-gap: 0;
+			}
+
 			@include bp(desktop) {
 				grid-template-columns: repeat(3, minmax(0, 0fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 0fr));
-				column-gap: 0;
 			}
 
 			.page-editor-left,
 			.page-editor-right {
-				@include bp(desktop) {
+				@include bp(tablet) {
 					visibility: hidden;
 					overflow: hidden;
 					opacity: 0;
@@ -78,13 +82,13 @@
 			}
 
 			.page-editor-left {
-				@include bp(desktop, true) {
+				@include bp(tablet, true) {
 					display: none;
 				}
 			}
 
 			.page-editor-middle {
-				@include bp(desktop, true) {
+				@include bp(tablet, true) {
 					display: flex;
 				}
 			}
@@ -95,6 +99,10 @@
 		flex: 1;
 		min-block-size: 0;
 		gap: spacing(m);
+
+		@include bp(tablet) {
+			grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(8, minmax(0, 1fr));
+		}
 
 		@include bp(desktop) {
 			grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 1fr));
@@ -162,7 +170,7 @@
 			display: flex;
 			min-block-size: 0;
 
-			@include bp(desktop, true) {
+			@include bp(tablet, true) {
 				display: none;
 			}
 
@@ -211,17 +219,18 @@
 		}
 	}
 
-	&.is-sheet-open {
-		@include bp(desktop, true) {
-			&::after {
-				content: '';
-				position: fixed;
-				inset: 0;
-				z-index: $z-base;
-				background-color: $overlay;
-			}
-		}
+	.page-editor-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: $z-base;
+		background-color: $overlay;
 
+		@include bp(desktop) {
+			display: none;
+		}
+	}
+
+	&.is-sheet-open {
 		.page-editor-body {
 			.page-editor-right {
 				@include bp(desktop, true) {
@@ -234,6 +243,31 @@
 					border-end-start-radius: 0;
 					border-end-end-radius: 0;
 					box-shadow: $shadow-large;
+				}
+			}
+		}
+
+		&.is-block-preview {
+			@include bp(tablet, true) {
+				.page-editor-backdrop {
+					background-color: transparent;
+				}
+
+				.page-editor-body {
+					.page-editor-left {
+						display: none;
+					}
+
+					.page-editor-middle {
+						position: relative;
+						z-index: $z-base;
+						display: flex;
+						block-size: 40%;
+					}
+
+					.page-editor-right {
+						max-block-size: 55%;
+					}
 				}
 			}
 		}
