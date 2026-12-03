@@ -11,7 +11,7 @@
 		overflow: hidden;
 		block-size: var(--media-block-size, auto);
 		border-radius: var(--media-radius, #{$card-radius});
-		background-color: $border;
+		background-color: var(--media-background, #{$border});
 		@include media-ratios;
 
 		.media-asset {
