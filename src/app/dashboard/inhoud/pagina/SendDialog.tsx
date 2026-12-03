@@ -5,12 +5,12 @@
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
 import type { PageChange, PageProblem } from './pageBlocks';
+import PageDiff from './PageDiff';
 
 // What "Ter goedkeuring" opens: first what must be fixed before the page can be sent, otherwise what changes and a word
 // for the web developer, who approves it. The web developer publishes their own change the same way.
@@ -40,63 +40,6 @@ type SendDialogProps = {
 	onSend: () => void;
 	// Called when the dialog opens or closes.
 	onOpenChange: (open: boolean) => void;
-};
-
-// The icon beside a change: added, changed, hidden, shown, removed or moved.
-const CHANGE_ICONS: Record<PageChange['kind'], IconName> = {
-	added: 'plus',
-	changed: 'edit',
-	hidden: 'eye-off',
-	shown: 'eye',
-	removed: 'trash',
-	moved: 'grip',
-};
-
-// The line under a change in "Wat er verandert" ("2022 aangepast", "erbij, na Zo zijn we gegroeid").
-const formatChangeLine = (change: PageChange): string => {
-	const prefix = `${change.blockLabel} · `;
-
-	// A field: "intro aangepast". A list says what changed in it ("8 mensen · Lotte erbij").
-	if (change.kind === 'changed' && change.where.startsWith(prefix)) {
-		return `${change.where.slice(prefix.length)} aangepast`;
-	}
-
-	const after = change.after ?? '';
-
-	return `${after.charAt(0).toLowerCase()}${after.slice(1)}`;
-};
-
-type ChangeRowsProps = {
-	// The changes to list.
-	items: PageChange[];
-};
-
-// "Wat er verandert": one row per change, with the block, what happened to it and an icon for that, each line once.
-const ChangeRows = ({ items }: ChangeRowsProps) => {
-	const rows = new Map<string, PageChange>();
-
-	for (const change of items) {
-		rows.set(`${change.blockLabel}|${formatChangeLine(change)}`, change);
-	}
-
-	return (
-		<ul className="send-dialog-rows">
-			{[...rows.entries()].map(([key, change]) => (
-				<li
-					key={key}
-					className="send-dialog-row"
-				>
-					<span className="send-dialog-icon">
-						<Icon name={CHANGE_ICONS[change.kind]} />
-					</span>
-					<span className="send-dialog-text">
-						<span className="body">{change.blockLabel}</span>
-						<span className="body is-small">{formatChangeLine(change)}</span>
-					</span>
-				</li>
-			))}
-		</ul>
-	);
 };
 
 // When something red is left (a field that is too long, two sections of one colour next to each other) it lists what to
@@ -172,7 +115,7 @@ const SendDialog = ({
 				confirmLabel="Publiceren"
 				onConfirm={onSend}
 				className="send-dialog"
-				content={<ChangeRows items={changes} />}
+				content={<PageDiff items={changes} />}
 			/>
 		);
 	}
@@ -190,7 +133,7 @@ const SendDialog = ({
 			content={(
 				<div className="send-dialog-body">
 					<h3 className="editor-panel-group-title">Wat er verandert</h3>
-					<ChangeRows items={changes} />
+					<PageDiff items={changes} />
 					<Field label={`Bericht voor ${developerName} · niet verplicht`}>
 						<TextArea
 							size="small"

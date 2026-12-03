@@ -57,10 +57,52 @@
 		}
 	}
 
+	&.is-page-only {
+		.page-editor-body {
+			@include bp(desktop) {
+				grid-template-columns: repeat(3, minmax(0, 0fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 0fr));
+				column-gap: 0;
+			}
+
+			.page-editor-left,
+			.page-editor-right {
+				@include bp(desktop) {
+					visibility: hidden;
+					overflow: hidden;
+					opacity: 0;
+				}
+
+				@media (prefers-reduced-motion: no-preference) {
+					transition: opacity $speed-fast $ease, visibility 0s linear $speed-fast;
+				}
+			}
+
+			.page-editor-left {
+				@include bp(desktop, true) {
+					display: none;
+				}
+			}
+
+			.page-editor-middle {
+				@include bp(desktop, true) {
+					display: flex;
+				}
+			}
+		}
+	}
+
 	.page-editor-body {
 		flex: 1;
 		min-block-size: 0;
 		gap: spacing(m);
+
+		@include bp(desktop) {
+			grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 1fr));
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: grid-template-columns $speed ease-in-out, column-gap $speed ease-in-out;
+		}
 
 		.page-editor-left,
 		.page-editor-right {
@@ -72,6 +114,10 @@
 			border-radius: $section-radius;
 			background-color: $card;
 			scroll-behavior: smooth;
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition: opacity $speed-fast $ease-in ($speed - $speed-fast);
+			}
 		}
 
 		.page-editor-left {
@@ -83,21 +129,14 @@
 				flex-direction: column;
 				gap: spacing(xs);
 
-				@include bp(desktop) {
-					display: none;
-				}
-
-				button {
+				.page-editor-more-row {
 					display: flex;
 					align-items: center;
 					gap: spacing(m);
 					padding: spacing(s);
-					border: 0;
 					border-radius: $rounded-s;
-					background: none;
 					color: $color;
 					text-align: start;
-					cursor: pointer;
 
 					@include interactive {
 						background-color: $hover;
@@ -106,6 +145,14 @@
 					> .icon {
 						margin-inline-start: auto;
 						color: $color-tertiary;
+					}
+
+					@include bp(desktop) {
+						display: none;
+
+						&.is-changes {
+							display: flex;
+						}
 					}
 				}
 			}
@@ -294,7 +341,8 @@
 			}
 		}
 
-		.editor-bar-settings {
+		.editor-bar-settings,
+		.editor-bar-page-only {
 			&.is-on {
 				background-color: $selected;
 				color: $on-selected;
@@ -305,7 +353,9 @@
 					color: $on-selected;
 				}
 			}
+		}
 
+		.editor-bar-settings {
 			@include bp(desktop, true) {
 				display: none;
 			}
@@ -1486,78 +1536,172 @@
 				flex-direction: column;
 				gap: spacing(xs);
 
-				.body.is-small {
+				> .body.is-small {
 					color: $color-secondary;
 				}
 
 				.version-list-when {
 					font-weight: $weight-medium;
 				}
+
+				.version-list-toggle {
+					align-self: flex-start;
+					color: $color;
+					@include type(small);
+					font-weight: $weight-medium;
+					@include link-underline;
+				}
 			}
 
 			.version-list-restore {
 				flex: none;
-				padding: 0;
-				border: 0;
-				background: none;
 				color: $color;
 				@include type(small);
 				font-weight: $weight-medium;
-				cursor: pointer;
 			}
 		}
 	}
 }
 
 .page-changes {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-
-	.page-changes-none {
+	.page-changes-message {
+		margin-block-end: spacing(l);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-xs;
+		background-color: $hover;
 		color: $color-secondary;
 	}
+}
 
-	.page-changes-list {
+.page-diff {
+	display: flex;
+	flex-direction: column;
+
+	.page-diff-block {
 		display: flex;
-		flex-direction: column;
-		margin: 0;
-		padding: 0;
-		list-style: none;
+		align-items: flex-start;
+		gap: spacing(m);
+		padding-block: spacing(m);
 
-		li {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(s);
-			padding-block: spacing(l);
-
-			& + li {
-				box-shadow: inset 0 $line 0 $border;
-			}
+		& + .page-diff-block {
+			box-shadow: inset 0 $line 0 $border;
 		}
 
-		.page-changes-where {
+		.page-diff-icon {
+			display: flex;
+			flex: none;
+			padding: spacing(xs);
+			border-radius: $rounded-full;
+			background-color: $tag;
 			color: $color-secondary;
 		}
 
-		.page-changes-before {
-			color: $status-error-text;
+		.page-diff-body {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.page-diff-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				gap: 0 spacing(s);
+
+				.page-diff-name {
+					color: $color;
+					font-weight: $weight-medium;
+					text-align: start;
+
+					&.is-link {
+						@include link-underline;
+					}
+				}
+
+				.page-diff-title {
+					color: $color-secondary;
+					overflow-wrap: anywhere;
+				}
+			}
+
+			.page-diff-line {
+				color: $color-secondary;
+			}
+
+			.page-diff-field {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+				margin-block-start: spacing(xs);
+				padding: spacing(s) spacing(m);
+				border-radius: $rounded-xs;
+				background-color: $hover;
+
+				.page-diff-field-name {
+					color: $color-tertiary;
+					font-weight: $weight-medium;
+				}
+
+				.page-diff-was,
+				.page-diff-now {
+					display: flex;
+					align-items: baseline;
+					gap: spacing(s);
+					overflow-wrap: anywhere;
+
+					.page-diff-word {
+						flex: none;
+						min-inline-size: 1.75rem;
+						color: $color-tertiary;
+					}
+
+					.page-diff-empty {
+						color: $color-tertiary;
+						font-style: italic;
+					}
+				}
+
+				.page-diff-was {
+					color: $status-error-text;
+				}
+
+				.page-diff-now {
+					color: $status-success-text;
+
+					.page-diff-new-value {
+						text-decoration: none;
+					}
+				}
+			}
 		}
 
-		.page-changes-after {
-			padding: spacing(s) spacing(m);
-			border-radius: $rounded-xs;
-			background-color: $status-success;
-			color: $status-success-text;
-			text-decoration: none;
+		&.is-added {
+			.page-diff-icon {
+				background-color: $status-success;
+				color: $status-success-text;
+			}
+		}
+
+		&.is-removed {
+			.page-diff-icon {
+				background-color: $status-error;
+				color: $status-error-text;
+			}
+
+			.page-diff-body {
+				.page-diff-head {
+					.page-diff-name {
+						text-decoration-line: line-through;
+					}
+				}
+			}
 		}
 	}
+}
 
-	.page-changes-message {
-		padding-block-start: spacing(l);
-		box-shadow: inset 0 $line 0 $border;
-		color: $color-secondary;
-	}
+.page-diff-none {
+	color: $color-secondary;
 }
 
 .add-block {

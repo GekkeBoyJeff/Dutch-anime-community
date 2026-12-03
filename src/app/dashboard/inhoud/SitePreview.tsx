@@ -60,13 +60,16 @@ type SitePreviewProps = {
 	dropIndex?: number;
 	// The dragged block's name on the yellow line ("Vragen komt hier"). Defaults to none.
 	dropLabel?: string;
-	// The width the page is laid out at: a computer (1440), a tablet (834) or a phone (390). Defaults to computer.
-	device?: PreviewDevice;
+	// The width the page is laid out at: a computer (1440), a tablet (834) or a phone (390); or 'screen', the width of the
+	// screen the editor itself is used on (a tablet or a phone), so the page looks as it does there and fills the height
+	// of the space. Defaults to computer.
+	device?: PreviewDevice | 'screen';
 	// What a screen reader calls the frame ("Voorbeeld van Over DAC").
 	title: string;
 	// Makes the site in the frame do nothing at all when clicked, tapped, typed or tabbed into: no link leads away, no
 	// button, menu or form responds. For the preview in the middle of the editor, where a click is meant for choosing a
-	// block. Leave it out where the page should work as on the site (Voorbeeld). Defaults to false.
+	// block. Leave it out where the page should work as on the site ("Voorbeeld", the editor's eye): menus and buttons
+	// respond, but a link or a form never leaves the page. Defaults to false.
 	isInert?: boolean;
 	// Called when the pointer goes over a block in the frame, or off all of them. With the four onBlock props (and
 	// isInert) blocks can be chosen in the frame; leave them out for a preview that only shows. Defaults to none.
@@ -98,11 +101,17 @@ type FrameMessage =
 	| { kind: 'dac-preview-move'; blockId: string; beforeId?: string }
 	| ({ kind: 'dac-preview-key' } & PressedKey);
 
+// The width of a screen, and its height where the frame shows the whole screen.
+type DeviceSize = {
+	width: number;
+	height?: number;
+};
+
 // The size of a computer, a tablet and a phone screen. The frame is laid out at this width, so the site's own
 // breakpoints apply (a phone preview gets the phone layout), and then shrunk with CSS zoom to fit the space it has. A
 // tablet and a phone also have their height, so they show as much of the page as the real screen and fit whole in the
 // space; a computer fills the height there is.
-export const DEVICE_SIZES: Record<PreviewDevice, { width: number; height?: number }> = {
+export const DEVICE_SIZES: Record<PreviewDevice, DeviceSize> = {
 	computer: {
 		width: 1440,
 	},
@@ -141,17 +150,26 @@ const SitePreview = ({
 	onKey,
 	className,
 }: SitePreviewProps) => {
+	// Blocks can be chosen only in a frame where nothing of the site responds, so a click there means one thing.
+	const canChoose = isInert && onBlockClick !== undefined;
 	const holderRef = useRef<HTMLDivElement>(null);
 	const frameRef = useRef<HTMLIFrameElement>(null);
-	const [space, setSpace] = useState({ width: 0, height: 0 });
-	const { width, height } = DEVICE_SIZES[device];
+	const [space, setSpace] = useState({
+		width: 0,
+		height: 0,
+	});
+	// The width of the window, which 'screen' lays the page out at. Measured in the browser: the static export has none.
+	const [windowWidth, setWindowWidth] = useState(0);
+	const size: DeviceSize = device === 'screen' ? { width: windowWidth } : DEVICE_SIZES[device];
+	const { width, height } = size;
 	let zoom = space.width > 0 ? Math.min(1, space.width / width) : 1;
 
 	if (height !== undefined && space.height > 0) {
 		zoom = Math.min(zoom, space.height / height);
 	}
 
-	// Measures the space the frame has, so it can be zoomed to fit it, also when the window or a panel changes size.
+	// Measures the space the frame has, so it can be zoomed to fit it, also when the window or a panel changes size; and
+	// the width of the window, which 'screen' lays the page out at.
 	useEffect(() => {
 		const holder = holderRef.current;
 
@@ -168,6 +186,7 @@ const SitePreview = ({
 				width: entry.contentRect.width,
 				height: entry.contentRect.height,
 			});
+			setWindowWidth(window.innerWidth);
 		});
 
 		observer.observe(holder);
@@ -207,7 +226,7 @@ const SitePreview = ({
 				dropLabel,
 				zoom,
 				isInert,
-				isEditing: onBlockClick !== undefined,
+				isEditing: canChoose,
 				hasMenu: onBlockMenu !== undefined,
 				canMove: onBlockMove !== undefined,
 			},
@@ -294,7 +313,7 @@ const SitePreview = ({
 			ref={holderRef}
 			className={classNames('site-preview', `is-${device}`, className)}
 			onClick={(event) => {
-				if (event.target === event.currentTarget) {
+				if (canChoose && event.target === event.currentTarget) {
 					onDeselect?.();
 				}
 			}}

@@ -7,7 +7,7 @@
 // 'use client' makes this component also run in the browser: whether the full screen view is open is React state.
 import { useState } from 'react';
 
-import { breakpoints } from '@/design-system/breakpoints.mjs';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -21,10 +21,6 @@ export type CardPanelProps = {
 	// Shows "Voorkant" and "Achterkant" under the card (on "Jij"). Defaults to false.
 	hasSideSwitch?: boolean;
 };
-
-// A phone: narrower than the tablet width, the same line as bp(tablet, true) in the stylesheets. The static export
-// has no screen, so there it is not a phone.
-const PHONE_QUERY = `(max-width: calc(${breakpoints.tablet} - 0.02px))`;
 
 const CardPanel = ({
 	card,

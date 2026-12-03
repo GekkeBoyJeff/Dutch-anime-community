@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 
-import { breakpoints } from '@/design-system/breakpoints.mjs';
+import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -61,11 +61,6 @@ const PAGE_SIZES = {
 	tablet: 8,
 	desktop: 9,
 };
-
-// Narrower than a tablet, and narrower than a desktop. "not all and (min-width: …)" matches exactly where
-// "(min-width: …)" does not. Both are false in the static export, so the built page uses the desktop size.
-const PHONE_QUERY = `not all and (min-width: ${breakpoints.tablet})`;
-const BELOW_DESKTOP_QUERY = `not all and (min-width: ${breakpoints.desktop})`;
 
 const PostOverview = ({
 	colorset = 'white',

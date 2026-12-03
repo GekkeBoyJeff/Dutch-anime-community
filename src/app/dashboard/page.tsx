@@ -5,7 +5,7 @@
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { breakpoints } from '@/design-system/breakpoints.mjs';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
@@ -68,11 +68,6 @@ const RECEIPT_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	day: 'numeric',
 	month: 'short',
 });
-
-// Below the tablet width is a phone (breakpoints.mjs). Start greets there with "Hoi" and, on a con day, puts what
-// matters now first. "not all and (min-width: …)" matches exactly where "(min-width: …)" does not. The static export
-// renders as a desktop; Start itself only shows once its data has loaded in the browser.
-const PHONE_QUERY = `not all and (min-width: ${breakpoints.tablet})`;
 
 const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
 
@@ -538,6 +533,8 @@ const StartPage = () => {
 	const pathname = usePathname();
 	const map = useDashboard();
 	const { modules, ownModule, openSearch } = map;
+	// On a phone Start greets with "Hoi" and, on a con day, puts what matters now first. The static export renders as a
+	// desktop; Start itself only shows once its data has loaded in the browser.
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [state, setState] = useState<LoadState>({ status: 'loading' });
 	// Which blocks show follows the access that my_access() gives per module, never a rank name. Access to "Leden"
