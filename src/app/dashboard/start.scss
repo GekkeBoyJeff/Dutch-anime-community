@@ -45,18 +45,28 @@
 		}
 	}
 
-	.start-page-not-on-phone {
-		@include bp(tablet, true) {
-			display: none;
-		}
-	}
-
 	&.has-agenda {
 		@include bp(desktop) {
 			grid-template-rows: auto 1fr;
 
 			.start-page-own {
 				grid-row: span 2;
+			}
+		}
+	}
+
+	&.has-shift {
+		.start-page-stack {
+			.start-page-next-event {
+				@include bp(tablet, true) {
+					display: none;
+				}
+			}
+		}
+
+		.start-page-own {
+			@include bp(tablet, true) {
+				display: none;
 			}
 		}
 	}
@@ -97,7 +107,7 @@
 					grid-column: 1 / -1;
 				}
 
-				.start-page-first-on-phone {
+				.start-page-shift {
 					order: -2;
 				}
 
@@ -119,7 +129,7 @@
 					border-block-start: $line solid $border;
 				}
 
-				.start-page-row {
+				.interactive {
 					display: flex;
 					align-items: center;
 					gap: spacing(m);
@@ -184,7 +194,7 @@
 					flex-direction: column;
 					gap: spacing(s);
 
-					.start-page-quick-link {
+					.interactive {
 						display: flex;
 						align-items: center;
 						gap: spacing(m);
@@ -241,7 +251,7 @@
 								min-inline-size: 0;
 							}
 
-							.start-page-quick-link {
+							.interactive {
 								flex-direction: column;
 								align-items: flex-start;
 								gap: spacing(xs);
@@ -302,7 +312,7 @@
 				}
 			}
 
-			.start-page-quiet-amelia {
+			> .media {
 				flex: none;
 				inline-size: spacing(6xl);
 

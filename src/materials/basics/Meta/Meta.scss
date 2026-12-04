@@ -9,5 +9,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: spacing(s);
+
+		.icon {
+			color: var(--meta-icon-color, currentColor);
+		}
 	}
 }

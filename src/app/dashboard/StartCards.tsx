@@ -1,4 +1,3 @@
-import { classNames } from '@/lib/classNames';
 import { getDutchDay, buildMyBlocksUrl, buildRosterUrl, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
 import type { ConventionDay, LoadedConvention, OwnShift } from '@/lib/loadConvention';
 import { toEventListItem } from '@/lib/loadEvents';
@@ -71,15 +70,12 @@ type NextShiftCardProps = {
 	upcoming: UpcomingShift;
 	// The moment the page shows, to say how many days until the shift.
 	now: Date;
-	// Extra classes, for where the page places the card. Defaults to none.
-	className?: string;
 };
 
 // "Je volgende shift" before a con: when it is, at which con and stand, and the way to the roster and "Mijn blokken".
 export const NextShiftCard = ({
 	upcoming,
 	now,
-	className,
 }: NextShiftCardProps) => {
 	const { convention, shift } = upcoming;
 	const { loaded, settings } = convention;
@@ -87,7 +83,7 @@ export const NextShiftCard = ({
 
 	return (
 		<div
-			className={classNames('start-page-shift', className)}
+			className="start-page-shift"
 			data-colorset="primary"
 		>
 			<p className="body is-small start-page-shift-label">{`Je volgende shift · ${formatDaysUntil(shift.day, now)}`}</p>

@@ -374,20 +374,15 @@ const TodoCard = ({
 type NextEventCardProps = {
 	// The first coming event the member signed up for or waits for. Defaults to none: the card links to the agenda.
 	next?: LoadedEvent;
-	// Extra classes, to hide the card on a phone. Defaults to none.
-	className?: string;
 };
 
 // "Je volgende evenement": the member's next event as one row, and for an event with a limit how full it is.
-const NextEventCard = ({
-	next,
-	className,
-}: NextEventCardProps) => {
+const NextEventCard = ({ next }: NextEventCardProps) => {
 	const limit = next?.event.signup_limit ?? null;
 
 	return (
 		<Card
-			className={className}
+			className="start-page-next-event"
 			header={(
 				<CardHead
 					title="Je volgende evenement"
@@ -460,8 +455,6 @@ type OwnColumnProps = {
 	paidClaims?: PaidClaim[];
 	// The moment the page shows, for the next shift.
 	now: Date;
-	// Extra classes, to hide the column on a phone. Defaults to none.
-	className?: string;
 };
 
 // The member's own things, on the right on a desktop: their next shift with what to do before it, their card, which
@@ -471,14 +464,13 @@ const OwnColumn = ({
 	upcoming,
 	paidClaims,
 	now,
-	className,
 }: OwnColumnProps) => (
 	<Column
 		span={{
 			default: 12,
 			desktop: 5,
 		}}
-		className={classNames('start-page-stack start-page-own', className)}
+		className="start-page-stack start-page-own"
 	>
 		{upcoming && (
 			<NextShiftCard
@@ -619,7 +611,6 @@ const StartPage = () => {
 					},
 				]}
 			/>
-			{/* On a con day where the member is on the staff, the shift is the page. */}
 			{conToday && (
 				<ConDay
 					convention={conToday.convention}
@@ -630,8 +621,6 @@ const StartPage = () => {
 				/>
 			)}
 			{!conToday && newModules.length > 0 && <NewForYouCard items={newModules} />}
-			{/* With access to "Leden": the yakuza's and the Oyabun's version, with "Geld", "Berichten" and "Enquêtes" in
-			    it. */}
 			{!conToday && leaders && (
 				<LeadersStart
 					data={leaders}
@@ -668,7 +657,7 @@ const StartPage = () => {
 				</Columns>
 			)}
 			{!conToday && !leaders && !isEventTeam && (
-				<Columns className="start-page has-agenda">
+				<Columns className={classNames('start-page has-agenda', upcoming && 'has-shift')}>
 					<Column
 						span={{
 							default: 12,
@@ -686,15 +675,11 @@ const StartPage = () => {
 							convention={upcoming?.convention}
 							paidClaims={paidClaims}
 						/>
-						<NextEventCard
-							next={next}
-							className={upcoming && 'start-page-not-on-phone'}
-						/>
+						<NextEventCard next={next} />
 					</Column>
 					<OwnColumn
 						own={own}
 						now={now}
-						className={upcoming && 'start-page-not-on-phone'}
 					/>
 					<Column
 						span={{

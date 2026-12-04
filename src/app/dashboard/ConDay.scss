@@ -82,8 +82,15 @@
 						}
 					}
 
+					> .media {
+						position: absolute;
+						inset-block-end: calc(-1 * #{spacing(l)});
+						inset-inline-end: calc(-1 * #{spacing(xl)});
+						inline-size: spacing(5xl);
+					}
+
 					&:last-child {
-						.con-day-hero-amelia {
+						> .media {
 							inset-block-end: calc(-1 * #{spacing(xl)});
 						}
 					}
@@ -120,13 +127,6 @@
 				}
 			}
 
-			.con-day-hero-amelia {
-				position: absolute;
-				inset-block-end: calc(-1 * #{spacing(l)});
-				inset-inline-end: calc(-1 * #{spacing(xl)});
-				inline-size: spacing(5xl);
-			}
-
 			.con-day-hero-art {
 				position: relative;
 				display: flex;
@@ -136,6 +136,7 @@
 				inline-size: calc(#{spacing(6xl)} + #{spacing(4xl)});
 
 				.con-day-hero-amelia {
+					position: absolute;
 					inset-block-end: calc(-1 * #{spacing(2xl)});
 					inset-inline-end: 0;
 					inline-size: 100%;
@@ -182,7 +183,7 @@
 				border-block-start: $line solid $border;
 			}
 
-			.con-day-task {
+			.interactive {
 				display: flex;
 				align-items: center;
 				gap: spacing(m);
@@ -263,11 +264,9 @@
 		}
 	}
 
-	.con-day-home {
-		.checkbox-field:has(.checkbox[data-checked]) .checkbox-label {
-			color: $color-secondary;
-			text-decoration: line-through;
-		}
+	.checkbox-field:has([data-checked]) {
+		--checkbox-label-color: #{$color-secondary};
+		--checkbox-label-decoration: line-through;
 	}
 
 	.con-day-own {

@@ -144,10 +144,7 @@ const QuickLinks = ({
 			<div className={`start-page-quick is-${layout}`}>
 				<ul className="start-page-quick-list">
 					<li>
-						<Interactive
-							onClick={onSearchMember}
-							className="start-page-quick-link"
-						>
+						<Interactive onClick={onSearchMember}>
 							<Icon name="search" />
 							<span className="start-page-quick-title">Een lid zoeken</span>
 							<span className="start-page-quick-sub">
@@ -158,10 +155,7 @@ const QuickLinks = ({
 					</li>
 					{links.map((link) => (
 						<li key={link.title}>
-							<Interactive
-								url={link.url}
-								className="start-page-quick-link"
-							>
+							<Interactive url={link.url}>
 								<Icon name={link.icon} />
 								<span className="start-page-quick-title">{link.title}</span>
 								<span className="start-page-quick-sub">{link.sub}</span>
@@ -200,10 +194,7 @@ const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 
 					return (
 						<li key={isClaim ? `claim-${thing.claim.id}` : `host-${thing.event.event.id}`}>
-							<Interactive
-								url={isClaim ? OWN_CLAIMS_URL : buildEventPageUrl(thing.event.event.id)}
-								className="start-page-row"
-							>
+							<Interactive url={isClaim ? OWN_CLAIMS_URL : buildEventPageUrl(thing.event.event.id)}>
 								<span className="start-page-row-icon">
 									<Icon name={isClaim ? 'file' : 'calendar'} />
 								</span>
@@ -323,7 +314,6 @@ const QuietWeek = ({
 				alt=""
 				size={160}
 				ratio="1by1"
-				className="start-page-quiet-amelia"
 			/>
 		</div>
 	);
@@ -498,10 +488,7 @@ const LeadersStart = ({
 							<ul className="start-page-rows">
 								{forms.slice(0, LIST_LENGTH).map((form) => (
 									<li key={form.id}>
-										<Interactive
-											url={`${MESSAGES_URL}?id=${form.id}`}
-											className="start-page-row"
-										>
+										<Interactive url={`${MESSAGES_URL}?id=${form.id}`}>
 											<span className="start-page-row-icon">
 												<Icon name="mail" />
 											</span>
@@ -540,10 +527,7 @@ const LeadersStart = ({
 							<ul className="start-page-rows">
 								{claims.slice(0, LIST_LENGTH).map(({ claim, person, group }) => (
 									<li key={claim.id}>
-										<Interactive
-											url={CLAIMS_URL}
-											className="start-page-row"
-										>
+										<Interactive url={CLAIMS_URL}>
 											<Avatar
 												src={person?.avatarUrl}
 												size={40}
@@ -610,7 +594,6 @@ const LeadersStart = ({
 					<NextShiftCard
 						upcoming={upcoming}
 						now={now}
-						className="start-page-first-on-phone"
 					/>
 				)}
 				{isQuietWeek && (

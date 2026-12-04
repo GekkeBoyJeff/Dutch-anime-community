@@ -10,7 +10,7 @@
 	}
 
 	&.has-action-bar {
-		.dashboard-shell-menu {
+		> .dashboard-menu {
 			--dashboard-menu-tabs-display: none;
 		}
 
@@ -21,7 +21,7 @@
 		}
 	}
 
-	.dashboard-shell-menu {
+	> .dashboard-menu {
 		@include bp(tablet) {
 			position: sticky;
 			inset-block-start: 0;
@@ -95,20 +95,20 @@
 		justify-content: space-between;
 		gap: spacing(m);
 
-		.dashboard-shell-notifications-read {
+		> .interactive {
 			@include link-underline;
 			@include type(small);
 		}
 	}
 
-	.dashboard-shell-notifications-list {
+	> .notification-list {
 		flex: 1;
 		min-block-size: 0;
 		overflow-y: auto;
 		scrollbar-width: thin;
 	}
 
-	.dashboard-shell-notifications-settings {
+	> .interactive {
 		justify-content: flex-start;
 		margin-block-start: auto;
 		color: $color-secondary;
