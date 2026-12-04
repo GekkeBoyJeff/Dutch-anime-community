@@ -600,9 +600,21 @@ const findBlockChanges = (old: PageBlock, block: PageBlock): PageChange[] => {
 	const definition = getBlockDefinition(block);
 	const blockTitle = getBlockTitle(definition, block.props) || undefined;
 	const changes: PageChange[] = [];
+	const allFields = getAllFields(definition);
+	const comparedPaths = new Set<string>();
 
 	for (const section of definition.sections) {
 		for (const blockField of section.fields) {
+			// Two fields can edit the same value, each for another layout (MediaText's "Foto" and "Plaatje"): the value is
+			// compared once, under the name of the field the editor shows now.
+			const isShownNow = isShown(blockField.onlyFor, block.props);
+			const hasShownTwin = allFields.some((other) => other !== blockField && other.path === blockField.path && isShown(other.onlyFor, block.props));
+
+			if (comparedPaths.has(blockField.path) || (!isShownNow && hasShownTwin)) {
+				continue;
+			}
+
+			comparedPaths.add(blockField.path);
 			const field = formatFieldName(section, blockField);
 
 			if (blockField.kind === 'list') {
