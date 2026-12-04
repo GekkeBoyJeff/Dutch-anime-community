@@ -11,6 +11,7 @@ import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/lib/loa
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -411,7 +412,7 @@ const MyBlocksPage = () => {
 					</div>
 				)}
 
-				<div className="event-page-card">
+				<Card variant="outline">
 					<Switch
 						label={`Ik kan op ${weekday}`}
 						description={current.canCome ? 'Uit: je staat die dag niet in het rooster' : `${contactName} ziet in Staff dat je ${weekday} niet kunt`}
@@ -422,7 +423,7 @@ const MyBlocksPage = () => {
 							blockIds: canCome ? current.blockIds : new Set(),
 						})}
 					/>
-				</div>
+				</Card>
 
 				{!current.canCome && <p className="body is-small">Kun je toch? Zet hem weer aan en kies je blokken.</p>}
 

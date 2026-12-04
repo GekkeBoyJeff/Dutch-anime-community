@@ -71,6 +71,34 @@
 	}
 }
 
+.con-after {
+	> .column {
+		> .card {
+			block-size: 100%;
+
+			.segmented-control {
+				align-self: flex-start;
+			}
+		}
+	}
+}
+
+.con-survey {
+	> .column {
+		> .card {
+			block-size: 100%;
+		}
+	}
+}
+
+.signup-list {
+	> .column {
+		> .card {
+			block-size: 100%;
+		}
+	}
+}
+
 .after-con-chart {
 	display: flex;
 	flex-direction: column;

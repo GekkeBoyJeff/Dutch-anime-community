@@ -144,7 +144,7 @@ const LinksTab = ({
 				}}
 				className="leden-links-about"
 			>
-				<Card header={<h2 className="title is-h4">Waar koppelingen voor zijn</h2>}>
+				<Card title="Waar koppelingen voor zijn">
 					<p className="body is-small">
 						Context tussen leden: wie ruzie had met wie en waarom, wie iemand wegjoeg, of dat twee accounts dezelfde
 						persoon zijn. Zo zie je bij een nieuw ticket meteen wat er speelde.

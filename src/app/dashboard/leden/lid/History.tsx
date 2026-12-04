@@ -236,22 +236,19 @@ const History = ({
 
 	return (
 		<Card
-			header={(
-				<div className="leden-card-head">
-					<h2 className="title is-h4">{title}</h2>
-					{hasFilter && (
-						<SegmentedControl
-							items={FILTERS}
-							value={filter}
-							ariaLabel="Wat de geschiedenis toont"
-							onValueChange={setFilter}
-						/>
-					)}
-				</div>
-			)}
+			title={title}
+			className="leden-history"
 		>
+			{hasFilter && (
+				<SegmentedControl
+					items={FILTERS}
+					value={filter}
+					ariaLabel="Wat de geschiedenis toont"
+					onValueChange={setFilter}
+				/>
+			)}
 			{visibleItems.length === 0 && <p className="body is-small leden-quiet">Hier staat nog niets.</p>}
-			<ol className="leden-history">
+			<ol className="leden-history-list">
 				{visibleItems.map((entry) => (
 					<li
 						key={entry.key}

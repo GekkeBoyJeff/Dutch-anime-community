@@ -14,6 +14,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Divider from '@/materials/basics/Divider/Divider';
 import ListItem from '@/materials/basics/ListItem/ListItem';
+import Card from '@/materials/components/Card/Card';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
@@ -390,275 +391,277 @@ const PlanEventPage = () => {
 							default: 12,
 							desktop: 7,
 						}}
-						className="event-page-card event-form"
+						className="event-form"
 					>
-						<section className="event-form-section">
-							<h2 className="title is-h4">Soort</h2>
-							{/* The kind is fixed once the event exists: the database grants no change of it. */}
-							{existing && (
-								<ListItem
-									title={KIND_LABELS[draft.kind]}
-									sub="Ligt vast nadat het evenement gemaakt is. Iets anders nodig? Maak een nieuw evenement."
-									icon="lock"
-								/>
-							)}
-							{!existing && (
-								<RadioGroup
-									variant="card"
-									columns={3}
-									ariaLabel="Soort"
-									options={KIND_OPTIONS}
-									value={draft.kind}
-									onValueChange={(kind) => updateDraft({ kind: kind as EventKind })}
-								/>
-							)}
-						</section>
-
-						<Divider />
-
-						<section className="event-form-section">
-							<h2 className="title is-h4">Foto</h2>
-							<PhotoField
-								photo={draft.photo}
-								onChange={(photo) => updateDraft({ photo })}
-							/>
-						</section>
-
-						<Divider />
-
-						<section className="event-form-section">
-							<h2 className="title is-h4">Wat het is</h2>
-							<Field label="Naam">
-								<TextInput
-									size="small"
-									required
-									maxLength={100}
-									value={draft.name}
-									onChange={(change) => updateDraft({ name: change.target.value })}
-								/>
-							</Field>
-							<Field
-								label="Korte beschrijving"
-								description="In de agenda, in lijsten en op Start. Hooguit 120 tekens."
-							>
-								<TextInput
-									size="small"
-									maxLength={120}
-									value={draft.shortDescription}
-									onChange={(change) => updateDraft({ shortDescription: change.target.value })}
-								/>
-							</Field>
-							<Field
-								label="Beschrijving"
-								description="Op de eventpagina."
-							>
-								<TextArea
-									size="small"
-									rows={4}
-									maxLength={4000}
-									value={draft.description}
-									onChange={(change) => updateDraft({ description: change.target.value })}
-								/>
-							</Field>
-						</section>
-
-						<Divider />
-
-						<section className="event-form-section">
-							<h2 className="title is-h4">Wanneer en waar</h2>
-							{draft.kind !== 'con' && (
-								<>
-								<div className="event-form-pair">
-									<Field label="Datum">
-										<TextInput
-											type="date"
-											size="small"
-											required
-											value={draft.date}
-											onChange={(change) => updateDraft({ date: change.target.value })}
-										/>
-									</Field>
-								</div>
-								<div className="event-form-pair">
-									<Field label="Begint om">
-										<TextInput
-											type="time"
-											size="small"
-											icon="clock"
-											required
-											value={draft.startTime}
-											onChange={(change) => updateDraft({ startTime: change.target.value })}
-										/>
-									</Field>
-									<Field label="Tot">
-										<TextInput
-											type="time"
-											size="small"
-											icon="clock"
-											value={draft.endTime}
-											onChange={(change) => updateDraft({ endTime: change.target.value })}
-										/>
-									</Field>
-								</div>
-								</>
-							)}
-							<Field
-								label="Plek"
-								description={draft.kind === 'online' ? 'Het kanaal, zoals Discord #bioscoop.' : 'Wat iedereen ziet, zoals Den Haag of Pathé Leiden.'}
-							>
-								<TextInput
-									size="small"
-									icon="map-pin"
-									maxLength={200}
-									value={draft.place}
-									onChange={(change) => updateDraft({ place: change.target.value })}
-								/>
-							</Field>
-							{draft.kind !== 'online' && (
-								<Switch
-									label="Het adres pas na aanmelden"
-									description="Wie nog niet is aangemeld, ziet alleen de plek"
-									checked={draft.hasPrivateAddress}
-									onCheckedChange={(hasPrivateAddress) => updateDraft({ hasPrivateAddress })}
-								/>
-							)}
-							{draft.kind !== 'online' && draft.hasPrivateAddress && (
-								<Field
-									label="Adres"
-									description="Alleen voor wie een plek heeft, en voor het event-team."
-								>
-									<TextInput
-										size="small"
-										maxLength={200}
-										value={draft.address}
-										onChange={(change) => updateDraft({ address: change.target.value })}
+						<Card variant="outline">
+							<section className="event-form-section">
+								<h2 className="title is-h4">Soort</h2>
+								{/* The kind is fixed once the event exists: the database grants no change of it. */}
+								{existing && (
+									<ListItem
+										title={KIND_LABELS[draft.kind]}
+										sub="Ligt vast nadat het evenement gemaakt is. Iets anders nodig? Maak een nieuw evenement."
+										icon="lock"
 									/>
-								</Field>
-							)}
-							{draft.kind !== 'con' && (
-								<Field label="Herhalen">
-									<Select
-										size="small"
-										options={REPEAT_OPTIONS}
-										value={draft.isWeekly ? 'weekly' : 'once'}
-										onValueChange={(value) => updateDraft({ isWeekly: value === 'weekly' })}
+								)}
+								{!existing && (
+									<RadioGroup
+										variant="card"
+										columns={3}
+										ariaLabel="Soort"
+										options={KIND_OPTIONS}
+										value={draft.kind}
+										onValueChange={(kind) => updateDraft({ kind: kind as EventKind })}
 									/>
-								</Field>
-							)}
-						</section>
+								)}
+							</section>
 
-						{draft.kind === 'con' && (
-							<>
-								<Divider />
-								<ConPlanning
-									value={conDraft}
-									onChange={setConDraft}
-								/>
-							</>
-						)}
-
-						{draft.kind !== 'con' && (
-							<>
 							<Divider />
 
 							<section className="event-form-section">
-								<h2 className="title is-h4">Aanmelden</h2>
-								<Switch
-									label="Een limiet op het aantal plekken"
-									description={limitDescription}
-									checked={draft.hasLimit}
-									onCheckedChange={(hasLimit) => updateDraft({ hasLimit })}
+								<h2 className="title is-h4">Foto</h2>
+								<PhotoField
+									photo={draft.photo}
+									onChange={(photo) => updateDraft({ photo })}
 								/>
-								{draft.hasLimit && (
+							</section>
+
+							<Divider />
+
+							<section className="event-form-section">
+								<h2 className="title is-h4">Wat het is</h2>
+								<Field label="Naam">
+									<TextInput
+										size="small"
+										required
+										maxLength={100}
+										value={draft.name}
+										onChange={(change) => updateDraft({ name: change.target.value })}
+									/>
+								</Field>
+								<Field
+									label="Korte beschrijving"
+									description="In de agenda, in lijsten en op Start. Hooguit 120 tekens."
+								>
+									<TextInput
+										size="small"
+										maxLength={120}
+										value={draft.shortDescription}
+										onChange={(change) => updateDraft({ shortDescription: change.target.value })}
+									/>
+								</Field>
+								<Field
+									label="Beschrijving"
+									description="Op de eventpagina."
+								>
+									<TextArea
+										size="small"
+										rows={4}
+										maxLength={4000}
+										value={draft.description}
+										onChange={(change) => updateDraft({ description: change.target.value })}
+									/>
+								</Field>
+							</section>
+
+							<Divider />
+
+							<section className="event-form-section">
+								<h2 className="title is-h4">Wanneer en waar</h2>
+								{draft.kind !== 'con' && (
+									<>
 									<div className="event-form-pair">
-										<Field label="Plekken">
-											<NumberField
-												min={1}
-												max={10000}
-												value={draft.limit}
-												onValueChange={(limit) => updateDraft({ limit })}
-											/>
-										</Field>
-										<Field label="Als het vol is">
-											<Select
+										<Field label="Datum">
+											<TextInput
+												type="date"
 												size="small"
-												options={WHEN_FULL_OPTIONS}
-												value={draft.hasWaitlist ? 'waitlist' : 'closed'}
-												onValueChange={(value) => updateDraft({ hasWaitlist: value === 'waitlist' })}
+												required
+												value={draft.date}
+												onChange={(change) => updateDraft({ date: change.target.value })}
 											/>
 										</Field>
 									</div>
+									<div className="event-form-pair">
+										<Field label="Begint om">
+											<TextInput
+												type="time"
+												size="small"
+												icon="clock"
+												required
+												value={draft.startTime}
+												onChange={(change) => updateDraft({ startTime: change.target.value })}
+											/>
+										</Field>
+										<Field label="Tot">
+											<TextInput
+												type="time"
+												size="small"
+												icon="clock"
+												value={draft.endTime}
+												onChange={(change) => updateDraft({ endTime: change.target.value })}
+											/>
+										</Field>
+									</div>
+									</>
 								)}
-								<div className="event-form-choice">
-									<p className="body is-small">Bijdrage</p>
-									<SegmentedControl
-										items={CONTRIBUTION_OPTIONS}
-										value={draft.hasContribution ? 'contribution' : 'free'}
-										ariaLabel="Bijdrage"
-										onValueChange={(value) => updateDraft({ hasContribution: value === 'contribution' })}
+								<Field
+									label="Plek"
+									description={draft.kind === 'online' ? 'Het kanaal, zoals Discord #bioscoop.' : 'Wat iedereen ziet, zoals Den Haag of Pathé Leiden.'}
+								>
+									<TextInput
+										size="small"
+										icon="map-pin"
+										maxLength={200}
+										value={draft.place}
+										onChange={(change) => updateDraft({ place: change.target.value })}
 									/>
-								</div>
-								{draft.hasContribution && (
-									<Field label="Wat en hoe">
+								</Field>
+								{draft.kind !== 'online' && (
+									<Switch
+										label="Het adres pas na aanmelden"
+										description="Wie nog niet is aangemeld, ziet alleen de plek"
+										checked={draft.hasPrivateAddress}
+										onCheckedChange={(hasPrivateAddress) => updateDraft({ hasPrivateAddress })}
+									/>
+								)}
+								{draft.kind !== 'online' && draft.hasPrivateAddress && (
+									<Field
+										label="Adres"
+										description="Alleen voor wie een plek heeft, en voor het event-team."
+									>
 										<TextInput
 											size="small"
 											maxLength={200}
-											placeholder="€ 3, aan de deur"
-											value={draft.contribution}
-											onChange={(change) => updateDraft({ contribution: change.target.value })}
+											value={draft.address}
+											onChange={(change) => updateDraft({ address: change.target.value })}
+										/>
+									</Field>
+								)}
+								{draft.kind !== 'con' && (
+									<Field label="Herhalen">
+										<Select
+											size="small"
+											options={REPEAT_OPTIONS}
+											value={draft.isWeekly ? 'weekly' : 'once'}
+											onValueChange={(value) => updateDraft({ isWeekly: value === 'weekly' })}
 										/>
 									</Field>
 								)}
 							</section>
-							</>
-						)}
 
-						<Divider />
-
-						<section className="event-form-section">
-							<h2 className="title is-h4">
-								Goed om te weten
-								<span className="body is-caption">Niet verplicht</span>
-							</h2>
-							<Field label="Meenemen">
-								<TextInput
-									size="small"
-									maxLength={200}
-									value={draft.bringAlong}
-									onChange={(change) => updateDraft({ bringAlong: change.target.value })}
-								/>
-							</Field>
-							<Field
-								label="Leeftijd"
-								description="Staat op de eventpagina onder Goed om te weten: wat bezoekers zelf meenemen en voor wie het is."
-							>
-								<TextInput
-									size="small"
-									maxLength={200}
-									value={draft.ageNote}
-									onChange={(change) => updateDraft({ ageNote: change.target.value })}
-								/>
-							</Field>
-						</section>
-
-						{existing && (
-							<>
-								<Divider />
-								<section className="event-form-section is-delete">
-									<div>
-										<h2 className="title is-h4">Evenement verwijderen</h2>
-										<p className="body is-small">{deleteText}</p>
-									</div>
-									<Button
-										variant="danger"
-										size="small"
-										value="Verwijderen"
-										icon="trash"
-										onClick={() => setIsDeleteOpen(true)}
+							{draft.kind === 'con' && (
+								<>
+									<Divider />
+									<ConPlanning
+										value={conDraft}
+										onChange={setConDraft}
 									/>
+								</>
+							)}
+
+							{draft.kind !== 'con' && (
+								<>
+								<Divider />
+
+								<section className="event-form-section">
+									<h2 className="title is-h4">Aanmelden</h2>
+									<Switch
+										label="Een limiet op het aantal plekken"
+										description={limitDescription}
+										checked={draft.hasLimit}
+										onCheckedChange={(hasLimit) => updateDraft({ hasLimit })}
+									/>
+									{draft.hasLimit && (
+										<div className="event-form-pair">
+											<Field label="Plekken">
+												<NumberField
+													min={1}
+													max={10000}
+													value={draft.limit}
+													onValueChange={(limit) => updateDraft({ limit })}
+												/>
+											</Field>
+											<Field label="Als het vol is">
+												<Select
+													size="small"
+													options={WHEN_FULL_OPTIONS}
+													value={draft.hasWaitlist ? 'waitlist' : 'closed'}
+													onValueChange={(value) => updateDraft({ hasWaitlist: value === 'waitlist' })}
+												/>
+											</Field>
+										</div>
+									)}
+									<div className="event-form-choice">
+										<p className="body is-small">Bijdrage</p>
+										<SegmentedControl
+											items={CONTRIBUTION_OPTIONS}
+											value={draft.hasContribution ? 'contribution' : 'free'}
+											ariaLabel="Bijdrage"
+											onValueChange={(value) => updateDraft({ hasContribution: value === 'contribution' })}
+										/>
+									</div>
+									{draft.hasContribution && (
+										<Field label="Wat en hoe">
+											<TextInput
+												size="small"
+												maxLength={200}
+												placeholder="€ 3, aan de deur"
+												value={draft.contribution}
+												onChange={(change) => updateDraft({ contribution: change.target.value })}
+											/>
+										</Field>
+									)}
 								</section>
-							</>
-						)}
+								</>
+							)}
+
+							<Divider />
+
+							<section className="event-form-section">
+								<h2 className="title is-h4">
+									Goed om te weten
+									<span className="body is-caption">Niet verplicht</span>
+								</h2>
+								<Field label="Meenemen">
+									<TextInput
+										size="small"
+										maxLength={200}
+										value={draft.bringAlong}
+										onChange={(change) => updateDraft({ bringAlong: change.target.value })}
+									/>
+								</Field>
+								<Field
+									label="Leeftijd"
+									description="Staat op de eventpagina onder Goed om te weten: wat bezoekers zelf meenemen en voor wie het is."
+								>
+									<TextInput
+										size="small"
+										maxLength={200}
+										value={draft.ageNote}
+										onChange={(change) => updateDraft({ ageNote: change.target.value })}
+									/>
+								</Field>
+							</section>
+
+							{existing && (
+								<>
+									<Divider />
+									<section className="event-form-section is-delete">
+										<div>
+											<h2 className="title is-h4">Evenement verwijderen</h2>
+											<p className="body is-small">{deleteText}</p>
+										</div>
+										<Button
+											variant="danger"
+											size="small"
+											value="Verwijderen"
+											icon="trash"
+											onClick={() => setIsDeleteOpen(true)}
+										/>
+									</section>
+								</>
+							)}
+						</Card>
 					</Column>
 
 					<Column

@@ -230,7 +230,7 @@ const PeopleCard = ({
 	ticketId,
 	isTranscript,
 }: PeopleCardProps) => (
-	<Card header={<h2 className="title is-h4">Mensen in dit ticket</h2>}>
+	<Card title="Mensen in dit ticket">
 		<ul className="leden-people">
 			{items.map((person) => (
 				<li key={person.discordId}>
@@ -341,22 +341,16 @@ const TicketPage = () => {
 							desktop: 8,
 						}}
 					>
-						<Card
-							header={(
-								<div className="leden-card-head">
-									<h2 className="title is-h4">{formatWhen(messages[0]?.sentAt ?? ticket.closed_at, false)}</h2>
-									<TextInput
-										type="search"
-										size="small"
-										icon="search"
-										placeholder="Zoek in het gesprek"
-										aria-label="Zoek in het gesprek"
-										value={query}
-										onChange={(change) => setQuery(change.target.value)}
-									/>
-								</div>
-							)}
-						>
+						<Card title={formatWhen(messages[0]?.sentAt ?? ticket.closed_at, false)}>
+							<TextInput
+								type="search"
+								size="small"
+								icon="search"
+								placeholder="Zoek in het gesprek"
+								aria-label="Zoek in het gesprek"
+								value={query}
+								onChange={(change) => setQuery(change.target.value)}
+							/>
 							{found.length === 0 && <p className="body is-small leden-quiet">Niets gevonden in dit gesprek.</p>}
 							<Messages
 								items={found}
@@ -437,7 +431,7 @@ const TicketPage = () => {
 						desktop: 7,
 					}}
 				>
-					<Card header={<h2 className="title is-h4">{`Gesprek · ${messages.length} berichten`}</h2>}>
+					<Card title={`Gesprek · ${messages.length} berichten`}>
 						<Messages
 							items={messages.slice(0, PREVIEW_COUNT)}
 							avatars={avatars}
@@ -464,7 +458,7 @@ const TicketPage = () => {
 						ticketId={ticket.id}
 						isTranscript={false}
 					/>
-					<Card header={<h2 className="title is-h4">Uit Discord</h2>}>
+					<Card title="Uit Discord">
 						<FactList
 							items={[
 								{

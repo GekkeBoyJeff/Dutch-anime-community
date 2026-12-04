@@ -15,6 +15,7 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import Card from '@/materials/components/Card/Card';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
@@ -244,11 +245,11 @@ const PackingPage = () => {
 				)}
 
 				{convention.ownStaffId !== undefined && (
-					<section className="event-page-card packing-phone">
-						<div className="event-page-card-head">
-							<h2 className="title is-h4">Bij jou</h2>
-							<span className="body is-small">{`${own.filter((item) => item.is_packed).length} van ${own.length}`}</span>
-						</div>
+					<Card
+						variant="outline"
+						title={`Bij jou · ${own.filter((item) => item.is_packed).length} van ${own.length}`}
+						className="packing-phone"
+					>
 						{own.length === 0 && <p className="body is-small">Jij hoeft niets mee te nemen.</p>}
 						{own.map((item) => (
 							<Checkbox
@@ -260,12 +261,15 @@ const PackingPage = () => {
 								onCheckedChange={(checked) => handleTick(item.id, checked)}
 							/>
 						))}
-					</section>
+					</Card>
 				)}
 
 				{others.length > 0 && (
-					<section className="event-page-card packing-phone">
-						<h2 className="title is-h4">Bij de anderen</h2>
+					<Card
+						variant="outline"
+						title="Bij de anderen"
+						className="packing-phone"
+					>
 						<ul className="event-waitlist">
 							{others.map((item) => {
 								const bringer = findBringer(item.staff_id);
@@ -285,7 +289,7 @@ const PackingPage = () => {
 								);
 							})}
 						</ul>
-					</section>
+					</Card>
 				)}
 
 				<Hint
@@ -294,8 +298,10 @@ const PackingPage = () => {
 				/>
 
 				{canEdit && (
-					<section className="event-page-card">
-						<h2 className="title is-h4">Iets toevoegen</h2>
+					<Card
+						variant="outline"
+						title="Iets toevoegen"
+					>
 						<div className="event-form-pair">
 							<Field label="Wat">
 								<TextInput
@@ -327,7 +333,7 @@ const PackingPage = () => {
 							disabled={!newName.trim() || !newBringer}
 							onClick={handleAdd}
 						/>
-					</section>
+					</Card>
 				)}
 			</div>
 		</>

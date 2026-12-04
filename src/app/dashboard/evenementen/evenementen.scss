@@ -94,14 +94,6 @@
 	border-radius: $card-radius;
 	box-shadow: inset 0 0 0 $line $border;
 
-	.event-page-card-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: spacing(m);
-	}
-
 	&.event-sign-up {
 		align-items: flex-start;
 		background-color: $card;
@@ -217,7 +209,11 @@
 }
 
 .event-form {
-	gap: spacing(xl);
+	--card-content-gap: #{spacing(xl)};
+
+	> .card {
+		block-size: 100%;
+	}
 
 	.event-form-section {
 		display: flex;
@@ -510,6 +506,12 @@
 }
 
 .con-overview {
+	> .column {
+		> .card {
+			block-size: 100%;
+		}
+	}
+
 	.con-overview-todo {
 		@include bp(desktop, true) {
 			order: -1;

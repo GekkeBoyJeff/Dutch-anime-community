@@ -354,7 +354,7 @@ const OwnDetailsPage = () => {
 						desktop: 5,
 					}}
 				>
-					<Card header={<p className="title is-h4">Je gegevens</p>}>
+					<Card title="Je gegevens">
 						<ListItem
 							title="Download wat we van je hebben"
 							sub="Een bestand met je kaart, je gegevens en je meldingen"

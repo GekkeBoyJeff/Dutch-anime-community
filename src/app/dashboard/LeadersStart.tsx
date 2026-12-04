@@ -19,7 +19,7 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import { LIST_LENGTH } from './loadLeadersStart';
 import type { LeadersStartData, MembersWish, OwnThing } from './loadLeadersStart';
 import type { UpcomingShift } from './StartCards';
-import { CardHead, EventsCard, NextShiftCard } from './StartCards';
+import { EventsCard, NextShiftCard } from './StartCards';
 
 // "Start" for the yakuza and the Oyabun: on top of what the event team sees, what they can arrange. Which version
 // shows follows the access per module (page.tsx), never a rank name.
@@ -140,7 +140,7 @@ const QuickLinks = ({
 	}
 
 	return (
-		<Card header={<CardHead title="Snel naar" />}>
+		<Card title="Snel naar">
 			<div className={`start-page-quick is-${layout}`}>
 				<ul className="start-page-quick-list">
 					<li>
@@ -176,13 +176,11 @@ type OwnThingsCardProps = {
 // "Van jou": the member's own things, each with where it stands.
 const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 	<Card
-		header={(
-			<CardHead
-				title="Van jou"
-				linkLabel="Jij"
-				url={OWN_CLAIMS_URL}
-			/>
-		)}
+		title="Van jou"
+		link={{
+			value: 'Jij',
+			url: OWN_CLAIMS_URL,
+		}}
 	>
 		{items.length === 0 && <p className="body is-small">Niets dat op je wacht.</p>}
 		{items.length > 0 && (
@@ -239,13 +237,11 @@ const findTopOptions = (wish: MembersWish): AnswerBar[] => {
 const MembersWishCard = ({ wish }: MembersWishCardProps) => {
 	return (
 		<Card
-			header={(
-				<CardHead
-					title="Wat leden willen"
-					linkLabel="Resultaten"
-					url={`/dashboard/inhoud/enquetes/enquete/?id=${wish.surveyId}`}
-				/>
-			)}
+			title="Wat leden willen"
+			link={{
+				value: 'Resultaten',
+				url: `/dashboard/inhoud/enquetes/enquete/?id=${wish.surveyId}`,
+			}}
 		>
 			<AnswerBars
 				items={findTopOptions(wish)}
@@ -475,13 +471,11 @@ const LeadersStart = ({
 					/>
 					<Card
 						className="start-page-last-on-phone"
-						header={(
-							<CardHead
-								title="Berichten"
-								linkLabel="Berichten"
-								url={MESSAGES_URL}
-							/>
-						)}
+						title="Berichten"
+						link={{
+							value: 'Berichten',
+							url: MESSAGES_URL,
+						}}
 					>
 						{forms.length === 0 && <p className="body is-small">Geen nieuwe berichten.</p>}
 						{forms.length > 0 && (
@@ -514,13 +508,11 @@ const LeadersStart = ({
 					className="start-page-stack"
 				>
 					<Card
-						header={(
-							<CardHead
-								title="Declaraties"
-								linkLabel="Declaraties"
-								url={CLAIMS_URL}
-							/>
-						)}
+						title="Declaraties"
+						link={{
+							value: 'Declaraties',
+							url: CLAIMS_URL,
+						}}
 					>
 						{claims.length === 0 && <p className="body is-small">Er wacht niets op betaling.</p>}
 						{claims.length > 0 && (

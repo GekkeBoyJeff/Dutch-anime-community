@@ -3,12 +3,11 @@ import type { ConventionDay, LoadedConvention, OwnShift } from '@/lib/loadConven
 import { toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Button from '@/materials/basics/Button/Button';
-import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
-// The cards every version of "Start" can show (the member's, the yakuza's and the Oyabun's): the top row of a card,
-// "Je volgende shift" and the coming events. Start itself (page.tsx) and the blocks for the yakuza and the Oyabun
+// The cards every version of "Start" can show (the member's, the yakuza's and the Oyabun's): "Je volgende shift" and
+// the coming events. Start itself (page.tsx) and the blocks for the yakuza and the Oyabun
 // (LeadersStart.tsx) both use them.
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -37,33 +36,6 @@ const formatDaysUntil = (day: ConventionDay, now: Date): string => {
 
 	return `over ${days} dagen`;
 };
-
-type CardHeadProps = {
-	// The name of the card ("Je kaart").
-	title: string;
-	// The words of the link on the right ("Naar je kaart"). Defaults to none: the card has no link.
-	linkLabel?: string;
-	// Where the link goes: the page where the card's subject continues. Defaults to none: the card has no link.
-	url?: string;
-};
-
-// The top row of every card on "Start": its name on the left, a link to where it continues on the right.
-export const CardHead = ({
-	title,
-	linkLabel,
-	url,
-}: CardHeadProps) => (
-	<div className="start-page-card-head">
-		<h2 className="title is-h4">{title}</h2>
-		{linkLabel && url && (
-			<Link
-				value={linkLabel}
-				url={url}
-				icon="arrow-right"
-			/>
-		)}
-	</div>
-);
 
 type NextShiftCardProps = {
 	// The member's next shift and its con.
@@ -123,13 +95,11 @@ export const EventsCard = ({
 	items,
 }: EventsCardProps) => (
 	<Card
-		header={(
-			<CardHead
-				title={title}
-				linkLabel={linkLabel}
-				url={EVENTS_URL}
-			/>
-		)}
+		title={title}
+		link={{
+			value: linkLabel,
+			url: EVENTS_URL,
+		}}
 	>
 		{items.length === 0 && <p className="body is-small">Er staat nu niets in de agenda.</p>}
 		{items.length > 0 && (
