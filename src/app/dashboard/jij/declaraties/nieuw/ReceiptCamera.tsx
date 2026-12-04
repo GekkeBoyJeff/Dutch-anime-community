@@ -155,7 +155,6 @@ const ReceiptCamera = ({
 					icon="image"
 					ariaLabel="Kies een foto of pdf van je telefoon"
 					onClick={() => fileInputRef.current?.click()}
-					className="receipt-camera-gallery"
 				/>
 				<button
 					type="button"

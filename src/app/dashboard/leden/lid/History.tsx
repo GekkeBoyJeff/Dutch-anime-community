@@ -277,7 +277,6 @@ const History = ({
 									size="small"
 									value="Intrekken"
 									onClick={entry.onRevoke}
-									className="leden-history-revoke"
 								/>
 							)}
 						</div>

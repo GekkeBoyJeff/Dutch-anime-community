@@ -1,5 +1,7 @@
 // MessageList is the list of "Berichten › Formulieren" and "Berichten › Mail": per message the sender and the time, the
 // subject, and the topic as a tag with the start of the text.
+// A consumer can set --message-list-selected-background for the row of the open message; not set, it takes the hover
+// colour.
 
 import Link from 'next/link';
 
@@ -85,7 +87,7 @@ const MessageList = ({
 					href={`${pageUrl}?id=${row.id}`}
 					scroll={false}
 					aria-current={row.id === selectedId ? 'true' : undefined}
-					className={classNames('message-list-row', row.id === selectedId && 'is-selected', row.isNew && 'is-new')}
+					className={classNames('message-list-row', row.isNew && 'is-new')}
 				>
 					<span className="message-list-row-top">
 						<span className="body message-list-row-sender">

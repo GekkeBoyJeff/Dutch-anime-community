@@ -274,7 +274,6 @@ const MailPage = () => {
 							aria-label="Zoek in de mail op afzender, onderwerp of tekst"
 							value={query}
 							onChange={(change) => setQuery(change.target.value)}
-							className="berichten-search"
 						/>
 					</div>
 
@@ -322,7 +321,6 @@ const MailPage = () => {
 									variant="secondary"
 									size="small"
 									url={PAGE_URL}
-									className="berichten-back"
 								/>
 								<section
 									className="berichten-card"
@@ -366,7 +364,6 @@ const MailPage = () => {
 														<Link
 															value="Als kosten toevoegen"
 															url={`${GELD_URL}?bijlage=${attachment.id}`}
-															className="body is-caption berichten-file-action"
 														/>
 													)}
 												</li>

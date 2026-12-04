@@ -81,7 +81,6 @@ const NotesTab = ({
 						value="Notitie opslaan"
 						disabled={body.trim() === '' || isSaving}
 						onClick={handleSave}
-						className="leden-card-action"
 					/>
 				</Card>
 			)}

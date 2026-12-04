@@ -24,8 +24,8 @@
 			box-shadow: inset $focus-ring;
 		}
 
-		&.is-selected {
-			background: $hover;
+		&[aria-current='true'] {
+			background: var(--message-list-selected-background, #{$hover});
 		}
 
 		.message-list-row-top,

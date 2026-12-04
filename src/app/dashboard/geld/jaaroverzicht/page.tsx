@@ -11,6 +11,7 @@ import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -20,7 +21,6 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 
-import '../../moneyCard.scss';
 import '../geld.scss';
 
 // "Geld › Jaaroverzicht", at /dashboard/geld/jaaroverzicht/: the year on one A4. DAC is no foundation yet, so there is
@@ -228,27 +228,30 @@ const YearOverviewPage = () => {
 				/>
 			)}
 
-			<SegmentedControl
-				items={[thisYear, thisYear - 1].map((option) => ({
-					value: String(option),
-					label: String(option),
-				}))}
-				value={String(year)}
-				ariaLabel="Jaar"
-				onValueChange={(option) => setYear(Number(option))}
-				className="money-segments"
-			/>
+			<div className="money-filters">
+				<SegmentedControl
+					items={[thisYear, thisYear - 1].map((option) => ({
+						value: String(option),
+						label: String(option),
+					}))}
+					value={String(year)}
+					ariaLabel="Jaar"
+					onValueChange={(option) => setYear(Number(option))}
+				/>
+			</div>
 
 			{overview && (
-				<Columns>
+				<Columns className="money-cards">
 					<Column
 						span={{
 							default: 12,
 							tablet: 6,
 						}}
 					>
-						<section className="money-card">
-							<h2 className="title is-h4">{`Kosten ${year}`}</h2>
+						<Card
+							variant="outline"
+							title={`Kosten ${year}`}
+						>
 							<MoneyLines
 								items={overview.costLines}
 								total={{
@@ -256,7 +259,7 @@ const YearOverviewPage = () => {
 									cents: overview.paidCents,
 								}}
 							/>
-						</section>
+						</Card>
 					</Column>
 					<Column
 						span={{
@@ -264,8 +267,10 @@ const YearOverviewPage = () => {
 							tablet: 6,
 						}}
 					>
-						<section className="money-card">
-							<h2 className="title is-h4">{`Inkomsten ${year}`}</h2>
+						<Card
+							variant="outline"
+							title={`Inkomsten ${year}`}
+						>
 							<MoneyLines
 								items={overview.incomeLines}
 								total={{
@@ -273,13 +278,13 @@ const YearOverviewPage = () => {
 									cents: overview.receivedCents,
 								}}
 							/>
-						</section>
+						</Card>
 					</Column>
 					<Column
 						span={{ default: 12 }}
 						className="money-year-result"
 					>
-						<section className="money-card">
+						<Card variant="outline">
 							<dl className="money-facts">
 								<div className="is-strong">
 									<dt>{`Resultaat ${year}`}</dt>
@@ -306,7 +311,7 @@ const YearOverviewPage = () => {
 									onClick={() => setStartEuros(overview.startBalanceCents / 100)}
 								/>
 							</div>
-						</section>
+						</Card>
 					</Column>
 				</Columns>
 			)}

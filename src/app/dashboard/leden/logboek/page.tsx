@@ -207,7 +207,6 @@ const LogPage = () => {
 					aria-label="Zoek in het logboek"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="leden-search"
 				/>
 				<SegmentedControl
 					items={FILTERS}

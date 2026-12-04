@@ -39,7 +39,6 @@ import ClaimPanel from './ClaimPanel';
 import ClaimsPrint from './ClaimsPrint';
 import RejectDialog from './RejectDialog';
 
-import '../../moneyCard.scss';
 import '../geld.scss';
 
 // "Geld › Declaraties", at /dashboard/geld/declaraties/: claims from receipt to paid. Open claims are approved or
@@ -242,17 +241,18 @@ const ClaimsPage = () => {
 			)}
 
 			{loaded && (
-				<SegmentedControl
-					items={TABS.map((option) => ({
-						value: option.value,
-						label: option.label,
-						count: claims.filter((claim) => claim.status === option.value).length,
-					}))}
-					value={tab}
-					ariaLabel="Declaraties"
-					onValueChange={setTab}
-					className="money-segments"
-				/>
+				<div className="money-filters">
+					<SegmentedControl
+						items={TABS.map((option) => ({
+							value: option.value,
+							label: option.label,
+							count: claims.filter((claim) => claim.status === option.value).length,
+						}))}
+						value={tab}
+						ariaLabel="Declaraties"
+						onValueChange={setTab}
+					/>
+				</div>
 			)}
 
 			{loaded && inTab.length === 0 && (
@@ -263,7 +263,7 @@ const ClaimsPage = () => {
 			)}
 
 			{loaded && tab === 'open' && inTab.length > 0 && (
-				<Columns>
+				<Columns className="money-cards">
 					<Column
 						span={{
 							default: 12,

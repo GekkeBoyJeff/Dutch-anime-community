@@ -10,8 +10,8 @@
 			display: none;
 		}
 
-		&:not(.has-open) .message-list-row.is-selected {
-			background: none;
+		&:not(.has-open) {
+			--message-list-selected-background: none;
 		}
 	}
 
@@ -22,7 +22,7 @@
 		justify-content: space-between;
 		gap: spacing(l);
 
-		.berichten-search {
+		> .text-input {
 			inline-size: 100%;
 
 			@include bp(tablet) {
@@ -33,7 +33,7 @@
 	}
 
 	.berichten-inbox-open {
-		.berichten-back {
+		> .button {
 			margin-block-end: spacing(l);
 
 			@include bp(desktop) {
@@ -72,21 +72,11 @@
 				}
 			}
 
-			.berichten-fields {
-				.fact-list-label {
-					font-weight: $weight-regular;
-					color: $color-secondary;
-				}
-
-				.fact-list-value {
-					font-weight: $weight-medium;
-					color: $color;
-					text-align: end;
-					overflow-wrap: anywhere;
-				}
+			> .fact-list {
+				overflow-wrap: anywhere;
 			}
 
-			.berichten-quote {
+			> .quote {
 				padding: spacing(l);
 				border-radius: $rounded-m;
 				background: $hover;
@@ -131,9 +121,10 @@
 						white-space: nowrap;
 					}
 
-					.berichten-file-action {
+					> .link {
 						margin-inline-start: auto;
 						white-space: nowrap;
+						@include type(caption);
 					}
 				}
 			}

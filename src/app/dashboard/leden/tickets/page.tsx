@@ -102,7 +102,6 @@ const TicketsPage = () => {
 					aria-label="Zoek een ticket op naam of onderwerp"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="leden-search"
 				/>
 				<SegmentedControl
 					items={[

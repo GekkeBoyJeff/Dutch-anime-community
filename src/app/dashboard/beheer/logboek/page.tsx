@@ -293,7 +293,6 @@ const AuditLogPage = () => {
 					aria-label="Zoek in het logboek"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="beheer-search"
 				/>
 				<SegmentedControl
 					items={FILTERS}
