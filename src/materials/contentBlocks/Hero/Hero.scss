@@ -12,7 +12,7 @@
 		padding-block: spacing(5xl) spacing(3xl);
 	}
 
-	.hero-photo {
+	> .media {
 		--media-radius: 0;
 		--media-block-size: 100%;
 		position: absolute;
@@ -52,10 +52,8 @@
 			color: $color-secondary;
 			white-space: nowrap;
 
-			.hero-logo {
-				.media-asset {
-					inline-size: spacing(xl);
-				}
+			.media {
+				inline-size: 1.5rem;
 			}
 
 			.hero-tagline {

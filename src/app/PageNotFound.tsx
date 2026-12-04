@@ -36,7 +36,7 @@ const PageNotFound = () => {
 										alt=""
 										size={256}
 										ratio="1by1"
-										className="page-not-found-amelia"
+										mode="fit"
 									/>
 									<h1 className="title is-h1">Deze pagina bestaat niet.</h1>
 									<p className="body is-large page-not-found-text">Misschien is de link oud, of zit er een typfout in het adres.</p>

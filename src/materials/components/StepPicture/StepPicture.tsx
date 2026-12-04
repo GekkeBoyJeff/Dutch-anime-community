@@ -114,7 +114,6 @@ const StepPicture = (props: StepPictureProps) => {
 							alt=""
 							size={48}
 							ratio="1by1"
-							className="step-picture-server-logo"
 						/>
 						<div>
 							<p className="step-picture-server-name">{props.server}</p>
@@ -194,7 +193,6 @@ const StepPicture = (props: StepPictureProps) => {
 							alt=""
 							size={32}
 							ratio="1by1"
-							className="step-picture-site-logo"
 						/>
 						{props.address}
 					</div>

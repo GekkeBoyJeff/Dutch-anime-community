@@ -863,7 +863,7 @@
 				background-color: $tag;
 				color: $color-tertiary;
 
-				.block-fields-image-media {
+				.media {
 					--media-radius: #{$rounded-xs};
 					inline-size: 100%;
 				}
@@ -1359,15 +1359,10 @@
 			cursor: crosshair;
 			touch-action: none;
 
-			.block-fields-focus-picture {
-				display: flex;
-				pointer-events: none;
+			.media {
+				--media-radius: 0;
 
-				.media-asset {
-					inline-size: 100%;
-					aspect-ratio: 16 / 10;
-					object-fit: cover;
-				}
+				pointer-events: none;
 			}
 
 			.block-fields-focus-dot {

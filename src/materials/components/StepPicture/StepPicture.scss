@@ -28,16 +28,13 @@
 			align-items: center;
 			gap: spacing(m);
 
-			.step-picture-server-logo {
+			.media {
 				flex: none;
-
-				.media-asset {
-					inline-size: spacing(3xl);
-					block-size: spacing(3xl);
-					padding: spacing(xs);
-					border-radius: $rounded-s;
-					background-color: $hover;
-				}
+				inline-size: 3rem;
+				block-size: 3rem;
+				padding: spacing(xs);
+				border-radius: $rounded-s;
+				background-color: $hover;
 			}
 
 			.step-picture-server-name {
@@ -165,7 +162,7 @@
 			font-weight: $weight-regular;
 			color: $color-tertiary;
 
-			.step-picture-site-logo {
+			.media {
 				inline-size: spacing(2xl);
 				block-size: spacing(2xl);
 			}

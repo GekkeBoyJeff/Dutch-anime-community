@@ -103,7 +103,6 @@ const Hero = ({
 					ratio={IMAGE_RATIO}
 					// A point an editor chose in the page editor goes before the hero's own.
 					crop={media.crop ?? IMAGE_CROP}
-					className="hero-photo"
 				/>
 			)}
 			<span
@@ -133,7 +132,6 @@ const Hero = ({
 										alt=""
 										size={24}
 										ratio="1by1"
-										className="hero-logo"
 									/>
 								)}
 								<span>

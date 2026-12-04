@@ -78,10 +78,6 @@
 			box-shadow $speed $ease,
 			transform $speed $ease;
 
-		.card-media .media-asset {
-			transition: transform $speed $ease;
-		}
-
 		&:not([aria-disabled='true']) {
 			&:hover {
 				box-shadow: inset 0 0 0 0.0625rem $border, $shadow-medium;

@@ -46,18 +46,14 @@
 				z-index: $z-base;
 			}
 
-			.grouped-cards-poster-picture {
+			.media {
 				position: absolute;
 				inset-block-end: 0;
 				inset-inline: 0;
 				block-size: 86%;
-
-				.media-asset {
-					block-size: 100%;
-					inline-size: auto;
-					max-inline-size: none;
-					margin-inline: auto;
-				}
+				max-inline-size: none;
+				aspect-ratio: 1;
+				margin-inline: auto;
 			}
 		}
 

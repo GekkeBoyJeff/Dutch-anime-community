@@ -50,7 +50,6 @@ const TeamMember = ({
 					alt=""
 					size={PHOTO_SIZE}
 					ratio="1by1"
-					className="team-member-photo"
 				/>
 			</span>
 			<div className="team-member-names">

@@ -156,16 +156,11 @@
 			transition: rotate $speed * 2 $ease;
 		}
 
-		.team-member-photo {
+		.media {
+			--media-radius: #{$rounded-full};
+
 			position: absolute;
 			inset: spacing(m);
-
-			.media-asset {
-				inline-size: 100%;
-				block-size: 100%;
-				border-radius: $rounded-full;
-				object-fit: cover;
-			}
 		}
 	}
 

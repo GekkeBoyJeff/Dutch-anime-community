@@ -59,7 +59,7 @@ const EmptyState = ({
 					alt=""
 					size={128}
 					ratio="1by1"
-					className="empty-state-amelia"
+					mode="fit"
 				/>
 			)}
 			{!amelia && icon && (

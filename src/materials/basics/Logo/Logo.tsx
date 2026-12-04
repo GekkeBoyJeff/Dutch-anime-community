@@ -59,7 +59,6 @@ const Logo = ({
 				variant="plain"
 				src={media.src}
 				alt={media.alt}
-				className="logo-image"
 			/>
 		</div>
 	);

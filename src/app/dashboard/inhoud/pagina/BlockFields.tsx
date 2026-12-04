@@ -373,7 +373,6 @@ const ImageField = ({
 							ratio="4by3"
 							// A logo is drawn whole; a photo fills the frame.
 							mode={value.endsWith('.svg') ? 'fit' : 'fill'}
-							className="block-fields-image-media"
 						/>
 					)}
 					{!value && <Icon name="image" />}
@@ -581,10 +580,10 @@ const FocusField = ({
 				onPointerMove={handlePointer}
 			>
 				<Media
-					variant="plain"
 					src={src}
 					alt=""
-					className="block-fields-focus-picture"
+					ratio="16by10"
+					crop="50% 50%"
 				/>
 				<button
 					type="button"

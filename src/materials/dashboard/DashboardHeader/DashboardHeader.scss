@@ -29,15 +29,12 @@
 			gap: spacing(l);
 			min-inline-size: 0;
 
-			.dashboard-header-picture {
-				flex: none;
+			> .media {
+				--media-radius: #{$rounded-s};
 
-				.media-asset {
-					inline-size: spacing(4xl);
-					block-size: spacing(4xl);
-					border-radius: $rounded-s;
-					object-fit: cover;
-				}
+				flex: none;
+				inline-size: 4rem;
+				block-size: 4rem;
 			}
 
 			.dashboard-header-text {

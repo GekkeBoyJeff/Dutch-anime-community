@@ -90,7 +90,6 @@ const Footer = ({
 						alt=""
 						size={48}
 						ratio="1by1"
-						className="footer-logo"
 					/>
 					{brand.title}
 				</div>

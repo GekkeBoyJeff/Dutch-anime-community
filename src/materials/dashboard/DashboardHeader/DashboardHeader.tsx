@@ -183,7 +183,6 @@ const DashboardHeader = ({
 							alt=""
 							size={64}
 							ratio="1by1"
-							className="dashboard-header-picture"
 						/>
 					)}
 					{avatar && (

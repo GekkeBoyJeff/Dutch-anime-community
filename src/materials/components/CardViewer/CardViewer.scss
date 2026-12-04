@@ -478,16 +478,11 @@ $card-viewer-surface-change: $speed * 1.5;
 					mask-composite: exclude;
 				}
 
-				.card-viewer-photo {
+				.media {
+					--media-radius: #{$rounded-full};
+
 					position: absolute;
 					inset: spacing(xs);
-
-					.media-asset {
-						inline-size: 100%;
-						block-size: 100%;
-						border-radius: $rounded-full;
-						object-fit: cover;
-					}
 				}
 			}
 		}
