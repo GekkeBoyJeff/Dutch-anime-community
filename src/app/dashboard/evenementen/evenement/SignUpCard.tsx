@@ -363,7 +363,6 @@ const SignUpCard = ({
 				text={event.kind === 'meetup'
 					? 'Je staat er dan meteen op. Het adres zie je daarna op de pagina.'
 					: 'Je staat er dan meteen op.'}
-				className="sign-up-sheet"
 				content={(
 					<>
 						<p className="sign-up-sheet-when">
@@ -402,7 +401,6 @@ const SignUpCard = ({
 				onOpenChange={handleOpenChange}
 				title={`Plek nemen voor ${event.name}`}
 				text={`Er is een plek vrijgekomen. Je hebt nog ${offerHoursLeft} uur om hem te nemen.`}
-				className="sign-up-sheet"
 				content={event.contribution && (
 					<p className="sign-up-sheet-note">
 						<Icon name="euro" />
@@ -418,7 +416,6 @@ const SignUpCard = ({
 				onOpenChange={handleOpenChange}
 				title="Je staat erop!"
 				text="Het adres staat nu op de pagina. De dag ervoor krijg je een herinnering."
-				className="sign-up-sheet"
 				content={event.contribution && (
 					<p className="sign-up-sheet-note">
 						<Icon name="euro" />

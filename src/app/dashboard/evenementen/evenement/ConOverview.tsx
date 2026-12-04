@@ -164,7 +164,7 @@ const ConOverview = ({
 					default: 12,
 					desktop: 7,
 				}}
-				className="event-page-card con-overview-glance"
+				className="event-page-card"
 			>
 				<div className="event-page-card-head">
 					<h2 className="title is-h4">In één oogopslag</h2>
@@ -209,7 +209,7 @@ const ConOverview = ({
 					default: 12,
 					desktop: 5,
 				}}
-				className="event-page-card con-overview-day"
+				className="event-page-card"
 			>
 				<div className="event-page-card-head">
 					<h2 className="title is-h4">Op de dag</h2>
@@ -238,10 +238,7 @@ const ConOverview = ({
 					<ul className="con-todo">
 						{toDos.map((toDo) => (
 							<li key={toDo.title}>
-								<Interactive
-									url={toDo.url}
-									className="con-todo-row"
-								>
+								<Interactive url={toDo.url}>
 									<span className={`con-todo-icon is-${toDo.tone}`}>
 										<Icon name={toDo.icon} />
 									</span>
@@ -268,7 +265,7 @@ const ConOverview = ({
 					default: 12,
 					desktop: 5,
 				}}
-				className="event-page-card con-overview-staff"
+				className="event-page-card"
 			>
 				<div className="event-page-card-head">
 					<h2 className="title is-h4">{`Staff · ${staff.length}`}</h2>

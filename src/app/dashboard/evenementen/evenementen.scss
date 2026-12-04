@@ -6,16 +6,12 @@
 	gap: spacing(l);
 
 	.segmented-control {
-		.segmented-control-item {
-			.segmented-control-count {
-				@include bp(tablet, true) {
-					display: none;
-				}
-			}
+		@include bp(tablet, true) {
+			--segmented-control-count-display: none;
 		}
 	}
 
-	.events-overview-search {
+	.text-input {
 		display: none;
 
 		@include bp(tablet) {
@@ -97,14 +93,6 @@
 	padding: $card-padding;
 	border-radius: $card-radius;
 	box-shadow: inset 0 0 0 $line $border;
-
-	h2 {
-		margin: 0;
-	}
-
-	p {
-		margin: 0;
-	}
 
 	.event-page-card-head {
 		display: flex;
@@ -274,7 +262,7 @@
 	align-items: center;
 	gap: spacing(l);
 
-	.event-form-photo-image {
+	> .media {
 		--media-radius: #{$rounded-s};
 
 		flex: none;
@@ -537,7 +525,7 @@
 		border-block-start: $line solid $border;
 	}
 
-	.con-todo-row {
+	.interactive {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
@@ -590,19 +578,43 @@
 	flex-direction: column;
 	gap: spacing(l);
 
-	.con-staff-tools {
+	.con-staff-filters {
 		display: flex;
 		flex-wrap: wrap;
-		gap: spacing(s);
-		inline-size: 100%;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
 
-		@include bp(tablet) {
-			inline-size: auto;
+		.segmented-control {
+			@include bp(tablet, true) {
+				--segmented-control-count-display: none;
+			}
 		}
 
-		.con-staff-add {
-			@include bp(tablet, true) {
-				inline-size: 100%;
+		.con-staff-tools {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+			inline-size: 100%;
+
+			@include bp(tablet) {
+				inline-size: auto;
+			}
+
+			.text-input {
+				display: none;
+
+				@include bp(tablet) {
+					display: flex;
+					inline-size: auto;
+					min-inline-size: panel-width(menu);
+				}
+			}
+
+			.button {
+				@include bp(tablet, true) {
+					inline-size: 100%;
+				}
 			}
 		}
 	}
@@ -711,8 +723,8 @@
 	flex-direction: column;
 	gap: spacing(xl);
 
-	.con-roster-gap-alert,
-	.con-roster-phone-action {
+	> .alert,
+	> .button {
 		@include bp(tablet) {
 			display: none;
 		}
@@ -768,13 +780,13 @@
 		align-items: center;
 		gap: spacing(m);
 
-		> span {
+		.con-panel-person-text {
 			display: flex;
 			flex-direction: column;
-		}
 
-		.body.is-caption {
-			color: $color-secondary;
+			.body.is-caption {
+				color: $color-secondary;
+			}
 		}
 	}
 
@@ -997,17 +1009,15 @@
 			text-align: start;
 		}
 
-		.con-form-day-time {
+		> .text-input {
+			--text-input-picker-display: none;
+
 			flex: none;
 			inline-size: spacing(5xl);
-
-			input::-webkit-calendar-picker-indicator {
-				display: none;
-			}
 		}
 	}
 
-	.con-form-row {
+	> li > .interactive {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);

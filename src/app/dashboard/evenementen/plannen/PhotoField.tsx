@@ -65,7 +65,6 @@ const PhotoField = ({
 				src={photo.previewUrl}
 				alt=""
 				ratio="4by3"
-				className="event-form-photo-image"
 			/>
 			<div className="event-form-photo-text">
 				<p className="body is-small">{photo.file?.name ?? 'De huidige foto'}</p>

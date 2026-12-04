@@ -1,5 +1,5 @@
 .event-team-overview {
-	.event-team-overview-part {
+	> .column {
 		display: flex;
 		flex-direction: column;
 		gap: $grid-gap;
@@ -39,7 +39,7 @@
 	}
 }
 
-.sign-up-sheet {
+.modal {
 	.sign-up-sheet-when {
 		display: flex;
 		align-items: center;

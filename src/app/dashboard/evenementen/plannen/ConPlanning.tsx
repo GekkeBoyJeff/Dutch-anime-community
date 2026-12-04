@@ -506,7 +506,6 @@ const ConPlanning = ({
 									aria-label={`${formatDayLabel(day.day)} open om`}
 									value={day.opensAt}
 									onChange={(change) => updateDay(index, { opensAt: change.target.value })}
-									className="con-form-day-time"
 								/>
 								<span className="body is-small">tot</span>
 								<TextInput
@@ -515,7 +514,6 @@ const ConPlanning = ({
 									aria-label={`${formatDayLabel(day.day)} open tot`}
 									value={day.closesAt}
 									onChange={(change) => updateDay(index, { closesAt: change.target.value })}
-									className="con-form-day-time"
 								/>
 								<Tag
 									value={`${countBlocksInDay(day, value.blockMinutes)} blokken`}
@@ -530,10 +528,7 @@ const ConPlanning = ({
 									onClick={() => handleRemoveDay(index)}
 								/>
 							</div>
-							<Interactive
-								className="con-form-row"
-								onClick={() => setEditingIndex(index)}
-							>
+							<Interactive onClick={() => setEditingIndex(index)}>
 								<span className="body is-small con-form-row-name">{formatDayLabel(day.day)}</span>
 								<span className="body is-small con-form-row-value">{`${day.opensAt} – ${day.closesAt}`}</span>
 								<Icon name="chevron-right" />
@@ -610,30 +605,21 @@ const ConPlanning = ({
 				<h2 className="title is-h4">Rooster</h2>
 				<ul className="con-form-list is-phone">
 					<li>
-						<Interactive
-							className="con-form-row"
-							onClick={() => setIsRosterOpen(true)}
-						>
+						<Interactive onClick={() => setIsRosterOpen(true)}>
 							<span className="body is-small con-form-row-name">Blokken van</span>
 							<span className="body is-small con-form-row-value">{`${HOURS_FORMAT.format(value.blockMinutes / 60)} uur`}</span>
 							<Icon name="chevron-right" />
 						</Interactive>
 					</li>
 					<li>
-						<Interactive
-							className="con-form-row"
-							onClick={() => setIsRosterOpen(true)}
-						>
+						<Interactive onClick={() => setIsRosterOpen(true)}>
 							<span className="body is-small con-form-row-name">Inschrijven tot</span>
 							<span className="body is-small con-form-row-value">{formatSignupCloses(value.signupClosesAt)}</span>
 							<Icon name="chevron-right" />
 						</Interactive>
 					</li>
 					<li>
-						<Interactive
-							className="con-form-row"
-							onClick={() => setIsRosterOpen(true)}
-						>
+						<Interactive onClick={() => setIsRosterOpen(true)}>
 							<span className="body is-small con-form-row-name">Per blok</span>
 							<span className="body is-small con-form-row-value">{`${value.minPerBlock ?? 1} tot ${value.maxPerBlock ?? value.minPerBlock ?? 1} mensen`}</span>
 							<Icon name="chevron-right" />

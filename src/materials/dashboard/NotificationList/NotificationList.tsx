@@ -6,7 +6,6 @@
 
 import { useState } from 'react';
 
-import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -39,8 +38,6 @@ export type NotificationListProps = {
 	items: NotificationListItem[];
 	// Called with the id of the notification that was pressed, to mark it as read (and close a panel around the list).
 	onItemOpen?: (id: number) => void;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // The two filters: what you have not read yet ("Voor jou"), and everything.
@@ -64,14 +61,13 @@ const GROUPS = [
 const NotificationList = ({
 	items,
 	onItemOpen,
-	className,
 }: NotificationListProps) => {
 	const newCount = items.filter((item) => item.isNew).length;
 	const [filter, setFilter] = useState<NotificationFilter>(newCount > 0 ? 'new' : 'all');
 	const visibleItems = filter === 'new' ? items.filter((item) => item.isNew) : items;
 
 	return (
-		<div className={classNames('notification-list', className)}>
+		<div className="notification-list">
 			<SegmentedControl
 				items={[
 					{

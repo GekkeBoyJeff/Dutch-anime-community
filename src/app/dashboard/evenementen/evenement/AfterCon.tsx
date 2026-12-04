@@ -483,7 +483,6 @@ const AfterCon = ({
 							<Interactive
 								url={row.url}
 								onClick={row.onClick}
-								className="con-todo-row"
 							>
 								<span className="con-todo-icon is-neutral">
 									<Icon name={row.icon} />

@@ -126,13 +126,11 @@ const EventPreview = ({
 						src={photoUrl}
 						alt=""
 						ratio="16by10"
-						className="event-preview-photo"
 					/>
 				) : (
 					<PhotoPlaceholder
 						name={placeholderName}
 						ratio="16by10"
-						className="event-preview-photo"
 					/>
 				)}
 
