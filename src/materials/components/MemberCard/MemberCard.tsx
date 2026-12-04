@@ -52,7 +52,7 @@ export const hasOwnName = (card: MemberCardProps): boolean => {
 };
 
 // The two sides of the card: the front with the member, the back with the QR code.
-type MemberCardSide = 'front' | 'back';
+export type MemberCardSide = 'front' | 'back';
 
 export type MemberCardProps = {
 	// The rank, which decides how the card looks.
@@ -91,6 +91,9 @@ export type MemberCardProps = {
 	// Called by a tap or click on an interactive card in place of turning it, such as opening the card in the large
 	// view on a phone. Dragging, the arrow keys and the switch below still turn it. Leave it out and a tap turns the card.
 	onTap?: () => void;
+	// Called with the side that shows each time an interactive card turns, for a consumer that changes around the card
+	// while its back shows. Defaults to none.
+	onSideChange?: (side: MemberCardSide) => void;
 	// Lets an interactive card turn round: by dragging, a tap, the arrow keys and the switch. Off, it only tilts towards
 	// the pointer with the light over it, for a card that is not the visitor's own: its back is the member's scan code.
 	// Defaults to true.
@@ -455,6 +458,7 @@ const MemberCard = ({
 	size = 'l',
 	isInteractive = false,
 	onTap,
+	onSideChange,
 	canTurn = true,
 	turnIn,
 	hasSideSwitch = false,
@@ -708,6 +712,12 @@ const MemberCard = ({
 		wakeRef.current?.();
 	};
 
+	// Shows that side and tells the consumer.
+	const showSide = (side: MemberCardSide) => {
+		setVisibleSide(side);
+		onSideChange?.(side);
+	};
+
 	// The pointer is let go (pointerup), or the browser took it over, e.g. to scroll the page (pointercancel). The
 	// pointer capture ends by itself.
 	const handlePointerEnd = (event: PointerEvent<HTMLDivElement>) => {
@@ -741,7 +751,7 @@ const MemberCard = ({
 		const thrown = Math.round((held + motion.turnSpeed * THROW_TIME) / 180) * 180;
 		motion.restTurn = Math.min(Math.max(thrown, nearest - 180), nearest + 180);
 		motion.dragTurn = null;
-		setVisibleSide(getSideAtTurn(motion.restTurn));
+		showSide(getSideAtTurn(motion.restTurn));
 		wakeRef.current?.();
 	};
 
@@ -752,12 +762,7 @@ const MemberCard = ({
 	};
 
 	const handleTurn = () => {
-		setVisibleSide(visibleSide === 'front' ? 'back' : 'front');
-	};
-
-	// One of the two buttons of the switch: shows that side.
-	const handleShowSide = (option: MemberCardSide) => {
-		setVisibleSide(option);
+		showSide(visibleSide === 'front' ? 'back' : 'front');
 	};
 
 	// A click on the card turns it, unless the click ends a drag: the drag has turned it already.
@@ -792,7 +797,7 @@ const MemberCard = ({
 		event.preventDefault();
 		const motion = motionRef.current;
 		motion.restTurn += event.key === 'ArrowRight' ? 180 : -180;
-		setVisibleSide(getSideAtTurn(motion.restTurn));
+		showSide(getSideAtTurn(motion.restTurn));
 		wakeRef.current?.();
 	};
 
@@ -909,7 +914,7 @@ const MemberCard = ({
 							key={option}
 							value={SIDE_LABELS[option]}
 							ariaPressed={visibleSide === option}
-							onClick={() => handleShowSide(option)}
+							onClick={() => showSide(option)}
 						/>
 					))}
 				</div>

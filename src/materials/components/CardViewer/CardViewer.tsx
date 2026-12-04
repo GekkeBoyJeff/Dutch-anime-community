@@ -21,7 +21,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import { STAGE_COLORSETS } from '@/materials/components/CardStage/CardStage';
 import MemberCard, { hasOwnName } from '@/materials/components/MemberCard/MemberCard';
-import type { MemberCardProps, MemberCardSize } from '@/materials/components/MemberCard/MemberCard';
+import type { MemberCardProps, MemberCardSide, MemberCardSize } from '@/materials/components/MemberCard/MemberCard';
 
 // One card the viewer shows, with what stands beside it. Only the card is needed.
 export type CardViewerItem = {
@@ -146,6 +146,8 @@ const CardViewer = ({
 	// also when the view goes back to the card that was just going away.
 	const [arrivals, setArrivals] = useState(0);
 	const [isCopied, setIsCopied] = useState(false);
+	// Whether the card in view shows its back. A new card and a view that opens again start on the front.
+	const [isBackShown, setIsBackShown] = useState(false);
 
 	const item = items[value];
 
@@ -165,6 +167,8 @@ const CardViewer = ({
 	const firstName = visibleCard.name.split(' ')[0];
 	// Without a role or points, nothing stands beside the card: its name goes in the corner.
 	const hasText = Boolean(role) || responsibilities.length > 0;
+	// The back of a card with its code is the QR code that the stand scans: on a phone the view turns white around it.
+	const isShowingCode = isBackShown && Boolean(item.card.cardToken);
 
 	// Goes to the card at that place: the card turns over the way the cards were gone through.
 	const handleGoTo = (index: number, newStep: CardViewerStep) => {
@@ -174,6 +178,7 @@ const CardViewer = ({
 
 		setStep(newStep);
 		setArrivals(arrivals + 1);
+		setIsBackShown(false);
 
 		// A second step while a card is still going away lets it finish, so nothing starts over halfway; the card of the
 		// last step comes in after.
@@ -247,7 +252,12 @@ const CardViewer = ({
 	const handleOpenChange = (isOpen: boolean) => {
 		setLeaving(undefined);
 		setIsCopied(false);
+		setIsBackShown(false);
 		onOpenChange(isOpen);
+	};
+
+	const handleSideChange = (side: MemberCardSide) => {
+		setIsBackShown(side === 'back');
 	};
 
 	// Base UI's Dialog keeps focus inside, locks the page scroll and closes on Escape.
@@ -258,7 +268,7 @@ const CardViewer = ({
 		>
 			<Dialog.Portal>
 				<Dialog.Popup
-					className={classNames('card-viewer', `is-${item.card.rank}`, `is-${step}`)}
+					className={classNames('card-viewer', `is-${item.card.rank}`, `is-${step}`, isShowingCode && 'is-showing-code')}
 					data-colorset={STAGE_COLORSETS[item.card.rank]}
 					onKeyDown={handleKeyDown}
 				>
@@ -347,6 +357,7 @@ const CardViewer = ({
 										dragHint={canTurn ? 'Tik op de kaart om hem om te draaien' : undefined}
 										backHint={item.card.cardToken ? 'Scherm op vol licht, zodat de scanner hem leest' : undefined}
 										turnIn={TURN_IN[step]}
+										onSideChange={handleSideChange}
 									/>
 								</div>
 							)}

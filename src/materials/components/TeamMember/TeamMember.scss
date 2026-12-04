@@ -17,10 +17,6 @@
 	.button {
 		background-color: $selected;
 		color: $on-selected;
-
-		.icon {
-			translate: 0.25rem 0;
-		}
 	}
 }
 
@@ -234,10 +230,6 @@
 
 		&:focus-visible {
 			outline: none;
-		}
-
-		.icon {
-			transition: translate $speed-fast $ease;
 		}
 	}
 }

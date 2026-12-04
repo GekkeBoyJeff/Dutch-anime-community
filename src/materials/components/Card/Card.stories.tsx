@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import Button from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Media from '@/materials/basics/Media/Media';
 import { demoImage } from '@/materials/basics/Media/Media.stories';
@@ -16,7 +15,7 @@ const meta: Meta<typeof Card> = {
 		docs: {
 			description: {
 				component:
-					'The shared card shell: image, heading, body, meta line and footer on one surface. With `url` the whole card becomes one link. Surfaces: standard, `flat`, `panel`, `polaroid` and `bare`.',
+					'The shared card shell: image, heading, body and meta line on one surface. With `url` the whole card becomes one link. Surfaces: standard, `flat`, `panel`, `polaroid` and `bare`.',
 			},
 		},
 	},
@@ -35,7 +34,7 @@ const meta: Meta<typeof Card> = {
 			{...args}
 			header={<Title element="h3" size={4} value="A reusable surface" />}
 		>
-			<Content size="small" value="The base all card grids build on: image, header, body, meta and footer slots." />
+			<Content size="small" value="The base all card grids build on: image, header, body and meta slots." />
 		</Card>
 	),
 };
@@ -56,22 +55,11 @@ export const WithMedia: Story = {
 			image={<Media {...demoImage} alt="" ratio="16by10" />}
 			header={<Title element="h3" size={4} value="A reusable surface" />}
 		>
-			<Content size="small" value="The base all card grids build on: image, header, body, meta and footer slots." />
+			<Content size="small" value="The base all card grids build on: image, header, body and meta slots." />
 		</Card>
 	),
 };
 
-export const WithFooter: Story = {
-	render: (args) => (
-		<Card
-			{...args}
-			header={<Title element="h3" size={4} value="A reusable surface" />}
-			footer={<Button variant="secondary" url="https://example.com/" value="Lees meer" />}
-		>
-			<Content size="small" value="The base all card grids build on: image, header, body, meta and footer slots." />
-		</Card>
-	),
-};
 
 export const Polaroid: Story = {
 	args: {
@@ -101,7 +89,7 @@ export const Clickable: Story = {
 			{...args}
 			header={<Title element="h3" size={4} value="Clickable card" />}
 		>
-			<Content size="small" value="The base all card grids build on: image, header, body, meta and footer slots." />
+			<Content size="small" value="The base all card grids build on: image, header, body and meta slots." />
 		</Card>
 	),
 };
@@ -117,7 +105,7 @@ export const WithBadges: Story = {
 				</>
 			)}
 		>
-			<Content size="small" value="The base all card grids build on: image, header, body, meta and footer slots." />
+			<Content size="small" value="The base all card grids build on: image, header, body and meta slots." />
 		</Card>
 	),
 };

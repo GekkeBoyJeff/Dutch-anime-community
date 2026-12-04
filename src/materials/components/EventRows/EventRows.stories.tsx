@@ -11,7 +11,7 @@ const meta: Meta<typeof EventRows> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'A run of events on a gold dotted line, under the name of the month the first one falls in: per event the day large, a dot on the line, and a card with the kind and time, the name, the place, who goes and what it costs, and the photo as a tilted print. The next event is larger; a later month is written in gold above its first day.',
+				component: 'A run of events on a gold dotted line, under the name of the month the first one falls in: per event the day large, a dot on the line, and a card with the kind and time, the name, the place, what it costs, and the photo as a tilted print. The next event is larger; a later month is written in gold above its first day.',
 			},
 		},
 	},
@@ -34,17 +34,6 @@ export const Default: Story = {
 				time: '19:30',
 				title: 'Samen naar de bios',
 				place: 'Kinepolis Leiden',
-				going: 14,
-				faces: [
-					{
-						src: '/media/demo-avatar.jpg',
-					},
-					{
-					},
-					{
-						src: '/media/demo-avatar.jpg',
-					},
-				],
 				cost: 'Eigen kaartje',
 				isNext: true,
 				countdown: 'over 3 dagen',
@@ -64,7 +53,6 @@ export const Default: Story = {
 				time: '14:00',
 				title: 'Tekenmiddag',
 				place: 'Bibliotheek Neude, Utrecht',
-				going: 11,
 				cost: 'Gratis',
 				placesLeft: 4,
 				placeholder: 'clay',

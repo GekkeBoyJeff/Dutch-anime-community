@@ -1,15 +1,13 @@
 // EventRows is a run of events on a gold dotted line, under the name of the month the first one falls in: per event the
-// day large with the weekday under it, a dot on the line, and a card with the kind and time, the name, the place, who
-// goes and what it costs when they are given, and the photo as a tilted print. The next event is larger, with its
+// day large with the weekday under it, a dot on the line, and a card with the kind and time, the name, the place,
+// what it costs when that is given, and the photo as a tilted print. The next event is larger, with its
 // countdown; a later month is written in gold above the day of its first event.
 
 import { classNames } from '@/lib/classNames';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
-import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
@@ -36,10 +34,6 @@ export type EventRowsItem = {
 	title: string;
 	// Where it is: 'Kinepolis Leiden', or the channel on Discord: 'Discord, #cinema'.
 	place: string;
-	// How many have signed up, written as '14 gaan'. Leave it out to show no count.
-	going?: number;
-	// The first few faces of who goes: only members who show their card. Four fit on a desktop, three on a phone.
-	faces?: AvatarProps[];
 	// What it costs: 'Gratis', 'Eigen kaartje'. Leave it out to show no cost.
 	cost?: string;
 	// How many places are left, when the host set a limit. Written after the cost in gold: 'Gratis · nog 4 plekken', or
@@ -83,9 +77,6 @@ const KIND_LABELS: Record<EventRowsKind, string> = {
 	meetup: 'Meetup',
 	con: 'Con',
 };
-
-// The most faces beside the count; a phone and a tablet show one fewer (EventRows.scss).
-const MAX_FACES = 4;
 
 // The largest the photo of an event is drawn, measured on the site.
 const IMAGE_SIZE: MediaSize = {
@@ -162,20 +153,10 @@ const EventRowsRow = ({
 						<Icon name="map-pin" />
 						{event.place}
 					</p>
-					{(typeof event.going === 'number' || costParts.length > 0) && (
-						<div className="event-rows-facts">
-							{typeof event.going === 'number' && (
-								<AvatarStack
-									items={event.faces?.slice(0, MAX_FACES)}
-									value={`${event.going} gaan`}
-								/>
-							)}
-							{costParts.length > 0 && (
-								<p className={classNames('body is-small event-rows-cost', typeof event.placesLeft === 'number' && 'is-few')}>
-									{costParts.join(' · ')}
-								</p>
-							)}
-						</div>
+					{costParts.length > 0 && (
+						<p className={classNames('body is-small event-rows-cost', typeof event.placesLeft === 'number' && 'is-few')}>
+							{costParts.join(' · ')}
+						</p>
 					)}
 				</div>
 
