@@ -113,115 +113,112 @@ const WarnDialog = ({
 			isConfirmDisabled={!isComplete || isSaving}
 			onConfirm={handleConfirm}
 			className="leden-dialog"
-			content={(
-				<>
-					{fixedTicket && (
-						<div className="leden-dialog-ticket">
-							<span
-								className="leden-ticket-icon"
-								aria-hidden="true"
-							>
-								<Icon name="file" />
-							</span>
-							<span className="leden-person-text">
-								<span className="leden-person-name">{`Bij ${fixedTicket.number}`}</span>
-								<span className="leden-person-sub">{`${fixedTicket.subject} · ${formatWhen(fixedTicket.closedAt, false).toLowerCase()}`}</span>
-							</span>
-						</div>
-					)}
+		>
+			{fixedTicket && (
+				<div className="leden-dialog-ticket">
+					<span
+						className="leden-ticket-icon"
+						aria-hidden="true"
+					>
+						<Icon name="file" />
+					</span>
+					<span className="leden-person-text">
+						<span className="leden-person-name">{`Bij ${fixedTicket.number}`}</span>
+						<span className="leden-person-sub">{`${fixedTicket.subject} · ${formatWhen(fixedTicket.closedAt, false).toLowerCase()}`}</span>
+					</span>
+				</div>
+			)}
 
+			<RadioGroup
+				variant="card"
+				columns={2}
+				ariaLabel="Kleur van de warn"
+				value={colour}
+				onValueChange={(value) => setColour(value === 'red' ? 'red' : 'yellow')}
+				options={[
+					{
+						value: 'yellow',
+						label: 'Geel',
+						description: 'Telt 1 jaar',
+						icon: 'flag',
+					},
+					{
+						value: 'red',
+						label: 'Rood',
+						description: 'Telt 2 jaar',
+						icon: 'flag',
+					},
+				]}
+			/>
+
+			<Field label="Reden">
+				<TextInput
+					size="small"
+					maxLength={200}
+					placeholder="Bijvoorbeeld: Spoilers zonder spoilertag"
+					value={reason}
+					onChange={(change) => setReason(change.target.value)}
+				/>
+			</Field>
+
+			{!fixedTicket && (
+				<Field label="Waar gaat het over">
 					<RadioGroup
 						variant="card"
-						columns={2}
-						ariaLabel="Kleur van de warn"
-						value={colour}
-						onValueChange={(value) => setColour(value === 'red' ? 'red' : 'yellow')}
+						ariaLabel="Waar gaat het over"
+						value={topic}
+						onValueChange={setTopic}
 						options={[
+							...tickets.slice(0, TICKET_CHOICES).map((ticket) => ({
+								value: String(ticket.id),
+								label: ticket.number,
+								description: `${ticket.subject} · ${formatWhen(ticket.closedAt, false)} · ${member.name} zat erin`,
+							})),
 							{
-								value: 'yellow',
-								label: 'Geel',
-								description: 'Telt 1 jaar',
-								icon: 'flag',
-							},
-							{
-								value: 'red',
-								label: 'Rood',
-								description: 'Telt 2 jaar',
-								icon: 'flag',
+								value: 'link',
+								label: 'Een bericht in Discord',
+								description: 'Plak de link van het bericht',
 							},
 						]}
 					/>
-
-					<Field label="Reden">
-						<TextInput
-							size="small"
-							maxLength={200}
-							placeholder="Bijvoorbeeld: Spoilers zonder spoilertag"
-							value={reason}
-							onChange={(change) => setReason(change.target.value)}
-						/>
-					</Field>
-
-					{!fixedTicket && (
-						<Field label="Waar gaat het over">
-							<RadioGroup
-								variant="card"
-								ariaLabel="Waar gaat het over"
-								value={topic}
-								onValueChange={setTopic}
-								options={[
-									...tickets.slice(0, TICKET_CHOICES).map((ticket) => ({
-										value: String(ticket.id),
-										label: ticket.number,
-										description: `${ticket.subject} · ${formatWhen(ticket.closedAt, false)} · ${member.name} zat erin`,
-									})),
-									{
-										value: 'link',
-										label: 'Een bericht in Discord',
-										description: 'Plak de link van het bericht',
-									},
-								]}
-							/>
-						</Field>
-					)}
-
-					{isLinkChosen && (
-						<Field
-							label="Link van het bericht"
-							description="In Discord: rechtsklik op het bericht › Link kopiëren."
-						>
-							<TextInput
-								type="url"
-								size="small"
-								icon="discord"
-								placeholder="https://discord.com/channels/…"
-								value={link}
-								onChange={(change) => setLink(change.target.value)}
-							/>
-						</Field>
-					)}
-
-					{isBecomingRed && (
-						<Alert
-							variant="warning"
-							value={`${member.name} heeft al een gele warn. Samen worden ze één rode, die telt tot ${MONTH_FORMAT.format(twoYearsAhead)}.`}
-						/>
-					)}
-
-					{(colour === 'red' || isBecomingRed) && standing.red > 0 && (
-						<Alert
-							variant="warning"
-							value={`${member.name} heeft al een rode warn. Een tweede rode is een ban: daarna opent het venster om te bannen.`}
-						/>
-					)}
-
-					<Hint
-						icon="discord"
-						text="Amelia stuurt een DM met de reden."
-					/>
-				</>
+				</Field>
 			)}
-		/>
+
+			{isLinkChosen && (
+				<Field
+					label="Link van het bericht"
+					description="In Discord: rechtsklik op het bericht › Link kopiëren."
+				>
+					<TextInput
+						type="url"
+						size="small"
+						icon="discord"
+						placeholder="https://discord.com/channels/…"
+						value={link}
+						onChange={(change) => setLink(change.target.value)}
+					/>
+				</Field>
+			)}
+
+			{isBecomingRed && (
+				<Alert
+					variant="warning"
+					value={`${member.name} heeft al een gele warn. Samen worden ze één rode, die telt tot ${MONTH_FORMAT.format(twoYearsAhead)}.`}
+				/>
+			)}
+
+			{(colour === 'red' || isBecomingRed) && standing.red > 0 && (
+				<Alert
+					variant="warning"
+					value={`${member.name} heeft al een rode warn. Een tweede rode is een ban: daarna opent het venster om te bannen.`}
+				/>
+			)}
+
+			<Hint
+				icon="discord"
+				text="Amelia stuurt een DM met de reden."
+			/>
+		</Modal>
 	);
 };
 

@@ -138,60 +138,57 @@ const GiveRoleDialog = ({
 			confirmLabel="Rol geven"
 			isConfirmDisabled={!chosen || !role || isGiving}
 			onConfirm={handleGive}
-			content={(
-				<>
-					<Field label="Wie">
-						<TextInput
-							type="search"
-							size="small"
-							icon="search"
-							placeholder="Zoek op naam of Discord-naam"
-							value={query}
-							onChange={(change) => setQuery(change.target.value)}
-						/>
-					</Field>
-					{query.trim().length >= 2 && found.length > 0 && (
-						<RadioGroup
-							variant="card"
-							ariaLabel="Wie"
-							options={found.map((person) => ({
-								value: String(person.id),
-								label: person.name,
-								description: RANK_LABELS[person.rank],
-							}))}
-							value={chosenId ?? ''}
-							onValueChange={setChosenId}
-						/>
-					)}
-					<RadioGroup
-						variant="card"
-						columns={3}
-						ariaLabel="Welke rol"
-						options={INTERNAL_ROLES.map((entry) => {
-							// "Web-developer" adds and removes site pages, so only the Oyabun gives it; for anyone else it
-							// shows locked. The database refuses it from anyone else as well.
-							const isLocked = entry.key === 'web_developer' && !isOyabun;
-
-							return {
-								value: entry.key,
-								label: entry.label,
-								description: isLocked ? 'Alleen de oyabun' : entry.short,
-								icon: isLocked ? 'lock' : entry.icon,
-								disabled: isLocked,
-							};
-						})}
-						value={role ?? ''}
-						onValueChange={(value) => setRole(value as InternalRole)}
-					/>
-					{role === 'web_developer' && (
-						<Alert
-							variant="warning"
-							value="Een web-developer voegt pagina’s toe en haalt ze weg, en keurt wat de redactie verandert goed. Geef het alleen aan wie de site echt bouwt."
-						/>
-					)}
-				</>
+		>
+			<Field label="Wie">
+				<TextInput
+					type="search"
+					size="small"
+					icon="search"
+					placeholder="Zoek op naam of Discord-naam"
+					value={query}
+					onChange={(change) => setQuery(change.target.value)}
+				/>
+			</Field>
+			{query.trim().length >= 2 && found.length > 0 && (
+				<RadioGroup
+					variant="card"
+					ariaLabel="Wie"
+					options={found.map((person) => ({
+						value: String(person.id),
+						label: person.name,
+						description: RANK_LABELS[person.rank],
+					}))}
+					value={chosenId ?? ''}
+					onValueChange={setChosenId}
+				/>
 			)}
-		/>
+			<RadioGroup
+				variant="card"
+				columns={3}
+				ariaLabel="Welke rol"
+				options={INTERNAL_ROLES.map((entry) => {
+					// "Web-developer" adds and removes site pages, so only the Oyabun gives it; for anyone else it
+					// shows locked. The database refuses it from anyone else as well.
+					const isLocked = entry.key === 'web_developer' && !isOyabun;
+
+					return {
+						value: entry.key,
+						label: entry.label,
+						description: isLocked ? 'Alleen de oyabun' : entry.short,
+						icon: isLocked ? 'lock' : entry.icon,
+						disabled: isLocked,
+					};
+				})}
+				value={role ?? ''}
+				onValueChange={(value) => setRole(value as InternalRole)}
+			/>
+			{role === 'web_developer' && (
+				<Alert
+					variant="warning"
+					value="Een web-developer voegt pagina’s toe en haalt ze weg, en keurt wat de redactie verandert goed. Geef het alleen aan wie de site echt bouwt."
+				/>
+			)}
+		</Modal>
 	);
 };
 

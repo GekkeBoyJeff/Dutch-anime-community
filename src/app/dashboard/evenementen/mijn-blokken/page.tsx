@@ -457,31 +457,28 @@ const MyBlocksPage = () => {
 				confirmLabel="Versturen"
 				isConfirmDisabled={!askedStretch}
 				onConfirm={handleAsk}
-				content={(
-					<>
-						<RadioGroup
-							variant="card"
-							ariaLabel="Welke blokken"
-							value={askedStretch ?? ''}
-							onValueChange={setAskedStretch}
-							options={stretches.map((stretch) => ({
-								value: stretch.key,
-								label: stretch.label,
-								description: stretch.isAsked ? `${stretch.description} · al gevraagd` : stretch.description,
-								disabled: stretch.isAsked,
-							}))}
-						/>
-						<Field label="Waarom (niet verplicht)">
-							<TextInput
-								size="small"
-								maxLength={200}
-								value={reason}
-								onChange={(change) => setReason(change.target.value)}
-							/>
-						</Field>
-					</>
-				)}
-			/>
+			>
+				<RadioGroup
+					variant="card"
+					ariaLabel="Welke blokken"
+					value={askedStretch ?? ''}
+					onValueChange={setAskedStretch}
+					options={stretches.map((stretch) => ({
+						value: stretch.key,
+						label: stretch.label,
+						description: stretch.isAsked ? `${stretch.description} · al gevraagd` : stretch.description,
+						disabled: stretch.isAsked,
+					}))}
+				/>
+				<Field label="Waarom (niet verplicht)">
+					<TextInput
+						size="small"
+						maxLength={200}
+						value={reason}
+						onChange={(change) => setReason(change.target.value)}
+					/>
+				</Field>
+			</Modal>
 		</>
 	);
 };

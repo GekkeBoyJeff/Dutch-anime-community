@@ -436,39 +436,37 @@ const ClaimsPage = () => {
 				text={`${NAMES.format(tickedNames)} ${tickedNames.length === 1 ? 'krijgt' : 'krijgen'} een melding. ${ticked.length === 1 ? 'Het bedrag komt' : 'De bedragen komen'} bij de kosten van ${tickedEvents}.`}
 				confirmLabel="Op betaald zetten"
 				onConfirm={handlePay}
-				content={(
-					<ul className="money-pay-list">
-						{ticked.map((claim) => (
-							<li key={claim.id}>
-								<Avatar
-									src={people.get(claim.member_id)?.avatarUrl}
-									size={32}
-								/>
-								<span className="money-claim-name">
-									<span className="body">{getClaimantName(claim)}</span>
-									<span className="body is-caption">
-										{`${claim.description} · ${EUROS.format(claim.amount_cents / 100)}${claim.iban ? '' : ' · contant'}`}
-									</span>
+			>
+				<ul className="money-pay-list">
+					{ticked.map((claim) => (
+						<li key={claim.id}>
+							<Avatar
+								src={people.get(claim.member_id)?.avatarUrl}
+								size={32}
+							/>
+							<span className="money-claim-name">
+								<span className="body">{getClaimantName(claim)}</span>
+								<span className="body is-caption">
+									{`${claim.description} · ${EUROS.format(claim.amount_cents / 100)}${claim.iban ? '' : ' · contant'}`}
 								</span>
-							</li>
-						))}
-					</ul>
-				)}
-			/>
+							</span>
+						</li>
+					))}
+				</ul>
+			</Modal>
 
 			{receiptUrls && loaded && (
 				<PrintSheet
 					className="money-print"
 					onDone={handlePrinted}
-					content={(
-						<ClaimsPrint
-							items={ticked}
-							people={people}
-							receiptUrls={receiptUrls}
-							makerName={loaded.viewerName}
-						/>
-					)}
-				/>
+				>
+					<ClaimsPrint
+						items={ticked}
+						people={people}
+						receiptUrls={receiptUrls}
+						makerName={loaded.viewerName}
+					/>
+				</PrintSheet>
 			)}
 		</>
 	);

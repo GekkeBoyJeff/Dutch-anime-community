@@ -468,17 +468,16 @@ const RolesPage = () => {
 																}))}
 																value={ACCESS_LABELS[access]}
 																onValueChange={(label) => handleChoose(cell, label)}
-																trigger={(
-																	<button
-																		type="button"
-																		className={`beheer-choice is-${access}`}
-																		aria-label={`${column.label} · ${module.label}: ${ACCESS_LABELS[access]}`}
-																	>
-																		{access === 'none' ? '—' : ACCESS_LABELS[access]}
-																		<Icon name="chevron-down" />
-																	</button>
-																)}
-															/>
+															>
+																<button
+																	type="button"
+																	className={`beheer-choice is-${access}`}
+																	aria-label={`${column.label} · ${module.label}: ${ACCESS_LABELS[access]}`}
+																>
+																	{access === 'none' ? '—' : ACCESS_LABELS[access]}
+																	<Icon name="chevron-down" />
+																</button>
+															</Menu>
 														)}
 													</td>
 												);
@@ -516,30 +515,29 @@ const RolesPage = () => {
 				confirmLabel="Opslaan"
 				isConfirmDisabled={isSaving}
 				onConfirm={handleSave}
-				content={(
-					<ul className="beheer-changes">
-						{(pending ?? []).map((change) => (
-							<li key={change.cell.id}>
-								<div className="beheer-change">
-									<span className="beheer-tile">
-										<Icon name={MODULES.find((module) => module.key === change.cell.module)?.icon ?? 'sliders'} />
-									</span>
-									<div>
-										<p className="body">{`${findColumn(change.cell)?.label} · ${getModuleLabel(change.cell.module)}`}</p>
-										<p className="body is-small beheer-quiet">
-											{`${ACCESS_LABELS[change.cell.access]} wordt ${ACCESS_LABELS[change.to]}`}
-										</p>
-									</div>
+			>
+				<ul className="beheer-changes">
+					{(pending ?? []).map((change) => (
+						<li key={change.cell.id}>
+							<div className="beheer-change">
+								<span className="beheer-tile">
+									<Icon name={MODULES.find((module) => module.key === change.cell.module)?.icon ?? 'sliders'} />
+								</span>
+								<div>
+									<p className="body">{`${findColumn(change.cell)?.label} · ${getModuleLabel(change.cell.module)}`}</p>
+									<p className="body is-small beheer-quiet">
+										{`${ACCESS_LABELS[change.cell.access]} wordt ${ACCESS_LABELS[change.to]}`}
+									</p>
 								</div>
-								<AvatarStack
-									items={change.people}
-									value={formatPeopleCount(change.count)}
-								/>
-							</li>
-						))}
-					</ul>
-				)}
-			/>
+							</div>
+							<AvatarStack
+								items={change.people}
+								value={formatPeopleCount(change.count)}
+							/>
+						</li>
+					))}
+				</ul>
+			</Modal>
 		</>
 	);
 };

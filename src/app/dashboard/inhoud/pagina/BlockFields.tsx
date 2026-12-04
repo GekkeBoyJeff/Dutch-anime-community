@@ -1342,17 +1342,14 @@ const BlockFields = ({
 					<span className="body is-small">{formatBlockSummary(block)}</span>
 				</span>
 				{canEdit && menuItems.length > 0 && (
-					<Menu
-						items={menuItems}
-						trigger={(
-							<Button
-								variant="outline"
-								size="compact"
-								icon="dots"
-								ariaLabel={`Meer voor ${definition.label}`}
-							/>
-						)}
-					/>
+					<Menu items={menuItems}>
+						<Button
+							variant="outline"
+							size="compact"
+							icon="dots"
+							ariaLabel={`Meer voor ${definition.label}`}
+						/>
+					</Menu>
 				)}
 			</header>
 

@@ -34,25 +34,24 @@ const PublishDialog = ({
 			text="Er komt niets vanzelf in Discord. Wil je het daar delen, kopieer dan de link."
 			confirmLabel="Publiceren"
 			onConfirm={onConfirm}
-			content={(
-				<ul>
-					<li>
-						<ListItem
-							title="Op de site, in de agenda"
-							sub="Iedereen kan zich aanmelden"
-							icon="calendar"
-						/>
-					</li>
-					<li>
-						<ListItem
-							title="Een melding"
-							sub="Voor wie meldingen voor evenementen aan heeft"
-							icon="bell"
-						/>
-					</li>
-				</ul>
-			)}
-		/>
+		>
+			<ul>
+				<li>
+					<ListItem
+						title="Op de site, in de agenda"
+						sub="Iedereen kan zich aanmelden"
+						icon="calendar"
+					/>
+				</li>
+				<li>
+					<ListItem
+						title="Een melding"
+						sub="Voor wie meldingen voor evenementen aan heeft"
+						icon="bell"
+					/>
+				</li>
+			</ul>
+		</Modal>
 	);
 };
 

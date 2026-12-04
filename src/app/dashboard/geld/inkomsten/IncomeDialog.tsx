@@ -122,92 +122,89 @@ const IncomeDialog = ({
 			isConfirmDisabled={isSaving}
 			onConfirm={handleSave}
 			className="money-form"
-			content={(
-				<>
-					<Field label="Soort">
-						<div
-							className="money-form-pills"
-							role="group"
-							aria-label="Soort"
-						>
-							{MANUAL_KINDS.map((option) => (
-								<Pill
-									key={option}
-									value={INCOME_KINDS[option].label}
-									isActive={kind === option}
-									onClick={() => setKind(option)}
-								/>
-							))}
-						</div>
-					</Field>
-					<div className="money-form-pair">
-						<Field label="Van">
-							<TextInput
-								size="small"
-								maxLength={100}
-								placeholder="Name Surname"
-								value={source}
-								onChange={(change) => setSource(change.target.value)}
-							/>
-						</Field>
-						<Field label="Bedrag">
-							<NumberField
-								isMoney
-								min={0}
-								value={euros}
-								onValueChange={setEuros}
-							/>
-						</Field>
-					</div>
-					<Field label="Wat">
-						<TextInput
-							size="small"
-							maxLength={200}
-							placeholder="Advertentie in de DAC Krant"
-							value={description}
-							onChange={(change) => setDescription(change.target.value)}
+		>
+			<Field label="Soort">
+				<div
+					className="money-form-pills"
+					role="group"
+					aria-label="Soort"
+				>
+					{MANUAL_KINDS.map((option) => (
+						<Pill
+							key={option}
+							value={INCOME_KINDS[option].label}
+							isActive={kind === option}
+							onClick={() => setKind(option)}
 						/>
-					</Field>
-					<div className="money-form-pair">
-						<Field label="Datum">
-							<TextInput
-								type="date"
-								size="small"
-								icon="calendar"
-								value={date}
-								onChange={(change) => setDate(change.target.value)}
-							/>
-						</Field>
-						<Field label="Bij">
-							<Select
-								size="small"
-								options={[
-									{
-										value: GENERAL,
-										label: 'Algemeen',
-									},
-									...[...events.values()].map((event) => ({
-										value: String(event.id),
-										label: event.name,
-									})),
-								]}
-								value={eventId}
-								onValueChange={(value) => setEventId(value ?? GENERAL)}
-							/>
-						</Field>
-					</div>
-					{income && (
-						<Button
-							variant="danger"
-							size="small"
-							icon="trash"
-							value="Inkomsten weghalen"
-							onClick={handleRemove}
-						/>
-					)}
-				</>
+					))}
+				</div>
+			</Field>
+			<div className="money-form-pair">
+				<Field label="Van">
+					<TextInput
+						size="small"
+						maxLength={100}
+						placeholder="Name Surname"
+						value={source}
+						onChange={(change) => setSource(change.target.value)}
+					/>
+				</Field>
+				<Field label="Bedrag">
+					<NumberField
+						isMoney
+						min={0}
+						value={euros}
+						onValueChange={setEuros}
+					/>
+				</Field>
+			</div>
+			<Field label="Wat">
+				<TextInput
+					size="small"
+					maxLength={200}
+					placeholder="Advertentie in de DAC Krant"
+					value={description}
+					onChange={(change) => setDescription(change.target.value)}
+				/>
+			</Field>
+			<div className="money-form-pair">
+				<Field label="Datum">
+					<TextInput
+						type="date"
+						size="small"
+						icon="calendar"
+						value={date}
+						onChange={(change) => setDate(change.target.value)}
+					/>
+				</Field>
+				<Field label="Bij">
+					<Select
+						size="small"
+						options={[
+							{
+								value: GENERAL,
+								label: 'Algemeen',
+							},
+							...[...events.values()].map((event) => ({
+								value: String(event.id),
+								label: event.name,
+							})),
+						]}
+						value={eventId}
+						onValueChange={(value) => setEventId(value ?? GENERAL)}
+					/>
+				</Field>
+			</div>
+			{income && (
+				<Button
+					variant="danger"
+					size="small"
+					icon="trash"
+					value="Inkomsten weghalen"
+					onClick={handleRemove}
+				/>
 			)}
-		/>
+		</Modal>
 	);
 };
 

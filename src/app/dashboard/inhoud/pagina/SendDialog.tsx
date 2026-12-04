@@ -22,7 +22,7 @@ type SendDialogProps = {
 	problems: PageProblem[];
 	// What the version changes, compared with the page on the site.
 	changes: PageChange[];
-	// The first name of the web developer ("Thijs").
+	// The first name of the web developer, who approves the page.
 	developerName: string;
 	// Whether the viewer is the web developer, who publishes their own change instead of sending it.
 	isPublish: boolean;
@@ -75,33 +75,32 @@ const SendDialog = ({
 				cancelLabel=""
 				onConfirm={() => onOpenChange(false)}
 				className="send-dialog"
-				content={(
-					<ul className="send-dialog-rows">
-						{problems.map((problem) => (
-							<li
-								key={problem.key}
-								className={classNames('send-dialog-row', problem.isBlocking && 'is-blocking')}
+			>
+				<ul className="send-dialog-rows">
+					{problems.map((problem) => (
+						<li
+							key={problem.key}
+							className={classNames('send-dialog-row', problem.isBlocking && 'is-blocking')}
+						>
+							<span className="send-dialog-icon">
+								<Icon name={problem.isBlocking ? 'warning' : 'eye-off'} />
+							</span>
+							<span className="send-dialog-text">
+								<span className="body">{problem.title}</span>
+								<span className="body is-small">{problem.detail}</span>
+							</span>
+							<button
+								type="button"
+								className="send-dialog-go"
+								onClick={() => onGoTo(problem)}
 							>
-								<span className="send-dialog-icon">
-									<Icon name={problem.isBlocking ? 'warning' : 'eye-off'} />
-								</span>
-								<span className="send-dialog-text">
-									<span className="body">{problem.title}</span>
-									<span className="body is-small">{problem.detail}</span>
-								</span>
-								<button
-									type="button"
-									className="send-dialog-go"
-									onClick={() => onGoTo(problem)}
-								>
-									Ga erheen
-									<Icon name="arrow-right" />
-								</button>
-							</li>
-						))}
-					</ul>
-				)}
-			/>
+								Ga erheen
+								<Icon name="arrow-right" />
+							</button>
+						</li>
+					))}
+				</ul>
+			</Modal>
 		);
 	}
 
@@ -115,8 +114,9 @@ const SendDialog = ({
 				confirmLabel="Publiceren"
 				onConfirm={onSend}
 				className="send-dialog"
-				content={<PageDiff items={changes} />}
-			/>
+			>
+				<PageDiff items={changes} />
+			</Modal>
 		);
 	}
 
@@ -130,22 +130,19 @@ const SendDialog = ({
 			confirmIcon="send"
 			onConfirm={onSend}
 			className="send-dialog"
-			content={(
-				<>
-					<h3 className="editor-panel-group-title">Wat er verandert</h3>
-					<PageDiff items={changes} />
-					<Field label={`Bericht voor ${developerName} · niet verplicht`}>
-						<TextArea
-							size="small"
-							rows={3}
-							maxLength={1000}
-							value={message}
-							onChange={(event) => onMessageChange(event.target.value)}
-						/>
-					</Field>
-				</>
-			)}
-		/>
+		>
+			<h3 className="editor-panel-group-title">Wat er verandert</h3>
+			<PageDiff items={changes} />
+			<Field label={`Bericht voor ${developerName} · niet verplicht`}>
+				<TextArea
+					size="small"
+					rows={3}
+					maxLength={1000}
+					value={message}
+					onChange={(event) => onMessageChange(event.target.value)}
+				/>
+			</Field>
+		</Modal>
 	);
 };
 

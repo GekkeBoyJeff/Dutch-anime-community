@@ -220,30 +220,29 @@ const PostsPage = () => {
 				text="Je schrijft de post zoals hij op de site komt: de foto, de titel, de korte beschrijving en de tekst, in die volgorde. Of hij van DAC is of met een partner, en of die ervoor betaalt, kies je naast de post."
 				confirmLabel="Verder"
 				onConfirm={handleCreate}
-				content={(
-					<RadioGroup
-						variant="card"
-						columns={2}
-						ariaLabel="Soort post"
-						value={newKind}
-						onValueChange={(value) => setNewKind(value as PostKind)}
-						options={[
-							{
-								value: 'news',
-								label: 'Nieuws',
-								description: 'Van DAC, of samen met een partner',
-								icon: 'file',
-							},
-							{
-								value: 'thank_you',
-								label: 'Bedankpost',
-								description: 'Na een evenement, met de cijfers en de staff',
-								icon: 'heart-filled',
-							},
-						]}
-					/>
-				)}
-			/>
+			>
+				<RadioGroup
+					variant="card"
+					columns={2}
+					ariaLabel="Soort post"
+					value={newKind}
+					onValueChange={(value) => setNewKind(value as PostKind)}
+					options={[
+						{
+							value: 'news',
+							label: 'Nieuws',
+							description: 'Van DAC, of samen met een partner',
+							icon: 'file',
+						},
+						{
+							value: 'thank_you',
+							label: 'Bedankpost',
+							description: 'Na een evenement, met de cijfers en de staff',
+							icon: 'heart-filled',
+						},
+					]}
+				/>
+			</Modal>
 		</>
 	);
 };

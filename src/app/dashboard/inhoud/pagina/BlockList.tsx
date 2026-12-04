@@ -304,17 +304,14 @@ const BlockList = ({
 									className="block-list-menu"
 									data-no-drag
 								>
-									<Menu
-										items={getMenuItems(index)}
-										trigger={(
-											<Button
-												variant="outline"
-												size="compact"
-												icon="dots"
-												ariaLabel={`Meer voor ${definition.label}`}
-											/>
-										)}
-									/>
+									<Menu items={getMenuItems(index)}>
+										<Button
+											variant="outline"
+											size="compact"
+											icon="dots"
+											ariaLabel={`Meer voor ${definition.label}`}
+										/>
+									</Menu>
 								</span>
 							)}
 						</li>,

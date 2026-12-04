@@ -93,100 +93,99 @@ const AddBlockDialog = ({
 			isConfirmDisabled={!picked}
 			onConfirm={handleAdd}
 			className="add-block"
-			content={(
-				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
-						className="add-block-body"
-					>
-						<TextInput
-							type="search"
-							size="small"
-							icon="search"
-							placeholder="Zoek een blok"
-							aria-label="Zoek een blok"
-							value={search}
-							onChange={(change) => setSearch(change.target.value)}
-						/>
-						{GROUP_NAMES.map((category) => {
-							const inCategory = matching.filter(([, definition]) => (definition.group ?? 'Overig') === category);
+		>
+			<Columns>
+				<Column
+					span={{
+						default: 12,
+						desktop: 7,
+					}}
+					className="add-block-body"
+				>
+					<TextInput
+						type="search"
+						size="small"
+						icon="search"
+						placeholder="Zoek een blok"
+						aria-label="Zoek een blok"
+						value={search}
+						onChange={(change) => setSearch(change.target.value)}
+					/>
+					{GROUP_NAMES.map((category) => {
+						const inCategory = matching.filter(([, definition]) => (definition.group ?? 'Overig') === category);
 
-							if (inCategory.length === 0) {
-								return null;
-							}
+						if (inCategory.length === 0) {
+							return null;
+						}
 
-							return (
-								<section
-									key={category}
-									className="add-block-group"
+						return (
+							<section
+								key={category}
+								className="add-block-group"
+							>
+								<h3 className="add-block-group-title">{category}</h3>
+								<div
+									className="add-block-options"
+									role="radiogroup"
+									aria-label={category}
 								>
-									<h3 className="add-block-group-title">{category}</h3>
-									<div
-										className="add-block-options"
-										role="radiogroup"
-										aria-label={category}
-									>
-										{inCategory.map(([name, definition]) => (
-											<button
-												key={name}
-												type="button"
-												role="radio"
-												aria-checked={picked === name}
-												className={classNames('add-block-option', picked === name && 'is-picked')}
-												onClick={() => setPicked(name)}
-												onDoubleClick={() => {
-													onAdd(name);
-													handleOpenChange(false);
-												}}
-											>
-												<BlockIcon definition={definition} />
-												{definition.label}
-											</button>
-										))}
-									</div>
-								</section>
-							);
-						})}
-						{matching.length === 0 && <p className="body is-small add-block-none">Geen blok met dat woord.</p>}
-					</Column>
-					<Column
-						span={{
-							default: 12,
-							desktop: 5,
-						}}
-						className={classNames('add-block-aside', picked && 'is-picked')}
-					>
-						<div className="add-block-preview">
-							{picked && (
-								<SitePreview
-									src="/voorbeeld/?blok"
-									blocks={previewBlocks}
-									title={`Voorbeeld van ${pickedDefinition?.label ?? 'het blok'}`}
-									isInert
-								/>
-							)}
-							{!picked && (
-								<EmptyState
-									icon="layers"
-									title="Nog geen blok gekozen"
-									text="Kies er links een, dan zie je hier hoe het op de site staat."
-								/>
-							)}
-						</div>
-						{pickedDefinition && (
-							<p className="body is-small add-block-note">
-								{pickedDefinition.dataFrom
-									? `${pickedDefinition.label} met voorbeeldtekst; de rest komt uit ${pickedDefinition.dataFrom}.`
-									: `${pickedDefinition.label} met voorbeeldtekst. Na het toevoegen pas je alles aan.`}
-							</p>
+									{inCategory.map(([name, definition]) => (
+										<button
+											key={name}
+											type="button"
+											role="radio"
+											aria-checked={picked === name}
+											className={classNames('add-block-option', picked === name && 'is-picked')}
+											onClick={() => setPicked(name)}
+											onDoubleClick={() => {
+												onAdd(name);
+												handleOpenChange(false);
+											}}
+										>
+											<BlockIcon definition={definition} />
+											{definition.label}
+										</button>
+									))}
+								</div>
+							</section>
+						);
+					})}
+					{matching.length === 0 && <p className="body is-small add-block-none">Geen blok met dat woord.</p>}
+				</Column>
+				<Column
+					span={{
+						default: 12,
+						desktop: 5,
+					}}
+					className={classNames('add-block-aside', picked && 'is-picked')}
+				>
+					<div className="add-block-preview">
+						{picked && (
+							<SitePreview
+								src="/voorbeeld/?blok"
+								blocks={previewBlocks}
+								title={`Voorbeeld van ${pickedDefinition?.label ?? 'het blok'}`}
+								isInert
+							/>
 						)}
-					</Column>
-				</Columns>
-			)}
-		/>
+						{!picked && (
+							<EmptyState
+								icon="layers"
+								title="Nog geen blok gekozen"
+								text="Kies er links een, dan zie je hier hoe het op de site staat."
+							/>
+						)}
+					</div>
+					{pickedDefinition && (
+						<p className="body is-small add-block-note">
+							{pickedDefinition.dataFrom
+								? `${pickedDefinition.label} met voorbeeldtekst; de rest komt uit ${pickedDefinition.dataFrom}.`
+								: `${pickedDefinition.label} met voorbeeldtekst. Na het toevoegen pas je alles aan.`}
+						</p>
+					)}
+				</Column>
+			</Columns>
+		</Modal>
 	);
 };
 

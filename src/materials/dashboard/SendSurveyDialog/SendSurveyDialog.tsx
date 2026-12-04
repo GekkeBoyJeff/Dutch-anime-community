@@ -112,48 +112,45 @@ const SendSurveyDialog = ({
 			onConfirm={handleConfirm}
 			size="wide"
 			className="send-survey-dialog"
-			content={(
-				<>
-					<p className="send-survey-dialog-summary">
-						<span className="send-survey-dialog-icon">
-							<Icon name="list" />
-						</span>
-						<span className="send-survey-dialog-text">
-							<span className="body">{title}</span>
-							<span className="body is-small">{questionsNote ? `${questions} · ${questionsNote}` : questions}</span>
-						</span>
-					</p>
+		>
+			<p className="send-survey-dialog-summary">
+				<span className="send-survey-dialog-icon">
+					<Icon name="list" />
+				</span>
+				<span className="send-survey-dialog-text">
+					<span className="body">{title}</span>
+					<span className="body is-small">{questionsNote ? `${questions} · ${questionsNote}` : questions}</span>
+				</span>
+			</p>
 
-					<div className="send-survey-dialog-part">
-						<p className="send-survey-dialog-label">Een push naar</p>
-						<RadioGroup
-							ariaLabel="Een push naar"
-							variant="card"
-							columns={3}
-							value={audience ?? ''}
-							onValueChange={(value) => setAudience(value as SurveyAudience)}
-							options={items}
-						/>
-						<p className="body is-small">
-							Alleen wie het dashboard als app op de telefoon heeft, krijgt de push. Hoeveel dat er zijn, weten we niet.
-						</p>
-					</div>
+			<div className="send-survey-dialog-part">
+				<p className="send-survey-dialog-label">Een push naar</p>
+				<RadioGroup
+					ariaLabel="Een push naar"
+					variant="card"
+					columns={3}
+					value={audience ?? ''}
+					onValueChange={(value) => setAudience(value as SurveyAudience)}
+					options={items}
+				/>
+				<p className="body is-small">
+					Alleen wie het dashboard als app op de telefoon heeft, krijgt de push. Hoeveel dat er zijn, weten we niet.
+				</p>
+			</div>
 
-					<div className="send-survey-dialog-part">
-						<p className="send-survey-dialog-label">De link</p>
-						<CopyLink url={url} />
-						<p className="body is-small">
-							{`${describeWays(fillModes)} Deel hem zelf, bijvoorbeeld in #aankondigingen of op de site.`}
-						</p>
-					</div>
+			<div className="send-survey-dialog-part">
+				<p className="send-survey-dialog-label">De link</p>
+				<CopyLink url={url} />
+				<p className="body is-small">
+					{`${describeWays(fillModes)} Deel hem zelf, bijvoorbeeld in #aankondigingen of op de site.`}
+				</p>
+			</div>
 
-					<p className="send-survey-dialog-closing body is-small">
-						<Icon name="clock" />
-						{`Sluit ${closingDay} om 23:59.`}
-					</p>
-				</>
-			)}
-		/>
+			<p className="send-survey-dialog-closing body is-small">
+				<Icon name="clock" />
+				{`Sluit ${closingDay} om 23:59.`}
+			</p>
+		</Modal>
 	);
 };
 
