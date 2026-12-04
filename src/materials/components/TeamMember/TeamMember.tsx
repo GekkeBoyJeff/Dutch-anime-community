@@ -81,8 +81,6 @@ const TeamMember = ({
 					</ul>
 				</div>
 			)}
-			{/* The button covers the whole card (its ::after), so a click anywhere opens the member card; the name in
-			    the label tells a screen reader whose card it opens. */}
 			<Button
 				value="Bekijk ledenkaart"
 				variant="secondary"

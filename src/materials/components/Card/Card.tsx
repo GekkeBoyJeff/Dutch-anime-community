@@ -84,7 +84,6 @@ const Card = ({
 
 			{footer && <div className="card-footer">{footer}</div>}
 
-			{/* A link stretched over the whole card, so the card is one click target. */}
 			{url && (
 				<Interactive
 					url={url}

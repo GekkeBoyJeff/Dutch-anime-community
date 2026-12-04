@@ -57,7 +57,6 @@ const AccountDeletedPage = () => {
 						url: '/',
 					}}
 				/>
-				{/* On a phone the same button sits in a bar at the bottom of the screen instead of under the text. */}
 				<div className="account-deleted-bottom">
 					<Button
 						variant="outline"

@@ -264,7 +264,6 @@ const DossierPage = () => {
 									red={standingBan ? Math.max(standing.red, 2) : standing.red}
 								/>
 							</Card>
-							{/* On a phone the dossier goes from the status straight to the history; the handle is in the header. */}
 							<Card
 								header={<h2 className="title is-h4">Gegevens</h2>}
 								className="leden-details"

@@ -125,7 +125,6 @@ const PageHeader = ({
 					level={level}
 				/>
 
-				{/* As wide as the grid: 4:3 on a phone, a low strip from the tablet up (PageHeader.scss). */}
 				{media?.src && (
 					<Media
 						{...media}

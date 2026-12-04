@@ -66,6 +66,9 @@ already says it, leave the comment out.
 - **One comment line per prop**: what it does, and its default.
 - **Inside the code**, comment only the why of what is not obvious: a security choice, an accessibility rule, a browser
   quirk, a framework rule. Explain a framework concept the first time a file relies on it.
+- **No comment where there is no logic.** A prop value, a layout choice, a class or a piece of markup reads for itself:
+  `mode="fit"` needs no line saying that a wide logo then fits. In JSX a comment is rare: only a why the code cannot
+  show (an accessibility rule, a browser quirk), never what an element or a prop does.
 - **Never point at things the reader cannot see:** no design-board codes, decision codes, dates of decisions, "the
   board", a plan or a ticket. Write the rule itself.
 - **No names of real people** in code, comments, docs, rules or skills: the repository is public. Say the role ("the

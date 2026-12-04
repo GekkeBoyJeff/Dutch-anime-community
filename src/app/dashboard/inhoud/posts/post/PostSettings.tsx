@@ -323,7 +323,6 @@ const PostSettings = ({
 
 			<section className="content-card">
 				<p className="body is-small post-settings-label">Waar hij staat</p>
-				{/* The places on the site that show the post; each opens that page in a new tab. */}
 				<div className="content-pills">
 					<Pill
 						value="Nieuws"

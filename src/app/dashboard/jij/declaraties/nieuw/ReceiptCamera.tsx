@@ -136,7 +136,6 @@ const ReceiptCamera = ({
 					playsInline
 					className="receipt-camera-video"
 				/>
-				{/* The four corners of the frame the receipt goes in; only lines, the camera shows through. */}
 				<div
 					className="receipt-camera-frame"
 					aria-hidden="true"

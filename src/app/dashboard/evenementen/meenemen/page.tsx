@@ -174,7 +174,6 @@ const PackingPage = () => {
 				ownModule={ownModule}
 				currentPath={`${pathname}?id=${eventId}`}
 				title="Meenemen"
-				// The packing list belongs to its con, so the breadcrumb reads "Evenementen › <con> › Meenemen".
 				parent={{
 					value: convention.loaded.event.name,
 					url: buildEventPageUrl(eventId),

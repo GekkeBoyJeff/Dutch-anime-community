@@ -1103,8 +1103,6 @@ const PageEditor = () => {
 			className={classNames('page-editor', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
 			data-colorset="secondary"
 		>
-			{/* Below the desktop width the fields open as a sheet over a dim layer: a click on that layer closes the sheet,
-			    as "Klaar" does. */}
 			{isSheetOpen && (
 				<div
 					className="page-editor-backdrop"
@@ -1212,8 +1210,6 @@ const PageEditor = () => {
 						title={`Voorbeeld van ${settings.title}`}
 						isInert={!isPageOnly}
 						onBlockHover={setHoveredId}
-						// Above a block's fields on a phone the block can be scrolled; a tap on it closes the sheet, as a tap beside
-						// the sheet does.
 						onBlockClick={blockPreview ? () => setIsSheetOpen(false) : handleBlockClick}
 						onDeselect={blockPreview ? () => setIsSheetOpen(false) : deselectBlock}
 						onBlockMenu={canArrange ? handleBlockMenu : undefined}

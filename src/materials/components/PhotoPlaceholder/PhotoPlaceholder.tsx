@@ -70,7 +70,6 @@ const PhotoPlaceholder = ({
 
 	return (
 		<div className={classNames('photo-placeholder', name && `is-${name}`, className)}>
-			{/* The shape per screen width as classes, as on Media: 'is-1by1 is-16by9-tablet'. */}
 			<div className={classNames('photo-placeholder-frame', buildResponsiveClasses('is', ratio))}>
 				{name === 'online' && (
 					<Icon name="tv" />

@@ -140,7 +140,6 @@ const MediaText = ({
 								desktop: 6,
 							}}
 							offset={isReversed ? undefined : { desktop: mediaOffset }}
-							// The tint behind a large cut-out drawing sits on its column; the Media in it reads it as its background.
 							className={classNames('media-text-media', isSmall && 'is-small', !isSmall && mediaTint && `is-${mediaTint}`)}
 						>
 							{isSmall ? (
@@ -148,7 +147,6 @@ const MediaText = ({
 									variant="plain"
 									src={media.src}
 									alt={media.alt}
-									// A small picture keeps its own shape inside a square of this size.
 									size={296}
 									ratio="1by1"
 								/>

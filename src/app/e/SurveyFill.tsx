@@ -423,7 +423,6 @@ const SurveyFill = () => {
 							)}
 						</div>
 
-						{/* On a phone the buttons stay at the bottom of the screen, above the questions that scroll. */}
 						<div className="survey-fill-foot">
 							{hasOwnAnswers && (
 								<>

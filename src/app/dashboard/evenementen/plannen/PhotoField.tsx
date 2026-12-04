@@ -85,7 +85,6 @@ const PhotoField = ({
 						onClick={() => onChange(undefined)}
 					/>
 				</div>
-				{/* The hidden file field behind "Vervangen". It skips a file over 5 MB, as the drop area does. */}
 				<input
 					ref={inputRef}
 					type="file"

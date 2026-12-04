@@ -35,7 +35,6 @@ const CardPanel = ({
 		<div className="card-panel">
 			<div className="card-panel-stage">
 				<CardStage
-					// On a phone a tap opens the full screen view; dragging still turns the card in place.
 					card={{
 						...card,
 						isInteractive: true,
@@ -43,7 +42,6 @@ const CardPanel = ({
 						hasSideSwitch,
 					}}
 				/>
-				{/* Only the icon shows until the CardStage is hovered; the words are always read by a screen reader. */}
 				<Interactive onClick={handleOpenViewer}>
 					<Icon name="expand" />
 					<span className="card-panel-open-label">Groot bekijken</span>

@@ -272,8 +272,6 @@ const Sidebar = ({
 				className={classNames('dashboard-menu-member', isOwnModuleCurrent && 'is-current')}
 				data-colorset={isOwnModuleCurrent ? 'white' : undefined}
 			>
-				{/* The whole chip is one button that opens your own menu ("Je kaart", "Gegevens", "Meldingen",
-				    "Uitloggen"); "Je kaart" leads to "Jij". */}
 				<Menu
 					items={memberMenu}
 					trigger={(
