@@ -113,7 +113,7 @@ const Moment = ({
 			)}
 
 			{isLinked ? (
-				<Interactive url={url} className="moment-link">
+				<Interactive url={url}>
 					<MomentBody
 						title={title}
 						meta={meta}

@@ -43,7 +43,6 @@ const Note = ({
 					url={action.url}
 					target={action.target}
 					icon={action.target === '_blank' ? 'arrow-up-right' : 'arrow-right'}
-					className="note-action"
 				/>
 			) : (
 				<Button
@@ -52,7 +51,6 @@ const Note = ({
 					url={action.url}
 					target={action.target}
 					icon={action.icon}
-					className="note-action"
 				/>
 			))}
 		</div>

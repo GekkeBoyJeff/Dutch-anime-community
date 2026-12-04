@@ -43,7 +43,7 @@
 					opacity $speed $ease,
 					scale $speed $ease;
 
-				.sliding-row-logo {
+				.logo {
 					--logo-size: 4.5rem;
 
 					@include bp(tablet) {

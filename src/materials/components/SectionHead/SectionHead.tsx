@@ -64,7 +64,6 @@ const SectionHead = ({
 						<Content
 							value={intro}
 							size="large"
-							className="section-head-intro"
 						/>
 					)}
 					{link && (
@@ -72,7 +71,6 @@ const SectionHead = ({
 							value={link.value}
 							url={link.url}
 							icon="arrow-right"
-							className="section-head-link"
 						/>
 					)}
 					{action && (

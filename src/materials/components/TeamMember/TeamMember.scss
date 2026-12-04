@@ -14,7 +14,7 @@
 		}
 	}
 
-	.team-member-open {
+	.button {
 		background-color: $selected;
 		color: $on-selected;
 
@@ -74,7 +74,7 @@
 		}
 	}
 
-	&:has(.team-member-open:focus-visible) {
+	&:has(.button:focus-visible) {
 		@include team-member-lifted;
 		box-shadow: $card-shadow-hover, inset 0 0 0 $line $border-strong, $focus-ring;
 	}
@@ -119,7 +119,7 @@
 			mask: url('/media/dac-logo.svg') center / contain no-repeat;
 		}
 
-		.team-member-role {
+		.tag {
 			background-color: $card;
 
 			&::before {
@@ -215,7 +215,7 @@
 		}
 	}
 
-	.team-member-open {
+	.button {
 		margin-block-start: auto;
 		background-color: $control;
 		box-shadow: $control-shadow;

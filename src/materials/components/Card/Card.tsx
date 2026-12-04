@@ -1,5 +1,7 @@
 // Card is the shared card shell: an image, a heading, a body, a meta line and a footer on one surface. Card grids put
 // their own content inside it instead of writing their own card markup.
+// A consumer can set --card-padding on the card for other space inside the body and the footer; otherwise the design
+// system's card padding applies.
 
 import type { ReactNode } from 'react';
 
@@ -86,7 +88,6 @@ const Card = ({
 			{url && (
 				<Interactive
 					url={url}
-					className="card-link"
 					ariaLabel={linkLabel}
 				/>
 			)}

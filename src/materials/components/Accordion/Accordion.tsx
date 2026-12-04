@@ -53,7 +53,6 @@ const Accordion = ({
 						<BaseAccordion.Trigger className="accordion-trigger">
 							<Content
 								element="span"
-								className="accordion-title"
 								value={item.title}
 							/>
 							<Icon
@@ -73,10 +72,7 @@ const Accordion = ({
 						keepMounted
 						hiddenUntilFound
 					>
-						<Content
-							className="accordion-answer"
-							value={item.text}
-						/>
+						<Content value={item.text} />
 					</BaseAccordion.Panel>
 				</BaseAccordion.Item>
 			))}

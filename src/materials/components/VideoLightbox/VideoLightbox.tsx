@@ -81,7 +81,7 @@ const VideoLightbox = ({
 
 					<Dialog.Close
 						render={(
-							<Interactive className="video-lightbox-close" ariaLabel={closeLabel}>
+							<Interactive ariaLabel={closeLabel}>
 								&times;
 							</Interactive>
 						)}
@@ -93,7 +93,6 @@ const VideoLightbox = ({
 								type="video"
 								src={src}
 								alt={title}
-								className="video-lightbox-player"
 							/>
 						)}
 					</div>

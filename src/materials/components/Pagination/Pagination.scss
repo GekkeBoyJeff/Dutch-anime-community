@@ -13,8 +13,7 @@
 		.pagination-item {
 			display: flex;
 
-			.pagination-page,
-			.pagination-control {
+			.interactive {
 				display: inline-flex;
 				align-items: center;
 				justify-content: center;
@@ -29,7 +28,7 @@
 				text-decoration: none;
 				cursor: pointer;
 
-				.pagination-icon {
+				.icon {
 					font-size: 1.1em;
 				}
 
@@ -49,24 +48,26 @@
 				&[aria-disabled="true"] {
 					cursor: not-allowed;
 				}
+
+				&[data-selected] {
+					background-color: $action;
+					color: var(--color-on-light);
+
+					@include interactive {
+						background-color: $action-hover;
+					}
+				}
 			}
 
-			.pagination-control {
-				&.is-prev {
+			&.is-prev {
+				.interactive {
 					margin-inline-end: var(--pagination-group-gap);
 				}
-
-				&.is-next {
-					margin-inline-start: var(--pagination-group-gap);
-				}
 			}
 
-			.pagination-page[data-selected] {
-				background-color: $action;
-				color: var(--color-on-light);
-
-				@include interactive {
-					background-color: $action-hover;
+			&.is-next {
+				.interactive {
+					margin-inline-start: var(--pagination-group-gap);
 				}
 			}
 

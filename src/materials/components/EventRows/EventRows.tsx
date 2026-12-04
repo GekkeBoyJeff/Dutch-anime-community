@@ -153,7 +153,6 @@ const EventRowsRow = ({
 							<Interactive
 								url={event.url}
 								value={event.title}
-								className="event-rows-link"
 							/>
 						) : (
 							event.title
@@ -169,7 +168,6 @@ const EventRowsRow = ({
 								<AvatarStack
 									items={event.faces?.slice(0, MAX_FACES)}
 									value={`${event.going} gaan`}
-									className="event-rows-going"
 								/>
 							)}
 							{costParts.length > 0 && (

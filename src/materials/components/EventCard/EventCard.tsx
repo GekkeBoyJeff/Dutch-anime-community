@@ -94,14 +94,12 @@ const EventCard = ({
 						{...media}
 						size={IMAGE_SIZE}
 						ratio="16by10"
-						className="event-card-media"
 					/>
 				) : (
 					<PhotoPlaceholder
 						name={placeholder}
 						size={IMAGE_SIZE}
 						ratio="16by10"
-						className="event-card-media"
 					/>
 				)}
 				{tag && (
@@ -109,7 +107,6 @@ const EventCard = ({
 						value={tag}
 						tone="glass"
 						icon="ticket"
-						className="event-card-tag"
 					/>
 				)}
 			</div>
@@ -125,10 +122,7 @@ const EventCard = ({
 					{/* The title's link is stretched over the whole card in the stylesheet, so the card is one click
 					    target and a screen reader reads the title as the link's name. */}
 					{url ? (
-						<Interactive
-							url={url}
-							className="event-card-link"
-						>
+						<Interactive url={url}>
 							{title}
 						</Interactive>
 					) : (
@@ -139,10 +133,7 @@ const EventCard = ({
 					<p className="body is-small event-card-description">{text}</p>
 				)}
 				{facts.length > 0 && (
-					<Meta
-						items={facts}
-						className="event-card-facts"
-					/>
+					<Meta items={facts} />
 				)}
 
 				{(hostLabel || calendarUrl) && (
@@ -162,7 +153,6 @@ const EventCard = ({
 								value="In je agenda"
 								icon="calendar-plus"
 								iconPosition="start"
-								className="event-card-calendar"
 							/>
 						)}
 					</div>

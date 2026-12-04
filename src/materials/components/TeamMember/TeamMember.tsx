@@ -36,10 +36,7 @@ const TeamMember = ({
 		<article className={classNames('team-member', `is-${card.rank}`)}>
 			<div className="team-member-band">
 				{role && (
-					<Tag
-						value={role}
-						className="team-member-role"
-					/>
+					<Tag value={role} />
 				)}
 			</div>
 			<span className="team-member-face">
@@ -94,7 +91,6 @@ const TeamMember = ({
 				isWide
 				ariaLabel={`Bekijk ledenkaart van ${card.name}`}
 				onClick={onOpen}
-				className="team-member-open"
 			/>
 		</article>
 	);

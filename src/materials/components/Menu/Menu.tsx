@@ -123,10 +123,7 @@ const Menu = ({
 										className="menu-item"
 									>
 										{item.icon && (
-											<Icon
-												name={item.icon}
-												className="menu-item-icon"
-											/>
+											<Icon name={item.icon} />
 										)}
 										{item.label}
 										<BaseMenu.RadioItemIndicator className="menu-item-tick">
@@ -145,10 +142,7 @@ const Menu = ({
 									onClick={item.onClick}
 								>
 									{item.icon && (
-										<Icon
-											name={item.icon}
-											className="menu-item-icon"
-										/>
+										<Icon name={item.icon} />
 									)}
 									{item.label}
 									{/* The key is a hint for the eye: the item's name already says what it does. */}

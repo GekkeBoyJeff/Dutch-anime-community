@@ -44,10 +44,7 @@ const CardPanel = ({
 					}}
 				/>
 				{/* Only the icon shows until the CardStage is hovered; the words are always read by a screen reader. */}
-				<Interactive
-					className="card-panel-open"
-					onClick={handleOpenViewer}
-				>
+				<Interactive onClick={handleOpenViewer}>
 					<Icon name="expand" />
 					<span className="card-panel-open-label">Groot bekijken</span>
 				</Interactive>

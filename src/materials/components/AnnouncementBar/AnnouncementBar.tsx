@@ -41,7 +41,6 @@ const AnnouncementBar = ({
 				<Link
 					value={action.value}
 					url={action.url}
-					className="announcement-bar-link"
 				/>
 			)}
 		</div>

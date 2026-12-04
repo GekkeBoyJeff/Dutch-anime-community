@@ -74,7 +74,7 @@ $card-viewer-surface-change: $speed * 1.5;
 		}
 	}
 
-	.card-viewer-button {
+	.button {
 		background-color: $glass;
 		box-shadow: $shadow-small;
 		color: $on-glass;
@@ -218,7 +218,7 @@ $card-viewer-surface-change: $speed * 1.5;
 					animation: card-viewer-turn-away $speed-fast $ease-in both;
 				}
 
-				.card-viewer-member-card {
+				.member-card {
 					--member-card-shadow: #{$shadow-large};
 				}
 			}
@@ -415,7 +415,7 @@ $card-viewer-surface-change: $speed * 1.5;
 			padding-block-end: spacing(s);
 		}
 
-		.card-viewer-arrow {
+		.button {
 			flex: none;
 		}
 
@@ -435,7 +435,7 @@ $card-viewer-surface-change: $speed * 1.5;
 				--card-viewer-current-face: 3.5rem;
 			}
 
-			.card-viewer-face {
+			.interactive {
 				--card-viewer-face: 2rem;
 				position: relative;
 				flex: none;
@@ -455,15 +455,9 @@ $card-viewer-surface-change: $speed * 1.5;
 					opacity: 1;
 				}
 
-				&.is-current {
+				&[aria-current='step'] {
 					--card-viewer-face: var(--card-viewer-current-face);
 					opacity: 1;
-				}
-
-				@each $rank in $ranks {
-					&.is-#{$rank} {
-						--card-viewer-ring: var(--rank-#{$rank}-ring);
-					}
 				}
 
 				.card-viewer-ring {
@@ -476,6 +470,12 @@ $card-viewer-surface-change: $speed * 1.5;
 						linear-gradient($color 0 0) content-box,
 						linear-gradient($color 0 0);
 					mask-composite: exclude;
+
+					@each $rank in $ranks {
+						&.is-#{$rank} {
+							--card-viewer-ring: var(--rank-#{$rank}-ring);
+						}
+					}
 				}
 
 				.media {
@@ -489,7 +489,7 @@ $card-viewer-surface-change: $speed * 1.5;
 	}
 
 	&[data-colorset='dark'] {
-		.card-viewer-button {
+		.button {
 			background-color: $photo-fill;
 			box-shadow: inset 0 0 0 $line $photo-outline;
 			color: $on-photo;
@@ -510,10 +510,12 @@ $card-viewer-surface-change: $speed * 1.5;
 
 		.card-viewer-steps {
 			.card-viewer-faces {
-				.card-viewer-face {
-					@each $rank in $light-ranks {
-						&.is-#{$rank} {
-							--card-viewer-ring: var(--rank-#{$rank}-ring-on-dark);
+				.interactive {
+					.card-viewer-ring {
+						@each $rank in $light-ranks {
+							&.is-#{$rank} {
+								--card-viewer-ring: var(--rank-#{$rank}-ring-on-dark);
+							}
 						}
 					}
 				}

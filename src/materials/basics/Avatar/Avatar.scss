@@ -5,7 +5,7 @@
 	inline-size: var(--avatar-size);
 	block-size: var(--avatar-size);
 	border-radius: $rounded-full;
-	box-shadow: 0 0 0 $avatar-ring $background;
+	box-shadow: var(--avatar-ring, 0 0 0 #{$avatar-ring} #{$background});
 
 	.media {
 		--media-radius: #{$rounded-full};

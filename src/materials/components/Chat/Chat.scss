@@ -14,7 +14,7 @@
 		padding-block-start: calc(var(--chat-media-size) * 0.8);
 	}
 
-	.chat-media {
+	> .media {
 		position: absolute;
 		z-index: 1;
 		inset-block-start: 0;
@@ -67,7 +67,7 @@
 				padding: spacing(xl);
 			}
 
-			.chat-message-item {
+			.chat-message {
 				&.is-bot {
 					--avatar-fill: #{$tint-orange};
 					margin-inline-start: spacing(l);

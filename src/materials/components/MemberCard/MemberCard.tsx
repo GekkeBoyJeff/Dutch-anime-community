@@ -340,7 +340,6 @@ const CardFront = ({
 					alt=""
 					size={104}
 					ratio="1by1"
-					className="member-card-photo-image"
 				/>
 			)}
 		</div>
@@ -910,7 +909,6 @@ const MemberCard = ({
 							key={option}
 							value={SIDE_LABELS[option]}
 							ariaPressed={visibleSide === option}
-							className={classNames('member-card-side', visibleSide === option && 'is-current')}
 							onClick={() => handleShowSide(option)}
 						/>
 					))}
