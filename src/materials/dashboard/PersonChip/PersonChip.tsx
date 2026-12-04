@@ -56,14 +56,12 @@ const PersonChip = ({
 			<Avatar
 				src={avatarUrl}
 				size={24}
-				className="person-chip-avatar"
 			/>
 			<span className="person-chip-name">{name}</span>
 			{onRemove && (
 				<Interactive
 					icon="close"
 					value={`${name} weghalen`}
-					className="person-chip-remove"
 					onClick={onRemove}
 				/>
 			)}

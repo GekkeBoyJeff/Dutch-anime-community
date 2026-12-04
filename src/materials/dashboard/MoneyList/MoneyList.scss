@@ -85,7 +85,7 @@
 					}
 				}
 
-				.money-list-category {
+				> .category {
 					display: none;
 
 					@include bp(tablet) {
@@ -103,7 +103,7 @@
 					}
 				}
 
-				.money-list-chevron {
+				> .icon {
 					display: none;
 					color: $color-tertiary;
 

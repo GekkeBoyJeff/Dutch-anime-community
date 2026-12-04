@@ -1,6 +1,7 @@
 // DashboardMenu is the dashboard's one menu, which always says where you are: a module, and the pages of the one you
 // are in, never more levels. All four of its forms are in the HTML, and the stylesheet shows the one that fits the
-// screen: a column on a desktop (Sidebar), a rail of icons on a tablet (Rail), a bar and a tab bar on a phone.
+// screen: a column on a desktop (Sidebar), a rail of icons on a tablet (Rail), a bar and a tab bar on a phone. The
+// layout hides the tab bar with --dashboard-menu-tabs-display (not set: shown) while a page shows a bar of its own.
 
 import { classNames } from '@/lib/classNames';
 import { findPlace, getPagePath } from '@/lib/dashboardModules';
@@ -136,14 +137,12 @@ const PageLinks = ({
 						<Interactive
 							url={page.url}
 							ariaCurrent={isCurrent ? 'page' : undefined}
-							className={classNames('dashboard-menu-page', isCurrent && 'is-current')}
 						>
 							<span className="dashboard-menu-page-label">{page.label}</span>
 							{typeof page.count === 'number' && (
 								<Tag
 									value={String(page.count)}
 									tone="count"
-									className="dashboard-menu-count"
 								/>
 							)}
 						</Interactive>
@@ -178,7 +177,6 @@ const Sidebar = ({
 					alt=""
 					size={40}
 					ratio="1by1"
-					className="dashboard-menu-logo"
 				/>
 				<p className="dashboard-menu-name">
 					{BRAND_NAME}
@@ -216,7 +214,6 @@ const Sidebar = ({
 							<Interactive
 								url={module.url}
 								ariaCurrent={isCurrent && pages.length === 0 ? 'page' : undefined}
-								className="dashboard-menu-link"
 							>
 								<Icon name={module.icon} />
 								{module.label}
@@ -248,7 +245,6 @@ const Sidebar = ({
 									<Interactive
 										url={link.url}
 										ariaCurrent={isCurrent ? 'page' : undefined}
-										className="dashboard-menu-link"
 									>
 										<Icon name={link.icon} />
 										{link.label}
@@ -280,7 +276,6 @@ const Sidebar = ({
 							detail={member.role}
 							avatarUrl={member.avatarUrl}
 							layout="full"
-							className="dashboard-menu-member-link"
 						/>
 					)}
 				/>
@@ -315,19 +310,12 @@ const Rail = ({
 				alt=""
 				size={40}
 				ratio="1by1"
-				className="dashboard-menu-logo"
 			/>
-			<Interactive
-				className="dashboard-menu-rail-item"
-				onClick={onOpenSearch}
-			>
+			<Interactive onClick={onOpenSearch}>
 				<Icon name="search" />
 				Zoeken
 			</Interactive>
-			<Interactive
-				className="dashboard-menu-rail-item"
-				onClick={onOpenNotifications}
-			>
+			<Interactive onClick={onOpenNotifications}>
 				<Icon name="bell" />
 				Meldingen
 			</Interactive>
@@ -340,7 +328,6 @@ const Rail = ({
 						url={module.url}
 						// 'location', not 'page': the icon stands for the module you are in, not for the exact page.
 						ariaCurrent={isCurrent ? 'location' : undefined}
-						className={classNames('dashboard-menu-rail-item', isCurrent && 'is-current')}
 					>
 						<Icon name={module.icon} />
 						{module.label}
@@ -350,12 +337,11 @@ const Rail = ({
 			<Interactive
 				url={ownModule.url}
 				ariaCurrent={isOwnModuleCurrent ? 'location' : undefined}
-				className={classNames('dashboard-menu-rail-item', 'is-member', isOwnModuleCurrent && 'is-current')}
+				className="is-member"
 			>
 				<Avatar
 					src={member.avatarUrl}
 					size={24}
-					className="dashboard-menu-avatar"
 				/>
 				{ownModule.label}
 			</Interactive>
@@ -381,7 +367,6 @@ const PhoneBar = ({
 					alt=""
 					size={40}
 					ratio="1by1"
-					className="dashboard-menu-logo"
 				/>
 				<span className="dashboard-menu-name">{BRAND_NAME}</span>
 			</Interactive>
@@ -428,7 +413,6 @@ const PhoneTabs = ({
 						key={module.url}
 						url={module.url}
 						ariaCurrent={isCurrent ? 'location' : undefined}
-						className={classNames('dashboard-menu-tab', isCurrent && 'is-current')}
 					>
 						<Icon name={module.icon} />
 						<span className="dashboard-menu-tab-label">{module.label}</span>
@@ -438,12 +422,10 @@ const PhoneTabs = ({
 			<Interactive
 				url={ownModule.url}
 				ariaCurrent={isOwnTabCurrent ? 'location' : undefined}
-				className={classNames('dashboard-menu-tab', 'is-member', isOwnTabCurrent && 'is-current')}
 			>
 				<Avatar
 					src={member.avatarUrl}
 					size={24}
-					className="dashboard-menu-avatar"
 				/>
 				<span className="dashboard-menu-tab-label">{ownModule.label}</span>
 			</Interactive>

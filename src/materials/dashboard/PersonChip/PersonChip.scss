@@ -12,7 +12,7 @@
 	max-inline-size: 100%;
 	white-space: nowrap;
 
-	.person-chip-avatar {
+	> .avatar {
 		flex-shrink: 0;
 		box-shadow: none;
 	}
@@ -23,7 +23,7 @@
 		text-overflow: ellipsis;
 	}
 
-	.person-chip-remove {
+	> .interactive {
 		margin-inline-start: calc(-1 * #{spacing(xs)});
 		border-radius: $rounded-full;
 		color: $color-tertiary;

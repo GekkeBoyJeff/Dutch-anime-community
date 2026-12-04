@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
+import { classNames } from '@/lib/classNames';
 import {
 	NOTIFICATIONS_URL,
 	OWN_PAGE_URLS,
@@ -224,6 +225,8 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 		path,
 	}), [pathname]);
 	const menuPath = menuPlace?.pathname === pathname ? menuPlace.path : pathname;
+	// Whether the page's header shows its bar of actions at the bottom of a phone (DashboardHeader says so).
+	const [hasActionBar, setHasActionBar] = useState(false);
 	// What every page gets from useDashboard(): the viewer's map with the counts beside the pages, so the tabs of a
 	// module on a tablet and a phone show the same counts as the menu, and the search. useMemo keeps the same object
 	// until the map or the counts change, so the pages that read it do not render again for nothing.
@@ -237,6 +240,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 			modules: addPageCounts(readyMap.modules, counts),
 			openSearch,
 			setMenuPath,
+			setHasActionBar,
 		};
 	}, [readyMap, counts, openSearch, setMenuPath]);
 
@@ -385,7 +389,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
 	return (
 		<DashboardContext.Provider value={dashboard}>
-			<div className="dashboard-shell">
+			<div className={classNames('dashboard-shell', hasActionBar && 'has-action-bar')}>
 				<DashboardMenu
 					modules={dashboard.modules}
 					ownModule={map.ownModule}

@@ -59,7 +59,7 @@
 					}
 				}
 
-				.dashboard-header-facts {
+				.meta {
 					row-gap: spacing(xs);
 					margin-block-start: spacing(s);
 
@@ -127,7 +127,7 @@
 		}
 	}
 
-	.dashboard-header-tabs {
+	> .tabs {
 		margin-block-start: spacing(s);
 
 		&.is-module-pages {

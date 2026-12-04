@@ -45,6 +45,10 @@
 				flex: 1;
 				flex-direction: column;
 				min-inline-size: 0;
+
+				> li + li {
+					border-block-start: $line solid $border;
+				}
 			}
 		}
 	}
@@ -143,13 +147,11 @@
 					color: $status-warning-text;
 				}
 
-				.event-list-bar {
+				.progress {
+					--progress-color: #{$chart-plum};
+
 					display: none;
 					inline-size: spacing(6xl);
-
-					.progress-bar {
-						background-color: $chart-plum;
-					}
 				}
 			}
 		}
@@ -161,7 +163,8 @@
 			align-self: flex-start;
 		}
 
-		.event-list-photo {
+		> .media,
+		> .photo-placeholder {
 			--media-radius: #{$rounded-s};
 
 			flex: none;
@@ -177,9 +180,10 @@
 		}
 	}
 
-	&.is-rows > li + li,
-	.event-list-month .event-list-day .event-list-items > li + li {
-		border-block-start: $line solid $border;
+	&.is-rows {
+		> li + li {
+			border-block-start: $line solid $border;
+		}
 	}
 
 	&.is-timeline {
@@ -216,15 +220,8 @@
 					box-shadow: inset 0 0 0 $line $border-strong, $card-shadow-hover;
 				}
 
-				.event-list-tile,
-				.event-list-text .event-list-short {
+				> .date-tile {
 					display: none;
-				}
-
-				.event-list-text .event-list-status > .icon,
-				.event-list-text .event-list-status .event-list-bar,
-				.event-list-actions {
-					display: block;
 				}
 
 				.event-list-text {
@@ -233,12 +230,27 @@
 						display: flex;
 					}
 
-					.event-list-status > .icon {
-						display: inline-flex;
+					.event-list-short {
+						display: none;
+					}
+
+					.event-list-status {
+						> .icon {
+							display: inline-flex;
+						}
+
+						.progress {
+							display: block;
+						}
 					}
 				}
 
-				.event-list-photo {
+				.event-list-actions {
+					display: block;
+				}
+
+				> .media,
+				> .photo-placeholder {
 					inline-size: calc(#{spacing(6xl)} + #{spacing(xl)});
 				}
 			}
