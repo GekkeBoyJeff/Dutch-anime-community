@@ -1371,18 +1371,17 @@ const PageEditor = () => {
 				confirmLabel="Terugsturen"
 				isConfirmDisabled={!message.trim()}
 				onConfirm={handleReturn}
-				content={(
-					<Field label={`Bericht aan ${senderName}`}>
-						<TextArea
-							size="small"
-							rows={3}
-							maxLength={1000}
-							value={message}
-							onChange={(change) => setMessage(change.target.value)}
-						/>
-					</Field>
-				)}
-			/>
+			>
+				<Field label={`Bericht aan ${senderName}`}>
+					<TextArea
+						size="small"
+						rows={3}
+						maxLength={1000}
+						value={message}
+						onChange={(change) => setMessage(change.target.value)}
+					/>
+				</Field>
+			</Modal>
 		</div>
 	);
 };

@@ -266,7 +266,8 @@ const MediaPage = () => {
 				title={opened?.file_name ?? ''}
 				confirmLabel={canEdit ? 'Opslaan' : 'Sluiten'}
 				onConfirm={canEdit ? handleSave : () => setOpened(undefined)}
-				content={opened && (
+			>
+				{opened && (
 					<>
 						<Media
 							src={getMediaUrl(opened.path)}
@@ -307,7 +308,7 @@ const MediaPage = () => {
 						)}
 					</>
 				)}
-			/>
+			</Modal>
 		</>
 	);
 };

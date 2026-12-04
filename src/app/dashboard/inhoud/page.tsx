@@ -403,45 +403,42 @@ const SitePagesPage = () => {
 				isConfirmDisabled={!newTitle.trim() || !newAddress || newPathProblem !== undefined}
 				onConfirm={handleCreate}
 				className="content-form"
-				content={(
-					<>
-						<Field label="Titel">
-							<TextInput
-								size="small"
-								value={newTitle}
-								maxLength={100}
-								onChange={(change) => {
-									setNewTitle(change.target.value);
-									setNewError(undefined);
+			>
+				<Field label="Titel">
+					<TextInput
+						size="small"
+						value={newTitle}
+						maxLength={100}
+						onChange={(change) => {
+							setNewTitle(change.target.value);
+							setNewError(undefined);
 
-									if (!isAddressTouched) {
-										setNewAddress(makeAddressPart(change.target.value));
-									}
-								}}
-							/>
-						</Field>
-						<Field
-							label="Adres"
-							description="Volgt de titel; je kunt het aanpassen. Met een / maak je een pagina onder een andere, zoals over-dac/geschiedenis."
-							error={newError ?? newPathProblem}
-							isInvalid={Boolean(newError ?? newPathProblem)}
-						>
-							<TextInput
-								size="small"
-								prefix={`${SITE_HOST}/`}
-								className="content-form-address"
-								value={newAddress}
-								onChange={(change) => {
-									setIsAddressTouched(true);
-									setNewError(undefined);
-									// While typing a hyphen or a slash may still end the address; the ends are tidied in newPath.
-									setNewAddress(change.target.value.toLowerCase().replace(/[^a-z0-9/-]/g, '-'));
-								}}
-							/>
-						</Field>
-					</>
-				)}
-			/>
+							if (!isAddressTouched) {
+								setNewAddress(makeAddressPart(change.target.value));
+							}
+						}}
+					/>
+				</Field>
+				<Field
+					label="Adres"
+					description="Volgt de titel; je kunt het aanpassen. Met een / maak je een pagina onder een andere, zoals over-dac/geschiedenis."
+					error={newError ?? newPathProblem}
+					isInvalid={Boolean(newError ?? newPathProblem)}
+				>
+					<TextInput
+						size="small"
+						prefix={`${SITE_HOST}/`}
+						className="content-form-address"
+						value={newAddress}
+						onChange={(change) => {
+							setIsAddressTouched(true);
+							setNewError(undefined);
+							// While typing a hyphen or a slash may still end the address; the ends are tidied in newPath.
+							setNewAddress(change.target.value.toLowerCase().replace(/[^a-z0-9/-]/g, '-'));
+						}}
+					/>
+				</Field>
+			</Modal>
 
 			<Modal
 				open={pageToDelete !== undefined}

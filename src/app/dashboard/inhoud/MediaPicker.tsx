@@ -98,39 +98,36 @@ const MediaPicker = ({
 				}
 			}}
 			className="media-picker"
-			content={(
-				<>
-					<FileUpload
-						accept={ACCEPT}
-						maxSize={MAX_MEDIA_SIZE}
-						isBusy={isUploading}
-						label="Sleep een foto hierheen of klik om te kiezen"
-						description="JPG, PNG, WebP of SVG, tot 10 MB"
-						onFiles={handleFiles}
-					/>
-					{hasFailed && <InlineError text="Dat ging niet. Probeer het nog eens." />}
-					<ul className="media-picker-grid">
-						{(media ?? []).map((item) => (
-							<li key={item.id}>
-								<button
-									type="button"
-									className={classNames('media-picker-item', chosen?.id === item.id && 'is-chosen')}
-									aria-pressed={chosen?.id === item.id}
-									onClick={() => setChosen(item)}
-								>
-									<Media
-										src={getMediaUrl(item.path)}
-										alt={item.alt ?? ''}
-										ratio="1by1"
-									/>
-									<span className="body is-caption media-picker-name">{item.file_name}</span>
-								</button>
-							</li>
-						))}
-					</ul>
-				</>
-			)}
-		/>
+		>
+			<FileUpload
+				accept={ACCEPT}
+				maxSize={MAX_MEDIA_SIZE}
+				isBusy={isUploading}
+				label="Sleep een foto hierheen of klik om te kiezen"
+				description="JPG, PNG, WebP of SVG, tot 10 MB"
+				onFiles={handleFiles}
+			/>
+			{hasFailed && <InlineError text="Dat ging niet. Probeer het nog eens." />}
+			<ul className="media-picker-grid">
+				{(media ?? []).map((item) => (
+					<li key={item.id}>
+						<button
+							type="button"
+							className={classNames('media-picker-item', chosen?.id === item.id && 'is-chosen')}
+							aria-pressed={chosen?.id === item.id}
+							onClick={() => setChosen(item)}
+						>
+							<Media
+								src={getMediaUrl(item.path)}
+								alt={item.alt ?? ''}
+								ratio="1by1"
+							/>
+							<span className="body is-caption media-picker-name">{item.file_name}</span>
+						</button>
+					</li>
+				))}
+			</ul>
+		</Modal>
 	);
 };
 

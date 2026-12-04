@@ -555,7 +555,8 @@ const ConPlanning = ({
 				confirmLabel="Klaar"
 				cancelLabel=""
 				onConfirm={() => setEditingIndex(undefined)}
-				content={editing && editingIndex !== undefined && (
+			>
+				{editing && editingIndex !== undefined && (
 					<>
 						<Field label="Datum">
 							<TextInput
@@ -597,7 +598,7 @@ const ConPlanning = ({
 						</div>
 					</>
 				)}
-			/>
+			</Modal>
 
 			<Divider />
 
@@ -643,13 +644,12 @@ const ConPlanning = ({
 				confirmLabel="Klaar"
 				cancelLabel=""
 				onConfirm={() => setIsRosterOpen(false)}
-				content={(
-					<RosterFields
-						value={value}
-						onChange={onChange}
-					/>
-				)}
-			/>
+			>
+				<RosterFields
+					value={value}
+					onChange={onChange}
+				/>
+			</Modal>
 
 			<Divider />
 

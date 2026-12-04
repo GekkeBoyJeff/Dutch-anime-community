@@ -118,40 +118,37 @@ const KofiLinkDialog = ({
 			isConfirmDisabled={!chosen}
 			onConfirm={handleLink}
 			className="money-form"
-			content={(
-				<>
-					<Field label="Welk lid">
-						<TextInput
-							type="search"
-							size="small"
-							icon="search"
-							placeholder="Zoek op naam of Discord-naam"
-							value={query}
-							onChange={(change) => setQuery(change.target.value)}
-						/>
-					</Field>
-					{query.trim().length >= 2 && found.length > 0 && (
-						<RadioGroup
-							variant="card"
-							ariaLabel="Welk lid"
-							options={found.map((person) => ({
-								value: String(person.id),
-								label: person.name,
-								description: `@${person.handle} · ${RANK_LABELS[person.rank]}`,
-							}))}
-							value={chosenId ?? ''}
-							onValueChange={setChosenId}
-						/>
-					)}
-					{chosen && (
-						<Hint
-							icon="id-card"
-							text={`${firstName} krijgt de supportersrand op de kaart, en staat op de bedankpagina als ${firstName} dat aanzet. Alle donaties onder deze naam tellen mee.`}
-						/>
-					)}
-				</>
+		>
+			<Field label="Welk lid">
+				<TextInput
+					type="search"
+					size="small"
+					icon="search"
+					placeholder="Zoek op naam of Discord-naam"
+					value={query}
+					onChange={(change) => setQuery(change.target.value)}
+				/>
+			</Field>
+			{query.trim().length >= 2 && found.length > 0 && (
+				<RadioGroup
+					variant="card"
+					ariaLabel="Welk lid"
+					options={found.map((person) => ({
+						value: String(person.id),
+						label: person.name,
+						description: `@${person.handle} · ${RANK_LABELS[person.rank]}`,
+					}))}
+					value={chosenId ?? ''}
+					onValueChange={setChosenId}
+				/>
 			)}
-		/>
+			{chosen && (
+				<Hint
+					icon="id-card"
+					text={`${firstName} krijgt de supportersrand op de kaart, en staat op de bedankpagina als ${firstName} dat aanzet. Alle donaties onder deze naam tellen mee.`}
+				/>
+			)}
+		</Modal>
 	);
 };
 

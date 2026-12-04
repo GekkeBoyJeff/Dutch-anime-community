@@ -551,17 +551,16 @@ const RosterTab = ({
 				confirmLabel="Openzetten"
 				isConfirmDisabled={!reopenUntil || new Date(reopenUntil) <= new Date()}
 				onConfirm={handleReopen}
-				content={(
-					<Field label="Inschrijven kan tot">
-						<TextInput
-							type="datetime-local"
-							size="small"
-							value={reopenUntil}
-							onChange={(change) => setReopenUntil(change.target.value)}
-						/>
-					</Field>
-				)}
-			/>
+			>
+				<Field label="Inschrijven kan tot">
+					<TextInput
+						type="datetime-local"
+						size="small"
+						value={reopenUntil}
+						onChange={(change) => setReopenUntil(change.target.value)}
+					/>
+				</Field>
+			</Modal>
 		</div>
 	);
 };

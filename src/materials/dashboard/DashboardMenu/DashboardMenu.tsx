@@ -266,17 +266,14 @@ const Sidebar = ({
 				className={classNames('dashboard-menu-member', isOwnModuleCurrent && 'is-current')}
 				data-colorset={isOwnModuleCurrent ? 'white' : undefined}
 			>
-				<Menu
-					items={memberMenu}
-					trigger={(
-						<UserChip
-							name={member.name}
-							detail={member.role}
-							avatarUrl={member.avatarUrl}
-							layout="full"
-						/>
-					)}
-				/>
+				<Menu items={memberMenu}>
+					<UserChip
+						name={member.name}
+						detail={member.role}
+						avatarUrl={member.avatarUrl}
+						layout="full"
+					/>
+				</Menu>
 				{isOwnModuleCurrent && (
 					<PageLinks
 						pages={ownModule.pages ?? []}

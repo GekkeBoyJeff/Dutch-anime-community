@@ -327,66 +327,64 @@ const YearOverviewPage = () => {
 				text={`Wat er op 1 januari ${year} op de DAC-rekening en in de kas stond. Saldo + ontvangen − betaald = saldo nu.`}
 				confirmLabel="Opslaan"
 				onConfirm={handleSaveStart}
-				content={(
-					<Field label="Saldo">
-						<NumberField
-							isMoney
-							value={startEuros ?? null}
-							onValueChange={setStartEuros}
-						/>
-					</Field>
-				)}
-			/>
+			>
+				<Field label="Saldo">
+					<NumberField
+						isMoney
+						value={startEuros ?? null}
+						onValueChange={setStartEuros}
+					/>
+				</Field>
+			</Modal>
 
 			{isPrinting && overview && (
 				<PrintSheet
 					className="money-print"
 					onDone={handlePrinted}
-					content={(
-						<section className="money-print-page">
-							<header className="money-print-head">
-								<p className="title is-h4">Dutch Anime Community</p>
-								<p className="body is-small">{`Jaaroverzicht ${year}`}</p>
-							</header>
-							<p className="money-print-label body is-caption">Kosten, per evenement</p>
-							<MoneyLines
-								items={overview.costLines}
-								total={{
-									label: 'Samen',
-									cents: overview.paidCents,
-								}}
-							/>
-							<p className="money-print-label body is-caption">Inkomsten</p>
-							<MoneyLines
-								items={overview.incomeLines}
-								total={{
-									label: 'Samen',
-									cents: overview.receivedCents,
-								}}
-							/>
-							<p className="money-print-label body is-caption">Resultaat</p>
-							<dl className="money-facts">
-								<div>
-									<dt>Saldo op 1 januari</dt>
-									<dd>{EUROS.format(overview.startBalanceCents / 100)}</dd>
-								</div>
-								<div className="is-strong">
-									<dt>{`Resultaat ${year}`}</dt>
-									<dd>{formatSignedEuros(resultCents)}</dd>
-								</div>
-								<div className="is-strong">
-									<dt>Saldo nu</dt>
-									<dd>{EUROS.format(overview.endBalanceCents / 100)}</dd>
-								</div>
-								<div>
-									<dt>Declaraties nog te betalen</dt>
-									<dd>{EUROS.format(overview.claimsToPayCents / 100)}</dd>
-								</div>
-							</dl>
-							<p className="body is-caption">{`Gemaakt door ${overview.viewerName} · ${DAY.format(new Date())}`}</p>
-						</section>
-					)}
-				/>
+				>
+					<section className="money-print-page">
+						<header className="money-print-head">
+							<p className="title is-h4">Dutch Anime Community</p>
+							<p className="body is-small">{`Jaaroverzicht ${year}`}</p>
+						</header>
+						<p className="money-print-label body is-caption">Kosten, per evenement</p>
+						<MoneyLines
+							items={overview.costLines}
+							total={{
+								label: 'Samen',
+								cents: overview.paidCents,
+							}}
+						/>
+						<p className="money-print-label body is-caption">Inkomsten</p>
+						<MoneyLines
+							items={overview.incomeLines}
+							total={{
+								label: 'Samen',
+								cents: overview.receivedCents,
+							}}
+						/>
+						<p className="money-print-label body is-caption">Resultaat</p>
+						<dl className="money-facts">
+							<div>
+								<dt>Saldo op 1 januari</dt>
+								<dd>{EUROS.format(overview.startBalanceCents / 100)}</dd>
+							</div>
+							<div className="is-strong">
+								<dt>{`Resultaat ${year}`}</dt>
+								<dd>{formatSignedEuros(resultCents)}</dd>
+							</div>
+							<div className="is-strong">
+								<dt>Saldo nu</dt>
+								<dd>{EUROS.format(overview.endBalanceCents / 100)}</dd>
+							</div>
+							<div>
+								<dt>Declaraties nog te betalen</dt>
+								<dd>{EUROS.format(overview.claimsToPayCents / 100)}</dd>
+							</div>
+						</dl>
+						<p className="body is-caption">{`Gemaakt door ${overview.viewerName} · ${DAY.format(new Date())}`}</p>
+					</section>
+				</PrintSheet>
 			)}
 		</>
 	);

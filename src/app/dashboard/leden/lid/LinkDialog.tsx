@@ -141,87 +141,84 @@ const LinkDialog = ({
 			isConfirmDisabled={!other || note.trim() === '' || isSaving}
 			onConfirm={handleConfirm}
 			className="leden-dialog"
-			content={(
-				<>
-					<Field label="Met wie">
-						<TextInput
-							type="search"
-							size="small"
-							icon="search"
-							placeholder="Naam of Discord-naam"
-							value={query}
-							onChange={(change) => setQuery(change.target.value)}
-						/>
-					</Field>
+		>
+			<Field label="Met wie">
+				<TextInput
+					type="search"
+					size="small"
+					icon="search"
+					placeholder="Naam of Discord-naam"
+					value={query}
+					onChange={(change) => setQuery(change.target.value)}
+				/>
+			</Field>
 
-					{results.length > 0 && (
-						<RadioGroup
-							variant="card"
-							ariaLabel="Met wie"
-							value={otherId ?? ''}
-							onValueChange={setOtherId}
-							options={results.map((result) => ({
-								value: String(result.id),
-								label: result.name,
-								description: result.isInServer ? result.handle : `${result.handle} · niet meer in de server`,
-							}))}
-						/>
-					)}
-
-					<Field label="Wat voor koppeling">
-						<div
-							className="leden-pills"
-							role="group"
-							aria-label="Wat voor koppeling"
-						>
-							{KINDS.map((option) => (
-								<Pill
-									key={option}
-									value={LINK_KIND_LABELS[option]}
-									isActive={kind === option}
-									onClick={() => setKind(option)}
-								/>
-							))}
-						</div>
-					</Field>
-
-					<Field label="Notitie">
-						<TextArea
-							size="small"
-							rows={3}
-							maxLength={1000}
-							value={note}
-							onChange={(change) => setNote(change.target.value)}
-						/>
-					</Field>
-
-					{tickets.length > 0 && (
-						<Field label="Ticket (niet verplicht)">
-							<Select
-								size="small"
-								value={ticketId}
-								onValueChange={(value) => setTicketId(value ?? NO_TICKET)}
-								options={[
-									{
-										value: NO_TICKET,
-										label: 'Geen ticket',
-									},
-									...tickets.map((ticket) => ({
-										value: String(ticket.id),
-										label: `${ticket.number} · ${ticket.subject}`,
-									})),
-								]}
-							/>
-						</Field>
-					)}
-
-					<Hint
-						icon="lock"
-						text={`Komt bij ${member.name} en bij ${other?.name ?? 'het andere lid'} onder Koppelingen. Alleen de yakuza zien het.`}
-					/>
-				</>
+			{results.length > 0 && (
+				<RadioGroup
+					variant="card"
+					ariaLabel="Met wie"
+					value={otherId ?? ''}
+					onValueChange={setOtherId}
+					options={results.map((result) => ({
+						value: String(result.id),
+						label: result.name,
+						description: result.isInServer ? result.handle : `${result.handle} · niet meer in de server`,
+					}))}
+				/>
 			)}
-		/>
+
+			<Field label="Wat voor koppeling">
+				<div
+					className="leden-pills"
+					role="group"
+					aria-label="Wat voor koppeling"
+				>
+					{KINDS.map((option) => (
+						<Pill
+							key={option}
+							value={LINK_KIND_LABELS[option]}
+							isActive={kind === option}
+							onClick={() => setKind(option)}
+						/>
+					))}
+				</div>
+			</Field>
+
+			<Field label="Notitie">
+				<TextArea
+					size="small"
+					rows={3}
+					maxLength={1000}
+					value={note}
+					onChange={(change) => setNote(change.target.value)}
+				/>
+			</Field>
+
+			{tickets.length > 0 && (
+				<Field label="Ticket (niet verplicht)">
+					<Select
+						size="small"
+						value={ticketId}
+						onValueChange={(value) => setTicketId(value ?? NO_TICKET)}
+						options={[
+							{
+								value: NO_TICKET,
+								label: 'Geen ticket',
+							},
+							...tickets.map((ticket) => ({
+								value: String(ticket.id),
+								label: `${ticket.number} · ${ticket.subject}`,
+							})),
+						]}
+					/>
+				</Field>
+			)}
+
+			<Hint
+				icon="lock"
+				text={`Komt bij ${member.name} en bij ${other?.name ?? 'het andere lid'} onder Koppelingen. Alleen de yakuza zien het.`}
+			/>
+		</Modal>
 	);
 };
 

@@ -280,7 +280,8 @@ const ProgrammeCard = ({
 				text="Het staat op de pagina van het evenement, op volgorde van tijd."
 				confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}
 				onConfirm={handleSave}
-				content={draft && (
+			>
+				{draft && (
 					<>
 						<div className="event-form-pair">
 							<Field label="Tijd">
@@ -367,7 +368,7 @@ const ProgrammeCard = ({
 						)}
 					</>
 				)}
-			/>
+			</Modal>
 		</Card>
 	);
 };

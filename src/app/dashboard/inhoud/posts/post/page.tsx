@@ -727,18 +727,17 @@ const PostEditor = () => {
 				title="Instellingen"
 				confirmLabel="Klaar"
 				onConfirm={() => setIsSettingsOpen(false)}
-				content={(
-					<PostSettings
-						post={post}
-						partnership={partnership}
-						events={loaded.events}
-						canEdit={canEdit}
-						onChange={handleChangePost}
-						onPartnershipChange={handleChangePartnership}
-						onChooseEvent={handleChooseEvent}
-					/>
-				)}
-			/>
+			>
+				<PostSettings
+					post={post}
+					partnership={partnership}
+					events={loaded.events}
+					canEdit={canEdit}
+					onChange={handleChangePost}
+					onPartnershipChange={handleChangePartnership}
+					onChooseEvent={handleChooseEvent}
+				/>
+			</Modal>
 
 			<MediaPicker
 				open={pickingPhotoFor !== undefined}
@@ -779,13 +778,12 @@ const PostEditor = () => {
 				text={publishText}
 				confirmLabel="Publiceren"
 				onConfirm={handlePublish}
-				content={(
-					<p className="content-dialog-page">
-						<span className="title is-h4">{post.title}</span>
-						<span className="body is-small">{`${SITE_HOST}/nieuws/${slug}`}</span>
-					</p>
-				)}
-			/>
+			>
+				<p className="content-dialog-page">
+					<span className="title is-h4">{post.title}</span>
+					<span className="body is-small">{`${SITE_HOST}/nieuws/${slug}`}</span>
+				</p>
+			</Modal>
 		</>
 	);
 };

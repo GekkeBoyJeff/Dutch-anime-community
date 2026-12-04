@@ -19,8 +19,9 @@ type BlockContextMenuProps = {
 	onClose: () => void;
 };
 
-// It is the ⋯ Menu, opened from an empty point at the pointer instead of from the round button, so it appears where
-// the person clicked: its top-left corner at the pointer, turned left or upwards only where there is no room.
+// It is the ⋯ Menu, opened from a button of no size at the pointer instead of from the round button, so it appears
+// where the person clicked: its top-left corner at the pointer, turned left or upwards only where there is no room.
+// The menu needs that button to open from and to give the focus back to when it closes; it is out of the tab order.
 const BlockContextMenu = ({
 	x,
 	y,
@@ -37,22 +38,19 @@ const BlockContextMenu = ({
 					onClose();
 				}
 			}}
-			// A button of no size, out of the tab order: the menu needs a button to open from and to give the focus back to
-			// when it closes.
-			trigger={(
-				<button
-					type="button"
-					tabIndex={-1}
-					aria-label="Menu van het blok"
-					className="block-context-menu"
-					// Where the pointer was; no class can know that.
-					style={{
-						insetInlineStart: x,
-						insetBlockStart: y,
-					}}
-				/>
-			)}
-		/>
+		>
+			<button
+				type="button"
+				tabIndex={-1}
+				aria-label="Menu van het blok"
+				className="block-context-menu"
+				// Where the pointer was; no class can know that.
+				style={{
+					insetInlineStart: x,
+					insetBlockStart: y,
+				}}
+			/>
+		</Menu>
 	);
 };
 

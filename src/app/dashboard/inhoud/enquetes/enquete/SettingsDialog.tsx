@@ -110,7 +110,8 @@ const SettingsDialog = ({
 			confirmLabel="Opslaan"
 			isConfirmDisabled={!isComplete}
 			onConfirm={onSave}
-			content={draft && (
+		>
+			{draft && (
 				<>
 					<Field label="Titel">
 						<TextInput
@@ -154,7 +155,7 @@ const SettingsDialog = ({
 					</Field>
 				</>
 			)}
-		/>
+		</Modal>
 	);
 };
 

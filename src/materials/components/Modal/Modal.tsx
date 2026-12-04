@@ -1,8 +1,8 @@
 'use client';
 
 // Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
-// next, and two buttons. As a drawer (`isDrawer`) it is a panel from the right instead, for a form you fill without
-// leaving the list behind it.
+// next, what the page puts in it, and two buttons. As a drawer (`isDrawer`) it is a panel from the right instead, for
+// a form you fill without leaving the list behind it.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state.
 
@@ -25,8 +25,8 @@ export type ModalProps = {
 	text?: string;
 	// What the decision needs, between the title and the buttons: a field, the facts it affects. In a drawer, the
 	// form; it scrolls between the heading and the buttons when it is taller than the screen. Its parts stack with the
-	// dialog's own space between them: pass them as a fragment, not in a wrapper of your own.
-	content?: ReactNode;
+	// dialog's own space between them: put them in directly, not in a wrapper of your own.
+	children?: ReactNode;
 	// 'danger' makes the main button red, for a dialog that removes or rejects something. Defaults to 'default'.
 	variant?: 'default' | 'danger';
 	// 'wide' gives a dialog with a row of choice cards more room, such as the kinds of question in "Vraag toevoegen".
@@ -62,7 +62,7 @@ const Modal = ({
 	open,
 	title,
 	text,
-	content,
+	children,
 	variant = 'default',
 	size = 'default',
 	isDrawer = false,
@@ -108,7 +108,7 @@ const Modal = ({
 							/>
 						</div>
 
-						{content && <div className="modal-content">{content}</div>}
+						{children && <div className="modal-content">{children}</div>}
 
 						<div className="modal-actions">
 							{cancelLabel && (
