@@ -9,8 +9,8 @@ import { classNames } from '@/lib/classNames';
 import type { PageBlock } from '@/lib/pageVersion';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import SitePreview from '../SitePreview';

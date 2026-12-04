@@ -1,6 +1,8 @@
-// EmptyState is what the dashboard shows where a list is empty, a task is done, or a page is not yours: centred, with
-// Amelia or an icon, a short title, one sentence, and at most one button. An error is not one of these: it stays small
-// and in place (InlineError).
+// EmptyState is what a page shows where a list is empty, a task is done, or a page is not yours: centred, with Amelia
+// or an icon, a short title, one sentence, and at most one button. An error is not one of these: it stays small and in
+// place (InlineError).
+// A consumer can hide the button with --empty-state-action-display (none) at a width where the page shows the same
+// button elsewhere; not set, it shows.
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
@@ -13,8 +15,8 @@ import Media from '@/materials/basics/Media/Media';
 // when something is done.
 export type EmptyStateAmelia = 'peeking' | 'waving';
 
-// How much room it takes: 'default' inside a card or under a list; 'page' fills the page, for a page you have no
-// access to.
+// How much room it takes: 'default' inside a card or under a list; 'page' fills the page, when the message is the
+// whole page (a page you have no access to, a survey that is closed).
 export type EmptyStateSize = 'default' | 'page';
 
 export type EmptyStateProps = {
@@ -31,8 +33,6 @@ export type EmptyStateProps = {
 	action?: ButtonProps;
 	// How much room it takes (see EmptyStateSize). Defaults to 'default'.
 	size?: EmptyStateSize;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // The picture of each drawing of Amelia.
@@ -48,10 +48,9 @@ const EmptyState = ({
 	icon,
 	action,
 	size = 'default',
-	className,
 }: EmptyStateProps) => {
 	return (
-		<div className={classNames('empty-state', `is-${size}`, className)}>
+		<div className={`empty-state is-${size}`}>
 			{amelia && (
 				<Media
 					variant="plain"
@@ -74,7 +73,6 @@ const EmptyState = ({
 			{action && (
 				<Button
 					size="small"
-					className="empty-state-action"
 					{...action}
 				/>
 			)}

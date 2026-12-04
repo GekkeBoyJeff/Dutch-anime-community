@@ -33,9 +33,9 @@ import Progress from '@/materials/basics/Progress/Progress';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EventList from '@/materials/dashboard/EventList/EventList';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 
 import type { TodayScans } from './ConDay';
 import ConDay, { isOwnDayDone } from './ConDay';

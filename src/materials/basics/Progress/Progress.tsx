@@ -1,8 +1,6 @@
 // Progress is a horizontal bar that fills up to show how far a task (an upload, a form) has come.
 // A consumer can give the filled part another colour with --progress-color; not set, it takes the text colour.
 
-import { classNames } from '@/lib/classNames';
-
 export type ProgressProps = {
 	// How far along it is, from 0 to max.
 	value: number;
@@ -10,15 +8,12 @@ export type ProgressProps = {
 	max?: number;
 	// What is loading, for screen readers, e.g. 'Upload progress'.
 	ariaLabel?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 const Progress = ({
 	value,
 	max = 100,
 	ariaLabel,
-	className,
 }: ProgressProps) => {
 	const percent = Math.max(0, Math.min(100, (value / max) * 100));
 
@@ -30,7 +25,7 @@ const Progress = ({
 			aria-valuemin={0}
 			aria-valuemax={max}
 			aria-valuenow={value}
-			className={classNames('progress', className)}
+			className="progress"
 		>
 			<span
 				className="progress-bar"

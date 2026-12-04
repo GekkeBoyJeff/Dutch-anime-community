@@ -11,10 +11,10 @@ import { formatEdited } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Database } from '@/types/database.types';
 

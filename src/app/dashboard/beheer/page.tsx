@@ -16,12 +16,12 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 
 import type { InternalRole } from './internalRoles';
 import { ACCESS_LABELS, INTERNAL_ROLES } from './internalRoles';

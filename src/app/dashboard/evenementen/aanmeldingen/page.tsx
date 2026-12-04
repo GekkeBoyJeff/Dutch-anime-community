@@ -8,10 +8,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { loadEvents, toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import EventList from '@/materials/dashboard/EventList/EventList';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 
 import '../evenementen.scss';
 

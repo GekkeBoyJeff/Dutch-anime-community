@@ -17,12 +17,12 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 
 import type { InternalRole } from '../internalRoles';
 import { INTERNAL_ROLES, getRoleLabel } from '../internalRoles';

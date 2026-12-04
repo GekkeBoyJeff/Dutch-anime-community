@@ -15,8 +15,8 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
 import FactList from '@/materials/components/FactList/FactList';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
 import MyEvents from './MyEvents';

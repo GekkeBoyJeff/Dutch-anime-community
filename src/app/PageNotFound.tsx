@@ -53,7 +53,6 @@ const PageNotFound = () => {
 												variant: 'outline',
 											},
 										]}
-										className="page-not-found-actions"
 									/>
 								</div>
 							</Container>

@@ -9,8 +9,8 @@ import { MAX_MEDIA_SIZE, getMediaUrl, uploadMedia } from '@/lib/loadContent';
 import type { MediaRow } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
 import Media from '@/materials/basics/Media/Media';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 
 // "Kies een foto": the media library in a dialog, newest first, with an upload on top. The photo fields of a block,

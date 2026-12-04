@@ -56,10 +56,6 @@
 		@include bp(desktop) {
 			padding: spacing(3xl) spacing(3xl) spacing(4xl);
 		}
-
-		> .empty-state.is-page {
-			flex: 1;
-		}
 	}
 }
 

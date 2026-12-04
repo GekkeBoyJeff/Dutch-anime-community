@@ -9,9 +9,9 @@ import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -299,17 +299,13 @@ const SurveyFill = () => {
 				content="noindex"
 			/>
 
-			<Interactive
-				url="/"
-				className="survey-fill-brand"
-			>
+			<Interactive url="/">
 				<Media
 					variant="plain"
 					src="/media/dac-logo.svg"
 					alt=""
 					size={40}
 					ratio="1by1"
-					className="survey-fill-logo"
 				/>
 				<span className="survey-fill-name">Dutch Anime Community</span>
 			</Interactive>
@@ -376,7 +372,6 @@ const SurveyFill = () => {
 								alt=""
 								size={120}
 								ratio="1by1"
-								className="survey-fill-amelia"
 							/>
 							<p className="survey-fill-meta">{`Enquête · ${formatSurveyLength(questions.length)}`}</p>
 							<h1 className="title is-h2">{survey.title}</h1>
@@ -470,7 +465,6 @@ const SurveyFill = () => {
 								value={step.index + 1}
 								max={questions.length}
 								ariaLabel={`Vraag ${step.index + 1} van ${questions.length}`}
-								className="survey-fill-progress"
 							/>
 							<p className="body is-small survey-fill-step">
 								{[

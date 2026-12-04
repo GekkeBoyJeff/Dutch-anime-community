@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
 import './account-verwijderd.scss';
 
@@ -37,7 +37,6 @@ const AccountDeletedPage = () => {
 					alt=""
 					size={40}
 					ratio="1by1"
-					className="account-deleted-logo"
 				/>
 				<p className="account-deleted-name">Dutch Anime Community</p>
 			</header>
