@@ -56,14 +56,10 @@ const QuoteSwiper = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="quote-swiper-head"
 					/>
 				)}
 
-				<Swiper
-					ariaLabel={heading?.title || 'Citaten'}
-					className="quote-swiper-slides"
-				>
+				<Swiper ariaLabel={heading?.title || 'Citaten'}>
 					{quotes.map((item, index) => (
 						<QuoteCard
 							// The quotes have no id of their own and keep their order.
@@ -89,7 +85,6 @@ const QuoteSwiper = ({
 							target: note.action.target,
 						}}
 						actionStyle="link"
-						className="quote-swiper-note"
 					/>
 				)}
 			</Container>

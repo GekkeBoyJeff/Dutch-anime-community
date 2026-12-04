@@ -77,7 +77,6 @@ const PhotoCardGrid = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="photo-card-grid-head"
 					/>
 				)}
 
@@ -119,10 +118,7 @@ const PhotoCardGrid = ({
 								))}
 							</div>
 						)}
-						<Actions
-							actions={actions}
-							className="photo-card-grid-actions"
-						/>
+						<Actions actions={actions} />
 					</div>
 				)}
 			</Container>

@@ -1,5 +1,5 @@
 .media-grid {
-	.media-grid-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
@@ -8,11 +8,11 @@
 			row-gap: $group-gap;
 		}
 
-		.media-grid-title {
+		.title {
 			margin-block-start: spacing(l);
 		}
 
-		.media-grid-text {
+		.content {
 			margin-block-start: spacing(xs);
 			color: $color-secondary;
 		}
@@ -21,7 +21,7 @@
 	.media-grid-notes {
 		margin-block-start: $group-gap;
 
-		.media-grid-note {
+		.column {
 			display: flex;
 			align-items: flex-start;
 			gap: spacing(l);

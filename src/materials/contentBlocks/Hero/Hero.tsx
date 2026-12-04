@@ -145,7 +145,6 @@ const Hero = ({
 								value={title}
 								size={1}
 								element={`h${level}`}
-								className="hero-title"
 							/>
 							{intro && (
 								<p className="body hero-intro">{intro}</p>

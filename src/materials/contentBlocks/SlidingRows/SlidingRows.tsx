@@ -86,7 +86,6 @@ const SlidingRows = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="sliding-rows-head"
 					/>
 				</Container>
 			)}
@@ -113,7 +112,6 @@ const SlidingRows = ({
 							icon={isPaused ? 'play' : 'pause'}
 							ariaLabel={isPaused ? 'Rijen weer laten bewegen' : 'Rijen stilzetten'}
 							onClick={handleTogglePause}
-							className="sliding-rows-pause"
 						/>
 					</Container>
 				</>

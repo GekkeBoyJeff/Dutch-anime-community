@@ -96,7 +96,7 @@ const QuestionChat = ({
 			className="question-chat"
 		>
 			<Container>
-				<Columns className="question-chat-columns">
+				<Columns>
 					{heading && (
 						<Column
 							span={{
@@ -142,7 +142,6 @@ const QuestionChat = ({
 									value={note.action.value}
 									url={note.action.url}
 									icon={isExternalUrl(note.action.url) ? 'arrow-up-right' : 'arrow-right'}
-									className="question-chat-note-link"
 								/>
 							)}
 						</Column>

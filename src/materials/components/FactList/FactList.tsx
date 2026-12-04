@@ -15,16 +15,21 @@ export type Fact = {
 export type FactListProps = {
 	// The rows, in the order they are read. Defaults to none.
 	items?: Fact[];
+	// How the rows look: 'standard', a medium label beside a softer value, with a line above and below every row; or
+	// 'strong-value', a small grey label beside a medium value, with more room per row, no line above the first row or
+	// below the last, and on a phone the label above its value. Defaults to 'standard'.
+	variant?: 'standard' | 'strong-value';
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
 
 const FactList = ({
 	items = [],
+	variant = 'standard',
 	className,
 }: FactListProps) => {
 	return (
-		<dl className={classNames('fact-list', className)}>
+		<dl className={classNames('fact-list', variant !== 'standard' && `is-${variant}`, className)}>
 			{items.map((fact) => (
 				<div
 					key={fact.label}

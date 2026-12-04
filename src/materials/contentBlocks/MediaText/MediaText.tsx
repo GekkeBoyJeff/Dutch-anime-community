@@ -95,7 +95,7 @@ const MediaText = ({
 			className={classNames('media-text', isReversed && 'is-reversed')}
 		>
 			<Container>
-				<Columns className="media-text-row">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -116,26 +116,21 @@ const MediaText = ({
 							<Content
 								value={heading.intro}
 								size="large"
-								className="media-text-intro"
 							/>
 						)}
 						{text && (
 							<Content
 								value={text}
 								size="standard"
-								className="media-text-text"
 							/>
 						)}
 						{items.length > 0 && (
 							<FactList
 								items={items}
-								className="media-text-facts"
+								variant="strong-value"
 							/>
 						)}
-						<Actions
-							actions={actions}
-							className="media-text-actions"
-						/>
+						<Actions actions={actions} />
 					</Column>
 
 					{media?.src && (
@@ -145,7 +140,8 @@ const MediaText = ({
 								desktop: 6,
 							}}
 							offset={isReversed ? undefined : { desktop: mediaOffset }}
-							className={classNames('media-text-media', isSmall && 'is-small')}
+							// The tint behind a large cut-out drawing sits on its column; the Media in it reads it as its background.
+							className={classNames('media-text-media', isSmall && 'is-small', !isSmall && mediaTint && `is-${mediaTint}`)}
 						>
 							{isSmall ? (
 								<Media
@@ -155,7 +151,6 @@ const MediaText = ({
 									// A small picture keeps its own shape inside a square of this size.
 									size={296}
 									ratio="1by1"
-									className="media-text-small-picture"
 								/>
 							) : (
 								<Media
@@ -165,7 +160,6 @@ const MediaText = ({
 									mode={mediaTint ? 'fit' : media.mode}
 									crop={mediaTint ? '50% 100%' : media.crop}
 									isEager={level === 1}
-									className={classNames('media-text-picture', mediaTint && `is-${mediaTint}`)}
 								/>
 							)}
 						</Column>

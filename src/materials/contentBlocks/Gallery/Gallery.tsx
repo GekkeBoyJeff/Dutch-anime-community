@@ -65,7 +65,6 @@ const Gallery = ({
 				<SectionHead
 					{...heading}
 					level={level}
-					className="gallery-head"
 				/>
 
 				<Columns

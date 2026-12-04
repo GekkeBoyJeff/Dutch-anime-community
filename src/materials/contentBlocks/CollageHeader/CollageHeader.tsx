@@ -66,7 +66,7 @@ const CollageHeader = ({
 			size="s"
 			className="collage-header"
 		>
-			<Container className="collage-header-stage">
+			<Container>
 				<div className="collage-header-photos">
 					{items.slice(0, IMAGE_RATIOS.length).map((photo, index) => (
 						<div
@@ -87,7 +87,6 @@ const CollageHeader = ({
 						<Icon
 							key={index}
 							name="sparkle"
-							className="collage-header-sparkle"
 						/>
 					))}
 				</div>
@@ -103,7 +102,6 @@ const CollageHeader = ({
 							tablet: 2,
 							desktop: 3,
 						}}
-						className="collage-header-text"
 					>
 						{label && (
 							<p className="body is-caption collage-header-label">{label}</p>
@@ -117,13 +115,9 @@ const CollageHeader = ({
 							<Content
 								value={intro}
 								size="large"
-								className="collage-header-intro"
 							/>
 						)}
-						<Actions
-							actions={actions}
-							className="collage-header-actions"
-						/>
+						<Actions actions={actions} />
 					</Column>
 				</Columns>
 			</Container>
@@ -135,7 +129,6 @@ const CollageHeader = ({
 					alt=""
 					size={128}
 					ratio="1by1"
-					className="collage-header-mascot"
 				/>
 			)}
 		</Section>

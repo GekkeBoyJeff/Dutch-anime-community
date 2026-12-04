@@ -1,9 +1,9 @@
 .quote-swiper {
-	.quote-swiper-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
-	.quote-swiper-slides {
+	.swiper {
 		--swiper-slide-size: 88%;
 		--swiper-bleed: #{$section-padding-inline};
 
@@ -16,7 +16,7 @@
 		}
 	}
 
-	.quote-swiper-note {
+	.note {
 		margin-block-start: spacing(2xl);
 
 		@include bp(tablet) {

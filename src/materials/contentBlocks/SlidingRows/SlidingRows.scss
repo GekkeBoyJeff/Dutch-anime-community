@@ -1,5 +1,5 @@
 .sliding-rows {
-	.sliding-rows-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
@@ -14,7 +14,7 @@
 		}
 	}
 
-	.sliding-rows-pause {
+	> .container > .button {
 		display: flex;
 		margin: spacing(l) 0 0 auto;
 

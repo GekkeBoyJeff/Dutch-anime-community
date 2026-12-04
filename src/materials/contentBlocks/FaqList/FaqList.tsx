@@ -40,7 +40,7 @@ const FaqList = ({
 			className="faq-list"
 		>
 			<Container>
-				<Columns className="faq-list-row">
+				<Columns>
 					<Column
 						span={{
 							default: 12,

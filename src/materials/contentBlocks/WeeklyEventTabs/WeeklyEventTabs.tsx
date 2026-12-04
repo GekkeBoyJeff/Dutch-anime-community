@@ -220,10 +220,7 @@ const WeeklyEventTabs = ({
 		>
 			<Container>
 				<Columns>
-					<Column
-						span={12}
-						className="weekly-event-tabs-body"
-					>
+					<Column span={12}>
 						{heading && (
 							<SectionHead
 								{...heading}

@@ -1,5 +1,5 @@
 .donation-picker {
-	.donation-picker-columns {
+	> .container > .columns {
 		row-gap: spacing(2xl);
 
 		.donation-picker-text {
@@ -13,7 +13,7 @@
 				color: $color-tertiary;
 			}
 
-			.donation-picker-intro {
+			.content {
 				max-inline-size: $measure;
 				margin-block-start: spacing(xl);
 				color: $color-secondary;
@@ -31,7 +31,7 @@
 				border-radius: $card-radius;
 				box-shadow: $shadow-large;
 
-				.donation-picker-panel-columns {
+				> .columns {
 					gap: 0;
 
 					.donation-picker-card {
@@ -51,7 +51,7 @@
 						}
 					}
 
-					.donation-picker-picker {
+					.amount-picker {
 						padding: spacing(xl);
 
 						@include bp(tablet) {

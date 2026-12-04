@@ -102,9 +102,10 @@ const PostOverview = ({
 		<Section
 			colorset={colorset}
 			size="s"
+			className="post-overview"
 		>
 			<Container>
-				<div className="post-overview">
+				<div className="post-overview-body">
 					<SectionHead
 						{...heading}
 						link={undefined}
@@ -120,7 +121,6 @@ const PostOverview = ({
 							url={heading.link.url}
 							target={heading.link.url.startsWith('http') ? '_blank' : undefined}
 							icon={heading.link.url.startsWith('http') ? 'arrow-up-right' : 'arrow-right'}
-							className="post-overview-link is-phone"
 						/>
 					)}
 
@@ -141,7 +141,6 @@ const PostOverview = ({
 									url={heading.link.url}
 									target={heading.link.url.startsWith('http') ? '_blank' : undefined}
 									icon={heading.link.url.startsWith('http') ? 'arrow-up-right' : 'arrow-right'}
-									className="post-overview-link is-wide"
 								/>
 							)}
 						</div>
@@ -173,7 +172,6 @@ const PostOverview = ({
 								variant="outline"
 								value={moreLabel}
 								onClick={handleShowMore}
-								className="post-overview-more"
 							/>
 						)}
 					</div>

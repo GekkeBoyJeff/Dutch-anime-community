@@ -1,5 +1,5 @@
 .question-chat {
-	.question-chat-columns {
+	.columns {
 		row-gap: $section-head-gap;
 
 		.question-chat-chat {
@@ -23,7 +23,7 @@
 				color: $color-secondary;
 			}
 
-			.question-chat-note-link {
+			.link {
 				margin-block-start: spacing(s);
 			}
 		}

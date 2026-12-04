@@ -1,9 +1,9 @@
 .grouped-cards {
-	.grouped-cards-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
-	.grouped-cards-group {
+	> .container > .columns {
 		row-gap: spacing(l);
 		padding-block: $group-gap;
 		border-block-start: $line solid $border-strong;
@@ -41,7 +41,7 @@
 				background-color: $tint-blue;
 			}
 
-			.grouped-cards-poster-tag {
+			.tag {
 				position: relative;
 				z-index: $z-base;
 			}

@@ -35,17 +35,6 @@
 			margin: 0;
 			color: $color-secondary;
 			@include type-size(small);
-
-			a {
-				color: inherit;
-				text-decoration: underline;
-
-				transition: text-decoration-thickness $speed-fast $ease;
-
-				@include interactive {
-					text-decoration-thickness: 0.125rem;
-				}
-			}
 		}
 	}
 
