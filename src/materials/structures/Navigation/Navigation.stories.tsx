@@ -19,7 +19,7 @@ const meta: Meta<typeof Navigation> = {
 	args: {
 		brand: {
 			title: 'Dutch Anime Community',
-			src: '/media/dac-logo.svg',
+			src: '/media/dac-logo-cutout.svg',
 		},
 		items: [
 			{
