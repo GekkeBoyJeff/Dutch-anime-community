@@ -22,6 +22,8 @@
 			@include type(title-3);
 			font-weight: $weight-light;
 			font-variant-numeric: tabular-nums;
+			overflow: hidden;
+			text-overflow: ellipsis;
 			white-space: nowrap;
 		}
 

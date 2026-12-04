@@ -212,7 +212,6 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 				day={String(start.getDate())}
 				month={formatShortMonth(start)}
 				weekday={SHORT_WEEKDAY_FORMAT.format(start)}
-				className="event-list-tile"
 			/>
 
 			<div className="event-list-text">
@@ -255,7 +254,6 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 								value={Math.min(item.filled.value, item.filled.max)}
 								max={item.filled.max}
 								ariaLabel={`${item.filled.value} van ${item.filled.max} plekken bezet`}
-								className="event-list-bar"
 							/>
 						)}
 					</div>
@@ -277,14 +275,12 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 					alt=""
 					size={IMAGE_SIZE}
 					ratio="4by3"
-					className="event-list-photo"
 				/>
 			) : (
 				<PhotoPlaceholder
 					name={placeholderName}
 					size={IMAGE_SIZE}
 					ratio="4by3"
-					className="event-list-photo"
 				/>
 			)}
 		</article>

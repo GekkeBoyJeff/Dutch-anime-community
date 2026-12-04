@@ -65,7 +65,7 @@ const SegmentedControl = <Value extends string>({
 						ariaPressed={isChosen}
 						disabled={disabled}
 						onClick={() => onValueChange(item.value)}
-						className={classNames('segmented-control-item', isChosen && 'is-chosen')}
+						className="segmented-control-item"
 					>
 						{item.label}
 						{typeof item.count === 'number' && (

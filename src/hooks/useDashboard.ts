@@ -1,5 +1,6 @@
 // What: the signed-in member's dashboard, as the layout loaded it: the modules and pages they see, with the counts
-// beside the pages, and a way to open the search.
+// beside the pages, a way to open the search, and the ways a page tells the layout about itself (setMenuPath,
+// setHasActionBar).
 // Why: every page header needs the same modules (and counts) as the menu, without loading them again.
 // Use: const { modules, ownModule } = useDashboard();
 
@@ -10,7 +11,7 @@ import { createContext, useContext } from 'react';
 import type { ViewerMap } from '@/lib/dashboardModules';
 
 // What the layout hands to every page: the signed-in member's map of the dashboard (src/lib/dashboardModules.ts),
-// with the counts beside the pages, and a way to open the search.
+// with the counts beside the pages, a way to open the search, and the ways a page tells the layout about itself.
 export type DashboardValue = ViewerMap & {
 	// Opens the search (⌘K), for a button on a page such as "Een lid zoeken" on Start.
 	openSearch: () => void;
@@ -18,6 +19,9 @@ export type DashboardValue = ViewerMap & {
 	// depends on its data: changing a live event belongs under the event (Overzicht), not under Concepten. Only for the
 	// page that asks; the next page is marked by its own address again.
 	setMenuPath: (path: string) => void;
+	// Tells the layout whether the page's header shows its bar of actions at the bottom of a phone, so the layout hides
+	// the menu's tab bar there and the two never stack. DashboardHeader calls it.
+	setHasActionBar: (hasActionBar: boolean) => void;
 };
 
 // Hands the dashboard from the layout to its pages, so every page header gets the same modules (and counts) as the

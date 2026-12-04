@@ -57,6 +57,10 @@ $user-chip-layouts: face, name, full;
 
 	@include interactive {
 		box-shadow: $control-shadow-hover;
+
+		.user-chip-chevron {
+			color: $color;
+		}
 	}
 
 	&:not(:disabled):not([aria-disabled='true']):focus-visible {
@@ -88,7 +92,11 @@ $user-chip-layouts: face, name, full;
 	}
 
 	.user-chip-chevron {
+		flex-shrink: 0;
+		margin-inline-start: auto;
+		color: $color-tertiary;
 		font-size: spacing(l);
+		transition: color $speed-fast $ease;
 	}
 
 	@each $layout in $user-chip-layouts {

@@ -121,7 +121,6 @@ const MoneyListRowText = ({
 		<Category
 			value={row.category.value}
 			color={row.category.color}
-			className="money-list-category"
 		/>
 		<span className={isIncome ? 'money-list-amount is-income' : 'money-list-amount'}>
 			{isIncome ? '+ ' : ''}
@@ -172,10 +171,7 @@ const MoneyList = ({
 											row={row}
 											isIncome={isIncome}
 										/>
-										<Icon
-											name="chevron-right"
-											className="money-list-chevron"
-										/>
+										<Icon name="chevron-right" />
 									</button>
 								)}
 								{!row.onSelect && (

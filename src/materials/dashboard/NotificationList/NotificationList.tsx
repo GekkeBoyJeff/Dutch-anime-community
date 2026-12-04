@@ -116,7 +116,7 @@ const NotificationList = ({
 									<Interactive
 										url={item.url}
 										onClick={() => onItemOpen?.(item.id)}
-										className={classNames('notification-list-row', item.isNew && 'is-new')}
+										className={item.isNew ? 'is-new' : undefined}
 									>
 										<span className="notification-list-icon">
 											<Icon name={item.icon} />

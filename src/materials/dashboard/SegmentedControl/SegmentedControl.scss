@@ -22,7 +22,7 @@
 			color: $color;
 		}
 
-		&.is-chosen {
+		&[aria-pressed='true'] {
 			background-color: $background;
 			box-shadow: $shadow-small;
 			color: $color;
@@ -58,7 +58,7 @@
 				background-color: $hover;
 			}
 
-			&.is-chosen {
+			&[aria-pressed='true'] {
 				background-color: $control;
 				box-shadow: inset 0 0 0 $line $border-strong;
 

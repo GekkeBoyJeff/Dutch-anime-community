@@ -9,12 +9,14 @@
 		grid-template-rows: none;
 	}
 
-	&:has(.dashboard-header-bar) {
+	&.has-action-bar {
 		.dashboard-shell-menu {
-			.dashboard-menu-tabs {
-				@include bp(tablet, true) {
-					display: none;
-				}
+			--dashboard-menu-tabs-display: none;
+		}
+
+		.dashboard-shell-panel {
+			@include bp(tablet, true) {
+				padding-block-end: spacing(6xl);
 			}
 		}
 	}
@@ -57,12 +59,6 @@
 
 		> .empty-state.is-page {
 			flex: 1;
-		}
-
-		&:has(.dashboard-header-bar) {
-			@include bp(tablet, true) {
-				padding-block-end: spacing(6xl);
-			}
 		}
 	}
 }

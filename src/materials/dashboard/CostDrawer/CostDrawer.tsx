@@ -183,7 +183,7 @@ const CostDrawer = ({
 							value={draft.euros}
 							onValueChange={(euros) => updateDraft({ euros })}
 							readOnly={isClaim}
-							className="cost-drawer-amount"
+							size="large"
 						/>
 					</Field>
 					<Field label="Wat">
@@ -231,7 +231,7 @@ const CostDrawer = ({
 					)}
 					<Field label="Categorie">
 						<div
-							className="cost-drawer-pills"
+							className="cost-drawer-pills is-categories"
 							role="group"
 							aria-label="Categorie"
 						>
@@ -241,7 +241,7 @@ const CostDrawer = ({
 									value={label}
 									isActive={draft.category === category}
 									onClick={() => updateDraft({ category: category as CostCategory })}
-									className={`cost-drawer-category is-${color}`}
+									className={`is-${color}`}
 								/>
 							))}
 						</div>

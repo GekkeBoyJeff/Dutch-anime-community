@@ -41,7 +41,6 @@ const AnswerBars = ({
 					<Progress
 						value={total === 0 ? 0 : (bar.count / total) * 100}
 						ariaLabel={`${bar.label}: ${bar.count} van ${total}`}
-						className="answer-bars-bar"
 					/>
 					<span className="answer-bars-percent">{calculatePercent(bar.count, total)}</span>
 				</li>

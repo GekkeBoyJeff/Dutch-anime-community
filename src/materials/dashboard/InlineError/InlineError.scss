@@ -11,7 +11,7 @@
 		flex: 1;
 	}
 
-	.inline-error-retry {
+	> .interactive {
 		flex: none;
 		@include link-underline;
 	}
