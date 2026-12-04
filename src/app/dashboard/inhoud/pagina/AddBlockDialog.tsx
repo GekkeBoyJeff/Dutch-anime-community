@@ -94,7 +94,7 @@ const AddBlockDialog = ({
 			onConfirm={handleAdd}
 			className="add-block"
 			content={(
-				<Columns className="add-block-columns">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -166,7 +166,6 @@ const AddBlockDialog = ({
 									blocks={previewBlocks}
 									title={`Voorbeeld van ${pickedDefinition?.label ?? 'het blok'}`}
 									isInert
-									className="add-block-frame"
 								/>
 							)}
 							{!picked && (

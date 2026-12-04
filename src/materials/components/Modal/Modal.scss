@@ -76,8 +76,10 @@
 
 	.modal-content {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
 		gap: spacing(l);
+		min-block-size: 0;
 		margin-block-start: spacing(l);
 	}
 
@@ -161,8 +163,6 @@
 		}
 
 		.modal-content {
-			flex: 1;
-			min-block-size: 0;
 			margin-block-start: 0;
 			padding: spacing(l) spacing(xl);
 			overflow-y: auto;

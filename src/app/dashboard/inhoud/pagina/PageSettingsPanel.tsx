@@ -150,7 +150,6 @@ const PageSettingsPanel = ({
 								<Media
 									src={getMediaUrl(settings.shareImagePath)}
 									ratio="16by10"
-									className="page-settings-share-media"
 								/>
 							)}
 							{!settings.shareImagePath && <Icon name="image" />}

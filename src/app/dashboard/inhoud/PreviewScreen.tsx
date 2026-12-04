@@ -109,7 +109,6 @@ const PreviewScreen = ({
 							src={src}
 							device={screen.device}
 							title={`Voorbeeld van ${title} op een ${screen.label.toLowerCase()}`}
-							className="preview-screen-frame"
 						/>
 					</div>
 				))}

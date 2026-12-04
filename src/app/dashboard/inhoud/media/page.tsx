@@ -16,6 +16,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Media from '@/materials/basics/Media/Media';
+import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -192,7 +193,10 @@ const MediaPage = () => {
 			)}
 
 			{canEdit && loaded && (
-				<section className="content-card media-upload">
+				<Card
+					variant="outline"
+					className="media-upload"
+				>
 					<Field label="Bij evenement · niet verplicht">
 						<Select
 							size="small"
@@ -210,7 +214,7 @@ const MediaPage = () => {
 						description="JPG, PNG, WebP of SVG, tot 10 MB per foto"
 						onFiles={handleFiles}
 					/>
-				</section>
+				</Card>
 			)}
 
 			{loaded && loaded.media.length === 0 && (

@@ -89,7 +89,6 @@ const PageDiff = ({
 									<Interactive
 										value={group.label}
 										onClick={() => onGoTo(blockId)}
-										className="page-diff-name is-link"
 									/>
 								) : (
 									<span className="page-diff-name">{group.label}</span>

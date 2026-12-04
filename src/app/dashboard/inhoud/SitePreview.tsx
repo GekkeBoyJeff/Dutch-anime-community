@@ -4,11 +4,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { classNames } from '@/lib/classNames';
 import type { PageBlock } from '@/lib/pageVersion';
 
 // The site inside the dashboard, as it will be: the real preview page in an iframe, so it has the real menu, footer
 // and styles, and nothing in the dashboard can leak into it. The page editor, "Blok toevoegen" and "Voorbeeld" show it.
+// A consumer can set --site-preview-frame-radius and --site-preview-frame-shadow for the corners and the shadow of the
+// page in it; not set, the page has square corners and no shadow.
 
 // The screen the preview lays the page out for.
 export type PreviewDevice = 'computer' | 'tablet' | 'phone';
@@ -86,8 +87,6 @@ type SitePreviewProps = {
 	onBlockMove?: (blockId: string, beforeId?: string) => void;
 	// Called with one of the editor's keys (⌘D, Delete, ⌥↑…) pressed while the frame had the focus. Defaults to none.
 	onKey?: (key: PressedKey) => void;
-	// An extra class on the outer element, for the screen that holds the preview. Defaults to none.
-	className?: string;
 };
 
 // What the frame tells this side: see src/app/(site)/voorbeeld/Preview.tsx, which sends these messages.
@@ -148,7 +147,6 @@ const SitePreview = ({
 	onBlockMenu,
 	onBlockMove,
 	onKey,
-	className,
 }: SitePreviewProps) => {
 	// Blocks can be chosen only in a frame where nothing of the site responds, so a click there means one thing.
 	const canChoose = isInert && onBlockClick !== undefined;
@@ -311,7 +309,7 @@ const SitePreview = ({
 		// A click on the holder itself, around the frame, is a click beside the page. The keyboard has Escape for the same.
 		<div
 			ref={holderRef}
-			className={classNames('site-preview', `is-${device}`, className)}
+			className={`site-preview is-${device}`}
 			onClick={(event) => {
 				if (canChoose && event.target === event.currentTarget) {
 					onDeselect?.();

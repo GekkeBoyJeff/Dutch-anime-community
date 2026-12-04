@@ -274,7 +274,6 @@ const SitePagesPage = () => {
 					aria-label="Zoek een pagina"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="content-search"
 				/>
 			</div>
 
