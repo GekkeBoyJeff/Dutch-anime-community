@@ -75,6 +75,9 @@ export type MemberCardProps = {
 	photoUrl?: string;
 	// The supporter tier, if the member ever gave on Ko-fi. Defaults to none.
 	tier?: MemberCardTier;
+	// The tier as the card writes it at the foot, for a page that names its tiers itself, such as the amounts on Steun
+	// DAC. Defaults to the tier's own name: Shatei, Kaikei or Kyoudai.
+	tierLabel?: string;
 	// The card's own code (the member's card_token), drawn as the QR code on the back, which the stand scans.
 	cardToken?: string;
 	// What the member wrote about themselves under "Jij › Gegevens", on the back of a card without its code: someone's
@@ -120,7 +123,7 @@ const SIDE_LABELS: Record<MemberCardSide, string> = {
 	back: 'Achterkant',
 };
 
-// The tier names as the card writes them.
+// The tier names the card writes when the consumer gives none.
 const TIER_LABELS: Record<MemberCardTier, string> = {
 	shatei: 'Shatei',
 	kaikei: 'Kaikei',
@@ -313,8 +316,8 @@ type CardFrontProps = {
 	teamGroup?: string;
 	// How many times the card was scanned at the DAC stand.
 	visits: number;
-	// The supporter tier, named at the foot. Defaults to none.
-	tier?: MemberCardTier;
+	// The supporter tier's name, written at the foot: 'Kaikei'. Defaults to none.
+	tierLabel?: string;
 };
 
 // The front: the member's photo in its ring, name, handle and favourite anime, and at the foot the visits (or the group
@@ -327,7 +330,7 @@ const CardFront = ({
 	isEmpty,
 	teamGroup,
 	visits,
-	tier,
+	tierLabel,
 }: CardFrontProps) => (
 	<>
 		<div className="member-card-photo">
@@ -373,9 +376,9 @@ const CardFront = ({
 					</span>
 				</p>
 			)}
-			{tier && (
+			{tierLabel && (
 				<p className="member-card-supporter">
-					<span className="member-card-tier">{TIER_LABELS[tier]}</span>
+					<span className="member-card-tier">{tierLabel}</span>
 					supporter
 				</p>
 			)}
@@ -452,6 +455,7 @@ const MemberCard = ({
 	teamGroup,
 	photoUrl,
 	tier,
+	tierLabel,
 	cardToken,
 	about,
 	isEmpty = false,
@@ -877,7 +881,7 @@ const MemberCard = ({
 								isEmpty={isEmpty}
 								teamGroup={teamGroup}
 								visits={visits}
-								tier={tier}
+								tierLabel={tier && (tierLabel ?? TIER_LABELS[tier])}
 							/>
 						</CardFace>
 					)}

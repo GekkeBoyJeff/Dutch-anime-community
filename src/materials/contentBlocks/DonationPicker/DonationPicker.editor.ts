@@ -12,13 +12,10 @@ export const donationPickerEditor: BlockEditor = {
 		title: 'Eén keer geven, als je wilt.',
 		intro: 'DAC is gratis en wordt gerund door vrijwilligers. Met een donatie betalen we de stand, de reizen, meetups en de server. Je kaart krijgt er een metalen rand voor terug.',
 		card: {
-			rank: 'member',
-			rankLabel: 'Lid',
 			name: 'Name Surname',
 			handle: '@name.surname',
 			favoriteAnime: 'Frieren: Beyond Journey’s End',
 			visits: 3,
-			cardToken: 'dac-demo-7f3k9q2m',
 			dragHint: 'Sleep om je kaart te draaien',
 		},
 		picker: {
