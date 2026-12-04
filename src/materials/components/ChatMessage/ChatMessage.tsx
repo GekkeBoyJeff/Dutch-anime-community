@@ -17,7 +17,8 @@ export type ChatMessageProps = {
 	time?: string;
 	// What they wrote. May contain <strong> for a word in bold.
 	text: string;
-	// Whether a bot wrote it, shown with the small tag "Bot" beside the name. Defaults to false.
+	// Whether a bot wrote it, shown with the small tag "Bot" beside the name and the class is-bot on the root, for a
+	// consumer that sets bot messages apart. Defaults to false.
 	isBot?: boolean;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
@@ -32,7 +33,7 @@ const ChatMessage = ({
 	className,
 }: ChatMessageProps) => {
 	return (
-		<div className={classNames('chat-message', className)}>
+		<div className={classNames('chat-message', isBot && 'is-bot', className)}>
 			<Avatar
 				src={avatar?.src}
 				name={avatar?.name ?? name}

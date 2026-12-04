@@ -57,7 +57,6 @@ const Chat = ({
 							time={message.time}
 							text={message.text}
 							isBot={message.isBot}
-							className={classNames(message.isBot && 'is-bot')}
 						/>
 					))}
 				</div>

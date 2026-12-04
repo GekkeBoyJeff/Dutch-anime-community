@@ -253,36 +253,13 @@ $event-rows-tilts: (
 						}
 					}
 
-					.event-rows-facts {
-						display: flex;
-						flex-wrap: wrap;
-						align-items: center;
-						gap: spacing(xs) spacing(l);
+					.event-rows-cost {
 						margin-block-start: spacing(l);
+						color: $color-tertiary;
 
-						@include bp(tablet) {
-							gap: spacing(s) spacing(xl);
-						}
-
-						.avatar-stack {
-							--avatar-ring: 0 0 0 #{$line-strong} #{$card};
-							--avatar-stack-text-weight: #{$weight-medium};
-							white-space: nowrap;
-
-							.avatar:nth-child(n + 4) {
-								@include bp(desktop, true) {
-									display: none;
-								}
-							}
-						}
-
-						.event-rows-cost {
-							color: $color-tertiary;
-
-							&.is-few {
-								color: $metal-gold-text-on-light;
-								font-weight: $weight-medium;
-							}
+						&.is-few {
+							color: $metal-gold-text-on-light;
+							font-weight: $weight-medium;
 						}
 					}
 				}

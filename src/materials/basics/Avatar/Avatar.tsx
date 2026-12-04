@@ -2,7 +2,7 @@
 // otherwise Amelia, the DAC mascot, so every member has a face in the dashboard and on the site, and no page has to
 // decide it. A ring in the colour of the surface around it keeps the edge clean on every background, also where avatars
 // overlap. A consumer sets the colour behind a drawn face, such as Amelia's, with --avatar-fill (not set, the tag
-// colour) and the ring with --avatar-ring (a box-shadow; not set, 3 px in the background colour).
+// colour).
 
 import { classNames } from '@/lib/classNames';
 import Media from '@/materials/basics/Media/Media';

@@ -16,7 +16,6 @@
 
 	.avatar-stack-text {
 		@include type(small);
-		font-weight: var(--avatar-stack-text-weight, #{$weight-regular});
 		color: $color-secondary;
 	}
 }

@@ -1,7 +1,7 @@
-// Card is the shared card shell: an image, a heading, a body, a meta line and a footer on one surface. Card grids put
-// their own content inside it instead of writing their own card markup.
-// A consumer can set --card-padding on the card for other space inside the body and the footer; otherwise the design
-// system's card padding applies.
+// Card is the shared card shell: an image, a heading, a body and a meta line on one surface. Card grids put their own
+// content inside it instead of writing their own card markup.
+// A consumer can set --card-padding on the card for other space inside the body; otherwise the design system's card
+// padding applies.
 
 import type { ReactNode } from 'react';
 
@@ -27,8 +27,6 @@ export type CardProps = {
 	image?: ReactNode;
 	// The heading area, under the tagline.
 	header?: ReactNode;
-	// The bottom row. Its buttons stay clickable on their own inside a clickable card.
-	footer?: ReactNode;
 	// The body: the card's own text and content.
 	children?: ReactNode;
 	// Extra class names on the root element, for the consumer's own styling.
@@ -43,7 +41,6 @@ const Card = ({
 	linkLabel,
 	image,
 	header,
-	footer,
 	children,
 	className,
 }: CardProps) => {
@@ -81,8 +78,6 @@ const Card = ({
 					)}
 				</div>
 			)}
-
-			{footer && <div className="card-footer">{footer}</div>}
 
 			{url && (
 				<Interactive

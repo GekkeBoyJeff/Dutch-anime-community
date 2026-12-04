@@ -1,8 +1,8 @@
 'use client';
 
 // EventTimeline is the "Evenementen op een tijdlijn" block: the coming events, so a visitor picks something and signs
-// up. Per month the days stand on a dotted line, each with a card that says what, when, where, who goes and what it
-// costs; filters show one kind at a time. It also runs in the browser ('use client'), so the filters change which
+// up. Per month the days stand on a dotted line, each with a card that says what, when, where and what it costs;
+// filters show one kind at a time. It also runs in the browser ('use client'), so the filters change which
 // events show without loading a page.
 
 import { useState } from 'react';
@@ -63,17 +63,14 @@ const formatCountdown = (startsAt: Date, now: Date): string | undefined => {
 	return `over ${days} dagen`;
 };
 
-// An event with what has loaded live put over it: how many go and the first faces, the places left and the countdown.
-const addWhoGoes = (event: EventRowsItem, live?: WhoGoes): EventRowsItem => {
+// An event with what has loaded live put over it: the places left and the countdown.
+const addPlacesAndCountdown = (event: EventRowsItem, live?: WhoGoes): EventRowsItem => {
 	if (!live) {
 		return event;
 	}
 
 	return {
 		...event,
-		// Nobody yet is left out: "0 gaan" says nothing a newcomer needs.
-		going: live.going > 0 ? live.going : undefined,
-		faces: live.faces,
 		placesLeft: live.placesLeft,
 		countdown: formatCountdown(live.startsAt, new Date()),
 	};
@@ -96,10 +93,10 @@ const EventTimeline = ({
 	colorset = 'white',
 }: EventTimelineProps) => {
 	const [activeKind, setActiveKind] = useState<EventRowsKind | null>(null);
-	// The site is built ahead of time, so "who goes" and "places left" would be stale. The browser loads them and lays
-	// them over the events the page was built with. Until they are in, and in Storybook, the events show as given.
+	// The site is built ahead of time, so "places left" would be stale. The browser loads them and lays them over the
+	// events the page was built with. Until they are in, and in Storybook, the events show as given.
 	const whoGoes = useWhoGoes(builtEvents.map((event) => getSlugFromUrl(event.url)).filter(Boolean));
-	const events = builtEvents.map((event) => addWhoGoes(event, whoGoes.get(getSlugFromUrl(event.url))));
+	const events = builtEvents.map((event) => addPlacesAndCountdown(event, whoGoes.get(getSlugFromUrl(event.url))));
 	const visibleEvents = activeKind ? events.filter((event) => event.kind === activeKind) : events;
 
 	// The first visible event is the next one, shown larger.

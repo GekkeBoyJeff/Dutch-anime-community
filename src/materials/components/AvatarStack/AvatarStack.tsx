@@ -1,7 +1,5 @@
 // AvatarStack shows who else is going to an event: a few overlapping faces and a sentence that names the first ones
 // and counts the rest. It shows a newcomer that they will not be alone. Each face lies over the one before it.
-// A consumer that wants the sentence in medium weight sets --avatar-stack-text-weight (not set, regular). The faces are
-// Avatars, so --avatar-ring set on the stack reaches each of them.
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';

@@ -524,7 +524,7 @@ $card-viewer-surface-change: $speed * 1.5;
 	}
 
 	@include bp(tablet, true) {
-		&:has(.member-card.is-turned .member-card-qr) {
+		&.is-showing-code {
 			--color: var(--color-on-light);
 			--color-secondary: var(--color-secondary-on-light);
 			--color-tertiary: var(--color-tertiary-on-light);
