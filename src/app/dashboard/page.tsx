@@ -43,7 +43,7 @@ import LeadersStart from './LeadersStart';
 import type { LeadersAccess, LeadersStartData } from './loadLeadersStart';
 import { loadLeadersStart } from './loadLeadersStart';
 import type { UpcomingShift } from './StartCards';
-import { CardHead, EVENTS_URL, EventsCard, NextShiftCard } from './StartCards';
+import { EVENTS_URL, EventsCard, NextShiftCard } from './StartCards';
 
 import './eventPlaces.scss';
 import './start.scss';
@@ -309,7 +309,7 @@ const NewForYouCard = ({ items }: NewForYouCardProps) => (
 				desktop: 7,
 			}}
 		>
-			<Card header={<h2 className="title is-h4">Nieuw voor jou</h2>}>
+			<Card title="Nieuw voor jou">
 				{items.map((module) => (
 					<ListItem
 						key={module.url}
@@ -347,7 +347,7 @@ const TodoCard = ({
 	}
 
 	return (
-		<Card header={<h2 className="title is-h4">Te doen</h2>}>
+		<Card title="Te doen">
 			{hasPacking && (
 				<ListItem
 					title={`Meenemen voor ${formatWeekday(firstDay).toLowerCase()}`}
@@ -383,13 +383,11 @@ const NextEventCard = ({ next }: NextEventCardProps) => {
 	return (
 		<Card
 			className="start-page-next-event"
-			header={(
-				<CardHead
-					title="Je volgende evenement"
-					linkLabel={next ? 'Bekijken' : 'Agenda'}
-					url={next ? buildEventPageUrl(next.event.id) : EVENTS_URL}
-				/>
-			)}
+			title="Je volgende evenement"
+			link={{
+				value: next ? 'Bekijken' : 'Agenda',
+				url: next ? buildEventPageUrl(next.event.id) : EVENTS_URL,
+			}}
 		>
 			{!next && <p className="body is-small">Je hebt je nog nergens voor aangemeld.</p>}
 			{next && (
@@ -485,24 +483,20 @@ const OwnColumn = ({
 			/>
 		)}
 		<Card
-			header={(
-				<CardHead
-					title="Je kaart"
-					linkLabel="Naar je kaart"
-					url={OWN_PAGE_URLS.card}
-				/>
-			)}
+			title="Je kaart"
+			link={{
+				value: 'Naar je kaart',
+				url: OWN_PAGE_URLS.card,
+			}}
 		>
 			<CardPanel card={own.card} />
 		</Card>
 		<Card
-			header={(
-				<CardHead
-					title="Je status"
-					linkLabel="Huisregels"
-					url="/regels/"
-				/>
-			)}
+			title="Je status"
+			link={{
+				value: 'Huisregels',
+				url: '/regels/',
+			}}
 		>
 			<div className="start-page-status">
 				<Tag

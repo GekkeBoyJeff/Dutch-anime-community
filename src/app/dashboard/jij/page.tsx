@@ -114,7 +114,7 @@ const OwnOverviewPage = () => {
 						desktop: 7,
 					}}
 				>
-					<Card header={<p className="title is-h4">Status</p>}>
+					<Card title="Status">
 						{isFine && (
 							<Tag
 								value={status.value}
@@ -146,7 +146,7 @@ const OwnOverviewPage = () => {
 						/>
 					</Card>
 					{!isFine && (
-						<Card header={<p className="title is-h4">Waarom</p>}>
+						<Card title="Waarom">
 							<StandingHistory
 								items={[
 									...(own.ban

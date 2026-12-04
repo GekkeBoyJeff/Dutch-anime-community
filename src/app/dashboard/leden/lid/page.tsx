@@ -256,7 +256,7 @@ const DossierPage = () => {
 							}}
 							className="leden-stack"
 						>
-							<Card header={<h2 className="title is-h4">Status</h2>}>
+							<Card title="Status">
 								<WarnStatus
 									status={standingBan ? 'Ban' : status.value}
 									tone={status.tone}
@@ -265,7 +265,7 @@ const DossierPage = () => {
 								/>
 							</Card>
 							<Card
-								header={<h2 className="title is-h4">Gegevens</h2>}
+								title="Gegevens"
 								className="leden-details"
 							>
 								<FactList

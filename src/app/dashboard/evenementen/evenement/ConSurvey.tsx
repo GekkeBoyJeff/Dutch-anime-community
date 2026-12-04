@@ -11,7 +11,7 @@ import { getSupabase } from '@/lib/supabase';
 import { isSurveyOpen } from '@/lib/surveyStatus';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Link from '@/materials/basics/Link/Link';
+import Card from '@/materials/components/Card/Card';
 import AnswerBars, { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
@@ -263,6 +263,12 @@ const ConSurvey = ({
 				{cardQuestions.map((question) => {
 					const counts = findQuestionCounts(question);
 					const answers = firstAnswers.get(question.id) ?? [];
+					const answersLink = question.kind === 'open' && counts && counts.answered > 0
+						? {
+							value: `Alle ${NUMBER_FORMAT.format(counts.answered)}`,
+							url: `/dashboard/inhoud/enquetes/enquete/antwoorden/?id=${survey.id}&vraag=${question.id}`,
+						}
+						: undefined;
 
 					return (
 						<Column
@@ -271,34 +277,29 @@ const ConSurvey = ({
 								default: 12,
 								desktop: question.kind === 'open' ? 5 : 7,
 							}}
-							className="event-page-card"
 						>
-							<div className="event-page-card-head">
-								<h2 className="title is-h4">{question.title}</h2>
-								{question.kind === 'open' && counts && counts.answered > 0 && (
-									<Link
-										value={`Alle ${NUMBER_FORMAT.format(counts.answered)}`}
-										url={`/dashboard/inhoud/enquetes/enquete/antwoorden/?id=${survey.id}&vraag=${question.id}`}
-										icon="arrow-right"
+							<Card
+								variant="outline"
+								title={question.title}
+								link={answersLink}
+							>
+								{question.kind === 'open' && answers.length === 0 && <p className="body is-small">Nog geen antwoorden.</p>}
+								{question.kind === 'open' && answers.map((text, place) => (
+									<Quote
+										key={place}
+										text={text}
+									/>
+								))}
+								{question.kind !== 'open' && (
+									<AnswerBars
+										total={counts?.answered ?? 0}
+										items={(question.kind === 'rating' ? ['1', '2', '3', '4', '5'] : question.options).map((label, place) => ({
+											label,
+											count: counts?.counts[place] ?? 0,
+										}))}
 									/>
 								)}
-							</div>
-							{question.kind === 'open' && answers.length === 0 && <p className="body is-small">Nog geen antwoorden.</p>}
-							{question.kind === 'open' && answers.map((text, place) => (
-								<Quote
-									key={place}
-									text={text}
-								/>
-							))}
-							{question.kind !== 'open' && (
-								<AnswerBars
-									total={counts?.answered ?? 0}
-									items={(question.kind === 'rating' ? ['1', '2', '3', '4', '5'] : question.options).map((label, place) => ({
-										label,
-										count: counts?.counts[place] ?? 0,
-									}))}
-								/>
-							)}
+							</Card>
 						</Column>
 					);
 				})}

@@ -253,17 +253,6 @@
 		}
 	}
 
-	.con-day-card-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: spacing(l);
-
-		h2 {
-			margin: 0;
-		}
-	}
-
 	.checkbox-field:has([data-checked]) {
 		--checkbox-label-color: #{$color-secondary};
 		--checkbox-label-decoration: line-through;

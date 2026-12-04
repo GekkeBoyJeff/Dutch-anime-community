@@ -18,6 +18,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
+import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import { notify } from '@/materials/components/Notification/Notification';
@@ -577,8 +578,10 @@ const EventPage = () => {
 							onChange={showEvent}
 						/>
 
-						<section className="event-page-card">
-							<h2 className="title is-h4">{event.signup_limit === null ? 'Wie komt' : 'Plekken'}</h2>
+						<Card
+							variant="outline"
+							title={event.signup_limit === null ? 'Wie komt' : 'Plekken'}
+						>
 							{event.signup_limit === null && <p className="body is-small">Geen limiet: iedereen kan erbij.</p>}
 							{event.signup_limit !== null && (
 								<div className="event-places">
@@ -606,13 +609,15 @@ const EventPage = () => {
 									].filter(Boolean).join(' · ') || `${signedUp.length} aangemeld`}
 								/>
 							)}
-						</section>
+						</Card>
 
 						{goodToKnow.length > 0 && (
-							<section className="event-page-card">
-								<h2 className="title is-h4">Goed om te weten</h2>
+							<Card
+								variant="outline"
+								title="Goed om te weten"
+							>
 								<FactList items={goodToKnow} />
-							</section>
+							</Card>
 						)}
 					</Column>
 

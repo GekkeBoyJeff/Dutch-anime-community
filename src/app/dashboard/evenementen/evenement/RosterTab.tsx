@@ -15,6 +15,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
@@ -487,24 +488,26 @@ const RosterTab = ({
 								default: 12,
 								desktop: 4,
 							}}
-							className="event-page-card con-panel"
+							className="con-panel"
 						>
-							{request && (
-								<RequestPanel
-									convention={convention}
-									request={request}
-									onDecide={handleDecide}
-								/>
-							)}
-							{gapBlock && (
-								<GapPanel
-									convention={convention}
-									gapBlock={gapBlock}
-									chosenStaffId={chosenStaff}
-									onChosenStaffChange={setChosenStaff}
-									onAssign={handleAssign}
-								/>
-							)}
+							<Card variant="outline">
+								{request && (
+									<RequestPanel
+										convention={convention}
+										request={request}
+										onDecide={handleDecide}
+									/>
+								)}
+								{gapBlock && (
+									<GapPanel
+										convention={convention}
+										gapBlock={gapBlock}
+										chosenStaffId={chosenStaff}
+										onChosenStaffChange={setChosenStaff}
+										onAssign={handleAssign}
+									/>
+								)}
+							</Card>
 						</Column>
 					)}
 				</Columns>

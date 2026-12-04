@@ -63,7 +63,7 @@ const NotesTab = ({
 	return (
 		<div className="leden-stack">
 			{canEdit && (
-				<Card header={<h2 className="title is-h4">Notitie toevoegen</h2>}>
+				<Card title="Notitie toevoegen">
 					<Field
 						label="Notitie"
 						description="Alleen de yakuza lezen het. Het lid ziet het niet."

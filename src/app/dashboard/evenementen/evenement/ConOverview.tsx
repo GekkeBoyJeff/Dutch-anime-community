@@ -4,15 +4,14 @@
 
 import { findRosterGaps, buildPackingUrl, buildRosterUrl, countShortBy, buildStaffDay, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
 import type { LoadedConvention } from '@/lib/loadConvention';
-import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Link from '@/materials/basics/Link/Link';
 import Progress from '@/materials/basics/Progress/Progress';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 
@@ -164,44 +163,44 @@ const ConOverview = ({
 					default: 12,
 					desktop: 7,
 				}}
-				className="event-page-card"
 			>
-				<div className="event-page-card-head">
-					<h2 className="title is-h4">In één oogopslag</h2>
-					<Link
-						value="Rooster"
-						url={buildRosterUrl(eventId)}
-						icon="arrow-right"
-					/>
-				</div>
-				<div className="event-places">
-					<p className="event-places-count">
-						<span className="body is-small">Blokken met genoeg mensen</span>
-						<span>
-							<strong>{enoughBlocks}</strong>
-							{` / ${blocks.length}`}
-						</span>
-					</p>
-					<Progress
-						value={enoughBlocks}
-						max={Math.max(blocks.length, 1)}
-						ariaLabel={`${enoughBlocks} van ${blocks.length} blokken met genoeg mensen`}
-					/>
-				</div>
-				<div className="event-places">
-					<p className="event-places-count">
-						<span className="body is-small">Meenemen ingepakt</span>
-						<span>
-							<strong>{packedCount}</strong>
-							{` / ${packing.length}`}
-						</span>
-					</p>
-					<Progress
-						value={packedCount}
-						max={Math.max(packing.length, 1)}
-						ariaLabel={`${packedCount} van ${packing.length} ingepakt`}
-					/>
-				</div>
+				<Card
+					variant="outline"
+					title="In één oogopslag"
+					link={{
+						value: 'Rooster',
+						url: buildRosterUrl(eventId),
+					}}
+				>
+					<div className="event-places">
+						<p className="event-places-count">
+							<span className="body is-small">Blokken met genoeg mensen</span>
+							<span>
+								<strong>{enoughBlocks}</strong>
+								{` / ${blocks.length}`}
+							</span>
+						</p>
+						<Progress
+							value={enoughBlocks}
+							max={Math.max(blocks.length, 1)}
+							ariaLabel={`${enoughBlocks} van ${blocks.length} blokken met genoeg mensen`}
+						/>
+					</div>
+					<div className="event-places">
+						<p className="event-places-count">
+							<span className="body is-small">Meenemen ingepakt</span>
+							<span>
+								<strong>{packedCount}</strong>
+								{` / ${packing.length}`}
+							</span>
+						</p>
+						<Progress
+							value={packedCount}
+							max={Math.max(packing.length, 1)}
+							ariaLabel={`${packedCount} van ${packing.length} ingepakt`}
+						/>
+					</div>
+				</Card>
 			</Column>
 
 			<Column
@@ -209,20 +208,19 @@ const ConOverview = ({
 					default: 12,
 					desktop: 5,
 				}}
-				className="event-page-card"
 			>
-				<div className="event-page-card-head">
-					<h2 className="title is-h4">Op de dag</h2>
-					<Button
-						variant="outline"
-						size="nav"
-						icon="edit"
-						ariaLabel="Op de dag aanpassen"
-						url={`/dashboard/evenementen/plannen/?id=${eventId}`}
-					/>
-				</div>
-				{onTheDay.length > 0 && <FactList items={onTheDay} />}
-				{onTheDay.length === 0 && <p className="body is-small">Nog niets ingevuld. Zet de dagen, de opbouw en de stand bij Aanpassen.</p>}
+				<Card
+					variant="outline"
+					title="Op de dag"
+					action={{
+						icon: 'edit',
+						ariaLabel: 'Op de dag aanpassen',
+						url: `/dashboard/evenementen/plannen/?id=${eventId}`,
+					}}
+				>
+					{onTheDay.length > 0 && <FactList items={onTheDay} />}
+					{onTheDay.length === 0 && <p className="body is-small">Nog niets ingevuld. Zet de dagen, de opbouw en de stand bij Aanpassen.</p>}
+				</Card>
 			</Column>
 
 			<Column
@@ -230,34 +228,38 @@ const ConOverview = ({
 					default: 12,
 					desktop: 7,
 				}}
-				className="event-page-card con-overview-todo"
+				className="con-overview-todo"
 			>
-				<h2 className="title is-h4">Te regelen</h2>
-				{toDos.length === 0 && <p className="body is-small">Niets te regelen: elk blok heeft genoeg mensen en alles is ingepakt.</p>}
-				{toDos.length > 0 && (
-					<ul className="con-todo">
-						{toDos.map((toDo) => (
-							<li key={toDo.title}>
-								<Interactive url={toDo.url}>
-									<span className={`con-todo-icon is-${toDo.tone}`}>
-										<Icon name={toDo.icon} />
-									</span>
-									<span className="con-todo-text">
-										<span className="body is-small con-todo-title">{toDo.title}</span>
-										<span className="body is-caption">{toDo.sub}</span>
-									</span>
-									{toDo.count !== undefined && (
-										<Tag
-											value={String(toDo.count)}
-											tone="count"
-										/>
-									)}
-									<Icon name="chevron-right" />
-								</Interactive>
-							</li>
-						))}
-					</ul>
-				)}
+				<Card
+					variant="outline"
+					title="Te regelen"
+				>
+					{toDos.length === 0 && <p className="body is-small">Niets te regelen: elk blok heeft genoeg mensen en alles is ingepakt.</p>}
+					{toDos.length > 0 && (
+						<ul className="con-todo">
+							{toDos.map((toDo) => (
+								<li key={toDo.title}>
+									<Interactive url={toDo.url}>
+										<span className={`con-todo-icon is-${toDo.tone}`}>
+											<Icon name={toDo.icon} />
+										</span>
+										<span className="con-todo-text">
+											<span className="body is-small con-todo-title">{toDo.title}</span>
+											<span className="body is-caption">{toDo.sub}</span>
+										</span>
+										{toDo.count !== undefined && (
+											<Tag
+												value={String(toDo.count)}
+												tone="count"
+											/>
+										)}
+										<Icon name="chevron-right" />
+									</Interactive>
+								</li>
+							))}
+						</ul>
+					)}
+				</Card>
 			</Column>
 
 			<Column
@@ -265,32 +267,32 @@ const ConOverview = ({
 					default: 12,
 					desktop: 5,
 				}}
-				className="event-page-card"
 			>
-				<div className="event-page-card-head">
-					<h2 className="title is-h4">{`Staff · ${staff.length}`}</h2>
-					<Link
-						value="Staff"
-						url={staffUrl}
-						icon="arrow-right"
-					/>
-				</div>
-				{staff.length === 0 && <p className="body is-small">Nog niemand. Voeg staff toe onder Staff.</p>}
-				{staff.slice(0, STAFF_PREVIEW).map((person) => (
-					<Person
-						key={person.id}
-						name={person.name}
-						avatarUrl={person.avatarUrl}
-						role={days
-							.map((day, index) => {
-								const text = buildStaffDay(convention, person.id, day).text;
-								const weekday = formatWeekday(day, true);
+				<Card
+					variant="outline"
+					title={`Staff · ${staff.length}`}
+					link={{
+						value: 'Staff',
+						url: staffUrl,
+					}}
+				>
+					{staff.length === 0 && <p className="body is-small">Nog niemand. Voeg staff toe onder Staff.</p>}
+					{staff.slice(0, STAFF_PREVIEW).map((person) => (
+						<Person
+							key={person.id}
+							name={person.name}
+							avatarUrl={person.avatarUrl}
+							role={days
+								.map((day, index) => {
+									const text = buildStaffDay(convention, person.id, day).text;
+									const weekday = formatWeekday(day, true);
 
-								return `${index === 0 ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : weekday} ${text}`;
-							})
-							.join(' · ')}
-					/>
-				))}
+									return `${index === 0 ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : weekday} ${text}`;
+								})
+								.join(' · ')}
+						/>
+					))}
+				</Card>
 			</Column>
 		</Columns>
 	);

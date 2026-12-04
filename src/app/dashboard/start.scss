@@ -71,17 +71,6 @@
 		}
 	}
 
-	.start-page-card-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: spacing(l);
-
-		h2 {
-			margin: 0;
-		}
-	}
-
 	&.is-leaders {
 		.start-page-number {
 			align-self: stretch;

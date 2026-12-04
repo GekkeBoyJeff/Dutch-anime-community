@@ -214,96 +214,102 @@
 }
 
 .leden-history {
-	display: flex;
-	flex-direction: column;
+	.segmented-control {
+		align-self: flex-start;
+	}
 
-	.leden-history-entry {
-		position: relative;
+	.leden-history-list {
 		display: flex;
-		align-items: flex-start;
-		gap: spacing(l);
-		padding-block-end: spacing(xl);
+		flex-direction: column;
 
-		&:not(:last-child)::before {
-			content: '';
-			position: absolute;
-			inset-block: spacing(2xl) 0;
-			inset-inline-start: spacing(l);
-			border-inline-start: $line solid $border;
-		}
-
-		&:last-child {
-			padding-block-end: 0;
-		}
-
-		&.is-quiet .leden-history-body {
-			opacity: $disabled-opacity;
-		}
-
-		.leden-history-icon {
-			display: inline-flex;
-			flex: none;
-			align-items: center;
-			justify-content: center;
-			padding: spacing(s);
-			border-radius: $rounded-full;
-			background: $tag;
-			color: $color-secondary;
-		}
-
-		&.is-yellow .leden-history-icon {
-			background: $status-warning;
-			color: $status-warning-text;
-		}
-
-		&.is-red .leden-history-icon,
-		&.is-ban .leden-history-icon {
-			background: $status-error;
-			color: $status-error-text;
-		}
-
-		&.is-note .leden-history-icon,
-		&.is-link .leden-history-icon {
-			background: $tint-purple;
-			color: $tint-purple-text;
-		}
-
-		&.is-joined .leden-history-icon {
-			background: $tint-green;
-			color: $tint-green-text;
-		}
-
-		.leden-history-body {
+		.leden-history-entry {
+			position: relative;
 			display: flex;
-			flex-direction: column;
-			flex: 1;
 			align-items: flex-start;
-			gap: spacing(xs);
-			min-inline-size: 0;
+			gap: spacing(l);
+			padding-block-end: spacing(xl);
 
-			p {
-				margin: 0;
+			&:not(:last-child)::before {
+				content: '';
+				position: absolute;
+				inset-block: spacing(2xl) 0;
+				inset-inline-start: spacing(l);
+				border-inline-start: $line solid $border;
 			}
 
-			.leden-history-title {
-				font-weight: $weight-medium;
+			&:last-child {
+				padding-block-end: 0;
+			}
 
-				a {
-					color: inherit;
+			&.is-quiet .leden-history-body {
+				opacity: $disabled-opacity;
+			}
+
+			.leden-history-icon {
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				padding: spacing(s);
+				border-radius: $rounded-full;
+				background: $tag;
+				color: $color-secondary;
+			}
+
+			&.is-yellow .leden-history-icon {
+				background: $status-warning;
+				color: $status-warning-text;
+			}
+
+			&.is-red .leden-history-icon,
+			&.is-ban .leden-history-icon {
+				background: $status-error;
+				color: $status-error-text;
+			}
+
+			&.is-note .leden-history-icon,
+			&.is-link .leden-history-icon {
+				background: $tint-purple;
+				color: $tint-purple-text;
+			}
+
+			&.is-joined .leden-history-icon {
+				background: $tint-green;
+				color: $tint-green-text;
+			}
+
+			.leden-history-body {
+				display: flex;
+				flex-direction: column;
+				flex: 1;
+				align-items: flex-start;
+				gap: spacing(xs);
+				min-inline-size: 0;
+
+				p {
+					margin: 0;
+				}
+
+				.leden-history-title {
+					font-weight: $weight-medium;
+
+					a {
+						color: inherit;
+					}
+				}
+
+				.leden-history-revoke {
+					margin-block-start: spacing(s);
 				}
 			}
 
-			.leden-history-revoke {
+			.leden-history-quote {
+				align-self: stretch;
 				margin-block-start: spacing(s);
+				padding: spacing(m) spacing(l);
+				border-radius: $rounded-s;
+				background: $card;
 			}
-		}
-
-		.leden-history-quote {
-			align-self: stretch;
-			margin-block-start: spacing(s);
-			padding: spacing(m) spacing(l);
-			border-radius: $rounded-s;
-			background: $card;
 		}
 	}
 }
