@@ -190,10 +190,7 @@ const BenefitList = ({
 				key={benefit}
 				className="amount-picker-benefit"
 			>
-				<Icon
-					name="check"
-					className="amount-picker-check"
-				/>
+				<Icon name="check" />
 				{benefit}
 			</li>
 		))}

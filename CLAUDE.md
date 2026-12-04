@@ -89,8 +89,8 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
   through Button, Link or Interactive (also in a page); a story is data.
 - **Content blocks** (`content-blocks.md`): named after their form, not their one use; one folder plus one line in
   `contentBlocks.ts`; every value a visitor sees can be reached in the editor.
-- **Styling** (`scss.md`): SCSS nested as deep as the markup; another component only through the class you give its
-  root and the custom properties it reads; a modifier that changes at one width inside the element's `bp()`;
+- **Styling** (`scss.md`): SCSS nested as deep as the markup; another component only through its root class nested in
+  your own classes and the custom properties it reads; a modifier that changes at one width inside the element's `bp()`;
   `spacing()`, `type()` and the colour roles from the tokens, every other value in the component that needs it; no
   SCSS comments.
 - **Database** (`database.md`): RLS on every table is the only real security; a pgTAP test for every policy and

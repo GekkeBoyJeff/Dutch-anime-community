@@ -16,11 +16,11 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    the tree of the component's own classes.
 2. **Skip what belongs to another component.** Wrappers such as Columns/Column, Container and Section have their own
    classes; nest through this component's classes only, so a basic can change its markup without breaking this file.
-   A component you place (Media in a card) is styled only through the class you give its root, nested inside your own
-   classes (`.member-card … .member-card-photo .member-card-photo-image`), so no older or other rule overrides it.
-   What it lets you change inside comes from a custom property it reads, with today's value as its fallback
-   (`--media-radius`, `--media-background`); never target its own classes (`.media-asset`, `.icon`). When it has no
-   handle for a value you need, give it one. A different look rather than a value (a type step, a layout) is a variant
+   A component you place (Media in a card) is styled through its own root class (`.media`, `.icon`, `.button`),
+   nested inside your own classes (`.card … .card-photo .media`), so no older or other rule overrides it and no extra
+   class is made up for it. Never target its inner classes (`.media-asset`, `.media-frame`): what it lets you change
+   inside comes from a custom property it reads, with today's value as its fallback (`--media-radius`,
+   `--media-background`). When it has no handle for a value you need, give it one. A different look rather than a value (a type step, a layout) is a variant
    of that component once a second consumer needs it; until then, put it to the owner.
 3. **One root per file**: the component's name (`.card-grid`), and everything inside it. Global utilities (`.title`,
    `.body`, `.sr-only`) live in `src/design-system/base.scss` and are not nested.
@@ -167,8 +167,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
   used to lose, or the other way round, with no error message. Check every property two rules both set: of two rules
   with the same strength, the later one wins, and nesting one of them deeper ends that.
 - **A consumer that styles another component's insides** (`.footer .media-asset`) loses when the component's own rule
-  is deeper, and breaks when the component changes its markup: rule 2 forbids it. The class the consumer gives the
-  root (`className`), nested in the consumer's own classes, always has the stronger selector.
+  is deeper, and breaks when the component changes its markup: rule 2 forbids it. The component's root class nested in
+  the consumer's own classes (`.footer .footer-logo .media`) always has the stronger selector.
 - **Portals:** Base UI renders popups (Menu, Select, Modal, Tooltip, toasts) at the end of `<body>`, outside the
   component's root. Nest those parts under the popup's own root class, as the DOM really is, not as the JSX reads.
 - **The same class at two depths:** put its rule at their nearest common ancestor; do not copy it.
