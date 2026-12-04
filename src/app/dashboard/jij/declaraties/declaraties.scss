@@ -1,9 +1,7 @@
 .money-claim-form {
-	max-inline-size: panel-width(m);
+	--card-content-gap: #{spacing(l)};
 
-	.money-form-amount input {
-		@include type(title-1);
-	}
+	max-inline-size: panel-width(m);
 
 	.money-form-pair {
 		display: flex;
@@ -49,4 +47,39 @@
 
 .money-own-again {
 	display: flex;
+}
+
+.money-own-claims {
+	li + li {
+		box-shadow: inset 0 $line 0 $border;
+	}
+
+	.money-own-claim {
+		@include interactive;
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+		padding: spacing(m) 0;
+		color: $color;
+		text-decoration: none;
+
+		.money-own-claim-icon {
+			display: inline-flex;
+			padding: spacing(m);
+			border-radius: $rounded-xs;
+			background-color: $tag;
+			color: $color-secondary;
+		}
+
+		.money-own-claim-text {
+			display: flex;
+			flex: 1 1 auto;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.is-caption {
+				color: $color-secondary;
+			}
+		}
+	}
 }

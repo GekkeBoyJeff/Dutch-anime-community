@@ -392,7 +392,6 @@ const TicketPage = () => {
 								target="_blank"
 								disabled={!ticket.transcript_url}
 								isWide
-								className="leden-card-action"
 							/>
 						</Card>
 					</Column>

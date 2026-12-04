@@ -11,6 +11,7 @@ import type { ClaimRow, CostRow, MoneyEvent, MoneyPerson } from '@/lib/loadMoney
 import { loadMoneyEvents, loadMoneyPeople, LONG_DAY, toClaimRow, toCostRow } from '@/lib/loadMoney';
 import { removeCost, saveCost } from '@/lib/saveCost';
 import { getSupabase } from '@/lib/supabase';
+import Card from '@/materials/components/Card/Card';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
@@ -21,7 +22,6 @@ import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 
 import { buildClaimUrl } from '../buildClaimUrl';
 
-import '../../moneyCard.scss';
 import '../geld.scss';
 
 // "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a meetup), with the
@@ -228,7 +228,7 @@ const EventCostsPage = () => {
 
 			{loaded && (
 				<>
-					<section className="money-card">
+					<Card variant="outline">
 						{rows.length > 0 && (
 							<MoneyList
 								items={rows}
@@ -241,7 +241,7 @@ const EventCostsPage = () => {
 								text="Nog geen kosten voor dit evenement."
 							/>
 						)}
-					</section>
+					</Card>
 					<Hint
 						icon="info"
 						text="Een declaratie staat hier vanaf het indienen en telt mee in Samen zodra hij betaald is."

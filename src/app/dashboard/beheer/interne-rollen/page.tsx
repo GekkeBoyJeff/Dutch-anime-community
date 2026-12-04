@@ -331,7 +331,6 @@ const InternalRolesPage = () => {
 														size="small"
 														value="Afhalen"
 														onClick={() => setRemoving(holder)}
-														className="beheer-remove"
 													/>
 												)}
 											</span>
@@ -387,10 +386,7 @@ const InternalRolesPage = () => {
 													<span className="beheer-person-name">{entry.label}</span>
 													<span className="body is-small beheer-quiet">{entry.description}</span>
 												</span>
-												<Icon
-													name="chevron-right"
-													className="beheer-chevron"
-												/>
+												<Icon name="chevron-right" />
 											</button>
 										</li>
 									))}

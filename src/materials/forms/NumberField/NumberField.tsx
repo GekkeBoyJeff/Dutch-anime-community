@@ -35,8 +35,6 @@ export type NumberFieldProps = {
 	// How tall it is: default, small or compact, the same as TextInput (see TextInputSize), or large for an amount that
 	// stands out, with its number as large as a title. Defaults to default.
 	size?: TextInputSize | 'large';
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // How an amount in euros is shown and read back.
@@ -55,7 +53,6 @@ const NumberField = ({
 	disabled,
 	readOnly,
 	size = 'default',
-	className,
 }: NumberFieldProps) => {
 	// playHaptic() gives a short vibration on a phone, the same feedback every control gives when it is used.
 	const { playHaptic } = useHaptics();
@@ -67,7 +64,7 @@ const NumberField = ({
 
 	return (
 		<BaseNumberField.Root
-			className={classNames('number-field', className)}
+			className="number-field"
 			value={value}
 			onValueChange={handleValueChange}
 			min={min}

@@ -243,7 +243,7 @@
 				}
 			}
 
-			.beheer-row-actions .beheer-remove {
+			.beheer-row-actions > .button {
 				@include bp(tablet, max) {
 					display: none;
 				}
@@ -291,7 +291,7 @@
 			font: inherit;
 			text-align: start;
 
-			.beheer-chevron {
+			> .icon {
 				flex: none;
 				color: $color-secondary;
 			}
@@ -372,10 +372,6 @@
 		gap: spacing(m);
 	}
 
-	p {
-		margin: 0;
-	}
-
 	.beheer-change {
 		display: flex;
 		align-items: center;
@@ -396,7 +392,7 @@
 	justify-content: space-between;
 	gap: spacing(l);
 
-	.beheer-search {
+	> .text-input {
 		inline-size: 100%;
 
 		@include bp(tablet) {

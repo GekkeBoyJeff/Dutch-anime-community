@@ -286,7 +286,6 @@ const FormsPage = () => {
 							aria-label="Zoek in de formulieren op naam, e-mail, onderwerp of tekst"
 							value={query}
 							onChange={(change) => setQuery(change.target.value)}
-							className="berichten-search"
 						/>
 					</div>
 
@@ -334,7 +333,6 @@ const FormsPage = () => {
 									variant="secondary"
 									size="small"
 									url={PAGE_URL}
-									className="berichten-back"
 								/>
 								<section
 									className="berichten-card"
@@ -369,12 +367,9 @@ const FormsPage = () => {
 											},
 											...open.fields,
 										]}
-										className="berichten-fields"
+										variant="strong-value"
 									/>
-									<Quote
-										text={open.message}
-										className="berichten-quote"
-									/>
+									<Quote text={open.message} />
 									<ReplyBox
 										to={open.email}
 										items={open.answers}

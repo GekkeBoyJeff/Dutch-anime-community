@@ -119,7 +119,6 @@ const BansPage = () => {
 					aria-label="Zoek een ban"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="leden-search"
 				/>
 				<SegmentedControl
 					items={[

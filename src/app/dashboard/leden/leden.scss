@@ -5,7 +5,7 @@
 	justify-content: space-between;
 	gap: spacing(l);
 
-	.leden-search {
+	> .text-input {
 		inline-size: 100%;
 
 		@include bp(tablet) {
@@ -27,7 +27,7 @@
 		}
 	}
 
-	.leden-card-action {
+	> .card .button {
 		align-self: flex-start;
 	}
 }
@@ -39,18 +39,6 @@
 
 .leden-more {
 	align-self: center;
-}
-
-.leden-card-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: spacing(m);
-
-	h2 {
-		margin: 0;
-	}
 }
 
 .leden-ticket-icon {
@@ -298,7 +286,7 @@
 					}
 				}
 
-				.leden-history-revoke {
+				> .button {
 					margin-block-start: spacing(s);
 				}
 			}
@@ -384,15 +372,15 @@
 	}
 }
 
-.leden-links-title {
+.leden-links-list {
 	@include bp(tablet, max) {
-		display: none;
+		--card-head-display: none;
 	}
-}
 
-.leden-links-hint {
-	@include bp(tablet) {
-		display: none;
+	> .hint {
+		@include bp(tablet) {
+			display: none;
+		}
 	}
 }
 

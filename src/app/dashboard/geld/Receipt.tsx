@@ -42,7 +42,6 @@ const Receipt = ({ path }: ReceiptProps) => {
 						variant="plain"
 						src={url}
 						alt={`Bon: ${name}`}
-						className="money-receipt-picture"
 					/>
 				)
 				: (

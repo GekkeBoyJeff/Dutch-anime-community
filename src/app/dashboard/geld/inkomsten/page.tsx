@@ -11,6 +11,7 @@ import { EUROS, INCOME_KINDS, loadMoneyEvents, loadMoneyPeople } from '@/lib/loa
 import { getSupabase } from '@/lib/supabase';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Card from '@/materials/components/Card/Card';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import Hint from '@/materials/dashboard/Hint/Hint';
@@ -24,7 +25,6 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import IncomeDialog from './IncomeDialog';
 import KofiLinkDialog from './KofiLinkDialog';
 
-import '../../moneyCard.scss';
 import '../geld.scss';
 
 // "Geld › Inkomsten", at /dashboard/geld/inkomsten/: what came in this year, Ko-fi apart from the rest, then every
@@ -209,7 +209,7 @@ const IncomesPage = () => {
 			)}
 
 			{loaded && (
-				<Columns>
+				<Columns className="money-cards">
 					<Column
 						span={{
 							default: 6,
@@ -247,8 +247,10 @@ const IncomesPage = () => {
 						/>
 					</Column>
 					<Column span={{ default: 12 }}>
-						<section className="money-card">
-							<h2 className="title is-h4">Alle inkomsten</h2>
+						<Card
+							variant="outline"
+							title="Alle inkomsten"
+						>
 							<div className="money-filters">
 								<SegmentedControl<KindFilter>
 									items={[
@@ -273,7 +275,6 @@ const IncomesPage = () => {
 									aria-label="Zoek een naam of bron"
 									value={query}
 									onChange={(change) => setQuery(change.target.value)}
-									className="money-search"
 								/>
 							</div>
 							{matching.length > 0 && (
@@ -290,7 +291,7 @@ const IncomesPage = () => {
 									text={incomes.length === 0 ? 'Nog geen inkomsten.' : 'Geen inkomsten die hierbij passen.'}
 								/>
 							)}
-						</section>
+						</Card>
 					</Column>
 					<Column span={{ default: 12 }}>
 						<Hint

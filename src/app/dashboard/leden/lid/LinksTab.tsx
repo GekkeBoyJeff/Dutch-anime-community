@@ -6,7 +6,6 @@ import Link from 'next/link';
 
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -78,20 +77,18 @@ const LinksTab = ({
 					default: 12,
 					desktop: 8,
 				}}
+				className="leden-links-list"
 			>
-				<Card>
-					<div className="leden-card-head leden-links-title">
-						<h2 className="title is-h4">{`Gekoppeld aan ${name}`}</h2>
-						{canEdit && (
-							<Button
-								variant="outline"
-								size="small"
-								value="Koppeling toevoegen"
-								icon="plus"
-								onClick={onAdd}
-							/>
-						)}
-					</div>
+				<Card
+					title={`Gekoppeld aan ${name}`}
+					action={canEdit
+						? {
+							value: 'Koppeling toevoegen',
+							icon: 'plus',
+							onClick: onAdd,
+						}
+						: undefined}
+				>
 					{items.length === 0 && <p className="body is-small leden-quiet">Nog geen koppelingen.</p>}
 					<ul className="leden-links">
 						{items.map((link) => (
@@ -134,7 +131,6 @@ const LinksTab = ({
 				<Hint
 					icon="users"
 					text="Een koppeling staat bij allebei."
-					className="leden-links-hint"
 				/>
 			</Column>
 			<Column

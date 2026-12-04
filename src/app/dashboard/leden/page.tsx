@@ -261,7 +261,6 @@ const MembersPage = () => {
 					aria-label="Zoek een lid op naam of Discord-naam"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="leden-search"
 				/>
 				<SegmentedControl
 					items={FILTERS.map((option) => ({

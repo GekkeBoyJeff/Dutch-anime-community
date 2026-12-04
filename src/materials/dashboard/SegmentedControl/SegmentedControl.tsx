@@ -29,8 +29,6 @@ export type SegmentedControlProps<Value extends string> = {
 	size?: SegmentedControlSize;
 	// Locks every choice, for someone who may only look. Defaults to false.
 	disabled?: boolean;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // How big the control is: default (a round track that scrolls sideways when it has no room) or compact (small type and
@@ -49,11 +47,10 @@ const SegmentedControl = <Value extends string>({
 	onValueChange,
 	size = 'default',
 	disabled = false,
-	className,
 }: SegmentedControlProps<Value>) => {
 	return (
 		<div
-			className={classNames('segmented-control', size !== 'default' && `is-${size}`, className)}
+			className={classNames('segmented-control', size !== 'default' && `is-${size}`)}
 			role="group"
 			aria-label={ariaLabel}
 		>
