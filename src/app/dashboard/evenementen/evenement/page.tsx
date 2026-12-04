@@ -488,7 +488,6 @@ const EventPage = () => {
 				ownModule={ownModule}
 				currentPath={part === 'overzicht' ? pageUrl : `${pageUrl}&deel=${part}`}
 				title={event.name}
-				// A concept's page sits under "Concepten" in the breadcrumb.
 				parent={event.status === 'concept'
 					? {
 						value: 'Concepten',

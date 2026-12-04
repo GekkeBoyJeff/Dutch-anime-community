@@ -186,7 +186,7 @@ const StaffTab = ({
 
 	return (
 		<div className="con-staff">
-			<div className="events-overview-filters">
+			<div className="con-staff-filters">
 				<SegmentedControl
 					ariaLabel="Filter"
 					value={filter}
@@ -222,7 +222,6 @@ const StaffTab = ({
 						aria-label="Zoek in de staff"
 						value={search}
 						onChange={(change) => setSearch(change.target.value)}
-						className="events-overview-search"
 					/>
 					<Button
 						variant="outline"
@@ -230,7 +229,6 @@ const StaffTab = ({
 						value="Staff toevoegen"
 						icon="plus"
 						onClick={() => setIsAddOpen(true)}
-						className="con-staff-add"
 					/>
 				</div>
 			</div>
@@ -310,7 +308,6 @@ const StaffTab = ({
 									},
 								]}
 								triggerLabel={`Acties voor ${row.person.name}`}
-								className="con-staff-menu"
 							/>
 						</li>
 					))}

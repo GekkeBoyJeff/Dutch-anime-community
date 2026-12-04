@@ -140,7 +140,7 @@ const RequestPanel = ({
 					src={person?.avatarUrl}
 					size={32}
 				/>
-				<span>
+				<span className="con-panel-person-text">
 					<span className="body is-small">{person?.name}</span>
 					<span className="body is-caption">{`Staat ${span.toLowerCase()} in het rooster`}</span>
 				</span>
@@ -466,7 +466,6 @@ const RosterTab = ({
 				<Alert
 					variant="error"
 					value={`${formatWeekday(firstGapDay)} ${formatTimeSpan(firstGap.startsAt, firstGap.endsAt)} heeft ${countShortBy(firstGap, settings) === 1 ? '1 persoon' : `${countShortBy(firstGap, settings)} mensen`} te weinig.`}
-					className="con-roster-gap-alert"
 				/>
 			)}
 
@@ -516,7 +515,6 @@ const RosterTab = ({
 					value="Inplannen"
 					isWide
 					onClick={() => handleAdd(firstGap)}
-					className="con-roster-phone-action"
 				/>
 			)}
 

@@ -47,8 +47,6 @@ export type DashboardMenuProps = {
 	// Where the bell in the bar on a phone leads: the notifications as a page of their own, as a phone has no room for
 	// a panel beside the menu.
 	notificationsUrl: string;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 type PageLinksProps = {
@@ -443,7 +441,6 @@ const DashboardMenu = ({
 	onOpenSearch,
 	onOpenNotifications,
 	notificationsUrl,
-	className,
 }: DashboardMenuProps) => {
 	// A module you have no access to is not in the menu: a link to it would only lead to "no access".
 	const visibleModules = modules.filter((module) => module.access !== 'none');
@@ -451,7 +448,7 @@ const DashboardMenu = ({
 
 	return (
 		<nav
-			className={classNames('dashboard-menu', className)}
+			className="dashboard-menu"
 			aria-label="Dashboard"
 			data-colorset="secondary"
 		>

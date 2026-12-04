@@ -179,7 +179,6 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 						aria-label="Zoek een evenement"
 						value={query}
 						onChange={(change) => setQuery(change.target.value)}
-						className="events-overview-search"
 					/>
 				</div>
 			)}

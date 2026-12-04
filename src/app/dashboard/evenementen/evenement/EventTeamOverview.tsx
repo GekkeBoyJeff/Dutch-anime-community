@@ -109,7 +109,6 @@ const EventTeamOverview = ({
 					default: 12,
 					desktop: 7,
 				}}
-				className="event-team-overview-part"
 			>
 				<section className="event-page-card">
 					<h2 className="title is-h4">Aanmeldingen</h2>
@@ -144,7 +143,6 @@ const EventTeamOverview = ({
 					default: 12,
 					desktop: 5,
 				}}
-				className="event-team-overview-part"
 			>
 				{event.status === 'concept' && (
 					<PublishChecklist

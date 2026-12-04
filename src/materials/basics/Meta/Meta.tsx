@@ -2,7 +2,6 @@
 // small icon instead of a label, so the row stays short; on a narrow screen it wraps.
 // A consumer can give the icons another colour with --meta-icon-color; not set, they take the colour of the text.
 
-import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 
@@ -17,16 +16,11 @@ export type MetaItem = {
 export type MetaProps = {
 	// The facts, in reading order: usually the time, the place and the price.
 	items: MetaItem[];
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
-const Meta = ({
-	items,
-	className,
-}: MetaProps) => {
+const Meta = ({ items }: MetaProps) => {
 	return (
-		<ul className={classNames('meta', className)}>
+		<ul className="meta">
 			{items.map((item) => (
 				<li
 					key={item.text}
