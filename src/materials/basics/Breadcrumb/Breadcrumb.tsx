@@ -35,15 +35,11 @@ const Breadcrumb = ({
 					return (
 						<li key={item.value}>
 							{item.url && (
-								<Interactive
-									url={item.url}
-									className="breadcrumb-link"
-								>
+								<Interactive url={item.url}>
 									{item.value}
 								</Interactive>
 							)}
 							{!item.url && (
-								// aria-current="page" tells a screen reader that this step is the page you are on.
 								<span
 									className={classNames('breadcrumb-step', isLast && 'is-current')}
 									aria-current={isLast ? 'page' : undefined}

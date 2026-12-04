@@ -9,7 +9,7 @@
 		display: block;
 		block-size: 100%;
 		border-radius: inherit;
-		background-color: $color;
+		background-color: var(--progress-color, #{$color});
 		transition: inline-size $speed ease;
 	}
 }

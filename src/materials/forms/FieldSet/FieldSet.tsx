@@ -14,6 +14,11 @@ import { classNames } from '@/lib/classNames';
 export type FieldSetProps = {
 	// The name of the section, such as "Wanneer en waar"; screen readers read it as the name of the group.
 	legend: string;
+	// How large the name and the space between the fields are: default, or compact (the name in caption size, small
+	// gaps) for a narrow panel. Defaults to default.
+	size?: 'default' | 'compact';
+	// Shows the name to screen readers only, for a section whose fields already say what it is. Defaults to false.
+	isLegendHidden?: boolean;
 	// Extra classes on the <fieldset>.
 	className?: string;
 	// The Fields or controls of the section.
@@ -22,12 +27,14 @@ export type FieldSetProps = {
 
 const FieldSet = ({
 	legend,
+	size = 'default',
+	isLegendHidden = false,
 	className,
 	children,
 }: FieldSetProps) => {
 	return (
-		<Fieldset.Root className={classNames('field-set', className)}>
-			<Fieldset.Legend className="field-set-legend">{legend}</Fieldset.Legend>
+		<Fieldset.Root className={classNames('field-set', size !== 'default' && `is-${size}`, isLegendHidden && 'has-hidden-legend', className)}>
+			<Fieldset.Legend className={classNames('field-set-legend', isLegendHidden && 'sr-only')}>{legend}</Fieldset.Legend>
 			{children}
 		</Fieldset.Root>
 	);

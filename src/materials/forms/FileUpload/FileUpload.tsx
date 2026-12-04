@@ -122,20 +122,14 @@ const FileUpload = ({
 				onDragOver={handleDragOver}
 			>
 				{isBusy && (
-					<Spinner
-						ariaLabel="Bezig"
-						className="file-upload-glyph-spinner"
-					/>
+					<Spinner ariaLabel="Bezig" />
 				)}
 				{!isBusy && (
-					<Icon
-						name="upload"
-						className="file-upload-glyph"
-					/>
+					<Icon name="upload" />
 				)}
-				<span className="content file-upload-prompt">{label}</span>
+				<span className="file-upload-prompt">{label}</span>
 				{description && (
-					<span className="content file-upload-hint">{description}</span>
+					<span className="file-upload-hint">{description}</span>
 				)}
 				{buttonLabel && (
 					<span className="file-upload-button">{buttonLabel}</span>

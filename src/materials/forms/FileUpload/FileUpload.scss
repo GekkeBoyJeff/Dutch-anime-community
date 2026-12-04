@@ -21,7 +21,7 @@
 			background-color $speed $ease,
 			box-shadow $speed $ease;
 
-		.file-upload-glyph {
+		.icon {
 			@include type-size(title-4);
 			color: $color;
 		}

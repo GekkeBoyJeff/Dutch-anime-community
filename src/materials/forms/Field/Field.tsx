@@ -3,6 +3,8 @@
 // Field is one form field: a label, the control, and a hint or an error under it. It ties those parts together for
 // screen readers (the label points at the control, the hint and error are read with it, and the control is marked
 // invalid) and runs the browser's own checks (required, type="email", minLength …).
+// A consumer that puts something at the end of the label's line (a counter) keeps room for it with
+// --field-label-padding-end; not set, the label runs to the end.
 
 // 'use client' makes this component also run in the browser: Base UI's field keeps whether the control is valid with
 // React hooks, which Next.js allows only there.

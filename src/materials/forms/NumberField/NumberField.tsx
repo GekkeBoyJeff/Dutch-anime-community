@@ -32,8 +32,9 @@ export type NumberFieldProps = {
 	disabled?: boolean;
 	// Shows the value but does not let it change; defaults to false.
 	readOnly?: boolean;
-	// How tall it is: default, small or compact, the same as TextInput (see TextInputSize). Defaults to default.
-	size?: TextInputSize;
+	// How tall it is: default, small or compact, the same as TextInput (see TextInputSize), or large for an amount that
+	// stands out, with its number as large as a title. Defaults to default.
+	size?: TextInputSize | 'large';
 	// Extra classes on the root element.
 	className?: string;
 };
@@ -83,10 +84,7 @@ const NumberField = ({
 						className="number-field-step"
 						aria-label="Minder"
 					>
-						<Icon
-							name="minus"
-							className="number-field-step-icon"
-						/>
+						<Icon name="minus" />
 					</BaseNumberField.Decrement>
 				)}
 				<BaseNumberField.Input className="number-field-input" />
@@ -95,10 +93,7 @@ const NumberField = ({
 						className="number-field-step"
 						aria-label="Meer"
 					>
-						<Icon
-							name="plus"
-							className="number-field-step-icon"
-						/>
+						<Icon name="plus" />
 					</BaseNumberField.Increment>
 				)}
 			</BaseNumberField.Group>

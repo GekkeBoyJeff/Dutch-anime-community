@@ -4,6 +4,7 @@
 	gap: spacing(s);
 
 	.field-label {
+		padding-inline-end: var(--field-label-padding-end, 0);
 		color: $color;
 		@include type(small);
 		font-weight: $weight-medium;
