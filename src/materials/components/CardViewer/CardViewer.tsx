@@ -427,7 +427,6 @@ const CardViewer = ({
 											alt=""
 											size={FACE_SIZE}
 											ratio="1by1"
-											className="card-viewer-photo"
 										/>
 									</Interactive>
 								))}

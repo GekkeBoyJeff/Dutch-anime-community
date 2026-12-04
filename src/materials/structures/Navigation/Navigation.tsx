@@ -180,7 +180,6 @@ const NavigationFeatured = ({ featured }: NavigationFeaturedProps) => {
 					alt=""
 					size={96}
 					ratio="1by1"
-					className="navigation-featured-image"
 				/>
 			)}
 			{featured.faces && (
@@ -747,7 +746,6 @@ const Navigation = ({
 							desktop: 48,
 						}}
 						ratio="1by1"
-						className="navigation-logo"
 					/>
 					{/* The link already has the name as its label, so a screen reader skips the visible name. */}
 					<span

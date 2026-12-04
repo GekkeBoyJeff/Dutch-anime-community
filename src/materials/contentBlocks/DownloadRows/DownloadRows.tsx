@@ -199,7 +199,6 @@ const DownloadRows = ({
 											alt={logo.alt}
 											size={LOGO_SIZE}
 											ratio="1by1"
-											className="download-rows-logo"
 										/>
 									</div>
 								</Column>
@@ -217,7 +216,6 @@ const DownloadRows = ({
 											alt=""
 											size={LOGO_SIZE}
 											ratio="1by1"
-											className="download-rows-logo"
 										/>
 									</div>
 								</Column>
@@ -235,7 +233,6 @@ const DownloadRows = ({
 											alt=""
 											size={LOGO_SIZE}
 											ratio="1by1"
-											className="download-rows-logo"
 										/>
 									</div>
 								</Column>

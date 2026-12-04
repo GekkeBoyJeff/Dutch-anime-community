@@ -25,13 +25,8 @@
 			gap: spacing(l);
 			@include type(title-3);
 
-			.footer-logo {
+			.media {
 				inline-size: spacing(3xl);
-
-				.media-asset {
-					inline-size: 100%;
-					block-size: auto;
-				}
 			}
 		}
 

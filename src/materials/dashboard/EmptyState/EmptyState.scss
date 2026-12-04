@@ -6,12 +6,9 @@
 	padding: spacing(m) spacing(s);
 	text-align: center;
 
-	.empty-state-amelia {
-		.media-asset {
-			inline-size: spacing(6xl);
-			block-size: spacing(6xl);
-			object-fit: contain;
-		}
+	.media {
+		inline-size: 8rem;
+		block-size: 8rem;
 	}
 
 	.empty-state-icon {

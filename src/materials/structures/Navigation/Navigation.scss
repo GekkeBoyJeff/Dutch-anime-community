@@ -30,17 +30,12 @@
 				box-shadow: $focus-ring;
 			}
 
-			.navigation-logo {
+			.media {
 				flex: none;
 				inline-size: 2.5rem;
 
 				@include bp(desktop) {
 					inline-size: 3rem;
-				}
-
-				.media-asset {
-					inline-size: 100%;
-					block-size: auto;
 				}
 			}
 
@@ -343,15 +338,10 @@
 		border-radius: $rounded-s;
 		background-color: $card;
 
-		.navigation-featured-image {
+		> .media {
 			inline-size: 6rem;
 			margin-block-start: calc(-1 * #{spacing(s)});
 			margin-inline-start: calc(-1 * #{spacing(s)});
-
-			.media-asset {
-				inline-size: 100%;
-				block-size: auto;
-			}
 		}
 
 		.navigation-featured-faces {

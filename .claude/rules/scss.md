@@ -14,14 +14,17 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
 1. **Nesting follows the component's own markup, as deep as it goes.** Every class sits under the class of its nearest
    ancestor element that carries a class of the same component (the same root prefix). The indentation of the SCSS is
    the tree of the component's own classes.
-2. **Skip what belongs to another component.** Wrappers such as Columns/Column, Container and Section have their own
-   classes; nest through this component's classes only, so a basic can change its markup without breaking this file.
-   A component you place (Media in a card) is styled through its own root class (`.media`, `.icon`, `.button`),
-   nested inside your own classes (`.card … .card-photo .media`), so no older or other rule overrides it and no extra
-   class is made up for it. Never target its inner classes (`.media-asset`, `.media-frame`): what it lets you change
-   inside comes from a custom property it reads, with today's value as its fallback (`--media-radius`,
-   `--media-background`). When it has no handle for a value you need, give it one. A different look rather than a value (a type step, a layout) is a variant
-   of that component once a second consumer needs it; until then, put it to the owner.
+2. **One main class; a placed component by its own root class.** A component or block has one main class, its root
+   (`.grouped-cards`), on its outermost element, also when that is a Section; its own elements carry classes with that
+   prefix. A component you place in it, Section, Columns and Column included, gets no class of its own: it is styled
+   through its own root class (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own
+   element it sits in (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or
+   other rules from overriding it. Only two of the same component under one parent that need different styles (a text
+   column beside a photo column) get a class to tell them apart. Never target a placed component's inner classes
+   (`.media-asset`, `.media-frame`): what it lets you change inside comes from a custom property it reads, with
+   today's value as its fallback (`--media-radius`, `--media-background`). When it has no handle for a value you
+   need, give it one. A different look rather than a value (a type step, a layout) is a variant of that component
+   once a second consumer needs it; until then, put it to the owner.
 3. **One root per file**: the component's name (`.card-grid`), and everything inside it. Global utilities (`.title`,
    `.body`, `.sr-only`) live in `src/design-system/base.scss` and are not nested.
 4. **Modifiers and states sit on the element they belong to**: `&.is-active`, `&:hover`, `&:focus-visible`,
@@ -182,8 +185,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
 ## Restructuring a stylesheet
 
 1. Capture before (the skill compare-before-after), on every page and story that uses the component.
-2. Write down the tree of the component's own classes from its `.tsx` (indentation = nesting), including the classes it
-   passes to basics through `className`, and skipping the classes of other components.
+2. Write down the tree of the component's own classes from its `.tsx` (indentation = nesting), from its main class
+   down, with the root classes of the components it places where it styles them, and nothing of their insides.
 3. Move every rule to its node in that tree, keeping the declarations exactly as they are; root modifiers per rule 4.
 4. Check every property two rules both set (the traps above), then compare after, and `npm run build` compiles without
    Sass warnings.

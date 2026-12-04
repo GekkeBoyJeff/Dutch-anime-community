@@ -7,17 +7,12 @@
 	border-radius: $rounded-full;
 	box-shadow: 0 0 0 $avatar-ring $background;
 
-	.avatar-image {
+	.media {
+		--media-radius: #{$rounded-full};
+		--media-background: var(--avatar-fill, #{$tag});
+
 		inline-size: 100%;
 		block-size: 100%;
-
-		.media-asset {
-			inline-size: 100%;
-			block-size: 100%;
-			border-radius: $rounded-full;
-			background-color: var(--avatar-fill, #{$tag});
-			object-fit: cover;
-		}
 	}
 
 	.avatar-letters {

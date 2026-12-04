@@ -71,25 +71,22 @@
 		display: inline-flex;
 
 		.media-asset {
-			inline-size: auto;
-			block-size: auto;
-			max-inline-size: 100%;
+			inline-size: 100%;
+			block-size: 100%;
+			border-radius: var(--media-radius, 0);
+			background-color: var(--media-background, transparent);
 		}
 	}
 
 	&.is-fill {
-		.media-frame {
-			.media-asset {
-				object-fit: cover;
-			}
+		.media-asset {
+			object-fit: cover;
 		}
 	}
 
 	&.is-fit {
-		.media-frame {
-			.media-asset {
-				object-fit: contain;
-			}
+		.media-asset {
+			object-fit: contain;
 		}
 	}
 }

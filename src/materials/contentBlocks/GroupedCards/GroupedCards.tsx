@@ -170,7 +170,6 @@ const GroupedCards = ({
 														alt=""
 														size={POSTER_SIZE}
 														ratio="1by1"
-														className="grouped-cards-poster-picture"
 													/>
 												</div>
 											)}
