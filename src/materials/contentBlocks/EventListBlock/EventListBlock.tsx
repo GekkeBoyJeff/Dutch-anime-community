@@ -54,7 +54,7 @@ const EventListBlock = ({
 			className="event-list-block"
 		>
 			<Container>
-				<Columns className="event-list-block-columns">
+				<Columns>
 					{heading && (
 						<Column
 							span={{
@@ -82,7 +82,6 @@ const EventListBlock = ({
 							<EventRows
 								items={items}
 								level={level === 1 ? 2 : 3}
-								className="event-list-block-rows"
 							/>
 						)}
 

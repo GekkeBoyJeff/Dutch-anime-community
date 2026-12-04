@@ -81,7 +81,6 @@ const MediaGrid = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="media-grid-head"
 					/>
 				)}
 
@@ -117,13 +116,11 @@ const MediaGrid = ({
 								value={item.title}
 								size={4}
 								element="h3"
-								className="media-grid-title"
 							/>
 							{item.text && (
 								<Content
 									value={item.text}
 									size="small"
-									className="media-grid-text"
 								/>
 							)}
 						</Column>
@@ -139,7 +136,6 @@ const MediaGrid = ({
 									default: 12,
 									tablet: 6,
 								}}
-								className="media-grid-note"
 							>
 								{note.figure && (
 									<span className="media-grid-note-figure">{note.figure}</span>

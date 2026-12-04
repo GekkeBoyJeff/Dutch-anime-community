@@ -1,5 +1,7 @@
 // Content is a piece of running text: paragraphs, lists, links and the odd heading, as an editor writes them. The
 // HTML in `value` is cleaned first, so text that comes from a database or a form cannot inject scripts into the page.
+// A consumer whose text is softer than its bold words sets --content-strong-color (the colour of bold text; not set,
+// bold text takes the colour of the text around it).
 
 import parse from 'html-react-parser';
 import DOMPurify from 'isomorphic-dompurify';

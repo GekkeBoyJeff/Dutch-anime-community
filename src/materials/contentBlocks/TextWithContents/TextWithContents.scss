@@ -3,7 +3,7 @@
 		margin-block-end: $section-head-gap;
 	}
 
-	.text-with-contents-body {
+	.columns {
 		row-gap: $group-gap;
 
 		.text-with-contents-contents {
@@ -60,7 +60,7 @@
 				margin-block-start: spacing(2xl);
 			}
 
-			.text-with-contents-text {
+			.content {
 				margin-block-start: spacing(m);
 				color: $color-secondary;
 			}

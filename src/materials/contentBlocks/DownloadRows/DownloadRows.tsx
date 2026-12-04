@@ -123,14 +123,12 @@ const DownloadRowsText = ({
 			<Content
 				value={text}
 				size="standard"
-				className="download-rows-description"
 			/>
 			<Button
 				variant="outline"
 				url={action.url}
 				download
 				value={action.value}
-				className="download-rows-download"
 			/>
 			{action.note && (
 				<p className="body is-small download-rows-note">{action.note}</p>
@@ -170,11 +168,10 @@ const DownloadRows = ({
 				<SectionHead
 					{...heading}
 					level={level}
-					className="download-rows-head"
 				/>
 
 				{logo && (
-					<Columns className="download-rows-row">
+					<Columns>
 						<DownloadRowsText
 							title={logo.title}
 							text={logo.text}
@@ -242,7 +239,7 @@ const DownloadRows = ({
 				)}
 
 				{photos && (
-					<Columns className="download-rows-row">
+					<Columns>
 						<DownloadRowsText
 							title={photos.title}
 							text={photos.text}

@@ -133,10 +133,7 @@ const EventTimeline = ({
 		>
 			<Container>
 				<Columns>
-					<Column
-						span={12}
-						className="event-timeline-body"
-					>
+					<Column span={12}>
 						{heading && (
 							<SectionHead
 								{...heading}

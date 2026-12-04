@@ -85,7 +85,7 @@ const TextWithContents = ({
 					level={level}
 				/>
 
-				<Columns className="text-with-contents-body">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -134,7 +134,6 @@ const TextWithContents = ({
 								<Content
 									value={part.text}
 									size="standard"
-									className="text-with-contents-text"
 								/>
 							</div>
 						))}

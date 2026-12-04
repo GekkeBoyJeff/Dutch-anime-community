@@ -97,7 +97,6 @@ const SupporterList = ({
 								value={title}
 								size="jumbo"
 								element={`h${level}`}
-								className="supporter-list-title"
 							/>
 
 							{items.length > 0 ? (

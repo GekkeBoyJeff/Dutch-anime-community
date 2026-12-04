@@ -102,7 +102,7 @@ const DonationPicker = ({
 			className="donation-picker"
 		>
 			<Container>
-				<Columns className="donation-picker-columns">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -122,7 +122,6 @@ const DonationPicker = ({
 							<Content
 								value={intro}
 								size="large"
-								className="donation-picker-intro"
 							/>
 						)}
 					</Column>
@@ -141,7 +140,7 @@ const DonationPicker = ({
 							className="donation-picker-panel"
 							data-colorset="white"
 						>
-							<Columns className="donation-picker-panel-columns">
+							<Columns>
 								<Column
 									span={{
 										default: 12,
@@ -174,7 +173,6 @@ const DonationPicker = ({
 										note={picker.note}
 										value={choice}
 										onValueChange={setChoice}
-										className="donation-picker-picker"
 									/>
 								</Column>
 							</Columns>

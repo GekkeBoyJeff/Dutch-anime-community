@@ -84,7 +84,6 @@ const PageHeaderNextConCard = ({
 					target={action.target}
 					variant={action.variant}
 					icon={action.icon}
-					className="page-header-next-con-action"
 				/>
 			)}
 		</div>
@@ -124,7 +123,6 @@ const PageHeader = ({
 				<SectionHead
 					{...heading}
 					level={level}
-					className="page-header-head"
 				/>
 
 				{/* As wide as the grid: 4:3 on a phone, a low strip from the tablet up (PageHeader.scss). */}
@@ -134,7 +132,6 @@ const PageHeader = ({
 						isEager
 						size={IMAGE_SIZE}
 						ratio={IMAGE_RATIO}
-						className="page-header-photo"
 					/>
 				)}
 				{nextCon && hasNextCon && (

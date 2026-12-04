@@ -3,7 +3,7 @@
 $photo-timeline-tilts: -4deg, 3.5deg, -2.5deg, 4deg;
 
 .photo-timeline {
-	.photo-timeline-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
@@ -39,7 +39,7 @@ $photo-timeline-tilts: -4deg, 3.5deg, -2.5deg, 4deg;
 				$slot: $slot + 1;
 
 				&:nth-child(#{list.length($photo-timeline-tilts)}n + #{$slot}) {
-					.photo-timeline-row {
+					.columns {
 						.photo-timeline-what {
 							.photo-timeline-print {
 								transform: rotate($tilt);
@@ -66,7 +66,7 @@ $photo-timeline-tilts: -4deg, 3.5deg, -2.5deg, 4deg;
 				}
 			}
 
-			.photo-timeline-row {
+			.columns {
 				align-items: center;
 				row-gap: spacing(l);
 
@@ -118,7 +118,7 @@ $photo-timeline-tilts: -4deg, 3.5deg, -2.5deg, 4deg;
 			}
 
 			&.is-flipped {
-				.photo-timeline-row {
+				.columns {
 					.photo-timeline-when {
 						@include bp(tablet) {
 							order: 2;

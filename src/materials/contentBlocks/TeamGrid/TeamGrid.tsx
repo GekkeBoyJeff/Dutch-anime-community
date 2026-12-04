@@ -136,7 +136,6 @@ const TeamGrid = ({
 				<SectionHead
 					{...heading}
 					level={level}
-					className="team-grid-head"
 				/>
 
 				{items.length > 0 && (
@@ -197,10 +196,7 @@ const TeamGrid = ({
 				)}
 
 				{note && (
-					<Note
-						{...note}
-						className="team-grid-note"
-					/>
+					<Note {...note} />
 				)}
 			</Container>
 		</Section>

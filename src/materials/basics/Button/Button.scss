@@ -1,6 +1,6 @@
 .button {
 	padding-block: spacing(l);
-	padding-inline: spacing(xl);
+	padding-inline: var(--button-padding-inline, #{spacing(xl)});
 	border-radius: $rounded-full;
 	box-shadow: $control-shadow;
 	white-space: nowrap;

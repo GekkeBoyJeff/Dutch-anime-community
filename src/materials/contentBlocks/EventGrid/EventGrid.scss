@@ -1,5 +1,5 @@
 .event-grid {
-	.event-grid-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
@@ -8,7 +8,7 @@
 		color: $color-secondary;
 	}
 
-	.event-grid-item {
+	.column {
 		&:nth-child(n + 3) {
 			@include bp(tablet) {
 				@include bp(desktop, true) {

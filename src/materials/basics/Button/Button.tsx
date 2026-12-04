@@ -1,5 +1,7 @@
 // Button is a button, or a link that looks like one: a pill with a word and an optional icon, or a round button with
 // only an icon. Without a url it is a real <button>; with a url it is a link.
+// A consumer that needs a narrower button sets --button-padding-inline (the space on both sides of the word; not set,
+// the standard and small button keep their own).
 
 import type { HTMLAttributes } from 'react';
 

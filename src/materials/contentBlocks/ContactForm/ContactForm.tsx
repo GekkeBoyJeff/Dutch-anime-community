@@ -190,7 +190,7 @@ const ContactFormContacts = ({
 						<Link
 							value={contact.value}
 							url={contact.url}
-							className="title is-h4 contact-form-contacts-value"
+							className="title is-h4"
 						/>
 					) : (
 						<p className="title is-h4 contact-form-contacts-value">{contact.value}</p>
@@ -260,10 +260,9 @@ const ContactForm = ({
 				<SectionHead
 					{...heading}
 					level={level}
-					className="contact-form-head"
 				/>
 
-				<Columns className="contact-form-row">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -314,7 +313,6 @@ const ContactForm = ({
 									<Content
 										value={form.note}
 										size="small"
-										className="contact-form-note"
 									/>
 								)}
 								{state === 'limited' && (
@@ -338,7 +336,6 @@ const ContactForm = ({
 									type="submit"
 									icon="arrow-right"
 									disabled={state === 'sending'}
-									className="contact-form-submit"
 								/>
 							</Form>
 						)}

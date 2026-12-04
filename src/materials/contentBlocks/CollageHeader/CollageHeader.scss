@@ -3,7 +3,7 @@ $collage-header-tilts: -5deg, 4deg, -3deg, 5deg, -4deg, 3deg;
 .collage-header {
 	position: relative;
 
-	.collage-header-stage {
+	.container {
 		position: relative;
 
 		.collage-header-photos {
@@ -134,7 +134,7 @@ $collage-header-tilts: -5deg, 4deg, -3deg, 5deg, -4deg, 3deg;
 				}
 			}
 
-			.collage-header-sparkle {
+			> .icon {
 				position: absolute;
 				display: none;
 				color: $primary-text;
@@ -177,7 +177,7 @@ $collage-header-tilts: -5deg, 4deg, -3deg, 5deg, -4deg, 3deg;
 			}
 		}
 
-		.collage-header-text {
+		.column {
 			position: relative;
 			z-index: $z-base + 1;
 			display: flex;
@@ -209,22 +209,19 @@ $collage-header-tilts: -5deg, 4deg, -3deg, 5deg, -4deg, 3deg;
 				color: $color-tertiary;
 			}
 
-			.collage-header-intro {
+			.content {
 				margin-block-start: spacing(xl);
 				color: $color-secondary;
 			}
 
-			.collage-header-actions {
+			.actions {
 				margin-block-start: spacing(2xl);
 
 				@include bp(tablet, true) {
+					--actions-button-flex: 1;
+					--button-padding-inline: #{spacing(m)};
 					flex-wrap: nowrap;
 					align-self: stretch;
-
-					.button {
-						flex: 1;
-						padding-inline: spacing(m);
-					}
 				}
 
 				@include bp(tablet) {
@@ -234,7 +231,7 @@ $collage-header-tilts: -5deg, 4deg, -3deg, 5deg, -4deg, 3deg;
 		}
 	}
 
-	.collage-header-mascot {
+	> .media {
 		position: absolute;
 		inset-block-end: 0;
 		inset-inline-start: 50%;

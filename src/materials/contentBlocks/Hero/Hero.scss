@@ -63,7 +63,7 @@
 			}
 		}
 
-		.hero-title {
+		.title {
 			margin-block-start: spacing(l);
 		}
 
@@ -83,15 +83,12 @@
 			}
 
 			&.is-phone {
+				--actions-button-flex: 1;
+				--button-padding-inline: #{spacing(l)};
 				flex-wrap: nowrap;
 
 				@include bp(tablet) {
 					display: none;
-				}
-
-				.button {
-					flex: 1;
-					padding-inline: spacing(l);
 				}
 			}
 		}
