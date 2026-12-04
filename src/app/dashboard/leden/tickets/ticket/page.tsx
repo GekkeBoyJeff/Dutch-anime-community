@@ -17,10 +17,10 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database, Json } from '@/types/database.types';
 

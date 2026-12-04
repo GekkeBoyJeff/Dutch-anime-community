@@ -29,11 +29,13 @@
 		@include type(small);
 	}
 
-	.empty-state-action {
+	> .button {
+		display: var(--empty-state-action-display, inline-flex);
 		margin-block-start: spacing(m);
 	}
 
 	&.is-page {
+		flex: 1;
 		justify-content: center;
 		padding-block: spacing(6xl);
 

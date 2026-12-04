@@ -10,9 +10,9 @@ import { formatWhen } from '@/lib/formatWhen';
 import { getDetailText } from '@/lib/getDetailText';
 import { getSupabase } from '@/lib/supabase';
 import Avatar, { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 

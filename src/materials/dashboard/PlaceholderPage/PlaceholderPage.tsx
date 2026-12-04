@@ -7,8 +7,8 @@
 import { usePathname } from 'next/navigation';
 
 import type { DashboardModule } from '@/lib/dashboardModules';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 
 export type PlaceholderPageProps = {
 	// The module the page belongs to, for the breadcrumb and the tabs of its pages ("Beheer" for "Koppelingen"). Leave

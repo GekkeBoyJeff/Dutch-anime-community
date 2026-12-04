@@ -21,7 +21,7 @@ import Pill from '@/materials/basics/Pill/Pill';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
 import { useHotkey } from './useHotkey';
 

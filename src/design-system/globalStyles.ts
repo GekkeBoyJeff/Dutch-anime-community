@@ -95,6 +95,8 @@ import '@/materials/components/Swiper/Swiper.scss';
 import '@/materials/components/Tabs/Tabs.scss';
 import '@/materials/components/TeamMember/TeamMember.scss';
 import '@/materials/components/UserChip/UserChip.scss';
+import '@/materials/components/EmptyState/EmptyState.scss';
+import '@/materials/components/InlineError/InlineError.scss';
 
 // Content blocks: the blocks a page is built from.
 import '@/materials/contentBlocks/CardGrid/CardGrid.scss';

@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import InlineError from './InlineError';
 
 const meta: Meta<typeof InlineError> = {
-	title: 'Dashboard/InlineError',
+	title: 'Components/InlineError',
 	component: InlineError,
 	parameters: {
 		layout: 'padded',

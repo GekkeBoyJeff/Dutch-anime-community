@@ -213,7 +213,7 @@ const SignIn = () => {
 			className="sign-in"
 		>
 			<Container>
-				<Columns className="sign-in-row">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -240,7 +240,6 @@ const SignIn = () => {
 									iconPosition="start"
 									value="Inloggen met Discord"
 									onClick={handleSignIn}
-									className="sign-in-button"
 								/>
 								<p className="body is-small sign-in-note">
 									We vragen alleen je Discord-naam, profielfoto en je rollen in de DAC-server.
@@ -278,7 +277,6 @@ const SignIn = () => {
 								visits: 0,
 								isEmpty: true,
 							}}
-							className="sign-in-card"
 						/>
 					</Column>
 				</Columns>

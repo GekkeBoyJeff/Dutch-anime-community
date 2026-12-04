@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 
 import { getSupabase } from '@/lib/supabase';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';

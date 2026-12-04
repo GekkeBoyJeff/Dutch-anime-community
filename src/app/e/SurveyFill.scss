@@ -4,7 +4,7 @@
 	min-block-size: 100dvh;
 	background-color: $page;
 
-	.survey-fill-brand {
+	> .interactive {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
@@ -12,7 +12,7 @@
 		padding: spacing(l) spacing(xl);
 		color: $color;
 
-		.survey-fill-logo {
+		.media {
 			flex: none;
 			inline-size: spacing(2xl) + spacing(s);
 			block-size: spacing(2xl) + spacing(s);
@@ -45,10 +45,6 @@
 			border-radius: var(--panel-radius);
 		}
 
-		> .empty-state.is-page {
-			flex: 1;
-		}
-
 		.survey-fill-body {
 			display: flex;
 			flex: 1;
@@ -56,12 +52,7 @@
 			gap: spacing(l);
 			padding-block-end: spacing(2xl);
 
-			h1,
-			p {
-				margin: 0;
-			}
-
-			.survey-fill-amelia {
+			> .media {
 				inline-size: spacing(6xl);
 			}
 
@@ -80,13 +71,11 @@
 				color: $status-error-text;
 			}
 
-			.survey-fill-progress {
+			> .progress {
+				--progress-color: #{$chart-plum};
+
 				block-size: spacing(s);
 				background-color: $tag;
-
-				.progress-bar {
-					background-color: $chart-plum;
-				}
 			}
 
 			.survey-fill-choices {

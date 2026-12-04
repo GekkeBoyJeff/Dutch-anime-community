@@ -12,11 +12,11 @@ import { loadMoneyEvents, loadMoneyPeople, LONG_DAY, toClaimRow, toCostRow } fro
 import { removeCost, saveCost } from '@/lib/saveCost';
 import { getSupabase } from '@/lib/supabase';
 import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 

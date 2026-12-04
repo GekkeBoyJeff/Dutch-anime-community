@@ -11,10 +11,10 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { getSupabase } from '@/lib/supabase';
 import { getSurveyStatusTag } from '@/lib/surveyStatus';
 import Tag from '@/materials/basics/Tag/Tag';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import type { Database } from '@/types/database.types';
 
 import '../inhoud.scss';

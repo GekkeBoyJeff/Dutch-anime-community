@@ -19,14 +19,14 @@ import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import type { Database } from '@/types/database.types';
 
 import PublishChecklist from '../PublishChecklist';

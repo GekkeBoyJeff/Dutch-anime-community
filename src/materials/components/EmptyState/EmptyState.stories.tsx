@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import EmptyState from './EmptyState';
 
 const meta: Meta<typeof EmptyState> = {
-	title: 'Dashboard/EmptyState',
+	title: 'Components/EmptyState',
 	component: EmptyState,
 	parameters: {
 		layout: 'padded',

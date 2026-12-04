@@ -10,7 +10,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
 // One notification in the list.
