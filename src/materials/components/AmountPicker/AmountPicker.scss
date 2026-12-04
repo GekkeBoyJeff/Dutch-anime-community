@@ -155,7 +155,7 @@
 				gap: spacing(s);
 				@include type(body);
 
-				.amount-picker-check {
+				.icon {
 					margin-block-start: spacing(xs);
 					color: $tint-green-text;
 				}

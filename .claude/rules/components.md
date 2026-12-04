@@ -49,8 +49,9 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
 3. Is it a value or a decision? A value comes in as a prop. A decision about *what* to show (which picture when there is
    none, which word for a kind) belongs to the caller or the loader.
 4. Could it be plain CSS from the consumer? Placement, spacing and size belong in the consumer's stylesheet, through the
-   class it passes or a custom property the component reads (`--media-radius`). Only Media's `size`, `ratio` and `crop`
-   are props, because they decide which file is loaded.
+   component's root class nested in its own classes (`.card .card-photo .media`) or a custom property the component
+   reads (`--media-radius`). Only Media's `size`, `ratio` and `crop` are props, because they decide which file is
+   loaded.
 5. Can a story show it with plain data? If not, the design is wrong.
 
 ## Smells
