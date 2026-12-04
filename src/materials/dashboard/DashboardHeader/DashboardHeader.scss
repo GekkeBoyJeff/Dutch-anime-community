@@ -60,12 +60,10 @@
 				}
 
 				.meta {
+					--meta-icon-color: #{$color-tertiary};
+
 					row-gap: spacing(xs);
 					margin-block-start: spacing(s);
-
-					.icon {
-						color: $color-tertiary;
-					}
 				}
 			}
 		}

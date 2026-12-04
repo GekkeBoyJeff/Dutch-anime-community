@@ -263,7 +263,6 @@ const ConHero = ({
 							alt=""
 							size={160}
 							ratio="1by1"
-							className="con-day-hero-amelia"
 						/>
 					)}
 				</div>
@@ -388,10 +387,7 @@ const TakeHomeCard = ({ items }: TakeHomeCardProps) => {
 	};
 
 	return (
-		<Card
-			header={<h2 className="title is-h4">Mee naar huis</h2>}
-			className="con-day-home"
-		>
+		<Card header={<h2 className="title is-h4">Mee naar huis</h2>}>
 			{items.map((item) => (
 				<Checkbox
 					key={item.id}
@@ -527,10 +523,7 @@ const TasksCard = ({ items }: TasksCardProps) => (
 			<ul className="con-day-tasks">
 				{items.map((task) => (
 					<li key={task.key}>
-						<Interactive
-							url={task.url}
-							className="con-day-task"
-						>
+						<Interactive url={task.url}>
 							<span className={`con-day-task-icon is-${task.tone}`}>
 								<Icon name={task.icon} />
 							</span>

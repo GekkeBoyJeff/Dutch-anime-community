@@ -421,7 +421,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 					onOpenSearch={openSearch}
 					onOpenNotifications={handleOpenNotifications}
 					notificationsUrl={NOTIFICATIONS_URL}
-					className="dashboard-shell-menu"
 				/>
 
 				<main
@@ -452,8 +451,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 				</main>
 			</div>
 
-			{/* The bell's panel, beside the menu. Not modal: the page stays usable, and a click beside the panel or Escape
-			    closes it. */}
+			{/* Not modal: the page stays usable, and a click beside the panel or Escape closes it. */}
 			<Dialog.Root
 				open={isNotificationsOpen}
 				modal={false}
@@ -467,10 +465,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 						<div className="dashboard-shell-notifications-head">
 							<Dialog.Title className="title is-h4">Meldingen</Dialog.Title>
 							{hasUnread && (
-								<Interactive
-									onClick={handleMarkAllRead}
-									className="dashboard-shell-notifications-read"
-								>
+								<Interactive onClick={handleMarkAllRead}>
 									Alles gelezen
 								</Interactive>
 							)}
@@ -485,13 +480,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 							<NotificationList
 								items={notifications}
 								onItemOpen={handleOpenNotification}
-								className="dashboard-shell-notifications-list"
 							/>
 						)}
 						<Interactive
 							url={OWN_PAGE_URLS.notifications}
 							onClick={() => setIsNotificationsOpen(false)}
-							className="dashboard-shell-notifications-settings"
 						>
 							<Icon name="sliders" />
 							Wat je krijgt, in Jij › Meldingen
