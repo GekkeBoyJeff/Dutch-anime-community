@@ -20,25 +20,25 @@
 
 	&.is-loading {
 		.editor-bar {
-			.page-editor-skeleton-title {
+			.skeleton {
 				inline-size: calc(2 * #{spacing(6xl)});
 				block-size: spacing(2xl);
 				border-radius: $rounded-full;
 			}
 		}
 
-		.page-editor-body {
+		> .columns {
 			.page-editor-left {
 				gap: spacing(s);
 
-				.page-editor-skeleton-row {
+				.skeleton {
 					block-size: spacing(4xl);
 					border-radius: $rounded-m;
 				}
 			}
 
 			.page-editor-middle {
-				.page-editor-skeleton-page {
+				.skeleton {
 					flex: 1;
 					block-size: auto;
 					border-radius: $section-radius;
@@ -49,7 +49,7 @@
 				gap: spacing(xl);
 				padding: spacing(xl);
 
-				.page-editor-skeleton-field {
+				.skeleton {
 					block-size: spacing(3xl);
 					border-radius: $rounded-m;
 				}
@@ -58,7 +58,7 @@
 	}
 
 	&.is-page-only {
-		.page-editor-body {
+		> .columns {
 			@include bp(tablet) {
 				grid-template-columns: repeat(4, minmax(0, 0fr)) repeat(8, minmax(0, 1fr));
 				column-gap: 0;
@@ -95,7 +95,7 @@
 		}
 	}
 
-	.page-editor-body {
+	> .columns {
 		flex: 1;
 		min-block-size: 0;
 		gap: spacing(m);
@@ -174,27 +174,23 @@
 				display: none;
 			}
 
-			.page-editor-preview {
+			.site-preview {
+				--site-preview-frame-radius: #{$rounded-s};
+				--site-preview-frame-shadow: 0 0 0 #{$line} #{$border};
+
 				flex: 1;
 				padding: spacing(l);
 				border-radius: $section-radius;
 				background-color: $card;
 				box-shadow: none;
 
-				.site-preview-frame {
-					border-radius: $rounded-s;
-					box-shadow: 0 0 0 $line $border;
-				}
-
 				&.is-tablet,
 				&.is-phone {
+					--site-preview-frame-radius: #{$rounded-l};
+					--site-preview-frame-shadow: 0 0 0 #{$line} #{$border-strong}, #{$shadow-medium};
+
 					align-items: center;
 					padding: spacing(xl);
-
-					.site-preview-frame {
-						border-radius: $rounded-l;
-						box-shadow: 0 0 0 $line $border-strong, $shadow-medium;
-					}
 				}
 			}
 		}
@@ -231,7 +227,7 @@
 	}
 
 	&.is-sheet-open {
-		.page-editor-body {
+		> .columns {
 			.page-editor-right {
 				@include bp(desktop, true) {
 					position: fixed;
@@ -253,7 +249,7 @@
 					background-color: transparent;
 				}
 
-				.page-editor-body {
+				> .columns {
 					.page-editor-left {
 						display: none;
 					}
@@ -324,11 +320,11 @@
 			display: none;
 		}
 
-		.editor-bar-device {
+		> .button {
 			background-color: transparent;
 			box-shadow: none;
 
-			&.is-on {
+			&[aria-pressed='true'] {
 				background-color: $selected;
 				color: $on-selected;
 
@@ -351,19 +347,20 @@
 			flex: none;
 		}
 
+		> .tag,
 		.editor-bar-status {
 			flex: none;
 			margin-inline-end: spacing(s);
 			white-space: nowrap;
 			animation: editor-appear $speed $ease;
 
-			&.body {
-				color: $color-secondary;
-			}
-
 			@include bp(desktop, true) {
 				display: none;
 			}
+		}
+
+		.editor-bar-status {
+			color: $color-secondary;
 		}
 
 		.editor-bar-history {
@@ -375,9 +372,8 @@
 			}
 		}
 
-		.editor-bar-settings,
-		.editor-bar-page-only {
-			&.is-on {
+		> .button {
+			&[aria-pressed='true'] {
 				background-color: $selected;
 				color: $on-selected;
 				box-shadow: none;
@@ -663,13 +659,12 @@
 					}
 				}
 
-				.block-list-hidden,
-				.block-list-open {
+				> .icon {
 					flex: none;
 					color: $color-tertiary;
 				}
 
-				.block-list-open {
+				> .block-list-open {
 					@include bp(desktop) {
 						display: none;
 					}
@@ -704,7 +699,7 @@
 		}
 	}
 
-	.block-list-add {
+	> .button {
 		margin-block-start: spacing(s);
 	}
 
@@ -795,13 +790,9 @@
 }
 
 .typed-field {
-	position: relative;
+	--field-label-padding-end: #{spacing(4xl)};
 
-	.field {
-		.field-label {
-			padding-inline-end: spacing(4xl);
-		}
-	}
+	position: relative;
 
 	.typed-field-count {
 		position: absolute;
@@ -1034,20 +1025,8 @@
 		}
 
 		.block-fields-hint {
-			margin: 0;
 			color: $color-tertiary;
 			@include type(caption);
-		}
-
-		.block-fields-group {
-			> * + * {
-				margin-block-start: spacing(s);
-			}
-
-			> .field-set-legend {
-				color: $color;
-				@include type(caption);
-			}
 		}
 
 		.block-fields-link {
@@ -1218,7 +1197,7 @@
 						}
 					}
 
-					.block-fields-disclosure-chevron {
+					> .icon {
 						flex: none;
 						color: $color-tertiary;
 						transition:
@@ -1255,7 +1234,7 @@
 							background-color: $control;
 						}
 
-						.block-fields-disclosure-chevron {
+						> .icon {
 							color: $color;
 							transform: rotate(180deg);
 						}
@@ -1265,23 +1244,6 @@
 		}
 
 		.block-fields-lines-field {
-			&.is-label-hidden {
-				.block-fields-group {
-					> .field-set-legend {
-						position: absolute;
-						inline-size: $line;
-						block-size: $line;
-						overflow: hidden;
-						white-space: nowrap;
-						clip-path: inset(50%);
-
-						+ * {
-							margin-block-start: 0;
-						}
-					}
-				}
-			}
-
 			.block-fields-lines {
 				display: flex;
 				flex-direction: column;
@@ -1449,7 +1411,7 @@
 			background-color: $tag;
 			color: $color-tertiary;
 
-			.page-settings-share-media {
+			.media {
 				--media-radius: #{$rounded-xs};
 				inline-size: 100%;
 			}
@@ -1562,7 +1524,7 @@
 					font-weight: $weight-medium;
 				}
 
-				.version-list-toggle {
+				> .interactive {
 					align-self: flex-start;
 					color: $color;
 					@include type(small);
@@ -1571,7 +1533,7 @@
 				}
 			}
 
-			.version-list-restore {
+			> .interactive {
 				flex: none;
 				color: $color;
 				@include type(small);
@@ -1627,14 +1589,15 @@
 				align-items: baseline;
 				gap: 0 spacing(s);
 
+				> .interactive,
 				.page-diff-name {
 					color: $color;
 					font-weight: $weight-medium;
 					text-align: start;
+				}
 
-					&.is-link {
-						@include link-underline;
-					}
+				> .interactive {
+					@include link-underline;
 				}
 
 				.page-diff-title {
@@ -1709,6 +1672,7 @@
 
 			.page-diff-body {
 				.page-diff-head {
+					> .interactive,
 					.page-diff-name {
 						text-decoration-line: line-through;
 					}
@@ -1734,12 +1698,7 @@
 		max-block-size: calc(100dvh - 2 * #{spacing(2xl)});
 	}
 
-	.modal-content {
-		flex: 1;
-		min-block-size: 0;
-	}
-
-	.add-block-columns {
+	.columns {
 		flex: 1;
 		grid-auto-rows: minmax(0, 1fr);
 		min-block-size: 0;
@@ -1851,7 +1810,7 @@
 				border-radius: $rounded-m;
 				background-color: $tag;
 
-				.add-block-frame {
+				.site-preview {
 					inline-size: 100%;
 					block-size: 100%;
 					background-color: transparent;

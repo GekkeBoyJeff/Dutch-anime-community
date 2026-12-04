@@ -293,12 +293,7 @@ const BlockList = ({
 									</span>
 									<span className="block-list-summary">{formatBlockSummary(block)}</span>
 								</span>
-								{block.hidden && (
-									<Icon
-										name="eye-off"
-										className="block-list-hidden"
-									/>
-								)}
+								{block.hidden && <Icon name="eye-off" />}
 								<Icon
 									name="chevron-right"
 									className="block-list-open"
@@ -351,7 +346,6 @@ const BlockList = ({
 					icon="plus"
 					iconPosition="start"
 					isWide
-					className="block-list-add"
 					onClick={onAdd}
 				/>
 			)}

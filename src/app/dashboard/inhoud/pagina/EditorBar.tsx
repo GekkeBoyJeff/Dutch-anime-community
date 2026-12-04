@@ -2,7 +2,6 @@
 
 // 'use client' makes this component also run in the browser: its buttons call the editor's handlers.
 
-import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -114,7 +113,6 @@ const EditorBar = ({
 							ariaLabel={option.label}
 							ariaPressed={device === option.device}
 							onClick={() => onDeviceChange(option.device)}
-							className={classNames('editor-bar-device', device === option.device && 'is-on')}
 						/>
 					))}
 				</div>
@@ -128,7 +126,6 @@ const EditorBar = ({
 						value={status}
 						tone={statusTone}
 						isPill
-						className="editor-bar-status"
 					/>
 				)}
 				{!statusTone && (
@@ -167,7 +164,7 @@ const EditorBar = ({
 						ariaLabel="De pagina zelf: titel, adres, menu en delen"
 						ariaPressed={isSettingsOpen}
 						onClick={onSettings}
-						className={classNames('editor-bar-settings', isSettingsOpen && 'is-on')}
+						className="editor-bar-settings"
 					/>
 				)}
 				<Button
@@ -177,7 +174,6 @@ const EditorBar = ({
 					ariaLabel="Alleen de pagina tonen"
 					ariaPressed={isPageOnly}
 					onClick={() => onPageOnlyChange(!isPageOnly)}
-					className={classNames('editor-bar-page-only', isPageOnly && 'is-on')}
 				/>
 				<span className="editor-bar-actions">
 					{actions.map((action) => (

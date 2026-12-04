@@ -256,10 +256,7 @@ const LinkField = ({
 							<span className="block-fields-disclosure-line">{words || 'Nog leeg'}</span>
 							{address && <span className="block-fields-disclosure-subline">{`Naar ${address}`}</span>}
 						</span>
-						<Icon
-							name="chevron-down"
-							className="block-fields-disclosure-chevron"
-						/>
+						<Icon name="chevron-down" />
 					</button>
 				</div>
 				{isOpen && (
@@ -384,7 +381,6 @@ const ImageField = ({
 							size="compact"
 							value={value ? 'Vervangen' : 'Kiezen'}
 							icon="upload"
-							className="block-fields-image-pick"
 							onClick={() => setIsPicking(true)}
 						/>
 					)}
@@ -702,10 +698,11 @@ const LinesField = ({
 	};
 
 	return (
-		<div className={classNames('block-fields-lines-field', isLabelHidden && 'is-label-hidden')}>
+		<div className="block-fields-lines-field">
 			<FieldSet
 				legend={field.label}
-				className="block-fields-group"
+				size="compact"
+				isLegendHidden={isLabelHidden}
 			>
 				{field.hint && <p className="body is-small block-fields-hint">{field.hint}</p>}
 				<ol className="block-fields-lines">
@@ -939,10 +936,7 @@ const ListField = ({
 										{!isButtonList && <span className="block-fields-disclosure-line">{line || 'Nog leeg'}</span>}
 										{subline && <span className="block-fields-disclosure-subline">{subline}</span>}
 									</span>
-									<Icon
-										name="chevron-down"
-										className="block-fields-disclosure-chevron"
-									/>
+									<Icon name="chevron-down" />
 								</button>
 							</div>
 							{isOpen && (
@@ -1185,7 +1179,7 @@ const FieldInput = ({
 		return (
 			<FieldSet
 				legend={field.label}
-				className="block-fields-group"
+				size="compact"
 			>
 				<ChoiceInput
 					field={field}
@@ -1253,7 +1247,7 @@ const FieldInput = ({
 	return (
 		<FieldSet
 			legend={field.label}
-			className="block-fields-group"
+			size="compact"
 		>
 			<ListField
 				list={field}

@@ -778,9 +778,9 @@ const PageEditor = () => {
 			>
 				<VisuallyHidden value="De pagina wordt geladen." />
 				<div className="editor-bar">
-					<Skeleton className="page-editor-skeleton-title" />
+					<Skeleton />
 				</div>
-				<Columns className="page-editor-body">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -790,10 +790,7 @@ const PageEditor = () => {
 						className="page-editor-left"
 					>
 						{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-							<Skeleton
-								key={index}
-								className="page-editor-skeleton-row"
-							/>
+							<Skeleton key={index} />
 						))}
 					</Column>
 					<Column
@@ -804,7 +801,7 @@ const PageEditor = () => {
 						}}
 						className="page-editor-middle"
 					>
-						<Skeleton className="page-editor-skeleton-page" />
+						<Skeleton />
 					</Column>
 					<Column
 						span={{
@@ -814,10 +811,7 @@ const PageEditor = () => {
 						className="page-editor-right"
 					>
 						{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-							<Skeleton
-								key={index}
-								className="page-editor-skeleton-field"
-							/>
+							<Skeleton key={index} />
 						))}
 					</Column>
 				</Columns>
@@ -1127,7 +1121,7 @@ const PageEditor = () => {
 				actions={actions}
 			/>
 
-			<Columns className="page-editor-body">
+			<Columns>
 				<Column
 					span={{
 						default: 12,
@@ -1215,7 +1209,6 @@ const PageEditor = () => {
 						onBlockMenu={canArrange ? handleBlockMenu : undefined}
 						onBlockMove={canArrange ? handleBlockMove : undefined}
 						onKey={handleKey}
-						className="page-editor-preview"
 					/>
 				</Column>
 

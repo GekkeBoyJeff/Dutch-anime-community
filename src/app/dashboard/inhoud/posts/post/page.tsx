@@ -19,6 +19,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
@@ -466,7 +467,7 @@ const PostEditor = () => {
 						desktop: 8,
 					}}
 				>
-					<article className="content-card post-editor-post">
+					<Card variant="outline">
 						<div className="post-editor-photo">
 							{post.photo_path ? (
 								<Media
@@ -488,7 +489,6 @@ const PostEditor = () => {
 									icon="image"
 									iconPosition="end"
 									onClick={() => setPickingPhotoFor('cover')}
-									className="post-editor-photo-button"
 								/>
 							)}
 						</div>
@@ -589,7 +589,6 @@ const PostEditor = () => {
 														<Interactive
 															icon="plus"
 															value="Foto toevoegen"
-															className="post-editor-thanks-add-photo"
 															onClick={() => setPickingPhotoFor('thanks')}
 														/>
 													</li>
@@ -700,7 +699,7 @@ const PostEditor = () => {
 								</span>
 							</footer>
 						</div>
-					</article>
+					</Card>
 				</Column>
 				<Column
 					span={{

@@ -57,13 +57,6 @@
 	@include type(body);
 }
 
-.survey-settings-head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: spacing(m);
-}
-
 .survey-settings {
 	display: flex;
 	flex-direction: column;
@@ -90,40 +83,24 @@
 	}
 }
 
+.survey-editor {
+	--card-content-gap: #{spacing(l)};
+}
+
 .survey-results {
+	--card-content-gap: #{spacing(l)};
+
 	row-gap: $grid-gap;
 
 	.survey-results-stack {
 		display: flex;
 		flex-direction: column;
 		gap: $grid-gap;
-
-		.survey-results-head {
-			display: flex;
-			align-items: baseline;
-			justify-content: space-between;
-			gap: spacing(m);
-
-			.survey-results-all {
-				display: inline-flex;
-				flex: none;
-				align-items: center;
-				gap: spacing(xs);
-				color: $color;
-				@include type(small);
-				@include link-underline;
-			}
-		}
 	}
 
 	.number-tile {
 		min-inline-size: 0;
 		block-size: 100%;
-
-		.number-tile-value {
-			overflow: hidden;
-			text-overflow: ellipsis;
-		}
 	}
 
 	.survey-results-extra-tile {
@@ -142,14 +119,18 @@
 	}
 }
 
-.survey-answers-foot {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: spacing(m);
-	padding-block-start: spacing(l);
-	border-block-start: $line solid $border;
-	color: $color-secondary;
+.survey-answers {
+	--card-content-gap: #{spacing(l)};
+
+	.survey-answers-foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		padding-block-start: spacing(l);
+		border-block-start: $line solid $border;
+		color: $color-secondary;
+	}
 }
 
 .survey-print {

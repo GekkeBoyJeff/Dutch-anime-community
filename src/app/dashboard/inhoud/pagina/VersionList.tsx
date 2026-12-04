@@ -140,7 +140,6 @@ const VersionList = ({
 									value={openKey === 'now' ? 'Minder' : 'Alles wat veranderde'}
 									ariaExpanded={openKey === 'now'}
 									onClick={handleToggle('now')}
-									className="version-list-toggle"
 								/>
 								{openKey === 'now' && (
 									<PageDiff items={changes} />
@@ -169,7 +168,6 @@ const VersionList = ({
 										value={openKey === key ? 'Minder' : 'Alles wat veranderde'}
 										ariaExpanded={openKey === key}
 										onClick={handleToggle(key)}
-										className="version-list-toggle"
 									/>
 									{openKey === key && (
 										<PageDiff items={versionChanges} />
@@ -180,7 +178,6 @@ const VersionList = ({
 										value="Terugzetten"
 										ariaLabel={`Versie van ${when} terugzetten`}
 										onClick={() => onRestore(version)}
-										className="version-list-restore"
 									/>
 								)}
 							</li>

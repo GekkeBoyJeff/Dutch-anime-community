@@ -2,7 +2,6 @@
 
 // 'use client' makes this component also run in the browser: it loads the numbers there, with the member's session.
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -10,7 +9,7 @@ import { getSupabase } from '@/lib/supabase';
 import { isSurveyOpen, getSurveyStatusTag } from '@/lib/surveyStatus';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
+import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
@@ -110,21 +109,19 @@ const ResultCard = ({
 	firstAnswers = [],
 }: ResultCardProps) => {
 	const isOpenQuestion = question.kind === 'open';
+	const answered = counts?.answered ?? 0;
 
 	return (
-		<section className="content-card">
-			<div className="survey-results-head">
-				<h2 className="title is-h4">{question.title}</h2>
-				{isOpenQuestion && counts && counts.answered > 0 && (
-					<Link
-						href={`/dashboard/inhoud/enquetes/enquete/antwoorden/?id=${surveyId}&vraag=${question.id}`}
-						className="survey-results-all"
-					>
-						{`Alle ${NUMBER_FORMAT.format(counts.answered)}`}
-						<Icon name="arrow-right" />
-					</Link>
-				)}
-			</div>
+		<Card
+			variant="outline"
+			title={question.title}
+			link={isOpenQuestion && answered > 0
+				? {
+					value: `Alle ${NUMBER_FORMAT.format(answered)}`,
+					url: `/dashboard/inhoud/enquetes/enquete/antwoorden/?id=${surveyId}&vraag=${question.id}`,
+				}
+				: undefined}
+		>
 			{isOpenQuestion && firstAnswers.length > 0 && (
 				<div className="survey-results-quotes">
 					{firstAnswers.map((text, place) => (
@@ -143,7 +140,7 @@ const ResultCard = ({
 					answered={counts.answered}
 				/>
 			)}
-		</section>
+		</Card>
 	);
 };
 
@@ -286,9 +283,9 @@ const SurveyResults = ({
 			/>
 
 			{part === 'vragen' && (
-				<section className="content-card">
+				<Card variant="outline">
 					<QuestionList items={questions} />
-				</section>
+				</Card>
 			)}
 
 			{part === 'wie' && !canEdit && (
