@@ -29,9 +29,14 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    (`defaultOpen`), and no `ref` unless a consumer passes one.
 7. **Fixed Dutch words live in the code**, not in props. A label prop with a default nobody overrides (`closeLabel`,
    `translations`) serves a need that does not exist.
-8. **Content comes in through props** (`items`, `title`, `value`), not through JSX children. The exception is a
-   component whose job is to hold other components (Section, Container, Columns, Column, Card, Form, Field, FieldSet,
-   Swiper): it takes them as `children`, so it can hold whatever a page puts in it.
+8. **Content comes in as data, never as markup.** A text is a string (`title`, `text`, `value`), a link
+   `{ value, url }`, a picture `media`, a list `items`; the component draws the element, its heading level and its
+   classes itself, so every card has the same head. A prop is therefore never typed `ReactNode` or `ReactElement`:
+   `header={<h2 className="title is-h4">Te doen</h2>}` is `title="Te doen"`. Rich text is data too: a string with
+   simple HTML (an editor's text, a title with a `<br>`), which the component shows through Content (running text) or
+   Title (a heading), the two places that clean and render HTML. The exception is a component whose job is to hold
+   other components (Section, Container, Columns, Column, Card, Form, Field, FieldSet, Swiper, Modal): it takes them
+   as `children`, its only prop that takes markup, so it can hold whatever a page puts in it.
 9. **Every picture or video goes through Media**, a logo too (`variant="plain"`), so loading, `alt`, sizes and any later
    optimisation live in one place. Never a bare `<img>`: ESLint (`no-img-element`) fails on it. The component that draws
    a Media sets its `size`, `ratio` and `crop`, because they tell the browser which width of the photo to load.
@@ -59,6 +64,7 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
 | Smell | Do this |
 | --- | --- |
 | a prop no consumer passes (check spreads and stored page data too) | remove it |
+| a prop that takes markup (`header`, `image`, `content`, `trigger` typed `ReactNode` or `ReactElement`) | the data itself (`title`, `link`, `media`); in a component that holds others, `children` |
 | a variant only one consumer uses | the consumer styles it, or it is a component of its own |
 | several components behind one `variant` (a header with a contact form and house rules inside) | separate components |
 | a domain map inside a generic component (`KIND_LABELS`, Amelia per colour) | the caller passes the word or the picture |

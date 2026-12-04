@@ -85,8 +85,9 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
 - **Code shape** (`readable-code.md`): the obvious version, the same thing written once, no nested ternaries, return
   early, `type` and never `interface`; arrow-function components, tabs, single quotes, more than two props one per line.
 - **Components** (`components.md`): one job, with its meaning sentence as the header comment. Props describe data
-  (`icon="arrow-right"`, never `hasArrow`); no prop nobody passes; every picture through Media, every link or button
-  through Button, Link or Interactive (also in a page); a story is data.
+  (`icon="arrow-right"`, never `hasArrow`; `title="Te doen"`, never markup in a prop: only a component that holds
+  others takes it, as `children`); no prop nobody passes; every picture through Media, every link or button through
+  Button, Link or Interactive (also in a page); a story is data.
 - **Content blocks** (`content-blocks.md`): named after their form, not their one use; one folder plus one line in
   `contentBlocks.ts`; every value a visitor sees can be reached in the editor.
 - **Styling** (`scss.md`): SCSS nested as deep as the markup; one main class per component, and a component placed in
