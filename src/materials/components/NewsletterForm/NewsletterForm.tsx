@@ -65,7 +65,6 @@ const NewsletterForm = ({
 				{/* role="status" makes a screen reader read the thank-you out when it replaces the form. */}
 				<Content
 					element="p"
-					className="newsletter-form-success"
 					role="status"
 					value={successText}
 				/>
@@ -79,7 +78,6 @@ const NewsletterForm = ({
 				<Field
 					name="email"
 					error="Please enter a valid email address."
-					className="newsletter-form-field"
 				>
 					<div className="newsletter-form-row">
 						<TextInput

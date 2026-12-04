@@ -295,7 +295,6 @@ const CardViewer = ({
 									icon={isCopied ? 'check' : 'upload'}
 									iconPosition="start"
 									onClick={handleShare}
-									className="card-viewer-button"
 								/>
 							)}
 							<Dialog.Close
@@ -304,7 +303,6 @@ const CardViewer = ({
 										variant="secondary"
 										icon="close"
 										ariaLabel="Sluiten"
-										className="card-viewer-button"
 									/>
 								)}
 							/>
@@ -336,7 +334,6 @@ const CardViewer = ({
 									<MemberCard
 										{...leaving.item.card}
 										size={CARD_SIZE}
-										className="card-viewer-member-card"
 									/>
 								</div>
 							) : (
@@ -353,7 +350,6 @@ const CardViewer = ({
 										dragHint={canTurn ? 'Tik op de kaart om hem om te draaien' : undefined}
 										backHint={item.card.cardToken ? 'Scherm op vol licht, zodat de scanner hem leest' : undefined}
 										turnIn={TURN_IN[step]}
-										className="card-viewer-member-card"
 									/>
 								</div>
 							)}
@@ -404,7 +400,6 @@ const CardViewer = ({
 								icon="arrow-left"
 								ariaLabel="Vorige"
 								onClick={() => handleGoTo(previousIndex, 'previous')}
-								className="card-viewer-button card-viewer-arrow"
 							/>
 							<div
 								className="card-viewer-faces"
@@ -418,9 +413,8 @@ const CardViewer = ({
 										ariaLabel={face.card.name}
 										ariaCurrent={index === value ? 'step' : undefined}
 										onClick={handleFaceClick(index)}
-										className={classNames('card-viewer-face', `is-${face.card.rank}`, index === value && 'is-current')}
 									>
-										<span className="card-viewer-ring" />
+										<span className={classNames('card-viewer-ring', `is-${face.card.rank}`)} />
 										<Media
 											variant="plain"
 											src={face.card.photoUrl || AMELIA_PHOTO}
@@ -436,7 +430,6 @@ const CardViewer = ({
 								icon="arrow-right"
 								ariaLabel="Volgende"
 								onClick={() => handleGoTo(nextIndex, 'next')}
-								className="card-viewer-button card-viewer-arrow"
 							/>
 						</div>
 					)}

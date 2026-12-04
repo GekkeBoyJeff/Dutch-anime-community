@@ -7,8 +7,8 @@
 		display: flex;
 		flex: none;
 
-		.avatar-stack-face {
-			& + .avatar-stack-face {
+		.avatar {
+			& + .avatar {
 				margin-inline-start: calc(-1 * #{spacing(s)});
 			}
 		}
@@ -16,6 +16,7 @@
 
 	.avatar-stack-text {
 		@include type(small);
+		font-weight: var(--avatar-stack-text-weight, #{$weight-regular});
 		color: $color-secondary;
 	}
 }

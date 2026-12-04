@@ -141,10 +141,7 @@ const PostCard = ({
 				</p>
 				<h3 className="title is-h3 post-card-title">
 					{url ? (
-						<Interactive
-							url={url}
-							className="post-card-link"
-						>
+						<Interactive url={url}>
 							{title}
 						</Interactive>
 					) : (
@@ -176,13 +173,11 @@ const PostCard = ({
 						{...media}
 						size={256}
 						ratio="4by3"
-						className="post-card-print-photo"
 					/>
 				) : (
 					<PhotoPlaceholder
 						size={256}
 						ratio="4by3"
-						className="post-card-print-photo"
 					/>
 				)}
 			</div>

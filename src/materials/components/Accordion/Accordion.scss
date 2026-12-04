@@ -29,7 +29,7 @@
 					box-shadow: $focus-ring;
 				}
 
-				.accordion-title {
+				.content {
 					@include type(title-4);
 				}
 
@@ -67,7 +67,7 @@
 				block-size: 0;
 			}
 
-			.accordion-answer {
+			.content {
 				max-inline-size: $measure;
 				padding-block-end: spacing(xl);
 				color: $color-secondary;

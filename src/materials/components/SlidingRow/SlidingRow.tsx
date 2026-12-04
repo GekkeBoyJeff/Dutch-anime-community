@@ -57,12 +57,10 @@ const SlidingRowItem = ({
 						src: item.media.src,
 						alt: item.media.alt || item.value,
 					}}
-					className="sliding-row-logo"
 				/>
 			) : (
 				<Content
 					element="span"
-					className="sliding-row-label"
 					value={item.value}
 				/>
 			)}

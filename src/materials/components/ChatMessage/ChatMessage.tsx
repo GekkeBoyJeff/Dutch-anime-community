@@ -56,7 +56,6 @@ const ChatMessage = ({
 				<Content
 					value={text}
 					size="small"
-					className="chat-message-text"
 				/>
 			</div>
 		</div>

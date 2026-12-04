@@ -181,13 +181,11 @@ const CookieConsent = ({
 								</Checkbox.Root>
 								<Content
 									element="span"
-									className="cookie-consent-category-label"
 									value="Essential"
 								/>
 							</span>
 							<Content
 								element="span"
-								className="cookie-consent-category-description"
 								value="Required for the site to work; always on."
 							/>
 						</li>
@@ -205,14 +203,12 @@ const CookieConsent = ({
 									</Checkbox.Root>
 									<Content
 										element="span"
-										className="cookie-consent-category-label"
 										value={category.label}
 									/>
 								</label>
 								{category.text && (
 									<Content
 										element="span"
-										className="cookie-consent-category-description"
 										value={category.text}
 									/>
 								)}

@@ -281,13 +281,13 @@
 						@include card-line($line-strong);
 					}
 
-					.member-card-photo-image,
+					.media,
 					.member-card-photo-empty {
 						position: absolute;
 						inset: spacing(s);
 					}
 
-					.member-card-photo-image {
+					.media {
 						--media-radius: #{$rounded-full};
 						--media-background: transparent;
 						pointer-events: none;
@@ -468,7 +468,7 @@
 			background: $glass-dark;
 		}
 
-		.member-card-side {
+		.interactive {
 			padding: spacing(s) spacing(l);
 			border-radius: $rounded-full;
 			@include type(small);
@@ -479,7 +479,7 @@
 				color: $color;
 			}
 
-			&.is-current {
+			&[aria-pressed='true'] {
 				background: $card;
 				color: $color;
 				box-shadow: $shadow-small;

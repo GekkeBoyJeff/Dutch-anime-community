@@ -103,7 +103,6 @@ const Modal = ({
 										size="small"
 										icon="close"
 										ariaLabel="Sluiten"
-										className="modal-close"
 									/>
 								)}
 							/>

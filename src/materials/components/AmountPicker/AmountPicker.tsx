@@ -345,7 +345,6 @@ const AmountPicker = ({
 				target="_blank"
 				icon="arrow-up-right"
 				isWide
-				className="amount-picker-button"
 			/>
 
 			{note && (

@@ -182,31 +182,32 @@ const renderCard = (item: CardGridItem, variant: ItemCardGridProps['variant']) =
 			<Card
 				url={item.url}
 				linkLabel={item.title}
-				className="item-card-grid-link-card"
 			>
-				{item.icon && (
-					<span className="item-card-grid-link-card-icon" aria-hidden="true">
-						<Icon name={item.icon} />
-					</span>
-				)}
-
-				<div className="item-card-grid-link-card-body">
-					<Title
-						element="h3"
-						size={4}
-						value={item.title}
-					/>
-					{item.text && <Content size="small" value={item.text} />}
-					{item.actionLabel && (
-						<Content
-							element="span"
-							className="item-card-grid-link-card-cta"
-							value={item.actionLabel}
-						/>
+				<div className="item-card-grid-link-card-row">
+					{item.icon && (
+						<span className="item-card-grid-link-card-icon" aria-hidden="true">
+							<Icon name={item.icon} />
+						</span>
 					)}
-				</div>
 
-				<span className="item-card-grid-link-card-arrow" aria-hidden="true" />
+					<div className="item-card-grid-link-card-body">
+						<Title
+							element="h3"
+							size={4}
+							value={item.title}
+						/>
+						{item.text && <Content size="small" value={item.text} />}
+						{item.actionLabel && (
+							<Content
+								element="span"
+								className="item-card-grid-link-card-cta"
+								value={item.actionLabel}
+							/>
+						)}
+					</div>
+
+					<span className="item-card-grid-link-card-arrow" aria-hidden="true" />
+				</div>
 			</Card>
 		);
 	}
@@ -335,7 +336,7 @@ const ItemCardGrid = ({
 			)}
 
 			{visible.length > 0 ? (
-				<Columns className="item-card-grid-cards">
+				<Columns>
 					{visible.map((item) => (
 						<Column key={item.id} span={CARD_SPAN[columns]}>
 							{renderCard(item, variant)}
@@ -346,13 +347,11 @@ const ItemCardGrid = ({
 				<Content
 					element="p"
 					size="small"
-					className="item-card-grid-empty"
 					value={emptyMessage}
 				/>
 			)}
 
 			<Pagination
-				className="item-card-grid-pagination"
 				page={currentPage}
 				totalPages={pageCount}
 				onPageChange={(change) => setPage(change.page)}

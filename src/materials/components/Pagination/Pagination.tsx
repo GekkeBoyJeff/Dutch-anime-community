@@ -148,15 +148,14 @@ const Pagination = ({
 		texts.itemLabel.replace('{page}', String(target)).replace('{totalPages}', String(pageTotal));
 
 	const renderArrow = ({ key, target, label, icon, isDisabled }: ArrowControl) => (
-		<li key={key} className="pagination-item">
+		<li key={key} className={classNames('pagination-item', `is-${key}`)}>
 			<Interactive
-				className={classNames('pagination-control', `is-${key}`)}
 				url={buildPageUrl(target)}
 				disabled={disabled || isDisabled}
 				ariaLabel={label}
 				onClick={() => setPage(target)}
 			>
-				<Icon name={icon} className="pagination-icon" />
+				<Icon name={icon} />
 				<VisuallyHidden value={label} />
 			</Interactive>
 		</li>
@@ -201,7 +200,6 @@ const Pagination = ({
 					return (
 						<li key={entry} className="pagination-item">
 							<Interactive
-								className={classNames('pagination-page', isActive && 'is-active')}
 								url={buildPageUrl(entry)}
 								disabled={disabled}
 								ariaLabel={formatPageLabel(entry)}

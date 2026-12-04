@@ -69,7 +69,7 @@
 			@include type(small);
 		}
 
-		.modal-close {
+		.button {
 			flex: none;
 		}
 	}
@@ -115,8 +115,10 @@
 				background-color: $border-strong;
 			}
 
-			.modal-head .modal-close {
-				display: none;
+			.modal-head {
+				.button {
+					display: none;
+				}
 			}
 
 			.modal-actions {

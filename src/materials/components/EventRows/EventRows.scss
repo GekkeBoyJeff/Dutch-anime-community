@@ -176,7 +176,7 @@ $event-rows-tilts: (
 					}
 				}
 
-				&:has(.event-rows-link:focus-visible) {
+				&:has(.event-rows-title .interactive:focus-visible) {
 					@include event-rows-card-active;
 					box-shadow: $focus-ring;
 				}
@@ -223,7 +223,7 @@ $event-rows-tilts: (
 						text-decoration-thickness: $line;
 						text-underline-offset: spacing(xs);
 
-						.event-rows-link {
+						.interactive {
 							display: inline;
 							color: inherit;
 							text-align: start;
@@ -264,20 +264,15 @@ $event-rows-tilts: (
 							gap: spacing(s) spacing(xl);
 						}
 
-						.event-rows-going {
-							.avatar {
-								box-shadow: 0 0 0 $line-strong $card;
-							}
+						.avatar-stack {
+							--avatar-ring: 0 0 0 #{$line-strong} #{$card};
+							--avatar-stack-text-weight: #{$weight-medium};
+							white-space: nowrap;
 
-							.avatar-stack-face:nth-child(n + 4) {
+							.avatar:nth-child(n + 4) {
 								@include bp(desktop, true) {
 									display: none;
 								}
-							}
-
-							.avatar-stack-text {
-								font-weight: $weight-medium;
-								white-space: nowrap;
 							}
 						}
 

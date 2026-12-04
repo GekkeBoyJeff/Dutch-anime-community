@@ -5,7 +5,7 @@
 		gap: spacing(s);
 		text-align: start;
 
-		.newsletter-form-field {
+		.field {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(xs);
@@ -38,7 +38,7 @@
 		}
 	}
 
-	> .newsletter-form-success {
+	> .content {
 		margin: 0;
 		padding: spacing(m);
 		border-radius: $rounded-s;

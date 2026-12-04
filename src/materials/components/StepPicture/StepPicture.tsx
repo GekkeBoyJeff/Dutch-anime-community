@@ -173,7 +173,6 @@ const StepPicture = (props: StepPictureProps) => {
 								key={message.text}
 								name={message.name}
 								text={message.text}
-								className="step-picture-message"
 							/>
 						))}
 					</div>

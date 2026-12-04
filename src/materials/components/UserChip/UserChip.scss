@@ -4,7 +4,7 @@ $user-chip-layouts: face, name, full;
 	@if $layout == face {
 		padding: spacing(xs);
 
-		.user-chip-avatar {
+		.avatar {
 			--avatar-size: #{spacing(2xl)};
 		}
 
@@ -16,7 +16,7 @@ $user-chip-layouts: face, name, full;
 		padding: spacing(xs);
 		padding-inline-end: spacing(l);
 
-		.user-chip-avatar {
+		.avatar {
 			--avatar-size: #{spacing(2xl)};
 		}
 
@@ -35,7 +35,7 @@ $user-chip-layouts: face, name, full;
 		@include bp(tablet) {
 			padding-inline-start: spacing(s);
 
-			.user-chip-avatar {
+			.avatar {
 				--avatar-size: #{spacing(2xl) + spacing(s)};
 			}
 		}
@@ -64,7 +64,7 @@ $user-chip-layouts: face, name, full;
 		box-shadow: $control-shadow-hover, $focus-ring;
 	}
 
-	.user-chip-avatar {
+	.avatar {
 		box-shadow: none;
 	}
 

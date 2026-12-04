@@ -198,8 +198,8 @@
 			gap: spacing(m);
 			background-color: transparent;
 
-			.step-picture-message {
-				& + .step-picture-message {
+			.chat-message {
+				& + .chat-message {
 					margin-inline-start: spacing(2xl);
 				}
 			}

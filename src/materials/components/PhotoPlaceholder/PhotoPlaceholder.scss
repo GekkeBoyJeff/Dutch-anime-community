@@ -12,20 +12,20 @@
 		background-color: $border;
 		@include media-ratios;
 
-		.photo-placeholder-icon {
+		.icon {
 			position: absolute;
 			inset: 0;
 			margin: auto;
 			font-size: spacing(xl);
 		}
 
-		.photo-placeholder-amelia {
+		.media {
 			--media-radius: 0;
 
 			position: absolute;
 			inset-inline: 0;
 			inset-block-end: -8%;
-			block-size: 90%;
+			block-size: var(--photo-placeholder-amelia-size, 90%);
 			max-inline-size: none;
 			aspect-ratio: 1;
 			margin-inline: auto;

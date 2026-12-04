@@ -39,7 +39,6 @@ const Chat = ({
 					alt={media.alt ?? ''}
 					size={IMAGE_SIZE}
 					ratio="1by1"
-					className="chat-media"
 				/>
 			)}
 			<div className="chat-window">
@@ -58,7 +57,7 @@ const Chat = ({
 							time={message.time}
 							text={message.text}
 							isBot={message.isBot}
-							className={classNames('chat-message-item', message.isBot && 'is-bot')}
+							className={classNames(message.isBot && 'is-bot')}
 						/>
 					))}
 				</div>
