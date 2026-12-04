@@ -22,8 +22,24 @@ import Title from '@/materials/basics/Title/Title';
 import AmountPicker, { getGivenTier } from '@/materials/components/AmountPicker/AmountPicker';
 import type { AmountChoice, AmountPickerContent } from '@/materials/components/AmountPicker/AmountPicker';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
-import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCard';
 import type { NoteProps } from '@/materials/components/Note/Note';
+
+// The example member card in the panel, as the page stores it. It is always a plain member's card ("Lid") with a
+// made-up code on its back, and it takes the rim and the name of the tier that is chosen.
+type DonationPickerCard = {
+	// The name on the card: 'Name Surname'.
+	name: string;
+	// The Discord handle, with the @.
+	handle: string;
+	// The favourite anime.
+	favoriteAnime: string;
+	// How many times the card was scanned at the stand.
+	visits: number;
+	// The line under the card that says it can be turned. Defaults to none.
+	dragHint?: string;
+	// The line under the card while its back shows. Defaults to none.
+	backHint?: string;
+};
 
 export type DonationPickerProps = {
 	// The section's colour: Paper ('light') or Butter ('primary'). Defaults to 'light'.
@@ -37,8 +53,8 @@ export type DonationPickerProps = {
 	level?: 1 | 2;
 	// One or two sentences under the title.
 	intro?: string;
-	// The member card in the panel. It takes the rim of the tier that is chosen, so its own tier is ignored.
-	card: MemberCardProps;
+	// The example member card in the panel (see DonationPickerCard).
+	card: DonationPickerCard;
 	// The choice of an amount beside the card: its words, the amounts with what each gives, and the DAC page on Ko-fi.
 	// It starts on Kaikei, the middle amount.
 	picker: AmountPickerContent;
@@ -46,6 +62,9 @@ export type DonationPickerProps = {
 	// intro (under the panel on a tablet and a phone). Leave it out for none.
 	help?: NoteProps;
 };
+
+// The code on the back of the example card: made up, so no stand ever scans it as someone's card.
+const EXAMPLE_CARD_TOKEN = 'dac-demo-7f3k9q2m';
 
 // The choice when the page opens: Kaikei, the middle amount.
 const START_CHOICE: AmountChoice = {
@@ -95,6 +114,7 @@ const DonationPicker = ({
 	help,
 }: DonationPickerProps) => {
 	const [choice, setChoice] = useState<AmountChoice>(START_CHOICE);
+	const givenTier = getGivenTier(picker.items ?? [], choice);
 
 	return (
 		<Section
@@ -150,8 +170,17 @@ const DonationPicker = ({
 										data-colorset="primary"
 									>
 										<MemberCard
-											{...card}
-											tier={getGivenTier(picker.items ?? [], choice)?.tier}
+											rank="member"
+											rankLabel="Lid"
+											name={card.name}
+											handle={card.handle}
+											favoriteAnime={card.favoriteAnime}
+											visits={card.visits}
+											cardToken={EXAMPLE_CARD_TOKEN}
+											tier={givenTier?.tier}
+											tierLabel={givenTier?.name}
+											dragHint={card.dragHint}
+											backHint={card.backHint}
 											size="m"
 											isInteractive
 										/>
