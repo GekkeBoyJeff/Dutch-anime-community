@@ -1,4 +1,5 @@
 // Progress is a horizontal bar that fills up to show how far a task (an upload, a form) has come.
+// A consumer can give the filled part another colour with --progress-color; not set, it takes the text colour.
 
 import { classNames } from '@/lib/classNames';
 

@@ -17,6 +17,22 @@
 		font-weight: $weight-medium;
 	}
 
+	&.is-compact {
+		> * + * {
+			margin-block-start: spacing(s);
+		}
+
+		> .field-set-legend {
+			@include type(caption);
+		}
+	}
+
+	&.has-hidden-legend {
+		> .field-set-legend + * {
+			margin-block-start: 0;
+		}
+	}
+
 	+ .field-set {
 		margin-block-start: spacing(xl);
 		padding-block-start: spacing(xl);

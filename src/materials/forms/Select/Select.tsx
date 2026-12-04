@@ -104,7 +104,6 @@ const Select = ({
 				required={required}
 				aria-label={ariaLabel}
 			>
-				{/* The placeholder is a disabled option without a value: it shows, but cannot be chosen again. */}
 				{placeholder && (
 					<option
 						value=""
@@ -164,10 +163,7 @@ const Select = ({
 				/>
 			</BaseSelect.ItemIndicator>
 			{option.icon && (
-				<Icon
-					name={option.icon}
-					className="select-option-icon"
-				/>
+				<Icon name={option.icon} />
 			)}
 			<BaseSelect.ItemText className="select-option-label">{getOptionLabel(option)}</BaseSelect.ItemText>
 		</BaseSelect.Item>
@@ -201,10 +197,7 @@ const Select = ({
 			return (
 				<>
 					{icons[chosen] && (
-						<Icon
-							name={icons[chosen]}
-							className="select-value-icon"
-						/>
+						<Icon name={icons[chosen]} />
 					)}
 					{labels[chosen]}
 				</>

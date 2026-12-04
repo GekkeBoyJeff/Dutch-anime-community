@@ -17,7 +17,7 @@
 		padding-block: spacing(s);
 		padding-inline: spacing(xs);
 
-		.navigation-brand {
+		> .interactive {
 			display: inline-flex;
 			align-items: center;
 			gap: spacing(m);
@@ -64,6 +64,7 @@
 				.navigation-item {
 					position: relative;
 
+					> .interactive,
 					.navigation-link {
 						display: inline-flex;
 						align-items: center;
@@ -88,13 +89,16 @@
 							outline: none;
 							box-shadow: $focus-ring;
 						}
+					}
 
+					> .interactive[aria-current],
+					.navigation-link.is-active {
+						background-color: $background;
+						color: $color;
+					}
+
+					.navigation-link {
 						&.is-open {
-							color: $color;
-						}
-
-						&.is-active {
-							background-color: $background;
 							color: $color;
 						}
 
@@ -222,7 +226,7 @@
 									background-color: $border;
 								}
 
-								.navigation-dropdown-link {
+								.interactive {
 									display: block;
 									padding-block: spacing(m);
 									padding-inline: calc(#{spacing(l)} + var(--navigation-dot) + #{spacing(m)}) spacing(l);
@@ -231,7 +235,7 @@
 									text-decoration: none;
 
 									@include interactive {
-										&:not(.is-active) .navigation-label::before {
+										&:not([aria-current]) .navigation-label::before {
 											background-color: $color-tertiary;
 										}
 									}
@@ -246,7 +250,7 @@
 										box-shadow: $focus-ring;
 									}
 
-									&.is-active .navigation-label::before {
+									&[aria-current] .navigation-label::before {
 										background-color: $color;
 									}
 
@@ -278,7 +282,7 @@
 				gap: spacing(m);
 			}
 
-			.navigation-login {
+			.link {
 				display: none;
 
 				@include bp(desktop) {
@@ -376,7 +380,7 @@
 				color: $color-secondary;
 			}
 
-			.navigation-featured-link {
+			.link {
 				margin-block-start: spacing(l);
 			}
 		}
@@ -438,7 +442,7 @@
 				text-decoration: none;
 
 				@include interactive {
-					&:not(.is-active) .navigation-label::before {
+					&:not([aria-current]) .navigation-label::before {
 						background-color: $color-tertiary;
 					}
 				}
@@ -453,7 +457,7 @@
 					box-shadow: $focus-ring;
 				}
 
-				&.is-active .navigation-label::before {
+				&[aria-current] .navigation-label::before {
 					background-color: $color;
 				}
 
@@ -682,8 +686,7 @@
 					box-shadow: 0 calc(-1 * #{spacing(l)}) spacing(xl) calc(-1 * #{spacing(l)}) color-mix(in srgb, #{$overlay} 35%, transparent);
 				}
 
-				.navigation-foot-support,
-				.navigation-foot-login {
+				.button {
 					flex: 1;
 					justify-content: center;
 				}
@@ -706,21 +709,21 @@
 	}
 
 	&.is-open {
-		.navigation-bar .navigation-end .navigation-toggle .icon {
-			animation: navigation-turn-in $speed $ease;
+		.navigation-bar .navigation-end .navigation-toggle {
+			--icon-animation: navigation-turn-in #{$speed} #{$ease};
 
 			@media (prefers-reduced-motion: reduce) {
-				animation: none;
+				--icon-animation: none;
 			}
 		}
 	}
 
 	&.is-closing {
-		.navigation-bar .navigation-end .navigation-toggle .icon {
-			animation: navigation-turn-back $speed $ease;
+		.navigation-bar .navigation-end .navigation-toggle {
+			--icon-animation: navigation-turn-back #{$speed} #{$ease};
 
 			@media (prefers-reduced-motion: reduce) {
-				animation: none;
+				--icon-animation: none;
 			}
 		}
 	}

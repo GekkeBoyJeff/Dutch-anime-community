@@ -30,7 +30,8 @@ export type NavMenuLink = {
 	text: string;
 	// Where the link goes.
 	url: string;
-	// Whether the visitor is on this page or on a page under it: the link is marked (is-active). Defaults to false.
+	// Whether the visitor is on this page or on a page under it: the link is marked and read out as the current page.
+	// Defaults to false.
 	isActive?: boolean;
 };
 
@@ -77,8 +78,7 @@ export type NavItem = {
 	// The pages under this one: opened from the bar on the desktop, in place on a phone and in the second column on a
 	// tablet. Defaults to none: the item is a plain link.
 	menu?: NavMenu;
-	// Whether this item is the current one: it is marked (is-active) and read out as the current page. Defaults to
-	// false.
+	// Whether this item is the current one: it is marked and read out as the current page. Defaults to false.
 	isActive?: boolean;
 };
 
@@ -208,7 +208,6 @@ const NavigationFeatured = ({ featured }: NavigationFeaturedProps) => {
 						url={featured.action.url}
 						value={featured.action.value}
 						icon="arrow-right"
-						className="navigation-featured-link"
 					/>
 				)}
 			</div>
@@ -228,8 +227,8 @@ const NavigationPages = ({ items, onLinkClick }: NavigationPagesProps) => {
 					<Interactive
 						url={link.url}
 						onClick={() => onLinkClick(link.url)}
-						className={classNames('navigation-row-link', link.isActive && 'is-active')}
 						ariaCurrent={link.isActive ? 'page' : undefined}
+						className="navigation-row-link"
 					>
 						<NavigationLabel value={link.value} />
 						<span className="body is-small navigation-row-description">{link.text}</span>
@@ -257,7 +256,6 @@ const NavigationDropdown = ({ menu, isOpen, isEnd }: NavigationDropdownProps) =>
 					>
 						<Interactive
 							url={link.url}
-							className={classNames('navigation-dropdown-link', link.isActive && 'is-active')}
 							ariaCurrent={link.isActive ? 'page' : undefined}
 						>
 							<NavigationLabel value={link.value} />
@@ -382,15 +380,12 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 							{!menu && (
 								<Interactive
 									url={item.url}
-									className={classNames('navigation-link', isActive && 'is-active')}
 									ariaCurrent={isActive ? 'page' : undefined}
 								>
 									{item.value}
 								</Interactive>
 							)}
 
-							{/* A page with a menu is a page itself: its name goes there. The menu opens on hover, or with the chevron
-							    for a keyboard or a touch screen. */}
 							{menu && (
 								<span className={classNames('navigation-link', 'has-menu', isActive && 'is-active', isDropdownOpen && 'is-open')}>
 									<Interactive
@@ -411,7 +406,6 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 								</span>
 							)}
 
-							{/* A menu in the right half of the bar lines up with its right edge, so it stays on screen. */}
 							{menu && (
 								<NavigationDropdown
 									menu={menu}
@@ -501,9 +495,6 @@ const NavigationPanel = ({ items, support, login, onLinkClick }: NavigationPanel
 								className={classNames('navigation-row', isRowOpen && 'is-open', isSelected && 'is-selected')}
 								style={getStaggerStyle(index)}
 							>
-								{/* A group is a page itself: its name goes there. The chevron at the end shows its pages: on a phone
-								    the first button opens them under it, on a tablet the second shows them in the second column. The
-								    stylesheet shows each button only at its own width. */}
 								<div
 									className="navigation-row-head"
 									onPointerEnter={menu ? (event) => handleGroupPointerEnter(event, item.value) : undefined}
@@ -512,7 +503,7 @@ const NavigationPanel = ({ items, support, login, onLinkClick }: NavigationPanel
 									<Interactive
 										url={item.url}
 										onClick={() => onLinkClick(item.url)}
-										className={classNames('navigation-row-link', isRowActive && 'is-active')}
+										className="navigation-row-link"
 										ariaCurrent={isRowActive ? 'page' : undefined}
 									>
 										<NavigationLabel value={item.value} />
@@ -562,8 +553,7 @@ const NavigationPanel = ({ items, support, login, onLinkClick }: NavigationPanel
 				</ul>
 			</nav>
 
-			{/* The second column on a tablet: the pages of the selected group and its featured block. The key makes React
-			    draw it anew for another group, so it rises in again. */}
+			{/* The key makes React draw it anew for another group, so it rises in again. */}
 			{selectedItem?.menu && (
 				<div
 					key={selectedItem.value}
@@ -597,7 +587,6 @@ const NavigationPanel = ({ items, support, login, onLinkClick }: NavigationPanel
 						variant="secondary"
 						value={login.value}
 						onClick={() => onLinkClick(login.url)}
-						className="navigation-foot-login"
 					/>
 				)}
 			</div>
@@ -734,10 +723,8 @@ const Navigation = ({
 			<div className="navigation-bar">
 				<Interactive
 					url="/"
-					className="navigation-brand"
 					ariaLabel={brand.title}
 				>
-					{/* fit: a logo that is not square, such as the leaves alone, shows whole in the square place. */}
 					<Media
 						variant="plain"
 						src={brand.src}
@@ -761,13 +748,10 @@ const Navigation = ({
 				{items.length > 0 && <NavigationPill items={items} />}
 
 				<div className="navigation-end">
-					{/* The buttons have one size everywhere. "Inloggen" shows from the desktop width and "Steun DAC" from the
-					    tablet width; below those they sit at the foot of the menu. */}
 					{login && (
 						<Link
 							url={login.url}
 							value={login.value}
-							className="navigation-login"
 						/>
 					)}
 					{support && (
@@ -783,7 +767,6 @@ const Navigation = ({
 							url={action.url}
 							value={action.value}
 							icon="arrow-up-right"
-							className="navigation-cta"
 						/>
 					)}
 					{items.length > 0 && (

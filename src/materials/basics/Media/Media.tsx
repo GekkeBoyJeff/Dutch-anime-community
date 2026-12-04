@@ -210,7 +210,6 @@ const Media = ({
 
 	return (
 		<figure className={classNames('media', `is-${mode}`, className)}>
-			{/* The shape per screen width as classes, as a Column's span: 'is-1by1 is-16by9-tablet'. */}
 			<div className={classNames('media-frame', buildResponsiveClasses('is', ratio))}>
 				{type === 'image' && (
 					<Image
@@ -242,7 +241,6 @@ const Media = ({
 						{/* Media places the play icon itself, so its own stylesheet can fill it. */}
 						<Interactive
 							ariaLabel="Video afspelen"
-							className="media-play"
 							onClick={handlePlay}
 						>
 							<Icon name="play" />

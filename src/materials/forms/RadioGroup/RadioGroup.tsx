@@ -106,7 +106,6 @@ const RadioGroup = ({
 			<span className="radio-text">
 				<Content
 					element="span"
-					className="radio-label"
 					value={option.label}
 				/>
 				{option.description && (

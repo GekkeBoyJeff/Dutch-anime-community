@@ -3,6 +3,7 @@
 // buttons to the social networks beside four groups of links, and at the bottom the copyright with small links.
 
 import { classNames } from '@/lib/classNames';
+import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -66,7 +67,7 @@ export type FooterProps = {
 
 const Footer = ({
 	brand,
-	actions = [],
+	actions,
 	about,
 	socials = [],
 	navColumns = [],
@@ -77,7 +78,6 @@ const Footer = ({
 	const year = new Date().getFullYear();
 
 	return (
-		// data-colorset picks the colour theme for everything inside (theme.scss): the footer is always white.
 		<footer
 			className={classNames('footer', className)}
 			data-colorset="white"
@@ -93,25 +93,10 @@ const Footer = ({
 					/>
 					{brand.title}
 				</div>
-				{actions.length > 0 && (
-					<div className="footer-actions">
-						{actions.map((action) => (
-							// Each prop by name: the stored button comes from the page editor, and a spread would hand any key it
-							// holds to the HTML element.
-							<Button
-								key={action.value}
-								value={action.value}
-								url={action.url}
-								variant={action.variant}
-								target={action.target}
-								icon={action.icon}
-							/>
-						))}
-					</div>
-				)}
+				<Actions actions={actions} />
 			</div>
 
-			<Columns className="footer-middle">
+			<Columns>
 				<Column
 					span={{
 						default: 12,
@@ -150,7 +135,7 @@ const Footer = ({
 						}}
 					>
 						<nav aria-label="Footer">
-							<Columns className="footer-columns">
+							<Columns>
 								{navColumns.map((column) => (
 									<Column
 										key={column.title}
@@ -186,10 +171,7 @@ const Footer = ({
 					<ul className="footer-legal-links">
 						{legalLinks.map((link) => (
 							<li key={link.url}>
-								<Interactive
-									url={link.url}
-									className="footer-legal-link"
-								>
+								<Interactive url={link.url}>
 									{link.value}
 								</Interactive>
 							</li>

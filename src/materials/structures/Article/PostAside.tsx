@@ -75,7 +75,6 @@ const PostAside = ({
 					url={action.url}
 					target={action.target}
 					variant={action.variant}
-					className="post-aside-button"
 				/>
 			)}
 
@@ -84,7 +83,6 @@ const PostAside = ({
 					icon="arrow-right"
 					value={link.value}
 					url={link.url}
-					className="post-aside-link"
 				/>
 			)}
 		</aside>

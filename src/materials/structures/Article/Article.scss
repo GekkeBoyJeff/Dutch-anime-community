@@ -3,7 +3,8 @@
 		margin-block-end: spacing(xl);
 	}
 
-	.article-photo {
+	> .container > .media,
+	> .container > .photo-placeholder {
 		margin-block-end: $section-head-gap;
 	}
 
@@ -25,31 +26,29 @@
 				color: $status-warning-text;
 			}
 
-			.article-intro {
+			.content {
 				max-inline-size: $measure;
 				color: $color-secondary;
 			}
 		}
 
-		.article-figures {
-			.article-figure {
-				display: flex;
-				align-items: baseline;
-				gap: spacing(s);
-				padding: spacing(l);
-				border-radius: $card-radius;
-				background-color: $card;
-				box-shadow: inset 0 0 0 $line $border;
+		.article-figure {
+			display: flex;
+			align-items: baseline;
+			gap: spacing(s);
+			padding: spacing(l);
+			border-radius: $card-radius;
+			background-color: $card;
+			box-shadow: inset 0 0 0 $line $border;
 
-				@include bp(tablet) {
-					flex-direction: column;
-					align-items: flex-start;
-					gap: spacing(xs);
-				}
+			@include bp(tablet) {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: spacing(xs);
+			}
 
-				.article-figure-label {
-					color: $color-secondary;
-				}
+			.article-figure-label {
+				color: $color-secondary;
 			}
 		}
 

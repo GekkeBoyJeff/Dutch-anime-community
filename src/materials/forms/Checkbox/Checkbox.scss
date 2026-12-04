@@ -89,6 +89,8 @@
 
 		.checkbox-label {
 			@include type(body);
+			color: var(--checkbox-label-color, currentColor);
+			text-decoration: var(--checkbox-label-decoration, none);
 		}
 
 		.checkbox-description {
