@@ -496,7 +496,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 				</Dialog.Portal>
 			</Dialog.Root>
 
-			{/* The toasts of every dashboard page: a page shows one with notify(). */}
 			<Notification />
 
 			<DashboardSearch

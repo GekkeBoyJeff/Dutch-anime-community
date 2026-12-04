@@ -390,7 +390,6 @@ const RolesPage = () => {
 
 			{table && (
 				<div className="beheer-stack">
-					{/* The table is wide, so its card keeps a smaller padding to fit all eleven columns on a desktop. */}
 					<div className="beheer-card is-wide">
 						<div className="beheer-legend">
 							<ul className="beheer-legend-levels">

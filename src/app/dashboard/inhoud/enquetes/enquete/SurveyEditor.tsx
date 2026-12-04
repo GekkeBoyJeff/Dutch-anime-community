@@ -253,7 +253,6 @@ const SurveyEditor = ({
 				ownModule={ownModule}
 				currentPath={pathname}
 				title={survey.title}
-				// A concept is still being made, so the breadcrumb ends in "Nieuw": "Inhoud › Enquêtes › Nieuw".
 				crumb="Nieuw"
 				tag={{ value: 'Concept' }}
 				actions={[

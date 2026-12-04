@@ -113,8 +113,7 @@ const PostOverview = ({
 					/>
 
 					{/* The link to Discord: under the intro on a phone, at the end of the filters from the tablet up, where the
-					row of filters no longer scrolls (PostOverview.scss shows one of the two). A link to another site opens
-					in a new tab, with the arrow that says so. */}
+					row of filters no longer scrolls (PostOverview.scss shows one of the two). */}
 					{heading.link && (
 						<Link
 							value={heading.link.value}

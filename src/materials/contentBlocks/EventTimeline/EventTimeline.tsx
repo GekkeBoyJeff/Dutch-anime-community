@@ -141,7 +141,6 @@ const EventTimeline = ({
 							/>
 						)}
 
-						{/* One filter per kind, also for a kind with nothing planned yet. */}
 						<div className="event-timeline-bar">
 							<div
 								className="event-timeline-filters"

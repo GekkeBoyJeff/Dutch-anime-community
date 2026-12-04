@@ -172,7 +172,6 @@ const CostDrawer = ({
 			title={cost ? 'Kosten aanpassen' : 'Kosten toevoegen'}
 			text="Geld › Kosten"
 			confirmLabel={cost ? 'Opslaan' : 'Toevoegen'}
-			// While it saves, a second press does nothing.
 			onConfirm={isSaving ? undefined : handleSave}
 			className="cost-drawer"
 			content={(
@@ -236,7 +235,6 @@ const CostDrawer = ({
 							role="group"
 							aria-label="Categorie"
 						>
-							{/* Each category has the same colour as in the lists, so a cost is recognised by it. */}
 							{Object.entries(COST_CATEGORIES).map(([category, { label, color }]) => (
 								<Pill
 									key={category}

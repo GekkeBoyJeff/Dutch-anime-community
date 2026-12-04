@@ -420,7 +420,6 @@ const AfterCon = ({
 				</div>
 				<div className="after-con-chart">
 					<div className="after-con-chart-plot">
-						{/* The axis: a line with its number at each step, behind the bars. */}
 						{ticks.map((tick) => (
 							<span
 								key={tick}

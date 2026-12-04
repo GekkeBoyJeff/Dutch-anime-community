@@ -101,7 +101,6 @@ const Hero = ({
 					isEager
 					size={IMAGE_SIZE}
 					ratio={IMAGE_RATIO}
-					// A point an editor chose in the page editor goes before the hero's own.
 					crop={media.crop ?? IMAGE_CROP}
 				/>
 			)}

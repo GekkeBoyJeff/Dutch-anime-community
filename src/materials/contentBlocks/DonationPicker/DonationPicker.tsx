@@ -2,7 +2,8 @@
 
 // DonationPicker is the "Donatiekiezer" block: why to give, and one white panel with your member card and the choice of
 // an amount for Ko-fi, as at the top of Steun DAC. Whoever gives gets a metal rim on their card, and the card in the
-// panel shows the rim of the amount being chosen, so you see what you get.
+// panel shows the rim of the amount being chosen, so you see what you get. Its head (label, title, intro) is its own
+// rather than a SectionHead: the page's large title stands in the narrow column beside the panel.
 
 // 'use client' makes this block also run in the browser: it keeps the chosen amount in state, so the card shows the rim
 // of that amount.
@@ -133,9 +134,6 @@ const DonationPicker = ({
 						}}
 						className="donation-picker-panel-column"
 					>
-						{/* One white panel on every colour set: the card on its own yellow surface, and the choice beside it. From
-						    the tablet width the card is size L, so the card and the choice each take half of the panel: a smaller
-						    share would not hold the card. */}
 						<div
 							className="donation-picker-panel"
 							data-colorset="white"

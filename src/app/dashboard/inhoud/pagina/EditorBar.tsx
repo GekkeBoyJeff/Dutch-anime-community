@@ -95,7 +95,6 @@ const EditorBar = ({
 				/>
 				<span className="editor-bar-title">
 					<span className="title is-h4">{title}</span>
-					{/* On a phone the steps sit at the bottom, so the status stays under the name. */}
 					<span className="body is-small editor-bar-phone-status">{status}</span>
 				</span>
 			</div>

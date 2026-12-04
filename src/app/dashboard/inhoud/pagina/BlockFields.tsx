@@ -371,7 +371,6 @@ const ImageField = ({
 						<Media
 							src={value}
 							ratio="4by3"
-							// A logo is drawn whole; a photo fills the frame.
 							mode={value.endsWith('.svg') ? 'fit' : 'fill'}
 						/>
 					)}

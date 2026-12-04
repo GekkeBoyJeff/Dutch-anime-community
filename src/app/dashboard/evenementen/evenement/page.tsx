@@ -562,8 +562,6 @@ const EventPage = () => {
 						)}
 					</Column>
 
-					{/* On a desktop this column runs beside both the photo and the programme; on a phone it comes between
-					    them, so signing up sits right under the description. */}
 					<Column
 						span={{
 							default: 12,
@@ -644,7 +642,6 @@ const EventPage = () => {
 				/>
 			)}
 
-			{/* A concept keeps what it still needs beside its programme. */}
 			{part === 'programma' && canEdit && event.status === 'concept' && (
 				<Columns>
 					<Column

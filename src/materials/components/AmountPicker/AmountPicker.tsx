@@ -322,9 +322,6 @@ const AmountPicker = ({
 				/>
 			</div>
 
-			{/* What you get with every choice, stacked in one grid cell (AmountPicker.scss): only the given one is visible,
-			    so the picker is always as tall as its longest list and nothing on the page jumps when you choose. A hidden
-			    list is also hidden from screen readers. */}
 			<div className="amount-picker-details">
 				{items.map((tier) => (
 					<BenefitList

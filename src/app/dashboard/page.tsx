@@ -607,7 +607,6 @@ const StartPage = () => {
 
 	return (
 		<>
-			{/* Start has no pages, so the header shows no breadcrumb. */}
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -668,9 +667,6 @@ const StartPage = () => {
 					/>
 				</Columns>
 			)}
-			{/* On a phone the cards stand one under the other in this order: next shift, "Te doen", next event, card,
-			    status, agenda; with a coming shift only the shift, "Te doen" and the agenda. On a desktop the own column stands on the
-			    right beside both event cards (has-agenda). */}
 			{!conToday && !leaders && !isEventTeam && (
 				<Columns className="start-page has-agenda">
 					<Column

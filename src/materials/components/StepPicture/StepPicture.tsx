@@ -162,8 +162,6 @@ const StepPicture = (props: StepPictureProps) => {
 			{props.step === 'general' && (
 				<div className="step-picture-chat">
 					<p className="step-picture-channel">{props.channel}</p>
-					{/* The messages are white on the yellow surface, so they take the white colour set; the list itself
-					    stays see-through (StepPicture.scss). */}
 					<div
 						className="step-picture-messages"
 						data-colorset="white"

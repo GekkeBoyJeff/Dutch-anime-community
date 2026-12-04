@@ -335,8 +335,6 @@ const InternalRolesPage = () => {
 													/>
 												)}
 											</span>
-											{/* On a phone this button covers the whole row in place of "Afhalen", which has no room
-											    there. */}
 											{canChange(holder.role) && (
 												<button
 													type="button"

@@ -233,8 +233,6 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 					)}
 				</p>
 
-				{/* The title is the link; its ::after stretches over the whole row, so the row is one big target
-				    while the ⋯ menu above it stays a button of its own. */}
 				<h3 className="event-list-title">
 					<Link href={item.url}>{item.title}</Link>
 				</h3>

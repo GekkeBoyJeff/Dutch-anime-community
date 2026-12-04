@@ -134,7 +134,6 @@ const BlockListPartRow = ({
 	return (
 		<li
 			className={classNames('block-list-row', 'is-fixed', isSelected && 'is-selected', isHovered && 'is-hovered')}
-			// The chosen row takes the dark colour set, so everything in it turns light at once.
 			data-colorset={isSelected ? 'dark' : undefined}
 			onPointerEnter={() => onHover(part.block.id)}
 			onPointerLeave={() => onHover(undefined)}
@@ -257,7 +256,6 @@ const BlockList = ({
 								drag.draggedIndex === index && 'is-dragging',
 							)}
 							style={drag.getRowStyle(index)}
-							// The chosen row takes the dark colour set, so everything in it, its ⋯ button too, turns light at once.
 							data-colorset={isSelected ? 'dark' : undefined}
 							{...(canArrange ? drag.getPointerProps(index, items.length) : {})}
 							onPointerEnter={() => onHover(block.id)}

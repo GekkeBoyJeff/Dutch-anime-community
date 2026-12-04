@@ -257,7 +257,6 @@ const CardViewer = ({
 			onOpenChange={handleOpenChange}
 		>
 			<Dialog.Portal>
-				{/* The surface takes the colour of the next card's rank at once, so it flows into it while the card turns. */}
 				<Dialog.Popup
 					className={classNames('card-viewer', `is-${item.card.rank}`, `is-${step}`)}
 					data-colorset={STAGE_COLORSETS[item.card.rank]}
@@ -273,8 +272,6 @@ const CardViewer = ({
 									)}
 								</>
 							)}
-							{/* Only the number changes: it fades out with the card that goes and in with the next one,
-							    while "van 8" stays. */}
 							{hasMoreThanOne && (
 								<p className="title is-h4 card-viewer-count">
 									<span
