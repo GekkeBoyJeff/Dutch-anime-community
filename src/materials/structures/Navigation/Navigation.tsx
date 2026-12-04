@@ -737,6 +737,7 @@ const Navigation = ({
 					className="navigation-brand"
 					ariaLabel={brand.title}
 				>
+					{/* fit: a logo that is not square, such as the leaves alone, shows whole in the square place. */}
 					<Media
 						variant="plain"
 						src={brand.src}
@@ -746,6 +747,7 @@ const Navigation = ({
 							desktop: 48,
 						}}
 						ratio="1by1"
+						mode="fit"
 					/>
 					{/* The link already has the name as its label, so a screen reader skips the visible name. */}
 					<span
