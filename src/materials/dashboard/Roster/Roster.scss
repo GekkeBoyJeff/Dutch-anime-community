@@ -17,8 +17,8 @@
 			flex-direction: column;
 			gap: spacing(m);
 
-			&.is-hidden-on-phone {
-				@include bp(tablet, true) {
+			@include bp(tablet, true) {
+				&.is-hidden {
 					display: none;
 				}
 			}

@@ -465,9 +465,10 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 						<div className="dashboard-shell-notifications-head">
 							<Dialog.Title className="title is-h4">Meldingen</Dialog.Title>
 							{hasUnread && (
-								<Interactive onClick={handleMarkAllRead}>
-									Alles gelezen
-								</Interactive>
+								<Interactive
+									value="Alles gelezen"
+									onClick={handleMarkAllRead}
+								/>
 							)}
 						</div>
 						{hasNotificationsFailed && (

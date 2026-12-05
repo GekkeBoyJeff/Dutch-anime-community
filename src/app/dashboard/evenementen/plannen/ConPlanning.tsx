@@ -604,7 +604,7 @@ const ConPlanning = ({
 
 			<section className="event-form-section">
 				<h2 className="title is-h4">Rooster</h2>
-				<ul className="con-form-list is-phone">
+				<ul className="con-form-list is-hidden">
 					<li>
 						<Interactive onClick={() => setIsRosterOpen(true)}>
 							<span className="body is-small con-form-row-name">Blokken van</span>

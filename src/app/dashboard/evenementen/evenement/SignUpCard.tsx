@@ -358,6 +358,7 @@ const SignUpCard = ({
 
 			<Modal
 				open={sheet === 'sign-up'}
+				className="sign-up-sheet"
 				onOpenChange={handleOpenChange}
 				title={`Aanmelden voor ${event.name}`}
 				text={event.kind === 'meetup'
@@ -395,6 +396,7 @@ const SignUpCard = ({
 
 			<Modal
 				open={sheet === 'take'}
+				className="sign-up-sheet"
 				onOpenChange={handleOpenChange}
 				title={`Plek nemen voor ${event.name}`}
 				text={`Er is een plek vrijgekomen. Je hebt nog ${offerHoursLeft} uur om hem te nemen.`}
@@ -411,6 +413,7 @@ const SignUpCard = ({
 
 			<Modal
 				open={sheet === 'signed-up'}
+				className="sign-up-sheet"
 				onOpenChange={handleOpenChange}
 				title="Je staat erop!"
 				text="Het adres staat nu op de pagina. De dag ervoor krijg je een herinnering."

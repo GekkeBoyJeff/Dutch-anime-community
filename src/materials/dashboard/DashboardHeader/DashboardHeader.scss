@@ -77,16 +77,18 @@
 			@include bp(tablet, true) {
 				inline-size: 100%;
 
+				&.is-hidden {
+					display: none;
+				}
+
 				.button {
 					flex: 1 1 0;
 					min-inline-size: max-content;
-				}
-			}
-		}
 
-		.is-hidden-on-phone {
-			@include bp(tablet, true) {
-				display: none;
+					&.is-hidden {
+						display: none;
+					}
+				}
 			}
 		}
 	}

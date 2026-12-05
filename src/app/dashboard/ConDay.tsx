@@ -755,7 +755,7 @@ const ConDay = ({
 						default: 12,
 						desktop: 7,
 					}}
-					className="con-day-first-on-phone"
+					className="is-first"
 				>
 					<TasksCard items={buildTasks(convention, today, isPhone)} />
 				</Column>

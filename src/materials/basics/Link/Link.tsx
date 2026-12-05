@@ -31,10 +31,9 @@ const Link = ({
 		return (
 			<Interactive
 				className={classNames('link', className)}
+				value={value}
 				{...rest}
-			>
-				{value}
-			</Interactive>
+			/>
 		);
 	}
 

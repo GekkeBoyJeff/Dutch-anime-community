@@ -141,9 +141,10 @@ const PostCard = ({
 				</p>
 				<h3 className="title is-h3 post-card-title">
 					{url ? (
-						<Interactive url={url}>
-							{title}
-						</Interactive>
+						<Interactive
+							url={url}
+							value={title}
+						/>
 					) : (
 						title
 					)}

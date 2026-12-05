@@ -140,13 +140,13 @@ const SurveysPage = () => {
 							<th scope="col">Status</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Antwoorden
 							</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Sluit
 							</th>
@@ -165,7 +165,7 @@ const SurveysPage = () => {
 												url={`/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`}
 												value={survey.title}
 											/>
-											<span className="content-item-sub is-narrow-only">{`${survey.response_count} antwoorden · ${closingDay}`}</span>
+											<span className="content-item-sub is-hidden">{`${survey.response_count} antwoorden · ${closingDay}`}</span>
 										</span>
 									</td>
 									<td>
@@ -175,8 +175,8 @@ const SurveysPage = () => {
 											isPill
 										/>
 									</td>
-									<td className="is-wide-only">{survey.response_count}</td>
-									<td className="is-wide-only">{closingDay}</td>
+									<td className="content-detail">{survey.response_count}</td>
+									<td className="content-detail">{closingDay}</td>
 								</tr>
 							);
 						})}

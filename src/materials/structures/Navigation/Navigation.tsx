@@ -380,10 +380,9 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 							{!menu && (
 								<Interactive
 									url={item.url}
+									value={item.value}
 									ariaCurrent={isActive ? 'page' : undefined}
-								>
-									{item.value}
-								</Interactive>
+								/>
 							)}
 
 							{menu && (
@@ -391,10 +390,9 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 									<Interactive
 										url={item.url}
 										className="navigation-link-page"
+										value={item.value}
 										ariaCurrent={isCurrentPage(item.url, pathname) ? 'page' : undefined}
-									>
-										{item.value}
-									</Interactive>
+									/>
 									<Interactive
 										className="navigation-link-toggle"
 										ariaLabel={`Pagina's onder ${item.value}`}

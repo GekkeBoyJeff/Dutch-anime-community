@@ -116,7 +116,7 @@ const Roster = ({
 							tablet: items.length === 1 ? 12 : 6,
 							desktop: span,
 						}}
-						className={index !== dayIndex ? 'is-hidden-on-phone' : undefined}
+						className={index !== dayIndex ? 'is-hidden' : undefined}
 					>
 						{day.title && (
 							<p className="roster-day-head">

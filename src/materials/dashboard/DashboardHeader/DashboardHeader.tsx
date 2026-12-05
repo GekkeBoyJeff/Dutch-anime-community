@@ -244,13 +244,13 @@ const DashboardHeader = ({
 				</div>
 
 				{hasActions && wideActions.length > 0 && (
-					<div className={classNames('dashboard-header-actions', !hasInlineOnPhone && 'is-hidden-on-phone')}>
+					<div className={classNames('dashboard-header-actions', !hasInlineOnPhone && 'is-hidden')}>
 						{wideActions.map((action) => (
 							<Button
 								key={action.value}
 								size="small"
 								{...getButtonProps(action)}
-								className={classNames(action.className, action.phonePlace !== 'inline' && 'is-hidden-on-phone')}
+								className={classNames(action.className, action.phonePlace !== 'inline' && 'is-hidden')}
 							/>
 						))}
 					</div>

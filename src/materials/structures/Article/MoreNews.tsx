@@ -58,9 +58,10 @@ const MoreNews = ({ items }: MoreNewsProps) => {
 								</p>
 								<h3 className="more-news-title">
 									{post.url ? (
-										<Interactive url={post.url}>
-											{post.title}
-										</Interactive>
+										<Interactive
+											url={post.url}
+											value={post.title}
+										/>
 									) : (
 										post.title
 									)}
