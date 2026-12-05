@@ -16,6 +16,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -352,13 +353,11 @@ const MailPage = () => {
 													className="berichten-file"
 												>
 													<Icon name="file" />
-													<button
-														type="button"
-														className="body is-small berichten-file-name"
+													<Interactive
+														value={attachment.file_name}
 														onClick={() => openAttachment(attachment)}
-													>
-														{attachment.file_name}
-													</button>
+														className="body is-small berichten-file-name"
+													/>
 													<span className="body is-caption berichten-file-size">{SIZE_FORMAT.format(attachment.size_bytes / 1000)}</span>
 													{canAddCosts && (
 														<Link

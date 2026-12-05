@@ -2,11 +2,10 @@
 // all show events this way, so an event looks the same wherever it appears. The page decides what each row says about
 // who comes (it knows the viewer and the sign-ups); this list only lays it out.
 
-import Link from 'next/link';
-
 import { classNames } from '@/lib/classNames';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
@@ -233,7 +232,10 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 				</p>
 
 				<h3 className="event-list-title">
-					<Link href={item.url}>{item.title}</Link>
+					<Interactive
+						url={item.url}
+						value={item.title}
+					/>
 				</h3>
 
 				{place && (

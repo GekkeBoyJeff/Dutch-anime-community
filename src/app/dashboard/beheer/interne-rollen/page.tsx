@@ -16,6 +16,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -335,11 +336,9 @@ const InternalRolesPage = () => {
 												)}
 											</span>
 											{canChange(holder.role) && (
-												<button
-													type="button"
-													aria-label={`${getRoleLabel(holder.role)} afhalen bij ${holder.name}`}
+												<Interactive
+													ariaLabel={`${getRoleLabel(holder.role)} afhalen bij ${holder.name}`}
 													onClick={() => setRemoving(holder)}
-													className="beheer-row-button"
 												/>
 											)}
 										</li>
@@ -374,11 +373,7 @@ const InternalRolesPage = () => {
 								<ul className="beheer-roles">
 									{INTERNAL_ROLES.map((entry) => (
 										<li key={entry.key}>
-											<button
-												type="button"
-												className="beheer-role"
-												onClick={() => setOpenRole(entry.key)}
-											>
+											<Interactive onClick={() => setOpenRole(entry.key)}>
 												<span className={`beheer-tile is-${entry.key}`}>
 													<Icon name={entry.icon} />
 												</span>
@@ -387,7 +382,7 @@ const InternalRolesPage = () => {
 													<span className="body is-small beheer-quiet">{entry.description}</span>
 												</span>
 												<Icon name="chevron-right" />
-											</button>
+											</Interactive>
 										</li>
 									))}
 								</ul>

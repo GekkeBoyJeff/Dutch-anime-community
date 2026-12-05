@@ -116,16 +116,7 @@
 			flex-direction: column;
 			min-inline-size: 0;
 			overflow-wrap: anywhere;
-		}
 
-		.leden-person-name,
-		.leden-person-text .leden-row-link {
-			font-weight: $weight-medium;
-			color: $color;
-			text-decoration: none;
-		}
-
-		.leden-person-text {
 			.leden-person-sub {
 				color: $color-secondary;
 				@include type(caption);
@@ -138,20 +129,31 @@
 				}
 			}
 
-			.leden-row-link::after {
-				content: '';
-				position: absolute;
-				inset: 0;
-			}
-
-			.leden-row-link:focus-visible {
-				outline: none;
+			.interactive {
+				display: block;
+				font-weight: $weight-medium;
+				color: $color;
 
 				&::after {
-					border-radius: $rounded-s;
-					box-shadow: $focus-ring;
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
+
+				&:focus-visible {
+					outline: none;
+
+					&::after {
+						border-radius: $rounded-s;
+						box-shadow: $focus-ring;
+					}
 				}
 			}
+		}
+
+		.leden-person-name {
+			font-weight: $weight-medium;
+			color: $color;
 		}
 	}
 
@@ -281,8 +283,8 @@
 				.leden-history-title {
 					font-weight: $weight-medium;
 
-					a {
-						color: inherit;
+					.interactive {
+						display: inline;
 					}
 				}
 
@@ -364,9 +366,8 @@
 			gap: spacing(s);
 			font-weight: $weight-medium;
 
-			a {
+			.interactive {
 				color: $color;
-				text-decoration: none;
 			}
 		}
 	}
@@ -448,7 +449,7 @@
 		}
 	}
 
-	.leden-people-link {
+	.interactive {
 		font-weight: $weight-medium;
 		color: $color;
 	}

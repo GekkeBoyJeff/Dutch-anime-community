@@ -28,19 +28,15 @@
 	flex-direction: column;
 	gap: spacing(s);
 
-	.money-bar {
-		@include interactive;
+	.interactive {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: spacing(xs) spacing(l);
 		inline-size: 100%;
 		padding: spacing(xs) 0;
-		border: 0;
-		background: none;
 		color: $color;
 		text-align: start;
-		cursor: pointer;
 
 		@include bp(tablet) {
 			flex-wrap: nowrap;
@@ -106,7 +102,6 @@
 }
 
 .money-receipt {
-	@include interactive;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -117,7 +112,6 @@
 	border-radius: $section-radius;
 	background-color: $tag;
 	color: $color-secondary;
-	text-decoration: none;
 
 	> .media {
 		inline-size: 100%;
@@ -205,6 +199,8 @@
 }
 
 .money-claims {
+	--money-claims-chevron: 1.5rem;
+
 	display: flex;
 	flex-direction: column;
 	border-radius: $card-radius;
@@ -212,7 +208,8 @@
 	overflow: hidden;
 
 	.money-claims-head,
-	.money-claim {
+	.money-claim,
+	> .interactive {
 		display: flex;
 		align-items: center;
 		gap: spacing(l);
@@ -226,23 +223,30 @@
 		@include bp(tablet) {
 			display: flex;
 		}
+
+		.money-claim-chevron {
+			flex: 0 0 var(--money-claims-chevron);
+		}
 	}
 
-	.money-claim {
+	.money-claim,
+	> .interactive {
 		inline-size: 100%;
-		border: 0;
-		background: none;
 		box-shadow: inset 0 $line 0 $border;
 		color: $color;
 		text-align: start;
+	}
 
-		&:is(button) {
-			@include interactive;
-			cursor: pointer;
-		}
-
-		&.is-selected {
+	> .interactive {
+		&[aria-pressed='true'] {
 			background-color: $hover;
+		}
+	}
+
+	.money-claim {
+		> .interactive {
+			flex: 0 0 var(--money-claims-chevron);
+			color: $color-tertiary;
 		}
 
 		.money-claim-who {
@@ -301,18 +305,6 @@
 		min-inline-size: spacing(5xl);
 		font-weight: $weight-medium;
 		text-align: end;
-	}
-
-	.money-claim-chevron {
-		@include interactive;
-		display: inline-flex;
-		flex: 0 0 spacing(xl);
-		justify-content: center;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: $color-tertiary;
-		cursor: pointer;
 	}
 }
 

@@ -22,7 +22,7 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
@@ -278,11 +278,9 @@ const ClaimsPage = () => {
 								<span className="money-claim-when">Ingediend</span>
 							</div>
 							{inTab.map((claim) => (
-								<button
+								<Interactive
 									key={claim.id}
-									type="button"
-									className={claim.id === selected?.id ? 'money-claim is-selected' : 'money-claim'}
-									aria-pressed={claim.id === selected?.id}
+									ariaPressed={claim.id === selected?.id}
 									onClick={() => setSelectedId(claim.id)}
 								>
 									<span className="money-claim-who">
@@ -295,7 +293,7 @@ const ClaimsPage = () => {
 									<span className="money-claim-what body is-small">{claim.description}</span>
 									<span className="money-claim-amount body is-small">{EUROS.format(claim.amount_cents / 100)}</span>
 									<span className="money-claim-when body is-small">{formatMoneyWhen(claim.submitted_at, false)}</span>
-								</button>
+								</Interactive>
 							))}
 						</div>
 					</Column>
@@ -368,14 +366,11 @@ const ClaimsPage = () => {
 								{tab === 'approved' && (claim.iban ? maskIban(claim.iban) : 'Niet opgegeven')}
 							</span>
 							<span className="money-claim-amount body">{EUROS.format(claim.amount_cents / 100)}</span>
-							<button
-								type="button"
-								aria-label={`${claim.description} van ${getClaimantName(claim)} openen`}
+							<Interactive
+								icon="chevron-right"
+								ariaLabel={`${claim.description} van ${getClaimantName(claim)} openen`}
 								onClick={() => router.push(buildClaimUrl(claim.id))}
-								className="money-claim-chevron"
-							>
-								<Icon name="chevron-right" />
-							</button>
+							/>
 						</div>
 					))}
 				</div>

@@ -2,13 +2,13 @@
 
 // 'use client' makes this page also run in the browser: it loads the bans there, with the signed-in member's session.
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -186,12 +186,10 @@ const BansPage = () => {
 											size={40}
 										/>
 										<span className="leden-person-text">
-											<Link
-												href={`/dashboard/leden/lid/?id=${ban.memberId}`}
-												className="leden-row-link"
-											>
-												{ban.name}
-											</Link>
+											<Interactive
+												url={`/dashboard/leden/lid/?id=${ban.memberId}`}
+												value={ban.name}
+											/>
 											<span className="leden-person-sub">{ban.handle}</span>
 										</span>
 									</span>

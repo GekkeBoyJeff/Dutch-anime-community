@@ -135,37 +135,34 @@
 				gap: spacing(xs);
 			}
 
-			.beheer-choice {
-				display: inline-flex;
-				align-items: center;
-				gap: spacing(xs);
-				padding: spacing(xs);
-				border: none;
-				border-radius: $rounded-full;
-				background: $background;
-				box-shadow: inset 0 0 0 $line $border-strong;
-				color: $color-tertiary;
-				font: inherit;
-				font-weight: $weight-medium;
-				white-space: nowrap;
-				cursor: pointer;
-				transition: background-color $speed-fast $ease;
-				@include type(caption);
+			td {
+				> .interactive {
+					gap: spacing(xs);
+					padding: spacing(xs);
+					border-radius: $rounded-full;
+					background: $background;
+					box-shadow: inset 0 0 0 $line $border-strong;
+					color: $color-tertiary;
+					font-weight: $weight-medium;
+					white-space: nowrap;
+					transition: background-color $speed-fast $ease;
+					@include type(caption);
 
-				&.is-edit {
+					&:hover,
+					&:focus-visible,
+					&[data-popup-open] {
+						outline: none;
+						background: $hover;
+						box-shadow: inset 0 0 0 $line $color;
+					}
+				}
+
+				&.is-edit > .interactive {
 					color: $status-success-text;
 				}
 
-				&.is-read {
+				&.is-read > .interactive {
 					color: $tint-purple-text;
-				}
-
-				&:hover,
-				&:focus-visible,
-				&[data-popup-open] {
-					outline: none;
-					background: $hover;
-					box-shadow: inset 0 0 0 $line $color;
 				}
 			}
 		}
@@ -229,6 +226,22 @@
 					flex-wrap: nowrap;
 					padding: spacing(m);
 				}
+
+				> .interactive {
+					display: none;
+
+					@include bp(tablet, max) {
+						display: block;
+						position: absolute;
+						inset: 0;
+						border-radius: $rounded-s;
+
+						&:focus-visible {
+							outline: none;
+							box-shadow: $focus-ring;
+						}
+					}
+				}
 			}
 
 			.beheer-person {
@@ -248,26 +261,6 @@
 					display: none;
 				}
 			}
-
-			.beheer-row-button {
-				display: none;
-
-				@include bp(tablet, max) {
-					display: block;
-					position: absolute;
-					inset: 0;
-					padding: 0;
-					border: none;
-					border-radius: $rounded-s;
-					background: none;
-					cursor: pointer;
-
-					&:focus-visible {
-						outline: none;
-						box-shadow: $focus-ring;
-					}
-				}
-			}
 		}
 	}
 
@@ -279,16 +272,14 @@
 			border-block-start: $line solid $border;
 		}
 
-		.beheer-role {
+		.beheer-role,
+		.interactive {
 			display: flex;
 			align-items: center;
 			gap: spacing(m);
 			inline-size: 100%;
 			padding-block: spacing(m);
-			border: none;
-			background: none;
 			color: $color;
-			font: inherit;
 			text-align: start;
 
 			> .icon {
@@ -297,9 +288,8 @@
 			}
 		}
 
-		button.beheer-role {
+		.interactive {
 			border-radius: $rounded-s;
-			cursor: pointer;
 			transition: background-color $speed-fast $ease;
 
 			&:hover,

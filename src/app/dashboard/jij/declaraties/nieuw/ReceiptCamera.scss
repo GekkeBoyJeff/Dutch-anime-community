@@ -115,14 +115,11 @@
 		.receipt-camera-shutter {
 			inline-size: spacing(4xl);
 			aspect-ratio: 1;
-			padding: 0;
-			border: 0;
 			border-radius: $rounded-full;
 			background-color: $color;
 			box-shadow:
 				0 0 0 spacing(xs) $background,
 				0 0 0 calc(#{spacing(xs)} + #{$ring}) $color;
-			cursor: pointer;
 
 			@include interactive {
 				outline: $ring solid $focus;

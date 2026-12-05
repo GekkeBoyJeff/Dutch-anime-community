@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 
+import Button from '@/materials/basics/Button/Button';
 import { demoVideo } from '@/materials/basics/Media/Media.stories';
 
 import VideoLightbox from './VideoLightbox';
@@ -23,9 +24,10 @@ const meta: Meta<typeof VideoLightbox> = {
 
 		return (
 			<>
-				<button type="button" onClick={() => setOpen(true)}>
-					Bekijk video
-				</button>
+				<Button
+					value="Bekijk video"
+					onClick={() => setOpen(true)}
+				/>
 				<VideoLightbox {...args} open={open} onClose={() => setOpen(false)} />
 			</>
 		);

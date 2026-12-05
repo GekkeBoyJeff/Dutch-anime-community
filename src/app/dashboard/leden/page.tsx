@@ -3,7 +3,6 @@
 // 'use client' makes this page also run in the browser: it loads the members there, with the signed-in member's
 // session, and searches as you type.
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -17,6 +16,7 @@ import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -327,12 +327,10 @@ const MembersPage = () => {
 											size={40}
 										/>
 										<span className="leden-person-text">
-											<Link
-												href={`/dashboard/leden/lid/?id=${member.id}`}
-												className="leden-row-link"
-											>
-												{member.name}
-											</Link>
+											<Interactive
+												url={`/dashboard/leden/lid/?id=${member.id}`}
+												value={member.name}
+											/>
 											<span className="leden-person-sub">{member.handle}</span>
 										</span>
 									</span>
