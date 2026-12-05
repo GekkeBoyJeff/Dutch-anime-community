@@ -186,8 +186,6 @@ const PackingPage = () => {
 			<div className="packing">
 				{packing.length === 0 && <p className="body is-small">Er staat nog niets op de lijst.</p>}
 
-				{/* On a computer the list is a table; on a phone it is the cards "Bij jou" and "Bij de anderen".
-				    Both are on the page, and evenementen.scss shows the one that fits the width. */}
 				{packing.length > 0 && (
 					<table className="event-signups packing-table">
 						<thead>

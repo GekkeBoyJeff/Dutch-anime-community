@@ -95,8 +95,6 @@ const EventField = ({
 			error={error}
 			isInvalid={error !== undefined}
 		>
-			{/* The choice comes once the events are there: Select keeps its list of options the same from its first render
-			on. */}
 			{!events && (
 				<TextInput
 					size="compact"

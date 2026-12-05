@@ -92,8 +92,6 @@ const SlidingRows = ({
 
 			{slidingItems.length > 0 && (
 				<>
-					{/* The rows run from edge to edge of the section, wider than the page's columns, so they stand outside
-					    the Container and its Columns. */}
 					<div className="sliding-rows-names">
 						{itemsPerRow.map((rowItems, index) => (
 							<SlidingRow

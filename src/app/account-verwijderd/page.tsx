@@ -26,8 +26,6 @@ const AccountDeletedPage = () => {
 
 	return (
 		<div className="account-deleted">
-			{/* React puts this <title> in the page's <head>: a page that runs in the browser cannot set it the Next.js
-			way (metadata). */}
 			<title>Je account is verwijderd · Dutch Anime Community</title>
 
 			<header className="account-deleted-bar">

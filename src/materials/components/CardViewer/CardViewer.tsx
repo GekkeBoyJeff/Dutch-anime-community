@@ -316,21 +316,11 @@ const CardViewer = ({
 						</div>
 					</div>
 
-					{/* The card and the text stand side by side when the screen is wider than tall, and under each other
-					    when it is taller, so both always fit. That follows the shape of the screen, not its width, which is
-					    why this is not a Columns row. */}
 					<div className="card-viewer-main">
-						{/* The card stands in the stage, so the stage takes its room from the card's own size (CARD_SIZE) and
-						    never needs its measurements. The stage looks at the card from 100rem (1600 pixels), as far as the
-						    card's own 3D view does (VIEW_DISTANCE), so the card that turns away bends like the one that turns
-						    in. */}
 						<div
 							ref={fitCardToStage}
 							className="card-viewer-stage"
 						>
-							{/* First the old card turns away to its edge; then the new one turns in from the other side of that
-							    edge, so it looks like one card turning over to the next. Each has its own key, so its
-							    animation plays anew. */}
 							{leaving ? (
 								<div
 									key="leaving"
@@ -363,10 +353,6 @@ const CardViewer = ({
 							)}
 						</div>
 
-						{/* The text of the card that goes stays, and fades with it (is-leaving: the same element, so its lines
-						    do not come in again). Then the new key makes the text of the next card come in: each line a moment
-						    after the one above it, from the side the card turns from. The rank class gives the dot before the
-						    role the colour of the person whose text this is. */}
 						{hasText && (
 							<div
 								key={visibleArrivals}

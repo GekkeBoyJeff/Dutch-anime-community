@@ -274,7 +274,6 @@ const AmountPicker = ({
 			<div className="amount-picker-amount">
 				<label className={classNames('amount-picker-field', isOwn && 'is-own')}>
 					<span aria-hidden="true">€</span>
-					{/* size keeps the field as wide as its text in browsers without field-sizing (AmountPicker.scss). */}
 					<input
 						ref={inputRef}
 						type="text"

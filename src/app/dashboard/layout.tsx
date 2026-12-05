@@ -433,8 +433,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 							value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
 						/>
 					)}
-					{/* A page you may not open looks like one that does not exist: the dashboard does not tell you what is
-					    behind it. (The database's RLS keeps the data closed either way; this only shapes the screen.) */}
 					{isClosed && (
 						<EmptyState
 							size="page"
@@ -451,7 +449,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 				</main>
 			</div>
 
-			{/* Not modal: the page stays usable, and a click beside the panel or Escape closes it. */}
 			<Dialog.Root
 				open={isNotificationsOpen}
 				modal={false}

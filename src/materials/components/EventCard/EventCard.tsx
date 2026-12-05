@@ -119,8 +119,6 @@ const EventCard = ({
 					/>
 				)}
 				<h3 className="title is-h3 event-card-title">
-					{/* The title's link is stretched over the whole card in the stylesheet, so the card is one click
-					    target and a screen reader reads the title as the link's name. */}
 					{url ? (
 						<Interactive
 							url={url}

@@ -54,9 +54,6 @@ const Field = ({
 			{description && (
 				<BaseField.Description className="field-description">{description}</BaseField.Description>
 			)}
-			{/* Base UI shows the error once a check fails; `match` also shows it when `isInvalid` forces the state.
-			    Without children it fills in the browser's or the server's message, so an empty error stays
-			    childless rather than getting an undefined child. */}
 			{error && (
 				<BaseField.Error
 					className="field-error"

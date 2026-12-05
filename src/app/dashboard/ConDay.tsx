@@ -737,7 +737,6 @@ const ConDay = ({
 							url: buildRosterUrl(eventId),
 						}}
 					>
-						{/* The page already says which day it is, so the day has no heading of its own. */}
 						<Roster
 							items={todayRoster.map((day) => ({
 								...day,

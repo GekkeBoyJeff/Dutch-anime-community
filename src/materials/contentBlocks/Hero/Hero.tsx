@@ -109,8 +109,6 @@ const Hero = ({
 				aria-hidden="true"
 			/>
 
-			{/* The words stand on the darkened photo, so they keep the light words of Plum whatever the colour of the
-				section; without a photo they take the colour of the section. */}
 			<div
 				className="hero-words"
 				data-colorset={media?.src ? 'dark' : undefined}

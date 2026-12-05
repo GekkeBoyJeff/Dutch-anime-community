@@ -119,7 +119,6 @@ const EditorBar = ({
 			)}
 
 			<div className="editor-bar-steps">
-				{/* Keyed by its words, so a new status (saved again) fades in and is noticed. */}
 				{statusTone && (
 					<Tag
 						key={status}

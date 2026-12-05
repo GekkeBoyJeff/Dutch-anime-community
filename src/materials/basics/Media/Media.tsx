@@ -238,7 +238,6 @@ const Media = ({
 							loading={loading}
 							fetchPriority={fetchPriority}
 						/>
-						{/* Media places the play icon itself, so its own stylesheet can fill it. */}
 						<Interactive
 							ariaLabel="Video afspelen"
 							onClick={handlePlay}

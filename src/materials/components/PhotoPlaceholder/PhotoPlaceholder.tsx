@@ -74,7 +74,6 @@ const PhotoPlaceholder = ({
 				{name === 'online' && (
 					<Icon name="tv" />
 				)}
-				{/* An empty alt: the drawing is decoration, and the card around it already names what it is about. */}
 				{amelia && (
 					<Media
 						variant="plain"

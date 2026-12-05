@@ -55,7 +55,6 @@ const RequirementList = ({ items }: RequirementListProps) => (
 					<span className="body is-small publish-checklist-label">{requirement.label}</span>
 					{requirement.sub && <span className="body is-caption">{requirement.sub}</span>}
 				</span>
-				{/* The tick alone does not tell a screen reader it is done. */}
 				<VisuallyHidden value={requirement.isDone ? 'klaar' : 'nog nodig'} />
 			</li>
 		))}
