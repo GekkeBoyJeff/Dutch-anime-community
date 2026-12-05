@@ -5,7 +5,7 @@
 	justify-content: space-between;
 	gap: spacing(l);
 
-	.leden-search {
+	> .text-input {
 		inline-size: 100%;
 
 		@include bp(tablet) {
@@ -22,12 +22,12 @@
 	gap: $grid-gap;
 
 	.leden-details {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			display: none;
 		}
 	}
 
-	.leden-card-action {
+	> .card .button {
 		align-self: flex-start;
 	}
 }
@@ -39,18 +39,6 @@
 
 .leden-more {
 	align-self: center;
-}
-
-.leden-card-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: spacing(m);
-
-	h2 {
-		margin: 0;
-	}
 }
 
 .leden-ticket-icon {
@@ -73,7 +61,7 @@
 	@include type(small);
 
 	thead {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			display: none;
 		}
 	}
@@ -93,14 +81,14 @@
 	}
 
 	tbody tr:first-child td {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			border-block-start: none;
 		}
 	}
 
 	th,
 	td {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			padding-inline: spacing(m);
 		}
 	}
@@ -128,42 +116,43 @@
 			flex-direction: column;
 			min-inline-size: 0;
 			overflow-wrap: anywhere;
-		}
 
-		.leden-person-name,
-		.leden-person-text .leden-row-link {
-			font-weight: $weight-medium;
-			color: $color;
-			text-decoration: none;
-		}
-
-		.leden-person-text {
 			.leden-person-sub {
 				color: $color-secondary;
 				@include type(caption);
 				font-weight: $weight-regular;
 
-				.is-narrow-only {
+				.leden-person-closed-at {
 					@include bp(tablet) {
 						display: none;
 					}
 				}
 			}
 
-			.leden-row-link::after {
-				content: '';
-				position: absolute;
-				inset: 0;
-			}
-
-			.leden-row-link:focus-visible {
-				outline: none;
+			.interactive {
+				font-weight: $weight-medium;
+				color: $color;
 
 				&::after {
-					border-radius: $rounded-s;
-					box-shadow: $focus-ring;
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
+
+				&:focus-visible {
+					outline: none;
+
+					&::after {
+						border-radius: $rounded-s;
+						box-shadow: $focus-ring;
+					}
 				}
 			}
+		}
+
+		.leden-person-name {
+			font-weight: $weight-medium;
+			color: $color;
 		}
 	}
 
@@ -178,19 +167,19 @@
 		color: $color-secondary;
 		text-align: end;
 
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			display: none;
 		}
 	}
 
-	.is-end-on-phone {
-		@include bp(tablet, max) {
+	.leden-side {
+		@include bp(tablet, true) {
 			text-align: end;
 		}
 	}
 
-	.is-main {
-		@include bp(tablet, max) {
+	.leden-main {
+		@include bp(tablet, true) {
 			inline-size: 100%;
 			max-inline-size: 0;
 
@@ -206,116 +195,111 @@
 		}
 	}
 
-	.is-wide-only {
-		@include bp(tablet, max) {
+	.leden-table-detail {
+		@include bp(tablet, true) {
 			display: none;
 		}
 	}
 }
 
 .leden-history {
-	display: flex;
-	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
+	.segmented-control {
+		align-self: flex-start;
+	}
 
-	.leden-history-entry {
-		position: relative;
+	.leden-history-list {
 		display: flex;
-		align-items: flex-start;
-		gap: spacing(l);
-		padding-block-end: spacing(xl);
+		flex-direction: column;
 
-		&:not(:last-child)::before {
-			content: '';
-			position: absolute;
-			inset-block: spacing(2xl) 0;
-			inset-inline-start: spacing(l);
-			border-inline-start: $line solid $border;
-		}
-
-		&:last-child {
-			padding-block-end: 0;
-		}
-
-		&.is-quiet .leden-history-body {
-			opacity: $disabled-opacity;
-		}
-
-		.leden-history-icon {
-			display: inline-flex;
-			flex: none;
-			align-items: center;
-			justify-content: center;
-			padding: spacing(s);
-			border-radius: $rounded-full;
-			background: $tag;
-			color: $color-secondary;
-		}
-
-		&.is-yellow .leden-history-icon {
-			background: $status-warning;
-			color: $status-warning-text;
-		}
-
-		&.is-red .leden-history-icon,
-		&.is-ban .leden-history-icon {
-			background: $status-error;
-			color: $status-error-text;
-		}
-
-		&.is-note .leden-history-icon,
-		&.is-link .leden-history-icon {
-			background: $tint-purple;
-			color: $tint-purple-text;
-		}
-
-		&.is-joined .leden-history-icon {
-			background: $tint-green;
-			color: $tint-green-text;
-		}
-
-		.leden-history-body {
+		.leden-history-entry {
+			position: relative;
 			display: flex;
-			flex-direction: column;
-			flex: 1;
 			align-items: flex-start;
-			gap: spacing(xs);
-			min-inline-size: 0;
+			gap: spacing(l);
+			padding-block-end: spacing(xl);
 
-			p {
-				margin: 0;
+			&:not(:last-child)::before {
+				content: '';
+				position: absolute;
+				inset-block: spacing(2xl) 0;
+				inset-inline-start: spacing(l);
+				border-inline-start: $line solid $border;
 			}
 
-			.leden-history-title {
-				font-weight: $weight-medium;
+			&:last-child {
+				padding-block-end: 0;
+			}
 
-				a {
-					color: inherit;
+			&.is-quiet .leden-history-body {
+				opacity: $disabled-opacity;
+			}
+
+			.leden-history-icon {
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				padding: spacing(s);
+				border-radius: $rounded-full;
+				background: $tag;
+				color: $color-secondary;
+			}
+
+			&.is-yellow .leden-history-icon {
+				background: $status-warning;
+				color: $status-warning-text;
+			}
+
+			&.is-red .leden-history-icon,
+			&.is-ban .leden-history-icon {
+				background: $status-error;
+				color: $status-error-text;
+			}
+
+			&.is-note .leden-history-icon,
+			&.is-link .leden-history-icon {
+				background: $tint-purple;
+				color: $tint-purple-text;
+			}
+
+			&.is-joined .leden-history-icon {
+				background: $tint-green;
+				color: $tint-green-text;
+			}
+
+			.leden-history-body {
+				display: flex;
+				flex-direction: column;
+				flex: 1;
+				align-items: flex-start;
+				gap: spacing(xs);
+				min-inline-size: 0;
+
+				p {
+					margin: 0;
+				}
+
+				.leden-history-title {
+					font-weight: $weight-medium;
+				}
+
+				> .button {
+					margin-block-start: spacing(s);
 				}
 			}
 
-			.leden-history-revoke {
+			.leden-history-quote {
+				align-self: stretch;
 				margin-block-start: spacing(s);
+				padding: spacing(m) spacing(l);
+				border-radius: $rounded-s;
+				background: $card;
 			}
-		}
-
-		.leden-history-quote {
-			align-self: stretch;
-			margin-block-start: spacing(s);
-			padding: spacing(m) spacing(l);
-			border-radius: $rounded-s;
-			background: $card;
 		}
 	}
 }
 
 .leden-dialog {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-
 	.leden-pills {
 		display: flex;
 		flex-wrap: wrap;
@@ -347,9 +331,6 @@
 .leden-links {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;
@@ -380,28 +361,27 @@
 			gap: spacing(s);
 			font-weight: $weight-medium;
 
-			a {
+			.interactive {
 				color: $color;
-				text-decoration: none;
 			}
 		}
 	}
 }
 
-.leden-links-title {
-	@include bp(tablet, max) {
-		display: none;
+.leden-links-list {
+	@include bp(tablet, true) {
+		--card-head-display: none;
 	}
-}
 
-.leden-links-hint {
-	@include bp(tablet) {
-		display: none;
+	> .hint {
+		@include bp(tablet) {
+			display: none;
+		}
 	}
 }
 
 .leden-links-about {
-	@include bp(tablet, max) {
+	@include bp(tablet, true) {
 		display: none;
 	}
 }
@@ -410,9 +390,6 @@
 	display: flex;
 	flex-direction: column;
 	gap: spacing(l);
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;
@@ -438,9 +415,6 @@
 .leden-people {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;
@@ -470,7 +444,7 @@
 		}
 	}
 
-	.leden-people-link {
+	.interactive {
 		font-weight: $weight-medium;
 		color: $color;
 	}

@@ -2,13 +2,11 @@
 
 // 'use client' makes this tab also run in the browser: removing a koppeling happens there, with the member's session.
 
-import Link from 'next/link';
-
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
@@ -78,20 +76,18 @@ const LinksTab = ({
 					default: 12,
 					desktop: 8,
 				}}
+				className="leden-links-list"
 			>
-				<Card>
-					<div className="leden-card-head leden-links-title">
-						<h2 className="title is-h4">{`Gekoppeld aan ${name}`}</h2>
-						{canEdit && (
-							<Button
-								variant="outline"
-								size="small"
-								value="Koppeling toevoegen"
-								icon="plus"
-								onClick={onAdd}
-							/>
-						)}
-					</div>
+				<Card
+					title={`Gekoppeld aan ${name}`}
+					action={canEdit
+						? {
+							value: 'Koppeling toevoegen',
+							icon: 'plus',
+							onClick: onAdd,
+						}
+						: undefined}
+				>
 					{items.length === 0 && <p className="body is-small leden-quiet">Nog geen koppelingen.</p>}
 					<ul className="leden-links">
 						{items.map((link) => (
@@ -102,7 +98,10 @@ const LinksTab = ({
 								/>
 								<div className="leden-links-body">
 									<p className="leden-links-head">
-										<Link href={`/dashboard/leden/lid/?id=${link.other.id}`}>{link.other.name}</Link>
+										<Interactive
+											url={`/dashboard/leden/lid/?id=${link.other.id}`}
+											value={link.other.name}
+										/>
 										<Tag
 											value={LINK_KIND_LABELS[link.kind]}
 											tone={KIND_TONES[link.kind]}
@@ -134,7 +133,6 @@ const LinksTab = ({
 				<Hint
 					icon="users"
 					text="Een koppeling staat bij allebei."
-					className="leden-links-hint"
 				/>
 			</Column>
 			<Column
@@ -144,7 +142,7 @@ const LinksTab = ({
 				}}
 				className="leden-links-about"
 			>
-				<Card header={<h2 className="title is-h4">Waar koppelingen voor zijn</h2>}>
+				<Card title="Waar koppelingen voor zijn">
 					<p className="body is-small">
 						Context tussen leden: wie ruzie had met wie en waarom, wie iemand wegjoeg, of dat twee accounts dezelfde
 						persoon zijn. Zo zie je bij een nieuw ticket meteen wat er speelde.

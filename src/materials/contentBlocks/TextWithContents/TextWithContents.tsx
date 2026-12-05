@@ -9,6 +9,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
@@ -85,7 +86,7 @@ const TextWithContents = ({
 					level={level}
 				/>
 
-				<Columns className="text-with-contents-body">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -98,14 +99,13 @@ const TextWithContents = ({
 						>
 							<p className="body is-caption text-with-contents-contents-label">{contentsLabel}</p>
 							{items.map((part) => (
-								<a
+								<Interactive
 									key={part.id}
-									href={`#${part.id}`}
-									aria-current={part.id === currentId ? 'location' : undefined}
-									className="body is-small text-with-contents-contents-link"
-								>
-									{part.title}
-								</a>
+									url={`#${part.id}`}
+									ariaCurrent={part.id === currentId ? 'location' : undefined}
+									value={part.title}
+									className="body is-small"
+								/>
 							))}
 						</nav>
 					</Column>
@@ -134,7 +134,6 @@ const TextWithContents = ({
 								<Content
 									value={part.text}
 									size="standard"
-									className="text-with-contents-text"
 								/>
 							</div>
 						))}

@@ -1,13 +1,17 @@
 .button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: spacing(s);
 	padding-block: spacing(l);
-	padding-inline: spacing(xl);
+	padding-inline: var(--button-padding-inline, #{spacing(xl)});
 	border-radius: $rounded-full;
 	box-shadow: $control-shadow;
 	white-space: nowrap;
 
 	@include interactive {
 		box-shadow: $control-shadow-hover;
-		transform: translateY($lift-button);
+		transform: translateY(-0.0625rem);
 	}
 
 	&.is-primary {
@@ -19,6 +23,10 @@
 			background-color: $action-hover;
 			box-shadow: $action-shadow;
 		}
+	}
+
+	&.is-secondary {
+		background-color: $control;
 	}
 
 	&.is-outline {
@@ -67,6 +75,23 @@
 		@include interactive {
 			background-color: $status-error-text;
 			box-shadow: none;
+		}
+	}
+
+	&.is-dashed {
+		border: $line dashed $border-strong;
+		box-shadow: none;
+		color: $color-secondary;
+		transition:
+			background-color $speed-fast $ease,
+			border-color $speed-fast $ease,
+			color $speed-fast $ease;
+
+		@include interactive {
+			border-color: $color-tertiary;
+			background-color: $hover;
+			box-shadow: none;
+			color: $color;
 		}
 	}
 
@@ -133,7 +158,18 @@
 	}
 
 	&.is-wide {
-		width: 100%;
+		inline-size: 100%;
+	}
+
+	&[aria-pressed='true'] {
+		background-color: $selected;
+		box-shadow: none;
+		color: $on-selected;
+
+		@include interactive {
+			background-color: $selected;
+			color: $on-selected;
+		}
 	}
 
 	&:disabled,

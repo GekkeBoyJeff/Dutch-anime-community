@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import type { ChangeEvent } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 
 import './ReceiptCamera.scss';
 
@@ -136,7 +137,6 @@ const ReceiptCamera = ({
 					playsInline
 					className="receipt-camera-video"
 				/>
-				{/* The four corners of the frame the receipt goes in; only lines, the camera shows through. */}
 				<div
 					className="receipt-camera-frame"
 					aria-hidden="true"
@@ -156,15 +156,12 @@ const ReceiptCamera = ({
 					icon="image"
 					ariaLabel="Kies een foto of pdf van je telefoon"
 					onClick={() => fileInputRef.current?.click()}
-					className="receipt-camera-gallery"
 				/>
-				<button
-					type="button"
-					className="receipt-camera-shutter"
-					aria-label="Foto maken"
+				<Interactive
+					ariaLabel="Foto maken"
 					onClick={handleTake}
+					className="receipt-camera-shutter"
 				/>
-				{/* The file picker behind the button beside the shutter: a real file input, so the phone offers its photos. */}
 				<input
 					ref={fileInputRef}
 					type="file"

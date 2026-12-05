@@ -114,6 +114,7 @@ type ChoiceField = {
 	path: string;
 	label: string;
 	options: ChoiceOption[];
+	optionsPath?: string;
 	defaultValue?: string;
 	isDropdown?: boolean;
 };
@@ -183,6 +184,8 @@ export type OnlyFor = {
 //   toggle: on or off, with a line on what it does. isOnByDefault: what the block does when the prop is not set.
 //   choice: one of a few, side by side ("Kaart groot", "Kaart klein").
 //   defaultValue: what the block does when the prop is not set. isDropdown: in a list that opens (a Select) instead.
+//   optionsPath: the items ({ value, label }) of the list at that path in the same block or item are options too,
+//   after `options`: the choices of a contact form's choice field, to pick the one it starts on.
 //   icon: see IconField.
 //   colorset: the block's colour theme (Vlak), one of the five colorsets.
 //   lines: see LinesField. list: see BlockList.

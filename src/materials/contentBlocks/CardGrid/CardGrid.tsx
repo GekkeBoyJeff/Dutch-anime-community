@@ -97,7 +97,6 @@ const CardGrid = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="card-grid-head"
 					/>
 				)}
 
@@ -106,7 +105,6 @@ const CardGrid = ({
 						<Column
 							key={item.title}
 							span={COLUMN_SPANS[columns]}
-							className="card-grid-card"
 						>
 							{(isNumbered || item.icon || item.code) && (
 								<div className="card-grid-marks">
@@ -140,7 +138,6 @@ const CardGrid = ({
 								<Content
 									value={item.text}
 									size="standard"
-									className="card-grid-text"
 								/>
 							)}
 							{item.action && (
@@ -150,7 +147,6 @@ const CardGrid = ({
 									target={item.action.target}
 									icon={item.action.icon}
 									value={item.action.value}
-									className="card-grid-action"
 								/>
 							)}
 						</Column>

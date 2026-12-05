@@ -38,6 +38,6 @@ export const Default: Story = {
 				text: 'Nee, DAC is gratis. Wie wil, kan DAC steunen, maar dat hoeft niet.',
 			},
 		],
-		defaultOpen: ['yakuza'],
+		open: ['yakuza'],
 	},
 };

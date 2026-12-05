@@ -1,15 +1,13 @@
-import { classNames } from '@/lib/classNames';
 import { getDutchDay, buildMyBlocksUrl, buildRosterUrl, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
 import type { ConventionDay, LoadedConvention, OwnShift } from '@/lib/loadConvention';
 import { toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Button from '@/materials/basics/Button/Button';
-import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
-// The cards every version of "Start" can show (the member's, the yakuza's and the Oyabun's): the top row of a card,
-// "Je volgende shift" and the coming events. Start itself (page.tsx) and the blocks for the yakuza and the Oyabun
+// The cards every version of "Start" can show (the member's, the yakuza's and the Oyabun's): "Je volgende shift" and
+// the coming events. Start itself (page.tsx) and the blocks for the yakuza and the Oyabun
 // (LeadersStart.tsx) both use them.
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -39,47 +37,17 @@ const formatDaysUntil = (day: ConventionDay, now: Date): string => {
 	return `over ${days} dagen`;
 };
 
-type CardHeadProps = {
-	// The name of the card ("Je kaart").
-	title: string;
-	// The words of the link on the right ("Naar je kaart"). Defaults to none: the card has no link.
-	linkLabel?: string;
-	// Where the link goes: the page where the card's subject continues. Defaults to none: the card has no link.
-	url?: string;
-};
-
-// The top row of every card on "Start": its name on the left, a link to where it continues on the right.
-export const CardHead = ({
-	title,
-	linkLabel,
-	url,
-}: CardHeadProps) => (
-	<div className="start-page-card-head">
-		<h2 className="title is-h4">{title}</h2>
-		{linkLabel && url && (
-			<Link
-				value={linkLabel}
-				url={url}
-				icon="arrow-right"
-			/>
-		)}
-	</div>
-);
-
 type NextShiftCardProps = {
 	// The member's next shift and its con.
 	upcoming: UpcomingShift;
 	// The moment the page shows, to say how many days until the shift.
 	now: Date;
-	// Extra classes, for where the page places the card. Defaults to none.
-	className?: string;
 };
 
 // "Je volgende shift" before a con: when it is, at which con and stand, and the way to the roster and "Mijn blokken".
 export const NextShiftCard = ({
 	upcoming,
 	now,
-	className,
 }: NextShiftCardProps) => {
 	const { convention, shift } = upcoming;
 	const { loaded, settings } = convention;
@@ -87,7 +55,7 @@ export const NextShiftCard = ({
 
 	return (
 		<div
-			className={classNames('start-page-shift', className)}
+			className="start-page-shift"
 			data-colorset="primary"
 		>
 			<p className="body is-small start-page-shift-label">{`Je volgende shift · ${formatDaysUntil(shift.day, now)}`}</p>
@@ -127,13 +95,11 @@ export const EventsCard = ({
 	items,
 }: EventsCardProps) => (
 	<Card
-		header={(
-			<CardHead
-				title={title}
-				linkLabel={linkLabel}
-				url={EVENTS_URL}
-			/>
-		)}
+		title={title}
+		link={{
+			value: linkLabel,
+			url: EVENTS_URL,
+		}}
 	>
 		{items.length === 0 && <p className="body is-small">Er staat nu niets in de agenda.</p>}
 		{items.length > 0 && (

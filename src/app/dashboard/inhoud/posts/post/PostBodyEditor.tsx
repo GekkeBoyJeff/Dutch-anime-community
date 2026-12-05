@@ -9,6 +9,7 @@ import { useRef, useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 
 // The text of a post as it will be on the site: headings, paragraphs, lists and quotes, each with its mark in the
 // margin. The bar above makes bold, italic, a link, a heading or a list; typing "/" in an empty line offers the same.
@@ -292,55 +293,43 @@ const PostBodyEditor = ({
 					aria-label="Opmaak"
 					data-colorset="dark"
 				>
-					<button
-						type="button"
-						className={classNames('post-body-tool', current?.type === 'heading' && 'is-active')}
+					<Interactive
+						value="Tussenkop"
+						ariaPressed={current?.type === 'heading'}
 						// Keeps the focus and the selection in the text: pressing a tool would otherwise take them away.
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => current && changeType(current.id, current.type === 'heading' ? 'paragraph' : 'heading')}
-					>
-						Tussenkop
-					</button>
-					<button
-						type="button"
-						className="post-body-tool is-bold"
-						aria-label="Vet"
+					/>
+					<Interactive
+						value="B"
+						ariaLabel="Vet"
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => {
 							document.execCommand('bold');
 							sendHtml();
 						}}
-					>
-						B
-					</button>
-					<button
-						type="button"
-						className="post-body-tool is-italic"
-						aria-label="Schuin"
+					/>
+					<Interactive
+						className="is-italic"
+						value="I"
+						ariaLabel="Schuin"
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => {
 							document.execCommand('italic');
 							sendHtml();
 						}}
-					>
-						I
-					</button>
-					<button
-						type="button"
-						className="post-body-tool"
+					/>
+					<Interactive
+						value="Link"
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={handleAddLink}
-					>
-						Link
-					</button>
-					<button
-						type="button"
-						className={classNames('post-body-tool', current?.type === 'list' && 'is-active')}
+					/>
+					<Interactive
+						value="Lijst"
+						ariaPressed={current?.type === 'list'}
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => current && changeType(current.id, current.type === 'list' ? 'paragraph' : 'list')}
-					>
-						Lijst
-					</button>
+					/>
 				</div>
 			)}
 
@@ -396,11 +385,9 @@ const PostBodyEditor = ({
 								>
 									<p className="body is-caption post-body-insert-label">Invoegen</p>
 									{insertOptions.map((option) => (
-										<button
+										<Interactive
 											key={option.type}
-											type="button"
 											role="menuitem"
-											className="post-body-insert-option"
 											onMouseDown={(event) => event.preventDefault()}
 											onClick={() => handleInsert(option.type)}
 										>
@@ -409,7 +396,7 @@ const PostBodyEditor = ({
 												<span className="body is-small">{option.label}</span>
 												<span className="body is-caption">{option.sub}</span>
 											</span>
-										</button>
+										</Interactive>
 									))}
 								</div>
 							)}
@@ -418,14 +405,10 @@ const PostBodyEditor = ({
 				})}
 
 				{isEditable && (
-					<button
-						type="button"
-						className="post-body-more"
-						onClick={handleAddParagraphAtEnd}
-					>
+					<Interactive onClick={handleAddParagraphAtEnd}>
 						<Icon name="plus" />
 						Typ verder, of / voor een tussenkop, een lijst of een citaat
-					</button>
+					</Interactive>
 				)}
 			</div>
 		</div>

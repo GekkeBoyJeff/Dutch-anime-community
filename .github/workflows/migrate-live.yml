@@ -1,0 +1,55 @@
+name: Migrate the live database
+
+# Brings the live database up to date when a push to main (develop merged into it) brings new migrations, or when
+# started by hand. The job that writes runs in the environment "live", so it waits for the owner's approval; the run's
+# summary lists the migrations the push adds, and the push itself prints every one it applies. The live site is built
+# by hand (deploy-directadmin.yml, main with live).
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - supabase/migrations/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time; a second one waits instead of pushing beside it.
+concurrency:
+  group: migrate-live
+  cancel-in-progress: false
+
+jobs:
+  # The migration files this push adds, read from git, so the approval shows what it is for. It runs beside the job
+  # below and never holds it up; a migration is named after what it does, so its file name is the description.
+  list:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: List the migrations this push adds
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          echo '### Migrations this push adds' >> "$GITHUB_STEP_SUMMARY"
+          git diff --name-only --diff-filter=A "$BEFORE" HEAD -- supabase/migrations | sed 's|.*/|- |' >> "$GITHUB_STEP_SUMMARY"
+
+  migrate:
+    runs-on: ubuntu-latest
+    # The environment "live" holds DATABASE_URL, the address of the live database. Only main may use it, and the job
+    # waits until the owner approves it in GitHub.
+    environment: live
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0, pinned: this job holds a database password
+        with:
+          version: 2.109.1
+      # Applies, in date order, the migrations the live database does not have yet, and prints each one it applies.
+      # --yes answers the CLI's question.
+      - name: Push new migrations to the live database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: supabase db push --db-url "$DATABASE_URL" --yes

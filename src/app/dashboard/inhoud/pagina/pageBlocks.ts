@@ -8,6 +8,7 @@
 // Use: const definition = getBlockDefinition(block); const problems = findProblems(blocks, settings, takenPaths);
 
 import type { BlockEditor, BlockField, BlockList, FieldSection, LinkField, NumberField, OnlyFor } from '@/lib/blockEditor';
+import { getFileName } from '@/lib/getFileName';
 import type { PageBlock, PageSettings } from '@/lib/pageVersion';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
@@ -404,21 +405,37 @@ const buildFieldsSpec = (fields: BlockField[]): EditableSpec => {
 // The editable paths of a block (see EditableSpec).
 const buildEditableSpec = (definition: BlockEditor): EditableSpec => buildFieldsSpec(getAllFields(definition));
 
-// One change between the live page and the draft, as the web developer reads it ("Kop · tekst": old, new). kind says
-// what happened to the block: added, changed, hidden or removed, for the icon in the dialog of "Ter goedkeuring".
+// One change between two versions of a page, as an editor reads it: the block it is about, what happened to it, and
+// for a field what it was and what it is now. kind says what happened to the block: added, changed, hidden, shown,
+// removed or moved.
 export type PageChange = {
 	key: string;
-	where: string;
+	// The block it is about, to group its changes and to go to it. Left out for the page's own settings.
+	blockId?: string;
+	// The name of the block in the editor ("Fotokaarten"), or "Pagina" for its own settings.
 	blockLabel: string;
+	// The title of the block on the page, so two blocks of one kind can be told apart ("Online en in het echt.").
+	blockTitle?: string;
 	kind: 'added' | 'changed' | 'hidden' | 'shown' | 'removed' | 'moved';
+	// For a changed field or setting: its name as the editor shows it ("Kop: titel", "Vlak", "Adres").
+	field?: string;
+	// What it was and what it is now: a text, "Aan", the name of a choice; for a moved block its place ("plek 6"); for an
+	// added block where it came ("Erbij, na Citaten"); for other changes in a block, a line that says so.
 	before?: string;
 	after?: string;
 };
 
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
-// A value of a field as the list of changes shows it: the words, "Aan", the name of a choice, "Help mee → /help-mee".
+// A value of a field as the list of changes shows it: the words, "Aan", the name of a choice, "Help mee → /help-mee",
+// the file name of a photo as its field shows it.
 const formatFieldValue = (blockField: BlockField, value: unknown): string => {
+	if (blockField.kind === 'image') {
+		const path = getTextValue(value);
+
+		return path ? getFileName(path) : '';
+	}
+
 	if (blockField.kind === 'number') {
 		return typeof value === 'number' ? NUMBER_FORMAT.format(value) : '';
 	}
@@ -454,7 +471,7 @@ const formatFieldValue = (blockField: BlockField, value: unknown): string => {
 };
 
 // What changed in one list: how many items, which are new, or that items changed.
-const findListChange = (block: PageBlock, list: BlockList, where: string, before: unknown[], after: unknown[]): PageChange | undefined => {
+const findListChange = (block: PageBlock, list: BlockList, field: string, before: unknown[], after: unknown[]): PageChange | undefined => {
 	if (JSON.stringify(before) === JSON.stringify(after)) {
 		return undefined;
 	}
@@ -469,11 +486,15 @@ const findListChange = (block: PageBlock, list: BlockList, where: string, before
 		note = ' · veranderd';
 	}
 
+	const definition = getBlockDefinition(block);
+
 	return {
 		key: `${block.id}-${list.path}`,
-		where,
-		blockLabel: getBlockDefinition(block).label,
+		blockId: block.id,
+		blockLabel: definition.label,
+		blockTitle: getBlockTitle(definition, block.props) || undefined,
 		kind: 'changed',
+		field,
 		before: formatItemCount(before, list.noun),
 		after: `${formatItemCount(after, list.noun)}${note}`,
 	};
@@ -562,29 +583,42 @@ const hasOtherChanges = (old: PageBlock, block: PageBlock): boolean => {
 	return false;
 };
 
-// Where a field is, as the list of changes names it: "Steun DAC · kiezer: bedragen", or "Agenda · hoeveel" when the
-// field is called what its group is called.
-const formatFieldPlace = (definition: BlockEditor, section: FieldSection, blockField: BlockField): string => {
+// The name of a field inside its block, as the editor shows it: the group alone when the field has the group's name
+// ("Vlak"), otherwise the group and the field ("Kop: titel").
+const formatFieldName = (section: FieldSection, blockField: BlockField): string => {
 	const label = blockField.kind === 'colorset' ? section.title : blockField.label;
 
 	if (label === section.title) {
-		return `${definition.label} · ${label.toLowerCase()}`;
+		return label;
 	}
 
-	return `${definition.label} · ${section.title.toLowerCase()}: ${label.toLowerCase()}`;
+	return `${section.title}: ${label.toLowerCase()}`;
 };
 
 // The changes inside one block that was there before: its fields, its lists, and anything else.
 const findBlockChanges = (old: PageBlock, block: PageBlock): PageChange[] => {
 	const definition = getBlockDefinition(block);
+	const blockTitle = getBlockTitle(definition, block.props) || undefined;
 	const changes: PageChange[] = [];
+	const allFields = getAllFields(definition);
+	const comparedPaths = new Set<string>();
 
 	for (const section of definition.sections) {
 		for (const blockField of section.fields) {
-			const where = formatFieldPlace(definition, section, blockField);
+			// Two fields can edit the same value, each for another layout (MediaText's "Foto" and "Plaatje"): the value is
+			// compared once, under the name of the field the editor shows now.
+			const isShownNow = isShown(blockField.onlyFor, block.props);
+			const hasShownTwin = allFields.some((other) => other !== blockField && other.path === blockField.path && isShown(other.onlyFor, block.props));
+
+			if (comparedPaths.has(blockField.path) || (!isShownNow && hasShownTwin)) {
+				continue;
+			}
+
+			comparedPaths.add(blockField.path);
+			const field = formatFieldName(section, blockField);
 
 			if (blockField.kind === 'list') {
-				const change = findListChange(block, blockField, where, getItemsAt(old.props, blockField.path), getItemsAt(block.props, blockField.path));
+				const change = findListChange(block, blockField, field, getItemsAt(old.props, blockField.path), getItemsAt(block.props, blockField.path));
 
 				if (change) {
 					changes.push(change);
@@ -599,9 +633,11 @@ const findBlockChanges = (old: PageBlock, block: PageBlock): PageChange[] => {
 			if (JSON.stringify(before) !== JSON.stringify(after)) {
 				changes.push({
 					key: `${block.id}-${blockField.path}`,
-					where,
+					blockId: block.id,
 					blockLabel: definition.label,
+					blockTitle,
 					kind: 'changed',
+					field,
 					before: formatFieldValue(blockField, before) || undefined,
 					after: formatFieldValue(blockField, after) || undefined,
 				});
@@ -612,8 +648,9 @@ const findBlockChanges = (old: PageBlock, block: PageBlock): PageChange[] => {
 	if (hasOtherChanges(old, block)) {
 		changes.push({
 			key: `${block.id}-other`,
-			where: definition.label,
+			blockId: block.id,
 			blockLabel: definition.label,
+			blockTitle,
 			kind: 'changed',
 			after: 'Andere wijzigingen in dit blok',
 		});
@@ -622,36 +659,72 @@ const findBlockChanges = (old: PageBlock, block: PageBlock): PageChange[] => {
 	if (Boolean(old.hidden) !== Boolean(block.hidden)) {
 		changes.push({
 			key: `${block.id}-hidden`,
-			where: definition.label,
+			blockId: block.id,
 			blockLabel: definition.label,
+			blockTitle,
 			kind: block.hidden ? 'hidden' : 'shown',
-			after: block.hidden ? 'Verborgen' : 'Weer zichtbaar',
 		});
 	}
 
 	return changes;
 };
 
+// The blocks that were moved: of the blocks in both versions, the fewest whose moving explains the new order. They are
+// the blocks outside the longest run that kept its order (a block added above others shifts them, but does not move
+// them). The page has a few dozen blocks at most, so the plain way of finding that run is quick enough.
+const findMovedIds = (liveOrder: string[], draftOrder: string[]): Set<string> => {
+	const livePlaces = draftOrder.map((id) => liveOrder.indexOf(id));
+	// For each block in the new order: the longest run that kept its order and ends with it, and the block before it.
+	const runLengths: number[] = [];
+	const previous: number[] = [];
+
+	livePlaces.forEach((place, index) => {
+		runLengths[index] = 1;
+		previous[index] = -1;
+
+		for (let before = 0; before < index; before += 1) {
+			if ((livePlaces[before] ?? 0) < place && (runLengths[before] ?? 0) + 1 > (runLengths[index] ?? 0)) {
+				runLengths[index] = (runLengths[before] ?? 0) + 1;
+				previous[index] = before;
+			}
+		}
+	});
+
+	const kept = new Set<string>();
+	let last = runLengths.indexOf(Math.max(0, ...runLengths));
+
+	while (last >= 0) {
+		kept.add(draftOrder[last] ?? '');
+		last = previous[last] ?? -1;
+	}
+
+	return new Set(draftOrder.filter((id) => !kept.has(id)));
+};
+
 // Every change from the live blocks to the draft blocks: added, removed and moved blocks, changed fields, changed
 // lists, hidden blocks, and a line for anything else that changed in a block.
-export const findPageChanges = (live: PageBlock[], draft: PageBlock[]): PageChange[] => {
+const findPageChanges = (live: PageBlock[], draft: PageBlock[]): PageChange[] => {
 	const changes: PageChange[] = [];
 	const liveOrder = live.map((block) => block.id).filter((id) => draft.some((block) => block.id === id));
 	const draftOrder = draft.map((block) => block.id).filter((id) => live.some((block) => block.id === id));
-
-	if (liveOrder.join() !== draftOrder.join()) {
-		changes.push({
-			key: 'order',
-			where: 'Blokken',
-			blockLabel: 'de volgorde',
-			kind: 'moved',
-			after: 'Andere volgorde',
-		});
-	}
+	const movedIds = findMovedIds(liveOrder, draftOrder);
 
 	draft.forEach((block, index) => {
 		const definition = getBlockDefinition(block);
+		const blockTitle = getBlockTitle(definition, block.props) || undefined;
 		const old = live.find((liveBlock) => liveBlock.id === block.id);
+
+		if (old && movedIds.has(block.id)) {
+			changes.push({
+				key: `${block.id}-moved`,
+				blockId: block.id,
+				blockLabel: definition.label,
+				blockTitle,
+				kind: 'moved',
+				before: `plek ${live.indexOf(old) + 1}`,
+				after: `plek ${index + 1}`,
+			});
+		}
 
 		if (old) {
 			changes.push(...findBlockChanges(old, block));
@@ -663,8 +736,9 @@ export const findPageChanges = (live: PageBlock[], draft: PageBlock[]): PageChan
 
 		changes.push({
 			key: block.id,
-			where: definition.label,
+			blockId: block.id,
 			blockLabel: definition.label,
+			blockTitle,
 			kind: 'added',
 			after: before ? `Erbij, na ${getBlockDefinition(before).label}` : 'Erbij, bovenaan',
 		});
@@ -672,13 +746,14 @@ export const findPageChanges = (live: PageBlock[], draft: PageBlock[]): PageChan
 
 	for (const old of live) {
 		if (!draft.some((block) => block.id === old.id)) {
+			const definition = getBlockDefinition(old);
+
 			changes.push({
 				key: old.id,
-				where: getBlockDefinition(old).label,
-				blockLabel: getBlockDefinition(old).label,
+				blockId: old.id,
+				blockLabel: definition.label,
+				blockTitle: getBlockTitle(definition, old.props) || undefined,
 				kind: 'removed',
-				before: 'Blok',
-				after: 'Weggehaald',
 			});
 		}
 	}
@@ -976,29 +1051,103 @@ const formatSetting = (settings: PageSettings, key: keyof PageSettings): string 
 		return settings.isVisible ? 'Op de site' : 'Niet op de site';
 	}
 
+	if (key === 'shareImagePath') {
+		return settings.shareImagePath ? getFileName(settings.shareImagePath) : undefined;
+	}
+
 	return String(settings[key]) || undefined;
 };
 
 // What changed in the settings of the page: one change per setting, as "Pagina · adres", old and new.
-export const findSettingChanges = (live: PageSettings, draft: PageSettings): PageChange[] => {
+const findSettingChanges = (live: PageSettings, draft: PageSettings): PageChange[] => {
 	const changes: PageChange[] = [];
 
 	for (const key of Object.keys(SETTING_NAMES) as (keyof PageSettings)[]) {
 		const name = SETTING_NAMES[key];
 
-		if (live[key] === draft[key] || changes.some((change) => change.where === `Pagina · ${name}`)) {
+		if (live[key] === draft[key]) {
 			continue;
 		}
 
 		changes.push({
 			key: `page-${key}`,
-			where: `Pagina · ${name}`,
 			blockLabel: 'Pagina',
 			kind: 'changed',
+			field: `${name.charAt(0).toUpperCase()}${name.slice(1)}`,
 			before: formatSetting(live, key),
 			after: formatSetting(draft, key),
 		});
 	}
 
 	return changes;
+};
+
+// The menu bar or the footer of a page, by the id the editor knows it by.
+export type PartId = 'navigation' | 'footer';
+
+// The menu bar or the footer as a block, for the list, the fields, the preview and the list of changes.
+export const toPartBlock = (id: PartId, props: PageBlock['props']): PageBlock => ({
+	id,
+	block: id === 'navigation' ? 'Navigation' : 'Footer',
+	props,
+});
+
+// A version of a page as it is compared and checked: its blocks, its settings, and its own menu bar and footer (none
+// when it follows Home's).
+export type PageContent = {
+	blocks: PageBlock[];
+	settings: PageSettings;
+	navigation?: PageBlock['props'];
+	footer?: PageBlock['props'];
+};
+
+// The blocks of a version with its own menu bar on top and its own footer below, so they are compared and checked like
+// blocks: making one is "erbij".
+export const getBlocksWithOwnParts = (content: PageContent): PageBlock[] => [
+	...(content.navigation ? [toPartBlock('navigation', content.navigation)] : []),
+	...content.blocks,
+	...(content.footer ? [toPartBlock('footer', content.footer)] : []),
+];
+
+// Every change from one version of a page to another: its settings, its blocks, and its own menu bar and footer.
+// "Wijzigingen", "Naar … sturen?" and every version under "Versies" show this list.
+export const findVersionChanges = (before: PageContent, after: PageContent): PageChange[] => [
+	...findSettingChanges(before.settings, after.settings),
+	...findPageChanges(getBlocksWithOwnParts(before), getBlocksWithOwnParts(after)),
+];
+
+// The changes of one block, or of the page's own settings, under its name.
+export type PageChangeGroup = {
+	key: string;
+	// The block, to go to it; none for the page's settings and for a block that was removed.
+	blockId?: string;
+	label: string;
+	title?: string;
+	changes: PageChange[];
+};
+
+// The changes per block, in the order the first change of each block comes: what the list of changes shows, and what
+// the menu counts ("3 dingen anders dan live").
+export const groupChanges = (items: PageChange[]): PageChangeGroup[] => {
+	const groups = new Map<string, PageChangeGroup>();
+
+	for (const change of items) {
+		const key = change.blockId ?? 'page';
+		const group = groups.get(key);
+
+		if (group) {
+			group.changes.push(change);
+			continue;
+		}
+
+		groups.set(key, {
+			key,
+			blockId: change.kind === 'removed' ? undefined : change.blockId,
+			label: change.blockLabel,
+			title: change.blockTitle,
+			changes: [change],
+		});
+	}
+
+	return [...groups.values()];
 };

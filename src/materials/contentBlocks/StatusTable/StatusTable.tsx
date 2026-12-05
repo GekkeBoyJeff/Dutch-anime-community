@@ -81,7 +81,6 @@ const StatusTable = ({
 				<SectionHead
 					{...heading}
 					level={level}
-					className="status-table-head"
 				/>
 
 				<div className="status-table-table">
@@ -123,7 +122,6 @@ const StatusTable = ({
 								<Content
 									value={role.task}
 									size="standard"
-									className="status-table-task"
 								/>
 							</Column>
 

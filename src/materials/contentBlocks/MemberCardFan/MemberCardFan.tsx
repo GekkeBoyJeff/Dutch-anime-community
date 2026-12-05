@@ -58,7 +58,7 @@ const MemberCardFan = ({
 			className="member-card-fan"
 		>
 			<Container>
-				<Columns className="member-card-fan-row">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -88,10 +88,7 @@ const MemberCardFan = ({
 								className="member-card-fan-note"
 							/>
 						)}
-						<Actions
-							actions={actions}
-							className="member-card-fan-actions"
-						/>
+						<Actions actions={actions} />
 					</Column>
 
 					{items.length > 0 && (
@@ -101,7 +98,6 @@ const MemberCardFan = ({
 								desktop: 7,
 							}}
 						>
-							{/* Example cards, an illustration of the words beside them, so a screen reader skips them (aria-hidden). */}
 							<div
 								className="member-card-fan-fan"
 								aria-hidden="true"

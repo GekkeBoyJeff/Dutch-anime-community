@@ -57,7 +57,7 @@
 			flex-direction: column;
 			min-inline-size: 0;
 
-			.radio-label {
+			.content {
 				@include type(body);
 			}
 
@@ -87,7 +87,7 @@
 			.radio-text {
 				flex: 1;
 
-				.radio-label {
+				.content {
 					@include type(small);
 					font-weight: $weight-medium;
 				}
@@ -156,7 +156,7 @@
 				}
 
 				.radio-text {
-					.radio-label {
+					.content {
 						@include type(body);
 						font-weight: $weight-medium;
 					}

@@ -80,8 +80,6 @@ const TypedField = ({
 					/>
 				)}
 			</Field>
-			{/* A screen reader hears the limit from the error once the text is too long; the count itself only helps the
-			    eye, so it is left out for it. */}
 			{max !== undefined && (
 				<span
 					className={classNames('typed-field-count', isTooLong && 'is-over')}

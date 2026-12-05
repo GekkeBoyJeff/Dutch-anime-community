@@ -1,7 +1,7 @@
 // What: who goes to a few events and how many places are left, by the event's slug, through who_goes().
-// Why: the agenda shows how many go and the places left. The build writes them into the page (loadEventTimeline), so
-// the page is drawn with them from the start, and the browser brings them up to date when the page opens (useWhoGoes),
-// because they change with every signup. Both read them here, in the same shape.
+// Why: an event's page shows who goes and the places left, the agenda the places left. The build writes the agenda's
+// into the page (loadEventTimeline), so the page is drawn with them from the start, and the browser brings them up to
+// date when a page opens (useWhoGoes), because they change with every signup. Both read them here, in the same shape.
 // Use: const bySlug = await loadWhoGoes(supabase, ['spelletjesmiddag']); bySlug.get('spelletjesmiddag')?.going
 
 import type { SupabaseClient } from '@supabase/supabase-js';

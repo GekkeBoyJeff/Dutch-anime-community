@@ -3,7 +3,7 @@
 // Why: a few screens choose in code what to show at a width, and they all follow the browser the same way. The static
 // export is built without a browser, so there the answer is always false: pick the query so that false is the right
 // answer for the built page (usually the desktop).
-// Use: const isPhone = useMediaQuery(`not all and (min-width: ${breakpoints.tablet})`);
+// Use: const isPhone = useMediaQuery(PHONE_QUERY); the queries the stylesheets use are in breakpoints.mjs.
 
 'use client';
 

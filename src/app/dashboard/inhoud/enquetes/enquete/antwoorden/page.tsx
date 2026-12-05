@@ -8,9 +8,10 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -222,7 +223,6 @@ const OpenAnswers = () => {
 							icon="search"
 							placeholder="Zoek in de antwoorden"
 							aria-label="Zoek in de antwoorden"
-							className="content-search"
 							value={search}
 							onChange={(change) => setSearch(change.target.value)}
 						/>
@@ -236,7 +236,10 @@ const OpenAnswers = () => {
 					)}
 
 					{answers.length > 0 && (
-						<section className="content-card">
+						<Card
+							variant="outline"
+							className="survey-answers"
+						>
 							<div className="survey-results-quotes">
 								{answers.map((text, place) => (
 									<Quote
@@ -256,7 +259,7 @@ const OpenAnswers = () => {
 									/>
 								)}
 							</div>
-						</section>
+						</Card>
 					)}
 				</>
 			)}

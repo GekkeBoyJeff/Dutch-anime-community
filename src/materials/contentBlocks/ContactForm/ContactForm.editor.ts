@@ -55,7 +55,7 @@ export const contactFormEditor: BlockEditor = {
 							label: 'Help mee',
 						},
 					],
-					defaultValue: 'pers',
+					defaultValue: 'contact',
 				},
 				{
 					kind: 'text',
@@ -163,6 +163,23 @@ export const contactFormEditor: BlockEditor = {
 								},
 							],
 							isFixed: true,
+							onlyFor: {
+								path: 'kind',
+								values: ['select'],
+							},
+						},
+						{
+							kind: 'choice',
+							path: 'defaultValue',
+							label: 'Vooraf gekozen',
+							options: [
+								{
+									value: '',
+									label: 'Niets',
+								},
+							],
+							optionsPath: 'options',
+							isDropdown: true,
 							onlyFor: {
 								path: 'kind',
 								values: ['select'],

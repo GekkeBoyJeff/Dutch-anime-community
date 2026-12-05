@@ -1,12 +1,12 @@
 .numbered-list {
-	.numbered-list-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
-	.numbered-list-items {
+	.columns {
 		row-gap: 0;
 
-		.numbered-list-item {
+		.column {
 			display: flex;
 			gap: spacing(l);
 			padding-block: spacing(xl);

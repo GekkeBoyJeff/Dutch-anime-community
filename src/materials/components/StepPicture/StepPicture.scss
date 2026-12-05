@@ -28,16 +28,13 @@
 			align-items: center;
 			gap: spacing(m);
 
-			.step-picture-server-logo {
+			.media {
 				flex: none;
-
-				.media-asset {
-					inline-size: spacing(3xl);
-					block-size: spacing(3xl);
-					padding: spacing(xs);
-					border-radius: $rounded-s;
-					background-color: $hover;
-				}
+				inline-size: 3rem;
+				block-size: 3rem;
+				padding: spacing(xs);
+				border-radius: $rounded-s;
+				background-color: $hover;
 			}
 
 			.step-picture-server-name {
@@ -165,7 +162,7 @@
 			font-weight: $weight-regular;
 			color: $color-tertiary;
 
-			.step-picture-site-logo {
+			.media {
 				inline-size: spacing(2xl);
 				block-size: spacing(2xl);
 			}
@@ -195,24 +192,16 @@
 		gap: spacing(m);
 		inline-size: 100%;
 
-		.step-picture-message {
+		.step-picture-messages {
 			display: flex;
-			align-items: flex-start;
+			flex-direction: column;
 			gap: spacing(m);
-			padding: spacing(m) spacing(l);
-			border-radius: $rounded-s;
-			box-shadow: $shadow-large;
+			background-color: transparent;
 
-			& + .step-picture-message {
-				margin-inline-start: spacing(2xl);
-			}
-
-			.step-picture-message-name {
-				@include type(caption);
-			}
-
-			.step-picture-message-text {
-				@include type(small);
+			.chat-message {
+				& + .chat-message {
+					margin-inline-start: spacing(2xl);
+				}
 			}
 		}
 	}

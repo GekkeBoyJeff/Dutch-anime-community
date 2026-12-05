@@ -28,6 +28,10 @@
 		mask-image: radial-gradient(closest-side, transparent 40%, $color 100%);
 	}
 
+	> .member-card {
+		rotate: var(--card-stage-tilt, none);
+	}
+
 	&[data-colorset='dark']::after {
 		background-image: radial-gradient(circle, $border $line, transparent $line-strong);
 	}

@@ -207,74 +207,70 @@ const ExportDialog = ({
 				confirmLabel="Exporteren"
 				confirmIcon="download"
 				onConfirm={handleExport}
-				content={(
-					<RadioGroup
-						ariaLabel="Bestand"
-						variant="card"
-						columns={2}
-						value={format}
-						onValueChange={(value) => setFormat(value as 'pdf' | 'csv')}
-						options={[
-							{
-								value: 'pdf',
-								label: 'Pdf',
-								description: 'De resultaten met de grafieken, om te lezen of te delen',
-								icon: 'file',
-							},
-							{
-								value: 'csv',
-								label: 'Csv',
-								description: 'Alle antwoorden, voor Excel of Sheets',
-								icon: 'list',
-							},
-						]}
-					/>
-				)}
-			/>
+			>
+				<RadioGroup
+					ariaLabel="Bestand"
+					variant="card"
+					columns={2}
+					value={format}
+					onValueChange={(value) => setFormat(value as 'pdf' | 'csv')}
+					options={[
+						{
+							value: 'pdf',
+							label: 'Pdf',
+							description: 'De resultaten met de grafieken, om te lezen of te delen',
+							icon: 'file',
+						},
+						{
+							value: 'csv',
+							label: 'Csv',
+							description: 'Alle antwoorden, voor Excel of Sheets',
+							icon: 'list',
+						},
+					]}
+				/>
+			</Modal>
 
 			{openAnswers && (
 				<PrintSheet
 					className="survey-print"
 					onDone={() => setOpenAnswers(undefined)}
-					content={(
-						<>
-							<h1 className="title is-h2">{survey.title}</h1>
-							<p className="body">{`${numbers.responses} antwoorden van ${numbers.members} leden`}</p>
-							{questions.map((question) => {
-								// By id, not by place: the two lists come from different queries.
-								const counts = numbers.questions.find((item) => item.id === question.id);
+				>
+					<h1 className="title is-h2">{survey.title}</h1>
+					<p className="body">{`${numbers.responses} antwoorden van ${numbers.members} leden`}</p>
+					{questions.map((question) => {
+						// By id, not by place: the two lists come from different queries.
+						const counts = numbers.questions.find((item) => item.id === question.id);
 
-								return (
-									<section
-										key={question.id}
-										className="survey-print-question"
-									>
-										<h2 className="title is-h4">{question.title}</h2>
-										{question.kind === 'open' && (
-											<ul className="survey-print-answers">
-												{(openAnswers.get(question.id) ?? []).map((text, place) => (
-													<li
-														key={place}
-														className="body is-small"
-													>
-														{`“${text}”`}
-													</li>
-												))}
-											</ul>
-										)}
-										{question.kind !== 'open' && counts && (
-											<QuestionBars
-												question={question}
-												counts={counts.counts}
-												answered={counts.answered}
-											/>
-										)}
-									</section>
-								);
-							})}
-						</>
-					)}
-				/>
+						return (
+							<section
+								key={question.id}
+								className="survey-print-question"
+							>
+								<h2 className="title is-h4">{question.title}</h2>
+								{question.kind === 'open' && (
+									<ul className="survey-print-answers">
+										{(openAnswers.get(question.id) ?? []).map((text, place) => (
+											<li
+												key={place}
+												className="body is-small"
+											>
+												{`“${text}”`}
+											</li>
+										))}
+									</ul>
+								)}
+								{question.kind !== 'open' && counts && (
+									<QuestionBars
+										question={question}
+										counts={counts.counts}
+										answered={counts.answered}
+									/>
+								)}
+							</section>
+						);
+					})}
+				</PrintSheet>
 			)}
 		</>
 	);

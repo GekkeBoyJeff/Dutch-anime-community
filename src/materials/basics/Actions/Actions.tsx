@@ -1,5 +1,7 @@
 // Actions is a row of buttons, such as "Word lid" and "Lees meer" under a heading. It renders nothing when there
 // are none.
+// A consumer that wants the buttons to share the row sets --actions-button-flex (the flex of each button; not set,
+// each button keeps its own width).
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';

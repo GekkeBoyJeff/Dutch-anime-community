@@ -1,37 +1,23 @@
 'use client';
 
 // MemberCard is the card every DAC member gets when they log in: on the front their photo, name, Discord handle,
-// favourite anime and how often the card was scanned at the DAC stand at a convention; on the back the QR code that is
-// scanned there. Its colour and pattern come from the member's rank, and a supporter (someone who gave on Ko-fi) gets a
-// rim in the metal of their tier.
-//
-// How the 3D works. The two faces stay real HTML, so the text is crisp, selectable and read by screen readers.
-// CSS turns them in 3D: the front sits half the card's thickness in front of the middle, the back half behind
-// it, turned around. three.js draws only what HTML cannot: the edge between the faces, as a rounded slab as
-// thick as a bank card, lit by a light that follows the pointer. The canvas lies behind the faces, and CSS
-// and three.js use the same view distance and the same rotation, so the edge meets the faces exactly. That
-// is why the card never becomes 0 px wide while it turns: seen from the side, the edge is still there.
-// three.js is only loaded in the browser, and only for a card you can turn (`isInteractive`). Without WebGL,
-// or when someone asked for less motion, the card is flat and shows the other side straight away when turned.
-//
-// How you turn it. Drag it with a mouse, finger or pen and it turns under the pointer; let go and a spring
-// brings it to the nearest face, carrying the speed of your swipe, so a quick flick turns it over. A tap or a
-// click turns it over too, and so do the arrow keys and, where it is shown, the switch below it (Voorkant,
-// Achterkant). One animation loop draws the faces and the edge, so both always show the same angle. The three.js
-// scene and that loop are in createCardScene.ts.
+// favourite anime and how often the card was scanned at the DAC stand at a convention (or, for someone in the team, who
+// is at the stand to work, the group they are in); on the back the QR code that is scanned there. Its colour and
+// pattern come from the member's rank, and a supporter (someone who gave on Ko-fi) gets a rim in the metal of their
+// tier.
 
 // 'use client' makes this component also run in the browser: the side that shows, the drag and the 3D scene are state
 // and effects that only exist there.
 import { create as createQrCode } from 'qrcode';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AnimationEvent, KeyboardEvent, PointerEvent } from 'react';
+import type { AnimationEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { buildResponsiveClasses } from '@/lib/responsive';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import type { Colorset } from '@/materials/basics/Section/Section';
 
 import { canUseWebGL, createCardScene, startCardLoop, VIEW_DISTANCE } from './createCardScene';
 import type { CardMotion, CardScene } from './createCardScene';
@@ -49,26 +35,24 @@ export type MemberCardRank =
 	| 'head-yakuza'
 	| 'oyabun';
 
-// The supporter tiers, from the total someone ever gave on Ko-fi: Shatei (from €5) silver, Kaikei (from €7,50)
-// gold, Kyoudai (from €12,50) opal, with the name in gold foil and the emblem in gold.
+// The supporter tiers, from the total someone ever gave on Ko-fi, from small to large: Shatei silver, Kaikei gold,
+// Kyoudai opal, with the name in gold foil and the emblem in gold.
 export type MemberCardTier = 'shatei' | 'kaikei' | 'kyoudai';
 
-// The two sizes of the card: l is 340 x 480, m is 272 x 384. Each has its own type, so a card is never scaled.
+// The two sizes of the card: l on every screen; m smaller on a phone, so a card fits beside the margins, and l from the
+// tablet width up, where there is room. Each has its own type, so a card is never scaled.
 export type MemberCardSize = 'l' | 'm';
 
-// One size for every screen, or one per screen such as `{ default: 'm', desktop: 'l' }`. `default` is the phone;
-// each value holds from that width up.
-export type ResponsiveMemberCardSize = MemberCardSize | {
-	// The size on a phone, and on wider screens unless a value below says otherwise.
-	default: MemberCardSize;
-	// The size from the tablet width up.
-	tablet?: MemberCardSize;
-	// The size from the desktop width up.
-	desktop?: MemberCardSize;
+// Whether a member gave a name of their own, or their name is only their Discord username. Who shows the username under
+// the name (the team card, CardViewer) leaves it out when it would only repeat the name.
+export const hasOwnName = (card: MemberCardProps): boolean => {
+	const username = card.handle.replace(/^@/, '');
+
+	return card.name.toLocaleLowerCase() !== username.toLocaleLowerCase();
 };
 
 // The two sides of the card: the front with the member, the back with the QR code.
-type MemberCardSide = 'front' | 'back';
+export type MemberCardSide = 'front' | 'back';
 
 export type MemberCardProps = {
 	// The rank, which decides how the card looks.
@@ -83,17 +67,26 @@ export type MemberCardProps = {
 	favoriteAnime: string;
 	// How many times the card was scanned at the DAC stand.
 	visits: number;
+	// The group of the team the member is in, e.g. 'De moderatie'. It stands at the foot as "In het team" in place of
+	// the visits: someone in the team is at the stand to work. Defaults to none, which shows the visits.
+	teamGroup?: string;
 	// The photo the member picked for their card: their Discord photo. Without it (no Discord photo, or they keep theirs
 	// hidden) the card shows Amelia.
 	photoUrl?: string;
 	// The supporter tier, if the member ever gave on Ko-fi. Defaults to none.
 	tier?: MemberCardTier;
+	// The tier as the card writes it at the foot, for a page that names its tiers itself, such as the amounts on Steun
+	// DAC. Defaults to the tier's own name: Shatei, Kaikei or Kyoudai.
+	tierLabel?: string;
 	// The card's own code (the member's card_token), drawn as the QR code on the back, which the stand scans.
 	cardToken?: string;
+	// What the member wrote about themselves under "Jij › Gegevens", on the back of a card without its code: someone's
+	// card on Het team. Without it that back says they wrote nothing yet. A card with its code shows the QR code there.
+	about?: string;
 	// The empty card of the login page, that signing in fills: the words in grey and no photo. Defaults to false.
 	isEmpty?: boolean;
-	// The size (see ResponsiveMemberCardSize). Defaults to l.
-	size?: ResponsiveMemberCardSize;
+	// The size (see MemberCardSize): l, or m, which is m on a phone and l from the tablet width up. Defaults to l.
+	size?: MemberCardSize;
 	// A card you can play with: it tilts towards the pointer with a light over it, and turns around in 3D when you
 	// drag it, tap it, press the arrow keys or the switch below it. Only where the card itself is the subject.
 	// Defaults to false.
@@ -101,6 +94,16 @@ export type MemberCardProps = {
 	// Called by a tap or click on an interactive card in place of turning it, such as opening the card in the large
 	// view on a phone. Dragging, the arrow keys and the switch below still turn it. Leave it out and a tap turns the card.
 	onTap?: () => void;
+	// Called with the side that shows each time an interactive card turns, for a consumer that changes around the card
+	// while its back shows. Defaults to none.
+	onSideChange?: (side: MemberCardSide) => void;
+	// Lets an interactive card turn round: by dragging, a tap, the arrow keys and the switch. Off, it only tilts towards
+	// the pointer with the light over it, for a card that is not the visitor's own: its back is the member's scan code.
+	// Defaults to true.
+	canTurn?: boolean;
+	// The angle in degrees an interactive card swings in from when it appears: 90 or -90 starts it on its edge, and the
+	// spring of a turn brings it to its front. Without 3D it is there at once. Defaults to none.
+	turnIn?: number;
 	// Shows "Voorkant" and "Achterkant" under an interactive card, as in the large view and on "Jij". Without it the card itself
 	// is the stop for the keyboard (the arrow keys turn it). Defaults to false.
 	hasSideSwitch?: boolean;
@@ -114,15 +117,13 @@ export type MemberCardProps = {
 	className?: string;
 };
 
-
-
 // The two sides, as the switch under an interactive card names them.
 const SIDE_LABELS: Record<MemberCardSide, string> = {
 	front: 'Voorkant',
 	back: 'Achterkant',
 };
 
-// The tier names as the card writes them.
+// The tier names the card writes when the consumer gives none.
 const TIER_LABELS: Record<MemberCardTier, string> = {
 	shatei: 'Shatei',
 	kaikei: 'Kaikei',
@@ -131,7 +132,7 @@ const TIER_LABELS: Record<MemberCardTier, string> = {
 
 // The colours and lines of each rank come from a colorset, so the text on a dark card is light and on a light card
 // dark. The colorsets are the ones in theme.scss.
-const RANK_COLORSETS: Record<MemberCardRank, string> = {
+const RANK_COLORSETS: Record<MemberCardRank, Colorset> = {
 	member: 'secondary',
 	'stand-staff': 'primary',
 	'event-manager': 'primary',
@@ -247,8 +248,6 @@ const CardFaceDecoration = ({
 					onAnimationEnd={onRimAnimationEnd}
 				/>
 			)}
-			{/* The reveal animates the angle up to which the new rim has flowed round. The stylesheet registers that angle
-			    with @property, so it moves smoothly; a plain custom property would jump from start to end. */}
 			{tier && (
 				<span
 					key={tierReveals}
@@ -273,6 +272,176 @@ const CardFaceDecoration = ({
 	);
 };
 
+type CardFaceProps = CardFaceDecorationProps & {
+	// Which side this is.
+	side: MemberCardSide;
+	// Whether this side faces the viewer now; the other side is hidden from screen readers and the keyboard.
+	isVisible: boolean;
+	// What is on this side.
+	children: ReactNode;
+};
+
+// One side of the card: the colours of the rank, what both sides share, and what is on this side.
+const CardFace = ({
+	side,
+	isVisible,
+	children,
+	...decoration
+}: CardFaceProps) => (
+	<div
+		className={classNames('member-card-face', `is-${side}`)}
+		data-colorset={RANK_COLORSETS[decoration.rank]}
+		aria-hidden={!isVisible}
+		inert={!isVisible}
+	>
+		<CardFaceDecoration {...decoration} />
+		{children}
+	</div>
+);
+
+type CardFrontProps = {
+	// The member's name as it shows on the card.
+	name: string;
+	// The Discord handle, with the @.
+	handle: string;
+	// The favourite anime. Empty: no line for it.
+	favoriteAnime: string;
+	// The photo the member picked. Without it the card shows Amelia.
+	photoUrl?: string;
+	// The empty card of the login page: no photo.
+	isEmpty: boolean;
+	// The group of the team, shown at the foot in place of the visits. Defaults to none.
+	teamGroup?: string;
+	// How many times the card was scanned at the DAC stand.
+	visits: number;
+	// The supporter tier's name, written at the foot: 'Kaikei'. Defaults to none.
+	tierLabel?: string;
+};
+
+// The front: the member's photo in its ring, name, handle and favourite anime, and at the foot the visits (or the group
+// of the team) and the supporter tier.
+const CardFront = ({
+	name,
+	handle,
+	favoriteAnime,
+	photoUrl,
+	isEmpty,
+	teamGroup,
+	visits,
+	tierLabel,
+}: CardFrontProps) => (
+	<>
+		<div className="member-card-photo">
+			<span className="member-card-ring" />
+			{isEmpty ? (
+				<span className="member-card-photo-empty">
+					<Icon name="user" />
+				</span>
+			) : (
+				<Media
+					src={photoUrl || AMELIA_PHOTO}
+					alt=""
+					size={104}
+					ratio="1by1"
+				/>
+			)}
+		</div>
+
+		<p className="member-card-name">{name}</p>
+		<p className="member-card-handle">{handle}</p>
+
+		{favoriteAnime && (
+			<div className="member-card-favorite">
+				<p className="member-card-label">Favoriete anime</p>
+				<p className="member-card-favorite-title">{favoriteAnime}</p>
+			</div>
+		)}
+
+		<div className="member-card-foot">
+			{teamGroup ? (
+				<div className="member-card-team">
+					<p className="member-card-label">In het team</p>
+					<p className="member-card-team-title">{teamGroup}</p>
+				</div>
+			) : (
+				<p className="member-card-visits">
+					<span className="member-card-count">{visits}</span>
+					<span className="member-card-visits-text">
+						keer bij de
+						<br />
+						DAC-stand
+					</span>
+				</p>
+			)}
+			{tierLabel && (
+				<p className="member-card-supporter">
+					<span className="member-card-tier">{tierLabel}</span>
+					supporter
+				</p>
+			)}
+		</div>
+	</>
+);
+
+type CardBackProps = {
+	// The QR code of the member's own card. Defaults to none: someone else's card, which shows what they wrote.
+	qrCode?: QrCodeDrawing;
+	// The member's name, in the QR code's name for a screen reader.
+	name: string;
+	// The Discord handle, with the @.
+	handle: string;
+	// What the member wrote about themselves. Defaults to none.
+	about?: string;
+};
+
+// The back: on the member's own card the QR code that the stand scans; on anyone else's card (on Het team) what that
+// person wrote about themselves.
+const CardBack = ({
+	qrCode,
+	name,
+	handle,
+	about,
+}: CardBackProps) => {
+	if (!qrCode) {
+		return (
+			<>
+				<p className={classNames('member-card-about', !about && 'is-empty')}>
+					{about || 'Nog niets over zichzelf geschreven.'}
+				</p>
+				<p className="member-card-handle">{handle}</p>
+			</>
+		);
+	}
+
+	return (
+		<>
+			<div
+				className="member-card-qr"
+				data-colorset="white"
+			>
+				<svg
+					viewBox={`0 0 ${qrCode.size} ${qrCode.size}`}
+					role="img"
+					aria-label={`QR-code van de kaart van ${name}`}
+					className="member-card-qr-image"
+				>
+					<path
+						d={qrCode.path}
+						fill="currentColor"
+					/>
+				</svg>
+			</div>
+			<p className="member-card-scan">
+				Laat je kaart scannen bij de
+				{' '}
+				<span className="member-card-keep">DAC-stand.</span>
+			</p>
+			<p className="member-card-handle">{handle}</p>
+			<p className="member-card-scan-note">Elke scan telt als standbezoek.</p>
+		</>
+	);
+};
+
 const MemberCard = ({
 	rank,
 	rankLabel,
@@ -280,13 +449,19 @@ const MemberCard = ({
 	handle,
 	favoriteAnime,
 	visits,
+	teamGroup,
 	photoUrl,
 	tier,
+	tierLabel,
 	cardToken,
+	about,
 	isEmpty = false,
 	size = 'l',
 	isInteractive = false,
 	onTap,
+	onSideChange,
+	canTurn = true,
+	turnIn,
 	hasSideSwitch = false,
 	dragHint,
 	backHint,
@@ -330,13 +505,13 @@ const MemberCard = ({
 	// animation ends. `tierReveals` counts the new tiers; each one remounts the new rim (its `key`), so its animation
 	// plays again. Before the first change nothing animates, so a page does not open with it. Setting state during the
 	// render, when the prop changed, is React's way to follow a new prop without an extra effect.
-	const [tierShown, setTierShown] = useState(tier);
+	const [lastTier, setLastTier] = useState(tier);
 	const [previousTier, setPreviousTier] = useState<MemberCardTier | undefined>(undefined);
 	const [tierReveals, setTierReveals] = useState(0);
 
-	if (tier !== tierShown) {
-		setTierShown(tier);
-		setPreviousTier(tierShown);
+	if (tier !== lastTier) {
+		setLastTier(tier);
+		setPreviousTier(lastTier);
 
 		if (tier) {
 			setTierReveals(tierReveals + 1);
@@ -369,16 +544,28 @@ const MemberCard = ({
 		wakeRef.current?.();
 	}, [visibleSide]);
 
-	// Loads three.js and starts the scene, only for an interactive card, with WebGL, without reduced motion. The function
-	// the effect returns stops the loop and frees three.js when the card goes or these values change.
+	// Loads three.js and starts the scene, only for an interactive card, with WebGL, without reduced motion. The two faces
+	// stay real HTML, so the text is crisp and read by screen readers; CSS turns them in 3D, the front half the card's
+	// thickness in front of the middle and the back half behind it. three.js draws only what HTML cannot: the edge between
+	// the faces, as a rounded slab as thick as a bank card, lit by a light that follows the pointer. CSS and three.js use
+	// the same view distance and rotation, so the edge meets the faces, and the card never becomes 0 px wide while it
+	// turns. Without WebGL, or with less motion asked for, the card stays flat. The function the effect returns stops the
+	// loop and frees three.js when the card goes or these values change.
 	useEffect(() => {
 		const body = bodyRef.current;
+		// A card that swings in stands on its edge (the style on its turn) until the loop turns it. Without 3D that
+		// style goes, so the flat card shows at once.
+		const showFlat = () => turnRef.current?.style.removeProperty('transform');
 
 		if (!isInteractive || !body) {
+			showFlat();
+
 			return undefined;
 		}
 
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !canUseWebGL()) {
+			showFlat();
+
 			return undefined;
 		}
 
@@ -414,11 +601,16 @@ const MemberCard = ({
 					cardScene = createCardScene(THREE, canvas, body, isMetal);
 				} catch {
 					setIs3d(false);
+					showFlat();
 
 					return;
 				}
 
 				const loop = startCardLoop(cardScene, turn, body, motionRef.current);
+
+				if (turnIn !== undefined) {
+					motionRef.current.turn = turnIn;
+				}
 
 				wakeRef.current = loop.wake;
 				recolorRef.current = loop.recolor;
@@ -439,7 +631,7 @@ const MemberCard = ({
 			isCancelled = true;
 			cleanUp();
 		};
-	}, [isInteractive, isMetal]);
+	}, [isInteractive, isMetal, turnIn]);
 
 	// A press on the card: it may become a tap (which turns the card through the click) or a drag.
 	const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -521,6 +713,12 @@ const MemberCard = ({
 		wakeRef.current?.();
 	};
 
+	// Shows that side and tells the consumer.
+	const showSide = (side: MemberCardSide) => {
+		setVisibleSide(side);
+		onSideChange?.(side);
+	};
+
 	// The pointer is let go (pointerup), or the browser took it over, e.g. to scroll the page (pointercancel). The
 	// pointer capture ends by itself.
 	const handlePointerEnd = (event: PointerEvent<HTMLDivElement>) => {
@@ -554,7 +752,7 @@ const MemberCard = ({
 		const thrown = Math.round((held + motion.turnSpeed * THROW_TIME) / 180) * 180;
 		motion.restTurn = Math.min(Math.max(thrown, nearest - 180), nearest + 180);
 		motion.dragTurn = null;
-		setVisibleSide(getSideAtTurn(motion.restTurn));
+		showSide(getSideAtTurn(motion.restTurn));
 		wakeRef.current?.();
 	};
 
@@ -565,12 +763,7 @@ const MemberCard = ({
 	};
 
 	const handleTurn = () => {
-		setVisibleSide(visibleSide === 'front' ? 'back' : 'front');
-	};
-
-	// One of the two buttons of the switch: shows that side.
-	const handleShowSide = (option: MemberCardSide) => {
-		setVisibleSide(option);
+		showSide(visibleSide === 'front' ? 'back' : 'front');
 	};
 
 	// A click on the card turns it, unless the click ends a drag: the drag has turned it already.
@@ -605,49 +798,54 @@ const MemberCard = ({
 		event.preventDefault();
 		const motion = motionRef.current;
 		motion.restTurn += event.key === 'ArrowRight' ? 180 : -180;
-		setVisibleSide(getSideAtTurn(motion.restTurn));
+		showSide(getSideAtTurn(motion.restTurn));
 		wakeRef.current?.();
 	};
 
 	// Without 3D only the side that shows is drawn; in 3D both are, back to back.
 	const isFrontShown = is3d || visibleSide === 'front';
 	const isBackShown = is3d || visibleSide === 'back';
+	const isTurnable = isInteractive && canTurn;
+	// What both sides show around their own content.
+	const faceDecoration = {
+		rank,
+		rankLabel,
+		tier,
+		previousTier,
+		tierReveals,
+		onRimAnimationEnd: handleRimAnimationEnd,
+	};
 
 	return (
 		<div
 			className={classNames(
 				'member-card',
-				buildResponsiveClasses('is', size),
+				`is-${size}`,
 				`is-${rank}`,
 				tier && `is-${tier}`,
 				name.length > LONG_NAME_LENGTH && 'has-long-name',
 				(rank !== 'member' || tier) && 'has-shine',
 				isEmpty && 'is-empty',
-				isInteractive && 'is-interactive',
+				isTurnable && 'is-interactive',
 				is3d && 'is-3d',
 				// Lets a surrounding view react to the back (the full-screen view turns white for the scanner).
 				visibleSide === 'back' && 'is-turned',
 				className,
 			)}
-			onKeyDown={isInteractive ? handleKeyDown : undefined}
+			onKeyDown={isTurnable ? handleKeyDown : undefined}
 		>
-			{/* With the switch below, tabIndex -1: a click on the card gives it focus, so the arrow keys work after it,
-			without a second stop in the Tab order (the switch is the one for the keyboard). Without the switch the card is
-			that stop, named for a screen reader. While you drag, the stylesheet stops text selection (Safari needs its own
-			prefix for that; screen readers still read the text), and lets the browser scroll the page up and down, so only a
-			sideways swipe turns the card. */}
 			<div
 				ref={bodyRef}
 				className="member-card-body"
 				style={is3d ? { perspective: VIEW_DISTANCE } : undefined}
-				tabIndex={isInteractive ? bodyTabIndex : undefined}
-				aria-label={isInteractive && !hasSideSwitch ? 'Je kaart. Draai hem met de pijltjes.' : undefined}
-				onPointerDown={isInteractive ? handlePointerDown : undefined}
+				tabIndex={isTurnable ? bodyTabIndex : undefined}
+				aria-label={isTurnable && !hasSideSwitch ? 'Je kaart. Draai hem met de pijltjes.' : undefined}
+				onPointerDown={isTurnable ? handlePointerDown : undefined}
 				onPointerMove={isInteractive ? handlePointerMove : undefined}
-				onPointerUp={isInteractive ? handlePointerEnd : undefined}
-				onPointerCancel={isInteractive ? handlePointerEnd : undefined}
+				onPointerUp={isTurnable ? handlePointerEnd : undefined}
+				onPointerCancel={isTurnable ? handlePointerEnd : undefined}
 				onPointerLeave={isInteractive ? handlePointerLeave : undefined}
-				onClick={isInteractive ? handleCardClick : undefined}
+				onClick={isTurnable ? handleCardClick : undefined}
 			>
 				{is3d && (
 					<canvas
@@ -659,123 +857,45 @@ const MemberCard = ({
 				<div
 					ref={turnRef}
 					className="member-card-turn"
+					style={turnIn === undefined ? undefined : { transform: `rotateY(${turnIn}deg)` }}
 				>
 					{isFrontShown && (
-						<div
-							className="member-card-face is-front"
-							data-colorset={RANK_COLORSETS[rank]}
-							aria-hidden={visibleSide !== 'front'}
-							inert={visibleSide !== 'front'}
+						<CardFace
+							side="front"
+							isVisible={visibleSide === 'front'}
+							{...faceDecoration}
 						>
-							<CardFaceDecoration
-								rank={rank}
-								rankLabel={rankLabel}
-								tier={tier}
-								previousTier={previousTier}
-								tierReveals={tierReveals}
-								onRimAnimationEnd={handleRimAnimationEnd}
+							<CardFront
+								name={name}
+								handle={handle}
+								favoriteAnime={favoriteAnime}
+								photoUrl={photoUrl}
+								isEmpty={isEmpty}
+								teamGroup={teamGroup}
+								visits={visits}
+								tierLabel={tier && (tierLabel ?? TIER_LABELS[tier])}
 							/>
-
-							<div className="member-card-photo">
-								<span className="member-card-ring" />
-								{/* An interactive card turns when you drag it. Its stylesheet lets the pointer pass through the
-								photo there, so the browser does not drag the photo away instead. */}
-								{isEmpty ? (
-									<span className="member-card-photo-empty">
-										<Icon name="user" />
-									</span>
-								) : (
-									<Media
-										variant="plain"
-										src={photoUrl || AMELIA_PHOTO}
-										alt=""
-										size={104}
-										ratio="1by1"
-										className="member-card-photo-image"
-									/>
-								)}
-							</div>
-
-							<p className="member-card-name">{name}</p>
-							<p className="member-card-handle">{handle}</p>
-
-							{favoriteAnime && (
-								<div className="member-card-favorite">
-									<p className="member-card-label">Favoriete anime</p>
-									<p className="member-card-favorite-title">{favoriteAnime}</p>
-								</div>
-							)}
-
-							<div className="member-card-foot">
-								<p className="member-card-visits">
-									<span className="member-card-count">{visits}</span>
-									<span className="member-card-visits-text">
-										keer bij de
-										<br />
-										DAC-stand
-									</span>
-								</p>
-								{tier && (
-									<p className="member-card-supporter">
-										<span className="member-card-tier">{TIER_LABELS[tier]}</span>
-										supporter
-									</p>
-								)}
-							</div>
-						</div>
+						</CardFace>
 					)}
 
-					{/* In 3D the stylesheet turns the back round with its own property, apart from its distance behind the
-					    middle, so the back stays hidden even before three.js has measured the card's thickness. */}
 					{isBackShown && (
-						<div
-							className="member-card-face is-back"
-							data-colorset={RANK_COLORSETS[rank]}
-							aria-hidden={visibleSide !== 'back'}
-							inert={visibleSide !== 'back'}
+						<CardFace
+							side="back"
+							isVisible={visibleSide === 'back'}
+							{...faceDecoration}
 						>
-							<CardFaceDecoration
-								rank={rank}
-								rankLabel={rankLabel}
-								tier={tier}
-								previousTier={previousTier}
-								tierReveals={tierReveals}
-								onRimAnimationEnd={handleRimAnimationEnd}
+							<CardBack
+								qrCode={qrCode}
+								name={name}
+								handle={handle}
+								about={about}
 							/>
-
-							<div
-								className="member-card-qr"
-								data-colorset="white"
-							>
-								{qrCode && (
-									<svg
-										viewBox={`0 0 ${qrCode.size} ${qrCode.size}`}
-										role="img"
-										aria-label={`QR-code van de kaart van ${name}`}
-										className="member-card-qr-image"
-									>
-										<path
-											d={qrCode.path}
-											fill="currentColor"
-										/>
-									</svg>
-								)}
-							</div>
-							<p className="member-card-scan">
-								Laat je kaart scannen bij de
-								{' '}
-								<span className="member-card-keep">DAC-stand.</span>
-							</p>
-							<p className="member-card-handle">{handle}</p>
-							<p className="member-card-scan-note">Elke scan telt als standbezoek.</p>
-						</div>
+						</CardFace>
 					)}
 				</div>
 			</div>
 
-			{/* The switch between the two sides: the same as tapping the card, for the keyboard and for anyone who does
-			not guess that the card itself turns. */}
-			{isInteractive && hasSideSwitch && (
+			{isTurnable && hasSideSwitch && (
 				<div
 					className="member-card-sides"
 					role="group"
@@ -786,21 +906,20 @@ const MemberCard = ({
 							key={option}
 							value={SIDE_LABELS[option]}
 							ariaPressed={visibleSide === option}
-							className={classNames('member-card-side', visibleSide === option && 'is-current')}
-							onClick={() => handleShowSide(option)}
+							onClick={() => showSide(option)}
 						/>
 					))}
 				</div>
 			)}
 
-			{isInteractive && visibleSide === 'back' && backHint && (
+			{isTurnable && visibleSide === 'back' && backHint && (
 				<p className="member-card-hint">
 					<Icon name="sun" />
 					{backHint}
 				</p>
 			)}
 
-			{isInteractive && (visibleSide === 'front' || !backHint) && dragHint && (
+			{isTurnable && (visibleSide === 'front' || !backHint) && dragHint && (
 				<p className="member-card-hint">
 					<Icon name="rotate" />
 					{dragHint}

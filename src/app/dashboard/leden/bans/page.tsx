@@ -2,17 +2,17 @@
 
 // 'use client' makes this page also run in the browser: it loads the bans there, with the signed-in member's session.
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -119,7 +119,6 @@ const BansPage = () => {
 					aria-label="Zoek een ban"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="leden-search"
 				/>
 				<SegmentedControl
 					items={[
@@ -165,13 +164,13 @@ const BansPage = () => {
 							<th scope="col">{filter === 'standing' ? 'Sinds' : 'Opgeheven'}</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Reden
 							</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Door
 							</th>
@@ -187,19 +186,17 @@ const BansPage = () => {
 											size={40}
 										/>
 										<span className="leden-person-text">
-											<Link
-												href={`/dashboard/leden/lid/?id=${ban.memberId}`}
-												className="leden-row-link"
-											>
-												{ban.name}
-											</Link>
+											<Interactive
+												url={`/dashboard/leden/lid/?id=${ban.memberId}`}
+												value={ban.name}
+											/>
 											<span className="leden-person-sub">{ban.handle}</span>
 										</span>
 									</span>
 								</td>
 								<td>{DATE_FORMAT.format(new Date(ban.liftedAt ?? ban.createdAt))}</td>
-								<td className="is-wide-only">{ban.reason}</td>
-								<td className="is-wide-only">
+								<td className="leden-table-detail">{ban.reason}</td>
+								<td className="leden-table-detail">
 									{ban.bannedBy && (
 										<span className="leden-person">
 											<Avatar

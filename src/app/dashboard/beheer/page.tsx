@@ -14,14 +14,16 @@ import { getSupabase } from '@/lib/supabase';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
+import Card from '@/materials/components/Card/Card';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 
 import type { InternalRole } from './internalRoles';
 import { ACCESS_LABELS, INTERNAL_ROLES } from './internalRoles';
@@ -390,8 +392,7 @@ const RolesPage = () => {
 
 			{table && (
 				<div className="beheer-stack">
-					{/* The table is wide, so its card keeps a smaller padding to fit all eleven columns on a desktop. */}
-					<div className="beheer-card is-wide">
+					<Card variant="outline">
 						<div className="beheer-legend">
 							<ul className="beheer-legend-levels">
 								<li><AccessValue access="edit" /></li>
@@ -401,8 +402,6 @@ const RolesPage = () => {
 							<p className="body is-small beheer-quiet">Jij en Start heeft iedereen</p>
 						</div>
 
-						{/* Eleven columns do not fit a phone or a tablet, so the table scrolls sideways inside its card while
-						    the module names stay put. tabIndex lets the keyboard scroll it too. */}
 						<div
 							className="beheer-scroll"
 							role="region"
@@ -448,7 +447,7 @@ const RolesPage = () => {
 												return (
 													<td
 														key={column.key}
-														className={classNames(column.internalRole && 'is-role')}
+														className={classNames(column.internalRole && 'is-role', `is-${access}`)}
 													>
 														{(!isEditing || lockReason) && (
 															<span
@@ -469,17 +468,12 @@ const RolesPage = () => {
 																}))}
 																value={ACCESS_LABELS[access]}
 																onValueChange={(label) => handleChoose(cell, label)}
-																trigger={(
-																	<button
-																		type="button"
-																		className={`beheer-choice is-${access}`}
-																		aria-label={`${column.label} · ${module.label}: ${ACCESS_LABELS[access]}`}
-																	>
-																		{access === 'none' ? '—' : ACCESS_LABELS[access]}
-																		<Icon name="chevron-down" />
-																	</button>
-																)}
-															/>
+															>
+																<Interactive ariaLabel={`${column.label} · ${module.label}: ${ACCESS_LABELS[access]}`}>
+																	{access === 'none' ? '—' : ACCESS_LABELS[access]}
+																	<Icon name="chevron-down" />
+																</Interactive>
+															</Menu>
 														)}
 													</td>
 												);
@@ -489,7 +483,7 @@ const RolesPage = () => {
 								</tbody>
 							</table>
 						</div>
-					</div>
+					</Card>
 
 					{isEditing && (
 						<Hint
@@ -517,30 +511,29 @@ const RolesPage = () => {
 				confirmLabel="Opslaan"
 				isConfirmDisabled={isSaving}
 				onConfirm={handleSave}
-				content={(
-					<ul className="beheer-changes">
-						{(pending ?? []).map((change) => (
-							<li key={change.cell.id}>
-								<div className="beheer-change">
-									<span className="beheer-tile">
-										<Icon name={MODULES.find((module) => module.key === change.cell.module)?.icon ?? 'sliders'} />
-									</span>
-									<div>
-										<p className="body">{`${findColumn(change.cell)?.label} · ${getModuleLabel(change.cell.module)}`}</p>
-										<p className="body is-small beheer-quiet">
-											{`${ACCESS_LABELS[change.cell.access]} wordt ${ACCESS_LABELS[change.to]}`}
-										</p>
-									</div>
+			>
+				<ul className="beheer-changes">
+					{(pending ?? []).map((change) => (
+						<li key={change.cell.id}>
+							<div className="beheer-change">
+								<span className="beheer-tile">
+									<Icon name={MODULES.find((module) => module.key === change.cell.module)?.icon ?? 'sliders'} />
+								</span>
+								<div>
+									<p className="body">{`${findColumn(change.cell)?.label} · ${getModuleLabel(change.cell.module)}`}</p>
+									<p className="body is-small beheer-quiet">
+										{`${ACCESS_LABELS[change.cell.access]} wordt ${ACCESS_LABELS[change.to]}`}
+									</p>
 								</div>
-								<AvatarStack
-									items={change.people}
-									value={formatPeopleCount(change.count)}
-								/>
-							</li>
-						))}
-					</ul>
-				)}
-			/>
+							</div>
+							<AvatarStack
+								items={change.people}
+								value={formatPeopleCount(change.count)}
+							/>
+						</li>
+					))}
+				</ul>
+			</Modal>
 		</>
 	);
 };

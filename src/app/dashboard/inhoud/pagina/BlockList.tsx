@@ -8,6 +8,7 @@ import { classNames } from '@/lib/classNames';
 import type { PageBlock } from '@/lib/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -88,18 +89,13 @@ const BlockListInsert = ({
 }: BlockListInsertProps) => {
 	return (
 		<li className="block-list-insert">
-			<button
-				type="button"
-				className="block-list-insert-button"
-				onClick={() => onInsert(at, placeLabel)}
-			>
+			<Interactive onClick={() => onInsert(at, placeLabel)}>
 				<span className="block-list-insert-label">
 					<Icon name="plus" />
 					Blok hier
-					{/* A screen reader hears the whole action: "Blok hier toevoegen, onder Vragen". */}
 					<VisuallyHidden value={placeLabel ? ` toevoegen, ${placeLabel}` : ' toevoegen'} />
 				</span>
-			</button>
+			</Interactive>
 		</li>
 	);
 };
@@ -134,7 +130,6 @@ const BlockListPartRow = ({
 	return (
 		<li
 			className={classNames('block-list-row', 'is-fixed', isSelected && 'is-selected', isHovered && 'is-hovered')}
-			// The chosen row takes the dark colour set, so everything in it turns light at once.
 			data-colorset={isSelected ? 'dark' : undefined}
 			onPointerEnter={() => onHover(part.block.id)}
 			onPointerLeave={() => onHover(undefined)}
@@ -147,10 +142,9 @@ const BlockListPartRow = ({
 					<Icon name="grip" />
 				</span>
 			)}
-			<button
-				type="button"
+			<Interactive
 				className="block-list-choose"
-				aria-pressed={isSelected}
+				ariaPressed={isSelected}
 				onClick={() => onSelect(part.block.id)}
 			>
 				<BlockIcon definition={definition} />
@@ -162,7 +156,7 @@ const BlockListPartRow = ({
 					name="chevron-right"
 					className="block-list-open"
 				/>
-			</button>
+			</Interactive>
 		</li>
 	);
 };
@@ -257,7 +251,6 @@ const BlockList = ({
 								drag.draggedIndex === index && 'is-dragging',
 							)}
 							style={drag.getRowStyle(index)}
-							// The chosen row takes the dark colour set, so everything in it, its ⋯ button too, turns light at once.
 							data-colorset={isSelected ? 'dark' : undefined}
 							{...(canArrange ? drag.getPointerProps(index, items.length) : {})}
 							onPointerEnter={() => onHover(block.id)}
@@ -272,19 +265,16 @@ const BlockList = ({
 							}}
 						>
 							{canArrange && (
-								<button
-									type="button"
+								<Interactive
 									className="block-list-grip"
-									aria-label={`${definition.label} verplaatsen met de pijltjes`}
+									icon="grip"
+									ariaLabel={`${definition.label} verplaatsen met de pijltjes`}
 									{...drag.getKeyProps(index, items.length)}
-								>
-									<Icon name="grip" />
-								</button>
+								/>
 							)}
-							<button
-								type="button"
+							<Interactive
 								className="block-list-choose"
-								aria-pressed={isSelected}
+								ariaPressed={isSelected}
 								onClick={() => onSelect(block.id)}
 							>
 								<BlockIcon definition={definition} />
@@ -295,33 +285,25 @@ const BlockList = ({
 									</span>
 									<span className="block-list-summary">{formatBlockSummary(block)}</span>
 								</span>
-								{block.hidden && (
-									<Icon
-										name="eye-off"
-										className="block-list-hidden"
-									/>
-								)}
+								{block.hidden && <Icon name="eye-off" />}
 								<Icon
 									name="chevron-right"
 									className="block-list-open"
 								/>
-							</button>
+							</Interactive>
 							{canArrange && (
 								<span
 									className="block-list-menu"
 									data-no-drag
 								>
-									<Menu
-										items={getMenuItems(index)}
-										trigger={(
-											<Button
-												variant="outline"
-												size="compact"
-												icon="dots"
-												ariaLabel={`Meer voor ${definition.label}`}
-											/>
-										)}
-									/>
+									<Menu items={getMenuItems(index)}>
+										<Button
+											variant="outline"
+											size="compact"
+											icon="dots"
+											ariaLabel={`Meer voor ${definition.label}`}
+										/>
+									</Menu>
 								</span>
 							)}
 						</li>,
@@ -353,7 +335,6 @@ const BlockList = ({
 					icon="plus"
 					iconPosition="start"
 					isWide
-					className="block-list-add"
 					onClick={onAdd}
 				/>
 			)}

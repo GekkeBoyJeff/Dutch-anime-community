@@ -134,10 +134,14 @@ const listExtraFields = (fields: ContactFormField[], values: FormValues): { labe
 	return extra;
 };
 
-// One field of the form, from its data.
+// One field of the form, from its data. The form keys it by its start choice, so a new start choice from the editor
+// starts it again; on the site that never changes, so a visitor's own choice stays.
 const ContactFormInput = ({
 	field,
 }: ContactFormInputProps) => {
+	// For a choice: the chosen option, starting from the one the editor set.
+	const [chosen, setChosen] = useState(field.defaultValue ?? null);
+
 	return (
 		<Field
 			label={field.label}
@@ -146,7 +150,8 @@ const ContactFormInput = ({
 			{field.kind === 'select' && (
 				<Select
 					options={field.options}
-					defaultValue={field.defaultValue}
+					value={chosen}
+					onValueChange={setChosen}
 					placeholder={field.placeholder}
 					name={field.name}
 					required={field.required}
@@ -190,7 +195,7 @@ const ContactFormContacts = ({
 						<Link
 							value={contact.value}
 							url={contact.url}
-							className="title is-h4 contact-form-contacts-value"
+							className="title is-h4"
 						/>
 					) : (
 						<p className="title is-h4 contact-form-contacts-value">{contact.value}</p>
@@ -260,10 +265,9 @@ const ContactForm = ({
 				<SectionHead
 					{...heading}
 					level={level}
-					className="contact-form-head"
 				/>
 
-				<Columns className="contact-form-row">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -290,11 +294,13 @@ const ContactForm = ({
 												tablet: field.isWide || field.kind === 'select' || field.kind === 'message' ? 12 : 6,
 											}}
 										>
-											<ContactFormInput field={field} />
+											<ContactFormInput
+												key={field.defaultValue}
+												field={field}
+											/>
 										</Column>
 									))}
 								</Columns>
-								{/* Off screen (sr-only), hidden from screen readers (aria-hidden) and from the tab key; only a bot finds it. */}
 								<div
 									className="sr-only"
 									aria-hidden="true"
@@ -314,7 +320,6 @@ const ContactForm = ({
 									<Content
 										value={form.note}
 										size="small"
-										className="contact-form-note"
 									/>
 								)}
 								{state === 'limited' && (
@@ -338,7 +343,6 @@ const ContactForm = ({
 									type="submit"
 									icon="arrow-right"
 									disabled={state === 'sending'}
-									className="contact-form-submit"
 								/>
 							</Form>
 						)}

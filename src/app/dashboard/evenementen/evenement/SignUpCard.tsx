@@ -243,7 +243,7 @@ const SignUpCard = ({
 	};
 
 	return (
-		<div className={classNames('event-page-card event-sign-up sign-up-card', isOnlyTheButton && 'is-empty-on-phone')}>
+		<div className={classNames('sign-up-card', isOnlyTheButton && 'is-button-only')}>
 			{event.status === 'concept' && (
 				<p className="body is-small">Aanmelden kan zodra het gepubliceerd is.</p>
 			)}
@@ -259,7 +259,7 @@ const SignUpCard = ({
 						tone="good"
 						isPill
 					/>
-					<p className="event-sign-up-address">
+					<p className="sign-up-card-address">
 						<Icon name="map-pin" />
 						{address ?? event.place}
 					</p>
@@ -358,34 +358,32 @@ const SignUpCard = ({
 
 			<Modal
 				open={sheet === 'sign-up'}
+				className="sign-up-sheet"
 				onOpenChange={handleOpenChange}
 				title={`Aanmelden voor ${event.name}`}
 				text={event.kind === 'meetup'
 					? 'Je staat er dan meteen op. Het adres zie je daarna op de pagina.'
 					: 'Je staat er dan meteen op.'}
-				content={(
-					<div className="sign-up-sheet">
-						<p className="sign-up-sheet-when">
-							<DateTile
-								day={String(loadedEvent.startsAt.getDate())}
-								month={MONTH_FORMAT.format(loadedEvent.startsAt)}
-							/>
-							<span className="sign-up-sheet-when-text">
-								<span className="body">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
-								<span className="body is-small">{[event.place, times].filter(Boolean).join(' · ')}</span>
-							</span>
-						</p>
-						{event.contribution && (
-							<p className="sign-up-sheet-note">
-								<Icon name="euro" />
-								<span className="body is-small">{`Bijdrage ${event.contribution}.`}</span>
-							</p>
-						)}
-					</div>
-				)}
 				confirmLabel="Aanmelden"
 				onConfirm={handleSignUp}
-			/>
+			>
+				<p className="sign-up-sheet-when">
+					<DateTile
+						day={String(loadedEvent.startsAt.getDate())}
+						month={MONTH_FORMAT.format(loadedEvent.startsAt)}
+					/>
+					<span className="sign-up-sheet-when-text">
+						<span className="body">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
+						<span className="body is-small">{[event.place, times].filter(Boolean).join(' · ')}</span>
+					</span>
+				</p>
+				{event.contribution && (
+					<p className="sign-up-sheet-note">
+						<Icon name="euro" />
+						<span className="body is-small">{`Bijdrage ${event.contribution}.`}</span>
+					</p>
+				)}
+			</Modal>
 
 			<Modal
 				open={sheet === 'full'}
@@ -398,39 +396,39 @@ const SignUpCard = ({
 
 			<Modal
 				open={sheet === 'take'}
+				className="sign-up-sheet"
 				onOpenChange={handleOpenChange}
 				title={`Plek nemen voor ${event.name}`}
 				text={`Er is een plek vrijgekomen. Je hebt nog ${offerHoursLeft} uur om hem te nemen.`}
-				content={event.contribution && (
-					<div className="sign-up-sheet">
-						<p className="sign-up-sheet-note">
-							<Icon name="euro" />
-							<span className="body is-small">{`Bijdrage ${event.contribution}.`}</span>
-						</p>
-					</div>
-				)}
 				confirmLabel="Plek nemen"
 				onConfirm={handleTakeSpot}
-			/>
+			>
+				{event.contribution && (
+					<p className="sign-up-sheet-note">
+						<Icon name="euro" />
+						<span className="body is-small">{`Bijdrage ${event.contribution}.`}</span>
+					</p>
+				)}
+			</Modal>
 
 			<Modal
 				open={sheet === 'signed-up'}
+				className="sign-up-sheet"
 				onOpenChange={handleOpenChange}
 				title="Je staat erop!"
 				text="Het adres staat nu op de pagina. De dag ervoor krijg je een herinnering."
-				content={event.contribution && (
-					<div className="sign-up-sheet">
-						<p className="sign-up-sheet-note">
-							<Icon name="euro" />
-							<span className="body is-small">{`Bijdrage ${event.contribution}.`}</span>
-						</p>
-					</div>
-				)}
 				cancelLabel="Klaar"
 				confirmLabel="Zet in je agenda"
 				confirmIcon="calendar-plus"
 				onConfirm={handleAddToCalendar}
-			/>
+			>
+				{event.contribution && (
+					<p className="sign-up-sheet-note">
+						<Icon name="euro" />
+						<span className="body is-small">{`Bijdrage ${event.contribution}.`}</span>
+					</p>
+				)}
+			</Modal>
 
 			<Modal
 				open={sheet === 'cancel'}

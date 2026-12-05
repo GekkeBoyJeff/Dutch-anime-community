@@ -135,13 +135,11 @@ const Article = ({
 						isEager
 						size={IMAGE_SIZE}
 						ratio={IMAGE_RATIO}
-						className="article-photo"
 					/>
 				) : (
 					<PhotoPlaceholder
 						size={IMAGE_SIZE}
 						ratio={IMAGE_RATIO}
-						className="article-photo"
 					/>
 				)}
 
@@ -154,7 +152,6 @@ const Article = ({
 						className="article-main"
 					>
 						<header className="article-head">
-							{/* A paid partnership says once, above the title, who it is with; the word "betaald" is never shown. */}
 							{post.paidBy && (
 								<Tag
 									value={`In samenwerking met ${post.paidBy}`}
@@ -177,7 +174,6 @@ const Article = ({
 							<Content
 								value={post.intro}
 								size="large"
-								className="article-intro"
 							/>
 						</header>
 
@@ -185,12 +181,11 @@ const Article = ({
 							<Content
 								value={post.text}
 								size="standard"
-								className="article-body"
 							/>
 						)}
 
 						{figures.length > 0 && (
-							<Columns className="article-figures">
+							<Columns>
 								{figures.map((figure) => (
 									<Column
 										key={figure.label}
@@ -209,7 +204,7 @@ const Article = ({
 						)}
 
 						{photos.length > 0 && (
-							<Columns className="article-photos">
+							<Columns>
 								{photos.map((photo, index) => (
 									<Column
 										// The photos have no id of their own and never change order.
@@ -220,7 +215,6 @@ const Article = ({
 											{...photo}
 											size={THANKS_SIZE}
 											ratio={THANKS_RATIO}
-											className="article-thanks-photo"
 										/>
 									</Column>
 								))}

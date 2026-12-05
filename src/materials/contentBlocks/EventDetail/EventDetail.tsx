@@ -243,33 +243,27 @@ const EventDetail = ({
 		>
 			<Container>
 				{breadcrumb.length > 0 && (
-					<Breadcrumb
-						items={breadcrumb}
-						className="event-detail-breadcrumb"
-					/>
+					<Breadcrumb items={breadcrumb} />
 				)}
 
-				<Columns className="event-detail-layout">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
 							desktop: 5,
 						}}
-						className="event-detail-side"
 					>
 						{media?.src ? (
 							<Media
 								{...media}
 								size={IMAGE_SIZE}
 								ratio={IMAGE_RATIO}
-								className="event-detail-photo"
 							/>
 						) : (
 							<PhotoPlaceholder
 								name={placeholder}
 								size={IMAGE_SIZE}
 								ratio={IMAGE_RATIO}
-								className="event-detail-photo"
 							/>
 						)}
 
@@ -292,7 +286,6 @@ const EventDetail = ({
 									value={programme.title}
 									size={3}
 									element="h2"
-									className="event-detail-part-title"
 								/>
 								<FactList items={programme.items} />
 							</div>
@@ -307,7 +300,6 @@ const EventDetail = ({
 						offset={{
 							desktop: 6,
 						}}
-						className="event-detail-main"
 					>
 						<div className="event-detail-head">
 							{(kind || price) && (
@@ -321,7 +313,6 @@ const EventDetail = ({
 								value={title}
 								size={1}
 								element={`h${level}`}
-								className="event-detail-title"
 							/>
 
 							<div className="event-detail-fact">
@@ -366,10 +357,7 @@ const EventDetail = ({
 								</div>
 
 								{going && (
-									<AvatarStack
-										{...going}
-										className="event-detail-ticket-row"
-									/>
+									<AvatarStack {...going} />
 								)}
 
 								{ticket.link && (
@@ -391,7 +379,6 @@ const EventDetail = ({
 									value={about.title}
 									size={3}
 									element="h2"
-									className="event-detail-part-title"
 								/>
 								<p className="body event-detail-about-text">{about.text}</p>
 							</div>
@@ -403,7 +390,6 @@ const EventDetail = ({
 									value={goodToKnow.title}
 									size={3}
 									element="h2"
-									className="event-detail-part-title"
 								/>
 								<FactList items={goodToKnow.items} />
 							</div>

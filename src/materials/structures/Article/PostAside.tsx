@@ -66,8 +66,6 @@ const PostAside = ({
 				<p className="body is-small post-aside-description">{text}</p>
 			)}
 
-			{/* The button and the link get their props by name, never as a spread object: whatever else such an object
-			holds would otherwise land on the <a> as an attribute. */}
 			{action && (
 				<Button
 					icon="arrow-up-right"
@@ -75,7 +73,6 @@ const PostAside = ({
 					url={action.url}
 					target={action.target}
 					variant={action.variant}
-					className="post-aside-button"
 				/>
 			)}
 
@@ -84,7 +81,6 @@ const PostAside = ({
 					icon="arrow-right"
 					value={link.value}
 					url={link.url}
-					className="post-aside-link"
 				/>
 			)}
 		</aside>

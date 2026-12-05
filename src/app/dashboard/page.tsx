@@ -5,7 +5,7 @@
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { breakpoints } from '@/design-system/breakpoints.mjs';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
@@ -33,9 +33,9 @@ import Progress from '@/materials/basics/Progress/Progress';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EventList from '@/materials/dashboard/EventList/EventList';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 
 import type { TodayScans } from './ConDay';
 import ConDay, { isOwnDayDone } from './ConDay';
@@ -43,7 +43,7 @@ import LeadersStart from './LeadersStart';
 import type { LeadersAccess, LeadersStartData } from './loadLeadersStart';
 import { loadLeadersStart } from './loadLeadersStart';
 import type { UpcomingShift } from './StartCards';
-import { CardHead, EVENTS_URL, EventsCard, NextShiftCard } from './StartCards';
+import { EVENTS_URL, EventsCard, NextShiftCard } from './StartCards';
 
 import './eventPlaces.scss';
 import './start.scss';
@@ -68,11 +68,6 @@ const RECEIPT_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	day: 'numeric',
 	month: 'short',
 });
-
-// Below the tablet width is a phone (breakpoints.mjs). Start greets there with "Hoi" and, on a con day, puts what
-// matters now first. "not all and (min-width: …)" matches exactly where "(min-width: …)" does not. The static export
-// renders as a desktop; Start itself only shows once its data has loaded in the browser.
-const PHONE_QUERY = `not all and (min-width: ${breakpoints.tablet})`;
 
 const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
 
@@ -314,7 +309,7 @@ const NewForYouCard = ({ items }: NewForYouCardProps) => (
 				desktop: 7,
 			}}
 		>
-			<Card header={<h2 className="title is-h4">Nieuw voor jou</h2>}>
+			<Card title="Nieuw voor jou">
 				{items.map((module) => (
 					<ListItem
 						key={module.url}
@@ -352,7 +347,7 @@ const TodoCard = ({
 	}
 
 	return (
-		<Card header={<h2 className="title is-h4">Te doen</h2>}>
+		<Card title="Te doen">
 			{hasPacking && (
 				<ListItem
 					title={`Meenemen voor ${formatWeekday(firstDay).toLowerCase()}`}
@@ -379,27 +374,20 @@ const TodoCard = ({
 type NextEventCardProps = {
 	// The first coming event the member signed up for or waits for. Defaults to none: the card links to the agenda.
 	next?: LoadedEvent;
-	// Extra classes, to hide the card on a phone. Defaults to none.
-	className?: string;
 };
 
 // "Je volgende evenement": the member's next event as one row, and for an event with a limit how full it is.
-const NextEventCard = ({
-	next,
-	className,
-}: NextEventCardProps) => {
+const NextEventCard = ({ next }: NextEventCardProps) => {
 	const limit = next?.event.signup_limit ?? null;
 
 	return (
 		<Card
-			className={className}
-			header={(
-				<CardHead
-					title="Je volgende evenement"
-					linkLabel={next ? 'Bekijken' : 'Agenda'}
-					url={next ? buildEventPageUrl(next.event.id) : EVENTS_URL}
-				/>
-			)}
+			className="start-page-next-event"
+			title="Je volgende evenement"
+			link={{
+				value: next ? 'Bekijken' : 'Agenda',
+				url: next ? buildEventPageUrl(next.event.id) : EVENTS_URL,
+			}}
 		>
 			{!next && <p className="body is-small">Je hebt je nog nergens voor aangemeld.</p>}
 			{next && (
@@ -465,8 +453,6 @@ type OwnColumnProps = {
 	paidClaims?: PaidClaim[];
 	// The moment the page shows, for the next shift.
 	now: Date;
-	// Extra classes, to hide the column on a phone. Defaults to none.
-	className?: string;
 };
 
 // The member's own things, on the right on a desktop: their next shift with what to do before it, their card, which
@@ -476,14 +462,13 @@ const OwnColumn = ({
 	upcoming,
 	paidClaims,
 	now,
-	className,
 }: OwnColumnProps) => (
 	<Column
 		span={{
 			default: 12,
 			desktop: 5,
 		}}
-		className={classNames('start-page-stack start-page-own', className)}
+		className="start-page-stack start-page-own"
 	>
 		{upcoming && (
 			<NextShiftCard
@@ -498,24 +483,20 @@ const OwnColumn = ({
 			/>
 		)}
 		<Card
-			header={(
-				<CardHead
-					title="Je kaart"
-					linkLabel="Naar je kaart"
-					url={OWN_PAGE_URLS.card}
-				/>
-			)}
+			title="Je kaart"
+			link={{
+				value: 'Naar je kaart',
+				url: OWN_PAGE_URLS.card,
+			}}
 		>
 			<CardPanel card={own.card} />
 		</Card>
 		<Card
-			header={(
-				<CardHead
-					title="Je status"
-					linkLabel="Huisregels"
-					url="/regels/"
-				/>
-			)}
+			title="Je status"
+			link={{
+				value: 'Huisregels',
+				url: '/regels/',
+			}}
 		>
 			<div className="start-page-status">
 				<Tag
@@ -538,6 +519,8 @@ const StartPage = () => {
 	const pathname = usePathname();
 	const map = useDashboard();
 	const { modules, ownModule, openSearch } = map;
+	// On a phone Start greets with "Hoi" and, on a con day, puts what matters now first. The static export renders as a
+	// desktop; Start itself only shows once its data has loaded in the browser.
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [state, setState] = useState<LoadState>({ status: 'loading' });
 	// Which blocks show follows the access that my_access() gives per module, never a rank name. Access to "Leden"
@@ -610,7 +593,6 @@ const StartPage = () => {
 
 	return (
 		<>
-			{/* Start has no pages, so the header shows no breadcrumb. */}
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -623,7 +605,6 @@ const StartPage = () => {
 					},
 				]}
 			/>
-			{/* On a con day where the member is on the staff, the shift is the page. */}
 			{conToday && (
 				<ConDay
 					convention={conToday.convention}
@@ -634,8 +615,6 @@ const StartPage = () => {
 				/>
 			)}
 			{!conToday && newModules.length > 0 && <NewForYouCard items={newModules} />}
-			{/* With access to "Leden": the yakuza's and the Oyabun's version, with "Geld", "Berichten" and "Enquêtes" in
-			    it. */}
 			{!conToday && leaders && (
 				<LeadersStart
 					data={leaders}
@@ -671,11 +650,8 @@ const StartPage = () => {
 					/>
 				</Columns>
 			)}
-			{/* On a phone the cards stand one under the other in this order: next shift, "Te doen", next event, card,
-			    status, agenda; with a coming shift only the shift, "Te doen" and the agenda. On a desktop the own column stands on the
-			    right beside both event cards (has-agenda). */}
 			{!conToday && !leaders && !isEventTeam && (
-				<Columns className="start-page has-agenda">
+				<Columns className={classNames('start-page has-agenda', upcoming && 'has-shift')}>
 					<Column
 						span={{
 							default: 12,
@@ -693,15 +669,11 @@ const StartPage = () => {
 							convention={upcoming?.convention}
 							paidClaims={paidClaims}
 						/>
-						<NextEventCard
-							next={next}
-							className={upcoming && 'start-page-not-on-phone'}
-						/>
+						<NextEventCard next={next} />
 					</Column>
 					<OwnColumn
 						own={own}
 						now={now}
-						className={upcoming && 'start-page-not-on-phone'}
 					/>
 					<Column
 						span={{

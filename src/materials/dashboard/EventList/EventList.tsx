@@ -2,11 +2,10 @@
 // all show events this way, so an event looks the same wherever it appears. The page decides what each row says about
 // who comes (it knows the viewer and the sign-ups); this list only lays it out.
 
-import Link from 'next/link';
-
 import { classNames } from '@/lib/classNames';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
@@ -212,7 +211,6 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 				day={String(start.getDate())}
 				month={formatShortMonth(start)}
 				weekday={SHORT_WEEKDAY_FORMAT.format(start)}
-				className="event-list-tile"
 			/>
 
 			<div className="event-list-text">
@@ -233,10 +231,11 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 					)}
 				</p>
 
-				{/* The title is the link; its ::after stretches over the whole row, so the row is one big target
-				    while the ⋯ menu above it stays a button of its own. */}
 				<h3 className="event-list-title">
-					<Link href={item.url}>{item.title}</Link>
+					<Interactive
+						url={item.url}
+						value={item.title}
+					/>
 				</h3>
 
 				{place && (
@@ -257,7 +256,6 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 								value={Math.min(item.filled.value, item.filled.max)}
 								max={item.filled.max}
 								ariaLabel={`${item.filled.value} van ${item.filled.max} plekken bezet`}
-								className="event-list-bar"
 							/>
 						)}
 					</div>
@@ -279,14 +277,12 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 					alt=""
 					size={IMAGE_SIZE}
 					ratio="4by3"
-					className="event-list-photo"
 				/>
 			) : (
 				<PhotoPlaceholder
 					name={placeholderName}
 					size={IMAGE_SIZE}
 					ratio="4by3"
-					className="event-list-photo"
 				/>
 			)}
 		</article>

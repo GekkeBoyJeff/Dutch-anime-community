@@ -1,5 +1,5 @@
 .page-header {
-	.page-header-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
@@ -40,7 +40,7 @@
 			}
 		}
 
-		.page-header-next-con-action {
+		.button {
 			@include bp(tablet, true) {
 				inline-size: 100%;
 			}

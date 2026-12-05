@@ -1,24 +1,45 @@
 'use client';
 
-// DonationPicker is the "Donatiekiezer" block: why to give, a member card, and a card to choose an amount and go to
-// Ko-fi, as at the top of Steun DAC. Whoever gives gets a metal rim on their card, and the card shows the rim of the
-// amount being chosen, so you see what you get.
+// DonationPicker is the "Donatiekiezer" block: why to give, and one white panel with your member card and the choice of
+// an amount for Ko-fi, as at the top of Steun DAC. Whoever gives gets a metal rim on their card, and the card in the
+// panel shows the rim of the amount being chosen, so you see what you get. Its head (label, title, intro) is its own
+// rather than a SectionHead: the page's large title stands in the narrow column beside the panel.
+
+// 'use client' makes this block also run in the browser: it keeps the chosen amount in state, so the card shows the rim
+// of that amount.
 
 import { useState } from 'react';
 
+import type { Action } from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
+import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import AmountPicker from '@/materials/components/AmountPicker/AmountPicker';
-import type { AmountPickerProps } from '@/materials/components/AmountPicker/AmountPicker';
+import AmountPicker, { getGivenTier } from '@/materials/components/AmountPicker/AmountPicker';
+import type { AmountChoice, AmountPickerContent } from '@/materials/components/AmountPicker/AmountPicker';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
-import type { MemberCardProps, MemberCardTier } from '@/materials/components/MemberCard/MemberCard';
-import Note from '@/materials/components/Note/Note';
 import type { NoteProps } from '@/materials/components/Note/Note';
+
+// The example member card in the panel, as the page stores it. It is always a plain member's card ("Lid") with a
+// made-up code on its back, and it takes the rim and the name of the tier that is chosen.
+type DonationPickerCard = {
+	// The name on the card: 'Name Surname'.
+	name: string;
+	// The Discord handle, with the @.
+	handle: string;
+	// The favourite anime.
+	favoriteAnime: string;
+	// How many times the card was scanned at the stand.
+	visits: number;
+	// The line under the card that says it can be turned. Defaults to none.
+	dragHint?: string;
+	// The line under the card while its back shows. Defaults to none.
+	backHint?: string;
+};
 
 export type DonationPickerProps = {
 	// The section's colour: Paper ('light') or Butter ('primary'). Defaults to 'light'.
@@ -32,18 +53,55 @@ export type DonationPickerProps = {
 	level?: 1 | 2;
 	// One or two sentences under the title.
 	intro?: string;
-	// The member card beside the choice. It takes the rim of the tier that is chosen, so its own tier is ignored.
-	card: MemberCardProps;
-	// The white card to choose an amount: its words, the amounts with what each gives, and the DAC page on Ko-fi.
-	// DonationPicker starts it on Kaikei and follows the choice itself.
-	picker: AmountPickerProps;
-	// The note for someone who would rather help than give: a title, one sentence and a link to Help mee. Leave it out
-	// for none.
+	// The example member card in the panel (see DonationPickerCard).
+	card: DonationPickerCard;
+	// The choice of an amount beside the card: its words, the amounts with what each gives, and the DAC page on Ko-fi.
+	// It starts on Kaikei, the middle amount.
+	picker: AmountPickerContent;
+	// One line for someone who would rather help than give: a title in bold, a sentence and a link to Help mee, under the
+	// intro (under the panel on a tablet and a phone). Leave it out for none.
 	help?: NoteProps;
 };
 
-// The tier chosen when the page opens: Kaikei, the middle amount.
-const DEFAULT_TIER: MemberCardTier = 'kaikei';
+// The code on the back of the example card: made up, so no stand ever scans it as someone's card.
+const EXAMPLE_CARD_TOKEN = 'dac-demo-7f3k9q2m';
+
+// The choice when the page opens: Kaikei, the middle amount.
+const START_CHOICE: AmountChoice = {
+	option: 'kaikei',
+	ownAmount: '',
+};
+
+type HelpLineProps = {
+	// The words in bold at the start: 'Liever helpen dan geven?'.
+	title: string;
+	// The sentence after it. Defaults to none.
+	text?: string;
+	// The link at the end, to Help mee. Defaults to none.
+	action?: Action;
+};
+
+// The line for someone who would rather help than give: a title in bold, a sentence and a link.
+const HelpLine = ({
+	title,
+	text,
+	action,
+}: HelpLineProps) => (
+	<p className="body is-small donation-picker-help-text">
+		<strong className="donation-picker-help-title">{title}</strong>
+		{text && ` ${text}`}
+		{action?.url && (
+			<>
+				{' '}
+				<Link
+					value={action.value}
+					url={action.url}
+					icon="arrow-right"
+				/>
+			</>
+		)}
+	</p>
+);
 
 const DonationPicker = ({
 	colorset = 'light',
@@ -55,7 +113,8 @@ const DonationPicker = ({
 	picker,
 	help,
 }: DonationPickerProps) => {
-	const [tier, setTier] = useState<MemberCardTier | null>(DEFAULT_TIER);
+	const [choice, setChoice] = useState<AmountChoice>(START_CHOICE);
+	const givenTier = getGivenTier(picker.items ?? [], choice);
 
 	return (
 		<Section
@@ -64,7 +123,7 @@ const DonationPicker = ({
 			className="donation-picker"
 		>
 			<Container>
-				<Columns className="donation-picker-grid">
+				<Columns>
 					<Column
 						span={{
 							default: 12,
@@ -84,7 +143,6 @@ const DonationPicker = ({
 							<Content
 								value={intro}
 								size="large"
-								className="donation-picker-intro"
 							/>
 						)}
 					</Column>
@@ -92,49 +150,74 @@ const DonationPicker = ({
 					<Column
 						span={{
 							default: 12,
-							tablet: 6,
-							desktop: 3,
+							desktop: 8,
 						}}
-						className="donation-picker-card"
+						className="donation-picker-panel-column"
 					>
-						<div className="donation-picker-card-stage">
-							<MemberCard
-								{...card}
-								tier={tier ?? undefined}
-								size="m"
-								isInteractive
-							/>
+						<div
+							className="donation-picker-panel"
+							data-colorset="white"
+						>
+							<Columns>
+								<Column
+									span={{
+										default: 12,
+										tablet: 6,
+									}}
+								>
+									<div
+										className="donation-picker-card"
+										data-colorset="primary"
+									>
+										<MemberCard
+											rank="member"
+											rankLabel="Lid"
+											name={card.name}
+											handle={card.handle}
+											favoriteAnime={card.favoriteAnime}
+											visits={card.visits}
+											cardToken={EXAMPLE_CARD_TOKEN}
+											tier={givenTier?.tier}
+											tierLabel={givenTier?.name}
+											dragHint={card.dragHint}
+											backHint={card.backHint}
+											size="m"
+											isInteractive
+										/>
+									</div>
+								</Column>
+								<Column
+									span={{
+										default: 12,
+										tablet: 6,
+									}}
+								>
+									<AmountPicker
+										title={picker.title}
+										items={picker.items}
+										ownBenefits={picker.ownBenefits}
+										url={picker.url}
+										note={picker.note}
+										value={choice}
+										onValueChange={setChoice}
+									/>
+								</Column>
+							</Columns>
 						</div>
 					</Column>
 
-					<Column
-						span={{
-							default: 12,
-							tablet: 6,
-							desktop: 5,
-						}}
-						className="donation-picker-picker"
-					>
-						<AmountPicker
-							{...picker}
-							defaultTier={DEFAULT_TIER}
-							onTierChange={setTier}
-						/>
-					</Column>
-
-					{help && (
+					{help?.title && (
 						<Column
 							span={{
 								default: 12,
-								tablet: 6,
 								desktop: 4,
 							}}
 							className="donation-picker-help"
 						>
-							<Note
-								{...help}
-								actionStyle="link"
-								className="donation-picker-help-note"
+							<HelpLine
+								title={help.title}
+								text={help.text}
+								action={help.action}
 							/>
 						</Column>
 					)}

@@ -66,11 +66,10 @@ const PictureSteps = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="picture-steps-head"
 					/>
 				)}
 
-				<Columns className="picture-steps-row">
+				<Columns>
 					{items.map((step, index) => (
 						<Column
 							key={step.title}
@@ -79,7 +78,7 @@ const PictureSteps = ({
 								desktop: 3,
 							}}
 						>
-							<Columns className="picture-steps-step">
+							<Columns>
 								<Column
 									span={{
 										default: 12,
@@ -101,13 +100,11 @@ const PictureSteps = ({
 									<Title
 										value={step.title}
 										size={3}
-										className="picture-steps-title"
 									/>
 									{step.text && (
 										<Content
 											value={step.text}
 											size="standard"
-											className="picture-steps-description"
 										/>
 									)}
 									{step.action && (
@@ -115,7 +112,6 @@ const PictureSteps = ({
 											value={step.action.value}
 											url={step.action.url}
 											icon="arrow-right"
-											className="picture-steps-link"
 										/>
 									)}
 								</Column>

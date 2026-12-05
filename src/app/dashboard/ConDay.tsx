@@ -23,7 +23,6 @@ import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -263,7 +262,6 @@ const ConHero = ({
 							alt=""
 							size={160}
 							ratio="1by1"
-							className="con-day-hero-amelia"
 						/>
 					)}
 				</div>
@@ -388,10 +386,7 @@ const TakeHomeCard = ({ items }: TakeHomeCardProps) => {
 	};
 
 	return (
-		<Card
-			header={<h2 className="title is-h4">Mee naar huis</h2>}
-			className="con-day-home"
-		>
+		<Card title="Mee naar huis">
 			{items.map((item) => (
 				<Checkbox
 					key={item.id}
@@ -418,7 +413,7 @@ const OwnDayCard = ({
 	scans,
 	minutes,
 }: OwnDayCardProps) => (
-	<Card header={<h2 className="title is-h4">Jij vandaag</h2>}>
+	<Card title="Jij vandaag">
 		<dl className="con-day-own">
 			<div>
 				<dt>Kaarten gescand</dt>
@@ -521,16 +516,13 @@ type TasksCardProps = {
 
 // "Te regelen vandaag": each thing to arrange as a row that leads to where it is arranged, with how many it is about.
 const TasksCard = ({ items }: TasksCardProps) => (
-	<Card header={<h2 className="title is-h4">Te regelen vandaag</h2>}>
+	<Card title="Te regelen vandaag">
 		{items.length === 0 && <p className="body is-small">Niets te regelen. Alles staat klaar.</p>}
 		{items.length > 0 && (
 			<ul className="con-day-tasks">
 				{items.map((task) => (
 					<li key={task.key}>
-						<Interactive
-							url={task.url}
-							className="con-day-task"
-						>
+						<Interactive url={task.url}>
 							<span className={`con-day-task-icon is-${task.tone}`}>
 								<Icon name={task.icon} />
 							</span>
@@ -739,18 +731,12 @@ const ConDay = ({
 			{!isDone && rosterBlocks.length > 0 && (
 				<Column span={12}>
 					<Card
-						header={(
-							<div className="con-day-card-head">
-								<h2 className="title is-h4">{rosterTitle}</h2>
-								<Link
-									value="Rooster"
-									url={buildRosterUrl(eventId)}
-									icon="arrow-right"
-								/>
-							</div>
-						)}
+						title={rosterTitle}
+						link={{
+							value: 'Rooster',
+							url: buildRosterUrl(eventId),
+						}}
 					>
-						{/* The page already says which day it is, so the day has no heading of its own. */}
 						<Roster
 							items={todayRoster.map((day) => ({
 								...day,
@@ -768,7 +754,7 @@ const ConDay = ({
 						default: 12,
 						desktop: 7,
 					}}
-					className="con-day-first-on-phone"
+					className="is-first"
 				>
 					<TasksCard items={buildTasks(convention, today, isPhone)} />
 				</Column>
@@ -782,16 +768,11 @@ const ConDay = ({
 					}}
 				>
 					<Card
-						header={(
-							<div className="con-day-card-head">
-								<h2 className="title is-h4">De dag</h2>
-								<Link
-									value="Meenemen"
-									url={buildPackingUrl(eventId)}
-									icon="arrow-right"
-								/>
-							</div>
-						)}
+						title="De dag"
+						link={{
+							value: 'Meenemen',
+							url: buildPackingUrl(eventId),
+						}}
 					>
 						<Timeline items={buildDayPlan(convention, today, now)} />
 					</Card>

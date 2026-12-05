@@ -84,38 +84,37 @@ const DeleteAccount = () => {
 				isConfirmDisabled={typed !== CONFIRM_WORD || isDeleting}
 				onConfirm={handleDelete}
 				onOpenChange={setIsOpen}
-				content={(
-					<div className="delete-account">
-						<p className="delete-account-heading">Dit gaat weg</p>
-						<ul className="delete-account-list">
-							{WHAT_GOES.map((item) => (
-								<li key={item}>
-									<Icon name="check" />
-									{item}
-								</li>
-							))}
-						</ul>
-						<p className="delete-account-heading">Dit blijft staan</p>
-						<ul className="delete-account-list">
-							{WHAT_STAYS.map((item) => (
-								<li key={item}>
-									<Icon name="lock" />
-									{item}
-								</li>
-							))}
-						</ul>
-						<p className="body is-small delete-account-why">Om de server veilig te houden. Het staat dan alleen op je Discord-ID, niet meer op je naam.</p>
-						<Field label={`Typ ${CONFIRM_WORD} om te bevestigen`}>
-							<TextInput
-								size="small"
-								value={typed}
-								autoComplete="off"
-								onChange={handleTypedChange}
-							/>
-						</Field>
-					</div>
-				)}
-			/>
+			>
+				<div className="delete-account">
+					<p className="delete-account-heading">Dit gaat weg</p>
+					<ul className="delete-account-list">
+						{WHAT_GOES.map((item) => (
+							<li key={item}>
+								<Icon name="check" />
+								{item}
+							</li>
+						))}
+					</ul>
+					<p className="delete-account-heading">Dit blijft staan</p>
+					<ul className="delete-account-list">
+						{WHAT_STAYS.map((item) => (
+							<li key={item}>
+								<Icon name="lock" />
+								{item}
+							</li>
+						))}
+					</ul>
+					<p className="body is-small delete-account-why">Om de server veilig te houden. Het staat dan alleen op je Discord-ID, niet meer op je naam.</p>
+					<Field label={`Typ ${CONFIRM_WORD} om te bevestigen`}>
+						<TextInput
+							size="small"
+							value={typed}
+							autoComplete="off"
+							onChange={handleTypedChange}
+						/>
+					</Field>
+				</div>
+			</Modal>
 		</>
 	);
 };

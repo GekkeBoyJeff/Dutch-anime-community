@@ -250,7 +250,6 @@ const ScannerPage = () => {
 				value={`${scannedToday} gescand vandaag`}
 				tone="glass"
 				isPill
-				className="scanner-count"
 			/>
 
 			{(state.status === 'scanning' || state.status === 'result') && (

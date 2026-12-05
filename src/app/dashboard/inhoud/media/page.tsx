@@ -15,12 +15,14 @@ import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import Field from '@/materials/forms/Field/Field';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import Select from '@/materials/forms/Select/Select';
@@ -192,7 +194,10 @@ const MediaPage = () => {
 			)}
 
 			{canEdit && loaded && (
-				<section className="content-card media-upload">
+				<Card
+					variant="outline"
+					className="media-upload"
+				>
 					<Field label="Bij evenement · niet verplicht">
 						<Select
 							size="small"
@@ -210,7 +215,7 @@ const MediaPage = () => {
 						description="JPG, PNG, WebP of SVG, tot 10 MB per foto"
 						onFiles={handleFiles}
 					/>
-				</section>
+				</Card>
 			)}
 
 			{loaded && loaded.media.length === 0 && (
@@ -231,21 +236,17 @@ const MediaPage = () => {
 								desktop: 3,
 							}}
 						>
-							<button
-								type="button"
-								className="media-tile"
-								onClick={() => openMedia(media)}
-							>
+							<Interactive onClick={() => openMedia(media)}>
 								<Media
 									src={getMediaUrl(media.path)}
 									alt={media.alt ?? ''}
 									ratio="4by3"
 								/>
-								<span className="body is-small media-tile-name">{media.file_name}</span>
-								<span className="body is-caption media-tile-sub">
+								<span className="body is-small media-tiles-name">{media.file_name}</span>
+								<span className="body is-caption media-tiles-sub">
 									{[media.event_id === null ? undefined : loaded.events.get(media.event_id), formatEdited(media.created_at)].filter(Boolean).join(' · ')}
 								</span>
-							</button>
+							</Interactive>
 						</Column>
 					))}
 				</Columns>
@@ -262,8 +263,9 @@ const MediaPage = () => {
 				title={opened?.file_name ?? ''}
 				confirmLabel={canEdit ? 'Opslaan' : 'Sluiten'}
 				onConfirm={canEdit ? handleSave : () => setOpened(undefined)}
-				content={opened && (
-					<div className="content-form">
+			>
+				{opened && (
+					<>
 						<Media
 							src={getMediaUrl(opened.path)}
 							alt={opened.alt ?? ''}
@@ -301,9 +303,9 @@ const MediaPage = () => {
 								onClick={handleRemove}
 							/>
 						)}
-					</div>
+					</>
 				)}
-			/>
+			</Modal>
 		</>
 	);
 };

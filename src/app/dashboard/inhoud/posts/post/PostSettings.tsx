@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { getFileName } from '@/lib/getFileName';
 import Button from '@/materials/basics/Button/Button';
 import Pill from '@/materials/basics/Pill/Pill';
+import Card from '@/materials/components/Card/Card';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
@@ -96,7 +97,7 @@ const PostSettings = ({
 	return (
 		<div className="post-settings">
 			{post.kind === 'news' && (
-				<section className="content-card">
+				<Card variant="outline">
 					<p className="body is-small post-settings-label">Van wie</p>
 					<div
 						className="content-pills"
@@ -221,11 +222,11 @@ const PostSettings = ({
 							<p className="body is-small post-settings-hint">Hun kaart met de knop staat naast de tekst, onder “Over de partner”.</p>
 						</>
 					)}
-				</section>
+				</Card>
 			)}
 
 			{post.kind === 'news' && post.is_with_partner && (
-				<section className="content-card">
+				<Card variant="outline">
 					<Switch
 						label="Betaalde samenwerking"
 						description="Ze betalen DAC om dit te plaatsen"
@@ -274,12 +275,12 @@ const PostSettings = ({
 					{!partnership && (
 						<p className="body is-small post-settings-hint">Zet hem aan als ze ervoor betalen. Dan staat er boven de titel “In samenwerking met …”.</p>
 					)}
-				</section>
+				</Card>
 			)}
 
 			{post.kind === 'thank_you' && (
 				<>
-					<section className="content-card">
+					<Card variant="outline">
 						<p className="body is-small post-settings-label">Evenement</p>
 						<Field
 							label="Welk evenement"
@@ -293,8 +294,11 @@ const PostSettings = ({
 								onValueChange={(value) => onChooseEvent(value ? Number(value) : null)}
 							/>
 						</Field>
-					</section>
-					<section className="content-card post-settings-switches">
+					</Card>
+					<Card
+						variant="outline"
+						className="post-settings-switches"
+					>
 						<p className="body is-small post-settings-label">Op de post</p>
 						<Switch
 							label="De cijfers"
@@ -317,13 +321,12 @@ const PostSettings = ({
 							disabled={!canEdit}
 							onCheckedChange={(checked) => onChange({ show_thanks: checked })}
 						/>
-					</section>
+					</Card>
 				</>
 			)}
 
-			<section className="content-card">
+			<Card variant="outline">
 				<p className="body is-small post-settings-label">Waar hij staat</p>
-				{/* The places on the site that show the post; each opens that page in a new tab. */}
 				<div className="content-pills">
 					<Pill
 						value="Nieuws"
@@ -338,7 +341,7 @@ const PostSettings = ({
 						isActive
 					/>
 				</div>
-			</section>
+			</Card>
 		</div>
 	);
 };

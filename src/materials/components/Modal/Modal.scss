@@ -69,12 +69,17 @@
 			@include type(small);
 		}
 
-		.modal-close {
+		.button {
 			flex: none;
 		}
 	}
 
 	.modal-content {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(l);
+		min-block-size: 0;
 		margin-block-start: spacing(l);
 	}
 
@@ -94,7 +99,7 @@
 		@include bp(tablet, true) {
 			max-inline-size: none;
 			max-block-size: 100%;
-			padding: spacing(m) spacing(l) spacing(2xl);
+			padding: spacing(m) spacing(l) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
 			overflow-y: auto;
 			border-end-start-radius: 0;
 			border-end-end-radius: 0;
@@ -112,8 +117,10 @@
 				background-color: $border-strong;
 			}
 
-			.modal-head .modal-close {
-				display: none;
+			.modal-head {
+				.button {
+					display: none;
+				}
 			}
 
 			.modal-actions {
@@ -156,8 +163,6 @@
 		}
 
 		.modal-content {
-			flex: 1;
-			min-block-size: 0;
 			margin-block-start: 0;
 			padding: spacing(l) spacing(xl);
 			overflow-y: auto;

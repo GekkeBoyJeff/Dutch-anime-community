@@ -1,5 +1,5 @@
 .sign-in {
-	.sign-in-row {
+	.columns {
 		align-items: center;
 		row-gap: spacing(3xl);
 
@@ -13,7 +13,7 @@
 				color: $status-error-text;
 			}
 
-			.sign-in-button {
+			> .button {
 				margin-block-start: spacing(l);
 
 				@include bp(tablet, true) {
@@ -39,12 +39,10 @@
 			}
 		}
 
-		.sign-in-card {
-			border-radius: $section-radius;
+		.card-stage {
+			--card-stage-tilt: -4deg;
 
-			.member-card {
-				transform: rotate(-4deg);
-			}
+			border-radius: $section-radius;
 		}
 	}
 }

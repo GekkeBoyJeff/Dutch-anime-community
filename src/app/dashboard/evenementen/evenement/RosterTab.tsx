@@ -15,6 +15,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
@@ -140,7 +141,7 @@ const RequestPanel = ({
 					src={person?.avatarUrl}
 					size={32}
 				/>
-				<span>
+				<span className="con-panel-person-text">
 					<span className="body is-small">{person?.name}</span>
 					<span className="body is-caption">{`Staat ${span.toLowerCase()} in het rooster`}</span>
 				</span>
@@ -466,7 +467,6 @@ const RosterTab = ({
 				<Alert
 					variant="error"
 					value={`${formatWeekday(firstGapDay)} ${formatTimeSpan(firstGap.startsAt, firstGap.endsAt)} heeft ${countShortBy(firstGap, settings) === 1 ? '1 persoon' : `${countShortBy(firstGap, settings)} mensen`} te weinig.`}
-					className="con-roster-gap-alert"
 				/>
 			)}
 
@@ -488,24 +488,26 @@ const RosterTab = ({
 								default: 12,
 								desktop: 4,
 							}}
-							className="event-page-card con-panel"
+							className="con-panel"
 						>
-							{request && (
-								<RequestPanel
-									convention={convention}
-									request={request}
-									onDecide={handleDecide}
-								/>
-							)}
-							{gapBlock && (
-								<GapPanel
-									convention={convention}
-									gapBlock={gapBlock}
-									chosenStaffId={chosenStaff}
-									onChosenStaffChange={setChosenStaff}
-									onAssign={handleAssign}
-								/>
-							)}
+							<Card variant="outline">
+								{request && (
+									<RequestPanel
+										convention={convention}
+										request={request}
+										onDecide={handleDecide}
+									/>
+								)}
+								{gapBlock && (
+									<GapPanel
+										convention={convention}
+										gapBlock={gapBlock}
+										chosenStaffId={chosenStaff}
+										onChosenStaffChange={setChosenStaff}
+										onAssign={handleAssign}
+									/>
+								)}
+							</Card>
 						</Column>
 					)}
 				</Columns>
@@ -516,7 +518,6 @@ const RosterTab = ({
 					value="Inplannen"
 					isWide
 					onClick={() => handleAdd(firstGap)}
-					className="con-roster-phone-action"
 				/>
 			)}
 
@@ -550,17 +551,16 @@ const RosterTab = ({
 				confirmLabel="Openzetten"
 				isConfirmDisabled={!reopenUntil || new Date(reopenUntil) <= new Date()}
 				onConfirm={handleReopen}
-				content={(
-					<Field label="Inschrijven kan tot">
-						<TextInput
-							type="datetime-local"
-							size="small"
-							value={reopenUntil}
-							onChange={(change) => setReopenUntil(change.target.value)}
-						/>
-					</Field>
-				)}
-			/>
+			>
+				<Field label="Inschrijven kan tot">
+					<TextInput
+						type="datetime-local"
+						size="small"
+						value={reopenUntil}
+						onChange={(change) => setReopenUntil(change.target.value)}
+					/>
+				</Field>
+			</Modal>
 		</div>
 	);
 };

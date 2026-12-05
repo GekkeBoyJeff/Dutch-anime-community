@@ -2,7 +2,8 @@
 
 // Menu is the ⋯ menu: a short list of actions on a row or card, such as "Aanpassen", "Dupliceren" and, last and in
 // red, "Verwijderen". With a `value` it is a choice instead, the picked item marked with a tick (the access of a role
-// in "Beheer": "Bewerken", "Lezen" or "Geen toegang").
+// in "Beheer": "Bewerken", "Lezen" or "Geen toegang"). It opens from the round ⋯ button, or from the one element put
+// in it, such as the member's name in the dashboard menu.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -35,8 +36,9 @@ export type MenuProps = {
 	items: MenuItem[];
 	// Makes the menu a choice: the label of the picked item, which gets a tick ("Lezen").
 	value?: string;
-	// The element that opens the menu, such as a cell of a table. Defaults to the round ⋯ button.
-	trigger?: ReactElement;
+	// The one element that opens the menu, such as a cell of a table: Base UI gives it the menu's behaviour. Defaults
+	// to the round ⋯ button.
+	children?: ReactElement;
 	// The screen-reader name of the round ⋯ button. Defaults to 'Meer acties'.
 	triggerLabel?: string;
 	// Whether it is open, when the parent keeps track of that. Leave it out to let the menu track it.
@@ -60,7 +62,7 @@ const SIDE_OFFSET = 8;
 const Menu = ({
 	items,
 	value,
-	trigger,
+	children,
 	triggerLabel = 'Meer acties',
 	open,
 	onValueChange,
@@ -87,7 +89,7 @@ const Menu = ({
 			onOpenChange={(isOpen) => onOpenChange?.(isOpen)}
 		>
 			<BaseMenu.Trigger
-				render={trigger ?? (
+				render={children ?? (
 					<Button
 						variant="secondary"
 						size="small"
@@ -98,8 +100,6 @@ const Menu = ({
 			/>
 
 			<BaseMenu.Portal>
-				{/* At the pointer the trigger has no width, and Base UI would nudge the list sideways to make room for an
-				arrow pointing at it; this list has no arrow, so it needs no room for one. */}
 				<BaseMenu.Positioner
 					className="menu-positioner"
 					align={align}
@@ -123,10 +123,7 @@ const Menu = ({
 										className="menu-item"
 									>
 										{item.icon && (
-											<Icon
-												name={item.icon}
-												className="menu-item-icon"
-											/>
+											<Icon name={item.icon} />
 										)}
 										{item.label}
 										<BaseMenu.RadioItemIndicator className="menu-item-tick">
@@ -145,13 +142,9 @@ const Menu = ({
 									onClick={item.onClick}
 								>
 									{item.icon && (
-										<Icon
-											name={item.icon}
-											className="menu-item-icon"
-										/>
+										<Icon name={item.icon} />
 									)}
 									{item.label}
-									{/* The key is a hint for the eye: the item's name already says what it does. */}
 									{item.shortcut && (
 										<kbd
 											className="menu-item-shortcut"

@@ -10,12 +10,12 @@ import { EUROS, buildClaimSteps, loadMoneyEvents, loadMoneyPeople } from '@/lib/
 import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import '../../../moneyCard.scss';
 import '../declaraties.scss';
 
 // "Jij › Declaraties" › one claim, at /dashboard/jij/declaraties/declaratie/?id=…: what you claimed and where it
@@ -139,15 +139,18 @@ const OwnClaimPage = () => {
 			)}
 
 			{own && (
-				<section className="money-card money-own-status">
-					<h2 className="title is-h4">Status</h2>
+				<Card
+					variant="outline"
+					title="Status"
+					className="money-own-status"
+				>
 					<Timeline
 						items={buildClaimSteps(own.claim, own.people, {
 							kind: 'own',
 							treasurerName: own.treasurerName,
 						})}
 					/>
-				</section>
+				</Card>
 			)}
 
 			{own?.claim.status === 'rejected' && (

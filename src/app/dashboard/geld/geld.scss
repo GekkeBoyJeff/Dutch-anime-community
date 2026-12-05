@@ -4,134 +4,127 @@
 	}
 }
 
-.money-segments {
-	align-self: flex-start;
+.money-total {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: spacing(s) spacing(l);
+
+	.body {
+		color: $color-secondary;
+	}
 }
 
-.money-card {
-	.money-total {
+.money-bars {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	.interactive {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
-		gap: spacing(s) spacing(l);
+		align-items: center;
+		gap: spacing(xs) spacing(l);
+		inline-size: 100%;
+		padding: spacing(xs) 0;
+		color: $color;
+		text-align: start;
 
-		.body {
-			color: $color-secondary;
+		@include bp(tablet) {
+			flex-wrap: nowrap;
 		}
-	}
 
-	.money-bars {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(s);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-
-		.money-bar {
-			@include interactive;
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: spacing(xs) spacing(l);
-			inline-size: 100%;
-			padding: spacing(xs) 0;
-			border: 0;
-			background: none;
-			color: $color;
-			text-align: start;
-			cursor: pointer;
+		.money-bar-label {
+			flex: 1 1 auto;
 
 			@include bp(tablet) {
-				flex-wrap: nowrap;
+				flex: 0 0 30%;
 			}
+		}
 
-			.money-bar-label {
+		.money-bar-amount {
+			font-weight: $weight-medium;
+			text-align: end;
+
+			@include bp(tablet) {
+				flex: 0 0 auto;
+				min-inline-size: spacing(5xl);
+			}
+		}
+
+		> .progress {
+			--progress-color: #{$chart-plum};
+
+			flex: 1 0 100%;
+			order: 3;
+
+			@include bp(tablet) {
 				flex: 1 1 auto;
-
-				@include bp(tablet) {
-					flex: 0 0 30%;
-				}
-			}
-
-			.money-bar-amount {
-				font-weight: $weight-medium;
-				text-align: end;
-
-				@include bp(tablet) {
-					flex: 0 0 auto;
-					min-inline-size: spacing(5xl);
-				}
-			}
-
-			.money-bar-track {
-				flex: 1 0 100%;
-				order: 3;
-
-				@include bp(tablet) {
-					flex: 1 1 auto;
-					order: 0;
-				}
-
-				.progress-bar {
-					background-color: $chart-plum;
-				}
+				order: 0;
 			}
 		}
 	}
+}
 
-	.money-filters {
+.money-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: spacing(l);
+
+	> .text-input {
+		inline-size: 100%;
+
+		@include bp(tablet) {
+			inline-size: auto;
+			min-inline-size: panel-width(menu);
+		}
+	}
+}
+
+.money-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: spacing(m);
+
+	> * {
+		flex: 1 1 0;
+	}
+}
+
+.money-receipt {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: spacing(s);
+	min-block-size: spacing(6xl);
+	padding: spacing(xl);
+	border-radius: $section-radius;
+	background-color: $tag;
+	color: $color-secondary;
+
+	> .media {
+		inline-size: 100%;
+		max-inline-size: spacing(6xl) * 2;
+	}
+
+	.money-receipt-file {
+		display: inline-flex;
+		padding: spacing(xl);
+		border-radius: $rounded-xs;
+		background-color: $card;
+	}
+}
+
+.money-claim-panel {
+	.money-claim-panel-head {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: spacing(l);
-
-		.money-search {
-			inline-size: 100%;
-
-			@include bp(tablet) {
-				inline-size: auto;
-				min-inline-size: panel-width(menu);
-			}
-		}
-	}
-
-	.money-buttons {
-		display: flex;
-		flex-wrap: wrap;
 		gap: spacing(m);
-
-		> * {
-			flex: 1 1 0;
-		}
-	}
-
-	.money-receipt {
-		@include interactive;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: spacing(s);
-		min-block-size: spacing(6xl);
-		padding: spacing(xl);
-		border-radius: $section-radius;
-		background-color: $tag;
-		color: $color-secondary;
-		text-decoration: none;
-
-		.money-receipt-picture {
-			inline-size: 100%;
-			max-inline-size: spacing(6xl) * 2;
-		}
-
-		.money-receipt-file {
-			display: inline-flex;
-			padding: spacing(xl);
-			border-radius: $rounded-xs;
-			background-color: $card;
-		}
 	}
 }
 
@@ -180,16 +173,6 @@
 }
 
 .money-form {
-	.modal-content {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(l);
-	}
-
-	.money-form-amount input {
-		@include type(title-1);
-	}
-
 	.money-form-pills {
 		display: flex;
 		flex-wrap: wrap;
@@ -208,6 +191,8 @@
 }
 
 .money-claims {
+	--money-claims-chevron: 1.5rem;
+
 	display: flex;
 	flex-direction: column;
 	border-radius: $card-radius;
@@ -215,7 +200,8 @@
 	overflow: hidden;
 
 	.money-claims-head,
-	.money-claim {
+	.money-claim,
+	> .interactive {
 		display: flex;
 		align-items: center;
 		gap: spacing(l);
@@ -229,23 +215,30 @@
 		@include bp(tablet) {
 			display: flex;
 		}
+
+		.money-claim-chevron {
+			flex: 0 0 var(--money-claims-chevron);
+		}
 	}
 
-	.money-claim {
+	.money-claim,
+	> .interactive {
 		inline-size: 100%;
-		border: 0;
-		background: none;
 		box-shadow: inset 0 $line 0 $border;
 		color: $color;
 		text-align: start;
+	}
 
-		&:is(button) {
-			@include interactive;
-			cursor: pointer;
-		}
-
-		&.is-selected {
+	> .interactive {
+		&[aria-pressed='true'] {
 			background-color: $hover;
+		}
+	}
+
+	.money-claim {
+		> .interactive {
+			flex: 0 0 var(--money-claims-chevron);
+			color: $color-tertiary;
 		}
 
 		.money-claim-who {
@@ -305,18 +298,6 @@
 		font-weight: $weight-medium;
 		text-align: end;
 	}
-
-	.money-claim-chevron {
-		@include interactive;
-		display: inline-flex;
-		flex: 0 0 spacing(xl);
-		justify-content: center;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: $color-tertiary;
-		cursor: pointer;
-	}
 }
 
 .money-selection {
@@ -357,9 +338,6 @@
 .money-pay-list {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;
@@ -429,7 +407,7 @@
 			}
 		}
 
-		.money-print-receipt {
+		> .media {
 			inline-size: 100%;
 		}
 	}

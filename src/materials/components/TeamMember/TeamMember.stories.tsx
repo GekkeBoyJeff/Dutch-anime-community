@@ -6,10 +6,11 @@ const meta: Meta<typeof TeamMember> = {
 	title: 'Components/TeamMember',
 	component: TeamMember,
 	parameters: {
+		column: 3,
 		docs: {
 			description: {
 				component:
-					'One person of the team: their card on a CardStage in the colour of their rank, and the three things they are responsible for. Large on Het team (the card at L from the desktop up, with the role), small on Over DAC (the card at M, with "Is verantwoordelijk voor").',
+					'One person of the team as a card: a band with the lines of the member card and their role, their face in the ring of their rank, their name with their Discord username and group, what they do, and "Bekijk ledenkaart", which opens their member card large. Someone without a name of their own shows their username once. The colours come from the colorset the card stands on; on Plum the ranks with a dark ring get a light one.',
 			},
 		},
 	},
@@ -24,6 +25,7 @@ const meta: Meta<typeof TeamMember> = {
 			photoUrl: '/media/demo-avatar.jpg',
 		},
 		role: 'Oyabun',
+		groupTitle: 'De leiding',
 		responsibilities: [
 			'De leiding van DAC',
 			'Beslissen over geld, met de penningmeester',
@@ -37,29 +39,3 @@ export default meta;
 type Story = StoryObj<typeof TeamMember>;
 
 export const Default: Story = {};
-
-export const RoleBesideRank: Story = {
-	args: {
-		card: {
-			rank: 'stand-staff',
-			rankLabel: 'Standcrew',
-			name: 'Name Surname',
-			handle: '@name.surname',
-			favoriteAnime: 'Delicious in Dungeon',
-			visits: 18,
-			photoUrl: '/media/demo-avatar.jpg',
-		},
-		role: 'Redacteur',
-		responsibilities: [
-			'Het nieuws en de bedankposts',
-			'De pagina’s van de site aanpassen',
-			'Samen met de web-developer, die het goedkeurt',
-		],
-	},
-};
-
-export const Small: Story = {
-	args: {
-		size: 'small',
-	},
-};

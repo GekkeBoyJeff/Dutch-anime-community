@@ -101,9 +101,7 @@ const Hero = ({
 					isEager
 					size={IMAGE_SIZE}
 					ratio={IMAGE_RATIO}
-					// A point an editor chose in the page editor goes before the hero's own.
 					crop={media.crop ?? IMAGE_CROP}
-					className="hero-photo"
 				/>
 			)}
 			<span
@@ -111,8 +109,6 @@ const Hero = ({
 				aria-hidden="true"
 			/>
 
-			{/* The words stand on the darkened photo, so they keep the light words of Plum whatever the colour of the
-				section; without a photo they take the colour of the section. */}
 			<div
 				className="hero-words"
 				data-colorset={media?.src ? 'dark' : undefined}
@@ -133,7 +129,6 @@ const Hero = ({
 										alt=""
 										size={24}
 										ratio="1by1"
-										className="hero-logo"
 									/>
 								)}
 								<span>
@@ -147,7 +142,6 @@ const Hero = ({
 								value={title}
 								size={1}
 								element={`h${level}`}
-								className="hero-title"
 							/>
 							{intro && (
 								<p className="body hero-intro">{intro}</p>
@@ -155,12 +149,12 @@ const Hero = ({
 							<Actions
 								actions={actions}
 								defaultVariant="secondary"
-								className="hero-actions is-wide"
+								className="hero-actions is-hidden"
 							/>
 							<Actions
 								actions={phoneActions}
 								defaultVariant="secondary"
-								className="hero-actions is-phone"
+								className="hero-actions is-stretched"
 							/>
 							{items.length > 0 && (
 								<dl className="hero-figures">

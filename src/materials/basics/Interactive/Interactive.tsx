@@ -1,7 +1,8 @@
 'use client';
 
 // Interactive is the one definition of "something you can click": it picks the right element (<button>, <Link> or <a>)
-// from the url, refuses unsafe links and gives a small vibration on phones that support it.
+// from the url, refuses unsafe links and gives a small vibration on phones that support it. It has no layout of its own:
+// Button, Link, Pill and the rows, tiles and chips built on it give it theirs; only an icon on its own is centred.
 
 // 'use client' makes this component also run in the browser: it handles clicks and vibrates the phone (useHaptics).
 
@@ -23,6 +24,8 @@ export type InteractiveProps = {
 	target?: string;
 	// Asks the browser to download the file instead of opening it (links only). Defaults to false.
 	download?: boolean;
+	// Keeps the scroll position when a link opens a page on this site, instead of jumping to the top. Defaults to false.
+	isScrollKept?: boolean;
 	// The <button> type when there is no url. Defaults to 'button', so it never submits a form by accident.
 	type?: 'button' | 'submit' | 'reset';
 	// Blocks the click and the navigation. Defaults to false.
@@ -35,8 +38,8 @@ export type InteractiveProps = {
 	ariaLabel?: string;
 	// For a trigger that opens a menu or panel: whether it is open now.
 	ariaExpanded?: boolean;
-	// Marks the link to the page you are on (usually 'page').
-	ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time';
+	// Marks the current one: the link to the page you are on ('page'), or the open item of a list ('true').
+	ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | 'true';
 	// For a toggle button: whether it is switched on. Not allowed on a link.
 	ariaPressed?: boolean;
 	// What happens on a click. It is not called while `disabled` is on.
@@ -64,6 +67,7 @@ const Interactive = ({
 	url,
 	target,
 	download,
+	isScrollKept = false,
 	type = 'button',
 	disabled = false,
 	icon,
@@ -93,6 +97,7 @@ const Interactive = ({
 	// An unsafe link renders as a plain button instead, so it can never be followed.
 	const href = url && isSafeHref(url) ? url : undefined;
 	const isExternal = Boolean(href) && (target === '_blank' || /^https?:\/\//.test(href ?? ''));
+	const rootClassName = classNames('interactive', icon && 'is-icon', className);
 
 	const content = icon ? (
 		<>
@@ -108,7 +113,7 @@ const Interactive = ({
 			<button
 				ref={ref as Ref<HTMLButtonElement>}
 				type={type}
-				className={classNames('interactive', className)}
+				className={rootClassName}
 				disabled={disabled}
 				aria-label={ariaLabel}
 				aria-expanded={ariaExpanded}
@@ -133,7 +138,7 @@ const Interactive = ({
 				// (noreferrer).
 				rel="noopener noreferrer"
 				download={download}
-				className={classNames('interactive', className)}
+				className={rootClassName}
 				aria-disabled={disabled || undefined}
 				aria-label={ariaLabel}
 				aria-expanded={ariaExpanded}
@@ -154,7 +159,8 @@ const Interactive = ({
 			href={href}
 			target={target}
 			download={download}
-			className={classNames('interactive', className)}
+			scroll={!isScrollKept}
+			className={rootClassName}
 			aria-disabled={disabled || undefined}
 			aria-label={ariaLabel}
 			aria-expanded={ariaExpanded}

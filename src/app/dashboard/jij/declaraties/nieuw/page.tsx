@@ -13,6 +13,7 @@ import { resizeImage } from '@/lib/resizeImage';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import Card from '@/materials/components/Card/Card';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Hint from '@/materials/dashboard/Hint/Hint';
@@ -24,7 +25,6 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import ReceiptCamera from './ReceiptCamera';
 
-import '../../../moneyCard.scss';
 import '../declaraties.scss';
 
 // "Jij › Declaraties › Nieuw", at /dashboard/jij/declaraties/nieuw/: claiming back money you paid for DAC. First the
@@ -277,7 +277,10 @@ const NewClaimPage = () => {
 			)}
 
 			{context && !file && (
-				<section className="money-card money-claim-form">
+				<Card
+					variant="outline"
+					className="money-claim-form"
+				>
 					{camera === 'closed' && (
 						<Button
 							value="Foto maken"
@@ -297,18 +300,21 @@ const NewClaimPage = () => {
 						buttonLabel="Kies een bestand"
 						onFiles={(files) => setFile(files[0])}
 					/>
-				</section>
+				</Card>
 			)}
 
 			{context && file && (
-				<section className="money-card money-claim-form">
+				<Card
+					variant="outline"
+					className="money-claim-form"
+				>
 					<Field label="Bedrag">
 						<NumberField
 							isMoney
 							min={0}
 							value={draft.euros}
 							onValueChange={(euros) => updateDraft({ euros })}
-							className="money-form-amount"
+							size="large"
 						/>
 					</Field>
 					<div className="money-claim-file">
@@ -393,7 +399,7 @@ const NewClaimPage = () => {
 						disabled={isSending}
 						onClick={handleSubmit}
 					/>
-				</section>
+				</Card>
 			)}
 		</>
 	);

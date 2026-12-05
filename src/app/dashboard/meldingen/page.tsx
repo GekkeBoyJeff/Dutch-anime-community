@@ -7,9 +7,9 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSupabase } from '@/lib/supabase';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
 

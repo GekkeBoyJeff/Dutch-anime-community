@@ -36,7 +36,7 @@ npm run storybook            # http://localhost:6006, every component on its own
 - `true`: the **test project**, with test data;
 - `false`: the **live project**, the real data.
 
-Never add a `.env.development.local`: Next.js reads it after `.env.local`, so it would overrule that switch.
+Never add a `.env.development.local`: Next.js reads it before `.env.local`, so it would overrule that switch.
 
 ## Where things are
 
@@ -58,7 +58,7 @@ Never add a `.env.development.local`: Next.js reads it after `.env.local`, so it
 | `supabase/migrations/` | the database, one change per file, in date order |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
 | `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push) |
-| `.claude/skills/` | the working rules for Claude Code, with the why and examples (see "Rules" below) |
+| `.claude/` | the working rules: rules, skills, the reviewer agent and the commit hook (see "Rules" below) |
 
 Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A content
 block also has `<Name>.editor.ts`: the fields the page editor shows for it.
@@ -79,14 +79,8 @@ block also has `<Name>.editor.ts`: the fields the page editor shows for it.
 
 ### …add a content block?
 
-One folder and one line, explained step by step in `.claude/skills/building-content-blocks/SKILL.md`:
-1. `src/materials/contentBlocks/<Name>/` with `<Name>.tsx`, `<Name>.scss`, `<Name>.stories.tsx` and `<Name>.editor.ts`. The
-   editor file says which fields the editor shows and what a new block starts with. Name the block after its form, what
-   you see, not after the one page it is for: `MediaText`, not `WhoAmeliaIs`. If a block of that form exists, use it.
-2. One line in `src/materials/contentBlocks/contentBlocks.ts`.
-3. If the block shows data from the database (events, posts …): a loader in the same folder (`load<What>.ts`, such as
-   `TeamGrid/loadTeam.ts`), named as `load` on the block's line in `contentBlocks.ts`. It fills that data in when the page is
-   built.
+One folder in `src/materials/contentBlocks/` and one line in `contentBlocks.ts`, named after its form (`MediaText`, not
+`WhoAmeliaIs`). The steps: `.claude/rules/content-blocks.md` ("Adding a block").
 
 ### …add a page to the dashboard?
 
@@ -97,25 +91,16 @@ One folder and one line, explained step by step in `.claude/skills/building-cont
 
 ### …add a table?
 
-1. A migration in `supabase/migrations/`, named after what it does (`20261201000000_create_events.sql`), with the table
-   **and its RLS policies**. RLS (row level security) is the only real protection: the browser talks to the database
-   directly, so a hidden button stops nobody.
-2. A pgTAP test in `supabase/tests/` for every policy and SQL function: who may read, who may change, who may not.
-   Run it with `colima start`, `supabase db start`, then `supabase test db`. Every test makes its own rows.
-3. `npm run db:types` writes the TypeScript types from the database into `src/types/database.types.ts`.
-4. Push the migration to the test project first. The live project only with the owner's go-ahead.
+A migration with the table **and its RLS policies** (row level security: the browser talks to the database directly, so
+a hidden button stops nobody), a pgTAP test for every policy, and the regenerated types. The steps:
+`.claude/skills/write-migration/SKILL.md`; the rules: `.claude/rules/database.md`. A migration is never pushed by
+hand: the merge does it (see "Checks and deploy").
 
 ### …add a component?
 
 First answer: **what is its meaning, in one sentence?** A Button is a button; a Media shows an image or a video. Whatever
-does not fit that sentence does not go into the component: the page that wants it solves it there. The rules, and how to
-tell, are in `.claude/skills/designing-components/SKILL.md`.
-
-Then: a folder in the right tier of `src/materials/`, with `<Name>.tsx`, `<Name>.scss` and `<Name>.stories.tsx`, and one
-line for the stylesheet in `src/design-system/globalStyles.ts` (a dashboard component: `src/materials/dashboard/dashboardStyles.ts`), in
-its tier, after the components it uses. The component itself does not import its stylesheet: one list keeps the order
-of all styles the same on every page. The story shows what the component is, with plain data. A colour theme is the
-Storybook colorset switch, not a story.
+does not fit that sentence does not go into the component: the page that wants it solves it there. Its folder, files,
+props, story and how to tell what belongs: `.claude/rules/components.md`.
 
 ### …show a picture?
 
@@ -151,42 +136,9 @@ Where the widths come from:
 
 ## Styling
 
-Stylesheets have no comments, so the tools they use are explained here. Every `.scss` file gets
-`src/design-system/_tokens.scss` and `_interactions.scss` put in front of it by the build (`styles.config.mjs`), so no
-file writes `@use`. Use only these tokens: no raw px or rem sizes, no fixed heights.
-
-| Tool | What it does | Example |
-| --- | --- | --- |
-| `spacing(step)` | one step of the spacing scale: `xs` 4, `s` 8, `m` 12, `l` 16, `xl` 24, `2xl` 32, `3xl` 48, `4xl` 64, `5xl` 96, `6xl` 128 px. Every margin, padding and gap is one of these | `gap: spacing(m);` |
-| `@include type(step)` | a whole type step (size, line height, weight, tracking): `jumbo`, `display`, `title-1` … `title-4`, `body-large`, `body`, `small`, `caption`. The phone size below the tablet width, the desktop size from there (the four largest steps have their own tablet size) | `@include type(title-3);` |
-| `@include type-size(step)` | only the font size of a step, for text that keeps its own line height and weight | |
-| `@include bp(name)` | a media query, mobile first: the rule applies from that width up (`tablet`, `desktop`). `bp(tablet, true)` is only on a phone; `bp(desktop, $max: true)` is phone and tablet | `@include bp(tablet) { … }` |
-| `@include media-ratios` | the classes of a picture's frame shape (`is-16by10`, `is-1by1-tablet` …), one per ratio in `$media-ratios` and per screen width; Media and PhotoPlaceholder put them on their frame | |
-| `@include on-colorset(name)` | a rule that only applies inside one colorset, whether the colorset sits on the component's own root or on a section around it | `@include on-colorset(dark) { … }` |
-| `$rounded-xs` … `$rounded-full` | the corners: `xs` tags, `s` small images and list items, `m` the member card, `l` the page panel, `full` buttons, filters and avatars. Cards and sections use `$card-radius` and `$section-radius` | |
-| `$line`, `$line-strong` | the width of a hairline and of a firmer line | |
-| `$speed`, `$speed-fast`, `$ease` | motion: lifting and tilting take `$speed`, a colour change `$speed-fast`. All motion stops under "reduce motion" | |
-
-**Colours come from the colorset**, never as a fixed value. A colorset is a set of colour roles for one kind of surface.
-There are five: `white`, `light`, `secondary`, `primary` and `dark`. Each one is a `[data-colorset='…']` block in
-`src/design-system/theme.scss`, and its name is also in `COLORSETS` in `src/materials/basics/Section/Section.tsx`. A
-Section puts the attribute on its element, and everything inside reads the roles:
-- `$background`, `$color`, `$color-secondary`, `$color-tertiary`: the surface and its text;
-- `$border`, `$border-strong`, `$card`, `$control`, `$hover`, `$tag`, `$selected`, `$focus`: what sits on it;
-- `$action`, `$action-hover`, `$on-action`: the main button. It is yellow, except on `primary`, where it turns ink.
-
-A few colours are the same on every surface: Discord, the glass and photo fills (they sit on a photo, not on the
-colorset), the rank metals of the member card, the status colours and the chart colours.
-
-Mixins for interaction (`_interactions.scss`):
-- `interactive`: the hover and focus of anything you can press;
-- `link-underline`: the underline of a text link;
-- `overlay-backdrop` and `popup-enter-exit`: the dim layer behind a dialog, and how a popup comes and goes;
-- `field-control`: the look every text field shares (input, text area, select, number field);
-- `soft-lines`: the gold lines behind a member card.
-
-Type in markup is class-based: `<p className="title is-h3">`, `<p className="body is-small">`. What text looks like
-comes from the class, not from the element.
+Stylesheets have no comments. Every `.scss` file gets `src/design-system/_tokens.scss` and `_interactions.scss` put in
+front of it by the build (`styles.config.mjs`), so no file writes `@use`. The tokens, the colorsets, the mixins and how
+a stylesheet is nested and loaded are all in one place: `.claude/rules/scss.md`.
 
 ## `npm run check`, and what to do when it fails
 
@@ -209,36 +161,54 @@ The rules that ESLint guards here:
 
 ## Rules
 
-`CLAUDE.md` holds the rules for writing code here: where a file goes, how things are named, how to comment, what a
-component may do. The skills in `.claude/skills/` explain each rule with examples. Claude Code loads them by itself when
-you work in the matching folders; a person can read them as a handbook.
+The working rules live in `.claude/`, split the way Claude Code is built to use them; a person can read them as a
+handbook.
 
-| Skill | Covers |
-| --- | --- |
-| `designing-components` | what belongs in a component, its props, its story |
-| `placing-code` | where a file goes and how it is imported |
-| `building-content-blocks` | blocks, their editor fields and loaders |
-| `testing-with-data` | `LOCAL_DEV`, the test accounts, Storybook, pgTAP, the Supabase traps |
-| `writing-readable-code` | names, comments, the shape of code |
-| `writing-scss` | SCSS nested as deep as the markup, and the traps of doing so |
-| `executing-the-readability-plan` | the clean-up of November 2026, phase by phase |
+**`CLAUDE.md`** (at the root): what is true everywhere. Its part "The rules in short" lists every rule in one line,
+with the file that works it out.
+
+**Rules** (`.claude/rules/`): how code is written here, one file per topic. The `paths:` at the top of a rule say which
+files it is about; Claude Code loads it as soon as it reads or edits one of them.
+
+**Skills** (`.claude/skills/`): procedures, step by step, with their examples (`reference/`) and scripts (`scripts/`).
+Claude Code uses one by itself when a request fits its description; type `/` to see them and start one yourself.
+
+**Agent** (`.claude/agents/architecture-reviewer.md`): reviews a plan or a change as the project's architect and lead
+developer: is this the cleanest way to build it in this framework, with one place and one source for everything, and
+does it follow the rules. It only reads, and gives each finding with the simpler alternative.
+
+**Hook** (`.claude/settings.json`): before every `git commit` Claude makes, `.claude/hooks/check-commit-message.sh`
+checks that the message comes from a file and has a title, then "What:", "How:" and "Why:", and that no assistant or
+co-author is named. Commits you make yourself in a terminal are not checked.
 
 ## Checks and deploy
 
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, a build against the test project, and the
   pgTAP tests in a fresh local database.
 - **Deploy** (`.github/workflows/deploy-directadmin.yml`): builds one of the two sites and copies `out/` to the web host
-  with rsync. Start it by hand in GitHub Actions and pick the site; the Edge Function `trigger-deploy` starts it too,
-  after something is published, for the site of its own project (its secret `DEPLOY_SITE`):
-  - `test`: https://test.dutchanimecommunity.nl, built from the test project. It gets a `robots.txt` and an
-    `X-Robots-Tag` header, so search engines and AI crawlers stay away from the test data;
-  - `live`: https://dutchanimecommunity.nl, built from the live project.
-- **Storybook** (`.github/workflows/deploy-storybook.yml`, on every push to `main`): builds Storybook and copies it with
-  rsync to its own subdomain on the web host, https://storybook.dutchanimecommunity.nl, with the same SSH secrets as
-  the deploy. Storybook has no Supabase, so nothing from the database is published.
+  with rsync. Every push to `develop` (a merged pull request) builds the test site, and every build of the test site
+  first pushes the new migrations to the test database. The Edge Function `trigger-deploy` starts it too, after
+  something is published, for the site of its own project (its secret `DEPLOY_SITE`). By hand in GitHub Actions, pick
+  the branch and the site that belong together:
+  - `test`: https://test.dutchanimecommunity.nl, built from `develop` and the test project. It gets a `robots.txt` and
+    an `X-Robots-Tag` header, so search engines and AI crawlers stay away from the test data;
+  - `live`: https://dutchanimecommunity.nl, built from `main` and the live project.
+- **Live database** (`.github/workflows/migrate-live.yml`, on a push to `main` that brings new migrations): lists the
+  migrations the push adds, waits until the owner approves the run in GitHub (it asks for a review, because it runs in
+  the environment "live"), then pushes every migration the live database lacks. It does not build the live site: that
+  is the deploy by hand.
+  Approve the run before anything is published on live, or the live site is built against a database that lacks the
+  new migrations. A migration never copies pages from test to live; it only changes what is already in the database it
+  runs on.
+- **Storybook** (`.github/workflows/deploy-storybook.yml`, on every push to `develop`): builds Storybook and copies it
+  with rsync to its own subdomain on the web host, https://storybook.dutchanimecommunity.nl, with the same SSH secrets
+  as the deploy. Storybook has no Supabase, so nothing from the database is published.
+- **Rules for `develop` and `main`** (GitHub › Settings › Rules): they cannot be deleted or force-pushed, and a pull
+  request into them merges only when "checks" and "database" are green. After a merge GitHub deletes the feature branch
+  by itself; `develop` and `main` stay.
 
 The workflows read these repository secrets (Settings › Secrets and variables › Actions). The values are in your
-`.env.local`; the database addresses, the secret key and the test accounts' password are never needed in GitHub:
+`.env.local`; the secret key and the test accounts' password are never needed in GitHub:
 
 | Secret | Value | Used by |
 | --- | --- | --- |
@@ -246,3 +216,16 @@ The workflows read these repository secrets (Settings › Secrets and variables 
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | the live project's address and publishable key | deploy of `live` |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | the public half of the push key pair | deploy |
 | `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY` | the web host | deploy, Storybook |
+
+The database addresses are not repository secrets but environment secrets (Settings › Environments), so only the job
+that migrates can read them, and only from its own branch:
+
+| Environment | Secret `DATABASE_URL` | Branch | Approval |
+| --- | --- | --- | --- |
+| `test` | `TEST_DATABASE_URL` from `.env.local` | `develop` | none: the merge is the approval |
+| `live` | `LIVE_DATABASE_URL` from `.env.local` | `main` | the owner, per run |
+
+## License
+
+All rights reserved. The repository is public to be read, not to be reused: nobody may use, copy or distribute any
+part of it without the owner's written permission. See [`LICENSE`](LICENSE).

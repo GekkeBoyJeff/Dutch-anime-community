@@ -99,7 +99,6 @@ const GroupedCards = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="grouped-cards-head"
 					/>
 				)}
 
@@ -107,10 +106,7 @@ const GroupedCards = ({
 					const cons = group.cons ?? [];
 
 					return (
-						<Columns
-							key={group.title}
-							className="grouped-cards-group"
-						>
+						<Columns key={group.title}>
 							<Column
 								span={{
 									default: 12,
@@ -159,10 +155,7 @@ const GroupedCards = ({
 													data-colorset={con.poster.tint === 'dark' || con.poster.tint === 'primary' ? con.poster.tint : undefined}
 												>
 													{con.poster.tag && (
-														<Tag
-															value={con.poster.tag}
-															className="grouped-cards-poster-tag"
-														/>
+														<Tag value={con.poster.tag} />
 													)}
 													<Media
 														variant="plain"
@@ -170,7 +163,6 @@ const GroupedCards = ({
 														alt=""
 														size={POSTER_SIZE}
 														ratio="1by1"
-														className="grouped-cards-poster-picture"
 													/>
 												</div>
 											)}

@@ -81,29 +81,26 @@ const RejectDialog = ({
 			confirmLabel="Afkeuren"
 			onConfirm={handleReject}
 			className="money-form"
-			content={(
-				<>
-					<Field label="Waarom">
-						<Select
-							size="small"
-							options={REASONS.map((option) => ({ value: option }))}
-							value={reason}
-							onValueChange={(value) => setReason(value ?? 'Anders')}
-						/>
-					</Field>
-					<Field label={`Bericht aan ${firstName}`}>
-						<TextArea
-							size="small"
-							rows={3}
-							maxLength={1000}
-							placeholder="Kun je een scherpere foto sturen? Dan keur ik hem meteen goed."
-							value={message}
-							onChange={(change) => setMessage(change.target.value)}
-						/>
-					</Field>
-				</>
-			)}
-		/>
+		>
+			<Field label="Waarom">
+				<Select
+					size="small"
+					options={REASONS.map((option) => ({ value: option }))}
+					value={reason}
+					onValueChange={(value) => setReason(value ?? 'Anders')}
+				/>
+			</Field>
+			<Field label={`Bericht aan ${firstName}`}>
+				<TextArea
+					size="small"
+					rows={3}
+					maxLength={1000}
+					placeholder="Kun je een scherpere foto sturen? Dan keur ik hem meteen goed."
+					value={message}
+					onChange={(change) => setMessage(change.target.value)}
+				/>
+			</Field>
+		</Modal>
 	);
 };
 

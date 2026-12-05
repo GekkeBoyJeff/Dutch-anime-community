@@ -1,5 +1,5 @@
 .post-grid {
-	.post-grid-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
@@ -8,8 +8,8 @@
 		color: $color-secondary;
 	}
 
-	.post-grid-posts {
-		.post-grid-post {
+	.columns {
+		.column {
 			&:nth-child(3) {
 				display: none;
 

@@ -1,0 +1,37 @@
+.chat-message {
+	display: flex;
+	align-items: flex-start;
+	gap: spacing(m);
+	max-inline-size: 37.5rem;
+	padding-block: spacing(m);
+	padding-inline: spacing(m) spacing(l);
+	border-radius: $rounded-s;
+	background-color: $background;
+	box-shadow: $shadow-large;
+	color: $color;
+
+	.chat-message-body {
+		min-inline-size: 0;
+
+		.chat-message-head {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: spacing(s);
+
+			.chat-message-name {
+				@include type(caption);
+			}
+
+			.chat-message-time {
+				@include type(caption);
+				font-weight: $weight-regular;
+				color: $color-tertiary;
+			}
+		}
+
+		.content {
+			margin-block-start: spacing(xs);
+		}
+	}
+}

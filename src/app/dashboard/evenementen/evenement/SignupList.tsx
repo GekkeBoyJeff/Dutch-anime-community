@@ -6,10 +6,10 @@ import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
 import { formatCsvCell } from '@/lib/formatCsvCell';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
 import type { Database } from '@/types/database.types';
 
 // The "Aanmeldingen" tab of an event, for the event team: who comes (name, rank, since when), the waiting list in
@@ -90,50 +90,48 @@ const SignupList = ({
 					default: 12,
 					desktop: 8,
 				}}
-				className="event-page-card"
 			>
-				<div className="event-page-card-head">
-					<h2 className="title is-h4">{`Aangemeld · ${countLabel}`}</h2>
-					<Button
-						variant="outline"
-						size="small"
-						value="Exporteren"
-						icon="download"
-						disabled={items.length === 0}
-						onClick={() => downloadCsv(eventName, items)}
-					/>
-				</div>
+				<Card
+					variant="outline"
+					title={`Aangemeld · ${countLabel}`}
+					action={{
+						value: 'Exporteren',
+						icon: 'download',
+						disabled: items.length === 0,
+						onClick: () => downloadCsv(eventName, items),
+					}}
+				>
+					{signedUp.length === 0 && <p className="body is-small">Nog niemand aangemeld.</p>}
 
-				{signedUp.length === 0 && <p className="body is-small">Nog niemand aangemeld.</p>}
-
-				{signedUp.length > 0 && (
-					<table className="event-signups">
-						<thead>
-							<tr>
-								<th scope="col">Wie</th>
-								<th scope="col">Rang</th>
-								<th scope="col">Sinds</th>
-							</tr>
-						</thead>
-						<tbody>
-							{signedUp.map((person) => (
-								<tr key={person.memberId}>
-									<td>
-										<span className="event-signups-person">
-											<Avatar
-												src={person.avatarUrl}
-												size={32}
-											/>
-											{person.name}
-										</span>
-									</td>
-									<td>{person.rank ? RANK_LABELS[person.rank] : ''}</td>
-									<td>{DAY_FORMAT.format(new Date(person.since)).replace('.', '')}</td>
+					{signedUp.length > 0 && (
+						<table className="event-signups">
+							<thead>
+								<tr>
+									<th scope="col">Wie</th>
+									<th scope="col">Rang</th>
+									<th scope="col">Sinds</th>
 								</tr>
-							))}
-						</tbody>
-					</table>
-				)}
+							</thead>
+							<tbody>
+								{signedUp.map((person) => (
+									<tr key={person.memberId}>
+										<td>
+											<span className="event-signups-person">
+												<Avatar
+													src={person.avatarUrl}
+													size={32}
+												/>
+												{person.name}
+											</span>
+										</td>
+										<td>{person.rank ? RANK_LABELS[person.rank] : ''}</td>
+										<td>{DAY_FORMAT.format(new Date(person.since)).replace('.', '')}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					)}
+				</Card>
 			</Column>
 
 			<Column
@@ -141,49 +139,51 @@ const SignupList = ({
 					default: 12,
 					desktop: 4,
 				}}
-				className="event-page-card"
 			>
-				<h2 className="title is-h4">Wachtlijst</h2>
+				<Card
+					variant="outline"
+					title="Wachtlijst"
+				>
+					{waiting.length === 0 && offered.length === 0 && <p className="body is-small">Niemand wacht.</p>}
 
-				{waiting.length === 0 && offered.length === 0 && <p className="body is-small">Niemand wacht.</p>}
-
-				{(waiting.length > 0 || offered.length > 0) && (
-					<>
-						<ul className="event-waitlist">
-							{offered.map((person) => (
-								<li key={person.memberId}>
-									<Avatar
-										src={person.avatarUrl}
-										size={32}
-									/>
-									<span className="event-waitlist-name">{person.name}</span>
-									<Tag
-										value="Plek aangeboden"
-										tone="good"
-										isPill
-									/>
-								</li>
-							))}
-							{waiting.map((person, index) => (
-								<li key={person.memberId}>
-									<Avatar
-										src={person.avatarUrl}
-										size={32}
-									/>
-									<span className="event-waitlist-name">{person.name}</span>
-									<Tag
-										value={`Plek ${index + 1}`}
-										tone="yellow"
-										isPill
-									/>
-								</li>
-							))}
-						</ul>
-						{waiting[0] && (
-							<p className="body is-small">{`Komt er een plek vrij, dan krijgt ${waiting[0].name} 24 uur om hem te nemen.`}</p>
-						)}
-					</>
-				)}
+					{(waiting.length > 0 || offered.length > 0) && (
+						<>
+							<ul className="event-waitlist">
+								{offered.map((person) => (
+									<li key={person.memberId}>
+										<Avatar
+											src={person.avatarUrl}
+											size={32}
+										/>
+										<span className="event-waitlist-name">{person.name}</span>
+										<Tag
+											value="Plek aangeboden"
+											tone="good"
+											isPill
+										/>
+									</li>
+								))}
+								{waiting.map((person, index) => (
+									<li key={person.memberId}>
+										<Avatar
+											src={person.avatarUrl}
+											size={32}
+										/>
+										<span className="event-waitlist-name">{person.name}</span>
+										<Tag
+											value={`Plek ${index + 1}`}
+											tone="yellow"
+											isPill
+										/>
+									</li>
+								))}
+							</ul>
+							{waiting[0] && (
+								<p className="body is-small">{`Komt er een plek vrij, dan krijgt ${waiting[0].name} 24 uur om hem te nemen.`}</p>
+							)}
+						</>
+					)}
+				</Card>
 			</Column>
 		</Columns>
 	);

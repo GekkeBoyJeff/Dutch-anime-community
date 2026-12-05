@@ -52,6 +52,8 @@ export type PhotoCardGridProps = {
 	// The buttons beside the facts, the main one first ('Ik ga ook'). Buttons without a variant are 'primary'. Defaults
 	// to none.
 	actions?: Action[];
+	// An id, so a link can jump to the block: 'geweest' for the past meetups on the agenda page. Defaults to none.
+	id?: string;
 };
 
 const PhotoCardGrid = ({
@@ -62,10 +64,12 @@ const PhotoCardGrid = ({
 	items = [],
 	facts = [],
 	actions = [],
+	id,
 }: PhotoCardGridProps) => {
 	return (
 		<Section
 			colorset={colorset}
+			id={id}
 			className="photo-card-grid"
 		>
 			<Container>
@@ -73,7 +77,6 @@ const PhotoCardGrid = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="photo-card-grid-head"
 					/>
 				)}
 
@@ -115,10 +118,7 @@ const PhotoCardGrid = ({
 								))}
 							</div>
 						)}
-						<Actions
-							actions={actions}
-							className="photo-card-grid-actions"
-						/>
+						<Actions actions={actions} />
 					</div>
 				)}
 			</Container>

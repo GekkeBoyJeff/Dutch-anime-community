@@ -21,7 +21,7 @@ import Pill from '@/materials/basics/Pill/Pill';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
 import { useHotkey } from './useHotkey';
 
@@ -192,7 +192,6 @@ const DashboardSearch = ({
 					/>
 					<Interactive
 						ariaLabel="Sluiten"
-						className="dashboard-search-close"
 						onClick={handleClose}
 					>
 						<Shortcut value="esc" />
@@ -236,7 +235,6 @@ const DashboardSearch = ({
 											<Avatar
 												src={result.avatarUrl}
 												size={32}
-												className="dashboard-search-avatar"
 											/>
 										)}
 										{result.kind !== 'member' && (
@@ -272,7 +270,6 @@ const DashboardSearch = ({
 									<Avatar
 										src={chosen.avatarUrl}
 										size={48}
-										className="dashboard-search-avatar"
 									/>
 								)}
 								{chosen.kind !== 'member' && (

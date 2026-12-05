@@ -95,8 +95,6 @@ const Moment = ({
 			aria-current={isNow ? 'date' : undefined}
 			aria-hidden={isLoading || undefined}
 		>
-			{/* The rail is decoration. Its dot has its own shape per state, so past, now and upcoming read apart without
-			their colour. */}
 			<span className="moment-rail" aria-hidden="true">
 				<span className="moment-dot" />
 			</span>
@@ -113,7 +111,7 @@ const Moment = ({
 			)}
 
 			{isLinked ? (
-				<Interactive url={url} className="moment-link">
+				<Interactive url={url}>
 					<MomentBody
 						title={title}
 						meta={meta}

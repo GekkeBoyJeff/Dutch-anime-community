@@ -122,27 +122,18 @@ const FileUpload = ({
 				onDragOver={handleDragOver}
 			>
 				{isBusy && (
-					<Spinner
-						ariaLabel="Bezig"
-						className="file-upload-glyph-spinner"
-					/>
+					<Spinner ariaLabel="Bezig" />
 				)}
 				{!isBusy && (
-					<Icon
-						name="upload"
-						className="file-upload-glyph"
-					/>
+					<Icon name="upload" />
 				)}
-				<span className="content file-upload-prompt">{label}</span>
+				<span className="file-upload-prompt">{label}</span>
 				{description && (
-					<span className="content file-upload-hint">{description}</span>
+					<span className="file-upload-hint">{description}</span>
 				)}
 				{buttonLabel && (
 					<span className="file-upload-button">{buttonLabel}</span>
 				)}
-				{/* Base UI's Input ties the input to a Field around it, so the Field's label points at it too. Base UI
-				    would then name the input by that label alone; without aria-labelledby the browser joins both
-				    labels, the Field's ("Factuur of bon") and this drop area's own text. */}
 				<Input
 					id={inputId}
 					className="file-upload-input"

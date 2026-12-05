@@ -1,0 +1,61 @@
+---
+paths:
+  - supabase/**
+  - .env*
+---
+
+# Database
+
+The site is a static export: every read and write happens in the browser, straight to Supabase. So the database itself
+decides who may do what, and a mistake there leaks data or loses it. There are two hosted projects, **test** (test data,
+try anything) and **live** (the real site). They never share data: each keeps its own pages, members and events.
+Writing a migration, a data migration or deploying an Edge Function, step by step: the skill write-migration.
+
+## Critical rules
+
+- **A migration pushed by hand** (CLAUDE.md: they follow the branch) that no branch has makes every later `db push`
+  refuse ("Remote migration versions not found").
+- **The Supabase CLI is linked to live.** Never rely on the link: pass `--db-url` or `--project-ref`, and read the ref
+  in the output before you confirm.
+- **`supabase config push` applies changes without asking** in its default output. Preview with
+  `--output-format text` and answer `n`. It would also switch Discord sign-in off on test, where it is switched on by
+  hand (`config.toml` keeps it off for the local database).
+- **RLS is the only real protection.** A check in React (a hidden button) only shapes the screen. The secret key never
+  reaches the browser or a `NEXT_PUBLIC_` variable.
+- **The repository is public.** Project refs, database addresses, passwords and test accounts stay in `.env.local` and
+  the GitHub environments, never in a tracked file.
+
+## What Supabase does, and what we do
+
+| Supabase does it (do not rebuild it) | We do it |
+| --- | --- |
+| Discord login, sessions, token refresh, the `auth.users` table | Decide which tables exist |
+| A REST API for every table: `getSupabase().from('x').select()` | RLS policies on every table |
+| A typed client generated from the schema | Regenerate the types after every schema change (`npm run db:types`) |
+| File storage with policies; scheduled jobs (`pg_cron`); realtime | A pgTAP test for every policy and SQL function |
+| The Edge Functions runtime | Edge Functions only for secrets and outside APIs (a Discord bot, Ko-fi) |
+
+- Read with a plain select on a table guarded by RLS.
+- Write an SQL function (RPC) only when a write has several steps that must succeed together, or needs a check RLS
+  cannot express.
+- Check `error` where you call Supabase (`const { data, error } = await …; if (error) throw error;`); no helper layers
+  around the client.
+- One migration per change, named after what it does (`20261201000000_create_events.sql`), with a header comment that
+  says what it changes and why. Database types come from `npm run db:types`, never a hand-written copy.
+
+## Tests
+
+- pgTAP, locally: `colima start`, `supabase db start` (only the database), `supabase test db`. pgTAP cannot run against
+  a hosted project: its runner sits in a Docker container that cannot reach the pooler.
+- There is no seed. Every test file is one transaction that rolls back and makes all its own rows, Home included (the
+  database refuses Home without its menu bar and footer). A test never assumes rows a migration does not make.
+
+## Trying things with data
+
+How (the dev server against test, the test accounts per rank, Storybook): the README, "…try things with data?". The
+rules around it:
+- One place for each kind of check, and nothing else: no mock server, no Express, no seed file to keep in sync.
+- Test accounts exist only in the test project. Never write their addresses or password into code, a story, a rule, a
+  skill or a doc that goes into git.
+- `LOCAL_DEV` works through `${…}` expansion in `@next/env`, without code; test the nested `${${PROJECT}_…}` form again
+  after a big Next.js upgrade.

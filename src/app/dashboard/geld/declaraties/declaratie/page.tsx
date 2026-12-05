@@ -22,17 +22,17 @@ import { getSupabase } from '@/lib/supabase';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
 import Receipt from '../../Receipt';
 import RejectDialog from '../RejectDialog';
 
-import '../../../moneyCard.scss';
 import '../../geld.scss';
 
 // "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its details and its
@@ -235,22 +235,19 @@ const ClaimPage = () => {
 							desktop: 5,
 						}}
 					>
-						<section className="money-card">
-							<div className="money-card-head">
-								<h2 className="title is-h4">Bon</h2>
-								{loaded.receiptUrl && (
-									<a
-										href={loaded.receiptUrl}
-										target="_blank"
-										rel="noreferrer"
-										className="body is-small"
-									>
-										Openen
-									</a>
-								)}
-							</div>
+						<Card
+							variant="outline"
+							title="Bon"
+							action={loaded.receiptUrl
+								? {
+									value: 'Openen',
+									url: loaded.receiptUrl,
+									target: '_blank',
+								}
+								: undefined}
+						>
 							<Receipt path={claim.receipt_path} />
-						</section>
+						</Card>
 					</Column>
 					<Column
 						span={{
@@ -259,8 +256,10 @@ const ClaimPage = () => {
 						}}
 					>
 						<div className="money-stack">
-							<section className="money-card">
-								<h2 className="title is-h4">Gegevens</h2>
+							<Card
+								variant="outline"
+								title="Gegevens"
+							>
 								<dl className="money-facts">
 									<div>
 										<dt>Wie</dt>
@@ -291,16 +290,18 @@ const ClaimPage = () => {
 										text="Dit is je eigen declaratie. Iemand anders van Geld keurt hem goed of af."
 									/>
 								)}
-							</section>
-							<section className="money-card">
-								<h2 className="title is-h4">Stappen</h2>
+							</Card>
+							<Card
+								variant="outline"
+								title="Stappen"
+							>
 								<Timeline
 									items={buildClaimSteps(claim, loaded.people, {
 										kind: 'money',
 										memberId: loaded.viewerMemberId,
 									})}
 								/>
-							</section>
+							</Card>
 						</div>
 					</Column>
 				</Columns>

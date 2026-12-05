@@ -7,7 +7,6 @@
 // 'use client' makes this component also run in the browser: Base UI's checkbox group keeps the ticked values with
 // React hooks, which Next.js allows only there.
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group';
-import type { Ref } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
@@ -25,12 +24,10 @@ export type CheckboxOption = SelectOption & {
 export type CheckboxGroupProps = {
 	// The checkboxes to show; defaults to [].
 	options?: CheckboxOption[];
-	// The ticked values, when the parent keeps the state.
-	value?: string[];
-	// The values ticked at the start, when the group keeps its own state.
-	defaultValue?: string[];
+	// The values of the ticked checkboxes; an empty list when none is ticked.
+	value: string[];
 	// Called with the new list of ticked values.
-	onValueChange?: (value: string[]) => void;
+	onValueChange: (value: string[]) => void;
 	// Disables every checkbox in the group; defaults to false.
 	disabled?: boolean;
 	// The look of every checkbox: boxes with a label, or selectable rows (see CheckboxVariant). Defaults to default.
@@ -41,21 +38,17 @@ export type CheckboxGroupProps = {
 	'aria-labelledby'?: string;
 	// Extra classes on the root element.
 	className?: string;
-	// Ref to the root element. In React 19 a ref is a plain prop, so no forwardRef is needed.
-	ref?: Ref<HTMLDivElement>;
 };
 
 const CheckboxGroup = ({
 	options = [],
 	value,
-	defaultValue,
 	onValueChange,
 	disabled,
 	variant = 'default',
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
 	className,
-	ref,
 }: CheckboxGroupProps) => {
 	// A group of checkboxes has no name of its own; without one a screen reader announces just "group".
 	if (process.env.NODE_ENV !== 'production' && !ariaLabel && !ariaLabelledBy) {
@@ -64,10 +57,8 @@ const CheckboxGroup = ({
 
 	return (
 		<BaseCheckboxGroup
-			ref={ref}
 			className={classNames('checkbox-group', `is-${variant}`, className)}
 			value={value}
-			defaultValue={defaultValue}
 			onValueChange={onValueChange}
 			disabled={disabled}
 			aria-label={ariaLabel}

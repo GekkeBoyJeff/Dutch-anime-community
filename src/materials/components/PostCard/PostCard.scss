@@ -49,10 +49,7 @@
 			text-decoration-thickness: $line;
 			text-underline-offset: spacing(xs);
 
-			.post-card-link {
-				display: inline;
-				color: inherit;
-
+			.interactive {
 				&::after {
 					content: '';
 					position: absolute;
@@ -143,7 +140,8 @@
 			}
 		}
 
-		.post-card-print-photo {
+		> .media,
+		> .photo-placeholder {
 			--media-radius: 0;
 			padding: spacing(s);
 			border-radius: $rounded-xs;
@@ -155,7 +153,7 @@
 	}
 
 	@media (hover: hover) {
-		&:has(.post-card-link:hover) {
+		&:has(.post-card-title .interactive:hover) {
 			.post-card-words {
 				.post-card-title {
 					text-decoration-line: underline;
@@ -167,14 +165,15 @@
 					rotate: 10deg;
 				}
 
-				.post-card-print-photo {
+				> .media,
+				> .photo-placeholder {
 					rotate: calc(var(--post-card-tilt) * 0.2);
 				}
 			}
 		}
 	}
 
-	&:has(.post-card-link:focus-visible) {
+	&:has(.post-card-title .interactive:focus-visible) {
 		box-shadow: $focus-ring;
 
 		.post-card-words {
@@ -184,7 +183,8 @@
 		}
 
 		.post-card-print {
-			.post-card-print-photo {
+			> .media,
+			> .photo-placeholder {
 				rotate: calc(var(--post-card-tilt) * 0.2);
 			}
 		}

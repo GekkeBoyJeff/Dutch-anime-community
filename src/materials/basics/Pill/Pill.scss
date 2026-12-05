@@ -1,4 +1,7 @@
 .pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	padding-block: spacing(m);
 	padding-inline: spacing(l);
 	border-radius: $rounded-full;

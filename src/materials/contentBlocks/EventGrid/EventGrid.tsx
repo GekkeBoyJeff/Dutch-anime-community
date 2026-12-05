@@ -39,7 +39,6 @@ const EventGrid = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="event-grid-head"
 					/>
 				)}
 
@@ -52,7 +51,6 @@ const EventGrid = ({
 								tablet: 6,
 								desktop: 4,
 							}}
-							className="event-grid-item"
 						>
 							<EventCard {...item} />
 						</Column>

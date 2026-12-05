@@ -1,0 +1,12 @@
+.logo {
+	--logo-size: 4rem;
+	--logo-ratio: 1;
+
+	display: inline-flex;
+	flex: none;
+
+	.media {
+		inline-size: calc(var(--logo-size) * sqrt(var(--logo-ratio)));
+		max-inline-size: none;
+	}
+}

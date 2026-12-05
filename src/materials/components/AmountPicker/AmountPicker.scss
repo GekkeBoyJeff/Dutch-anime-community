@@ -1,29 +1,117 @@
 .amount-picker {
 	display: flex;
 	flex-direction: column;
-	padding: $card-padding;
-	border-radius: $card-radius;
-	box-shadow: $shadow-large;
 
 	.amount-picker-title {
 		@include type(title-4);
 	}
 
-	.amount-picker-options {
-		gap: spacing(s);
-		margin-block-start: spacing(m);
+	.amount-picker-amount {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: spacing(xs) spacing(m);
+		margin-block-start: spacing(s);
 
-		.amount-picker-option {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(xs);
-			block-size: 100%;
-			padding: spacing(l);
-			border-radius: $rounded-s;
+		.amount-picker-field {
+			display: inline-flex;
+			align-items: baseline;
+			padding-block-end: spacing(xs);
+			@include type(title-1);
+			color: $color;
+			cursor: text;
+			transition: box-shadow $speed-fast $ease;
+
+			@media (hover: hover) {
+				&:hover {
+					box-shadow: 0 $line 0 $color-tertiary;
+				}
+			}
+
+			&:focus-within,
+			&.is-own {
+				box-shadow: 0 $line-strong 0 $color;
+			}
+
+			.amount-picker-input {
+				field-sizing: content;
+				padding: 0;
+				border: 0;
+				background: none;
+				letter-spacing: inherit;
+				outline: none;
+
+				&::placeholder {
+					color: $color-tertiary;
+				}
+			}
+		}
+
+		.amount-picker-tier-line {
+			display: inline-flex;
+
+			.amount-picker-tier {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(s);
+				@include type(small);
+				font-weight: $weight-medium;
+				color: $color-secondary;
+				white-space: nowrap;
+
+				.amount-picker-metal {
+					flex: none;
+					inline-size: 0.5rem;
+					block-size: 0.5rem;
+					border-radius: $rounded-full;
+
+					&.is-shatei {
+						background: $metal-silver;
+					}
+
+					&.is-kaikei {
+						background: $metal-gold;
+					}
+
+					&.is-kyoudai {
+						background: $metal-opal;
+					}
+				}
+
+				&.is-warning {
+					gap: spacing(xs);
+					color: $tint-orange-text;
+				}
+			}
+		}
+	}
+
+	.amount-picker-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+		margin-block-start: spacing(l);
+
+		.amount-picker-chip {
+			display: inline-flex;
+			flex: 1 1 calc(50% - #{spacing(s)} / 2);
+			align-items: center;
+			justify-content: center;
+			padding: spacing(s) spacing(l);
+			border-radius: $rounded-full;
 			background-color: $control;
 			box-shadow: inset 0 0 0 $line $border-strong;
+			@include type(body);
+			font-weight: $weight-medium;
+			color: $color;
+			white-space: nowrap;
 			cursor: pointer;
 			transition: background-color $speed-fast $ease, box-shadow $speed-fast $ease;
+
+			@include bp(tablet) {
+				flex: none;
+				padding-inline: spacing(m);
+			}
 
 			@media (hover: hover) {
 				&:hover {
@@ -43,157 +131,45 @@
 					box-shadow: inset 0 0 0 $line-strong $color, $focus-ring;
 				}
 			}
-
-			.amount-picker-amount {
-				@include type(title-3);
-			}
-
-			.amount-picker-tier {
-				display: flex;
-				align-items: center;
-				gap: spacing(s);
-				@include type(caption);
-				font-weight: $weight-regular;
-				color: $color-tertiary;
-
-				.amount-picker-metal {
-					flex: none;
-					inline-size: spacing(s);
-					block-size: spacing(s);
-					border-radius: 50%;
-
-					&.is-shatei {
-						background: $metal-silver;
-					}
-
-					&.is-kaikei {
-						background: $metal-gold;
-					}
-
-					&.is-kyoudai {
-						background: $metal-opal;
-					}
-				}
-			}
-
-			.amount-picker-own-slot {
-				display: grid;
-				grid-template-columns: minmax(0, 1fr);
-
-				> * {
-					grid-area: 1 / 1;
-				}
-
-				.amount-picker-amount {
-					&.is-hidden {
-						visibility: hidden;
-					}
-				}
-
-				.amount-picker-own {
-					display: flex;
-					align-items: baseline;
-					gap: spacing(xs);
-					min-inline-size: 0;
-
-					.amount-picker-own-input {
-						flex: 1;
-						inline-size: 100%;
-						min-inline-size: 0;
-						padding: 0;
-						border: 0;
-						background: none;
-						color: inherit;
-						font: inherit;
-						letter-spacing: inherit;
-						line-height: inherit;
-						box-shadow: inset 0 (-$line) 0 $border-strong;
-						outline: none;
-						appearance: textfield;
-
-						&:focus-visible {
-							box-shadow: inset 0 (-$line-strong) 0 $color;
-						}
-
-						&::-webkit-inner-spin-button,
-						&::-webkit-outer-spin-button {
-							appearance: none;
-						}
-
-						&::placeholder {
-							color: $color-tertiary;
-						}
-					}
-				}
-			}
-
-			.amount-picker-own-choice {
-				display: contents;
-				cursor: pointer;
-			}
 		}
 	}
 
 	.amount-picker-details {
 		display: grid;
+		margin-block-start: spacing(l);
 
-		.amount-picker-detail {
+		.amount-picker-benefits {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
 			grid-area: 1 / 1;
 			visibility: hidden;
 
-			&.is-chosen {
+			&.is-visible {
 				visibility: visible;
 			}
 
-			.amount-picker-benefits {
-				margin-block-start: spacing(l);
-				padding-block-start: spacing(m);
-				border-block-start: $line solid $border-strong;
+			.amount-picker-benefit {
+				display: flex;
+				align-items: flex-start;
+				gap: spacing(s);
+				@include type(body);
 
-				.amount-picker-benefits-title {
-					@include type(caption);
-				}
-
-				.amount-picker-benefit-list {
-					.amount-picker-benefit {
-						display: flex;
-						align-items: center;
-						gap: spacing(s);
-						margin-block-start: spacing(s);
-						@include type(body);
-
-						.icon {
-							flex: none;
-							color: $tint-green-text;
-						}
-					}
+				.icon {
+					margin-block-start: spacing(xs);
+					color: $tint-green-text;
 				}
 			}
 		}
 	}
 
-	.amount-picker-note {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-		margin-block: spacing(xl) spacing(l);
-		padding: spacing(m) spacing(l);
-		border-radius: $rounded-s;
-		background-color: $hover;
-		@include type(small);
-		color: $color-secondary;
-
-		.icon {
-			flex: none;
-			font-size: spacing(xl);
-		}
+	.button {
+		margin-block-start: spacing(xl);
 	}
 
-	.amount-picker-footnote {
+	.amount-picker-note {
 		margin-block-start: spacing(m);
-		@include type(caption);
-		font-weight: $weight-regular;
+		@include type(small);
 		color: $color-tertiary;
-		text-align: center;
 	}
 }

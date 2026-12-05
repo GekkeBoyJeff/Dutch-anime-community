@@ -1,9 +1,9 @@
 .contact-form {
-	.contact-form-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
-	.contact-form-row {
+	> .container > .columns {
 		row-gap: $group-gap;
 
 		.contact-form-sent {
@@ -16,26 +16,24 @@
 			color: $status-success-text;
 		}
 
-		.contact-form-note {
-			margin-block-start: spacing(s);
-			color: $color-tertiary;
-		}
+		.form {
+			> .content {
+				margin-block-start: spacing(s);
+				color: $color-tertiary;
+			}
 
-		.contact-form-error {
-			margin-block-start: spacing(s);
-			color: $status-error-text;
-		}
+			.contact-form-error {
+				margin-block-start: spacing(s);
+				color: $status-error-text;
+			}
 
-		.contact-form-submit {
-			align-self: flex-start;
-			margin-block-start: spacing(s);
+			> .button {
+				align-self: flex-start;
+				margin-block-start: spacing(s);
+			}
 		}
 
 		.contact-form-contacts {
-			margin: 0;
-			padding: 0;
-			list-style: none;
-
 			.contact-form-contacts-item {
 				padding-block: spacing(l);
 				border-block-start: $line solid $border-strong;
@@ -48,7 +46,8 @@
 					color: $color-tertiary;
 				}
 
-				.contact-form-contacts-value {
+				.contact-form-contacts-value,
+				.link {
 					display: block;
 					margin-block-start: spacing(s);
 				}

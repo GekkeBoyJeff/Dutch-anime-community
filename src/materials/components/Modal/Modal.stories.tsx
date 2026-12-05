@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import Field from '@/materials/forms/Field/Field';
+import TextArea from '@/materials/forms/TextArea/TextArea';
+
 import Modal from './Modal';
 
 const meta: Meta<typeof Modal> = {
@@ -10,7 +13,7 @@ const meta: Meta<typeof Modal> = {
 		docs: {
 			description: {
 				component:
-					'A dialog for a decision that needs a second look. It always says what happens next; on a phone it is a panel from the bottom. As a drawer (`isDrawer`) it is a panel from the right for adding something to a list without leaving it; the form goes in `content`.',
+					'A dialog for a decision that needs a second look. It always says what happens next; on a phone it is a panel from the bottom. As a drawer (`isDrawer`) it is a panel from the right for adding something to a list without leaving it; the form goes in as its children.',
 			},
 			// An open dialog covers the page, so each story gets its own frame on the docs page.
 			story: {
@@ -19,6 +22,17 @@ const meta: Meta<typeof Modal> = {
 			},
 		},
 	},
+	// What a dialog holds is JSX children, so the render puts one field inside; everything else comes from args.
+	render: (args) => (
+		<Modal {...args}>
+			<Field label="Bericht · niet verplicht">
+				<TextArea
+					size="small"
+					rows={3}
+				/>
+			</Field>
+		</Modal>
+	),
 };
 
 export default meta;

@@ -6,13 +6,14 @@
 	.card-panel-stage {
 		position: relative;
 
-		.card-panel-open {
+		> .interactive {
 			position: absolute;
 			inset-block-end: spacing(l);
 			inset-inline-end: spacing(l);
 			z-index: $z-base;
 			display: inline-flex;
 			align-items: center;
+			justify-content: center;
 			gap: spacing(s);
 			padding: spacing(s) spacing(m);
 			border-radius: $rounded-full;
@@ -43,7 +44,7 @@
 
 		@media (hover: hover) {
 			&:hover {
-				.card-panel-open {
+				> .interactive {
 					.card-panel-open-label {
 						position: static;
 						inline-size: auto;

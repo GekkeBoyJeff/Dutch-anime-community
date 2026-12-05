@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
 import './account-verwijderd.scss';
 
@@ -26,8 +26,6 @@ const AccountDeletedPage = () => {
 
 	return (
 		<div className="account-deleted">
-			{/* React puts this <title> in the page's <head>: a page that runs in the browser cannot set it the Next.js
-			way (metadata). */}
 			<title>Je account is verwijderd · Dutch Anime Community</title>
 
 			<header className="account-deleted-bar">
@@ -37,7 +35,6 @@ const AccountDeletedPage = () => {
 					alt=""
 					size={40}
 					ratio="1by1"
-					className="account-deleted-logo"
 				/>
 				<p className="account-deleted-name">Dutch Anime Community</p>
 			</header>
@@ -57,7 +54,6 @@ const AccountDeletedPage = () => {
 						url: '/',
 					}}
 				/>
-				{/* On a phone the same button sits in a bar at the bottom of the screen instead of under the text. */}
 				<div className="account-deleted-bottom">
 					<Button
 						variant="outline"

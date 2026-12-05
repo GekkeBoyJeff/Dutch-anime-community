@@ -1,5 +1,5 @@
 .photo-card-grid {
-	.photo-card-grid-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
@@ -22,11 +22,9 @@
 			gap: spacing(s);
 		}
 
-		.photo-card-grid-actions {
+		.actions {
 			@include bp(tablet, true) {
-				> * {
-					flex: 1;
-				}
+				--actions-button-flex: 1;
 			}
 		}
 	}

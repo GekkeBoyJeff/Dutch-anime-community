@@ -46,14 +46,12 @@ const Tabs = ({
 						key={item.label}
 						url={item.url}
 						ariaCurrent={index === value ? 'page' : undefined}
-						className="tabs-tab"
 					>
 						{item.label}
 						{typeof item.count === 'number' && (
 							<Tag
 								value={String(item.count)}
 								tone="count"
-								className="tabs-count"
 							/>
 						)}
 					</Interactive>

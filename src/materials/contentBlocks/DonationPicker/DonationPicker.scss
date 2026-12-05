@@ -1,16 +1,11 @@
 .donation-picker {
-	overflow: hidden;
-
-	.donation-picker-grid {
-		.donation-picker-text,
-		.donation-picker-picker,
-		.donation-picker-help {
-			position: relative;
-			z-index: $z-base;
-		}
+	> .container > .columns {
+		row-gap: spacing(2xl);
 
 		.donation-picker-text {
-			align-self: end;
+			@include bp(desktop) {
+				align-self: end;
+			}
 
 			.donation-picker-label {
 				margin-block-end: spacing(l);
@@ -18,50 +13,71 @@
 				color: $color-tertiary;
 			}
 
-			.donation-picker-intro {
+			.content {
 				max-inline-size: $measure;
 				margin-block-start: spacing(xl);
 				color: $color-secondary;
 			}
 		}
 
-		.donation-picker-card {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			padding-block: spacing(xl);
-
-			@include bp(tablet) {
+		.donation-picker-panel-column {
+			@include bp(desktop) {
 				grid-row: span 2;
-				padding-block: 0;
+				align-self: center;
 			}
 
-			.donation-picker-card-stage {
-				position: relative;
-				isolation: isolate;
-				@include soft-lines(600%);
+			.donation-picker-panel {
+				overflow: hidden;
+				border-radius: $card-radius;
+				box-shadow: $shadow-large;
 
-				@include bp(tablet, true) {
-					&::before {
-						display: none;
+				> .columns {
+					gap: 0;
+
+					.donation-picker-card {
+						position: relative;
+						isolation: isolate;
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						justify-content: center;
+						block-size: 100%;
+						overflow: hidden;
+						padding: spacing(xl) spacing(l);
+						@include soft-lines(200%);
+
+						@include bp(tablet) {
+							padding-block: spacing(3xl);
+						}
+					}
+
+					.amount-picker {
+						padding: spacing(xl);
+
+						@include bp(tablet) {
+							padding: spacing(2xl);
+						}
 					}
 				}
 			}
 		}
 
-		.donation-picker-picker {
-			align-self: center;
-
-			@include bp(desktop) {
-				grid-row: span 2;
-			}
-		}
-
 		.donation-picker-help {
-			align-self: start;
+			@include bp(desktop) {
+				align-self: start;
+			}
 
-			.donation-picker-help-note {
-				background-color: $card;
+			.donation-picker-help-text {
+				max-inline-size: 32.5rem;
+				padding-block-start: spacing(l);
+				border-block-start: $line solid $border-strong;
+				color: $color-secondary;
+
+				.donation-picker-help-title {
+					font-weight: $weight-medium;
+					color: $color;
+				}
+
 			}
 		}
 	}

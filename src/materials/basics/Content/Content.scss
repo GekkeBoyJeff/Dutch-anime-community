@@ -23,6 +23,7 @@
 	strong,
 	b {
 		font-weight: $weight-medium;
+		color: var(--content-strong-color, currentColor);
 	}
 
 	ul,

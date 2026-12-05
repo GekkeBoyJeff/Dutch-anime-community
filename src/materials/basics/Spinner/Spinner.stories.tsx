@@ -16,6 +16,6 @@ type Story = StoryObj<typeof Spinner>;
 
 export const Default: Story = {
 	args: {
-		ariaLabel: 'Loading',
+		ariaLabel: 'Bezig',
 	},
 };

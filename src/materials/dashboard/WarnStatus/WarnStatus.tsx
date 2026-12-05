@@ -58,7 +58,6 @@ const WarnStatus = ({
 						className="warn-status-meter"
 					>
 						<dt className="body is-small">{meter.label}</dt>
-						{/* The bar is hidden from screen readers: the "1 van 2" after it says the same in words. */}
 						<dd
 							className={classNames('warn-status-bar', `is-${meter.colour}`)}
 							aria-hidden="true"

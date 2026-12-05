@@ -16,14 +16,12 @@
 			overflow-wrap: anywhere;
 		}
 
-		.answer-bars-bar {
+		.progress {
+			--progress-color: #{$chart-plum};
+
 			flex: 1;
 			block-size: spacing(s);
 			background-color: $tag;
-
-			.progress-bar {
-				background-color: $chart-plum;
-			}
 		}
 
 		.answer-bars-percent {

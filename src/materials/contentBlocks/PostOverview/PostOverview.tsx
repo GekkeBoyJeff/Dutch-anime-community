@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 
-import { breakpoints } from '@/design-system/breakpoints.mjs';
+import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -62,11 +62,6 @@ const PAGE_SIZES = {
 	desktop: 9,
 };
 
-// Narrower than a tablet, and narrower than a desktop. "not all and (min-width: …)" matches exactly where
-// "(min-width: …)" does not. Both are false in the static export, so the built page uses the desktop size.
-const PHONE_QUERY = `not all and (min-width: ${breakpoints.tablet})`;
-const BELOW_DESKTOP_QUERY = `not all and (min-width: ${breakpoints.desktop})`;
-
 const PostOverview = ({
 	colorset = 'white',
 	heading,
@@ -107,25 +102,22 @@ const PostOverview = ({
 		<Section
 			colorset={colorset}
 			size="s"
+			className="post-overview"
 		>
 			<Container>
-				<div className="post-overview">
+				<div className="post-overview-body">
 					<SectionHead
 						{...heading}
 						link={undefined}
 						level={level}
 					/>
 
-					{/* The link to Discord: under the intro on a phone, at the end of the filters from the tablet up, where the
-					row of filters no longer scrolls (PostOverview.scss shows one of the two). A link to another site opens
-					in a new tab, with the arrow that says so. */}
 					{heading.link && (
 						<Link
 							value={heading.link.value}
 							url={heading.link.url}
 							target={heading.link.url.startsWith('http') ? '_blank' : undefined}
 							icon={heading.link.url.startsWith('http') ? 'arrow-up-right' : 'arrow-right'}
-							className="post-overview-link is-phone"
 						/>
 					)}
 
@@ -146,7 +138,6 @@ const PostOverview = ({
 									url={heading.link.url}
 									target={heading.link.url.startsWith('http') ? '_blank' : undefined}
 									icon={heading.link.url.startsWith('http') ? 'arrow-up-right' : 'arrow-right'}
-									className="post-overview-link is-wide"
 								/>
 							)}
 						</div>
@@ -178,7 +169,6 @@ const PostOverview = ({
 								variant="outline"
 								value={moreLabel}
 								onClick={handleShowMore}
-								className="post-overview-more"
 							/>
 						)}
 					</div>

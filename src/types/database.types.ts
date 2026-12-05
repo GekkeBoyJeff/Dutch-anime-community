@@ -918,6 +918,8 @@ export type Database = {
       }
       member_notes: {
         Row: {
+          archived_at: string | null
+          archived_by: number | null
           body: string
           created_at: string
           id: number
@@ -925,6 +927,8 @@ export type Database = {
           written_by: number | null
         }
         Insert: {
+          archived_at?: string | null
+          archived_by?: number | null
           body: string
           created_at?: string
           id?: never
@@ -932,6 +936,8 @@ export type Database = {
           written_by?: number | null
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: number | null
           body?: string
           created_at?: string
           id?: never
@@ -939,6 +945,13 @@ export type Database = {
           written_by?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "member_notes_archived_by_fkey"
+            columns: ["archived_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "member_notes_member_id_fkey"
             columns: ["member_id"]
@@ -957,6 +970,7 @@ export type Database = {
       }
       members: {
         Row: {
+          about: string | null
           auth_user_id: string | null
           card_photo: Database["public"]["Enums"]["card_photo"]
           card_photo_url: string | null
@@ -977,6 +991,7 @@ export type Database = {
           show_on_thank_you_wall: boolean
         }
         Insert: {
+          about?: string | null
           auth_user_id?: string | null
           card_photo?: Database["public"]["Enums"]["card_photo"]
           card_photo_url?: string | null
@@ -997,6 +1012,7 @@ export type Database = {
           show_on_thank_you_wall?: boolean
         }
         Update: {
+          about?: string | null
           auth_user_id?: string | null
           card_photo?: Database["public"]["Enums"]["card_photo"]
           card_photo_url?: string | null
@@ -2398,6 +2414,7 @@ export type Database = {
         Args: { message?: string; reason: string; target_claim: number }
         Returns: undefined
       }
+      remove_member_note: { Args: { target_note: number }; Returns: undefined }
       reply_to_message: {
         Args: { body?: string; form_message_id?: number; mail_id?: number }
         Returns: number
@@ -2510,6 +2527,7 @@ export type Database = {
       team_members: {
         Args: never
         Returns: {
+          about: string
           favourite_anime: string
           handle: string
           name: string

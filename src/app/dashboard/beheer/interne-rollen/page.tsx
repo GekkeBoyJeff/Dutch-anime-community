@@ -16,13 +16,15 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 
 import type { InternalRole } from '../internalRoles';
 import { INTERNAL_ROLES, getRoleLabel } from '../internalRoles';
@@ -293,16 +295,11 @@ const InternalRolesPage = () => {
 						}}
 					>
 						<div className="beheer-stack">
-							<section
-								className="beheer-card beheer-holders"
-								aria-labelledby="beheer-holders-title"
+							<Card
+								variant="outline"
+								title="Mensen met een interne rol"
+								className="beheer-holders"
 							>
-								<h2
-									id="beheer-holders-title"
-									className="title is-h6"
-								>
-									Mensen met een interne rol
-								</h2>
 								{loaded.holders.length === 0 && (
 									<EmptyState
 										amelia="peeking"
@@ -331,24 +328,19 @@ const InternalRolesPage = () => {
 														size="small"
 														value="Afhalen"
 														onClick={() => setRemoving(holder)}
-														className="beheer-remove"
 													/>
 												)}
 											</span>
-											{/* On a phone this button covers the whole row in place of "Afhalen", which has no room
-											    there. */}
 											{canChange(holder.role) && (
-												<button
-													type="button"
-													aria-label={`${getRoleLabel(holder.role)} afhalen bij ${holder.name}`}
+												<Interactive
+													ariaLabel={`${getRoleLabel(holder.role)} afhalen bij ${holder.name}`}
 													onClick={() => setRemoving(holder)}
-													className="beheer-row-button"
 												/>
 											)}
 										</li>
 									))}
 								</ul>
-							</section>
+							</Card>
 							<Hint
 								icon="lock"
 								text="Alleen de oyabun geeft iemand de rol web-developer."
@@ -364,24 +356,14 @@ const InternalRolesPage = () => {
 						className="beheer-roles-column"
 					>
 						{!openEntry && (
-							<section
-								className="beheer-card"
-								aria-labelledby="beheer-roles-title"
+							<Card
+								variant="outline"
+								title="Wat een interne rol geeft"
 							>
-								<h2
-									id="beheer-roles-title"
-									className="title is-h6"
-								>
-									Wat een interne rol geeft
-								</h2>
 								<ul className="beheer-roles">
 									{INTERNAL_ROLES.map((entry) => (
 										<li key={entry.key}>
-											<button
-												type="button"
-												className="beheer-role"
-												onClick={() => setOpenRole(entry.key)}
-											>
+											<Interactive onClick={() => setOpenRole(entry.key)}>
 												<span className={`beheer-tile is-${entry.key}`}>
 													<Icon name={entry.icon} />
 												</span>
@@ -389,30 +371,22 @@ const InternalRolesPage = () => {
 													<span className="beheer-person-name">{entry.label}</span>
 													<span className="body is-small beheer-quiet">{entry.description}</span>
 												</span>
-												<Icon
-													name="chevron-right"
-													className="beheer-chevron"
-												/>
-											</button>
+												<Icon name="chevron-right" />
+											</Interactive>
 										</li>
 									))}
 								</ul>
-							</section>
+							</Card>
 						)}
 
 						{openEntry && (
-							<section
-								className="beheer-card"
-								aria-labelledby="beheer-role-title"
+							<Card
+								variant="outline"
+								ariaLabel={openEntry.label}
 							>
 								<div className="beheer-panel-head">
 									<div>
-										<h2
-											id="beheer-role-title"
-											className="title is-h4"
-										>
-											{openEntry.label}
-										</h2>
+										<h2 className="title is-h4">{openEntry.label}</h2>
 										<p className="body is-small beheer-quiet">Interne rol · gegeven in Beheer</p>
 									</div>
 									<Tag
@@ -486,7 +460,7 @@ const InternalRolesPage = () => {
 										onClick={() => setGiving({ role: openEntry.key })}
 									/>
 								)}
-							</section>
+							</Card>
 						)}
 					</Column>
 				</Columns>

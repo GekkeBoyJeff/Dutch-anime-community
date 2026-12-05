@@ -1,12 +1,12 @@
 .picture-steps {
-	.picture-steps-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
-	.picture-steps-row {
+	> .container > .columns {
 		row-gap: spacing(2xl);
 
-		.picture-steps-step {
+		> .column > .columns {
 			align-items: center;
 			row-gap: spacing(xl);
 
@@ -32,16 +32,16 @@
 					font-weight: $weight-medium;
 				}
 
-				.picture-steps-title {
+				.title {
 					margin-block-start: spacing(m);
 				}
 
-				.picture-steps-description {
+				.content {
 					margin-block-start: spacing(s);
 					color: $color-secondary;
 				}
 
-				.picture-steps-link {
+				.link {
 					margin-block-start: spacing(l);
 				}
 			}

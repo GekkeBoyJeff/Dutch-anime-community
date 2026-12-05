@@ -94,27 +94,24 @@ const DeleteEventDialog = ({
 			variant="danger"
 			confirmLabel="Verwijderen"
 			onConfirm={handleConfirm}
-			content={(
-				<>
-					<Alert
-						variant="error"
-						value={listCount > 0
-							? `${whoIsTold} Het verdwijnt van de site en uit de agenda. Dit kan niet terug.`
-							: 'Het verdwijnt van de site en uit de agenda. Dit kan niet terug.'}
+		>
+			<Alert
+				variant="error"
+				value={listCount > 0
+					? `${whoIsTold} Het verdwijnt van de site en uit de agenda. Dit kan niet terug.`
+					: 'Het verdwijnt van de site en uit de agenda. Dit kan niet terug.'}
+			/>
+			{listCount > 0 && (
+				<Field label="Bericht erbij (niet verplicht)">
+					<TextArea
+						size="small"
+						rows={3}
+						value={message}
+						onChange={(change) => setMessage(change.target.value)}
 					/>
-					{listCount > 0 && (
-						<Field label="Bericht erbij (niet verplicht)">
-							<TextArea
-								size="small"
-								rows={3}
-								value={message}
-								onChange={(change) => setMessage(change.target.value)}
-							/>
-						</Field>
-					)}
-				</>
+				</Field>
 			)}
-		/>
+		</Modal>
 	);
 };
 

@@ -11,7 +11,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
 // One notification in the list.
@@ -39,8 +39,6 @@ export type NotificationListProps = {
 	items: NotificationListItem[];
 	// Called with the id of the notification that was pressed, to mark it as read (and close a panel around the list).
 	onItemOpen?: (id: number) => void;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // The two filters: what you have not read yet ("Voor jou"), and everything.
@@ -64,14 +62,13 @@ const GROUPS = [
 const NotificationList = ({
 	items,
 	onItemOpen,
-	className,
 }: NotificationListProps) => {
 	const newCount = items.filter((item) => item.isNew).length;
 	const [filter, setFilter] = useState<NotificationFilter>(newCount > 0 ? 'new' : 'all');
 	const visibleItems = filter === 'new' ? items.filter((item) => item.isNew) : items;
 
 	return (
-		<div className={classNames('notification-list', className)}>
+		<div className="notification-list">
 			<SegmentedControl
 				items={[
 					{
@@ -112,18 +109,19 @@ const NotificationList = ({
 						<h2 className="notification-list-group-label">{group.label}</h2>
 						<ul className="notification-list-rows">
 							{groupItems.map((item) => (
-								<li key={item.id}>
+								<li
+									key={item.id}
+									className={classNames('notification-list-row', item.isNew && 'is-new')}
+								>
 									<Interactive
 										url={item.url}
 										onClick={() => onItemOpen?.(item.id)}
-										className={classNames('notification-list-row', item.isNew && 'is-new')}
 									>
 										<span className="notification-list-icon">
 											<Icon name={item.icon} />
 										</span>
 										<span className="notification-list-text">
 											<span className="notification-list-title">
-												{/* The dot of an unread row is only colour, so a screen reader hears "Nieuw". */}
 												{item.isNew && <VisuallyHidden value="Nieuw: " />}
 												{item.title}
 											</span>

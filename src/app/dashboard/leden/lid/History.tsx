@@ -2,7 +2,6 @@
 
 // 'use client' makes this card also run in the browser: it keeps the chosen filter in state.
 
-import Link from 'next/link';
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -11,12 +10,14 @@ import { isCounting } from '@/lib/getStanding';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Card from '@/materials/components/Card/Card';
+import Menu from '@/materials/components/Menu/Menu';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
 import { buildTicketUrl } from '../TicketRows';
 
-import type { Dossier, LinkKind } from './loadDossier';
+import type { Dossier, DossierNote, LinkKind } from './loadDossier';
 
 // The card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest first, with a
 // filter for "Alles", "Warns" and "Notities". The tab "Notities" shows the same card with only the notes.
@@ -42,6 +43,8 @@ export type HistoryEntry = {
 	url?: string;
 	// Revokes the warn; only for a warn that counts, with edit access.
 	onRevoke?: () => void;
+	// Removes the note; only for a note, with edit access.
+	onRemove?: () => void;
 };
 
 type HistoryFilter = 'all' | 'warns' | 'notes';
@@ -113,6 +116,24 @@ const formatWarnStatus = (warn: Dossier['warns'][number]): string => {
 	return `Telde tot ${LONG_DATE_FORMAT.format(new Date(warn.countsUntil))}`;
 };
 
+// One note as an entry: who wrote it and when, the note itself, and for a removed one who removed it and when.
+export const buildNoteEntry = (note: DossierNote, onRemove?: () => void): HistoryEntry => {
+	const removedStatus = note.archivedAt
+		? joinMeta([note.archivedBy && `Verwijderd door ${note.archivedBy}`, formatDay(note.archivedAt)])
+		: undefined;
+
+	return {
+		key: `note-${note.id}`,
+		kind: 'note',
+		at: note.createdAt,
+		title: 'Notitie',
+		meta: joinMeta([note.writtenBy, formatDay(note.createdAt)]),
+		status: removedStatus,
+		quote: note.body,
+		onRemove,
+	};
+};
+
 // Every warn, ban, note, koppeling and ticket of a dossier as one timeline, newest first, ending with "Lid geworden".
 export const buildHistory = (dossier: Dossier, onRevoke?: (warnId: number) => void): HistoryEntry[] => {
 	const entries: HistoryEntry[] = [];
@@ -152,14 +173,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warnId: number) => vo
 	}
 
 	for (const note of dossier.notes) {
-		entries.push({
-			key: `note-${note.id}`,
-			kind: 'note',
-			at: note.createdAt,
-			title: 'Notitie',
-			meta: joinMeta([note.writtenBy, formatDay(note.createdAt)]),
-			quote: note.body,
-		});
+		entries.push(buildNoteEntry(note));
 	}
 
 	for (const link of dossier.links) {
@@ -225,7 +239,7 @@ const isShown = (entry: HistoryEntry, filter: HistoryFilter): boolean => {
 	return true;
 };
 
-// A warn that counts gets "Intrekken" for those who may edit Leden.
+// A warn that counts gets "Intrekken", and a note "Verwijderen", for those who may edit Leden.
 const History = ({
 	items,
 	title = 'Geschiedenis',
@@ -236,22 +250,19 @@ const History = ({
 
 	return (
 		<Card
-			header={(
-				<div className="leden-card-head">
-					<h2 className="title is-h4">{title}</h2>
-					{hasFilter && (
-						<SegmentedControl
-							items={FILTERS}
-							value={filter}
-							ariaLabel="Wat de geschiedenis toont"
-							onValueChange={setFilter}
-						/>
-					)}
-				</div>
-			)}
+			title={title}
+			className="leden-history"
 		>
+			{hasFilter && (
+				<SegmentedControl
+					items={FILTERS}
+					value={filter}
+					ariaLabel="Wat de geschiedenis toont"
+					onValueChange={setFilter}
+				/>
+			)}
 			{visibleItems.length === 0 && <p className="body is-small leden-quiet">Hier staat nog niets.</p>}
-			<ol className="leden-history">
+			<ol className="leden-history-list">
 				{visibleItems.map((entry) => (
 					<li
 						key={entry.key}
@@ -267,7 +278,10 @@ const History = ({
 							<p className="leden-history-title">
 								{entry.url
 									? (
-										<Link href={entry.url}>{entry.title}</Link>
+										<Interactive
+											url={entry.url}
+											value={entry.title}
+										/>
 									)
 									: entry.title}
 							</p>
@@ -280,10 +294,22 @@ const History = ({
 									size="small"
 									value="Intrekken"
 									onClick={entry.onRevoke}
-									className="leden-history-revoke"
 								/>
 							)}
 						</div>
+						{entry.onRemove && (
+							<Menu
+								triggerLabel="Meer over de notitie"
+								items={[
+									{
+										label: 'Verwijderen',
+										icon: 'trash',
+										isDanger: true,
+										onClick: entry.onRemove,
+									},
+								]}
+							/>
+						)}
 					</li>
 				))}
 			</ol>

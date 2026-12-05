@@ -12,7 +12,7 @@ import { classNames } from '@/lib/classNames';
 
 export type PrintSheetProps = {
 	// What goes on paper: the A4 page or pages.
-	content: ReactNode;
+	children: ReactNode;
 	// Called once the print dialog closes, printed or not, to take the sheet away again.
 	onDone: () => void;
 	// The class of the module's own print styles ('money-print', 'survey-print').
@@ -22,7 +22,7 @@ export type PrintSheetProps = {
 // "Geld" prints the claims to pay with their receipts and the year overview with it; "Enquêtes" prints a survey's
 // results. Mount it to print: it opens the dialog once its pictures have loaded, so the receipts are on paper too.
 const PrintSheet = ({
-	content,
+	children,
 	onDone,
 	className,
 }: PrintSheetProps) => {
@@ -46,7 +46,7 @@ const PrintSheet = ({
 			ref={sheetRef}
 			className={classNames('print-sheet', className)}
 		>
-			{content}
+			{children}
 		</div>,
 		document.body,
 	);

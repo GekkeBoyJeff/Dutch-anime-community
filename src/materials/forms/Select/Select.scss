@@ -21,7 +21,7 @@
 			color: $color-tertiary;
 		}
 
-		.select-value-icon {
+		.icon {
 			margin-inline-end: spacing(s);
 			color: $color-secondary;
 		}
@@ -38,18 +38,6 @@
 		.select-trigger-icon {
 			transform: rotate(180deg);
 		}
-	}
-
-	&.is-native {
-		padding-inline-end: spacing(3xl);
-		background-image:
-			linear-gradient(45deg, transparent 50%, $color-secondary 50%),
-			linear-gradient(135deg, $color-secondary 50%, transparent 50%);
-		background-repeat: no-repeat;
-		background-size: 0.35em 0.35em;
-		background-position:
-			right calc(#{spacing(l)} + 0.35em) center,
-			right spacing(l) center;
 	}
 
 	&.is-small,
@@ -101,7 +89,7 @@
 				cursor: not-allowed;
 			}
 
-			.select-option-icon {
+			.icon {
 				color: $color-secondary;
 			}
 

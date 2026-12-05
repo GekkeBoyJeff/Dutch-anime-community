@@ -67,6 +67,15 @@ export const Danger: Story = {
 	},
 };
 
+export const Dashed: Story = {
+	args: {
+		value: 'Kaart toevoegen',
+		variant: 'dashed',
+		icon: 'plus',
+		iconPosition: 'start',
+	},
+};
+
 export const Small: Story = {
 	args: {
 		value: 'Opslaan',

@@ -90,46 +90,44 @@ const BanDialog = ({
 			confirmLabel="Bannen"
 			isConfirmDisabled={reason.trim() === '' || isSaving}
 			onConfirm={handleConfirm}
-			content={(
-				<div className="leden-dialog">
-					{ticket && (
-						<div className="leden-dialog-ticket">
-							<span
-								className="leden-ticket-icon"
-								aria-hidden="true"
-							>
-								<Icon name="file" />
-							</span>
-							<span className="leden-person-text">
-								<span className="leden-person-name">{`Bij ${ticket.number}`}</span>
-								<span className="leden-person-sub">{`${ticket.subject} · ${formatWhen(ticket.closedAt, false).toLowerCase()}`}</span>
-							</span>
-						</div>
-					)}
-
-					<Field label="Reden">
-						<TextInput
-							size="small"
-							maxLength={200}
-							value={reason}
-							onChange={(change) => setReason(change.target.value)}
-						/>
-					</Field>
-
-					<Switch
-						label="Ook bannen in Discord"
-						description="Amelia doet het en stuurt een DM met de reden"
-						checked={isAlsoInDiscord}
-						onCheckedChange={setIsAlsoInDiscord}
-					/>
-
-					<Alert
-						variant="info"
-						value={`Een ban heeft geen einddatum. Wil ${member.name} terug, dan vraagt die dat aan op de unban-server.`}
-					/>
+			className="leden-dialog"
+		>
+			{ticket && (
+				<div className="leden-dialog-ticket">
+					<span
+						className="leden-ticket-icon"
+						aria-hidden="true"
+					>
+						<Icon name="file" />
+					</span>
+					<span className="leden-person-text">
+						<span className="leden-person-name">{`Bij ${ticket.number}`}</span>
+						<span className="leden-person-sub">{`${ticket.subject} · ${formatWhen(ticket.closedAt, false).toLowerCase()}`}</span>
+					</span>
 				</div>
 			)}
-		/>
+
+			<Field label="Reden">
+				<TextInput
+					size="small"
+					maxLength={200}
+					value={reason}
+					onChange={(change) => setReason(change.target.value)}
+				/>
+			</Field>
+
+			<Switch
+				label="Ook bannen in Discord"
+				description="Amelia doet het en stuurt een DM met de reden"
+				checked={isAlsoInDiscord}
+				onCheckedChange={setIsAlsoInDiscord}
+			/>
+
+			<Alert
+				variant="info"
+				value={`Een ban heeft geen einddatum. Wil ${member.name} terug, dan vraagt die dat aan op de unban-server.`}
+			/>
+		</Modal>
 	);
 };
 

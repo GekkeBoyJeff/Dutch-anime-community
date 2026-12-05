@@ -38,7 +38,7 @@
 			cursor: pointer;
 			transition: background-color $speed-fast $ease;
 
-			.number-field-step-icon {
+			.icon {
 				font-size: 1.1em;
 			}
 
@@ -51,6 +51,12 @@
 			&[data-disabled] {
 				opacity: $disabled-opacity;
 				cursor: not-allowed;
+			}
+		}
+
+		&.is-large {
+			.number-field-input {
+				@include type(title-2);
 			}
 		}
 

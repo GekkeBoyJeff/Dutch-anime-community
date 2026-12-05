@@ -18,14 +18,15 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import type { Database } from '@/types/database.types';
 
 import PublishChecklist from '../PublishChecklist';
@@ -488,7 +489,6 @@ const EventPage = () => {
 				ownModule={ownModule}
 				currentPath={part === 'overzicht' ? pageUrl : `${pageUrl}&deel=${part}`}
 				title={event.name}
-				// A concept's page sits under "Concepten" in the breadcrumb.
 				parent={event.status === 'concept'
 					? {
 						value: 'Concepten',
@@ -562,8 +562,6 @@ const EventPage = () => {
 						)}
 					</Column>
 
-					{/* On a desktop this column runs beside both the photo and the programme; on a phone it comes between
-					    them, so signing up sits right under the description. */}
 					<Column
 						span={{
 							default: 12,
@@ -580,8 +578,10 @@ const EventPage = () => {
 							onChange={showEvent}
 						/>
 
-						<section className="event-page-card">
-							<h2 className="title is-h4">{event.signup_limit === null ? 'Wie komt' : 'Plekken'}</h2>
+						<Card
+							variant="outline"
+							title={event.signup_limit === null ? 'Wie komt' : 'Plekken'}
+						>
 							{event.signup_limit === null && <p className="body is-small">Geen limiet: iedereen kan erbij.</p>}
 							{event.signup_limit !== null && (
 								<div className="event-places">
@@ -609,13 +609,15 @@ const EventPage = () => {
 									].filter(Boolean).join(' · ') || `${signedUp.length} aangemeld`}
 								/>
 							)}
-						</section>
+						</Card>
 
 						{goodToKnow.length > 0 && (
-							<section className="event-page-card">
-								<h2 className="title is-h4">Goed om te weten</h2>
+							<Card
+								variant="outline"
+								title="Goed om te weten"
+							>
 								<FactList items={goodToKnow} />
-							</section>
+							</Card>
 						)}
 					</Column>
 
@@ -644,7 +646,6 @@ const EventPage = () => {
 				/>
 			)}
 
-			{/* A concept keeps what it still needs beside its programme. */}
 			{part === 'programma' && canEdit && event.status === 'concept' && (
 				<Columns>
 					<Column

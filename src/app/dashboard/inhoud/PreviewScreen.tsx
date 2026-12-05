@@ -5,27 +5,21 @@
 import { useEffect } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import type { PageBlock } from '@/lib/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 
-import type { PreviewDevice, PreviewFrame } from './SitePreview';
+import type { PreviewDevice } from './SitePreview';
 import SitePreview, { DEVICE_SIZES } from './SitePreview';
 
-// "Voorbeeld": a page, post or survey as it will be on the site, over the whole screen, before anything is live: on a
+// "Voorbeeld": a post or a survey as it will be on the site, over the whole screen, before anything is live: on a
 // computer, a tablet and a phone side by side, so all three can be checked at once. A bar on top says so and leads back
 // to the editor or on to the next step. A narrow window has no room for three, and shows the phone only.
 
 type PreviewScreenProps = {
-	// The preview page of the site: /voorbeeld/?pagina=<id> or ?post=<id>.
+	// The preview page of the site: /voorbeeld/?post=<id> for a post, /e/?id=<id> for a survey.
 	src: string;
-	// The blocks of a page as they are in the editor. Leave it out for a post. Defaults to none: the preview page loads
-	// them itself.
-	blocks?: PageBlock[];
-	// What that page holds for its menu bar and footer, sent with the blocks (see PreviewFrame). Defaults to none.
-	frame?: PreviewFrame;
-	// The name of the page or post, for the frames' titles.
+	// The name of the post or survey, for the frames' titles.
 	title: string;
 	// The next step beside "Terug naar bewerken" ("Ter goedkeuring", "Publiceren"). Defaults to none.
 	action?: ButtonProps;
@@ -51,8 +45,6 @@ const SCREENS: { device: PreviewDevice; label: string }[] = [
 
 const PreviewScreen = ({
 	src,
-	blocks,
-	frame,
 	title,
 	action,
 	onClose,
@@ -115,11 +107,8 @@ const PreviewScreen = ({
 						<p className="body is-small preview-screen-label">{screen.label}</p>
 						<SitePreview
 							src={src}
-							blocks={blocks}
-							frame={frame}
 							device={screen.device}
 							title={`Voorbeeld van ${title} op een ${screen.label.toLowerCase()}`}
-							className="preview-screen-frame"
 						/>
 					</div>
 				))}

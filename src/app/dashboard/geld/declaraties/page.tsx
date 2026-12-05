@@ -22,13 +22,13 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
@@ -39,7 +39,6 @@ import ClaimPanel from './ClaimPanel';
 import ClaimsPrint from './ClaimsPrint';
 import RejectDialog from './RejectDialog';
 
-import '../../moneyCard.scss';
 import '../geld.scss';
 
 // "Geld › Declaraties", at /dashboard/geld/declaraties/: claims from receipt to paid. Open claims are approved or
@@ -242,17 +241,18 @@ const ClaimsPage = () => {
 			)}
 
 			{loaded && (
-				<SegmentedControl
-					items={TABS.map((option) => ({
-						value: option.value,
-						label: option.label,
-						count: claims.filter((claim) => claim.status === option.value).length,
-					}))}
-					value={tab}
-					ariaLabel="Declaraties"
-					onValueChange={setTab}
-					className="money-segments"
-				/>
+				<div className="money-filters">
+					<SegmentedControl
+						items={TABS.map((option) => ({
+							value: option.value,
+							label: option.label,
+							count: claims.filter((claim) => claim.status === option.value).length,
+						}))}
+						value={tab}
+						ariaLabel="Declaraties"
+						onValueChange={setTab}
+					/>
+				</div>
 			)}
 
 			{loaded && inTab.length === 0 && (
@@ -278,11 +278,9 @@ const ClaimsPage = () => {
 								<span className="money-claim-when">Ingediend</span>
 							</div>
 							{inTab.map((claim) => (
-								<button
+								<Interactive
 									key={claim.id}
-									type="button"
-									className={claim.id === selected?.id ? 'money-claim is-selected' : 'money-claim'}
-									aria-pressed={claim.id === selected?.id}
+									ariaPressed={claim.id === selected?.id}
 									onClick={() => setSelectedId(claim.id)}
 								>
 									<span className="money-claim-who">
@@ -295,7 +293,7 @@ const ClaimsPage = () => {
 									<span className="money-claim-what body is-small">{claim.description}</span>
 									<span className="money-claim-amount body is-small">{EUROS.format(claim.amount_cents / 100)}</span>
 									<span className="money-claim-when body is-small">{formatMoneyWhen(claim.submitted_at, false)}</span>
-								</button>
+								</Interactive>
 							))}
 						</div>
 					</Column>
@@ -368,14 +366,11 @@ const ClaimsPage = () => {
 								{tab === 'approved' && (claim.iban ? maskIban(claim.iban) : 'Niet opgegeven')}
 							</span>
 							<span className="money-claim-amount body">{EUROS.format(claim.amount_cents / 100)}</span>
-							<button
-								type="button"
-								aria-label={`${claim.description} van ${getClaimantName(claim)} openen`}
+							<Interactive
+								icon="chevron-right"
+								ariaLabel={`${claim.description} van ${getClaimantName(claim)} openen`}
 								onClick={() => router.push(buildClaimUrl(claim.id))}
-								className="money-claim-chevron"
-							>
-								<Icon name="chevron-right" />
-							</button>
+							/>
 						</div>
 					))}
 				</div>
@@ -436,39 +431,37 @@ const ClaimsPage = () => {
 				text={`${NAMES.format(tickedNames)} ${tickedNames.length === 1 ? 'krijgt' : 'krijgen'} een melding. ${ticked.length === 1 ? 'Het bedrag komt' : 'De bedragen komen'} bij de kosten van ${tickedEvents}.`}
 				confirmLabel="Op betaald zetten"
 				onConfirm={handlePay}
-				content={(
-					<ul className="money-pay-list">
-						{ticked.map((claim) => (
-							<li key={claim.id}>
-								<Avatar
-									src={people.get(claim.member_id)?.avatarUrl}
-									size={32}
-								/>
-								<span className="money-claim-name">
-									<span className="body">{getClaimantName(claim)}</span>
-									<span className="body is-caption">
-										{`${claim.description} · ${EUROS.format(claim.amount_cents / 100)}${claim.iban ? '' : ' · contant'}`}
-									</span>
+			>
+				<ul className="money-pay-list">
+					{ticked.map((claim) => (
+						<li key={claim.id}>
+							<Avatar
+								src={people.get(claim.member_id)?.avatarUrl}
+								size={32}
+							/>
+							<span className="money-claim-name">
+								<span className="body">{getClaimantName(claim)}</span>
+								<span className="body is-caption">
+									{`${claim.description} · ${EUROS.format(claim.amount_cents / 100)}${claim.iban ? '' : ' · contant'}`}
 								</span>
-							</li>
-						))}
-					</ul>
-				)}
-			/>
+							</span>
+						</li>
+					))}
+				</ul>
+			</Modal>
 
 			{receiptUrls && loaded && (
 				<PrintSheet
 					className="money-print"
 					onDone={handlePrinted}
-					content={(
-						<ClaimsPrint
-							items={ticked}
-							people={people}
-							receiptUrls={receiptUrls}
-							makerName={loaded.viewerName}
-						/>
-					)}
-				/>
+				>
+					<ClaimsPrint
+						items={ticked}
+						people={people}
+						receiptUrls={receiptUrls}
+						makerName={loaded.viewerName}
+					/>
+				</PrintSheet>
 			)}
 		</>
 	);

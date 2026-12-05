@@ -2,7 +2,6 @@
 
 // 'use client' makes this page also run in the browser: it reads ?id= from the address and loads the ticket there.
 
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 
@@ -16,11 +15,12 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database, Json } from '@/types/database.types';
 
@@ -230,7 +230,7 @@ const PeopleCard = ({
 	ticketId,
 	isTranscript,
 }: PeopleCardProps) => (
-	<Card header={<h2 className="title is-h4">Mensen in dit ticket</h2>}>
+	<Card title="Mensen in dit ticket">
 		<ul className="leden-people">
 			{items.map((person) => (
 				<li key={person.discordId}>
@@ -243,12 +243,10 @@ const PeopleCard = ({
 						<span className="leden-person-sub">{isTranscript ? `${person.messageCount} berichten` : person.line}</span>
 					</span>
 					{!isTranscript && person.memberId !== undefined && (
-						<Link
-							href={`/dashboard/leden/lid/?id=${person.memberId}&ticket=${ticketId}`}
-							className="leden-people-link"
-						>
-							Dossier
-						</Link>
+						<Interactive
+							url={`/dashboard/leden/lid/?id=${person.memberId}&ticket=${ticketId}`}
+							value="Dossier"
+						/>
 					)}
 				</li>
 			))}
@@ -341,22 +339,16 @@ const TicketPage = () => {
 							desktop: 8,
 						}}
 					>
-						<Card
-							header={(
-								<div className="leden-card-head">
-									<h2 className="title is-h4">{formatWhen(messages[0]?.sentAt ?? ticket.closed_at, false)}</h2>
-									<TextInput
-										type="search"
-										size="small"
-										icon="search"
-										placeholder="Zoek in het gesprek"
-										aria-label="Zoek in het gesprek"
-										value={query}
-										onChange={(change) => setQuery(change.target.value)}
-									/>
-								</div>
-							)}
-						>
+						<Card title={formatWhen(messages[0]?.sentAt ?? ticket.closed_at, false)}>
+							<TextInput
+								type="search"
+								size="small"
+								icon="search"
+								placeholder="Zoek in het gesprek"
+								aria-label="Zoek in het gesprek"
+								value={query}
+								onChange={(change) => setQuery(change.target.value)}
+							/>
 							{found.length === 0 && <p className="body is-small leden-quiet">Niets gevonden in dit gesprek.</p>}
 							<Messages
 								items={found}
@@ -398,7 +390,6 @@ const TicketPage = () => {
 								target="_blank"
 								disabled={!ticket.transcript_url}
 								isWide
-								className="leden-card-action"
 							/>
 						</Card>
 					</Column>
@@ -437,18 +428,18 @@ const TicketPage = () => {
 						desktop: 7,
 					}}
 				>
-					<Card header={<h2 className="title is-h4">{`Gesprek · ${messages.length} berichten`}</h2>}>
+					<Card title={`Gesprek · ${messages.length} berichten`}>
 						<Messages
 							items={messages.slice(0, PREVIEW_COUNT)}
 							avatars={avatars}
 						/>
 						{messages.length > PREVIEW_COUNT && (
-							<Link
-								href={`${pageUrl}&deel=transcript`}
-								className="body is-small leden-quiet"
-							>
-								{`En nog ${messages.length - PREVIEW_COUNT} berichten in het transcript`}
-							</Link>
+							<p className="body is-small leden-quiet">
+								<Interactive
+									url={`${pageUrl}&deel=transcript`}
+									value={`En nog ${messages.length - PREVIEW_COUNT} berichten in het transcript`}
+								/>
+							</p>
 						)}
 					</Card>
 				</Column>
@@ -464,7 +455,7 @@ const TicketPage = () => {
 						ticketId={ticket.id}
 						isTranscript={false}
 					/>
-					<Card header={<h2 className="title is-h4">Uit Discord</h2>}>
+					<Card title="Uit Discord">
 						<FactList
 							items={[
 								{

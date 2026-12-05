@@ -5,6 +5,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import Progress from '@/materials/basics/Progress/Progress';
+import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
@@ -109,10 +110,11 @@ const EventTeamOverview = ({
 					default: 12,
 					desktop: 7,
 				}}
-				className="event-team-overview-part"
 			>
-				<section className="event-page-card">
-					<h2 className="title is-h4">Aanmeldingen</h2>
+				<Card
+					variant="outline"
+					title="Aanmeldingen"
+				>
 					{event.signup_limit !== null && (
 						<div className="event-places">
 							<p className="event-places-count">
@@ -130,7 +132,7 @@ const EventTeamOverview = ({
 						</div>
 					)}
 					{signupsLine.length > 0 && <p className="body is-small">{signupsLine.join(' ')}</p>}
-				</section>
+				</Card>
 
 				<ProgrammeCard
 					eventId={event.id}
@@ -144,7 +146,6 @@ const EventTeamOverview = ({
 					default: 12,
 					desktop: 5,
 				}}
-				className="event-team-overview-part"
 			>
 				{event.status === 'concept' && (
 					<PublishChecklist
@@ -158,13 +159,17 @@ const EventTeamOverview = ({
 
 				{event.status === 'published' && (
 					<>
-						<section className="event-page-card">
-							<h2 className="title is-h4">Op de dag</h2>
+						<Card
+							variant="outline"
+							title="Op de dag"
+						>
 							<FactList items={onTheDay} />
-						</section>
+						</Card>
 
-						<section className="event-page-card">
-							<h2 className="title is-h4">Gedeeld</h2>
+						<Card
+							variant="outline"
+							title="Gedeeld"
+						>
 							<div className="event-team-overview-shared">
 								<span className="event-team-overview-shared-icon">
 									<Icon name="monitor" />
@@ -180,7 +185,7 @@ const EventTeamOverview = ({
 								/>
 							</div>
 							<CopyLink url={siteUrl} />
-						</section>
+						</Card>
 
 						<SignUpCard
 							loadedEvent={loadedEvent}

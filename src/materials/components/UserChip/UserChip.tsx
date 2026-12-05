@@ -69,7 +69,6 @@ const UserChip = ({
 			<Avatar
 				src={avatarUrl}
 				size={40}
-				className="user-chip-avatar"
 			/>
 			<span className="user-chip-text">
 				<span className="user-chip-name">{name}</span>

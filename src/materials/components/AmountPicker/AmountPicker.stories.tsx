@@ -8,7 +8,7 @@ const meta: Meta<typeof AmountPicker> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'Choosing how much to give to DAC, once, on Ko-fi: three amounts that each give a supporter tier, or an amount of your own. Always a white card, beside the member card that shows the edge of the chosen tier.',
+				component: 'Choosing how much to give to DAC, once, on Ko-fi: the chosen amount large with its tier, which is also the field for an amount of your own (click it or choose "Eigen bedrag"); the amounts as chips; what you get, as tall as the longest list; the button with the amount in it. It stands on the white panel beside the member card that shows the edge of the chosen tier. The page keeps the choice (value): try another amount or your own in the controls.',
 			},
 		},
 	},
@@ -58,9 +58,11 @@ export const Default: Story = {
 			'Je naam op de Thank you-pagina, als je wilt',
 			'Je helpt de stand, meetups en de server',
 		],
-		minimumLabel: 'vanaf €1',
 		url: 'https://ko-fi.com/dutchanimecommunity',
-		note: 'Je rondt het af op Ko-fi. Je naam en tier zetten we daarna zelf op je kaart.',
-		footnote: 'Eenmalig. Geen abonnement, je zit nergens aan vast.',
+		note: 'Je rondt het af op Ko-fi. Je naam en tier zetten we daarna zelf op je kaart. Eenmalig. Geen abonnement, je zit nergens aan vast.',
+		value: {
+			option: 'kaikei',
+			ownAmount: '',
+		},
 	},
 };

@@ -2,4 +2,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: spacing(m);
+
+	> .button {
+		flex: var(--actions-button-flex, 0 1 auto);
+	}
 }

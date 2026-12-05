@@ -4,34 +4,32 @@
 		color: $color-secondary;
 	}
 
-	.event-detail-breadcrumb {
+	.breadcrumb {
 		margin-block-end: $group-gap;
 	}
 
-	.event-detail-layout {
+	.columns {
 		@include bp(desktop, true) {
 			display: flex;
 			flex-direction: column;
 			gap: 0;
 		}
 
-		.event-detail-side,
-		.event-detail-main {
+		> .column {
 			@include bp(desktop, true) {
 				display: contents;
 			}
-		}
 
-		.event-detail-part {
-			margin-block-start: spacing(2xl);
+			.event-detail-part {
+				margin-block-start: spacing(2xl);
 
-			.event-detail-part-title {
-				margin-block-end: spacing(m);
+				.title {
+					margin-block-end: spacing(m);
+				}
 			}
-		}
 
-		.event-detail-side {
-			.event-detail-photo {
+			> .media,
+			> .photo-placeholder {
 				order: 1;
 			}
 
@@ -52,9 +50,7 @@
 			.event-detail-programme {
 				order: 5;
 			}
-		}
 
-		.event-detail-main {
 			.event-detail-head {
 				order: 2;
 
@@ -110,7 +106,8 @@
 						}
 					}
 
-					.event-detail-ticket-row {
+					.event-detail-ticket-row,
+					> .avatar-stack {
 						justify-content: space-between;
 						margin-block-start: spacing(l);
 						padding-block-start: spacing(l);

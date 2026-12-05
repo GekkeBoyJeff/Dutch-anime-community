@@ -4,14 +4,14 @@ import { classNames } from '@/lib/classNames';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
 export type SpinnerProps = {
-	// What screen readers say while it spins. Defaults to 'Loading'.
-	ariaLabel?: string;
+	// What screen readers say while it spins.
+	ariaLabel: string;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
 
 const Spinner = ({
-	ariaLabel = 'Loading',
+	ariaLabel,
 	className,
 }: SpinnerProps) => {
 	return (

@@ -10,7 +10,7 @@ const meta: Meta<typeof MemberCard> = {
 		docs: {
 			description: {
 				component:
-					'A member\'s DAC card, in the colours of their rank, with a metal rim for supporters. It comes in two sizes and always carries everything; an interactive card tilts towards the pointer and turns around in 3D to the QR code on its back.',
+					'A member\'s DAC card, in the colours of their rank, with a metal rim for supporters. It comes in two sizes, L and M (M on a phone, growing to L from the tablet width up), and always carries everything; an interactive card tilts towards the pointer and turns around in 3D to the QR code on its back.',
 			},
 		},
 	},

@@ -13,9 +13,9 @@ import { getDetailText } from '@/lib/getDetailText';
 import { getSupabase } from '@/lib/supabase';
 import Avatar, { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Tag from '@/materials/basics/Tag/Tag';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -162,6 +162,11 @@ const buildLogSentence = (action: string, subject: string, details: unknown, peo
 				what: `Notitie bij ${subject}`,
 				group: 'members',
 			};
+		case 'note_removed':
+			return {
+				what: `Notitie bij ${subject} verwijderd`,
+				group: 'members',
+			};
 		case 'link_added':
 			return {
 				what: `Koppeling ${subject} en ${other}`,
@@ -293,7 +298,6 @@ const AuditLogPage = () => {
 					aria-label="Zoek in het logboek"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="beheer-search"
 				/>
 				<SegmentedControl
 					items={FILTERS}

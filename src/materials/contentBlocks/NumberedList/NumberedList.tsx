@@ -51,10 +51,9 @@ const NumberedList = ({
 				<SectionHead
 					{...heading}
 					level={level}
-					className="numbered-list-head"
 				/>
 
-				<Columns className="numbered-list-items">
+				<Columns>
 					{items.map((item, index) => (
 						<Column
 							key={item.title}
@@ -62,7 +61,6 @@ const NumberedList = ({
 								default: 12,
 								tablet: 6,
 							}}
-							className="numbered-list-item"
 						>
 							<span className="body is-caption numbered-list-number">{formatItemNumber(index)}</span>
 							<div>

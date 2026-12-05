@@ -33,7 +33,6 @@ const Alert = ({
 				{title && (
 					<Content
 						element="p"
-						className="alert-title"
 						value={title}
 					/>
 				)}

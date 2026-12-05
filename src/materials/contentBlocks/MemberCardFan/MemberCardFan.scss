@@ -1,7 +1,7 @@
 .member-card-fan {
 	overflow: hidden;
 
-	.member-card-fan-row {
+	.columns {
 		align-items: center;
 
 		.member-card-fan-text {
@@ -20,24 +20,17 @@
 			}
 
 			.member-card-fan-note {
+				--content-strong-color: #{$color};
 				margin-block-start: spacing(xl);
 				color: $color-secondary;
-
-				strong {
-					font-weight: $weight-medium;
-					color: $color;
-				}
 			}
 
-			.member-card-fan-actions {
+			.actions {
 				margin-block-start: spacing(2xl);
 
 				@include bp(tablet, true) {
+					--actions-button-flex: 1;
 					flex-wrap: nowrap;
-
-					.button {
-						flex: 1;
-					}
 				}
 			}
 		}

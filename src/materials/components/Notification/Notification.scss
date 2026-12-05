@@ -34,7 +34,7 @@
 			white-space: nowrap;
 		}
 
-		.notification-icon {
+		.icon {
 			flex: none;
 			font-size: spacing(l);
 			color: $status-success-dot;
@@ -65,8 +65,10 @@
 			}
 		}
 
-		&.is-error .notification-icon {
-			color: $status-error-dot;
+		&.is-error {
+			.icon {
+				color: $status-error-dot;
+			}
 		}
 
 		&[data-starting-style],

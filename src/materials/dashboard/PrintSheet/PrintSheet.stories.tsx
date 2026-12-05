@@ -26,6 +26,6 @@ type Story = StoryObj<typeof PrintSheet>;
 
 export const Default: Story = {
 	args: {
-		content: 'Jaaroverzicht 2026 · Dutch Anime Community',
+		children: 'Jaaroverzicht 2026 · Dutch Anime Community',
 	},
 };

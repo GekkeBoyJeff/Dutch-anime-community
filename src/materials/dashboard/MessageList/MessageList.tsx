@@ -1,12 +1,13 @@
 // MessageList is the list of "Berichten › Formulieren" and "Berichten › Mail": per message the sender and the time, the
 // subject, and the topic as a tag with the start of the text.
-
-import Link from 'next/link';
+// A consumer can set --message-list-selected-background for the row of the open message; not set, it takes the hover
+// colour.
 
 import { classNames } from '@/lib/classNames';
 import { countDaysAgo, formatWhen } from '@/lib/formatWhen';
 import { TOPICS } from '@/lib/messageTopics';
 import type { MessageTopic } from '@/lib/messageTopics';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
@@ -71,8 +72,8 @@ export const TopicTag = ({ topic }: TopicTagProps) => {
 	);
 };
 
-// A row links to the same page with ?id=, which opens the message beside the list. scroll={false} keeps the list
-// where it is, instead of jumping to the top as a new page would.
+// A row links to the same page with ?id=, which opens the message beside the list. The list keeps its scroll position,
+// instead of jumping to the top as a new page would.
 const MessageList = ({
 	items,
 	selectedId,
@@ -80,16 +81,17 @@ const MessageList = ({
 }: MessageListProps) => (
 	<ul className="message-list">
 		{items.map((row) => (
-			<li key={row.id}>
-				<Link
-					href={`${pageUrl}?id=${row.id}`}
-					scroll={false}
-					aria-current={row.id === selectedId ? 'true' : undefined}
-					className={classNames('message-list-row', row.id === selectedId && 'is-selected', row.isNew && 'is-new')}
+			<li
+				key={row.id}
+				className={classNames('message-list-row', row.isNew && 'is-new')}
+			>
+				<Interactive
+					url={`${pageUrl}?id=${row.id}`}
+					isScrollKept
+					ariaCurrent={row.id === selectedId ? 'true' : undefined}
 				>
 					<span className="message-list-row-top">
 						<span className="body message-list-row-sender">
-							{/* The dot before a new message is only colour, so a screen reader hears it as a word. */}
 							{row.isNew && <VisuallyHidden value="Nieuw: " />}
 							{row.sender}
 						</span>
@@ -102,7 +104,7 @@ const MessageList = ({
 							{row.preview && <span className="body is-caption message-list-row-preview">{row.preview}</span>}
 						</span>
 					)}
-				</Link>
+				</Interactive>
 			</li>
 		))}
 	</ul>
