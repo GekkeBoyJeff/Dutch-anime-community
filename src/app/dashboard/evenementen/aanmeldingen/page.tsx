@@ -45,7 +45,7 @@ const SignupsPage = () => {
 	const past = (events ?? []).filter((loaded) => loaded.isPast && loaded.ownStatus === 'signed_up').toReversed();
 
 	return (
-		<>
+		<div className="aanmeldingen">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -107,7 +107,7 @@ const SignupsPage = () => {
 					/>
 				</section>
 			)}
-		</>
+		</div>
 	);
 };
 

@@ -1,312 +1,316 @@
-.start-page {
-	align-items: start;
+.start {
+	display: contents;
 
-	.start-page-stack {
-		display: flex;
-		flex-direction: column;
-		gap: $grid-gap;
+	.start-page {
+		align-items: start;
 
-		.start-page-shift {
+		.start-page-stack {
 			display: flex;
 			flex-direction: column;
-			gap: spacing(s);
-			padding: $card-padding;
-			border-radius: $card-radius;
+			gap: $grid-gap;
 
-			p {
-				margin: 0;
-			}
-
-			.start-page-shift-label {
-				color: $status-warning-text;
-				font-weight: $weight-medium;
-			}
-
-			.start-page-shift-actions {
+			.start-page-shift {
 				display: flex;
+				flex-direction: column;
 				gap: spacing(s);
-				margin-block-start: spacing(m);
+				padding: $card-padding;
+				border-radius: $card-radius;
 
-				.button {
-					flex: 1;
+				p {
+					margin: 0;
+				}
+
+				.start-page-shift-label {
+					color: $status-warning-text;
+					font-weight: $weight-medium;
+				}
+
+				.start-page-shift-actions {
+					display: flex;
+					gap: spacing(s);
+					margin-block-start: spacing(m);
+
+					.button {
+						flex: 1;
+					}
+				}
+			}
+
+			.start-page-status {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(m);
+
+				p {
+					margin: 0;
 				}
 			}
 		}
 
-		.start-page-status {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: spacing(m);
+		&.has-agenda {
+			@include bp(desktop) {
+				grid-template-rows: auto 1fr;
 
-			p {
-				margin: 0;
+				.start-page-own {
+					grid-row: span 2;
+				}
 			}
 		}
-	}
 
-	&.has-agenda {
-		@include bp(desktop) {
-			grid-template-rows: auto 1fr;
+		&.has-shift {
+			.start-page-stack {
+				.start-page-next-event {
+					@include bp(tablet, true) {
+						display: none;
+					}
+				}
+			}
 
 			.start-page-own {
-				grid-row: span 2;
-			}
-		}
-	}
-
-	&.has-shift {
-		.start-page-stack {
-			.start-page-next-event {
 				@include bp(tablet, true) {
 					display: none;
 				}
 			}
 		}
 
-		.start-page-own {
-			@include bp(tablet, true) {
-				display: none;
-			}
-		}
-	}
+		&.is-leaders {
+			.start-page-number {
+				align-self: stretch;
 
-	&.is-leaders {
-		.start-page-number {
-			align-self: stretch;
+				@include bp(desktop, true) {
+					order: -3;
 
-			@include bp(desktop, true) {
-				order: -3;
-
-				&.is-fourth {
-					order: -2;
-				}
-			}
-
-			.number-tile {
-				block-size: 100%;
-			}
-		}
-
-		.start-page-stack {
-			@include bp(desktop, true) {
-				display: contents;
-
-				> * {
-					grid-column: 1 / -1;
-				}
-
-				.start-page-shift {
-					order: -2;
-				}
-
-				> .is-second {
-					order: -1;
-				}
-
-				> .is-last {
-					order: 1;
-				}
-			}
-
-			.start-page-rows {
-				display: flex;
-				flex-direction: column;
-				margin: 0;
-
-				li + li {
-					border-block-start: $line solid $border;
-				}
-
-				.interactive {
-					display: flex;
-					align-items: center;
-					gap: spacing(m);
-					padding-block: spacing(m);
-					color: $color;
-
-					.start-page-row-icon {
-						display: inline-flex;
-						flex: none;
-						padding: spacing(s);
-						border-radius: $rounded-xs;
-						background-color: $tag;
-						color: $color-secondary;
-					}
-
-					.start-page-row-text {
-						display: flex;
-						flex: 1;
-						flex-direction: column;
-						min-inline-size: 0;
-
-						.start-page-row-title,
-						.start-page-row-sub {
-							overflow: hidden;
-							text-overflow: ellipsis;
-							white-space: nowrap;
-						}
-
-						.start-page-row-title {
-							font-weight: $weight-medium;
-						}
-					}
-
-					.start-page-row-text .start-page-row-sub,
-					.start-page-row-end {
-						color: $color-secondary;
-						@include type(small);
-					}
-
-					.start-page-row-end {
-						flex: none;
-
-						&.is-strong {
-							color: $color;
-							font-weight: $weight-medium;
-							@include type(body);
-						}
+					&.is-fourth {
+						order: -2;
 					}
 				}
+
+				.number-tile {
+					block-size: 100%;
+				}
 			}
 
-			.start-page-note {
-				margin: 0;
-				color: $color-secondary;
-			}
+			.start-page-stack {
+				@include bp(desktop, true) {
+					display: contents;
 
-			.start-page-quick {
-				container-type: inline-size;
+					> * {
+						grid-column: 1 / -1;
+					}
 
-				.start-page-quick-list {
+					.start-page-shift {
+						order: -2;
+					}
+
+					> .is-second {
+						order: -1;
+					}
+
+					> .is-last {
+						order: 1;
+					}
+				}
+
+				.start-page-rows {
 					display: flex;
 					flex-direction: column;
-					gap: spacing(s);
+					margin: 0;
+
+					li + li {
+						border-block-start: $line solid $border;
+					}
 
 					.interactive {
 						display: flex;
 						align-items: center;
 						gap: spacing(m);
-						inline-size: 100%;
-						block-size: 100%;
-						padding: spacing(m) spacing(l);
-						border-radius: $rounded-s;
-						background-color: $tag;
+						padding-block: spacing(m);
 						color: $color;
 
-						.icon {
+						.start-page-row-icon {
+							display: inline-flex;
 							flex: none;
+							padding: spacing(s);
+							border-radius: $rounded-xs;
+							background-color: $tag;
 							color: $color-secondary;
 						}
 
-						.start-page-quick-title {
-							flex: none;
-							font-weight: $weight-medium;
-							white-space: nowrap;
-						}
-
-						.start-page-quick-sub {
+						.start-page-row-text {
+							display: flex;
 							flex: 1;
+							flex-direction: column;
 							min-inline-size: 0;
-							overflow: hidden;
+
+							.start-page-row-title,
+							.start-page-row-sub {
+								overflow: hidden;
+								text-overflow: ellipsis;
+								white-space: nowrap;
+							}
+
+							.start-page-row-title {
+								font-weight: $weight-medium;
+							}
+						}
+
+						.start-page-row-text .start-page-row-sub,
+						.start-page-row-end {
 							color: $color-secondary;
-							text-align: end;
-							text-overflow: ellipsis;
-							white-space: nowrap;
 							@include type(small);
+						}
 
-							.start-page-quick-key {
-								@include bp(desktop, true) {
-									display: none;
-								}
-							}
+						.start-page-row-end {
+							flex: none;
 
-							.start-page-quick-words {
-								@include bp(desktop) {
-									display: none;
-								}
+							&.is-strong {
+								color: $color;
+								font-weight: $weight-medium;
+								@include type(body);
 							}
 						}
 					}
 				}
 
-				&.is-tiles {
-					@container (min-width: #{spacing(6xl) * 2 + spacing(3xl)}) {
-						.start-page-quick-list {
-							flex-direction: row;
+				.start-page-note {
+					margin: 0;
+					color: $color-secondary;
+				}
 
-							li {
-								flex: 1 1 0;
+				.start-page-quick {
+					container-type: inline-size;
+
+					.start-page-quick-list {
+						display: flex;
+						flex-direction: column;
+						gap: spacing(s);
+
+						.interactive {
+							display: flex;
+							align-items: center;
+							gap: spacing(m);
+							inline-size: 100%;
+							block-size: 100%;
+							padding: spacing(m) spacing(l);
+							border-radius: $rounded-s;
+							background-color: $tag;
+							color: $color;
+
+							.icon {
+								flex: none;
+								color: $color-secondary;
+							}
+
+							.start-page-quick-title {
+								flex: none;
+								font-weight: $weight-medium;
+								white-space: nowrap;
+							}
+
+							.start-page-quick-sub {
+								flex: 1;
 								min-inline-size: 0;
+								overflow: hidden;
+								color: $color-secondary;
+								text-align: end;
+								text-overflow: ellipsis;
+								white-space: nowrap;
+								@include type(small);
+
+								.start-page-quick-key {
+									@include bp(desktop, true) {
+										display: none;
+									}
+								}
+
+								.start-page-quick-words {
+									@include bp(desktop) {
+										display: none;
+									}
+								}
 							}
+						}
+					}
 
-							.interactive {
-								flex-direction: column;
-								align-items: flex-start;
-								gap: spacing(xs);
-								padding: spacing(m);
+					&.is-tiles {
+						@container (min-width: #{spacing(6xl) * 2 + spacing(3xl)}) {
+							.start-page-quick-list {
+								flex-direction: row;
 
-								@include bp(desktop) {
-									padding: spacing(l);
+								li {
+									flex: 1 1 0;
+									min-inline-size: 0;
 								}
 
-								.icon {
-									margin-block-end: spacing(s);
-								}
+								.interactive {
+									flex-direction: column;
+									align-items: flex-start;
+									gap: spacing(xs);
+									padding: spacing(m);
 
-								.start-page-quick-title {
-									white-space: normal;
-								}
+									@include bp(desktop) {
+										padding: spacing(l);
+									}
 
-								.start-page-quick-sub {
-									flex: none;
-									text-align: start;
-									white-space: normal;
+									.icon {
+										margin-block-end: spacing(s);
+									}
+
+									.start-page-quick-title {
+										white-space: normal;
+									}
+
+									.start-page-quick-sub {
+										flex: none;
+										text-align: start;
+										white-space: normal;
+									}
 								}
 							}
 						}
 					}
 				}
 			}
-		}
 
-		.start-page-quiet {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: spacing(xl);
-			padding: $card-padding;
-			border-radius: $card-radius;
-
-			p {
-				margin: 0;
-			}
-
-			.start-page-quiet-text {
+			.start-page-quiet {
 				display: flex;
-				flex-direction: column;
-				gap: spacing(m);
-				max-inline-size: $measure;
+				align-items: center;
+				justify-content: space-between;
+				gap: spacing(xl);
+				padding: $card-padding;
+				border-radius: $card-radius;
 
-				.start-page-quiet-label {
-					color: $status-warning-text;
-					font-weight: $weight-medium;
+				p {
+					margin: 0;
 				}
 
-				.start-page-quiet-actions {
+				.start-page-quiet-text {
 					display: flex;
-					flex-wrap: wrap;
-					gap: spacing(s);
-					margin-block-start: spacing(s);
+					flex-direction: column;
+					gap: spacing(m);
+					max-inline-size: $measure;
+
+					.start-page-quiet-label {
+						color: $status-warning-text;
+						font-weight: $weight-medium;
+					}
+
+					.start-page-quiet-actions {
+						display: flex;
+						flex-wrap: wrap;
+						gap: spacing(s);
+						margin-block-start: spacing(s);
+					}
 				}
-			}
 
-			> .media {
-				flex: none;
-				inline-size: spacing(6xl);
+				> .media {
+					flex: none;
+					inline-size: spacing(6xl);
 
-				@include bp(tablet, true) {
-					display: none;
+					@include bp(tablet, true) {
+						display: none;
+					}
 				}
 			}
 		}

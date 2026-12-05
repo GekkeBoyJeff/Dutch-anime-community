@@ -85,9 +85,11 @@ One folder in `src/materials/contentBlocks/` and one line in `contentBlocks.ts`,
 ### …add a page to the dashboard?
 
 1. A folder in its module: `src/app/dashboard/<module>/<page>/page.tsx`.
-2. An entry in `MODULES` in `src/lib/dashboardModules.ts`. That puts it in the menu, the header and the search (⌘K).
+2. Styles of its own go in a stylesheet next to `page.tsx`, under the page's main class: `.claude/rules/scss.md`,
+   rules 2 and 3.
+3. An entry in `MODULES` in `src/lib/dashboardModules.ts`. That puts it in the menu, the header and the search (⌘K).
    `shows` hides it from whoever has no use for it.
-3. Hiding a page in the menu protects nothing. What someone may read or change is decided in the database (next step).
+4. Hiding a page in the menu protects nothing. What someone may read or change is decided in the database (next step).
 
 ### …add a table?
 

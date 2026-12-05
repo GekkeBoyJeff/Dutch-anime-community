@@ -102,7 +102,7 @@ const OwnClaimsPage = () => {
 	}
 
 	return (
-		<>
+		<div className="jij-declaraties">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -197,7 +197,7 @@ const OwnClaimsPage = () => {
 					</Column>
 				</Columns>
 			)}
-		</>
+		</div>
 	);
 };
 

@@ -1,0 +1,9 @@
+.jaaroverzicht {
+	display: contents;
+
+	.money-year-result {
+		@include bp(tablet, true) {
+			order: -1;
+		}
+	}
+}

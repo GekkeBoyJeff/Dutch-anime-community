@@ -1,18 +1,22 @@
-.my-blocks {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
+.mijn-blokken {
+	display: contents;
 
-	.my-blocks-actions {
+	.my-blocks {
 		display: flex;
 		flex-direction: column;
-		gap: spacing(s);
+		gap: spacing(l);
 
-		@include bp(tablet) {
-			flex-direction: row;
+		.my-blocks-actions {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
 
-			.button {
-				inline-size: auto;
+			@include bp(tablet) {
+				flex-direction: row;
+
+				.button {
+					inline-size: auto;
+				}
 			}
 		}
 	}

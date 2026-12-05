@@ -39,6 +39,7 @@ import PostSettings from './PostSettings';
 import { usePostAutosave } from './usePostAutosave';
 
 import '../../inhoud.scss';
+import './post.scss';
 
 // The editor of one post, at /dashboard/inhoud/posts/post/?id=…: the post as it will be on the site, with its settings
 // beside it. Every change is saved as you type, and "Publiceren" puts the post on the site.
@@ -806,9 +807,11 @@ const PostEditor = () => {
 // only in the browser.
 const PostEditorPage = () => {
 	return (
-		<Suspense>
-			<PostEditor />
-		</Suspense>
+		<div className="post">
+			<Suspense>
+				<PostEditor />
+			</Suspense>
+		</div>
 	);
 };
 

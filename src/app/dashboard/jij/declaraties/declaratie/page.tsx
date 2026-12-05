@@ -16,7 +16,7 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import '../declaraties.scss';
+import './declaratie.scss';
 
 // "Jij › Declaraties" › one claim, at /dashboard/jij/declaraties/declaratie/?id=…: what you claimed and where it
 // stands, from "Ingediend" through the treasurer's decision to "Betaald". A rejected claim shows why, with one button
@@ -170,9 +170,11 @@ const OwnClaimPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const OwnClaimPageWithSearchParams = () => (
-	<Suspense>
-		<OwnClaimPage />
-	</Suspense>
+	<div className="jij-declaratie">
+		<Suspense>
+			<OwnClaimPage />
+		</Suspense>
+	</div>
 );
 
 export default OwnClaimPageWithSearchParams;

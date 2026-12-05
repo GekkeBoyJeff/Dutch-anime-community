@@ -1,80 +1,35 @@
-.money-claim-form {
-	max-inline-size: panel-width(m);
+.jij-declaraties {
+	display: contents;
 
-	.money-form-pair {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(l);
-
-		> * {
-			flex: 1 1 spacing(6xl);
-		}
-	}
-
-	.money-claim-file {
-		display: flex;
-		align-items: center;
-		gap: spacing(l);
-		padding: spacing(m);
-		border-radius: $section-radius;
-		box-shadow: inset 0 0 0 $line $border;
-
-		.money-receipt-file {
-			display: inline-flex;
-			padding: spacing(l);
-			border-radius: $rounded-xs;
-			background-color: $tag;
+	.money-own-claims {
+		li + li {
+			box-shadow: inset 0 $line 0 $border;
 		}
 
-		.money-claim-file-text {
+		.interactive {
 			display: flex;
-			flex: 1 1 auto;
-			flex-direction: column;
-			min-inline-size: 0;
+			align-items: center;
+			gap: spacing(l);
+			padding: spacing(m) 0;
+			color: $color;
 
-			.is-caption {
+			.money-own-claim-icon {
+				display: inline-flex;
+				padding: spacing(m);
+				border-radius: $rounded-xs;
+				background-color: $tag;
 				color: $color-secondary;
 			}
-		}
-	}
-}
 
-.money-own-status {
-	max-inline-size: panel-width(m);
-}
+			.money-own-claim-text {
+				display: flex;
+				flex: 1 1 auto;
+				flex-direction: column;
+				min-inline-size: 0;
 
-.money-own-again {
-	display: flex;
-}
-
-.money-own-claims {
-	li + li {
-		box-shadow: inset 0 $line 0 $border;
-	}
-
-	.interactive {
-		display: flex;
-		align-items: center;
-		gap: spacing(l);
-		padding: spacing(m) 0;
-		color: $color;
-
-		.money-own-claim-icon {
-			display: inline-flex;
-			padding: spacing(m);
-			border-radius: $rounded-xs;
-			background-color: $tag;
-			color: $color-secondary;
-		}
-
-		.money-own-claim-text {
-			display: flex;
-			flex: 1 1 auto;
-			flex-direction: column;
-			min-inline-size: 0;
-
-			.is-caption {
-				color: $color-secondary;
+				.is-caption {
+					color: $color-secondary;
+				}
 			}
 		}
 	}

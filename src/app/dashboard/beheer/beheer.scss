@@ -1,3 +1,150 @@
+.beheer {
+	display: contents;
+
+	.beheer-legend {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(s) spacing(l);
+
+		.beheer-legend-levels {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(l);
+		}
+	}
+
+	.beheer-access {
+		display: inline-flex;
+		align-items: center;
+		gap: spacing(xs);
+		font-weight: $weight-medium;
+		white-space: nowrap;
+		@include type(caption);
+
+		&.is-edit {
+			color: $status-success-text;
+		}
+
+		&.is-read {
+			color: $tint-purple-text;
+		}
+
+		&.is-none {
+			color: $color-tertiary;
+			font-weight: $weight-regular;
+		}
+	}
+
+	.beheer-scroll {
+		overflow-x: auto;
+		border-radius: $rounded-s;
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: $focus-ring;
+		}
+
+		.beheer-table {
+			inline-size: 100%;
+			border-collapse: separate;
+			border-spacing: 0;
+
+			th,
+			td {
+				padding: spacing(m) spacing(xs);
+				text-align: center;
+				vertical-align: middle;
+			}
+
+			thead th {
+				vertical-align: bottom;
+				color: $color;
+				font-weight: $weight-medium;
+				@include type(caption);
+			}
+
+			tbody th,
+			tbody td {
+				border-block-start: $line solid $border;
+			}
+
+			th:first-child {
+				position: sticky;
+				inset-inline-start: 0;
+				z-index: 1;
+				padding-inline: spacing(xs);
+				background: $background;
+				text-align: start;
+			}
+
+			.is-role {
+				background: $tag;
+			}
+
+			.beheer-column-name {
+				display: block;
+			}
+
+			.beheer-column-source {
+				display: block;
+				color: $color-secondary;
+				font-weight: $weight-regular;
+			}
+
+			.beheer-module {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(s);
+				font-weight: $weight-medium;
+				white-space: nowrap;
+
+				.icon {
+					color: $color-secondary;
+				}
+			}
+
+			.beheer-cell {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(xs);
+			}
+
+			td {
+				> .interactive {
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
+					gap: spacing(xs);
+					padding: spacing(xs);
+					border-radius: $rounded-full;
+					background: $background;
+					box-shadow: inset 0 0 0 $line $border-strong;
+					color: $color-tertiary;
+					font-weight: $weight-medium;
+					white-space: nowrap;
+					@include type(caption);
+
+					&:hover,
+					&[data-popup-open] {
+						background: $hover;
+						box-shadow: inset 0 0 0 $line $color;
+					}
+				}
+
+				&.is-edit > .interactive {
+					color: $status-success-text;
+				}
+
+				&.is-read > .interactive {
+					color: $tint-purple-text;
+				}
+			}
+		}
+	}
+}
+
 .beheer-stack {
 	display: flex;
 	flex-direction: column;
@@ -6,284 +153,6 @@
 
 .beheer-quiet {
 	color: $color-secondary;
-}
-
-.beheer-legend {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: spacing(s) spacing(l);
-
-	.beheer-legend-levels {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(l);
-	}
-}
-
-.beheer-access {
-	display: inline-flex;
-	align-items: center;
-	gap: spacing(xs);
-	font-weight: $weight-medium;
-	white-space: nowrap;
-	@include type(caption);
-
-	&.is-edit {
-		color: $status-success-text;
-	}
-
-	&.is-read {
-		color: $tint-purple-text;
-	}
-
-	&.is-none {
-		color: $color-tertiary;
-		font-weight: $weight-regular;
-	}
-}
-
-.beheer-scroll {
-	overflow-x: auto;
-	border-radius: $rounded-s;
-
-	&:focus-visible {
-		outline: none;
-		box-shadow: $focus-ring;
-	}
-
-	.beheer-table {
-		inline-size: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-
-		th,
-		td {
-			padding: spacing(m) spacing(xs);
-			text-align: center;
-			vertical-align: middle;
-		}
-
-		thead th {
-			vertical-align: bottom;
-			color: $color;
-			font-weight: $weight-medium;
-			@include type(caption);
-		}
-
-		tbody th,
-		tbody td {
-			border-block-start: $line solid $border;
-		}
-
-		th:first-child {
-			position: sticky;
-			inset-inline-start: 0;
-			z-index: 1;
-			padding-inline: spacing(xs);
-			background: $background;
-			text-align: start;
-		}
-
-		.is-role {
-			background: $tag;
-		}
-
-		.beheer-column-name {
-			display: block;
-		}
-
-		.beheer-column-source {
-			display: block;
-			color: $color-secondary;
-			font-weight: $weight-regular;
-		}
-
-		.beheer-module {
-			display: inline-flex;
-			align-items: center;
-			gap: spacing(s);
-			font-weight: $weight-medium;
-			white-space: nowrap;
-
-			.icon {
-				color: $color-secondary;
-			}
-		}
-
-		.beheer-cell {
-			display: inline-flex;
-			align-items: center;
-			gap: spacing(xs);
-		}
-
-		td {
-			> .interactive {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				gap: spacing(xs);
-				padding: spacing(xs);
-				border-radius: $rounded-full;
-				background: $background;
-				box-shadow: inset 0 0 0 $line $border-strong;
-				color: $color-tertiary;
-				font-weight: $weight-medium;
-				white-space: nowrap;
-				@include type(caption);
-
-				&:hover,
-				&[data-popup-open] {
-					background: $hover;
-					box-shadow: inset 0 0 0 $line $color;
-				}
-			}
-
-			&.is-edit > .interactive {
-				color: $status-success-text;
-			}
-
-			&.is-read > .interactive {
-				color: $tint-purple-text;
-			}
-		}
-	}
-}
-
-.beheer-person {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	min-inline-size: 0;
-
-	.beheer-person-name {
-		font-weight: $weight-medium;
-	}
-}
-
-.beheer-people {
-	display: flex;
-	flex-direction: column;
-
-	.beheer-person {
-		flex-basis: 50%;
-	}
-
-	.beheer-row-actions {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-		margin-inline-start: auto;
-	}
-
-	li {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: spacing(m);
-		padding-block: spacing(m);
-
-		& + li {
-			border-block-start: $line solid $border;
-		}
-	}
-}
-
-.beheer-holders {
-	@include bp(tablet, true) {
-		--card-padding: 0;
-		--card-head-display: none;
-	}
-
-	.beheer-people {
-		li {
-			@include bp(tablet, true) {
-				position: relative;
-				flex-wrap: nowrap;
-				padding: spacing(m);
-			}
-
-			> .interactive {
-				display: none;
-
-				@include bp(tablet, true) {
-					display: block;
-					position: absolute;
-					inset: 0;
-					border-radius: $rounded-s;
-				}
-			}
-		}
-
-		.beheer-person {
-			@include bp(tablet, true) {
-				flex-basis: 0;
-
-				> span {
-					overflow: hidden;
-					white-space: nowrap;
-					text-overflow: ellipsis;
-				}
-			}
-		}
-
-		.beheer-row-actions > .button {
-			@include bp(tablet, true) {
-				display: none;
-			}
-		}
-	}
-}
-
-.beheer-roles {
-	display: flex;
-	flex-direction: column;
-
-	li + li {
-		border-block-start: $line solid $border;
-	}
-
-	.beheer-role,
-	.interactive {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-		inline-size: 100%;
-		padding-block: spacing(m);
-		color: $color;
-		text-align: start;
-
-		> .icon {
-			flex: none;
-			color: $color-secondary;
-		}
-	}
-
-	.interactive {
-		border-radius: $rounded-s;
-
-		&:hover {
-			background: $hover;
-		}
-	}
-}
-
-.beheer-panel-head {
-	display: flex;
-	align-items: flex-start;
-	gap: spacing(m);
-
-	> div {
-		flex: 1;
-		min-inline-size: 0;
-	}
-}
-
-.beheer-panel-part {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(xs);
 }
 
 .beheer-tile {
@@ -322,118 +191,5 @@
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
-	}
-}
-
-.beheer-roles-column {
-	@include bp(tablet, true) {
-		display: none;
-	}
-}
-
-.beheer-filters {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: spacing(l);
-
-	> .text-input {
-		inline-size: 100%;
-
-		@include bp(tablet) {
-			order: 1;
-			inline-size: auto;
-			min-inline-size: panel-width(menu);
-		}
-	}
-}
-
-.beheer-log {
-	inline-size: 100%;
-	border-collapse: separate;
-	border-spacing: 0;
-	border-radius: $card-radius;
-	box-shadow: inset 0 0 0 $line $border;
-	@include type(small);
-
-	th {
-		padding: spacing(m) spacing(l);
-		color: $color-secondary;
-		font-weight: $weight-medium;
-		text-align: start;
-		@include type(caption);
-	}
-
-	td {
-		padding: spacing(m) spacing(l);
-		border-block-start: $line solid $border;
-		vertical-align: middle;
-
-		@include bp(tablet, true) {
-			padding: 0;
-			border: none;
-		}
-	}
-
-	thead {
-		@include bp(tablet, true) {
-			display: none;
-		}
-	}
-
-	tr {
-		@include bp(tablet, true) {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: spacing(xs) spacing(m);
-			padding: spacing(m) spacing(l);
-
-			& + tr {
-				border-block-start: $line solid $border;
-			}
-		}
-	}
-
-	.beheer-log-who,
-	.beheer-log-what {
-		@include bp(tablet, true) {
-			flex-basis: 100%;
-		}
-	}
-
-	.beheer-log-who {
-		@include bp(tablet, true) {
-			order: 1;
-		}
-
-		.beheer-log-person {
-			display: inline-flex;
-			align-items: center;
-			gap: spacing(m);
-			font-weight: $weight-medium;
-		}
-	}
-
-	.beheer-log-what {
-		@include bp(tablet, true) {
-			order: 2;
-		}
-	}
-
-	.beheer-log-when {
-		white-space: nowrap;
-
-		@include bp(tablet, true) {
-			order: 3;
-			color: $color-secondary;
-		}
-	}
-
-	.beheer-log-module {
-		@include bp(tablet, true) {
-			order: 4;
-		}
 	}
 }

@@ -1,0 +1,15 @@
+.antwoorden {
+	display: contents;
+
+	.survey-answers {
+		.survey-answers-foot {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(m);
+			padding-block-start: spacing(l);
+			border-block-start: $line solid $border;
+			color: $color-secondary;
+		}
+	}
+}

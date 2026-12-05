@@ -255,7 +255,7 @@ const OwnDetailsPage = () => {
 	};
 
 	return (
-		<>
+		<div className="gegevens">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -377,7 +377,7 @@ const OwnDetailsPage = () => {
 				onConfirm={handleDownload}
 				onOpenChange={setIsDownloadOpen}
 			/>
-		</>
+		</div>
 	);
 };
 

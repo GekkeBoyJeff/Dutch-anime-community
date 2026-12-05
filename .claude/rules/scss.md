@@ -16,8 +16,12 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    the tree of the component's own classes.
 2. **One main class; a placed component by its own root class.** A component or block has one main class, its root
    (`.grouped-cards`), on its outermost element, also when that is a Section; its own elements carry classes with that
-   prefix. The same holds for a page or a part of one whose outermost element is a placed component (the Columns of a
-   page, a Card, a Modal it opens): its main class goes there (`.con-overview`), because it has no element of its own.
+   prefix. The same holds for a part of a page whose outermost element is a placed component (its Columns, a Card, a
+   Modal it opens): its main class goes there (`.con-overview`), because it has no element of its own. A page we build
+   in code with styles of its own has one main class, its own name (`.plannen`), on its own outermost element; in the
+   dashboard that is a wrapper with `display: contents`, because the layout's panel lays out the page. When that name
+   is already another class, the module's name goes in front (`.inhoud-media`). A module's root page takes the
+   module's name, and its rules sit in the module's stylesheet next to the parts its pages share.
    A component you place in it, Section, Columns and Column included, gets no class of its own: it is styled
    through its own root class (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own
    element it sits in (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or
@@ -27,8 +31,11 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    today's value as its fallback (`--media-radius`, `--media-background`). When it has no handle for a value you
    need, give it one. A different look rather than a value (a type step, a layout) is a variant of that component
    once a second consumer needs it; until then, put it to the owner.
-3. **One root per file**: the component's name (`.card-grid`), and everything inside it. Global utilities (`.title`,
-   `.body`, `.sr-only`) live in `src/design-system/base.scss` and are not nested.
+3. **One root per file**: the component's name (`.card-grid`), and everything inside it. A page's stylesheet holds its
+   main class and nothing else of its own: what several pages of a module share stays in the module's stylesheet, and
+   a part that renders in `<body>` (a Modal, a Menu, a PrintSheet) keeps a root of its own, outside the page's class;
+   when one page opens it, that root sits in the page's own stylesheet, after its main class.
+   Global utilities (`.title`, `.body`, `.sr-only`) live in `src/design-system/base.scss` and are not nested.
 4. **Modifiers and states sit on the element they belong to**: `&.is-active`, `&:hover`, `&:focus-visible`,
    `&[aria-expanded='true']`. A modifier on the root that changes a deeper element is written on the root
    (`&.is-numbered`) with the same path inside it down to that element, so it always has one class more than the base

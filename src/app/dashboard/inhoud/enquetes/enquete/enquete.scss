@@ -1,0 +1,100 @@
+.enquete {
+	display: contents;
+
+	.survey-questions {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		margin: 0;
+
+		.survey-questions-row {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-field;
+			box-shadow: inset 0 0 0 $line $border;
+
+			.survey-questions-number {
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				inline-size: spacing(xl);
+				aspect-ratio: 1;
+				border-radius: $rounded-full;
+				background-color: $tag;
+				@include type(caption);
+			}
+
+			.survey-questions-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+
+				.survey-questions-title {
+					font-weight: $weight-medium;
+				}
+
+				.survey-questions-sub {
+					color: $color-secondary;
+					@include type(small);
+				}
+			}
+		}
+	}
+
+	.survey-settings {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+
+		.survey-settings-row {
+			display: flex;
+			justify-content: space-between;
+			gap: spacing(l);
+			padding-block: spacing(m);
+
+			& + .survey-settings-row {
+				border-block-start: $line solid $border;
+			}
+
+			dt {
+				color: $color-secondary;
+			}
+
+			dd {
+				margin: 0;
+				text-align: end;
+			}
+		}
+	}
+
+	.survey-results {
+		row-gap: $grid-gap;
+
+		.survey-results-stack {
+			display: flex;
+			flex-direction: column;
+			gap: $grid-gap;
+		}
+
+		.number-tile {
+			min-inline-size: 0;
+			block-size: 100%;
+		}
+
+		.survey-results-extra-tile {
+			@include bp(tablet, true) {
+				display: none;
+			}
+		}
+	}
+}
+
+.survey-settings-dialog {
+	.field-set > .checkbox-group {
+		gap: spacing(l);
+	}
+}

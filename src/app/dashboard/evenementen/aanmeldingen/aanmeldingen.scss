@@ -1,25 +1,29 @@
-.my-signups-coming {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(m);
+.aanmeldingen {
+	display: contents;
 
-	> .title {
-		@include bp(tablet) {
-			display: none;
+	.my-signups-coming {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+
+		> .title {
+			@include bp(tablet) {
+				display: none;
+			}
 		}
-	}
 
-	.my-signups-timeline {
-		display: none;
-
-		@include bp(tablet) {
-			display: block;
-		}
-	}
-
-	.my-signups-rows {
-		@include bp(tablet) {
+		.my-signups-timeline {
 			display: none;
+
+			@include bp(tablet) {
+				display: block;
+			}
+		}
+
+		.my-signups-rows {
+			@include bp(tablet) {
+				display: none;
+			}
 		}
 	}
 }

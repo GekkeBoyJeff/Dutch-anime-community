@@ -1,0 +1,62 @@
+.ticket {
+	display: contents;
+
+	.leden-messages {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		li {
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(m);
+		}
+
+		p {
+			margin: 0;
+		}
+
+		.leden-messages-head {
+			display: flex;
+			align-items: baseline;
+			gap: spacing(s);
+
+			.leden-person-name {
+				font-weight: $weight-medium;
+			}
+		}
+	}
+
+	.leden-people {
+		display: flex;
+		flex-direction: column;
+
+		li {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding-block: spacing(m);
+
+			& + li {
+				border-block-start: $line solid $border;
+			}
+		}
+
+		.leden-person-text {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.leden-person-name {
+				font-weight: $weight-medium;
+			}
+
+			.leden-person-sub {
+				color: $color-secondary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+		}
+	}
+}

@@ -19,6 +19,7 @@ import SurveyResults from './SurveyResults';
 
 import '../../inhoud.scss';
 import '../enquetes.scss';
+import './enquete.scss';
 
 // One survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: a concept opens in its editor, a
 // sent survey at its results.
@@ -143,9 +144,11 @@ const SurveyPage = () => {
 // only in the browser.
 const SurveyPageWithParams = () => {
 	return (
-		<Suspense>
-			<SurveyPage />
-		</Suspense>
+		<div className="enquete">
+			<Suspense>
+				<SurveyPage />
+			</Suspense>
+		</div>
 	);
 };
 

@@ -1,0 +1,9 @@
+.geld-declaratie {
+	display: contents;
+
+	.money-stack {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xl);
+	}
+}
