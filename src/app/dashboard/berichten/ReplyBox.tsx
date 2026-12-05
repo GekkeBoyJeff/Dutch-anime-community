@@ -108,7 +108,7 @@ const ReplyBox = ({
 						onChange={(change) => setBody(change.target.value)}
 						autoFocus
 					/>
-					<div className="berichten-actions">
+					<div className="berichten-reply-actions">
 						<Button
 							value="Versturen"
 							icon="send"

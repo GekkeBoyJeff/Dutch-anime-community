@@ -24,6 +24,7 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import MessageList, { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -228,12 +229,45 @@ const MailPage = () => {
 		return true;
 	};
 
+	// On a phone an opened mail's buttons sit in the bar at the bottom of the screen, the main one last, where the
+	// thumb reaches it; on a wider screen they stay under the mail.
+	const phoneActions: HeaderAction[] = [];
+
+	if (openedFromUrl && !isReplying) {
+		if (openedFromUrl.archived_at === null) {
+			phoneActions.push({
+				value: 'Archiveren',
+				icon: 'archive',
+				variant: 'secondary',
+				isPhoneOnly: true,
+				onClick: () => changeMail(openedFromUrl, { archived_at: new Date().toISOString() }, 'Gearchiveerd.'),
+			});
+		} else {
+			phoneActions.push({
+				value: 'Terug naar de inbox',
+				icon: 'arrow-left',
+				iconPosition: 'start',
+				variant: 'secondary',
+				isPhoneOnly: true,
+				onClick: () => changeMail(openedFromUrl, { archived_at: null }, 'Terug in de inbox.'),
+			});
+		}
+
+		phoneActions.push({
+			value: 'Beantwoorden',
+			icon: 'reply',
+			isPhoneOnly: true,
+			onClick: () => setReplyingTo(openedFromUrl.id),
+		});
+	}
+
 	return (
 		<>
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
 				currentPath={pathname}
+				actions={phoneActions}
 			/>
 
 			{hasFailed && (
