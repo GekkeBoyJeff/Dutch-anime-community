@@ -302,13 +302,13 @@ const SitePagesPage = () => {
 							<th scope="col">Status</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Bewerkt
 							</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Door
 							</th>
@@ -329,7 +329,7 @@ const SitePagesPage = () => {
 								<tr key={page.id}>
 									<td>
 										<span className="content-item">
-											<span className="content-item-icon is-wide-only">
+											<span className="content-item-icon">
 												<Icon name={page.icon} />
 											</span>
 											<span className="content-item-text">
@@ -337,8 +337,8 @@ const SitePagesPage = () => {
 													url={`/dashboard/inhoud/pagina/?id=${page.id}`}
 													value={page.title}
 												/>
-												<span className="content-item-sub is-wide-only">{`${SITE_HOST}${page.path}`}</span>
-												<span className="content-item-sub is-narrow-only">{[page.path, edited].filter(Boolean).join(' · ')}</span>
+												<span className="content-item-sub content-detail">{`${SITE_HOST}${page.path}`}</span>
+												<span className="content-item-sub is-hidden">{[page.path, edited].filter(Boolean).join(' · ')}</span>
 											</span>
 										</span>
 									</td>
@@ -349,8 +349,8 @@ const SitePagesPage = () => {
 											isPill
 										/>
 									</td>
-									<td className="is-wide-only">{edited}</td>
-									<td className="is-wide-only">
+									<td className="content-detail">{edited}</td>
+									<td className="content-detail">
 										{person && (
 											<span className="content-person">
 												<Avatar

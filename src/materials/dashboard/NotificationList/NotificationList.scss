@@ -45,12 +45,12 @@
 						flex: none;
 						align-items: center;
 						justify-content: center;
-						inline-size: spacing(2xl) + spacing(s);
-						block-size: spacing(2xl) + spacing(s);
+						inline-size: 2.5rem;
+						block-size: 2.5rem;
 						border-radius: $rounded-s;
 						background-color: $tag;
 						color: $color-secondary;
-						font-size: spacing(l);
+						font-size: 1rem;
 					}
 
 					.notification-list-text {
@@ -93,8 +93,8 @@
 							position: absolute;
 							inset-block-start: spacing(l);
 							inset-inline-end: spacing(m);
-							inline-size: spacing(s);
-							block-size: spacing(s);
+							inline-size: 0.5rem;
+							block-size: 0.5rem;
 							border-radius: $rounded-full;
 							background-color: $tint-purple-text;
 						}

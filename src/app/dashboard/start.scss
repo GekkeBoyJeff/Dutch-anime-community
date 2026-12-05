@@ -78,7 +78,7 @@
 			@include bp(desktop, true) {
 				order: -3;
 
-				&.is-last-on-phone {
+				&.is-last {
 					order: -2;
 				}
 			}
@@ -100,11 +100,11 @@
 					order: -2;
 				}
 
-				.start-page-second-on-phone {
+				> .is-second {
 					order: -1;
 				}
 
-				.start-page-last-on-phone {
+				> .is-last {
 					order: 1;
 				}
 			}

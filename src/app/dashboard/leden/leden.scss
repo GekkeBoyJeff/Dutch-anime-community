@@ -122,7 +122,7 @@
 				@include type(caption);
 				font-weight: $weight-regular;
 
-				.is-narrow-only {
+				.leden-person-closed-at {
 					@include bp(tablet) {
 						display: none;
 					}
@@ -172,13 +172,13 @@
 		}
 	}
 
-	.is-end-on-phone {
+	.leden-side {
 		@include bp(tablet, true) {
 			text-align: end;
 		}
 	}
 
-	.is-main {
+	.leden-main {
 		@include bp(tablet, true) {
 			inline-size: 100%;
 			max-inline-size: 0;
@@ -195,7 +195,7 @@
 		}
 	}
 
-	.is-wide-only {
+	.leden-table-detail {
 		@include bp(tablet, true) {
 			display: none;
 		}

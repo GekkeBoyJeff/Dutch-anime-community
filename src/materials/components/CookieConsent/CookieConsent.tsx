@@ -229,9 +229,11 @@ const CookieConsent = ({
 					) : (
 						<>
 							{hasCategories && (
-								<Interactive className="cookie-consent-link" onClick={handleOpenPreferences}>
-									{preferencesLabel}
-								</Interactive>
+								<Interactive
+									className="cookie-consent-link"
+									value={preferencesLabel}
+									onClick={handleOpenPreferences}
+								/>
 							)}
 							<Button
 								variant="secondary"

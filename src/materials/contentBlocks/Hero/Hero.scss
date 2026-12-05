@@ -76,13 +76,13 @@
 		.hero-actions {
 			margin-block-start: spacing(xl);
 
-			&.is-wide {
-				@include bp(tablet, true) {
+			@include bp(tablet, true) {
+				&.is-full-text {
 					display: none;
 				}
 			}
 
-			&.is-phone {
+			&.is-short-text {
 				--actions-button-flex: 1;
 				--button-padding-inline: #{spacing(l)};
 				flex-wrap: nowrap;

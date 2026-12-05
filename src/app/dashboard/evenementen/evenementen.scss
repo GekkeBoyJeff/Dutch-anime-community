@@ -73,19 +73,6 @@
 	}
 }
 
-.event-page-main,
-.event-page-side {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(xl);
-}
-
-.event-page-side {
-	@include bp(desktop) {
-		grid-row: span 2;
-	}
-}
-
 .event-programme {
 	.event-programme-row {
 		display: flex;
@@ -954,8 +941,8 @@
 		}
 	}
 
-	&.is-phone {
-		@include bp(tablet) {
+	@include bp(tablet) {
+		&.is-hidden {
 			display: none;
 		}
 	}

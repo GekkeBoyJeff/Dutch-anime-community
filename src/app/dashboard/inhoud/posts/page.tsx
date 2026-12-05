@@ -171,14 +171,14 @@ const PostsPage = () => {
 							<th scope="col">Post</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Soort
 							</th>
 							<th scope="col">Status</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Datum
 							</th>
@@ -193,10 +193,10 @@ const PostsPage = () => {
 											url={`/dashboard/inhoud/posts/post/?id=${post.id}`}
 											value={post.title}
 										/>
-										<span className="content-item-sub is-narrow-only">{`${post.kind} · ${post.date}`}</span>
+										<span className="content-item-sub is-hidden">{`${post.kind} · ${post.date}`}</span>
 									</span>
 								</td>
-								<td className="is-wide-only">{post.kind}</td>
+								<td className="content-detail">{post.kind}</td>
 								<td>
 									<Tag
 										value={post.status.value}
@@ -204,7 +204,7 @@ const PostsPage = () => {
 										isPill
 									/>
 								</td>
-								<td className="is-wide-only">{post.date}</td>
+								<td className="content-detail">{post.date}</td>
 							</tr>
 						))}
 					</tbody>

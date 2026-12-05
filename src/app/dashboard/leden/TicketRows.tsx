@@ -42,13 +42,13 @@ const TicketRows = ({ items }: TicketRowsProps) => (
 				<th scope="col">Mensen</th>
 				<th
 					scope="col"
-					className="is-wide-only"
+					className="leden-table-detail"
 				>
 					Gesloten
 				</th>
 				<th
 					scope="col"
-					className="is-wide-only"
+					className="leden-table-detail"
 				>
 					Gesloten door
 				</th>
@@ -60,7 +60,7 @@ const TicketRows = ({ items }: TicketRowsProps) => (
 		<tbody>
 			{items.map((ticket) => (
 				<tr key={ticket.id}>
-					<td className="is-main">
+					<td className="leden-main">
 						<span className="leden-person">
 							<span
 								className="leden-ticket-icon"
@@ -75,12 +75,12 @@ const TicketRows = ({ items }: TicketRowsProps) => (
 								/>
 								<span className="leden-person-sub">
 									{ticket.subject}
-									<span className="is-narrow-only">{` · ${formatWhen(ticket.closedAt)}`}</span>
+									<span className="leden-person-closed-at">{` · ${formatWhen(ticket.closedAt)}`}</span>
 								</span>
 							</span>
 						</span>
 					</td>
-					<td className="is-end-on-phone">
+					<td className="leden-side">
 						<span className="leden-faces">
 							{ticket.people.slice(0, FACE_COUNT).map((person) => (
 								<Avatar
@@ -92,8 +92,8 @@ const TicketRows = ({ items }: TicketRowsProps) => (
 							))}
 						</span>
 					</td>
-					<td className="is-wide-only">{formatWhen(ticket.closedAt)}</td>
-					<td className="is-wide-only">
+					<td className="leden-table-detail">{formatWhen(ticket.closedAt)}</td>
+					<td className="leden-table-detail">
 						{ticket.closedByName && (
 							<span className="leden-person">
 								<Avatar

@@ -171,9 +171,10 @@ const Footer = ({
 					<ul className="footer-legal-links">
 						{legalLinks.map((link) => (
 							<li key={link.url}>
-								<Interactive url={link.url}>
-									{link.value}
-								</Interactive>
+								<Interactive
+									url={link.url}
+									value={link.value}
+								/>
 							</li>
 						))}
 					</ul>

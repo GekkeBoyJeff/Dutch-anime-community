@@ -25,9 +25,10 @@ const InlineError = ({
 			<Icon name="warning" />
 			<p className="inline-error-text">{text}</p>
 			{onRetry && (
-				<Interactive onClick={onRetry}>
-					Opnieuw proberen
-				</Interactive>
+				<Interactive
+					value="Opnieuw proberen"
+					onClick={onRetry}
+				/>
 			)}
 		</div>
 	);

@@ -35,9 +35,10 @@ const Breadcrumb = ({
 					return (
 						<li key={item.value}>
 							{item.url && (
-								<Interactive url={item.url}>
-									{item.value}
-								</Interactive>
+								<Interactive
+									url={item.url}
+									value={item.value}
+								/>
 							)}
 							{!item.url && (
 								<span

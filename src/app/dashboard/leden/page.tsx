@@ -295,20 +295,20 @@ const MembersPage = () => {
 							<th scope="col">Naam</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Rang
 							</th>
 							<th scope="col">Status</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Lid sinds
 							</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Laatst gezien
 							</th>
@@ -335,22 +335,22 @@ const MembersPage = () => {
 										</span>
 									</span>
 								</td>
-								<td className="is-wide-only">
+								<td className="leden-table-detail">
 									<Tag
 										value={RANK_LABELS[member.rank]}
 										tone={member.rank === 'member' ? 'default' : 'purple'}
 										isPill
 									/>
 								</td>
-								<td className="is-end-on-phone">
+								<td className="leden-side">
 									<Tag
 										value={member.status.value}
 										tone={member.status.tone}
 										isPill
 									/>
 								</td>
-								<td className="is-wide-only">{member.memberSince}</td>
-								<td className="is-wide-only leden-quiet">{formatLastSeenAgo(member.lastSeenAt)}</td>
+								<td className="leden-table-detail">{member.memberSince}</td>
+								<td className="leden-table-detail leden-quiet">{formatLastSeenAgo(member.lastSeenAt)}</td>
 								<td className="leden-chevron">
 									<Icon name="chevron-right" />
 								</td>

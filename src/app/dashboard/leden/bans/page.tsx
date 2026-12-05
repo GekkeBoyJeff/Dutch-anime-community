@@ -164,13 +164,13 @@ const BansPage = () => {
 							<th scope="col">{filter === 'standing' ? 'Sinds' : 'Opgeheven'}</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Reden
 							</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Door
 							</th>
@@ -195,8 +195,8 @@ const BansPage = () => {
 									</span>
 								</td>
 								<td>{DATE_FORMAT.format(new Date(ban.liftedAt ?? ban.createdAt))}</td>
-								<td className="is-wide-only">{ban.reason}</td>
-								<td className="is-wide-only">
+								<td className="leden-table-detail">{ban.reason}</td>
+								<td className="leden-table-detail">
 									{ban.bannedBy && (
 										<span className="leden-person">
 											<Avatar

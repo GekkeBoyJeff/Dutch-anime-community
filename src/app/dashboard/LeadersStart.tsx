@@ -422,7 +422,7 @@ const LeadersStart = ({
 						default: 6,
 						desktop: 3,
 					}}
-					className="start-page-number is-last-on-phone"
+					className="start-page-number is-last"
 				>
 					<NumberTile
 						label={isPhone ? 'Volgende' : 'Volgende evenement'}
@@ -470,7 +470,7 @@ const LeadersStart = ({
 						items={coming}
 					/>
 					<Card
-						className="start-page-last-on-phone"
+						className="is-last"
 						title="Berichten"
 						link={{
 							value: 'Berichten',
@@ -563,7 +563,7 @@ const LeadersStart = ({
 					items={coming}
 				/>
 				{!isQuietWeek && (
-					<div className="start-page-second-on-phone">
+					<div className="is-second">
 						<QuickLinks
 							layout="tiles"
 							ticketsThisWeek={data.ticketsThisWeek ?? 0}

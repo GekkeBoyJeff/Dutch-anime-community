@@ -1,3 +1,16 @@
+.event-page-main,
+.event-page-side {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xl);
+}
+
+.event-page-side {
+	@include bp(desktop) {
+		grid-row: span 2;
+	}
+}
+
 .event-team-overview {
 	> .column {
 		display: flex;
@@ -39,7 +52,7 @@
 	}
 }
 
-.modal {
+.sign-up-sheet {
 	.sign-up-sheet-when {
 		display: flex;
 		align-items: center;

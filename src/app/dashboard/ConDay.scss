@@ -170,64 +170,66 @@
 		}
 	}
 
-	.con-day-first-on-phone {
+	> .column {
 		@include bp(tablet, true) {
-			order: -1;
+			&.is-first {
+				order: -1;
+			}
+		}
+	}
+
+	.con-day-tasks {
+		display: flex;
+		flex-direction: column;
+
+		li + li {
+			border-block-start: $line solid $border;
 		}
 
-		.con-day-tasks {
+		.interactive {
 			display: flex;
-			flex-direction: column;
+			align-items: center;
+			gap: spacing(m);
+			padding-block: spacing(m);
+			color: $color;
 
-			li + li {
-				border-block-start: $line solid $border;
+			> .icon {
+				flex: none;
+				color: $color-secondary;
 			}
 
-			.interactive {
+			.con-day-task-icon {
+				display: inline-flex;
+				flex: none;
+				padding: spacing(s);
+				border-radius: $rounded-xs;
+				background-color: $tag;
+				color: $color-secondary;
+
+				&.is-purple {
+					background-color: $tint-purple;
+					color: $tint-purple-text;
+				}
+
+				&.is-red {
+					background-color: $status-error;
+					color: $status-error-text;
+				}
+			}
+
+			.con-day-task-text {
 				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				padding-block: spacing(m);
-				color: $color;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
 
-				> .icon {
-					flex: none;
-					color: $color-secondary;
+				.con-day-task-title {
+					font-weight: $weight-medium;
 				}
 
-				.con-day-task-icon {
-					display: inline-flex;
-					flex: none;
-					padding: spacing(s);
-					border-radius: $rounded-xs;
-					background-color: $tag;
+				.con-day-task-sub {
 					color: $color-secondary;
-
-					&.is-purple {
-						background-color: $tint-purple;
-						color: $tint-purple-text;
-					}
-
-					&.is-red {
-						background-color: $status-error;
-						color: $status-error-text;
-					}
-				}
-
-				.con-day-task-text {
-					display: flex;
-					flex: 1;
-					flex-direction: column;
-					min-inline-size: 0;
-
-					.con-day-task-title {
-						font-weight: $weight-medium;
-					}
-
-					.con-day-task-sub {
-						color: $color-secondary;
-						@include type(small);
-					}
+					@include type(small);
 				}
 			}
 		}
