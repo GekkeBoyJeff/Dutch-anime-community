@@ -1643,53 +1643,59 @@
 			overflow-y: auto;
 			overscroll-behavior: contain;
 
-			.add-block-group {
+			.add-block-groups {
 				display: flex;
 				flex-direction: column;
-				gap: spacing(m);
+				gap: spacing(xl);
 
-				.add-block-group-title {
-					color: $color-secondary;
-					@include type(caption);
-					font-weight: $weight-medium;
-					text-transform: uppercase;
-				}
+				.add-block-group {
+					display: flex;
+					flex-direction: column;
+					gap: spacing(m);
 
-				.add-block-options {
-					display: grid;
-					grid-template-columns: repeat(2, minmax(0, 1fr));
-					grid-auto-rows: 1fr;
-					gap: spacing(s);
-
-					> .interactive {
-						display: flex;
-						align-items: center;
-						gap: spacing(m);
-						padding: spacing(s) spacing(m) spacing(s) spacing(s);
-						border-radius: $rounded-m;
-						box-shadow: inset 0 0 0 $line $border;
-						color: $color;
-						@include type(body);
+					.add-block-group-title {
+						color: $color-secondary;
+						@include type(caption);
 						font-weight: $weight-medium;
-						text-align: start;
-						transition: background-color $speed-fast $ease, box-shadow $speed-fast $ease;
+						text-transform: uppercase;
+					}
 
-						@include interactive {
-							background-color: $hover;
-						}
+					.add-block-options {
+						display: grid;
+						grid-template-columns: repeat(2, minmax(0, 1fr));
+						grid-auto-rows: 1fr;
+						gap: spacing(s);
 
-						&[aria-checked='true'] {
-							background-color: $hover;
-							box-shadow: inset 0 0 0 $line-strong $selected;
-						}
+						> .interactive {
+							display: flex;
+							align-items: center;
+							gap: spacing(m);
+							padding: spacing(s) spacing(m) spacing(s) spacing(s);
+							border-radius: $rounded-m;
+							box-shadow: inset 0 0 0 $line $border;
+							color: $color;
+							@include type(body);
+							font-weight: $weight-medium;
+							text-align: start;
+							transition: background-color $speed-fast $ease, box-shadow $speed-fast $ease;
 
-						&:focus-visible {
-							outline: none;
-							box-shadow: inset 0 0 0 $line $border, $focus-ring;
-						}
+							@include interactive {
+								background-color: $hover;
+							}
 
-						&[aria-checked='true']:focus-visible {
-							box-shadow: inset 0 0 0 $line-strong $selected, $focus-ring;
+							&[aria-checked='true'] {
+								background-color: $hover;
+								box-shadow: inset 0 0 0 $line-strong $selected;
+							}
+
+							&:focus-visible {
+								outline: none;
+								box-shadow: inset 0 0 0 $line $border, $focus-ring;
+							}
+
+							&[aria-checked='true']:focus-visible {
+								box-shadow: inset 0 0 0 $line-strong $selected, $focus-ring;
+							}
 						}
 					}
 				}
