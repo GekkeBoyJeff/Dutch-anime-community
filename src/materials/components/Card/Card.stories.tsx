@@ -11,7 +11,7 @@ const meta: Meta<typeof Card> = {
 		docs: {
 			description: {
 				component:
-					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. With `url` the whole card is one link. Surfaces: standard and `outline`.',
+					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard and `outline`.',
 			},
 		},
 	},

@@ -270,7 +270,7 @@ const SurveyEditor = ({
 				]}
 			/>
 
-			<Columns className="survey-editor">
+			<Columns>
 				<Column
 					span={{
 						default: 12,

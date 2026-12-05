@@ -18,6 +18,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
@@ -294,16 +295,11 @@ const InternalRolesPage = () => {
 						}}
 					>
 						<div className="beheer-stack">
-							<section
-								className="beheer-card beheer-holders"
-								aria-labelledby="beheer-holders-title"
+							<Card
+								variant="outline"
+								title="Mensen met een interne rol"
+								className="beheer-holders"
 							>
-								<h2
-									id="beheer-holders-title"
-									className="title is-h6"
-								>
-									Mensen met een interne rol
-								</h2>
 								{loaded.holders.length === 0 && (
 									<EmptyState
 										amelia="peeking"
@@ -344,7 +340,7 @@ const InternalRolesPage = () => {
 										</li>
 									))}
 								</ul>
-							</section>
+							</Card>
 							<Hint
 								icon="lock"
 								text="Alleen de oyabun geeft iemand de rol web-developer."
@@ -360,16 +356,10 @@ const InternalRolesPage = () => {
 						className="beheer-roles-column"
 					>
 						{!openEntry && (
-							<section
-								className="beheer-card"
-								aria-labelledby="beheer-roles-title"
+							<Card
+								variant="outline"
+								title="Wat een interne rol geeft"
 							>
-								<h2
-									id="beheer-roles-title"
-									className="title is-h6"
-								>
-									Wat een interne rol geeft
-								</h2>
 								<ul className="beheer-roles">
 									{INTERNAL_ROLES.map((entry) => (
 										<li key={entry.key}>
@@ -386,22 +376,17 @@ const InternalRolesPage = () => {
 										</li>
 									))}
 								</ul>
-							</section>
+							</Card>
 						)}
 
 						{openEntry && (
-							<section
-								className="beheer-card"
-								aria-labelledby="beheer-role-title"
+							<Card
+								variant="outline"
+								ariaLabel={openEntry.label}
 							>
 								<div className="beheer-panel-head">
 									<div>
-										<h2
-											id="beheer-role-title"
-											className="title is-h4"
-										>
-											{openEntry.label}
-										</h2>
+										<h2 className="title is-h4">{openEntry.label}</h2>
 										<p className="body is-small beheer-quiet">Interne rol · gegeven in Beheer</p>
 									</div>
 									<Tag
@@ -475,7 +460,7 @@ const InternalRolesPage = () => {
 										onClick={() => setGiving({ role: openEntry.key })}
 									/>
 								)}
-							</section>
+							</Card>
 						)}
 					</Column>
 				</Columns>

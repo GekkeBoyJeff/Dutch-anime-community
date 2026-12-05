@@ -18,6 +18,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
+import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
@@ -66,6 +67,9 @@ type Mail = {
 type MailFilter = 'inbox' | 'archive' | MessageTopic;
 
 const PAGE_URL = '/dashboard/berichten/mail/';
+
+// What the list, the open mail and its name for a screen reader show for a mail without a subject.
+const NO_SUBJECT = '(geen onderwerp)';
 
 // "Geld › Kosten" opens its panel with the file of ?bijlage= (an attachment's id) already in it.
 const GELD_URL = '/dashboard/geld/';
@@ -301,7 +305,7 @@ const MailPage = () => {
 										id: mail.id,
 										sender: mail.from_name ?? mail.from_address,
 										at: mail.sent_or_received_at,
-										title: mail.subject || '(geen onderwerp)',
+										title: mail.subject || NO_SUBJECT,
 										topic: mail.topic,
 										preview: mail.body,
 										isNew: mail.read_at === null,
@@ -323,9 +327,9 @@ const MailPage = () => {
 									size="small"
 									url={PAGE_URL}
 								/>
-								<section
-									className="berichten-card"
-									aria-label={open.subject || 'Mail zonder onderwerp'}
+								<Card
+									variant="outline"
+									ariaLabel={open.subject || NO_SUBJECT}
 								>
 									<div className="berichten-open-head">
 										<p className="body is-small berichten-meta">
@@ -343,7 +347,7 @@ const MailPage = () => {
 											]}
 										/>
 									</div>
-									<h2 className="title is-h3">{open.subject || '(geen onderwerp)'}</h2>
+									<h2 className="title is-h3">{open.subject || NO_SUBJECT}</h2>
 									<p className="body berichten-text">{open.body}</p>
 									{open.attachments.length > 0 && (
 										<ul className="berichten-files">
@@ -404,7 +408,7 @@ const MailPage = () => {
 											)}
 										</div>
 									)}
-								</section>
+								</Card>
 							</Column>
 						</Columns>
 					)}

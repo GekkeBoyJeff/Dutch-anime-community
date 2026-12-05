@@ -1,5 +1,5 @@
 // Card is one surface for a part of a page: a head with its title and a link or one button beside it, and under it
-// what the page puts in. With `url` the whole card is one link.
+// what the page puts in.
 // A consumer can set --card-padding on the card for other space inside it, --card-content-gap for other space between
 // the things it holds, and --card-head-display (none) to hide the head at a width where the page does not want it;
 // otherwise the design system's card padding and Card's own gap apply, and the head shows.
@@ -9,7 +9,6 @@ import type { ReactNode } from 'react';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
@@ -26,11 +25,9 @@ export type CardProps = {
 	// One button on the right of the head ("Exporteren"). Card draws it as an outline button: small with a word, round
 	// with only an icon, which then needs an ariaLabel. A card has a link or an action, not both. Defaults to none.
 	action?: ButtonProps;
-	// Makes the whole card one link to this address.
-	url?: string;
-	// The name a screen reader reads for that link, usually the card's title. Needed with `url`, because the link has
-	// no visible text of its own.
-	linkLabel?: string;
+	// The name a screen reader reads for the card. Defaults to its title; a card whose heading sits in what it holds
+	// passes that heading's text.
+	ariaLabel?: string;
 	// What the card holds under its head.
 	children?: ReactNode;
 	// Extra class names on the root element, for the consumer's own styling.
@@ -42,8 +39,7 @@ const Card = ({
 	title,
 	link,
 	action,
-	url,
-	linkLabel,
+	ariaLabel,
 	children,
 	className,
 }: CardProps) => (
@@ -51,9 +47,9 @@ const Card = ({
 		className={classNames(
 			'card',
 			variant && `is-${variant}`,
-			url && 'is-clickable',
 			className,
 		)}
+		aria-label={ariaLabel ?? title}
 	>
 		<div className="card-body">
 			{(title || link || action) && (
@@ -83,13 +79,6 @@ const Card = ({
 			)}
 			{children && <div className="card-content">{children}</div>}
 		</div>
-
-		{url && (
-			<Interactive
-				url={url}
-				ariaLabel={linkLabel}
-			/>
-		)}
 	</article>
 );
 
