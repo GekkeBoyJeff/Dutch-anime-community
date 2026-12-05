@@ -10,6 +10,7 @@ import Divider from '@/materials/basics/Divider/Divider';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import Field from '@/materials/forms/Field/Field';
@@ -489,7 +490,11 @@ const ConPlanning = ({
 			<Divider />
 
 			<section className="event-form-section">
-				<h2 className="title is-h4">Dagen en openingstijden</h2>
+				<Title
+					value="Dagen en openingstijden"
+					size={4}
+					element="h2"
+				/>
 				<ul className="con-form-list">
 					{value.days.map((day, index) => (
 						<li key={day.id ?? `new-${index}`}>
@@ -603,7 +608,11 @@ const ConPlanning = ({
 			<Divider />
 
 			<section className="event-form-section">
-				<h2 className="title is-h4">Rooster</h2>
+				<Title
+					value="Rooster"
+					size={4}
+					element="h2"
+				/>
 				<ul className="con-form-list is-hidden">
 					<li>
 						<Interactive onClick={() => setIsRosterOpen(true)}>
@@ -654,7 +663,11 @@ const ConPlanning = ({
 			<Divider />
 
 			<section className="event-form-section">
-				<h2 className="title is-h4">Staff</h2>
+				<Title
+					value="Staff"
+					size={4}
+					element="h2"
+				/>
 				<div className="con-form-staff">
 					{value.staff.map((person, index) => (
 						<PersonChip

@@ -12,6 +12,7 @@ import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 
@@ -113,7 +114,7 @@ const GroupedCards = ({
 									desktop: 4,
 								}}
 							>
-								<h3 className="title is-h3">{group.title}</h3>
+								<Title value={group.title} size={3} />
 								{group.intro && (
 									<p className="body grouped-cards-group-intro">{group.intro}</p>
 								)}
@@ -167,7 +168,7 @@ const GroupedCards = ({
 												</div>
 											)}
 
-											<h4 className="title is-h4 grouped-cards-con-name">{con.name}</h4>
+											<Title value={con.name} size={4} />
 											{con.line && (
 												<p className="body is-small grouped-cards-con-line">{con.line}</p>
 											)}

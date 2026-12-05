@@ -15,6 +15,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
@@ -127,7 +128,11 @@ const RequestPanel = ({
 		<>
 			<div className="con-panel-head">
 				<div>
-					<h2 className="title is-h3">{`${person?.name ?? 'Iemand'} kan toch niet`}</h2>
+					<Title
+						text={`${person?.name ?? 'Iemand'} kan toch niet`}
+						size={3}
+						element="h2"
+					/>
 					<p className="body is-caption">{`${span} · ${ASKED_FORMAT.format(new Date(request.created_at))}`}</p>
 				</div>
 				<Tag
@@ -216,7 +221,11 @@ const GapPanel = ({
 		<>
 			<div className="con-panel-head">
 				<div>
-					<h2 className="title is-h3">{`${day ? formatWeekday(day) : ''} · ${formatTimeSpan(gapBlock.startsAt, gapBlock.endsAt)}`}</h2>
+					<Title
+						value={`${day ? formatWeekday(day) : ''} · ${formatTimeSpan(gapBlock.startsAt, gapBlock.endsAt)}`}
+						size={3}
+						element="h2"
+					/>
 					<p className="body is-caption">{day ? formatDayTitle(day) : ''}</p>
 				</div>
 				<Tag

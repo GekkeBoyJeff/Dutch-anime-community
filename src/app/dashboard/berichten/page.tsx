@@ -15,6 +15,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
@@ -355,7 +356,11 @@ const FormsPage = () => {
 											items={buildFormMenuItems(open)}
 										/>
 									</div>
-									<h2 className="title is-h3">{open.subject}</h2>
+									<Title
+										text={open.subject}
+										size={3}
+										element="h2"
+									/>
 									<FactList
 										items={[
 											{

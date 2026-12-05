@@ -9,6 +9,7 @@ import DateTile from '@/materials/basics/DateTile/DateTile';
 import type { DateTileProps } from '@/materials/basics/DateTile/DateTile';
 import Link from '@/materials/basics/Link/Link';
 import type { LinkProps } from '@/materials/basics/Link/Link';
+import Title from '@/materials/basics/Title/Title';
 
 export type PostAsideProps = {
 	// The small heading: "Over de partner" or "Over dit evenement".
@@ -55,7 +56,11 @@ const PostAside = ({
 					<DateTile {...date} />
 				)}
 				<div>
-					<p className="title is-h4">{title}</p>
+					<Title
+						value={title}
+						size={4}
+						element="p"
+					/>
 					{detail && (
 						<p className="body is-small post-aside-detail">{detail}</p>
 					)}

@@ -53,8 +53,8 @@ approval by the web developer, the shape of a block, safe links, and no raw HTML
    at build time with the anon client and in the preview with the signed-in client, and returns a function that fills
    the stored props. Numbers that change all the time (who goes, places left) are laid over the built block by a small
    connected wrapper in `src/app/(site)`, like `ConnectedEvent`.
-5. **Layout with Columns/Column**, also for full width. Type with classes (`title is-h2`). SCSS with the tokens and
-   without comments (`scss.md`).
+5. **Layout with Columns/Column**, also for full width. Type with Title for headings and `body` classes for text. SCSS
+   with the tokens and without comments (`scss.md`).
 6. **Every block has `colorset`**: the editor's "Vlak" picker, one rule for all blocks. Stored objects are passed by
    name, never spread onto a DOM element (`components.md`, "Smells").
 7. **Every value a visitor sees can be reached in the editor**: changed, emptied, and in a list added, removed and

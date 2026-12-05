@@ -18,6 +18,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -386,7 +387,11 @@ const InternalRolesPage = () => {
 							>
 								<div className="beheer-panel-head">
 									<div>
-										<h2 className="title is-h4">{openEntry.label}</h2>
+										<Title
+											value={openEntry.label}
+											size={4}
+											element="h2"
+										/>
 										<p className="body is-small beheer-quiet">Interne rol · gegeven in Beheer</p>
 									</div>
 									<Tag

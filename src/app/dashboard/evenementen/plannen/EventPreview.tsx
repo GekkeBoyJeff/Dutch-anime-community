@@ -2,6 +2,7 @@ import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
+import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { Database } from '@/types/database.types';
 
@@ -143,7 +144,11 @@ const EventPreview = ({
 						/>
 					)}
 					<div className="event-preview-title">
-						<p className="title is-h4">{name.trim() || 'Naam van het evenement'}</p>
+						<Title
+							value={name.trim() || 'Naam van het evenement'}
+							size={4}
+							element="p"
+						/>
 						{whenAndWhere && <p className="body is-small">{whenAndWhere}</p>}
 					</div>
 				</div>

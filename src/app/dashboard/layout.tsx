@@ -27,6 +27,7 @@ import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Notification, { notify } from '@/materials/components/Notification/Notification';
@@ -460,7 +461,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 						data-colorset="white"
 					>
 						<div className="dashboard-shell-notifications-head">
-							<Dialog.Title className="title is-h4">Meldingen</Dialog.Title>
+							<Title
+								value="Meldingen"
+								size={4}
+								element={Dialog.Title}
+							/>
 							{hasUnread && (
 								<Interactive
 									value="Alles gelezen"
