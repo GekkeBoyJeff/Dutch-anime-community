@@ -263,7 +263,7 @@ const ClaimsPage = () => {
 			)}
 
 			{loaded && tab === 'open' && inTab.length > 0 && (
-				<Columns className="money-cards">
+				<Columns>
 					<Column
 						span={{
 							default: 12,

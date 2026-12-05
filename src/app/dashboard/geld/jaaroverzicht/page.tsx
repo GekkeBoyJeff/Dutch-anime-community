@@ -241,7 +241,7 @@ const YearOverviewPage = () => {
 			</div>
 
 			{overview && (
-				<Columns className="money-cards">
+				<Columns>
 					<Column
 						span={{
 							default: 12,

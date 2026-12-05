@@ -209,7 +209,7 @@ const IncomesPage = () => {
 			)}
 
 			{loaded && (
-				<Columns className="money-cards">
+				<Columns>
 					<Column
 						span={{
 							default: 6,

@@ -29,6 +29,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
 import DeleteAccount from './DeleteAccount';
+import './gegevens.scss';
 
 // "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your card, your
 // favourite anime, the photo on your card, your name on the Thank you wall on the site, and in the team a few words for
@@ -353,6 +354,7 @@ const OwnDetailsPage = () => {
 						default: 12,
 						desktop: 5,
 					}}
+					className="your-data"
 				>
 					<Card title="Je gegevens">
 						<ListItem
