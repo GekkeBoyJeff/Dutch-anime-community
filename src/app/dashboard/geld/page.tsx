@@ -32,7 +32,6 @@ import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { buildClaimUrl } from './buildClaimUrl';
 
 import './geld.scss';
 
@@ -218,15 +217,6 @@ const CostsPage = () => {
 		showYear(year);
 	};
 
-	// A paid claim opens its own page; a cost DAC paid itself opens the panel to change it.
-	const handleSelect = (cost: CostRow) => {
-		if (cost.expense_claim_id !== null) {
-			router.push(buildClaimUrl(cost.expense_claim_id));
-			return;
-		}
-
-		setCostInPanel(cost);
-	};
 
 	const costs = loaded?.costs ?? [];
 	const events = loaded?.events ?? new Map<number, MoneyEvent>();
@@ -249,10 +239,10 @@ const CostsPage = () => {
 	};
 	const costRows = costs
 		.filter((cost) => isShown(cost.event_id, cost.description))
-		.map((cost) => toCostRow(cost, events, people, true, () => handleSelect(cost)));
+		.map((cost) => toCostRow(cost, events, people, true, () => setCostInPanel(cost)));
 	const claimRows = (loaded?.pendingClaims ?? [])
 		.filter((claim) => isShown(claim.event_id, claim.description))
-		.map((claim) => toClaimRow(claim, events, people, true, () => router.push(buildClaimUrl(claim.id))));
+		.map((claim) => toClaimRow(claim, events, people, true));
 	// Newest first; on the same day the costs come before the claims still on their way.
 	const rows = [...costRows, ...claimRows].toSorted((first, second) => second.date.getTime() - first.date.getTime());
 	const lastDay = year === thisYear ? 'tot vandaag' : 'tot 31 december';
