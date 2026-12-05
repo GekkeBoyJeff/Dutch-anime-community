@@ -1146,11 +1146,22 @@ const FieldInput = ({
 	}
 
 	if (field.kind === 'choice') {
+		const listOptions = field.optionsPath === undefined
+			? []
+			: getItemsAt(holder, field.optionsPath).map((item) => ({
+				value: getTextValue(getValueAt(item, 'value')),
+				label: getTextValue(getValueAt(item, 'label')),
+			}));
+		const choiceField = {
+			...field,
+			options: [...field.options, ...listOptions],
+		};
+
 		// A choice as a list that opens carries its own name; side by side, a group or the item names it.
 		if (!isInItem || field.isDropdown) {
 			return (
 				<ChoiceInput
-					field={field}
+					field={choiceField}
 					value={value}
 					disabled={disabled}
 					onChange={onChange}
@@ -1164,7 +1175,7 @@ const FieldInput = ({
 				size="compact"
 			>
 				<ChoiceInput
-					field={field}
+					field={choiceField}
 					value={value}
 					disabled={disabled}
 					onChange={onChange}

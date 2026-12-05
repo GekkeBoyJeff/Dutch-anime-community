@@ -134,7 +134,8 @@ const listExtraFields = (fields: ContactFormField[], values: FormValues): { labe
 	return extra;
 };
 
-// One field of the form, from its data.
+// One field of the form, from its data. The form keys it by its start choice, so a new start choice from the editor
+// starts it again; on the site that never changes, so a visitor's own choice stays.
 const ContactFormInput = ({
 	field,
 }: ContactFormInputProps) => {
@@ -293,7 +294,10 @@ const ContactForm = ({
 												tablet: field.isWide || field.kind === 'select' || field.kind === 'message' ? 12 : 6,
 											}}
 										>
-											<ContactFormInput field={field} />
+											<ContactFormInput
+												key={field.defaultValue}
+												field={field}
+											/>
 										</Column>
 									))}
 								</Columns>

@@ -2,6 +2,8 @@
 
 // 'use client' makes this component also run in the browser: it keeps the search and the chosen block in state.
 
+import { Radio } from '@base-ui/react/radio';
+import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { useState } from 'react';
 
 import { BLOCK_GROUPS } from '@/lib/blockEditor';
@@ -38,11 +40,12 @@ type AddBlockDialogProps = {
 // editor knows is always in the list, whether it was given a group or not.
 const GROUP_NAMES = [...BLOCK_GROUPS, 'Overig'];
 
-// Each kind is a button with the icon of its group and its name, in a list that scrolls on its own so "Toevoegen" stays
-// in view. The chosen block shows with the content it starts with (its startProps), in one frame of the site that loads
-// at the first choice and is given the next block without loading again; on a phone that frame stands above the list
-// once a block is chosen. The page puts the new block where it was asked for and opens it, so its fields can be filled
-// in right away.
+// Each kind is a radio with the icon of its group and its name, all in one radio group with the group names as
+// headings, so Tab goes in once and the arrow keys go through every block; a double click adds it at once. The list
+// scrolls on its own so "Toevoegen" stays in view. The chosen block shows with the content it starts with (its
+// startProps), in one frame of the site that loads at the first choice and is given the next block without loading
+// again; on a phone that frame stands above the list once a block is chosen. The page puts the new block where it was
+// asked for and opens it, so its fields can be filled in right away.
 const AddBlockDialog = ({
 	open,
 	placeLabel,
@@ -50,7 +53,7 @@ const AddBlockDialog = ({
 	onOpenChange,
 }: AddBlockDialogProps) => {
 	const [search, setSearch] = useState('');
-	const [picked, setPicked] = useState<string>();
+	const [picked, setPicked] = useState<string | null>(null);
 	const query = search.trim().toLowerCase();
 	// The menu bar and the footer are parts of every page, changed on their own record, never added to a page.
 	const addable = Object.entries(BLOCKS).filter(([name]) => !(name in SITE_PARTS));
@@ -68,7 +71,7 @@ const AddBlockDialog = ({
 	const handleOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
 			setSearch('');
-			setPicked(undefined);
+			setPicked(null);
 		}
 
 		onOpenChange(isOpen);
@@ -112,43 +115,51 @@ const AddBlockDialog = ({
 						value={search}
 						onChange={(change) => setSearch(change.target.value)}
 					/>
-					{GROUP_NAMES.map((category) => {
-						const inCategory = matching.filter(([, definition]) => (definition.group ?? 'Overig') === category);
+					{matching.length > 0 && (
+						<BaseRadioGroup
+							className="add-block-groups"
+							aria-label="Blokken"
+							value={picked}
+							onValueChange={setPicked}
+						>
+							{GROUP_NAMES.map((category) => {
+								const inCategory = matching.filter(([, definition]) => (definition.group ?? 'Overig') === category);
 
-						if (inCategory.length === 0) {
-							return null;
-						}
+								if (inCategory.length === 0) {
+									return null;
+								}
 
-						return (
-							<section
-								key={category}
-								className="add-block-group"
-							>
-								<h3 className="add-block-group-title">{category}</h3>
-								<div
-									className="add-block-options"
-									role="radiogroup"
-									aria-label={category}
-								>
-									{inCategory.map(([name, definition]) => (
-										<Interactive
-											key={name}
-											role="radio"
-											aria-checked={picked === name}
-											onClick={() => setPicked(name)}
-											onDoubleClick={() => {
-												onAdd(name);
-												handleOpenChange(false);
-											}}
-										>
-											<BlockIcon definition={definition} />
-											{definition.label}
-										</Interactive>
-									))}
-								</div>
-							</section>
-						);
-					})}
+								return (
+									<section
+										key={category}
+										className="add-block-group"
+									>
+										<h3 className="add-block-group-title">{category}</h3>
+										<div className="add-block-options">
+											{inCategory.map(([name, definition]) => (
+												<Radio.Root
+													key={name}
+													value={name}
+													nativeButton
+													render={(
+														<Interactive
+															onDoubleClick={() => {
+																onAdd(name);
+																handleOpenChange(false);
+															}}
+														/>
+													)}
+												>
+													<BlockIcon definition={definition} />
+													{definition.label}
+												</Radio.Root>
+											))}
+										</div>
+									</section>
+								);
+							})}
+						</BaseRadioGroup>
+					)}
 					{matching.length === 0 && <p className="body is-small add-block-none">Geen blok met dat woord.</p>}
 				</Column>
 				<Column
