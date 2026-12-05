@@ -16,7 +16,9 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    the tree of the component's own classes.
 2. **One main class; a placed component by its own root class.** A component or block has one main class, its root
    (`.grouped-cards`), on its outermost element, also when that is a Section; its own elements carry classes with that
-   prefix. A component you place in it, Section, Columns and Column included, gets no class of its own: it is styled
+   prefix. The same holds for a page or a part of one whose outermost element is a placed component (the Columns of a
+   page, a Card, a Modal it opens): its main class goes there (`.money-cards`), because it has no element of its own.
+   A component you place in it, Section, Columns and Column included, gets no class of its own: it is styled
    through its own root class (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own
    element it sits in (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or
    other rules from overriding it. Only two of the same component under one parent that need different styles (a text
