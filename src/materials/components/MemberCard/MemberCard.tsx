@@ -248,8 +248,6 @@ const CardFaceDecoration = ({
 					onAnimationEnd={onRimAnimationEnd}
 				/>
 			)}
-			{/* The reveal animates the angle up to which the new rim has flowed round. The stylesheet registers that angle
-			    with @property, so it moves smoothly; a plain custom property would jump from start to end. */}
 			{tier && (
 				<span
 					key={tierReveals}
@@ -335,7 +333,6 @@ const CardFront = ({
 	<>
 		<div className="member-card-photo">
 			<span className="member-card-ring" />
-			{/* The photo lets the pointer pass through (the stylesheet), so dragging the card never drags the photo away. */}
 			{isEmpty ? (
 				<span className="member-card-photo-empty">
 					<Icon name="user" />
@@ -837,11 +834,6 @@ const MemberCard = ({
 			)}
 			onKeyDown={isTurnable ? handleKeyDown : undefined}
 		>
-			{/* With the switch below, tabIndex -1: a click on the card gives it focus, so the arrow keys work after it,
-			without a second stop in the Tab order (the switch is the one for the keyboard). Without the switch the card is
-			that stop, named for a screen reader. The stylesheet keeps the card's text from being selected (Safari needs its
-			own prefix for that; screen readers still read the text), and lets the browser scroll the page up and down, so
-			only a sideways swipe turns the card. */}
 			<div
 				ref={bodyRef}
 				className="member-card-body"
@@ -886,8 +878,6 @@ const MemberCard = ({
 						</CardFace>
 					)}
 
-					{/* In 3D the stylesheet turns the back round with its own property, apart from its distance behind the
-					    middle, so the back stays hidden even before three.js has measured the card's thickness. */}
 					{isBackShown && (
 						<CardFace
 							side="back"
@@ -905,8 +895,6 @@ const MemberCard = ({
 				</div>
 			</div>
 
-			{/* The switch between the two sides: the same as tapping the card, for the keyboard and for anyone who does
-			not guess that the card itself turns. */}
 			{isTurnable && hasSideSwitch && (
 				<div
 					className="member-card-sides"

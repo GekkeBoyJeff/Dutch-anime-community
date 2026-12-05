@@ -162,7 +162,6 @@ const ReceiptCamera = ({
 					onClick={handleTake}
 					className="receipt-camera-shutter"
 				/>
-				{/* The file picker behind the button beside the shutter: a real file input, so the phone offers its photos. */}
 				<input
 					ref={fileInputRef}
 					type="file"

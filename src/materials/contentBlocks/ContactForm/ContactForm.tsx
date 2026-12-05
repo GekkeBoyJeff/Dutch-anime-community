@@ -301,7 +301,6 @@ const ContactForm = ({
 										</Column>
 									))}
 								</Columns>
-								{/* Off screen (sr-only), hidden from screen readers (aria-hidden) and from the tab key; only a bot finds it. */}
 								<div
 									className="sr-only"
 									aria-hidden="true"

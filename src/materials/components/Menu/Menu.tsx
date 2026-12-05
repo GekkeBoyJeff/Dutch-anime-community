@@ -100,8 +100,6 @@ const Menu = ({
 			/>
 
 			<BaseMenu.Portal>
-				{/* At the pointer the trigger has no width, and Base UI would nudge the list sideways to make room for an
-				arrow pointing at it; this list has no arrow, so it needs no room for one. */}
 				<BaseMenu.Positioner
 					className="menu-positioner"
 					align={align}
@@ -147,7 +145,6 @@ const Menu = ({
 										<Icon name={item.icon} />
 									)}
 									{item.label}
-									{/* The key is a hint for the eye: the item's name already says what it does. */}
 									{item.shortcut && (
 										<kbd
 											className="menu-item-shortcut"

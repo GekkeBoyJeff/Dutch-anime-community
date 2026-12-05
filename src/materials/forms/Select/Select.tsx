@@ -145,7 +145,6 @@ const Select = ({
 			disabled={disabled}
 			required={required}
 		>
-			{/* The accessible name goes on the trigger button: Select.Root renders no element of its own. */}
 			<BaseSelect.Trigger
 				className={classNames('select', size !== 'default' && `is-${size}`, className)}
 				aria-label={ariaLabel}
@@ -161,8 +160,6 @@ const Select = ({
 				</BaseSelect.Icon>
 			</BaseSelect.Trigger>
 
-			{/* The portal puts the open list at the end of <body>, so no section around the field can cut it off. Out
-			    there it no longer sits in the section's colorset, so the list sets its own: white. */}
 			<BaseSelect.Portal>
 				<BaseSelect.Positioner
 					className="select-positioner"

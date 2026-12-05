@@ -182,7 +182,6 @@ const StepPicture = (props: StepPictureProps) => {
 					className="step-picture-card"
 					data-colorset="white"
 				>
-					{/* A div, not a p: the logo is a <figure>, which a <p> may not hold. */}
 					<div className="step-picture-site">
 						<Media
 							variant="plain"

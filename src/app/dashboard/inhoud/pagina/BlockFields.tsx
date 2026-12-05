@@ -893,7 +893,6 @@ const ListField = ({
 								drag.draggedIndex === index && 'is-dragging',
 							)}
 						>
-							{/* The whole row drags the item; the open fields under it do not, so text in them can still be selected. */}
 							<div
 								className="block-fields-disclosure-head"
 								{...(canArrange ? drag.getPointerProps(index, items.length) : {})}

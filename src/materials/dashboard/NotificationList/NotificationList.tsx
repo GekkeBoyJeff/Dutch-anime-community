@@ -122,7 +122,6 @@ const NotificationList = ({
 										</span>
 										<span className="notification-list-text">
 											<span className="notification-list-title">
-												{/* The dot of an unread row is only colour, so a screen reader hears "Nieuw". */}
 												{item.isNew && <VisuallyHidden value="Nieuw: " />}
 												{item.title}
 											</span>

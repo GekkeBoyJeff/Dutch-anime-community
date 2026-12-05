@@ -1049,7 +1049,6 @@ const Preview = () => {
 				footer={frame?.footer}
 			>
 				<PageBlocks items={pageFills ? fillPreviewBlocks(onPage, pageFills) : onPage} />
-				{/* The label follows the pointer above everything, outside <main>, whose sections are the blocks. */}
 				{frameDrag && createPortal((
 					<div
 						className="preview-drag"

@@ -199,8 +199,6 @@ const CookieConsent = ({
 					</ul>
 				)}
 
-				{/* Reject and accept look exactly alike: EU privacy law (GDPR) does not allow making one
-				    easier than the other. In the preferences panel only the selection is left to confirm. */}
 				<div className="cookie-consent-actions">
 					{isPicking ? (
 						<Button

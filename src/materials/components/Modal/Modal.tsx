@@ -82,8 +82,6 @@ const Modal = ({
 			<Dialog.Portal>
 				<Dialog.Backdrop className="modal-backdrop" />
 
-				{/* A drawer is fixed to the right edge of the screen, so the viewport that centres and scrolls a dialog
-				does not move it. */}
 				<Dialog.Viewport className="modal-viewport">
 					<Dialog.Popup
 						className={classNames('modal', size === 'wide' && 'is-wide', isDrawer && 'is-drawer', className)}
