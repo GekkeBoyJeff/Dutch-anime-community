@@ -351,7 +351,7 @@ const RolesPage = () => {
 	};
 
 	return (
-		<>
+		<div className="beheer">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -534,7 +534,7 @@ const RolesPage = () => {
 					))}
 				</ul>
 			</Modal>
-		</>
+		</div>
 	);
 };
 

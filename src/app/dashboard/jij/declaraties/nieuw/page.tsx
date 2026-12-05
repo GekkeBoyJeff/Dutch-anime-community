@@ -25,7 +25,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import ReceiptCamera from './ReceiptCamera';
 
-import '../declaraties.scss';
+import './nieuw.scss';
 
 // "Jij › Declaraties › Nieuw", at /dashboard/jij/declaraties/nieuw/: claiming back money you paid for DAC. First the
 // photo of the receipt, then the amount and the details; the account number is optional, because the treasurer can
@@ -258,7 +258,7 @@ const NewClaimPage = () => {
 	};
 
 	return (
-		<>
+		<div className="nieuw">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -401,7 +401,7 @@ const NewClaimPage = () => {
 					/>
 				</Card>
 			)}
-		</>
+		</div>
 	);
 };
 

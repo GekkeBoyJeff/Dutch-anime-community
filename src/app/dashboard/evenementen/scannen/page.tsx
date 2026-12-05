@@ -325,9 +325,11 @@ const ScannerPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const ScannerPageWithSearchParams = () => (
-	<Suspense>
-		<ScannerPage />
-	</Suspense>
+	<div className="scannen">
+		<Suspense>
+			<ScannerPage />
+		</Suspense>
+	</div>
 );
 
 export default ScannerPageWithSearchParams;

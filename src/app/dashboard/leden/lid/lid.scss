@@ -1,0 +1,191 @@
+.lid {
+	display: contents;
+
+	.leden-stack {
+		.leden-details {
+			@include bp(tablet, true) {
+				display: none;
+			}
+		}
+	}
+
+	.leden-history {
+		.segmented-control {
+			align-self: flex-start;
+		}
+
+		.leden-history-list {
+			display: flex;
+			flex-direction: column;
+
+			.leden-history-entry {
+				position: relative;
+				display: flex;
+				align-items: flex-start;
+				gap: spacing(l);
+				padding-block-end: spacing(xl);
+
+				&:not(:last-child)::before {
+					content: '';
+					position: absolute;
+					inset-block: spacing(2xl) 0;
+					inset-inline-start: spacing(l);
+					border-inline-start: $line solid $border;
+				}
+
+				&:last-child {
+					padding-block-end: 0;
+				}
+
+				&.is-quiet .leden-history-body {
+					opacity: $disabled-opacity;
+				}
+
+				.leden-history-icon {
+					display: inline-flex;
+					flex: none;
+					align-items: center;
+					justify-content: center;
+					padding: spacing(s);
+					border-radius: $rounded-full;
+					background: $tag;
+					color: $color-secondary;
+				}
+
+				&.is-yellow .leden-history-icon {
+					background: $status-warning;
+					color: $status-warning-text;
+				}
+
+				&.is-red .leden-history-icon,
+				&.is-ban .leden-history-icon {
+					background: $status-error;
+					color: $status-error-text;
+				}
+
+				&.is-note .leden-history-icon,
+				&.is-link .leden-history-icon {
+					background: $tint-purple;
+					color: $tint-purple-text;
+				}
+
+				&.is-joined .leden-history-icon {
+					background: $tint-green;
+					color: $tint-green-text;
+				}
+
+				.leden-history-body {
+					display: flex;
+					flex-direction: column;
+					flex: 1;
+					align-items: flex-start;
+					gap: spacing(xs);
+					min-inline-size: 0;
+
+					p {
+						margin: 0;
+					}
+
+					.leden-history-title {
+						font-weight: $weight-medium;
+					}
+
+					> .button {
+						margin-block-start: spacing(s);
+					}
+				}
+
+				.leden-history-quote {
+					align-self: stretch;
+					margin-block-start: spacing(s);
+					padding: spacing(m) spacing(l);
+					border-radius: $rounded-s;
+					background: $card;
+				}
+			}
+		}
+	}
+
+	.leden-links {
+		display: flex;
+		flex-direction: column;
+
+		li {
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(l);
+			padding-block: spacing(l);
+
+			& + li {
+				border-block-start: $line solid $border;
+			}
+		}
+
+		.leden-links-body {
+			display: flex;
+			flex-direction: column;
+			flex: 1;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			p {
+				margin: 0;
+			}
+
+			.leden-links-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(s);
+				font-weight: $weight-medium;
+			}
+		}
+	}
+
+	.leden-links-list {
+		@include bp(tablet, true) {
+			--card-head-display: none;
+		}
+
+		> .hint {
+			@include bp(tablet) {
+				display: none;
+			}
+		}
+	}
+
+	.leden-links-about {
+		@include bp(tablet, true) {
+			display: none;
+		}
+	}
+}
+
+.leden-dialog {
+	.leden-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+	}
+
+	.leden-dialog-ticket {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+
+		.leden-person-text {
+			display: flex;
+			flex-direction: column;
+
+			.leden-person-name {
+				font-weight: $weight-medium;
+			}
+
+			.leden-person-sub {
+				color: $color-secondary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+		}
+	}
+}

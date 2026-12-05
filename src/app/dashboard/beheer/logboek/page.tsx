@@ -22,7 +22,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { InternalRole } from '../internalRoles';
 import { ACCESS_LABELS, getRoleLabel } from '../internalRoles';
 
-import '../beheer.scss';
+import './logboek.scss';
 
 // "Beheer › Logboek", at /dashboard/beheer/logboek/: every step the audit log holds, from every module, with who did
 // it, when and in which module. The database writes the log itself (triggers) and nobody can change it; RLS shows the
@@ -282,7 +282,7 @@ const AuditLogPage = () => {
 		&& (!search || `${row.who} ${row.what}`.toLowerCase().includes(search)));
 
 	return (
-		<>
+		<div className="logboek">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -344,7 +344,7 @@ const AuditLogPage = () => {
 											src={row.whoAvatarUrl}
 											size={32}
 										/>
-										<span className="beheer-person-name">{row.who}</span>
+										<span>{row.who}</span>
 									</span>
 								</td>
 								<td className="beheer-log-what">{row.what}</td>
@@ -359,7 +359,7 @@ const AuditLogPage = () => {
 					</tbody>
 				</table>
 			)}
-		</>
+		</div>
 	);
 };
 

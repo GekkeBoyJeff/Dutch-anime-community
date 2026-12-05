@@ -249,7 +249,7 @@ const CostsPage = () => {
 	const lastDay = year === thisYear ? 'tot vandaag' : 'tot 31 december';
 
 	return (
-		<>
+		<div className="geld">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -428,7 +428,7 @@ const CostsPage = () => {
 					onSaved={handleSaved}
 				/>
 			)}
-		</>
+		</div>
 	);
 };
 

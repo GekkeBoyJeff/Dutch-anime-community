@@ -592,7 +592,7 @@ const StartPage = () => {
 	const newModules = filterModulesByKeys(map, newModuleKeys).filter((module) => module.access !== 'none');
 
 	return (
-		<>
+		<div className="start">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -689,7 +689,7 @@ const StartPage = () => {
 					</Column>
 				</Columns>
 			)}
-		</>
+		</div>
 	);
 };
 

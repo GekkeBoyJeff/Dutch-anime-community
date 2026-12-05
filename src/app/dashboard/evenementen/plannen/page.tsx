@@ -743,9 +743,11 @@ const PlanEventPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // or ?kopie= in the browser.
 const PlanEventPageWithSearchParams = () => (
-	<Suspense>
-		<PlanEventPage />
-	</Suspense>
+	<div className="plannen">
+		<Suspense>
+			<PlanEventPage />
+		</Suspense>
+	</div>
 );
 
 export default PlanEventPageWithSearchParams;

@@ -1,25 +1,29 @@
-.packing {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
+.meenemen {
+	display: contents;
 
-	.packing-table {
-		@include bp(tablet, true) {
-			display: none;
-		}
-	}
+	.packing {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
 
-	.packing-phone {
-		@include bp(tablet) {
-			display: none;
+		.packing-table {
+			@include bp(tablet, true) {
+				display: none;
+			}
 		}
 
-		.event-waitlist-name {
-			display: flex;
-			flex-direction: column;
+		.packing-phone {
+			@include bp(tablet) {
+				display: none;
+			}
 
-			.body.is-caption {
-				color: $color-secondary;
+			.event-waitlist-name {
+				display: flex;
+				flex-direction: column;
+
+				.body.is-caption {
+					color: $color-secondary;
+				}
 			}
 		}
 	}

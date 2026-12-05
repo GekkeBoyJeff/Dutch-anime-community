@@ -33,6 +33,7 @@ import { INTERNAL_ROLES, getRoleLabel } from '../internalRoles';
 import GiveRoleDialog from './GiveRoleDialog';
 
 import '../beheer.scss';
+import './interne-rollen.scss';
 
 // "Beheer › Interne rollen", at /dashboard/beheer/interne-rollen/: who is "Redacteur", "Penningmeester" or
 // "Web-developer", and what each role gives. Internal roles are given here, not in Discord; a rank comes from Discord
@@ -261,7 +262,7 @@ const InternalRolesPage = () => {
 	};
 
 	return (
-		<>
+		<div className="interne-rollen">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -493,7 +494,7 @@ const InternalRolesPage = () => {
 				confirmLabel="Afhalen"
 				onConfirm={handleRemove}
 			/>
-		</>
+		</div>
 	);
 };
 

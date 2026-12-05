@@ -1,85 +1,89 @@
-.scanner {
-	position: fixed;
-	inset: 0;
-	z-index: $z-modal;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: spacing(xl);
-	padding: spacing(l);
-	overflow-y: auto;
-	background-color: $background;
-	color: $color;
+.scannen {
+	display: contents;
 
-	.scanner-top {
-		display: flex;
-		align-items: center;
-		align-self: stretch;
-		gap: spacing(m);
-
-		.title {
-			flex: 1;
-			margin: 0;
-			text-align: center;
-		}
-
-		.scanner-top-space {
-			inline-size: spacing(2xl) + spacing(s);
-		}
-	}
-
-	.scanner-frame {
-		inline-size: min(100%, #{panel-width(s)});
-		aspect-ratio: 1;
-		overflow: hidden;
-		border-radius: $rounded-m;
-		box-shadow: inset 0 0 0 $line-strong $status-warning-dot;
-
-		.scanner-video {
-			display: block;
-			inline-size: 100%;
-			block-size: 100%;
-			object-fit: cover;
-		}
-	}
-
-	.scanner-hint {
-		max-inline-size: $measure;
-		margin: 0;
-		color: $color-secondary;
-		text-align: center;
-	}
-
-	.scanner-sheet {
+	.scanner {
 		position: fixed;
-		inset-inline: 0;
-		inset-block-end: 0;
+		inset: 0;
+		z-index: $z-modal;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: spacing(l);
-		max-block-size: 90dvh;
-		padding: spacing(xl) spacing(l) spacing(2xl);
+		gap: spacing(xl);
+		padding: spacing(l);
 		overflow-y: auto;
-		border-start-start-radius: $rounded-l;
-		border-start-end-radius: $rounded-l;
 		background-color: $background;
-		box-shadow: $shadow-xlarge;
 		color: $color;
 
-		h2 {
-			align-self: flex-start;
-			margin: 0;
-		}
-
-		.alert,
-		.button {
+		.scanner-top {
+			display: flex;
+			align-items: center;
 			align-self: stretch;
+			gap: spacing(m);
+
+			.title {
+				flex: 1;
+				margin: 0;
+				text-align: center;
+			}
+
+			.scanner-top-space {
+				inline-size: spacing(2xl) + spacing(s);
+			}
 		}
 
-		@include bp(tablet) {
-			inset-inline: auto;
-			inline-size: panel-width(m);
+		.scanner-frame {
+			inline-size: min(100%, #{panel-width(s)});
+			aspect-ratio: 1;
+			overflow: hidden;
+			border-radius: $rounded-m;
+			box-shadow: inset 0 0 0 $line-strong $status-warning-dot;
+
+			.scanner-video {
+				display: block;
+				inline-size: 100%;
+				block-size: 100%;
+				object-fit: cover;
+			}
+		}
+
+		.scanner-hint {
+			max-inline-size: $measure;
+			margin: 0;
+			color: $color-secondary;
+			text-align: center;
+		}
+
+		.scanner-sheet {
+			position: fixed;
+			inset-inline: 0;
+			inset-block-end: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: spacing(l);
+			max-block-size: 90dvh;
+			padding: spacing(xl) spacing(l) spacing(2xl);
+			overflow-y: auto;
+			border-start-start-radius: $rounded-l;
+			border-start-end-radius: $rounded-l;
+			background-color: $background;
+			box-shadow: $shadow-xlarge;
+			color: $color;
+
+			h2 {
+				align-self: flex-start;
+				margin: 0;
+			}
+
+			.alert,
+			.button {
+				align-self: stretch;
+			}
+
+			@include bp(tablet) {
+				inset-inline: auto;
+				inline-size: panel-width(m);
+			}
 		}
 	}
 }

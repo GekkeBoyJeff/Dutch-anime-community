@@ -1,0 +1,44 @@
+.nieuw {
+	display: contents;
+
+	.money-claim-form {
+		max-inline-size: panel-width(m);
+
+		.money-form-pair {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(l);
+
+			> * {
+				flex: 1 1 spacing(6xl);
+			}
+		}
+
+		.money-claim-file {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+			padding: spacing(m);
+			border-radius: $section-radius;
+			box-shadow: inset 0 0 0 $line $border;
+
+			.money-receipt-file {
+				display: inline-flex;
+				padding: spacing(l);
+				border-radius: $rounded-xs;
+				background-color: $tag;
+			}
+
+			.money-claim-file-text {
+				display: flex;
+				flex: 1 1 auto;
+				flex-direction: column;
+				min-inline-size: 0;
+
+				.is-caption {
+					color: $color-secondary;
+				}
+			}
+		}
+	}
+}

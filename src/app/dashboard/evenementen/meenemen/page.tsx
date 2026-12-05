@@ -342,9 +342,11 @@ const PackingPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const PackingPageWithSearchParams = () => (
-	<Suspense>
-		<PackingPage />
-	</Suspense>
+	<div className="meenemen">
+		<Suspense>
+			<PackingPage />
+		</Suspense>
+	</div>
 );
 
 export default PackingPageWithSearchParams;

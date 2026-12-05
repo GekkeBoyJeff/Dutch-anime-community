@@ -25,6 +25,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database, Json } from '@/types/database.types';
 
 import '../../leden.scss';
+import './ticket.scss';
 
 // One closed Discord ticket, at /dashboard/leden/tickets/ticket/?id=…, and its whole conversation at &deel=transcript:
 // the start of the conversation, who was in it and what Discord says about it. A warn is never given from here: the
@@ -486,9 +487,11 @@ const TicketPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const TicketPageWithSearchParams = () => (
-	<Suspense>
-		<TicketPage />
-	</Suspense>
+	<div className="ticket">
+		<Suspense>
+			<TicketPage />
+		</Suspense>
+	</div>
 );
 
 export default TicketPageWithSearchParams;

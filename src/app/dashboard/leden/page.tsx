@@ -245,7 +245,7 @@ const MembersPage = () => {
 	};
 
 	return (
-		<>
+		<div className="leden">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -369,7 +369,7 @@ const MembersPage = () => {
 					className="leden-more"
 				/>
 			)}
-		</>
+		</div>
 	);
 };
 

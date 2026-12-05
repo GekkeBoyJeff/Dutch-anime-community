@@ -32,6 +32,7 @@ import RevokeDialog from './RevokeDialog';
 import WarnDialog from './WarnDialog';
 
 import '../leden.scss';
+import './lid.scss';
 
 // A member's dossier, at /dashboard/leden/lid/?id=…: where they stand (yellow and red warns, a ban), their details and
 // their history, with tabs for the notes, the tickets they were in and the koppelingen. It is one static page for
@@ -384,9 +385,11 @@ const DossierPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const DossierPageWithSearchParams = () => (
-	<Suspense>
-		<DossierPage />
-	</Suspense>
+	<div className="lid">
+		<Suspense>
+			<DossierPage />
+		</Suspense>
+	</div>
 );
 
 export default DossierPageWithSearchParams;

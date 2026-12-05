@@ -1,0 +1,29 @@
+.inhoud-media {
+	display: contents;
+
+	.media-upload {
+		margin-block-end: spacing(xl);
+	}
+
+	.media-tiles {
+		.interactive {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			inline-size: 100%;
+			color: $color;
+			text-align: start;
+
+			.media-tiles-name {
+				margin-block-start: spacing(s);
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.media-tiles-sub {
+				color: $color-secondary;
+			}
+		}
+	}
+}

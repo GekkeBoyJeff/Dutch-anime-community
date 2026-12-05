@@ -487,9 +487,11 @@ const MyBlocksPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const MyBlocksPageWithSearchParams = () => (
-	<Suspense>
-		<MyBlocksPage />
-	</Suspense>
+	<div className="mijn-blokken">
+		<Suspense>
+			<MyBlocksPage />
+		</Suspense>
+	</div>
 );
 
 export default MyBlocksPageWithSearchParams;

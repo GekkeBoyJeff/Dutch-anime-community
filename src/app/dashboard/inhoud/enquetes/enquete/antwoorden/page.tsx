@@ -22,6 +22,7 @@ import ExportDialog from '../ExportDialog';
 
 import '../../../inhoud.scss';
 import '../../enquetes.scss';
+import './antwoorden.scss';
 
 // Every answer to one open question of a survey, at /dashboard/inhoud/enquetes/enquete/antwoorden/?id=…&vraag=…, where
 // "Alle 88" under its first answers leads: eight at a time, with a search and the filter "Met een idee".
@@ -281,9 +282,11 @@ const OpenAnswers = () => {
 // and ?vraag= only in the browser.
 const OpenAnswersPage = () => {
 	return (
-		<Suspense>
-			<OpenAnswers />
-		</Suspense>
+		<div className="antwoorden">
+			<Suspense>
+				<OpenAnswers />
+			</Suspense>
+		</div>
 	);
 };
 

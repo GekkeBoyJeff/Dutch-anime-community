@@ -20,9 +20,6 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 
-
-import '../geld.scss';
-
 // "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a meetup), with the
 // total, opened from its bar on "Kosten". A claim for the event shows from the moment it is submitted, but counts in
 // "Samen" only once it is paid: then it is a cost.
