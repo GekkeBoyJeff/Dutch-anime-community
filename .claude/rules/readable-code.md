@@ -25,6 +25,13 @@ names are in English; text on the site and in the dashboard is Dutch.
   `View`, `Filter` or `Cell` on their own: five different `Draft` types are five guesses.
 - **Booleans** start with `is`, `has` or `can`. Handlers passed to an `onX` are `handleX`. A link is `url`, never `href`.
 - **A name says what the thing is, not where it is shown:** `visibleEvents`, not `shownEvents`.
+- **A class says what it does to its element**, in the markup and in the stylesheet, so it reads without the rest of
+  the component. Modifiers are `is-*` or `has-*`, a prop value bare (`is-m`, not `is-size-m`). A state goes by that
+  state when its CSS shows it (`is-open`, `is-new`, `is-chosen` on a chip that looks picked); a class that only hides
+  or reorders goes by that (`is-hidden` for `display: none`, `is-last` for `order`), its width in the element's `bp()`.
+  Never the reason behind it: actions a phone shows elsewhere are `is-hidden`, not `is-elsewhere`, and the roster days
+  a phone leaves out are `is-hidden`, not the one it shows `is-chosen`. A width in a name only as `scss.md`, "Sizes
+  and screen widths" allows.
 - **Never rename** a content block's props, a table, a column or an SQL function the app calls without the owner:
   stored data uses those names. A rename to the shared names below is the standing exception.
 

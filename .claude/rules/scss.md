@@ -39,24 +39,23 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    ```scss
    .card-grid {
    	.card-grid-card {
-   		@include bp(desktop) {
-   			display: none;
+   		@include bp(tablet, true) {
+   			inline-size: 100%;
 
-   			&.is-featured {
-   				display: flex;
+   			&.is-hidden {
+   				display: none;
    			}
    		}
    	}
    }
    ```
-   never `&.is-featured { @include bp(desktop) { display: flex; } }` beside the element's own. A modifier with styles
+   never `&.is-hidden { @include bp(tablet, true) { display: none; } }` beside the element's own. A modifier with styles
    at other widths too keeps its `bp()` inside itself, so the modifier stays in one place; a child element keeps its
    own `bp()` in its own rule (rule 1).
 6. **Target by class.** An element selector (`li`, `p`, `a`) only where there is no class to target, such as rich text
    from the editor.
 7. **The tokens are the design system; every other value belongs to the component that needs it** (below).
-8. **No SCSS comments.** The root class is the component's name; modifiers are `is-*` and `has-*`, with prop values
-   bare (`is-m`, not `is-size-m`).
+8. **No SCSS comments.** How to name a class or a modifier: `readable-code.md`, "Names".
 
 ## Values: tokens or the component
 
