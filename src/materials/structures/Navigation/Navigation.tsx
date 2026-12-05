@@ -490,7 +490,7 @@ const NavigationPanel = ({ items, support, login, onLinkClick }: NavigationPanel
 						return (
 							<li
 								key={item.value}
-								className={classNames('navigation-row', isRowOpen && 'is-open', isSelected && 'is-selected')}
+								className={classNames('navigation-row', isRowOpen && 'is-open')}
 								style={getStaggerStyle(index)}
 							>
 								<div

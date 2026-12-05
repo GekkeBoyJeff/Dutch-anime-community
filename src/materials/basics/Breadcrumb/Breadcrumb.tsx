@@ -28,12 +28,15 @@ const Breadcrumb = ({
 			aria-label="Breadcrumb"
 			className={classNames('breadcrumb', 'body', 'is-caption', className)}
 		>
-			<ol>
+			<ol className="breadcrumb-list">
 				{items.map((item, index) => {
 					const isLast = index === items.length - 1;
 
 					return (
-						<li key={item.value}>
+						<li
+							key={item.value}
+							className="breadcrumb-item"
+						>
 							{item.url && (
 								<Interactive
 									url={item.url}
@@ -42,7 +45,7 @@ const Breadcrumb = ({
 							)}
 							{!item.url && (
 								<span
-									className={classNames('breadcrumb-step', isLast && 'is-current')}
+									className="breadcrumb-step"
 									aria-current={isLast ? 'page' : undefined}
 								>
 									{item.value}

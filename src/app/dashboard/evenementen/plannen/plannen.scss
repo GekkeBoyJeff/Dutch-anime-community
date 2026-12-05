@@ -1,0 +1,313 @@
+.event-form {
+	--card-content-gap: #{spacing(xl)};
+
+	.event-form-section {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		h2 {
+			display: flex;
+			align-items: baseline;
+			gap: spacing(m);
+			color: $color;
+		}
+
+		.body.is-caption {
+			color: $color-secondary;
+		}
+
+		&.is-delete {
+			flex-direction: row;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.event-form-choice {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: spacing(s);
+
+			p {
+				margin: 0;
+				font-weight: $weight-medium;
+			}
+		}
+	}
+}
+
+.event-form-photo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(l);
+
+	> .media {
+		--media-radius: #{$rounded-s};
+
+		flex: none;
+		inline-size: calc(#{spacing(6xl)} + #{spacing(xl)});
+	}
+
+	.event-form-photo-text {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+
+		p {
+			margin: 0;
+		}
+
+		.body.is-caption {
+			color: $color-secondary;
+		}
+
+		.event-form-photo-actions {
+			display: flex;
+			gap: spacing(s);
+			margin-block-start: spacing(s);
+		}
+	}
+}
+
+.event-form-side {
+	display: flex;
+	flex-direction: column;
+	align-self: start;
+	gap: spacing(m);
+	padding: $card-padding;
+	border-radius: $card-radius;
+	background-color: $card;
+
+	> .body.is-caption {
+		margin: 0;
+		color: $color-secondary;
+	}
+}
+
+.event-preview {
+	--media-radius: 0;
+
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	padding-block-end: spacing(l);
+	overflow: hidden;
+	border-radius: $rounded-s;
+	background-color: $background;
+
+	p {
+		margin: 0;
+	}
+
+	.event-preview-head {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-inline: spacing(l);
+
+		.event-preview-title {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.body.is-small {
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	.event-preview-description {
+		padding-inline: spacing(l);
+		color: $color-secondary;
+	}
+
+	.event-preview-note {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		margin-inline: spacing(l);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-s;
+		background-color: $card;
+	}
+
+	.event-preview-facts {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		padding-inline: spacing(l);
+
+		> .body.is-small {
+			font-weight: $weight-medium;
+		}
+
+		ul {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+		}
+
+		li {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			color: $color-secondary;
+
+			.icon {
+				color: $color-tertiary;
+			}
+		}
+	}
+}
+
+.event-preview-roster {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+	margin-block-start: spacing(l);
+
+	p {
+		margin: 0;
+	}
+
+	.body.is-caption {
+		color: $color-secondary;
+	}
+
+	ul {
+		display: flex;
+		flex-direction: column;
+	}
+
+	li {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(xs);
+	}
+
+	.event-preview-roster-day {
+		inline-size: spacing(xl);
+		font-weight: $weight-medium;
+		text-transform: capitalize;
+	}
+
+	.event-preview-roster-blocks {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		gap: spacing(xs);
+
+		span {
+			padding: spacing(xs) spacing(l);
+			border-radius: $rounded-xs;
+			background-color: $background;
+			box-shadow: inset 0 0 0 $line $border-strong;
+		}
+	}
+}
+
+.con-form-list {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	@include bp(tablet, true) {
+		gap: 0;
+		border-radius: $rounded-s;
+		box-shadow: inset 0 0 0 $line $border-strong;
+
+		li + li {
+			border-block-start: $line solid $border;
+		}
+	}
+
+	@include bp(tablet) {
+		&.is-hidden {
+			display: none;
+		}
+	}
+
+	.con-form-day {
+		display: none;
+		align-items: center;
+		gap: spacing(s);
+		padding: spacing(s) spacing(s) spacing(s) spacing(l);
+		border-radius: $rounded-s;
+		box-shadow: inset 0 0 0 $line $border-strong;
+
+		@include bp(tablet) {
+			display: flex;
+		}
+
+		> .tag {
+			flex: none;
+		}
+
+		.con-form-day-label {
+			flex: 1;
+			justify-content: flex-start;
+			min-inline-size: 0;
+			color: $color;
+			font-weight: $weight-medium;
+			text-align: start;
+		}
+
+		> .text-input {
+			--text-input-picker-display: none;
+
+			flex: none;
+			inline-size: spacing(5xl);
+		}
+	}
+
+	> li > .interactive {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		inline-size: 100%;
+		padding: spacing(l);
+		color: $color;
+		text-align: start;
+
+		@include bp(tablet) {
+			display: none;
+		}
+
+		.con-form-row-name {
+			flex: 1;
+			color: $color-secondary;
+		}
+
+		.con-form-row-value {
+			color: $color;
+			font-weight: $weight-medium;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		.icon {
+			color: $color-tertiary;
+		}
+	}
+}
+
+.con-form-roster {
+	display: none;
+
+	@include bp(tablet) {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+	}
+}
+
+.con-form-staff {
+	display: flex;
+	flex-wrap: wrap;
+	gap: spacing(s);
+}

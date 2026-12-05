@@ -53,14 +53,18 @@
 				cursor: not-allowed;
 			}
 		}
+	}
 
-		&.is-large {
+	&.is-large {
+		.number-field-group {
 			.number-field-input {
 				@include type(title-2);
 			}
 		}
+	}
 
-		&.is-compact {
+	&.is-compact {
+		.number-field-group {
 			padding-block: 0;
 			padding-inline: 0;
 

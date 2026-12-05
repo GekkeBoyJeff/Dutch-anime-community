@@ -579,11 +579,23 @@
 									transition: none;
 								}
 							}
+
+							&[aria-expanded='true'] {
+								color: $color;
+
+								.icon {
+									transform: rotate(180deg);
+								}
+							}
 						}
 
 						.navigation-row-select {
 							@include bp(tablet, true) {
 								display: none;
+							}
+
+							&[aria-pressed='true'] {
+								color: $color;
 							}
 						}
 					}
@@ -615,14 +627,6 @@
 					}
 
 					&.is-open {
-						.navigation-row-head .navigation-row-toggle {
-							color: $color;
-
-							.icon {
-								transform: rotate(180deg);
-							}
-						}
-
 						.navigation-row-menu {
 							grid-template-rows: 1fr;
 							transition: grid-template-rows $speed $ease;
@@ -632,10 +636,6 @@
 								transition: opacity $speed $ease $speed-fast * 0.5;
 							}
 						}
-					}
-
-					&.is-selected .navigation-row-head .navigation-row-select {
-						color: $color;
 					}
 				}
 			}

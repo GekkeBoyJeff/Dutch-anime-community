@@ -42,6 +42,7 @@ import PhotoField from './PhotoField';
 import { saveEventDraft } from './saveEventDraft';
 
 import '../evenementen.scss';
+import './plannen.scss';
 
 // "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change one, ?kopie= to
 // start from a copy): the event form, with beside it how the event will look on the site and what is still needed to
