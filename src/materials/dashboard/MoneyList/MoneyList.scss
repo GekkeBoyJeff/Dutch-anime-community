@@ -26,22 +26,16 @@
 				box-shadow: inset 0 $line 0 $border;
 			}
 
-			.money-list-row {
+			.money-list-row,
+			.interactive {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: center;
 				gap: spacing(xs) spacing(l);
 				inline-size: 100%;
 				padding: spacing(l) 0;
-				border: 0;
-				background: none;
 				color: $color;
 				text-align: start;
-
-				&.is-button {
-					@include interactive;
-					cursor: pointer;
-				}
 
 				@include bp(tablet) {
 					flex-wrap: nowrap;

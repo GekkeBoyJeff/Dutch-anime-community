@@ -102,13 +102,9 @@
 					}
 
 					.berichten-file-name {
-						padding: 0;
-						border: 0;
-						background: none;
 						color: $color;
 						font-weight: $weight-medium;
 						text-align: start;
-						cursor: pointer;
 						overflow-wrap: anywhere;
 
 						@include interactive {

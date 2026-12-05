@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { getFileName } from '@/lib/getFileName';
 import { isPicture, loadReceiptUrl } from '@/lib/loadMoney';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 
 // The photo of a receipt (or a file icon with a pdf's name), which opens full size in a new tab. Used on the claim
@@ -29,12 +30,11 @@ const Receipt = ({ path }: ReceiptProps) => {
 	const name = getFileName(path);
 
 	return (
-		<a
-			className="money-receipt"
-			href={url}
+		<Interactive
+			url={url}
 			target="_blank"
-			rel="noreferrer"
-			aria-disabled={!url}
+			disabled={!url}
+			className="money-receipt"
 		>
 			{url && isPicture(path)
 				? (
@@ -50,7 +50,7 @@ const Receipt = ({ path }: ReceiptProps) => {
 					</span>
 				)}
 			<span className="body is-caption">{name}</span>
-		</a>
+		</Interactive>
 	);
 };
 

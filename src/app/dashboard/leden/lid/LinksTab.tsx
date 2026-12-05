@@ -2,12 +2,11 @@
 
 // 'use client' makes this tab also run in the browser: removing a koppeling happens there, with the member's session.
 
-import Link from 'next/link';
-
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
@@ -99,7 +98,10 @@ const LinksTab = ({
 								/>
 								<div className="leden-links-body">
 									<p className="leden-links-head">
-										<Link href={`/dashboard/leden/lid/?id=${link.other.id}`}>{link.other.name}</Link>
+										<Interactive
+											url={`/dashboard/leden/lid/?id=${link.other.id}`}
+											value={link.other.name}
+										/>
 										<Tag
 											value={LINK_KIND_LABELS[link.kind]}
 											tone={KIND_TONES[link.kind]}

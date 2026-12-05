@@ -24,7 +24,8 @@
 				color: $color-tertiary;
 			}
 
-			.text-with-contents-contents-link {
+			.interactive {
+				display: block;
 				padding-block: spacing(xs);
 				color: $color-secondary;
 

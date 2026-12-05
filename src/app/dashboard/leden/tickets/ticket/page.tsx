@@ -2,7 +2,6 @@
 
 // 'use client' makes this page also run in the browser: it reads ?id= from the address and loads the ticket there.
 
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 
@@ -16,6 +15,7 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
@@ -243,12 +243,10 @@ const PeopleCard = ({
 						<span className="leden-person-sub">{isTranscript ? `${person.messageCount} berichten` : person.line}</span>
 					</span>
 					{!isTranscript && person.memberId !== undefined && (
-						<Link
-							href={`/dashboard/leden/lid/?id=${person.memberId}&ticket=${ticketId}`}
-							className="leden-people-link"
-						>
-							Dossier
-						</Link>
+						<Interactive
+							url={`/dashboard/leden/lid/?id=${person.memberId}&ticket=${ticketId}`}
+							value="Dossier"
+						/>
 					)}
 				</li>
 			))}
@@ -436,12 +434,12 @@ const TicketPage = () => {
 							avatars={avatars}
 						/>
 						{messages.length > PREVIEW_COUNT && (
-							<Link
-								href={`${pageUrl}&deel=transcript`}
-								className="body is-small leden-quiet"
-							>
-								{`En nog ${messages.length - PREVIEW_COUNT} berichten in het transcript`}
-							</Link>
+							<p className="body is-small leden-quiet">
+								<Interactive
+									url={`${pageUrl}&deel=transcript`}
+									value={`En nog ${messages.length - PREVIEW_COUNT} berichten in het transcript`}
+								/>
+							</p>
 						)}
 					</Card>
 				</Column>

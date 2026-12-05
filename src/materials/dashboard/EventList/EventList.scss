@@ -93,9 +93,8 @@
 				margin: 0;
 				@include type(title-4);
 
-				a {
-					color: inherit;
-					text-decoration: none;
+				.interactive {
+					display: inline;
 
 					&::after {
 						content: '';

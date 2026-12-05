@@ -14,6 +14,7 @@ import { getSupabase } from '@/lib/supabase';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -447,7 +448,7 @@ const RolesPage = () => {
 												return (
 													<td
 														key={column.key}
-														className={classNames(column.internalRole && 'is-role')}
+														className={classNames(column.internalRole && 'is-role', `is-${access}`)}
 													>
 														{(!isEditing || lockReason) && (
 															<span
@@ -469,14 +470,10 @@ const RolesPage = () => {
 																value={ACCESS_LABELS[access]}
 																onValueChange={(label) => handleChoose(cell, label)}
 															>
-																<button
-																	type="button"
-																	className={`beheer-choice is-${access}`}
-																	aria-label={`${column.label} · ${module.label}: ${ACCESS_LABELS[access]}`}
-																>
+																<Interactive ariaLabel={`${column.label} · ${module.label}: ${ACCESS_LABELS[access]}`}>
 																	{access === 'none' ? '—' : ACCESS_LABELS[access]}
 																	<Icon name="chevron-down" />
-																</button>
+																</Interactive>
 															</Menu>
 														)}
 													</td>

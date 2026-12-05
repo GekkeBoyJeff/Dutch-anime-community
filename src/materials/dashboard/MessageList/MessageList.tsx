@@ -74,7 +74,8 @@ export const TopicTag = ({ topic }: TopicTagProps) => {
 };
 
 // A row links to the same page with ?id=, which opens the message beside the list. scroll={false} keeps the list
-// where it is, instead of jumping to the top as a new page would.
+// where it is, instead of jumping to the top as a new page would. Interactive does not take Next.js's `scroll`, so the
+// row is a next/link of its own.
 const MessageList = ({
 	items,
 	selectedId,

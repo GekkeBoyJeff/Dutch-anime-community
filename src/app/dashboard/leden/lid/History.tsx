@@ -2,7 +2,6 @@
 
 // 'use client' makes this card also run in the browser: it keeps the chosen filter in state.
 
-import Link from 'next/link';
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -11,6 +10,7 @@ import { isCounting } from '@/lib/getStanding';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Card from '@/materials/components/Card/Card';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
@@ -264,7 +264,10 @@ const History = ({
 							<p className="leden-history-title">
 								{entry.url
 									? (
-										<Link href={entry.url}>{entry.title}</Link>
+										<Interactive
+											url={entry.url}
+											value={entry.title}
+										/>
 									)
 									: entry.title}
 							</p>

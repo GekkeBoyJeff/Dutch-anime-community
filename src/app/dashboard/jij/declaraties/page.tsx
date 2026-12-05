@@ -2,7 +2,6 @@
 
 // 'use client' makes this page also run in the browser: it loads your claims there, with your session.
 
-import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -13,6 +12,7 @@ import { getSupabase } from '@/lib/supabase';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -162,10 +162,7 @@ const OwnClaimsPage = () => {
 								<ul className="money-own-claims">
 									{loaded.claims.map((claim) => (
 										<li key={claim.id}>
-											<NextLink
-												href={`/dashboard/jij/declaraties/declaratie/?id=${claim.id}`}
-												className="money-own-claim"
-											>
+											<Interactive url={`/dashboard/jij/declaraties/declaratie/?id=${claim.id}`}>
 												<span className="money-own-claim-icon">
 													<Icon name="file" />
 												</span>
@@ -180,7 +177,7 @@ const OwnClaimsPage = () => {
 													tone={CLAIM_STATUSES[claim.status].tone}
 													isPill
 												/>
-											</NextLink>
+											</Interactive>
 										</li>
 									))}
 								</ul>

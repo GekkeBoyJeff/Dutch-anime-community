@@ -20,6 +20,7 @@ import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Progress from '@/materials/basics/Progress/Progress';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -310,9 +311,7 @@ const CostsPage = () => {
 								<ul className="money-bars">
 									{bars.map((bar) => (
 										<li key={bar.label}>
-											<button
-												type="button"
-												className="money-bar"
+											<Interactive
 												onClick={() => {
 													if (bar.eventId) {
 														router.push(`/dashboard/geld/evenement/?id=${bar.eventId}`);
@@ -329,7 +328,7 @@ const CostsPage = () => {
 													ariaLabel={bar.label}
 												/>
 												<span className="money-bar-amount body is-small">{EUROS.format(bar.cents / 100)}</span>
-											</button>
+											</Interactive>
 										</li>
 									))}
 								</ul>

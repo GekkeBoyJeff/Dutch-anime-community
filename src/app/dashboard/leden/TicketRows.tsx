@@ -1,8 +1,7 @@
-import Link from 'next/link';
-
 import { formatWhen } from '@/lib/formatWhen';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
 // The closed Discord tickets as a table, under "Leden › Tickets" and in a member's dossier: the number and what it was
@@ -70,12 +69,10 @@ const TicketRows = ({ items }: TicketRowsProps) => (
 								<Icon name="file" />
 							</span>
 							<span className="leden-person-text">
-								<Link
-									href={buildTicketUrl(ticket.id)}
-									className="leden-row-link"
-								>
-									{ticket.number}
-								</Link>
+								<Interactive
+									url={buildTicketUrl(ticket.id)}
+									value={ticket.number}
+								/>
 								<span className="leden-person-sub">
 									{ticket.subject}
 									<span className="is-narrow-only">{` · ${formatWhen(ticket.closedAt)}`}</span>
