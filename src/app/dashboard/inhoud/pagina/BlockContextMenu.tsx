@@ -2,6 +2,7 @@
 
 // 'use client' makes this component also run in the browser: it opens at the pointer of a right-click.
 
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 
@@ -39,11 +40,10 @@ const BlockContextMenu = ({
 				}
 			}}
 		>
-			<button
-				type="button"
-				tabIndex={-1}
-				aria-label="Menu van het blok"
+			<Interactive
 				className="block-context-menu"
+				ariaLabel="Menu van het blok"
+				tabIndex={-1}
 				// Where the pointer was; no class can know that.
 				style={{
 					insetInlineStart: x,

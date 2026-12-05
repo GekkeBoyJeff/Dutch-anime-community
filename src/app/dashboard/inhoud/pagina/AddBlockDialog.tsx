@@ -9,6 +9,7 @@ import { classNames } from '@/lib/classNames';
 import type { PageBlock } from '@/lib/pageVersion';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -130,12 +131,10 @@ const AddBlockDialog = ({
 									aria-label={category}
 								>
 									{inCategory.map(([name, definition]) => (
-										<button
+										<Interactive
 											key={name}
-											type="button"
 											role="radio"
 											aria-checked={picked === name}
-											className={classNames('add-block-option', picked === name && 'is-picked')}
 											onClick={() => setPicked(name)}
 											onDoubleClick={() => {
 												onAdd(name);
@@ -144,7 +143,7 @@ const AddBlockDialog = ({
 										>
 											<BlockIcon definition={definition} />
 											{definition.label}
-										</button>
+										</Interactive>
 									))}
 								</div>
 							</section>

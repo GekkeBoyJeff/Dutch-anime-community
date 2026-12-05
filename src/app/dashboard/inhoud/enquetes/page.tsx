@@ -2,7 +2,6 @@
 
 // 'use client' makes this page also run in the browser: it loads the surveys there, with the member's session.
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -10,6 +9,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { getSupabase } from '@/lib/supabase';
 import { getSurveyStatusTag } from '@/lib/surveyStatus';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -160,13 +160,11 @@ const SurveysPage = () => {
 							return (
 								<tr key={survey.id}>
 									<td>
-										<span className="content-item-text">
-											<Link
-												href={`/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`}
-												className="content-row-link is-strong"
-											>
-												{survey.title}
-											</Link>
+										<span className="content-item-text is-strong">
+											<Interactive
+												url={`/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`}
+												value={survey.title}
+											/>
 											<span className="content-item-sub is-narrow-only">{`${survey.response_count} antwoorden · ${closingDay}`}</span>
 										</span>
 									</td>
