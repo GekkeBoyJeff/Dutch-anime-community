@@ -93,7 +93,6 @@ const BlockListInsert = ({
 				<span className="block-list-insert-label">
 					<Icon name="plus" />
 					Blok hier
-					{/* A screen reader hears the whole action: "Blok hier toevoegen, onder Vragen". */}
 					<VisuallyHidden value={placeLabel ? ` toevoegen, ${placeLabel}` : ' toevoegen'} />
 				</span>
 			</Interactive>

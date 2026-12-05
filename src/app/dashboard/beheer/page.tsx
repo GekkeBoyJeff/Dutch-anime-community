@@ -402,8 +402,6 @@ const RolesPage = () => {
 							<p className="body is-small beheer-quiet">Jij en Start heeft iedereen</p>
 						</div>
 
-						{/* Eleven columns do not fit a phone or a tablet, so the table scrolls sideways inside its card while
-						    the module names stay put. tabIndex lets the keyboard scroll it too. */}
 						<div
 							className="beheer-scroll"
 							role="region"

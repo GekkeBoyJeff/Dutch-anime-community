@@ -98,7 +98,6 @@ const MemberCardFan = ({
 								desktop: 7,
 							}}
 						>
-							{/* Example cards, an illustration of the words beside them, so a screen reader skips them (aria-hidden). */}
 							<div
 								className="member-card-fan-fan"
 								aria-hidden="true"

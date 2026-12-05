@@ -531,8 +531,6 @@ const NavigationPanel = ({ items, support, login, onLinkClick }: NavigationPanel
 									)}
 								</div>
 
-								{/* A group's pages are always here, so they can slide open and closed. A closed group is inert: its
-								    links cannot be reached with Tab or by a screen reader. */}
 								{menu && (
 									<div
 										id={rowMenuId}
@@ -551,7 +549,6 @@ const NavigationPanel = ({ items, support, login, onLinkClick }: NavigationPanel
 				</ul>
 			</nav>
 
-			{/* The key makes React draw it anew for another group, so it rises in again. */}
 			{selectedItem?.menu && (
 				<div
 					key={selectedItem.value}
@@ -734,7 +731,6 @@ const Navigation = ({
 						ratio="1by1"
 						mode="fit"
 					/>
-					{/* The link already has the name as its label, so a screen reader skips the visible name. */}
 					<span
 						className="navigation-wordmark"
 						aria-hidden="true"

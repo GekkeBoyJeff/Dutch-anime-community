@@ -132,8 +132,6 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 
 	return (
 		<>
-			{/* isOwn: a member only reads "Evenementen", but signs up from this list, so it says no "Alleen lezen".
-			    isOwn also lets actions show, so "Nieuw evenement" is only handed over with edit access. */}
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}

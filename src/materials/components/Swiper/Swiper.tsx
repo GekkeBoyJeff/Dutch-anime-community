@@ -131,7 +131,6 @@ const Swiper = ({
 					))}
 				</div>
 
-				{/* aria-live: a screen reader reads the new position out when the slide changes. */}
 				<p
 					className="sr-only"
 					aria-live="polite"

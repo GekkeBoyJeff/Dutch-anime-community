@@ -92,7 +92,6 @@ const MessageList = ({
 				>
 					<span className="message-list-row-top">
 						<span className="body message-list-row-sender">
-							{/* The dot before a new message is only colour, so a screen reader hears it as a word. */}
 							{row.isNew && <VisuallyHidden value="Nieuw: " />}
 							{row.sender}
 						</span>

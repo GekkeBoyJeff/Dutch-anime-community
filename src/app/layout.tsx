@@ -36,9 +36,6 @@ const RootLayout = ({ children }: RootLayoutProps) => {
 			className={defaultFont.variable}
 		>
 			<body data-colorset="white">
-				{/* Registers the service worker (src/sw.ts, made by `serwist build` into out/sw.js), which makes the site an
-				installable app and shows push notifications. Only on the built site: `npm run dev` has no worker, so
-				nothing it caches can get in the way of what you are working on. */}
 				<SerwistProvider
 					swUrl="/sw.js"
 					disable={process.env.NODE_ENV !== 'production'}

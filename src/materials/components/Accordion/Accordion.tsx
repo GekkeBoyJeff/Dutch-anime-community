@@ -70,7 +70,6 @@ const Accordion = ({
 						</BaseAccordion.Trigger>
 					</BaseAccordion.Header>
 
-					{/* The answer stays in the page while closed, so the browser's find-in-page can find it and open the row. */}
 					<BaseAccordion.Panel
 						className="accordion-panel"
 						keepMounted

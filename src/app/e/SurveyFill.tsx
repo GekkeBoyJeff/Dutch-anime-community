@@ -291,8 +291,6 @@ const SurveyFill = () => {
 
 	return (
 		<main className="survey-fill">
-			{/* React puts <title> and <meta> in the page's <head>. A page that runs in the browser cannot set them the
-			Next.js way (metadata), and a survey's title is only known once it is loaded. */}
 			<title>{`${survey?.title ?? 'Enquête'} · Dutch Anime Community`}</title>
 			<meta
 				name="robots"

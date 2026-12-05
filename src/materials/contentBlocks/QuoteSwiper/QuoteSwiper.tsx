@@ -73,8 +73,6 @@ const QuoteSwiper = ({
 					))}
 				</Swiper>
 
-				{/* The note is passed by name: it comes from the page editor, and a spread would hand any key it holds to the
-				HTML element. */}
 				{note?.title && (
 					<Note
 						title={note.title}

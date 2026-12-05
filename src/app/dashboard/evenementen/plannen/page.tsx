@@ -332,8 +332,6 @@ const PlanEventPage = () => {
 
 	return (
 		<>
-			{/* A published event shows as "Evenementen › <name> › Aanpassen", with the way back to its page; a new event
-			    and a concept stay under "Concepten" by this page's own address. */}
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -396,7 +394,6 @@ const PlanEventPage = () => {
 						<Card variant="outline">
 							<section className="event-form-section">
 								<h2 className="title is-h4">Soort</h2>
-								{/* The kind is fixed once the event exists: the database grants no change of it. */}
 								{existing && (
 									<ListItem
 										title={KIND_LABELS[draft.kind]}
