@@ -228,7 +228,7 @@ const ClaimPage = () => {
 			)}
 
 			{loaded && claim && (
-				<Columns className="money-cards">
+				<Columns>
 					<Column
 						span={{
 							default: 12,

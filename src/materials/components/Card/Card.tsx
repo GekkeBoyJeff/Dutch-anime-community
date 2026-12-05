@@ -1,5 +1,5 @@
 // Card is one surface for a part of a page: a head with its title and a link or one button beside it, and under it
-// what the page puts in.
+// what the page puts in. Alone in a Column, it fills the column's height, so cards side by side end level.
 // A consumer can set --card-padding on the card for other space inside it, --card-content-gap for other space between
 // the things it holds, and --card-head-display (none) to hide the head at a width where the page does not want it;
 // otherwise the design system's card padding and Card's own gap apply, and the head shows.

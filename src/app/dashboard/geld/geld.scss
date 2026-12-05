@@ -1,9 +1,3 @@
-.money-cards {
-	> .column > .card {
-		block-size: 100%;
-	}
-}
-
 .money-this-year {
 	@include bp(tablet, true) {
 		display: none;

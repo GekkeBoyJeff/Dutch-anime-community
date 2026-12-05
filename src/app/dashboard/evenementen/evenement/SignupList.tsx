@@ -84,7 +84,7 @@ const SignupList = ({
 	const countLabel = limit === null ? `${signedUp.length}` : `${signedUp.length} van ${limit}`;
 
 	return (
-		<Columns className="signup-list">
+		<Columns>
 			<Column
 				span={{
 					default: 12,

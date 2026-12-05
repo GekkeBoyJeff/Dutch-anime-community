@@ -225,7 +225,7 @@ const ConSurvey = ({
 				]}
 			/>
 
-			<Columns className="con-survey">
+			<Columns>
 				<Column
 					span={{
 						default: 12,

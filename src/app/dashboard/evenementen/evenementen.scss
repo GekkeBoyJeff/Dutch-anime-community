@@ -172,10 +172,6 @@
 .event-form {
 	--card-content-gap: #{spacing(xl)};
 
-	> .card {
-		block-size: 100%;
-	}
-
 	.event-form-section {
 		display: flex;
 		flex-direction: column;
@@ -467,12 +463,6 @@
 }
 
 .con-overview {
-	> .column {
-		> .card {
-			block-size: 100%;
-		}
-	}
-
 	.con-overview-todo {
 		@include bp(desktop, true) {
 			order: -1;
