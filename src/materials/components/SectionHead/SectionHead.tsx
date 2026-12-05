@@ -10,7 +10,7 @@ import Content from '@/materials/basics/Content/Content';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
 
-// A text link with an arrow under the intro, to more of what the section shows ("Al het nieuws").
+// A text link with an arrow to more of the subject ("Al het nieuws").
 export type SectionHeadLink = {
 	// The link text.
 	value: string;

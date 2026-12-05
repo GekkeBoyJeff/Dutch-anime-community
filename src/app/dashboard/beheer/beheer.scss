@@ -194,14 +194,14 @@
 }
 
 .beheer-holders {
-	@include bp(tablet, max) {
+	@include bp(tablet, true) {
 		--card-padding: 0;
 		--card-head-display: none;
 	}
 
 	.beheer-people {
 		li {
-			@include bp(tablet, max) {
+			@include bp(tablet, true) {
 				position: relative;
 				flex-wrap: nowrap;
 				padding: spacing(m);
@@ -210,7 +210,7 @@
 			> .interactive {
 				display: none;
 
-				@include bp(tablet, max) {
+				@include bp(tablet, true) {
 					display: block;
 					position: absolute;
 					inset: 0;
@@ -225,7 +225,7 @@
 		}
 
 		.beheer-person {
-			@include bp(tablet, max) {
+			@include bp(tablet, true) {
 				flex-basis: 0;
 
 				> span {
@@ -237,7 +237,7 @@
 		}
 
 		.beheer-row-actions > .button {
-			@include bp(tablet, max) {
+			@include bp(tablet, true) {
 				display: none;
 			}
 		}
@@ -341,7 +341,7 @@
 }
 
 .beheer-roles-column {
-	@include bp(tablet, max) {
+	@include bp(tablet, true) {
 		display: none;
 	}
 }
@@ -385,20 +385,20 @@
 		border-block-start: $line solid $border;
 		vertical-align: middle;
 
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			padding: 0;
 			border: none;
 		}
 	}
 
 	thead {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			display: none;
 		}
 	}
 
 	tr {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			display: flex;
 			flex-wrap: wrap;
 			align-items: center;
@@ -413,13 +413,13 @@
 
 	.beheer-log-who,
 	.beheer-log-what {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			flex-basis: 100%;
 		}
 	}
 
 	.beheer-log-who {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			order: 1;
 		}
 
@@ -432,7 +432,7 @@
 	}
 
 	.beheer-log-what {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			order: 2;
 		}
 	}
@@ -440,14 +440,14 @@
 	.beheer-log-when {
 		white-space: nowrap;
 
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			order: 3;
 			color: $color-secondary;
 		}
 	}
 
 	.beheer-log-module {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			order: 4;
 		}
 	}

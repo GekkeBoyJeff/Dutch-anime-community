@@ -160,8 +160,6 @@
 	justify-content: center;
 	overflow: hidden;
 	border-radius: $card-radius;
-	background-color: $background;
-	box-shadow: inset 0 0 0 $line $border;
 
 	.site-preview-frame {
 		display: block;
@@ -231,8 +229,6 @@
 				min-block-size: 0;
 				overflow: visible;
 				border-radius: 0;
-				background-color: transparent;
-				box-shadow: none;
 			}
 		}
 	}
@@ -367,13 +363,14 @@
 							flex-wrap: wrap;
 							gap: spacing(s);
 
-							.post-editor-thanks-off-name {
-								border-radius: $rounded-full;
-								cursor: pointer;
+							.post-editor-thanks-name {
+								> .interactive {
+									border-radius: $rounded-full;
 
-								&:focus-visible {
-									outline: none;
-									box-shadow: $focus-ring;
+									&:focus-visible {
+										outline: none;
+										box-shadow: $focus-ring;
+									}
 								}
 							}
 						}
@@ -639,14 +636,14 @@
 		color: $color;
 		text-align: start;
 
-		.media-tile-name {
+		.media-tiles-name {
 			margin-block-start: spacing(s);
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
 		}
 
-		.media-tile-sub {
+		.media-tiles-sub {
 			color: $color-secondary;
 		}
 	}

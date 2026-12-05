@@ -609,7 +609,10 @@ const PostEditor = () => {
 													const person = staff.find((member) => member.name === name);
 
 													return (
-														<li key={name}>
+														<li
+															key={name}
+															className="post-editor-thanks-name"
+														>
 															{isOn && (
 																<PersonChip
 																	name={name}
@@ -621,7 +624,6 @@ const PostEditor = () => {
 															)}
 															{!isOn && (
 																<Interactive
-																	className="post-editor-thanks-off-name"
 																	ariaLabel={`${name} weer aanzetten`}
 																	disabled={!canEdit}
 																	onClick={() => handleChangePost({ thanks_names: [...post.thanks_names, name] })}
