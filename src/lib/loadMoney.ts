@@ -345,6 +345,11 @@ export const buildClaimSteps = (claim: ClaimRow, people: Map<number, MoneyPerson
 	return steps;
 };
 
+// The address of one claim's page in "Geld › Declaraties". Geld, the costs of one event and "Declaraties" all open a
+// claim from their lists and must lead to the same page; the site is a static export, so that page is one built page
+// that reads ?id= from the address.
+export const buildClaimUrl = (claimId: number): string => `/dashboard/geld/declaraties/declaratie/?id=${claimId}`;
+
 // One cost as a row of the list. The line under it says the event (on Kosten) and who paid: the DAC account, cash, or
 // the member whose claim it was.
 export const toCostRow = (
@@ -392,7 +397,9 @@ export const toCostRow = (
 				color: 'light-grey',
 			},
 		amountCents: cost.amount_cents,
-		onSelect,
+		// A paid claim opens its own page as a link; only a cost DAC paid itself opens with onSelect, to change it.
+		url: cost.expense_claim_id === null ? undefined : buildClaimUrl(cost.expense_claim_id),
+		onSelect: cost.expense_claim_id === null ? onSelect : undefined,
 	};
 };
 
@@ -404,7 +411,6 @@ export const toClaimRow = (
 	events: Map<number, MoneyEvent>,
 	people: Map<number, MoneyPerson>,
 	isEventShown: boolean,
-	onSelect?: () => void,
 ): MoneyListRow => {
 	const claimant = people.get(claim.member_id);
 	const parts: string[] = [];
@@ -433,6 +439,6 @@ export const toClaimRow = (
 		},
 		amountCents: claim.amount_cents,
 		isPending: true,
-		onSelect,
+		url: buildClaimUrl(claim.id),
 	};
 };

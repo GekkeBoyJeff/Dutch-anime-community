@@ -2,12 +2,13 @@
 
 // 'use client' makes this page also run in the browser: it loads the claims there, with your session.
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import type { ClaimRow, ClaimStatus, MoneyEvent, MoneyPerson } from '@/lib/loadMoney';
 import {
+	buildClaimUrl,
 	EUROS,
 	SHORT_DAY,
 	getFirstName,
@@ -33,7 +34,6 @@ import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
-import { buildClaimUrl } from '../buildClaimUrl';
 
 import ClaimPanel from './ClaimPanel';
 import ClaimsPrint from './ClaimsPrint';
@@ -126,7 +126,6 @@ const loadClaims = async (): Promise<LoadedClaims> => {
 // (ClaimsPrint) or marked paid.
 const ClaimsPage = () => {
 	const pathname = usePathname();
-	const router = useRouter();
 	const { modules, ownModule } = useDashboard();
 	const [loaded, setLoaded] = useState<LoadedClaims>();
 	const [hasFailed, setHasFailed] = useState(false);
@@ -369,7 +368,7 @@ const ClaimsPage = () => {
 							<Interactive
 								icon="chevron-right"
 								ariaLabel={`${claim.description} van ${getClaimantName(claim)} openen`}
-								onClick={() => router.push(buildClaimUrl(claim.id))}
+								url={buildClaimUrl(claim.id)}
 							/>
 						</div>
 					))}

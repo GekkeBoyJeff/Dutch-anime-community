@@ -43,8 +43,10 @@ export type MoneyListRow = {
 	// A claim that is not paid yet: it shows in the list, but counts in no total, because a claim becomes a cost only
 	// when it is paid. Defaults to false.
 	isPending?: boolean;
-	// Opens the row: to change it, or a claim's own page. Without it the row is only read (no button, no arrow), as
-	// for the event team, who cannot change a cost. Defaults to none.
+	// The row's own page, such as a claim's, opened as a link. Defaults to none.
+	url?: string;
+	// Opens the row to change it, such as a cost in a panel. Without it and without url the row is only read (no button,
+	// no arrow), as for the event team, who cannot change a cost. Defaults to none.
 	onSelect?: () => void;
 };
 
@@ -130,7 +132,7 @@ const MoneyListRowText = ({
 	</>
 );
 
-// A row with onSelect opens with a click. "Geld" and "Evenementen" both use it, so it lives in the dashboard folder
+// A row with a url or onSelect opens with a click. "Geld" and "Evenementen" both use it, so it lives in the dashboard folder
 // instead of next to one page.
 const MoneyList = ({
 	items,
@@ -162,8 +164,11 @@ const MoneyList = ({
 					<ul className="money-list-rows">
 						{group.rows.map((row) => (
 							<li key={row.key}>
-								{row.onSelect && (
-									<Interactive onClick={row.onSelect}>
+								{(row.url || row.onSelect) && (
+									<Interactive
+										url={row.url}
+										onClick={row.onSelect}
+									>
 										<MoneyListRowText
 											row={row}
 											isIncome={isIncome}
@@ -171,7 +176,7 @@ const MoneyList = ({
 										<Icon name="chevron-right" />
 									</Interactive>
 								)}
-								{!row.onSelect && (
+								{!row.url && !row.onSelect && (
 									<div className="money-list-row">
 										<MoneyListRowText
 											row={row}
