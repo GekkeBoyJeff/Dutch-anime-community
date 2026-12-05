@@ -183,7 +183,6 @@
 				padding: spacing(l);
 				border-radius: $section-radius;
 				background-color: $card;
-				box-shadow: none;
 
 				&.is-tablet,
 				&.is-phone {
@@ -1732,8 +1731,6 @@
 				.site-preview {
 					inline-size: 100%;
 					block-size: 100%;
-					background-color: transparent;
-					box-shadow: none;
 					animation: editor-appear $speed $ease;
 				}
 			}

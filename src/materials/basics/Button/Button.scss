@@ -158,7 +158,7 @@
 	}
 
 	&.is-wide {
-		width: 100%;
+		inline-size: 100%;
 	}
 
 	&[aria-pressed='true'] {

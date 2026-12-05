@@ -2,7 +2,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: spacing(s);
-	width: fit-content;
+	inline-size: fit-content;
 	padding-block: spacing(s);
 	padding-inline: spacing(m);
 	border-radius: $rounded-xs;

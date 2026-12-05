@@ -171,9 +171,28 @@
 }
 
 .sign-up-card {
-	&.is-empty-on-phone {
-		@include bp(tablet, true) {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(m);
+	padding: $card-padding;
+	border-radius: $card-radius;
+	background-color: $card;
+
+	@include bp(tablet, true) {
+		&.is-button-only {
 			display: none;
+		}
+	}
+
+	.sign-up-card-address {
+		display: flex;
+		gap: spacing(s);
+		@include type(small);
+
+		.icon {
+			flex: none;
+			margin-block-start: spacing(xs);
 		}
 	}
 

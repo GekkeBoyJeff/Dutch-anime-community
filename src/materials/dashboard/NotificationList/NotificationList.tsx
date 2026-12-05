@@ -6,6 +6,7 @@
 
 import { useState } from 'react';
 
+import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -108,11 +109,13 @@ const NotificationList = ({
 						<h2 className="notification-list-group-label">{group.label}</h2>
 						<ul className="notification-list-rows">
 							{groupItems.map((item) => (
-								<li key={item.id}>
+								<li
+									key={item.id}
+									className={classNames('notification-list-row', item.isNew && 'is-new')}
+								>
 									<Interactive
 										url={item.url}
 										onClick={() => onItemOpen?.(item.id)}
-										className={item.isNew ? 'is-new' : undefined}
 									>
 										<span className="notification-list-icon">
 											<Icon name={item.icon} />

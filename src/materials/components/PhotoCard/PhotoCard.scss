@@ -45,8 +45,6 @@
 			margin-block-start: spacing(xs);
 
 			.interactive {
-				color: inherit;
-
 				&::after {
 					content: '';
 					position: absolute;

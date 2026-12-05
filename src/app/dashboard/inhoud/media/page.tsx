@@ -242,8 +242,8 @@ const MediaPage = () => {
 									alt={media.alt ?? ''}
 									ratio="4by3"
 								/>
-								<span className="body is-small media-tile-name">{media.file_name}</span>
-								<span className="body is-caption media-tile-sub">
+								<span className="body is-small media-tiles-name">{media.file_name}</span>
+								<span className="body is-caption media-tiles-sub">
 									{[media.event_id === null ? undefined : loaded.events.get(media.event_id), formatEdited(media.created_at)].filter(Boolean).join(' · ')}
 								</span>
 							</Interactive>

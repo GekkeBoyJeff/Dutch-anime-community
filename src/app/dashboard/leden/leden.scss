@@ -22,7 +22,7 @@
 	gap: $grid-gap;
 
 	.leden-details {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			display: none;
 		}
 	}
@@ -61,7 +61,7 @@
 	@include type(small);
 
 	thead {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			display: none;
 		}
 	}
@@ -81,14 +81,14 @@
 	}
 
 	tbody tr:first-child td {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			border-block-start: none;
 		}
 	}
 
 	th,
 	td {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			padding-inline: spacing(m);
 		}
 	}
@@ -167,19 +167,19 @@
 		color: $color-secondary;
 		text-align: end;
 
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			display: none;
 		}
 	}
 
 	.is-end-on-phone {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			text-align: end;
 		}
 	}
 
 	.is-main {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			inline-size: 100%;
 			max-inline-size: 0;
 
@@ -196,7 +196,7 @@
 	}
 
 	.is-wide-only {
-		@include bp(tablet, max) {
+		@include bp(tablet, true) {
 			display: none;
 		}
 	}
@@ -369,7 +369,7 @@
 }
 
 .leden-links-list {
-	@include bp(tablet, max) {
+	@include bp(tablet, true) {
 		--card-head-display: none;
 	}
 
@@ -381,7 +381,7 @@
 }
 
 .leden-links-about {
-	@include bp(tablet, max) {
+	@include bp(tablet, true) {
 		display: none;
 	}
 }

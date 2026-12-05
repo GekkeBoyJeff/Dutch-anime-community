@@ -79,8 +79,6 @@
 					text-underline-offset: spacing(xs);
 
 					.interactive {
-						color: inherit;
-
 						&::after {
 							content: '';
 							position: absolute;

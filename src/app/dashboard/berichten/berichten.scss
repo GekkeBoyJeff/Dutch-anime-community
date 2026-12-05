@@ -3,7 +3,7 @@
 	flex-direction: column;
 	gap: $group-gap;
 
-	@include bp(desktop, max) {
+	@include bp(desktop, true) {
 		&.has-open .berichten-filters,
 		&.has-open .berichten-inbox-list,
 		&:not(.has-open) .berichten-inbox-open {

@@ -243,7 +243,7 @@ const SignUpCard = ({
 	};
 
 	return (
-		<div className={classNames('event-page-card event-sign-up sign-up-card', isOnlyTheButton && 'is-empty-on-phone')}>
+		<div className={classNames('sign-up-card', isOnlyTheButton && 'is-button-only')}>
 			{event.status === 'concept' && (
 				<p className="body is-small">Aanmelden kan zodra het gepubliceerd is.</p>
 			)}
@@ -259,7 +259,7 @@ const SignUpCard = ({
 						tone="good"
 						isPill
 					/>
-					<p className="event-sign-up-address">
+					<p className="sign-up-card-address">
 						<Icon name="map-pin" />
 						{address ?? event.place}
 					</p>
