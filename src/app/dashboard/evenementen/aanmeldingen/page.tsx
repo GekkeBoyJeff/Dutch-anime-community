@@ -15,6 +15,7 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import EventList from '@/materials/dashboard/EventList/EventList';
 
 import '../evenementen.scss';
+import './aanmeldingen.scss';
 
 // "Evenementen › Mijn aanmeldingen", at /dashboard/evenementen/aanmeldingen/: the events you signed up for or wait
 // for, per month, then the ones you went to.

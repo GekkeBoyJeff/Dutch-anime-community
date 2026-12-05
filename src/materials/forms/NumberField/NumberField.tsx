@@ -64,7 +64,7 @@ const NumberField = ({
 
 	return (
 		<BaseNumberField.Root
-			className="number-field"
+			className={classNames('number-field', size !== 'default' && `is-${size}`)}
 			value={value}
 			onValueChange={handleValueChange}
 			min={min}
@@ -75,7 +75,7 @@ const NumberField = ({
 			disabled={disabled}
 			readOnly={readOnly}
 		>
-			<BaseNumberField.Group className={classNames('number-field-group', size !== 'default' && `is-${size}`)}>
+			<BaseNumberField.Group className="number-field-group">
 				{!isMoney && (
 					<BaseNumberField.Decrement
 						className="number-field-step"

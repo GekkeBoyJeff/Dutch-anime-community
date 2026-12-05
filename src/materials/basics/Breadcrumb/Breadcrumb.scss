@@ -1,39 +1,39 @@
 .breadcrumb {
 	color: $color-tertiary;
 
-	ol {
+	.breadcrumb-list {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: spacing(xs);
 
-		li {
+		.breadcrumb-item {
 			display: inline-flex;
 			align-items: center;
 			gap: spacing(xs);
+
+			.interactive {
+				border-radius: $rounded-xs;
+
+				@include interactive {
+					color: $color;
+				}
+
+				&:focus-visible {
+					outline: none;
+					box-shadow: $focus-ring;
+				}
+			}
+
+			.breadcrumb-step {
+				&[aria-current='page'] {
+					color: $color;
+				}
+			}
+
+			.breadcrumb-separator {
+				user-select: none;
+			}
 		}
-	}
-
-	.interactive {
-		border-radius: $rounded-xs;
-
-		@include interactive {
-			color: $color;
-		}
-
-		&:focus-visible {
-			outline: none;
-			box-shadow: $focus-ring;
-		}
-	}
-
-	.breadcrumb-step {
-		&.is-current {
-			color: $color;
-		}
-	}
-
-	.breadcrumb-separator {
-		user-select: none;
 	}
 }

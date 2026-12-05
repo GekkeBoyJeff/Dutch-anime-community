@@ -17,7 +17,7 @@ import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCar
 import { notify } from '@/materials/components/Notification/Notification';
 import type { Database } from '@/types/database.types';
 
-import '../evenementen.scss';
+import './scannen.scss';
 
 // "Kaart scannen", at /dashboard/evenementen/scannen/?id=…, for the con's staff on a con day: the phone's camera over
 // the whole screen and how many cards were scanned today. A member's card is +1 visit, once per con day, and a sheet
