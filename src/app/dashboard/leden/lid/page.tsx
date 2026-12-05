@@ -307,7 +307,9 @@ const DossierPage = () => {
 			{part === 'notities' && (
 				<NotesTab
 					memberId={member.id}
-					items={history.filter((entry) => entry.kind === 'note')}
+					items={dossier.notes}
+					archivedItems={dossier.archivedNotes}
+					viewer={dossier.viewer}
 					canEdit={canEdit}
 					onChange={showDossier}
 				/>

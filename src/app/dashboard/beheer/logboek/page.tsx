@@ -162,6 +162,11 @@ const buildLogSentence = (action: string, subject: string, details: unknown, peo
 				what: `Notitie bij ${subject}`,
 				group: 'members',
 			};
+		case 'note_removed':
+			return {
+				what: `Notitie bij ${subject} verwijderd`,
+				group: 'members',
+			};
 		case 'link_added':
 			return {
 				what: `Koppeling ${subject} en ${other}`,
