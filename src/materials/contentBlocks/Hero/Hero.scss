@@ -77,12 +77,12 @@
 			margin-block-start: spacing(xl);
 
 			@include bp(tablet, true) {
-				&.is-full-text {
+				&.is-hidden {
 					display: none;
 				}
 			}
 
-			&.is-short-text {
+			&.is-stretched {
 				--actions-button-flex: 1;
 				--button-padding-inline: #{spacing(l)};
 				flex-wrap: nowrap;

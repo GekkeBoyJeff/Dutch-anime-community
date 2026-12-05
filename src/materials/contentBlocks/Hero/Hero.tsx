@@ -151,12 +151,12 @@ const Hero = ({
 							<Actions
 								actions={actions}
 								defaultVariant="secondary"
-								className="hero-actions is-full-text"
+								className="hero-actions is-hidden"
 							/>
 							<Actions
 								actions={phoneActions}
 								defaultVariant="secondary"
-								className="hero-actions is-short-text"
+								className="hero-actions is-stretched"
 							/>
 							{items.length > 0 && (
 								<dl className="hero-figures">

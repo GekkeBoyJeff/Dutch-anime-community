@@ -78,7 +78,7 @@
 			@include bp(desktop, true) {
 				order: -3;
 
-				&.is-last {
+				&.is-fourth {
 					order: -2;
 				}
 			}

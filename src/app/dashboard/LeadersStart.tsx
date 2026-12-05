@@ -422,7 +422,7 @@ const LeadersStart = ({
 						default: 6,
 						desktop: 3,
 					}}
-					className="start-page-number is-last"
+					className="start-page-number is-fourth"
 				>
 					<NumberTile
 						label={isPhone ? 'Volgende' : 'Volgende evenement'}
