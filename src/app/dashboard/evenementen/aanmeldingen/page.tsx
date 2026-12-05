@@ -8,12 +8,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { loadEvents, toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
+import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
 import '../evenementen.scss';
+import './aanmeldingen.scss';
 
 // "Evenementen › Mijn aanmeldingen", at /dashboard/evenementen/aanmeldingen/: the events you signed up for or wait
 // for, per month, then the ones you went to.
@@ -60,7 +62,11 @@ const SignupsPage = () => {
 
 			{coming.length > 0 && (
 				<section className="my-signups-coming">
-					<h2 className="title is-h4 my-signups-heading">Komend</h2>
+					<Title
+						value="Komend"
+						size={4}
+						element="h2"
+					/>
 					<EventList
 						items={coming.map((loaded) => toEventListItem(loaded, true))}
 						className="my-signups-timeline"
@@ -89,7 +95,11 @@ const SignupsPage = () => {
 			{past.length > 0 && (
 				<section className="events-overview-past">
 					<div className="events-overview-past-head">
-						<h2 className="title is-h4">Geweest</h2>
+						<Title
+							value="Geweest"
+							size={4}
+							element="h2"
+						/>
 					</div>
 					<EventList
 						layout="rows"

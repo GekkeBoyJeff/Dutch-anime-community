@@ -6,6 +6,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
+import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 
@@ -64,7 +65,11 @@ const NumberedList = ({
 						>
 							<span className="body is-caption numbered-list-number">{formatItemNumber(index)}</span>
 							<div>
-								<p className="title is-h4">{item.title}</p>
+								<Title
+									value={item.title}
+									size={4}
+									element="p"
+								/>
 								<p className="body numbered-list-text">{item.text}</p>
 							</div>
 						</Column>

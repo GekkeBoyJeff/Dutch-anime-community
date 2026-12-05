@@ -5,6 +5,7 @@ import { classNames } from '@/lib/classNames';
 import type { Action } from '@/materials/basics/Actions/Actions';
 import Button from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
+import Title from '@/materials/basics/Title/Title';
 
 export type NoteProps = {
 	// The short title: 'Rollen worden gevraagd, niet verdiend'.
@@ -32,7 +33,11 @@ const Note = ({
 	return (
 		<div className={classNames('note', className)}>
 			<div>
-				<p className="title is-h4">{title}</p>
+				<Title
+					value={title}
+					size={4}
+					element="p"
+				/>
 				{text && (
 					<p className="body is-small note-text">{text}</p>
 				)}

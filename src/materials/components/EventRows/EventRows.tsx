@@ -8,6 +8,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
+import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
@@ -210,7 +211,11 @@ const EventRows = ({
 	return (
 		<div className={classNames('event-rows', className)}>
 			<MonthTitle className="event-rows-month">
-				<span className="title is-h2">{firstEvent.month}</span>
+				<Title
+					value={firstEvent.month}
+					size={2}
+					element="span"
+				/>
 				{' '}
 				<span className="body is-small event-rows-month-year">{firstEvent.year}</span>
 			</MonthTitle>

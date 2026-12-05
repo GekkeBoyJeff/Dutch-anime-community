@@ -26,6 +26,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import { notify } from '@/materials/components/Notification/Notification';
 import Roster from '@/materials/dashboard/Roster/Roster';
@@ -244,7 +245,7 @@ const ConHero = ({
 							<span>{[loaded.event.place, settings.stand && `stand ${settings.stand}`].filter(Boolean).join(' · ')}</span>
 						</p>
 					</div>
-					<h2 className="title is-h2">{loaded.event.name}</h2>
+					<Title value={loaded.event.name} size={2} />
 					{dayStatus && (
 						<div className="con-day-hero-progress">
 							<Progress
@@ -268,15 +269,27 @@ const ConHero = ({
 				{isEventTeam && (
 					<ul className="con-day-numbers">
 						<li>
-							<span className="title is-h3">{scans.scanned}</span>
+							<Title
+								value={String(scans.scanned)}
+								size={3}
+								element="span"
+							/>
 							<span className="body is-small">kaarten gescand</span>
 						</li>
 						<li>
-							<span className="title is-h3">{scans.firstTime}</span>
+							<Title
+								value={String(scans.firstTime)}
+								size={3}
+								element="span"
+							/>
 							<span className="body is-small">{isPhone ? 'eerste keer' : 'eerste keer bij de stand'}</span>
 						</li>
 						<li>
-							<span className="title is-h3">{blockNow?.staffIds.length ?? 0}</span>
+							<Title
+								value={String(blockNow?.staffIds.length ?? 0)}
+								size={3}
+								element="span"
+							/>
 							<span className="body is-small">nu op de stand</span>
 						</li>
 					</ul>
@@ -331,7 +344,11 @@ const OwnShiftCard = ({
 				<p className="body is-small con-day-shift-label">
 					{isOn ? `Jouw shift · nog ${formatDuration(countMinutesBetween(now, shift.endsAt))}` : `Jouw shift · over ${formatDuration(countMinutesBetween(now, shift.startsAt))}`}
 				</p>
-				<p className="title is-h1">{formatTimeSpan(shift.startsAt, shift.endsAt)}</p>
+				<Title
+					value={formatTimeSpan(shift.startsAt, shift.endsAt)}
+					size={1}
+					element="p"
+				/>
 				<p className="body is-small con-day-shift-place">
 					{[settings.stand && `Stand ${settings.stand}`, settings.staff_entrance && `ingang staff ${settings.staff_entrance}`].filter(Boolean).join(' · ')}
 				</p>

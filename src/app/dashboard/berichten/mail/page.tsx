@@ -18,6 +18,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -381,7 +382,11 @@ const MailPage = () => {
 											]}
 										/>
 									</div>
-									<h2 className="title is-h3">{open.subject || NO_SUBJECT}</h2>
+									<Title
+										text={open.subject || NO_SUBJECT}
+										size={3}
+										element="h2"
+									/>
 									<p className="body berichten-text">{open.body}</p>
 									{open.attachments.length > 0 && (
 										<ul className="berichten-files">

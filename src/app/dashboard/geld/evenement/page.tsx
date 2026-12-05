@@ -2,7 +2,7 @@
 
 // 'use client' makes this page also run in the browser: it loads the event's costs there, with your session.
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -20,7 +20,6 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 
-import { buildClaimUrl } from '../buildClaimUrl';
 
 import '../geld.scss';
 
@@ -123,7 +122,6 @@ const loadMoneyEventCosts = async (eventId: number): Promise<MoneyEventCosts | u
 // and is read in the browser.
 const EventCostsPage = () => {
 	const pathname = usePathname();
-	const router = useRouter();
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
 	const { modules, ownModule } = useDashboard();
@@ -149,14 +147,6 @@ const EventCostsPage = () => {
 		showCosts();
 	};
 
-	const handleSelect = (cost: CostRow) => {
-		if (cost.expense_claim_id !== null) {
-			router.push(buildClaimUrl(cost.expense_claim_id));
-			return;
-		}
-
-		setCostInPanel(cost);
-	};
 
 	if (state.status === 'missing') {
 		return (
@@ -175,8 +165,8 @@ const EventCostsPage = () => {
 
 	// The costs and the claims still on their way, newest first; on the same day the costs come first.
 	const buildCostRows = (loaded: MoneyEventCosts): MoneyListRow[] => {
-		const costRows = loaded.costs.map((cost) => toCostRow(cost, loaded.events, loaded.people, false, () => handleSelect(cost)));
-		const claimRows = loaded.pendingClaims.map((claim) => toClaimRow(claim, loaded.events, loaded.people, false, () => router.push(buildClaimUrl(claim.id))));
+		const costRows = loaded.costs.map((cost) => toCostRow(cost, loaded.events, loaded.people, false, () => setCostInPanel(cost)));
+		const claimRows = loaded.pendingClaims.map((claim) => toClaimRow(claim, loaded.events, loaded.people, false));
 
 		return [...costRows, ...claimRows].toSorted((first, second) => second.date.getTime() - first.date.getTime());
 	};

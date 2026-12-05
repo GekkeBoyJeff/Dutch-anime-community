@@ -6,6 +6,7 @@ import { getFileName } from '@/lib/getFileName';
 import { EUROS, isPicture } from '@/lib/loadMoney';
 import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
 import Media from '@/materials/basics/Media/Media';
+import Title from '@/materials/basics/Title/Title';
 
 // The pdf of the claims to pay: one A4 with who gets what on which account (in full, to type into the bank app), the
 // total, and after it a page per receipt. The site never moves money itself; the treasurer pays from this list.
@@ -53,7 +54,11 @@ const ClaimsPrint = ({
 		<>
 			<section className="money-print-page">
 				<header className="money-print-head">
-					<p className="title is-h4">Dutch Anime Community</p>
+					<Title
+						value="Dutch Anime Community"
+						size={4}
+						element="p"
+					/>
 					<p className="body is-small">{`Declaraties te betalen · ${DAY.format(new Date())}`}</p>
 				</header>
 				<p className="money-print-label body is-caption">{`${items.length} ${items.length === 1 ? 'declaratie' : 'declaraties'}`}</p>

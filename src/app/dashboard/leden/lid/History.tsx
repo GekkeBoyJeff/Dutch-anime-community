@@ -10,7 +10,7 @@ import { isCounting } from '@/lib/getStanding';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
+import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -278,7 +278,7 @@ const History = ({
 							<p className="leden-history-title">
 								{entry.url
 									? (
-										<Interactive
+										<Link
 											url={entry.url}
 											value={entry.title}
 										/>
