@@ -17,6 +17,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
+import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
@@ -391,7 +392,7 @@ const RolesPage = () => {
 
 			{table && (
 				<div className="beheer-stack">
-					<div className="beheer-card is-wide">
+					<Card variant="outline">
 						<div className="beheer-legend">
 							<ul className="beheer-legend-levels">
 								<li><AccessValue access="edit" /></li>
@@ -484,7 +485,7 @@ const RolesPage = () => {
 								</tbody>
 							</table>
 						</div>
-					</div>
+					</Card>
 
 					{isEditing && (
 						<Hint

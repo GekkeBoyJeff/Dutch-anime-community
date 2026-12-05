@@ -15,6 +15,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -334,9 +335,9 @@ const FormsPage = () => {
 									size="small"
 									url={PAGE_URL}
 								/>
-								<section
-									className="berichten-card"
-									aria-label={open.subject}
+								<Card
+									variant="outline"
+									ariaLabel={open.subject}
 								>
 									<div className="berichten-open-head">
 										<p className="body is-small berichten-meta">
@@ -401,7 +402,7 @@ const FormsPage = () => {
 											)}
 										</div>
 									)}
-								</section>
+								</Card>
 							</Column>
 						</Columns>
 					)}

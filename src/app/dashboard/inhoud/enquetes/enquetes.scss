@@ -68,13 +68,7 @@
 	}
 }
 
-.survey-editor {
-	--card-content-gap: #{spacing(l)};
-}
-
 .survey-results {
-	--card-content-gap: #{spacing(l)};
-
 	row-gap: $grid-gap;
 
 	.survey-results-stack {
@@ -105,8 +99,6 @@
 }
 
 .survey-answers {
-	--card-content-gap: #{spacing(l)};
-
 	.survey-answers-foot {
 		display: flex;
 		align-items: center;

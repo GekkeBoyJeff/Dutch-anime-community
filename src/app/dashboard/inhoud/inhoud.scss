@@ -437,8 +437,6 @@
 }
 
 .post-settings {
-	--card-content-gap: #{spacing(l)};
-
 	display: flex;
 	flex-direction: column;
 	gap: spacing(l);
@@ -629,8 +627,6 @@
 }
 
 .media-upload {
-	--card-content-gap: #{spacing(l)};
-
 	margin-block-end: spacing(xl);
 }
 
