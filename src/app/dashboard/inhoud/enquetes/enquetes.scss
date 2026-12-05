@@ -70,19 +70,6 @@
 
 .survey-editor {
 	--card-content-gap: #{spacing(l)};
-
-	.survey-questions + .interactive {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: spacing(s);
-		inline-size: 100%;
-		padding: spacing(m);
-		border: $line dashed $border-strong;
-		border-radius: $rounded-field;
-		color: $color-secondary;
-		@include type(body);
-	}
 }
 
 .survey-results {

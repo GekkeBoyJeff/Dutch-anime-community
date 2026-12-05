@@ -9,7 +9,10 @@
 	scrollbar-width: none;
 
 	.interactive {
+		display: inline-flex;
 		flex: none;
+		align-items: center;
+		justify-content: center;
 		gap: spacing(s);
 		padding: spacing(s) spacing(m);
 		border-radius: $rounded-full;

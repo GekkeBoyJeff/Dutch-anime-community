@@ -124,7 +124,10 @@
 							}
 
 							.navigation-link-toggle {
+								display: flex;
 								align-self: stretch;
+								align-items: center;
+								justify-content: center;
 								padding-inline: 0 spacing(l);
 
 								.icon {
@@ -544,7 +547,10 @@
 
 						.navigation-row-toggle,
 						.navigation-row-select {
+							display: flex;
 							flex: none;
+							align-items: center;
+							justify-content: center;
 							margin-inline-end: calc(var(--navigation-row-inset) - #{spacing(l)});
 							padding-inline: spacing(l);
 							color: $color-secondary;
@@ -688,7 +694,6 @@
 
 				.button {
 					flex: 1;
-					justify-content: center;
 				}
 
 				.navigation-foot-support {

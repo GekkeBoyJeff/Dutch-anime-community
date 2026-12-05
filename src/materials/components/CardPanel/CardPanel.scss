@@ -13,6 +13,7 @@
 			z-index: $z-base;
 			display: inline-flex;
 			align-items: center;
+			justify-content: center;
 			gap: spacing(s);
 			padding: spacing(s) spacing(m);
 			border-radius: $rounded-full;

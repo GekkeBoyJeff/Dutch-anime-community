@@ -130,7 +130,6 @@
 			}
 
 			.interactive {
-				display: block;
 				font-weight: $weight-medium;
 				color: $color;
 
@@ -282,10 +281,6 @@
 
 				.leden-history-title {
 					font-weight: $weight-medium;
-
-					.interactive {
-						display: inline;
-					}
 				}
 
 				> .button {

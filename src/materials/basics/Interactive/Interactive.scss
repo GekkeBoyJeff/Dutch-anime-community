@@ -1,8 +1,4 @@
 .interactive {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: spacing(s);
 	border: 0;
 	background: none;
 	color: inherit;
@@ -14,6 +10,12 @@
 		background-color $speed-fast $ease,
 		color $speed-fast $ease,
 		box-shadow $speed-fast $ease;
+
+	&.is-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
 
 	&:focus-visible {
 		outline: $ring solid $focus;

@@ -137,6 +137,9 @@
 
 			td {
 				> .interactive {
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
 					gap: spacing(xs);
 					padding: spacing(xs);
 					border-radius: $rounded-full;

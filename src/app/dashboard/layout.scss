@@ -105,7 +105,9 @@
 	}
 
 	> .interactive {
-		justify-content: flex-start;
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
 		margin-block-start: auto;
 		color: $color-secondary;
 		@include type(small);

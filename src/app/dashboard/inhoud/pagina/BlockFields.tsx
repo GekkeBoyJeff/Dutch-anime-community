@@ -745,10 +745,15 @@ const LinesField = ({
 					))}
 				</ol>
 				{!disabled && (
-					<Interactive onClick={() => onChange([...lines, ''])}>
-						<Icon name="plus" />
-						{`${noun} toevoegen`}
-					</Interactive>
+					<Button
+						variant="dashed"
+						size="compact"
+						icon="plus"
+						iconPosition="start"
+						value={`${noun} toevoegen`}
+						isWide
+						onClick={() => onChange([...lines, ''])}
+					/>
 				)}
 			</FieldSet>
 		</div>
@@ -964,15 +969,18 @@ const ListField = ({
 				})}
 			</ol>
 			{canArrange && !isFull && (
-				<Interactive
+				<Button
+					variant="dashed"
+					size="compact"
+					icon="plus"
+					iconPosition="start"
+					value={`${noun} toevoegen`}
+					isWide
 					onClick={() => {
 						onChange([...items, createListItem(list.fields, items.at(-1))]);
 						setOpenIndex(items.length);
 					}}
-				>
-					<Icon name="plus" />
-					{`${noun} toevoegen`}
-				</Interactive>
+				/>
 			)}
 			{list.maxItems !== undefined && (
 				<p className={classNames('body is-small block-fields-list-note', isOverFull && 'is-invalid')}>

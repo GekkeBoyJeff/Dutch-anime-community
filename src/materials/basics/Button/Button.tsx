@@ -18,7 +18,8 @@ import type { InteractiveProps } from '@/materials/basics/Interactive/Interactiv
 // outline-on-photo: a light line, only on top of a photo, beside a primary button.
 // discord: sign in with Discord, the one place Discord's own colour is used.
 // danger: an action that removes something for good.
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'outline-on-photo' | 'discord' | 'danger';
+// dashed: only a dashed line, for adding one more of something at the end of a list (a card, a line, a question).
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'outline-on-photo' | 'discord' | 'danger' | 'dashed';
 
 // How tall a button is:
 // default: 52 high, everywhere on the site.
@@ -46,7 +47,8 @@ export type ButtonProps = InteractiveProps & {
 // The text always comes from `value`, never from children.
 type ButtonElementProps = ButtonProps & HTMLAttributes<HTMLElement> & { children?: never };
 
-// On hover and keyboard focus the button lifts a little; keyboard focus adds a ring around it.
+// On hover and keyboard focus the button lifts a little; keyboard focus adds a ring around it. A toggle button that is
+// switched on (ariaPressed) is filled in the selected colour.
 const Button = ({
 	variant = 'primary',
 	size = 'default',

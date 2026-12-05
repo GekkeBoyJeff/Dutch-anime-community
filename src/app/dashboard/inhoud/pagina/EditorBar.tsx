@@ -101,7 +101,7 @@ const EditorBar = ({
 			{onDeviceChange && (
 				<div
 					className="editor-bar-devices"
-					role="radiogroup"
+					role="group"
 					aria-label="Bekijk op"
 				>
 					{DEVICES.map((option) => (

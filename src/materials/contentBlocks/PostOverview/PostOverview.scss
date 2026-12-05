@@ -6,7 +6,6 @@
 
 		> .link {
 			align-self: flex-start;
-			justify-content: flex-start;
 
 			@include bp(tablet) {
 				display: none;
