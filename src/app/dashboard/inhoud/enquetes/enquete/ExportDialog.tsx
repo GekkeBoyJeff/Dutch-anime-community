@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { formatCsvCell } from '@/lib/formatCsvCell';
 import { makeAddressPart } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
+import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
@@ -236,7 +237,11 @@ const ExportDialog = ({
 					className="survey-print"
 					onDone={() => setOpenAnswers(undefined)}
 				>
-					<h1 className="title is-h2">{survey.title}</h1>
+					<Title
+						value={survey.title}
+						size={2}
+						element="h1"
+					/>
 					<p className="body">{`${numbers.responses} antwoorden van ${numbers.members} leden`}</p>
 					{questions.map((question) => {
 						// By id, not by place: the two lists come from different queries.
@@ -247,7 +252,11 @@ const ExportDialog = ({
 								key={question.id}
 								className="survey-print-question"
 							>
-								<h2 className="title is-h4">{question.title}</h2>
+								<Title
+									value={question.title}
+									size={4}
+									element="h2"
+								/>
 								{question.kind === 'open' && (
 									<ul className="survey-print-answers">
 										{(openAnswers.get(question.id) ?? []).map((text, place) => (

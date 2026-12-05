@@ -7,6 +7,7 @@ import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 
 import type { PreviewDevice } from '../SitePreview';
 
@@ -93,7 +94,11 @@ const EditorBar = ({
 					ariaLabel="Terug naar de pagina’s"
 				/>
 				<span className="editor-bar-title">
-					<span className="title is-h4">{title}</span>
+					<Title
+						value={title}
+						size={4}
+						element="span"
+					/>
 					<span className="body is-small editor-bar-phone-status">{status}</span>
 				</span>
 			</div>

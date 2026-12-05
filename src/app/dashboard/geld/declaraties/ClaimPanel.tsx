@@ -6,6 +6,7 @@ import { CLAIM_STATUSES, EUROS, buildClaimSteps, maskIban } from '@/lib/loadMone
 import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
@@ -49,7 +50,11 @@ const ClaimPanel = ({
 		>
 			<div className="money-claim-panel-head">
 				<div>
-					<p className="title is-h3">{EUROS.format(claim.amount_cents / 100)}</p>
+					<Title
+						value={EUROS.format(claim.amount_cents / 100)}
+						size={3}
+						element="p"
+					/>
 					<p className="body is-small">{`${claim.description} · ${claimant}`}</p>
 				</div>
 				<Tag

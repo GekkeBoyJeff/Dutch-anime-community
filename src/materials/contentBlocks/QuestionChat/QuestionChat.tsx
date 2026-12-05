@@ -10,6 +10,7 @@ import Link from '@/materials/basics/Link/Link';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
+import Title from '@/materials/basics/Title/Title';
 import Chat from '@/materials/components/Chat/Chat';
 import type { ChatMessageProps } from '@/materials/components/ChatMessage/ChatMessage';
 import type { NoteProps } from '@/materials/components/Note/Note';
@@ -88,7 +89,7 @@ const QuestionChat = ({
 	}
 
 	// The note's title is one level under the block's title.
-	const NoteTitle = level === 1 ? 'h2' : 'h3';
+	const noteElement = level === 1 ? 'h2' : 'h3';
 
 	return (
 		<Section
@@ -133,7 +134,11 @@ const QuestionChat = ({
 							}}
 							className="question-chat-note"
 						>
-							<NoteTitle className="title is-h4">{note.title}</NoteTitle>
+							<Title
+								value={note.title}
+								size={4}
+								element={noteElement}
+							/>
 							{note.text && (
 								<p className="body is-small question-chat-note-text">{note.text}</p>
 							)}

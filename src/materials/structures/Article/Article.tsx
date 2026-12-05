@@ -195,7 +195,11 @@ const Article = ({
 										}}
 									>
 										<p className="article-figure">
-											<span className="title is-h2">{figure.value}</span>
+											<Title
+												value={figure.value}
+												size={2}
+												element="span"
+											/>
 											<span className="body is-small article-figure-label">{figure.label}</span>
 										</p>
 									</Column>
@@ -248,7 +252,11 @@ const Article = ({
 								size={48}
 							/>
 							<p className="article-author-text">
-								<span className="title is-h4">Geschreven door {post.author.name}</span>
+								<Title
+									text={`Geschreven door ${post.author.name}`}
+									size={4}
+									element="span"
+								/>
 								<span className="body is-small article-author-role">{post.author.role}</span>
 							</p>
 							<ShareButton title={post.title} />

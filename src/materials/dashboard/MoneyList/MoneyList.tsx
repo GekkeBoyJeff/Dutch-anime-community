@@ -10,6 +10,7 @@ import { EUROS, MONTH, SHORT_DAY } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Title from '@/materials/basics/Title/Title';
 import Category from '@/materials/dashboard/Category/Category';
 import type { CategoryColor } from '@/materials/dashboard/Category/Category';
 
@@ -193,7 +194,11 @@ const MoneyList = ({
 			{total && (
 				<p className="money-list-total">
 					<span className="body is-small">{total}</span>
-					<span className="title is-h4">{EUROS.format(totalCents / 100)}</span>
+					<Title
+						value={EUROS.format(totalCents / 100)}
+						size={4}
+						element="span"
+					/>
 				</p>
 			)}
 

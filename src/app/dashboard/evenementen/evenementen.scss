@@ -38,10 +38,6 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: spacing(l);
-
-		h2 {
-			margin: 0;
-		}
 	}
 }
 
@@ -50,9 +46,7 @@
 	flex-direction: column;
 	gap: spacing(m);
 
-	.my-signups-heading {
-		margin: 0;
-
+	> .title {
 		@include bp(tablet) {
 			display: none;
 		}

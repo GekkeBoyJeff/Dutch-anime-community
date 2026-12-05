@@ -22,6 +22,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Progress from '@/materials/basics/Progress/Progress';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -294,7 +295,11 @@ const CostsPage = () => {
 								/>
 							</div>
 							<p className="money-total">
-								<span className="title is-h1">{EUROS.format(paidCents / 100)}</span>
+								<Title
+									value={EUROS.format(paidCents / 100)}
+									size={1}
+									element="span"
+								/>
 								<span className="body is-small">{`${costs.length} ${costs.length === 1 ? 'kost' : 'kosten'} · 1 januari ${lastDay}`}</span>
 							</p>
 							{bars.length > 0 && (
