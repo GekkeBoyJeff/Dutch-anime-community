@@ -26,7 +26,8 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    choices, and `onX` for what the page saves. It never takes an id to load data, and never calls Supabase, so its
    story works with plain data.
 6. **Controlled only:** `open` + `onOpenChange`, `value` + `onValueChange`. No second, uncontrolled way
-   (`defaultOpen`), and no `ref` unless a consumer passes one.
+   (`defaultOpen`), and no `ref` unless a consumer passes one. A menu that opens only from its own trigger may leave
+   `open` out, because Base UI keeps it; a page that opens or closes it itself passes both.
 7. **Fixed Dutch words live in the code**, not in props. A label prop with a default nobody overrides (`closeLabel`,
    `translations`) serves a need that does not exist.
 8. **Content comes in as data, never as markup.** A text is a string (`title`, `text`, `value`), a link

@@ -63,7 +63,7 @@ const PackingPage = () => {
 	const canEdit = hasEditAccess(modules, '/dashboard/evenementen/');
 	const [state, setState] = useState<PageState>({ status: 'loading' });
 	const [newName, setNewName] = useState('');
-	const [newBringer, setNewBringer] = useState<string>();
+	const [newBringer, setNewBringer] = useState<string | null>(null);
 
 	const showConvention = useCallback(() => {
 		loadConvention(eventId)
@@ -317,7 +317,7 @@ const PackingPage = () => {
 									size="small"
 									placeholder="Kies iemand uit de staff"
 									value={newBringer}
-									onValueChange={(value) => setNewBringer(value ?? undefined)}
+									onValueChange={setNewBringer}
 									options={staff.map((person) => ({
 										value: String(person.id),
 										label: person.name,

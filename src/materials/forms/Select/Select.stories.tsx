@@ -9,13 +9,14 @@ const meta: Meta<typeof Select> = {
 		docs: {
 			description: {
 				component:
-					'A dropdown for choosing one option, with the look of a text field: a styled list by default, or the browser’s own select with `isNative`.',
+					'A dropdown for choosing one option, with the look of a text field: a styled list with typing to jump and arrow keys.',
 			},
 		},
 	},
 	args: {
 		ariaLabel: 'Onderwerp',
 		placeholder: 'Kies een onderwerp',
+		value: null,
 		options: [
 			{
 				value: 'contact',
@@ -49,7 +50,7 @@ export const Small: Story = {
 		size: 'small',
 		ariaLabel: 'Als het vol is',
 		placeholder: undefined,
-		defaultValue: 'waitlist',
+		value: 'waitlist',
 		options: [
 			{
 				value: 'waitlist',

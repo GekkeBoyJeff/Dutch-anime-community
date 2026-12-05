@@ -52,7 +52,6 @@ import '@/materials/forms/FileUpload/FileUpload.scss';
 import '@/materials/forms/Form/Form.scss';
 import '@/materials/forms/NumberField/NumberField.scss';
 import '@/materials/forms/RadioGroup/RadioGroup.scss';
-import '@/materials/forms/Slider/Slider.scss';
 import '@/materials/forms/Switch/Switch.scss';
 import '@/materials/forms/TextArea/TextArea.scss';
 
@@ -78,7 +77,6 @@ import '@/materials/components/PostCard/PostCard.scss';
 import '@/materials/components/Menu/Menu.scss';
 import '@/materials/components/Modal/Modal.scss';
 import '@/materials/components/Moment/Moment.scss';
-import '@/materials/components/NewsletterForm/NewsletterForm.scss';
 import '@/materials/components/Note/Note.scss';
 import '@/materials/components/Notification/Notification.scss';
 import '@/materials/components/PhotoCard/PhotoCard.scss';

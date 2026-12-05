@@ -27,8 +27,6 @@ type Story = StoryObj<typeof CookieConsent>;
 
 export const Default: Story = {
 	args: {
-		title: 'We use cookies',
-		text: 'We use cookies to keep the site working and to understand how it is used. You choose what to allow.',
 		items: [
 			{
 				id: 'analytics',

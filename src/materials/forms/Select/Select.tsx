@@ -1,14 +1,11 @@
 'use client';
 
-// Select is a dropdown for choosing one option, with the look of a text field. By default it is a styled list with
-// typing to jump, arrow keys and the right screen reader roles; with `isNative` it is the browser's own <select>, which
-// works without JavaScript and is easiest on phones. Inside a Field it is labelled automatically; on its own, pass
-// ariaLabel.
+// Select is a dropdown for choosing one option, with the look of a text field: a styled list with typing to jump,
+// arrow keys and the right screen reader roles. Inside a Field it is labelled automatically; on its own, pass ariaLabel.
 
 // 'use client' makes this component also run in the browser: Base UI's select keeps whether the list is open with
 // React hooks, which Next.js allows only there.
 import { Select as BaseSelect } from '@base-ui/react/select';
-import type { ChangeEvent } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -21,8 +18,7 @@ export type SelectOption = {
 	value: string;
 	// The text shown for the option. Defaults to the value.
 	label?: string;
-	// An icon before the text, in the list and in the field once it is chosen; the browser's own list (isNative) leaves
-	// it out. Defaults to none.
+	// An icon before the text, in the list and in the field once it is chosen. Defaults to none.
 	icon?: IconName;
 	// Makes this option impossible to choose. Defaults to false.
 	disabled?: boolean;
@@ -39,19 +35,15 @@ export type SelectOptionGroup = {
 export type SelectProps = {
 	// The options, as a flat list or in groups with a heading; defaults to [].
 	options?: (SelectOption | SelectOptionGroup)[];
-	// Render the browser's own <select> instead of the styled list; good for long lists and phones. Defaults to false.
-	isNative?: boolean;
 	// default (52 high), small (46 high, the dashboard's forms) or compact (36 high, a narrow panel full of fields), the
 	// same as TextInput. Defaults to default.
 	size?: TextInputSize;
 	// Text shown while nothing is chosen. Defaults to none.
 	placeholder?: string;
-	// The chosen value when the parent keeps the state.
-	value?: string;
-	// The value chosen at the start when the component keeps its own state.
-	defaultValue?: string;
+	// The chosen value, or null while nothing is chosen.
+	value: string | null;
 	// Called with the new value when the choice changes.
-	onValueChange?: (value: string | null) => void;
+	onValueChange: (value: string | null) => void;
 	// The key the value is submitted under in a form.
 	name?: string;
 	// Blocks interaction and dims the control; defaults to false.
@@ -60,7 +52,7 @@ export type SelectProps = {
 	required?: boolean;
 	// Accessible name, needed when there is no visible label.
 	ariaLabel?: string;
-	// Extra classes on the trigger (or on the <select> in native mode).
+	// Extra classes on the trigger.
 	className?: string;
 };
 
@@ -76,11 +68,9 @@ const getOptionLabel = (option: SelectOption) => {
 
 const Select = ({
 	options = [],
-	isNative = false,
 	size = 'default',
 	placeholder,
 	value,
-	defaultValue,
 	onValueChange,
 	name,
 	disabled,
@@ -88,64 +78,6 @@ const Select = ({
 	ariaLabel,
 	className,
 }: SelectProps) => {
-	if (isNative) {
-		const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
-			onValueChange?.(event.target.value);
-		};
-
-		return (
-			<select
-				className={classNames('select', 'is-native', size !== 'default' && `is-${size}`, className)}
-				value={value}
-				defaultValue={defaultValue}
-				onChange={handleChange}
-				name={name}
-				disabled={disabled}
-				required={required}
-				aria-label={ariaLabel}
-			>
-				{placeholder && (
-					<option
-						value=""
-						disabled
-					>
-						{placeholder}
-					</option>
-				)}
-				{options.map((item) => {
-					if (!isGroup(item)) {
-						return (
-							<option
-								key={item.value}
-								value={item.value}
-								disabled={item.disabled}
-							>
-								{getOptionLabel(item)}
-							</option>
-						);
-					}
-
-					return (
-						<optgroup
-							key={item.label}
-							label={item.label}
-						>
-							{item.options.map((option) => (
-								<option
-									key={option.value}
-									value={option.value}
-									disabled={option.disabled}
-								>
-									{getOptionLabel(option)}
-								</option>
-							))}
-						</optgroup>
-					);
-				})}
-			</select>
-		);
-	}
-
 	const renderOption = (option: SelectOption) => (
 		<BaseSelect.Item
 			key={option.value}
@@ -208,7 +140,6 @@ const Select = ({
 		<BaseSelect.Root
 			items={labels}
 			value={value}
-			defaultValue={defaultValue}
 			onValueChange={onValueChange}
 			name={name}
 			disabled={disabled}

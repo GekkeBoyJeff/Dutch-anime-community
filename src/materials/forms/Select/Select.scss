@@ -40,18 +40,6 @@
 		}
 	}
 
-	&.is-native {
-		padding-inline-end: spacing(3xl);
-		background-image:
-			linear-gradient(45deg, transparent 50%, $color-secondary 50%),
-			linear-gradient(135deg, $color-secondary 50%, transparent 50%);
-		background-repeat: no-repeat;
-		background-size: 0.35em 0.35em;
-		background-position:
-			right calc(#{spacing(l)} + 0.35em) center,
-			right spacing(l) center;
-	}
-
 	&.is-small,
 	&.is-compact {
 		.select-trigger-icon {
