@@ -107,6 +107,11 @@ const buildLogSentence = (action: string, subject: string, details: unknown, peo
 				what: `Koppeling ${subject} en ${other} weggehaald`,
 				group: 'links',
 			};
+		case 'note_removed':
+			return {
+				what: `Notitie bij ${subject} verwijderd`,
+				group: 'all',
+			};
 		default:
 			return {
 				what: `Notitie bij ${subject}`,
@@ -121,7 +126,7 @@ const loadLog = async (): Promise<MemberLogRow[]> => {
 	const { data: steps, error } = await supabase
 		.from('audit_log')
 		.select('id, created_at, action, actor_member_id, subject_member_id, details')
-		.in('action', ['warn_given', 'warn_revoked', 'ban_given', 'ban_lifted', 'note_added', 'link_added', 'link_removed'])
+		.in('action', ['warn_given', 'warn_revoked', 'ban_given', 'ban_lifted', 'note_added', 'note_removed', 'link_added', 'link_removed'])
 		.order('created_at', { ascending: false })
 		.order('id', { ascending: false })
 		.limit(LOG_LIMIT);

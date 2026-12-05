@@ -1,8 +1,8 @@
 // What: loads everything a member's dossier shows: who they are, their warns, bans, notes, koppelingen and the tickets
 // they were in, shaped for the dossier's tabs.
 // Why: the dossier page and its tabs all show the same member; one load keeps them in step. Every read is a plain
-// select; RLS gives it only to those with access to Leden (tickets: the moderation ranks), so for anyone else the
-// answers are empty.
+// select; RLS gives it only to those with access to Leden (tickets: the moderation ranks; archived notes: see
+// Dossier.archivedNotes), so for anyone else the answers are empty.
 // Use: const dossier = await loadDossier(memberId);
 
 import type { Rank } from '@/lib/dashboardModules';
@@ -68,6 +68,11 @@ export type DossierNote = {
 	body: string;
 	createdAt: string;
 	writtenBy?: string;
+	// The member who wrote it, to tell a viewer's own notes apart.
+	writerId?: number;
+	// When the note was removed by archiving it, and by whom; only an archived note has them.
+	archivedAt?: string;
+	archivedBy?: string;
 };
 
 // The other member of a koppeling, seen from this dossier.
@@ -97,7 +102,17 @@ export type Dossier = {
 	member: DossierMember;
 	warns: DossierWarn[];
 	bans: DossierBan[];
+	// The notes that are not removed.
 	notes: DossierNote[];
+	// The notes someone removed by archiving them. The database gives them only to a head yakuza, the oyabun and a web
+	// developer (with access to Leden), the three who delete notes for real; for anyone else this list is empty.
+	archivedNotes: DossierNote[];
+	// Who is looking: their member id, and whether they are one of the three who delete notes for real (see
+	// archivedNotes). Only for the words and buttons of the notes tab; the database decides what removing does.
+	viewer: {
+		id?: number;
+		canDeleteNotes: boolean;
+	};
 	links: DossierLink[];
 	tickets: DossierTicket[];
 };
@@ -105,6 +120,9 @@ export type Dossier = {
 const getDisplayName = (row: NamedRow | null): string | undefined => (row ? row.display_name ?? row.discord_name : undefined);
 
 const LINKED_MEMBER_COLUMNS = 'id, display_name, discord_name, discord_handle, discord_avatar_url, in_server';
+
+// The ranks that, besides a web developer, delete notes for real, as private.can_delete_notes() in the database does.
+const NOTE_DELETING_RANKS: Rank[] = ['head_yakuza', 'oyabun'];
 
 // Loads the dossier of one member, or undefined when there is no such member (or the viewer may not see them).
 export const loadDossier = async (memberId: number): Promise<Dossier | undefined> => {
@@ -124,7 +142,7 @@ export const loadDossier = async (memberId: number): Promise<Dossier | undefined
 		return undefined;
 	}
 
-	const [warnsResult, bansResult, notesResult, linksResult, ticketsResult] = await Promise.all([
+	const [warnsResult, bansResult, notesResult, linksResult, ticketsResult, viewerResult] = await Promise.all([
 		supabase
 			.from('warns')
 			.select('id, colour, reason, created_at, counts_until, is_combined, merged_into, revoked_at, revoke_reason, giver:members!warns_given_by_fkey(display_name, discord_name), ticket:tickets(number)')
@@ -137,7 +155,7 @@ export const loadDossier = async (memberId: number): Promise<Dossier | undefined
 			.order('created_at', { ascending: false }),
 		supabase
 			.from('member_notes')
-			.select('id, body, created_at, writer:members!member_notes_written_by_fkey(display_name, discord_name)')
+			.select('id, body, created_at, written_by, archived_at, writer:members!member_notes_written_by_fkey(display_name, discord_name), archiver:members!member_notes_archived_by_fkey(display_name, discord_name)')
 			.eq('member_id', memberId)
 			.order('created_at', { ascending: false }),
 		supabase
@@ -150,13 +168,30 @@ export const loadDossier = async (memberId: number): Promise<Dossier | undefined
 			.from('ticket_participants')
 			.select('ticket:tickets(id, number, subject, closed_at, closed_by_name, closed_by_discord_id, message_count, ticket_participants(discord_id, name, avatar_url))')
 			.eq('discord_id', row.discord_id),
+		// The viewer's own row and roles, which they always read.
+		supabase
+			.from('members')
+			.select('id, rank, member_internal_roles!member_internal_roles_member_id_fkey(internal_role)')
+			.eq('auth_user_id', session?.user.id ?? '')
+			.maybeSingle(),
 	]);
 
-	for (const result of [warnsResult, bansResult, notesResult, linksResult, ticketsResult]) {
+	for (const result of [warnsResult, bansResult, notesResult, linksResult, ticketsResult, viewerResult]) {
 		if (result.error) {
 			throw result.error;
 		}
 	}
+
+	const viewer = viewerResult.data;
+	const allNotes: DossierNote[] = (notesResult.data ?? []).map((note) => ({
+		id: note.id,
+		body: note.body,
+		createdAt: note.created_at,
+		writtenBy: getDisplayName(note.writer),
+		writerId: note.written_by ?? undefined,
+		archivedAt: note.archived_at ?? undefined,
+		archivedBy: getDisplayName(note.archiver),
+	}));
 
 	const links: DossierLink[] = [];
 
@@ -245,12 +280,12 @@ export const loadDossier = async (memberId: number): Promise<Dossier | undefined
 			bannedBy: getDisplayName(ban.banner),
 			ticketNumber: ban.ticket?.number,
 		})),
-		notes: (notesResult.data ?? []).map((note) => ({
-			id: note.id,
-			body: note.body,
-			createdAt: note.created_at,
-			writtenBy: getDisplayName(note.writer),
-		})),
+		notes: allNotes.filter((note) => note.archivedAt === undefined),
+		archivedNotes: allNotes.filter((note) => note.archivedAt !== undefined),
+		viewer: {
+			id: viewer?.id,
+			canDeleteNotes: viewer !== null && (NOTE_DELETING_RANKS.includes(viewer.rank) || viewer.member_internal_roles.some((held) => held.internal_role === 'web_developer')),
+		},
 		links,
 		tickets: tickets.toSorted((first, second) => second.closedAt.localeCompare(first.closedAt)),
 	};

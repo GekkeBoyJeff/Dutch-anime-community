@@ -1,41 +1,59 @@
 'use client';
 
-// 'use client' makes this tab also run in the browser: it keeps the note being typed in state and saves it there.
+// 'use client' makes this tab also run in the browser: it keeps the note being typed in state and saves and removes
+// notes there.
 
 import { useState } from 'react';
 
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
+import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-import type { HistoryEntry } from './History';
-import History from './History';
+import History, { buildNoteEntry } from './History';
+import type { Dossier, DossierNote } from './loadDossier';
 
-// The tab "Notities" of a dossier: a new note on top, then every note, newest first.
+// The tab "Notities" of a dossier: a new note on top, then every note, newest first, each with "Verwijderen". For a
+// head yakuza, the oyabun and a web developer the notes others removed follow under "Gearchiveerd".
 
 type NotesTabProps = {
 	// The member of the dossier.
 	memberId: number;
-	// Their notes, as entries of the history.
-	items: HistoryEntry[];
-	// Shows the form for a new note; only with edit access to Leden.
+	// Their notes, newest first.
+	items: DossierNote[];
+	// The notes others removed by archiving them, newest first (see Dossier.archivedNotes).
+	archivedItems: DossierNote[];
+	// Who is looking (see Dossier.viewer): "Verwijderen" shows on their own notes, or on every note for one of the three
+	// who delete notes for real.
+	viewer: Dossier['viewer'];
+	// Shows the form for a new note and "Verwijderen"; only with edit access to Leden.
 	canEdit: boolean;
-	// Called after a note is saved.
+	// Called after a note is saved or removed.
 	onChange: () => void;
 };
 
-// A note goes in under the name of whoever writes it (the database fills that in) and lands in the log.
+// A note goes in under the name of whoever writes it (the database fills that in) and lands in the log. Removing one
+// goes through remove_member_note(), which archives one's own note or, for the three who delete notes for real (see
+// Dossier.archivedNotes), deletes any note; to the one who removes it, it is gone either way.
 const NotesTab = ({
 	memberId,
 	items,
+	archivedItems,
+	viewer,
 	canEdit,
 	onChange,
 }: NotesTabProps) => {
 	const [body, setBody] = useState('');
 	const [isSaving, setIsSaving] = useState(false);
+	const [noteToRemove, setNoteToRemove] = useState<DossierNote>();
+	const buildEntry = (note: DossierNote) => {
+		const canRemove = canEdit && (viewer.canDeleteNotes || note.writerId === viewer.id);
+
+		return buildNoteEntry(note, canRemove ? () => setNoteToRemove(note) : undefined);
+	};
 
 	const handleSave = async () => {
 		setIsSaving(true);
@@ -57,6 +75,27 @@ const NotesTab = ({
 
 		notify({ title: 'Notitie opgeslagen.' });
 		setBody('');
+		onChange();
+	};
+
+	const handleRemove = async () => {
+		if (!noteToRemove) {
+			return;
+		}
+
+		const { error } = await getSupabase().rpc('remove_member_note', { target_note: noteToRemove.id });
+
+		setNoteToRemove(undefined);
+
+		if (error) {
+			notify({
+				title: 'Verwijderen lukte niet. Probeer het opnieuw.',
+				type: 'error',
+			});
+			return;
+		}
+
+		notify({ title: 'Notitie verwijderd.' });
 		onChange();
 	};
 
@@ -86,8 +125,24 @@ const NotesTab = ({
 			)}
 			<History
 				title="Notities"
-				items={items}
+				items={items.map(buildEntry)}
 				hasFilter={false}
+			/>
+			{archivedItems.length > 0 && (
+				<History
+					title="Gearchiveerd"
+					items={archivedItems.map(buildEntry)}
+					hasFilter={false}
+				/>
+			)}
+			<Modal
+				open={noteToRemove !== undefined}
+				onOpenChange={(isOpen) => !isOpen && setNoteToRemove(undefined)}
+				variant="danger"
+				title="Notitie verwijderen?"
+				text={viewer.canDeleteNotes ? 'De notitie gaat voorgoed weg. Dit kan niet ongedaan worden gemaakt.' : 'De notitie verdwijnt uit het dossier.'}
+				confirmLabel="Verwijderen"
+				onConfirm={handleRemove}
 			/>
 		</div>
 	);
