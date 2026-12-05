@@ -224,3 +224,8 @@ that migrates can read them, and only from its own branch:
 | --- | --- | --- | --- |
 | `test` | `TEST_DATABASE_URL` from `.env.local` | `develop` | none: the merge is the approval |
 | `live` | `LIVE_DATABASE_URL` from `.env.local` | `main` | the owner, per run |
+
+## License
+
+All rights reserved. The repository is public to be read, not to be reused: nobody may use, copy or distribute any
+part of it without the owner's written permission. See [`LICENSE`](LICENSE).
