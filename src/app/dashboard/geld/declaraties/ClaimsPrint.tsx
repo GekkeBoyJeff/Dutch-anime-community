@@ -96,7 +96,6 @@ const ClaimsPrint = ({
 								src={pictureUrl}
 								alt={`Bon: ${getFileName(claim.receipt_path)}`}
 								isEager
-								className="money-print-receipt"
 							/>
 						)}
 						{!pictureUrl && (

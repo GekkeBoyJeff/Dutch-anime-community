@@ -94,7 +94,7 @@ const Roster = ({
 	}
 
 	return (
-		<div className={classNames('roster', className)}>
+		<div className={classNames('roster', `is-${blockLayout}`, className)}>
 			{items.length > 1 && (
 				<SegmentedControl
 					items={items.map((day) => ({
@@ -104,7 +104,6 @@ const Roster = ({
 					value={items[dayIndex]?.label ?? ''}
 					ariaLabel="Dag"
 					onValueChange={(label) => setDayIndex(items.findIndex((day) => day.label === label))}
-					className="roster-switch"
 				/>
 			)}
 
@@ -117,7 +116,7 @@ const Roster = ({
 							tablet: items.length === 1 ? 12 : 6,
 							desktop: span,
 						}}
-						className={classNames('roster-day', `is-${blockLayout}`, index !== dayIndex && 'is-hidden-on-phone')}
+						className={index !== dayIndex ? 'is-hidden' : undefined}
 					>
 						{day.title && (
 							<p className="roster-day-head">

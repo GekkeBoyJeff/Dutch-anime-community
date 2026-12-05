@@ -143,10 +143,8 @@ const PostCard = ({
 					{url ? (
 						<Interactive
 							url={url}
-							className="post-card-link"
-						>
-							{title}
-						</Interactive>
+							value={title}
+						/>
 					) : (
 						title
 					)}
@@ -176,13 +174,11 @@ const PostCard = ({
 						{...media}
 						size={256}
 						ratio="4by3"
-						className="post-card-print-photo"
 					/>
 				) : (
 					<PhotoPlaceholder
 						size={256}
 						ratio="4by3"
-						className="post-card-print-photo"
 					/>
 				)}
 			</div>

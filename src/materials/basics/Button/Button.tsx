@@ -1,5 +1,7 @@
 // Button is a button, or a link that looks like one: a pill with a word and an optional icon, or a round button with
 // only an icon. Without a url it is a real <button>; with a url it is a link.
+// A consumer that needs a narrower button sets --button-padding-inline (the space on both sides of the word; not set,
+// the standard and small button keep their own).
 
 import type { HTMLAttributes } from 'react';
 
@@ -16,12 +18,13 @@ import type { InteractiveProps } from '@/materials/basics/Interactive/Interactiv
 // outline-on-photo: a light line, only on top of a photo, beside a primary button.
 // discord: sign in with Discord, the one place Discord's own colour is used.
 // danger: an action that removes something for good.
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'outline-on-photo' | 'discord' | 'danger';
+// dashed: only a dashed line, for adding one more of something at the end of a list (a card, a line, a question).
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'outline-on-photo' | 'discord' | 'danger' | 'dashed';
 
 // How tall a button is:
 // default: 52 high, everywhere on the site.
 // small: 46 high, for the denser screens of the dashboard.
-// nav: 40 high, only in the navigation bar on a phone.
+// nav: 40 high, for the bars of the dashboard and the round social buttons in the footer.
 // compact: 36 high with small type and square corners, without lifting: for a narrow panel full of fields, such as the
 // page editor's. Keyboard focus looks like the pointer on it.
 export type ButtonSize = 'default' | 'small' | 'nav' | 'compact';
@@ -44,7 +47,8 @@ export type ButtonProps = InteractiveProps & {
 // The text always comes from `value`, never from children.
 type ButtonElementProps = ButtonProps & HTMLAttributes<HTMLElement> & { children?: never };
 
-// On hover and keyboard focus the button lifts a little; keyboard focus adds a ring around it.
+// On hover and keyboard focus the button lifts a little; keyboard focus adds a ring around it. A toggle button that is
+// switched on (ariaPressed) is filled in the selected colour.
 const Button = ({
 	variant = 'primary',
 	size = 'default',

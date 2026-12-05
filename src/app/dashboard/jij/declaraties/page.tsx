@@ -2,7 +2,6 @@
 
 // 'use client' makes this page also run in the browser: it loads your claims there, with your session.
 
-import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -13,13 +12,14 @@ import { getSupabase } from '@/lib/supabase';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 
-import '../../moneyCard.scss';
 import './declaraties.scss';
 
 // "Jij › Declaraties", at /dashboard/jij/declaraties/: the money you paid for DAC and get back, with each claim and
@@ -158,31 +158,30 @@ const OwnClaimsPage = () => {
 						}}
 					>
 						{loaded.claims.length > 0 && (
-							<ul className="money-card money-own-claims">
-								{loaded.claims.map((claim) => (
-									<li key={claim.id}>
-										<NextLink
-											href={`/dashboard/jij/declaraties/declaratie/?id=${claim.id}`}
-											className="money-own-claim"
-										>
-											<span className="money-own-claim-icon">
-												<Icon name="file" />
-											</span>
-											<span className="money-own-claim-text">
-												<span className="body">{claim.description}</span>
-												<span className="body is-caption">
-													{claim.event_id === null ? 'Algemeen' : loaded.events.get(claim.event_id)?.name ?? 'Algemeen'}
+							<Card variant="outline">
+								<ul className="money-own-claims">
+									{loaded.claims.map((claim) => (
+										<li key={claim.id}>
+											<Interactive url={`/dashboard/jij/declaraties/declaratie/?id=${claim.id}`}>
+												<span className="money-own-claim-icon">
+													<Icon name="file" />
 												</span>
-											</span>
-											<Tag
-												value={CLAIM_STATUSES[claim.status].label}
-												tone={CLAIM_STATUSES[claim.status].tone}
-												isPill
-											/>
-										</NextLink>
-									</li>
-								))}
-							</ul>
+												<span className="money-own-claim-text">
+													<span className="body">{claim.description}</span>
+													<span className="body is-caption">
+														{claim.event_id === null ? 'Algemeen' : loaded.events.get(claim.event_id)?.name ?? 'Algemeen'}
+													</span>
+												</span>
+												<Tag
+													value={CLAIM_STATUSES[claim.status].label}
+													tone={CLAIM_STATUSES[claim.status].tone}
+													isPill
+												/>
+											</Interactive>
+										</li>
+									))}
+								</ul>
+							</Card>
 						)}
 						{loaded.claims.length === 0 && (
 							<EmptyState

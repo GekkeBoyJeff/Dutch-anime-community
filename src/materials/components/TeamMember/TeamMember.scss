@@ -1,56 +1,235 @@
-.team-member {
-	display: flex;
-	flex-direction: column;
+@mixin team-member-lifted {
+	translate: 0 $lift-card;
+	box-shadow: $card-shadow-hover, inset 0 0 0 $line $border-strong;
 
-	&.is-large {
-		.team-member-role {
-			margin-block-start: spacing(l);
-			color: $color-tertiary;
-			text-transform: uppercase;
-		}
-
-		.team-member-list {
-			margin-block-start: spacing(l);
-			padding-inline-start: spacing(l);
-			list-style: disc;
-			color: $color-secondary;
-		}
-
-		.team-member-role + .team-member-list {
-			margin-block-start: spacing(s);
+	.team-member-band {
+		&::before {
+			rotate: 9deg;
 		}
 	}
 
-	&.is-small {
+	.team-member-face {
+		.team-member-ring {
+			rotate: 200deg;
+		}
+	}
+
+	.button {
+		background-color: $selected;
+		color: $on-selected;
+	}
+}
+
+.team-member {
+	--team-member-face: 6rem;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	padding: spacing(s);
+	border-radius: $card-radius;
+	background-color: $card;
+	box-shadow: $card-shadow, inset 0 0 0 $line $border;
+	color: $color;
+
+	transition:
+		translate $speed $ease,
+		box-shadow $speed $ease;
+
+	@each $rank in $ranks {
+		&.is-#{$rank} {
+			--team-member-ring: var(--rank-#{$rank}-ring);
+			--team-member-dot: var(--rank-#{$rank}-accent);
+		}
+	}
+
+	@each $rank in $metal-ranks {
+		&.is-#{$rank} {
+			--team-member-dot: var(--rank-#{$rank}-ring);
+		}
+	}
+
+	@include on-colorset(dark) {
+		@each $rank in $light-ranks {
+			&.is-#{$rank} {
+				--team-member-ring: var(--rank-#{$rank}-ring-on-dark);
+				--team-member-dot: var(--rank-#{$rank}-accent-on-dark);
+			}
+		}
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			@include team-member-lifted;
+		}
+	}
+
+	&:not(:has(.team-member-duties)) {
+		.team-member-names {
+			margin-block-end: spacing(xl);
+		}
+	}
+
+	&:has(.button:focus-visible) {
+		@include team-member-lifted;
+		box-shadow: $card-shadow-hover, inset 0 0 0 $line $border-strong, $focus-ring;
+	}
+
+	.team-member-band {
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-end;
+		overflow: hidden;
+		padding: spacing(s) spacing(s) spacing(4xl);
+		border-radius: calc(#{$card-radius} - #{spacing(s)});
+		background-color: color-mix(in srgb, #{$primary-text} 9%, #{$card});
+
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			aspect-ratio: 1;
+			pointer-events: none;
+		}
+
+		&::before {
+			inset-block-start: 100%;
+			inset-inline-start: calc(#{spacing(m)} + var(--team-member-face) / 2);
+			inline-size: calc(var(--team-member-face) * 5);
+			translate: -50% -50%;
+			background-color: $primary-text;
+			mask: url('/media/card-rays.svg') center / contain no-repeat;
+			opacity: 0.8;
+			transition: rotate $speed * 2 $ease;
+		}
+
+		&::after {
+			inset-block-start: calc(-1 * #{spacing(xl)});
+			inset-inline-end: calc(-1 * #{spacing(l)});
+			inline-size: calc(var(--team-member-face) * 1.25);
+			background-color: $color;
+			opacity: 0.06;
+			mask: url('/media/dac-logo.svg') center / contain no-repeat;
+		}
+
+		.tag {
+			background-color: $card;
+
+			&::before {
+				content: '';
+				flex: none;
+				inline-size: 0.5rem;
+				aspect-ratio: 1;
+				border-radius: $rounded-full;
+				background: var(--team-member-dot);
+			}
+		}
+	}
+
+	.team-member-face {
+		position: relative;
+		display: block;
+		inline-size: var(--team-member-face);
+		aspect-ratio: 1;
+		margin-block-start: calc(var(--team-member-face) / -2);
+		margin-inline-start: spacing(m);
+		border-radius: $rounded-full;
+		background-color: $card;
+
+		.team-member-ring {
+			position: absolute;
+			inset: spacing(xs);
+			padding: $line-strong;
+			border-radius: $rounded-full;
+			background: var(--team-member-ring);
+			mask:
+				linear-gradient($color 0 0) content-box,
+				linear-gradient($color 0 0);
+			mask-composite: exclude;
+			transition: rotate $speed * 2 $ease;
+		}
+
+		.media {
+			--media-radius: #{$rounded-full};
+
+			position: absolute;
+			inset: spacing(m);
+		}
+	}
+
+	.team-member-names {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+		min-inline-size: 0;
+		margin: spacing(m) spacing(m) 0;
+
+		.team-member-handle {
+			display: flex;
+			flex-wrap: wrap;
+			column-gap: spacing(s);
+			color: $color-tertiary;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.team-member-duties {
+		margin: spacing(l) spacing(m) spacing(xl);
+		padding-block-start: spacing(m);
+		border-block-start: $line solid $border;
+
 		.team-member-label {
-			margin-block-start: spacing(xl);
 			color: $color-tertiary;
 		}
 
 		.team-member-list {
-			margin-block-start: spacing(m);
-			padding: 0;
-			list-style: none;
-			border-block-start: $line solid $border-strong;
+			margin-block-start: spacing(s);
+			color: $color-secondary;
 
 			.team-member-item {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				min-block-size: $tap-target;
-				padding-block: spacing(s);
-				border-block-end: $line solid $border;
-				color: $color;
+				position: relative;
+				padding-inline-start: spacing(m);
+
+				& + .team-member-item {
+					margin-block-start: spacing(xs);
+				}
 
 				&::before {
 					content: '';
-					flex: none;
-					inline-size: spacing(s);
+					position: absolute;
+					inset-block-start: spacing(s);
+					inset-inline-start: 0;
+					inline-size: 0.25rem;
 					aspect-ratio: 1;
 					border-radius: $rounded-full;
-					background: $color-tertiary;
+					background: $primary-text;
 				}
 			}
+		}
+	}
+
+	.button {
+		margin-block-start: auto;
+		background-color: $control;
+		box-shadow: $control-shadow;
+		color: $color;
+
+		@include interactive {
+			transform: none;
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: $card-radius;
+		}
+
+		&:focus-visible {
+			outline: none;
 		}
 	}
 }

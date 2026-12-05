@@ -4,6 +4,12 @@
 // frame whose shape you give it, or a picture at its own size without a frame (a logo, an illustration). A video shows
 // its poster (the picture until it plays) and either plays at once, muted, or waits for the play button.
 
+// A consumer places and sizes Media on its root, `.media` nested in the consumer's own classes, and never styles
+// Media's inner classes. A plain picture fills its root, and a root without a size of its own takes the size of the
+// picture. Inside, a consumer changes only these custom properties; each one not set keeps Media's own look:
+// --media-radius (the corners of the frame, or of a plain picture), --media-background (behind a picture with clear
+// parts, and while it loads) and, for a framed picture, --media-block-size (a fixed height instead of the shape).
+
 // 'use client' makes this component also run in the browser: pressing the play button of a video is React state.
 
 // The picture itself is next/image. It writes the <img> with a srcset of the image's widths (src/lib/imageWidths.mjs)
@@ -17,6 +23,7 @@ import { breakpoints } from '@/design-system/breakpoints.mjs';
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
 import type { Breakpoint, Responsive } from '@/lib/responsive';
+import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
 // The shape of a frame, as width by height: '16by9' is 16 wide and 9 high. Each has a class in Media.scss
@@ -49,7 +56,7 @@ export type MediaProps = {
 	// The largest width the picture takes per screen width. With it the browser loads the smallest width of the image
 	// that is sharp enough; a plain picture needs it for its width and height. Defaults to none: the file as it is.
 	size?: MediaSize;
-	// fill crops the picture to fill the frame; fit shows all of it. Defaults to 'fill'.
+	// fill crops the picture to fill the frame, or a plain picture's root; fit shows all of it. Defaults to 'fill'.
 	mode?: 'fill' | 'fit';
 	// The point that stays in view when the frame crops, as a CSS object-position: one for every screen width, or one
 	// per screen. Defaults to the top centre, '50% 0%', where faces usually are.
@@ -171,7 +178,7 @@ const Media = ({
 		const height = Math.round(width / getRatioValue(getBreakpointValues(ratio, DEFAULT_RATIO).default));
 
 		return (
-			<figure className={classNames('media', 'is-plain', className)}>
+			<figure className={classNames('media', 'is-plain', `is-${mode}`, className)}>
 				{size ? (
 					<Image
 						src={src}
@@ -203,7 +210,6 @@ const Media = ({
 
 	return (
 		<figure className={classNames('media', `is-${mode}`, className)}>
-			{/* The shape per screen width as classes, as a Column's span: 'is-1by1 is-16by9-tablet'. */}
 			<div className={classNames('media-frame', buildResponsiveClasses('is', ratio))}>
 				{type === 'image' && (
 					<Image
@@ -233,11 +239,11 @@ const Media = ({
 							fetchPriority={fetchPriority}
 						/>
 						<Interactive
-							icon="play"
-							value="Video afspelen"
-							className="media-play"
+							ariaLabel="Video afspelen"
 							onClick={handlePlay}
-						/>
+						>
+							<Icon name="play" />
+						</Interactive>
 					</>
 				)}
 

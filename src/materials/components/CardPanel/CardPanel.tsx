@@ -7,7 +7,7 @@
 // 'use client' makes this component also run in the browser: whether the full screen view is open is React state.
 import { useState } from 'react';
 
-import { breakpoints } from '@/design-system/breakpoints.mjs';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -22,10 +22,6 @@ export type CardPanelProps = {
 	hasSideSwitch?: boolean;
 };
 
-// A phone: narrower than the tablet width, the same line as bp(tablet, true) in the stylesheets. The static export
-// has no screen, so there it is not a phone.
-const PHONE_QUERY = `(max-width: calc(${breakpoints.tablet} - 0.02px))`;
-
 const CardPanel = ({
 	card,
 	hasSideSwitch = false,
@@ -39,7 +35,6 @@ const CardPanel = ({
 		<div className="card-panel">
 			<div className="card-panel-stage">
 				<CardStage
-					// On a phone a tap opens the full screen view; dragging still turns the card in place.
 					card={{
 						...card,
 						isInteractive: true,
@@ -47,18 +42,16 @@ const CardPanel = ({
 						hasSideSwitch,
 					}}
 				/>
-				{/* Only the icon shows until the CardStage is hovered; the words are always read by a screen reader. */}
-				<Interactive
-					className="card-panel-open"
-					onClick={handleOpenViewer}
-				>
+				<Interactive onClick={handleOpenViewer}>
 					<Icon name="expand" />
 					<span className="card-panel-open-label">Groot bekijken</span>
 				</Interactive>
 			</div>
 			<CardViewer
 				open={isViewerOpen}
-				card={card}
+				items={[{ card }]}
+				canTurn
+				canShare
 				onOpenChange={setIsViewerOpen}
 			/>
 		</div>

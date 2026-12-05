@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
+import { classNames } from '@/lib/classNames';
 import {
 	NOTIFICATIONS_URL,
 	OWN_PAGE_URLS,
@@ -26,13 +27,13 @@ import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Notification, { notify } from '@/materials/components/Notification/Notification';
 import DashboardMenu from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
 import type { Database } from '@/types/database.types';
@@ -224,6 +225,8 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 		path,
 	}), [pathname]);
 	const menuPath = menuPlace?.pathname === pathname ? menuPlace.path : pathname;
+	// Whether the page's header shows its bar of actions at the bottom of a phone (DashboardHeader says so).
+	const [hasActionBar, setHasActionBar] = useState(false);
 	// What every page gets from useDashboard(): the viewer's map with the counts beside the pages, so the tabs of a
 	// module on a tablet and a phone show the same counts as the menu, and the search. useMemo keeps the same object
 	// until the map or the counts change, so the pages that read it do not render again for nothing.
@@ -237,6 +240,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 			modules: addPageCounts(readyMap.modules, counts),
 			openSearch,
 			setMenuPath,
+			setHasActionBar,
 		};
 	}, [readyMap, counts, openSearch, setMenuPath]);
 
@@ -385,7 +389,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
 	return (
 		<DashboardContext.Provider value={dashboard}>
-			<div className="dashboard-shell">
+			<div className={classNames('dashboard-shell', hasActionBar && 'has-action-bar')}>
 				<DashboardMenu
 					modules={dashboard.modules}
 					ownModule={map.ownModule}
@@ -417,7 +421,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 					onOpenSearch={openSearch}
 					onOpenNotifications={handleOpenNotifications}
 					notificationsUrl={NOTIFICATIONS_URL}
-					className="dashboard-shell-menu"
 				/>
 
 				<main
@@ -430,8 +433,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 							value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
 						/>
 					)}
-					{/* A page you may not open looks like one that does not exist: the dashboard does not tell you what is
-					    behind it. (The database's RLS keeps the data closed either way; this only shapes the screen.) */}
 					{isClosed && (
 						<EmptyState
 							size="page"
@@ -448,8 +449,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 				</main>
 			</div>
 
-			{/* The bell's panel, beside the menu. Not modal: the page stays usable, and a click beside the panel or Escape
-			    closes it. */}
 			<Dialog.Root
 				open={isNotificationsOpen}
 				modal={false}
@@ -464,11 +463,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 							<Dialog.Title className="title is-h4">Meldingen</Dialog.Title>
 							{hasUnread && (
 								<Interactive
+									value="Alles gelezen"
 									onClick={handleMarkAllRead}
-									className="dashboard-shell-notifications-read"
-								>
-									Alles gelezen
-								</Interactive>
+								/>
 							)}
 						</div>
 						{hasNotificationsFailed && (
@@ -481,13 +478,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 							<NotificationList
 								items={notifications}
 								onItemOpen={handleOpenNotification}
-								className="dashboard-shell-notifications-list"
 							/>
 						)}
 						<Interactive
 							url={OWN_PAGE_URLS.notifications}
 							onClick={() => setIsNotificationsOpen(false)}
-							className="dashboard-shell-notifications-settings"
 						>
 							<Icon name="sliders" />
 							Wat je krijgt, in Jij › Meldingen
@@ -496,7 +491,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 				</Dialog.Portal>
 			</Dialog.Root>
 
-			{/* The toasts of every dashboard page: a page shows one with notify(). */}
 			<Notification />
 
 			<DashboardSearch

@@ -1,0 +1,86 @@
+.chat {
+	--chat-media-size: 4.75rem;
+	position: relative;
+
+	@include bp(tablet) {
+		--chat-media-size: 5.5rem;
+	}
+
+	@include bp(desktop) {
+		--chat-media-size: 6rem;
+	}
+
+	&.has-media {
+		padding-block-start: calc(var(--chat-media-size) * 0.8);
+	}
+
+	> .media {
+		position: absolute;
+		z-index: 1;
+		inset-block-start: 0;
+		inset-inline-end: spacing(l);
+		inline-size: var(--chat-media-size);
+
+		@include bp(tablet) {
+			inset-inline-end: spacing(2xl);
+		}
+
+		@include bp(desktop) {
+			inset-inline-end: spacing(3xl);
+		}
+	}
+
+	.chat-window {
+		position: relative;
+		overflow: hidden;
+		border-radius: $card-radius;
+		background-color: $card;
+		box-shadow: inset 0 0 0 $line $border-strong;
+
+		.chat-channel {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			padding: spacing(m) spacing(l);
+			border-block-end: $line solid $border-strong;
+			@include type(small);
+			font-weight: $weight-medium;
+			color: $color;
+
+			@include bp(tablet) {
+				padding: spacing(l) spacing(xl);
+			}
+
+			.icon {
+				color: $color-tertiary;
+			}
+		}
+
+		.chat-messages {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: spacing(s);
+			padding: spacing(m);
+
+			@include bp(tablet) {
+				padding: spacing(xl);
+			}
+
+			.chat-message {
+				&.is-bot {
+					--avatar-fill: #{$tint-orange};
+					margin-inline-start: spacing(l);
+
+					@include bp(tablet) {
+						margin-inline-start: spacing(3xl);
+					}
+
+					&:not(:last-child) {
+						margin-block-end: spacing(m);
+					}
+				}
+			}
+		}
+	}
+}

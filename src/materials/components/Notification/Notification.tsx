@@ -71,10 +71,7 @@ const NotificationList = () => {
 						className={classNames('notification-toast', toast.type === 'error' && 'is-error')}
 						data-colorset="white"
 					>
-						<Icon
-							name={toast.type === 'error' ? 'warning' : 'success'}
-							className="notification-icon"
-						/>
+						<Icon name={toast.type === 'error' ? 'warning' : 'success'} />
 						<Toast.Title className="notification-title" />
 						<Toast.Action className="notification-undo" />
 					</Toast.Root>

@@ -20,19 +20,20 @@ import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Progress from '@/materials/basics/Progress/Progress';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import { buildClaimUrl } from './buildClaimUrl';
 
-import '../moneyCard.scss';
 import './geld.scss';
 
 // "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and "Algemeen", the
@@ -287,9 +288,11 @@ const CostsPage = () => {
 							desktop: 8,
 						}}
 					>
-						<section className="money-card">
-							<div className="money-card-head">
-								<h2 className="title is-h4">{`Kosten ${year}`}</h2>
+						<Card
+							variant="outline"
+							title={`Kosten ${year}`}
+						>
+							<div className="money-filters">
 								<SegmentedControl
 									items={[thisYear, thisYear - 1].map((option) => ({
 										value: String(option),
@@ -308,9 +311,7 @@ const CostsPage = () => {
 								<ul className="money-bars">
 									{bars.map((bar) => (
 										<li key={bar.label}>
-											<button
-												type="button"
-												className="money-bar"
+											<Interactive
 												onClick={() => {
 													if (bar.eventId) {
 														router.push(`/dashboard/geld/evenement/?id=${bar.eventId}`);
@@ -325,24 +326,26 @@ const CostsPage = () => {
 													value={bar.cents}
 													max={largestBar}
 													ariaLabel={bar.label}
-													className="money-bar-track"
 												/>
 												<span className="money-bar-amount body is-small">{EUROS.format(bar.cents / 100)}</span>
-											</button>
+											</Interactive>
 										</li>
 									))}
 								</ul>
 							)}
-						</section>
+						</Card>
 					</Column>
 					<Column
 						span={{
 							default: 12,
 							desktop: 4,
 						}}
+						className="money-this-year"
 					>
-						<section className="money-card money-this-year">
-							<h2 className="title is-h4">Dit jaar</h2>
+						<Card
+							variant="outline"
+							title="Dit jaar"
+						>
 							<dl className="money-facts">
 								<div>
 									<dt>Kosten</dt>
@@ -369,11 +372,13 @@ const CostsPage = () => {
 								url={JAAROVERZICHT_URL}
 								isWide
 							/>
-						</section>
+						</Card>
 					</Column>
 					<Column span={{ default: 12 }}>
-						<section className="money-card">
-							<h2 className="title is-h4">Alle kosten</h2>
+						<Card
+							variant="outline"
+							title="Alle kosten"
+						>
 							<div className="money-filters">
 								<SegmentedControl
 									items={['Alles', ...bars.map((bar) => bar.label)].map((option) => ({
@@ -392,7 +397,6 @@ const CostsPage = () => {
 									aria-label="Zoek een kost"
 									value={query}
 									onChange={(change) => setQuery(change.target.value)}
-									className="money-search"
 								/>
 							</div>
 							{rows.length > 0 && (
@@ -408,7 +412,7 @@ const CostsPage = () => {
 									text={costs.length === 0 && loaded.pendingClaims.length === 0 ? `Nog geen kosten in ${year}.` : 'Geen kosten die hierbij passen.'}
 								/>
 							)}
-						</section>
+						</Card>
 					</Column>
 				</Columns>
 			)}

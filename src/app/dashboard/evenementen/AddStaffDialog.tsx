@@ -106,70 +106,67 @@ const AddStaffDialog = ({
 			confirmLabel="Toevoegen"
 			isConfirmDisabled={mode === 'member' ? !chosen : !newName.trim()}
 			onConfirm={handleAdd}
-			content={(
-				<div className="con-staff-dialog">
-					<SegmentedControl
-						items={[
-							{
-								value: 'member',
-								label: 'Een lid',
-							},
-							{
-								value: 'name',
-								label: 'Alleen een naam',
-							},
-						]}
-						value={mode}
-						ariaLabel="Wie"
-						onValueChange={setMode}
-					/>
-					{mode === 'member' && (
-						<>
-							<Field label="Wie">
-								<TextInput
-									size="small"
-									icon="search"
-									placeholder="Zoek op naam"
-									value={search}
-									onChange={(change) => handleSearch(change.target.value)}
-								/>
-							</Field>
-							{found.length > 0 && (
-								<RadioGroup
-									variant="card"
-									ariaLabel="Gevonden leden"
-									value={chosenId ?? ''}
-									onValueChange={setChosenId}
-									options={found.map((person) => ({
-										value: String(person.memberId),
-										label: person.name,
-										description: takenMemberIds.includes(person.memberId ?? 0) ? 'Staat al in de staff' : undefined,
-										disabled: takenMemberIds.includes(person.memberId ?? 0),
-									}))}
-								/>
-							)}
-							{search.trim().length >= 2 && found.length === 0 && <p className="body is-small">Niemand gevonden.</p>}
-						</>
+		>
+			<SegmentedControl
+				items={[
+					{
+						value: 'member',
+						label: 'Een lid',
+					},
+					{
+						value: 'name',
+						label: 'Alleen een naam',
+					},
+				]}
+				value={mode}
+				ariaLabel="Wie"
+				onValueChange={setMode}
+			/>
+			{mode === 'member' && (
+				<>
+					<Field label="Wie">
+						<TextInput
+							size="small"
+							icon="search"
+							placeholder="Zoek op naam"
+							value={search}
+							onChange={(change) => handleSearch(change.target.value)}
+						/>
+					</Field>
+					{found.length > 0 && (
+						<RadioGroup
+							variant="card"
+							ariaLabel="Gevonden leden"
+							value={chosenId ?? ''}
+							onValueChange={setChosenId}
+							options={found.map((person) => ({
+								value: String(person.memberId),
+								label: person.name,
+								description: takenMemberIds.includes(person.memberId ?? 0) ? 'Staat al in de staff' : undefined,
+								disabled: takenMemberIds.includes(person.memberId ?? 0),
+							}))}
+						/>
 					)}
-					{mode === 'name' && (
-						<>
-							<Field label="Naam">
-								<TextInput
-									size="small"
-									maxLength={60}
-									value={newName}
-									onChange={(change) => setNewName(change.target.value)}
-								/>
-							</Field>
-							<Hint
-								icon="user"
-								text="Voor iemand zonder account, zoals een vriend van de stand of iemand van de organisatie. Zo iemand krijgt geen meldingen: jij plant de blokken in het rooster."
-							/>
-						</>
-					)}
-				</div>
+					{search.trim().length >= 2 && found.length === 0 && <p className="body is-small">Niemand gevonden.</p>}
+				</>
 			)}
-		/>
+			{mode === 'name' && (
+				<>
+					<Field label="Naam">
+						<TextInput
+							size="small"
+							maxLength={60}
+							value={newName}
+							onChange={(change) => setNewName(change.target.value)}
+						/>
+					</Field>
+					<Hint
+						icon="user"
+						text="Voor iemand zonder account, zoals een vriend van de stand of iemand van de organisatie. Zo iemand krijgt geen meldingen: jij plant de blokken in het rooster."
+					/>
+				</>
+			)}
+		</Modal>
 	);
 };
 

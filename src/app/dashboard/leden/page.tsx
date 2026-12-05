@@ -3,7 +3,6 @@
 // 'use client' makes this page also run in the browser: it loads the members there, with the signed-in member's
 // session, and searches as you type.
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -17,11 +16,12 @@ import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -261,7 +261,6 @@ const MembersPage = () => {
 					aria-label="Zoek een lid op naam of Discord-naam"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="leden-search"
 				/>
 				<SegmentedControl
 					items={FILTERS.map((option) => ({
@@ -296,20 +295,20 @@ const MembersPage = () => {
 							<th scope="col">Naam</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Rang
 							</th>
 							<th scope="col">Status</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Lid sinds
 							</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="leden-table-detail"
 							>
 								Laatst gezien
 							</th>
@@ -328,32 +327,30 @@ const MembersPage = () => {
 											size={40}
 										/>
 										<span className="leden-person-text">
-											<Link
-												href={`/dashboard/leden/lid/?id=${member.id}`}
-												className="leden-row-link"
-											>
-												{member.name}
-											</Link>
+											<Interactive
+												url={`/dashboard/leden/lid/?id=${member.id}`}
+												value={member.name}
+											/>
 											<span className="leden-person-sub">{member.handle}</span>
 										</span>
 									</span>
 								</td>
-								<td className="is-wide-only">
+								<td className="leden-table-detail">
 									<Tag
 										value={RANK_LABELS[member.rank]}
 										tone={member.rank === 'member' ? 'default' : 'purple'}
 										isPill
 									/>
 								</td>
-								<td className="is-end-on-phone">
+								<td className="leden-side">
 									<Tag
 										value={member.status.value}
 										tone={member.status.tone}
 										isPill
 									/>
 								</td>
-								<td className="is-wide-only">{member.memberSince}</td>
-								<td className="is-wide-only leden-quiet">{formatLastSeenAgo(member.lastSeenAt)}</td>
+								<td className="leden-table-detail">{member.memberSince}</td>
+								<td className="leden-table-detail leden-quiet">{formatLastSeenAgo(member.lastSeenAt)}</td>
 								<td className="leden-chevron">
 									<Icon name="chevron-right" />
 								</td>

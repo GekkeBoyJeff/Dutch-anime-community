@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 
 import { getSupabase } from '@/lib/supabase';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
@@ -95,8 +95,6 @@ const EventField = ({
 			error={error}
 			isInvalid={error !== undefined}
 		>
-			{/* The choice comes once the events are there: Select keeps its list of options the same from its first render
-			on. Its value is always given, empty for none, so it never switches between keeping its own state and not. */}
 			{!events && (
 				<TextInput
 					size="compact"

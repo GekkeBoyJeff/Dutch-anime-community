@@ -2,7 +2,6 @@
 
 // 'use client' makes this page also run in the browser: it loads the pages there, with the signed-in member's session.
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -13,16 +12,17 @@ import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -274,7 +274,6 @@ const SitePagesPage = () => {
 					aria-label="Zoek een pagina"
 					value={query}
 					onChange={(change) => setQuery(change.target.value)}
-					className="content-search"
 				/>
 			</div>
 
@@ -303,13 +302,13 @@ const SitePagesPage = () => {
 							<th scope="col">Status</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Bewerkt
 							</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Door
 							</th>
@@ -330,18 +329,16 @@ const SitePagesPage = () => {
 								<tr key={page.id}>
 									<td>
 										<span className="content-item">
-											<span className="content-item-icon is-wide-only">
+											<span className="content-item-icon">
 												<Icon name={page.icon} />
 											</span>
 											<span className="content-item-text">
-												<Link
-													href={`/dashboard/inhoud/pagina/?id=${page.id}`}
-													className="content-row-link"
-												>
-													{page.title}
-												</Link>
-												<span className="content-item-sub is-wide-only">{`${SITE_HOST}${page.path}`}</span>
-												<span className="content-item-sub is-narrow-only">{[page.path, edited].filter(Boolean).join(' · ')}</span>
+												<Interactive
+													url={`/dashboard/inhoud/pagina/?id=${page.id}`}
+													value={page.title}
+												/>
+												<span className="content-item-sub content-detail">{`${SITE_HOST}${page.path}`}</span>
+												<span className="content-item-sub is-hidden">{[page.path, edited].filter(Boolean).join(' · ')}</span>
 											</span>
 										</span>
 									</td>
@@ -352,8 +349,8 @@ const SitePagesPage = () => {
 											isPill
 										/>
 									</td>
-									<td className="is-wide-only">{edited}</td>
-									<td className="is-wide-only">
+									<td className="content-detail">{edited}</td>
+									<td className="content-detail">
 										{person && (
 											<span className="content-person">
 												<Avatar
@@ -403,45 +400,43 @@ const SitePagesPage = () => {
 				confirmLabel="Maken"
 				isConfirmDisabled={!newTitle.trim() || !newAddress || newPathProblem !== undefined}
 				onConfirm={handleCreate}
-				content={(
-					<div className="content-form">
-						<Field label="Titel">
-							<TextInput
-								size="small"
-								value={newTitle}
-								maxLength={100}
-								onChange={(change) => {
-									setNewTitle(change.target.value);
-									setNewError(undefined);
+				className="content-form"
+			>
+				<Field label="Titel">
+					<TextInput
+						size="small"
+						value={newTitle}
+						maxLength={100}
+						onChange={(change) => {
+							setNewTitle(change.target.value);
+							setNewError(undefined);
 
-									if (!isAddressTouched) {
-										setNewAddress(makeAddressPart(change.target.value));
-									}
-								}}
-							/>
-						</Field>
-						<Field
-							label="Adres"
-							description="Volgt de titel; je kunt het aanpassen. Met een / maak je een pagina onder een andere, zoals over-dac/geschiedenis."
-							error={newError ?? newPathProblem}
-							isInvalid={Boolean(newError ?? newPathProblem)}
-						>
-							<TextInput
-								size="small"
-								prefix={`${SITE_HOST}/`}
-								className="content-form-address"
-								value={newAddress}
-								onChange={(change) => {
-									setIsAddressTouched(true);
-									setNewError(undefined);
-									// While typing a hyphen or a slash may still end the address; the ends are tidied in newPath.
-									setNewAddress(change.target.value.toLowerCase().replace(/[^a-z0-9/-]/g, '-'));
-								}}
-							/>
-						</Field>
-					</div>
-				)}
-			/>
+							if (!isAddressTouched) {
+								setNewAddress(makeAddressPart(change.target.value));
+							}
+						}}
+					/>
+				</Field>
+				<Field
+					label="Adres"
+					description="Volgt de titel; je kunt het aanpassen. Met een / maak je een pagina onder een andere, zoals over-dac/geschiedenis."
+					error={newError ?? newPathProblem}
+					isInvalid={Boolean(newError ?? newPathProblem)}
+				>
+					<TextInput
+						size="small"
+						prefix={`${SITE_HOST}/`}
+						className="content-form-address"
+						value={newAddress}
+						onChange={(change) => {
+							setIsAddressTouched(true);
+							setNewError(undefined);
+							// While typing a hyphen or a slash may still end the address; the ends are tidied in newPath.
+							setNewAddress(change.target.value.toLowerCase().replace(/[^a-z0-9/-]/g, '-'));
+						}}
+					/>
+				</Field>
+			</Modal>
 
 			<Modal
 				open={pageToDelete !== undefined}

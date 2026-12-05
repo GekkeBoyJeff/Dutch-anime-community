@@ -18,8 +18,9 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import Card from '@/materials/components/Card/Card';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
@@ -402,10 +403,11 @@ const AfterCon = ({
 					default: 12,
 					desktop: 7,
 				}}
-				className="event-page-card"
 			>
-				<div className="event-page-card-head">
-					<h2 className="title is-h4">{`Drukste uren${day ? ` · ${formatWeekday(day).toLowerCase()}` : ''}`}</h2>
+				<Card
+					variant="outline"
+					title={`Drukste uren${day ? ` · ${formatWeekday(day).toLowerCase()}` : ''}`}
+				>
 					{days.length > 1 && (
 						<SegmentedControl
 							ariaLabel="Dag"
@@ -417,57 +419,56 @@ const AfterCon = ({
 							}))}
 						/>
 					)}
-				</div>
-				<div className="after-con-chart">
-					<div className="after-con-chart-plot">
-						{/* The axis: a line with its number at each step, behind the bars. */}
-						{ticks.map((tick) => (
-							<span
-								key={tick}
-								className="after-con-chart-line"
-								style={{ insetBlockEnd: `${(tick / axisTop) * 100}%` }}
-								aria-hidden="true"
+					<div className="after-con-chart">
+						<div className="after-con-chart-plot">
+							{ticks.map((tick) => (
+								<span
+									key={tick}
+									className="after-con-chart-line"
+									style={{ insetBlockEnd: `${(tick / axisTop) * 100}%` }}
+									aria-hidden="true"
+								>
+									<span className="body is-caption">{tick}</span>
+								</span>
+							))}
+							<ol
+								className="after-con-chart-bars"
+								aria-label="Gescande kaarten per uur"
 							>
-								<span className="body is-caption">{tick}</span>
-							</span>
-						))}
+								{hours.map((hour) => (
+									<li
+										key={hour.hour}
+										title={`${hour.hour}:00 – ${hour.hour + 1}:00 · ${hour.scans} gescand`}
+									>
+										<span
+											className={hour === busiest && hour.scans > 0 ? 'after-con-chart-bar is-busiest' : 'after-con-chart-bar'}
+											style={{ blockSize: `${(hour.scans / axisTop) * 100}%` }}
+										/>
+										<VisuallyHidden value={`${hour.hour}:00, ${hour.scans} gescand`} />
+									</li>
+								))}
+							</ol>
+						</div>
 						<ol
-							className="after-con-chart-bars"
-							aria-label="Gescande kaarten per uur"
+							className="after-con-chart-hours"
+							aria-hidden="true"
 						>
 							{hours.map((hour) => (
 								<li
 									key={hour.hour}
-									title={`${hour.hour}:00 – ${hour.hour + 1}:00 · ${hour.scans} gescand`}
+									className="body is-caption"
 								>
-									<span
-										className={hour === busiest && hour.scans > 0 ? 'after-con-chart-bar is-busiest' : 'after-con-chart-bar'}
-										style={{ blockSize: `${(hour.scans / axisTop) * 100}%` }}
-									/>
-									<VisuallyHidden value={`${hour.hour}:00, ${hour.scans} gescand`} />
+									{hour.hour}
 								</li>
 							))}
 						</ol>
 					</div>
-					<ol
-						className="after-con-chart-hours"
-						aria-hidden="true"
-					>
-						{hours.map((hour) => (
-							<li
-								key={hour.hour}
-								className="body is-caption"
-							>
-								{hour.hour}
-							</li>
-						))}
-					</ol>
-				</div>
-				<p className="body is-small">
-					{busiest && busiest.scans > 0
-						? `Gescande kaarten per uur. Voor het rooster van de volgende keer: het drukst om ${busiest.hour}:00.`
-						: 'Gescande kaarten per uur. Deze dag is er nog niets gescand.'}
-				</p>
+					<p className="body is-small">
+						{busiest && busiest.scans > 0
+							? `Gescande kaarten per uur. Voor het rooster van de volgende keer: het drukst om ${busiest.hour}:00.`
+							: 'Gescande kaarten per uur. Deze dag is er nog niets gescand.'}
+					</p>
+				</Card>
 			</Column>
 
 			<Column
@@ -475,35 +476,37 @@ const AfterCon = ({
 					default: 12,
 					desktop: 5,
 				}}
-				className="event-page-card"
 			>
-				<h2 className="title is-h4">Nog te doen</h2>
-				<ul className="con-todo">
-					{remaining.map((row) => (
-						<li key={row.title}>
-							<Interactive
-								url={row.url}
-								onClick={row.onClick}
-								className="con-todo-row"
-							>
-								<span className="con-todo-icon is-neutral">
-									<Icon name={row.icon} />
-								</span>
-								<span className="con-todo-text">
-									<span className="body is-small con-todo-title">{row.title}</span>
-									<span className="body is-caption">{row.sub}</span>
-								</span>
-								{row.count !== undefined && (
-									<Tag
-										value={String(row.count)}
-										tone="count"
-									/>
-								)}
-								<Icon name="chevron-right" />
-							</Interactive>
-						</li>
-					))}
-				</ul>
+				<Card
+					variant="outline"
+					title="Nog te doen"
+				>
+					<ul className="con-todo">
+						{remaining.map((row) => (
+							<li key={row.title}>
+								<Interactive
+									url={row.url}
+									onClick={row.onClick}
+								>
+									<span className="con-todo-icon is-neutral">
+										<Icon name={row.icon} />
+									</span>
+									<span className="con-todo-text">
+										<span className="body is-small con-todo-title">{row.title}</span>
+										<span className="body is-caption">{row.sub}</span>
+									</span>
+									{row.count !== undefined && (
+										<Tag
+											value={String(row.count)}
+											tone="count"
+										/>
+									)}
+									<Icon name="chevron-right" />
+								</Interactive>
+							</li>
+						))}
+					</ul>
+				</Card>
 			</Column>
 
 			{surveyInDialog && (

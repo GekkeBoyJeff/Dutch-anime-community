@@ -1,10 +1,10 @@
 .download-rows {
-	.download-rows-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
-	.download-rows-row {
-		& + .download-rows-row {
+	> .container > .columns {
+		& + .columns {
 			margin-block-start: $group-gap;
 			padding-block-start: $group-gap;
 			border-block-start: $line solid $border-strong;
@@ -15,12 +15,12 @@
 			flex-direction: column;
 			align-items: flex-start;
 
-			.download-rows-description {
+			.content {
 				margin-block-start: spacing(s);
 				color: $color-secondary;
 			}
 
-			.download-rows-download {
+			.button {
 				margin-block-start: spacing(xl);
 			}
 
@@ -45,7 +45,7 @@
 				@include bp(tablet) {
 					contain: size;
 
-					.media {
+					> .media {
 						--media-block-size: 100%;
 					}
 
@@ -65,7 +65,7 @@
 				background-color: $background;
 				box-shadow: inset 0 0 0 $line $border-strong;
 
-				.download-rows-logo {
+				.media {
 					inline-size: 40%;
 				}
 			}

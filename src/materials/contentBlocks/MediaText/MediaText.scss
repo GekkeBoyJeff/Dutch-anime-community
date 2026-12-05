@@ -1,5 +1,5 @@
 .media-text {
-	.media-text-row {
+	.columns {
 		align-items: center;
 		row-gap: $group-gap;
 
@@ -9,88 +9,43 @@
 			color: $color-tertiary;
 		}
 
-		.media-text-intro {
+		.content {
 			margin-block-start: spacing(xl);
 			color: $color-secondary;
 		}
 
-		.media-text-text {
-			margin-block-start: spacing(xl);
-			color: $color-secondary;
-		}
-
-		.media-text-facts {
+		.fact-list {
 			margin-block-start: spacing(2xl);
 			padding: spacing(xs) spacing(xl);
 			border-radius: $card-radius;
 			background-color: $card;
 			box-shadow: inset 0 0 0 $line $border;
-
-			.fact-list-row {
-				padding-block: spacing(l);
-
-				&:first-child {
-					border-block-start: 0;
-				}
-
-				&:last-child {
-					border-block-end: 0;
-				}
-
-				@include bp(tablet, true) {
-					grid-template-columns: minmax(0, 1fr);
-					row-gap: spacing(xs);
-				}
-			}
-
-			.fact-list-label {
-				@include type(small);
-				color: $color-tertiary;
-			}
-
-			.fact-list-value {
-				font-weight: $weight-medium;
-				color: $color;
-			}
 		}
 
-		.media-text-actions {
+		.actions {
 			margin-block-start: spacing(2xl);
 
 			@include bp(tablet, true) {
+				--actions-button-flex: 1;
 				flex-wrap: nowrap;
-
-				.button {
-					flex: 1;
-				}
 			}
 		}
 
 		.media-text-media {
-			.media-text-picture {
-				&.is-blue {
-					.media-frame {
-						background-color: $tint-blue;
-					}
-				}
+			&.is-blue {
+				--media-background: #{$tint-blue};
+			}
 
-				&.is-purple {
-					.media-frame {
-						background-color: $tint-purple;
-					}
-				}
+			&.is-purple {
+				--media-background: #{$tint-purple};
+			}
 
-				&.is-orange {
-					.media-frame {
-						background-color: $tint-orange;
-					}
-				}
+			&.is-orange {
+				--media-background: #{$tint-orange};
+			}
 
-				&.is-green {
-					.media-frame {
-						background-color: $tint-green;
-					}
-				}
+			&.is-green {
+				--media-background: #{$tint-green};
 			}
 
 			&.is-small {
@@ -101,7 +56,7 @@
 					justify-content: flex-end;
 				}
 
-				.media-text-small-picture {
+				.media {
 					inline-size: 100%;
 				}
 			}
@@ -109,7 +64,7 @@
 	}
 
 	&.is-reversed {
-		.media-text-row {
+		.columns {
 			.media-text-media {
 				order: -1;
 			}

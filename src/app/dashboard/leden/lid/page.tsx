@@ -13,10 +13,10 @@ import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
 import TicketRows from '../TicketRows';
@@ -256,7 +256,7 @@ const DossierPage = () => {
 							}}
 							className="leden-stack"
 						>
-							<Card header={<h2 className="title is-h4">Status</h2>}>
+							<Card title="Status">
 								<WarnStatus
 									status={standingBan ? 'Ban' : status.value}
 									tone={status.tone}
@@ -264,9 +264,8 @@ const DossierPage = () => {
 									red={standingBan ? Math.max(standing.red, 2) : standing.red}
 								/>
 							</Card>
-							{/* On a phone the dossier goes from the status straight to the history; the handle is in the header. */}
 							<Card
-								header={<h2 className="title is-h4">Gegevens</h2>}
+								title="Gegevens"
 								className="leden-details"
 							>
 								<FactList
@@ -308,7 +307,9 @@ const DossierPage = () => {
 			{part === 'notities' && (
 				<NotesTab
 					memberId={member.id}
-					items={history.filter((entry) => entry.kind === 'note')}
+					items={dossier.notes}
+					archivedItems={dossier.archivedNotes}
+					viewer={dossier.viewer}
 					canEdit={canEdit}
 					onChange={showDossier}
 				/>

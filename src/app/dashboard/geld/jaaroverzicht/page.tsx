@@ -11,16 +11,16 @@ import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Card from '@/materials/components/Card/Card';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 
-import '../../moneyCard.scss';
 import '../geld.scss';
 
 // "Geld › Jaaroverzicht", at /dashboard/geld/jaaroverzicht/: the year on one A4. DAC is no foundation yet, so there is
@@ -228,16 +228,17 @@ const YearOverviewPage = () => {
 				/>
 			)}
 
-			<SegmentedControl
-				items={[thisYear, thisYear - 1].map((option) => ({
-					value: String(option),
-					label: String(option),
-				}))}
-				value={String(year)}
-				ariaLabel="Jaar"
-				onValueChange={(option) => setYear(Number(option))}
-				className="money-segments"
-			/>
+			<div className="money-filters">
+				<SegmentedControl
+					items={[thisYear, thisYear - 1].map((option) => ({
+						value: String(option),
+						label: String(option),
+					}))}
+					value={String(year)}
+					ariaLabel="Jaar"
+					onValueChange={(option) => setYear(Number(option))}
+				/>
+			</div>
 
 			{overview && (
 				<Columns>
@@ -247,8 +248,10 @@ const YearOverviewPage = () => {
 							tablet: 6,
 						}}
 					>
-						<section className="money-card">
-							<h2 className="title is-h4">{`Kosten ${year}`}</h2>
+						<Card
+							variant="outline"
+							title={`Kosten ${year}`}
+						>
 							<MoneyLines
 								items={overview.costLines}
 								total={{
@@ -256,7 +259,7 @@ const YearOverviewPage = () => {
 									cents: overview.paidCents,
 								}}
 							/>
-						</section>
+						</Card>
 					</Column>
 					<Column
 						span={{
@@ -264,8 +267,10 @@ const YearOverviewPage = () => {
 							tablet: 6,
 						}}
 					>
-						<section className="money-card">
-							<h2 className="title is-h4">{`Inkomsten ${year}`}</h2>
+						<Card
+							variant="outline"
+							title={`Inkomsten ${year}`}
+						>
 							<MoneyLines
 								items={overview.incomeLines}
 								total={{
@@ -273,13 +278,13 @@ const YearOverviewPage = () => {
 									cents: overview.receivedCents,
 								}}
 							/>
-						</section>
+						</Card>
 					</Column>
 					<Column
 						span={{ default: 12 }}
 						className="money-year-result"
 					>
-						<section className="money-card">
+						<Card variant="outline">
 							<dl className="money-facts">
 								<div className="is-strong">
 									<dt>{`Resultaat ${year}`}</dt>
@@ -306,7 +311,7 @@ const YearOverviewPage = () => {
 									onClick={() => setStartEuros(overview.startBalanceCents / 100)}
 								/>
 							</div>
-						</section>
+						</Card>
 					</Column>
 				</Columns>
 			)}
@@ -322,66 +327,64 @@ const YearOverviewPage = () => {
 				text={`Wat er op 1 januari ${year} op de DAC-rekening en in de kas stond. Saldo + ontvangen − betaald = saldo nu.`}
 				confirmLabel="Opslaan"
 				onConfirm={handleSaveStart}
-				content={(
-					<Field label="Saldo">
-						<NumberField
-							isMoney
-							value={startEuros ?? null}
-							onValueChange={setStartEuros}
-						/>
-					</Field>
-				)}
-			/>
+			>
+				<Field label="Saldo">
+					<NumberField
+						isMoney
+						value={startEuros ?? null}
+						onValueChange={setStartEuros}
+					/>
+				</Field>
+			</Modal>
 
 			{isPrinting && overview && (
 				<PrintSheet
 					className="money-print"
 					onDone={handlePrinted}
-					content={(
-						<section className="money-print-page">
-							<header className="money-print-head">
-								<p className="title is-h4">Dutch Anime Community</p>
-								<p className="body is-small">{`Jaaroverzicht ${year}`}</p>
-							</header>
-							<p className="money-print-label body is-caption">Kosten, per evenement</p>
-							<MoneyLines
-								items={overview.costLines}
-								total={{
-									label: 'Samen',
-									cents: overview.paidCents,
-								}}
-							/>
-							<p className="money-print-label body is-caption">Inkomsten</p>
-							<MoneyLines
-								items={overview.incomeLines}
-								total={{
-									label: 'Samen',
-									cents: overview.receivedCents,
-								}}
-							/>
-							<p className="money-print-label body is-caption">Resultaat</p>
-							<dl className="money-facts">
-								<div>
-									<dt>Saldo op 1 januari</dt>
-									<dd>{EUROS.format(overview.startBalanceCents / 100)}</dd>
-								</div>
-								<div className="is-strong">
-									<dt>{`Resultaat ${year}`}</dt>
-									<dd>{formatSignedEuros(resultCents)}</dd>
-								</div>
-								<div className="is-strong">
-									<dt>Saldo nu</dt>
-									<dd>{EUROS.format(overview.endBalanceCents / 100)}</dd>
-								</div>
-								<div>
-									<dt>Declaraties nog te betalen</dt>
-									<dd>{EUROS.format(overview.claimsToPayCents / 100)}</dd>
-								</div>
-							</dl>
-							<p className="body is-caption">{`Gemaakt door ${overview.viewerName} · ${DAY.format(new Date())}`}</p>
-						</section>
-					)}
-				/>
+				>
+					<section className="money-print-page">
+						<header className="money-print-head">
+							<p className="title is-h4">Dutch Anime Community</p>
+							<p className="body is-small">{`Jaaroverzicht ${year}`}</p>
+						</header>
+						<p className="money-print-label body is-caption">Kosten, per evenement</p>
+						<MoneyLines
+							items={overview.costLines}
+							total={{
+								label: 'Samen',
+								cents: overview.paidCents,
+							}}
+						/>
+						<p className="money-print-label body is-caption">Inkomsten</p>
+						<MoneyLines
+							items={overview.incomeLines}
+							total={{
+								label: 'Samen',
+								cents: overview.receivedCents,
+							}}
+						/>
+						<p className="money-print-label body is-caption">Resultaat</p>
+						<dl className="money-facts">
+							<div>
+								<dt>Saldo op 1 januari</dt>
+								<dd>{EUROS.format(overview.startBalanceCents / 100)}</dd>
+							</div>
+							<div className="is-strong">
+								<dt>{`Resultaat ${year}`}</dt>
+								<dd>{formatSignedEuros(resultCents)}</dd>
+							</div>
+							<div className="is-strong">
+								<dt>Saldo nu</dt>
+								<dd>{EUROS.format(overview.endBalanceCents / 100)}</dd>
+							</div>
+							<div>
+								<dt>Declaraties nog te betalen</dt>
+								<dd>{EUROS.format(overview.claimsToPayCents / 100)}</dd>
+							</div>
+						</dl>
+						<p className="body is-caption">{`Gemaakt door ${overview.viewerName} · ${DAY.format(new Date())}`}</p>
+					</section>
+				</PrintSheet>
 			)}
 		</>
 	);

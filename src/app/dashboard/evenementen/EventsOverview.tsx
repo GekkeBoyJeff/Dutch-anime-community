@@ -10,11 +10,11 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { loadEvents, toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Button from '@/materials/basics/Button/Button';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import EventList from '@/materials/dashboard/EventList/EventList';
 import type { EventKind } from '@/materials/dashboard/EventList/EventList';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -132,8 +132,6 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 
 	return (
 		<>
-			{/* isOwn: a member only reads "Evenementen", but signs up from this list, so it says no "Alleen lezen".
-			    isOwn also lets actions show, so "Nieuw evenement" is only handed over with edit access. */}
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -179,7 +177,6 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 						aria-label="Zoek een evenement"
 						value={query}
 						onChange={(change) => setQuery(change.target.value)}
-						className="events-overview-search"
 					/>
 				</div>
 			)}

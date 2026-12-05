@@ -11,7 +11,7 @@ import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
+import Card from '@/materials/components/Card/Card';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
@@ -253,7 +253,6 @@ const SurveyEditor = ({
 				ownModule={ownModule}
 				currentPath={pathname}
 				title={survey.title}
-				// A concept is still being made, so the breadcrumb ends in "Nieuw": "Inhoud › Enquêtes › Nieuw".
 				crumb="Nieuw"
 				tag={{ value: 'Concept' }}
 				actions={[
@@ -278,8 +277,10 @@ const SurveyEditor = ({
 						desktop: 8,
 					}}
 				>
-					<section className="content-card">
-						<h2 className="title is-h4">Vragen</h2>
+					<Card
+						variant="outline"
+						title="Vragen"
+					>
 						{questions.length === 0 && <p className="body is-small">Nog geen vragen.</p>}
 						<QuestionList
 							items={questions}
@@ -315,16 +316,17 @@ const SurveyEditor = ({
 								: undefined}
 						/>
 						{canEdit && (
-							<button
-								type="button"
-								className="survey-questions-add"
+							<Button
+								variant="dashed"
+								size="small"
+								icon="plus"
+								iconPosition="start"
+								value="Vraag toevoegen"
+								isWide
 								onClick={() => setQuestionDraft(EMPTY_QUESTION)}
-							>
-								<Icon name="plus" />
-								Vraag toevoegen
-							</button>
+							/>
 						)}
-					</section>
+					</Card>
 				</Column>
 				<Column
 					span={{
@@ -332,23 +334,21 @@ const SurveyEditor = ({
 						desktop: 4,
 					}}
 				>
-					<section className="content-card">
-						<div className="survey-settings-head">
-							<h2 className="title is-h4">Instellingen</h2>
-							{canEdit && (
-								<Button
-									variant="outline"
-									size="nav"
-									icon="edit"
-									ariaLabel="Instellingen aanpassen"
-									onClick={() => setSettingsDraft({
-										title: survey.title,
-										fillModes: survey.fill_modes,
-										closesOn: survey.closes_on,
-									})}
-								/>
-							)}
-						</div>
+					<Card
+						variant="outline"
+						title="Instellingen"
+						action={canEdit
+							? {
+								icon: 'edit',
+								ariaLabel: 'Instellingen aanpassen',
+								onClick: () => setSettingsDraft({
+									title: survey.title,
+									fillModes: survey.fill_modes,
+									closesOn: survey.closes_on,
+								}),
+							}
+							: undefined}
+					>
 						<dl className="survey-settings">
 							<div className="survey-settings-row">
 								<dt>Invullen</dt>
@@ -363,7 +363,7 @@ const SurveyEditor = ({
 								<dd>Voor de redactie</dd>
 							</div>
 						</dl>
-					</section>
+					</Card>
 				</Column>
 			</Columns>
 

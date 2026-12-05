@@ -13,9 +13,10 @@ import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
@@ -250,22 +251,21 @@ const EventCosts = ({
 				/>
 			</Column>
 
-			<Column
-				span={12}
-				className="event-page-card"
-			>
-				{rows.length > 0 && (
-					<MoneyList
-						items={rows}
-						total={`Samen · ${costs.costs.length === 1 ? '1 kost' : `${costs.costs.length} kosten`}`}
-					/>
-				)}
-				{rows.length === 0 && (
-					<EmptyState
-						icon="euro"
-						text="Nog geen kosten voor dit evenement."
-					/>
-				)}
+			<Column span={12}>
+				<Card variant="outline">
+					{rows.length > 0 && (
+						<MoneyList
+							items={rows}
+							total={`Samen · ${costs.costs.length === 1 ? '1 kost' : `${costs.costs.length} kosten`}`}
+						/>
+					)}
+					{rows.length === 0 && (
+						<EmptyState
+							icon="euro"
+							text="Nog geen kosten voor dit evenement."
+						/>
+					)}
+				</Card>
 			</Column>
 
 			{costInPanel !== undefined && (

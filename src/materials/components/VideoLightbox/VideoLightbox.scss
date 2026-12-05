@@ -28,16 +28,12 @@
 			opacity $speed $ease,
 			transform $speed $ease;
 
-		.video-lightbox-player {
+		.media {
 			block-size: 100%;
 			inline-size: 100%;
 			gap: 0;
 			--media-radius: 0;
 			--media-block-size: 100%;
-
-			.video-lightbox-frame {
-				background-color: transparent;
-			}
 		}
 	}
 
@@ -50,7 +46,7 @@
 		}
 	}
 
-	.video-lightbox-close {
+	> .interactive {
 		position: absolute;
 		inset-block-start: spacing(m);
 		inset-inline-end: spacing(m);

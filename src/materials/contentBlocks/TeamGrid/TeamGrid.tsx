@@ -1,49 +1,60 @@
-// TeamGrid is the "Teamkaarten" block: the people who run DAC, each with their own member card and what they are
-// responsible for. Large (Het team) puts them under a short head per group; small (Over DAC) shows everyone in one row.
-// Under it a note that roles are asked for, never earned.
+'use client';
 
+// TeamGrid is the "Teamkaarten" block: everyone who runs DAC as a card (TeamMember), with the groups on a row of pills
+// above the cards to pick one group, and under them a note that roles are asked for, never earned. "Bekijk ledenkaart"
+// on a card opens that person's member card large (CardViewer), from where a visitor goes through the rest of
+// the team.
+
+// 'use client' makes this block also run in the browser: the picked group and the open member card are state there.
+
+import { useState } from 'react';
+
+import { TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
+import type { TeamGroup } from '@/lib/getTeamGroup';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
+import Pill from '@/materials/basics/Pill/Pill';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import Title from '@/materials/basics/Title/Title';
+import CardViewer from '@/materials/components/CardViewer/CardViewer';
+import type { CardViewerItem } from '@/materials/components/CardViewer/CardViewer';
+import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCard';
 import Note from '@/materials/components/Note/Note';
 import type { NoteProps } from '@/materials/components/Note/Note';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import TeamMember from '@/materials/components/TeamMember/TeamMember';
-import type { TeamMemberProps, TeamMemberSize } from '@/materials/components/TeamMember/TeamMember';
 
-// The groups of the team, each named after what it does: the leaders (oyabun, hoofd yakuza), the moderators
-// (yakuza, trial yakuza), the event team (event manager, stand-staff) and the site (redacteur, web-developer).
-export type TeamGroup = 'leadership' | 'moderation' | 'events' | 'site';
-
-// One person in the team: their card, role and points, and the group they stand in. Someone without a group
-// stands after the groups, under no head.
-export type TeamPerson = TeamMemberProps & {
+// One person in the team, as loadTeam fills them and the page stores what the editor wrote for them.
+export type TeamPerson = {
+	// Their member card: face, name, username and rank.
+	card: MemberCardProps;
+	// What they do in the team: 'Oyabun', 'Redacteur'. Without it their card has no role.
+	role?: string;
+	// What they are responsible for, written by the editor: three short points. Defaults to none.
+	responsibilities?: string[];
 	// The group they stand in. Leave it out for no group.
 	group?: TeamGroup;
 };
 
 export type TeamGridProps = {
-	// The section's colour: White ('white') on Het team and Over DAC, Paper ('light') where the section above is
-	// white. Defaults to 'white'.
+	// The section's colour: Plum ('dark') on Het team, White ('white') on Over DAC. The card takes its colours from
+	// it. Defaults to 'white'.
 	colorset?: Colorset;
 	// The head (see SectionHeadProps): a word above the title ('Het team'), one sentence with a full stop ('Wie DAC
 	// draait.' on Het team, 'Wie wat doet.' on Over DAC), an intro, and a text link under it ('Het hele team', to Het
 	// team, on Over DAC).
 	heading: SectionHeadProps;
 	// The heading level of the title: 1 when the block is the head of the page (Het team), 2 for a section lower on
-	// a page (Over DAC). The group heads are one level lower. The page sets it from the block's place (PageBlocks).
-	// Defaults to 2.
+	// a page (Over DAC). The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
 	// The people of the team, each with their card, role, points and group. loadTeam fills them from the ranks.
 	// Defaults to none.
 	items?: TeamPerson[];
-	// large: per group a short head and the cards beside it, two to a row, at L from the desktop up (Het team).
-	// small: everyone in one grid of three, cards at M, without the group heads (Over DAC). Defaults to large.
-	cardSize?: TeamMemberSize;
+	// Shows a pill per group above the cards, so a visitor can pick one (Het team). Off, only the cards (Over DAC).
+	// Defaults to true.
+	hasGroups?: boolean;
 	// The note under the team, with one button: that a role is asked for, and where to see what is open now
 	// ('Wat er nu open staat', to Help mee).
 	note?: NoteProps;
@@ -51,60 +62,37 @@ export type TeamGridProps = {
 	id?: string;
 };
 
-// The people of one group, or of no group, in the order they were given.
-type TeamRow = {
-	// The group, or nothing for the people without one.
-	group?: TeamGroup;
-	members: TeamPerson[];
-};
-
-// The short head of each group. The groups are fixed (they follow the roles), so their heads are written here,
-// not in the page editor.
-const GROUP_HEADS: Record<TeamGroup, { title: string; intro: string }> = {
-	leadership: {
-		title: 'De leiding',
-		intro: 'Beslist over de koers, het geld en wie welke rol krijgt.',
-	},
-	moderation: {
-		title: 'De moderatie',
-		intro: 'Houdt Discord, de meetups en de stand veilig. Elke melding en elk ticket komt bij hen.',
-	},
-	events: {
-		title: 'Events en de stand',
-		intro: 'Bedenkt en regelt de meetups en de cons, en staat zelf op de stand.',
-	},
-	site: {
-		title: 'De site',
-		intro: 'Schrijft het nieuws en houdt de pagina’s bij.',
-	},
-};
-
 // The groups in the order they stand on the page.
 const GROUPS: TeamGroup[] = ['leadership', 'moderation', 'events', 'site'];
 
-// Puts the people in rows per group, in the order of GROUPS, and leaves out a group without people. People without a
-// group come last, in a row of their own.
-const sortIntoGroups = (members: TeamPerson[]): TeamRow[] => {
-	const rows: TeamRow[] = [];
+// Puts the people in the order of GROUPS, each group in the order the people were given. People without a group come
+// last.
+const sortByGroup = (people: TeamPerson[]): TeamPerson[] => {
+	const sorted: TeamPerson[] = [];
 
 	for (const group of GROUPS) {
-		const groupMembers = members.filter((member) => member.group === group);
-
-		if (groupMembers.length > 0) {
-			rows.push({
-				group,
-				members: groupMembers,
-			});
-		}
+		sorted.push(...people.filter((person) => person.group === group));
 	}
 
-	const ungrouped = members.filter((member) => member.group === undefined);
+	sorted.push(...people.filter((person) => person.group === undefined));
 
-	if (ungrouped.length > 0) {
-		rows.push({ members: ungrouped });
-	}
+	return sorted;
+};
 
-	return rows;
+// A person as their card and the large view show them: the name of their group in place of its key. Their member card
+// says that group at its foot, in place of the visits to the stand.
+const toTeamMember = (person: TeamPerson): CardViewerItem => {
+	const groupTitle = person.group && TEAM_GROUP_TITLES[person.group];
+
+	return {
+		card: {
+			...person.card,
+			teamGroup: groupTitle,
+		},
+		role: person.role,
+		groupTitle,
+		responsibilities: person.responsibilities,
+	};
 };
 
 const TeamGrid = ({
@@ -112,104 +100,95 @@ const TeamGrid = ({
 	heading,
 	level = 2,
 	items = [],
-	cardSize = 'large',
+	hasGroups = true,
 	note,
 	id,
 }: TeamGridProps) => {
-	const rows = sortIntoGroups(items);
-	const membersInGroupOrder = rows.flatMap((row) => row.members);
+	// The group a visitor picked, or nothing for everyone.
+	const [pickedGroup, setPickedGroup] = useState<TeamGroup>();
+	// Whether the large view is open, and which of the shown people it shows.
+	const [isViewerOpen, setIsViewerOpen] = useState(false);
+	const [viewerIndex, setViewerIndex] = useState(0);
+
+	const people = sortByGroup(items);
+	const groupsInTeam = GROUPS.filter((group) => people.some((person) => person.group === group));
+	const visiblePeople = pickedGroup ? people.filter((person) => person.group === pickedGroup) : people;
+	const members = visiblePeople.map(toTeamMember);
+
+	// Picking a group starts the large view at its first person, so it never points past the shown cards.
+	const handlePickGroup = (group?: TeamGroup) => () => {
+		setPickedGroup(group);
+		setViewerIndex(0);
+	};
+
+	const handleOpen = (index: number) => () => {
+		setViewerIndex(index);
+		setIsViewerOpen(true);
+	};
 
 	return (
 		<Section
 			id={id}
 			colorset={colorset}
-			className={`team-grid is-${cardSize}`}
+			className="team-grid"
 		>
 			<Container>
 				<SectionHead
 					{...heading}
 					level={level}
-					className="team-grid-head"
 				/>
 
-				{cardSize === 'large' && rows.map((row) => (
-					<Columns
-						key={row.group ?? 'ungrouped'}
-						className="team-grid-group"
-					>
-						{row.group && (
-							<Column
-								span={{
-									default: 12,
-									desktop: 4,
-								}}
-								className="team-grid-group-head"
-							>
-								<Title
-									value={GROUP_HEADS[row.group].title}
-									size={2}
-									element={level === 1 ? 'h2' : 'h3'}
+				{items.length > 0 && (
+					<div className="team-grid-body">
+						{hasGroups && (
+							<div className="team-grid-groups">
+								<Pill
+									value="Iedereen"
+									count={items.length}
+									isActive={pickedGroup === undefined}
+									onClick={handlePickGroup(undefined)}
 								/>
-								<p className="body is-large team-grid-group-intro">{GROUP_HEADS[row.group].intro}</p>
-							</Column>
+								{groupsInTeam.map((group) => (
+									<Pill
+										key={group}
+										value={TEAM_GROUP_TITLES[group]}
+										isActive={pickedGroup === group}
+										onClick={handlePickGroup(group)}
+									/>
+								))}
+							</div>
 						)}
 
-						{/* Without a head the cards still stand on columns 5–12, in line with the groups above. */}
-						<Column
-							span={{
-								default: 12,
-								desktop: 8,
-							}}
-							offset={row.group ? undefined : { desktop: 4 }}
-						>
-							<Columns className="team-grid-group-members">
-								{row.members.map((member, index) => (
-									<Column
-										key={`${member.card.name}-${index}`}
-										span={{
-											default: 12,
-											tablet: 6,
-										}}
-									>
-										<TeamMember
-											card={member.card}
-											role={member.role}
-											responsibilities={member.responsibilities}
-											size="large"
-										/>
-									</Column>
-								))}
-							</Columns>
-						</Column>
-					</Columns>
-				))}
+						<Columns>
+							{members.map((member, index) => (
+								<Column
+									key={`${member.card.handle}-${index}`}
+									span={{
+										default: 12,
+										tablet: 6,
+										desktop: 3,
+									}}
+								>
+									<TeamMember
+										card={member.card}
+										role={member.role}
+										groupTitle={member.groupTitle}
+										responsibilities={member.responsibilities}
+										onOpen={handleOpen(index)}
+									/>
+								</Column>
+							))}
+						</Columns>
 
-				{cardSize === 'small' && (
-					<Columns
-						scroll={{
-							default: 93,
-							tablet: 47,
-						}}
-						label={heading.label ?? heading.title}
-						className="team-grid-members"
-					>
-						{membersInGroupOrder.map((member, index) => (
-							<Column
-								key={`${member.card.name}-${index}`}
-								span={{
-									default: 12,
-									desktop: 4,
-								}}
-							>
-								<TeamMember
-									card={member.card}
-									role={member.role}
-									responsibilities={member.responsibilities}
-									size="small"
-								/>
-							</Column>
-						))}
-					</Columns>
+						<CardViewer
+							open={isViewerOpen}
+							items={members}
+							value={viewerIndex}
+							canTurn
+							onOpenChange={setIsViewerOpen}
+							onValueChange={setViewerIndex}
+						/>
+					</div>
 				)}
 
 				{items.length === 0 && (
@@ -217,10 +196,7 @@ const TeamGrid = ({
 				)}
 
 				{note && (
-					<Note
-						{...note}
-						className="team-grid-note"
-					/>
+					<Note {...note} />
 				)}
 			</Container>
 		</Section>

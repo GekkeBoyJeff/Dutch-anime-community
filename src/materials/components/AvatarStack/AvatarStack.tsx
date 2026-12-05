@@ -33,7 +33,6 @@ const AvatarStack = ({
 							key={index}
 							src={person.src}
 							size={32}
-							className="avatar-stack-face"
 						/>
 					))}
 				</span>

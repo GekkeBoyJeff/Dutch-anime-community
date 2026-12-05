@@ -3,6 +3,8 @@
 // TextInput is a one-line text box for names, email addresses, amounts and searches. Inside a Field it is labelled,
 // described and marked invalid automatically. `className` goes on the box around the <input>, every other attribute on
 // the <input> itself.
+// A consumer can hide the browser's own picker button of a date or time field with --text-input-picker-display: none;
+// not set, the browser shows it as it always does.
 
 // 'use client' makes this component also run in the browser: Base UI's input reads the Field around it through React
 // context, which Next.js allows only there.

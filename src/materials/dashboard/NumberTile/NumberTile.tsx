@@ -27,7 +27,8 @@ export type NumberTileProps = {
 	className?: string;
 };
 
-// There is no sparkline on purpose: a line without axes answers nothing.
+// There is no sparkline on purpose: a line without axes answers nothing. A value too long for the tile is cut off with
+// "…".
 const NumberTile = ({
 	label,
 	value,

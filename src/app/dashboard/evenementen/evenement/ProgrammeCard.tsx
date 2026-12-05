@@ -6,8 +6,8 @@
 import { useState } from 'react';
 
 import { getSupabase } from '@/lib/supabase';
-import Button from '@/materials/basics/Button/Button';
 import ListItem from '@/materials/basics/ListItem/ListItem';
+import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
@@ -210,20 +210,17 @@ const ProgrammeCard = ({
 	};
 
 	return (
-		<section className="event-page-card">
-			<div className="event-page-card-head">
-				<h2 className="title is-h4">Programma</h2>
-				{isEditable && (
-					<Button
-						variant="outline"
-						size="small"
-						value="Onderdeel toevoegen"
-						icon="plus"
-						onClick={() => handleOpenDraft()}
-					/>
-				)}
-			</div>
-
+		<Card
+			variant="outline"
+			title="Programma"
+			action={isEditable
+				? {
+					value: 'Onderdeel toevoegen',
+					icon: 'plus',
+					onClick: () => handleOpenDraft(),
+				}
+				: undefined}
+		>
 			{items.length === 0 && <p className="body is-small">Nog geen programma.</p>}
 
 			{items.length > 0 && (
@@ -283,8 +280,9 @@ const ProgrammeCard = ({
 				text="Het staat op de pagina van het evenement, op volgorde van tijd."
 				confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}
 				onConfirm={handleSave}
-				content={draft && (
-					<div className="event-programme-form">
+			>
+				{draft && (
+					<>
 						<div className="event-form-pair">
 							<Field label="Tijd">
 								<TextInput
@@ -353,7 +351,7 @@ const ProgrammeCard = ({
 							/>
 						</Field>
 						{!draft.host && hostResults.length > 0 && (
-							<ul className="event-host-results">
+							<ul>
 								{hostResults.map((host) => (
 									<li key={host.id}>
 										<ListItem
@@ -368,10 +366,10 @@ const ProgrammeCard = ({
 								))}
 							</ul>
 						)}
-					</div>
+					</>
 				)}
-			/>
-		</section>
+			</Modal>
+		</Card>
 	);
 };
 

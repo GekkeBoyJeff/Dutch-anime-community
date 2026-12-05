@@ -16,12 +16,15 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
+import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import MessageList, { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -65,6 +68,9 @@ type Mail = {
 type MailFilter = 'inbox' | 'archive' | MessageTopic;
 
 const PAGE_URL = '/dashboard/berichten/mail/';
+
+// What the list, the open mail and its name for a screen reader show for a mail without a subject.
+const NO_SUBJECT = '(geen onderwerp)';
 
 // "Geld › Kosten" opens its panel with the file of ?bijlage= (an attachment's id) already in it.
 const GELD_URL = '/dashboard/geld/';
@@ -223,12 +229,45 @@ const MailPage = () => {
 		return true;
 	};
 
+	// On a phone an opened mail's buttons sit in the bar at the bottom of the screen, the main one last, where the
+	// thumb reaches it; on a wider screen they stay under the mail.
+	const phoneActions: HeaderAction[] = [];
+
+	if (openedFromUrl && !isReplying) {
+		if (openedFromUrl.archived_at === null) {
+			phoneActions.push({
+				value: 'Archiveren',
+				icon: 'archive',
+				variant: 'secondary',
+				isPhoneOnly: true,
+				onClick: () => changeMail(openedFromUrl, { archived_at: new Date().toISOString() }, 'Gearchiveerd.'),
+			});
+		} else {
+			phoneActions.push({
+				value: 'Terug naar de inbox',
+				icon: 'arrow-left',
+				iconPosition: 'start',
+				variant: 'secondary',
+				isPhoneOnly: true,
+				onClick: () => changeMail(openedFromUrl, { archived_at: null }, 'Terug in de inbox.'),
+			});
+		}
+
+		phoneActions.push({
+			value: 'Beantwoorden',
+			icon: 'reply',
+			isPhoneOnly: true,
+			onClick: () => setReplyingTo(openedFromUrl.id),
+		});
+	}
+
 	return (
 		<>
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
 				currentPath={pathname}
+				actions={phoneActions}
 			/>
 
 			{hasFailed && (
@@ -274,7 +313,6 @@ const MailPage = () => {
 							aria-label="Zoek in de mail op afzender, onderwerp of tekst"
 							value={query}
 							onChange={(change) => setQuery(change.target.value)}
-							className="berichten-search"
 						/>
 					</div>
 
@@ -301,7 +339,7 @@ const MailPage = () => {
 										id: mail.id,
 										sender: mail.from_name ?? mail.from_address,
 										at: mail.sent_or_received_at,
-										title: mail.subject || '(geen onderwerp)',
+										title: mail.subject || NO_SUBJECT,
 										topic: mail.topic,
 										preview: mail.body,
 										isNew: mail.read_at === null,
@@ -322,11 +360,10 @@ const MailPage = () => {
 									variant="secondary"
 									size="small"
 									url={PAGE_URL}
-									className="berichten-back"
 								/>
-								<section
-									className="berichten-card"
-									aria-label={open.subject || 'Mail zonder onderwerp'}
+								<Card
+									variant="outline"
+									ariaLabel={open.subject || NO_SUBJECT}
 								>
 									<div className="berichten-open-head">
 										<p className="body is-small berichten-meta">
@@ -344,7 +381,7 @@ const MailPage = () => {
 											]}
 										/>
 									</div>
-									<h2 className="title is-h3">{open.subject || '(geen onderwerp)'}</h2>
+									<h2 className="title is-h3">{open.subject || NO_SUBJECT}</h2>
 									<p className="body berichten-text">{open.body}</p>
 									{open.attachments.length > 0 && (
 										<ul className="berichten-files">
@@ -354,19 +391,16 @@ const MailPage = () => {
 													className="berichten-file"
 												>
 													<Icon name="file" />
-													<button
-														type="button"
-														className="body is-small berichten-file-name"
+													<Interactive
+														value={attachment.file_name}
 														onClick={() => openAttachment(attachment)}
-													>
-														{attachment.file_name}
-													</button>
+														className="body is-small berichten-file-name"
+													/>
 													<span className="body is-caption berichten-file-size">{SIZE_FORMAT.format(attachment.size_bytes / 1000)}</span>
 													{canAddCosts && (
 														<Link
 															value="Als kosten toevoegen"
 															url={`${GELD_URL}?bijlage=${attachment.id}`}
-															className="body is-caption berichten-file-action"
 														/>
 													)}
 												</li>
@@ -408,7 +442,7 @@ const MailPage = () => {
 											)}
 										</div>
 									)}
-								</section>
+								</Card>
 							</Column>
 						</Columns>
 					)}

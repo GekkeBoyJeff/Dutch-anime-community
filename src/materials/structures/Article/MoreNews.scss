@@ -29,7 +29,8 @@
 				background-color: $border;
 				transition: box-shadow $speed-fast $ease;
 
-				.more-news-media {
+				> .media,
+				> .photo-placeholder {
 					--media-radius: 0;
 					--media-block-size: 100%;
 					position: absolute;
@@ -77,10 +78,7 @@
 					text-decoration-thickness: $line;
 					text-underline-offset: spacing(xs);
 
-					.more-news-link {
-						display: inline;
-						color: inherit;
-
+					.interactive {
 						&::after {
 							content: '';
 							position: absolute;
@@ -95,7 +93,7 @@
 			}
 
 			@media (hover: hover) {
-				&:has(.more-news-link:hover) {
+				&:has(.more-news-title .interactive:hover) {
 					.more-news-text {
 						.more-news-title {
 							text-decoration-line: underline;
@@ -103,14 +101,15 @@
 					}
 
 					.more-news-photo {
-						.more-news-media {
+						> .media,
+						> .photo-placeholder {
 							filter: brightness(0.9);
 						}
 					}
 				}
 			}
 
-			&:has(.more-news-link:focus-visible) {
+			&:has(.more-news-title .interactive:focus-visible) {
 				.more-news-text {
 					.more-news-title {
 						text-decoration-line: underline;
@@ -124,7 +123,7 @@
 		}
 	}
 
-	.more-news-all {
+	.link {
 		align-self: flex-start;
 		margin-block-start: spacing(xs);
 	}

@@ -1,0 +1,126 @@
+.supporter-list {
+	.supporter-list-body {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+
+		.supporter-list-label {
+			margin-block-end: spacing(2xl);
+			@include type(caption);
+			color: $color-tertiary;
+		}
+
+		.title {
+			margin-block-end: $section-head-gap;
+		}
+
+		.supporter-list-items {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			align-items: baseline;
+			gap: spacing(s) spacing(l);
+			inline-size: 100%;
+			max-inline-size: 70rem;
+
+			@include bp(tablet) {
+				gap: spacing(s) spacing(xl);
+			}
+
+			@include bp(desktop) {
+				gap: spacing(m) spacing(2xl);
+			}
+
+			.supporter-list-item {
+				display: inline-flex;
+				align-items: baseline;
+				gap: spacing(s);
+				color: $color;
+				overflow-wrap: anywhere;
+
+				&.is-kyoudai {
+					@include type(title-2);
+				}
+
+				&.is-kaikei {
+					@include type(title-3);
+				}
+
+				&.is-shatei,
+				&.is-helper {
+					@include type-size(body-large);
+					line-height: 1.2;
+				}
+
+				&.is-shatei {
+					color: $color-secondary;
+				}
+			}
+		}
+
+		.supporter-list-empty {
+			color: $color-secondary;
+		}
+
+		.supporter-list-dot {
+			flex: none;
+			align-self: center;
+			inline-size: 0.5rem;
+			block-size: 0.5rem;
+			border-radius: 50%;
+		}
+
+		.is-kyoudai .supporter-list-dot {
+			background: $metal-opal;
+		}
+
+		.is-kaikei .supporter-list-dot {
+			background: $metal-gold;
+		}
+
+		.is-shatei .supporter-list-dot {
+			background: $metal-silver;
+		}
+
+		.is-helper .supporter-list-dot {
+			box-shadow: inset 0 0 0 $line-strong $color-secondary;
+		}
+
+		.supporter-list-footer {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: spacing(m);
+			inline-size: 100%;
+			margin-block-start: $group-gap;
+			padding-block-start: spacing(xl);
+			border-block-start: $line solid $border-strong;
+
+			.supporter-list-legend {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: spacing(s) spacing(l);
+
+				@include bp(tablet) {
+					gap: spacing(m) spacing(xl);
+				}
+
+				.supporter-list-legend-item {
+					display: inline-flex;
+					align-items: center;
+					gap: spacing(s);
+					@include type(small);
+					font-weight: $weight-medium;
+				}
+			}
+
+			.supporter-list-note {
+				max-inline-size: $measure;
+				@include type(small);
+				color: $color-secondary;
+			}
+		}
+	}
+}

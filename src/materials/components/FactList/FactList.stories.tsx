@@ -36,3 +36,10 @@ export const Default: Story = {
 		],
 	},
 };
+
+export const StrongValue: Story = {
+	args: {
+		...Default.args,
+		variant: 'strong-value',
+	},
+};

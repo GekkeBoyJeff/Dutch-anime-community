@@ -11,7 +11,7 @@
 		overflow: hidden;
 		block-size: var(--media-block-size, auto);
 		border-radius: var(--media-radius, #{$card-radius});
-		background-color: $border;
+		background-color: var(--media-background, #{$border});
 		@include media-ratios;
 
 		.media-asset {
@@ -30,7 +30,7 @@
 			}
 		}
 
-		.media-play {
+		.interactive {
 			position: absolute;
 			inset-block-start: 50%;
 			inset-inline-start: 50%;
@@ -71,25 +71,22 @@
 		display: inline-flex;
 
 		.media-asset {
-			inline-size: auto;
-			block-size: auto;
-			max-inline-size: 100%;
+			inline-size: 100%;
+			block-size: 100%;
+			border-radius: var(--media-radius, 0);
+			background-color: var(--media-background, transparent);
 		}
 	}
 
 	&.is-fill {
-		.media-frame {
-			.media-asset {
-				object-fit: cover;
-			}
+		.media-asset {
+			object-fit: cover;
 		}
 	}
 
 	&.is-fit {
-		.media-frame {
-			.media-asset {
-				object-fit: contain;
-			}
+		.media-asset {
+			object-fit: contain;
 		}
 	}
 }

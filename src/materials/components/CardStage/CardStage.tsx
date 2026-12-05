@@ -1,20 +1,19 @@
 // CardStage is a member card at its own size on a surface in the colour of the card's rank, with a soft light behind
 // the card and a fine dot pattern around it. A card is never shown scaled down in a white panel: wherever a card is
-// shown ("Jij", "Start", the team on "Over DAC") it stands on a CardStage.
+// shown ("Jij", "Start", the login page) it stands on a CardStage.
+// A consumer can tilt the card with --card-stage-tilt (an angle, such as -4deg); not set, it stands straight.
 
-import { classNames } from '@/lib/classNames';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { MemberCardProps, MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 
 export type CardStageProps = {
 	// The member card to show. Its rank also decides the colour of the surface around it.
 	card: MemberCardProps;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
-// The colorset of the surface for each rank, which sets the colour of the dots around the card (theme.scss).
-const STAGE_COLORSETS: Record<MemberCardRank, string> = {
+// The colorset of the surface for each rank, which sets the colour of the dots around the card and of any text on the
+// surface (theme.scss). CardViewer uses it for the surface a card stands on in the full screen view.
+export const STAGE_COLORSETS: Record<MemberCardRank, string> = {
 	member: 'light',
 	'stand-staff': 'primary',
 	'event-manager': 'primary',
@@ -26,11 +25,10 @@ const STAGE_COLORSETS: Record<MemberCardRank, string> = {
 
 const CardStage = ({
 	card,
-	className,
 }: CardStageProps) => {
 	return (
 		<div
-			className={classNames('card-stage', `is-${card.rank}`, className)}
+			className={`card-stage is-${card.rank}`}
 			data-colorset={STAGE_COLORSETS[card.rank]}
 		>
 			<MemberCard {...card} />

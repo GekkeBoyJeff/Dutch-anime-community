@@ -32,6 +32,8 @@ $metal-opal-ring: var(--metal-opal-ring);
 $metal-opal-text-on-light: var(--metal-opal-text-on-light);
 $metal-opal-text-on-dark: var(--metal-opal-text-on-dark);
 $ranks: member, stand-staff, event-manager, trial-yakuza, yakuza, head-yakuza, oyabun;
+$light-ranks: member, stand-staff, event-manager, trial-yakuza;
+$metal-ranks: yakuza, head-yakuza, oyabun;
 $tint-green: var(--tint-green);
 $tint-green-text: var(--tint-green-text);
 $tint-purple: var(--tint-purple);
@@ -136,47 +138,6 @@ $rounded-field: 0.875rem;
 $card-radius: var(--card-radius);
 $section-radius: var(--section-radius);
 
-$member-card-sizes: (
-	l: (
-		width: 21.25rem,
-		padding: 1.75rem,
-		radius: $rounded-m,
-		frame: 0.625rem,
-		inner-frame: 0.875rem,
-		logo: 1.625rem,
-		small-text: 0.75rem,
-		avatar: 7.5rem,
-		avatar-gap: 1.5rem,
-		name: 2.125rem,
-		long-name: 1.75rem,
-		handle: 0.84375rem,
-		favorite: 1rem,
-		count: 3rem,
-		qr-gap: 2rem,
-		qr-padding: 1rem,
-		shadow: var(--shadow-xlarge),
-	),
-	m: (
-		width: 17rem,
-		padding: 1.5rem,
-		radius: $rounded-m,
-		frame: 0.5rem,
-		inner-frame: 0.6875rem,
-		logo: 1.375rem,
-		small-text: 0.6875rem,
-		avatar: 6rem,
-		avatar-gap: 1rem,
-		name: 1.75rem,
-		long-name: 1.5rem,
-		handle: 0.75rem,
-		favorite: 0.875rem,
-		count: 2.5rem,
-		qr-gap: 1.5rem,
-		qr-padding: 0.75rem,
-		shadow: var(--shadow-xlarge),
-	),
-);
-
 $section-padding-inline: var(--section-padding-inline);
 $section-padding-s: var(--section-padding-s);
 $section-padding-m: var(--section-padding-m);
@@ -191,9 +152,8 @@ $tap-target: 2.75rem;
 $speed: 0.45s;
 $speed-fast: 0.2s;
 $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-$lift-button: -0.0625rem;
+$ease-in: cubic-bezier(0.55, 0, 1, 0.45);
 $lift-card: -0.1875rem;
-$lift-member-card: -0.375rem;
 
 $z-base: 1;
 $z-sticky: 100;

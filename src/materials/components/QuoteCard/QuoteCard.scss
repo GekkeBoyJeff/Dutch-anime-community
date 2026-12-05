@@ -1,17 +1,39 @@
 .quote-card {
 	display: flex;
 	flex-direction: column;
+	inline-size: 100%;
 	margin: 0;
-	padding: $card-padding;
+	padding: spacing(xl);
 	overflow: hidden;
 	border-radius: $card-radius;
 	background-color: $card;
 	box-shadow: $card-shadow;
 	color: $color;
 
+	@include bp(tablet) {
+		padding: spacing(3xl);
+	}
+
+	@include bp(desktop) {
+		padding-inline: spacing(4xl);
+	}
+
+	&::before {
+		content: '“';
+		display: block;
+		margin-block-end: spacing(s);
+		color: $primary-text;
+		@include type-size(title-1);
+		line-height: 0.75;
+	}
+
 	.quote-card-quote {
-		margin: 0 0 spacing(xl);
-		@include type(body-large);
+		margin: 0 0 spacing(2xl);
+		@include type(title-2);
+
+		@include bp(tablet) {
+			margin-block-end: spacing(3xl);
+		}
 	}
 
 	.quote-card-member {
@@ -19,8 +41,6 @@
 		align-items: center;
 		gap: spacing(m);
 		margin-block-start: auto;
-		padding-block-start: spacing(xl);
-		border-block-start: $line solid $border;
 
 		.quote-card-name {
 			display: block;
@@ -32,22 +52,6 @@
 			display: block;
 			color: $color-tertiary;
 			font-weight: $weight-regular;
-		}
-	}
-
-	&.is-large {
-		&::before {
-			content: '“';
-			display: block;
-			block-size: spacing(2xl);
-			margin-block-end: spacing(xs);
-			color: $primary-text;
-			@include type-size(title-1);
-			line-height: 1;
-		}
-
-		.quote-card-quote {
-			@include type(title-3);
 		}
 	}
 }

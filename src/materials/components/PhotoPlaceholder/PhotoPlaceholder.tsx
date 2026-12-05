@@ -1,6 +1,7 @@
 // PhotoPlaceholder is what shows where a photo is missing: a TV on lilac for something online, Amelia (the DAC mascot)
 // on a soft colour otherwise. It takes the place of a Media, so it has the same frame, takes the same size and ratio, and
-// reads the same --media-radius and --media-block-size: a consumer styles the photo and its placeholder with one class.
+// reads the same --media-radius and --media-block-size: a consumer styles the photo and its placeholder in one rule.
+// A consumer that wants Amelia smaller sets --photo-placeholder-amelia-size (her height in the frame; not set, 90%).
 
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
@@ -69,15 +70,10 @@ const PhotoPlaceholder = ({
 
 	return (
 		<div className={classNames('photo-placeholder', name && `is-${name}`, className)}>
-			{/* The shape per screen width as classes, as on Media: 'is-1by1 is-16by9-tablet'. */}
 			<div className={classNames('photo-placeholder-frame', buildResponsiveClasses('is', ratio))}>
 				{name === 'online' && (
-					<Icon
-						name="tv"
-						className="photo-placeholder-icon"
-					/>
+					<Icon name="tv" />
 				)}
-				{/* An empty alt: the drawing is decoration, and the card around it already names what it is about. */}
 				{amelia && (
 					<Media
 						variant="plain"
@@ -85,7 +81,6 @@ const PhotoPlaceholder = ({
 						alt=""
 						size={size && getAmeliaSize(size, ratio)}
 						ratio="1by1"
-						className="photo-placeholder-amelia"
 					/>
 				)}
 			</div>

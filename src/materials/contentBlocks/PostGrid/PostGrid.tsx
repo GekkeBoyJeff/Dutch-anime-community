@@ -43,11 +43,10 @@ const PostGrid = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="post-grid-head"
 					/>
 				)}
 
-				<Columns className="post-grid-posts">
+				<Columns>
 					{items.slice(0, SHOWN_POSTS).map((post) => (
 						<Column
 							key={post.title}
@@ -56,7 +55,6 @@ const PostGrid = ({
 								tablet: 6,
 								desktop: 4,
 							}}
-							className="post-grid-post"
 						>
 							<PostCard {...post} />
 						</Column>

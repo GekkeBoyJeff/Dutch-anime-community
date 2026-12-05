@@ -1,11 +1,7 @@
 .dashboard-menu {
-	color: $color;
+	--dashboard-menu-logo: 2.5rem;
 
-	.dashboard-menu-logo {
-		inline-size: spacing(2xl) + spacing(s);
-		block-size: spacing(2xl) + spacing(s);
-		flex: none;
-	}
+	color: $color;
 
 	.dashboard-menu-name {
 		flex: 1;
@@ -33,6 +29,12 @@
 			margin-block-end: spacing(l);
 			padding-inline-start: spacing(xs);
 
+			> .media {
+				inline-size: var(--dashboard-menu-logo);
+				block-size: var(--dashboard-menu-logo);
+				flex: none;
+			}
+
 			.dashboard-menu-name {
 				.dashboard-menu-place {
 					display: block;
@@ -45,7 +47,6 @@
 
 		.dashboard-menu-search {
 			display: flex;
-			justify-content: flex-start;
 			align-items: center;
 			gap: spacing(m);
 			inline-size: 100%;
@@ -94,14 +95,13 @@
 						padding-block-end: 0;
 					}
 
-					.dashboard-menu-link {
+					> .interactive {
 						color: $color;
 					}
 				}
 
-				.dashboard-menu-link {
+				> .interactive {
 					display: flex;
-					justify-content: flex-start;
 					align-items: center;
 					gap: spacing(m);
 					padding: spacing(s) spacing(m);
@@ -135,9 +135,8 @@
 			flex-direction: column;
 			padding-inline: spacing(s);
 
-			.dashboard-menu-page {
+			.interactive {
 				display: flex;
-				justify-content: flex-start;
 				align-items: center;
 				gap: spacing(s);
 				inline-size: 100%;
@@ -149,7 +148,7 @@
 					background-color $speed-fast $ease,
 					color $speed-fast $ease;
 
-				.dashboard-menu-count {
+				.tag {
 					margin-inline-start: auto;
 					background-color: $tag;
 					color: $color;
@@ -165,12 +164,12 @@
 					box-shadow: $focus-ring;
 				}
 
-				&.is-current {
+				&[aria-current] {
 					background-color: $tag;
 					color: $color;
 					font-weight: $weight-medium;
 
-					.dashboard-menu-count {
+					.tag {
 						background-color: $selected;
 						color: $on-selected;
 					}
@@ -194,7 +193,6 @@
 
 		.dashboard-menu-site {
 			display: flex;
-			justify-content: flex-start;
 			align-items: center;
 			gap: spacing(s);
 			margin-block: auto spacing(s);
@@ -216,9 +214,8 @@
 		.dashboard-menu-member {
 			border-radius: $rounded-s;
 
-			.dashboard-menu-member-link {
+			.user-chip {
 				display: flex;
-				justify-content: flex-start;
 				gap: spacing(m);
 				inline-size: 100%;
 				padding: spacing(m);
@@ -229,20 +226,9 @@
 				font-weight: $weight-medium;
 				text-align: start;
 
-				.user-chip-chevron {
-					flex-shrink: 0;
-					margin-inline-start: auto;
-					color: $color-tertiary;
-					transition: color $speed-fast $ease;
-				}
-
 				@include interactive {
 					background-color: $hover;
 					box-shadow: none;
-
-					.user-chip-chevron {
-						color: $color;
-					}
 				}
 
 				&:not(:disabled):focus-visible {
@@ -256,7 +242,7 @@
 				box-shadow: $shadow-small;
 
 				.dashboard-menu-pages {
-					.dashboard-menu-page {
+					.interactive {
 						padding-inline-start: spacing(2xl) + spacing(xl);
 					}
 				}
@@ -274,7 +260,10 @@
 		padding: spacing(l) spacing(s);
 		background-color: $background;
 
-		> .dashboard-menu-logo {
+		> .media {
+			inline-size: var(--dashboard-menu-logo);
+			block-size: var(--dashboard-menu-logo);
+			flex: none;
 			margin-block-end: spacing(m);
 		}
 
@@ -286,7 +275,7 @@
 			display: none;
 		}
 
-		.dashboard-menu-rail-item {
+		> .interactive {
 			display: flex;
 			flex-direction: column;
 			align-items: center;
@@ -316,7 +305,7 @@
 				box-shadow: $focus-ring;
 			}
 
-			&.is-current {
+			&[aria-current] {
 				background-color: $card;
 				color: $color;
 
@@ -344,7 +333,6 @@
 
 		.dashboard-menu-bar-brand {
 			display: flex;
-			justify-content: flex-start;
 			flex: 1;
 			align-items: center;
 			gap: spacing(m);
@@ -355,6 +343,12 @@
 				outline: none;
 				box-shadow: $focus-ring;
 			}
+
+			> .media {
+				inline-size: var(--dashboard-menu-logo);
+				block-size: var(--dashboard-menu-logo);
+				flex: none;
+			}
 		}
 	}
 
@@ -363,7 +357,7 @@
 		inset-inline: spacing(m);
 		inset-block-end: spacing(m);
 		z-index: $z-sticky;
-		display: flex;
+		display: var(--dashboard-menu-tabs-display, flex);
 		gap: spacing(xs);
 		padding: spacing(xs);
 		border-radius: $rounded-m;
@@ -386,7 +380,7 @@
 			display: none;
 		}
 
-		.dashboard-menu-tab {
+		> .interactive {
 			display: flex;
 			flex: 1 1 0;
 			flex-direction: column;
@@ -415,18 +409,18 @@
 				box-shadow: $focus-ring;
 			}
 
-			&.is-current {
+			&[aria-current] {
 				flex-grow: 2;
 				background-color: $tag;
 				color: $color;
 
-				.dashboard-menu-avatar {
+				.avatar {
 					box-shadow: 0 0 0 $ring $color;
 				}
 			}
 
 			@container (max-width: 21rem) {
-				&:not(.is-current) .dashboard-menu-tab-label {
+				&:not([aria-current]) .dashboard-menu-tab-label {
 					display: none;
 				}
 			}

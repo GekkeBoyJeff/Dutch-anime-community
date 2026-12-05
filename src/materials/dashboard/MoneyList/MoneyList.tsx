@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { EUROS, MONTH, SHORT_DAY } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Category from '@/materials/dashboard/Category/Category';
 import type { CategoryColor } from '@/materials/dashboard/Category/Category';
 
@@ -121,7 +122,6 @@ const MoneyListRowText = ({
 		<Category
 			value={row.category.value}
 			color={row.category.color}
-			className="money-list-category"
 		/>
 		<span className={isIncome ? 'money-list-amount is-income' : 'money-list-amount'}>
 			{isIncome ? '+ ' : ''}
@@ -163,20 +163,13 @@ const MoneyList = ({
 						{group.rows.map((row) => (
 							<li key={row.key}>
 								{row.onSelect && (
-									<button
-										type="button"
-										className="money-list-row is-button"
-										onClick={row.onSelect}
-									>
+									<Interactive onClick={row.onSelect}>
 										<MoneyListRowText
 											row={row}
 											isIncome={isIncome}
 										/>
-										<Icon
-											name="chevron-right"
-											className="money-list-chevron"
-										/>
-									</button>
+										<Icon name="chevron-right" />
+									</Interactive>
 								)}
 								{!row.onSelect && (
 									<div className="money-list-row">

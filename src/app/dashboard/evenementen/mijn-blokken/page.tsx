@@ -11,11 +11,12 @@ import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/lib/loa
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import Roster from '@/materials/dashboard/Roster/Roster';
 import type { RosterPerson } from '@/materials/dashboard/Roster/Roster';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -411,7 +412,7 @@ const MyBlocksPage = () => {
 					</div>
 				)}
 
-				<div className="event-page-card">
+				<Card variant="outline">
 					<Switch
 						label={`Ik kan op ${weekday}`}
 						description={current.canCome ? 'Uit: je staat die dag niet in het rooster' : `${contactName} ziet in Staff dat je ${weekday} niet kunt`}
@@ -422,7 +423,7 @@ const MyBlocksPage = () => {
 							blockIds: canCome ? current.blockIds : new Set(),
 						})}
 					/>
-				</div>
+				</Card>
 
 				{!current.canCome && <p className="body is-small">Kun je toch? Zet hem weer aan en kies je blokken.</p>}
 
@@ -456,31 +457,28 @@ const MyBlocksPage = () => {
 				confirmLabel="Versturen"
 				isConfirmDisabled={!askedStretch}
 				onConfirm={handleAsk}
-				content={(
-					<div className="con-staff-dialog">
-						<RadioGroup
-							variant="card"
-							ariaLabel="Welke blokken"
-							value={askedStretch ?? ''}
-							onValueChange={setAskedStretch}
-							options={stretches.map((stretch) => ({
-								value: stretch.key,
-								label: stretch.label,
-								description: stretch.isAsked ? `${stretch.description} · al gevraagd` : stretch.description,
-								disabled: stretch.isAsked,
-							}))}
-						/>
-						<Field label="Waarom (niet verplicht)">
-							<TextInput
-								size="small"
-								maxLength={200}
-								value={reason}
-								onChange={(change) => setReason(change.target.value)}
-							/>
-						</Field>
-					</div>
-				)}
-			/>
+			>
+				<RadioGroup
+					variant="card"
+					ariaLabel="Welke blokken"
+					value={askedStretch ?? ''}
+					onValueChange={setAskedStretch}
+					options={stretches.map((stretch) => ({
+						value: stretch.key,
+						label: stretch.label,
+						description: stretch.isAsked ? `${stretch.description} · al gevraagd` : stretch.description,
+						disabled: stretch.isAsked,
+					}))}
+				/>
+				<Field label="Waarom (niet verplicht)">
+					<TextInput
+						size="small"
+						maxLength={200}
+						value={reason}
+						onChange={(change) => setReason(change.target.value)}
+					/>
+				</Field>
+			</Modal>
 		</>
 	);
 };

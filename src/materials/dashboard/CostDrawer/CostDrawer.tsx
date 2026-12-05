@@ -172,142 +172,137 @@ const CostDrawer = ({
 			title={cost ? 'Kosten aanpassen' : 'Kosten toevoegen'}
 			text="Geld › Kosten"
 			confirmLabel={cost ? 'Opslaan' : 'Toevoegen'}
-			// While it saves, a second press does nothing.
 			onConfirm={isSaving ? undefined : handleSave}
 			className="cost-drawer"
-			content={(
-				<>
-					<Field label="Bedrag">
-						<NumberField
-							isMoney
-							min={0}
-							value={draft.euros}
-							onValueChange={(euros) => updateDraft({ euros })}
-							readOnly={isClaim}
-							className="cost-drawer-amount"
+		>
+			<Field label="Bedrag">
+				<NumberField
+					isMoney
+					min={0}
+					value={draft.euros}
+					onValueChange={(euros) => updateDraft({ euros })}
+					readOnly={isClaim}
+					size="large"
+				/>
+			</Field>
+			<Field label="Wat">
+				<TextInput
+					size="small"
+					maxLength={100}
+					placeholder="DAC Krant, 200 stuks"
+					value={draft.description}
+					onChange={(change) => updateDraft({ description: change.target.value })}
+				/>
+			</Field>
+			{!isForEventsOnly && (
+				<Field label="Waarvoor">
+					<div
+						className="cost-drawer-pills"
+						role="group"
+						aria-label="Waarvoor"
+					>
+						<Pill
+							value="Een evenement"
+							isActive={draft.isForEvent}
+							onClick={() => updateDraft({ isForEvent: true })}
 						/>
-					</Field>
-					<Field label="Wat">
-						<TextInput
-							size="small"
-							maxLength={100}
-							placeholder="DAC Krant, 200 stuks"
-							value={draft.description}
-							onChange={(change) => updateDraft({ description: change.target.value })}
+						<Pill
+							value="Algemeen"
+							isActive={!draft.isForEvent}
+							onClick={() => updateDraft({ isForEvent: false })}
 						/>
-					</Field>
-					{!isForEventsOnly && (
-						<Field label="Waarvoor">
-							<div
-								className="cost-drawer-pills"
-								role="group"
-								aria-label="Waarvoor"
-							>
-								<Pill
-									value="Een evenement"
-									isActive={draft.isForEvent}
-									onClick={() => updateDraft({ isForEvent: true })}
-								/>
-								<Pill
-									value="Algemeen"
-									isActive={!draft.isForEvent}
-									onClick={() => updateDraft({ isForEvent: false })}
-								/>
-							</div>
-						</Field>
-					)}
-					{draft.isForEvent && (
-						<Field label="Evenement">
-							<Select
-								size="small"
-								placeholder="Kies een evenement"
-								options={[...events.values()].map((event) => ({
-									value: String(event.id),
-									label: event.name,
-								}))}
-								value={draft.eventId}
-								onValueChange={(eventId) => updateDraft({ eventId: eventId ?? '' })}
-							/>
-						</Field>
-					)}
-					<Field label="Categorie">
-						<div
-							className="cost-drawer-pills"
-							role="group"
-							aria-label="Categorie"
-						>
-							{/* Each category has the same colour as in the lists, so a cost is recognised by it. */}
-							{Object.entries(COST_CATEGORIES).map(([category, { label, color }]) => (
-								<Pill
-									key={category}
-									value={label}
-									isActive={draft.category === category}
-									onClick={() => updateDraft({ category: category as CostCategory })}
-									className={`cost-drawer-category is-${color}`}
-								/>
-							))}
-						</div>
-					</Field>
-					<div className="cost-drawer-pair">
-						<Field label={isClaim ? 'Datum op de bon' : 'Datum'}>
-							<TextInput
-								type="date"
-								size="small"
-								icon="calendar"
-								value={draft.date}
-								onChange={(change) => updateDraft({ date: change.target.value })}
-							/>
-						</Field>
-						{!isClaim && (
-							<Field label="Betaald met">
-								<Select
-									size="small"
-									options={[
-										{
-											value: 'dac_account',
-											label: 'DAC-rekening',
-										},
-										{
-											value: 'cash',
-											label: 'Contant',
-										},
-									]}
-									value={draft.paidWith}
-									onValueChange={(paidWith) => updateDraft({ paidWith: paidWith === 'cash' ? 'cash' : 'dac_account' })}
-								/>
-							</Field>
-						)}
 					</div>
-					{!isClaim && (
-						<Field label="Factuur of bon">
-							<FileUpload
-								accept="image/jpeg,image/png,image/webp,application/pdf"
-								maxSize={MAX_RECEIPT_BYTES}
-								label={draft.file?.name ?? (cost?.receipt_path ? getFileName(cost.receipt_path) : 'Sleep een bestand hierheen')}
-								description="Een foto of pdf, hooguit 10 MB"
-								buttonLabel={draft.file || cost?.receipt_path ? 'Ander bestand' : 'Kies een bestand'}
-								onFiles={(files) => updateDraft({ file: files[0] })}
-							/>
-						</Field>
-					)}
-					<Hint
-						icon="info"
-						text={isClaim
-							? 'Dit is een betaalde declaratie: het bedrag en wie het voorlegde blijven zoals ze zijn.'
-							: 'Legde iemand het zelf voor? Dan komt het via een declaratie.'}
-					/>
-					{cost && !isClaim && (
-						<Button
-							variant="danger"
-							size="small"
-							icon="trash"
-							value="Kosten weghalen"
-							onClick={handleRemove}
-						/>
-					)}
-				</>
+				</Field>
 			)}
-		/>
+			{draft.isForEvent && (
+				<Field label="Evenement">
+					<Select
+						size="small"
+						placeholder="Kies een evenement"
+						options={[...events.values()].map((event) => ({
+							value: String(event.id),
+							label: event.name,
+						}))}
+						value={draft.eventId}
+						onValueChange={(eventId) => updateDraft({ eventId: eventId ?? '' })}
+					/>
+				</Field>
+			)}
+			<Field label="Categorie">
+				<div
+					className="cost-drawer-pills is-categories"
+					role="group"
+					aria-label="Categorie"
+				>
+					{Object.entries(COST_CATEGORIES).map(([category, { label, color }]) => (
+						<Pill
+							key={category}
+							value={label}
+							isActive={draft.category === category}
+							onClick={() => updateDraft({ category: category as CostCategory })}
+							className={`is-${color}`}
+						/>
+					))}
+				</div>
+			</Field>
+			<div className="cost-drawer-pair">
+				<Field label={isClaim ? 'Datum op de bon' : 'Datum'}>
+					<TextInput
+						type="date"
+						size="small"
+						icon="calendar"
+						value={draft.date}
+						onChange={(change) => updateDraft({ date: change.target.value })}
+					/>
+				</Field>
+				{!isClaim && (
+					<Field label="Betaald met">
+						<Select
+							size="small"
+							options={[
+								{
+									value: 'dac_account',
+									label: 'DAC-rekening',
+								},
+								{
+									value: 'cash',
+									label: 'Contant',
+								},
+							]}
+							value={draft.paidWith}
+							onValueChange={(paidWith) => updateDraft({ paidWith: paidWith === 'cash' ? 'cash' : 'dac_account' })}
+						/>
+					</Field>
+				)}
+			</div>
+			{!isClaim && (
+				<Field label="Factuur of bon">
+					<FileUpload
+						accept="image/jpeg,image/png,image/webp,application/pdf"
+						maxSize={MAX_RECEIPT_BYTES}
+						label={draft.file?.name ?? (cost?.receipt_path ? getFileName(cost.receipt_path) : 'Sleep een bestand hierheen')}
+						description="Een foto of pdf, hooguit 10 MB"
+						buttonLabel={draft.file || cost?.receipt_path ? 'Ander bestand' : 'Kies een bestand'}
+						onFiles={(files) => updateDraft({ file: files[0] })}
+					/>
+				</Field>
+			)}
+			<Hint
+				icon="info"
+				text={isClaim
+					? 'Dit is een betaalde declaratie: het bedrag en wie het voorlegde blijven zoals ze zijn.'
+					: 'Legde iemand het zelf voor? Dan komt het via een declaratie.'}
+			/>
+			{cost && !isClaim && (
+				<Button
+					variant="danger"
+					size="small"
+					icon="trash"
+					value="Kosten weghalen"
+					onClick={handleRemove}
+				/>
+			)}
+		</Modal>
 	);
 };
 

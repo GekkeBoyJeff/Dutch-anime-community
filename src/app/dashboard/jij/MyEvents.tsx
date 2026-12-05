@@ -6,10 +6,9 @@ import { useEffect, useState } from 'react';
 
 import { loadEvents, toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
-import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import EventList from '@/materials/dashboard/EventList/EventList';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 
 import './MyEvents.scss';
 
@@ -30,16 +29,11 @@ const MyEvents = () => {
 	return (
 		<Card
 			className="my-events"
-			header={(
-				<div className="my-events-head">
-					<p className="title is-h4">Je evenementen</p>
-					<Link
-						value="Agenda"
-						url="/dashboard/evenementen/"
-						icon="arrow-right"
-					/>
-				</div>
-			)}
+			title="Je evenementen"
+			link={{
+				value: 'Agenda',
+				url: '/dashboard/evenementen/',
+			}}
 		>
 			{hasFailed && <InlineError text="Je evenementen zijn niet geladen." />}
 			{events && events.length === 0 && <p className="body is-small">Je hebt je nog nergens voor aangemeld.</p>}

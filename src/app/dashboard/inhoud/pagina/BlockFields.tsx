@@ -12,6 +12,7 @@ import { getMediaUrl } from '@/lib/loadContent';
 import type { PageBlock } from '@/lib/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon, { ICON_NAMES } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Menu from '@/materials/components/Menu/Menu';
@@ -246,21 +247,17 @@ const LinkField = ({
 			)}
 			<div className={classNames('block-fields-disclosure', isOpen && 'is-open')}>
 				<div className="block-fields-disclosure-head">
-					<button
-						type="button"
+					<Interactive
 						className="block-fields-disclosure-toggle"
-						aria-expanded={isOpen}
+						ariaExpanded={isOpen}
 						onClick={() => setIsOpen(!isOpen)}
 					>
 						<span className="block-fields-disclosure-text">
 							<span className="block-fields-disclosure-line">{words || 'Nog leeg'}</span>
 							{address && <span className="block-fields-disclosure-subline">{`Naar ${address}`}</span>}
 						</span>
-						<Icon
-							name="chevron-down"
-							className="block-fields-disclosure-chevron"
-						/>
-					</button>
+						<Icon name="chevron-down" />
+					</Interactive>
 				</div>
 				{isOpen && (
 					<div className="block-fields-disclosure-body">
@@ -283,13 +280,11 @@ const LinkField = ({
 							onChange={(text) => handleChange('url', text)}
 						/>
 						<span className="block-fields-disclosure-actions">
-							<button
-								type="button"
+							<Interactive
 								className="block-fields-text-button"
+								value="Inklappen"
 								onClick={() => setIsOpen(false)}
-							>
-								Inklappen
-							</button>
+							/>
 						</span>
 					</div>
 				)}
@@ -371,9 +366,7 @@ const ImageField = ({
 						<Media
 							src={value}
 							ratio="4by3"
-							// A logo is drawn whole; a photo fills the frame.
 							mode={value.endsWith('.svg') ? 'fit' : 'fill'}
-							className="block-fields-image-media"
 						/>
 					)}
 					{!value && <Icon name="image" />}
@@ -386,18 +379,15 @@ const ImageField = ({
 							size="compact"
 							value={value ? 'Vervangen' : 'Kiezen'}
 							icon="upload"
-							className="block-fields-image-pick"
 							onClick={() => setIsPicking(true)}
 						/>
 					)}
 					{!disabled && value && (
-						<button
-							type="button"
+						<Interactive
 							className="block-fields-text-button is-danger"
+							value="Weghalen"
 							onClick={() => onChange(undefined)}
-						>
-							Weghalen
-						</button>
+						/>
 					)}
 				</span>
 			</span>
@@ -489,12 +479,10 @@ const ColorsetField = ({
 			aria-label="Vlak"
 		>
 			{COLORSET_CHOICES.map((colorset) => (
-				<button
+				<Interactive
 					key={colorset || 'own'}
-					type="button"
-					aria-pressed={value === colorset}
+					ariaPressed={value === colorset}
 					disabled={disabled}
-					className={classNames('block-fields-swatch', value === colorset && 'is-picked')}
 					onClick={() => onChange(colorset || undefined)}
 				>
 					<span
@@ -502,7 +490,7 @@ const ColorsetField = ({
 						data-colorset={colorset || undefined}
 					/>
 					{colorset ? COLORSET_NAMES[colorset] : 'Standaard'}
-				</button>
+				</Interactive>
 			))}
 		</div>
 	);
@@ -581,15 +569,13 @@ const FocusField = ({
 				onPointerMove={handlePointer}
 			>
 				<Media
-					variant="plain"
 					src={src}
 					alt=""
-					className="block-fields-focus-picture"
+					ratio="16by10"
+					crop="50% 50%"
 				/>
-				<button
-					type="button"
-					className="block-fields-focus-dot"
-					aria-label={`Wat in beeld blijft: ${x}% van links, ${y}% van boven. Verplaats met de pijltjes.`}
+				<Interactive
+					ariaLabel={`Wat in beeld blijft: ${x}% van links, ${y}% van boven. Verplaats met de pijltjes.`}
 					disabled={disabled}
 					onKeyDown={handleKey}
 					// The place of the dot is the value itself; no class can know it.
@@ -704,10 +690,11 @@ const LinesField = ({
 	};
 
 	return (
-		<div className={classNames('block-fields-lines-field', isLabelHidden && 'is-label-hidden')}>
+		<div className="block-fields-lines-field">
 			<FieldSet
 				legend={field.label}
-				className="block-fields-group"
+				size="compact"
+				isLegendHidden={isLabelHidden}
 			>
 				{field.hint && <p className="body is-small block-fields-hint">{field.hint}</p>}
 				<ol className="block-fields-lines">
@@ -725,14 +712,12 @@ const LinesField = ({
 							)}
 						>
 							{!disabled && (
-								<button
-									type="button"
+								<Interactive
 									className="block-fields-grip"
-									aria-label={`${noun} ${index + 1} verplaatsen met de pijltjes`}
+									icon="grip"
+									ariaLabel={`${noun} ${index + 1} verplaatsen met de pijltjes`}
 									{...drag.getHandleProps(index, lines.length)}
-								>
-									<Icon name="grip" />
-								</button>
+								/>
 							)}
 							<span className="block-fields-line-field">
 								<Field
@@ -749,27 +734,26 @@ const LinesField = ({
 								</Field>
 							</span>
 							{!disabled && (
-								<button
-									type="button"
+								<Interactive
 									className="block-fields-line-remove"
-									aria-label={`${noun} ${index + 1} weghalen`}
+									icon="close"
+									ariaLabel={`${noun} ${index + 1} weghalen`}
 									onClick={() => onChange(lines.toSpliced(index, 1))}
-								>
-									<Icon name="close" />
-								</button>
+								/>
 							)}
 						</li>
 					))}
 				</ol>
 				{!disabled && (
-					<button
-						type="button"
-						className="block-fields-add"
+					<Button
+						variant="dashed"
+						size="compact"
+						icon="plus"
+						iconPosition="start"
+						value={`${noun} toevoegen`}
+						isWide
 						onClick={() => onChange([...lines, ''])}
-					>
-						<Icon name="plus" />
-						{`${noun} toevoegen`}
-					</button>
+					/>
 				)}
 			</FieldSet>
 		</div>
@@ -909,25 +893,21 @@ const ListField = ({
 								drag.draggedIndex === index && 'is-dragging',
 							)}
 						>
-							{/* The whole row drags the item; the open fields under it do not, so text in them can still be selected. */}
 							<div
 								className="block-fields-disclosure-head"
 								{...(canArrange ? drag.getPointerProps(index, items.length) : {})}
 							>
 								{canArrange && (
-									<button
-										type="button"
+									<Interactive
 										className="block-fields-grip"
-										aria-label={`${noun} ${index + 1} verplaatsen met de pijltjes`}
+										icon="grip"
+										ariaLabel={`${noun} ${index + 1} verplaatsen met de pijltjes`}
 										{...drag.getKeyProps(index, items.length)}
-									>
-										<Icon name="grip" />
-									</button>
+									/>
 								)}
-								<button
-									type="button"
+								<Interactive
 									className="block-fields-disclosure-toggle"
-									aria-expanded={isOpen}
+									ariaExpanded={isOpen}
 									onClick={() => setOpenIndex(isOpen ? undefined : index)}
 								>
 									{isButtonList && (
@@ -941,11 +921,8 @@ const ListField = ({
 										{!isButtonList && <span className="block-fields-disclosure-line">{line || 'Nog leeg'}</span>}
 										{subline && <span className="block-fields-disclosure-subline">{subline}</span>}
 									</span>
-									<Icon
-										name="chevron-down"
-										className="block-fields-disclosure-chevron"
-									/>
-								</button>
+									<Icon name="chevron-down" />
+								</Interactive>
 							</div>
 							{isOpen && (
 								<div className="block-fields-disclosure-body">
@@ -969,24 +946,20 @@ const ListField = ({
 									))}
 									<span className="block-fields-disclosure-actions">
 										{canArrange && (
-											<button
-												type="button"
+											<Interactive
 												className="block-fields-text-button is-danger"
+												value="Weghalen"
 												onClick={() => {
 													onChange(items.toSpliced(index, 1));
 													setOpenIndex(undefined);
 												}}
-											>
-												Weghalen
-											</button>
+											/>
 										)}
-										<button
-											type="button"
+										<Interactive
 											className="block-fields-text-button"
+											value="Inklappen"
 											onClick={() => setOpenIndex(undefined)}
-										>
-											Inklappen
-										</button>
+										/>
 									</span>
 								</div>
 							)}
@@ -995,17 +968,18 @@ const ListField = ({
 				})}
 			</ol>
 			{canArrange && !isFull && (
-				<button
-					type="button"
-					className="block-fields-add"
+				<Button
+					variant="dashed"
+					size="compact"
+					icon="plus"
+					iconPosition="start"
+					value={`${noun} toevoegen`}
+					isWide
 					onClick={() => {
 						onChange([...items, createListItem(list.fields, items.at(-1))]);
 						setOpenIndex(items.length);
 					}}
-				>
-					<Icon name="plus" />
-					{`${noun} toevoegen`}
-				</button>
+				/>
 			)}
 			{list.maxItems !== undefined && (
 				<p className={classNames('body is-small block-fields-list-note', isOverFull && 'is-invalid')}>
@@ -1172,11 +1146,22 @@ const FieldInput = ({
 	}
 
 	if (field.kind === 'choice') {
+		const listOptions = field.optionsPath === undefined
+			? []
+			: getItemsAt(holder, field.optionsPath).map((item) => ({
+				value: getTextValue(getValueAt(item, 'value')),
+				label: getTextValue(getValueAt(item, 'label')),
+			}));
+		const choiceField = {
+			...field,
+			options: [...field.options, ...listOptions],
+		};
+
 		// A choice as a list that opens carries its own name; side by side, a group or the item names it.
 		if (!isInItem || field.isDropdown) {
 			return (
 				<ChoiceInput
-					field={field}
+					field={choiceField}
 					value={value}
 					disabled={disabled}
 					onChange={onChange}
@@ -1187,10 +1172,10 @@ const FieldInput = ({
 		return (
 			<FieldSet
 				legend={field.label}
-				className="block-fields-group"
+				size="compact"
 			>
 				<ChoiceInput
-					field={field}
+					field={choiceField}
 					value={value}
 					disabled={disabled}
 					onChange={onChange}
@@ -1255,7 +1240,7 @@ const FieldInput = ({
 	return (
 		<FieldSet
 			legend={field.label}
-			className="block-fields-group"
+			size="compact"
 		>
 			<ListField
 				list={field}
@@ -1350,17 +1335,14 @@ const BlockFields = ({
 					<span className="body is-small">{formatBlockSummary(block)}</span>
 				</span>
 				{canEdit && menuItems.length > 0 && (
-					<Menu
-						items={menuItems}
-						trigger={(
-							<Button
-								variant="outline"
-								size="compact"
-								icon="dots"
-								ariaLabel={`Meer voor ${definition.label}`}
-							/>
-						)}
-					/>
+					<Menu items={menuItems}>
+						<Button
+							variant="outline"
+							size="compact"
+							icon="dots"
+							ariaLabel={`Meer voor ${definition.label}`}
+						/>
+					</Menu>
 				)}
 			</header>
 

@@ -15,15 +15,16 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import MessageList, { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -286,7 +287,6 @@ const FormsPage = () => {
 							aria-label="Zoek in de formulieren op naam, e-mail, onderwerp of tekst"
 							value={query}
 							onChange={(change) => setQuery(change.target.value)}
-							className="berichten-search"
 						/>
 					</div>
 
@@ -334,11 +334,10 @@ const FormsPage = () => {
 									variant="secondary"
 									size="small"
 									url={PAGE_URL}
-									className="berichten-back"
 								/>
-								<section
-									className="berichten-card"
-									aria-label={open.subject}
+								<Card
+									variant="outline"
+									ariaLabel={open.subject}
 								>
 									<div className="berichten-open-head">
 										<p className="body is-small berichten-meta">
@@ -369,12 +368,9 @@ const FormsPage = () => {
 											},
 											...open.fields,
 										]}
-										className="berichten-fields"
+										variant="strong-value"
 									/>
-									<Quote
-										text={open.message}
-										className="berichten-quote"
-									/>
+									<Quote text={open.message} />
 									<ReplyBox
 										to={open.email}
 										items={open.answers}
@@ -406,7 +402,7 @@ const FormsPage = () => {
 											)}
 										</div>
 									)}
-								</section>
+								</Card>
 							</Column>
 						</Columns>
 					)}

@@ -35,13 +35,11 @@ const MoreNews = ({ items }: MoreNewsProps) => {
 										{...post.media}
 										size={IMAGE_SIZE}
 										ratio="4by3"
-										className="more-news-media"
 									/>
 								) : (
 									<PhotoPlaceholder
 										size={IMAGE_SIZE}
 										ratio="4by3"
-										className="more-news-media"
 									/>
 								)}
 							</div>
@@ -62,10 +60,8 @@ const MoreNews = ({ items }: MoreNewsProps) => {
 									{post.url ? (
 										<Interactive
 											url={post.url}
-											className="more-news-link"
-										>
-											{post.title}
-										</Interactive>
+											value={post.title}
+										/>
 									) : (
 										post.title
 									)}
@@ -80,7 +76,6 @@ const MoreNews = ({ items }: MoreNewsProps) => {
 				icon="arrow-right"
 				value="Al het nieuws"
 				url="/nieuws"
-				className="more-news-all"
 			/>
 		</aside>
 	);

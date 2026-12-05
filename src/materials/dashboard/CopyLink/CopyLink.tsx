@@ -32,7 +32,6 @@ const CopyLink = ({
 		<div className={classNames('copy-link', className)}>
 			<span className="copy-link-address">
 				<Icon name="arrow-up-right" />
-				{/* The address shows without "https://", which only takes up room. */}
 				<span className="copy-link-text">{url.replace(/^https?:\/\//, '')}</span>
 			</span>
 			<Button

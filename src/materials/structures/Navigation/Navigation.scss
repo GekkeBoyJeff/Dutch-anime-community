@@ -1,6 +1,6 @@
 .navigation {
+	--navigation-dot: 0.4375rem;
 	position: relative;
-	interpolate-size: allow-keywords;
 	z-index: $z-sticky;
 	flex-shrink: 0;
 	inline-size: 100%;
@@ -17,7 +17,7 @@
 		padding-block: spacing(s);
 		padding-inline: spacing(xs);
 
-		.navigation-brand {
+		> .interactive {
 			display: inline-flex;
 			align-items: center;
 			gap: spacing(m);
@@ -30,28 +30,19 @@
 				box-shadow: $focus-ring;
 			}
 
-			.navigation-logo {
-				inline-size: calc(#{spacing(2xl)} + #{spacing(s)});
+			.media {
+				flex: none;
+				inline-size: 2.5rem;
 
 				@include bp(desktop) {
-					inline-size: spacing(3xl);
-				}
-
-				.media-asset {
-					inline-size: 100%;
-					block-size: auto;
+					inline-size: 3rem;
 				}
 			}
 
 			.navigation-wordmark {
-				display: none;
 				max-inline-size: 12ch;
 				@include type(small);
 				font-weight: $weight-medium;
-
-				@include bp(tablet) {
-					display: block;
-				}
 			}
 		}
 
@@ -62,109 +53,222 @@
 				display: block;
 			}
 
-			> ul {
+			.navigation-pill-list {
 				display: flex;
 				gap: spacing(xs);
 				padding: spacing(xs);
 				border-radius: $rounded-full;
 				background-color: $control;
 				box-shadow: $control-shadow;
-			}
 
-			.navigation-item {
-				position: relative;
+				.navigation-item {
+					position: relative;
 
-				.navigation-link {
-					display: inline-flex;
-					align-items: center;
-					gap: spacing(xs);
-					padding-block: spacing(m);
-					padding-inline: spacing(l);
-					border-radius: $rounded-full;
-					color: $color-secondary;
-					@include type-size(body);
-					font-weight: $weight-medium;
-					line-height: 1.25;
-					text-decoration: none;
-					white-space: nowrap;
-					cursor: pointer;
-					transition: background-color $speed-fast $ease, color $speed-fast $ease;
+					> .interactive,
+					.navigation-link {
+						display: inline-flex;
+						align-items: center;
+						gap: spacing(xs);
+						padding-block: spacing(m);
+						padding-inline: spacing(l);
+						border-radius: $rounded-full;
+						color: $color-secondary;
+						@include type-size(body);
+						font-weight: $weight-medium;
+						line-height: 1.25;
+						text-decoration: none;
+						white-space: nowrap;
+						cursor: pointer;
+						transition: background-color $speed-fast $ease, color $speed-fast $ease;
 
-					.icon {
-						opacity: 0.7;
+						@include interactive {
+							color: $color;
+						}
+
+						&:focus-visible {
+							outline: none;
+							box-shadow: $focus-ring;
+						}
 					}
 
-					@include interactive {
-						color: $color;
-					}
-
-					&:focus-visible {
-						outline: none;
-						box-shadow: $focus-ring;
-					}
-
-					&.is-open {
-						color: $color;
-					}
-
-					&.is-active {
+					> .interactive[aria-current],
+					.navigation-link.is-active {
 						background-color: $background;
 						color: $color;
 					}
-				}
 
-				.navigation-dropdown {
-					position: absolute;
-					inset-block-start: calc(100% + #{spacing(l)});
-					inset-inline-start: calc(-1 * #{spacing(s)});
-					display: flex;
-					gap: spacing(s);
-					inline-size: panel-width(m);
-					padding: spacing(s);
-					border-radius: $card-radius;
-					background-color: $background;
-					box-shadow: $shadow-xlarge;
-					color: $color;
-					cursor: default;
+					.navigation-link {
+						&.is-open {
+							color: $color;
+						}
 
-					&.is-end {
-						inset-inline: auto calc(-1 * #{spacing(s)});
+						&.has-menu {
+							gap: 0;
+							padding: 0;
+
+							.navigation-link-page,
+							.navigation-link-toggle {
+								border-radius: $rounded-full;
+								color: inherit;
+
+								&:focus-visible {
+									outline: none;
+									box-shadow: $focus-ring;
+								}
+							}
+
+							.navigation-link-page {
+								padding-block: spacing(m);
+								padding-inline: spacing(l) spacing(xs);
+								text-decoration: none;
+							}
+
+							.navigation-link-toggle {
+								display: flex;
+								align-self: stretch;
+								align-items: center;
+								justify-content: center;
+								padding-inline: 0 spacing(l);
+
+								.icon {
+									opacity: 0.7;
+									transition: transform $speed $ease;
+
+									@media (prefers-reduced-motion: reduce) {
+										transition: none;
+									}
+								}
+							}
+
+							&.is-open .navigation-link-toggle .icon {
+								transform: rotate(180deg);
+							}
+						}
 					}
 
-					.navigation-dropdown-links {
-						display: flex;
-						flex: 1;
-						flex-direction: column;
-						padding-block: spacing(s);
+					.navigation-dropdown {
+						position: absolute;
+						inset-block-start: calc(100% + #{spacing(l)});
+						inset-inline-start: calc(-1 * #{spacing(s)});
+						display: none;
+						gap: spacing(s);
+						inline-size: panel-width(m);
+						padding: spacing(s);
+						border-radius: $card-radius;
+						background-color: $background;
+						box-shadow: $shadow-xlarge;
+						color: $color;
+						opacity: 0;
+						transform: translateY(calc(-1 * #{spacing(s)}));
+						cursor: default;
+						transition:
+							opacity $speed-fast $ease,
+							transform $speed-fast $ease,
+							display $speed-fast allow-discrete;
 
-						.navigation-dropdown-link {
-							display: block;
-							padding-block: spacing(m);
-							padding-inline: spacing(l);
-							border-radius: $rounded-s;
-							color: $color;
-							text-align: start;
-							text-decoration: none;
+						@media (prefers-reduced-motion: reduce) {
+							transition: none;
+						}
 
-							@include interactive {
-								background-color: $hover;
+						&.is-end {
+							inset-inline: auto calc(-1 * #{spacing(s)});
+						}
+
+						&.is-open {
+							display: flex;
+							opacity: 1;
+							transform: none;
+							transition:
+								opacity $speed-fast $ease,
+								transform $speed $ease,
+								display $speed-fast allow-discrete;
+
+							@starting-style {
+								opacity: 0;
+								transform: translateY(calc(-1 * #{spacing(s)}));
 							}
 
-							&:focus-visible {
-								outline: none;
-								box-shadow: $focus-ring;
+							@media (prefers-reduced-motion: reduce) {
+								transition: none;
 							}
 
-							.navigation-dropdown-title {
-								display: block;
-								@include type(body);
-								font-weight: $weight-medium;
+							.navigation-dropdown-links .navigation-dropdown-item {
+								animation: navigation-rise $speed $ease both;
+								animation-delay: calc(var(--navigation-index) * #{$speed-fast * 0.2});
+
+								@media (prefers-reduced-motion: reduce) {
+									animation: none;
+								}
 							}
 
-							.navigation-dropdown-description {
-								display: block;
-								margin-block-start: spacing(xs);
-								color: $color-tertiary;
+							.navigation-featured {
+								animation: navigation-rise $speed $ease both;
+								animation-delay: $speed-fast * 0.4;
+
+								@media (prefers-reduced-motion: reduce) {
+									animation: none;
+								}
+							}
+						}
+
+						.navigation-dropdown-links {
+							display: flex;
+							flex: 1;
+							flex-direction: column;
+							padding-block: spacing(s);
+
+							.navigation-dropdown-item {
+								position: relative;
+
+								& + .navigation-dropdown-item::before {
+									content: '';
+									position: absolute;
+									inset-block-start: 0;
+									inset-inline: spacing(l);
+									block-size: $line;
+									background-color: $border;
+								}
+
+								.interactive {
+									display: block;
+									padding-block: spacing(m);
+									padding-inline: calc(#{spacing(l)} + var(--navigation-dot) + #{spacing(m)}) spacing(l);
+									color: $color;
+									text-align: start;
+									text-decoration: none;
+
+									@include interactive {
+										&:not([aria-current]) .navigation-label::before {
+											background-color: $color-tertiary;
+										}
+									}
+
+									&:active .navigation-label::before {
+										background-color: $color;
+									}
+
+									&:focus-visible {
+										outline: none;
+										border-radius: $rounded-s;
+										box-shadow: $focus-ring;
+									}
+
+									&[aria-current] .navigation-label::before {
+										background-color: $color;
+									}
+
+									.navigation-label {
+										display: block;
+										@include type(body);
+										font-weight: $weight-medium;
+									}
+
+									.navigation-dropdown-description {
+										display: block;
+										margin-block-start: spacing(xs);
+										color: $color-tertiary;
+									}
+								}
 							}
 						}
 					}
@@ -181,7 +285,7 @@
 				gap: spacing(m);
 			}
 
-			.navigation-login {
+			.link {
 				display: none;
 
 				@include bp(desktop) {
@@ -190,32 +294,43 @@
 				}
 			}
 
-			.navigation-support,
-			.navigation-cta {
-				display: none;
-
-				@include bp(desktop) {
-					display: inline-flex;
-				}
-			}
-
-			.navigation-support-compact {
+			.navigation-support {
 				display: none;
 
 				@include bp(tablet) {
 					display: inline-flex;
 				}
+			}
+
+			.navigation-toggle {
+				padding: calc((3.6rem - 1em) / 2);
 
 				@include bp(desktop) {
 					display: none;
 				}
 			}
+		}
+	}
 
-			.navigation-cta-compact,
-			.navigation-toggle {
-				@include bp(desktop) {
-					display: none;
-				}
+	.navigation-label {
+		&::before {
+			content: '';
+			display: inline-block;
+			inline-size: var(--navigation-dot);
+			aspect-ratio: 1;
+			margin-inline: calc(-1 * (var(--navigation-dot) + #{spacing(m)})) spacing(m);
+			border-radius: 50%;
+			background-color: $border-strong;
+			vertical-align: middle;
+			transition: background-color $speed-fast $ease;
+		}
+
+		&.is-pending::before {
+			background-color: $color;
+			animation: navigation-pulse $speed * 2 $ease infinite;
+
+			@media (prefers-reduced-motion: reduce) {
+				animation: none;
 			}
 		}
 	}
@@ -230,15 +345,10 @@
 		border-radius: $rounded-s;
 		background-color: $card;
 
-		.navigation-featured-image {
-			inline-size: spacing(5xl);
+		> .media {
+			inline-size: 6rem;
 			margin-block-start: calc(-1 * #{spacing(s)});
 			margin-inline-start: calc(-1 * #{spacing(s)});
-
-			.media-asset {
-				inline-size: 100%;
-				block-size: auto;
-			}
 		}
 
 		.navigation-featured-faces {
@@ -273,52 +383,27 @@
 				color: $color-secondary;
 			}
 
-			.navigation-featured-link {
+			.link {
 				margin-block-start: spacing(l);
-			}
-		}
-
-		&.is-compact {
-			flex-direction: row;
-			align-items: center;
-			justify-content: flex-start;
-			gap: spacing(l);
-			margin-block-start: spacing(s);
-			padding: spacing(l);
-
-			.navigation-featured-image {
-				flex: none;
-				inline-size: spacing(4xl);
-				margin: 0;
-			}
-
-			.navigation-featured-text {
-				.navigation-featured-title {
-					@include type(body);
-					font-weight: $weight-medium;
-				}
-
-				.navigation-featured-link {
-					margin-block-start: spacing(s);
-				}
 			}
 		}
 	}
 
 	.navigation-menu {
+		--navigation-row-inset: #{spacing(l)};
 		position: fixed;
-		inset: var(--navigation-bottom) 0 0;
+		inset-block: var(--navigation-bottom) 0;
+		inset-inline: 0;
 		z-index: $z-modal;
 		display: flex;
 		flex-direction: column;
 		padding-block-end: var(--page-margin);
-		padding-inline: var(--page-margin);
+		padding-inline: max(var(--page-margin), env(safe-area-inset-left)) max(var(--page-margin), env(safe-area-inset-right));
 		background-color: $background;
-		animation: navigation-fade-in $speed-fast $ease;
+		animation: navigation-unfold $speed $ease;
 
 		@include bp(tablet) {
-			padding-block-end: 0;
-			background-color: transparent;
+			--navigation-row-inset: #{spacing(xl)};
 		}
 
 		@include bp(desktop) {
@@ -329,183 +414,259 @@
 			animation: none;
 		}
 
-		.navigation-backdrop {
-			display: none;
-
-			@include bp(tablet) {
-				position: absolute;
-				inset: 0 var(--page-margin);
-				display: block;
-				border-start-start-radius: var(--panel-radius);
-				border-start-end-radius: var(--panel-radius);
-				background-color: $overlay;
-			}
-		}
-
 		.navigation-panel {
 			display: flex;
 			flex: 1;
 			flex-direction: column;
 			min-block-size: 0;
-			padding-inline: spacing(xl);
-			--navigation-panel-radius: var(--panel-radius);
-			border-radius: var(--navigation-panel-radius);
+			border-radius: var(--panel-radius);
 			background-color: $background;
-			color: $color;
-			animation: navigation-unfold $speed $ease;
+			overflow: hidden;
 
 			@include bp(tablet) {
-				position: absolute;
-				inset-block-start: 0;
-				inset-inline-end: calc(var(--page-margin) + var(--section-gap));
-				inline-size: panel-width(s);
-				max-block-size: calc(100% - var(--page-margin));
-				overflow-y: auto;
-				--navigation-panel-radius: #{$card-radius};
-				box-shadow: $shadow-xlarge;
+				display: grid;
+				grid-template-areas:
+					'list group'
+					'foot group';
+				grid-template-columns: 1fr 1fr;
+				grid-template-rows: minmax(0, 1fr) auto;
 			}
 
-			@media (prefers-reduced-motion: reduce) {
-				animation: none;
+			.navigation-row-link {
+				display: grid;
+				grid-template-columns: 1fr auto;
+				gap: 0 spacing(m);
+				align-items: center;
+				inline-size: 100%;
+				padding-block: spacing(m);
+				padding-inline: calc(var(--navigation-row-inset) + var(--navigation-dot) + #{spacing(m)}) var(--navigation-row-inset);
+				color: $color;
+				text-align: start;
+				text-decoration: none;
+
+				@include interactive {
+					&:not([aria-current]) .navigation-label::before {
+						background-color: $color-tertiary;
+					}
+				}
+
+				&:active .navigation-label::before {
+					background-color: $color;
+				}
+
+				&:focus-visible {
+					outline: none;
+					border-radius: $rounded-s;
+					box-shadow: $focus-ring;
+				}
+
+				&[aria-current] .navigation-label::before {
+					background-color: $color;
+				}
+
+				.navigation-label {
+					@include type(body-large);
+					font-weight: $weight-medium;
+				}
+
+				.navigation-row-description {
+					display: -webkit-box;
+					grid-column: 1;
+					overflow: hidden;
+					color: $color-tertiary;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 2;
+					line-clamp: 2;
+				}
+			}
+
+			.navigation-pages .navigation-page {
+				position: relative;
+
+				& + .navigation-page::before {
+					content: '';
+					position: absolute;
+					inset-block-start: 0;
+					inset-inline: var(--navigation-row-inset);
+					block-size: $line;
+					background-color: $border;
+				}
 			}
 
 			.navigation-list {
 				flex: 1;
 				min-block-size: 0;
-				padding-block-start: spacing(s);
+				padding-block: spacing(s);
 				overflow-y: auto;
 
 				@include bp(tablet) {
-					flex: none;
-					overflow: visible;
+					grid-area: list;
+					padding-block: spacing(l) 0;
+					border-inline-end: $line solid $border;
 				}
 
 				.navigation-row {
-					border-block-end: $line solid $border;
-					animation: navigation-fade-in $speed $ease both;
-
-					@for $index from 1 through 8 {
-						&:nth-child(#{$index}) {
-							animation-delay: $speed-fast * 0.2 * $index;
-						}
-					}
+					position: relative;
+					animation: navigation-rise $speed $ease both;
+					animation-delay: calc(var(--navigation-index) * #{$speed-fast * 0.2});
 
 					@media (prefers-reduced-motion: reduce) {
 						animation: none;
 					}
 
-					.navigation-row-link {
+					& + .navigation-row::before {
+						content: '';
+						position: absolute;
+						inset-block-start: 0;
+						inset-inline: var(--navigation-row-inset);
+						block-size: $line;
+						background-color: $border;
+					}
+
+					.navigation-row-head {
 						display: flex;
-						align-items: center;
-						justify-content: space-between;
-						gap: spacing(l);
-						inline-size: 100%;
-						padding-block: spacing(l);
-						padding-inline: 0;
-						color: $color;
-						@include type(title-3);
-						font-weight: $weight-medium;
-						text-align: start;
-						text-decoration: none;
 
-						.icon {
-							flex: none;
-							color: $color-tertiary;
-							transition: transform $speed-fast $ease;
-						}
+						.navigation-row-link {
+							flex: 1;
+							min-inline-size: 0;
+							padding-block: spacing(l);
 
-						&:focus-visible {
-							outline: none;
-							border-radius: $rounded-xs;
-							box-shadow: $focus-ring;
-						}
+							&:not(:last-child) {
+								padding-inline-end: 0;
+							}
 
-						&.is-active {
-							.navigation-row-label {
-								&::after {
-									content: '';
-									display: inline-block;
-									inline-size: spacing(s);
-									aspect-ratio: 1;
-									margin-inline-start: spacing(m);
-									border-radius: 50%;
-									background-color: $color;
-									vertical-align: middle;
+							.navigation-label {
+								@include type(title-3);
+								font-weight: $weight-medium;
+
+								@include bp(tablet) {
+									font-weight: $weight-regular;
 								}
 							}
 						}
-					}
 
-					&.is-open {
-						.navigation-row-link {
-							.icon {
+						.navigation-row-toggle,
+						.navigation-row-select {
+							display: flex;
+							flex: none;
+							align-items: center;
+							justify-content: center;
+							margin-inline-end: calc(var(--navigation-row-inset) - #{spacing(l)});
+							padding-inline: spacing(l);
+							color: $color-secondary;
+							@include type-size(title-3);
+
+							@include interactive {
 								color: $color;
-								transform: rotate(180deg);
+							}
+
+							&:focus-visible {
+								outline: none;
+								border-radius: $rounded-s;
+								box-shadow: $focus-ring;
+							}
+						}
+
+						.navigation-row-toggle {
+							@include bp(tablet) {
+								display: none;
+							}
+
+							.icon {
+								transition: transform $speed $ease;
+
+								@media (prefers-reduced-motion: reduce) {
+									transition: none;
+								}
+							}
+						}
+
+						.navigation-row-select {
+							@include bp(tablet, true) {
+								display: none;
 							}
 						}
 					}
 
 					.navigation-row-menu {
-						padding-block-end: spacing(l);
-						overflow: clip;
-						animation: navigation-expand $speed $ease;
+						display: grid;
+						grid-template-rows: 0fr;
+						transition: grid-template-rows $speed $ease $speed-fast * 0.5;
 
-						> ul > li,
-						> :not(ul) {
-							animation: navigation-fade-in $speed $ease both;
-						}
-
-						@for $index from 1 through 5 {
-							> ul > li:nth-child(#{$index}) {
-								animation-delay: $speed-fast * 0.2 * $index;
-							}
-						}
-
-						> :not(ul) {
-							animation-delay: $speed-fast * 1.2;
+						@include bp(tablet) {
+							display: none;
 						}
 
 						@media (prefers-reduced-motion: reduce) {
-							animation: none;
-
-							> *,
-							> ul > li {
-								animation: none;
-							}
+							transition: none;
 						}
 
-						.navigation-row-menu-link {
-							display: block;
-							padding-block: spacing(s);
-							color: $color;
-							text-decoration: none;
+						.navigation-pages {
+							min-block-size: 0;
+							padding-inline-start: spacing(xl);
+							overflow: hidden;
+							opacity: 0;
+							transition: opacity $speed $ease;
 
-							@include interactive {
-								.navigation-row-menu-title {
-									text-decoration: underline;
-									text-decoration-thickness: $line;
-									text-underline-offset: spacing(xs);
-								}
-							}
-
-							&:focus-visible {
-								outline: none;
-								border-radius: $rounded-xs;
-								box-shadow: $focus-ring;
-							}
-
-							.navigation-row-menu-title {
-								display: block;
-								@include type(title-4);
-							}
-
-							.navigation-row-menu-description {
-								display: block;
-								margin-block-start: spacing(xs);
-								color: $color-tertiary;
+							@media (prefers-reduced-motion: reduce) {
+								transition: none;
 							}
 						}
 					}
+
+					&.is-open {
+						.navigation-row-head .navigation-row-toggle {
+							color: $color;
+
+							.icon {
+								transform: rotate(180deg);
+							}
+						}
+
+						.navigation-row-menu {
+							grid-template-rows: 1fr;
+							transition: grid-template-rows $speed $ease;
+
+							.navigation-pages {
+								opacity: 1;
+								transition: opacity $speed $ease $speed-fast * 0.5;
+							}
+						}
+					}
+
+					&.is-selected .navigation-row-head .navigation-row-select {
+						color: $color;
+					}
+				}
+			}
+
+			.navigation-group {
+				--navigation-row-inset: 0rem;
+				display: none;
+
+				@include bp(tablet) {
+					grid-area: group;
+					display: flex;
+					flex-direction: column;
+					padding: spacing(xl);
+					overflow-y: auto;
+					animation: navigation-rise $speed $ease both;
+				}
+
+				@media (prefers-reduced-motion: reduce) {
+					animation: none;
+				}
+
+				.navigation-group-caption {
+					color: $color-tertiary;
+				}
+
+				.navigation-pages {
+					margin-block-start: spacing(xs);
+				}
+
+				.navigation-featured {
+					margin-block-start: spacing(xl);
 				}
 			}
 
@@ -513,17 +674,14 @@
 				display: flex;
 				flex: none;
 				gap: spacing(s);
-				padding-block: spacing(m) spacing(xl);
-				animation: navigation-fade-in $speed $ease both;
+				padding: spacing(m) var(--navigation-row-inset) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
+				animation: navigation-rise $speed $ease both;
 				animation-delay: $speed-fast * 1.4;
 
-				> * {
-					flex: 1;
-					justify-content: center;
-				}
-
 				@include bp(tablet) {
-					padding-block-start: spacing(xl);
+					grid-area: foot;
+					padding-block-end: max(var(--navigation-row-inset), env(safe-area-inset-bottom));
+					border-inline-end: $line solid $border;
 				}
 
 				@media (prefers-reduced-motion: reduce) {
@@ -531,13 +689,11 @@
 				}
 
 				&.is-raised {
-					box-shadow:
-						0 calc(-1 * #{$line}) 0 $border,
-						0 calc(-1 * #{spacing(l)}) spacing(xl) calc(-1 * #{spacing(l)}) color-mix(in srgb, #{$overlay} 35%, transparent);
+					box-shadow: 0 calc(-1 * #{spacing(l)}) spacing(xl) calc(-1 * #{spacing(l)}) color-mix(in srgb, #{$overlay} 35%, transparent);
+				}
 
-					@include bp(tablet) {
-						box-shadow: none;
-					}
+				.button {
+					flex: 1;
 				}
 
 				.navigation-foot-support {
@@ -547,28 +703,85 @@
 				}
 			}
 		}
+
+		&.is-closing {
+			animation: navigation-fold $speed $ease forwards;
+
+			@media (prefers-reduced-motion: reduce) {
+				animation-duration: 1ms;
+			}
+		}
+	}
+
+	&.is-open {
+		.navigation-bar .navigation-end .navigation-toggle {
+			--icon-animation: navigation-turn-in #{$speed} #{$ease};
+
+			@media (prefers-reduced-motion: reduce) {
+				--icon-animation: none;
+			}
+		}
+	}
+
+	&.is-closing {
+		.navigation-bar .navigation-end .navigation-toggle {
+			--icon-animation: navigation-turn-back #{$speed} #{$ease};
+
+			@media (prefers-reduced-motion: reduce) {
+				--icon-animation: none;
+			}
+		}
 	}
 }
 
-@keyframes navigation-fade-in {
+@keyframes navigation-rise {
 	from {
 		opacity: 0;
+		transform: translateY(#{spacing(s)});
+	}
+}
+
+@keyframes navigation-pulse {
+	from,
+	to {
+		background-color: $color;
+	}
+
+	50% {
+		background-color: $border-strong;
+	}
+}
+
+@keyframes navigation-turn-in {
+	from {
+		opacity: 0;
+		transform: rotate(-90deg);
+	}
+}
+
+@keyframes navigation-turn-back {
+	from {
+		opacity: 0;
+		transform: rotate(90deg);
 	}
 }
 
 @keyframes navigation-unfold {
 	from {
-		clip-path: inset(0 0 100% 0 round var(--navigation-panel-radius));
+		clip-path: inset(0 0 100% 0 round var(--panel-radius));
 	}
 
 	to {
-		clip-path: inset(0 0 0 0 round var(--navigation-panel-radius));
+		clip-path: inset(0 0 0 0 round var(--panel-radius));
 	}
 }
 
-@keyframes navigation-expand {
+@keyframes navigation-fold {
 	from {
-		block-size: 0;
-		padding-block-end: 0;
+		clip-path: inset(0 0 0 0 round var(--panel-radius));
+	}
+
+	to {
+		clip-path: inset(0 0 100% 0 round var(--panel-radius));
 	}
 }

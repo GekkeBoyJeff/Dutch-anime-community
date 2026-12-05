@@ -1,0 +1,322 @@
+$event-rows-tilts: (
+	1: -4deg,
+	2: 3.5deg,
+	3: -2.5deg,
+	4: 4deg,
+	5: -3.5deg,
+	6: 2.5deg,
+);
+
+@mixin event-rows-card-active {
+	box-shadow: $card-shadow-hover;
+
+	.event-rows-text {
+		.event-rows-title {
+			text-decoration-line: underline;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.event-rows-print {
+			transform: rotate(calc(var(--event-rows-tilt) * 0.2));
+		}
+
+		.event-rows-lines {
+			transform: rotate(10deg);
+		}
+	}
+}
+
+.event-rows {
+	--event-rows-date-width: 2.5rem;
+	--event-rows-rail-width: 1.25rem;
+	--event-rows-dot-size: 0.75rem;
+	--event-rows-dot-top: #{spacing(xl)};
+
+	@include bp(tablet) {
+		--event-rows-date-width: 4rem;
+		--event-rows-rail-width: 2.5rem;
+		--event-rows-dot-size: 1rem;
+		--event-rows-dot-top: calc(#{spacing(2xl)} + #{spacing(s)});
+	}
+
+	@include bp(desktop) {
+		--event-rows-date-width: 6rem;
+		--event-rows-rail-width: 4.5rem;
+		--event-rows-dot-top: #{spacing(3xl)};
+	}
+
+	.event-rows-month {
+		display: flex;
+		align-items: baseline;
+		gap: spacing(m);
+		margin-block-end: spacing(xl);
+
+		.event-rows-month-year {
+			color: $color-tertiary;
+		}
+	}
+
+	.event-rows-list {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+
+		@include bp(tablet) {
+			gap: spacing(l);
+		}
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: calc(var(--event-rows-dot-top) + var(--event-rows-dot-size) / 2) spacing(4xl);
+			inset-inline-start: calc(var(--event-rows-date-width) + var(--event-rows-rail-width) / 2 - #{$line});
+			border-inline-start: $line-strong dotted color-mix(in srgb, #{$primary-text} 60%, transparent);
+		}
+
+		.event-rows-row {
+			display: flex;
+			align-items: flex-start;
+
+			@each $slot, $tilt in $event-rows-tilts {
+				&:nth-child(6n + #{$slot}) {
+					--event-rows-tilt: #{$tilt};
+				}
+			}
+
+			.event-rows-date {
+				position: relative;
+				display: flex;
+				flex: none;
+				flex-direction: column;
+				inline-size: var(--event-rows-date-width);
+				padding-block-start: spacing(l);
+				text-align: var(--event-rows-date-align, start);
+
+				@include bp(tablet) {
+					padding-block-start: spacing(xl);
+				}
+
+				.event-rows-date-month {
+					position: absolute;
+					inset-block-start: 0;
+					inset-inline: 0;
+					@include type(caption);
+					color: $metal-gold-text-on-light;
+					white-space: nowrap;
+				}
+
+				.event-rows-date-number {
+					@include type(title-2);
+					line-height: 1;
+
+					@include bp(tablet) {
+						@include type(title-1);
+					}
+				}
+
+				.event-rows-date-weekday {
+					margin-block-start: spacing(xs);
+					@include type(small);
+					font-weight: $weight-medium;
+					color: $color-tertiary;
+					white-space: nowrap;
+				}
+			}
+
+			.event-rows-dot {
+				position: relative;
+				flex: none;
+				inline-size: var(--event-rows-dot-size);
+				block-size: var(--event-rows-dot-size);
+				margin-block-start: var(--event-rows-dot-top);
+				margin-inline: calc((var(--event-rows-rail-width) - var(--event-rows-dot-size)) / 2);
+				border-radius: 50%;
+				background-color: $background;
+				box-shadow: inset 0 0 0 calc(#{$line-strong} + #{$line}) $primary-text;
+			}
+
+			.event-rows-card {
+				--event-rows-print-width: 11rem;
+				--event-rows-print-end: calc(#{$card-padding} + #{spacing(xs)});
+				position: relative;
+				isolation: isolate;
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+				min-block-size: var(--event-rows-card-min-size, auto);
+				overflow: hidden;
+				padding: $card-padding $card-padding 0;
+				border-radius: $card-radius;
+				background-color: $card;
+				box-shadow: $card-shadow;
+				color: $color;
+				transition: box-shadow $speed-fast $ease;
+
+				@include bp(tablet) {
+					--event-rows-print-end: #{spacing(xl)};
+					flex-direction: row;
+					align-items: center;
+					padding: $card-padding;
+					padding-inline-end: calc(var(--event-rows-print-width) + var(--event-rows-print-end) + #{spacing(2xl)});
+				}
+
+				@include bp(desktop) {
+					--event-rows-print-width: 13rem;
+					--event-rows-print-end: #{spacing(2xl)};
+					padding: spacing(2xl);
+					padding-inline-end: calc(var(--event-rows-print-width) + var(--event-rows-print-end) + #{spacing(2xl)});
+				}
+
+				@media (hover: hover) {
+					&:hover {
+						@include event-rows-card-active;
+					}
+				}
+
+				&:has(.event-rows-title .interactive:focus-visible) {
+					@include event-rows-card-active;
+					box-shadow: $focus-ring;
+				}
+
+				.event-rows-lines {
+					position: absolute;
+					z-index: -1;
+					inset-block-end: spacing(xl);
+					inset-inline-end: calc(var(--event-rows-print-end) - var(--event-rows-print-width) / 2);
+					inline-size: calc(var(--event-rows-print-width) * 2);
+					aspect-ratio: 1;
+					translate: 0 50%;
+					background-color: $metal-gold-text-on-light;
+					mask-image: url('/media/card-rays.svg'), radial-gradient(closest-side, $color 55%, transparent 100%);
+					mask-size: 100% 100%;
+					mask-repeat: no-repeat;
+					mask-composite: intersect;
+					pointer-events: none;
+					transition: transform $speed $ease;
+				}
+
+				.event-rows-text {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					min-inline-size: 0;
+
+					.event-rows-next {
+						margin-block-end: spacing(m);
+						padding: spacing(xs) spacing(m);
+						border-radius: $rounded-full;
+						background-color: $action;
+						color: $on-action;
+						white-space: nowrap;
+					}
+
+					.event-rows-kind {
+						color: $color-tertiary;
+						font-weight: $weight-medium;
+					}
+
+					.event-rows-title {
+						margin-block-start: spacing(s);
+						text-decoration-thickness: $line;
+						text-underline-offset: spacing(xs);
+
+						.interactive {
+							text-align: start;
+
+							&::after {
+								content: '';
+								position: absolute;
+								inset: 0;
+								z-index: $z-base;
+							}
+
+							&:focus-visible {
+								outline: none;
+							}
+						}
+					}
+
+					.event-rows-place {
+						display: flex;
+						align-items: center;
+						gap: spacing(xs);
+						margin-block-start: spacing(s);
+						color: $color-secondary;
+
+						.icon {
+							flex: none;
+						}
+					}
+
+					.event-rows-cost {
+						margin-block-start: spacing(l);
+						color: $color-tertiary;
+
+						&.is-few {
+							color: $metal-gold-text-on-light;
+							font-weight: $weight-medium;
+						}
+					}
+				}
+
+				.event-rows-print {
+					--media-radius: calc(#{$rounded-xs} / 2);
+					align-self: flex-end;
+					inline-size: var(--event-rows-print-width);
+					max-inline-size: 100%;
+					margin-block: spacing(l) calc(-1 * #{spacing(xl)});
+					margin-inline-end: spacing(xs);
+					padding: spacing(s);
+					border-radius: $rounded-xs;
+					background-color: $control;
+					box-shadow: $shadow-large;
+					transform: rotate(var(--event-rows-tilt));
+					transition: transform $speed $ease;
+
+					@include bp(tablet) {
+						position: absolute;
+						inset-block-start: spacing(l);
+						inset-inline-end: var(--event-rows-print-end);
+						margin: 0;
+					}
+
+					@include bp(desktop) {
+						inset-block-start: spacing(xl);
+					}
+				}
+			}
+
+			&.is-next {
+				.event-rows-dot {
+					background-color: $action;
+					box-shadow: 0 0 0 spacing(s) color-mix(in srgb, #{$action} 25%, transparent);
+				}
+
+				.event-rows-card {
+					--event-rows-print-width: 14rem;
+
+					@include bp(desktop) {
+						--event-rows-print-width: 19rem;
+					}
+
+					.event-rows-text {
+						.event-rows-title {
+							@include bp(tablet) {
+								@include type(title-2);
+							}
+						}
+					}
+
+					.event-rows-print {
+						@include bp(tablet) {
+							inset-block-start: spacing(2xl);
+						}
+					}
+				}
+			}
+		}
+	}
+}

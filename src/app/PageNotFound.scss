@@ -7,12 +7,9 @@
 		padding-block: spacing(4xl);
 		text-align: center;
 
-		.page-not-found-amelia {
-			.media-asset {
-				inline-size: spacing(6xl);
-				block-size: spacing(6xl);
-				object-fit: contain;
-			}
+		.media {
+			inline-size: 8rem;
+			block-size: 8rem;
 		}
 
 		.page-not-found-text {
@@ -20,7 +17,7 @@
 			color: $color-secondary;
 		}
 
-		.page-not-found-actions {
+		.actions {
 			justify-content: center;
 			margin-block-start: spacing(m);
 		}

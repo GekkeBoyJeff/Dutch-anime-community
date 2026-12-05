@@ -82,8 +82,15 @@
 						}
 					}
 
+					> .media {
+						position: absolute;
+						inset-block-end: calc(-1 * #{spacing(l)});
+						inset-inline-end: calc(-1 * #{spacing(xl)});
+						inline-size: spacing(5xl);
+					}
+
 					&:last-child {
-						.con-day-hero-amelia {
+						> .media {
 							inset-block-end: calc(-1 * #{spacing(xl)});
 						}
 					}
@@ -94,9 +101,6 @@
 					z-index: $z-base;
 					display: flex;
 					gap: spacing(s);
-					margin: 0;
-					padding: 0;
-					list-style: none;
 
 					li {
 						display: flex;
@@ -123,13 +127,6 @@
 				}
 			}
 
-			.con-day-hero-amelia {
-				position: absolute;
-				inset-block-end: calc(-1 * #{spacing(l)});
-				inset-inline-end: calc(-1 * #{spacing(xl)});
-				inline-size: spacing(5xl);
-			}
-
 			.con-day-hero-art {
 				position: relative;
 				display: flex;
@@ -139,6 +136,7 @@
 				inline-size: calc(#{spacing(6xl)} + #{spacing(4xl)});
 
 				.con-day-hero-amelia {
+					position: absolute;
 					inset-block-end: calc(-1 * #{spacing(2xl)});
 					inset-inline-end: 0;
 					inline-size: 100%;
@@ -172,67 +170,66 @@
 		}
 	}
 
-	.con-day-first-on-phone {
+	> .column {
 		@include bp(tablet, true) {
-			order: -1;
+			&.is-first {
+				order: -1;
+			}
+		}
+	}
+
+	.con-day-tasks {
+		display: flex;
+		flex-direction: column;
+
+		li + li {
+			border-block-start: $line solid $border;
 		}
 
-		.con-day-tasks {
+		.interactive {
 			display: flex;
-			flex-direction: column;
-			margin: 0;
-			padding: 0;
-			list-style: none;
+			align-items: center;
+			gap: spacing(m);
+			padding-block: spacing(m);
+			color: $color;
 
-			li + li {
-				border-block-start: $line solid $border;
+			> .icon {
+				flex: none;
+				color: $color-secondary;
 			}
 
-			.con-day-task {
+			.con-day-task-icon {
+				display: inline-flex;
+				flex: none;
+				padding: spacing(s);
+				border-radius: $rounded-xs;
+				background-color: $tag;
+				color: $color-secondary;
+
+				&.is-purple {
+					background-color: $tint-purple;
+					color: $tint-purple-text;
+				}
+
+				&.is-red {
+					background-color: $status-error;
+					color: $status-error-text;
+				}
+			}
+
+			.con-day-task-text {
 				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				padding-block: spacing(m);
-				color: $color;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
 
-				> .icon {
-					flex: none;
-					color: $color-secondary;
+				.con-day-task-title {
+					font-weight: $weight-medium;
 				}
 
-				.con-day-task-icon {
-					display: inline-flex;
-					flex: none;
-					padding: spacing(s);
-					border-radius: $rounded-xs;
-					background-color: $tag;
+				.con-day-task-sub {
 					color: $color-secondary;
-
-					&.is-purple {
-						background-color: $tint-purple;
-						color: $tint-purple-text;
-					}
-
-					&.is-red {
-						background-color: $status-error;
-						color: $status-error-text;
-					}
-				}
-
-				.con-day-task-text {
-					display: flex;
-					flex: 1;
-					flex-direction: column;
-					min-inline-size: 0;
-
-					.con-day-task-title {
-						font-weight: $weight-medium;
-					}
-
-					.con-day-task-sub {
-						color: $color-secondary;
-						@include type(small);
-					}
+					@include type(small);
 				}
 			}
 		}
@@ -258,22 +255,9 @@
 		}
 	}
 
-	.con-day-card-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: spacing(l);
-
-		h2 {
-			margin: 0;
-		}
-	}
-
-	.con-day-home {
-		.checkbox-field:has(.checkbox[data-checked]) .checkbox-label {
-			color: $color-secondary;
-			text-decoration: line-through;
-		}
+	.checkbox-field:has([data-checked]) {
+		--checkbox-label-color: #{$color-secondary};
+		--checkbox-label-decoration: line-through;
 	}
 
 	.con-day-own {

@@ -6,16 +6,12 @@
 	gap: spacing(l);
 
 	.segmented-control {
-		.segmented-control-item {
-			.segmented-control-count {
-				@include bp(tablet, true) {
-					display: none;
-				}
-			}
+		@include bp(tablet, true) {
+			--segmented-control-count-display: none;
 		}
 	}
 
-	.events-overview-search {
+	.text-input {
 		display: none;
 
 		@include bp(tablet) {
@@ -77,66 +73,7 @@
 	}
 }
 
-.event-page-main,
-.event-page-side {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(xl);
-}
-
-.event-page-side {
-	@include bp(desktop) {
-		grid-row: span 2;
-	}
-}
-
-.event-page-card {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(m);
-	padding: $card-padding;
-	border-radius: $card-radius;
-	box-shadow: inset 0 0 0 $line $border;
-
-	h2 {
-		margin: 0;
-	}
-
-	p {
-		margin: 0;
-	}
-
-	.event-page-card-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: spacing(m);
-	}
-
-	&.event-sign-up {
-		align-items: flex-start;
-		background-color: $card;
-		box-shadow: none;
-
-		.event-sign-up-address {
-			display: flex;
-			gap: spacing(s);
-			@include type(small);
-
-			.icon {
-				flex: none;
-				margin-block-start: spacing(xs);
-			}
-		}
-	}
-}
-
 .event-programme {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-
 	.event-programme-row {
 		display: flex;
 		align-items: center;
@@ -168,12 +105,6 @@
 	}
 }
 
-.event-programme-form {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-}
-
 .event-form-pair {
 	display: flex;
 	flex-wrap: wrap;
@@ -183,12 +114,6 @@
 		flex: 1 1 0;
 		min-inline-size: spacing(6xl);
 	}
-}
-
-.event-host-results {
-	margin: 0;
-	padding: 0;
-	list-style: none;
 }
 
 .event-signups {
@@ -215,7 +140,7 @@
 		font-weight: $weight-medium;
 	}
 
-	@include bp(tablet, max) {
+	@include bp(tablet, true) {
 		th:nth-child(2),
 		td:nth-child(2) {
 			display: none;
@@ -226,9 +151,6 @@
 .event-waitlist {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li {
 		display: flex;
@@ -247,14 +169,8 @@
 	}
 }
 
-.publish-dialog-list {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
 .event-form {
-	gap: spacing(xl);
+	--card-content-gap: #{spacing(xl)};
 
 	.event-form-section {
 		display: flex;
@@ -299,7 +215,7 @@
 	align-items: center;
 	gap: spacing(l);
 
-	.event-form-photo-image {
+	> .media {
 		--media-radius: #{$rounded-s};
 
 		flex: none;
@@ -404,9 +320,6 @@
 			display: flex;
 			flex-direction: column;
 			gap: spacing(s);
-			margin: 0;
-			padding: 0;
-			list-style: none;
 		}
 
 		li {
@@ -439,9 +352,6 @@
 	ul {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-		padding: 0;
-		list-style: none;
 	}
 
 	li {
@@ -501,9 +411,6 @@
 	.publish-checklist-list {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-		padding: 0;
-		list-style: none;
 
 		li {
 			display: flex;
@@ -566,15 +473,12 @@
 .con-todo {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	li + li {
 		border-block-start: $line solid $border;
 	}
 
-	.con-todo-row {
+	.interactive {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
@@ -627,19 +531,43 @@
 	flex-direction: column;
 	gap: spacing(l);
 
-	.con-staff-tools {
+	.con-staff-filters {
 		display: flex;
 		flex-wrap: wrap;
-		gap: spacing(s);
-		inline-size: 100%;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
 
-		@include bp(tablet) {
-			inline-size: auto;
+		.segmented-control {
+			@include bp(tablet, true) {
+				--segmented-control-count-display: none;
+			}
 		}
 
-		.con-staff-add {
-			@include bp(tablet, true) {
-				inline-size: 100%;
+		.con-staff-tools {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+			inline-size: 100%;
+
+			@include bp(tablet) {
+				inline-size: auto;
+			}
+
+			.text-input {
+				display: none;
+
+				@include bp(tablet) {
+					display: flex;
+					inline-size: auto;
+					min-inline-size: panel-width(menu);
+				}
+			}
+
+			.button {
+				@include bp(tablet, true) {
+					inline-size: 100%;
+				}
 			}
 		}
 	}
@@ -647,11 +575,8 @@
 	.con-staff-list {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-		padding: 0;
 		border-radius: $card-radius;
 		box-shadow: inset 0 0 0 $line $border;
-		list-style: none;
 
 		li {
 			display: flex;
@@ -746,19 +671,13 @@
 	}
 }
 
-.con-staff-dialog {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-}
-
 .con-roster {
 	display: flex;
 	flex-direction: column;
 	gap: spacing(xl);
 
-	.con-roster-gap-alert,
-	.con-roster-phone-action {
+	> .alert,
+	> .button {
 		@include bp(tablet) {
 			display: none;
 		}
@@ -814,13 +733,13 @@
 		align-items: center;
 		gap: spacing(m);
 
-		> span {
+		.con-panel-person-text {
 			display: flex;
 			flex-direction: column;
-		}
 
-		.body.is-caption {
-			color: $color-secondary;
+			.body.is-caption {
+				color: $color-secondary;
+			}
 		}
 	}
 
@@ -1001,9 +920,6 @@
 	display: flex;
 	flex-direction: column;
 	gap: spacing(s);
-	margin: 0;
-	padding: 0;
-	list-style: none;
 
 	@include bp(tablet, true) {
 		gap: 0;
@@ -1015,8 +931,8 @@
 		}
 	}
 
-	&.is-phone {
-		@include bp(tablet) {
+	@include bp(tablet) {
+		&.is-hidden {
 			display: none;
 		}
 	}
@@ -1046,17 +962,15 @@
 			text-align: start;
 		}
 
-		.con-form-day-time {
+		> .text-input {
+			--text-input-picker-display: none;
+
 			flex: none;
 			inline-size: spacing(5xl);
-
-			input::-webkit-calendar-picker-indicator {
-				display: none;
-			}
 		}
 	}
 
-	.con-form-row {
+	> li > .interactive {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
@@ -1095,12 +1009,6 @@
 		flex-direction: column;
 		gap: spacing(l);
 	}
-}
-
-.con-form-day-sheet {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
 }
 
 .con-form-staff {

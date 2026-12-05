@@ -19,7 +19,7 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import { LIST_LENGTH } from './loadLeadersStart';
 import type { LeadersStartData, MembersWish, OwnThing } from './loadLeadersStart';
 import type { UpcomingShift } from './StartCards';
-import { CardHead, EventsCard, NextShiftCard } from './StartCards';
+import { EventsCard, NextShiftCard } from './StartCards';
 
 // "Start" for the yakuza and the Oyabun: on top of what the event team sees, what they can arrange. Which version
 // shows follows the access per module (page.tsx), never a rank name.
@@ -140,14 +140,11 @@ const QuickLinks = ({
 	}
 
 	return (
-		<Card header={<CardHead title="Snel naar" />}>
+		<Card title="Snel naar">
 			<div className={`start-page-quick is-${layout}`}>
 				<ul className="start-page-quick-list">
 					<li>
-						<Interactive
-							onClick={onSearchMember}
-							className="start-page-quick-link"
-						>
+						<Interactive onClick={onSearchMember}>
 							<Icon name="search" />
 							<span className="start-page-quick-title">Een lid zoeken</span>
 							<span className="start-page-quick-sub">
@@ -158,10 +155,7 @@ const QuickLinks = ({
 					</li>
 					{links.map((link) => (
 						<li key={link.title}>
-							<Interactive
-								url={link.url}
-								className="start-page-quick-link"
-							>
+							<Interactive url={link.url}>
 								<Icon name={link.icon} />
 								<span className="start-page-quick-title">{link.title}</span>
 								<span className="start-page-quick-sub">{link.sub}</span>
@@ -182,13 +176,11 @@ type OwnThingsCardProps = {
 // "Van jou": the member's own things, each with where it stands.
 const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 	<Card
-		header={(
-			<CardHead
-				title="Van jou"
-				linkLabel="Jij"
-				url={OWN_CLAIMS_URL}
-			/>
-		)}
+		title="Van jou"
+		link={{
+			value: 'Jij',
+			url: OWN_CLAIMS_URL,
+		}}
 	>
 		{items.length === 0 && <p className="body is-small">Niets dat op je wacht.</p>}
 		{items.length > 0 && (
@@ -200,10 +192,7 @@ const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 
 					return (
 						<li key={isClaim ? `claim-${thing.claim.id}` : `host-${thing.event.event.id}`}>
-							<Interactive
-								url={isClaim ? OWN_CLAIMS_URL : buildEventPageUrl(thing.event.event.id)}
-								className="start-page-row"
-							>
+							<Interactive url={isClaim ? OWN_CLAIMS_URL : buildEventPageUrl(thing.event.event.id)}>
 								<span className="start-page-row-icon">
 									<Icon name={isClaim ? 'file' : 'calendar'} />
 								</span>
@@ -248,13 +237,11 @@ const findTopOptions = (wish: MembersWish): AnswerBar[] => {
 const MembersWishCard = ({ wish }: MembersWishCardProps) => {
 	return (
 		<Card
-			header={(
-				<CardHead
-					title="Wat leden willen"
-					linkLabel="Resultaten"
-					url={`/dashboard/inhoud/enquetes/enquete/?id=${wish.surveyId}`}
-				/>
-			)}
+			title="Wat leden willen"
+			link={{
+				value: 'Resultaten',
+				url: `/dashboard/inhoud/enquetes/enquete/?id=${wish.surveyId}`,
+			}}
 		>
 			<AnswerBars
 				items={findTopOptions(wish)}
@@ -323,7 +310,6 @@ const QuietWeek = ({
 				alt=""
 				size={160}
 				ratio="1by1"
-				className="start-page-quiet-amelia"
 			/>
 		</div>
 	);
@@ -436,7 +422,7 @@ const LeadersStart = ({
 						default: 6,
 						desktop: 3,
 					}}
-					className="start-page-number is-last-on-phone"
+					className="start-page-number is-fourth"
 				>
 					<NumberTile
 						label={isPhone ? 'Volgende' : 'Volgende evenement'}
@@ -484,24 +470,19 @@ const LeadersStart = ({
 						items={coming}
 					/>
 					<Card
-						className="start-page-last-on-phone"
-						header={(
-							<CardHead
-								title="Berichten"
-								linkLabel="Berichten"
-								url={MESSAGES_URL}
-							/>
-						)}
+						className="is-last"
+						title="Berichten"
+						link={{
+							value: 'Berichten',
+							url: MESSAGES_URL,
+						}}
 					>
 						{forms.length === 0 && <p className="body is-small">Geen nieuwe berichten.</p>}
 						{forms.length > 0 && (
 							<ul className="start-page-rows">
 								{forms.slice(0, LIST_LENGTH).map((form) => (
 									<li key={form.id}>
-										<Interactive
-											url={`${MESSAGES_URL}?id=${form.id}`}
-											className="start-page-row"
-										>
+										<Interactive url={`${MESSAGES_URL}?id=${form.id}`}>
 											<span className="start-page-row-icon">
 												<Icon name="mail" />
 											</span>
@@ -527,23 +508,18 @@ const LeadersStart = ({
 					className="start-page-stack"
 				>
 					<Card
-						header={(
-							<CardHead
-								title="Declaraties"
-								linkLabel="Declaraties"
-								url={CLAIMS_URL}
-							/>
-						)}
+						title="Declaraties"
+						link={{
+							value: 'Declaraties',
+							url: CLAIMS_URL,
+						}}
 					>
 						{claims.length === 0 && <p className="body is-small">Er wacht niets op betaling.</p>}
 						{claims.length > 0 && (
 							<ul className="start-page-rows">
 								{claims.slice(0, LIST_LENGTH).map(({ claim, person, group }) => (
 									<li key={claim.id}>
-										<Interactive
-											url={CLAIMS_URL}
-											className="start-page-row"
-										>
+										<Interactive url={CLAIMS_URL}>
 											<Avatar
 												src={person?.avatarUrl}
 												size={40}
@@ -587,7 +563,7 @@ const LeadersStart = ({
 					items={coming}
 				/>
 				{!isQuietWeek && (
-					<div className="start-page-second-on-phone">
+					<div className="is-second">
 						<QuickLinks
 							layout="tiles"
 							ticketsThisWeek={data.ticketsThisWeek ?? 0}
@@ -610,7 +586,6 @@ const LeadersStart = ({
 					<NextShiftCard
 						upcoming={upcoming}
 						now={now}
-						className="start-page-first-on-phone"
 					/>
 				)}
 				{isQuietWeek && (

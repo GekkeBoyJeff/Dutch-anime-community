@@ -1,0 +1,26 @@
+.quote-swiper {
+	.section-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	.swiper {
+		--swiper-slide-size: 88%;
+		--swiper-bleed: #{$section-padding-inline};
+
+		@include bp(tablet) {
+			--swiper-slide-size: 86%;
+		}
+
+		@include bp(desktop) {
+			--swiper-slide-size: 78%;
+		}
+	}
+
+	.note {
+		margin-block-start: spacing(2xl);
+
+		@include bp(tablet) {
+			margin-block-start: spacing(3xl);
+		}
+	}
+}

@@ -15,11 +15,12 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
@@ -62,7 +63,7 @@ const PackingPage = () => {
 	const canEdit = hasEditAccess(modules, '/dashboard/evenementen/');
 	const [state, setState] = useState<PageState>({ status: 'loading' });
 	const [newName, setNewName] = useState('');
-	const [newBringer, setNewBringer] = useState<string>();
+	const [newBringer, setNewBringer] = useState<string | null>(null);
 
 	const showConvention = useCallback(() => {
 		loadConvention(eventId)
@@ -174,7 +175,6 @@ const PackingPage = () => {
 				ownModule={ownModule}
 				currentPath={`${pathname}?id=${eventId}`}
 				title="Meenemen"
-				// The packing list belongs to its con, so the breadcrumb reads "Evenementen › <con> › Meenemen".
 				parent={{
 					value: convention.loaded.event.name,
 					url: buildEventPageUrl(eventId),
@@ -186,8 +186,6 @@ const PackingPage = () => {
 			<div className="packing">
 				{packing.length === 0 && <p className="body is-small">Er staat nog niets op de lijst.</p>}
 
-				{/* On a computer the list is a table; on a phone it is the cards "Bij jou" and "Bij de anderen".
-				    Both are on the page, and evenementen.scss shows the one that fits the width. */}
 				{packing.length > 0 && (
 					<table className="event-signups packing-table">
 						<thead>
@@ -245,11 +243,11 @@ const PackingPage = () => {
 				)}
 
 				{convention.ownStaffId !== undefined && (
-					<section className="event-page-card packing-phone">
-						<div className="event-page-card-head">
-							<h2 className="title is-h4">Bij jou</h2>
-							<span className="body is-small">{`${own.filter((item) => item.is_packed).length} van ${own.length}`}</span>
-						</div>
+					<Card
+						variant="outline"
+						title={`Bij jou · ${own.filter((item) => item.is_packed).length} van ${own.length}`}
+						className="packing-phone"
+					>
 						{own.length === 0 && <p className="body is-small">Jij hoeft niets mee te nemen.</p>}
 						{own.map((item) => (
 							<Checkbox
@@ -261,12 +259,15 @@ const PackingPage = () => {
 								onCheckedChange={(checked) => handleTick(item.id, checked)}
 							/>
 						))}
-					</section>
+					</Card>
 				)}
 
 				{others.length > 0 && (
-					<section className="event-page-card packing-phone">
-						<h2 className="title is-h4">Bij de anderen</h2>
+					<Card
+						variant="outline"
+						title="Bij de anderen"
+						className="packing-phone"
+					>
 						<ul className="event-waitlist">
 							{others.map((item) => {
 								const bringer = findBringer(item.staff_id);
@@ -286,7 +287,7 @@ const PackingPage = () => {
 								);
 							})}
 						</ul>
-					</section>
+					</Card>
 				)}
 
 				<Hint
@@ -295,8 +296,10 @@ const PackingPage = () => {
 				/>
 
 				{canEdit && (
-					<section className="event-page-card">
-						<h2 className="title is-h4">Iets toevoegen</h2>
+					<Card
+						variant="outline"
+						title="Iets toevoegen"
+					>
 						<div className="event-form-pair">
 							<Field label="Wat">
 								<TextInput
@@ -312,7 +315,7 @@ const PackingPage = () => {
 									size="small"
 									placeholder="Kies iemand uit de staff"
 									value={newBringer}
-									onValueChange={(value) => setNewBringer(value ?? undefined)}
+									onValueChange={setNewBringer}
 									options={staff.map((person) => ({
 										value: String(person.id),
 										label: person.name,
@@ -328,7 +331,7 @@ const PackingPage = () => {
 							disabled={!newName.trim() || !newBringer}
 							onClick={handleAdd}
 						/>
-					</section>
+					</Card>
 				)}
 			</div>
 		</>

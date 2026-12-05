@@ -15,7 +15,7 @@
 			padding: spacing(l) spacing(xl);
 		}
 
-		.account-deleted-logo {
+		.media {
 			flex: none;
 			inline-size: spacing(2xl) + spacing(s);
 			block-size: spacing(2xl) + spacing(s);
@@ -44,14 +44,10 @@
 		}
 
 		> .empty-state {
-			@include bp(tablet) {
-				flex: 1;
-			}
+			@include bp(tablet, true) {
+				--empty-state-action-display: none;
 
-			.empty-state-action {
-				@include bp(tablet, max) {
-					display: none;
-				}
+				flex: none;
 			}
 		}
 

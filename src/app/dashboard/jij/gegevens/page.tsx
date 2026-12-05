@@ -8,32 +8,35 @@ import type { ChangeEvent } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
+import { getTeamGroup } from '@/lib/getTeamGroup';
 import { getSupabase } from '@/lib/supabase';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import Field from '@/materials/forms/Field/Field';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import Form from '@/materials/forms/Form/Form';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Switch from '@/materials/forms/Switch/Switch';
+import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
 import DeleteAccount from './DeleteAccount';
+import './gegevens.scss';
 
 // "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your card, your
-// favourite anime, the photo on your card, your name on the Thank you wall on the site), downloading everything DAC
-// keeps about you, and deleting your account.
+// favourite anime, the photo on your card, your name on the Thank you wall on the site, and in the team a few words for
+// the back of your card on Het team), downloading everything DAC keeps about you, and deleting your account.
 
 // "Opslaan" is in the header, which on a phone puts it in the bar at the bottom of the screen; Enter in a field saves
-// too. The database decides what may change: a column grant lets a member update only these four fields of their own
+// too. The database decides what may change: a column grant lets a member update only these fields of their own
 // members row (RLS), never their rank or Discord ID.
 
 type CardPhoto = Database['public']['Enums']['card_photo'];
@@ -44,6 +47,7 @@ type Profile = {
 	favouriteAnime: string;
 	cardPhoto: CardPhoto;
 	isOnThankYouWall: boolean;
+	about: string;
 };
 
 // Who the page is about, for the header: this all comes from Discord.
@@ -53,6 +57,8 @@ type Identity = {
 	handle: string;
 	avatarUrl?: string;
 	rankLabel: string;
+	// Whether they are in the team: only then a few words of theirs stand on the back of their card on Het team.
+	isInTeam: boolean;
 };
 
 // What the page has loaded: nothing yet, the member, or a failure.
@@ -72,7 +78,7 @@ const loadOwnDetails = async (): Promise<LoadState> => {
 
 	const { data, error } = await supabase
 		.from('members')
-		.select('discord_name, discord_handle, discord_avatar_url, display_name, favourite_anime, card_photo, show_on_thank_you_wall, rank')
+		.select('id, discord_name, discord_handle, discord_avatar_url, display_name, favourite_anime, card_photo, show_on_thank_you_wall, rank, about')
 		// Filtered on the own user: with access to "Leden" the same select would return every member.
 		.eq('auth_user_id', session.user.id)
 		.single();
@@ -80,6 +86,15 @@ const loadOwnDetails = async (): Promise<LoadState> => {
 	if (error) {
 		throw error;
 	}
+
+	// Their own roles, which RLS lets them read: someone who writes or builds the site is in the team without a team rank.
+	const rolesResult = await supabase.from('member_internal_roles').select('internal_role').eq('member_id', data.id);
+
+	if (rolesResult.error) {
+		throw rolesResult.error;
+	}
+
+	const roles = rolesResult.data.map((held) => held.internal_role);
 
 	return {
 		status: 'ready',
@@ -89,12 +104,14 @@ const loadOwnDetails = async (): Promise<LoadState> => {
 			handle: `@${data.discord_handle}`,
 			avatarUrl: data.discord_avatar_url ?? undefined,
 			rankLabel: RANK_LABELS[data.rank],
+			isInTeam: getTeamGroup(data.rank, roles) !== undefined,
 		},
 		profile: {
 			displayName: data.display_name ?? '',
 			favouriteAnime: data.favourite_anime ?? '',
 			cardPhoto: data.card_photo,
 			isOnThankYouWall: data.show_on_thank_you_wall,
+			about: data.about ?? '',
 		},
 	};
 };
@@ -107,7 +124,7 @@ const downloadOwnData = async (userId: string) => {
 	const supabase = getSupabase();
 	const member = await supabase
 		.from('members')
-		.select('id, discord_id, discord_name, discord_handle, discord_avatar_url, rank, in_server, display_name, favourite_anime, card_photo, show_on_thank_you_wall, created_at')
+		.select('id, discord_id, discord_name, discord_handle, discord_avatar_url, rank, in_server, display_name, favourite_anime, card_photo, show_on_thank_you_wall, about, created_at')
 		.eq('auth_user_id', userId)
 		.single();
 
@@ -197,6 +214,7 @@ const OwnDetailsPage = () => {
 	const handleFavouriteAnimeChange = (event: ChangeEvent<HTMLInputElement>) => updateProfile({ favouriteAnime: event.target.value });
 	const handleCardPhotoChange = (value: string) => updateProfile({ cardPhoto: value as CardPhoto });
 	const handleThankYouWallChange = (checked: boolean) => updateProfile({ isOnThankYouWall: checked });
+	const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => updateProfile({ about: event.target.value });
 
 	const handleSave = async () => {
 		setIsSaving(true);
@@ -209,6 +227,7 @@ const OwnDetailsPage = () => {
 				favourite_anime: profile.favouriteAnime.trim() || null,
 				card_photo: profile.cardPhoto,
 				show_on_thank_you_wall: profile.isOnThankYouWall,
+				about: profile.about.trim() || null,
 			})
 			.eq('auth_user_id', identity.userId);
 
@@ -281,6 +300,20 @@ const OwnDetailsPage = () => {
 								onChange={handleFavouriteAnimeChange}
 							/>
 						</Field>
+						{identity.isInTeam && (
+							<Field
+								label="Over jou"
+								description="Staat op de achterkant van je kaart op Het team, voor iedereen te lezen."
+							>
+								<TextArea
+									size="small"
+									value={profile.about}
+									maxLength={200}
+									rows={3}
+									onChange={handleAboutChange}
+								/>
+							</Field>
+						)}
 						<FieldSet legend="Foto op je kaart">
 							<RadioGroup
 								variant="card"
@@ -321,8 +354,9 @@ const OwnDetailsPage = () => {
 						default: 12,
 						desktop: 5,
 					}}
+					className="your-data"
 				>
-					<Card header={<p className="title is-h4">Je gegevens</p>}>
+					<Card title="Je gegevens">
 						<ListItem
 							title="Download wat we van je hebben"
 							sub="Een bestand met je kaart, je gegevens en je meldingen"

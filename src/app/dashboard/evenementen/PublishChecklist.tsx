@@ -1,6 +1,6 @@
-import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import Card from '@/materials/components/Card/Card';
 import type { Database } from '@/types/database.types';
 
 // "Nog nodig om te publiceren": what a concept needs before "Publiceren" works, each line ticked once it is there. It
@@ -35,6 +35,32 @@ type Requirement = {
 	isDone: boolean;
 };
 
+type RequirementListProps = {
+	// What the concept needs, in the order the form asks for it.
+	items: Requirement[];
+};
+
+// The requirements as a list, each with a box that is ticked once it is there.
+const RequirementList = ({ items }: RequirementListProps) => (
+	<ul className="publish-checklist-list">
+		{items.map((requirement) => (
+			<li
+				key={requirement.label}
+				className={requirement.isDone ? 'is-done' : undefined}
+			>
+				<span className="publish-checklist-box">
+					{requirement.isDone && <Icon name="check" />}
+				</span>
+				<span className="publish-checklist-text">
+					<span className="body is-small publish-checklist-label">{requirement.label}</span>
+					{requirement.sub && <span className="body is-caption">{requirement.sub}</span>}
+				</span>
+				<VisuallyHidden value={requirement.isDone ? 'klaar' : 'nog nodig'} />
+			</li>
+		))}
+	</ul>
+);
+
 const PublishChecklist = ({
 	kind,
 	hasWhenAndWhere,
@@ -66,28 +92,23 @@ const PublishChecklist = ({
 		});
 	}
 
+	if (isInForm) {
+		return (
+			<section className="publish-checklist is-in-form">
+				<h2 className="body is-caption">Nog nodig om te publiceren</h2>
+				<RequirementList items={requirements} />
+			</section>
+		);
+	}
+
 	return (
-		<section className={classNames('publish-checklist', isInForm ? 'is-in-form' : 'event-page-card')}>
-			<h2 className={isInForm ? 'body is-caption' : 'title is-h4'}>Nog nodig om te publiceren</h2>
-			<ul className="publish-checklist-list">
-				{requirements.map((requirement) => (
-					<li
-						key={requirement.label}
-						className={requirement.isDone ? 'is-done' : undefined}
-					>
-						<span className="publish-checklist-box">
-							{requirement.isDone && <Icon name="check" />}
-						</span>
-						<span className="publish-checklist-text">
-							<span className="body is-small publish-checklist-label">{requirement.label}</span>
-							{requirement.sub && <span className="body is-caption">{requirement.sub}</span>}
-						</span>
-						{/* The tick alone does not tell a screen reader it is done. */}
-						<VisuallyHidden value={requirement.isDone ? 'klaar' : 'nog nodig'} />
-					</li>
-				))}
-			</ul>
-		</section>
+		<Card
+			variant="outline"
+			title="Nog nodig om te publiceren"
+			className="publish-checklist"
+		>
+			<RequirementList items={requirements} />
+		</Card>
 	);
 };
 

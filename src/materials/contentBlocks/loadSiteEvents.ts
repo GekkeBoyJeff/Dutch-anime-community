@@ -1,21 +1,19 @@
 // What: loads the published events from Evenementen, each in every shape the site shows it: its own page at
-// /events/<slug>, a card, a day on the agenda, the next meetup on Home and, for a weekly evening, its tab among the
-// evenings of every week.
-// Why: the event pages and the blocks that show events (EventTimeline, EventDetail, EventHighlights, EventGrid,
+// /events/<slug>, a card, a day on the agenda and, for a weekly evening, its tab among the evenings of every week.
+// Why: the event pages and the blocks that show events (EventTimeline, EventDetail, EventListBlock, EventGrid,
 // WeeklyEventTabs) read one list, shaped in one place. Who goes and the places left change with every signup, so they
-// are not here: the agenda's loader adds them as they are at the build (loadEventTimeline, loadWhoGoes), and the
-// browser brings them up to date (useWhoGoes).
+// are not here: the agenda's loader adds the places left as they are at the build (loadEventTimeline, loadWhoGoes),
+// and the browser brings them up to date (useWhoGoes).
 // Use: const events = await loadSiteEvents(supabase); (the build's client, or the signed-in client in the preview)
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
-import type { ListItemProps } from '@/materials/basics/ListItem/ListItem';
 import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
+import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { EventFacts, EventHost, EventDetailProps, EventTicket } from '@/materials/contentBlocks/EventDetail/EventDetail';
-import type { EventHighlightsItem, EventHighlightsFeatured } from '@/materials/contentBlocks/EventHighlights/EventHighlights';
-import type { EventTimelineItem } from '@/materials/contentBlocks/EventTimeline/EventTimeline';
 import type { WeeklyEvening } from '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs';
 import type { Database } from '@/types/database.types';
 
@@ -48,16 +46,12 @@ export type SiteEvent = {
 	isComing: boolean;
 	// Its page, without what the sign-up button does: the page adds that.
 	page: EventDetailProps;
-	// As a card: under "Ook in de agenda" and in the agenda of Home.
-	card: EventHighlightsItem;
-	// As a day on the line of the agenda.
-	agendaItem: EventTimelineItem;
-	// As the next meetup, large on Home.
-	featured: EventHighlightsFeatured;
+	// As a card: under "Ook in de agenda".
+	card: EventCardProps;
+	// As a day on the line of the agenda, and in the agenda of Home.
+	agendaItem: EventRowsItem;
 	// For a weekly event: its evening in Elke week.
 	evening?: WeeklyEvening;
-	// For a weekly event: its row under "Elke week" on Home.
-	weeklyRow?: ListItemProps;
 };
 
 // When an event happens, worked out once and used by every shape.
@@ -315,15 +309,14 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 	};
 };
 
-// The event as a card, a day on the agenda and the next meetup on Home: the same facts, each in the words of its block.
+// The event as a card and as a day on the agenda: the same facts, each in the words of its block.
 const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow | undefined, times: EventTimes) => {
 	const { startsAt, endsAt, isMoreDays, startTime } = times;
 	const url = `/events/${event.slug}`;
 	const cost = event.contribution ?? 'Gratis';
 	const days = endsAt ? `${formatShortWeekday(startsAt)} ${getDayJoiner(times)} ${SHORT_WEEKDAY_FORMAT.format(endsAt)}` : '';
 
-	const card: EventHighlightsItem = {
-		kind: event.kind,
+	const card: EventCardProps = {
 		title: event.name,
 		dateLabel: `${DAY_FORMAT.format(startsAt)} ${MONTH_FORMAT.format(startsAt)}`,
 		weekdayLabel: WEEKDAY_FORMAT.format(startsAt),
@@ -339,11 +332,12 @@ const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow 
 		calendarUrl: url,
 	};
 
-	const agendaItem: EventTimelineItem = {
+	const agendaItem: EventRowsItem = {
 		kind: event.kind,
 		day: DAY_FORMAT.format(startsAt),
 		weekday: isMoreDays && endsAt ? `${formatShortWeekday(startsAt)}–${SHORT_WEEKDAY_FORMAT.format(endsAt)}` : formatShortWeekday(startsAt),
 		month: capitalize(MONTH_FORMAT.format(startsAt)),
+		shortMonth: formatShortMonth(startsAt),
 		year: YEAR_FORMAT.format(startsAt),
 		time: isMoreDays ? 'hele dag' : startTime,
 		title: event.name,
@@ -354,50 +348,22 @@ const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow 
 		url,
 	};
 
-	const featured: EventHighlightsFeatured = {
-		kind: event.kind,
-		title: event.name,
-		label: 'Eerstvolgende meetup',
-		dateLabel: page.dateLabel,
-		text: event.short_description ?? undefined,
-		timeLabel: page.timeLabel?.replace(' tot ', ' – '),
-		placeLabel: event.place ?? undefined,
-		media: page.media,
-		placeholder: page.placeholder,
-		signUpUrl: url,
-		url,
-	};
-
 	return {
 		card,
 		agendaItem,
-		featured,
 	};
 };
 
-// A weekly event in Elke week and under "Elke week" on Home: the weekday and the time of its next evening.
-const buildWeeklyShapes = (event: EventRow, times: EventTimes) => {
+// A weekly event in Elke week: the weekday and the time of its next evening.
+const buildWeeklyEvening = (event: EventRow, times: EventTimes): WeeklyEvening => {
 	const weekday = WEEKDAY_FORMAT.format(times.startsAt);
 
-	const evening: WeeklyEvening = {
+	return {
 		weekday: WEEKDAYS.indexOf(weekday) + 1,
 		time: times.startTime,
 		title: event.name,
 		place: event.place ?? '',
 		text: event.short_description ?? undefined,
-	};
-
-	const weeklyRow: ListItemProps = {
-		title: event.name,
-		sub: `Elke ${weekday} · ${times.startTime} · ${event.place ?? 'Discord'}`,
-		icon: event.kind === 'online' ? 'tv' : 'users',
-		trailingIcon: 'arrow-right',
-		url: `/events/${event.slug}`,
-	};
-
-	return {
-		evening,
-		weeklyRow,
 	};
 };
 
@@ -430,7 +396,7 @@ const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow |
 		isComing: !event.is_weekly && (endsAt ?? startsAt) >= now,
 		page,
 		...buildListShapes(event, page, host, times),
-		...(event.is_weekly ? buildWeeklyShapes(event, times) : {}),
+		evening: event.is_weekly ? buildWeeklyEvening(event, times) : undefined,
 	};
 };
 

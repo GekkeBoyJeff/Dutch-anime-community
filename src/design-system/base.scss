@@ -81,11 +81,12 @@ body:has(.page-frame) {
 	display: flex;
 	flex-direction: column;
 	block-size: 100%;
-	padding-block-start: var(--page-margin);
-	padding-inline: var(--page-margin);
+	padding-block-start: max(var(--page-margin), env(safe-area-inset-top));
+	padding-inline: max(var(--page-margin), env(safe-area-inset-left)) max(var(--page-margin), env(safe-area-inset-right));
 }
 
 .page-frame-scroll {
+	position: relative;
 	display: flex;
 	flex: 1;
 	flex-direction: column;
@@ -93,7 +94,7 @@ body:has(.page-frame) {
 	max-inline-size: var(--page-size);
 	min-block-size: 0;
 	margin-inline: auto;
-	padding-block-end: var(--page-margin);
+	padding-block-end: max(var(--page-margin), env(safe-area-inset-bottom));
 	border-start-start-radius: var(--panel-radius);
 	border-start-end-radius: var(--panel-radius);
 	overflow-x: clip;

@@ -15,8 +15,8 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
 import FactList from '@/materials/components/FactList/FactList';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
 import MyEvents from './MyEvents';
@@ -114,7 +114,7 @@ const OwnOverviewPage = () => {
 						desktop: 7,
 					}}
 				>
-					<Card header={<p className="title is-h4">Status</p>}>
+					<Card title="Status">
 						{isFine && (
 							<Tag
 								value={status.value}
@@ -146,7 +146,7 @@ const OwnOverviewPage = () => {
 						/>
 					</Card>
 					{!isFine && (
-						<Card header={<p className="title is-h4">Waarom</p>}>
+						<Card title="Waarom">
 							<StandingHistory
 								items={[
 									...(own.ban

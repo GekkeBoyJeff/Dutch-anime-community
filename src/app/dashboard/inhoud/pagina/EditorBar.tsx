@@ -2,7 +2,6 @@
 
 // 'use client' makes this component also run in the browser: its buttons call the editor's handlers.
 
-import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -12,8 +11,8 @@ import type { TagTone } from '@/materials/basics/Tag/Tag';
 import type { PreviewDevice } from '../SitePreview';
 
 // The bar on top of the page editor: back to the pages and the name of the page, the screen to look at it on, then where
-// the page stands beside the steps that change that (undo and redo, the gear of the page itself, "Voorbeeld" and the
-// next step).
+// the page stands beside the steps that change that (undo and redo, the gear of the page itself, the eye that shows only
+// the page, and the next step).
 
 type EditorBarProps = {
 	// The name of the page ("Over DAC").
@@ -38,8 +37,10 @@ type EditorBarProps = {
 	isSettingsOpen?: boolean;
 	// Called by the gear that opens or closes the settings. Defaults to none, which hides the gear.
 	onSettings?: () => void;
-	// Called by "Voorbeeld".
-	onPreview: () => void;
+	// Whether only the page shows, with the blocks and the fields slid aside.
+	isPageOnly: boolean;
+	// Called by the eye with whether only the page should show.
+	onPageOnlyChange: (isPageOnly: boolean) => void;
 	// The next steps, last the main one: "Ter goedkeuring", "Publiceren", or "Terugsturen" and "Goedkeuren en
 	// publiceren".
 	actions: ButtonProps[];
@@ -77,7 +78,8 @@ const EditorBar = ({
 	onRedo,
 	isSettingsOpen = false,
 	onSettings,
-	onPreview,
+	isPageOnly,
+	onPageOnlyChange,
 	actions,
 }: EditorBarProps) => {
 	return (
@@ -92,7 +94,6 @@ const EditorBar = ({
 				/>
 				<span className="editor-bar-title">
 					<span className="title is-h4">{title}</span>
-					{/* On a phone the steps sit at the bottom, so the status stays under the name. */}
 					<span className="body is-small editor-bar-phone-status">{status}</span>
 				</span>
 			</div>
@@ -100,7 +101,7 @@ const EditorBar = ({
 			{onDeviceChange && (
 				<div
 					className="editor-bar-devices"
-					role="radiogroup"
+					role="group"
 					aria-label="Bekijk op"
 				>
 					{DEVICES.map((option) => (
@@ -112,21 +113,18 @@ const EditorBar = ({
 							ariaLabel={option.label}
 							ariaPressed={device === option.device}
 							onClick={() => onDeviceChange(option.device)}
-							className={classNames('editor-bar-device', device === option.device && 'is-on')}
 						/>
 					))}
 				</div>
 			)}
 
 			<div className="editor-bar-steps">
-				{/* Keyed by its words, so a new status (saved again) fades in and is noticed. */}
 				{statusTone && (
 					<Tag
 						key={status}
 						value={status}
 						tone={statusTone}
 						isPill
-						className="editor-bar-status"
 					/>
 				)}
 				{!statusTone && (
@@ -165,17 +163,18 @@ const EditorBar = ({
 						ariaLabel="De pagina zelf: titel, adres, menu en delen"
 						ariaPressed={isSettingsOpen}
 						onClick={onSettings}
-						className={classNames('editor-bar-settings', isSettingsOpen && 'is-on')}
+						className="editor-bar-settings"
 					/>
 				)}
+				<Button
+					variant="outline"
+					size="small"
+					icon={isPageOnly ? 'eye-off' : 'eye'}
+					ariaLabel="Alleen de pagina tonen"
+					ariaPressed={isPageOnly}
+					onClick={() => onPageOnlyChange(!isPageOnly)}
+				/>
 				<span className="editor-bar-actions">
-					<Button
-						variant="outline"
-						size="small"
-						value="Voorbeeld"
-						icon="eye"
-						onClick={onPreview}
-					/>
 					{actions.map((action) => (
 						<Button
 							key={action.value}

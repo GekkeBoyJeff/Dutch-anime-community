@@ -1,6 +1,6 @@
 'use client';
 
-import Checkbox from '@/materials/forms/Checkbox/Checkbox';
+import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import type { Database } from '@/types/database.types';
@@ -67,24 +67,18 @@ const QuestionStep = ({
 	if (question.kind === 'multiple') {
 		const picked = Array.isArray(answer) ? answer : [];
 
+		// The group works with strings; the answer stays the options' places, in the order they were ticked.
 		return (
-			<div
-				role="group"
+			<CheckboxGroup
 				aria-labelledby="survey-fill-question"
-				className="survey-fill-choices"
-			>
-				{question.options.map((option, place) => (
-					<Checkbox
-						key={option}
-						variant="row"
-						label={option}
-						checked={picked.includes(place)}
-						onCheckedChange={(isOn) => onAnswerChange(isOn
-							? [...picked, place]
-							: picked.filter((other) => other !== place))}
-					/>
-				))}
-			</div>
+				variant="row"
+				value={picked.map(String)}
+				onValueChange={(places) => onAnswerChange(places.map(Number))}
+				options={question.options.map((option, place) => ({
+					value: String(place),
+					label: option,
+				}))}
+			/>
 		);
 	}
 

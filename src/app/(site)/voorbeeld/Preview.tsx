@@ -156,6 +156,10 @@ const STOPPED_EVENTS = [
 // or opens a details; Enter sends a form; a photo can be dragged out.
 const CANCELLED_EVENTS = ['click', 'dblclick', 'auxclick', 'submit', 'dragstart'];
 
+// The events by which the site in the frame would leave its page: a link followed (the middle button opens it in a new
+// tab) and a form sent.
+const LEAVING_EVENTS = ['click', 'auxclick', 'submit'];
+
 const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	day: 'numeric',
 	month: 'long',
@@ -349,6 +353,22 @@ const stopSiteEvent = (event: Event) => {
 	}
 };
 
+// Keeps the frame on its page while the site responds: a click on a link leaves out the browser's action, so the link
+// goes nowhere (Next's Link checks for that too) while a menu still hears the click; a form is stopped before the page
+// hears it, because its own handler would send it.
+const keepOnPage = (event: Event) => {
+	if (event.type === 'submit') {
+		event.stopPropagation();
+		event.preventDefault();
+
+		return;
+	}
+
+	if (event.target instanceof Element && event.target.closest('a[href]')) {
+		event.preventDefault();
+	}
+};
+
 // A click while editing: the editor hears which block was clicked, with the words or the photo that was clicked in it,
 // or that the click was beside the blocks, which lets go of the chosen one.
 const passOnClick = (event: MouseEvent) => {
@@ -410,14 +430,23 @@ const passOnKey = (event: KeyboardEvent) => {
 	});
 };
 
-// While the frame is in the editor, nothing of the site responds (stopSiteEvent), and when blocks can be chosen it
-// passes on what happens to them: the pointer over a block, a press, a click, a right-click (only when the editor has a
-// menu for it) and the editor's keys. Every listener sits on the window in the capture phase, so it runs before the
-// event reaches the page; stopping it there does not keep the other listeners on the window from running.
+// While the frame is inert, nothing of the site responds (stopSiteEvent), and when blocks can be chosen it passes on
+// what happens to them: the pointer over a block, a press, a click, a right-click (only when the editor has a menu for
+// it) and the editor's keys. Otherwise the site responds, but never leaves its page (keepOnPage). Every listener sits on
+// the window in the capture phase, so it runs before the event reaches the page; stopping it there does not keep the
+// other listeners on the window from running.
 const useEditorEvents = (isInert: boolean, isEditing: boolean, hasMenu: boolean) => {
 	useEffect(() => {
 		if (!isInert) {
-			return undefined;
+			for (const type of LEAVING_EVENTS) {
+				window.addEventListener(type, keepOnPage, true);
+			}
+
+			return () => {
+				for (const type of LEAVING_EVENTS) {
+					window.removeEventListener(type, keepOnPage, true);
+				}
+			};
 		}
 
 		// The block under the pointer, so the editor hears only when it changes.
@@ -828,10 +857,11 @@ const Preview = () => {
 	// The first scroll jumps (the frame just opened); after that the page glides to the chosen block.
 	const hasScrolled = useRef(false);
 	// The blocks that are on the page: not hidden, and known to the site. A hidden block is shown only while it is chosen
-	// in the editor, dimmed, so its fields can still be filled in while it is off the site. Each is one section of <main>,
+	// to be edited, dimmed, so its fields can still be filled in while it is off the site. Each is one section of <main>,
 	// in this order.
+	const isChosenHidden = (block: PageBlock) => marks.isEditing === true && block.id === marks.selectedId;
 	const onPage = content.kind === 'page'
-		? content.blocks.filter((block) => (!block.hidden || block.id === marks.selectedId) && CONTENT_BLOCKS[block.block])
+		? content.blocks.filter((block) => (!block.hidden || isChosenHidden(block)) && CONTENT_BLOCKS[block.block])
 		: [];
 
 	useEditorEvents(marks.isInert === true, marks.isEditing === true, marks.hasMenu === true);
@@ -850,9 +880,11 @@ const Preview = () => {
 		return 'Blok';
 	};
 
+	// Blocks can be dragged in the page only while they can be chosen (an inert frame) and the editor may move them.
+	const canMove = marks.isEditing === true && marks.canMove === true;
 	// A block let go in a gap lands above the block that is there, or below the last one.
 	const frameDrag = useBlockDrag(
-		marks.isInert === true && marks.isEditing === true && marks.canMove === true,
+		canMove,
 		getBlockLabel,
 		(blockId, gap) => tellEditor({
 			kind: 'dac-preview-move',
@@ -907,7 +939,7 @@ const Preview = () => {
 		// it, instead of at the top of a white page (Preview.scss).
 		root.toggleAttribute('data-preview-block', isBlockOnly);
 		// Blocks that can be dragged show the grab hand (Preview.scss).
-		root.toggleAttribute('data-can-move', marks.isEditing === true && marks.canMove === true);
+		root.toggleAttribute('data-can-move', canMove);
 		// How far the editor shrinks the frame: Preview.scss draws the marks that much larger, so they keep their size.
 		root.style.setProperty('--editor-zoom', String(marks.zoom ?? 1));
 
@@ -1017,7 +1049,6 @@ const Preview = () => {
 				footer={frame?.footer}
 			>
 				<PageBlocks items={pageFills ? fillPreviewBlocks(onPage, pageFills) : onPage} />
-				{/* The label follows the pointer above everything, outside <main>, whose sections are the blocks. */}
 				{frameDrag && createPortal((
 					<div
 						className="preview-drag"

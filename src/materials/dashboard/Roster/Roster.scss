@@ -3,7 +3,7 @@
 	flex-direction: column;
 	gap: spacing(l);
 
-	.roster-switch {
+	> .segmented-control {
 		align-self: flex-start;
 
 		@include bp(tablet) {
@@ -11,122 +11,128 @@
 		}
 	}
 
-	.roster-day {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(m);
-
-		&.is-hidden-on-phone {
-			@include bp(tablet, true) {
-				display: none;
-			}
-		}
-
-		&.is-row {
-			@include bp(tablet) {
-				flex-direction: row;
-				flex-wrap: wrap;
-
-				.roster-block {
-					flex: 1 1 40%;
-					min-inline-size: 0;
-				}
-			}
-
-			@include bp(desktop) {
-				flex-wrap: nowrap;
-
-				.roster-block {
-					flex-basis: 0;
-				}
-			}
-		}
-
-		.roster-day-head {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(xs);
-			margin: 0;
-			padding-inline: spacing(xs);
-
-			.body {
-				color: $color-secondary;
-			}
-		}
-
-		.roster-block {
+	> .columns {
+		> .column {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(m);
-			padding: spacing(l);
-			border-radius: $rounded-s;
-			background-color: $control;
-			box-shadow: inset 0 0 0 $line $border-strong;
 
-			&.is-mine {
-				background-color: color-mix(in srgb, #{$status-warning} 30%, #{$control});
-				box-shadow: inset 0 0 0 $line-strong $status-warning-dot;
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
 			}
 
-			&.is-gap {
-				background-color: color-mix(in srgb, #{$status-error} 40%, #{$control});
-				box-shadow: inset 0 0 0 $line-strong $status-error-dot;
+			.roster-day-head {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+				margin: 0;
+				padding-inline: spacing(xs);
+
+				.body {
+					color: $color-secondary;
+				}
 			}
 
-			&.is-now {
-				box-shadow: inset 0 0 0 $line-strong $color;
-			}
+			.roster-block {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(m);
+				padding: spacing(l);
+				border-radius: $rounded-s;
+				background-color: $control;
+				box-shadow: inset 0 0 0 $line $border-strong;
 
-			&.is-past {
-				background-color: $card;
-				box-shadow: none;
+				&.is-mine {
+					background-color: color-mix(in srgb, #{$status-warning} 30%, #{$control});
+					box-shadow: inset 0 0 0 $line-strong $status-warning-dot;
+				}
+
+				&.is-gap {
+					background-color: color-mix(in srgb, #{$status-error} 40%, #{$control});
+					box-shadow: inset 0 0 0 $line-strong $status-error-dot;
+				}
+
+				&.is-now {
+					box-shadow: inset 0 0 0 $line-strong $color;
+				}
+
+				&.is-past {
+					background-color: $card;
+					box-shadow: none;
+
+					.roster-block-head {
+						.roster-block-time {
+							color: $color-tertiary;
+						}
+					}
+				}
+
+				&.is-selected {
+					box-shadow: inset 0 0 0 $line-strong $chart-plum, 0 0 0 spacing(xs) $tint-purple;
+				}
 
 				.roster-block-head {
+					display: flex;
+					align-items: center;
+					gap: spacing(s);
+
+					> .icon {
+						color: $color-tertiary;
+					}
+
 					.roster-block-time {
+						@include type(body);
+						font-weight: $weight-medium;
+						font-variant-numeric: tabular-nums;
+					}
+
+					.roster-block-space {
+						flex: 1;
+					}
+
+					.roster-block-count {
+						display: inline-flex;
+						align-items: center;
+						gap: spacing(xs);
+						color: $color-tertiary;
+						@include type(caption);
+					}
+				}
+
+				.roster-block-people {
+					display: flex;
+					flex-wrap: wrap;
+					gap: spacing(s);
+
+					.body {
 						color: $color-tertiary;
 					}
 				}
 			}
+		}
+	}
 
-			&.is-selected {
-				box-shadow: inset 0 0 0 $line-strong $chart-plum, 0 0 0 spacing(xs) $tint-purple;
-			}
+	&.is-row {
+		> .columns {
+			> .column {
+				@include bp(tablet) {
+					flex-direction: row;
+					flex-wrap: wrap;
 
-			.roster-block-head {
-				display: flex;
-				align-items: center;
-				gap: spacing(s);
-
-				.icon {
-					color: $color-tertiary;
+					.roster-block {
+						flex: 1 1 40%;
+						min-inline-size: 0;
+					}
 				}
 
-				.roster-block-time {
-					@include type(body);
-					font-weight: $weight-medium;
-					font-variant-numeric: tabular-nums;
-				}
+				@include bp(desktop) {
+					flex-wrap: nowrap;
 
-				.roster-block-space {
-					flex: 1;
-				}
-
-				.roster-block-count {
-					display: inline-flex;
-					align-items: center;
-					gap: spacing(xs);
-					color: $color-tertiary;
-					@include type(caption);
-				}
-			}
-
-			.roster-block-people {
-				display: flex;
-				flex-wrap: wrap;
-				gap: spacing(s);
-
-				.body {
-					color: $color-tertiary;
+					.roster-block {
+						flex-basis: 0;
+					}
 				}
 			}
 		}

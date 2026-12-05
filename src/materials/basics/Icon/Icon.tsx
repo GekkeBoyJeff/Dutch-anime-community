@@ -1,6 +1,8 @@
 // Icon is one icon as an inline SVG, in one line style: 1.8 wide with round ends. It is decorative (hidden from screen
 // readers), takes the text colour and scales with the font size, so the button or link around it carries the
 // accessible name.
+// An icon that another component draws (the icon of a Button) can be animated by setting --icon-animation (an animation,
+// such as a turn when a menu opens) on that component; not set, the icon does not move.
 
 import {
 	Archive,
@@ -36,6 +38,7 @@ import {
 	Flag,
 	Gamepad2,
 	GripVertical,
+	Hash,
 	Heart,
 	History,
 	Home,
@@ -54,6 +57,7 @@ import {
 	MessageSquare,
 	Minus,
 	Monitor,
+	Pause,
 	Pencil,
 	Play,
 	Plus,
@@ -199,6 +203,8 @@ const ICONS = {
 	gamepad: Gamepad2,
 	// The handle you drag a row by.
 	grip: GripVertical,
+	// The sign before a channel on Discord.
+	hash: Hash,
 	heart: Heart,
 	'heart-filled': HeartFilled,
 	// The versions of a page: what changed when.
@@ -219,6 +225,8 @@ const ICONS = {
 	minus: Minus,
 	// A computer, a tablet and a phone: the screen a preview is shown on.
 	monitor: Monitor,
+	// Stops something that moves by itself; play sets it going again.
+	pause: Pause,
 	play: Play,
 	plus: Plus,
 	// Turns the member card around.

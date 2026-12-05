@@ -8,10 +8,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { loadEvents, toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
 import EventList from '@/materials/dashboard/EventList/EventList';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 
 import '../evenementen.scss';
 
@@ -44,7 +44,6 @@ const SignupsPage = () => {
 
 	return (
 		<>
-			{/* The viewer's own sign-ups, so no "Alleen lezen", also for a member who only reads "Evenementen". */}
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -59,8 +58,6 @@ const SignupsPage = () => {
 				/>
 			)}
 
-			{/* On a computer the coming events stand per month; on a phone as one short list under "Komend". Both lists
-			    are on the page, and evenementen.scss shows only the one that fits the width. */}
 			{coming.length > 0 && (
 				<section className="my-signups-coming">
 					<h2 className="title is-h4 my-signups-heading">Komend</h2>

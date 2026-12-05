@@ -1,15 +1,14 @@
-// QuoteCard is a member in their own words, in the block "In hun eigen woorden": the quote, and below it who said it,
-// how long they are a member and how often they visited the stand.
+// QuoteCard is a member in their own words: a large quote with a quotation mark above it, and below it who said it and
+// how long they are a member. The round beside the name shows the letters of the name, never a photo: members do not
+// want their face on the site.
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 
-// The member who said it. Only members, never staff: the block is about what it is like to be part of DAC.
+// The member who said it.
 export type QuoteCardMember = {
 	// Their name, e.g. "Name Surname".
 	name: string;
-	// Their Discord photo. Defaults to none: the first letters of the name show.
-	avatarUrl?: string;
 	// How long they are a member and how often they came by the stand, e.g. "Lid sinds 2019 · 12 keer bij de stand".
 	// Defaults to none.
 	detail?: string;
@@ -20,8 +19,6 @@ export type QuoteCardProps = {
 	quote: string;
 	// Who said it.
 	member: QuoteCardMember;
-	// Larger, with a quotation mark above it, for the one quote that opens the block. Defaults to false.
-	isLarge?: boolean;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
@@ -29,17 +26,14 @@ export type QuoteCardProps = {
 const QuoteCard = ({
 	quote,
 	member,
-	isLarge = false,
 	className,
 }: QuoteCardProps) => {
 	return (
-		<figure className={classNames('quote-card', isLarge && 'is-large', className)}>
+		<figure className={classNames('quote-card', className)}>
 			<blockquote className="quote-card-quote">{quote}</blockquote>
 
 			<figcaption className="quote-card-member">
-				<Avatar
-					src={member.avatarUrl}
-				/>
+				<Avatar name={member.name} />
 				<span>
 					<span className="quote-card-name">{member.name}</span>
 					{member.detail && (

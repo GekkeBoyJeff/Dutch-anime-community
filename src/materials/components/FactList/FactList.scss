@@ -26,4 +26,33 @@
 			color: $color-secondary;
 		}
 	}
+
+	&.is-strong-value {
+		.fact-list-row {
+			padding-block: spacing(l);
+
+			&:first-child {
+				border-block-start: 0;
+			}
+
+			&:last-child {
+				border-block-end: 0;
+			}
+
+			@include bp(tablet, true) {
+				grid-template-columns: minmax(0, 1fr);
+				row-gap: spacing(xs);
+			}
+
+			.fact-list-label {
+				@include type(small);
+				color: $color-tertiary;
+			}
+
+			.fact-list-value {
+				font-weight: $weight-medium;
+				color: $color;
+			}
+		}
+	}
 }

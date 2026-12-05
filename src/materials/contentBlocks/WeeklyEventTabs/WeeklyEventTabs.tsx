@@ -131,7 +131,6 @@ const WeeklyEventTabList = ({
 						value={index}
 						className="weekly-event-tabs-day"
 					>
-						{/* A phone shows the first two letters ("Wo"); the rest of the name follows from the tablet up. */}
 						<span className="weekly-event-tabs-day-name">
 							{WEEKDAYS[evening.weekday - 1]?.slice(0, 2)}
 							<span className="weekly-event-tabs-day-rest">{WEEKDAYS[evening.weekday - 1]?.slice(2)}</span>
@@ -220,10 +219,7 @@ const WeeklyEventTabs = ({
 		>
 			<Container>
 				<Columns>
-					<Column
-						span={12}
-						className="weekly-event-tabs-body"
-					>
+					<Column span={12}>
 						{heading && (
 							<SectionHead
 								{...heading}

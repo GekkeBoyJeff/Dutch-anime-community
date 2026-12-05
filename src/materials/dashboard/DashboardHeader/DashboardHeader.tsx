@@ -1,7 +1,13 @@
+'use client';
+
 // DashboardHeader is the same header on every page of the dashboard, so it always says where you are: a way back, the
 // breadcrumb, the title with its facts, the actions and the tabs of a detail. It reads the same modules and path as
-// DashboardMenu (through findPlace), so the two can never say different things.
+// DashboardMenu (through findPlace), so the two can never say different things. It runs in the browser ('use client')
+// because it tells the dashboard's layout when it shows its bar of actions.
 
+import { useContext, useLayoutEffect } from 'react';
+
+import { DashboardContext } from '@/hooks/useDashboard';
 import { classNames } from '@/lib/classNames';
 import { findPlace } from '@/lib/dashboardModules';
 import type { DashboardModule } from '@/lib/dashboardModules';
@@ -87,8 +93,8 @@ const getButtonProps = ({ phonePlace, isPhoneOnly, ...button }: HeaderAction): B
 // its facts, the actions on the right, and the tabs. Access is per module: with read access the page looks the same,
 // with an "Alleen lezen" tag and no actions. On a tablet and a phone a module's pages are tabs under the title, and the
 // title is then the module ("Leden"). On a phone the actions move to a bar at the bottom of the screen, where a thumb
-// reaches them (the main one last, so on the right). That bar takes the place of the tab bar: the dashboard layout
-// hides the tab bar while a page shows it.
+// reaches them (the main one last, so on the right). That bar takes the place of the tab bar: the header tells the
+// dashboard layout (setHasActionBar), which hides the tab bar while the bar shows.
 const DashboardHeader = ({
 	modules,
 	ownModule,
@@ -116,6 +122,9 @@ const DashboardHeader = ({
 	const wideActions = actions.filter((action) => !action.isPhoneOnly);
 	const barActions = actions.filter((action) => (action.phonePlace ?? 'bar') === 'bar');
 	const hasInlineOnPhone = wideActions.some((action) => action.phonePlace === 'inline');
+	const hasActionBar = hasActions && barActions.length > 0;
+	// Outside the dashboard's layout, as in a story, there is no layout to tell.
+	const setHasActionBar = useContext(DashboardContext)?.setHasActionBar;
 	// The first page of a module is where the module itself opens. On a detail under it the module's name already
 	// leads there, so the page is not named twice ("Leden › Name Surname", not "Leden › Iedereen › Name Surname"); on
 	// the page itself the breadcrumb does name it ("Inhoud › Pagina’s").
@@ -157,6 +166,18 @@ const DashboardHeader = ({
 	// The tab whose url is the current path is marked; without one, the first.
 	const currentTab = Math.max(tabs.findIndex((tab) => tab.url === currentPath), 0);
 
+	// The cleanup tells the layout the bar is gone again, when the page changes or the actions go. A layout effect runs
+	// before the browser paints, so the tab bar and this bar never show together for a moment.
+	useLayoutEffect(() => {
+		if (!hasActionBar || !setHasActionBar) {
+			return undefined;
+		}
+
+		setHasActionBar(true);
+
+		return () => setHasActionBar(false);
+	}, [hasActionBar, setHasActionBar]);
+
 	return (
 		<header className={classNames('dashboard-header', className)}>
 			{trail.length > 0 && (
@@ -183,7 +204,6 @@ const DashboardHeader = ({
 							alt=""
 							size={64}
 							ratio="1by1"
-							className="dashboard-header-picture"
 						/>
 					)}
 					{avatar && (
@@ -218,29 +238,26 @@ const DashboardHeader = ({
 							)}
 						</div>
 						{facts.length > 0 && (
-							<Meta
-								items={facts}
-								className="dashboard-header-facts"
-							/>
+							<Meta items={facts} />
 						)}
 					</div>
 				</div>
 
 				{hasActions && wideActions.length > 0 && (
-					<div className={classNames('dashboard-header-actions', !hasInlineOnPhone && 'is-hidden-on-phone')}>
+					<div className={classNames('dashboard-header-actions', !hasInlineOnPhone && 'is-hidden')}>
 						{wideActions.map((action) => (
 							<Button
 								key={action.value}
 								size="small"
 								{...getButtonProps(action)}
-								className={classNames(action.className, action.phonePlace !== 'inline' && 'is-hidden-on-phone')}
+								className={classNames(action.className, action.phonePlace !== 'inline' && 'is-hidden')}
 							/>
 						))}
 					</div>
 				)}
 			</div>
 
-			{hasActions && barActions.length > 0 && (
+			{hasActionBar && (
 				<div className="dashboard-header-bar">
 					{barActions.map((action) => (
 						<Button
@@ -256,7 +273,6 @@ const DashboardHeader = ({
 					items={tabs}
 					value={currentTab}
 					ariaLabel={`Onderdelen van ${title}`}
-					className="dashboard-header-tabs"
 				/>
 			)}
 
@@ -265,7 +281,7 @@ const DashboardHeader = ({
 					items={tabPages}
 					value={tabPages.findIndex((item) => item === page)}
 					ariaLabel={module?.label}
-					className="dashboard-header-tabs is-module-pages"
+					className="is-module-pages"
 				/>
 			)}
 		</header>

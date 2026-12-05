@@ -58,7 +58,6 @@ const PhotoTimeline = ({
 					<SectionHead
 						{...heading}
 						level={level}
-						className="photo-timeline-head"
 					/>
 				)}
 
@@ -72,7 +71,7 @@ const PhotoTimeline = ({
 								className="photo-timeline-dot"
 								aria-hidden="true"
 							/>
-							<Columns className="photo-timeline-row">
+							<Columns>
 								<Column
 									span={{
 										default: 12,

@@ -9,7 +9,7 @@ const meta: Meta<typeof Navigation> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The site\'s top bar above the page: the logo and name, the pages in a white pill (Community and Over DAC open a menu), and Inloggen, Steun DAC and Word lid. On a phone and a tablet a Menu button opens the same pages as rows on white. All pages and links come in as props.',
+				component: 'The site\'s top bar above the page: the logo and name, the pages in a white pill (Community and Over DAC open a menu), and Inloggen, Steun DAC and Word lid. On a phone and a tablet a round button with a hamburger opens the same pages in the white panel, with a line under each name; Community and Over DAC open in place on a phone and in a second column on a tablet. All pages and links come in as props.',
 			},
 		},
 		nextjs: {
@@ -19,19 +19,22 @@ const meta: Meta<typeof Navigation> = {
 	args: {
 		brand: {
 			title: 'Dutch Anime Community',
-			src: '/media/dac-logo.svg',
+			src: '/media/dac-logo-cutout.svg',
 		},
 		items: [
 			{
 				value: 'Agenda',
+				text: 'Meetups, online avonden en de cons',
 				url: '/agenda',
 			},
 			{
 				value: 'Nieuws',
+				text: 'Wat er speelt bij DAC',
 				url: '/nieuws',
 			},
 			{
 				value: 'Community',
+				text: 'De week, de regels en meehelpen',
 				url: '/community',
 				menu: {
 					items: [
@@ -65,14 +68,17 @@ const meta: Meta<typeof Navigation> = {
 			},
 			{
 				value: 'Op de con',
+				text: 'Waar we staan en wat je bij de stand doet',
 				url: '/op-de-con',
 			},
 			{
 				value: 'Amelia',
+				text: 'De mascotte van DAC en de bot op Discord',
 				url: '/amelia',
 			},
 			{
 				value: 'Over DAC',
+				text: 'Wie we zijn, steun, partners en contact',
 				url: '/over-dac',
 				menu: {
 					items: [

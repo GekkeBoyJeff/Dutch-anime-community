@@ -12,7 +12,7 @@
 		padding-block: spacing(5xl) spacing(3xl);
 	}
 
-	.hero-photo {
+	> .media {
 		--media-radius: 0;
 		--media-block-size: 100%;
 		position: absolute;
@@ -52,10 +52,8 @@
 			color: $color-secondary;
 			white-space: nowrap;
 
-			.hero-logo {
-				.media-asset {
-					inline-size: spacing(xl);
-				}
+			.media {
+				inline-size: 1.5rem;
 			}
 
 			.hero-tagline {
@@ -65,7 +63,7 @@
 			}
 		}
 
-		.hero-title {
+		.title {
 			margin-block-start: spacing(l);
 		}
 
@@ -78,22 +76,19 @@
 		.hero-actions {
 			margin-block-start: spacing(xl);
 
-			&.is-wide {
-				@include bp(tablet, true) {
+			@include bp(tablet, true) {
+				&.is-hidden {
 					display: none;
 				}
 			}
 
-			&.is-phone {
+			&.is-stretched {
+				--actions-button-flex: 1;
+				--button-padding-inline: #{spacing(l)};
 				flex-wrap: nowrap;
 
 				@include bp(tablet) {
 					display: none;
-				}
-
-				.button {
-					flex: 1;
-					padding-inline: spacing(l);
 				}
 			}
 		}

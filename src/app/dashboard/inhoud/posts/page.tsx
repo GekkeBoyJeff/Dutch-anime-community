@@ -2,19 +2,19 @@
 
 // 'use client' makes this page also run in the browser: it loads the posts there, with the signed-in member's session.
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatEdited } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import EmptyState from '@/materials/dashboard/EmptyState/EmptyState';
-import InlineError from '@/materials/dashboard/InlineError/InlineError';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Database } from '@/types/database.types';
 
@@ -171,14 +171,14 @@ const PostsPage = () => {
 							<th scope="col">Post</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Soort
 							</th>
 							<th scope="col">Status</th>
 							<th
 								scope="col"
-								className="is-wide-only"
+								className="content-detail"
 							>
 								Datum
 							</th>
@@ -188,17 +188,15 @@ const PostsPage = () => {
 						{posts.map((post) => (
 							<tr key={post.id}>
 								<td>
-									<span className="content-item-text">
-										<Link
-											href={`/dashboard/inhoud/posts/post/?id=${post.id}`}
-											className="content-row-link is-strong"
-										>
-											{post.title}
-										</Link>
-										<span className="content-item-sub is-narrow-only">{`${post.kind} · ${post.date}`}</span>
+									<span className="content-item-text is-strong">
+										<Interactive
+											url={`/dashboard/inhoud/posts/post/?id=${post.id}`}
+											value={post.title}
+										/>
+										<span className="content-item-sub is-hidden">{`${post.kind} · ${post.date}`}</span>
 									</span>
 								</td>
-								<td className="is-wide-only">{post.kind}</td>
+								<td className="content-detail">{post.kind}</td>
 								<td>
 									<Tag
 										value={post.status.value}
@@ -206,7 +204,7 @@ const PostsPage = () => {
 										isPill
 									/>
 								</td>
-								<td className="is-wide-only">{post.date}</td>
+								<td className="content-detail">{post.date}</td>
 							</tr>
 						))}
 					</tbody>
@@ -220,30 +218,29 @@ const PostsPage = () => {
 				text="Je schrijft de post zoals hij op de site komt: de foto, de titel, de korte beschrijving en de tekst, in die volgorde. Of hij van DAC is of met een partner, en of die ervoor betaalt, kies je naast de post."
 				confirmLabel="Verder"
 				onConfirm={handleCreate}
-				content={(
-					<RadioGroup
-						variant="card"
-						columns={2}
-						ariaLabel="Soort post"
-						value={newKind}
-						onValueChange={(value) => setNewKind(value as PostKind)}
-						options={[
-							{
-								value: 'news',
-								label: 'Nieuws',
-								description: 'Van DAC, of samen met een partner',
-								icon: 'file',
-							},
-							{
-								value: 'thank_you',
-								label: 'Bedankpost',
-								description: 'Na een evenement, met de cijfers en de staff',
-								icon: 'heart-filled',
-							},
-						]}
-					/>
-				)}
-			/>
+			>
+				<RadioGroup
+					variant="card"
+					columns={2}
+					ariaLabel="Soort post"
+					value={newKind}
+					onValueChange={(value) => setNewKind(value as PostKind)}
+					options={[
+						{
+							value: 'news',
+							label: 'Nieuws',
+							description: 'Van DAC, of samen met een partner',
+							icon: 'file',
+						},
+						{
+							value: 'thank_you',
+							label: 'Bedankpost',
+							description: 'Na een evenement, met de cijfers en de staff',
+							icon: 'heart-filled',
+						},
+					]}
+				/>
+			</Modal>
 		</>
 	);
 };

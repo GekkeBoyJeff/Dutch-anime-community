@@ -71,18 +71,17 @@ const RevokeDialog = ({
 			confirmLabel="Intrekken"
 			isConfirmDisabled={reason.trim() === '' || isSaving}
 			onConfirm={handleConfirm}
-			content={(
-				<Field label="Waarom">
-					<TextArea
-						size="small"
-						rows={3}
-						maxLength={200}
-						value={reason}
-						onChange={(change) => setReason(change.target.value)}
-					/>
-				</Field>
-			)}
-		/>
+		>
+			<Field label="Waarom">
+				<TextArea
+					size="small"
+					rows={3}
+					maxLength={200}
+					value={reason}
+					onChange={(change) => setReason(change.target.value)}
+				/>
+			</Field>
+		</Modal>
 	);
 };
 

@@ -1,6 +1,7 @@
 // SegmentedControl is one track with a few choices, the chosen one white on it ("Alles 6 · Help mee 1 · Partners 1"). It
 // is the dashboard's one control for filtering a list, for switching between days and for one choice out of a few, so
 // such a choice always looks the same.
+// A consumer can hide the counts with --segmented-control-count-display: none; not set, they show.
 
 import { classNames } from '@/lib/classNames';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -28,8 +29,6 @@ export type SegmentedControlProps<Value extends string> = {
 	size?: SegmentedControlSize;
 	// Locks every choice, for someone who may only look. Defaults to false.
 	disabled?: boolean;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // How big the control is: default (a round track that scrolls sideways when it has no room) or compact (small type and
@@ -48,11 +47,10 @@ const SegmentedControl = <Value extends string>({
 	onValueChange,
 	size = 'default',
 	disabled = false,
-	className,
 }: SegmentedControlProps<Value>) => {
 	return (
 		<div
-			className={classNames('segmented-control', size !== 'default' && `is-${size}`, className)}
+			className={classNames('segmented-control', size !== 'default' && `is-${size}`)}
 			role="group"
 			aria-label={ariaLabel}
 		>
@@ -65,7 +63,6 @@ const SegmentedControl = <Value extends string>({
 						ariaPressed={isChosen}
 						disabled={disabled}
 						onClick={() => onValueChange(item.value)}
-						className={classNames('segmented-control-item', isChosen && 'is-chosen')}
 					>
 						{item.label}
 						{typeof item.count === 'number' && (

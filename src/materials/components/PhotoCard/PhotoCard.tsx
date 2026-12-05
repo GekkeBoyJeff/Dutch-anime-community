@@ -61,14 +61,12 @@ const PhotoCard = ({
 					{...media}
 					size={IMAGE_SIZE}
 					ratio="4by5"
-					className="photo-card-media"
 				/>
 			) : (
 				<PhotoPlaceholder
 					name={placeholder}
 					size={IMAGE_SIZE}
 					ratio="4by5"
-					className="photo-card-media"
 				/>
 			)}
 			<div className="photo-card-text">
@@ -77,10 +75,7 @@ const PhotoCard = ({
 				)}
 				<h3 className={classNames(isTextOnTop ? 'body is-large' : 'title is-h4', 'photo-card-title')}>
 					{url ? (
-						<Interactive
-							url={url}
-							className="photo-card-link"
-						>
+						<Interactive url={url}>
 							{title}
 							{isTextOnTop && (
 								<Icon name="arrow-right" />

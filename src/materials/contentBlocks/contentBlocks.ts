@@ -9,8 +9,6 @@ import type { BlockLoader } from '@/lib/pageVersion';
 
 import CardGrid from './CardGrid/CardGrid';
 import { cardGridEditor } from './CardGrid/CardGrid.editor';
-import CellGrid from './CellGrid/CellGrid';
-import { cellGridEditor } from './CellGrid/CellGrid.editor';
 import CollageHeader from './CollageHeader/CollageHeader';
 import { collageHeaderEditor } from './CollageHeader/CollageHeader.editor';
 import ContactForm from './ContactForm/ContactForm';
@@ -25,9 +23,9 @@ import { loadEvent } from './EventDetail/loadEvent';
 import EventGrid from './EventGrid/EventGrid';
 import { eventGridEditor } from './EventGrid/EventGrid.editor';
 import { loadEventGrid } from './EventGrid/loadEventGrid';
-import EventHighlights from './EventHighlights/EventHighlights';
-import { eventHighlightsEditor } from './EventHighlights/EventHighlights.editor';
-import { loadEventHighlights } from './EventHighlights/loadEventHighlights';
+import EventListBlock from './EventListBlock/EventListBlock';
+import { eventListBlockEditor } from './EventListBlock/EventListBlock.editor';
+import { loadEventList } from './EventListBlock/loadEventList';
 import EventTimeline from './EventTimeline/EventTimeline';
 import { eventTimelineEditor } from './EventTimeline/EventTimeline.editor';
 import { loadEventTimeline } from './EventTimeline/loadEventTimeline';
@@ -61,13 +59,17 @@ import { postGridEditor } from './PostGrid/PostGrid.editor';
 import { loadAllPosts } from './PostOverview/loadAllPosts';
 import PostOverview from './PostOverview/PostOverview';
 import { postOverviewEditor } from './PostOverview/PostOverview.editor';
-import QuoteWall from './QuoteWall/QuoteWall';
-import { quoteWallEditor } from './QuoteWall/QuoteWall.editor';
+import QuestionChat from './QuestionChat/QuestionChat';
+import { questionChatEditor } from './QuestionChat/QuestionChat.editor';
+import QuoteSwiper from './QuoteSwiper/QuoteSwiper';
+import { quoteSwiperEditor } from './QuoteSwiper/QuoteSwiper.editor';
+import SlidingRows from './SlidingRows/SlidingRows';
+import { slidingRowsEditor } from './SlidingRows/SlidingRows.editor';
 import StatusTable from './StatusTable/StatusTable';
 import { statusTableEditor } from './StatusTable/StatusTable.editor';
-import { loadSupporters } from './SupporterCloud/loadSupporters';
-import SupporterCloud from './SupporterCloud/SupporterCloud';
-import { supporterCloudEditor } from './SupporterCloud/SupporterCloud.editor';
+import { loadSupporters } from './SupporterList/loadSupporters';
+import SupporterList from './SupporterList/SupporterList';
+import { supporterListEditor } from './SupporterList/SupporterList.editor';
 import { loadTeam } from './TeamGrid/loadTeam';
 import TeamGrid from './TeamGrid/TeamGrid';
 import { teamGridEditor } from './TeamGrid/TeamGrid.editor';
@@ -92,10 +94,6 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 	CardGrid: {
 		component: CardGrid,
 		editor: cardGridEditor,
-	},
-	CellGrid: {
-		component: CellGrid,
-		editor: cellGridEditor,
 	},
 	CollageHeader: {
 		component: CollageHeader,
@@ -123,10 +121,10 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		editor: eventGridEditor,
 		load: loadEventGrid,
 	},
-	EventHighlights: {
-		component: EventHighlights,
-		editor: eventHighlightsEditor,
-		load: loadEventHighlights,
+	EventListBlock: {
+		component: EventListBlock,
+		editor: eventListBlockEditor,
+		load: loadEventList,
 	},
 	EventTimeline: {
 		component: EventTimeline,
@@ -191,17 +189,25 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		editor: postOverviewEditor,
 		load: loadAllPosts,
 	},
-	QuoteWall: {
-		component: QuoteWall,
-		editor: quoteWallEditor,
+	QuestionChat: {
+		component: QuestionChat,
+		editor: questionChatEditor,
+	},
+	QuoteSwiper: {
+		component: QuoteSwiper,
+		editor: quoteSwiperEditor,
+	},
+	SlidingRows: {
+		component: SlidingRows,
+		editor: slidingRowsEditor,
 	},
 	StatusTable: {
 		component: StatusTable,
 		editor: statusTableEditor,
 	},
-	SupporterCloud: {
-		component: SupporterCloud,
-		editor: supporterCloudEditor,
+	SupporterList: {
+		component: SupporterList,
+		editor: supporterListEditor,
 		load: loadSupporters,
 	},
 	TeamGrid: {

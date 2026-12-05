@@ -104,8 +104,9 @@ const QuestionDialog = ({
 			isConfirmDisabled={!draft || !isComplete(draft)}
 			onConfirm={onSave}
 			size="wide"
-			content={draft && (
-				<div className="content-form">
+		>
+			{draft && (
+				<>
 					<RadioGroup
 						ariaLabel="Soort vraag"
 						variant="card"
@@ -154,9 +155,9 @@ const QuestionDialog = ({
 							isRequired,
 						})}
 					/>
-				</div>
+				</>
 			)}
-		/>
+		</Modal>
 	);
 };
 

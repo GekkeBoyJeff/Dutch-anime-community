@@ -1,31 +1,23 @@
 .gallery {
-	.gallery-head {
+	.section-head {
 		margin-block-end: $section-head-gap;
 	}
 
 	.gallery-picture {
 		&.is-blue {
-			.media-frame {
-				background-color: $tint-blue;
-			}
+			--media-background: #{$tint-blue};
 		}
 
 		&.is-purple {
-			.media-frame {
-				background-color: $tint-purple;
-			}
+			--media-background: #{$tint-purple};
 		}
 
 		&.is-orange {
-			.media-frame {
-				background-color: $tint-orange;
-			}
+			--media-background: #{$tint-orange};
 		}
 
 		&.is-green {
-			.media-frame {
-				background-color: $tint-green;
-			}
+			--media-background: #{$tint-green};
 		}
 	}
 }

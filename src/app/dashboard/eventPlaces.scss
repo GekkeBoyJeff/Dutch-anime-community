@@ -17,8 +17,6 @@
 	}
 
 	.progress {
-		.progress-bar {
-			background-color: $chart-plum;
-		}
+		--progress-color: #{$chart-plum};
 	}
 }

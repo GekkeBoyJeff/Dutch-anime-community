@@ -24,8 +24,6 @@ export type VideoLightboxProps = {
 	poster?: string;
 	// The video's title, read out by screen readers.
 	title?: string;
-	// The screen-reader name of the close button. Defaults to 'Close'.
-	closeLabel?: string;
 	// Extra class names on the panel, for the consumer's own styling.
 	className?: string;
 };
@@ -40,7 +38,6 @@ const VideoLightbox = ({
 	src,
 	poster,
 	title,
-	closeLabel = 'Close',
 	className,
 }: VideoLightboxProps) => {
 	// The player stays mounted until the close animation ends, so it does not vanish before the panel
@@ -81,7 +78,7 @@ const VideoLightbox = ({
 
 					<Dialog.Close
 						render={(
-							<Interactive className="video-lightbox-close" ariaLabel={closeLabel}>
+							<Interactive ariaLabel="Sluiten">
 								&times;
 							</Interactive>
 						)}
@@ -93,7 +90,6 @@ const VideoLightbox = ({
 								type="video"
 								src={src}
 								alt={title}
-								className="video-lightbox-player"
 							/>
 						)}
 					</div>

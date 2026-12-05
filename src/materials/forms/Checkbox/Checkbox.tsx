@@ -3,6 +3,8 @@
 // Checkbox is a single tick-box, with or without a label beside it. It has the checkbox role for screen readers
 // (including the "mixed" state) and a hidden <input>, so it submits with a normal form. With a label the whole label
 // or row is clickable; without one it is just the box, for a cell in a table, so pass ariaLabel.
+// A consumer can change the label alone, not its description: --checkbox-label-color and --checkbox-label-decoration
+// (such as line-through for something already done); not set, the label has the text colour and no line.
 
 // 'use client' makes this component also run in the browser: Base UI's checkbox and useHaptics use React hooks, which
 // Next.js allows only there.

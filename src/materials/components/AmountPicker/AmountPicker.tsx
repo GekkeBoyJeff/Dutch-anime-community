@@ -1,17 +1,15 @@
 'use client';
 
-// AmountPicker is the choice of how much to give to DAC, once, on Ko-fi: three fixed amounts that each give a tier (and
-// an edge on your member card), or an amount of your own. Under the choice stands what you get with it, and the button
-// that opens Ko-fi with the amount in its text. It always sits on a white card, beside the member card that shows the edge.
+// AmountPicker is the choice of how much to give to DAC, once, on Ko-fi: the chosen amount large with the tier it gives,
+// which is also the field for an amount of your own; under it the amounts as chips, what you get with the choice, and the
+// button that opens Ko-fi with the amount in its text.
 
-// 'use client' makes this component also run in the browser: the chosen amount and your own amount are React state.
-import { useId, useState } from 'react';
-import type { ChangeEvent } from 'react';
+// 'use client' makes this component also run in the browser: it handles clicks and typing, and moves the cursor.
+import { useId, useRef } from 'react';
+import type { ChangeEvent, FocusEvent } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import Column from '@/materials/basics/Column/Column';
-import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { MemberCardTier } from '@/materials/components/MemberCard/MemberCard';
 
@@ -28,103 +26,244 @@ export type AmountTier = {
 	benefits?: string[];
 };
 
-export type AmountPickerProps = {
-	// The question above the amounts: 'Kies een bedrag'.
+// What the picker shows, as a page stores it: its words, the amounts and the DAC page on Ko-fi.
+export type AmountPickerContent = {
+	// The question above the amount: 'Kies een bedrag'.
 	title: string;
 	// The fixed amounts, from small to large: Shatei €5, Kaikei €7,50 and Kyoudai €12,50. Defaults to none.
 	items?: AmountTier[];
 	// What you get with an amount of your own below the smallest tier, which gives no edge. Defaults to none.
 	ownBenefits?: string[];
-	// The words beside your own amount, with the smallest amount Ko-fi takes: 'vanaf €1'.
-	minimumLabel?: string;
 	// The DAC page on Ko-fi, where the donation is made.
 	url: string;
-	// The line above the button, about what happens after Ko-fi: 'Je rondt het af op Ko-fi. Je naam en tier zetten we
-	// daarna zelf op je kaart.'.
+	// The line under the button, about Ko-fi: 'Je rondt het af op Ko-fi. Je naam en tier zetten we daarna zelf op je
+	// kaart. Eenmalig. Geen abonnement, je zit nergens aan vast.'.
 	note?: string;
-	// The small line under the button: 'Eenmalig. Geen abonnement, je zit nergens aan vast.'.
-	footnote?: string;
-	// The tier chosen at the start, or null for an amount of your own. Defaults to kaikei.
-	defaultTier?: MemberCardTier | null;
-	// Called with the tier the choice gives, so the page can give the member card beside it the edge of that tier.
-	// An amount of your own gives the highest tier it reaches (€8 is Kaikei), or null below the smallest tier.
-	onTierChange?: (tier: MemberCardTier | null) => void;
+};
+
+// The choice in the picker: one of the tiers, or an amount of your own.
+export type AmountChoice = {
+	// The chosen tier, or 'own' for an amount of your own.
+	option: MemberCardTier | 'own';
+	// Your own amount as it was typed, with a comma or a point: '7,50'. Empty until you type.
+	ownAmount: string;
+};
+
+export type AmountPickerProps = AmountPickerContent & {
+	// The current choice. The page keeps it, so the member card beside the picker can show its edge.
+	value: AmountChoice;
+	// Called with the new choice when a chip is chosen or an amount is typed.
+	onValueChange: (value: AmountChoice) => void;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
 
-// The value of the choice for an amount of your own.
-const OWN = 'own';
-
 // The smallest amount Ko-fi takes, in euros.
 const MINIMUM_AMOUNT = 1;
 
-// Writes an amount the Dutch way, without cents when there are none: 5 → '€5', 7.5 → '€7,50'.
-const formatEuro = (amount: number): string => {
-	if (Number.isInteger(amount)) {
-		return `€${amount}`;
+// The most characters your own amount may have, such as 9999,99: more would make the large amount wider than the picker.
+const MAX_AMOUNT_LENGTH = 7;
+
+// What may be typed as your own amount: digits, then at most one comma or point with up to two digits ('7,50', '12.').
+const TYPED_AMOUNT_PATTERN = /^\d*(?:[.,]\d{0,2})?$/;
+
+// An amount the Dutch way, without cents when there are none: 5 → '5', 7.5 → '7,50'.
+const AMOUNT_FORMAT = new Intl.NumberFormat('nl-NL', {
+	minimumFractionDigits: 2,
+	trailingZeroDisplay: 'stripIfInteger',
+});
+
+// Reads an amount as typed, with a comma or a point: '7,5' → 7.5. Anything else is 0.
+const parseAmount = (typed: string): number => {
+	const amount = Number(typed.replace(',', '.'));
+
+	return Number.isFinite(amount) ? amount : 0;
+};
+
+// What: the tier a choice gives: the chosen tier, or with an amount of your own the highest tier it reaches (€8 gives
+// Kaikei); nothing below the smallest tier.
+// Why: the picker writes the tier beside the amount, and the page gives the member card beside it the edge of the same
+// tier, so both count it here.
+// Use: const tier = getGivenTier(items, choice)?.tier;
+export const getGivenTier = (items: AmountTier[], choice: AmountChoice): AmountTier | undefined => {
+	if (choice.option !== 'own') {
+		return items.find((tier) => tier.tier === choice.option);
 	}
 
-	return `€${amount.toFixed(2).replace('.', ',')}`;
+	const ownValue = parseAmount(choice.ownAmount);
+
+	// The tiers run from small to large, so the last one the amount reaches wins.
+	return items.findLast((tier) => ownValue >= tier.amount);
 };
+
+type TierLineProps = {
+	// The id the amount field points at (aria-describedby).
+	id: string;
+	// Whether your own amount is below the smallest amount Ko-fi takes.
+	isBelowMinimum: boolean;
+	// The tier the choice gives. Defaults to none: an amount below the smallest tier.
+	tier?: AmountTier;
+};
+
+// The line beside the large amount: the tier it gives with its metal, "Zonder rand", or Ko-fi's minimum. It changes
+// while you type, so a screen reader reads it out when it does.
+const TierLine = ({
+	id,
+	isBelowMinimum,
+	tier,
+}: TierLineProps) => (
+	<span
+		id={id}
+		aria-live="polite"
+		className="amount-picker-tier-line"
+	>
+		{isBelowMinimum && (
+			<span className="amount-picker-tier is-warning">
+				<Icon name="info" />
+				Ko-fi neemt vanaf €1
+			</span>
+		)}
+		{!isBelowMinimum && tier && (
+			<span className="amount-picker-tier">
+				<span
+					className={classNames('amount-picker-metal', `is-${tier.tier}`)}
+					aria-hidden="true"
+				/>
+				{tier.name}
+			</span>
+		)}
+		{!isBelowMinimum && !tier && (
+			<span className="amount-picker-tier">Zonder rand · vanaf €1</span>
+		)}
+	</span>
+);
+
+type AmountChipProps = {
+	// The name of the radio group the chip belongs to.
+	name: string;
+	// The choice it stands for.
+	option: AmountChoice['option'];
+	// The words on the chip: '€7,50', 'Eigen bedrag'.
+	value: string;
+	// Whether it is the current choice.
+	isChosen: boolean;
+	// Called when it is chosen.
+	onChoose: () => void;
+};
+
+// One chip of the radio group: a radio button, hidden, inside a pill with the words.
+const AmountChip = ({
+	name,
+	option,
+	value,
+	isChosen,
+	onChoose,
+}: AmountChipProps) => (
+	<label className={classNames('amount-picker-chip', isChosen && 'is-chosen')}>
+		<input
+			type="radio"
+			name={name}
+			value={option}
+			checked={isChosen}
+			onChange={onChoose}
+			className="sr-only"
+		/>
+		{value}
+	</label>
+);
+
+type BenefitListProps = {
+	// What a choice gives, one line each.
+	items: string[];
+	// Whether it is the list of the current choice. The others stay in place, hidden, so the picker keeps its height.
+	isVisible: boolean;
+};
+
+// What one choice gives, each line with a check.
+const BenefitList = ({
+	items,
+	isVisible,
+}: BenefitListProps) => (
+	<ul className={classNames('amount-picker-benefits', isVisible && 'is-visible')}>
+		{items.map((benefit) => (
+			<li
+				key={benefit}
+				className="amount-picker-benefit"
+			>
+				<Icon name="check" />
+				{benefit}
+			</li>
+		))}
+	</ul>
+);
 
 const AmountPicker = ({
 	title,
 	items = [],
 	ownBenefits = [],
-	minimumLabel,
 	url,
 	note,
-	footnote,
-	defaultTier = 'kaikei',
-	onTierChange,
+	value,
+	onValueChange,
 	className,
 }: AmountPickerProps) => {
 	// useId gives an id that is unique on the page and the same in the build and in the browser: it names the radio group
-	// and links the title to it.
+	// and links the title and the tier to the parts they describe.
 	const name = useId();
-	const [chosen, setChosen] = useState<MemberCardTier | typeof OWN>(defaultTier ?? OWN);
-	const [ownAmount, setOwnAmount] = useState('');
+	const inputRef = useRef<HTMLInputElement>(null);
 
-	const chosenTier = items.find((tier) => tier.tier === chosen);
-	const ownValue = Number(ownAmount);
+	const isOwn = value.option === 'own';
+	const givenTier = getGivenTier(items, value);
+	const chosenTier = isOwn ? undefined : givenTier;
+	const ownValue = parseAmount(value.ownAmount);
+	const isBelowMinimum = isOwn && ownValue > 0 && ownValue < MINIMUM_AMOUNT;
 	// The amount in the button: the tier's, or your own once it reaches the minimum.
 	const amount = chosenTier?.amount ?? (ownValue >= MINIMUM_AMOUNT ? ownValue : undefined);
+	const fieldValue = chosenTier ? AMOUNT_FORMAT.format(chosenTier.amount) : value.ownAmount;
 
-	// The tier an amount of your own reaches: the highest one whose amount it is at least. The tiers run from small
-	// to large, so the last one that fits wins.
-	const findReachedTier = (value: number): MemberCardTier | null => {
-		let reached: MemberCardTier | null = null;
+	const handleChooseTier = (tier: MemberCardTier) => {
+		onValueChange({
+			option: tier,
+			ownAmount: value.ownAmount,
+		});
+	};
 
-		for (const tier of items) {
-			if (value >= tier.amount) {
-				reached = tier.tier;
-			}
+	// Choosing "Eigen bedrag" empties the large amount and puts the cursor in it.
+	const handleChooseOwn = () => {
+		onValueChange({
+			option: 'own',
+			ownAmount: '',
+		});
+		inputRef.current?.focus();
+	};
+
+	// Clicking the large amount makes it the field for your own amount, emptied. Tabbing into it changes nothing.
+	const handleFieldClick = () => {
+		if (!isOwn) {
+			handleChooseOwn();
+		}
+	};
+
+	// Focus selects the amount shown, so typing replaces it.
+	const handleFieldFocus = (event: FocusEvent<HTMLInputElement>) => {
+		event.currentTarget.select();
+	};
+
+	// Typing that cannot become an amount (letters, a second comma, a third decimal) is left out: the field keeps what it
+	// had.
+	const handleFieldChange = (event: ChangeEvent<HTMLInputElement>) => {
+		if (!TYPED_AMOUNT_PATTERN.test(event.target.value)) {
+			return;
 		}
 
-		return reached;
-	};
-
-	const ownTier = findReachedTier(ownValue);
-	// Which "what you get" shows: the chosen tier's, or with your own amount the tier it reaches (else 'Zonder rand').
-	const visibleDetail = chosen === OWN ? ownTier ?? OWN : chosen;
-
-	const handleChoose = (next: MemberCardTier | typeof OWN) => {
-		setChosen(next);
-		onTierChange?.(next === OWN ? ownTier : next);
-	};
-
-	const handleOwnAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
-		setOwnAmount(event.target.value);
-		onTierChange?.(findReachedTier(Number(event.target.value)));
+		onValueChange({
+			option: 'own',
+			ownAmount: event.target.value,
+		});
 	};
 
 	return (
-		// The card is white on every coloured section, so it carries the white colorset itself.
-		<div
-			className={classNames('amount-picker', className)}
-			data-colorset="white"
-		>
+		<div className={classNames('amount-picker', className)}>
 			<p
 				className="amount-picker-title"
 				id={`${name}-title`}
@@ -132,140 +271,80 @@ const AmountPicker = ({
 				{title}
 			</p>
 
+			<div className="amount-picker-amount">
+				<label className={classNames('amount-picker-field', isOwn && 'is-own')}>
+					<span aria-hidden="true">€</span>
+					<input
+						ref={inputRef}
+						type="text"
+						inputMode="decimal"
+						value={fieldValue}
+						size={Math.max(fieldValue.length, 2)}
+						maxLength={MAX_AMOUNT_LENGTH}
+						placeholder="20"
+						onClick={handleFieldClick}
+						onFocus={handleFieldFocus}
+						onChange={handleFieldChange}
+						aria-label="Bedrag in euro"
+						aria-describedby={`${name}-tier`}
+						className="amount-picker-input"
+					/>
+				</label>
+				<TierLine
+					id={`${name}-tier`}
+					isBelowMinimum={isBelowMinimum}
+					tier={givenTier}
+				/>
+			</div>
+
 			<div
 				role="radiogroup"
 				aria-labelledby={`${name}-title`}
+				className="amount-picker-chips"
 			>
-				<Columns className="amount-picker-options">
-					{items.map((tier) => (
-						<Column
-							key={tier.tier}
-							span={6}
-						>
-							<label className={classNames('amount-picker-option', chosen === tier.tier && 'is-chosen')}>
-								<input
-									type="radio"
-									name={name}
-									value={tier.tier}
-									checked={chosen === tier.tier}
-									onChange={() => handleChoose(tier.tier)}
-									className="sr-only"
-								/>
-								<span className="amount-picker-amount">{formatEuro(tier.amount)}</span>
-								<span className="amount-picker-tier">
-									<span
-										className={classNames('amount-picker-metal', `is-${tier.tier}`)}
-										aria-hidden="true"
-									/>
-									{tier.name}
-								</span>
-							</label>
-						</Column>
-					))}
-					{/* Your own amount: once chosen, the field takes the place of the words "Eigen bedrag" in the option. Both
-					    always sit in the same grid cell and only one shows, so the option keeps its height whichever is
-					    visible (even when "Eigen bedrag" wraps onto two lines). The field is outside the radio's <label>,
-					    because a label may only hold the one control it labels; "Eigen bedrag" is a second label for it. */}
-					<Column span={6}>
-						<div className={classNames('amount-picker-option', chosen === OWN && 'is-chosen')}>
-							<span className="amount-picker-own-slot">
-								<label
-									htmlFor={`${name}-own`}
-									className={classNames('amount-picker-amount', chosen === OWN && 'is-hidden')}
-								>
-									Eigen bedrag
-								</label>
-								<span
-									className={classNames('amount-picker-amount', 'amount-picker-own', chosen !== OWN && 'is-hidden')}
-									inert={chosen !== OWN}
-								>
-									<span aria-hidden="true">€</span>
-									<input
-										type="number"
-										inputMode="decimal"
-										min={MINIMUM_AMOUNT}
-										step="0.5"
-										value={ownAmount}
-										onChange={handleOwnAmountChange}
-										placeholder="20"
-										aria-label="Je eigen bedrag in euro"
-										className="amount-picker-own-input"
-									/>
-								</span>
-							</span>
-							<label className="amount-picker-own-choice">
-								<input
-									id={`${name}-own`}
-									type="radio"
-									name={name}
-									value={OWN}
-									checked={chosen === OWN}
-									onChange={() => handleChoose(OWN)}
-									className="sr-only"
-								/>
-								<span className="amount-picker-tier">
-									{chosen === OWN && minimumLabel ? minimumLabel : 'Zonder rand'}
-								</span>
-							</label>
-						</div>
-					</Column>
-				</Columns>
+				{items.map((tier) => (
+					<AmountChip
+						key={tier.tier}
+						name={name}
+						option={tier.tier}
+						value={`€${AMOUNT_FORMAT.format(tier.amount)}`}
+						isChosen={value.option === tier.tier}
+						onChoose={() => handleChooseTier(tier.tier)}
+					/>
+				))}
+				<AmountChip
+					name={name}
+					option="own"
+					value="Eigen bedrag"
+					isChosen={isOwn}
+					onChoose={handleChooseOwn}
+				/>
 			</div>
 
-			{/* What you get, for every choice at once, stacked in one grid cell: only the chosen one shows (with your
-			    own amount, the one of the tier it reaches). So the picker is always as tall as its longest choice, and
-			    nothing on the page jumps when you pick another amount (no layout shift). The hidden ones are `inert`:
-			    they cannot be focused or read out. */}
 			<div className="amount-picker-details">
-				{[...items.map((tier) => tier.tier), OWN].map((option) => {
-					const optionTier = items.find((tier) => tier.tier === option);
-					const optionBenefits = optionTier ? optionTier.benefits ?? [] : ownBenefits;
-					const isChosen = option === visibleDetail;
-
-					return (
-						<div
-							key={option}
-							className={classNames('amount-picker-detail', isChosen && 'is-chosen')}
-							inert={!isChosen}
-						>
-							<div className="amount-picker-benefits">
-								<p className="amount-picker-benefits-title">
-									{optionTier ? `Bij ${optionTier.name}` : 'Zonder rand'}
-								</p>
-								<ul className="amount-picker-benefit-list">
-									{optionBenefits.map((benefit) => (
-										<li
-											key={benefit}
-											className="amount-picker-benefit"
-										>
-											<Icon name="check" />
-											{benefit}
-										</li>
-									))}
-								</ul>
-							</div>
-						</div>
-					);
-				})}
+				{items.map((tier) => (
+					<BenefitList
+						key={tier.tier}
+						items={tier.benefits ?? []}
+						isVisible={givenTier?.tier === tier.tier}
+					/>
+				))}
+				<BenefitList
+					items={ownBenefits}
+					isVisible={!givenTier}
+				/>
 			</div>
-
-			{note && (
-				<p className="amount-picker-note">
-					<Icon name="info" />
-					{note}
-				</p>
-			)}
 
 			<Button
-				value={amount === undefined ? 'Steun via Ko-fi' : `Steun ${formatEuro(amount)} via Ko-fi`}
+				value={amount === undefined ? 'Steun via Ko-fi' : `Steun €${AMOUNT_FORMAT.format(amount)} via Ko-fi`}
 				url={url}
 				target="_blank"
 				icon="arrow-up-right"
 				isWide
 			/>
 
-			{footnote && (
-				<p className="amount-picker-footnote">{footnote}</p>
+			{note && (
+				<p className="amount-picker-note">{note}</p>
 			)}
 		</div>
 	);

@@ -1,5 +1,18 @@
+.event-page-main,
+.event-page-side {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xl);
+}
+
+.event-page-side {
+	@include bp(desktop) {
+		grid-row: span 2;
+	}
+}
+
 .event-team-overview {
-	.event-team-overview-part {
+	> .column {
 		display: flex;
 		flex-direction: column;
 		gap: $grid-gap;
@@ -40,14 +53,6 @@
 }
 
 .sign-up-sheet {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-
-	p {
-		margin: 0;
-	}
-
 	.sign-up-sheet-when {
 		display: flex;
 		align-items: center;
@@ -75,6 +80,16 @@
 			flex: none;
 			margin-block-start: spacing(xs);
 			color: $color-secondary;
+		}
+	}
+}
+
+.con-after {
+	> .column {
+		> .card {
+			.segmented-control {
+				align-self: flex-start;
+			}
 		}
 	}
 }
@@ -109,9 +124,6 @@
 			display: flex;
 			gap: spacing(s);
 			block-size: 100%;
-			margin: 0;
-			padding: 0;
-			list-style: none;
 
 			li {
 				display: flex;
@@ -136,11 +148,8 @@
 	.after-con-chart-hours {
 		display: flex;
 		gap: spacing(s);
-		margin: 0;
-		padding: 0;
 		padding-inline-start: spacing(2xl);
 		color: $color-secondary;
-		list-style: none;
 
 		li {
 			flex: 1;
@@ -157,9 +166,28 @@
 }
 
 .sign-up-card {
-	&.is-empty-on-phone {
-		@include bp(tablet, true) {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(m);
+	padding: $card-padding;
+	border-radius: $card-radius;
+	background-color: $card;
+
+	@include bp(tablet, true) {
+		&.is-button-only {
 			display: none;
+		}
+	}
+
+	.sign-up-card-address {
+		display: flex;
+		gap: spacing(s);
+		@include type(small);
+
+		.icon {
+			flex: none;
+			margin-block-start: spacing(xs);
 		}
 	}
 

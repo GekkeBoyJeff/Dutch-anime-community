@@ -1,0 +1,126 @@
+---
+paths:
+  - src/materials/**
+---
+
+# Components
+
+A component is one job with a name. Before every prop, variant, default or fallback, ask: **does this serve the job
+the name promises, and does some consumer actually need it?** A component that answers yes to everything grows into
+five jobs nobody can follow (Media did; see "Media, the worked example" at the bottom).
+
+## The rules
+
+1. **Meaning first, in one sentence: "<Name> is …".** That sentence is the header comment. If it needs "and" twice,
+   the component does more than one job: split it, or move the extra to the consumer that wanted it.
+2. **Data is leading.** A prop says what to show (an icon name, a text, a url, a media), never a yes/no that makes the
+   component pick a value it hides: a link has an icon that happens to be an arrow, so `icon="arrow-right"`, never
+   `hasArrow`. Ask of every boolean: is it a state (`open`, `disabled`), a layout choice (`isDrawer`), or hidden data?
+   Hidden data becomes the data itself.
+3. **A prop belongs when it serves the job and a consumer passes it.** A wish of one consumer is solved in that
+   consumer, which picks the value and passes plain data. The picture for an event without a photo is chosen by the
+   event card or its loader and passed as a plain `src`.
+4. **No domain knowledge in basics**: DAC, Amelia, events, ranks, Dutch copy, Supabase. A component that *is* a domain
+   thing may carry it (MemberCard, Roster, WarnStatus, DashboardMenu).
+5. **The page loads, the component shows.** A component gets the thing it shows as one prop (`event`, `cost`), a few
+   choices, and `onX` for what the page saves. It never takes an id to load data, and never calls Supabase, so its
+   story works with plain data.
+6. **Controlled only:** `open` + `onOpenChange`, `value` + `onValueChange`. No second, uncontrolled way
+   (`defaultOpen`), and no `ref` unless a consumer passes one. A menu that opens only from its own trigger may leave
+   `open` out, because Base UI keeps it; a page that opens or closes it itself passes both.
+7. **Fixed Dutch words live in the code**, not in props. A label prop with a default nobody overrides (`closeLabel`,
+   `translations`) serves a need that does not exist.
+8. **Content comes in as data, never as markup.** A text is a string (`title`, `text`, `value`), a link
+   `{ value, url }`, a picture `media`, a list `items`; the component draws the element, its heading level and its
+   classes itself, so every card has the same head. A prop is therefore never typed `ReactNode` or `ReactElement`:
+   `header={<h2 className="title is-h4">Te doen</h2>}` is `title="Te doen"`. Rich text is data too: a string with
+   simple HTML (an editor's text, a title with a `<br>`), which the component shows through Content (running text) or
+   Title (a heading), the two places that clean and render HTML. The exception is a component whose job is to hold
+   other components (Section, Container, Columns, Column, Card, Form, Field, FieldSet, Swiper, Modal, PrintSheet): it
+   takes them as `children`, its only prop that takes markup, so it can hold whatever a page puts in it. Menu takes the
+   one element that opens it as `children`, because Base UI gives that element the menu's behaviour.
+9. **Every picture or video goes through Media**, a logo too (`variant="plain"`), so loading, `alt`, sizes and any later
+   optimisation live in one place. Never a bare `<img>`: ESLint (`no-img-element`) fails on it. The component that draws
+   a Media sets its `size`, `ratio` and `crop`, because they tell the browser which width of the photo to load.
+10. **Every link or button goes through Button, Link or Interactive**, never a bare `<a>` or `<button>`, so focus,
+    hover, disabled and the `url` prop work the same everywhere. Rich text from the editor is the exception.
+11. **A basic with a good definition stays** (VisuallyHidden, Divider, Shortcut, Skeleton), trimmed to that definition.
+    A component that only adds styling to another component is not a component: its consumer styles it.
+12. **Unused is a signal, not an automatic delete.** It usually means something was forgotten. Never remove a component
+    on your own: the owner decides per item to remove it, keep it, or use it where it was meant to be.
+
+## Before adding a prop, variant, default or fallback
+
+1. Does it fit the meaning sentence without a new "and"?
+2. Who passes it? Name the consumer. Only one consumer needs it: solve it there.
+3. Is it a value or a decision? A value comes in as a prop. A decision about *what* to show (which picture when there is
+   none, which word for a kind) belongs to the caller or the loader.
+4. Could it be plain CSS from the consumer? Placement, spacing and size belong in the consumer's stylesheet, through the
+   component's root class nested in its own classes (`.card .card-photo .media`) or a custom property the component
+   reads (`--media-radius`). Only Media's `size`, `ratio` and `crop` are props, because they decide which file is
+   loaded.
+5. Can a story show it with plain data? If not, the design is wrong.
+
+## Smells
+
+| Smell | Do this |
+| --- | --- |
+| a prop no consumer passes (check spreads and stored page data too) | remove it |
+| a prop that takes markup (`header`, `image`, `content`, `trigger` typed `ReactNode` or `ReactElement`) | the data itself (`title`, `link`, `media`); `children` only where rule 8 allows it |
+| a variant only one consumer uses | the consumer styles it, or it is a component of its own |
+| several components behind one `variant` (a header with a contact form and house rules inside) | separate components |
+| a domain map inside a generic component (`KIND_LABELS`, Amelia per colour) | the caller passes the word or the picture |
+| a second link prop that always equals the first (`signUpUrl` = `href`) | keep one |
+| the same thing built twice (a Drawer that is a Modal with other CSS) | merge, with one boolean for the difference |
+| a field with its own label, hint and error next to Field | let Field do it |
+| `{...storedObject}` spread onto something that renders a DOM element | pass named props (`value`, `url`): a stored object could carry `dangerouslySetInnerHTML` |
+| a component with one consumer that is only markup | ask the owner; the markup can move to that consumer |
+
+**Before calling a prop or component unused, measure it** in all three places a value comes from: its consumers in code
+(`grep -rn "materials/<tier>/<Name>/<Name>'" src --include='*.tsx' | grep -v stories`), the props they pass (follow every
+`{...spread}` back to its loader), and for a content block the editor file and the stored pages of the test project.
+knip finds unused files and exports, not an unused prop.
+
+## Files and props type
+
+- One folder per component in `src/materials/<tier>/<Name>/`: `<Name>.tsx`, `<Name>.scss`, `<Name>.stories.tsx`. Every
+  component has a story; a page-local part next to its `page.tsx` gets none. The component does not import its
+  stylesheet (`scss.md`, "Where a stylesheet is loaded").
+- `export type <Name>Props` in `<Name>.tsx`, a plain `type`, one comment line per prop: what it does, and its default.
+- General words, and the same name for the same thing in every component (`readable-code.md`).
+- A shape another component reuses (`IconName`, `MediaProps`, `Colorset`), or a small rule about it (`hasOwnName` in
+  MemberCard), lives in the component that owns it; import it from there.
+
+## Stories
+
+A story shows what the component *is*; everything that changes through props is tried with the controls.
+- `args` are the props: no `render`, no decorators, no wrapper `<div>`, no `style`, no JSX in args. A component that
+  takes `children` (rule 8) is the exception: its story puts a few in with `render`, and every other prop still comes
+  from `args`.
+- An environment (on a photo, on a dark surface) comes from a parameter and the shared `withSetting` decorator in
+  `.storybook/preview.tsx`; a new environment goes there, never in a story.
+- `Default`, plus one story for each variant that looks really different (a card layout next to a row layout).
+- No theme stories (`Dark`, `Light`, `OnDark`, `isDarkTheme`, a `colorset` arg): Storybook has its own colorset switch.
+- No state stories (`Hover`, `Active`, `Focus`, `Disabled`, `Empty`, `Loading`, `Error`, `Open`, `ReadOnly`). You see
+  hover and active by using it; the rest is a prop in the controls.
+
+## Done when
+
+The meaning sentence is the header comment and every prop fits in it; every prop is passed by a consumer or comes from
+stored pages or a loader; the story shows it with data only; `npm run check` is clean and every page that uses it was
+looked at.
+
+## Media, the worked example
+
+Media is every picture or video: a `<figure>` with one picture or video, in a frame whose shape you give it, or at its
+own size without a frame (`variant="plain"`, a logo or an illustration). It had collected an Amelia picture per colour,
+a video name and length, a credit line and embeds. Asking "whose need is this?" per prop took it from 19 props to 13:
+- the picture for an event without a photo became a small PhotoPlaceholder that the caller chooses
+  (`media?.src ? <Media/> : <PhotoPlaceholder/>`): that is DAC knowledge;
+- `title`, `length`, `credit` and the YouTube, Vimeo, TikTok and Wistia embeds went: nobody used them, or they were not
+  in its meaning;
+- `width` and `height` went: the file's size says nothing about how large it is shown, so `size` and `ratio` say it;
+- `size`, `ratio` and `crop` stayed, set by the component that draws the Media, because the build cuts each picture to
+  its size and shape;
+- `variant="plain"` stayed: a logo is a picture too. Replacing Media with a bare `<img>` "because a logo is not media in
+  a frame" once had to be undone in 24 places, which is why ESLint's `no-img-element` stays on.

@@ -14,7 +14,7 @@
 			mask-image: linear-gradient(to right, $color calc(100% - #{spacing(3xl)}), transparent);
 		}
 
-		.tabs-tab {
+		.interactive {
 			position: relative;
 			display: inline-flex;
 			flex: none;
@@ -43,7 +43,7 @@
 				transition: background-color $speed-fast $ease;
 			}
 
-			.tabs-count {
+			.tag {
 				background-color: $tag;
 				color: $color-secondary;
 			}
@@ -69,7 +69,7 @@
 					background-color: $color;
 				}
 
-				.tabs-count {
+				.tag {
 					background-color: $selected;
 					color: $on-selected;
 				}

@@ -5,7 +5,7 @@
 
 	position: fixed;
 	z-index: $z-sticky;
-	inset-block-end: var(--cookie-consent-inset);
+	inset-block-end: max(var(--cookie-consent-inset), env(safe-area-inset-bottom));
 	inset-inline: var(--cookie-consent-inset);
 	display: flex;
 	justify-content: center;
@@ -42,8 +42,6 @@
 			flex-direction: column;
 			gap: spacing(m);
 			margin-block: spacing(l) 0;
-			padding: 0;
-			list-style: none;
 
 			.cookie-consent-category {
 				display: flex;
@@ -116,7 +114,7 @@
 					}
 				}
 
-				.cookie-consent-category-description {
+				> .content {
 					margin-inline-start: calc(var(--cookie-checkbox-size) + #{spacing(s)});
 					color: $color-secondary;
 					@include type-size(small);

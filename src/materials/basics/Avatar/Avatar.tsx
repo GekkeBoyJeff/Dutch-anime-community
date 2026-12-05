@@ -1,6 +1,8 @@
-// Avatar is a member's round photo. A member without one, or who keeps theirs hidden, shows Amelia, the DAC mascot, so
-// every face of a member is a face, in the dashboard and on the site, and no page has to decide it. A ring in the colour
-// of the surface around it keeps the edge clean on every background, also where avatars overlap.
+// Avatar is a member's round photo. Without a photo it shows the first letters of their name when it is given, and
+// otherwise Amelia, the DAC mascot, so every member has a face in the dashboard and on the site, and no page has to
+// decide it. A ring in the colour of the surface around it keeps the edge clean on every background, also where avatars
+// overlap. A consumer sets the colour behind a drawn face, such as Amelia's, with --avatar-fill (not set, the tag
+// colour).
 
 import { classNames } from '@/lib/classNames';
 import Media from '@/materials/basics/Media/Media';
@@ -14,8 +16,10 @@ export type AvatarSize = 24 | 32 | 40 | 48 | 64;
 
 export type AvatarProps = {
 	// The member's photo: in the dashboard their Discord photo, on the site the photo on their card. Defaults to none:
-	// Amelia shows.
+	// the letters of the name show, or Amelia without a name.
 	src?: string;
+	// The member's name, for the letters shown without a photo: 'Name Surname' shows "NS". Defaults to none.
+	name?: string;
 	// What the photo shows, for screen readers. Usually empty, because the name stands next to it. Defaults to ''.
 	alt?: string;
 	// The diameter in pixels. Defaults to 40.
@@ -24,22 +28,54 @@ export type AvatarProps = {
 	className?: string;
 };
 
+// The first letter of each word that starts with a capital, at most two: 'Lotte van Dijk' gives "LD". A name without
+// capitals, such as a Discord name 'yuki_chan', gives its first letter: "Y".
+const getInitials = (name: string): string => {
+	const words = name.trim().split(/\s+/);
+	let initials = '';
+
+	for (const word of words) {
+		const letter = word.charAt(0);
+
+		if (letter !== letter.toLowerCase()) {
+			initials += letter;
+		}
+	}
+
+	if (!initials) {
+		return name.trim().charAt(0).toUpperCase();
+	}
+
+	return initials.slice(0, 2);
+};
+
 const Avatar = ({
 	src,
+	name,
 	alt = '',
 	size = 40,
 	className,
 }: AvatarProps) => {
+	// Without a photo, a name gives its letters and no name gives Amelia. The letters are hidden from screen readers: the
+	// name they come from stands beside the avatar.
 	return (
 		<span className={classNames('avatar', `is-${size}`, className)}>
-			<Media
-				variant="plain"
-				src={src || AMELIA_PHOTO}
-				alt={alt}
-				size={size}
-				ratio="1by1"
-				className="avatar-image"
-			/>
+			{!src && name ? (
+				<span
+					className="avatar-letters"
+					aria-hidden="true"
+				>
+					{getInitials(name)}
+				</span>
+			) : (
+				<Media
+					variant="plain"
+					src={src || AMELIA_PHOTO}
+					alt={alt}
+					size={size}
+					ratio="1by1"
+				/>
+			)}
 		</span>
 	);
 };

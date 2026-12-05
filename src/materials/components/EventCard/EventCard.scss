@@ -16,11 +16,12 @@
 		position: relative;
 		margin: spacing(s) spacing(s) 0;
 
-		.event-card-media {
+		> .media,
+		> .photo-placeholder {
 			--media-radius: #{$rounded-s};
 		}
 
-		.event-card-tag {
+		.tag {
 			position: absolute;
 			inset-block-start: spacing(m);
 			inset-inline-start: spacing(m);
@@ -36,10 +37,7 @@
 		.event-card-title {
 			margin-block-start: spacing(s);
 
-			.event-card-link {
-				display: inline;
-				color: inherit;
-
+			.interactive {
 				&::after {
 					content: '';
 					position: absolute;
@@ -58,7 +56,7 @@
 			color: $color-secondary;
 		}
 
-		.event-card-facts {
+		.meta {
 			margin-block: spacing(l) spacing(xl);
 		}
 
@@ -78,7 +76,7 @@
 				color: $color-secondary;
 			}
 
-			.event-card-calendar {
+			.link {
 				position: relative;
 				z-index: $z-base;
 			}
@@ -87,13 +85,13 @@
 
 	&.is-linked {
 		@media (hover: hover) {
-			&:has(.event-card-link:hover) {
+			&:has(.event-card-title .interactive:hover) {
 				box-shadow: $card-shadow-hover;
 				transform: translateY($lift-card);
 			}
 		}
 
-		&:has(.event-card-link:focus-visible) {
+		&:has(.event-card-title .interactive:focus-visible) {
 			box-shadow: $card-shadow-hover, $focus-ring;
 			transform: translateY($lift-card);
 		}
