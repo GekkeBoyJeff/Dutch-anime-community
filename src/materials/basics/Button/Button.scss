@@ -82,10 +82,6 @@
 		border: $line dashed $border-strong;
 		box-shadow: none;
 		color: $color-secondary;
-		transition:
-			background-color $speed-fast $ease,
-			border-color $speed-fast $ease,
-			color $speed-fast $ease;
 
 		@include interactive {
 			border-color: $color-tertiary;

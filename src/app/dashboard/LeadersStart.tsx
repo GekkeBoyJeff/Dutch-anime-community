@@ -11,6 +11,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
 import type { AnswerBar } from '@/materials/dashboard/AnswerBars/AnswerBars';
@@ -282,7 +283,11 @@ const QuietWeek = ({
 		>
 			<div className="start-page-quiet-text">
 				<p className="body is-small start-page-quiet-label">Een rustige week</p>
-				<p className="title is-h3">Geen con en geen shift voor jou. Zin om iets te organiseren?</p>
+				<Title
+					value="Geen con en geen shift voor jou. Zin om iets te organiseren?"
+					size={3}
+					element="p"
+				/>
 				<div className="start-page-quiet-actions">
 					{canPlanEvents && (
 						<Button

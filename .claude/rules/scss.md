@@ -65,7 +65,7 @@ The build puts `src/design-system/_tokens.scss` and `_interactions.scss` in fron
 | Tool | What it does, and what it is always used for |
 | --- | --- |
 | `spacing(step)` | one step of the scale: `xs` 4, `s` 8, `m` 12, `l` 16, `xl` 24, `2xl` 32, `3xl` 48, `4xl` 64, `5xl` 96, `6xl` 128 px. Every padding, margin, gap and the offset of a positioned part (`inset`, `inset-block-start` …) |
-| `@include type(step)` | a whole type step (size, line height, weight, tracking): `jumbo`, `display`, `title-1` … `title-4`, `body-large`, `body`, `small`, `caption`. The phone size below the tablet width, the desktop size from there (the four largest steps have a tablet size of their own). Or the classes in the markup (`title is-h3`, `body is-small`) |
+| `@include type(step)` | a whole type step (size, line height, weight, tracking): `jumbo`, `display`, `title-1` … `title-4`, `body-large`, `body`, `small`, `caption`. The phone size below the tablet width, the desktop size from there (the four largest steps have a tablet size of their own). Or the `body` classes in the markup (`body is-small`); a heading's look through Title |
 | `@include type-size(step)` | only the font size of a step, for text that keeps its own line height and weight |
 | `@include bp(name)` | a media query, mobile first (below) |
 | `@include media-ratios` | the classes of a picture's frame shape (`is-16by10`, `is-1by1-tablet` …), one per ratio in `$media-ratios` and per screen width; only Media and PhotoPlaceholder use them |
@@ -147,8 +147,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
 
 ## Type, layout and colour
 
-- **Type is class-based:** `<p className="title is-h3">`, `body is-small`. What text looks like comes from the class,
-  not from the element.
+- **Type is class-based:** `body is-small` on running text; a heading's look comes from Title (`components.md`, rule
+  11). What text looks like comes from the class, not from the element.
 - **Layout is composed with Columns and Column**, not with `display: grid` in a component.
 - **Colours come from the colorset**, never as a fixed value. A colorset is a set of colour roles for one kind of
   surface; there are five (`white`, `light`, `secondary`, `primary`, `dark`), each a `[data-colorset='…']` block in

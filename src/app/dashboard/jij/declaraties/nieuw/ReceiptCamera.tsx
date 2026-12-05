@@ -7,6 +7,7 @@ import type { ChangeEvent } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Title from '@/materials/basics/Title/Title';
 
 import './ReceiptCamera.scss';
 
@@ -126,7 +127,11 @@ const ReceiptCamera = ({
 					ariaLabel="Sluiten"
 					onClick={onClose}
 				/>
-				<p className="title is-h4">Foto van je bon</p>
+				<Title
+					value="Foto van je bon"
+					size={4}
+					element="p"
+				/>
 				<span className="receipt-camera-top-space" />
 			</div>
 

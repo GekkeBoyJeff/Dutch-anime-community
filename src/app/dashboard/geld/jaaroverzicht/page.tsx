@@ -11,6 +11,7 @@ import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
@@ -344,7 +345,11 @@ const YearOverviewPage = () => {
 				>
 					<section className="money-print-page">
 						<header className="money-print-head">
-							<p className="title is-h4">Dutch Anime Community</p>
+							<Title
+								value="Dutch Anime Community"
+								size={4}
+								element="p"
+							/>
 							<p className="body is-small">{`Jaaroverzicht ${year}`}</p>
 						</header>
 						<p className="money-print-label body is-caption">Kosten, per evenement</p>

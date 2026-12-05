@@ -56,7 +56,7 @@ const Card = ({
 				<div className="card-head">
 					{title && (
 						<Title
-							value={title}
+							text={title}
 							size={4}
 							element="h2"
 						/>

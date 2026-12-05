@@ -10,6 +10,7 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { loadEvents, toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Button from '@/materials/basics/Button/Button';
+import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -197,7 +198,11 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 			{!isConceptsOnly && pastThisYear.length > 0 && (
 				<section className="events-overview-past">
 					<div className="events-overview-past-head">
-						<h2 className="title is-h4">Geweest</h2>
+						<Title
+							value="Geweest"
+							size={4}
+							element="h2"
+						/>
 						{pastThisYear.length > PAST_PREVIEW_COUNT && !isAllPastShown && (
 							<Button
 								variant="outline"

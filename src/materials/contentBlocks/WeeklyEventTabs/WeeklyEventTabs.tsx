@@ -13,6 +13,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
+import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
@@ -157,7 +158,11 @@ const WeeklyEventTabList = ({
 						<p className="body is-small weekly-event-tabs-meta">
 							{[WEEKDAYS[evening.weekday - 1], evening.time, evening.place].join(' · ')}
 						</p>
-						<h3 className="title is-h1 weekly-event-tabs-title">{`${evening.title}.`}</h3>
+						<Title
+							value={`${evening.title}.`}
+							size={1}
+							element="h3"
+						/>
 						{(evening.text || newcomerNote) && (
 							<p className="body weekly-event-tabs-intro">{[evening.text, newcomerNote].filter(Boolean).join(' ')}</p>
 						)}

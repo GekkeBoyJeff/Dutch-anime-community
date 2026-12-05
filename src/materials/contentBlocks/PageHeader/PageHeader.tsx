@@ -12,6 +12,7 @@ import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 
@@ -64,7 +65,11 @@ const PageHeaderNextConCard = ({
 				isMonthFirst
 			/>
 			<div className="page-header-next-con-text">
-				<p className="title is-h4">{title}</p>
+				<Title
+					value={title}
+					size={4}
+					element="p"
+				/>
 				<p className="body is-small page-header-next-con-sub">{sub}</p>
 			</div>
 			{tags.length > 0 && (

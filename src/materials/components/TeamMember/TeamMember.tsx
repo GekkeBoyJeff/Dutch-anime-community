@@ -8,6 +8,7 @@ import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import type { CardViewerItem } from '@/materials/components/CardViewer/CardViewer';
 import { hasOwnName } from '@/materials/components/MemberCard/MemberCard';
 
@@ -50,7 +51,11 @@ const TeamMember = ({
 				/>
 			</span>
 			<div className="team-member-names">
-				<p className="title is-h3 team-member-name">{card.name}</p>
+				<Title
+					text={card.name}
+					size={3}
+					element="p"
+				/>
 				{(isHandleShown || groupTitle) && (
 					<p className="body is-small team-member-handle">
 						{isHandleShown && card.handle}

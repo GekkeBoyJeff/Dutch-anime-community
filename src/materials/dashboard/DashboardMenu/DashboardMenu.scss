@@ -56,7 +56,6 @@
 			background-color: $control;
 			color: $color-tertiary;
 			@include type(small);
-			transition: color $speed-fast $ease;
 
 			.shortcut {
 				margin-inline-start: auto;
@@ -109,9 +108,6 @@
 					color: $color-secondary;
 					@include type(body);
 					font-weight: $weight-medium;
-					transition:
-						background-color $speed-fast $ease,
-						color $speed-fast $ease;
 
 					.icon {
 						color: $color-tertiary;
@@ -144,9 +140,6 @@
 				border-radius: $rounded-xs;
 				color: $color-secondary;
 				@include type(small);
-				transition:
-					background-color $speed-fast $ease,
-					color $speed-fast $ease;
 
 				.tag {
 					margin-inline-start: auto;
@@ -199,7 +192,6 @@
 			padding: spacing(l) spacing(m) 0;
 			color: $color-tertiary;
 			@include type(small);
-			transition: color $speed-fast $ease;
 
 			@include interactive {
 				color: $color;
@@ -286,9 +278,6 @@
 			color: $color-secondary;
 			@include type(caption);
 			text-align: center;
-			transition:
-				background-color $speed-fast $ease,
-				color $speed-fast $ease;
 
 			.icon {
 				font-size: spacing(xl);
@@ -391,9 +380,6 @@
 			padding-block: spacing(s);
 			border-radius: $rounded-m;
 			color: $color-tertiary;
-			transition:
-				background-color $speed-fast $ease,
-				color $speed-fast $ease;
 
 			.icon {
 				font-size: spacing(xl);

@@ -46,8 +46,7 @@
 					color: $color-tertiary;
 				}
 
-				.contact-form-contacts-value,
-				.link {
+				> .title {
 					display: block;
 					margin-block-start: spacing(s);
 				}

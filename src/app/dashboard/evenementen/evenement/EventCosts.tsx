@@ -2,12 +2,11 @@
 
 // 'use client' makes this component also run in the browser: it loads the costs there, with the member's session.
 
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { LoadedEvent } from '@/lib/loadEvents';
 import type { CostRow, MoneyEvent } from '@/lib/loadMoney';
-import { CLAIM_STATUSES, COST_CATEGORIES, EUROS, getFirstName, loadMoneyEvents } from '@/lib/loadMoney';
+import { buildClaimUrl, CLAIM_STATUSES, COST_CATEGORIES, EUROS, getFirstName, loadMoneyEvents } from '@/lib/loadMoney';
 import { removeCost, saveCost } from '@/lib/saveCost';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
@@ -92,7 +91,6 @@ const EventCosts = ({
 	loadedEvent,
 	canEditMoney,
 }: EventCostsProps) => {
-	const router = useRouter();
 	const [tab, setTab] = useState<EventCostsData>();
 	const [hasFailed, setHasFailed] = useState(false);
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
@@ -137,19 +135,23 @@ const EventCosts = ({
 		showCosts();
 	};
 
-	const openClaimPage = (claimId: number) => router.push(`/dashboard/geld/declaraties/declaratie/?id=${claimId}`);
 	const costRows: MoneyListRow[] = costs.costs.map((cost) => {
 		const claim = costs.claims.find((each) => each.claim_id === cost.expense_claim_id);
 		// Who paid: the member whose claim it was, else the DAC account or cash.
 		let paidBy = cost.paid_with === 'cash' ? 'Contant' : 'DAC-rekening';
+		let url: string | undefined;
 		let onSelect: (() => void) | undefined;
 
 		if (claim) {
 			paidBy = getFirstName(claim.name);
 		}
 
-		if (canEditMoney) {
-			onSelect = claim ? () => openClaimPage(claim.claim_id) : () => setCostInPanel(cost);
+		if (canEditMoney && claim) {
+			url = buildClaimUrl(claim.claim_id);
+		}
+
+		if (canEditMoney && !claim) {
+			onSelect = () => setCostInPanel(cost);
 		}
 
 		return {
@@ -174,6 +176,7 @@ const EventCosts = ({
 					color: 'light-grey',
 				},
 			amountCents: cost.amount_cents,
+			url,
 			onSelect,
 		};
 	});
@@ -192,7 +195,7 @@ const EventCosts = ({
 		},
 		amountCents: claim.amount_cents,
 		isPending: true,
-		onSelect: canEditMoney ? () => openClaimPage(claim.claim_id) : undefined,
+		url: canEditMoney ? buildClaimUrl(claim.claim_id) : undefined,
 	}));
 	// Newest first, the costs and the claims together.
 	const rows = [...costRows, ...claimRows].toSorted((first, second) => second.date.getTime() - first.date.getTime());

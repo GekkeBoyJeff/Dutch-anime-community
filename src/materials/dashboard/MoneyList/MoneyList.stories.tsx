@@ -50,6 +50,7 @@ export const Default: Story = {
 				},
 				amountCents: 2350,
 				isPending: true,
+				url: '/dashboard/geld/declaraties/declaratie/?id=4',
 			},
 			{
 				key: 'cost-9',

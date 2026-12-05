@@ -14,6 +14,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Divider from '@/materials/basics/Divider/Divider';
 import ListItem from '@/materials/basics/ListItem/ListItem';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -41,6 +42,7 @@ import PhotoField from './PhotoField';
 import { saveEventDraft } from './saveEventDraft';
 
 import '../evenementen.scss';
+import './plannen.scss';
 
 // "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change one, ?kopie= to
 // start from a copy): the event form, with beside it how the event will look on the site and what is still needed to
@@ -393,7 +395,11 @@ const PlanEventPage = () => {
 					>
 						<Card variant="outline">
 							<section className="event-form-section">
-								<h2 className="title is-h4">Soort</h2>
+								<Title
+									value="Soort"
+									size={4}
+									element="h2"
+								/>
 								{existing && (
 									<ListItem
 										title={KIND_LABELS[draft.kind]}
@@ -416,7 +422,11 @@ const PlanEventPage = () => {
 							<Divider />
 
 							<section className="event-form-section">
-								<h2 className="title is-h4">Foto</h2>
+								<Title
+									value="Foto"
+									size={4}
+									element="h2"
+								/>
 								<PhotoField
 									photo={draft.photo}
 									onChange={(photo) => updateDraft({ photo })}
@@ -426,7 +436,11 @@ const PlanEventPage = () => {
 							<Divider />
 
 							<section className="event-form-section">
-								<h2 className="title is-h4">Wat het is</h2>
+								<Title
+									value="Wat het is"
+									size={4}
+									element="h2"
+								/>
 								<Field label="Naam">
 									<TextInput
 										size="small"
@@ -464,7 +478,11 @@ const PlanEventPage = () => {
 							<Divider />
 
 							<section className="event-form-section">
-								<h2 className="title is-h4">Wanneer en waar</h2>
+								<Title
+									value="Wanneer en waar"
+									size={4}
+									element="h2"
+								/>
 								{draft.kind !== 'con' && (
 									<>
 									<div className="event-form-pair">
@@ -561,7 +579,11 @@ const PlanEventPage = () => {
 								<Divider />
 
 								<section className="event-form-section">
-									<h2 className="title is-h4">Aanmelden</h2>
+									<Title
+										value="Aanmelden"
+										size={4}
+										element="h2"
+									/>
 									<Switch
 										label="Een limiet op het aantal plekken"
 										description={limitDescription}
@@ -645,7 +667,11 @@ const PlanEventPage = () => {
 									<Divider />
 									<section className="event-form-section is-delete">
 										<div>
-											<h2 className="title is-h4">Evenement verwijderen</h2>
+											<Title
+												value="Evenement verwijderen"
+												size={4}
+												element="h2"
+											/>
 											<p className="body is-small">{deleteText}</p>
 										</div>
 										<Button

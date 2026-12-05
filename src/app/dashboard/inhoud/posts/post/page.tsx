@@ -19,6 +19,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -548,7 +549,11 @@ const PostEditor = () => {
 														span={4}
 													>
 														<p className="post-editor-figure">
-															<span className="title is-h3">{figure.value}</span>
+															<Title
+																value={figure.value}
+																size={3}
+																element="span"
+															/>
 															<span className="body is-caption">{figure.label}</span>
 														</p>
 													</Column>
@@ -691,7 +696,11 @@ const PostEditor = () => {
 									size={40}
 								/>
 								<p className="post-editor-author-text">
-									<span className="title is-h4">{`Geschreven door ${loaded.author?.name ?? ''}`}</span>
+									<Title
+										text={`Geschreven door ${loaded.author?.name ?? ''}`}
+										size={4}
+										element="span"
+									/>
 									<span className="body is-small">Redacteur</span>
 								</p>
 								<span className="body is-small post-editor-author-note">
@@ -781,7 +790,11 @@ const PostEditor = () => {
 				onConfirm={handlePublish}
 			>
 				<p className="content-dialog-page">
-					<span className="title is-h4">{post.title}</span>
+					<Title
+						value={post.title}
+						size={4}
+						element="span"
+					/>
 					<span className="body is-small">{`${SITE_HOST}/nieuws/${slug}`}</span>
 				</p>
 			</Modal>

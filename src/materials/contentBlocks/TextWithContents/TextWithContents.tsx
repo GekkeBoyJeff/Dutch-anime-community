@@ -12,6 +12,7 @@ import Content from '@/materials/basics/Content/Content';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
+import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 
@@ -125,12 +126,12 @@ const TextWithContents = ({
 								key={part.id}
 								className="text-with-contents-part"
 							>
-								<h2
+								<Title
 									id={part.id}
-									className="title is-h3"
-								>
-									{part.title}
-								</h2>
+									value={part.title}
+									size={3}
+									element="h2"
+								/>
 								<Content
 									value={part.text}
 									size="standard"

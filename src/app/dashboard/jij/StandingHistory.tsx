@@ -1,4 +1,5 @@
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 
 import './StandingHistory.scss';
 
@@ -52,7 +53,11 @@ const StandingHistory = ({ items }: StandingHistoryProps) => {
 								value={event.tag}
 								tone={TAG_TONES[event.kind]}
 							/>
-							<span className="title is-h4 standing-history-title">{event.title}</span>
+							<Title
+								text={event.title}
+								size={4}
+								element="span"
+							/>
 						</p>
 						{event.reason && (
 							<p className="body standing-history-reason">{event.reason}</p>

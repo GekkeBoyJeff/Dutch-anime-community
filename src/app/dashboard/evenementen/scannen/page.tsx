@@ -11,12 +11,13 @@ import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import { notify } from '@/materials/components/Notification/Notification';
 import type { Database } from '@/types/database.types';
 
-import '../evenementen.scss';
+import './scannen.scss';
 
 // "Kaart scannen", at /dashboard/evenementen/scannen/?id=…, for the con's staff on a con day: the phone's camera over
 // the whole screen and how many cards were scanned today. A member's card is +1 visit, once per con day, and a sheet
@@ -243,7 +244,11 @@ const ScannerPage = () => {
 					ariaLabel="Sluiten"
 					onClick={handleClose}
 				/>
-				<p className="title is-h4">Kaart scannen</p>
+				<Title
+					value="Kaart scannen"
+					size={4}
+					element="p"
+				/>
 				<span className="scanner-top-space" />
 			</div>
 			<Tag
@@ -278,7 +283,11 @@ const ScannerPage = () => {
 					data-colorset="white"
 					aria-live="polite"
 				>
-					<h2 className="title is-h3">{result.is_counted ? '+1 bezoek' : 'Vandaag al gescand'}</h2>
+					<Title
+						value={result.is_counted ? '+1 bezoek' : 'Vandaag al gescand'}
+						size={3}
+						element="h2"
+					/>
 					<MemberCard
 						rank={result.rank.replace('_', '-') as MemberCardRank}
 						rankLabel={RANK_LABELS[result.rank]}

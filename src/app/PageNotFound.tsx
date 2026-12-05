@@ -2,6 +2,7 @@ import Actions from '@/materials/basics/Actions/Actions';
 import Container from '@/materials/basics/Container/Container';
 import Media from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
+import Title from '@/materials/basics/Title/Title';
 import Navigation from '@/materials/structures/Navigation/Navigation';
 
 import './PageNotFound.scss';
@@ -38,7 +39,7 @@ const PageNotFound = () => {
 										ratio="1by1"
 										mode="fit"
 									/>
-									<h1 className="title is-h1">Deze pagina bestaat niet.</h1>
+									<Title value="Deze pagina bestaat niet." size={1} />
 									<p className="body is-large page-not-found-text">Misschien is de link oud, of zit er een typfout in het adres.</p>
 									<Actions
 										actions={[

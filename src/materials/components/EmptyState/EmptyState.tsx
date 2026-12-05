@@ -4,12 +4,12 @@
 // A consumer can hide the button with --empty-state-action-display (none) at a width where the page shows the same
 // button elsewhere; not set, it shows.
 
-import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
+import Title from '@/materials/basics/Title/Title';
 
 // Which drawing of Amelia, the DAC mascot, stands above the text: peeking over the edge when nothing waits, waving
 // when something is done.
@@ -67,7 +67,11 @@ const EmptyState = ({
 				</span>
 			)}
 			{title && (
-				<p className={classNames('title', size === 'page' ? 'is-h3' : 'is-h4')}>{title}</p>
+				<Title
+					value={title}
+					size={size === 'page' ? 3 : 4}
+					element="p"
+				/>
 			)}
 			<p className="empty-state-text">{text}</p>
 			{action && (

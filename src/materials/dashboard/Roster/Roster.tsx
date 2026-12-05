@@ -12,6 +12,7 @@ import type { ColumnSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import type { PersonChipVariant } from '@/materials/dashboard/PersonChip/PersonChip';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -120,7 +121,11 @@ const Roster = ({
 					>
 						{day.title && (
 							<p className="roster-day-head">
-								<span className="title is-h4">{day.title}</span>
+								<Title
+									value={day.title}
+									size={4}
+									element="span"
+								/>
 								{day.sub && <span className="body is-caption">{day.sub}</span>}
 							</p>
 						)}

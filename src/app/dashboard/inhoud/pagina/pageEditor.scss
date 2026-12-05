@@ -864,9 +864,6 @@
 				@include type(small);
 				font-weight: $weight-medium;
 				outline: none;
-				transition:
-					background-color $speed-fast $ease,
-					box-shadow $speed-fast $ease;
 
 				@include interactive {
 					background-color: $hover;
@@ -938,9 +935,6 @@
 			@include type(small);
 			font-weight: $weight-medium;
 			outline: none;
-			transition:
-				background-color $speed-fast $ease,
-				color $speed-fast $ease;
 
 			@include interactive {
 				background-color: $hover;
@@ -1224,9 +1218,6 @@
 						border-radius: $rounded-xs;
 						color: $color-tertiary;
 						outline: none;
-						transition:
-							background-color $speed-fast $ease,
-							color $speed-fast $ease;
 
 						@include interactive {
 							background-color: $status-error;
@@ -1369,7 +1360,6 @@
 					@include type(small);
 					font-weight: $weight-medium;
 					outline: none;
-					transition: background-color $speed-fast $ease;
 
 					@include interactive {
 						background-color: $status-error;
@@ -1677,7 +1667,6 @@
 							@include type(body);
 							font-weight: $weight-medium;
 							text-align: start;
-							transition: background-color $speed-fast $ease, box-shadow $speed-fast $ease;
 
 							@include interactive {
 								background-color: $hover;

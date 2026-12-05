@@ -27,6 +27,7 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import '../evenementen.scss';
+import './meenemen.scss';
 
 // "Evenementen › Meenemen", at /dashboard/evenementen/meenemen/?id=…: what the con's staff brings, and who brings it.
 // Everyone ticks only their own things, because only who brings a thing knows it is packed; the event team adds and

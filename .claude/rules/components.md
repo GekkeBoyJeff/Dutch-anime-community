@@ -44,9 +44,15 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    a Media sets its `size`, `ratio` and `crop`, because they tell the browser which width of the photo to load.
 10. **Every link or button goes through Button, Link or Interactive**, never a bare `<a>` or `<button>`, so focus,
     hover, disabled and the `url` prop work the same everywhere. Rich text from the editor is the exception.
-11. **A basic with a good definition stays** (VisuallyHidden, Divider, Shortcut, Skeleton), trimmed to that definition.
+11. **Every heading, and every text with a heading's look, goes through Title** (`<Title value="Te doen" size={4}
+    element="h2" />`), never a hand-written `className="title is-h4"`, so how big it looks and which element it is are
+    chosen the same way everywhere. Text from outside the team goes in as `text`, shown exactly as typed; only the
+    editor's text is `value`, which may hold a little HTML that Title cleans. Only a heading that holds more than its
+    text (a link, a count, a caption in its own span) or is itself a field keeps its own element with those classes.
+    Rich text from the editor holds its own headings.
+12. **A basic with a good definition stays** (VisuallyHidden, Divider, Shortcut, Skeleton), trimmed to that definition.
     A component that only adds styling to another component is not a component: its consumer styles it.
-12. **Unused is a signal, not an automatic delete.** It usually means something was forgotten. Never remove a component
+13. **Unused is a signal, not an automatic delete.** It usually means something was forgotten. Never remove a component
     on your own: the owner decides per item to remove it, keep it, or use it where it was meant to be.
 
 ## Before adding a prop, variant, default or fallback

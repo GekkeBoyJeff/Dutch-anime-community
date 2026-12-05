@@ -31,7 +31,16 @@
 		}
 	}
 
-	&:has(.is-small, .is-compact) {
+	&:has(
+		.text-input.is-small,
+		.text-input.is-compact,
+		.text-area.is-small,
+		.text-area.is-compact,
+		.select.is-small,
+		.select.is-compact,
+		.number-field.is-small,
+		.number-field.is-compact
+	) {
 		gap: 0;
 
 		.field-label {

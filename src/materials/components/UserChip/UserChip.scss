@@ -53,7 +53,6 @@ $user-chip-layouts: face, name, full;
 	@include type(body);
 	font-weight: $weight-medium;
 	white-space: nowrap;
-	transition: box-shadow $speed-fast $ease;
 
 	@include interactive {
 		box-shadow: $control-shadow-hover;

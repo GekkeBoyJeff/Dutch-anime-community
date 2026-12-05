@@ -9,6 +9,7 @@ import type { PageBlock } from '@/lib/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -211,7 +212,11 @@ const BlockList = ({
 			data-colorset="white"
 		>
 			<header className="block-list-head">
-				<h2 className="title is-h4">Blokken</h2>
+				<Title
+					value="Blokken"
+					size={4}
+					element="h2"
+				/>
 				<span className="block-list-count">{items.length}</span>
 			</header>
 

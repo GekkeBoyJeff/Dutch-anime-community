@@ -15,7 +15,7 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Interactive from '@/materials/basics/Interactive/Interactive';
+import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
@@ -243,7 +243,7 @@ const PeopleCard = ({
 						<span className="leden-person-sub">{isTranscript ? `${person.messageCount} berichten` : person.line}</span>
 					</span>
 					{!isTranscript && person.memberId !== undefined && (
-						<Interactive
+						<Link
 							url={`/dashboard/leden/lid/?id=${person.memberId}&ticket=${ticketId}`}
 							value="Dossier"
 						/>
@@ -435,7 +435,7 @@ const TicketPage = () => {
 						/>
 						{messages.length > PREVIEW_COUNT && (
 							<p className="body is-small leden-quiet">
-								<Interactive
+								<Link
 									url={`${pageUrl}&deel=transcript`}
 									value={`En nog ${messages.length - PREVIEW_COUNT} berichten in het transcript`}
 								/>

@@ -3,6 +3,7 @@ import type { ConventionDay, LoadedConvention, OwnShift } from '@/lib/loadConven
 import { toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Button from '@/materials/basics/Button/Button';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
@@ -59,7 +60,11 @@ export const NextShiftCard = ({
 			data-colorset="primary"
 		>
 			<p className="body is-small start-page-shift-label">{`Je volgende shift · ${formatDaysUntil(shift.day, now)}`}</p>
-			<p className="title is-h2">{`${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${formatTimeSpan(shift.startsAt, shift.endsAt)}`}</p>
+			<Title
+				value={`${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${formatTimeSpan(shift.startsAt, shift.endsAt)}`}
+				size={2}
+				element="p"
+			/>
 			<p className="body is-small">{[loaded.event.name, settings.stand && `stand ${settings.stand}`].filter(Boolean).join(' · ')}</p>
 			<div className="start-page-shift-actions">
 				<Button

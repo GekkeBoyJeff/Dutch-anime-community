@@ -6,7 +6,7 @@ import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Interactive from '@/materials/basics/Interactive/Interactive';
+import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
@@ -98,7 +98,7 @@ const LinksTab = ({
 								/>
 								<div className="leden-links-body">
 									<p className="leden-links-head">
-										<Interactive
+										<Link
 											url={`/dashboard/leden/lid/?id=${link.other.id}`}
 											value={link.other.name}
 										/>

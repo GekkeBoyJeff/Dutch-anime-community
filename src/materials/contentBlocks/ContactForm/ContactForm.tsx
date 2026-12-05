@@ -16,6 +16,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
+import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import Field from '@/materials/forms/Field/Field';
@@ -198,7 +199,11 @@ const ContactFormContacts = ({
 							className="title is-h4"
 						/>
 					) : (
-						<p className="title is-h4 contact-form-contacts-value">{contact.value}</p>
+						<Title
+							value={contact.value}
+							size={4}
+							element="p"
+						/>
 					)}
 					{contact.note && (
 						<p className="body is-small contact-form-contacts-note">{contact.note}</p>
@@ -280,7 +285,11 @@ const ContactForm = ({
 								role="status"
 							>
 								<Icon name="success" />
-								<p className="title is-h4">Verstuurd. We antwoorden binnen een paar dagen.</p>
+								<Title
+									value="Verstuurd. We antwoorden binnen een paar dagen."
+									size={4}
+									element="p"
+								/>
 							</div>
 						)}
 						{state !== 'sent' && (

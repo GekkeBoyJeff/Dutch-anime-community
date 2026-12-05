@@ -5,6 +5,7 @@
 import { classNames } from '@/lib/classNames';
 import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 
 // Where a member stands: all in order (good), a yellow warning counts (yellow), or a red warning counts or they are
 // banned (red).
@@ -71,7 +72,11 @@ const AccountStatus = ({
 				tone={tone}
 				isPill
 			/>
-			<p className="title is-h3 account-status-title">{title}</p>
+			<Title
+				value={title}
+				size={3}
+				element="p"
+			/>
 			<p className="body is-small account-status-description">{text}</p>
 
 			{items.length > 0 && (

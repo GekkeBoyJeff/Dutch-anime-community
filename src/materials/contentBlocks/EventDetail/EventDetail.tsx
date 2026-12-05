@@ -275,7 +275,11 @@ const EventDetail = ({
 								/>
 								<div>
 									<p className="body is-small event-detail-host-label">{host.label}</p>
-									<p className="title is-h4">{host.name}</p>
+									<Title
+										text={host.name}
+										size={4}
+										element="p"
+									/>
 								</div>
 							</div>
 						)}
@@ -322,7 +326,11 @@ const EventDetail = ({
 									isMonthFirst
 								/>
 								<div>
-									<p className="title is-h4">{dateLabel}</p>
+									<Title
+										value={dateLabel}
+										size={4}
+										element="p"
+									/>
 									{timeLabel && (
 										<p className="body is-small event-detail-fact-note">{timeLabel}</p>
 									)}
@@ -334,7 +342,11 @@ const EventDetail = ({
 									<Icon name="map-pin" />
 								</span>
 								<div>
-									<p className="title is-h4">{placeLabel}</p>
+									<Title
+										value={placeLabel}
+										size={4}
+										element="p"
+									/>
 									{placeNote && (
 										<p className="body is-small event-detail-fact-note">{placeNote}</p>
 									)}
@@ -344,7 +356,11 @@ const EventDetail = ({
 							<div className="event-detail-ticket">
 								<div className="event-detail-ticket-top">
 									<div className="event-detail-ticket-words">
-										<p className="title is-h4">{ticket.title}</p>
+										<Title
+											value={ticket.title}
+											size={4}
+											element="p"
+										/>
 										{ticket.note && (
 											<p className="body is-small event-detail-fact-note">{ticket.note}</p>
 										)}
@@ -404,7 +420,11 @@ const EventDetail = ({
 						data-colorset="dark"
 					>
 						<div>
-							<p className="title is-h4">{phoneBar.title}</p>
+							<Title
+								value={phoneBar.title}
+								size={4}
+								element="p"
+							/>
 							<p className="body is-small event-detail-phone-bar-line">{phoneBar.line}</p>
 						</div>
 						<TicketButton

@@ -1,0 +1,19 @@
+.my-blocks {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	.my-blocks-actions {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		@include bp(tablet) {
+			flex-direction: row;
+
+			.button {
+				inline-size: auto;
+			}
+		}
+	}
+}

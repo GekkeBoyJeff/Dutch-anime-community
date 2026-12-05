@@ -9,6 +9,7 @@ import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
+import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
@@ -372,7 +373,11 @@ const SurveyFill = () => {
 								ratio="1by1"
 							/>
 							<p className="survey-fill-meta">{`Enquête · ${formatSurveyLength(questions.length)}`}</p>
-							<h1 className="title is-h2">{survey.title}</h1>
+							<Title
+								value={survey.title}
+								size={2}
+								element="h1"
+							/>
 
 							{isPreview && (
 								<p className="body is-small survey-fill-note">Voorbeeld: zo krijgen leden hem. Antwoorden worden niet opgeslagen.</p>
@@ -471,12 +476,12 @@ const SurveyFill = () => {
 									question.is_required ? undefined : 'niet verplicht',
 								].filter(Boolean).join(' · ')}
 							</p>
-							<h1
+							<Title
 								id="survey-fill-question"
-								className="title is-h3"
-							>
-								{question.title}
-							</h1>
+								value={question.title}
+								size={3}
+								element="h1"
+							/>
 							<QuestionStep
 								question={question}
 								answer={answers.get(question.id)}

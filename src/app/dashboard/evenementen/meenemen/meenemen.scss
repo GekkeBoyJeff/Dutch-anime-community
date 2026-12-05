@@ -1,0 +1,26 @@
+.packing {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	.packing-table {
+		@include bp(tablet, true) {
+			display: none;
+		}
+	}
+
+	.packing-phone {
+		@include bp(tablet) {
+			display: none;
+		}
+
+		.event-waitlist-name {
+			display: flex;
+			flex-direction: column;
+
+			.body.is-caption {
+				color: $color-secondary;
+			}
+		}
+	}
+}
