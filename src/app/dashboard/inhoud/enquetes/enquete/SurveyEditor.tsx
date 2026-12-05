@@ -8,10 +8,9 @@ import { useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { SITE_HOST } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
+import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import Card from '@/materials/components/Card/Card';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -317,10 +316,15 @@ const SurveyEditor = ({
 								: undefined}
 						/>
 						{canEdit && (
-							<Interactive onClick={() => setQuestionDraft(EMPTY_QUESTION)}>
-								<Icon name="plus" />
-								Vraag toevoegen
-							</Interactive>
+							<Button
+								variant="dashed"
+								size="small"
+								icon="plus"
+								iconPosition="start"
+								value="Vraag toevoegen"
+								isWide
+								onClick={() => setQuestionDraft(EMPTY_QUESTION)}
+							/>
 						)}
 					</Card>
 				</Column>

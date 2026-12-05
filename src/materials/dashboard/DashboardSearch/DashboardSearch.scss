@@ -65,7 +65,10 @@
 			}
 
 			> .interactive {
+				display: flex;
 				flex: none;
+				align-items: center;
+				justify-content: center;
 				border-radius: $rounded-xs;
 			}
 		}

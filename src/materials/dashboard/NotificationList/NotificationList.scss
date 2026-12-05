@@ -27,7 +27,7 @@
 
 			.interactive {
 				position: relative;
-				justify-content: flex-start;
+				display: inline-flex;
 				align-items: flex-start;
 				gap: spacing(m);
 				inline-size: 100%;

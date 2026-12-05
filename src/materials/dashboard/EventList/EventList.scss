@@ -94,8 +94,6 @@
 				@include type(title-4);
 
 				.interactive {
-					display: inline;
-
 					&::after {
 						content: '';
 						position: absolute;

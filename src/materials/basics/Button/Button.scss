@@ -1,4 +1,8 @@
 .button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: spacing(s);
 	padding-block: spacing(l);
 	padding-inline: var(--button-padding-inline, #{spacing(xl)});
 	border-radius: $rounded-full;
@@ -74,6 +78,23 @@
 		}
 	}
 
+	&.is-dashed {
+		border: $line dashed $border-strong;
+		box-shadow: none;
+		color: $color-secondary;
+		transition:
+			background-color $speed-fast $ease,
+			border-color $speed-fast $ease,
+			color $speed-fast $ease;
+
+		@include interactive {
+			border-color: $color-tertiary;
+			background-color: $hover;
+			box-shadow: none;
+			color: $color;
+		}
+	}
+
 	&.is-small {
 		padding-block: spacing(m);
 		line-height: 1.375;
@@ -138,6 +159,17 @@
 
 	&.is-wide {
 		width: 100%;
+	}
+
+	&[aria-pressed='true'] {
+		background-color: $selected;
+		box-shadow: none;
+		color: $on-selected;
+
+		@include interactive {
+			background-color: $selected;
+			color: $on-selected;
+		}
 	}
 
 	&:disabled,

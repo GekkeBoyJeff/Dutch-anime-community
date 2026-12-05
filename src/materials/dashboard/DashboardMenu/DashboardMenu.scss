@@ -47,7 +47,6 @@
 
 		.dashboard-menu-search {
 			display: flex;
-			justify-content: flex-start;
 			align-items: center;
 			gap: spacing(m);
 			inline-size: 100%;
@@ -103,7 +102,6 @@
 
 				> .interactive {
 					display: flex;
-					justify-content: flex-start;
 					align-items: center;
 					gap: spacing(m);
 					padding: spacing(s) spacing(m);
@@ -139,7 +137,6 @@
 
 			.interactive {
 				display: flex;
-				justify-content: flex-start;
 				align-items: center;
 				gap: spacing(s);
 				inline-size: 100%;
@@ -196,7 +193,6 @@
 
 		.dashboard-menu-site {
 			display: flex;
-			justify-content: flex-start;
 			align-items: center;
 			gap: spacing(s);
 			margin-block: auto spacing(s);
@@ -220,7 +216,6 @@
 
 			.user-chip {
 				display: flex;
-				justify-content: flex-start;
 				gap: spacing(m);
 				inline-size: 100%;
 				padding: spacing(m);
@@ -338,7 +333,6 @@
 
 		.dashboard-menu-bar-brand {
 			display: flex;
-			justify-content: flex-start;
 			flex: 1;
 			align-items: center;
 			gap: spacing(m);

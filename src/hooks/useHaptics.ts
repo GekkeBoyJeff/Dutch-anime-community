@@ -1,4 +1,4 @@
-// What: a short vibration (on phones that support it) and a soft click sound, as feedback when something is tapped.
+// What: a short vibration, on phones that support it, as feedback when something is tapped.
 // Why: buttons, checkboxes, switches and the other controls all give the same feedback, from one shared engine.
 // Use: const { playHaptic } = useHaptics(); then playHaptic() in a click handler, or playHaptic('success') for another
 // feel.
@@ -9,12 +9,13 @@ import { useCallback } from 'react';
 import type { HapticInput } from 'web-haptics';
 import { WebHaptics } from 'web-haptics';
 
-// The package's `debug` option is what turns on its click sound (its only sound feature). Set this to
-// false for silence.
-const HAS_SOUND = true;
+// The package's `debug` option is what turns on its click sound (its only sound feature). Set this to true to hear a
+// soft click on every tap as well.
+const HAS_SOUND = false;
 
-// One shared engine for the whole page. Browsers limit how many audio contexts a page may open, so an
-// engine per component would start failing once enough controls had played a sound.
+// One shared engine for the whole page. On an iPhone, which cannot vibrate from a web page, the engine adds a hidden
+// switch to the page and clicks it (the phone ticks on a switch); with the sound on, browsers also limit how many audio
+// contexts a page may open. An engine per component would add a switch, and a sound, per control.
 let engine: WebHaptics | null = null;
 
 const getEngine = (): WebHaptics | null => {

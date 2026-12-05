@@ -3,81 +3,86 @@
 	border-radius: $card-radius;
 	box-shadow: inset 0 0 0 $line $border;
 
-	li + li {
-		border-block-start: $line solid $border;
-	}
-
 	.message-list-row {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(xs);
-		padding: spacing(m) spacing(l);
-		color: $color;
-		text-decoration: none;
-
-		@include interactive {
-			background: $hover;
+		& + .message-list-row {
+			border-block-start: $line solid $border;
 		}
 
-		&:focus-visible {
-			outline: none;
-			box-shadow: inset $focus-ring;
-		}
-
-		&[aria-current='true'] {
-			background: var(--message-list-selected-background, #{$hover});
-		}
-
-		.message-list-row-top,
-		.message-list-row-bottom {
+		> .interactive {
 			display: flex;
-			align-items: center;
-			gap: spacing(s);
-			min-inline-size: 0;
-		}
+			flex-direction: column;
+			gap: spacing(xs);
+			padding: spacing(m) spacing(l);
+			color: $color;
 
-		.message-list-row-top {
-			justify-content: space-between;
+			@include interactive {
+				background: $hover;
+			}
 
-			.message-list-row-sender {
+			&:focus-visible {
+				outline: none;
+				box-shadow: inset $focus-ring;
+			}
+
+			&[aria-current='true'] {
+				background: var(--message-list-selected-background, #{$hover});
+			}
+
+			.message-list-row-top,
+			.message-list-row-bottom {
 				display: flex;
 				align-items: center;
 				gap: spacing(s);
-				font-weight: $weight-medium;
+				min-inline-size: 0;
 			}
-		}
 
-		&.is-new {
 			.message-list-row-top {
-				.message-list-row-sender::before {
-					content: '';
-					inline-size: spacing(xs);
-					block-size: spacing(xs);
-					border-radius: $rounded-full;
-					background: $tint-purple-text;
+				justify-content: space-between;
+
+				.message-list-row-sender {
+					display: flex;
+					align-items: center;
+					gap: spacing(s);
+					font-weight: $weight-medium;
+				}
+
+				.message-list-row-time {
+					color: $color-secondary;
+				}
+			}
+
+			.message-list-row-title {
+				overflow: hidden;
+				white-space: nowrap;
+				text-overflow: ellipsis;
+			}
+
+			.message-list-row-bottom {
+				> * {
+					flex: none;
+				}
+
+				> .message-list-row-preview {
+					flex: 1;
+					overflow: hidden;
+					color: $color-secondary;
+					white-space: nowrap;
+					text-overflow: ellipsis;
 				}
 			}
 		}
 
-		.message-list-row-top .message-list-row-time,
-		.message-list-row-bottom .message-list-row-preview {
-			color: $color-secondary;
-		}
-
-		.message-list-row-title,
-		.message-list-row-bottom .message-list-row-preview {
-			overflow: hidden;
-			white-space: nowrap;
-			text-overflow: ellipsis;
-		}
-
-		.message-list-row-bottom {
-			> * {
-				flex: none;
-			}
-
-			> .message-list-row-preview {
-				flex: 1;
+		&.is-new {
+			> .interactive {
+				.message-list-row-top {
+					.message-list-row-sender::before {
+						content: '';
+						inline-size: spacing(xs);
+						block-size: spacing(xs);
+						border-radius: $rounded-full;
+						background: $tint-purple-text;
+					}
+				}
 			}
 		}
 	}

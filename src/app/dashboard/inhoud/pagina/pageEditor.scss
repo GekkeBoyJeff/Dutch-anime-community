@@ -140,6 +140,7 @@
 				.page-editor-more-row {
 					display: flex;
 					align-items: center;
+					justify-content: center;
 					gap: spacing(m);
 					padding: spacing(s);
 					border-radius: $rounded-s;
@@ -321,17 +322,10 @@
 		}
 
 		> .button {
-			background-color: transparent;
 			box-shadow: none;
 
-			&[aria-pressed='true'] {
-				background-color: $selected;
-				color: $on-selected;
-
-				@include interactive {
-					background-color: $selected;
-					color: $on-selected;
-				}
+			&:not([aria-pressed='true']) {
+				background-color: transparent;
 			}
 		}
 	}
@@ -369,19 +363,6 @@
 
 			@include bp(desktop, true) {
 				display: none;
-			}
-		}
-
-		> .button {
-			&[aria-pressed='true'] {
-				background-color: $selected;
-				color: $on-selected;
-				box-shadow: none;
-
-				@include interactive {
-					background-color: $selected;
-					color: $on-selected;
-				}
 			}
 		}
 
@@ -474,7 +455,6 @@
 				inset-block-start: calc(#{spacing(xs)} / 2 - #{spacing(xl)} / 2);
 				display: flex;
 				align-items: center;
-				justify-content: flex-start;
 				gap: spacing(s);
 				block-size: spacing(xl);
 				opacity: 0;
@@ -618,14 +598,12 @@
 				display: flex;
 				flex: 1;
 				align-items: center;
-				justify-content: flex-start;
 				gap: spacing(m);
 				min-inline-size: 0;
 				padding-block: spacing(s);
 				color: $color;
 				text-align: start;
 				outline: none;
-				transition: none;
 
 				.block-list-text {
 					display: flex;
@@ -953,32 +931,6 @@
 			}
 		}
 
-		.block-fields-list > .interactive,
-		.block-fields-lines-field .block-fields-lines + .interactive {
-			display: flex;
-			align-items: center;
-			justify-content: flex-start;
-			gap: spacing(s);
-			inline-size: 100%;
-			padding: spacing(s) spacing(m);
-			border: $line dashed $border-strong;
-			border-radius: $rounded-xs;
-			color: $color-secondary;
-			@include type(small);
-			font-weight: $weight-medium;
-			outline: none;
-			transition:
-				background-color $speed-fast $ease,
-				border-color $speed-fast $ease,
-				color $speed-fast $ease;
-
-			@include interactive {
-				border-color: $color-tertiary;
-				background-color: $hover;
-				color: $color;
-			}
-		}
-
 		.block-fields-text-button {
 			margin: calc(-1 * #{spacing(xs)}) calc(-1 * #{spacing(s)});
 			padding: spacing(xs) spacing(s);
@@ -1092,7 +1044,6 @@
 					display: flex;
 					flex: 1;
 					align-items: center;
-					justify-content: flex-start;
 					gap: spacing(s);
 					min-inline-size: 0;
 					padding: spacing(s) spacing(m);
@@ -1315,7 +1266,6 @@
 				background-color: $action;
 				box-shadow: $shadow-medium;
 				cursor: grab;
-				transition: none;
 
 				&:focus-visible {
 					outline: none;
@@ -1433,7 +1383,6 @@
 	.editor-panel-group > .interactive {
 		display: flex;
 		align-items: center;
-		justify-content: flex-start;
 		gap: spacing(m);
 		color: $color;
 		text-align: start;
@@ -1716,7 +1665,6 @@
 					> .interactive {
 						display: flex;
 						align-items: center;
-						justify-content: flex-start;
 						gap: spacing(m);
 						padding: spacing(s) spacing(m) spacing(s) spacing(s);
 						border-radius: $rounded-m;
