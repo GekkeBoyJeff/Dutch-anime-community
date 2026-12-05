@@ -1,5 +1,10 @@
+'use client';
+
 // FaqList is the "Vragen" block: questions that each open to their answer, with the head beside them, as the last block
 // of most pages above the footer.
+
+// 'use client' makes this component also run in the browser: which questions are open is React state.
+import { useState } from 'react';
 
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -33,6 +38,7 @@ const FaqList = ({
 }: FaqListProps) => {
 	// The first question starts open, so the answer to the most asked question is read without a click.
 	const [first] = items;
+	const [openIds, setOpenIds] = useState(first ? [first.id] : []);
 
 	return (
 		<Section
@@ -64,7 +70,8 @@ const FaqList = ({
 					>
 						<Accordion
 							items={items}
-							defaultOpen={first ? [first.id] : undefined}
+							open={openIds}
+							onOpenChange={setOpenIds}
 						/>
 					</Column>
 				</Columns>

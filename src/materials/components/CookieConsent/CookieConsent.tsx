@@ -26,21 +26,9 @@ export type CookieConsentCategory = {
 };
 
 export type CookieConsentProps = {
-	// The heading of the bar. Defaults to 'We use cookies'.
-	title?: string;
-	// The text explaining what the cookies are for. Defaults to an English sentence about keeping the site working.
-	text?: string;
 	// The kinds of cookie the visitor can switch on or off in the preferences panel. Without any, the
 	// bar only offers accept and reject. Defaults to none.
 	items?: CookieConsentCategory[];
-	// The text of the button that allows every kind. Defaults to 'Accept all'.
-	acceptLabel?: string;
-	// The text of the button that refuses every kind. Defaults to 'Reject all'.
-	rejectLabel?: string;
-	// The text of the link that opens the preferences panel. Defaults to 'Preferences'.
-	preferencesLabel?: string;
-	// The text of the button that saves the ticked kinds. Defaults to 'Save choices'.
-	saveLabel?: string;
 	// The localStorage key the choice is saved under. Defaults to 'cookie-consent'.
 	storageKey?: string;
 	// Extra class names on the root element, for the consumer's own styling.
@@ -96,13 +84,7 @@ const makeConsentStore = (storageKey: string) => {
 const readOnServer = () => null;
 
 const CookieConsent = ({
-	title = 'We use cookies',
-	text = 'We use cookies to keep the site working and to understand how it is used. You choose what to allow.',
 	items = [],
-	acceptLabel = 'Accept all',
-	rejectLabel = 'Reject all',
-	preferencesLabel = 'Preferences',
-	saveLabel = 'Save choices',
 	storageKey = 'cookie-consent',
 	className,
 }: CookieConsentProps) => {
@@ -148,7 +130,7 @@ const CookieConsent = ({
 		<div
 			role="dialog"
 			aria-modal="false"
-			aria-label={title}
+			aria-label="We gebruiken cookies"
 			className={classNames('cookie-consent', isPreferencesOpen && 'has-preferences', className)}
 		>
 			<div className="cookie-consent-panel" data-colorset="white">
@@ -156,12 +138,12 @@ const CookieConsent = ({
 					<Content
 						element="p"
 						className="cookie-consent-cookie-title"
-						value={title}
+						value="We gebruiken cookies"
 					/>
 					<Content
 						element="p"
 						className="cookie-consent-cookie-text"
-						value={text}
+						value="We gebruiken cookies om de site te laten werken en om te zien hoe hij wordt gebruikt. Jij kiest wat je toestaat."
 					/>
 				</div>
 
@@ -173,7 +155,7 @@ const CookieConsent = ({
 									className="cookie-consent-control"
 									checked
 									disabled
-									aria-label="Essential cookies (always on)"
+									aria-label="Noodzakelijke cookies (staan altijd aan)"
 								>
 									<Checkbox.Indicator className="cookie-consent-indicator">
 										<Icon name="check" />
@@ -181,12 +163,12 @@ const CookieConsent = ({
 								</Checkbox.Root>
 								<Content
 									element="span"
-									value="Essential"
+									value="Noodzakelijk"
 								/>
 							</span>
 							<Content
 								element="span"
-								value="Required for the site to work; always on."
+								value="Nodig om de site te laten werken; staat altijd aan."
 							/>
 						</li>
 						{items.map((category) => (
@@ -223,7 +205,7 @@ const CookieConsent = ({
 					{isPicking ? (
 						<Button
 							variant="primary"
-							value={saveLabel}
+							value="Keuzes opslaan"
 							onClick={handleSaveSelection}
 						/>
 					) : (
@@ -231,18 +213,18 @@ const CookieConsent = ({
 							{hasCategories && (
 								<Interactive
 									className="cookie-consent-link"
-									value={preferencesLabel}
+									value="Voorkeuren"
 									onClick={handleOpenPreferences}
 								/>
 							)}
 							<Button
 								variant="secondary"
-								value={rejectLabel}
+								value="Alles weigeren"
 								onClick={handleRejectAll}
 							/>
 							<Button
 								variant="secondary"
-								value={acceptLabel}
+								value="Alles accepteren"
 								onClick={handleAcceptAll}
 							/>
 						</>

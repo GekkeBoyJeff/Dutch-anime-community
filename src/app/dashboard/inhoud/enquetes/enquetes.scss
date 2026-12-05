@@ -135,3 +135,9 @@
 		}
 	}
 }
+
+.survey-settings-dialog {
+	.field-set > .checkbox-group {
+		gap: spacing(l);
+	}
+}

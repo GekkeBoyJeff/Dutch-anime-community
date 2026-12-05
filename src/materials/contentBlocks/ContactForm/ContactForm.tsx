@@ -138,6 +138,9 @@ const listExtraFields = (fields: ContactFormField[], values: FormValues): { labe
 const ContactFormInput = ({
 	field,
 }: ContactFormInputProps) => {
+	// For a choice: the chosen option, starting from the one the editor set.
+	const [chosen, setChosen] = useState(field.defaultValue ?? null);
+
 	return (
 		<Field
 			label={field.label}
@@ -146,7 +149,8 @@ const ContactFormInput = ({
 			{field.kind === 'select' && (
 				<Select
 					options={field.options}
-					defaultValue={field.defaultValue}
+					value={chosen}
+					onValueChange={setChosen}
 					placeholder={field.placeholder}
 					name={field.name}
 					required={field.required}
