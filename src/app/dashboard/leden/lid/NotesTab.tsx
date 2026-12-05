@@ -24,10 +24,9 @@ type NotesTabProps = {
 	memberId: number;
 	// Their notes, newest first.
 	items: DossierNote[];
-	// The notes others removed by archiving them, newest first (see Dossier.archivedNotes).
+	// The notes removed by archiving them, newest first (see Dossier.archivedNotes).
 	archivedItems: DossierNote[];
-	// Who is looking (see Dossier.viewer): "Verwijderen" shows on their own notes, or on every note for one of the three
-	// who delete notes for real.
+	// Who is looking (see Dossier.viewer).
 	viewer: Dossier['viewer'];
 	// Shows the form for a new note and "Verwijderen"; only with edit access to Leden.
 	canEdit: boolean;
@@ -36,8 +35,8 @@ type NotesTabProps = {
 };
 
 // A note goes in under the name of whoever writes it (the database fills that in) and lands in the log. Removing one
-// goes through remove_member_note(), which archives one's own note or, for the three who delete notes for real (see
-// Dossier.archivedNotes), deletes any note; to the one who removes it, it is gone either way.
+// goes through remove_member_note(), which decides whether it archives or deletes; this tab only shows the matching
+// buttons and words.
 const NotesTab = ({
 	memberId,
 	items,
@@ -49,11 +48,22 @@ const NotesTab = ({
 	const [body, setBody] = useState('');
 	const [isSaving, setIsSaving] = useState(false);
 	const [noteToRemove, setNoteToRemove] = useState<DossierNote>();
-	const buildEntry = (note: DossierNote) => {
-		const canRemove = canEdit && (viewer.canDeleteNotes || note.writerId === viewer.id);
+	// The three who delete notes (see Dossier.archivedNotes) delete a note for good only on someone else's dossier: a
+	// note about themselves they archive, as anyone else removes their own notes, and only another of the three deletes
+	// it. So on their own dossier they get the archive wording, and no "Verwijderen" on the archived notes.
+	const canDeleteForGood = viewer.canDeleteNotes && memberId !== viewer.id;
+	const canRemove = (note: DossierNote): boolean => {
+		if (!canEdit) {
+			return false;
+		}
 
-		return buildNoteEntry(note, canRemove ? () => setNoteToRemove(note) : undefined);
+		if (note.archivedAt !== undefined) {
+			return canDeleteForGood;
+		}
+
+		return viewer.canDeleteNotes || note.writerId === viewer.id;
 	};
+	const buildEntry = (note: DossierNote) => buildNoteEntry(note, canRemove(note) ? () => setNoteToRemove(note) : undefined);
 
 	const handleSave = async () => {
 		setIsSaving(true);
@@ -140,7 +150,7 @@ const NotesTab = ({
 				onOpenChange={(isOpen) => !isOpen && setNoteToRemove(undefined)}
 				variant="danger"
 				title="Notitie verwijderen?"
-				text={viewer.canDeleteNotes ? 'De notitie gaat voorgoed weg. Dit kan niet ongedaan worden gemaakt.' : 'De notitie verdwijnt uit het dossier.'}
+				text={canDeleteForGood ? 'De notitie gaat voorgoed weg. Dit kan niet ongedaan worden gemaakt.' : 'De notitie verdwijnt uit het dossier.'}
 				confirmLabel="Verwijderen"
 				onConfirm={handleRemove}
 			/>
