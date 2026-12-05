@@ -2,13 +2,13 @@
 
 // 'use client' makes this page also run in the browser: it loads the posts there, with the signed-in member's session.
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatEdited } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -188,13 +188,11 @@ const PostsPage = () => {
 						{posts.map((post) => (
 							<tr key={post.id}>
 								<td>
-									<span className="content-item-text">
-										<Link
-											href={`/dashboard/inhoud/posts/post/?id=${post.id}`}
-											className="content-row-link is-strong"
-										>
-											{post.title}
-										</Link>
+									<span className="content-item-text is-strong">
+										<Interactive
+											url={`/dashboard/inhoud/posts/post/?id=${post.id}`}
+											value={post.title}
+										/>
 										<span className="content-item-sub is-narrow-only">{`${post.kind} · ${post.date}`}</span>
 									</span>
 								</td>

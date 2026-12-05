@@ -468,19 +468,16 @@
 				display: none;
 			}
 
-			.block-list-insert-button {
+			> .interactive {
 				position: absolute;
 				inset-inline: spacing(s);
 				inset-block-start: calc(#{spacing(xs)} / 2 - #{spacing(xl)} / 2);
 				display: flex;
 				align-items: center;
+				justify-content: flex-start;
 				gap: spacing(s);
 				block-size: spacing(xl);
-				padding: 0;
-				border: 0;
-				background: none;
 				opacity: 0;
-				cursor: pointer;
 				outline: none;
 				transition: opacity $speed-fast $ease;
 
@@ -598,9 +595,7 @@
 				display: flex;
 				flex: none;
 				padding: spacing(xs);
-				border: 0;
 				border-radius: $rounded-xs;
-				background: none;
 				color: $color-tertiary;
 				opacity: 0;
 				cursor: grab;
@@ -623,15 +618,14 @@
 				display: flex;
 				flex: 1;
 				align-items: center;
+				justify-content: flex-start;
 				gap: spacing(m);
 				min-inline-size: 0;
 				padding-block: spacing(s);
-				border: 0;
-				background: none;
 				color: $color;
 				text-align: start;
-				cursor: pointer;
 				outline: none;
+				transition: none;
 
 				.block-list-text {
 					display: flex;
@@ -721,8 +715,6 @@
 	position: fixed;
 	inline-size: 0;
 	block-size: 0;
-	padding: 0;
-	border: 0;
 	opacity: 0;
 	pointer-events: none;
 }
@@ -884,19 +876,16 @@
 			flex-wrap: wrap;
 			gap: spacing(s);
 
-			.block-fields-swatch {
+			> .interactive {
 				display: flex;
 				align-items: center;
 				gap: spacing(s);
 				padding: spacing(xs) spacing(m) spacing(xs) spacing(s);
-				border: 0;
 				border-radius: $rounded-xs;
-				background: none;
 				box-shadow: inset 0 0 0 $line $border-strong;
 				color: $color;
 				@include type(small);
 				font-weight: $weight-medium;
-				cursor: pointer;
 				outline: none;
 				transition:
 					background-color $speed-fast $ease,
@@ -906,7 +895,7 @@
 					background-color: $hover;
 				}
 
-				&.is-picked {
+				&[aria-pressed='true'] {
 					background-color: $tag;
 					box-shadow: inset 0 0 0 $line $selected;
 
@@ -916,7 +905,6 @@
 				}
 
 				&:disabled {
-					cursor: not-allowed;
 					opacity: $disabled-opacity;
 				}
 
@@ -944,9 +932,7 @@
 			padding-block: spacing(s);
 			padding-inline: 0;
 			overflow: hidden;
-			border: 0;
 			border-radius: $rounded-xs;
-			background: none;
 			color: $color-tertiary;
 			opacity: 0;
 			cursor: grab;
@@ -967,19 +953,19 @@
 			}
 		}
 
-		.block-fields-add {
+		.block-fields-list > .interactive,
+		.block-fields-lines-field .block-fields-lines + .interactive {
 			display: flex;
 			align-items: center;
+			justify-content: flex-start;
 			gap: spacing(s);
 			inline-size: 100%;
 			padding: spacing(s) spacing(m);
 			border: $line dashed $border-strong;
 			border-radius: $rounded-xs;
-			background: none;
 			color: $color-secondary;
 			@include type(small);
 			font-weight: $weight-medium;
-			cursor: pointer;
 			outline: none;
 			transition:
 				background-color $speed-fast $ease,
@@ -996,13 +982,10 @@
 		.block-fields-text-button {
 			margin: calc(-1 * #{spacing(xs)}) calc(-1 * #{spacing(s)});
 			padding: spacing(xs) spacing(s);
-			border: 0;
 			border-radius: $rounded-xs;
-			background: none;
 			color: $color-secondary;
 			@include type(small);
 			font-weight: $weight-medium;
-			cursor: pointer;
 			outline: none;
 			transition:
 				background-color $speed-fast $ease,
@@ -1109,14 +1092,12 @@
 					display: flex;
 					flex: 1;
 					align-items: center;
+					justify-content: flex-start;
 					gap: spacing(s);
 					min-inline-size: 0;
 					padding: spacing(s) spacing(m);
-					border: 0;
-					background: none;
 					color: $color;
 					text-align: start;
-					cursor: pointer;
 					outline: none;
 					transition: padding-inline-start $speed-fast $ease;
 
@@ -1290,11 +1271,8 @@
 						display: flex;
 						flex: none;
 						padding: spacing(s);
-						border: 0;
 						border-radius: $rounded-xs;
-						background: none;
 						color: $color-tertiary;
-						cursor: pointer;
 						outline: none;
 						transition:
 							background-color $speed-fast $ease,
@@ -1327,7 +1305,7 @@
 				pointer-events: none;
 			}
 
-			.block-fields-focus-dot {
+			> .interactive {
 				position: absolute;
 				inline-size: spacing(xl);
 				block-size: spacing(xl);
@@ -1337,6 +1315,7 @@
 				background-color: $action;
 				box-shadow: $shadow-medium;
 				cursor: grab;
+				transition: none;
 
 				&:focus-visible {
 					outline: none;
@@ -1436,13 +1415,10 @@
 
 				.page-settings-remove {
 					padding: spacing(xs) spacing(s);
-					border: 0;
 					border-radius: $rounded-xs;
-					background: none;
 					color: $status-error-text;
 					@include type(small);
 					font-weight: $weight-medium;
-					cursor: pointer;
 					outline: none;
 					transition: background-color $speed-fast $ease;
 
@@ -1454,16 +1430,13 @@
 		}
 	}
 
-	.page-settings-versions {
+	.editor-panel-group > .interactive {
 		display: flex;
 		align-items: center;
+		justify-content: flex-start;
 		gap: spacing(m);
-		padding: 0;
-		border: 0;
-		background: none;
 		color: $color;
 		text-align: start;
-		cursor: pointer;
 
 		> .icon {
 			color: $color-tertiary;
@@ -1740,27 +1713,25 @@
 					grid-auto-rows: 1fr;
 					gap: spacing(s);
 
-					.add-block-option {
+					> .interactive {
 						display: flex;
 						align-items: center;
+						justify-content: flex-start;
 						gap: spacing(m);
 						padding: spacing(s) spacing(m) spacing(s) spacing(s);
-						border: 0;
 						border-radius: $rounded-m;
-						background: none;
 						box-shadow: inset 0 0 0 $line $border;
 						color: $color;
 						@include type(body);
 						font-weight: $weight-medium;
 						text-align: start;
-						cursor: pointer;
 						transition: background-color $speed-fast $ease, box-shadow $speed-fast $ease;
 
 						@include interactive {
 							background-color: $hover;
 						}
 
-						&.is-picked {
+						&[aria-checked='true'] {
 							background-color: $hover;
 							box-shadow: inset 0 0 0 $line-strong $selected;
 						}
@@ -1770,7 +1741,7 @@
 							box-shadow: inset 0 0 0 $line $border, $focus-ring;
 						}
 
-						&.is-picked:focus-visible {
+						&[aria-checked='true']:focus-visible {
 							box-shadow: inset 0 0 0 $line-strong $selected, $focus-ring;
 						}
 					}
@@ -1881,18 +1852,14 @@
 				}
 			}
 
-			.send-dialog-go {
+			> .interactive {
 				display: flex;
 				flex: none;
 				align-items: center;
 				gap: spacing(xs);
-				padding: 0;
-				border: 0;
-				background: none;
 				color: $color;
 				@include type(small);
 				font-weight: $weight-medium;
-				cursor: pointer;
 			}
 		}
 	}

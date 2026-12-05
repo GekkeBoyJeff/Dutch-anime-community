@@ -5,6 +5,7 @@
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
@@ -89,14 +90,10 @@ const SendDialog = ({
 								<span className="body">{problem.title}</span>
 								<span className="body is-small">{problem.detail}</span>
 							</span>
-							<button
-								type="button"
-								className="send-dialog-go"
-								onClick={() => onGoTo(problem)}
-							>
+							<Interactive onClick={() => onGoTo(problem)}>
 								Ga erheen
 								<Icon name="arrow-right" />
-							</button>
+							</Interactive>
 						</li>
 					))}
 				</ul>

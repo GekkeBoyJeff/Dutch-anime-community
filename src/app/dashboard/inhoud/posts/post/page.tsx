@@ -620,10 +620,9 @@ const PostEditor = () => {
 																/>
 															)}
 															{!isOn && (
-																<button
-																	type="button"
+																<Interactive
 																	className="post-editor-thanks-off-name"
-																	aria-label={`${name} weer aanzetten`}
+																	ariaLabel={`${name} weer aanzetten`}
 																	disabled={!canEdit}
 																	onClick={() => handleChangePost({ thanks_names: [...post.thanks_names, name] })}
 																>
@@ -631,7 +630,7 @@ const PostEditor = () => {
 																		name={name}
 																		variant="off"
 																	/>
-																</button>
+																</Interactive>
 															)}
 														</li>
 													);

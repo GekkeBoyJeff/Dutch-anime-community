@@ -15,6 +15,7 @@ import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -235,11 +236,7 @@ const MediaPage = () => {
 								desktop: 3,
 							}}
 						>
-							<button
-								type="button"
-								className="media-tile"
-								onClick={() => openMedia(media)}
-							>
+							<Interactive onClick={() => openMedia(media)}>
 								<Media
 									src={getMediaUrl(media.path)}
 									alt={media.alt ?? ''}
@@ -249,7 +246,7 @@ const MediaPage = () => {
 								<span className="body is-caption media-tile-sub">
 									{[media.event_id === null ? undefined : loaded.events.get(media.event_id), formatEdited(media.created_at)].filter(Boolean).join(' · ')}
 								</span>
-							</button>
+							</Interactive>
 						</Column>
 					))}
 				</Columns>

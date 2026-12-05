@@ -2,7 +2,6 @@
 
 // 'use client' makes this page also run in the browser: it loads the pages there, with the signed-in member's session.
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -13,6 +12,7 @@ import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
@@ -333,12 +333,10 @@ const SitePagesPage = () => {
 												<Icon name={page.icon} />
 											</span>
 											<span className="content-item-text">
-												<Link
-													href={`/dashboard/inhoud/pagina/?id=${page.id}`}
-													className="content-row-link"
-												>
-													{page.title}
-												</Link>
+												<Interactive
+													url={`/dashboard/inhoud/pagina/?id=${page.id}`}
+													value={page.title}
+												/>
 												<span className="content-item-sub is-wide-only">{`${SITE_HOST}${page.path}`}</span>
 												<span className="content-item-sub is-narrow-only">{[page.path, edited].filter(Boolean).join(' · ')}</span>
 											</span>

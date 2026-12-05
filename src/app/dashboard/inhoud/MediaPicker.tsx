@@ -4,10 +4,10 @@
 
 import { useEffect, useState } from 'react';
 
-import { classNames } from '@/lib/classNames';
 import { MAX_MEDIA_SIZE, getMediaUrl, uploadMedia } from '@/lib/loadContent';
 import type { MediaRow } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
@@ -111,10 +111,8 @@ const MediaPicker = ({
 			<ul className="media-picker-grid">
 				{(media ?? []).map((item) => (
 					<li key={item.id}>
-						<button
-							type="button"
-							className={classNames('media-picker-item', chosen?.id === item.id && 'is-chosen')}
-							aria-pressed={chosen?.id === item.id}
+						<Interactive
+							ariaPressed={chosen?.id === item.id}
 							onClick={() => setChosen(item)}
 						>
 							<Media
@@ -123,7 +121,7 @@ const MediaPicker = ({
 								ratio="1by1"
 							/>
 							<span className="body is-caption media-picker-name">{item.file_name}</span>
-						</button>
+						</Interactive>
 					</li>
 				))}
 			</ul>

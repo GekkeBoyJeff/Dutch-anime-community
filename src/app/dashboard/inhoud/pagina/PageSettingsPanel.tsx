@@ -9,6 +9,7 @@ import { getMediaUrl, SITE_HOST } from '@/lib/loadContent';
 import type { PageSettings } from '@/lib/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
@@ -168,13 +169,11 @@ const PageSettingsPanel = ({
 										onClick={() => setIsPicking(true)}
 									/>
 									{settings.shareImagePath && (
-										<button
-											type="button"
+										<Interactive
 											className="page-settings-remove"
+											value="Weghalen"
 											onClick={() => changeSetting('shareImagePath', '')}
-										>
-											Weghalen
-										</button>
+										/>
 									)}
 								</span>
 							)}
@@ -200,11 +199,7 @@ const PageSettingsPanel = ({
 				</section>
 
 				<section className="editor-panel-group">
-					<button
-						type="button"
-						className="page-settings-versions"
-						onClick={onOpenVersions}
-					>
+					<Interactive onClick={onOpenVersions}>
 						<span className="block-icon is-light-grey">
 							<Icon name="history" />
 						</span>
@@ -213,7 +208,7 @@ const PageSettingsPanel = ({
 							<span className="body is-small">{liveSince ?? 'Nog nooit live'}</span>
 						</span>
 						<Icon name="chevron-right" />
-					</button>
+					</Interactive>
 				</section>
 			</div>
 		</section>

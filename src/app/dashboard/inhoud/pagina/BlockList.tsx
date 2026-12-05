@@ -8,6 +8,7 @@ import { classNames } from '@/lib/classNames';
 import type { PageBlock } from '@/lib/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -88,18 +89,14 @@ const BlockListInsert = ({
 }: BlockListInsertProps) => {
 	return (
 		<li className="block-list-insert">
-			<button
-				type="button"
-				className="block-list-insert-button"
-				onClick={() => onInsert(at, placeLabel)}
-			>
+			<Interactive onClick={() => onInsert(at, placeLabel)}>
 				<span className="block-list-insert-label">
 					<Icon name="plus" />
 					Blok hier
 					{/* A screen reader hears the whole action: "Blok hier toevoegen, onder Vragen". */}
 					<VisuallyHidden value={placeLabel ? ` toevoegen, ${placeLabel}` : ' toevoegen'} />
 				</span>
-			</button>
+			</Interactive>
 		</li>
 	);
 };
@@ -146,10 +143,9 @@ const BlockListPartRow = ({
 					<Icon name="grip" />
 				</span>
 			)}
-			<button
-				type="button"
+			<Interactive
 				className="block-list-choose"
-				aria-pressed={isSelected}
+				ariaPressed={isSelected}
 				onClick={() => onSelect(part.block.id)}
 			>
 				<BlockIcon definition={definition} />
@@ -161,7 +157,7 @@ const BlockListPartRow = ({
 					name="chevron-right"
 					className="block-list-open"
 				/>
-			</button>
+			</Interactive>
 		</li>
 	);
 };
@@ -270,19 +266,16 @@ const BlockList = ({
 							}}
 						>
 							{canArrange && (
-								<button
-									type="button"
+								<Interactive
 									className="block-list-grip"
-									aria-label={`${definition.label} verplaatsen met de pijltjes`}
+									icon="grip"
+									ariaLabel={`${definition.label} verplaatsen met de pijltjes`}
 									{...drag.getKeyProps(index, items.length)}
-								>
-									<Icon name="grip" />
-								</button>
+								/>
 							)}
-							<button
-								type="button"
+							<Interactive
 								className="block-list-choose"
-								aria-pressed={isSelected}
+								ariaPressed={isSelected}
 								onClick={() => onSelect(block.id)}
 							>
 								<BlockIcon definition={definition} />
@@ -298,7 +291,7 @@ const BlockList = ({
 									name="chevron-right"
 									className="block-list-open"
 								/>
-							</button>
+							</Interactive>
 							{canArrange && (
 								<span
 									className="block-list-menu"
