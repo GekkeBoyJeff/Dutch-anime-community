@@ -80,7 +80,7 @@ already says it, leave the comment out.
 - **Never point at things the reader cannot see:** no design-board codes, decision codes, dates of decisions, "the
   board", a plan or a ticket. Write the rule itself.
 - **No names of real people** in code, comments, docs, rules or skills: the repository is public. Say the role ("the
-  owner", "a member", "the treasurer").
+  owner", "a member", "the treasurer"). The one exception is the copyright line in `LICENSE`, which names the owner.
 - **No metaphors** ("the cream table"): say what is on the screen. **No comments that narrate a change** ("now uses
   X", "moved from Y") or repeat the code.
 - **Dutch screen names in quotes:** "Inhoud › Posts", "Na afloop". **SCSS has no comments.**
