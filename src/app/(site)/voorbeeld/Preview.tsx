@@ -12,12 +12,12 @@ import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import Article from '@/materials/structures/Article/Article';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
+import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import type { SiteNavigation } from '../buildNavigation';
 import { buildPageFrame, loadFramePages, type FramePage, type PageFrame } from '../buildPageFrame';
 import { loadTeamFaces } from '../loadTeamFaces';
 import PageBlocks from '../PageBlocks';
-import SiteFrame from '../SiteFrame';
 
 import DragLabel from './DragLabel';
 
@@ -93,11 +93,11 @@ type FrameDrag = {
 const FRAME_PARTS = [
 	{
 		id: 'navigation',
-		selector: '.page-frame > .navigation',
+		selector: '.site-frame > .navigation',
 	},
 	{
 		id: 'footer',
-		selector: '.page-frame-scroll > .footer',
+		selector: '.site-frame-scroll > .footer',
 	},
 ];
 
@@ -582,7 +582,7 @@ const useBlockDrag = (
 		}
 
 		const root = document.documentElement;
-		const scroller = document.querySelector('.page-frame-scroll');
+		const scroller = document.querySelector('.site-frame-scroll');
 		let press: { blockId: string; x: number; y: number } | undefined;
 		let current: FrameDrag | undefined;
 		let frame = 0;

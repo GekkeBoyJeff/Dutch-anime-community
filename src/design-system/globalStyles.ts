@@ -133,3 +133,4 @@ import '@/materials/structures/Article/PostAside.scss';
 import '@/materials/structures/Article/Article.scss';
 import '@/materials/structures/Footer/Footer.scss';
 import '@/materials/structures/Navigation/Navigation.scss';
+import '@/materials/structures/SiteFrame/SiteFrame.scss';

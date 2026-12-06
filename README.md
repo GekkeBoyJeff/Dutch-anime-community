@@ -50,7 +50,7 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs, MemberCard … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
 | `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamGrid …), each named after its form, and `contentBlocks.ts`, the list of them |
-| `src/materials/structures/` | the frame of the site: Navigation, Footer, Article |
+| `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer, Article |
 | `src/materials/dashboard/` | pieces only the dashboard uses: DashboardMenu, DashboardHeader, EventList … |
 | `src/lib/` | plain helpers used in several places: the Supabase client, loaders, `dashboardModules.ts` (the dashboard's map) |
 | `src/hooks/` | React hooks used in several places |

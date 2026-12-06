@@ -1,0 +1,61 @@
+.site-frame {
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	padding-block-start: max(var(--page-margin), env(safe-area-inset-top));
+	padding-inline: max(var(--page-margin), env(safe-area-inset-left)) max(var(--page-margin), env(safe-area-inset-right));
+
+	.site-frame-scroll {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		inline-size: 100%;
+		max-inline-size: var(--page-size);
+		min-block-size: 0;
+		margin-inline: auto;
+		padding-block-end: max(var(--page-margin), env(safe-area-inset-bottom));
+		border-start-start-radius: var(--panel-radius);
+		border-start-end-radius: var(--panel-radius);
+		overflow-x: clip;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scroll-padding-block-start: var(--section-gap);
+		scroll-timeline: --page-scroll block;
+
+		.site-frame-panel {
+			display: flex;
+			flex: 1 0 auto;
+			flex-direction: column;
+			inline-size: 100%;
+			max-inline-size: 105rem;
+			margin-inline: auto;
+			border-radius: var(--panel-radius);
+			overflow: clip;
+
+			.site-frame-main {
+				flex: 1;
+
+				> .section {
+					margin-inline: var(--section-gap);
+					margin-block-start: var(--section-gap);
+
+					&[data-colorset='white'] {
+						background-color: transparent;
+					}
+
+					&:last-child {
+						margin-block-end: var(--section-gap);
+					}
+				}
+			}
+		}
+
+		.footer {
+			inline-size: 100%;
+			max-inline-size: 105rem;
+			margin-inline: auto;
+			margin-block-start: var(--section-gap);
+		}
+	}
+}

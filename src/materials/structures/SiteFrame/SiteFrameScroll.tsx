@@ -8,14 +8,14 @@ import { type ReactNode, useLayoutEffect, useRef } from 'react';
 // the top here instead. 'use client' makes this a component that also runs in the browser: it follows the address,
 // which only the browser knows while someone clicks through the site.
 
-type PageFrameScrollProps = {
+type SiteFrameScrollProps = {
 	// The page's white panel and the footer under it.
 	children: ReactNode;
 };
 
-const PageFrameScroll = ({
+const SiteFrameScroll = ({
 	children,
-}: PageFrameScrollProps) => {
+}: SiteFrameScrollProps) => {
 	const pathname = usePathname();
 	const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -31,11 +31,11 @@ const PageFrameScroll = ({
 	return (
 		<div
 			ref={scrollRef}
-			className="page-frame-scroll"
+			className="site-frame-scroll"
 		>
 			{children}
 		</div>
 	);
 };
 
-export default PageFrameScroll;
+export default SiteFrameScroll;
