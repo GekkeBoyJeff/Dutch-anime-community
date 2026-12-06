@@ -67,6 +67,7 @@ type InternalRolesData = {
 const MODULE_DESCRIPTIONS: Record<ModuleKey, string> = {
 	start: 'Je eigen startpagina',
 	events: 'Maken, aanpassen, publiceren',
+	apps: 'Pictionary en de andere apps voor de stand',
 	members: 'Leden, tickets, bans en het logboek',
 	money: 'Kosten, inkomsten en declaraties',
 	content: 'Pagina’s, posts, media, enquêtes',
