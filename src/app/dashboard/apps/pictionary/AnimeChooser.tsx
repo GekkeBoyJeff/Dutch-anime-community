@@ -1,0 +1,272 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+
+import Button from '@/materials/basics/Button/Button';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Title from '@/materials/basics/Title/Title';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import Select from '@/materials/forms/Select/Select';
+import TextInput from '@/materials/forms/TextInput/TextInput';
+
+import {
+	countActiveFilters,
+	DEFAULT_ANIME_FILTERS,
+	findSeason,
+	getAllGenres,
+	getAvailableSeasons,
+	getGenreLabel,
+	getSeasonItems,
+	getSeasonValue,
+	TYPE_BUCKET_ITEMS,
+} from './animeFilters';
+import type { AnimeFilters, AnimeTypeBucket } from './animeFilters';
+import AnimeResults from './AnimeResults';
+import AnimeStack from './AnimeStack';
+import FilterSheet from './FilterSheet';
+import type { AnimeCatalog, CatalogAnime } from './loadAnimeCatalog';
+import { searchAnime } from './searchAnime';
+
+// The screen where a player chooses what to draw: the stack to swipe through, or a search that turns the stack into
+// results; above it the kind, season and genre (on a phone in a sheet), and on a large screen the three steps of a
+// round. While the anime load it already stands in its own layout, with what it holds in the place of the stack, so
+// nothing jumps when they arrive.
+
+// What the search finds before the catalog is there.
+const NOTHING_FOUND = {
+	results: [],
+	otherKind: null,
+};
+
+export type AnimeChooserProps = {
+	// The anime to choose from, or null while they load.
+	catalog: AnimeCatalog | null;
+	// The anime on top of the stack, then the ones behind it; empty when the filters leave none.
+	items: CatalogAnime[];
+	// Whether there is a card before the top one.
+	canGoBack: boolean;
+	filters: AnimeFilters;
+	// Every anime the stack can show, before the filters.
+	pool: CatalogAnime[];
+	// The seconds per round, in the third step.
+	roundSeconds: number;
+	onFiltersChange: (filters: AnimeFilters) => void;
+	onNext: () => void;
+	onPrevious: () => void;
+	onChoose: (anime: CatalogAnime) => void;
+	// What shows in the place of the stack while there is no catalog: how far the loading is, or that it failed. Defaults
+	// to none.
+	children?: ReactNode;
+};
+
+// The value of "Alle genres" in the genre picker.
+const ALL_GENRES = 'all';
+
+const AnimeChooser = ({
+	catalog,
+	items,
+	canGoBack,
+	filters,
+	pool,
+	roundSeconds,
+	onFiltersChange,
+	onNext,
+	onPrevious,
+	onChoose,
+	children,
+}: AnimeChooserProps) => {
+	const [text, setText] = useState('');
+	const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+	const seasons = useMemo(() => (catalog ? getAvailableSeasons(catalog) : []), [catalog]);
+	const genres = useMemo(() => (catalog ? getAllGenres(catalog) : []), [catalog]);
+	const found = useMemo(() => (catalog ? searchAnime(catalog, text, filters) : NOTHING_FOUND), [catalog, text, filters]);
+	const [top] = items;
+	const filterCount = countActiveFilters(filters);
+	const genreItems = [
+		{
+			value: ALL_GENRES,
+			label: 'Alle genres',
+		},
+		...genres.map((genre) => ({
+			value: genre,
+			label: getGenreLabel(genre),
+		})),
+	];
+
+	const handleSearchKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+		const [first] = found.results;
+
+		if (event.key === 'Enter' && first) {
+			onChoose(first);
+		}
+	};
+
+	const handleKindChange = (typeBucket: AnimeTypeBucket) => onFiltersChange({
+		...filters,
+		typeBucket,
+	});
+
+	return (
+		<div className="anime-chooser">
+			<Columns>
+				<Column
+					span={{
+						default: 12,
+						desktop: 5,
+					}}
+					className="anime-chooser-search"
+				>
+					<p className="body is-small anime-chooser-eyebrow">Kies een anime</p>
+					<Title
+						text="Wat ga je tekenen?"
+						size={1}
+					/>
+					<div className="anime-chooser-query">
+						<TextInput
+							type="search"
+							icon="search"
+							value={text}
+							placeholder="Zoek een anime, bijv. aot"
+							aria-label="Zoek een anime"
+							disabled={!catalog}
+							onChange={(event) => setText(event.target.value)}
+							onKeyDown={handleSearchKeyDown}
+						/>
+						<span className="anime-chooser-filter">
+							<Button
+								variant="outline"
+								icon="sliders"
+								ariaLabel="Filters"
+								disabled={!catalog}
+								onClick={() => setIsFilterSheetOpen(true)}
+							/>
+							{filterCount > 0 && <span className="anime-chooser-count">{filterCount}</span>}
+						</span>
+					</div>
+					<div className="anime-chooser-filters">
+						<SegmentedControl<AnimeTypeBucket>
+							items={TYPE_BUCKET_ITEMS}
+							value={filters.typeBucket}
+							ariaLabel="Soort"
+							disabled={!catalog}
+							onValueChange={handleKindChange}
+						/>
+						<Select
+							items={getSeasonItems(seasons)}
+							value={getSeasonValue(filters.season)}
+							size="small"
+							ariaLabel="Seizoen"
+							disabled={!catalog}
+							onValueChange={(value) => onFiltersChange({
+								...filters,
+								season: findSeason(seasons, value),
+							})}
+						/>
+						<Select
+							items={genreItems}
+							value={filters.genres[0] ?? ALL_GENRES}
+							size="small"
+							ariaLabel="Genre"
+							disabled={!catalog}
+							onValueChange={(value) => onFiltersChange({
+								...filters,
+								genres: value && value !== ALL_GENRES ? [value] : [],
+							})}
+						/>
+					</div>
+					<ol className="anime-chooser-steps">
+						<li className="anime-chooser-step">
+							<span className="anime-chooser-number">1</span>
+							<p className="body anime-chooser-step-text">
+								<Title
+									text={'Kies een anime'}
+									size={4}
+									element="strong"
+								/>
+								Veeg door de stapel of zoek een titel.
+							</p>
+						</li>
+						<li className="anime-chooser-step">
+							<span className="anime-chooser-number">2</span>
+							<p className="body anime-chooser-step-text">
+								<Title
+									text={'Kies een van de drie hints'}
+									size={4}
+									element="strong"
+								/>
+								Die teken je. Het publiek ziet de hints niet.
+							</p>
+						</li>
+						<li className="anime-chooser-step">
+							<span className="anime-chooser-number">3</span>
+							<p className="body anime-chooser-step-text">
+								<Title
+									text={`Teken in ${roundSeconds} seconden`}
+									size={4}
+									element="strong"
+								/>
+								Het publiek raadt de anime. Lukt het niet, teken er een hint bij.
+							</p>
+						</li>
+					</ol>
+				</Column>
+				<Column
+					span={{
+						default: 12,
+						desktop: 7,
+					}}
+					className="anime-chooser-anime"
+				>
+					{children}
+					{text && (
+						<AnimeResults
+							text={text}
+							items={found.results}
+							otherKind={found.otherKind}
+							typeBucket={filters.typeBucket}
+							onChoose={onChoose}
+							onKindChange={handleKindChange}
+							onClear={() => setText('')}
+						/>
+					)}
+					{!text && top && (
+						<AnimeStack
+							items={items}
+							canGoBack={canGoBack}
+							onNext={onNext}
+							onPrevious={onPrevious}
+							onChoose={onChoose}
+						/>
+					)}
+					{catalog && !text && !top && (
+						<EmptyState
+							title="Geen anime met deze filters"
+							text="Kies een ander seizoen of minder genres."
+							icon="sliders"
+							action={{
+								value: 'Filters wissen',
+								onClick: () => onFiltersChange(DEFAULT_ANIME_FILTERS),
+							}}
+						/>
+					)}
+				</Column>
+			</Columns>
+			{isFilterSheetOpen && (
+				<FilterSheet
+					open
+					filters={filters}
+					pool={pool}
+					seasons={seasons}
+					genres={genres}
+					onFiltersChange={onFiltersChange}
+					onOpenChange={setIsFilterSheetOpen}
+				/>
+			)}
+		</div>
+	);
+};
+
+export default AnimeChooser;

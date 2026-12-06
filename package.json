@@ -9,6 +9,7 @@
 		"start": "npx serve@latest out --listen 3000",
 		"build": "next build && serwist build serwist.config.mjs",
 		"images": "node scripts/makeImageWidths.mjs",
+		"pictionary": "node scripts/buildPictionaryCatalog.mjs",
 		"lint": "eslint .",
 		"typecheck": "tsc --noEmit",
 		"unused": "knip",

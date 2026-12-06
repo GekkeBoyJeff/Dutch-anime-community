@@ -27,7 +27,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 
 // The shape of a frame, as width by height: '16by9' is 16 wide and 9 high. Each has a class in Media.scss
 // ($media-ratios in _tokens.scss).
-export type MediaRatio = '1by1' | '4by3' | '3by4' | '4by5' | '16by10' | '16by9' | '16by7' | '9by4' | '3by1';
+export type MediaRatio = '1by1' | '4by3' | '3by4' | '2by3' | '4by5' | '16by10' | '16by9' | '16by7' | '9by4' | '3by1';
 
 // The largest width a picture takes on the screen, in CSS pixels: one number, or one per screen width from the phone
 // up, such as { default: 360, tablet: 720, desktop: 1080 }.
