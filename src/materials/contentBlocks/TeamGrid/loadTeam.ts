@@ -12,6 +12,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { getTeamGroup } from '@/lib/getTeamGroup';
 import type { BlockLoader } from '@/lib/pageVersion';
+import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { MemberCardProps, MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import type { Database } from '@/types/database.types';
 
@@ -68,7 +69,7 @@ const RANKS_IN_TEAM: Record<Rank, RankInTeam> = {
 
 // One person of the team as their card shows them, in their group (getTeamGroup). Someone in "De site" has their site
 // role under their card (a redacteur's card can be a stand-staff card); everyone else the role of their rank.
-const toTeamPerson = (row: TeamRow): TeamPerson => {
+const toTeamPerson = (row: TeamRow, media: MediaProps | undefined): TeamPerson => {
 	const rank = RANKS_IN_TEAM[row.rank];
 	const group = getTeamGroup(row.rank, row.site_roles);
 	const card: MemberCardProps = {
@@ -89,6 +90,7 @@ const toTeamPerson = (row: TeamRow): TeamPerson => {
 			card,
 			role: row.site_roles.includes('web_developer') ? 'Web-developer' : 'Redacteur',
 			group,
+			media,
 		};
 	}
 
@@ -96,6 +98,7 @@ const toTeamPerson = (row: TeamRow): TeamPerson => {
 		card,
 		role: rank.role,
 		group,
+		media,
 	};
 };
 
@@ -120,7 +123,14 @@ export const loadTeamPeople = async (supabase: SupabaseClient<Database>): Promis
 		throw error;
 	}
 
-	return data.map(toTeamPerson);
+	return data.map((row) => {
+		// team_members() gives the banner's path only when it is switched on. The bucket card-banners is public.
+		const banner = row.banner_path
+			? { src: supabase.storage.from('card-banners').getPublicUrl(row.banner_path).data.publicUrl }
+			: undefined;
+
+		return toTeamPerson(row, banner);
+	});
 };
 
 export const loadTeam: BlockLoader = async (supabase) => {

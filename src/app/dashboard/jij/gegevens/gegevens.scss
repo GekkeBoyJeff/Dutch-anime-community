@@ -1,6 +1,17 @@
 .gegevens {
 	display: contents;
 
+	.banner-field-preview {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(s);
+
+		.media {
+			inline-size: 100%;
+		}
+	}
+
 	.your-data {
 		align-self: start;
 	}

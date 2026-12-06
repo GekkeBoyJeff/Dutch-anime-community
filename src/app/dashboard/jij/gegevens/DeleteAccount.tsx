@@ -24,7 +24,7 @@ const CONFIRM_WORD = 'VERWIJDEREN';
 const WHAT_GOES = [
 	'Je kaart en je bezoeken aan de stand',
 	'Je aanmeldingen en je wachtlijsten',
-	'Je gegevens, je foto en je meldingen',
+	'Je gegevens, je foto, je banner en je meldingen',
 	'Je antwoorden op enquêtes die op jouw naam staan',
 ];
 const WHAT_STAYS = [
@@ -32,7 +32,33 @@ const WHAT_STAYS = [
 	'Bans',
 ];
 
-const DeleteAccount = () => {
+// Removes every file in the member's own folder of card-banners: each banner with its widths, also one a save failed to
+// remove. Supabase removes files only through its Storage API, never in SQL.
+const removeOwnBanners = async (memberId: number): Promise<void> => {
+	const storage = getSupabase().storage.from('card-banners');
+	const { data: files, error } = await storage.list(String(memberId));
+
+	if (error) {
+		throw error;
+	}
+
+	if (files.length === 0) {
+		return;
+	}
+
+	const { error: removeError } = await storage.remove(files.map((file) => `${memberId}/${file.name}`));
+
+	if (removeError) {
+		throw removeError;
+	}
+};
+
+type DeleteAccountProps = {
+	// Your member id: your folder of banners, which goes first.
+	memberId: number;
+};
+
+const DeleteAccount = ({ memberId }: DeleteAccountProps) => {
 	const router = useRouter();
 	const [isOpen, setIsOpen] = useState(false);
 	const [typed, setTyped] = useState('');
@@ -47,12 +73,19 @@ const DeleteAccount = () => {
 		setTyped(event.target.value);
 	};
 
-	// The database function delete_my_account() can only delete the account of whoever calls it.
+	// The database function delete_my_account() can only delete the account of whoever calls it. The banners go first,
+	// through the Storage API (SQL may not remove files); if that fails, nothing is deleted yet.
 	const handleDelete = async () => {
 		setIsDeleting(true);
-		const { error } = await getSupabase().rpc('delete_my_account');
 
-		if (error) {
+		try {
+			await removeOwnBanners(memberId);
+			const { error } = await getSupabase().rpc('delete_my_account');
+
+			if (error) {
+				throw error;
+			}
+		} catch {
 			setIsDeleting(false);
 			notify({
 				type: 'error',

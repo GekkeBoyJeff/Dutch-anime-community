@@ -9,7 +9,9 @@ import type { ChangeEvent } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { getTeamGroup } from '@/lib/getTeamGroup';
+import { getImagePaths } from '@/lib/imageWidths.mjs';
 import { getSupabase } from '@/lib/supabase';
+import { uploadImage } from '@/lib/uploadImage';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';
@@ -28,12 +30,15 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
+import BannerField from './BannerField';
+import type { CardBanner } from './BannerField';
 import DeleteAccount from './DeleteAccount';
 import './gegevens.scss';
 
 // "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your card, your
 // favourite anime, the photo on your card, your name on the Thank you wall on the site, and in the team a few words for
-// the back of your card on Het team), downloading everything DAC keeps about you, and deleting your account.
+// the back of your card and your own banner at its top, on Het team), downloading everything DAC keeps about you, and
+// deleting your account.
 
 // "Opslaan" is in the header, which on a phone puts it in the bar at the bottom of the screen; Enter in a field saves
 // too. The database decides what may change: a column grant lets a member update only these fields of their own
@@ -48,16 +53,23 @@ type Profile = {
 	cardPhoto: CardPhoto;
 	isOnThankYouWall: boolean;
 	about: string;
+	// The banner of their team card: the one in card-banners, or a file just picked. Defaults to none.
+	banner?: CardBanner;
+	// Whether their team card shows the banner.
+	isBannerShown: boolean;
 };
 
 // Who the page is about, for the header: this all comes from Discord.
 type Identity = {
 	userId: string;
+	// Their member id: their folder for banners.
+	memberId: number;
 	name: string;
 	handle: string;
 	avatarUrl?: string;
 	rankLabel: string;
-	// Whether they are in the team: only then a few words of theirs stand on the back of their card on Het team.
+	// Whether they are in the team: only then they have a card on Het team, with their own banner at the top if they
+	// like and a few words of theirs on the back.
 	isInTeam: boolean;
 };
 
@@ -65,7 +77,29 @@ type Identity = {
 type LoadState =
 	| { status: 'loading' }
 	| { status: 'failed' }
-	| { status: 'ready'; identity: Identity; profile: Profile };
+	| { status: 'ready'; identity: Identity; profile: Profile; savedBannerPath: string | null };
+
+// The banner of a path in the public bucket card-banners, as the form shows it; none without a path.
+const toCardBanner = (path: string | null): CardBanner | undefined => {
+	if (!path) {
+		return undefined;
+	}
+
+	return {
+		path,
+		previewUrl: getSupabase().storage.from('card-banners').getPublicUrl(path).data.publicUrl,
+	};
+};
+
+// Puts a banner just picked in storage, in its widths, inside the member's own folder (the only one the upload policy
+// allows), and returns the path the row points at: the new one, the one already there, or null without a banner.
+const storeBanner = async (banner: CardBanner | undefined, memberId: number): Promise<string | null> => {
+	if (banner?.file) {
+		return uploadImage('card-banners', banner.file, `${memberId}/`);
+	}
+
+	return banner?.path ?? null;
+};
 
 // Loads the signed-in member's own row. The layout only shows this page with a session, so it is there.
 const loadOwnDetails = async (): Promise<LoadState> => {
@@ -78,7 +112,7 @@ const loadOwnDetails = async (): Promise<LoadState> => {
 
 	const { data, error } = await supabase
 		.from('members')
-		.select('id, discord_name, discord_handle, discord_avatar_url, display_name, favourite_anime, card_photo, show_on_thank_you_wall, rank, about')
+		.select('id, discord_name, discord_handle, discord_avatar_url, display_name, favourite_anime, card_photo, show_on_thank_you_wall, rank, about, card_banner_path, shows_card_banner')
 		// Filtered on the own user: with access to "Leden" the same select would return every member.
 		.eq('auth_user_id', session.user.id)
 		.single();
@@ -100,6 +134,7 @@ const loadOwnDetails = async (): Promise<LoadState> => {
 		status: 'ready',
 		identity: {
 			userId: session.user.id,
+			memberId: data.id,
 			name: data.display_name ?? data.discord_name,
 			handle: `@${data.discord_handle}`,
 			avatarUrl: data.discord_avatar_url ?? undefined,
@@ -112,8 +147,43 @@ const loadOwnDetails = async (): Promise<LoadState> => {
 			cardPhoto: data.card_photo,
 			isOnThankYouWall: data.show_on_thank_you_wall,
 			about: data.about ?? '',
+			banner: toCardBanner(data.card_banner_path),
+			isBannerShown: data.shows_card_banner,
 		},
+		savedBannerPath: data.card_banner_path,
 	};
+};
+
+// Saves the form to the member's own row and returns the path of the banner the row now points at. A banner just picked
+// goes up first; the banner it replaced goes afterwards.
+const saveOwnDetails = async (identity: Identity, profile: Profile, savedBannerPath: string | null): Promise<string | null> => {
+	const bannerPath = await storeBanner(profile.banner, identity.memberId);
+	// An empty field is stored as nothing (null): the card then shows the Discord name, and the database refuses an empty
+	// text.
+	const { error } = await getSupabase()
+		.from('members')
+		.update({
+			display_name: profile.displayName.trim() || null,
+			favourite_anime: profile.favouriteAnime.trim() || null,
+			card_photo: profile.cardPhoto,
+			show_on_thank_you_wall: profile.isOnThankYouWall,
+			about: profile.about.trim() || null,
+			card_banner_path: bannerPath,
+			shows_card_banner: profile.isBannerShown,
+		})
+		.eq('auth_user_id', identity.userId);
+
+	if (error) {
+		throw error;
+	}
+
+	// The banner that was replaced or taken away goes, with its widths, once the row no longer points at it. When that
+	// fails, its files stay in the member's own folder, where nobody sees them, until the account goes.
+	if (savedBannerPath && savedBannerPath !== bannerPath) {
+		await getSupabase().storage.from('card-banners').remove(getImagePaths(savedBannerPath));
+	}
+
+	return bannerPath;
 };
 
 // Everything the member may read about themselves, as one JSON file made in the browser: the profile, internal roles,
@@ -124,7 +194,7 @@ const downloadOwnData = async (userId: string) => {
 	const supabase = getSupabase();
 	const member = await supabase
 		.from('members')
-		.select('id, discord_id, discord_name, discord_handle, discord_avatar_url, rank, in_server, display_name, favourite_anime, card_photo, show_on_thank_you_wall, about, created_at')
+		.select('id, discord_id, discord_name, discord_handle, discord_avatar_url, rank, in_server, display_name, favourite_anime, card_photo, show_on_thank_you_wall, about, card_banner_path, shows_card_banner, created_at')
 		.eq('auth_user_id', userId)
 		.single();
 
@@ -198,7 +268,7 @@ const OwnDetailsPage = () => {
 		);
 	}
 
-	const { identity, profile } = state;
+	const { identity, profile, savedBannerPath } = state;
 
 	const updateProfile = (change: Partial<Profile>) => {
 		setState({
@@ -215,29 +285,39 @@ const OwnDetailsPage = () => {
 	const handleCardPhotoChange = (value: string) => updateProfile({ cardPhoto: value as CardPhoto });
 	const handleThankYouWallChange = (checked: boolean) => updateProfile({ isOnThankYouWall: checked });
 	const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => updateProfile({ about: event.target.value });
+	// A banner just picked shows at once (picking one is choosing to show it); without one there is nothing to show.
+	const handleBannerChange = (banner?: CardBanner) => updateProfile({
+		banner,
+		isBannerShown: banner !== undefined,
+	});
+	const handleBannerShownChange = (checked: boolean) => updateProfile({ isBannerShown: checked });
 
 	const handleSave = async () => {
 		setIsSaving(true);
-		// An empty field is stored as nothing (null): the card then shows the Discord name, and the database refuses
-		// an empty text.
-		const { error } = await getSupabase()
-			.from('members')
-			.update({
-				display_name: profile.displayName.trim() || null,
-				favourite_anime: profile.favouriteAnime.trim() || null,
-				card_photo: profile.cardPhoto,
-				show_on_thank_you_wall: profile.isOnThankYouWall,
-				about: profile.about.trim() || null,
-			})
-			.eq('auth_user_id', identity.userId);
 
-		setIsSaving(false);
-		notify(error
-			? {
+		try {
+			const bannerPath = await saveOwnDetails(identity, profile, savedBannerPath);
+			// The form now holds the saved banner, so saving again uploads nothing. Through the current state, because the
+			// member may have typed on while this saved.
+			setState((current) => (current.status === 'ready'
+				? {
+					...current,
+					profile: {
+						...current.profile,
+						banner: toCardBanner(bannerPath),
+					},
+					savedBannerPath: bannerPath,
+				}
+				: current));
+			notify({ title: 'Je gegevens zijn opgeslagen.' });
+		} catch {
+			notify({
 				type: 'error',
 				title: 'Je gegevens zijn niet opgeslagen. Probeer het nog eens.',
-			}
-			: { title: 'Je gegevens zijn opgeslagen.' });
+			});
+		}
+
+		setIsSaving(false);
 	};
 
 	const handleOpenDownload = () => setIsDownloadOpen(true);
@@ -337,6 +417,14 @@ const OwnDetailsPage = () => {
 								onValueChange={handleCardPhotoChange}
 							/>
 						</FieldSet>
+						{identity.isInTeam && (
+							<BannerField
+								banner={profile.banner}
+								isShown={profile.isBannerShown}
+								onBannerChange={handleBannerChange}
+								onShownChange={handleBannerShownChange}
+							/>
+						)}
 						<Switch
 							label="Je naam op de Thank you-muur"
 							description="Op de site, bij iedereen die DAC steunt"
@@ -364,7 +452,7 @@ const OwnDetailsPage = () => {
 							trailingIcon="arrow-right"
 							onClick={handleOpenDownload}
 						/>
-						<DeleteAccount />
+						<DeleteAccount memberId={identity.memberId} />
 					</Card>
 				</Column>
 			</Columns>

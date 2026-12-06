@@ -1,6 +1,8 @@
 // What: the group of the team someone stands in, from their rank and their roles, and the name of each group.
 // Why: Het team puts people in these groups, and the member card of someone in the team says their group at its foot,
-// also their own card on Jij and Start. Both must decide it the same way.
+// also their own card on Jij and Start. Both must decide it the same way. Someone has a group exactly when the
+// database counts them in the team (private.is_in_team(), which team_members() and the banner uploads use), so the two
+// must change together.
 // Use: const group = getTeamGroup(member.rank, member.roles); const title = group && TEAM_GROUP_TITLES[group];
 
 import type { Database } from '@/types/database.types';

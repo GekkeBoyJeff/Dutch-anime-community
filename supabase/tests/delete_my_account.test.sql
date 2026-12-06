@@ -45,6 +45,11 @@ select id, 'https://push.test.invalid/' || discord_handle, 'p256dh', 'auth'
 from public.members
 where discord_handle in ('delete_leaving', 'delete_staying');
 
+-- The leaving member shows a banner on their team card.
+update public.members
+set card_banner_path = id::text || '/banner.webp', shows_card_banner = true
+where discord_handle = 'delete_leaving';
+
 -- The leaving member's id and card token before the deletion, to find the row and compare afterwards.
 create temporary table leaving as
 select id, card_token from public.members where discord_handle = 'delete_leaving';
@@ -119,11 +124,13 @@ select ok(
 			and about is null
 			and card_photo = 'discord'
 			and not show_on_thank_you_wall
+			and card_banner_path is null
+			and not shows_card_banner
 			and deleted_at is not null
 		from public.members
 		where id = (select id from leaving)
 	),
-	'the handle, photo and everything the member filled in are gone, and the row is marked as deleted'
+	'the handle, photo, banner and everything the member filled in are gone, and the row is marked as deleted'
 );
 select isnt(
 	(select card_token from public.members where id = (select id from leaving)),
