@@ -109,11 +109,6 @@ const preview: Preview = {
 				},
 			},
 		},
-		options: {
-			storySort: {
-				order: ['Basics', 'Components', 'Forms', 'ContentBlocks', 'Structures'],
-			},
-		},
 	},
 	globalTypes: {
 		colorset: {
