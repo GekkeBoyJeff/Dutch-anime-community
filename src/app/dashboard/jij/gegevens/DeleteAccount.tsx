@@ -14,8 +14,6 @@ import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import './DeleteAccount.scss';
-
 // "Account verwijderen" under "Jij › Gegevens": the row that opens the dialog, and the dialog that says what goes and
 // what stays before you type VERWIJDEREN. Afterwards you land on /account-verwijderd/, which signs you out.
 

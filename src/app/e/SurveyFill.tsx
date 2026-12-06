@@ -21,8 +21,6 @@ import type { Database } from '@/types/database.types';
 import type { QuestionAnswer } from './QuestionStep';
 import QuestionStep, { isAnswered } from './QuestionStep';
 
-import './SurveyFill.scss';
-
 // The page a survey is filled in on, at /e/?id=: the link the editors share and the push both lead here. Anyone can
 // fill it in, also without an account: first how (fully anonymous, with a typed Discord name, or logged in), then one
 // question at a time. Logged in, a member can come back to change or remove their answers.

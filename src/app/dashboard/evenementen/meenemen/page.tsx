@@ -184,11 +184,11 @@ const PackingPage = () => {
 				isOwn
 			/>
 
-			<div className="packing">
+			<div className="meenemen-list">
 				{packing.length === 0 && <p className="body is-small">Er staat nog niets op de lijst.</p>}
 
 				{packing.length > 0 && (
-					<table className="event-signups packing-table">
+					<table className="event-signups meenemen-table">
 						<thead>
 							<tr>
 								<th scope="col">Wat</th>
@@ -247,7 +247,7 @@ const PackingPage = () => {
 					<Card
 						variant="outline"
 						title={`Bij jou · ${own.filter((item) => item.is_packed).length} van ${own.length}`}
-						className="packing-phone"
+						className="meenemen-cards"
 					>
 						{own.length === 0 && <p className="body is-small">Jij hoeft niets mee te nemen.</p>}
 						{own.map((item) => (
@@ -267,7 +267,7 @@ const PackingPage = () => {
 					<Card
 						variant="outline"
 						title="Bij de anderen"
-						className="packing-phone"
+						className="meenemen-cards"
 					>
 						<ul className="event-waitlist">
 							{others.map((item) => {

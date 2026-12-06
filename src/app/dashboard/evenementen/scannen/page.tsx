@@ -230,13 +230,13 @@ const ScannerPage = () => {
 
 	return (
 		<div
-			className="scanner"
+			className="scannen-screen"
 			data-colorset="dark"
 			role="dialog"
 			aria-modal="true"
 			aria-label="Kaart scannen"
 		>
-			<div className="scanner-top">
+			<div className="scannen-top">
 				<Button
 					variant="outline-on-photo"
 					size="nav"
@@ -249,7 +249,7 @@ const ScannerPage = () => {
 					size={4}
 					element="p"
 				/>
-				<span className="scanner-top-space" />
+				<span className="scannen-top-space" />
 			</div>
 			<Tag
 				value={`${scannedToday} gescand vandaag`}
@@ -258,28 +258,28 @@ const ScannerPage = () => {
 			/>
 
 			{(state.status === 'scanning' || state.status === 'result') && (
-				<div className="scanner-frame">
+				<div className="scannen-frame">
 					<video
 						ref={videoRef}
 						muted
 						playsInline
-						className="scanner-video"
+						className="scannen-video"
 					/>
 				</div>
 			)}
 
-			{state.status === 'scanning' && <p className="body scanner-hint">Houd de QR-code van de kaart in het kader</p>}
+			{state.status === 'scanning' && <p className="body scannen-hint">Houd de QR-code van de kaart in het kader</p>}
 
 			{state.status === 'not-today' && (
-				<p className="body scanner-hint">Scannen kan alleen op een con-dag, voor de staff van de con.</p>
+				<p className="body scannen-hint">Scannen kan alleen op een con-dag, voor de staff van de con.</p>
 			)}
 			{state.status === 'no-camera' && (
-				<p className="body scanner-hint">Geen toegang tot de camera. Sta de camera toe in je browser en open deze pagina opnieuw.</p>
+				<p className="body scannen-hint">Geen toegang tot de camera. Sta de camera toe in je browser en open deze pagina opnieuw.</p>
 			)}
 
 			{result && (
 				<section
-					className="scanner-sheet"
+					className="scannen-sheet"
 					data-colorset="white"
 					aria-live="polite"
 				>

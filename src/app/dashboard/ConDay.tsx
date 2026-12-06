@@ -34,8 +34,6 @@ import Timeline from '@/materials/dashboard/Timeline/Timeline';
 import type { TimelineStep } from '@/materials/dashboard/Timeline/Timeline';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
-import './ConDay.scss';
-
 // "Start" on a con day, for someone on the con's staff: the shift is the page. On top the con and how far the day is;
 // under it the viewer's shift and today's roster, or for the event team what to arrange and the plan of the day.
 

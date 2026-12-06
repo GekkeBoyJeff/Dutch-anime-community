@@ -1,8 +1,6 @@
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 
-import './StandingHistory.scss';
-
 // "Waarom" on "Jij": the member's warnings and ban in the Discord server on one line through time, each with its date,
 // colour, reason and how long it counts. The member sees what happened, not who reported it or which yakuza gave it.
 

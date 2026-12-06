@@ -378,7 +378,7 @@ const MyBlocksPage = () => {
 				isOwn
 			/>
 
-			<div className="my-blocks">
+			<div className="mijn-blokken-stack">
 				{days.length > 1 && (
 					<SegmentedControl
 						items={days.map((item, index) => ({
@@ -430,7 +430,7 @@ const MyBlocksPage = () => {
 
 				{current.canCome && <Roster items={[rosterDay]} />}
 
-				<div className="my-blocks-actions">
+				<div className="mijn-blokken-actions">
 					{(isOpen || hasChanged) && (
 						<Button
 							value={saveLabel}

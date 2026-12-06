@@ -16,9 +16,12 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    the tree of the component's own classes.
 2. **One main class; a placed component by its own root class.** A component or block has one main class, its root
    (`.grouped-cards`), on its outermost element, also when that is a Section; its own elements carry classes with that
-   prefix. The same holds for a part of a page whose outermost element is a placed component (its Columns, a Card, a
-   Modal it opens): its main class goes there (`.con-overview`), because it has no element of its own. A page we build
-   in code with styles of its own has one main class, its own name (`.plannen`), on its own outermost element; in the
+   prefix. The same holds for a part of a page, its own file or a section inline in `page.tsx`, whose outermost element
+   is a placed component (its Columns, a Card, a Modal it opens): its main class goes there (`.con-overview`,
+   `<Columns className="media-tiles">`), because it has no element of its own. A part's own name says what the part is
+   (`con-day`, `media-tiles`, `person`); a second name for the page itself (`my-blocks`, `start-page`) is not a part:
+   those elements take the page's prefix, in `page.tsx` or a file beside it (`LeadersStart.tsx`). A page we build in
+   code with styles of its own has one main class, its own name (`.plannen`), on its own outermost element; in the
    dashboard that is a wrapper with `display: contents`, because the layout's panel lays out the page. When that name
    is already another class, the module's name goes in front (`.inhoud-media`). A module's root page takes the
    module's name, and its rules sit in the module's stylesheet next to the parts its pages share.
@@ -150,7 +153,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
   own components in `src/materials/dashboard/dashboardStyles.ts`), in its tier, after the components it uses. One list
   makes one stylesheet and a cascade that does not change with how the bundler splits files.
 - These are global stylesheets, so the root class is the component's name.
-- A page-local part in `src/app` imports its own stylesheet, as its last import.
+- A page's own parts are styled in the page's stylesheet, under its main class, or after it for a part that renders
+  in `<body>` (rule 3). Only the page (or the layout) imports a stylesheet, as its last import.
 
 ## Type, layout and colour
 

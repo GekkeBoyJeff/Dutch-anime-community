@@ -1,7 +1,5 @@
 import Avatar from '@/materials/basics/Avatar/Avatar';
 
-import './Person.scss';
-
 // One person of the con's staff in a row on the con's "Overzicht": their photo (or Amelia), and their name over what
 // they do there.
 

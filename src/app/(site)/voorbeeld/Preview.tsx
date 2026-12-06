@@ -20,8 +20,6 @@ import { loadTeamFaces } from '../loadTeamFaces';
 import PageBlocks from '../PageBlocks';
 import SiteFrame from '../SiteFrame';
 
-import './Preview.scss';
-
 // The preview of a page or a post as the site will show it, for the editors in the dashboard. It loads the version that
 // is not live yet; inside the page editor's frame it follows the blocks the editor sends while someone types, marks the
 // chosen block, and passes clicks, keys and drags back. 'use client': all of this happens in the browser.

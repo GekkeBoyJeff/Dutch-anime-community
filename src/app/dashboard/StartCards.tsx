@@ -56,17 +56,17 @@ export const NextShiftCard = ({
 
 	return (
 		<div
-			className="start-page-shift"
+			className="start-shift"
 			data-colorset="primary"
 		>
-			<p className="body is-small start-page-shift-label">{`Je volgende shift · ${formatDaysUntil(shift.day, now)}`}</p>
+			<p className="body is-small start-shift-label">{`Je volgende shift · ${formatDaysUntil(shift.day, now)}`}</p>
 			<Title
 				value={`${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${formatTimeSpan(shift.startsAt, shift.endsAt)}`}
 				size={2}
 				element="p"
 			/>
 			<p className="body is-small">{[loaded.event.name, settings.stand && `stand ${settings.stand}`].filter(Boolean).join(' · ')}</p>
-			<div className="start-page-shift-actions">
+			<div className="start-shift-actions">
 				<Button
 					value="Rooster"
 					variant="outline"

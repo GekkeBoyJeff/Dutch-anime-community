@@ -142,15 +142,15 @@ const QuickLinks = ({
 
 	return (
 		<Card title="Snel naar">
-			<div className={`start-page-quick is-${layout}`}>
-				<ul className="start-page-quick-list">
+			<div className={`start-quick is-${layout}`}>
+				<ul className="start-quick-list">
 					<li>
 						<Interactive onClick={onSearchMember}>
 							<Icon name="search" />
-							<span className="start-page-quick-title">Een lid zoeken</span>
-							<span className="start-page-quick-sub">
-								<span className="start-page-quick-key">⌘K</span>
-								<span className="start-page-quick-words">Op naam</span>
+							<span className="start-quick-title">Een lid zoeken</span>
+							<span className="start-quick-sub">
+								<span className="start-quick-key">⌘K</span>
+								<span className="start-quick-words">Op naam</span>
 							</span>
 						</Interactive>
 					</li>
@@ -158,8 +158,8 @@ const QuickLinks = ({
 						<li key={link.title}>
 							<Interactive url={link.url}>
 								<Icon name={link.icon} />
-								<span className="start-page-quick-title">{link.title}</span>
-								<span className="start-page-quick-sub">{link.sub}</span>
+								<span className="start-quick-title">{link.title}</span>
+								<span className="start-quick-sub">{link.sub}</span>
 							</Interactive>
 						</li>
 					))}
@@ -185,7 +185,7 @@ const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 	>
 		{items.length === 0 && <p className="body is-small">Niets dat op je wacht.</p>}
 		{items.length > 0 && (
-			<ul className="start-page-rows">
+			<ul className="start-rows">
 				{items.map((thing) => {
 					const isClaim = thing.kind === 'claim';
 					const status = isClaim ? CLAIM_STATUSES[thing.claim.status] : undefined;
@@ -194,12 +194,12 @@ const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 					return (
 						<li key={isClaim ? `claim-${thing.claim.id}` : `host-${thing.event.event.id}`}>
 							<Interactive url={isClaim ? OWN_CLAIMS_URL : buildEventPageUrl(thing.event.event.id)}>
-								<span className="start-page-row-icon">
+								<span className="start-row-icon">
 									<Icon name={isClaim ? 'file' : 'calendar'} />
 								</span>
-								<span className="start-page-row-text">
-									<span className="start-page-row-title">{isClaim ? thing.claim.description : thing.event.event.name}</span>
-									<span className="start-page-row-sub">
+								<span className="start-row-text">
+									<span className="start-row-title">{isClaim ? thing.claim.description : thing.event.event.name}</span>
+									<span className="start-row-sub">
 										{isClaim
 											? `Declaratie · ${EUROS.format(thing.claim.amount_cents / 100)}`
 											: `Jij bent host · ${WEEKDAY_FORMAT.format(thing.event.startsAt)} ${thing.time}`}
@@ -248,7 +248,7 @@ const MembersWishCard = ({ wish }: MembersWishCardProps) => {
 				items={findTopOptions(wish)}
 				total={wish.answered}
 			/>
-			<p className="body is-small start-page-note">
+			<p className="body is-small start-note">
 				{`Uit de enquête ${wish.surveyTitle} · ${NUMBER_FORMAT.format(wish.responses)} antwoorden`}
 			</p>
 		</Card>
@@ -278,17 +278,17 @@ const QuietWeek = ({
 
 	return (
 		<div
-			className="start-page-quiet"
+			className="start-quiet"
 			data-colorset="primary"
 		>
-			<div className="start-page-quiet-text">
-				<p className="body is-small start-page-quiet-label">Een rustige week</p>
+			<div className="start-quiet-text">
+				<p className="body is-small start-quiet-label">Een rustige week</p>
 				<Title
 					value="Geen con en geen shift voor jou. Zin om iets te organiseren?"
 					size={3}
 					element="p"
 				/>
-				<div className="start-page-quiet-actions">
+				<div className="start-quiet-actions">
 					{canPlanEvents && (
 						<Button
 							value="Nieuw evenement"
@@ -403,13 +403,13 @@ const LeadersStart = ({
 
 	if (isOyabun) {
 		return (
-			<Columns className="start-page is-leaders">
+			<Columns className="start-grid is-leaders">
 				<Column
 					span={{
 						default: 6,
 						desktop: 3,
 					}}
-					className="start-page-number"
+					className="start-number"
 				>
 					<NumberTile
 						label="Leden"
@@ -427,7 +427,7 @@ const LeadersStart = ({
 						default: 6,
 						desktop: 3,
 					}}
-					className="start-page-number is-fourth"
+					className="start-number is-fourth"
 				>
 					<NumberTile
 						label={isPhone ? 'Volgende' : 'Volgende evenement'}
@@ -440,7 +440,7 @@ const LeadersStart = ({
 						default: 6,
 						desktop: 3,
 					}}
-					className="start-page-number"
+					className="start-number"
 				>
 					<NumberTile
 						label="Declaraties"
@@ -453,7 +453,7 @@ const LeadersStart = ({
 						default: 6,
 						desktop: 3,
 					}}
-					className="start-page-number"
+					className="start-number"
 				>
 					<NumberTile
 						label="Berichten"
@@ -467,7 +467,7 @@ const LeadersStart = ({
 						default: 12,
 						desktop: 6,
 					}}
-					className="start-page-stack"
+					className="start-stack"
 				>
 					<EventsCard
 						title="Komend"
@@ -484,20 +484,20 @@ const LeadersStart = ({
 					>
 						{forms.length === 0 && <p className="body is-small">Geen nieuwe berichten.</p>}
 						{forms.length > 0 && (
-							<ul className="start-page-rows">
+							<ul className="start-rows">
 								{forms.slice(0, LIST_LENGTH).map((form) => (
 									<li key={form.id}>
 										<Interactive url={`${MESSAGES_URL}?id=${form.id}`}>
-											<span className="start-page-row-icon">
+											<span className="start-row-icon">
 												<Icon name="mail" />
 											</span>
-											<span className="start-page-row-text">
-												<span className="start-page-row-title">{form.message}</span>
-												<span className="start-page-row-sub">
+											<span className="start-row-text">
+												<span className="start-row-title">{form.message}</span>
+												<span className="start-row-sub">
 													{`${TOPICS.find((topic) => topic.value === form.topic)?.label ?? ''} · ${form.name}`}
 												</span>
 											</span>
-											<span className="start-page-row-end">{formatArrived(form.created_at, now)}</span>
+											<span className="start-row-end">{formatArrived(form.created_at, now)}</span>
 										</Interactive>
 									</li>
 								))}
@@ -510,7 +510,7 @@ const LeadersStart = ({
 						default: 12,
 						desktop: 6,
 					}}
-					className="start-page-stack"
+					className="start-stack"
 				>
 					<Card
 						title="Declaraties"
@@ -521,7 +521,7 @@ const LeadersStart = ({
 					>
 						{claims.length === 0 && <p className="body is-small">Er wacht niets op betaling.</p>}
 						{claims.length > 0 && (
-							<ul className="start-page-rows">
+							<ul className="start-rows">
 								{claims.slice(0, LIST_LENGTH).map(({ claim, person, group }) => (
 									<li key={claim.id}>
 										<Interactive url={CLAIMS_URL}>
@@ -529,11 +529,11 @@ const LeadersStart = ({
 												src={person?.avatarUrl}
 												size={40}
 											/>
-											<span className="start-page-row-text">
-												<span className="start-page-row-title">{person?.name ?? 'Onbekend'}</span>
-												<span className="start-page-row-sub">{isPhone ? claim.description : `${claim.description} · ${group}`}</span>
+											<span className="start-row-text">
+												<span className="start-row-title">{person?.name ?? 'Onbekend'}</span>
+												<span className="start-row-sub">{isPhone ? claim.description : `${claim.description} · ${group}`}</span>
 											</span>
-											<span className="start-page-row-end is-strong">{EUROS.format(claim.amount_cents / 100)}</span>
+											<span className="start-row-end is-strong">{EUROS.format(claim.amount_cents / 100)}</span>
 										</Interactive>
 									</li>
 								))}
@@ -546,7 +546,7 @@ const LeadersStart = ({
 	}
 
 	return (
-		<Columns className="start-page is-leaders">
+		<Columns className="start-grid is-leaders">
 			{isQuietWeek && (
 				<Column span={12}>
 					<QuietWeek
@@ -560,7 +560,7 @@ const LeadersStart = ({
 					default: 12,
 					desktop: 7,
 				}}
-				className="start-page-stack"
+				className="start-stack"
 			>
 				<EventsCard
 					title="Komend"
@@ -585,7 +585,7 @@ const LeadersStart = ({
 					default: 12,
 					desktop: 5,
 				}}
-				className="start-page-stack"
+				className="start-stack"
 			>
 				{upcoming && (
 					<NextShiftCard
