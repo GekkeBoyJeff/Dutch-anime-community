@@ -39,7 +39,7 @@ type WarnDialogProps = {
 };
 
 // How many of the member's tickets the dialog offers; older ones are rarely what a new warn is about.
-const TICKET_CHOICES = 3;
+const TICKET_COUNT = 3;
 
 // A link to one message in Discord, as "Copy Message Link" gives it. The database checks the same.
 const DISCORD_LINK = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/channels\//;
@@ -135,7 +135,7 @@ const WarnDialog = ({
 				ariaLabel="Kleur van de warn"
 				value={colour}
 				onValueChange={(value) => setColour(value === 'red' ? 'red' : 'yellow')}
-				options={[
+				items={[
 					{
 						value: 'yellow',
 						label: 'Geel',
@@ -168,8 +168,8 @@ const WarnDialog = ({
 						ariaLabel="Waar gaat het over"
 						value={topic}
 						onValueChange={setTopic}
-						options={[
-							...tickets.slice(0, TICKET_CHOICES).map((ticket) => ({
+						items={[
+							...tickets.slice(0, TICKET_COUNT).map((ticket) => ({
 								value: String(ticket.id),
 								label: ticket.number,
 								description: `${ticket.subject} · ${formatWhen(ticket.closedAt, false)} · ${member.name} zat erin`,

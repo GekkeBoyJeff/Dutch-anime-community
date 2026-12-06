@@ -108,7 +108,7 @@ export const pictureStepsEditor: BlockEditor = {
 							kind: 'choice',
 							path: 'picture.step',
 							label: 'Plaatje',
-							options: [
+							items: [
 								{
 									value: 'invite',
 									label: 'Uitnodiging',

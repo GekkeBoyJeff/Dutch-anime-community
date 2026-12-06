@@ -23,7 +23,7 @@ export type CheckboxOption = SelectOption & {
 
 export type CheckboxGroupProps = {
 	// The checkboxes to show; defaults to [].
-	options?: CheckboxOption[];
+	items?: CheckboxOption[];
 	// The values of the ticked checkboxes; an empty list when none is ticked.
 	value: string[];
 	// Called with the new list of ticked values.
@@ -41,7 +41,7 @@ export type CheckboxGroupProps = {
 };
 
 const CheckboxGroup = ({
-	options = [],
+	items = [],
 	value,
 	onValueChange,
 	disabled,
@@ -64,7 +64,7 @@ const CheckboxGroup = ({
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledBy}
 		>
-			{options.map((option) => (
+			{items.map((option) => (
 				<Checkbox
 					key={option.value}
 					name={option.value}

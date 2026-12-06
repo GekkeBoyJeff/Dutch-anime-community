@@ -200,7 +200,7 @@ const GapPanel = ({
 	const dayBlocks = day?.blocks ?? [];
 	// The staff not in the block yet who can come that day.
 	const candidates = staff.filter((person) => !gapBlock.staffIds.includes(person.id) && convention.canCome.get(`${person.id}:${gapBlock.dayId}`) !== false);
-	const unsortedOptions = candidates.map((person) => {
+	const unsortedCandidates = candidates.map((person) => {
 		const own = dayBlocks.filter((block) => block.staffIds.includes(person.id));
 		const isNext = own.some((block) => block.endsAt.getTime() === gapBlock.startsAt.getTime() || block.startsAt.getTime() === gapBlock.endsAt.getTime());
 		let description = `Nog niets op ${day ? formatWeekday(day).toLowerCase() : 'die dag'}`;
@@ -215,7 +215,7 @@ const GapPanel = ({
 			order: (isNext ? 0 : 1) + (own.length > 0 ? 0 : 2),
 		};
 	});
-	const options = unsortedOptions.toSorted((first, second) => first.order - second.order);
+	const sortedCandidates = unsortedCandidates.toSorted((first, second) => first.order - second.order);
 
 	return (
 		<>
@@ -250,17 +250,17 @@ const GapPanel = ({
 				})}
 			</div>
 			<p className="body is-small">Uit de staff</p>
-			{options.length === 0 && <p className="body is-small">Iedereen uit de staff staat er al of kan die dag niet.</p>}
-			{options.length > 0 && (
+			{sortedCandidates.length === 0 && <p className="body is-small">Iedereen uit de staff staat er al of kan die dag niet.</p>}
+			{sortedCandidates.length > 0 && (
 				<RadioGroup
 					variant="card"
 					ariaLabel="Uit de staff"
 					value={chosenStaffId ?? ''}
 					onValueChange={onChosenStaffChange}
-					options={options.map((option) => ({
-						value: String(option.person.id),
-						label: option.person.name,
-						description: option.description,
+					items={sortedCandidates.map((candidate) => ({
+						value: String(candidate.person.id),
+						label: candidate.person.name,
+						description: candidate.description,
 					}))}
 				/>
 			)}

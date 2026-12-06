@@ -180,7 +180,7 @@ const IncomeDialog = ({
 				<Field label="Bij">
 					<Select
 						size="small"
-						options={[
+						items={[
 							{
 								value: GENERAL,
 								label: 'Algemeen',

@@ -91,7 +91,7 @@ export const galleryEditor: BlockEditor = {
 							kind: 'choice',
 							path: 'tint',
 							label: 'Kleur erachter',
-							options: [
+							items: [
 								{
 									value: 'blue',
 									label: 'Blauw',

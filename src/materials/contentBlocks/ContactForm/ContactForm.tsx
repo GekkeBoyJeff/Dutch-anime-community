@@ -38,8 +38,8 @@ export type ContactFormField = {
 	label: string;
 	// The grey text in an empty field: 'Je naam'.
 	placeholder?: string;
-	// For a choice: the options.
-	options?: SelectOption[];
+	// For a choice: the choices to pick from.
+	items?: SelectOption[];
 	// For a choice: the option chosen at the start.
 	defaultValue?: string;
 	// The form cannot be sent while this field is empty. Defaults to false.
@@ -150,7 +150,7 @@ const ContactFormInput = ({
 		>
 			{field.kind === 'select' && (
 				<Select
-					options={field.options}
+					items={field.items}
 					value={chosen}
 					onValueChange={setChosen}
 					placeholder={field.placeholder}

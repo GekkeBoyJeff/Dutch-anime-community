@@ -133,7 +133,7 @@ const KofiLinkDialog = ({
 				<RadioGroup
 					variant="card"
 					ariaLabel="Welk lid"
-					options={found.map((person) => ({
+					items={found.map((person) => ({
 						value: String(person.id),
 						label: person.name,
 						description: `@${person.handle} · ${RANK_LABELS[person.rank]}`,

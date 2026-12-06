@@ -215,7 +215,7 @@ const ExportDialog = ({
 					columns={2}
 					value={format}
 					onValueChange={(value) => setFormat(value as 'pdf' | 'csv')}
-					options={[
+					items={[
 						{
 							value: 'pdf',
 							label: 'Pdf',

@@ -107,7 +107,7 @@ const PageSettingsPanel = ({
 					>
 						<Select
 							size="compact"
-							options={[
+							items={[
 								{
 									value: NO_ACTIVE_ITEM,
 									label: 'Geen',

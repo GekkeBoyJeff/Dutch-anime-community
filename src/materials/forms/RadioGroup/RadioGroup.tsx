@@ -37,7 +37,7 @@ export type RadioGroupOption = SelectOption & {
 
 export type RadioGroupProps = {
 	// The choices to show.
-	options: RadioGroupOption[];
+	items: RadioGroupOption[];
 	// The value of the chosen option; an empty string when none is chosen yet.
 	value: string;
 	// Called with the newly chosen value.
@@ -66,7 +66,7 @@ const COLUMN_SPAN = {
 } as const;
 
 const RadioGroup = ({
-	options,
+	items,
 	value,
 	onValueChange,
 	isHorizontal = false,
@@ -126,7 +126,7 @@ const RadioGroup = ({
 		>
 			{columns && (
 				<Columns>
-					{options.map((option) => (
+					{items.map((option) => (
 						<Column
 							key={option.value}
 							span={COLUMN_SPAN[columns]}
@@ -136,7 +136,7 @@ const RadioGroup = ({
 					))}
 				</Columns>
 			)}
-			{!columns && options.map(renderOption)}
+			{!columns && items.map(renderOption)}
 		</BaseRadioGroup>
 	);
 };

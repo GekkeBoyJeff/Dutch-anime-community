@@ -111,14 +111,14 @@ const EventField = ({
 					placeholder="Kies een evenement"
 					value={value}
 					disabled={disabled}
-					options={[
+					items={[
 						{
 							label: 'Komend',
-							options: upcoming.map(buildEventOption),
+							items: upcoming.map(buildEventOption),
 						},
 						{
 							label: 'Geweest',
-							options: past.map(buildEventOption),
+							items: past.map(buildEventOption),
 						},
 					]}
 					onValueChange={(slug) => {

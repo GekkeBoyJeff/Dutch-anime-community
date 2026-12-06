@@ -65,7 +65,7 @@ type SurveyStep =
 	| { name: 'question'; index: number }
 	| { name: 'done' };
 
-const FILL_CHOICES: {
+const FILL_MODES: {
 	mode: FillMode;
 	label: string;
 	description: string;
@@ -275,7 +275,7 @@ const SurveyFill = () => {
 	const questions = loaded?.questions ?? [];
 	const member = loaded?.member;
 	const isPreview = survey?.status === 'draft';
-	const choices = FILL_CHOICES.filter((choice) => survey?.fill_modes.includes(choice.mode));
+	const offeredModes = FILL_MODES.filter((fillMode) => survey?.fill_modes.includes(fillMode.mode));
 	const isSignInNeeded = mode === 'account' && !member;
 	const hasOwnAnswers = (loaded?.ownAnswers.size ?? 0) > 0;
 	const question = step.name === 'question' ? questions[step.index] : undefined;
@@ -398,10 +398,10 @@ const SurveyFill = () => {
 										variant="card"
 										value={mode ?? ''}
 										onValueChange={(value) => setMode(value as FillMode)}
-										options={choices.map((choice) => ({
-											value: choice.mode,
-											label: choice.label,
-											description: choice.description,
+										items={offeredModes.map((fillMode) => ({
+											value: fillMode.mode,
+											label: fillMode.label,
+											description: fillMode.description,
 										}))}
 									/>
 									{mode === 'discord_name' && (

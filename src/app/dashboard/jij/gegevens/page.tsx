@@ -320,7 +320,7 @@ const OwnDetailsPage = () => {
 								columns={2}
 								value={profile.cardPhoto}
 								ariaLabel="Foto op je kaart"
-								options={[
+								items={[
 									{
 										value: 'discord',
 										label: 'Discord-foto',

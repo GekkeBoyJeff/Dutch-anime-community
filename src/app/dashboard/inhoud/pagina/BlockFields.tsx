@@ -362,7 +362,7 @@ const IconField = ({
 		>
 			<Select
 				size="compact"
-				options={[
+				items={[
 					{
 						value: NO_ICON,
 						label: 'Geen',
@@ -518,11 +518,11 @@ const FocusField = ({
 };
 
 type ChoiceInputProps = {
-	// The choice field as the block's editor file describes it: its label, options and default.
+	// The choice field as the block's editor file describes it: its label, choices and default.
 	field: BlockField & { kind: 'choice' };
 	// The stored choice; not set means the field's default.
 	value: unknown;
-	// Whether the options are locked, for someone who may only read.
+	// Whether the choices are locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the chosen value, or undefined for an option without one ("Geen").
 	onChange: (value: string | undefined) => void;
@@ -544,7 +544,7 @@ const ChoiceInput = ({
 			<Field label={field.label}>
 				<Select
 					size="compact"
-					options={field.options}
+					items={field.items}
 					value={chosen}
 					disabled={disabled}
 					onValueChange={(choice) => onChange(choice || undefined)}
@@ -557,7 +557,7 @@ const ChoiceInput = ({
 		<SegmentedControl
 			size="compact"
 			ariaLabel={field.label}
-			items={field.options.map((option) => ({
+			items={field.items.map((option) => ({
 				value: option.value,
 				label: option.label,
 			}))}
@@ -1088,15 +1088,15 @@ const FieldInput = ({
 	}
 
 	if (field.kind === 'choice') {
-		const listOptions = field.optionsPath === undefined
+		const listItems = field.itemsPath === undefined
 			? []
-			: getItemsAt(holder, field.optionsPath).map((item) => ({
+			: getItemsAt(holder, field.itemsPath).map((item) => ({
 				value: getTextValue(getValueAt(item, 'value')),
 				label: getTextValue(getValueAt(item, 'label')),
 			}));
 		const choiceField = {
 			...field,
-			options: [...field.options, ...listOptions],
+			items: [...field.items, ...listItems],
 		};
 
 		// A choice as a list that opens carries its own name; side by side, a group or the item names it.

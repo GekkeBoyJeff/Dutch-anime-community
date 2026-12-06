@@ -335,7 +335,7 @@ const NewClaimPage = () => {
 					<Field label="Waarvoor">
 						<Select
 							size="small"
-							options={[
+							items={[
 								{
 									value: GENERAL,
 									label: 'Algemeen',

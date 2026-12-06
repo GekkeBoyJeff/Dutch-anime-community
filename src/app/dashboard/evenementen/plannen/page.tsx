@@ -73,7 +73,7 @@ const EMPTY_DRAFT: EventDraft = {
 	ageNote: '',
 };
 
-const KIND_OPTIONS = [
+const EVENT_KINDS = [
 	{
 		value: 'online',
 		label: 'Online',
@@ -101,7 +101,7 @@ const KIND_LABELS: Record<EventKind, string> = {
 };
 
 // "Als het vol is": what happens to a sign-up once every spot is taken.
-const WHEN_FULL_OPTIONS = [
+const WHEN_FULL_CHOICES = [
 	{
 		value: 'waitlist',
 		label: 'Wachtlijst',
@@ -113,7 +113,7 @@ const WHEN_FULL_OPTIONS = [
 ];
 
 // "Bijdrage": free, or a contribution that is described under "Wat en hoe".
-const CONTRIBUTION_OPTIONS = [
+const CONTRIBUTIONS = [
 	{
 		value: 'free',
 		label: 'Gratis',
@@ -124,7 +124,7 @@ const CONTRIBUTION_OPTIONS = [
 	},
 ];
 
-const REPEAT_OPTIONS = [
+const REPEATS = [
 	{
 		value: 'once',
 		label: 'Niet · één keer',
@@ -412,7 +412,7 @@ const PlanEventPage = () => {
 										variant="card"
 										columns={3}
 										ariaLabel="Soort"
-										options={KIND_OPTIONS}
+										items={EVENT_KINDS}
 										value={draft.kind}
 										onValueChange={(kind) => updateDraft({ kind: kind as EventKind })}
 									/>
@@ -556,7 +556,7 @@ const PlanEventPage = () => {
 									<Field label="Herhalen">
 										<Select
 											size="small"
-											options={REPEAT_OPTIONS}
+											items={REPEATS}
 											value={draft.isWeekly ? 'weekly' : 'once'}
 											onValueChange={(value) => updateDraft({ isWeekly: value === 'weekly' })}
 										/>
@@ -603,7 +603,7 @@ const PlanEventPage = () => {
 											<Field label="Als het vol is">
 												<Select
 													size="small"
-													options={WHEN_FULL_OPTIONS}
+													items={WHEN_FULL_CHOICES}
 													value={draft.hasWaitlist ? 'waitlist' : 'closed'}
 													onValueChange={(value) => updateDraft({ hasWaitlist: value === 'waitlist' })}
 												/>
@@ -613,7 +613,7 @@ const PlanEventPage = () => {
 									<div className="event-form-choice">
 										<p className="body is-small">Bijdrage</p>
 										<SegmentedControl
-											items={CONTRIBUTION_OPTIONS}
+											items={CONTRIBUTIONS}
 											value={draft.hasContribution ? 'contribution' : 'free'}
 											ariaLabel="Bijdrage"
 											onValueChange={(value) => updateDraft({ hasContribution: value === 'contribution' })}

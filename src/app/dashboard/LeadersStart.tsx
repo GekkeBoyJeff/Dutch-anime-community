@@ -224,17 +224,17 @@ type MembersWishCardProps = {
 	wish: MembersWish;
 };
 
-// The most picked options of a question, highest first, as many as Start shows.
-const findTopOptions = (wish: MembersWish): AnswerBar[] => {
-	const options = wish.options.map((label, place) => ({
+// The most picked choices of a question, highest first, as many as Start shows.
+const findTopChoices = (wish: MembersWish): AnswerBar[] => {
+	const bars = wish.choices.map((label, place) => ({
 		label,
 		count: wish.counts[place] ?? 0,
 	}));
 
-	return options.toSorted((first, second) => second.count - first.count).slice(0, LIST_LENGTH);
+	return bars.toSorted((first, second) => second.count - first.count).slice(0, LIST_LENGTH);
 };
 
-// "Wat leden willen": the three most picked options of the newest survey's first choice question, as bars.
+// "Wat leden willen": the three most picked choices of the newest survey's first choice question, as bars.
 const MembersWishCard = ({ wish }: MembersWishCardProps) => {
 	return (
 		<Card
@@ -245,7 +245,7 @@ const MembersWishCard = ({ wish }: MembersWishCardProps) => {
 			}}
 		>
 			<AnswerBars
-				items={findTopOptions(wish)}
+				items={findTopChoices(wish)}
 				total={wish.answered}
 			/>
 			<p className="body is-small start-note">

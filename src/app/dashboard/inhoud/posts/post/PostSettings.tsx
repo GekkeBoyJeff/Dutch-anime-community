@@ -82,7 +82,7 @@ const PostSettings = ({
 	const [isPickingLogo, setIsPickingLogo] = useState(false);
 	const [link, setLink] = useState(post.partner_url ?? '');
 	const isLinkWrong = link.trim() !== '' && !link.trim().startsWith('https://');
-	const eventOptions = [
+	const eventItems = [
 		{
 			value: '',
 			label: 'Geen evenement',
@@ -130,7 +130,7 @@ const PostSettings = ({
 						>
 							<Select
 								size="small"
-								options={eventOptions}
+								items={eventItems}
 								value={post.event_id === null ? '' : String(post.event_id)}
 								disabled={!canEdit}
 								onValueChange={(value) => onChooseEvent(value ? Number(value) : null)}
@@ -292,7 +292,7 @@ const PostSettings = ({
 						>
 							<Select
 								size="small"
-								options={eventOptions}
+								items={eventItems}
 								value={post.event_id === null ? '' : String(post.event_id)}
 								disabled={!canEdit}
 								onValueChange={(value) => onChooseEvent(value ? Number(value) : null)}

@@ -12,7 +12,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { TextInputSize } from '@/materials/forms/TextInput/TextInput';
 
-// One choice in a list of options. Other form components reuse this shape.
+// One choice in a Select's list. Other form components reuse this shape.
 export type SelectOption = {
 	// The value that is submitted when this option is chosen.
 	value: string;
@@ -24,17 +24,17 @@ export type SelectOption = {
 	disabled?: boolean;
 };
 
-// A heading with the options listed under it.
+// A heading with its choices listed under it.
 export type SelectOptionGroup = {
 	// The heading text.
 	label: string;
-	// The options under this heading.
-	options: SelectOption[];
+	// The choices under this heading.
+	items: SelectOption[];
 };
 
 export type SelectProps = {
-	// The options, as a flat list or in groups with a heading; defaults to [].
-	options?: (SelectOption | SelectOptionGroup)[];
+	// The choices, as a flat list or in groups with a heading; defaults to [].
+	items?: (SelectOption | SelectOptionGroup)[];
 	// default (52 high), small (46 high, the dashboard's forms) or compact (36 high, a narrow panel full of fields), the
 	// same as TextInput. Defaults to default.
 	size?: TextInputSize;
@@ -56,10 +56,10 @@ export type SelectProps = {
 	className?: string;
 };
 
-// Whether an entry of `options` is a group with a heading rather than a single option. The `item is …` return type
+// Whether an entry of `items` is a group with a heading rather than a single option. The `item is …` return type
 // tells TypeScript which of the two it is after the check.
 const isGroup = (item: SelectOption | SelectOptionGroup): item is SelectOptionGroup => {
-	return 'options' in item;
+	return 'items' in item;
 };
 
 const getOptionLabel = (option: SelectOption) => {
@@ -67,7 +67,7 @@ const getOptionLabel = (option: SelectOption) => {
 };
 
 const Select = ({
-	options = [],
+	items = [],
 	size = 'default',
 	placeholder,
 	value,
@@ -106,9 +106,9 @@ const Select = ({
 	const labels: Record<string, string> = {};
 	// The icons by value, for the field to show the chosen one's.
 	const icons: Record<string, IconName> = {};
-	for (const item of options) {
-		const itemOptions = isGroup(item) ? item.options : [item];
-		for (const option of itemOptions) {
+	for (const item of items) {
+		const choices = isGroup(item) ? item.items : [item];
+		for (const option of choices) {
 			labels[option.value] = getOptionLabel(option);
 
 			if (option.icon) {
@@ -118,7 +118,7 @@ const Select = ({
 	}
 
 	// With icons, the field draws the chosen option itself: its icon before its label. Without, Base UI shows the label
-	// from `items` (and the placeholder while nothing is chosen).
+	// from `labels` (and the placeholder while nothing is chosen).
 	const renderValue = Object.keys(icons).length === 0
 		? undefined
 		: (chosen: string | null) => {
@@ -169,7 +169,7 @@ const Select = ({
 						className={classNames('select-popup', size !== 'default' && `is-${size}`)}
 						data-colorset="white"
 					>
-						{options.map((item) => {
+						{items.map((item) => {
 							if (!isGroup(item)) {
 								return renderOption(item);
 							}
@@ -180,7 +180,7 @@ const Select = ({
 									className="select-option-group"
 								>
 									<BaseSelect.GroupLabel className="select-option-group-label">{item.label}</BaseSelect.GroupLabel>
-									{item.options.map(renderOption)}
+									{item.items.map(renderOption)}
 								</BaseSelect.Group>
 							);
 						})}

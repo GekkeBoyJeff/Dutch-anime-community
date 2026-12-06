@@ -153,7 +153,7 @@ const GiveRoleDialog = ({
 				<RadioGroup
 					variant="card"
 					ariaLabel="Wie"
-					options={found.map((person) => ({
+					items={found.map((person) => ({
 						value: String(person.id),
 						label: person.name,
 						description: RANK_LABELS[person.rank],
@@ -166,7 +166,7 @@ const GiveRoleDialog = ({
 				variant="card"
 				columns={3}
 				ariaLabel="Welke rol"
-				options={INTERNAL_ROLES.map((entry) => {
+				items={INTERNAL_ROLES.map((entry) => {
 					// "Web-developer" adds and removes site pages, so only the Oyabun gives it; for anyone else it
 					// shows locked. The database refuses it from anyone else as well.
 					const isLocked = entry.key === 'web_developer' && !isOyabun;

@@ -78,7 +78,7 @@ export const EMPTY_CON_DRAFT: ConDraft = {
 	ticketUrl: '',
 };
 
-const BLOCK_OPTIONS = [
+const BLOCK_LENGTHS = [
 	{
 		value: '60',
 		label: '1 uur',
@@ -366,7 +366,7 @@ const RosterFields = ({
 				<Field label="Blokken van">
 					<Select
 						size="small"
-						options={BLOCK_OPTIONS}
+						items={BLOCK_LENGTHS}
 						value={String(value.blockMinutes)}
 						onValueChange={(blockMinutes) => updateDraft({ blockMinutes: Number(blockMinutes ?? 120) })}
 					/>

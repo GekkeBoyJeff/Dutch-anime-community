@@ -47,7 +47,7 @@ export type MembersWish = {
 	surveyId: number;
 	surveyTitle: string;
 	responses: number;
-	options: string[];
+	choices: string[];
 	counts: number[];
 	answered: number;
 	// The survey's first open question, for "Ideeën uit de enquête". Undefined when it has none.
@@ -231,9 +231,9 @@ const loadMembersWish = async (): Promise<MembersWish | undefined> => {
 	const isChoice = (kind: string) => kind === 'single' || kind === 'multiple';
 	const survey = surveys.data.find((each) => questions.data.some((question) => question.survey_id === each.id && isChoice(question.kind)));
 	const ownQuestions = questions.data.filter((question) => question.survey_id === survey?.id);
-	const choice = ownQuestions.find((question) => isChoice(question.kind));
+	const choiceQuestion = ownQuestions.find((question) => isChoice(question.kind));
 
-	if (!survey || !choice) {
+	if (!survey || !choiceQuestion) {
 		return undefined;
 	}
 
@@ -247,13 +247,13 @@ const loadMembersWish = async (): Promise<MembersWish | undefined> => {
 		responses: number;
 		questions: { id: number; answered: number; counts: number[] }[];
 	};
-	const choiceNumbers = numbers.questions.find((question) => question.id === choice.id);
+	const choiceNumbers = numbers.questions.find((question) => question.id === choiceQuestion.id);
 
 	return {
 		surveyId: survey.id,
 		surveyTitle: survey.title,
 		responses: numbers.responses,
-		options: choice.options,
+		choices: choiceQuestion.options,
 		counts: choiceNumbers?.counts ?? [],
 		answered: choiceNumbers?.answered ?? 0,
 		openQuestionId: ownQuestions.find((question) => question.kind === 'open')?.id,

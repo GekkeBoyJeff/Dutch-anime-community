@@ -464,7 +464,7 @@ const MyBlocksPage = () => {
 					ariaLabel="Welke blokken"
 					value={askedStretch ?? ''}
 					onValueChange={setAskedStretch}
-					options={stretches.map((stretch) => ({
+					items={stretches.map((stretch) => ({
 						value: stretch.key,
 						label: stretch.label,
 						description: stretch.isAsked ? `${stretch.description} · al gevraagd` : stretch.description,
