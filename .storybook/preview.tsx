@@ -7,9 +7,12 @@ import { useEffect } from 'storybook/preview-api';
 import { defaultFont } from '@/design-system/fonts';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import { COLORSETS, type Colorset } from '@/materials/basics/Section/Section';
+import Container from '@/materials/basics/Container/Container';
+import Section, { COLORSETS, type Colorset } from '@/materials/basics/Section/Section';
+import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import './docs.css';
+import { withImageSizes } from './withImageSizes';
 
 // What the design calls each colorset; the code keeps its own names.
 const COLORSET_NAMES: Record<Colorset, string> = {
@@ -76,6 +79,42 @@ const withSetting: Decorator = (Story, context) => {
 	return <Story />;
 };
 
+// The groups whose stories stand in the site's frame, without its menu bar and footer, so a part is as wide as on the
+// site and the panel "Beeldmaten" measures what a visitor sees. A content block and a structure stand in it as they do
+// on a page; every other part stands in a section of a page, in the colorset picked in the toolbar. The frame's own
+// story already is the frame.
+const FRAMED_GROUPS = ['Basics/', 'Components/', 'ContentBlocks/', 'Structures/', 'Dashboard/'];
+const PAGE_LEVEL_GROUPS = ['ContentBlocks/', 'Structures/'];
+
+// Only on the story's own page: on the Docs page the frame would lock the scrolling of the page.
+const withSiteFrame: Decorator = (Story, context) => {
+	const isFramed = context.viewMode === 'story'
+		&& context.component !== SiteFrame
+		&& FRAMED_GROUPS.some((group) => context.title.startsWith(group));
+
+	if (!isFramed) {
+		return <Story />;
+	}
+
+	if (PAGE_LEVEL_GROUPS.some((group) => context.title.startsWith(group))) {
+		return (
+			<SiteFrame>
+				<Story />
+			</SiteFrame>
+		);
+	}
+
+	return (
+		<SiteFrame>
+			<Section colorset={context.globals.colorset as Colorset}>
+				<Container>
+					<Story />
+				</Container>
+			</Section>
+		</SiteFrame>
+	);
+};
+
 const preview: Preview = {
 	tags: ['autodocs'],
 	parameters: {
@@ -109,11 +148,6 @@ const preview: Preview = {
 				},
 			},
 		},
-		options: {
-			storySort: {
-				order: ['Basics', 'Components', 'Forms', 'ContentBlocks', 'Structures'],
-			},
-		},
 	},
 	globalTypes: {
 		colorset: {
@@ -133,7 +167,7 @@ const preview: Preview = {
 	initialGlobals: {
 		colorset: 'white',
 	},
-	decorators: [withSetting, withSiteStyles],
+	decorators: [withSetting, withSiteFrame, withSiteStyles, withImageSizes],
 };
 
 export default preview;

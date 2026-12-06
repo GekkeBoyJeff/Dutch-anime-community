@@ -71,6 +71,7 @@ const config = {
 			},
 		},
 	}),
+	storySorts: [{ order: ['Basics', 'Components', 'Forms', 'ContentBlocks', 'Structures'] }],
 };
 
 export default config;

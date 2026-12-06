@@ -109,7 +109,8 @@ props, story and how to tell what belongs: `.claude/rules/components.md`.
 Every picture goes through `Media` (`src/materials/basics/Media/`). The component that draws it gives it three things,
 each one value or one per screen width (`{ default, tablet, desktop }`, as `span` on a `Column`):
 - `size`: the largest width it takes on that screen, in CSS pixels, never more than the page (`--page-size`). Measure it
-  on the site at the widest phone (767), the widest tablet (1279) and a large screen;
+  in Storybook: the panel "Beeldmaten" under a story, "Alle breakpoints meten", shows per picture the width it asks and
+  the width it is drawn at the narrowest and widest width of every range, and the file a browser takes at 1×, 2× and 3×;
 - `ratio`: its shape, a name such as `'16by10'` or `'1by1'` (the list is `MediaRatio` in `Media.tsx`);
 - `crop`: the point that stays in view, `'50% 0%'` (top centre) unless you give another.
 
