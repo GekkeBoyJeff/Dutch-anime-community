@@ -97,7 +97,7 @@
 
 				&::after {
 					border-radius: $rounded-s;
-					box-shadow: $focus-ring;
+					@include focus-outline;
 				}
 			}
 		}

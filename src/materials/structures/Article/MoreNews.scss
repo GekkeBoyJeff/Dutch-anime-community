@@ -117,7 +117,7 @@
 				}
 
 				.more-news-photo {
-					box-shadow: $focus-ring;
+					@include focus-outline;
 				}
 			}
 		}

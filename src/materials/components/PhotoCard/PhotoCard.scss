@@ -73,7 +73,8 @@
 		}
 
 		&:has(.photo-card-title .interactive:focus-visible) {
-			box-shadow: $shadow-large, $focus-ring;
+			box-shadow: $shadow-large;
+			@include focus-outline;
 		}
 	}
 

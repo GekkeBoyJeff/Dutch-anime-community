@@ -62,11 +62,6 @@ $user-chip-layouts: face, name, full;
 		}
 	}
 
-	&:not(:disabled):not([aria-disabled='true']):focus-visible {
-		outline: none;
-		box-shadow: $control-shadow-hover, $focus-ring;
-	}
-
 	.avatar {
 		box-shadow: none;
 	}

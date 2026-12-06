@@ -110,10 +110,6 @@
 		@include type(small);
 		font-weight: $weight-medium;
 
-		&:focus-visible {
-			outline: none;
-		}
-
 		@include interactive {
 			transform: none;
 		}

@@ -46,8 +46,7 @@
 				}
 
 				&:focus-visible {
-					outline: none;
-					box-shadow: $focus-ring;
+					@include focus-outline;
 				}
 
 				&[data-active] {
@@ -57,10 +56,6 @@
 
 					.weekly-event-tabs-day-time {
 						color: color-mix(in srgb, #{$on-selected} 75%, transparent);
-					}
-
-					&:focus-visible {
-						box-shadow: $focus-ring;
 					}
 				}
 

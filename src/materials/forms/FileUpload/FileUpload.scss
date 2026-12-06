@@ -65,8 +65,7 @@
 			}
 
 			&:has(:focus-visible) {
-				outline: $ring solid $focus;
-				outline-offset: $ring;
+				@include focus-outline;
 			}
 		}
 	}

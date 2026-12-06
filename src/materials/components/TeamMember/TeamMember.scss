@@ -72,7 +72,7 @@
 
 	&:has(.button:focus-visible) {
 		@include team-member-lifted;
-		box-shadow: $card-shadow-hover, inset 0 0 0 $line $border-strong, $focus-ring;
+		@include focus-outline;
 	}
 
 	.team-member-band {

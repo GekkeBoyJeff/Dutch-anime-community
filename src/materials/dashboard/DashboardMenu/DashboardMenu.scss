@@ -66,11 +66,6 @@
 				color: $color;
 			}
 
-			&:focus-visible {
-				outline: none;
-				box-shadow: $focus-ring;
-			}
-
 			.dashboard-menu-search-label {
 				flex: 1;
 				text-align: start;
@@ -117,11 +112,6 @@
 						background-color: $hover;
 						color: $color;
 					}
-
-					&:focus-visible {
-						outline: none;
-						box-shadow: $focus-ring;
-					}
 				}
 			}
 		}
@@ -150,11 +140,6 @@
 				@include interactive {
 					background-color: $hover;
 					color: $color;
-				}
-
-				&:focus-visible {
-					outline: none;
-					box-shadow: $focus-ring;
 				}
 
 				&[aria-current] {
@@ -196,11 +181,6 @@
 			@include interactive {
 				color: $color;
 			}
-
-			&:focus-visible {
-				outline: none;
-				box-shadow: $focus-ring;
-			}
 		}
 
 		.dashboard-menu-member {
@@ -221,10 +201,6 @@
 				@include interactive {
 					background-color: $hover;
 					box-shadow: none;
-				}
-
-				&:not(:disabled):focus-visible {
-					box-shadow: $focus-ring;
 				}
 			}
 
@@ -289,11 +265,6 @@
 				color: $color;
 			}
 
-			&:focus-visible {
-				outline: none;
-				box-shadow: $focus-ring;
-			}
-
 			&[aria-current] {
 				background-color: $card;
 				color: $color;
@@ -327,11 +298,6 @@
 			gap: spacing(m);
 			min-inline-size: 0;
 			border-radius: $rounded-xs;
-
-			&:focus-visible {
-				outline: none;
-				box-shadow: $focus-ring;
-			}
 
 			> .media {
 				inline-size: var(--dashboard-menu-logo);
@@ -388,11 +354,6 @@
 			@include interactive {
 				background-color: $hover;
 				color: $color;
-			}
-
-			&:focus-visible {
-				outline: none;
-				box-shadow: $focus-ring;
 			}
 
 			&[aria-current] {

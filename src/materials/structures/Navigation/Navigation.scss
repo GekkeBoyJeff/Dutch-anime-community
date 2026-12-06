@@ -25,9 +25,7 @@
 			text-decoration: none;
 
 			&:focus-visible {
-				outline: none;
 				border-radius: $rounded-s;
-				box-shadow: $focus-ring;
 			}
 
 			.media {
@@ -84,11 +82,6 @@
 						@include interactive {
 							color: $color;
 						}
-
-						&:focus-visible {
-							outline: none;
-							box-shadow: $focus-ring;
-						}
 					}
 
 					> .interactive[aria-current],
@@ -110,11 +103,6 @@
 							.navigation-link-toggle {
 								border-radius: $rounded-full;
 								color: inherit;
-
-								&:focus-visible {
-									outline: none;
-									box-shadow: $focus-ring;
-								}
 							}
 
 							.navigation-link-page {
@@ -248,9 +236,7 @@
 									}
 
 									&:focus-visible {
-										outline: none;
 										border-radius: $rounded-s;
-										box-shadow: $focus-ring;
 									}
 
 									&[aria-current] .navigation-label::before {
@@ -455,9 +441,7 @@
 				}
 
 				&:focus-visible {
-					outline: none;
 					border-radius: $rounded-s;
-					box-shadow: $focus-ring;
 				}
 
 				&[aria-current] .navigation-label::before {
@@ -561,9 +545,7 @@
 							}
 
 							&:focus-visible {
-								outline: none;
 								border-radius: $rounded-s;
-								box-shadow: $focus-ring;
 							}
 						}
 

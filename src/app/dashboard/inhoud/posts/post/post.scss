@@ -133,11 +133,6 @@
 								.post-editor-thanks-name {
 									> .interactive {
 										border-radius: $rounded-full;
-
-										&:focus-visible {
-											outline: none;
-											box-shadow: $focus-ring;
-										}
 									}
 								}
 							}
