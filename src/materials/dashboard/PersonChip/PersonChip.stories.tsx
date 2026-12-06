@@ -1,5 +1,4 @@
-// Storybook stories for PersonChip: a member (Default), you (Me), someone without an account (WithoutAccount) and the
-// add chip (Add).
+// Storybook stories for PersonChip: a member (Default), you (Me) and someone without an account (WithoutAccount).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -41,12 +40,5 @@ export const WithoutAccount: Story = {
 	args: {
 		name: 'Name',
 		variant: 'name',
-	},
-};
-
-export const Add: Story = {
-	args: {
-		name: 'Toevoegen',
-		variant: 'add',
 	},
 };

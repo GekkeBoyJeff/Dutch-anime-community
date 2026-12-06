@@ -24,7 +24,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'outline-on-ph
 // How tall a button is:
 // default: 52 high, everywhere on the site.
 // small: 46 high, for the denser screens of the dashboard.
-// nav: 40 high, for the bars of the dashboard and the round social buttons in the footer.
+// nav: 40 high, for the bars of the dashboard, the round social buttons in the footer and the dashed add buttons at the
+// end of a row of people.
 // compact: 36 high with small type and square corners, without lifting: for a narrow panel full of fields, such as the
 // page editor's. Keyboard focus looks like the pointer on it.
 export type ButtonSize = 'default' | 'small' | 'nav' | 'compact';

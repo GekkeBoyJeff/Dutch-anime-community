@@ -7,6 +7,7 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import type { ColumnSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -192,10 +193,13 @@ const Roster = ({
 										))}
 										{block.people.length === 0 && !block.onAdd && <span className="body is-small">Nog niemand</span>}
 										{block.onAdd && (
-											<PersonChip
-												name="Inplannen"
-												variant="add"
-												onAdd={block.onAdd}
+											<Button
+												variant="dashed"
+												size="nav"
+												icon="plus"
+												iconPosition="start"
+												value="Inplannen"
+												onClick={block.onAdd}
 											/>
 										)}
 									</span>

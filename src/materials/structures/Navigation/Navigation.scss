@@ -112,15 +112,12 @@
 							}
 
 							.navigation-link-toggle {
-								display: flex;
 								align-self: stretch;
-								align-items: center;
-								justify-content: center;
 								padding-inline: 0 spacing(l);
 
 								.icon {
 									opacity: 0.7;
-									transition: transform $speed $ease;
+									transition: rotate $speed $ease;
 
 									@media (prefers-reduced-motion: reduce) {
 										transition: none;
@@ -129,7 +126,7 @@
 							}
 
 							&.is-open .navigation-link-toggle .icon {
-								transform: rotate(180deg);
+								rotate: 180deg;
 							}
 						}
 					}
@@ -531,10 +528,7 @@
 
 						.navigation-row-toggle,
 						.navigation-row-select {
-							display: flex;
 							flex: none;
-							align-items: center;
-							justify-content: center;
 							margin-inline-end: calc(var(--navigation-row-inset) - #{spacing(l)});
 							padding-inline: spacing(l);
 							color: $color-secondary;
@@ -555,7 +549,7 @@
 							}
 
 							.icon {
-								transition: transform $speed $ease;
+								transition: rotate $speed $ease;
 
 								@media (prefers-reduced-motion: reduce) {
 									transition: none;
@@ -566,7 +560,7 @@
 								color: $color;
 
 								.icon {
-									transform: rotate(180deg);
+									rotate: 180deg;
 								}
 							}
 						}

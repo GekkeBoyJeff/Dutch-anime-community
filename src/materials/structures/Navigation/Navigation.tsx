@@ -17,7 +17,6 @@ import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
-import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
@@ -395,12 +394,11 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 									/>
 									<Interactive
 										className="navigation-link-toggle"
-										ariaLabel={`Pagina's onder ${item.value}`}
+										icon="chevron-down"
+										value={`Pagina's onder ${item.value}`}
 										ariaExpanded={isDropdownOpen}
 										onClick={(event) => handleToggleDropdown(event, item.value)}
-									>
-										<Icon name="chevron-down" />
-									</Interactive>
+									/>
 								</span>
 							)}
 
@@ -512,21 +510,19 @@ const NavigationPanel = ({ items, support, login, onLinkClick }: NavigationPanel
 											<Interactive
 												onClick={() => handleToggleRow(item.value)}
 												className="navigation-row-toggle"
-												ariaLabel={`Pagina's onder ${item.value}`}
+												icon="chevron-down"
+												value={`Pagina's onder ${item.value}`}
 												ariaExpanded={isRowOpen}
 												aria-controls={rowMenuId}
-											>
-												<Icon name="chevron-down" />
-											</Interactive>
+											/>
 											<Interactive
 												onClick={() => setSelectedGroup(item.value)}
 												className="navigation-row-select"
-												ariaLabel={`Pagina's onder ${item.value}`}
+												icon="chevron-right"
+												value={`Pagina's onder ${item.value}`}
 												ariaPressed={isSelected}
 												aria-controls="navigation-group"
-											>
-												<Icon name="chevron-right" />
-											</Interactive>
+											/>
 										</>
 									)}
 								</div>

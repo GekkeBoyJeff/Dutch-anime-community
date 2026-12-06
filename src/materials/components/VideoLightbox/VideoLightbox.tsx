@@ -3,10 +3,9 @@
 // VideoLightbox is a full-screen overlay that plays one video file. Open it from a play button and close it with
 // Escape, the backdrop or the close button.
 
-// 'use client' makes this component also run in the browser: whether the player is on the page is React state.
+// 'use client' makes this component also run in the browser: Base UI keeps whether the lightbox is open in React state.
 
 import { Dialog } from '@base-ui/react/dialog';
-import { useEffect, useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -14,13 +13,13 @@ import Media from '@/materials/basics/Media/Media';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
 export type VideoLightboxProps = {
-	// Whether the lightbox is open.
+	// Whether the lightbox is open. The parent keeps track of it.
 	open: boolean;
-	// Called when it wants to close: Escape, a click on the backdrop or the close button.
-	onClose: () => void;
+	// Called with the new state every time it opens or closes (Escape, a click on the backdrop, the close button).
+	onOpenChange: (open: boolean) => void;
 	// The address of the video file.
 	src?: string;
-	// An image shown behind a video file before it plays.
+	// A picture behind the video, shown until the video's first frame is there. Defaults to none.
 	poster?: string;
 	// The video's title, read out by screen readers.
 	title?: string;
@@ -28,48 +27,20 @@ export type VideoLightboxProps = {
 	className?: string;
 };
 
-// How long the close animation takes, in milliseconds. Keep it equal to $speed in the SCSS.
-const CLOSE_DELAY = 200;
-
 // Base UI's Dialog keeps focus inside the overlay and gives it the title below, so a screen reader knows what opened.
 const VideoLightbox = ({
 	open,
-	onClose,
+	onOpenChange,
 	src,
 	poster,
 	title,
 	className,
 }: VideoLightboxProps) => {
-	// The player stays mounted until the close animation ends, so it does not vanish before the panel
-	// has faded out.
-	const [isMounted, setIsMounted] = useState(open);
-
-	// Opening mounts the player straight away, during render, so it is there for the fade in. React allows a state update
-	// during render for this: it renders again at once, before the browser paints.
-	if (open && !isMounted) {
-		setIsMounted(true);
-	}
-
-	useEffect(() => {
-		if (open) {
-			return undefined;
-		}
-
-		const timer = window.setTimeout(() => setIsMounted(false), CLOSE_DELAY);
-		// Reopened before the delay ran out: React runs this cleanup first, so the player is not taken away.
-		return () => window.clearTimeout(timer);
-	}, [open]);
-
-	const frameStyle = poster ? { backgroundImage: `url(${poster})` } : undefined;
-
-	const handleOpenChange = (isOpen: boolean) => {
-		if (!isOpen) {
-			onClose();
-		}
-	};
-
 	return (
-		<Dialog.Root open={open} onOpenChange={handleOpenChange}>
+		<Dialog.Root
+			open={open}
+			onOpenChange={onOpenChange}
+		>
 			<Dialog.Portal>
 				<Dialog.Backdrop className="video-lightbox-backdrop" />
 
@@ -78,18 +49,29 @@ const VideoLightbox = ({
 
 					<Dialog.Close
 						render={(
-							<Interactive ariaLabel="Sluiten">
-								&times;
-							</Interactive>
+							<Interactive
+								icon="close"
+								value="Sluiten"
+							/>
 						)}
 					/>
 
-					<div className="video-lightbox-frame" style={frameStyle}>
-						{isMounted && src && (
+					<div className="video-lightbox-frame">
+						{poster && (
+							<Media
+								src={poster}
+								ratio="16by9"
+								size={1024}
+								className="video-lightbox-poster"
+							/>
+						)}
+						{src && (
 							<Media
 								type="video"
 								src={src}
 								alt={title}
+								ratio="16by9"
+								size={1024}
 							/>
 						)}
 					</div>

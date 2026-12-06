@@ -23,7 +23,6 @@ import { breakpoints } from '@/design-system/breakpoints.mjs';
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
 import type { Breakpoint, Responsive } from '@/lib/responsive';
-import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
 // The shape of a frame, as width by height: '16by9' is 16 wide and 9 high. Each has a class in Media.scss
@@ -239,11 +238,10 @@ const Media = ({
 							fetchPriority={fetchPriority}
 						/>
 						<Interactive
-							ariaLabel="Video afspelen"
+							icon="play"
+							value="Video afspelen"
 							onClick={handlePlay}
-						>
-							<Icon name="play" />
-						</Interactive>
+						/>
 					</>
 				)}
 
