@@ -163,14 +163,17 @@ export const Default: Story = {
 			{
 				label: 'Je kaart',
 				icon: 'id-card',
+				url: '/dashboard/jij/',
 			},
 			{
 				label: 'Gegevens',
 				icon: 'user',
+				url: '/dashboard/jij/gegevens/',
 			},
 			{
 				label: 'Meldingen',
 				icon: 'bell',
+				url: '/dashboard/jij/meldingen/',
 			},
 			{
 				label: 'Uitloggen',

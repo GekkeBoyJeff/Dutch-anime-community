@@ -33,7 +33,6 @@ import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-
 import './geld.scss';
 
 // "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and "Algemeen", the
@@ -78,7 +77,8 @@ type CostsOfYear = {
 type CostBar = {
 	label: string;
 	cents: number;
-	eventId?: number;
+	// Where the bar leads: the con's own costs. Without it, the bar filters the list below.
+	url?: string;
 };
 
 // The list shows this many costs, and "Meer laden" this many more.
@@ -145,7 +145,7 @@ const buildCostBars = (costs: CostRow[], events: Map<number, MoneyEvent>): CostB
 		const bar = bars.get(label) ?? {
 			label,
 			cents: 0,
-			eventId: event?.kind === 'con' ? event.id : undefined,
+			url: event?.kind === 'con' ? `/dashboard/geld/evenement/?id=${event.id}` : undefined,
 		};
 
 		bar.cents += cost.amount_cents;
@@ -217,7 +217,6 @@ const CostsPage = () => {
 		setMailInvoice(undefined);
 		showYear(year);
 	};
-
 
 	const costs = loaded?.costs ?? [];
 	const events = loaded?.events ?? new Map<number, MoneyEvent>();
@@ -307,14 +306,8 @@ const CostsPage = () => {
 									{bars.map((bar) => (
 										<li key={bar.label}>
 											<Interactive
-												onClick={() => {
-													if (bar.eventId) {
-														router.push(`/dashboard/geld/evenement/?id=${bar.eventId}`);
-														return;
-													}
-
-													setGroup(bar.label);
-												}}
+												url={bar.url}
+												onClick={bar.url ? undefined : () => setGroup(bar.label)}
 											>
 												<span className="money-bar-label body is-small">{bar.label}</span>
 												<Progress

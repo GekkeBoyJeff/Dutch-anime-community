@@ -2,7 +2,7 @@
 
 // 'use client' makes this list also run in the browser: it loads the events there, with the member's session.
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -13,6 +13,7 @@ import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
+import type { MenuItem } from '@/materials/components/Menu/Menu';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EventList from '@/materials/dashboard/EventList/EventList';
 import type { EventKind } from '@/materials/dashboard/EventList/EventList';
@@ -61,7 +62,6 @@ const PAST_PREVIEW_COUNT = 3;
 const PLAN_URL = '/dashboard/evenementen/plannen/';
 
 const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
-	const router = useRouter();
 	const pathname = usePathname();
 	const { modules, ownModule } = useDashboard();
 	const [events, setEvents] = useState<LoadedEvent[]>();
@@ -93,7 +93,7 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 	};
 
 	// The ⋯ menu of one event. "Dupliceren" opens the form as a new concept, filled in from this event.
-	const buildEventActions = (loaded: LoadedEvent) => {
+	const buildEventActions = (loaded: LoadedEvent): MenuItem[] | undefined => {
 		if (!canEdit) {
 			return undefined;
 		}
@@ -101,18 +101,18 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 		return [
 			{
 				label: 'Aanpassen',
-				icon: 'edit' as const,
-				onClick: () => router.push(`${PLAN_URL}?id=${loaded.event.id}`),
+				icon: 'edit',
+				url: `${PLAN_URL}?id=${loaded.event.id}`,
 			},
 			{
 				label: 'Dupliceren',
-				icon: 'copy' as const,
-				onClick: () => router.push(`${PLAN_URL}?kopie=${loaded.event.id}`),
+				icon: 'copy',
+				url: `${PLAN_URL}?kopie=${loaded.event.id}`,
 			},
 			{
 				label: 'Verwijderen',
-				icon: 'trash' as const,
-				danger: true,
+				icon: 'trash',
+				isDanger: true,
 				onClick: () => setEventToDelete(loaded),
 			},
 		];

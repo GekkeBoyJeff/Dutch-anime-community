@@ -8,6 +8,7 @@
 import { Command } from 'cmdk';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
@@ -59,8 +60,8 @@ export type SearchResult = {
 	title: string;
 	// One line under the name ("@namesurname · lid sinds maart 2023").
 	detail?: string;
-	// Where choosing it goes.
-	url?: string;
+	// Where choosing it goes: the result is a link to it.
+	url: string;
 	// For a member: their photo. Without it Amelia shows.
 	avatarUrl?: string;
 	// For anything else: the icon, shown in a small coloured square. Defaults to a page icon ('file').
@@ -156,12 +157,13 @@ const DashboardSearch = ({
 		onQueryChange?.(next);
 	};
 
-	const handleSelect = (result: SearchResult) => {
-		if (result.url) {
-			router.push(result.url);
+	// Enter clicks nothing, because cmdk keeps the focus in the field: so Enter opens the chosen result here.
+	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (event.key !== 'Enter' || event.nativeEvent.isComposing || !chosen) {
+			return;
 		}
 
-		handleClose();
+		router.push(chosen.url);
 	};
 
 	return (
@@ -180,6 +182,7 @@ const DashboardSearch = ({
 				className="dashboard-search-panel"
 				data-colorset="white"
 				onClick={(event) => event.stopPropagation()}
+				onKeyDown={handleKeyDown}
 			>
 				<div className="dashboard-search-field">
 					<Icon name="search" />
@@ -229,34 +232,37 @@ const DashboardSearch = ({
 										key={result.id}
 										value={result.id}
 										className="dashboard-search-item"
-										onSelect={() => handleSelect(result)}
+										onSelect={handleClose}
+										asChild
 									>
-										{result.kind === 'member' && (
-											<Avatar
-												src={result.avatarUrl}
-												size={32}
-											/>
-										)}
-										{result.kind !== 'member' && (
-											<span className={classNames('dashboard-search-tile', `is-${result.kind}`)}>
-												<Icon name={result.icon ?? 'file'} />
-											</span>
-										)}
-										<span className="dashboard-search-text">
-											<span className="dashboard-search-title">{result.title}</span>
-											{result.detail && (
-												<span className="dashboard-search-detail">{result.detail}</span>
+										<Interactive url={result.url}>
+											{result.kind === 'member' && (
+												<Avatar
+													src={result.avatarUrl}
+													size={32}
+												/>
 											)}
-										</span>
-										{result.tag && (
-											<Tag
-												{...result.tag}
-												isPill
-											/>
-										)}
-										{result.shortcut && (
-											<Shortcut value={result.shortcut} />
-										)}
+											{result.kind !== 'member' && (
+												<span className={classNames('dashboard-search-tile', `is-${result.kind}`)}>
+													<Icon name={result.icon ?? 'file'} />
+												</span>
+											)}
+											<span className="dashboard-search-text">
+												<span className="dashboard-search-title">{result.title}</span>
+												{result.detail && (
+													<span className="dashboard-search-detail">{result.detail}</span>
+												)}
+											</span>
+											{result.tag && (
+												<Tag
+													{...result.tag}
+													isPill
+												/>
+											)}
+											{result.shortcut && (
+												<Shortcut value={result.shortcut} />
+											)}
+										</Interactive>
 									</Command.Item>
 								))}
 							</Command.Group>

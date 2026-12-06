@@ -346,9 +346,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 			isNew: false,
 		})));
 	};
-	const handleOpenCard = () => router.push(OWN_PAGE_URLS.card);
-	const handleOpenDetails = () => router.push(OWN_PAGE_URLS.details);
-	const handleOpenNotificationSettings = () => router.push(OWN_PAGE_URLS.notifications);
 	const handleSignOut = () => getSupabase().auth.signOut();
 
 	if (state.status === 'failed') {
@@ -401,17 +398,17 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 						{
 							label: 'Je kaart',
 							icon: 'id-card',
-							onClick: handleOpenCard,
+							url: OWN_PAGE_URLS.card,
 						},
 						{
 							label: 'Gegevens',
 							icon: 'user',
-							onClick: handleOpenDetails,
+							url: OWN_PAGE_URLS.details,
 						},
 						{
 							label: 'Meldingen',
 							icon: 'bell',
-							onClick: handleOpenNotificationSettings,
+							url: OWN_PAGE_URLS.notifications,
 						},
 						{
 							label: 'Uitloggen',
