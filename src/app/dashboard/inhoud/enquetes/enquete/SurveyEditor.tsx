@@ -20,7 +20,7 @@ import type { Database } from '@/types/database.types';
 import PreviewScreen from '../../PreviewScreen';
 
 import type { QuestionDraft } from './QuestionDialog';
-import QuestionDialog, { splitOptions } from './QuestionDialog';
+import QuestionDialog, { splitLines } from './QuestionDialog';
 import QuestionList from './QuestionList';
 import type { SettingsDraft } from './SettingsDialog';
 import SettingsDialog, { describeFillModes } from './SettingsDialog';
@@ -53,7 +53,7 @@ const CLOSING_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 const EMPTY_QUESTION: QuestionDraft = {
 	kind: 'single',
 	title: '',
-	options: '',
+	itemLines: '',
 	isRequired: true,
 };
 
@@ -85,7 +85,7 @@ const SurveyEditor = ({
 		id: question.id,
 		kind: question.kind,
 		title: question.title,
-		options: question.options.join('\n'),
+		itemLines: question.items.join('\n'),
 		isRequired: question.is_required,
 	});
 
@@ -98,8 +98,8 @@ const SurveyEditor = ({
 		const values = {
 			kind: questionDraft.kind,
 			title: questionDraft.title.trim(),
-			// Only a choice question has options; the database refuses them on the other kinds.
-			options: isChoice ? splitOptions(questionDraft.options) : [],
+			// Only a choice question has choices; the database refuses them on the other kinds.
+			items: isChoice ? splitLines(questionDraft.itemLines) : [],
 			is_required: questionDraft.isRequired,
 		};
 		const { error } = questionDraft.id
@@ -157,7 +157,7 @@ const SurveyEditor = ({
 			position: question.position + 1,
 			kind: question.kind,
 			title: question.title,
-			options: question.options,
+			items: question.items,
 			is_required: question.is_required,
 		});
 

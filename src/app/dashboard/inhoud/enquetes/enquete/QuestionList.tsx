@@ -20,9 +20,9 @@ export const describeQuestion = (question: SurveyQuestion): string => {
 	const parts: string[] = [];
 
 	if (question.kind === 'single') {
-		parts.push('Eén keuze', `${question.options.length} opties`);
+		parts.push('Eén keuze', `${question.items.length} opties`);
 	} else if (question.kind === 'multiple') {
-		parts.push('Meer keuzes', `${question.options.length} opties`);
+		parts.push('Meer keuzes', `${question.items.length} opties`);
 	} else if (question.kind === 'rating') {
 		parts.push('Cijfer 1 tot 5');
 	} else {

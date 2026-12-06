@@ -64,7 +64,7 @@ const OPEN_ANSWERS_SHOWN = 3;
 // How many "Meest gekozen" NumberTiles there are: one for each of the first two choice questions.
 const MOST_CHOSEN_TILES = 2;
 
-// The most picked option of a choice question with its share, for a "Meest gekozen" NumberTile; undefined before
+// The most picked choice of a choice question with its share, for a "Meest gekozen" NumberTile; undefined before
 // anyone answered it.
 const findMostChosen = (question: SurveyQuestion, counts: SurveyNumbers['questions'][number]) => {
 	let bestPlace = -1;
@@ -82,7 +82,7 @@ const findMostChosen = (question: SurveyQuestion, counts: SurveyNumbers['questio
 	}
 
 	return {
-		option: question.options[bestPlace],
+		choice: question.items[bestPlace],
 		share: calculatePercent(bestCount, counts.answered),
 	};
 };
@@ -176,7 +176,7 @@ const loadNumbers = async (surveyId: number, questions: SurveyQuestion[]) => {
 	};
 };
 
-// "Resultaten" starts with the numbers: how many answered, and the most chosen option of the first two choice
+// "Resultaten" starts with the numbers: how many answered, and the most picked choice of the first two choice
 // questions. "Wie" names who answered with a Discord name or logged in, and counts the anonymous answers.
 const SurveyResults = ({
 	survey,
@@ -334,7 +334,7 @@ const SurveyResults = ({
 							>
 								<NumberTile
 									label="Meest gekozen"
-									value={mostChosen?.option ?? '–'}
+									value={mostChosen?.choice ?? '–'}
 									context={mostChosen ? `${mostChosen.share} · ${question.title}` : question.title}
 								/>
 							</Column>

@@ -1926,8 +1926,8 @@ export type Database = {
         Row: {
           id: number
           is_required: boolean
+          items: string[]
           kind: Database["public"]["Enums"]["survey_question_kind"]
-          options: string[]
           position: number
           survey_id: number
           title: string
@@ -1935,8 +1935,8 @@ export type Database = {
         Insert: {
           id?: never
           is_required?: boolean
+          items?: string[]
           kind: Database["public"]["Enums"]["survey_question_kind"]
-          options?: string[]
           position?: number
           survey_id: number
           title: string
@@ -1944,8 +1944,8 @@ export type Database = {
         Update: {
           id?: never
           is_required?: boolean
+          items?: string[]
           kind?: Database["public"]["Enums"]["survey_question_kind"]
-          options?: string[]
           position?: number
           survey_id?: number
           title?: string

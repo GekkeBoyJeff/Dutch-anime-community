@@ -44,7 +44,7 @@ export type SurveyNumbers = {
 		name: string;
 		mode: FillMode;
 	}[];
-	// Per question: how many answered it, and per option (or score 1 to 5) how many picked it.
+	// Per question: how many answered it, and per choice (or score 1 to 5) how many picked it.
 	questions: {
 		id: number;
 		answered: number;
@@ -96,14 +96,14 @@ const loadInPages = async <Row,>(
 	}
 };
 
-// One answer as text for the csv and the pdf: the chosen options, the score, or what was written.
+// One answer as text for the csv and the pdf: the picked choices, the score, or what was written.
 const formatAnswer = (question: SurveyQuestion, answer: SurveyAnswer | undefined): string => {
 	if (!answer) {
 		return '';
 	}
 
 	if (answer.choices) {
-		return answer.choices.map((place) => question.options[place]).join(', ');
+		return answer.choices.map((place) => question.items[place]).join(', ');
 	}
 
 	if (answer.rating) {
