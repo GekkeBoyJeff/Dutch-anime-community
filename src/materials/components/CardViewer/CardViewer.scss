@@ -238,6 +238,7 @@ $card-viewer-surface-change: $speed * 1.5;
 
 			@media (orientation: landscape) {
 				flex: 0 1 $measure;
+				min-block-size: var(--card-viewer-card-height, auto);
 			}
 
 			@each $rank in $ranks {

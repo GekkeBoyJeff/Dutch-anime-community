@@ -85,8 +85,10 @@ const TURN_IN: Record<CardViewerStep, number> = {
 };
 
 // Keeps the card inside the room it has, so the view never scrolls: it measures the stage and shrinks the card when the
-// card is taller or wider than the stage, never larger than its own size. React calls this with the stage when it
-// appears, and the function it returns when the stage goes.
+// card is taller or wider than the stage, never larger than its own size. It also puts the card's height as shown on
+// .card-viewer-main, which holds both the stage and the text beside it, so a text that fits beside the card starts
+// level with its top. React calls this with the stage when it appears, and the function it returns when the stage
+// goes.
 const fitCardToStage = (stage: HTMLDivElement | null) => {
 	if (!stage) {
 		return undefined;
@@ -101,6 +103,7 @@ const fitCardToStage = (stage: HTMLDivElement | null) => {
 
 		const scale = Math.min(1, stage.clientHeight / card.offsetHeight, stage.clientWidth / card.offsetWidth);
 		stage.style.setProperty('--card-viewer-fit', String(scale));
+		stage.parentElement?.style.setProperty('--card-viewer-card-height', `${card.offsetHeight * scale}px`);
 	};
 	const observer = new ResizeObserver(fit);
 
