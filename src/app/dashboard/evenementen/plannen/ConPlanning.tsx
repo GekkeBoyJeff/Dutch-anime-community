@@ -677,10 +677,13 @@ const ConPlanning = ({
 							onRemove={() => updateDraft({ staff: value.staff.filter((_, staffIndex) => staffIndex !== index) })}
 						/>
 					))}
-					<PersonChip
-						variant="add"
-						name="Staff toevoegen"
-						onAdd={() => setIsAddStaffOpen(true)}
+					<Button
+						variant="dashed"
+						size="nav"
+						icon="plus"
+						iconPosition="start"
+						value="Staff toevoegen"
+						onClick={() => setIsAddStaffOpen(true)}
 					/>
 				</div>
 				<p className="body is-caption">Wie zich bij jou heeft aangemeld, of iemand zonder account met alleen een naam. Kan later ook, onder Staff.</p>

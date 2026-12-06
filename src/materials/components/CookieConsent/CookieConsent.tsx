@@ -4,14 +4,13 @@
 // The choice is saved in the browser, so the bar stays away on later visits.
 
 // 'use client' makes this component also run in the browser: the saved choice lives in the browser's localStorage.
-import { Checkbox } from '@base-ui/react/checkbox';
 import { useState, useSyncExternalStore } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
-import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
 // One kind of cookie the visitor can switch on or off. Essential cookies are always on and need no entry.
 export type CookieConsentCategory = {
@@ -114,10 +113,10 @@ const CookieConsent = ({
 	const handleSaveSelection = () => decide(selection);
 	const handleOpenPreferences = () => setIsPreferencesOpen(true);
 
-	const toggleCategory = (id: string) => {
+	const toggleCategory = (id: string, isChecked: boolean) => {
 		setSelection((current) => ({
 			...current,
-			[id]: !current[id],
+			[id]: isChecked,
 		}));
 	};
 
@@ -149,51 +148,22 @@ const CookieConsent = ({
 
 				{isPicking && (
 					<ul className="cookie-consent-categories">
-						<li className="cookie-consent-category is-locked">
-							<span className="cookie-consent-category-control">
-								<Checkbox.Root
-									className="cookie-consent-control"
-									checked
-									disabled
-									aria-label="Noodzakelijke cookies (staan altijd aan)"
-								>
-									<Checkbox.Indicator className="cookie-consent-indicator">
-										<Icon name="check" />
-									</Checkbox.Indicator>
-								</Checkbox.Root>
-								<Content
-									element="span"
-									value="Noodzakelijk"
-								/>
-							</span>
-							<Content
-								element="span"
-								value="Nodig om de site te laten werken; staat altijd aan."
+						<li>
+							<Checkbox
+								label="Noodzakelijk"
+								description="Nodig om de site te laten werken; staat altijd aan."
+								checked
+								isLocked
 							/>
 						</li>
 						{items.map((category) => (
-							<li className="cookie-consent-category" key={category.id}>
-								<label className="cookie-consent-category-control">
-									<Checkbox.Root
-										className="cookie-consent-control"
-										checked={selection[category.id] ?? false}
-										onCheckedChange={() => toggleCategory(category.id)}
-									>
-										<Checkbox.Indicator className="cookie-consent-indicator">
-											<Icon name="check" />
-										</Checkbox.Indicator>
-									</Checkbox.Root>
-									<Content
-										element="span"
-										value={category.label}
-									/>
-								</label>
-								{category.text && (
-									<Content
-										element="span"
-										value={category.text}
-									/>
-								)}
+							<li key={category.id}>
+								<Checkbox
+									label={category.label}
+									description={category.text}
+									checked={selection[category.id] ?? false}
+									onCheckedChange={(isChecked) => toggleCategory(category.id, isChecked)}
+								/>
 							</li>
 						))}
 					</ul>

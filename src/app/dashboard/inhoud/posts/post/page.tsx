@@ -645,10 +645,13 @@ const PostEditor = () => {
 												})}
 												{canEdit && !isAddingName && (
 													<li>
-														<PersonChip
-															name="Iemand toevoegen"
-															variant="add"
-															onAdd={() => setIsAddingName(true)}
+														<Button
+															variant="dashed"
+															size="nav"
+															icon="plus"
+															iconPosition="start"
+															value="Iemand toevoegen"
+															onClick={() => setIsAddingName(true)}
 														/>
 													</li>
 												)}

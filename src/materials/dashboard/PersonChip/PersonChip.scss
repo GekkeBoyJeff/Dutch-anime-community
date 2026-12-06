@@ -54,17 +54,4 @@
 		opacity: $disabled-opacity;
 		text-decoration: line-through;
 	}
-
-	&.is-add {
-		padding-inline: spacing(m);
-		background-color: transparent;
-		box-shadow: none;
-		outline: $line-strong dashed $border-strong;
-		outline-offset: calc(-1 * #{$line-strong});
-		color: $color-secondary;
-
-		@include interactive {
-			color: $color;
-		}
-	}
 }

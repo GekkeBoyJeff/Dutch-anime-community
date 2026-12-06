@@ -1,7 +1,6 @@
 .cookie-consent {
 	--cookie-consent-width: 34rem;
 	--cookie-consent-inset: #{spacing(l)};
-	--cookie-checkbox-size: 1.25rem;
 
 	position: fixed;
 	z-index: $z-sticky;
@@ -42,84 +41,6 @@
 			flex-direction: column;
 			gap: spacing(m);
 			margin-block: spacing(l) 0;
-
-			.cookie-consent-category {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(xs);
-
-				.cookie-consent-category-control {
-					display: flex;
-					align-items: center;
-					gap: spacing(s);
-					font-weight: $weight-medium;
-					cursor: pointer;
-
-					.cookie-consent-control {
-						display: inline-flex;
-						align-items: center;
-						justify-content: center;
-						inline-size: var(--cookie-checkbox-size);
-						block-size: var(--cookie-checkbox-size);
-						flex-shrink: 0;
-						padding: 0;
-						border: none;
-						border-radius: $rounded-s;
-						background-color: $background;
-						box-shadow: inset 0 0 0 0.0625rem $color-secondary;
-						color: var(--color-on-light);
-						cursor: pointer;
-
-						transition:
-							background-color $speed-fast $ease,
-							box-shadow $speed-fast $ease,
-							scale $speed-fast $ease;
-
-						&:not([data-checked]):not([data-disabled]) {
-							@include interactive {
-								box-shadow: inset 0 0 0 0.0625rem $border;
-							}
-
-							&:active {
-								scale: 0.94;
-							}
-						}
-
-						&[data-checked] {
-							background-color: $action;
-							box-shadow: none;
-						}
-
-						&[data-disabled] {
-							opacity: 0.5;
-							cursor: not-allowed;
-						}
-
-						.cookie-consent-indicator {
-							display: inline-flex;
-							align-items: center;
-							justify-content: center;
-							font-size: 0.875em;
-
-							&[data-unchecked] {
-								display: none;
-							}
-						}
-					}
-				}
-
-				&.is-locked {
-					.cookie-consent-category-control {
-						cursor: default;
-					}
-				}
-
-				> .content {
-					margin-inline-start: calc(var(--cookie-checkbox-size) + #{spacing(s)});
-					color: $color-secondary;
-					@include type-size(small);
-				}
-			}
 		}
 
 		.cookie-consent-actions {
