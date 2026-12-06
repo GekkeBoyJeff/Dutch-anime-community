@@ -251,7 +251,7 @@ const BlockList = ({
 								'block-list-row',
 								isSelected && 'is-selected',
 								block.id === hoveredId && 'is-hovered',
-								block.hidden && 'is-hidden',
+								block.hidden && 'is-dimmed',
 								canArrange && 'is-draggable',
 								drag.draggedIndex === index && 'is-dragging',
 							)}

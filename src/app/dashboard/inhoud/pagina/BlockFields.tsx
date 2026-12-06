@@ -1,13 +1,12 @@
 'use client';
 
-// 'use client' makes this component also run in the browser: it keeps open list items and the media library in state.
+// 'use client' makes this component also run in the browser: it keeps which list items are open in state.
 
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { BlockField, BlockList } from '@/lib/blockEditor';
 import { classNames } from '@/lib/classNames';
-import { getFileName } from '@/lib/getFileName';
 import { getMediaUrl } from '@/lib/loadContent';
 import type { PageBlock } from '@/lib/pageVersion';
 import Button from '@/materials/basics/Button/Button';
@@ -25,10 +24,9 @@ import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import MediaPicker from '../MediaPicker';
-
 import BlockIcon from './BlockIcon';
 import EventField from './EventField';
+import ImageField from './ImageField';
 import {
 	COLORSET_NAMES,
 	SAFE_LINK,
@@ -280,8 +278,8 @@ const LinkField = ({
 							onChange={(text) => handleChange('url', text)}
 						/>
 						<span className="block-fields-disclosure-actions">
-							<Interactive
-								className="block-fields-text-button"
+							<Button
+								variant="text"
 								value="Inklappen"
 								onClick={() => setIsOpen(false)}
 							/>
@@ -331,76 +329,6 @@ const NumberInput = ({
 				isMoney={field.isEuros}
 				disabled={disabled}
 				onValueChange={(number) => onChange(number ?? undefined)}
-			/>
-		</Field>
-	);
-};
-
-type ImageFieldProps = {
-	// The name above the field. Defaults to none, where the head of its group already says it ("Foto" under "Foto").
-	label?: string;
-	// The address of the photo, or empty for none.
-	value: string;
-	// Whether the buttons are locked, for someone who may only read.
-	disabled: boolean;
-	// Called with the address of the chosen photo, or undefined when it is taken out.
-	onChange: (value: string | undefined) => void;
-};
-
-// A photo from the media library: the picture itself with its file name, a button that opens the library and a line that
-// takes the photo out again, for a photo chosen by mistake. FileUpload does not fit here: a photo is chosen from what is
-// in the library, where a new one can also be uploaded.
-const ImageField = ({
-	label,
-	value,
-	disabled,
-	onChange,
-}: ImageFieldProps) => {
-	const [isPicking, setIsPicking] = useState(false);
-
-	return (
-		<Field label={label}>
-			<span className={classNames('block-fields-image', !value && 'is-empty')}>
-				<span className="block-fields-image-thumb">
-					{value && (
-						<Media
-							src={value}
-							ratio="4by3"
-							mode={value.endsWith('.svg') ? 'fit' : 'fill'}
-						/>
-					)}
-					{!value && <Icon name="image" />}
-				</span>
-				<span className="block-fields-image-text">
-					<span className="body is-small block-fields-image-name">{value ? getFileName(value) : 'Nog geen foto'}</span>
-					{!disabled && (
-						<Button
-							variant="outline"
-							size="compact"
-							value={value ? 'Vervangen' : 'Kiezen'}
-							icon="upload"
-							onClick={() => setIsPicking(true)}
-						/>
-					)}
-					{!disabled && value && (
-						<Interactive
-							className="block-fields-text-button is-danger"
-							value="Weghalen"
-							onClick={() => onChange(undefined)}
-						/>
-					)}
-				</span>
-			</span>
-			<MediaPicker
-				open={isPicking}
-				onOpenChange={setIsPicking}
-				onPick={(media) => {
-					const url = getMediaUrl(media.path);
-
-					if (SAFE_LINK.test(url)) {
-						onChange(url);
-					}
-				}}
 			/>
 		</Field>
 	);
@@ -946,8 +874,8 @@ const ListField = ({
 									))}
 									<span className="block-fields-disclosure-actions">
 										{canArrange && (
-											<Interactive
-												className="block-fields-text-button is-danger"
+											<Button
+												variant="text-danger"
 												value="Weghalen"
 												onClick={() => {
 													onChange(items.toSpliced(index, 1));
@@ -955,8 +883,8 @@ const ListField = ({
 												}}
 											/>
 										)}
-										<Interactive
-											className="block-fields-text-button"
+										<Button
+											variant="text"
 											value="Inklappen"
 											onClick={() => setOpenIndex(undefined)}
 										/>
@@ -1107,12 +1035,26 @@ const FieldInput = ({
 	}
 
 	if (field.kind === 'image') {
+		// The block stores the photo's address, and only one a link may point to.
+		const handleImageChange = (path: string | undefined) => {
+			if (path === undefined) {
+				onChange(undefined);
+				return;
+			}
+
+			const url = getMediaUrl(path);
+
+			if (SAFE_LINK.test(url)) {
+				onChange(url);
+			}
+		};
+
 		return (
 			<ImageField
 				label={isLabelHidden ? undefined : field.label}
 				value={getTextValue(value)}
 				disabled={disabled}
-				onChange={onChange}
+				onChange={handleImageChange}
 			/>
 		);
 	}

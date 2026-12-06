@@ -1,5 +1,6 @@
 // NumberTile is one number at the top of an overview page ("Start", "Geld › Kosten") that answers part of the page's
-// question: a label, the number, and a change in a pill or one line of context. Three or four stand in a row.
+// question: a label, the number, and a change in a pill or one line of context. Three or four stand in a row; alone in
+// a Column, a tile fills the column's height, so tiles side by side end level.
 
 import { classNames } from '@/lib/classNames';
 

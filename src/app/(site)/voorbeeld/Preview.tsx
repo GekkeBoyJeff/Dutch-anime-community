@@ -2,7 +2,6 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 
 import type { FillBlock, PageBlock } from '@/lib/pageVersion';
 import { getSupabase } from '@/lib/supabase';
@@ -19,6 +18,8 @@ import { buildPageFrame, loadFramePages, type FramePage, type PageFrame } from '
 import { loadTeamFaces } from '../loadTeamFaces';
 import PageBlocks from '../PageBlocks';
 import SiteFrame from '../SiteFrame';
+
+import DragLabel from './DragLabel';
 
 // The preview of a page or a post as the site will show it, for the editors in the dashboard. It loads the version that
 // is not live yet; inside the page editor's frame it follows the blocks the editor sends while someone types, marks the
@@ -1047,18 +1048,13 @@ const Preview = () => {
 				footer={frame?.footer}
 			>
 				<PageBlocks items={pageFills ? fillPreviewBlocks(onPage, pageFills) : onPage} />
-				{frameDrag && createPortal((
-					<div
-						className="preview-drag"
-						// It follows the pointer; no class can know where that is.
-						style={{
-							insetInlineStart: frameDrag.x,
-							insetBlockStart: frameDrag.y,
-						}}
-					>
-						<span className="preview-drag-chip">{frameDrag.label}</span>
-					</div>
-				), document.body)}
+				{frameDrag && (
+					<DragLabel
+						value={frameDrag.label}
+						x={frameDrag.x}
+						y={frameDrag.y}
+					/>
+				)}
 			</SiteFrame>
 		);
 	}

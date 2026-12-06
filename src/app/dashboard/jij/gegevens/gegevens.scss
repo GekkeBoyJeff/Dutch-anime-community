@@ -7,10 +7,6 @@
 }
 
 .delete-account {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(m);
-
 	.delete-account-heading {
 		@include type(caption);
 		color: $color-secondary;

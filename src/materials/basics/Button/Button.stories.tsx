@@ -76,6 +76,20 @@ export const Dashed: Story = {
 	},
 };
 
+export const Text: Story = {
+	args: {
+		value: 'Inklappen',
+		variant: 'text',
+	},
+};
+
+export const TextDanger: Story = {
+	args: {
+		value: 'Weghalen',
+		variant: 'text-danger',
+	},
+};
+
 export const Small: Story = {
 	args: {
 		value: 'Opslaan',

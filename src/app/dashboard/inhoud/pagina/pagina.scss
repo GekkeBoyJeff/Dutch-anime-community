@@ -514,7 +514,7 @@
 					}
 				}
 
-				&.is-hidden {
+				&.is-dimmed {
 					.block-list-choose {
 						.block-list-text,
 						.block-icon {
@@ -754,6 +754,64 @@
 		animation: editor-appear $speed-fast $ease;
 	}
 
+	.image-field {
+		&.is-empty {
+			.image-field-row {
+				.image-field-text {
+					.image-field-name {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+
+		.image-field-row {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+
+			.image-field-thumb {
+				display: flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				inline-size: spacing(5xl);
+				aspect-ratio: 4 / 3;
+				overflow: hidden;
+				border-radius: $rounded-xs;
+				background-color: $tag;
+				color: $color-tertiary;
+
+				.media {
+					--media-radius: #{$rounded-xs};
+					inline-size: 100%;
+				}
+			}
+
+			.image-field-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				align-items: flex-start;
+				gap: spacing(s);
+				min-inline-size: 0;
+
+				.image-field-name {
+					max-inline-size: 100%;
+					overflow: hidden;
+					color: $color;
+					font-weight: $weight-medium;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+				}
+
+				.button.is-text-danger {
+					margin: calc(-1 * #{spacing(xs)}) auto calc(-1 * #{spacing(xs)}) calc(-1 * #{spacing(s)});
+				}
+			}
+		}
+	}
+
 	.block-fields {
 		.block-fields-field {
 			border-radius: $rounded-xs;
@@ -767,55 +825,6 @@
 				box-shadow: 0 0 0 spacing(xs) $tag;
 			}
 
-			.block-fields-image {
-				display: flex;
-				align-items: center;
-				gap: spacing(l);
-
-				&.is-empty {
-					.block-fields-image-text {
-						.block-fields-image-name {
-							color: $color-tertiary;
-						}
-					}
-				}
-
-				.block-fields-image-thumb {
-					display: flex;
-					flex: none;
-					align-items: center;
-					justify-content: center;
-					inline-size: spacing(5xl);
-					aspect-ratio: 4 / 3;
-					overflow: hidden;
-					border-radius: $rounded-xs;
-					background-color: $tag;
-					color: $color-tertiary;
-
-					.media {
-						--media-radius: #{$rounded-xs};
-						inline-size: 100%;
-					}
-				}
-
-				.block-fields-image-text {
-					display: flex;
-					flex: 1;
-					flex-direction: column;
-					align-items: flex-start;
-					gap: spacing(s);
-					min-inline-size: 0;
-
-					.block-fields-image-name {
-						max-inline-size: 100%;
-						overflow: hidden;
-						color: $color;
-						font-weight: $weight-medium;
-						text-overflow: ellipsis;
-						white-space: nowrap;
-					}
-				}
-			}
 
 			.block-fields-swatches {
 				display: flex;
@@ -893,31 +902,6 @@
 
 				@include interactive {
 					color: $color;
-				}
-			}
-
-			.block-fields-text-button {
-				margin: calc(-1 * #{spacing(xs)}) calc(-1 * #{spacing(s)});
-				padding: spacing(xs) spacing(s);
-				border-radius: $rounded-xs;
-				color: $color-secondary;
-				@include type(small);
-				font-weight: $weight-medium;
-				outline: none;
-
-				@include interactive {
-					background-color: $hover;
-					color: $color;
-				}
-
-				&.is-danger {
-					margin-inline-end: auto;
-					color: $status-error-text;
-
-					@include interactive {
-						background-color: $status-error;
-						color: $status-error-text;
-					}
 				}
 			}
 
@@ -1114,6 +1098,14 @@
 						align-items: center;
 						justify-content: flex-end;
 						padding-block-start: spacing(xs);
+
+						> .button {
+							margin: calc(-1 * #{spacing(xs)}) calc(-1 * #{spacing(s)});
+
+							&.is-text-danger {
+								margin-inline-end: auto;
+							}
+						}
 					}
 				}
 
@@ -1276,61 +1268,6 @@
 	.page-settings {
 		.page-settings-address {
 			gap: 0;
-		}
-
-		.page-settings-share {
-			display: flex;
-			gap: spacing(l);
-
-			.page-settings-share-image {
-				display: flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				inline-size: spacing(5xl);
-				aspect-ratio: 16 / 10;
-				overflow: hidden;
-				border-radius: $rounded-xs;
-				background-color: $tag;
-				color: $color-tertiary;
-
-				.media {
-					--media-radius: #{$rounded-xs};
-					inline-size: 100%;
-				}
-			}
-
-			.page-settings-share-text {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(xs);
-				min-inline-size: 0;
-
-				.body.is-small {
-					color: $color-secondary;
-				}
-
-				.page-settings-share-actions {
-					display: flex;
-					flex-wrap: wrap;
-					align-items: center;
-					gap: spacing(m);
-					margin-block-start: spacing(s);
-
-					.page-settings-remove {
-						padding: spacing(xs) spacing(s);
-						border-radius: $rounded-xs;
-						color: $status-error-text;
-						@include type(small);
-						font-weight: $weight-medium;
-						outline: none;
-
-						@include interactive {
-							background-color: $status-error;
-						}
-					}
-				}
-			}
 		}
 
 		.editor-panel-group > .interactive {

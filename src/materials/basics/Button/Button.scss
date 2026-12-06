@@ -91,6 +91,37 @@
 		}
 	}
 
+	&.is-text,
+	&.is-text-danger {
+		padding: spacing(xs) spacing(s);
+		border-radius: $rounded-xs;
+		box-shadow: none;
+		@include type(small);
+		font-weight: $weight-medium;
+
+		@include interactive {
+			box-shadow: none;
+			transform: none;
+		}
+	}
+
+	&.is-text {
+		color: $color-secondary;
+
+		@include interactive {
+			background-color: $hover;
+			color: $color;
+		}
+	}
+
+	&.is-text-danger {
+		color: $status-error-text;
+
+		@include interactive {
+			background-color: $status-error;
+		}
+	}
+
 	&.is-small {
 		padding-block: spacing(m);
 		line-height: 1.375;
