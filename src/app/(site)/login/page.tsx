@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 import MediaText from '@/materials/contentBlocks/MediaText/MediaText';
+import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import { loadPageFrame } from '../loadPage';
-import SiteFrame from '../SiteFrame';
 
 import SignIn from './SignIn';
 

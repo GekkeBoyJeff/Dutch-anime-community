@@ -5,11 +5,10 @@ import Footer from '@/materials/structures/Footer/Footer';
 import type { NavigationProps } from '@/materials/structures/Navigation/Navigation';
 import Navigation from '@/materials/structures/Navigation/Navigation';
 
-import PageFrameScroll from './PageFrameScroll';
+import SiteFrameScroll from './SiteFrameScroll';
 
-// The frame around every public page: the menu bar on top, the page in a white panel, and the footer below it. Every
-// page draws it around its blocks, with its own menu bar and footer or Home's (loadPageFrame in loadPage.ts); what they
-// show is edited in the page editor. The frame only draws it.
+// The frame around every public page: the menu bar on top, the page in a white panel, and the footer below it. The frame
+// only draws them; what the menu bar and the footer show comes in as props.
 
 export type SiteFrameProps = {
 	// The menu bar, as loadPageFrame() gives it. Defaults to none: the page stands without it (one block on its own in
@@ -31,17 +30,17 @@ const SiteFrame = ({
 	children,
 }: SiteFrameProps) => {
 	return (
-		<div className="page-frame">
+		<div className="site-frame">
 			{navigation && <Navigation {...navigation} />}
-			<PageFrameScroll>
+			<SiteFrameScroll>
 				<div
-					className="page-panel"
+					className="site-frame-panel"
 					data-colorset="white"
 				>
-					<main>{children}</main>
+					<main className="site-frame-main">{children}</main>
 				</div>
 				{footer && <Footer {...footer} />}
-			</PageFrameScroll>
+			</SiteFrameScroll>
 		</div>
 	);
 };

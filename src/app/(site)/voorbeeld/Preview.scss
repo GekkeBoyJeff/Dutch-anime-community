@@ -1,5 +1,5 @@
 [data-inert] {
-	.page-frame-scroll {
+	.site-frame-scroll {
 		scroll-behavior: smooth;
 	}
 
@@ -104,18 +104,18 @@
 }
 
 [data-preview-block] {
-	body:has(.page-frame) {
+	body:has(.site-frame) {
 		background-color: transparent;
 	}
 
-	.page-frame {
+	.site-frame {
 		padding: 0;
 
-		.page-frame-scroll {
+		.site-frame-scroll {
 			justify-content: center;
 			padding-block-end: 0;
 
-			.page-panel {
+			.site-frame-panel {
 				flex: none;
 				background-color: transparent;
 			}
@@ -123,7 +123,7 @@
 	}
 }
 
-[data-can-move]:not([data-editor-dragging]) main > [data-editor-block] {
+[data-can-move]:not([data-editor-dragging]) .site-frame-main > [data-editor-block] {
 	&,
 	* {
 		cursor: grab !important;

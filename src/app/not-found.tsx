@@ -8,7 +8,7 @@ import './PageNotFound.scss';
 // event or a post that is not there). The static export writes it to out/404.html, which the web host serves for any
 // unknown address (public/.htaccess). It reads nothing from the database: Next.js renders this file along with every
 // route of the app, the dashboard's too, where a database read would run and fail the build. So it has the site's frame
-// with a fixed logo and footer line instead of the menu bar and footer that are edited in the dashboard.
+// with a fixed logo and no footer instead of the menu bar and footer that are edited in the dashboard.
 
 // Next.js adds "noindex" to this page itself, so search engines leave it out.
 export const metadata: Metadata = {

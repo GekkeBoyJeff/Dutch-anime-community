@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation';
 
 import { loadSitePosts } from '@/materials/contentBlocks/loadSitePosts';
 import Article from '@/materials/structures/Article/Article';
+import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import { getBuildSupabase } from '../../getBuildSupabase';
 import { loadPageFrame } from '../../loadPage';
-import SiteFrame from '../../SiteFrame';
 
 // One post, at /nieuws/<slug>: news from DAC, news with a partner, a paid partnership or a thank-you post, all as the
 // same article. The site is a static export, so the build makes one page per published post (loadSitePosts.ts); a

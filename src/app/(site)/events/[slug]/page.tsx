@@ -5,10 +5,10 @@ import { buildEventPageUrl } from '@/lib/loadEvents';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
 import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
 import { loadSiteEvents } from '@/materials/contentBlocks/loadSiteEvents';
+import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import { getBuildSupabase } from '../../getBuildSupabase';
 import { loadPageFrame } from '../../loadPage';
-import SiteFrame from '../../SiteFrame';
 
 import ConnectedEvent from './ConnectedEvent';
 

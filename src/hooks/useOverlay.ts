@@ -18,9 +18,9 @@ export const useOverlay = (isOpen: boolean, onClose: () => void) => {
 			return undefined;
 		}
 
-		// On the site the page scrolls inside .page-frame-scroll, not the body. Where that element is
-		// missing (e.g. Storybook) the body scrolls, so both are locked.
-		const frame = document.querySelector<HTMLElement>('.page-frame-scroll');
+		// On the site the page scrolls inside .site-frame-scroll, not the body. Where that element is
+		// missing (the dashboard, a story without the frame) the body scrolls, so both are locked.
+		const frame = document.querySelector<HTMLElement>('.site-frame-scroll');
 		const previous = {
 			overflow: document.body.style.overflow,
 			paddingRight: document.body.style.paddingRight,
