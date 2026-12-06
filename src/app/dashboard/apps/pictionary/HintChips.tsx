@@ -58,7 +58,6 @@ const HintChips = ({
 				return (
 					<Interactive
 						key={hint.text}
-						className="hint-chips-chip"
 						onClick={() => onDrawAlso(index)}
 					>
 						<span className="hint-chips-number">{index + 1}</span>

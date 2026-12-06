@@ -1,3 +1,4 @@
+import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -124,11 +125,11 @@ const AnimeResults = ({
 			</div>
 			<ul className="anime-results-list">
 				{items.map((anime, index) => (
-					<li key={anime.mal_id}>
-						<Interactive
-							className={index === 0 ? 'anime-results-row is-first' : 'anime-results-row'}
-							onClick={() => onChoose(anime)}
-						>
+					<li
+						key={anime.mal_id}
+						className={classNames('anime-results-row', index === 0 && 'is-first')}
+					>
+						<Interactive onClick={() => onChoose(anime)}>
 							{anime.picture ? (
 								<Media
 									src={anime.picture}

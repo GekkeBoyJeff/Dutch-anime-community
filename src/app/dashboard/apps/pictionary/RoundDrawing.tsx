@@ -31,8 +31,9 @@ import type { PictionaryRound } from './savedRound';
 
 // The round itself: the time left, large, with +30 s for the host, and "Geraden!" to end it. On paper, the hint the
 // player draws is large, with real pictures from the anime's wiki and a link to more on Google, and the other two beside
-// it to draw as well when nobody guesses; on this screen, the canvas takes the room and the hints sit beside it. When
-// the time is up, the host gives extra time or says how it ended.
+// it to draw as well when nobody guesses; on this screen, the canvas takes the room and the hints sit beside it. The
+// hints start hidden, so the audience cannot read them. When the time is up, the host gives extra time or says how it
+// ended.
 
 export type RoundDrawingProps = {
 	anime: CatalogAnime;
@@ -535,7 +536,8 @@ const RoundDrawing = ({
 	onEnd,
 }: RoundDrawingProps) => {
 	const [now, setNow] = useState<number | null>(null);
-	const [areHintsShown, setAreHintsShown] = useState(true);
+	// The hints start hidden, so the audience cannot read what is being drawn. The player opens them with "Toon hints".
+	const [areHintsShown, setAreHintsShown] = useState(false);
 	const [extraTime, setExtraTime] = useState<ExtraTime>('30');
 	// Undefined while the player draws something they know themselves.
 	const currentHint = round.drawnHints.at(-1);

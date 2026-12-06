@@ -23,8 +23,7 @@ import type { SwipeDirection } from './useSwipeGesture';
 export type AnimeStackProps = {
 	// The card on top first, then the two behind it, then one that waits out of sight while its cover loads.
 	items: CatalogAnime[];
-	// Whether there is a card before the top one, for ↶. On the first card of a visit there is not, and that card
-	// says how to get another.
+	// Whether there is a card before the top one, for ↶; there is none on the first card of a visit.
 	canGoBack: boolean;
 	onNext: () => void;
 	onPrevious: () => void;
@@ -146,34 +145,33 @@ const AnimeStack = ({
 
 	return (
 		<div className="anime-stack">
-			<div
-				className="anime-stack-cards"
-				role="group"
-				aria-roledescription="kaartenstapel"
-				aria-label={`Anime om te tekenen: ${getDisplayTitle(top)}`}
-				{...handlers}
-				// The browser's own dragging of a picture would take the press away from the swipe.
-				onDragStart={(event) => event.preventDefault()}
-			>
-				{items.map((anime, index) => (
-					<div
-						key={anime.mal_id}
-						className={classNames(
-							'anime-stack-card',
-							`is-${getPlace(index)}`,
-							index === 0 && isDragging && 'is-dragged',
-							index === 0 && isReturning && 'is-returning',
-						)}
-						style={index === 0 && isDragging ? dragStyle : undefined}
-						aria-hidden={index > 0}
-						onAnimationEnd={() => setIsReturning(false)}
-					>
-						<AnimeCard
-							anime={anime}
-							note={index === 0 && !canGoBack ? 'Veeg voor een andere' : undefined}
-						/>
-					</div>
-				))}
+			<div className="anime-stack-space">
+				<div
+					className="anime-stack-cards"
+					role="group"
+					aria-roledescription="kaartenstapel"
+					aria-label={`Anime om te tekenen: ${getDisplayTitle(top)}`}
+					{...handlers}
+					// The browser's own dragging of a picture would take the press away from the swipe.
+					onDragStart={(event) => event.preventDefault()}
+				>
+					{items.map((anime, index) => (
+						<div
+							key={anime.mal_id}
+							className={classNames(
+								'anime-stack-card',
+								`is-${getPlace(index)}`,
+								index === 0 && isDragging && 'is-dragged',
+								index === 0 && isReturning && 'is-returning',
+							)}
+							style={index === 0 && isDragging ? dragStyle : undefined}
+							aria-hidden={index > 0}
+							onAnimationEnd={() => setIsReturning(false)}
+						>
+							<AnimeCard anime={anime} />
+						</div>
+					))}
+				</div>
 			</div>
 			<div className="anime-stack-actions">
 				<Button

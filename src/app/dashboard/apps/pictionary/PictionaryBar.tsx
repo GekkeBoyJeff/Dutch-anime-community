@@ -37,10 +37,11 @@ const PictionaryBar = ({
 		<span className="pictionary-bar-name">
 			<Media
 				variant="plain"
-				src="/media/dac-logo.svg"
+				src="/media/dac-logo-cutout.svg"
 				alt=""
 				size={LOGO_SIZE}
 				ratio="1by1"
+				mode="fit"
 			/>
 			Anime Pictionary
 		</span>

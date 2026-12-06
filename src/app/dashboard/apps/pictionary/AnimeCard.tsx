@@ -1,4 +1,3 @@
-import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -9,26 +8,22 @@ import { getAnimeFacts, getDisplayTitle } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
 
 // One anime in the stack: its cover, and over the bottom of it the year, kind and episodes, the title and three
-// genres. The first card of a visit says in the middle how to get another.
+// genres.
 // A stack can fade the words out with --anime-card-text-opacity (0 to 1) for a card that lies behind another;
 // not set, they show.
 
 export type AnimeCardProps = {
 	anime: CatalogAnime;
-	// A line in the middle of the card: "Veeg voor een andere". Defaults to none.
-	note?: string;
 };
 
-// The widest the card is drawn: the stack sets its width, smaller on a short screen.
+// The widest the card is drawn: the stack sets its width, smaller on a short or narrow screen.
 const CARD_SIZE: MediaSize = {
-	default: 316,
-	tablet: 440,
+	default: 440,
 	desktop: 380,
 };
 
 const AnimeCard = ({
 	anime,
-	note,
 }: AnimeCardProps) => (
 	<article
 		className="anime-card"
@@ -61,12 +56,6 @@ const AnimeCard = ({
 				))}
 			</div>
 		</div>
-		{note && (
-			<span className="anime-card-note">
-				<Icon name="arrow-left-right" />
-				{note}
-			</span>
-		)}
 	</article>
 );
 
