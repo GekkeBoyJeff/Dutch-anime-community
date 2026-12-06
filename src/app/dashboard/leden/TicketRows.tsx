@@ -1,11 +1,9 @@
 import { formatWhen } from '@/lib/formatWhen';
-import Avatar from '@/materials/basics/Avatar/Avatar';
-import Icon from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 
-// The closed Discord tickets as a table, under "Leden › Tickets" and in a member's dossier: the number and what it was
-// about, the faces of who was in it, and when and by whom it was closed. The number links to the ticket.
+// The closed Discord tickets as a DataTable, under "Leden › Tickets" and in a member's dossier: the number and what it
+// was about, the faces of who was in it, and when and by whom it was closed. The number links to the ticket.
 
 // One closed ticket in a list, with the people who were in it.
 export type TicketRow = {
@@ -32,85 +30,59 @@ const FACE_COUNT = 3;
 // The address of one ticket's page.
 export const buildTicketUrl = (id: number): string => `/dashboard/leden/tickets/ticket/?id=${id}`;
 
-// On a phone a ticket is one row with the faces on the right, and when it closed after its subject, cut off with "…"
-// when it does not fit.
+// On a phone a ticket is one row with the faces at the end, and when it closed after its subject.
 const TicketRows = ({ items }: TicketRowsProps) => (
-	<table className="leden-table">
-		<thead>
-			<tr>
-				<th scope="col">Ticket</th>
-				<th scope="col">Mensen</th>
-				<th
-					scope="col"
-					className="leden-table-detail"
-				>
-					Gesloten
-				</th>
-				<th
-					scope="col"
-					className="leden-table-detail"
-				>
-					Gesloten door
-				</th>
-				<th scope="col">
-					<VisuallyHidden value="Openen" />
-				</th>
-			</tr>
-		</thead>
-		<tbody>
-			{items.map((ticket) => (
-				<tr key={ticket.id}>
-					<td className="leden-main">
-						<span className="leden-person">
-							<span
-								className="leden-ticket-icon"
-								aria-hidden="true"
-							>
-								<Icon name="file" />
-							</span>
-							<span className="leden-person-text">
-								<Interactive
-									url={buildTicketUrl(ticket.id)}
-									value={ticket.number}
-								/>
-								<span className="leden-person-sub">
-									{ticket.subject}
-									<span className="leden-person-closed-at">{` · ${formatWhen(ticket.closedAt)}`}</span>
-								</span>
-							</span>
-						</span>
-					</td>
-					<td className="leden-side">
-						<span className="leden-faces">
-							{ticket.people.slice(0, FACE_COUNT).map((person) => (
-								<Avatar
-									key={person.name}
-									src={person.avatarUrl}
-									alt={person.name}
-									size={32}
-								/>
-							))}
-						</span>
-					</td>
-					<td className="leden-table-detail">{formatWhen(ticket.closedAt)}</td>
-					<td className="leden-table-detail">
-						{ticket.closedByName && (
-							<span className="leden-person">
-								<Avatar
-									src={ticket.closedByAvatarUrl}
-									size={32}
-								/>
-								<span className="leden-person-name">{ticket.closedByName}</span>
-							</span>
-						)}
-					</td>
-					<td className="leden-chevron">
-						<Icon name="chevron-right" />
-					</td>
-				</tr>
-			))}
-		</tbody>
-	</table>
+	<DataTable
+		columns={[
+			{
+				heading: 'Ticket',
+			},
+			{
+				heading: 'Mensen',
+			},
+			{
+				heading: 'Gesloten',
+				isDetail: true,
+			},
+			{
+				heading: 'Gesloten door',
+				isDetail: true,
+			},
+		]}
+		items={items.map((ticket): DataTableItem => ({
+			id: ticket.id,
+			cells: [
+				{
+					kind: 'title',
+					value: ticket.number,
+					url: buildTicketUrl(ticket.id),
+					sub: ticket.subject,
+					summary: `${ticket.subject} · ${formatWhen(ticket.closedAt)}`,
+					icon: 'file',
+				},
+				{
+					kind: 'faces',
+					items: ticket.people.slice(0, FACE_COUNT).map((person) => ({
+						src: person.avatarUrl,
+						alt: person.name,
+					})),
+				},
+				{
+					kind: 'text',
+					value: formatWhen(ticket.closedAt),
+				},
+				ticket.closedByName
+					? {
+						kind: 'person',
+						name: ticket.closedByName,
+						avatar: {
+							src: ticket.closedByAvatarUrl,
+						},
+					}
+					: undefined,
+			],
+		}))}
+	/>
 );
 
 export default TicketRows;

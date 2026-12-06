@@ -9,19 +9,15 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { makeAddressPart, formatEdited, loadContentPeople, loadContentViewer, SITE_HOST } from '@/lib/loadContent';
 import type { ContentPerson, ContentViewer } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
-import Avatar from '@/materials/basics/Avatar/Avatar';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
-import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
@@ -295,94 +291,70 @@ const SitePagesPage = () => {
 			)}
 
 			{loaded && matching.length > 0 && (
-				<table className="content-table">
-					<thead>
-						<tr>
-							<th scope="col">Pagina</th>
-							<th scope="col">Status</th>
-							<th
-								scope="col"
-								className="content-detail"
-							>
-								Bewerkt
-							</th>
-							<th
-								scope="col"
-								className="content-detail"
-							>
-								Door
-							</th>
-							{isWebDeveloper && (
-								<th scope="col">
-									<VisuallyHidden value="Acties" />
-								</th>
-							)}
-						</tr>
-					</thead>
-					<tbody>
-						{matching.map((page) => {
-							const status = buildPageStatus(page, loaded.viewer);
-							const person = page.editedBy === undefined ? undefined : loaded.people.get(page.editedBy);
-							const edited = page.editedAt ? formatEdited(page.editedAt) : '';
+				<DataTable
+					columns={[
+						{
+							heading: 'Pagina',
+						},
+						{
+							heading: 'Status',
+						},
+						{
+							heading: 'Bewerkt',
+							isDetail: true,
+						},
+						{
+							heading: 'Door',
+							isDetail: true,
+						},
+					]}
+					items={matching.map((page): DataTableItem => {
+						const status = buildPageStatus(page, loaded.viewer);
+						const person = page.editedBy === undefined ? undefined : loaded.people.get(page.editedBy);
+						const edited = page.editedAt ? formatEdited(page.editedAt) : '';
+						const canDelete = isWebDeveloper && page.path !== '/';
 
-							return (
-								<tr key={page.id}>
-									<td>
-										<span className="content-item">
-											<span className="content-item-icon">
-												<Icon name={page.icon} />
-											</span>
-											<span className="content-item-text">
-												<Interactive
-													url={`/dashboard/inhoud/pagina/?id=${page.id}`}
-													value={page.title}
-												/>
-												<span className="content-item-sub content-detail">{`${SITE_HOST}${page.path}`}</span>
-												<span className="content-item-sub is-hidden">{[page.path, edited].filter(Boolean).join(' · ')}</span>
-											</span>
-										</span>
-									</td>
-									<td>
-										<Tag
-											value={status.value}
-											tone={status.tone}
-											isPill
-										/>
-									</td>
-									<td className="content-detail">{edited}</td>
-									<td className="content-detail">
-										{person && (
-											<span className="content-person">
-												<Avatar
-													src={person.avatarUrl}
-													size={24}
-												/>
-												{person.name}
-											</span>
-										)}
-									</td>
-									{isWebDeveloper && (
-										<td className="content-actions">
-											{page.path !== '/' && (
-												<Menu
-													triggerLabel={`Meer acties voor ${page.title}`}
-													items={[
-														{
-															label: 'Verwijderen',
-															icon: 'trash',
-															isDanger: true,
-															onClick: () => setPageToDelete(page),
-														},
-													]}
-												/>
-											)}
-										</td>
-									)}
-								</tr>
-							);
-						})}
-					</tbody>
-				</table>
+						return {
+							id: page.id,
+							cells: [
+								{
+									kind: 'title',
+									value: page.title,
+									url: `/dashboard/inhoud/pagina/?id=${page.id}`,
+									sub: `${SITE_HOST}${page.path}`,
+									summary: [page.path, edited].filter(Boolean).join(' · '),
+									icon: page.icon,
+								},
+								{
+									kind: 'tag',
+									value: status.value,
+									tone: status.tone,
+								},
+								{
+									kind: 'text',
+									value: edited,
+								},
+								person && {
+									kind: 'person',
+									name: person.name,
+									avatar: {
+										src: person.avatarUrl,
+									},
+								},
+							],
+							actions: canDelete
+								? [
+									{
+										label: 'Verwijderen',
+										icon: 'trash',
+										isDanger: true,
+										onClick: () => setPageToDelete(page),
+									},
+								]
+								: undefined,
+						};
+					})}
+				/>
 			)}
 
 			{loaded && !isWebDeveloper && (

@@ -1,0 +1,188 @@
+.data-table {
+	inline-size: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	border-radius: $card-radius;
+	box-shadow: inset 0 0 0 $line $border;
+	@include type(small);
+
+	.data-table-head {
+		@include bp(tablet, true) {
+			display: none;
+		}
+
+		.data-table-heading {
+			padding: spacing(m) spacing(l);
+			color: $color-secondary;
+			text-align: start;
+			@include type(caption);
+		}
+	}
+
+	.data-table-row {
+		position: relative;
+
+		&:hover {
+			background: $hover;
+		}
+
+		&:first-child {
+			.data-table-cell {
+				@include bp(tablet, true) {
+					border-block-start: none;
+				}
+			}
+		}
+
+		@include bp(tablet, true) {
+			&.is-stacked {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+				padding: spacing(m);
+
+				& + .is-stacked {
+					border-block-start: $line solid $border;
+				}
+
+				.data-table-cell {
+					padding: 0;
+					border-block-start: none;
+				}
+			}
+		}
+
+		.data-table-cell {
+			padding: spacing(m);
+			border-block-start: $line solid $border;
+			vertical-align: middle;
+
+			@include bp(tablet) {
+				padding-inline: spacing(l);
+			}
+
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+
+			&.is-nowrap {
+				white-space: nowrap;
+			}
+
+			&.is-quiet {
+				color: $color-secondary;
+			}
+
+			&.is-title {
+				@include bp(tablet, true) {
+					inline-size: 100%;
+					max-inline-size: 0;
+				}
+
+				~ .data-table-cell {
+					@include bp(tablet, true) {
+						text-align: end;
+						white-space: nowrap;
+					}
+				}
+
+				.data-table-name {
+					display: flex;
+					align-items: center;
+					gap: spacing(m);
+					min-inline-size: 0;
+
+					@include bp(tablet) {
+						display: inline-flex;
+					}
+
+					.data-table-icon {
+						display: none;
+						flex: none;
+						align-items: center;
+						justify-content: center;
+						padding: spacing(s);
+						border-radius: $rounded-s;
+						background: $tag;
+						color: $color-secondary;
+
+						@include bp(tablet) {
+							display: inline-flex;
+						}
+					}
+
+					.data-table-text {
+						display: flex;
+						flex-direction: column;
+						min-inline-size: 0;
+						overflow-wrap: anywhere;
+
+						> .interactive {
+							color: $color;
+							font-weight: $weight-medium;
+
+							&::after {
+								content: '';
+								position: absolute;
+								inset: 0;
+							}
+
+							&:focus-visible {
+								outline: none;
+
+								&::after {
+									border-radius: $rounded-s;
+									@include focus-outline;
+								}
+							}
+						}
+
+						.data-table-sub,
+						.data-table-summary {
+							color: $color-secondary;
+							@include type(caption);
+							font-weight: $weight-regular;
+						}
+
+						.data-table-sub {
+							@include bp(tablet, true) {
+								&.is-hidden {
+									display: none;
+								}
+							}
+						}
+
+						.data-table-summary {
+							@include bp(tablet) {
+								display: none;
+							}
+						}
+					}
+				}
+			}
+
+			&.is-actions {
+				position: relative;
+				z-index: $z-base;
+				inline-size: 1%;
+				text-align: end;
+			}
+
+			.data-table-person {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(m);
+				min-inline-size: 0;
+				color: $color;
+				font-weight: $weight-medium;
+			}
+
+			.data-table-faces {
+				display: inline-flex;
+				gap: spacing(xs);
+			}
+		}
+	}
+}

@@ -9,10 +9,12 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { formatWhen } from '@/lib/formatWhen';
 import { getDetailText } from '@/lib/getDetailText';
 import { getSupabase } from '@/lib/supabase';
-import Avatar, { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
+import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -239,32 +241,40 @@ const LogPage = () => {
 			)}
 
 			{visibleRows.length > 0 && (
-				<table className="leden-table">
-					<thead>
-						<tr>
-							<th scope="col">Wanneer</th>
-							<th scope="col">Wie</th>
-							<th scope="col">Wat</th>
-						</tr>
-					</thead>
-					<tbody>
-						{visibleRows.map((row) => (
-							<tr key={row.id}>
-								<td className="leden-nowrap">{formatWhen(row.createdAt)}</td>
-								<td>
-									<span className="leden-person">
-										<Avatar
-											src={row.whoAvatarUrl}
-											size={32}
-										/>
-										<span className="leden-person-name">{row.who}</span>
-									</span>
-								</td>
-								<td>{row.what}</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
+				<DataTable
+					columns={[
+						{
+							heading: 'Wanneer',
+							isNowrap: true,
+						},
+						{
+							heading: 'Wie',
+						},
+						{
+							heading: 'Wat',
+						},
+					]}
+					items={visibleRows.map((row): DataTableItem => ({
+						id: row.id,
+						cells: [
+							{
+								kind: 'text',
+								value: formatWhen(row.createdAt),
+							},
+							{
+								kind: 'person',
+								name: row.who,
+								avatar: {
+									src: row.whoAvatarUrl,
+								},
+							},
+							{
+								kind: 'text',
+								value: row.what,
+							},
+						],
+					}))}
+				/>
 			)}
 		</>
 	);

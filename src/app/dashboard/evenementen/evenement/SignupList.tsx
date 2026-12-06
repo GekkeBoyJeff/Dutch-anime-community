@@ -10,6 +10,8 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import type { Database } from '@/types/database.types';
 
 // The "Aanmeldingen" tab of an event, for the event team: who comes (name, rank, since when), the waiting list in
@@ -104,32 +106,40 @@ const SignupList = ({
 					{signedUp.length === 0 && <p className="body is-small">Nog niemand aangemeld.</p>}
 
 					{signedUp.length > 0 && (
-						<table className="event-signups">
-							<thead>
-								<tr>
-									<th scope="col">Wie</th>
-									<th scope="col">Rang</th>
-									<th scope="col">Sinds</th>
-								</tr>
-							</thead>
-							<tbody>
-								{signedUp.map((person) => (
-									<tr key={person.memberId}>
-										<td>
-											<span className="event-signups-person">
-												<Avatar
-													src={person.avatarUrl}
-													size={32}
-												/>
-												{person.name}
-											</span>
-										</td>
-										<td>{person.rank ? RANK_LABELS[person.rank] : ''}</td>
-										<td>{DAY_FORMAT.format(new Date(person.since)).replace('.', '')}</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
+						<DataTable
+							columns={[
+								{
+									heading: 'Wie',
+								},
+								{
+									heading: 'Rang',
+									isDetail: true,
+								},
+								{
+									heading: 'Sinds',
+								},
+							]}
+							items={signedUp.map((person): DataTableItem => ({
+								id: person.memberId,
+								cells: [
+									{
+										kind: 'person',
+										name: person.name,
+										avatar: {
+											src: person.avatarUrl,
+										},
+									},
+									{
+										kind: 'text',
+										value: person.rank ? RANK_LABELS[person.rank] : '',
+									},
+									{
+										kind: 'text',
+										value: DAY_FORMAT.format(new Date(person.since)).replace('.', ''),
+									},
+								],
+							}))}
+						/>
 					)}
 				</Card>
 			</Column>

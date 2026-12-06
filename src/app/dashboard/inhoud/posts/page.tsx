@@ -8,13 +8,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatEdited } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Database } from '@/types/database.types';
 
@@ -165,50 +165,48 @@ const PostsPage = () => {
 			)}
 
 			{posts && posts.length > 0 && (
-				<table className="content-table">
-					<thead>
-						<tr>
-							<th scope="col">Post</th>
-							<th
-								scope="col"
-								className="content-detail"
-							>
-								Soort
-							</th>
-							<th scope="col">Status</th>
-							<th
-								scope="col"
-								className="content-detail"
-							>
-								Datum
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						{posts.map((post) => (
-							<tr key={post.id}>
-								<td>
-									<span className="content-item-text is-strong">
-										<Interactive
-											url={`/dashboard/inhoud/posts/post/?id=${post.id}`}
-											value={post.title}
-										/>
-										<span className="content-item-sub is-hidden">{`${post.kind} · ${post.date}`}</span>
-									</span>
-								</td>
-								<td className="content-detail">{post.kind}</td>
-								<td>
-									<Tag
-										value={post.status.value}
-										tone={post.status.tone}
-										isPill
-									/>
-								</td>
-								<td className="content-detail">{post.date}</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
+				<DataTable
+					columns={[
+						{
+							heading: 'Post',
+						},
+						{
+							heading: 'Soort',
+							isDetail: true,
+						},
+						{
+							heading: 'Status',
+						},
+						{
+							heading: 'Datum',
+							isDetail: true,
+						},
+					]}
+					items={posts.map((post): DataTableItem => ({
+						id: post.id,
+						cells: [
+							{
+								kind: 'title',
+								value: post.title,
+								url: `/dashboard/inhoud/posts/post/?id=${post.id}`,
+								summary: `${post.kind} · ${post.date}`,
+							},
+							{
+								kind: 'text',
+								value: post.kind,
+							},
+							{
+								kind: 'tag',
+								value: post.status.value,
+								tone: post.status.tone,
+							},
+							{
+								kind: 'text',
+								value: post.date,
+							},
+						],
+					}))}
+				/>
 			)}
 
 			<Modal

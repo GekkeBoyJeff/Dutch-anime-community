@@ -13,15 +13,12 @@ import type { Rank } from '@/lib/dashboardModules';
 import { countDaysAgo } from '@/lib/formatWhen';
 import { getStanding, getStandingTag } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
-import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
-import Icon from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
-import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -289,75 +286,61 @@ const MembersPage = () => {
 			)}
 
 			{members && members.length > 0 && (
-				<table className="leden-table">
-					<thead>
-						<tr>
-							<th scope="col">Naam</th>
-							<th
-								scope="col"
-								className="leden-table-detail"
-							>
-								Rang
-							</th>
-							<th scope="col">Status</th>
-							<th
-								scope="col"
-								className="leden-table-detail"
-							>
-								Lid sinds
-							</th>
-							<th
-								scope="col"
-								className="leden-table-detail"
-							>
-								Laatst gezien
-							</th>
-							<th scope="col">
-								<VisuallyHidden value="Openen" />
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						{members.map((member) => (
-							<tr key={member.id}>
-								<td>
-									<span className="leden-person">
-										<Avatar
-											src={member.avatarUrl}
-											size={40}
-										/>
-										<span className="leden-person-text">
-											<Interactive
-												url={`/dashboard/leden/lid/?id=${member.id}`}
-												value={member.name}
-											/>
-											<span className="leden-person-sub">{member.handle}</span>
-										</span>
-									</span>
-								</td>
-								<td className="leden-table-detail">
-									<Tag
-										value={RANK_LABELS[member.rank]}
-										tone={member.rank === 'member' ? 'default' : 'purple'}
-										isPill
-									/>
-								</td>
-								<td className="leden-side">
-									<Tag
-										value={member.status.value}
-										tone={member.status.tone}
-										isPill
-									/>
-								</td>
-								<td className="leden-table-detail">{member.memberSince}</td>
-								<td className="leden-table-detail leden-quiet">{formatLastSeenAgo(member.lastSeenAt)}</td>
-								<td className="leden-chevron">
-									<Icon name="chevron-right" />
-								</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
+				<DataTable
+					columns={[
+						{
+							heading: 'Naam',
+						},
+						{
+							heading: 'Rang',
+							isDetail: true,
+						},
+						{
+							heading: 'Status',
+						},
+						{
+							heading: 'Lid sinds',
+							isDetail: true,
+						},
+						{
+							heading: 'Laatst gezien',
+							isDetail: true,
+						},
+					]}
+					items={members.map((member): DataTableItem => ({
+						id: member.id,
+						cells: [
+							{
+								kind: 'title',
+								value: member.name,
+								url: `/dashboard/leden/lid/?id=${member.id}`,
+								sub: member.handle,
+								avatar: {
+									src: member.avatarUrl,
+								},
+							},
+							{
+								kind: 'tag',
+								value: RANK_LABELS[member.rank],
+								tone: member.rank === 'member' ? 'default' : 'purple',
+							},
+							{
+								kind: 'tag',
+								value: member.status.value,
+								tone: member.status.tone,
+							},
+							{
+								kind: 'text',
+								value: member.memberSince,
+							},
+							{
+								kind: 'text',
+								value: formatLastSeenAgo(member.lastSeenAt),
+								tone: 'quiet',
+							},
+						],
+					}))}
+				/>
 			)}
 
 			{hasMore && (

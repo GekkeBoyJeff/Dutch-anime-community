@@ -7,11 +7,11 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSupabase } from '@/lib/supabase';
-import Avatar from '@/materials/basics/Avatar/Avatar';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -157,60 +157,55 @@ const BansPage = () => {
 			)}
 
 			{visibleBans.length > 0 && (
-				<table className="leden-table">
-					<thead>
-						<tr>
-							<th scope="col">Wie</th>
-							<th scope="col">{filter === 'standing' ? 'Sinds' : 'Opgeheven'}</th>
-							<th
-								scope="col"
-								className="leden-table-detail"
-							>
-								Reden
-							</th>
-							<th
-								scope="col"
-								className="leden-table-detail"
-							>
-								Door
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						{visibleBans.map((ban) => (
-							<tr key={ban.id}>
-								<td>
-									<span className="leden-person">
-										<Avatar
-											src={ban.avatarUrl}
-											size={40}
-										/>
-										<span className="leden-person-text">
-											<Interactive
-												url={`/dashboard/leden/lid/?id=${ban.memberId}`}
-												value={ban.name}
-											/>
-											<span className="leden-person-sub">{ban.handle}</span>
-										</span>
-									</span>
-								</td>
-								<td>{DATE_FORMAT.format(new Date(ban.liftedAt ?? ban.createdAt))}</td>
-								<td className="leden-table-detail">{ban.reason}</td>
-								<td className="leden-table-detail">
-									{ban.bannedBy && (
-										<span className="leden-person">
-											<Avatar
-												src={ban.bannedByAvatarUrl}
-												size={32}
-											/>
-											<span className="leden-person-name">{ban.bannedBy}</span>
-										</span>
-									)}
-								</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
+				<DataTable
+					columns={[
+						{
+							heading: 'Wie',
+						},
+						{
+							heading: filter === 'standing' ? 'Sinds' : 'Opgeheven',
+						},
+						{
+							heading: 'Reden',
+							isDetail: true,
+						},
+						{
+							heading: 'Door',
+							isDetail: true,
+						},
+					]}
+					items={visibleBans.map((ban): DataTableItem => ({
+						id: ban.id,
+						cells: [
+							{
+								kind: 'title',
+								value: ban.name,
+								url: `/dashboard/leden/lid/?id=${ban.memberId}`,
+								sub: ban.handle,
+								avatar: {
+									src: ban.avatarUrl,
+								},
+							},
+							{
+								kind: 'text',
+								value: DATE_FORMAT.format(new Date(ban.liftedAt ?? ban.createdAt)),
+							},
+							{
+								kind: 'text',
+								value: ban.reason,
+							},
+							ban.bannedBy
+								? {
+									kind: 'person',
+									name: ban.bannedBy,
+									avatar: {
+										src: ban.bannedByAvatarUrl,
+									},
+								}
+								: undefined,
+						],
+					}))}
+				/>
 			)}
 
 			<Hint

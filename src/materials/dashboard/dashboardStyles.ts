@@ -13,6 +13,7 @@ import '@/materials/dashboard/CostDrawer/CostDrawer.scss';
 import '@/materials/dashboard/DashboardHeader/DashboardHeader.scss';
 import '@/materials/dashboard/DashboardMenu/DashboardMenu.scss';
 import '@/materials/dashboard/DashboardSearch/DashboardSearch.scss';
+import '@/materials/dashboard/DataTable/DataTable.scss';
 import '@/materials/dashboard/EventList/EventList.scss';
 import '@/materials/dashboard/MessageList/MessageList.scss';
 import '@/materials/dashboard/MoneyList/MoneyList.scss';

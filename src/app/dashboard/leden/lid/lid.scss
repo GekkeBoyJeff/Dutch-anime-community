@@ -173,6 +173,17 @@
 		align-items: center;
 		gap: spacing(m);
 
+		.leden-ticket-icon {
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			justify-content: center;
+			padding: spacing(s);
+			border-radius: $rounded-s;
+			background: $tag;
+			color: $color-secondary;
+		}
+
 		.leden-person-text {
 			display: flex;
 			flex-direction: column;
