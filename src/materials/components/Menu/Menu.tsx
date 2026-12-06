@@ -1,9 +1,9 @@
 'use client';
 
 // Menu is the ⋯ menu: a short list of actions on a row or card, such as "Aanpassen", "Dupliceren" and, last and in
-// red, "Verwijderen". With a `value` it is a choice instead, the picked item marked with a tick (the access of a role
-// in "Beheer": "Bewerken", "Lezen" or "Geen toegang"). It opens from the round ⋯ button, or from the one element put
-// in it, such as the member's name in the dashboard menu.
+// red, "Verwijderen"; an item that only goes to another page is a link. With a `value` it is a choice instead, the
+// picked item marked with a tick (the access of a role in "Beheer": "Bewerken", "Lezen" or "Geen toegang"). It opens
+// from the round ⋯ button, or from the one element put in it, such as the member's name in the dashboard menu.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -14,6 +14,7 @@ import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 
 // One line in the menu.
 export type MenuItem = {
@@ -27,6 +28,9 @@ export type MenuItem = {
 	disabled?: boolean;
 	// The key that does the same, shown in grey on the right ("⌘D"). Leave it out when there is none.
 	shortcut?: string;
+	// Where the item goes: it is then a link, so a middle click opens it in a new tab and hovering shows its address.
+	// Defaults to none: an action with onClick.
+	url?: string;
 	// Called when the item is chosen.
 	onClick?: () => void;
 };
@@ -57,6 +61,29 @@ export type MenuProps = {
 
 // The gap between the trigger and the list, in pixels (Base UI places the list in pixels): spacing(s).
 const SIDE_OFFSET = 8;
+
+type MenuItemContentProps = {
+	// The line to show.
+	item: MenuItem;
+};
+
+// What a line of the menu shows, the same for an action, a link and a choice: its icon, its text and its key.
+const MenuItemContent = ({ item }: MenuItemContentProps) => (
+	<>
+		{item.icon && (
+			<Icon name={item.icon} />
+		)}
+		{item.label}
+		{item.shortcut && (
+			<kbd
+				className="menu-item-shortcut"
+				aria-hidden="true"
+			>
+				{item.shortcut}
+			</kbd>
+		)}
+	</>
+);
 
 // Base UI's Menu handles arrow-key focus, typing a letter to jump to an item, and keeping the list on the screen.
 const Menu = ({
@@ -122,10 +149,7 @@ const Menu = ({
 										label={item.label}
 										className="menu-item"
 									>
-										{item.icon && (
-											<Icon name={item.icon} />
-										)}
-										{item.label}
+										<MenuItemContent item={item} />
 										<BaseMenu.RadioItemIndicator className="menu-item-tick">
 											<Icon name="check" />
 										</BaseMenu.RadioItemIndicator>
@@ -133,28 +157,35 @@ const Menu = ({
 								))}
 							</BaseMenu.RadioGroup>
 						) : (
-							items.map((item) => (
-								<BaseMenu.Item
-									key={item.label}
-									label={item.label}
-									disabled={item.disabled}
-									className={classNames('menu-item', item.isDanger && 'is-danger')}
-									onClick={item.onClick}
-								>
-									{item.icon && (
-										<Icon name={item.icon} />
-									)}
-									{item.label}
-									{item.shortcut && (
-										<kbd
-											className="menu-item-shortcut"
-											aria-hidden="true"
+							items.map((item) => {
+								if (item.url) {
+									// A link item leaves its menu open after a click (Base UI's default), and the dashboard menu
+									// stays on screen when the page changes.
+									return (
+										<BaseMenu.LinkItem
+											key={item.label}
+											label={item.label}
+											closeOnClick
+											className={classNames('menu-item', item.isDanger && 'is-danger')}
+											render={<Interactive url={item.url} />}
 										>
-											{item.shortcut}
-										</kbd>
-									)}
-								</BaseMenu.Item>
-							))
+											<MenuItemContent item={item} />
+										</BaseMenu.LinkItem>
+									);
+								}
+
+								return (
+									<BaseMenu.Item
+										key={item.label}
+										label={item.label}
+										disabled={item.disabled}
+										className={classNames('menu-item', item.isDanger && 'is-danger')}
+										onClick={item.onClick}
+									>
+										<MenuItemContent item={item} />
+									</BaseMenu.Item>
+								);
+							})
 						)}
 					</BaseMenu.Popup>
 				</BaseMenu.Positioner>

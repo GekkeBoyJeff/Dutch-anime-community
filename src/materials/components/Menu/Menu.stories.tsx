@@ -31,11 +31,13 @@ export const Default: Story = {
 			{
 				label: 'Aanpassen',
 				icon: 'edit',
+				url: '/dashboard/evenementen/plannen/?id=1',
 			},
 			{
 				label: 'Dupliceren',
 				icon: 'copy',
 				shortcut: '⌘D',
+				url: '/dashboard/evenementen/plannen/?kopie=1',
 			},
 			{
 				label: 'Verwijderen',

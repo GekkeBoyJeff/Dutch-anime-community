@@ -59,6 +59,7 @@ export const Default: Story = {
 						},
 						{
 							value: 'Warn geven',
+							url: '/dashboard/leden/lid/?id=1&warn=1',
 						},
 					],
 				},
@@ -88,6 +89,7 @@ export const Default: Story = {
 				detail: 'Leden › Name Surname',
 				icon: 'flag',
 				shortcut: 'W',
+				url: '/dashboard/leden/lid/?id=1&warn=1',
 			},
 			{
 				id: 'doen-2',
@@ -96,6 +98,7 @@ export const Default: Story = {
 				detail: 'Evenementen',
 				icon: 'calendar',
 				shortcut: 'N',
+				url: '/dashboard/evenementen/plannen/',
 			},
 		],
 	},
