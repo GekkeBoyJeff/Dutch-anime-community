@@ -10,7 +10,7 @@ import type { Database } from '@/types/database.types';
 
 type SurveyQuestion = Database['public']['Tables']['survey_questions']['Row'];
 
-// An answer as the page keeps it: an option's place (one choice) or a score, the places of the options (several
+// An answer as the page keeps it: a choice's place (one choice) or a score, the places of the choices (several
 // choices), or the text (open). submit_survey_response() takes the same shapes.
 export type QuestionAnswer = number | number[] | string;
 
@@ -25,7 +25,7 @@ type QuestionStepProps = {
 
 const SCORES = ['1', '2', '3', '4', '5'];
 
-// Whether a question has an answer that counts: an option picked, a score, or text that is more than spaces.
+// Whether a question has an answer that counts: a choice picked, a score, or text that is more than spaces.
 export const isAnswered = (answer: QuestionAnswer | undefined): boolean => {
 	if (answer === undefined) {
 		return false;
@@ -56,9 +56,9 @@ const QuestionStep = ({
 				variant="card"
 				value={typeof answer === 'number' ? String(answer) : ''}
 				onValueChange={(value) => onAnswerChange(Number(value))}
-				items={question.options.map((option, place) => ({
+				items={question.items.map((choice, place) => ({
 					value: String(place),
-					label: option,
+					label: choice,
 				}))}
 			/>
 		);
@@ -67,16 +67,16 @@ const QuestionStep = ({
 	if (question.kind === 'multiple') {
 		const picked = Array.isArray(answer) ? answer : [];
 
-		// The group works with strings; the answer stays the options' places, in the order they were ticked.
+		// The group works with strings; the answer stays the choices' places, in the order they were ticked.
 		return (
 			<CheckboxGroup
 				aria-labelledby="survey-fill-question"
 				variant="row"
 				value={picked.map(String)}
 				onValueChange={(places) => onAnswerChange(places.map(Number))}
-				items={question.options.map((option, place) => ({
+				items={question.items.map((choice, place) => ({
 					value: String(place),
-					label: option,
+					label: choice,
 				}))}
 			/>
 		);

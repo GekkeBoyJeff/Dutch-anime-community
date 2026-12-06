@@ -8,7 +8,7 @@
 
 begin;
 
-select plan(73);
+select plan(76);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, created as the database owner so RLS does not get in the way here.
@@ -87,7 +87,7 @@ as $$
 	select count(*)::integer from public.members where rank <> 'member' and auth_user_id is not null;
 $$;
 
--- Answers to all three questions: option 1 of the choice, a 4, and an open text.
+-- Answers to all three questions: choice 1 of the choice question, a 4, and an open text.
 create function pg_temp.full_answers(text_answer text)
 returns jsonb
 language sql
@@ -158,7 +158,7 @@ select throws_ok(
 	'42501', null, 'the status is not changed directly'
 );
 select lives_ok(
-	format($$ insert into public.survey_questions (survey_id, position, kind, title, options) values
+	format($$ insert into public.survey_questions (survey_id, position, kind, title, items) values
 		(%1$s, 1, 'single', 'Welke meetup?', '{Spelletjesmiddag,Karaoke,Picknick}'),
 		(%1$s, 2, 'rating', 'Hoe was het?', '{}'),
 		(%1$s, 3, 'open', 'Nog een idee?', '{}') $$, pg_temp.survey_id()),
@@ -166,9 +166,15 @@ select lives_ok(
 );
 update public.survey_questions set is_required = false where id = pg_temp.question_id('Nog een idee?');
 select throws_ok(
-	format($$ insert into public.survey_questions (survey_id, kind, title, options) values (%s, 'single', 'Eén optie', '{Alleen}') $$, pg_temp.survey_id()),
-	'23514', null, 'a choice question has at least two options'
+	format($$ insert into public.survey_questions (survey_id, kind, title, items) values (%s, 'single', 'Eén optie', '{Alleen}') $$, pg_temp.survey_id()),
+	'23514', null, 'a choice question has at least two choices'
 );
+select throws_ok(
+	format($$ insert into public.survey_questions (survey_id, kind, title, items) values (%s, 'single', 'Te lang', array['Ja', repeat('a', 101)]) $$, pg_temp.survey_id()),
+	'23514', null, 'every choice is a line of at most 100 characters'
+);
+select has_column('public', 'survey_questions', 'items', 'a question keeps its choices in items');
+select hasnt_column('public', 'survey_questions', 'options', 'and no longer in options');
 
 select pg_temp.sign_in('sv_member');
 select is((select count(*)::int from public.surveys where id = pg_temp.survey_id()), 0, 'a member does not see a concept');
@@ -257,7 +263,7 @@ select throws_ok(
 select throws_ok(
 	format($$ select public.submit_survey_response(%s, 'anonymous', jsonb_build_object(%s::text, 7, %s::text, 4)) $$,
 		pg_temp.survey_id(), pg_temp.question_id('Welke meetup?'), pg_temp.question_id('Hoe was het?')),
-	'23514', null, 'an answer must be one of the options'
+	'23514', null, 'an answer must be one of the choices'
 );
 select throws_ok(
 	format($$ select public.submit_survey_response(%s, 'anonymous', jsonb_build_object(%s::text, 1, %s::text, 9)) $$,
@@ -314,7 +320,7 @@ select is((select count(*)::int from public.survey_participants where survey_id 
 select is((select count(*)::int from public.survey_answers where question_id = pg_temp.question_id('Nog een idee?')), 3, 'an editor reads the answers');
 select is(
 	(public.survey_results(pg_temp.survey_id()) -> 'questions' -> 0 -> 'counts'),
-	'[0, 3, 0]'::jsonb, 'survey_results counts each option'
+	'[0, 3, 0]'::jsonb, 'survey_results counts each choice'
 );
 select is(
 	(public.survey_results(pg_temp.survey_id()) ->> 'anonymous'),

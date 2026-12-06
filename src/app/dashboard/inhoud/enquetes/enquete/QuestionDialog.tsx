@@ -11,7 +11,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
 // "Vraag toevoegen" in a survey: the kind of question first, then the question. A choice question also gets its
-// options, one per line, and every question can be made "niet verplicht". The same dialog changes a question
+// choices, one per line, and every question can be made "niet verplicht". The same dialog changes a question
 // ("Aanpassen" in its ⋯ menu).
 
 type QuestionKind = Database['public']['Enums']['survey_question_kind'];
@@ -22,8 +22,8 @@ export type QuestionDraft = {
 	id?: number;
 	kind: QuestionKind;
 	title: string;
-	// The options of a choice question, one per line, as they are typed.
-	options: string;
+	// The choices of a choice question, one per line, as they are typed.
+	itemLines: string;
 	isRequired: boolean;
 };
 
@@ -66,13 +66,13 @@ const QUESTION_KINDS = [
 	},
 ];
 
-// The typed options as a list: one per line, without empty lines and spaces around them.
-export const splitOptions = (typed: string): string[] => typed
+// The typed choices as a list: one per line, without empty lines and spaces around them.
+export const splitLines = (typed: string): string[] => typed
 	.split('\n')
-	.map((option) => option.trim())
-	.filter((option) => option !== '');
+	.map((line) => line.trim())
+	.filter((line) => line !== '');
 
-// Whether the question can be saved: it has a question, and a choice question has at least two options (the database
+// Whether the question can be saved: it has a question, and a choice question has at least two choices (the database
 // refuses fewer).
 const isComplete = (draft: QuestionDraft): boolean => {
 	if (draft.title.trim() === '') {
@@ -80,7 +80,7 @@ const isComplete = (draft: QuestionDraft): boolean => {
 	}
 
 	if (draft.kind === 'single' || draft.kind === 'multiple') {
-		return splitOptions(draft.options).length >= 2;
+		return splitLines(draft.itemLines).length >= 2;
 	}
 
 	return true;
@@ -138,10 +138,10 @@ const QuestionDialog = ({
 							<TextArea
 								size="small"
 								rows={5}
-								value={draft.options}
+								value={draft.itemLines}
 								onChange={(change) => onDraftChange({
 									...draft,
-									options: change.target.value,
+									itemLines: change.target.value,
 								})}
 							/>
 						</Field>

@@ -34,7 +34,7 @@ type ConSurveyProps = {
 	conUrl: string;
 };
 
-// The numbers survey_results() gives: how many answered, and per question how many answered it and picked each option.
+// The numbers survey_results() gives: how many answered, and per question how many answered it and picked each choice.
 type Results = {
 	responses: number;
 	questions: {
@@ -66,7 +66,7 @@ type PageState =
 // How many open answers a card shows before "Alle 34".
 const OPEN_ANSWERS_SHOWN = 3;
 
-// How many single-choice questions get a NumberTile, with the share of their first option.
+// How many single-choice questions get a NumberTile, with the share of their first choice.
 const CHOICE_TILES = 2;
 
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
@@ -241,7 +241,7 @@ const ConSurvey = ({
 				{tileQuestions.map((question) => {
 					const counts = findQuestionCounts(question);
 					const answered = counts?.answered ?? 0;
-					const second = question.options[1];
+					const second = question.items[1];
 
 					return (
 						<Column
@@ -293,7 +293,7 @@ const ConSurvey = ({
 								{question.kind !== 'open' && (
 									<AnswerBars
 										total={counts?.answered ?? 0}
-										items={(question.kind === 'rating' ? ['1', '2', '3', '4', '5'] : question.options).map((label, place) => ({
+										items={(question.kind === 'rating' ? ['1', '2', '3', '4', '5'] : question.items).map((label, place) => ({
 											label,
 											count: counts?.counts[place] ?? 0,
 										}))}

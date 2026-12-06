@@ -253,7 +253,7 @@ const loadMembersWish = async (): Promise<MembersWish | undefined> => {
 		surveyId: survey.id,
 		surveyTitle: survey.title,
 		responses: numbers.responses,
-		choices: choiceQuestion.options,
+		choices: choiceQuestion.items,
 		counts: choiceNumbers?.counts ?? [],
 		answered: choiceNumbers?.answered ?? 0,
 		openQuestionId: ownQuestions.find((question) => question.kind === 'open')?.id,

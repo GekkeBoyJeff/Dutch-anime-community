@@ -192,7 +192,7 @@ select set_eq(
 			and has_function_privilege('authenticated', oid, 'execute')
 	$$,
 	array['current_member_id', 'current_rank', 'access_level', 'can_read_tickets', 'is_con_staff', 'can_see_con',
-		'is_web_developer', 'are_survey_options_valid', 'is_page_address', 'can_delete_notes'],
+		'is_web_developer', 'are_survey_items_valid', 'is_page_address', 'can_delete_notes'],
 	'authenticated executes only the private helpers that policies and checks call'
 );
 

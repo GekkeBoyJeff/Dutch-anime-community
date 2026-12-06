@@ -1,5 +1,5 @@
 -- pgTAP tests for the survey after a con (migration survey_after_a_con): only Inhoud with edit access makes it, and only
--- for a con; it gets the fixed questions with the con's programme as options, and a con has at most one; nobody links
+-- for a con; it gets the fixed questions with the con's programme as choices, and a con has at most one; nobody links
 -- a survey to an event by hand; sending it to who was scanned or to the con's staff reaches exactly them, and a survey
 -- about no con cannot use those groups. Everything runs in one transaction that is rolled back at the end.
 
@@ -139,7 +139,7 @@ select is(
 );
 select results_eq(
 	format(
-		$$ select kind::text, title, options, is_required from public.survey_questions where survey_id = %s order by position $$,
+		$$ select kind::text, title, items, is_required from public.survey_questions where survey_id = %s order by position $$,
 		pg_temp.survey_of('pgtap-con-survey-winter')
 	),
 	$$ values
