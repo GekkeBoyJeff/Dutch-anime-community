@@ -14,8 +14,8 @@ import type { AppCardProps } from './AppCard';
 import './apps.scss';
 
 // "Apps", at /dashboard/apps/: the tools DAC uses at the stand and on the podium, a card per app, for stand-staff and
-// higher (module_access). A new app is a card more: an entry below, and its picture in AppCard.tsx. Both apps say
-// "Binnenkort" until they can be opened from here.
+// higher (module_access). A new app is a card more: an entry below, and its picture in AppCard.tsx. The Photo Booth says
+// "Binnenkort" until it is redesigned.
 
 const APPS: AppCardProps[] = [
 	{
@@ -37,9 +37,9 @@ const APPS: AppCardProps[] = [
 		action: {
 			value: 'Openen',
 			icon: 'arrow-right',
-			disabled: true,
+			url: '/dashboard/apps/pictionary/',
 		},
-		note: 'Binnenkort',
+		note: 'Opent schermvullend',
 	},
 	{
 		picture: 'photo-booth',

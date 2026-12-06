@@ -36,6 +36,9 @@ const CACHE_PREFIX = 'dac';
 // Where a notification without its own link leads.
 const DEFAULT_HREF = '/dashboard/';
 
+// Where Anime Pictionary's data files are served.
+const PICTIONARY_PATH = '/apps/pictionary/';
+
 const serwist = new Serwist({
 	precacheEntries: self.__SW_MANIFEST,
 	precacheOptions: {
@@ -47,8 +50,16 @@ const serwist = new Serwist({
 	navigationPreload: true,
 	runtimeCaching: [
 		{
+			// Anime Pictionary's data files (public/apps/pictionary/): fresh from the network when it answers, otherwise
+			// the copy from the last visit, without an expiry, so a failing wifi at the stand still serves the game.
+			matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith(PICTIONARY_PATH),
+			handler: new NetworkFirst({
+				cacheName: `${CACHE_PREFIX}-pictionary`,
+			}),
+		},
+		{
 			// Only GET requests to this site. Supabase and every other origin always go to the network, so no
-			// member data ever ends up in a cache.
+			// member data ever ends up in a cache. The first route that matches wins, so Pictionary's files keep theirs.
 			matcher: ({ sameOrigin }) => sameOrigin,
 			handler: new NetworkFirst({
 				cacheName: `${CACHE_PREFIX}-pages`,

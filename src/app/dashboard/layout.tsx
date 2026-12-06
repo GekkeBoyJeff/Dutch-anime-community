@@ -19,6 +19,7 @@ import {
 	OWN_PAGE_URLS,
 	RANK_LABELS,
 	isClosedToViewer,
+	isFullScreenPage,
 	buildViewerMap,
 	getSearchablePages,
 } from '@/lib/dashboardModules';
@@ -384,6 +385,17 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 			icon: page.icon,
 		})),
 	];
+
+	// A tool for the stand or the podium (Anime Pictionary) fills the screen and draws its own bar, so the layout gives it
+	// only the dashboard's context, once the session and the access are known. Closed to the viewer, it stays in the
+	// frame and says it does not exist.
+	if (isFullScreenPage(pathname) && !isClosed) {
+		return (
+			<DashboardContext.Provider value={dashboard}>
+				{children}
+			</DashboardContext.Provider>
+		);
+	}
 
 	return (
 		<DashboardContext.Provider value={dashboard}>

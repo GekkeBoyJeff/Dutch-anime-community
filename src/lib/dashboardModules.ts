@@ -62,6 +62,9 @@ export type DashboardPlace = {
 	isDetail: boolean;
 };
 
+// Where the dashboard starts, and its Start page: the start of every address in it.
+const DASHBOARD_URL = '/dashboard/';
+
 // The part of a path that names the page: everything before its query or anchor.
 export const getPagePath = (url: string): string => url.split(/[?#]/)[0] ?? url;
 
@@ -76,14 +79,18 @@ export const findPlace = (modules: DashboardModule[], currentPath: string): Dash
 
 	for (const dashboardModule of modules) {
 		const pages = dashboardModule.pages ?? [];
-		// A module without pages (Start) counts as one page, at the module's own url. It has no details either, so only
-		// its own url matches: Start is at /dashboard/, the start of every path, and would otherwise claim them all.
+		// A module without pages (Start, Apps) counts as one page, at the module's own url, and an address under it (a
+		// tool that opens from Apps) as its detail. Start claims only its own url: it is at /dashboard/, the start of
+		// every path, and would otherwise claim them all.
 		if (pages.length === 0) {
-			if (path === dashboardModule.url && dashboardModule.url.length > matchLength) {
+			const isUnderModule = dashboardModule.url !== DASHBOARD_URL && path.startsWith(dashboardModule.url);
+			const isOwnPath = path === dashboardModule.url || isUnderModule;
+
+			if (isOwnPath && dashboardModule.url.length > matchLength) {
 				matchLength = dashboardModule.url.length;
 				place = {
 					module: dashboardModule,
-					isDetail: false,
+					isDetail: path !== dashboardModule.url,
 				};
 			}
 
@@ -105,6 +112,13 @@ export const findPlace = (modules: DashboardModule[], currentPath: string): Dash
 	}
 
 	return place;
+};
+
+// Whether the page at `path` opens full screen, without the dashboard's menu and header (fullScreenUrls).
+export const isFullScreenPage = (path: string): boolean => {
+	const pagePath = getPagePath(path);
+
+	return MODULES.some((entry) => entry.fullScreenUrls?.includes(pagePath));
 };
 
 // Whether the viewer may change things in the module at `url` ("/dashboard/evenementen/"), to show the buttons that
@@ -157,6 +171,9 @@ type ModuleEntry = {
 	icon: IconName;
 	url: string;
 	pages: PageEntry[];
+	// Addresses in the module that open full screen, without the menu and the header: a tool for the stand or the
+	// podium. Defaults to none.
+	fullScreenUrls?: string[];
 };
 
 // The modules and pages the viewer sees, plus the full map with their access, for finding a page they may not open.
@@ -179,7 +196,7 @@ export const MODULES: ModuleEntry[] = [
 		key: 'start',
 		label: 'Start',
 		icon: 'home',
-		url: '/dashboard/',
+		url: DASHBOARD_URL,
 		pages: [],
 	},
 	{
@@ -213,6 +230,7 @@ export const MODULES: ModuleEntry[] = [
 		icon: 'layout-grid',
 		url: '/dashboard/apps/',
 		pages: [],
+		fullScreenUrls: ['/dashboard/apps/pictionary/', '/dashboard/apps/pictionary/scherm/'],
 	},
 	{
 		key: 'members',

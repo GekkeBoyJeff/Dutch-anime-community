@@ -1,0 +1,74 @@
+import { classNames } from '@/lib/classNames';
+import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+
+import type { PictionaryHint } from './buildHints';
+
+// The three hints as a row of chips over the canvas on a tablet or a phone, where there is no room for tiles: the hint
+// drawn now dark, one drawn before with a check, the others with + to draw as well. Hidden, only their numbers show.
+
+export type HintChipsProps = {
+	hints: PictionaryHint[];
+	// The places of the hints drawn so far, the one drawn now last.
+	drawnHints: number[];
+	// Whether the words show; false while the hints are hidden.
+	isShown: boolean;
+	// Draws a hint as well.
+	onDrawAlso: (hintIndex: number) => void;
+};
+
+const HintChips = ({
+	hints,
+	drawnHints,
+	isShown,
+	onDrawAlso,
+}: HintChipsProps) => {
+	const currentHint = drawnHints.at(-1);
+
+	return (
+		<div className="hint-chips">
+			{hints.map((hint, index) => {
+				const isCurrent = index === currentHint;
+				const isDrawn = drawnHints.includes(index) && !isCurrent;
+
+				if (!isShown) {
+					return (
+						<span
+							key={hint.text}
+							className="hint-chips-chip is-closed"
+						>
+							<span className="hint-chips-number">{index + 1}</span>
+						</span>
+					);
+				}
+
+				if (isCurrent || isDrawn) {
+					return (
+						<span
+							key={hint.text}
+							className={classNames('hint-chips-chip', isCurrent && 'is-current')}
+						>
+							<span className="hint-chips-number">{index + 1}</span>
+							{hint.text}
+							{isDrawn && <Icon name="check" />}
+						</span>
+					);
+				}
+
+				return (
+					<Interactive
+						key={hint.text}
+						className="hint-chips-chip"
+						onClick={() => onDrawAlso(index)}
+					>
+						<span className="hint-chips-number">{index + 1}</span>
+						{hint.text}
+						<Icon name="plus" />
+					</Interactive>
+				);
+			})}
+		</div>
+	);
+};
+
+export default HintChips;

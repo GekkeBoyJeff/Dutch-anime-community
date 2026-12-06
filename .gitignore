@@ -75,3 +75,6 @@ public/media/_opt/
 /screens
 /test-results
 /playwright-report
+
+# The answers of AniList the Pictionary catalog script keeps, so an interrupted run goes on where it stopped.
+scripts/.anilist-*.json
