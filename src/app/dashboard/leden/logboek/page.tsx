@@ -8,6 +8,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatWhen } from '@/lib/formatWhen';
 import { getDetailText } from '@/lib/getDetailText';
+import { loadLogPeople } from '@/lib/loadLogPeople';
+import type { LogPerson } from '@/lib/loadLogPeople';
 import { getSupabase } from '@/lib/supabase';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -38,11 +40,6 @@ type MemberLogRow = {
 	group: MemberLogFilter;
 };
 
-type MemberLogPerson = {
-	name: string;
-	avatarUrl?: string;
-};
-
 const FILTERS: { value: MemberLogFilter; label: string }[] = [
 	{
 		value: 'all',
@@ -66,13 +63,13 @@ const FILTERS: { value: MemberLogFilter; label: string }[] = [
 const LOG_LIMIT = 300;
 
 // An unban comes from Amelia, after the unban server, so she is the one who did it.
-const AMELIA: MemberLogPerson = {
+const AMELIA: LogPerson = {
 	name: 'Amelia',
 	avatarUrl: AMELIA_PHOTO,
 };
 
 // One step as a short Dutch sentence ("Rode warn voor Name Surname · ticket-0418"), and the filter it belongs to.
-const buildLogSentence = (action: string, subject: string, details: unknown, people: Map<number, MemberLogPerson>): { what: string; group: MemberLogFilter } => {
+const buildLogSentence = (action: string, subject: string, details: unknown, people: Map<number, LogPerson>): { what: string; group: MemberLogFilter } => {
 	const colour = getDetailText(details, 'colour') === 'red' ? 'Rode' : 'Gele';
 	const ticket = getDetailText(details, 'ticket');
 	const other = people.get(Number(getDetailText(details, 'other_member_id')))?.name ?? 'Verwijderd lid';
@@ -137,29 +134,7 @@ const loadLog = async (): Promise<MemberLogRow[]> => {
 		throw error;
 	}
 
-	const ids = new Set<number>();
-
-	for (const step of steps) {
-		for (const id of [step.actor_member_id, step.subject_member_id, Number(getDetailText(step.details, 'other_member_id'))]) {
-			if (id) {
-				ids.add(id);
-			}
-		}
-	}
-
-	const { data: members, error: membersError } = await supabase
-		.from('members')
-		.select('id, display_name, discord_name, discord_avatar_url')
-		.in('id', [...ids]);
-
-	if (membersError) {
-		throw membersError;
-	}
-
-	const people = new Map<number, MemberLogPerson>(members.map((member) => [member.id, {
-		name: member.display_name ?? member.discord_name,
-		avatarUrl: member.discord_avatar_url ?? undefined,
-	}]));
+	const people = await loadLogPeople(steps);
 
 	return steps.map((step) => {
 		const actor = step.actor_member_id ? people.get(step.actor_member_id) : AMELIA;
