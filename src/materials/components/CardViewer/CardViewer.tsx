@@ -19,6 +19,7 @@ import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import type { MediaSize } from '@/materials/basics/Media/Media';
 import { STAGE_COLORSETS } from '@/materials/components/CardStage/CardStage';
 import MemberCard, { hasOwnName } from '@/materials/components/MemberCard/MemberCard';
 import type { MemberCardProps, MemberCardSide, MemberCardSize } from '@/materials/components/MemberCard/MemberCard';
@@ -74,8 +75,11 @@ type LeavingCard = {
 // The card is size L on every screen; fitCardToStage makes it smaller only when the screen has no room for it.
 const CARD_SIZE: MemberCardSize = 'l';
 
-// The width of the photo file in a face at the foot, as wide as the face of the card that shows.
-const FACE_SIZE = 56;
+// How wide a face at the foot is drawn, measured on the site.
+const FACE_SIZE: MediaSize = {
+	default: 36,
+	tablet: 48,
+};
 
 // Where a card comes in from, in degrees: on its edge, so it turns over that edge to its front. Going on, the card
 // comes from the right and the old one turns away to the left; going back the other way round.

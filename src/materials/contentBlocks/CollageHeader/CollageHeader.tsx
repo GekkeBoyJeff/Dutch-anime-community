@@ -44,9 +44,9 @@ const SPARKLE_COUNT = 4;
 
 // The largest a photo of the collage is drawn, measured on the site.
 const IMAGE_SIZE: MediaSize = {
-	default: 312,
-	tablet: 264,
-	desktop: 240,
+	default: 286,
+	tablet: 241,
+	desktop: 221,
 };
 
 const CollageHeader = ({

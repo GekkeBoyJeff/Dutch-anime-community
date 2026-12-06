@@ -42,7 +42,7 @@ export type GalleryProps = {
 // The largest a picture is drawn, measured on the site: tall on a phone and a tablet, square on a computer.
 const PICTURE_SIZE: MediaSize = {
 	default: 520,
-	tablet: 384,
+	tablet: 378,
 	desktop: 400,
 };
 const PICTURE_RATIO: Responsive<MediaRatio> = {

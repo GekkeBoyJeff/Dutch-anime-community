@@ -186,7 +186,7 @@ const TicketButton = ({
 const IMAGE_SIZE: MediaSize = {
 	default: 704,
 	tablet: 1168,
-	desktop: 512,
+	desktop: 506,
 };
 const IMAGE_RATIO: Responsive<MediaRatio> = {
 	default: '1by1',

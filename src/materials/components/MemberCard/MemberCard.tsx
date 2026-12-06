@@ -17,6 +17,7 @@ import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import type { MediaSize } from '@/materials/basics/Media/Media';
 import type { Colorset } from '@/materials/basics/Section/Section';
 
 import { canUseWebGL, createCardScene, startCardLoop, VIEW_DISTANCE } from './createCardScene';
@@ -42,6 +43,15 @@ export type MemberCardTier = 'shatei' | 'kaikei' | 'kyoudai';
 // The two sizes of the card: l on every screen; m smaller on a phone, so a card fits beside the margins, and l from the
 // tablet width up, where there is room. Each has its own type, so a card is never scaled.
 export type MemberCardSize = 'l' | 'm';
+
+// How wide the photo is drawn on each size of card, measured on the site.
+const PHOTO_SIZES: Record<MemberCardSize, MediaSize> = {
+	l: 104,
+	m: {
+		default: 80,
+		tablet: 104,
+	},
+};
 
 // Whether a member gave a name of their own, or their name is only their Discord username. Who shows the username under
 // the name (the team card, CardViewer) leaves it out when it would only repeat the name.
@@ -316,6 +326,8 @@ type CardFrontProps = {
 	visits: number;
 	// The supporter tier's name, written at the foot: 'Kaikei'. Defaults to none.
 	tierLabel?: string;
+	// The card's size, which decides how wide the photo is drawn.
+	size: MemberCardSize;
 };
 
 // The front: the member's photo in its ring, name, handle and favourite anime, and at the foot the visits (or the group
@@ -329,6 +341,7 @@ const CardFront = ({
 	teamGroup,
 	visits,
 	tierLabel,
+	size,
 }: CardFrontProps) => (
 	<>
 		<div className="member-card-photo">
@@ -341,7 +354,7 @@ const CardFront = ({
 				<Media
 					src={photoUrl || AMELIA_PHOTO}
 					alt=""
-					size={104}
+					size={PHOTO_SIZES[size]}
 					ratio="1by1"
 				/>
 			)}
@@ -874,6 +887,7 @@ const MemberCard = ({
 								teamGroup={teamGroup}
 								visits={visits}
 								tierLabel={tier && (tierLabel ?? TIER_LABELS[tier])}
+								size={size}
 							/>
 						</CardFace>
 					)}

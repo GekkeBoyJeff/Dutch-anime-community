@@ -81,8 +81,8 @@ const KIND_LABELS: Record<EventRowsKind, string> = {
 
 // The largest the photo of an event is drawn, measured on the site.
 const IMAGE_SIZE: MediaSize = {
-	default: 224,
-	desktop: 304,
+	default: 208,
+	desktop: 288,
 };
 
 // What the cost line says: the cost, then the places left.

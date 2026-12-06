@@ -4,7 +4,7 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import ChatMessage from '@/materials/components/ChatMessage/ChatMessage';
 import type { ChatMessageProps } from '@/materials/components/ChatMessage/ChatMessage';
 
@@ -20,7 +20,11 @@ export type ChatProps = {
 };
 
 // The largest the picture on the edge is drawn, measured on the site.
-const IMAGE_SIZE = 96;
+const IMAGE_SIZE: MediaSize = {
+	default: 76,
+	tablet: 88,
+	desktop: 96,
+};
 
 const Chat = ({
 	channel,

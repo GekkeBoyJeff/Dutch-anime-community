@@ -44,6 +44,9 @@ export type PostCardProps = {
 // follows from the title, so a post leans the same way wherever it shows up.
 const PRINT_TILTS = ['-5deg', '4deg', '-3deg'];
 
+// The width the photo is drawn in its print, measured on the site.
+const IMAGE_SIZE = 240;
+
 // The gold lines behind the print, drawn around its middle: a ray every 8 degrees from the first ring
 // outwards, four rings (the second and fourth dotted) and three small stars.
 const RAY_ANGLES = Array.from({ length: 45 }, (_, index) => index * 8);
@@ -172,12 +175,12 @@ const PostCard = ({
 				{media?.src ? (
 					<Media
 						{...media}
-						size={256}
+						size={IMAGE_SIZE}
 						ratio="4by3"
 					/>
 				) : (
 					<PhotoPlaceholder
-						size={256}
+						size={IMAGE_SIZE}
 						ratio="4by3"
 					/>
 				)}
