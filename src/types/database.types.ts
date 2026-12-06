@@ -976,6 +976,7 @@ export type Database = {
           card_photo_url: string | null
           card_token: string
           created_at: string
+          deleted_at: string | null
           discord_avatar_url: string | null
           discord_handle: string
           discord_id: string
@@ -997,6 +998,7 @@ export type Database = {
           card_photo_url?: string | null
           card_token?: string
           created_at?: string
+          deleted_at?: string | null
           discord_avatar_url?: string | null
           discord_handle: string
           discord_id: string
@@ -1018,6 +1020,7 @@ export type Database = {
           card_photo_url?: string | null
           card_token?: string
           created_at?: string
+          deleted_at?: string | null
           discord_avatar_url?: string | null
           discord_handle?: string
           discord_id?: string

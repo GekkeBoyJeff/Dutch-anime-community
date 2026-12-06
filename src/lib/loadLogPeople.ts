@@ -22,6 +22,7 @@ type LogMember = {
 	discord_name: string;
 	discord_handle: string;
 	discord_id: string;
+	deleted_at: string | null;
 };
 
 // A member as the log shows them.
@@ -38,8 +39,8 @@ export type LogPerson = {
 const buildLogName = (member: LogMember): string => {
 	const name = member.display_name ?? member.discord_name;
 
-	// delete_my_account empties the username and keeps the Discord ID, so an empty username is a deleted account.
-	if (member.discord_handle === '') {
+	// delete_my_account marks the row and keeps only the Discord ID of the person.
+	if (member.deleted_at !== null) {
 		return `${name} · ${member.discord_id}`;
 	}
 
@@ -63,7 +64,7 @@ export const loadLogPeople = async (steps: LogStepMembers[]): Promise<Map<number
 
 	const { data: members, error } = await getSupabase()
 		.from('members')
-		.select('id, display_name, discord_name, discord_handle, discord_id, discord_avatar_url')
+		.select('id, display_name, discord_name, discord_handle, discord_id, discord_avatar_url, deleted_at')
 		.in('id', [...ids]);
 
 	if (error) {
