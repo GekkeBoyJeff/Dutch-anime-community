@@ -6,8 +6,9 @@
 //                { type, ticket: { number, subject, opened_by?, closed_by?, opened_at?, closed_at, transcript_url?,
 //                  log_message_url?, messages: [{ discord_id, name, sent_at, text, avatar_url? }] } }
 //                opened_by / closed_by are { discord_id, name }.
-//   members      Amelia's member file: the people in the server. Adds whoever is new and updates name, handle, photo,
-//                when they joined and when they were last seen. Rank and profile fields stay as they are.
+//   members      Amelia's member file: the people in the server. Adds whoever is new and updates name, handle, photo
+//                (not the name, handle and photo of a deleted account), when they joined and when they were last seen.
+//                Rank and profile fields stay as they are.
 //                { type, members: [{ discord_id, name, handle, avatar_url?, joined_at?, last_seen_at?, in_server }] }
 //   unban        Someone was unbanned (after the separate unban server). Lifts their standing ban here.
 //                { type, discord_id }
@@ -208,7 +209,7 @@ export default {
 		}
 
 		if (body.type === 'members') {
-			// save_member_file() adds the new people and updates the known ones in one go (migration create_moderation).
+			// save_member_file() adds the new people and updates the known ones in one go.
 			const { data: saved, error } = await db.rpc('save_member_file', { entries: body.members });
 
 			if (error) {
