@@ -9,8 +9,6 @@ import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
 
-import './ReceiptCamera.scss';
-
 // The viewfinder for the photo of a receipt, over the whole screen like a phone's own camera: the back camera with a
 // frame to hold the receipt in, a round button that takes the photo, and a button to pick a photo or pdf that is
 // already on the phone.

@@ -1,12 +1,12 @@
 .mijn-blokken {
 	display: contents;
 
-	.my-blocks {
+	.mijn-blokken-stack {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(l);
 
-		.my-blocks-actions {
+		.mijn-blokken-actions {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(s);

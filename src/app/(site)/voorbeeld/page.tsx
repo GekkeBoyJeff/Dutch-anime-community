@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 
 import Preview from './Preview';
 
+import './Preview.scss';
+
 // /voorbeeld/?pagina=<id> or ?post=<id>: a page or a post of the site as it will be, before it is live. The page editor
 // in the dashboard shows it in a frame beside the fields, and the post editor opens it with "Voorbeeld". It draws the
 // site's frame itself, with the page's own menu bar and footer or Home's, so it looks exactly like the site.

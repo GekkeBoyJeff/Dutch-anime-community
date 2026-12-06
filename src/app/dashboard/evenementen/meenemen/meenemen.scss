@@ -1,18 +1,18 @@
 .meenemen {
 	display: contents;
 
-	.packing {
+	.meenemen-list {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(l);
 
-		.packing-table {
+		.meenemen-table {
 			@include bp(tablet, true) {
 				display: none;
 			}
 		}
 
-		.packing-phone {
+		.meenemen-cards {
 			@include bp(tablet) {
 				display: none;
 			}

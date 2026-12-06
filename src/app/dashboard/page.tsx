@@ -382,7 +382,7 @@ const NextEventCard = ({ next }: NextEventCardProps) => {
 
 	return (
 		<Card
-			className="start-page-next-event"
+			className="start-next-event"
 			title="Je volgende evenement"
 			link={{
 				value: next ? 'Bekijken' : 'Agenda',
@@ -468,7 +468,7 @@ const OwnColumn = ({
 			default: 12,
 			desktop: 5,
 		}}
-		className="start-page-stack start-page-own"
+		className="start-stack start-own"
 	>
 		{upcoming && (
 			<NextShiftCard
@@ -498,7 +498,7 @@ const OwnColumn = ({
 				url: '/regels/',
 			}}
 		>
-			<div className="start-page-status">
+			<div className="start-status">
 				<Tag
 					value={getStandingTag(own.standing, 'Alles in orde').value}
 					tone={getStandingTag(own.standing, 'Alles in orde').tone}
@@ -629,7 +629,7 @@ const StartPage = () => {
 				/>
 			)}
 			{!conToday && !leaders && isEventTeam && (
-				<Columns className="start-page">
+				<Columns className="start-grid">
 					<Column
 						span={{
 							default: 12,
@@ -651,13 +651,13 @@ const StartPage = () => {
 				</Columns>
 			)}
 			{!conToday && !leaders && !isEventTeam && (
-				<Columns className={classNames('start-page has-agenda', upcoming && 'has-shift')}>
+				<Columns className={classNames('start-grid has-agenda', upcoming && 'has-shift')}>
 					<Column
 						span={{
 							default: 12,
 							desktop: 7,
 						}}
-						className="start-page-stack"
+						className="start-stack"
 					>
 						{upcoming && (
 							<NextShiftCard

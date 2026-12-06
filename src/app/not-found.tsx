@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 
 import PageNotFound from './PageNotFound';
 
+import './PageNotFound.scss';
+
 // The 404 page. Next.js shows it for every address the site does not have, and for a page that calls notFound() (an
 // event or a post that is not there). The static export writes it to out/404.html, which the web host serves for any
 // unknown address (public/.htaccess). It reads nothing from the database: Next.js renders this file along with every

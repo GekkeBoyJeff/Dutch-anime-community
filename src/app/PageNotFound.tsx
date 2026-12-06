@@ -5,8 +5,6 @@ import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import Navigation from '@/materials/structures/Navigation/Navigation';
 
-import './PageNotFound.scss';
-
 // What the site shows at an address that does not exist, in the site's frame: the logo on top (a link to Home), the
 // white panel with Amelia peeking over its edge, one sentence and the way back to Home and the agenda, and a short
 // footer line under the panel.

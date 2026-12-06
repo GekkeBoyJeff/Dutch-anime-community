@@ -18,8 +18,6 @@ import Form from '@/materials/forms/Form/Form';
 import type { FormValues } from '@/materials/forms/Form/Form';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import './SignIn.scss';
-
 // The head of "Inloggen": what you get by signing in, the Discord button and what DAC asks for, and for whoever is not
 // a member yet the way to the Discord server; beside it the empty member card that signing in fills. 'use client': this
 // runs in the browser, because the session lives there; the site is a static export, so no server knows who is signed

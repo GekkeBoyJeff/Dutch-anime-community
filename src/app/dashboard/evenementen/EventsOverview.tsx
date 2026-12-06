@@ -21,8 +21,6 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import DeleteEventDialog from './DeleteEventDialog';
 
-import './evenementen.scss';
-
 // "Evenementen › Overzicht" and "Concepten": what is coming per month as a timeline, then what has been. Everyone reads
 // it; with edit access each event gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw
 // evenement". Concepts come back from the database only for the event team, and show with a "Concept" tag.

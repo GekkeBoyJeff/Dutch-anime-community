@@ -22,6 +22,8 @@ import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 import MyEvents from './MyEvents';
 import StandingHistory from './StandingHistory';
 
+import './jij.scss';
+
 // "Jij › Overzicht", at /dashboard/jij/: your own member card in a CardPanel (its CardStage lets you tilt and turn it
 // to the QR code that is scanned at the DAC stand), and your status: in order, or your warns and ban with why. The
 // card comes from loadOwnCard(), which "Start" uses too.
@@ -84,7 +86,7 @@ const OwnOverviewPage = () => {
 	const isFine = status.tone === 'good';
 
 	return (
-		<>
+		<div className="jij">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -174,7 +176,7 @@ const OwnOverviewPage = () => {
 					<MyEvents />
 				</Column>
 			</Columns>
-		</>
+		</div>
 	);
 };
 

@@ -10,8 +10,6 @@ import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
-import './MyEvents.scss';
-
 // "Je evenementen" on "Jij › Overzicht": the coming events you signed up for or wait for, as short rows, with a link
 // to the agenda ("Evenementen › Overzicht"). The events come from the same loader as the pages of "Evenementen", so
 // the lines read the same ("Je bent aangemeld", "Wachtlijst · plek 3").
