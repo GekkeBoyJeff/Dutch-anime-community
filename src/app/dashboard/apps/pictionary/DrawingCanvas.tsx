@@ -190,7 +190,7 @@ const DrawingCanvas = ({
 					{LINE_WIDTHS.map((width) => (
 						<Interactive
 							key={width.name}
-							className={classNames('drawing-canvas-width', `is-${width.name}`, width.value === lineWidth && 'is-chosen')}
+							className={classNames('drawing-canvas-width', `is-${width.name}`)}
 							ariaLabel={width.label}
 							ariaPressed={width.value === lineWidth}
 							onClick={() => setLineWidth(width.value)}
@@ -203,7 +203,7 @@ const DrawingCanvas = ({
 					{PEN_COLORS.map((penColor, index) => (
 						<Interactive
 							key={penColor.value}
-							className={classNames('drawing-canvas-color', penColor.value === color && tool !== 'eraser' && 'is-chosen', index >= PHONE_COLOR_COUNT && 'is-hidden')}
+							className={classNames('drawing-canvas-color', index >= PHONE_COLOR_COUNT && 'is-hidden')}
 							ariaLabel={penColor.label}
 							ariaPressed={penColor.value === color && tool !== 'eraser'}
 							onClick={() => handleColorPick(penColor.value)}

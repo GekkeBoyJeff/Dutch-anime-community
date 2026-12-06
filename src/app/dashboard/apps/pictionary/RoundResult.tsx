@@ -178,10 +178,11 @@ const RoundResult = ({
 				<div className="round-result-stamp">
 					<Media
 						variant="plain"
-						src="/media/dac-logo.svg"
+						src="/media/dac-logo-cutout.svg"
 						alt="DAC"
 						size={STAMP_LOGO_SIZE}
 						ratio="1by1"
+						mode="fit"
 					/>
 					<p className="body is-small round-result-event">
 						{eventName && <strong>{eventName}</strong>}

@@ -123,10 +123,11 @@ const PublicScreenPage = () => {
 				<div className="scherm-waiting">
 					<Media
 						variant="plain"
-						src="/media/dac-logo.svg"
+						src="/media/dac-logo-cutout.svg"
 						alt="DAC"
 						size={LOGO_SIZE}
 						ratio="1by1"
+						mode="fit"
 						className="scherm-logo"
 					/>
 					<p className="body is-large scherm-app">Anime Pictionary</p>
@@ -185,10 +186,11 @@ const PublicScreenPage = () => {
 						<div className="scherm-stamp">
 							<Media
 								variant="plain"
-								src="/media/dac-logo.svg"
+								src="/media/dac-logo-cutout.svg"
 								alt="DAC"
 								size={LOGO_SIZE}
 								ratio="1by1"
+								mode="fit"
 							/>
 							<p className="body is-large scherm-event">
 								{state.answer.eventName && <strong>{state.answer.eventName}</strong>}

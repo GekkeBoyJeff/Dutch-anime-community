@@ -10,11 +10,12 @@ export type DrawingPlace = 'paper' | 'screen';
 
 const STORAGE_KEY = 'dac-pictionary:settings';
 
-// The times per round a host can choose, in seconds.
-export const ROUND_SECONDS = [30, 45, 60, 90, 120];
+// The time per round a host can type, in whole seconds: at least ten, at most ten minutes.
+export const MIN_ROUND_SECONDS = 10;
+export const MAX_ROUND_SECONDS = 600;
 
 export type PictionarySettings = {
-	// The seconds every player gets to draw, one of ROUND_SECONDS.
+	// The whole seconds every player gets to draw, from MIN_ROUND_SECONDS to MAX_ROUND_SECONDS.
 	roundSeconds: number;
 	// Where the player draws.
 	drawingPlace: DrawingPlace;
@@ -37,10 +38,14 @@ export const loadPictionarySettings = (): PictionarySettings => {
 
 	try {
 		const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<PictionarySettings>;
-		const roundSeconds = ROUND_SECONDS.find((seconds) => seconds === saved.roundSeconds);
+		const roundSeconds = saved.roundSeconds;
+		const isRoundSecondsValid = typeof roundSeconds === 'number'
+			&& Number.isInteger(roundSeconds)
+			&& roundSeconds >= MIN_ROUND_SECONDS
+			&& roundSeconds <= MAX_ROUND_SECONDS;
 
 		return {
-			roundSeconds: roundSeconds ?? DEFAULT_SETTINGS.roundSeconds,
+			roundSeconds: isRoundSecondsValid ? roundSeconds : DEFAULT_SETTINGS.roundSeconds,
 			drawingPlace: saved.drawingPlace === 'screen' ? 'screen' : 'paper',
 			eventId: typeof saved.eventId === 'number' ? saved.eventId : null,
 		};

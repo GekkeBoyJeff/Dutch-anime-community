@@ -13,6 +13,7 @@
 		flex: 1;
 		flex-direction: column;
 		min-inline-size: 0;
+		overflow-x: clip;
 		overflow-y: auto;
 		border-radius: var(--panel-radius);
 		background-color: $background;
@@ -117,7 +118,7 @@
 
 		> .columns {
 			flex: 1;
-			align-content: start;
+			grid-template-rows: auto 1fr;
 
 			@include bp(desktop) {
 				grid-template-rows: minmax(0, 1fr);
@@ -236,19 +237,17 @@
 		}
 
 		.anime-chooser-anime {
-			--anime-card-width: min(19.75rem, calc((100dvh - 23rem) * 2 / 3));
+			--anime-card-max-width: 27.5rem;
+			--anime-card-width: min(var(--anime-card-max-width), 100cqw - 2rem, 100cqh * 2 / 3);
 
 			display: flex;
 			justify-content: center;
 			padding-block-start: spacing(l);
 
-			@include bp(tablet) {
-				--anime-card-width: min(27.5rem, calc((100dvh - 28rem) * 2 / 3));
-			}
-
 			@include bp(desktop) {
-				--anime-card-width: min(23.75rem, calc((100dvh - 21rem) * 2 / 3));
+				--anime-card-max-width: 23.75rem;
 
+				align-self: stretch;
 				max-block-size: 100%;
 				padding-block-start: 0;
 			}
@@ -257,105 +256,116 @@
 
 	.anime-stack {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
 		align-items: center;
 		gap: spacing(xl);
 
-		.anime-stack-cards {
-			--anime-stack-thrown-left: translate(-130%, 2rem) rotate(-22deg);
+		.anime-stack-space {
+			display: flex;
+			flex: 1;
+			align-self: stretch;
+			align-items: center;
+			justify-content: center;
+			min-block-size: 15rem;
+			container-type: size;
 
-			position: relative;
-			inline-size: var(--anime-card-width);
-			aspect-ratio: 2 / 3;
-			isolation: isolate;
-			cursor: grab;
-			touch-action: pan-y;
-			user-select: none;
+			.anime-stack-cards {
+				--anime-stack-thrown-left: translate(-130%, 2rem) rotate(-22deg);
 
-			&:active {
-				cursor: grabbing;
-			}
+				position: relative;
+				inline-size: var(--anime-card-width);
+				aspect-ratio: 2 / 3;
+				isolation: isolate;
+				cursor: grab;
+				touch-action: pan-y;
+				user-select: none;
 
-			.anime-stack-card {
-				--anime-card-text-opacity: 0;
+				&:active {
+					cursor: grabbing;
+				}
 
-				position: absolute;
-				inset: 0;
-				transition: transform $speed $ease, opacity $speed $ease;
+				.anime-stack-card {
+					--anime-card-text-opacity: 0;
 
-				&::after {
-					content: '';
 					position: absolute;
 					inset: 0;
-					border-radius: $rounded-m;
-					background-color: $background;
-					opacity: 0.28;
-					pointer-events: none;
-					transition: opacity $speed $ease;
-				}
-
-				&.is-top {
-					--anime-card-text-opacity: 1;
-
-					z-index: 3;
+					transition: transform $speed $ease, opacity $speed $ease;
 
 					&::after {
+						content: '';
+						position: absolute;
+						inset: 0;
+						border-radius: $rounded-m;
+						background-color: $background;
+						opacity: 0.28;
+						pointer-events: none;
+						transition: opacity $speed $ease;
+					}
+
+					&.is-top {
+						--anime-card-text-opacity: 1;
+
+						z-index: 3;
+
+						&::after {
+							opacity: 0;
+						}
+					}
+
+					&.is-right {
+						z-index: 2;
+						transform: translate(9.5%, 2.5%) rotate(5deg) scale(0.9);
+
+						@include bp(tablet) {
+							transform: translate(15%, 3%) rotate(7deg) scale(0.9);
+						}
+					}
+
+					&.is-left {
+						z-index: 1;
+						transform: translate(-9.5%, 3%) rotate(-5deg) scale(0.88);
+
+						@include bp(tablet) {
+							transform: translate(-15%, 4%) rotate(-7deg) scale(0.88);
+						}
+					}
+
+					&.is-waiting {
+						z-index: 0;
 						opacity: 0;
+						transform: scale(0.85);
 					}
-				}
 
-				&.is-right {
-					z-index: 2;
-					transform: translate(9.5%, 2.5%) rotate(5deg) scale(0.9);
+					&.is-thrown-left,
+					&.is-thrown-right {
+						--anime-card-text-opacity: 1;
 
-					@include bp(tablet) {
-						transform: translate(15%, 3%) rotate(7deg) scale(0.9);
-					}
-				}
-
-				&.is-left {
-					z-index: 1;
-					transform: translate(-9.5%, 3%) rotate(-5deg) scale(0.88);
-
-					@include bp(tablet) {
-						transform: translate(-15%, 4%) rotate(-7deg) scale(0.88);
-					}
-				}
-
-				&.is-waiting {
-					z-index: 0;
-					opacity: 0;
-					transform: scale(0.85);
-				}
-
-				&.is-thrown-left,
-				&.is-thrown-right {
-					--anime-card-text-opacity: 1;
-
-					z-index: 4;
-					opacity: 0;
-					transition-duration: 300ms;
-					transition-timing-function: $ease-in;
-
-					&::after {
+						z-index: 4;
 						opacity: 0;
+						transition-duration: 300ms;
+						transition-timing-function: $ease-in;
+
+						&::after {
+							opacity: 0;
+						}
 					}
-				}
 
-				&.is-thrown-left {
-					transform: var(--anime-stack-thrown-left);
-				}
+					&.is-thrown-left {
+						transform: var(--anime-stack-thrown-left);
+					}
 
-				&.is-thrown-right {
-					transform: translate(130%, 2rem) rotate(22deg);
-				}
+					&.is-thrown-right {
+						transform: translate(130%, 2rem) rotate(22deg);
+					}
 
-				&.is-dragged {
-					transition: none;
-				}
+					&.is-dragged {
+						transition: none;
+					}
 
-				&.is-returning {
-					animation: anime-stack-return $speed $ease;
+					&.is-returning {
+						animation: anime-stack-return $speed $ease;
+					}
 				}
 			}
 		}
@@ -414,25 +424,6 @@
 				margin-block-start: spacing(xs);
 			}
 		}
-
-		.anime-card-note {
-			position: absolute;
-			inset-block-start: 44%;
-			inset-inline-start: 50%;
-			display: inline-flex;
-			align-items: center;
-			gap: spacing(s);
-			padding: spacing(m) spacing(l);
-			border-radius: $rounded-full;
-			background-color: $glass-dark;
-			color: $color;
-			@include type(small);
-			font-weight: $weight-medium;
-			white-space: nowrap;
-			opacity: var(--anime-card-text-opacity, 1);
-			transform: translate(-50%, -50%);
-			backdrop-filter: blur($glass-blur);
-		}
 	}
 
 	.anime-results {
@@ -472,45 +463,49 @@
 			gap: spacing(s);
 
 			.anime-results-row {
-				display: flex;
-				align-items: center;
-				gap: spacing(l);
-				inline-size: 100%;
-				padding: spacing(s) spacing(l) spacing(s) spacing(s);
-				border-radius: $rounded-m;
-				text-align: start;
-
-				&:hover {
-					background-color: $hover;
-				}
-
-				&.is-first {
-					background-color: $hover;
-					box-shadow: inset 0 0 0 $line $border;
-				}
-
-				> .media,
-				> .photo-placeholder {
-					--media-radius: #{$rounded-s};
-
-					flex: none;
-					inline-size: 3.75rem;
-				}
-
-				.anime-results-text {
+				> .interactive {
 					display: flex;
-					flex: 1;
-					flex-direction: column;
-					gap: spacing(xs);
-					min-inline-size: 0;
+					align-items: center;
+					gap: spacing(l);
+					inline-size: 100%;
+					padding: spacing(s) spacing(l) spacing(s) spacing(s);
+					border-radius: $rounded-m;
+					text-align: start;
 
-					.anime-results-facts {
-						color: $color-secondary;
+					&:hover {
+						background-color: $hover;
+					}
+
+					> .media,
+					> .photo-placeholder {
+						--media-radius: #{$rounded-s};
+
+						flex: none;
+						inline-size: 3.75rem;
+					}
+
+					.anime-results-text {
+						display: flex;
+						flex: 1;
+						flex-direction: column;
+						gap: spacing(xs);
+						min-inline-size: 0;
+
+						.anime-results-facts {
+							color: $color-secondary;
+						}
+					}
+
+					> .icon {
+						color: $color-tertiary;
 					}
 				}
 
-				> .icon {
-					color: $color-tertiary;
+				&.is-first {
+					> .interactive {
+						background-color: $hover;
+						box-shadow: inset 0 0 0 $line $border;
+					}
 				}
 			}
 		}
@@ -546,12 +541,22 @@
 			color: $color-secondary;
 		}
 
-		.catalog-loading-card {
-			inline-size: var(--anime-card-width);
-			aspect-ratio: 2 / 3;
+		.catalog-loading-space {
+			display: flex;
+			flex: 1;
+			align-self: stretch;
+			align-items: center;
+			justify-content: center;
+			min-block-size: 15rem;
+			container-type: size;
 
-			.skeleton {
-				border-radius: $rounded-m;
+			.catalog-loading-card {
+				inline-size: var(--anime-card-width);
+				aspect-ratio: 2 / 3;
+
+				.skeleton {
+					border-radius: $rounded-m;
+				}
 			}
 		}
 
@@ -1033,7 +1038,7 @@
 						}
 					}
 
-					&.is-chosen {
+					&[aria-pressed='true'] {
 						background-color: $tag;
 					}
 				}
@@ -1045,7 +1050,7 @@
 						border-radius: $rounded-full;
 					}
 
-					&.is-chosen {
+					&[aria-pressed='true'] {
 						box-shadow: inset 0 0 0 $line-strong $selected;
 					}
 
@@ -1064,7 +1069,8 @@
 		flex-wrap: wrap;
 		gap: spacing(s);
 
-		.hint-chips-chip {
+		.hint-chips-chip,
+		> .interactive {
 			display: inline-flex;
 			align-items: center;
 			gap: spacing(s);
@@ -1085,7 +1091,9 @@
 				background-color: $tag;
 				@include type(caption);
 			}
+		}
 
+		.hint-chips-chip {
 			&.is-current {
 				background-color: $selected;
 				color: $on-selected;

@@ -117,11 +117,13 @@ export const downloadDrawing = async (picture: DrawingPicture, pageElement: HTML
 	context.font = `400 30px ${font}`;
 	context.fillText(`${drawnLine} · ${guessedLine}`, MARGIN, line, textWidth);
 
-	// DAC's stamp in the bottom corner: the logo, the event and the day.
-	const logo = await loadImage('/media/dac-logo.svg');
+	// DAC's stamp in the bottom corner: the logo, the event and the day. The logo is wider than tall, so it fills the width
+	// of its square place and sits in the middle of its height.
+	const logo = await loadImage('/media/dac-logo-cutout.svg');
 	const stampTop = PICTURE_SIZE - MARGIN - LOGO_SIZE;
+	const logoHeight = LOGO_SIZE * (logo.naturalHeight / logo.naturalWidth);
 
-	context.drawImage(logo, MARGIN, stampTop, LOGO_SIZE, LOGO_SIZE);
+	context.drawImage(logo, MARGIN, stampTop + (LOGO_SIZE - logoHeight) / 2, LOGO_SIZE, logoHeight);
 	context.fillStyle = colors.text;
 	context.font = `500 32px ${font}`;
 	context.fillText(picture.eventName ?? 'Dutch Anime Community', MARGIN + LOGO_SIZE + 24, stampTop + 42);

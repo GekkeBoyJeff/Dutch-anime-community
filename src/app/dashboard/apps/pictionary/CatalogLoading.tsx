@@ -44,8 +44,10 @@ const CatalogLoading = ({
 
 	return (
 		<div className="catalog-loading">
-			<div className="catalog-loading-card">
-				<Skeleton height="100%" />
+			<div className="catalog-loading-space">
+				<div className="catalog-loading-card">
+					<Skeleton height="100%" />
+				</div>
 			</div>
 			<div className="catalog-loading-status">
 				<p className="body catalog-loading-head">
