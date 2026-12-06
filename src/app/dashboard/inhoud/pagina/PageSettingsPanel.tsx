@@ -1,16 +1,7 @@
-'use client';
-
-// 'use client' makes this component also run in the browser: it keeps in state whether the media library is open.
-
-import { useState } from 'react';
-
-import { getFileName } from '@/lib/getFileName';
 import { getMediaUrl, SITE_HOST } from '@/lib/loadContent';
 import type { PageSettings } from '@/lib/pageVersion';
-import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
@@ -18,8 +9,8 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
 
 import { findPathProblem } from '../findPathProblem';
-import MediaPicker from '../MediaPicker';
 
+import ImageField from './ImageField';
 import { PAGE_DESCRIPTION_MAX, PAGE_TITLE_MAX } from './pageBlocks';
 import TypedField from './TypedField';
 
@@ -57,7 +48,6 @@ const PageSettingsPanel = ({
 	onChange,
 	onOpenVersions,
 }: PageSettingsPanelProps) => {
-	const [isPicking, setIsPicking] = useState(false);
 	const isHome = settings.path === '/';
 	const pathProblem = findPathProblem(settings.path, takenPaths);
 
@@ -145,44 +135,12 @@ const PageSettingsPanel = ({
 						disabled={!canEdit}
 						onChange={(description) => changeSetting('description', description)}
 					/>
-					<div className="page-settings-share">
-						<span className="page-settings-share-image">
-							{settings.shareImagePath && (
-								<Media
-									src={getMediaUrl(settings.shareImagePath)}
-									ratio="16by10"
-								/>
-							)}
-							{!settings.shareImagePath && <Icon name="image" />}
-						</span>
-						<span className="page-settings-share-text">
-							<span className="body">{settings.shareImagePath ? getFileName(settings.shareImagePath) : 'Nog geen deelbeeld'}</span>
-							<span className="body is-small">Als iemand de pagina deelt · 1200 × 630</span>
-							{canEdit && (
-								<span className="page-settings-share-actions">
-									<Button
-										variant="outline"
-										size="compact"
-										value={settings.shareImagePath ? 'Vervangen' : 'Kiezen'}
-										icon="upload"
-										iconPosition="end"
-										onClick={() => setIsPicking(true)}
-									/>
-									{settings.shareImagePath && (
-										<Interactive
-											className="page-settings-remove"
-											value="Weghalen"
-											onClick={() => changeSetting('shareImagePath', '')}
-										/>
-									)}
-								</span>
-							)}
-						</span>
-					</div>
-					<MediaPicker
-						open={isPicking}
-						onOpenChange={setIsPicking}
-						onPick={(media) => changeSetting('shareImagePath', media.path)}
+					<ImageField
+						label="Deelbeeld"
+						hint="Als iemand de pagina deelt · 1200 × 630"
+						value={settings.shareImagePath ? getMediaUrl(settings.shareImagePath) : ''}
+						disabled={!canEdit}
+						onChange={(path) => changeSetting('shareImagePath', path ?? '')}
 					/>
 				</section>
 

@@ -1,5 +1,5 @@
-// Button is a button, or a link that looks like one: a pill with a word and an optional icon, or a round button with
-// only an icon. Without a url it is a real <button>; with a url it is a link.
+// Button is a button, or a link that looks like one: a word with an optional icon, or only an icon, in one of the looks
+// below. Without a url it is a real <button>; with a url it is a link.
 // A consumer that needs a narrower button sets --button-padding-inline (the space on both sides of the word; not set,
 // the standard and small button keep their own).
 
@@ -19,7 +19,19 @@ import type { InteractiveProps } from '@/materials/basics/Interactive/Interactiv
 // discord: sign in with Discord, the one place Discord's own colour is used.
 // danger: an action that removes something for good.
 // dashed: only a dashed line, for adding one more of something at the end of a list (a card, a line, a question).
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'outline-on-photo' | 'discord' | 'danger' | 'dashed';
+// text: only its words, in the quieter text colour, small and without lifting, for a quiet action in a dense panel
+// ("Inklappen"). It takes no size.
+// text-danger: the same in red, for a quiet action that takes something away ("Weghalen").
+export type ButtonVariant =
+	| 'primary'
+	| 'secondary'
+	| 'outline'
+	| 'outline-on-photo'
+	| 'discord'
+	| 'danger'
+	| 'dashed'
+	| 'text'
+	| 'text-danger';
 
 // How tall a button is:
 // default: 52 high, everywhere on the site.

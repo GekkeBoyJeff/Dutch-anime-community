@@ -97,8 +97,10 @@ const PostSettings = ({
 	return (
 		<div className="post-settings">
 			{post.kind === 'news' && (
-				<Card variant="outline">
-					<p className="body is-small post-settings-label">Van wie</p>
+				<Card
+					variant="outline"
+					title="Van wie"
+				>
 					<div
 						className="content-pills"
 						role="group"
@@ -280,8 +282,10 @@ const PostSettings = ({
 
 			{post.kind === 'thank_you' && (
 				<>
-					<Card variant="outline">
-						<p className="body is-small post-settings-label">Evenement</p>
+					<Card
+						variant="outline"
+						title="Evenement"
+					>
 						<Field
 							label="Welk evenement"
 							description="De cijfers, de foto’s uit Media en de staff komen eruit. Het evenement staat naast de tekst."
@@ -297,9 +301,9 @@ const PostSettings = ({
 					</Card>
 					<Card
 						variant="outline"
+						title="Op de post"
 						className="post-settings-switches"
 					>
-						<p className="body is-small post-settings-label">Op de post</p>
 						<Switch
 							label="De cijfers"
 							description="Kaarten gescand, voor het eerst bij de stand, de staff"
@@ -325,8 +329,10 @@ const PostSettings = ({
 				</>
 			)}
 
-			<Card variant="outline">
-				<p className="body is-small post-settings-label">Waar hij staat</p>
+			<Card
+				variant="outline"
+				title="Waar hij staat"
+			>
 				<div className="content-pills">
 					<Pill
 						value="Nieuws"
