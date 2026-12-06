@@ -20,6 +20,7 @@
 		overflow-x: clip;
 		overflow-y: auto;
 		scrollbar-width: thin;
+		scrollbar-color: $color-tertiary transparent;
 		scroll-padding-block-start: var(--section-gap);
 		scroll-timeline: --page-scroll block;
 
