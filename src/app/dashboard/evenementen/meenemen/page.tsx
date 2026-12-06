@@ -317,7 +317,7 @@ const PackingPage = () => {
 									placeholder="Kies iemand uit de staff"
 									value={newBringer}
 									onValueChange={setNewBringer}
-									options={staff.map((person) => ({
+									items={staff.map((person) => ({
 										value: String(person.id),
 										label: person.name,
 									}))}

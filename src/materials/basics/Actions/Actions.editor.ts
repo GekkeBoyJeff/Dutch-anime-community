@@ -16,7 +16,7 @@ export const createButtonLookFields = (defaultVariant: ButtonVariant): BlockFiel
 		kind: 'choice',
 		path: 'variant',
 		label: 'Soort',
-		options: VARIANTS.map((variant) => ({
+		items: VARIANTS.map((variant) => ({
 			value: variant,
 			label: variant,
 		})),

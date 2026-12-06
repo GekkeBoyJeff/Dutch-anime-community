@@ -219,7 +219,7 @@ const CostDrawer = ({
 					<Select
 						size="small"
 						placeholder="Kies een evenement"
-						options={[...events.values()].map((event) => ({
+						items={[...events.values()].map((event) => ({
 							value: String(event.id),
 							label: event.name,
 						}))}
@@ -259,7 +259,7 @@ const CostDrawer = ({
 					<Field label="Betaald met">
 						<Select
 							size="small"
-							options={[
+							items={[
 								{
 									value: 'dac_account',
 									label: 'DAC-rekening',

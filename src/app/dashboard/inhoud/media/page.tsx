@@ -164,7 +164,7 @@ const MediaPage = () => {
 		showMedia();
 	};
 
-	const eventOptions = [
+	const eventItems = [
 		{
 			value: '',
 			label: 'Geen evenement',
@@ -201,7 +201,7 @@ const MediaPage = () => {
 					<Field label="Bij evenement · niet verplicht">
 						<Select
 							size="small"
-							options={eventOptions}
+							items={eventItems}
 							value={uploadEventId}
 							onValueChange={(value) => setUploadEventId(value ?? '')}
 						/>
@@ -287,7 +287,7 @@ const MediaPage = () => {
 						<Field label="Bij evenement">
 							<Select
 								size="small"
-								options={eventOptions}
+								items={eventItems}
 								value={eventId}
 								disabled={!canEdit}
 								onValueChange={(value) => setEventId(value ?? '')}

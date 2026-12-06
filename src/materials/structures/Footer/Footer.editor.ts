@@ -82,7 +82,7 @@ export const footerEditor: BlockEditor = {
 							kind: 'choice',
 							path: 'icon',
 							label: 'Icoon',
-							options: [
+							items: [
 								{
 									value: 'discord',
 									label: 'Discord',

@@ -33,7 +33,7 @@ export const contactFormEditor: BlockEditor = {
 					kind: 'select',
 					name: 'topic',
 					label: 'Waar gaat het over?',
-					options: [
+					items: [
 						{
 							value: 'contact',
 							label: 'Een vraag',
@@ -151,7 +151,7 @@ export const contactFormEditor: BlockEditor = {
 						},
 						{
 							kind: 'list',
-							path: 'options',
+							path: 'items',
 							label: 'Keuzes',
 							noun: ['keuze', 'keuzes'],
 							fields: [
@@ -172,13 +172,13 @@ export const contactFormEditor: BlockEditor = {
 							kind: 'choice',
 							path: 'defaultValue',
 							label: 'Vooraf gekozen',
-							options: [
+							items: [
 								{
 									value: '',
 									label: 'Niets',
 								},
 							],
-							optionsPath: 'options',
+							itemsPath: 'items',
 							isDropdown: true,
 							onlyFor: {
 								path: 'kind',

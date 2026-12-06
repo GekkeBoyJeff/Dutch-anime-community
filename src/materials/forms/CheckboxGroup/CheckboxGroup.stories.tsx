@@ -16,7 +16,7 @@ const meta: Meta<typeof CheckboxGroup> = {
 	args: {
 		ariaLabel: 'Pushmeldingen',
 		value: ['events'],
-		options: [
+		items: [
 			{
 				value: 'events',
 				label: 'Nieuwe evenementen',
@@ -45,7 +45,7 @@ export const Rows: Story = {
 		ariaLabel: 'Declaraties',
 		variant: 'row',
 		value: ['claim-1'],
-		options: [
+		items: [
 			{
 				value: 'claim-1',
 				label: 'Name Surname',

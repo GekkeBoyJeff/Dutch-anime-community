@@ -131,7 +131,7 @@ const SendSurveyDialog = ({
 					columns={3}
 					value={audience ?? ''}
 					onValueChange={(value) => setAudience(value as SurveyAudience)}
-					options={items}
+					items={items}
 				/>
 				<p className="body is-small">
 					Alleen wie het dashboard als app op de telefoon heeft, krijgt de push. Hoeveel dat er zijn, weten we niet.

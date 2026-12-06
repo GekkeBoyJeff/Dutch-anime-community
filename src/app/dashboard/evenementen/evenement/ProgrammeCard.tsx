@@ -51,7 +51,7 @@ type ProgrammeCardProps = {
 	onChange?: () => void;
 };
 
-const DURATION_OPTIONS = [
+const DURATIONS = [
 	{
 		value: '',
 		label: 'Niet ingevuld',
@@ -300,7 +300,7 @@ const ProgrammeCard = ({
 							<Field label="Hoe lang">
 								<Select
 									size="small"
-									options={DURATION_OPTIONS}
+									items={DURATIONS}
 									value={draft.duration}
 									onValueChange={(value) => setDraft({
 										...draft,

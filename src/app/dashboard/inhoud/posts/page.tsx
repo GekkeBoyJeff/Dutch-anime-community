@@ -225,7 +225,7 @@ const PostsPage = () => {
 					ariaLabel="Soort post"
 					value={newKind}
 					onValueChange={(value) => setNewKind(value as PostKind)}
-					options={[
+					items={[
 						{
 							value: 'news',
 							label: 'Nieuws',

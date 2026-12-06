@@ -39,7 +39,7 @@ type QuestionDialogProps = {
 };
 
 // The four kinds of question, as cards to pick from.
-const KIND_OPTIONS = [
+const QUESTION_KINDS = [
 	{
 		value: 'single',
 		label: 'Eén keuze',
@@ -111,7 +111,7 @@ const QuestionDialog = ({
 						ariaLabel="Soort vraag"
 						variant="card"
 						columns={4}
-						options={KIND_OPTIONS}
+						items={QUESTION_KINDS}
 						value={draft.kind}
 						onValueChange={(kind) => onDraftChange({
 							...draft,

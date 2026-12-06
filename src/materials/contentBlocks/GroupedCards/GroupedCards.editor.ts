@@ -173,7 +173,7 @@ export const groupedCardsEditor: BlockEditor = {
 									kind: 'choice',
 									path: 'poster.tint',
 									label: 'Kleur zonder foto',
-									options: [
+									items: [
 										{
 											value: 'dark',
 											label: 'Plum',

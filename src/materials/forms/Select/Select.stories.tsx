@@ -17,7 +17,7 @@ const meta: Meta<typeof Select> = {
 		ariaLabel: 'Onderwerp',
 		placeholder: 'Kies een onderwerp',
 		value: null,
-		options: [
+		items: [
 			{
 				value: 'contact',
 				label: 'Een vraag',
@@ -51,7 +51,7 @@ export const Small: Story = {
 		ariaLabel: 'Als het vol is',
 		placeholder: undefined,
 		value: 'waitlist',
-		options: [
+		items: [
 			{
 				value: 'waitlist',
 				label: 'Wachtlijst',

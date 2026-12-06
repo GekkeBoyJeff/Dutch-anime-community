@@ -139,7 +139,7 @@ const AddStaffDialog = ({
 							ariaLabel="Gevonden leden"
 							value={chosenId ?? ''}
 							onValueChange={setChosenId}
-							options={found.map((person) => ({
+							items={found.map((person) => ({
 								value: String(person.memberId),
 								label: person.name,
 								description: takenMemberIds.includes(person.memberId ?? 0) ? 'Staat al in de staff' : undefined,

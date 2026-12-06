@@ -133,7 +133,7 @@ export const mediaTextEditor: BlockEditor = {
 					kind: 'choice',
 					path: 'mediaSize',
 					label: 'Grootte',
-					options: [
+					items: [
 						{
 							value: 'large',
 							label: 'Groot',
@@ -169,7 +169,7 @@ export const mediaTextEditor: BlockEditor = {
 					kind: 'choice',
 					path: 'mediaTint',
 					label: 'Kleur erachter',
-					options: [
+					items: [
 						{
 							value: '',
 							label: 'Geen',

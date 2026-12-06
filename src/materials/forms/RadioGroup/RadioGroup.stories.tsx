@@ -16,7 +16,7 @@ const meta: Meta<typeof RadioGroup> = {
 	args: {
 		ariaLabel: 'Hoe was het?',
 		value: 'good',
-		options: [
+		items: [
 			{
 				value: 'very-good',
 				label: 'Heel goed, ik kom terug',
@@ -45,7 +45,7 @@ export const Cards: Story = {
 		ariaLabel: 'Blok',
 		variant: 'card',
 		value: 'sunday',
-		options: [
+		items: [
 			{
 				value: 'sunday',
 				label: 'Zondag 14:00 – 16:00',
@@ -67,7 +67,7 @@ export const CardsInColumns: Story = {
 		variant: 'card',
 		columns: 3,
 		value: 'meetup',
-		options: [
+		items: [
 			{
 				value: 'online',
 				label: 'Online',

@@ -85,7 +85,7 @@ const RejectDialog = ({
 			<Field label="Waarom">
 				<Select
 					size="small"
-					options={REASONS.map((option) => ({ value: option }))}
+					items={REASONS.map((option) => ({ value: option }))}
 					value={reason}
 					onValueChange={(value) => setReason(value ?? 'Anders')}
 				/>

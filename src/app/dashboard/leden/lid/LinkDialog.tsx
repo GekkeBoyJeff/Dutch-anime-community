@@ -159,7 +159,7 @@ const LinkDialog = ({
 					ariaLabel="Met wie"
 					value={otherId ?? ''}
 					onValueChange={setOtherId}
-					options={results.map((result) => ({
+					items={results.map((result) => ({
 						value: String(result.id),
 						label: result.name,
 						description: result.isInServer ? result.handle : `${result.handle} · niet meer in de server`,
@@ -200,7 +200,7 @@ const LinkDialog = ({
 						size="small"
 						value={ticketId}
 						onValueChange={(value) => setTicketId(value ?? NO_TICKET)}
-						options={[
+						items={[
 							{
 								value: NO_TICKET,
 								label: 'Geen ticket',

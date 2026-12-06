@@ -449,7 +449,7 @@ const formatFieldValue = (blockField: BlockField, value: unknown): string => {
 	if (blockField.kind === 'choice') {
 		const chosen = getTextValue(value) || blockField.defaultValue;
 
-		return blockField.options.find((option) => option.value === chosen)?.label ?? getTextValue(value);
+		return blockField.items.find((option) => option.value === chosen)?.label ?? getTextValue(value);
 	}
 
 	if (blockField.kind === 'colorset') {

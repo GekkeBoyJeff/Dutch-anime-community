@@ -150,7 +150,7 @@ export const memberCardFanEditor: BlockEditor = {
 							kind: 'choice',
 							path: 'tier',
 							label: 'Rand',
-							options: [
+							items: [
 								{
 									value: '',
 									label: 'Geen',

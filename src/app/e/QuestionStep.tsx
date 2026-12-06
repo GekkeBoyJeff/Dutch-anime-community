@@ -56,7 +56,7 @@ const QuestionStep = ({
 				variant="card"
 				value={typeof answer === 'number' ? String(answer) : ''}
 				onValueChange={(value) => onAnswerChange(Number(value))}
-				options={question.options.map((option, place) => ({
+				items={question.options.map((option, place) => ({
 					value: String(place),
 					label: option,
 				}))}
@@ -74,7 +74,7 @@ const QuestionStep = ({
 				variant="row"
 				value={picked.map(String)}
 				onValueChange={(places) => onAnswerChange(places.map(Number))}
-				options={question.options.map((option, place) => ({
+				items={question.options.map((option, place) => ({
 					value: String(place),
 					label: option,
 				}))}
@@ -89,7 +89,7 @@ const QuestionStep = ({
 				isHorizontal
 				value={typeof answer === 'number' ? String(answer) : ''}
 				onValueChange={(value) => onAnswerChange(Number(value))}
-				options={SCORES.map((score) => ({
+				items={SCORES.map((score) => ({
 					value: score,
 					label: score,
 				}))}

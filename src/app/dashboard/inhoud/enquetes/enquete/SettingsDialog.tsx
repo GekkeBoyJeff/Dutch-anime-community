@@ -127,7 +127,7 @@ const SettingsDialog = ({
 								...draft,
 								fillModes: values.filter(isFillMode),
 							})}
-							options={FILL_MODES.map((fillMode) => ({
+							items={FILL_MODES.map((fillMode) => ({
 								value: fillMode.mode,
 								label: fillMode.label,
 								description: fillMode.description,
