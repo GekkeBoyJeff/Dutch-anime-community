@@ -9,12 +9,12 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { getSupabase } from '@/lib/supabase';
 import { getSurveyStatusTag } from '@/lib/surveyStatus';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import type { Database } from '@/types/database.types';
 
 import '../inhoud.scss';
@@ -133,55 +133,53 @@ const SurveysPage = () => {
 			)}
 
 			{surveys && surveys.length > 0 && (
-				<table className="content-table">
-					<thead>
-						<tr>
-							<th scope="col">Enquête</th>
-							<th scope="col">Status</th>
-							<th
-								scope="col"
-								className="content-detail"
-							>
-								Antwoorden
-							</th>
-							<th
-								scope="col"
-								className="content-detail"
-							>
-								Sluit
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						{surveys.map((survey) => {
-							const status = getSurveyStatusTag(survey);
-							const closingDay = formatClosingDay(survey.closes_on);
+				<DataTable
+					columns={[
+						{
+							heading: 'Enquête',
+						},
+						{
+							heading: 'Status',
+						},
+						{
+							heading: 'Antwoorden',
+							isDetail: true,
+						},
+						{
+							heading: 'Sluit',
+							isDetail: true,
+						},
+					]}
+					items={surveys.map((survey): DataTableItem => {
+						const status = getSurveyStatusTag(survey);
+						const closingDay = formatClosingDay(survey.closes_on);
 
-							return (
-								<tr key={survey.id}>
-									<td>
-										<span className="content-item-text is-strong">
-											<Interactive
-												url={`/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`}
-												value={survey.title}
-											/>
-											<span className="content-item-sub is-hidden">{`${survey.response_count} antwoorden · ${closingDay}`}</span>
-										</span>
-									</td>
-									<td>
-										<Tag
-											value={status.value}
-											tone={status.tone}
-											isPill
-										/>
-									</td>
-									<td className="content-detail">{survey.response_count}</td>
-									<td className="content-detail">{closingDay}</td>
-								</tr>
-							);
-						})}
-					</tbody>
-				</table>
+						return {
+							id: survey.id,
+							cells: [
+								{
+									kind: 'title',
+									value: survey.title,
+									url: `/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`,
+									summary: `${survey.response_count} antwoorden · ${closingDay}`,
+								},
+								{
+									kind: 'tag',
+									value: status.value,
+									tone: status.tone,
+								},
+								{
+									kind: 'text',
+									value: String(survey.response_count),
+								},
+								{
+									kind: 'text',
+									value: closingDay,
+								},
+							],
+						};
+					})}
+				/>
 			)}
 		</>
 	);

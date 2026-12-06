@@ -7,8 +7,31 @@
 		gap: spacing(l);
 
 		.meenemen-table {
+			inline-size: 100%;
+			border-collapse: collapse;
+			@include type(small);
+
 			@include bp(tablet, true) {
 				display: none;
+			}
+
+			th {
+				padding-block: spacing(s);
+				color: $color-secondary;
+				font-weight: $weight-medium;
+				text-align: start;
+			}
+
+			td {
+				padding-block: spacing(m);
+				border-block-start: $line solid $border;
+			}
+
+			.meenemen-table-person {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(m);
+				font-weight: $weight-medium;
 			}
 		}
 

@@ -16,6 +16,8 @@ import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import type { Database } from '@/types/database.types';
@@ -387,22 +389,29 @@ const SurveyResults = ({
 						{numbers.anonymous === 1 ? '1 persoon vulde hem anoniem in.' : `${NUMBER_FORMAT.format(numbers.anonymous)} mensen vulden hem anoniem in.`}
 					</p>
 					{numbers.people.length > 0 && (
-						<table className="content-table">
-							<thead>
-								<tr>
-									<th scope="col">Naam</th>
-									<th scope="col">Ingevuld</th>
-								</tr>
-							</thead>
-							<tbody>
-								{numbers.people.map((person) => (
-									<tr key={person.response}>
-										<td>{person.name}</td>
-										<td>{person.mode === 'account' ? 'Ingelogd' : 'Met Discord-naam'}</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
+						<DataTable
+							columns={[
+								{
+									heading: 'Naam',
+								},
+								{
+									heading: 'Ingevuld',
+								},
+							]}
+							items={numbers.people.map((person): DataTableItem => ({
+								id: person.response,
+								cells: [
+									{
+										kind: 'text',
+										value: person.name,
+									},
+									{
+										kind: 'text',
+										value: person.mode === 'account' ? 'Ingelogd' : 'Met Discord-naam',
+									},
+								],
+							}))}
+						/>
 					)}
 				</>
 			)}

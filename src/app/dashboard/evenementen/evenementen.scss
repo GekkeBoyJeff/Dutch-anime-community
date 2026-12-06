@@ -52,38 +52,6 @@
 	}
 }
 
-.event-signups {
-	inline-size: 100%;
-	border-collapse: collapse;
-	@include type(small);
-
-	th {
-		padding-block: spacing(s);
-		color: $color-secondary;
-		font-weight: $weight-medium;
-		text-align: start;
-	}
-
-	td {
-		padding-block: spacing(m);
-		border-block-start: $line solid $border;
-	}
-
-	.event-signups-person {
-		display: inline-flex;
-		align-items: center;
-		gap: spacing(m);
-		font-weight: $weight-medium;
-	}
-
-	@include bp(tablet, true) {
-		th:nth-child(2),
-		td:nth-child(2) {
-			display: none;
-		}
-	}
-}
-
 .event-waitlist {
 	display: flex;
 	flex-direction: column;

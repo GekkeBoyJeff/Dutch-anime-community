@@ -188,7 +188,7 @@ const PackingPage = () => {
 				{packing.length === 0 && <p className="body is-small">Er staat nog niets op de lijst.</p>}
 
 				{packing.length > 0 && (
-					<table className="event-signups meenemen-table">
+					<table className="meenemen-table">
 						<thead>
 							<tr>
 								<th scope="col">Wat</th>
@@ -205,7 +205,7 @@ const PackingPage = () => {
 								return (
 									<tr key={item.id}>
 										<td>
-											<span className="event-signups-person">
+											<span className="meenemen-table-person">
 												<Checkbox
 													checked={item.is_packed}
 													isLocked={!isMine}
@@ -216,7 +216,7 @@ const PackingPage = () => {
 											</span>
 										</td>
 										<td>
-											<span className="event-signups-person">
+											<span className="meenemen-table-person">
 												<Avatar
 													src={bringer?.avatarUrl}
 													size={24}

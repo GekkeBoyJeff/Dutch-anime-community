@@ -11,11 +11,12 @@ import type { Access, Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatWhen';
 import { getDetailText } from '@/lib/getDetailText';
 import { getSupabase } from '@/lib/supabase';
-import Avatar, { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
-import Tag from '@/materials/basics/Tag/Tag';
+import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DataTable from '@/materials/dashboard/DataTable/DataTable';
+import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -325,39 +326,47 @@ const AuditLogPage = () => {
 			)}
 
 			{visibleRows.length > 0 && (
-				<table className="beheer-log">
-					<thead>
-						<tr>
-							<th scope="col">Wanneer</th>
-							<th scope="col">Wie</th>
-							<th scope="col">Wat</th>
-							<th scope="col">Module</th>
-						</tr>
-					</thead>
-					<tbody>
-						{visibleRows.map((row) => (
-							<tr key={row.id}>
-								<td className="beheer-log-when">{formatWhen(row.createdAt)}</td>
-								<td className="beheer-log-who">
-									<span className="beheer-log-person">
-										<Avatar
-											src={row.whoAvatarUrl}
-											size={32}
-										/>
-										<span>{row.who}</span>
-									</span>
-								</td>
-								<td className="beheer-log-what">{row.what}</td>
-								<td className="beheer-log-module">
-									<Tag
-										value={GROUP_LABELS[row.group]}
-										isPill
-									/>
-								</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
+				<DataTable
+					columns={[
+						{
+							heading: 'Wanneer',
+							isNowrap: true,
+						},
+						{
+							heading: 'Wie',
+						},
+						{
+							heading: 'Wat',
+						},
+						{
+							heading: 'Module',
+						},
+					]}
+					items={visibleRows.map((row): DataTableItem => ({
+						id: row.id,
+						cells: [
+							{
+								kind: 'text',
+								value: formatWhen(row.createdAt),
+							},
+							{
+								kind: 'person',
+								name: row.who,
+								avatar: {
+									src: row.whoAvatarUrl,
+								},
+							},
+							{
+								kind: 'text',
+								value: row.what,
+							},
+							{
+								kind: 'tag',
+								value: GROUP_LABELS[row.group],
+							},
+						],
+					}))}
+				/>
 			)}
 		</div>
 	);
