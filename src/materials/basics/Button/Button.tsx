@@ -35,12 +35,11 @@ export type ButtonVariant =
 
 // How tall a button is:
 // default: 52 high, everywhere on the site.
-// small: 46 high, for the denser screens of the dashboard.
-// nav: 40 high, for the bars of the dashboard, the round social buttons in the footer and the dashed add buttons at the
-// end of a row of people.
+// small: 46 high (an icon on its own 40), for the denser screens of the dashboard: its bars, the dashed add buttons at
+// the end of a row of people, and the round social buttons in the footer.
 // compact: 36 high with small type and square corners, without lifting: for a narrow panel full of fields, such as the
 // page editor's. Keyboard focus looks like the pointer on it.
-export type ButtonSize = 'default' | 'small' | 'nav' | 'compact';
+export type ButtonSize = 'default' | 'small' | 'compact';
 
 // A Button takes everything a clickable thing takes (url, disabled, onClick, ariaLabel, …) plus these.
 export type ButtonProps = InteractiveProps & {

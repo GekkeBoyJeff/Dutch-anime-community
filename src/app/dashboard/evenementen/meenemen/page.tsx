@@ -229,7 +229,7 @@ const PackingPage = () => {
 											<td>
 												<Button
 													variant="outline"
-													size="nav"
+													size="small"
 													icon="trash"
 													ariaLabel={`${item.name} weghalen`}
 													onClick={() => handleRemove(item.id)}

@@ -195,7 +195,7 @@ const Roster = ({
 										{block.onAdd && (
 											<Button
 												variant="dashed"
-												size="nav"
+												size="small"
 												icon="plus"
 												iconPosition="start"
 												value="Inplannen"

@@ -98,15 +98,6 @@ export const Small: Story = {
 	},
 };
 
-export const Nav: Story = {
-	args: {
-		value: 'Word lid',
-		variant: 'primary',
-		size: 'nav',
-		icon: 'arrow-up-right',
-	},
-};
-
 export const IconOnly: Story = {
 	args: {
 		variant: 'secondary',

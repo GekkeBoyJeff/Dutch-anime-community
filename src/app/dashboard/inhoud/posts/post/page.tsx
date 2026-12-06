@@ -647,7 +647,7 @@ const PostEditor = () => {
 													<li>
 														<Button
 															variant="dashed"
-															size="nav"
+															size="small"
 															icon="plus"
 															iconPosition="start"
 															value="Iemand toevoegen"
