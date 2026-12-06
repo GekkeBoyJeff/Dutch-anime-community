@@ -79,12 +79,12 @@ const DEFAULT_RATIO: MediaRatio = '16by10';
 const DEFAULT_CROP = '50% 0%';
 // Most photos are landscape, 3 by 2. In a frame narrower than that (a square, a portrait card) the browser scales such
 // a photo up until it is as high as the frame, so it needs a file wider than the frame.
-const IMAGE_SHAPE = 3 / 2;
+export const IMAGE_SHAPE = 3 / 2;
 
 // Whether the picture exists in the widths of imageWidths.mjs: an image of the site itself or in a public bucket of our
 // Supabase project. An SVG is sharp at any size, a GIF may move, and a picture from elsewhere (a Discord avatar) has
 // no widths: those are shown as they are.
-const hasImageWidths = (src: string): boolean => {
+export const hasImageWidths = (src: string): boolean => {
 	if (/\.(svg|gif)$/i.test(src)) {
 		return false;
 	}

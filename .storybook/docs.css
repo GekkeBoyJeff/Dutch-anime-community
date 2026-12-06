@@ -44,3 +44,17 @@
 .story-grid > .columns {
 	grid-column: 1 / -1;
 }
+
+/* A story in the site's frame (preview.tsx) fills the screen, as the site does: the story's root takes the full height
+   and width, without the padding or centring of Storybook's own layouts. Not `layout: 'fullscreen'` for every story:
+   the Docs page reads that too and would lose its padding, while the frame is only drawn on a story's own page. */
+body:has(#storybook-root > .site-frame) {
+	padding: 0;
+}
+
+#storybook-root:has(> .site-frame) {
+	inline-size: 100%;
+	block-size: 100%;
+	margin: 0;
+	padding: 0;
+}

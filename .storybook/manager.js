@@ -1,6 +1,9 @@
 import { addons } from 'storybook/manager-api';
 import { create } from 'storybook/theming';
 
+// The panel "Beeldmaten" under every story; it registers itself.
+import './ImageSizesPanel';
+
 // The look of Storybook's own interface (sidebar, toolbar), not of the components.
 addons.setConfig({
 	theme: create({
