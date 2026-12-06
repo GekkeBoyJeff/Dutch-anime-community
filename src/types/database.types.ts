@@ -2593,6 +2593,7 @@ export type Database = {
       dashboard_module:
         | "start"
         | "events"
+        | "apps"
         | "members"
         | "money"
         | "content"
@@ -2788,6 +2789,7 @@ export const Constants = {
       dashboard_module: [
         "start",
         "events",
+        "apps",
         "members",
         "money",
         "content",

@@ -30,7 +30,7 @@ export type DashboardPage = {
 	otherUrls?: string[];
 };
 
-// One module of the dashboard (Start, Evenementen, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
+// One module of the dashboard (Start, Evenementen, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
 export type DashboardModule = {
 	// The name in the menu ("Geld").
 	label: string;
@@ -206,6 +206,13 @@ export const MODULES: ModuleEntry[] = [
 				otherUrls: ['/dashboard/evenementen/plannen/'],
 			},
 		],
+	},
+	{
+		key: 'apps',
+		label: 'Apps',
+		icon: 'layout-grid',
+		url: '/dashboard/apps/',
+		pages: [],
 	},
 	{
 		key: 'members',
