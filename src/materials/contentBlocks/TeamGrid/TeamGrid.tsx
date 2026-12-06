@@ -14,6 +14,7 @@ import type { TeamGroup } from '@/lib/getTeamGroup';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
+import type { MediaProps } from '@/materials/basics/Media/Media';
 import Pill from '@/materials/basics/Pill/Pill';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -36,6 +37,9 @@ export type TeamPerson = {
 	responsibilities?: string[];
 	// The group they stand in. Leave it out for no group.
 	group?: TeamGroup;
+	// Their own banner in the band at the top of their card, when they switched it on under "Jij › Gegevens". Defaults to
+	// none: the gold lines of their rank.
+	media?: MediaProps;
 };
 
 export type TeamGridProps = {
@@ -81,7 +85,7 @@ const sortByGroup = (people: TeamPerson[]): TeamPerson[] => {
 
 // A person as their card and the large view show them: the name of their group in place of its key. Their member card
 // says that group at its foot, in place of the visits to the stand.
-const toTeamMember = (person: TeamPerson): CardViewerItem => {
+const toTeamMember = (person: TeamPerson): CardViewerItem & { media?: MediaProps } => {
 	const groupTitle = person.group && TEAM_GROUP_TITLES[person.group];
 
 	return {
@@ -92,6 +96,7 @@ const toTeamMember = (person: TeamPerson): CardViewerItem => {
 		role: person.role,
 		groupTitle,
 		responsibilities: person.responsibilities,
+		media: person.media,
 	};
 };
 
@@ -174,6 +179,7 @@ const TeamGrid = ({
 										role={member.role}
 										groupTitle={member.groupTitle}
 										responsibilities={member.responsibilities}
+										media={member.media}
 										onOpen={handleOpen(index)}
 									/>
 								</Column>

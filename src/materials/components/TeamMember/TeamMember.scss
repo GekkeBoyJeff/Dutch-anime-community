@@ -115,6 +115,19 @@
 			mask: url('/media/dac-logo.svg') center / contain no-repeat;
 		}
 
+		&:has(.media) {
+			&::before,
+			&::after {
+				display: none;
+			}
+		}
+
+		.media {
+			position: absolute;
+			inset: 0;
+			z-index: -1;
+		}
+
 		.tag {
 			background-color: $card;
 

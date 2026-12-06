@@ -972,6 +972,7 @@ export type Database = {
         Row: {
           about: string | null
           auth_user_id: string | null
+          card_banner_path: string | null
           card_photo: Database["public"]["Enums"]["card_photo"]
           card_photo_url: string | null
           card_token: string
@@ -990,10 +991,12 @@ export type Database = {
           rank: Database["public"]["Enums"]["member_rank"]
           rank_synced_at: string | null
           show_on_thank_you_wall: boolean
+          shows_card_banner: boolean
         }
         Insert: {
           about?: string | null
           auth_user_id?: string | null
+          card_banner_path?: string | null
           card_photo?: Database["public"]["Enums"]["card_photo"]
           card_photo_url?: string | null
           card_token?: string
@@ -1012,10 +1015,12 @@ export type Database = {
           rank?: Database["public"]["Enums"]["member_rank"]
           rank_synced_at?: string | null
           show_on_thank_you_wall?: boolean
+          shows_card_banner?: boolean
         }
         Update: {
           about?: string | null
           auth_user_id?: string | null
+          card_banner_path?: string | null
           card_photo?: Database["public"]["Enums"]["card_photo"]
           card_photo_url?: string | null
           card_token?: string
@@ -1034,6 +1039,7 @@ export type Database = {
           rank?: Database["public"]["Enums"]["member_rank"]
           rank_synced_at?: string | null
           show_on_thank_you_wall?: boolean
+          shows_card_banner?: boolean
         }
         Relationships: []
       }
@@ -2531,6 +2537,7 @@ export type Database = {
         Args: never
         Returns: {
           about: string
+          banner_path: string
           favourite_anime: string
           handle: string
           name: string
