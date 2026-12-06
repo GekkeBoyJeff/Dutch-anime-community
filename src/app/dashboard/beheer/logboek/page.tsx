@@ -10,6 +10,8 @@ import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatWhen';
 import { getDetailText } from '@/lib/getDetailText';
+import { loadLogPeople } from '@/lib/loadLogPeople';
+import type { LogPerson } from '@/lib/loadLogPeople';
 import { getSupabase } from '@/lib/supabase';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -41,11 +43,6 @@ type AdminLogRow = {
 	whoAvatarUrl?: string;
 	what: string;
 	group: AdminLogGroup;
-};
-
-type AdminLogPerson = {
-	name: string;
-	avatarUrl?: string;
 };
 
 const FILTERS: { value: AdminLogFilter; label: string }[] = [
@@ -90,12 +87,12 @@ const LOG_LIMIT = 300;
 
 // An unban comes from Amelia, after the unban server, so she is the one who did it. Any other step without a member
 // was done in the database itself, such as a migration.
-const AMELIA: AdminLogPerson = {
+const AMELIA: LogPerson = {
 	name: 'Amelia',
 	avatarUrl: AMELIA_PHOTO,
 };
 
-const DATABASE: AdminLogPerson = { name: 'Database' };
+const DATABASE: LogPerson = { name: 'Database' };
 
 // "€ 12,50", as Geld writes amounts.
 const EUROS = new Intl.NumberFormat('nl-NL', {
@@ -116,7 +113,7 @@ const describeCellChange = (details: unknown): string => {
 };
 
 // One step as a short Dutch sentence ("Gaf Kiwi de interne rol Redacteur"), and the module it belongs to.
-const buildLogSentence = (action: string, subject: string, details: unknown, people: Map<number, AdminLogPerson>): { what: string; group: AdminLogGroup } => {
+const buildLogSentence = (action: string, subject: string, details: unknown, people: Map<number, LogPerson>): { what: string; group: AdminLogGroup } => {
 	const colour = getDetailText(details, 'colour') === 'red' ? 'Rode' : 'Gele';
 	const ticket = getDetailText(details, 'ticket');
 	const role = getRoleLabel(getDetailText(details, 'internal_role') as InternalRole);
@@ -206,8 +203,7 @@ const buildLogSentence = (action: string, subject: string, details: unknown, peo
 	}
 };
 
-// Loads the newest steps and the names and photos of everyone they mention. Beheer reads every member, so a plain
-// select. The filters and the search work on these loaded steps only.
+// Loads the steps and the names and photos of everyone they mention.
 const loadLog = async (): Promise<AdminLogRow[]> => {
 	const supabase = getSupabase();
 	const { data: steps, error } = await supabase
@@ -221,29 +217,7 @@ const loadLog = async (): Promise<AdminLogRow[]> => {
 		throw error;
 	}
 
-	const ids = new Set<number>();
-
-	for (const step of steps) {
-		for (const id of [step.actor_member_id, step.subject_member_id, Number(getDetailText(step.details, 'other_member_id'))]) {
-			if (id) {
-				ids.add(id);
-			}
-		}
-	}
-
-	const { data: members, error: membersError } = await supabase
-		.from('members')
-		.select('id, display_name, discord_name, discord_avatar_url')
-		.in('id', [...ids]);
-
-	if (membersError) {
-		throw membersError;
-	}
-
-	const people = new Map<number, AdminLogPerson>(members.map((member) => [member.id, {
-		name: member.display_name ?? member.discord_name,
-		avatarUrl: member.discord_avatar_url ?? undefined,
-	}]));
+	const people = await loadLogPeople(steps);
 
 	return steps.map((step) => {
 		const nobody = step.action === 'ban_lifted' ? AMELIA : DATABASE;
