@@ -79,8 +79,8 @@ const IMAGE_SIZE: MediaSize = {
 };
 const POSTER_SIZE: MediaSize = {
 	default: 376,
-	tablet: 376,
-	desktop: 264,
+	tablet: 371,
+	desktop: 258,
 };
 
 const GroupedCards = ({

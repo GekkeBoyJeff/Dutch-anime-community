@@ -181,8 +181,8 @@ const WeeklyEventTabList = ({
 						<PhotoPlaceholder
 							name="sage"
 							size={{
-								default: 216,
-								desktop: 352,
+								default: 208,
+								desktop: 336,
 							}}
 							ratio="16by10"
 						/>

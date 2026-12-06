@@ -40,6 +40,9 @@ export type PhotoTimelineProps = {
 	colorset?: Colorset;
 };
 
+// The width a photo is drawn in its print, measured on the site.
+const IMAGE_SIZE = 240;
+
 const PhotoTimeline = ({
 	heading,
 	level = 2,
@@ -92,13 +95,13 @@ const PhotoTimeline = ({
 										{moment.media?.src ? (
 											<Media
 												{...moment.media}
-												size={256}
+												size={IMAGE_SIZE}
 												ratio="4by3"
 											/>
 										) : (
 											<PhotoPlaceholder
 												name={moment.placeholder}
-												size={256}
+												size={IMAGE_SIZE}
 												ratio="4by3"
 											/>
 										)}

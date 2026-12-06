@@ -106,7 +106,9 @@ const getRatioValue = (ratio: MediaRatio): number => {
 
 // The picture's `sizes`: per screen width, how wide a file the browser should take, never wider than the screen minus
 // the page's margins (2rem). The widest screen comes first, because the browser takes the first condition that holds:
-// '(min-width: 80rem) min(1248px, 100vw - 2rem), (min-width: 48rem) min(1168px, …), min(704px, 100vw - 2rem)'.
+// '(min-width: 80rem) min(1248px, calc(100vw - 2rem)), (min-width: 48rem) min(1168px, …), min(704px, …)'.
+// The screen's width sits inside calc(): next/image reads a bare '100vw' in `sizes` as a picture across the whole
+// screen and then leaves every width under 384 out of the srcset, so a face of 72 pixels would load a file of 384.
 const buildSizes = (size: MediaSize, ratio: Responsive<MediaRatio>, isFramed: boolean): string => {
 	const sizes = getBreakpointValues(size, typeof size === 'number' ? size : size.default);
 	const ratios = getBreakpointValues(ratio, DEFAULT_RATIO);
@@ -115,7 +117,7 @@ const buildSizes = (size: MediaSize, ratio: Responsive<MediaRatio>, isFramed: bo
 		const scale = isFramed ? Math.max(1, IMAGE_SHAPE / getRatioValue(ratios[breakpoint])) : 1;
 		const width = Math.round(sizes[breakpoint] * scale);
 
-		return scale === 1 ? `min(${width}px, 100vw - 2rem)` : `min(${width}px, (100vw - 2rem) * ${scale.toFixed(2)})`;
+		return scale === 1 ? `min(${width}px, calc(100vw - 2rem))` : `min(${width}px, calc((100vw - 2rem) * ${scale.toFixed(2)}))`;
 	};
 
 	return [
