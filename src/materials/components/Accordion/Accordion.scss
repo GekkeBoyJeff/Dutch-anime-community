@@ -21,12 +21,11 @@
 				font: inherit;
 				text-align: start;
 				cursor: pointer;
-				outline: none;
 				transition: padding-block-end $speed $ease;
 
 				&:focus-visible {
 					border-radius: $rounded-xs;
-					box-shadow: $focus-ring;
+					@include focus-outline;
 				}
 
 				.content {

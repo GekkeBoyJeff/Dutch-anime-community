@@ -92,8 +92,9 @@
 		}
 
 		&:has(.event-card-title .interactive:focus-visible) {
-			box-shadow: $card-shadow-hover, $focus-ring;
+			box-shadow: $card-shadow-hover;
 			transform: translateY($lift-card);
+			@include focus-outline;
 		}
 	}
 }

@@ -54,11 +54,6 @@
 			@include interactive {
 				background-color: $glass-hover;
 			}
-
-			&:focus-visible {
-				outline: none;
-				box-shadow: 0 0 0 $ring $on-photo, 0 0 0 $ring * 2 $on-glass;
-			}
 		}
 	}
 

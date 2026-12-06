@@ -125,9 +125,8 @@
 
 		&:focus-visible {
 			.moment-body {
-				outline: none;
 				border-radius: $rounded-s;
-				box-shadow: $focus-ring;
+				@include focus-outline;
 			}
 		}
 	}

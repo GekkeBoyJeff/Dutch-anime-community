@@ -179,3 +179,8 @@
 		pointer-events: none;
 	}
 }
+
+@mixin focus-outline {
+	outline: $ring solid $focus;
+	outline-offset: $ring;
+}

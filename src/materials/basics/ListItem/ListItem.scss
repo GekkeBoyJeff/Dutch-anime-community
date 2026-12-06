@@ -50,10 +50,5 @@
 			background-color: $hover;
 			box-shadow: $card-shadow;
 		}
-
-		&:not(:disabled):not([aria-disabled='true']):focus-visible {
-			outline: none;
-			box-shadow: $card-shadow, $focus-ring;
-		}
 	}
 }

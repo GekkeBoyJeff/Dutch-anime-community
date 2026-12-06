@@ -42,8 +42,7 @@
 		border-radius: $rounded-s;
 
 		&:focus-visible {
-			outline: none;
-			box-shadow: $focus-ring;
+			@include focus-outline;
 		}
 
 		.beheer-table {

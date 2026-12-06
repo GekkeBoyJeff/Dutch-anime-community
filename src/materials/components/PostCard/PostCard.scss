@@ -174,7 +174,7 @@
 	}
 
 	&:has(.post-card-title .interactive:focus-visible) {
-		box-shadow: $focus-ring;
+		@include focus-outline;
 
 		.post-card-words {
 			.post-card-title {

@@ -87,9 +87,10 @@ The build puts `src/design-system/_tokens.scss` and `_interactions.scss` in fron
 | `$speed`, `$speed-fast`, `$ease` | motion: lifting and tilting take `$speed`, a colour change `$speed-fast`; all motion stops under "reduce motion" |
 
 `_interactions.scss` holds the mixins for interaction: `interactive` (the hover and focus of anything you can press),
-`link-underline` (the underline of a text link), `overlay-backdrop` and `popup-enter-exit` (the dim layer behind a
-dialog, and how a popup comes and goes), `field-control` (the look every text field shares) and `soft-lines` (the gold
-lines behind a member card).
+`focus-outline` (the keyboard focus ring Interactive draws, for a ring on any other element), `link-underline` (the
+underline of a text link), `overlay-backdrop` and `popup-enter-exit` (the dim layer behind a dialog, and how a popup
+comes and goes), `field-control` (the look every text field shares) and `soft-lines` (the gold lines behind a member
+card).
 
 - **Logical properties:** `inline-size`, `block-size`, `margin-block`, `padding-inline`, `inset-inline-start` …, not
   `width`, `height`, `margin-top` or `left`. They follow the direction of the text; the physical ones only where no
@@ -112,10 +113,10 @@ the component's own value, written where it is used:
 - needed in a media query: a `$` variable at the top of the rule block that uses it
   (`.card-viewer { $short-screen-height: 30rem; … }`), because `var()` does not work inside `@media`.
 
-No mixin that only holds values: write the values on the class and override them where they change. A mixin in a
-component file does work, such as picking a type step for the card's own sizes or joining two media conditions. Never
-put one component's value in `_tokens.scss`: it holds only the design system and the few lists components share
-without containing each other (`$ranks`, `$metal-ranks`).
+No mixin in a component file that only holds values: write the values on the class and override them where they change.
+A mixin in a component file does work, such as picking a type step for the card's own sizes or joining two media
+conditions. Never put one component's value in `_tokens.scss`: it holds only the design system and the few lists
+components share without containing each other (`$ranks`, `$metal-ranks`).
 
 ## Sizes and screen widths
 

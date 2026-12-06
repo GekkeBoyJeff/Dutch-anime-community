@@ -178,7 +178,7 @@ $event-rows-tilts: (
 
 				&:has(.event-rows-title .interactive:focus-visible) {
 					@include event-rows-card-active;
-					box-shadow: $focus-ring;
+					@include focus-outline;
 				}
 
 				.event-rows-lines {

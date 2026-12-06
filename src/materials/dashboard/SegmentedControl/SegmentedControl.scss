@@ -54,10 +54,6 @@
 			padding: spacing(xs) spacing(m);
 			border-radius: calc(#{$rounded-xs} - #{spacing(xs)});
 
-			&:focus-visible {
-				outline: none;
-			}
-
 			@include interactive {
 				background-color: $hover;
 			}
