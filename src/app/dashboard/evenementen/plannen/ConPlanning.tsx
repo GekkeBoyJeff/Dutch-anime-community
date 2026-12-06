@@ -527,7 +527,7 @@ const ConPlanning = ({
 								/>
 								<Button
 									variant="outline"
-									size="nav"
+									size="small"
 									icon="close"
 									ariaLabel={`${formatDayLabel(day.day)} weghalen`}
 									onClick={() => handleRemoveDay(index)}
@@ -679,7 +679,7 @@ const ConPlanning = ({
 					))}
 					<Button
 						variant="dashed"
-						size="nav"
+						size="small"
 						icon="plus"
 						iconPosition="start"
 						value="Staff toevoegen"

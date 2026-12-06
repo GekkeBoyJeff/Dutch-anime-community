@@ -114,7 +114,7 @@ const Footer = ({
 										url={social.url}
 										target="_blank"
 										variant="outline"
-										size="nav"
+										size="small"
 										icon={social.icon}
 										ariaLabel={social.value}
 									/>

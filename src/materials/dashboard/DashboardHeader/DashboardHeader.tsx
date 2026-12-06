@@ -185,7 +185,7 @@ const DashboardHeader = ({
 					{isDetail && backUrl && (
 						<Button
 							variant="outline"
-							size="nav"
+							size="small"
 							icon="arrow-left"
 							ariaLabel="Terug"
 							url={backUrl}

@@ -120,7 +120,7 @@ const ReceiptCamera = ({
 			<div className="receipt-camera-top">
 				<Button
 					variant="outline-on-photo"
-					size="nav"
+					size="small"
 					icon="close"
 					ariaLabel="Sluiten"
 					onClick={onClose}

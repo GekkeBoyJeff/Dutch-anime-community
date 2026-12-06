@@ -127,13 +127,6 @@
 		line-height: 1.375;
 	}
 
-	&.is-nav {
-		padding-block: spacing(m);
-		padding-inline: spacing(l);
-		@include type-size(small);
-		line-height: spacing(l);
-	}
-
 	&.is-compact {
 		padding-block: spacing(s);
 		padding-inline: spacing(m);
@@ -174,8 +167,7 @@
 		border-radius: 50%;
 		@include type-size(body);
 
-		&.is-small,
-		&.is-nav {
+		&.is-small {
 			padding: spacing(m);
 		}
 	}

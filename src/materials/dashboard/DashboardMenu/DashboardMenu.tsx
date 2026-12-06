@@ -182,7 +182,7 @@ const Sidebar = ({
 				</p>
 				<Button
 					variant="secondary"
-					size="nav"
+					size="small"
 					icon="bell"
 					ariaLabel="Meldingen"
 					onClick={onOpenNotifications}
@@ -367,14 +367,14 @@ const PhoneBar = ({
 			</Interactive>
 			<Button
 				variant="secondary"
-				size="nav"
+				size="small"
 				icon="search"
 				ariaLabel="Zoeken"
 				onClick={onOpenSearch}
 			/>
 			<Button
 				variant="secondary"
-				size="nav"
+				size="small"
 				icon="bell"
 				ariaLabel="Meldingen"
 				url={notificationsUrl}

@@ -36,7 +36,7 @@ const CopyLink = ({
 			</span>
 			<Button
 				variant="secondary"
-				size="nav"
+				size="small"
 				value={isCopied ? 'Gekopieerd' : 'Kopiëren'}
 				icon={isCopied ? 'check' : 'copy'}
 				onClick={handleCopy}

@@ -72,7 +72,7 @@ const Card = ({
 						<Button
 							{...action}
 							variant="outline"
-							size={action.value ? 'small' : 'nav'}
+							size="small"
 						/>
 					)}
 				</div>
