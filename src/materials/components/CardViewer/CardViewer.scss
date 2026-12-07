@@ -126,11 +126,8 @@ $card-viewer-surface-change: $speed * 1.5;
 			}
 		}
 
-		.card-viewer-actions {
-			display: flex;
+		.button {
 			flex: none;
-			align-items: center;
-			gap: spacing(s);
 		}
 	}
 
