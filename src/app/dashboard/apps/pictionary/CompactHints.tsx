@@ -1,26 +1,29 @@
-import type { ReactNode } from 'react';
-
 import { classNames } from '@/lib/classNames';
+import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
 import type { PictionaryHint } from './buildHints';
 
 // The hints over the canvas on a tablet or a phone, where there is no room for tiles: the hint drawn now as a card with
-// its picture and words, and the others below it as small buttons to draw as well, a drawn one with a check. Hidden,
-// the card shows only its number on stripes and the others stay away, so the audience cannot read them.
+// its picture and words, beside the buttons to more pictures on Google and to hide the hints, and the others below it
+// as small buttons to draw as well, a drawn one with a check. Hidden, the card shows only its number on stripes and the
+// others stay away, so the audience cannot read them.
 
 export type CompactHintsProps = {
 	hints: PictionaryHint[];
 	// The places of the hints drawn so far, the one drawn now last.
 	drawnHints: number[];
 	// Whether the words and pictures show; false while the hints are hidden.
-	isShown: boolean;
+	areHintsShown: boolean;
+	// Google Images for the hint drawn now, or null while there is none or the hints are hidden.
+	url: string | null;
+	// Hides every hint at once, or shows them again.
+	onToggle: () => void;
 	// Draws a hint as well.
 	onDrawAlso: (hintIndex: number) => void;
-	// The buttons beside the card: the eye that hides the hints, more pictures on Google.
-	children?: ReactNode;
 };
 
 // The width of the picture on the card, and on a small button.
@@ -30,25 +33,21 @@ const BUTTON_PICTURE_SIZE = 24;
 const CompactHints = ({
 	hints,
 	drawnHints,
-	isShown,
+	areHintsShown,
+	url,
+	onToggle,
 	onDrawAlso,
-	children,
 }: CompactHintsProps) => {
 	const currentIndex = drawnHints.at(-1);
 	const current = currentIndex === undefined ? undefined : hints[currentIndex];
-	const others = hints.flatMap((hint, index) => (index === currentIndex ? [] : [{
-		hint,
-		index,
-		isDrawn: drawnHints.includes(index),
-	}]));
 
 	return (
 		<div className="compact-hints">
 			<div className="compact-hints-row">
 				{current && currentIndex !== undefined && (
-					<div className={classNames('compact-hints-current', !isShown && 'is-closed')}>
+					<div className={classNames('compact-hints-current', !areHintsShown && 'is-closed')}>
 						<span className="compact-hints-number">{currentIndex + 1}</span>
-						{isShown && (
+						{areHintsShown && (
 							<Media
 								src={current.media.src}
 								alt=""
@@ -56,49 +55,74 @@ const CompactHints = ({
 								size={CARD_PICTURE_SIZE}
 							/>
 						)}
-						{isShown && <span className="body is-small compact-hints-text">{current.text}</span>}
+						{areHintsShown && <span className="body is-small compact-hints-text">{current.text}</span>}
 					</div>
 				)}
 				{!current && <p className="body is-small compact-hints-own">Je tekent iets wat je zelf kent</p>}
 				<div className="compact-hints-actions">
-					{children}
+					{url && (
+						<Button
+							variant="secondary"
+							size="small"
+							icon="search"
+							ariaLabel="Meer plaatjes op Google"
+							url={url}
+							target="_blank"
+						/>
+					)}
+					<Button
+						variant="secondary"
+						size="small"
+						icon={areHintsShown ? 'eye-off' : 'eye'}
+						ariaLabel={areHintsShown ? 'Verberg de hints' : 'Toon de hints'}
+						onClick={onToggle}
+					/>
 				</div>
 			</div>
-			{isShown && others.length > 0 && (
+			{areHintsShown && hints.length > 1 && (
 				<div className="compact-hints-others">
 					<span className="body is-small compact-hints-label">Erbij tekenen</span>
-					{others.map(({ hint, index, isDrawn }) => (isDrawn ? (
-						<span
-							key={hint.text}
-							className="compact-hints-other is-drawn"
-							aria-label={`Getekend: ${hint.text}`}
-						>
-							<span className="compact-hints-number">{index + 1}</span>
-							<Media
-								src={hint.media.src}
-								alt=""
-								ratio="1by1"
-								size={BUTTON_PICTURE_SIZE}
-							/>
-							<Icon name="check" />
-						</span>
-					) : (
-						<Interactive
-							key={hint.text}
-							className="compact-hints-other"
-							ariaLabel={`Teken erbij: ${hint.text}`}
-							onClick={() => onDrawAlso(index)}
-						>
-							<span className="compact-hints-number">{index + 1}</span>
-							<Media
-								src={hint.media.src}
-								alt=""
-								ratio="1by1"
-								size={BUTTON_PICTURE_SIZE}
-							/>
-							<Icon name="plus" />
-						</Interactive>
-					)))}
+					{hints.map((hint, index) => {
+						if (index === currentIndex) {
+							return null;
+						}
+
+						if (drawnHints.includes(index)) {
+							return (
+								<span
+									key={hint.text}
+									className="compact-hints-drawn"
+								>
+									<span className="compact-hints-number">{index + 1}</span>
+									<Media
+										src={hint.media.src}
+										alt=""
+										ratio="1by1"
+										size={BUTTON_PICTURE_SIZE}
+									/>
+									<Icon name="check" />
+									<VisuallyHidden value={`Getekend: ${hint.text}`} />
+								</span>
+							);
+						}
+
+						return (
+							<Interactive
+								key={hint.text}
+								ariaLabel={`Teken erbij: ${hint.text}`}
+								onClick={() => onDrawAlso(index)}
+							>
+								<span className="compact-hints-number">{index + 1}</span>
+								<Media
+									src={hint.media.src}
+									alt=""
+									ratio="1by1"
+									size={BUTTON_PICTURE_SIZE}
+								/>
+								<Icon name="plus" />
+							</Interactive>
+						);
+					})}
 				</div>
 			)}
 		</div>

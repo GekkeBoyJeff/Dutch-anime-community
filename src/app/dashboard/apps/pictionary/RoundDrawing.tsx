@@ -22,6 +22,7 @@ import DrawingCanvas from './DrawingCanvas';
 import { getImageSearchUrl } from './getImageSearchUrl';
 import HintsHead from './HintsHead';
 import HintTile from './HintTile';
+import { isKeyTaken } from './isKeyTaken';
 import { getDisplayTitle } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
 import type { DrawingPlace } from './pictionarySettings';
@@ -32,10 +33,10 @@ import { useWikiPictures } from './useWikiPictures';
 
 // The round itself: on top, always in view, the time left, large, with +30 s for the host, and "Geraden!" to end it,
 // which Enter or a presentation clicker presses too. On paper, the hint the player draws is large, with real pictures
-// from the anime's wiki and a link to more on Google, and the other two beside it to draw as well when nobody guesses;
-// on this screen, the canvas takes the room and the hints sit beside it, each way with a button to more pictures of the
-// hint on Google. The hints start hidden, so the audience cannot
-// read them. When the time is up, the host gives extra time or says how it ended.
+// from the anime's wiki, and the other two beside it to draw as well when nobody guesses; on this screen, the canvas
+// takes the room and the hints sit beside it. Either way the hint drawn now has a button to more pictures on Google.
+// The hints start hidden, so the audience cannot read them. When the time is up, the host gives extra time or says how
+// it ended.
 
 export type RoundDrawingProps = {
 	anime: CatalogAnime;
@@ -255,7 +256,6 @@ const TimeUpDialog = ({
 
 // What both layouts get from the round.
 type RoundLayoutProps = {
-	anime: CatalogAnime;
 	hints: PictionaryHint[];
 	round: PictionaryRound;
 	// The place of the hint drawn now, or undefined while the player draws something they know themselves.
@@ -263,11 +263,14 @@ type RoundLayoutProps = {
 	// The hint drawn now, or null while there is none or the hints are hidden.
 	visibleHint: PictionaryHint | null;
 	areHintsShown: boolean;
+	// Google Images for the hint drawn now, or null while there is none or the hints are hidden.
+	imageSearchUrl: string | null;
 	onToggleHints: () => void;
 	onDrawAlso: (hintIndex: number) => void;
 };
 
 type PaperRoundProps = RoundLayoutProps & {
+	anime: CatalogAnime;
 	// The host of the anime's Fandom wiki, for real pictures of the hint drawn now, or null.
 	wiki: string | null;
 };
@@ -286,6 +289,7 @@ const PaperRound = ({
 	currentHint,
 	visibleHint,
 	areHintsShown,
+	imageSearchUrl,
 	onToggleHints,
 	onDrawAlso,
 	wiki,
@@ -319,13 +323,13 @@ const PaperRound = ({
 							pictures={pictures}
 						/>
 					)}
-					{visibleHint && (
+					{imageSearchUrl && (
 						<Button
 							variant="outline"
 							size="small"
 							value={IMAGE_SEARCH_LABEL}
 							icon="arrow-up-right"
-							url={getImageSearchUrl(anime, visibleHint.search)}
+							url={imageSearchUrl}
 							target="_blank"
 						/>
 					)}
@@ -355,12 +359,12 @@ const PaperRound = ({
 // Drawing on this screen: the canvas takes the room. On a desktop the hints stand beside it as rows; below that width
 // the hint drawn now is a card above it, with the others as small buttons.
 const ScreenRound = ({
-	anime,
 	hints,
 	round,
 	currentHint,
 	visibleHint,
 	areHintsShown,
+	imageSearchUrl,
 	onToggleHints,
 	onDrawAlso,
 	drawing,
@@ -382,27 +386,11 @@ const ScreenRound = ({
 					<CompactHints
 						hints={hints}
 						drawnHints={round.drawnHints}
-						isShown={areHintsShown}
+						areHintsShown={areHintsShown}
+						url={imageSearchUrl}
+						onToggle={onToggleHints}
 						onDrawAlso={onDrawAlso}
-					>
-						{visibleHint && (
-							<Button
-								variant="secondary"
-								size="small"
-								icon="search"
-								ariaLabel={IMAGE_SEARCH_LABEL}
-								url={getImageSearchUrl(anime, visibleHint.search)}
-								target="_blank"
-							/>
-						)}
-						<Button
-							variant="secondary"
-							size="small"
-							icon={areHintsShown ? 'eye-off' : 'eye'}
-							ariaLabel={areHintsShown ? 'Verberg de hints' : 'Toon de hints'}
-							onClick={onToggleHints}
-						/>
-					</CompactHints>
+					/>
 				) : (
 					<div className="round-drawing-tiles">
 						<HintsHead
@@ -418,13 +406,13 @@ const ScreenRound = ({
 								isChosen
 							/>
 						)}
-						{visibleHint && (
+						{imageSearchUrl && (
 							<Button
 								variant="outline"
 								size="small"
 								value={IMAGE_SEARCH_LABEL}
 								icon="arrow-up-right"
-								url={getImageSearchUrl(anime, visibleHint.search)}
+								url={imageSearchUrl}
 								target="_blank"
 							/>
 						)}
@@ -444,7 +432,7 @@ const ScreenRound = ({
 					default: 12,
 					desktop: 8,
 				}}
-				className="round-drawing-paper"
+				className="round-drawing-canvas"
 			>
 				<DrawingCanvas
 					drawing={drawing}
@@ -487,16 +475,9 @@ const RoundDrawing = ({
 	const handleGuessed = () => onEnd(getElapsedSeconds(round, Date.now()));
 
 	// The host ends the round without reaching for the screen. Not while the time-up dialog asks how it ended, and not
-	// when the key belongs to what has the focus: Enter presses a focused button or link, the arrows move in a field.
+	// when the key belongs to something else (isKeyTaken.ts): a field, a dialog such as the settings, a focused button.
 	const handleGuessedKey = useEffectEvent((event: KeyboardEvent) => {
-		if (isTimeUp || !GUESSED_KEYS.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-			return;
-		}
-
-		const target = event.target instanceof Element ? event.target : null;
-		const ownTarget = event.key === 'Enter' ? 'button, a, input, textarea, select' : 'input, textarea, select';
-
-		if (target?.closest(ownTarget)) {
+		if (isTimeUp || !GUESSED_KEYS.includes(event.key) || isKeyTaken(event)) {
 			return;
 		}
 
@@ -525,12 +506,12 @@ const RoundDrawing = ({
 	};
 
 	const layoutProps: RoundLayoutProps = {
-		anime,
 		hints,
 		round,
 		currentHint,
 		visibleHint,
 		areHintsShown,
+		imageSearchUrl: visibleHint ? getImageSearchUrl(anime, visibleHint.search) : null,
 		onToggleHints: () => setAreHintsShown(!areHintsShown),
 		onDrawAlso: (hintIndex) => onRoundChange({
 			...round,
@@ -557,6 +538,7 @@ const RoundDrawing = ({
 			{drawingPlace === 'paper' ? (
 				<PaperRound
 					{...layoutProps}
+					anime={anime}
 					wiki={wiki}
 				/>
 			) : (
