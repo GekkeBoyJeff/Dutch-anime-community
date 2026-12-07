@@ -1164,7 +1164,8 @@
 			}
 
 			&.is-closed {
-				min-inline-size: 7rem;
+				flex: 1;
+				min-inline-size: 4rem;
 				background: repeating-linear-gradient(-45deg, $tag 0 0.75rem, $background 0.75rem 1.5rem);
 			}
 		}
@@ -1216,6 +1217,16 @@
 		.round-drawing-heading {
 			color: $color-secondary;
 			font-weight: $weight-medium;
+		}
+
+		.round-drawing-top {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+
+			.round-drawing-clock {
+				flex: 1;
+			}
 		}
 
 		.round-drawing-clock {
@@ -1288,6 +1299,16 @@
 		}
 
 		&.is-screen {
+			> .columns {
+				flex: 1;
+				grid-template-rows: auto minmax(0, 1fr);
+				min-block-size: 0;
+
+				@include bp(desktop) {
+					grid-template-rows: minmax(0, 1fr);
+				}
+			}
+
 			.round-drawing-clock {
 				.round-drawing-time {
 					.round-drawing-seconds {
@@ -1311,25 +1332,11 @@
 				overflow-y: auto;
 			}
 
-			.round-drawing-top {
-				display: flex;
-				align-items: center;
-				gap: spacing(l);
-
-				.round-drawing-clock {
-					flex: 1;
-				}
-			}
-
 			.round-drawing-tiles {
 				display: flex;
 				flex: 1;
 				flex-direction: column;
 				gap: spacing(m);
-
-				> .button {
-					margin-block-start: auto;
-				}
 			}
 
 			.round-drawing-chips {
@@ -1345,14 +1352,9 @@
 
 		.round-drawing-paper {
 			display: flex;
-			block-size: 62dvh;
-
-			@include bp(tablet) {
-				block-size: 66dvh;
-			}
+			min-block-size: 15rem;
 
 			@include bp(desktop) {
-				block-size: auto;
 				min-block-size: 0;
 			}
 		}
@@ -1392,25 +1394,12 @@
 			}
 		}
 
-		.round-drawing-end {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: spacing(l);
+		.round-drawing-anime {
+			display: none;
+			color: $color-secondary;
 
-			.round-drawing-anime {
-				display: none;
-				color: $color-secondary;
-
-				@include bp(tablet) {
-					display: block;
-				}
-			}
-
-			> .button {
-				@include bp(tablet, true) {
-					flex: 1;
-				}
+			@include bp(tablet) {
+				display: block;
 			}
 		}
 	}

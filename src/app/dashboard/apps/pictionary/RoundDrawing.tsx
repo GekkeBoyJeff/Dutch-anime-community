@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -30,11 +30,11 @@ import { addSeconds, formatRoundTime, getElapsedSeconds, getRemainingSeconds } f
 import type { PictionaryRound } from './savedRound';
 import { useWikiPictures } from './useWikiPictures';
 
-// The round itself: the time left, large, with +30 s for the host, and "Geraden!" to end it. On paper, the hint the
-// player draws is large, with real pictures from the anime's wiki and a link to more on Google, and the other two beside
-// it to draw as well when nobody guesses; on this screen, the canvas takes the room and the hints sit beside it. The
-// hints start hidden, so the audience cannot read them. When the time is up, the host gives extra time or says how it
-// ended.
+// The round itself: on top, always in view, the time left, large, with +30 s for the host, and "Geraden!" to end it,
+// which Enter or a presentation clicker presses too. On paper, the hint the player draws is large, with real pictures
+// from the anime's wiki and a link to more on Google, and the other two beside it to draw as well when nobody guesses;
+// on this screen, the canvas takes the room and the hints sit beside it. The hints start hidden, so the audience cannot
+// read them. When the time is up, the host gives extra time or says how it ended.
 
 export type RoundDrawingProps = {
 	anime: CatalogAnime;
@@ -62,6 +62,10 @@ const TICK_MS = 250;
 const HOT_SECONDS = 10;
 // The time the "+" button beside the clock adds.
 const ADD_SECONDS = 30;
+
+// The keys that press "Geraden!": Enter on a keyboard, and the "next" button of a presentation clicker, which sends
+// PageDown or the right arrow.
+const GUESSED_KEYS = ['Enter', 'PageDown', 'ArrowRight'];
 
 // The extra time the host can give when the time is up; 'none' takes the limit off.
 type ExtraTime = '15' | '30' | '60' | 'none';
@@ -253,16 +257,12 @@ type RoundLayoutProps = {
 	anime: CatalogAnime;
 	hints: PictionaryHint[];
 	round: PictionaryRound;
-	roundSeconds: number;
-	now: number;
 	// The place of the hint drawn now, or undefined while the player draws something they know themselves.
 	currentHint: number | undefined;
 	// The hint drawn now, or null while there is none or the hints are hidden.
 	visibleHint: PictionaryHint | null;
 	areHintsShown: boolean;
 	onToggleHints: () => void;
-	onAdd: () => void;
-	onGuessed: () => void;
 	onDrawAlso: (hintIndex: number) => void;
 };
 
@@ -282,14 +282,10 @@ const PaperRound = ({
 	anime,
 	hints,
 	round,
-	roundSeconds,
-	now,
 	currentHint,
 	visibleHint,
 	areHintsShown,
 	onToggleHints,
-	onAdd,
-	onGuessed,
 	onDrawAlso,
 	wiki,
 }: PaperRoundProps) => {
@@ -301,12 +297,6 @@ const PaperRound = ({
 
 	return (
 		<>
-			<RoundClock
-				round={round}
-				roundSeconds={roundSeconds}
-				now={now}
-				onAdd={onAdd}
-			/>
 			<HintsHead
 				value="Je tekent"
 				areHintsShown={areHintsShown}
@@ -354,32 +344,20 @@ const PaperRound = ({
 					/>
 				</Column>
 			</Columns>
-			<div className="round-drawing-end">
-				<p className="body is-small round-drawing-anime">{getDisplayTitle(anime)}</p>
-				<Button
-					value="Geraden!"
-					icon="check"
-					iconPosition="start"
-					onClick={onGuessed}
-				/>
-			</div>
+			<p className="body is-small round-drawing-anime">{getDisplayTitle(anime)}</p>
 		</>
 	);
 };
 
-// Drawing on this screen: the canvas takes the room. On a desktop the time, the hints as rows and "Geraden!" stand in
-// a column beside it; below that width the hints become chips and "Geraden!" moves up beside the time.
+// Drawing on this screen: the canvas takes the room. On a desktop the hints stand beside it as rows; below that width
+// they become chips above it.
 const ScreenRound = ({
 	hints,
 	round,
-	roundSeconds,
-	now,
 	currentHint,
 	visibleHint,
 	areHintsShown,
 	onToggleHints,
-	onAdd,
-	onGuessed,
 	onDrawAlso,
 	drawing,
 	onDrawingChange,
@@ -396,22 +374,6 @@ const ScreenRound = ({
 				}}
 				className="round-drawing-side"
 			>
-				<div className="round-drawing-top">
-					<RoundClock
-						round={round}
-						roundSeconds={roundSeconds}
-						now={now}
-						onAdd={onAdd}
-					/>
-					{isBelowDesktop && (
-						<Button
-							value="Geraden!"
-							icon="check"
-							iconPosition="start"
-							onClick={onGuessed}
-						/>
-					)}
-				</div>
 				{isBelowDesktop ? (
 					<div className="round-drawing-chips">
 						<HintChips
@@ -450,13 +412,6 @@ const ScreenRound = ({
 							areHintsShown={areHintsShown}
 							variant="row"
 							onDrawAlso={onDrawAlso}
-						/>
-						<Button
-							value="Geraden!"
-							icon="check"
-							iconPosition="start"
-							isWide
-							onClick={onGuessed}
 						/>
 					</div>
 				)}
@@ -508,6 +463,32 @@ const RoundDrawing = ({
 	const handleAdd = (seconds: number) => onRoundChange(addSeconds(round, roundSeconds, seconds, Date.now()));
 	const handleGuessed = () => onEnd(getElapsedSeconds(round, Date.now()));
 
+	// The host ends the round without reaching for the screen. Not while the time-up dialog asks how it ended, and not
+	// when the key belongs to what has the focus: Enter presses a focused button or link, the arrows move in a field.
+	const handleGuessedKey = useEffectEvent((event: KeyboardEvent) => {
+		if (isTimeUp || !GUESSED_KEYS.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+			return;
+		}
+
+		const target = event.target instanceof Element ? event.target : null;
+		const ownTarget = event.key === 'Enter' ? 'button, a, input, textarea, select' : 'input, textarea, select';
+
+		if (target?.closest(ownTarget)) {
+			return;
+		}
+
+		event.preventDefault();
+		handleGuessed();
+	});
+
+	useEffect(() => {
+		const handleKeyDown = (event: KeyboardEvent) => handleGuessedKey(event);
+
+		window.addEventListener('keydown', handleKeyDown);
+
+		return () => window.removeEventListener('keydown', handleKeyDown);
+	}, []);
+
 	const handleDrawMore = () => {
 		if (extraTime === 'none') {
 			onRoundChange({
@@ -524,14 +505,10 @@ const RoundDrawing = ({
 		anime,
 		hints,
 		round,
-		roundSeconds,
-		now: now ?? round.startedAt ?? 0,
 		currentHint,
 		visibleHint,
 		areHintsShown,
 		onToggleHints: () => setAreHintsShown(!areHintsShown),
-		onAdd: () => handleAdd(ADD_SECONDS),
-		onGuessed: handleGuessed,
 		onDrawAlso: (hintIndex) => onRoundChange({
 			...round,
 			drawnHints: [...round.drawnHints, hintIndex],
@@ -540,6 +517,20 @@ const RoundDrawing = ({
 
 	return (
 		<div className={classNames('round-drawing', `is-${drawingPlace}`)}>
+			<div className="round-drawing-top">
+				<RoundClock
+					round={round}
+					roundSeconds={roundSeconds}
+					now={now ?? round.startedAt ?? 0}
+					onAdd={() => handleAdd(ADD_SECONDS)}
+				/>
+				<Button
+					value="Geraden!"
+					icon="check"
+					iconPosition="start"
+					onClick={handleGuessed}
+				/>
+			</div>
 			{drawingPlace === 'paper' ? (
 				<PaperRound
 					{...layoutProps}
