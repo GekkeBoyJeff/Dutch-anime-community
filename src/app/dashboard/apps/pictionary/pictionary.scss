@@ -117,12 +117,15 @@
 	}
 
 	.anime-chooser {
+		$short-height: 42rem;
+
 		display: flex;
 		flex: 1;
 		flex-direction: column;
 
 		@include bp(desktop) {
 			min-block-size: 0;
+			container-type: size;
 		}
 
 		> .columns {
@@ -131,7 +134,7 @@
 
 			@include bp(desktop) {
 				grid-template-rows: minmax(0, 1fr);
-				align-items: center;
+				align-items: safe center;
 				min-block-size: 0;
 			}
 		}
@@ -213,6 +216,12 @@
 					margin-block-start: spacing(xl);
 					padding-block-start: spacing(2xl);
 					border-block-start: $line solid $border;
+
+					@container (max-height: #{$short-height}) {
+						gap: spacing(m);
+						margin-block-start: spacing(m);
+						padding-block-start: spacing(l);
+					}
 				}
 
 				.anime-chooser-step {
@@ -239,6 +248,12 @@
 						.title {
 							display: block;
 							color: $color;
+						}
+
+						.anime-chooser-step-explanation {
+							@container (max-height: #{$short-height}) {
+								display: none;
+							}
 						}
 					}
 				}
