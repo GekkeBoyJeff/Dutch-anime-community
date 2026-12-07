@@ -68,7 +68,8 @@ jobs:
       - run: npm ci
       # Only the public URL and publishable key: the browser uses them, so they are not secret in the build either. The
       # secret key never goes into a build. The VAPID key is the public half of the push key pair: the browser needs it
-      # to sign up for notifications (subscribeToPush). The site's own address is where signing in sends you back to.
+      # to sign up for notifications (subscribeToPush). The site's own address is where signing in sends you back to,
+      # and where the dashboard's links to the site lead.
       - name: Build the test site from the test project
         if: env.SITE == 'test'
         env:

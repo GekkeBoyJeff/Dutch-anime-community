@@ -1,4 +1,4 @@
-import { getMediaUrl, SITE_HOST } from '@/lib/loadContent';
+import { getMediaUrl, getSiteHost } from '@/lib/loadContent';
 import type { PageSettings } from '@/lib/pageVersion';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -94,7 +94,7 @@ const PageSettingsPanel = ({
 					>
 						<TextInput
 							size="compact"
-							prefix={`${SITE_HOST}/`}
+							prefix={`${getSiteHost()}/`}
 							className="page-settings-address"
 							value={settings.path.slice(1)}
 							disabled={!canEdit || isHome}

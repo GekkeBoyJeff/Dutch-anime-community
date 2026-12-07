@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { SITE_HOST } from '@/lib/loadContent';
+import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -405,7 +405,7 @@ const SurveyEditor = ({
 						icon: 'users',
 					},
 				]}
-				url={`https://${SITE_HOST}/e/?id=${survey.id}`}
+				url={buildSiteUrl(`/e/?id=${survey.id}`)}
 				fillModes={survey.fill_modes}
 				closingDay={CLOSING_DAY_FORMAT.format(new Date(`${survey.closes_on}T12:00:00`))}
 				open={isSendOpen}

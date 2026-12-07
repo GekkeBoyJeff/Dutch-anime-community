@@ -222,7 +222,8 @@ The workflows read these repository secrets (Settings › Secrets and variables 
 
 The site's own address, `NEXT_PUBLIC_SITE_URL`, is no secret: the deploy writes it in per site (the test site or the
 live one), and on your computer it is `http://localhost:3000` from `.env.local`. Signing in with Discord sends you back
-to its `/login/`, which must be listed under the allowed redirect URLs of that Supabase project.
+to its `/login/`, which must be listed under the allowed redirect URLs of that Supabase project, and the dashboard's
+links to the site (an event's page, a survey) lead there.
 
 The database addresses are not repository secrets but environment secrets (Settings › Environments), so only the job
 that migrates can read them, and only from its own branch:

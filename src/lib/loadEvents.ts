@@ -5,6 +5,7 @@
 // events).
 // Use: const events = await loadEvents(); for one event, loadEvents(eventId).
 
+import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { getSupabase } from '@/lib/supabase';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
@@ -224,7 +225,7 @@ type EventStatus = {
 };
 
 // The address of the event's own page on the public site, to share and to put in a calendar.
-export const buildEventSiteUrl = (slug: string): string => `https://dutchanimecommunity.nl/events/${slug}/`;
+export const buildEventSiteUrl = (slug: string): string => buildSiteUrl(`/events/${slug}/`);
 
 // What the line about who comes says, with its tone and the bar, for one event in a list. `isOwnList` is for Mijn
 // aanmeldingen and Jij, where a past event says "Je was erbij" instead of how many came.
