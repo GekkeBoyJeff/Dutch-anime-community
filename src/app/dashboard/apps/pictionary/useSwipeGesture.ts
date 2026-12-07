@@ -272,8 +272,15 @@ export const useSwipeGesture = ({ onSwipe, isEnabled = true }: SwipeGestureOptio
 	const handlePointerUp = useCallback((event: PointerEvent<HTMLElement>) => finishPress(event, false), [finishPress]);
 	const handlePointerCancel = useCallback((event: PointerEvent<HTMLElement>) => finishPress(event, true), [finishPress]);
 	// The capture can be lost without a pointerup (the card removed, another window in front); then the card snaps back
-	// instead of sticking.
-	const handleLostPointerCapture = useCallback((event: PointerEvent<HTMLElement>) => finishPress(event, true), [finishPress]);
+	// instead of sticking. Only the card's own loss counts: on a touchscreen the browser first captures the finger to
+	// the element under it, and taking the capture for the card makes that element lose it, which bubbles up here too.
+	const handleLostPointerCapture = useCallback((event: PointerEvent<HTMLElement>) => {
+		if (event.target !== event.currentTarget) {
+			return;
+		}
+
+		finishPress(event, true);
+	}, [finishPress]);
 
 	const handleClickCapture = useCallback((event: MouseEvent<HTMLElement>) => {
 		if (!isClickSuppressedRef.current) {
