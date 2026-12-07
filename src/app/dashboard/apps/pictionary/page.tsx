@@ -298,7 +298,6 @@ const PictionaryPage = () => {
 		void downloadDrawing({
 			drawing,
 			title: getDisplayTitle(shownAnime),
-			drawnTexts: result.drawnHints.flatMap((hintIndex) => hints[hintIndex]?.text ?? []),
 			guessedAfterSeconds: result.guessedAfterSeconds,
 			eventName: chosenEvent?.name ?? null,
 			day: resultDay,
