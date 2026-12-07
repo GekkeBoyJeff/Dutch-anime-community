@@ -94,6 +94,13 @@
 			transform: translateY(spacing(s));
 		}
 
+		.menu-choice {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(xs);
+			inline-size: 100%;
+		}
+
 		.menu-item {
 			position: relative;
 			flex: 0 0 calc((100% - 2 * #{spacing(xs)}) / 3);
@@ -128,6 +135,37 @@
 				position: absolute;
 				inset-block-start: spacing(xs);
 				inset-inline-end: spacing(xs);
+			}
+
+			&:has(> .menu-item-swatch) {
+				flex-basis: calc((100% - 5 * #{spacing(xs)}) / 6);
+				min-block-size: 0;
+				padding: spacing(xs);
+				transition-delay: 0s;
+
+				.menu-item-swatch {
+					inline-size: 100%;
+					aspect-ratio: 1;
+					border-radius: $rounded-full;
+					box-shadow: inset 0 0 0 $line $border-strong;
+				}
+
+				.menu-item-tick {
+					display: none;
+				}
+
+				&[data-checked]:not([data-highlighted]) {
+					background-color: transparent;
+				}
+
+				&[data-checked] {
+					.menu-item-swatch {
+						box-shadow:
+							inset 0 0 0 $line $border-strong,
+							0 0 0 $line-strong $background,
+							0 0 0 calc(2 * #{$line-strong}) $selected;
+					}
+				}
 			}
 		}
 

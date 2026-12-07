@@ -232,8 +232,6 @@ const RolesPage = () => {
 	const [draft, setDraft] = useState<Record<number, Access>>({});
 	const [pending, setPending] = useState<PendingAccessChange[]>();
 	const [isSaving, setIsSaving] = useState(false);
-	// The cell whose choice is open, so a choice closes its menu (a choice in a menu keeps it open by itself).
-	const [openCellId, setOpenCellId] = useState<number>();
 
 	const showTable = useCallback(() => {
 		loadTable()
@@ -295,7 +293,6 @@ const RolesPage = () => {
 			...current,
 			[cell.id]: access,
 		}));
-		setOpenCellId(undefined);
 	};
 
 	// "Opslaan": without changes it only leaves editing; with changes it first loads who they affect for the dialog.
@@ -462,8 +459,6 @@ const RolesPage = () => {
 														)}
 														{isEditing && !lockReason && (
 															<Menu
-																open={openCellId === cell.id}
-																onOpenChange={(isOpen) => setOpenCellId(isOpen ? cell.id : undefined)}
 																items={ACCESS_CHOICES.map((choice) => ({
 																	label: ACCESS_LABELS[choice],
 																	icon: ACCESS_ICONS[choice],

@@ -4,7 +4,7 @@
 // red, "Verwijderen"; an item that only goes to another page is a link. With a `value` it is a choice instead, the
 // picked item marked with a tick (the access of a role in "Beheer": "Bewerken", "Lezen" or "Geen toegang"). It opens
 // from the round ⋯ button, or from the one element put in it, such as a cell of a table; as tiles it is a panel of
-// pages or actions at the bottom of a phone.
+// pages or actions at the bottom of a phone, or with colours a choice of colours.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -19,6 +19,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
 // One line in the menu.
 export type MenuItem = {
@@ -26,6 +27,9 @@ export type MenuItem = {
 	label: string;
 	// An icon before the text, or above it as a tile.
 	icon?: IconName;
+	// A colour (#rrggbb), shown as a round swatch in place of the icon and the text, for a choice of colours in a menu
+	// with layout 'tiles'; the text is then only read out by screen readers. Leave it out for anything else.
+	color?: string;
 	// How many things wait behind the item, beside its name ("Concepten 1"). Leave it out when nothing waits.
 	count?: number;
 	// Shows the item in red, for the last item when it removes something ("Verwijderen").
@@ -115,29 +119,43 @@ type MenuListProps = {
 };
 
 // What a line of the menu shows, the same for an action, a link and a choice: its icon, its text, how many things wait
-// and its key.
-const MenuItemContent = ({ item }: MenuItemContentProps) => (
-	<>
-		{item.icon && (
-			<Icon name={item.icon} />
-		)}
-		{item.label}
-		{typeof item.count === 'number' && (
-			<Tag
-				value={String(item.count)}
-				tone="count"
-			/>
-		)}
-		{item.shortcut && (
-			<kbd
-				className="menu-item-shortcut"
-				aria-hidden="true"
-			>
-				{item.shortcut}
-			</kbd>
-		)}
-	</>
-);
+// and its key; or for a colour only its swatch.
+const MenuItemContent = ({ item }: MenuItemContentProps) => {
+	if (item.color) {
+		return (
+			<>
+				<span
+					className="menu-item-swatch"
+					style={{ backgroundColor: item.color }}
+				/>
+				<VisuallyHidden value={item.label} />
+			</>
+		);
+	}
+
+	return (
+		<>
+			{item.icon && (
+				<Icon name={item.icon} />
+			)}
+			{item.label}
+			{typeof item.count === 'number' && (
+				<Tag
+					value={String(item.count)}
+					tone="count"
+				/>
+			)}
+			{item.shortcut && (
+				<kbd
+					className="menu-item-shortcut"
+					aria-hidden="true"
+				>
+					{item.shortcut}
+				</kbd>
+			)}
+		</>
+	);
+};
 
 // The list that opens, the same for a menu that opens on a click and one that opens on a long press: its items as
 // actions, links or a choice.
@@ -167,6 +185,7 @@ const MenuList = ({
 			>
 				{value !== undefined ? (
 					<BaseMenu.RadioGroup
+						className="menu-choice"
 						value={value}
 						onValueChange={(next) => onValueChange?.(next as string)}
 					>
@@ -175,6 +194,9 @@ const MenuList = ({
 								key={item.label}
 								value={item.label}
 								label={item.label}
+								// A choice is done once picked, so it closes; Base UI's default keeps a radio item's menu
+								// open.
+								closeOnClick
 								className="menu-item"
 							>
 								<MenuItemContent item={item} />
