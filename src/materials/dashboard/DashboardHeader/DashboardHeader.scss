@@ -16,7 +16,7 @@
 		align-items: flex-start;
 		gap: spacing(l);
 
-		@include bp(desktop) {
+		@include bp(tablet) {
 			flex-direction: row;
 			align-items: flex-end;
 			justify-content: space-between;
@@ -39,6 +39,7 @@
 
 			.dashboard-header-text {
 				min-inline-size: 0;
+				overflow-wrap: anywhere;
 
 				.dashboard-header-title {
 					display: flex;
@@ -71,10 +72,10 @@
 		.dashboard-header-actions {
 			display: flex;
 			flex: none;
-			flex-wrap: wrap;
 			gap: spacing(m);
 
 			@include bp(tablet, true) {
+				flex-wrap: wrap;
 				inline-size: 100%;
 
 				&.is-hidden {
