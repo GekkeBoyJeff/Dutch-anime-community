@@ -68,13 +68,14 @@ jobs:
       - run: npm ci
       # Only the public URL and publishable key: the browser uses them, so they are not secret in the build either. The
       # secret key never goes into a build. The VAPID key is the public half of the push key pair: the browser needs it
-      # to sign up for notifications (subscribeToPush).
+      # to sign up for notifications (subscribeToPush). The site's own address is where signing in sends you back to.
       - name: Build the test site from the test project
         if: env.SITE == 'test'
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          NEXT_PUBLIC_SITE_URL: https://test.dutchanimecommunity.nl
         run: npm run build
       - name: Build the live site from the live project
         if: env.SITE == 'live'
@@ -82,6 +83,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          NEXT_PUBLIC_SITE_URL: https://dutchanimecommunity.nl
         run: npm run build
       # The test site holds test data, so no search engine may show it and no AI crawler may read it. robots.txt asks
       # every crawler to stay away; the X-Robots-Tag header keeps a page out of search results even when it is linked
