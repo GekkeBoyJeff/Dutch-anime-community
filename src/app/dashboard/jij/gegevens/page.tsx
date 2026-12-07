@@ -95,7 +95,7 @@ const toCardBanner = (path: string | null): CardBanner | undefined => {
 // allows), and returns the path the row points at: the new one, the one already there, or null without a banner.
 const storeBanner = async (banner: CardBanner | undefined, memberId: number): Promise<string | null> => {
 	if (banner?.file) {
-		return uploadImage('card-banners', banner.file, `${memberId}/`);
+		return uploadImage('card-banners', banner.file, { folder: `${memberId}/` });
 	}
 
 	return banner?.path ?? null;

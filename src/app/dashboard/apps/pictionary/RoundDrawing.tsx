@@ -18,6 +18,7 @@ import Field from '@/materials/forms/Field/Field';
 
 import type { PictionaryHint } from './buildHints';
 import DrawingCanvas from './DrawingCanvas';
+import { getImageSearchUrl } from './getImageSearchUrl';
 import HintChips from './HintChips';
 import HintsHead from './HintsHead';
 import HintTile from './HintTile';
@@ -70,14 +71,8 @@ const GUESSED_KEYS = ['Enter', 'PageDown', 'ArrowRight'];
 // The extra time the host can give when the time is up; 'none' takes the limit off.
 type ExtraTime = '15' | '30' | '60' | 'none';
 
-// Google Images, searched in English: the hint's words without the anime's name give stock photos.
-const IMAGE_SEARCH_URL = 'https://www.google.com/search?tbm=isch&q=';
-
 // The words of the button that opens more pictures of the hint drawn now.
 const IMAGE_SEARCH_LABEL = 'Meer plaatjes op Google';
-
-// Google Images for the hint, with the anime's title in front.
-const getImageSearchUrl = (anime: CatalogAnime, hint: PictionaryHint): string => `${IMAGE_SEARCH_URL}${encodeURIComponent(`${getDisplayTitle(anime)} ${hint.search}`)}`;
 
 const EXTRA_TIME_ITEMS: SegmentedControlItem<ExtraTime>[] = [
 	{
@@ -330,7 +325,7 @@ const PaperRound = ({
 							size="small"
 							value={IMAGE_SEARCH_LABEL}
 							icon="arrow-up-right"
-							url={getImageSearchUrl(anime, visibleHint)}
+							url={getImageSearchUrl(anime, visibleHint.search)}
 							target="_blank"
 						/>
 					)}
@@ -397,7 +392,7 @@ const ScreenRound = ({
 								size="small"
 								icon="search"
 								ariaLabel={IMAGE_SEARCH_LABEL}
-								url={getImageSearchUrl(anime, visibleHint)}
+								url={getImageSearchUrl(anime, visibleHint.search)}
 								target="_blank"
 							/>
 						)}
@@ -430,7 +425,7 @@ const ScreenRound = ({
 								size="small"
 								value={IMAGE_SEARCH_LABEL}
 								icon="arrow-up-right"
-								url={getImageSearchUrl(anime, visibleHint)}
+								url={getImageSearchUrl(anime, visibleHint.search)}
 								target="_blank"
 							/>
 						)}

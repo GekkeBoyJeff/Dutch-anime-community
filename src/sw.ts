@@ -30,8 +30,12 @@ type PushPayload = {
 	tag?: string;
 };
 
-// Every cache this worker makes starts with this; anything else is from an older worker and is removed.
-const CACHE_PREFIX = 'dac';
+// Every cache this worker makes. Activating removes every other cache, also those an older worker left behind.
+const PRECACHE_NAME = 'dac-precache';
+const PICTIONARY_CACHE = 'dac-pictionary';
+const HINT_PICTURES_CACHE = 'dac-hint-pictures';
+const PAGES_CACHE = 'dac-pages';
+const OWN_CACHES = [PRECACHE_NAME, PICTIONARY_CACHE, HINT_PICTURES_CACHE, PAGES_CACHE];
 
 // Where a notification without its own link leads.
 const DEFAULT_HREF = '/dashboard/';
@@ -39,16 +43,22 @@ const DEFAULT_HREF = '/dashboard/';
 // Where Anime Pictionary's data files are served.
 const PICTIONARY_PATH = '/apps/pictionary/';
 
-// Where the pictures of Anime Pictionary's hints are served: the image server of the Fandom wikis.
+// Where the pictures of Anime Pictionary's hints are served: the image server of the Fandom wikis, and the public bucket
+// of the pictures uploaded in the game's library (supabase/migrations/20261207040000_add_pictionary_pictures.sql).
 const WIKI_PICTURES_HOST = 'static.wikia.nocookie.net';
+const UPLOADED_PICTURES_PATH = '/storage/v1/object/public/pictionary-pictures/';
 
 // How many of those pictures stay on the device; past that, the ones shown longest ago go.
-const WIKI_PICTURES_MAX = 300;
+const HINT_PICTURES_MAX = 300;
+
+// Whether a request is for one of those pictures.
+const isHintPicture = (url: URL): boolean => url.hostname === WIKI_PICTURES_HOST
+	|| (url.hostname.endsWith('.supabase.co') && url.pathname.startsWith(UPLOADED_PICTURES_PATH));
 
 const serwist = new Serwist({
 	precacheEntries: self.__SW_MANIFEST,
 	precacheOptions: {
-		cacheName: `${CACHE_PREFIX}-precache`,
+		cacheName: PRECACHE_NAME,
 		cleanupOutdatedCaches: true,
 	},
 	skipWaiting: true,
@@ -60,17 +70,18 @@ const serwist = new Serwist({
 			// the copy from the last visit, without an expiry, so a failing wifi at the stand still serves the game.
 			matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith(PICTIONARY_PATH),
 			handler: new NetworkFirst({
-				cacheName: `${CACHE_PREFIX}-pictionary`,
+				cacheName: PICTIONARY_CACHE,
 			}),
 		},
 		{
-			// The pictures of Anime Pictionary's hints, from the anime's wiki: kept the first time the game shows one, so
-			// a failing wifi at the stand still shows a hint seen before; nothing is fetched ahead. A picture never
-			// changes at its address, so the copy answers first. A picture asks without CORS and its answer cannot be
-			// checked, so the worker asks with CORS (the wiki allows it) and keeps only a picture that arrived whole.
-			matcher: ({ request, url }) => url.hostname === WIKI_PICTURES_HOST && request.destination === 'image',
+			// The pictures of Anime Pictionary's hints, from the anime's wiki or uploaded in the library: kept the first
+			// time the game shows one, so a failing wifi at the stand still shows a hint seen before; nothing is fetched
+			// ahead. A picture never changes at its address, so the copy answers first. A picture asks without CORS and
+			// its answer cannot be checked, so the worker asks with CORS (both servers allow it) and keeps only a picture
+			// that arrived whole. These are public pictures, never member data.
+			matcher: ({ request, url }) => isHintPicture(url) && request.destination === 'image',
 			handler: new CacheFirst({
-				cacheName: `${CACHE_PREFIX}-wiki-pictures`,
+				cacheName: HINT_PICTURES_CACHE,
 				plugins: [
 					{
 						requestWillFetch: async ({ request }) => new Request(request, {
@@ -79,19 +90,19 @@ const serwist = new Serwist({
 						}),
 					},
 					new ExpirationPlugin({
-						maxEntries: WIKI_PICTURES_MAX,
+						maxEntries: HINT_PICTURES_MAX,
 						purgeOnQuotaError: true,
 					}),
 				],
 			}),
 		},
 		{
-			// Only GET requests to this site. Supabase and every other origin but the wiki's pictures always go to the
+			// Only GET requests to this site. Supabase and every other origin but the hints' pictures always go to the
 			// network, so no member data ever ends up in a cache. The first route that matches wins, so Pictionary's
 			// files keep theirs.
 			matcher: ({ sameOrigin }) => sameOrigin,
 			handler: new NetworkFirst({
-				cacheName: `${CACHE_PREFIX}-pages`,
+				cacheName: PAGES_CACHE,
 				plugins: [
 					new ExpirationPlugin({
 						maxEntries: 100,
@@ -114,7 +125,7 @@ self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		caches
 			.keys()
-			.then((names) => Promise.all(names.filter((name) => !name.startsWith(CACHE_PREFIX)).map((name) => caches.delete(name)))),
+			.then((names) => Promise.all(names.filter((name) => !OWN_CACHES.includes(name)).map((name) => caches.delete(name)))),
 	);
 });
 

@@ -8,7 +8,8 @@
 //
 // Where they come from:
 // 1. The hand-picked hints in the database (loadAnimeHints.ts), also for a sequel through its first season, with the
-//    picture from the anime's wiki or the portrait of the character they are about. One with neither is a word.
+//    picture from the anime's wiki or uploaded in the library, or the portrait of the character they are about. One
+//    with neither is a word.
 // 2. Without those: the anime's main characters with their portrait, filled up with prompts about the cover; the
 //    specific things from its AniList tags (drawableTags.ts), a volleyball for Haikyu!!, are words, and take the place
 //    of the third hint.
@@ -29,7 +30,7 @@ export type PictionaryHint = {
 	text: string;
 	// The same in English, for the image searches: "A volleyball".
 	search: string;
-	// The wiki's picture, the character's portrait, or the cover, with what it shows as alt.
+	// The picture from the wiki or the library, the character's portrait, or the cover, with what it shows as alt.
 	media: MediaProps;
 };
 
@@ -41,12 +42,12 @@ export type AnimeHints = {
 	words: string[];
 };
 
-// Whether a hand-picked hint has something to draw from: a picture from the wiki or a character's portrait. One without
-// either is no hint, only a word.
+// Whether a hand-picked hint has something to draw from: a picture (from the wiki or uploaded in the library) or a
+// character's portrait. One without either is no hint, only a word.
 export const hasHintPicture = (entry: AnimeHintEntry): boolean => Boolean(entry.picture || entry.portrait);
 
-// A hand-picked hint with its picture from the wiki, or its character's portrait (a file in the characters file's image
-// folder); null without either.
+// A hand-picked hint with its picture (from the wiki or uploaded in the library), or its character's portrait (a file
+// in the characters file's image folder); null without either.
 const createEntryHint = (entry: AnimeHintEntry, imageBase: string): PictionaryHint | null => {
 	if (entry.picture) {
 		return {

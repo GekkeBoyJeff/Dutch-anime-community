@@ -4,24 +4,28 @@
 
 import { useState } from 'react';
 
+import Actions from '@/materials/basics/Actions/Actions';
+import type { Action } from '@/materials/basics/Actions/Actions';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Modal from '@/materials/components/Modal/Modal';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
+import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import { HINT_COUNT } from './buildHints';
+import { getImageSearchUrl } from './getImageSearchUrl';
 import { getDisplayTitle } from './loadAnimeCatalog';
 import type { AnimeCharacter, CatalogAnime } from './loadAnimeCatalog';
 import type { AnimeHintEntry, AnimeHintPortrait } from './loadAnimeHints';
 import { useWikiPictures } from './useWikiPictures';
 
-// The dialog in which someone at the stand writes the hints of one anime: the anime's Fandom wiki, and per hint the
-// Dutch text the screen shows, the English words the wiki is searched with, and a picture the wiki finds for them or
-// one of the anime's characters. It saves only when all three hints are complete. The parent mounts it again for every
-// anime, so it starts from that anime's hints.
+// The dialog in which someone at the stand writes the hints of one anime: the anime's Fandom wiki, if it has one, and
+// per hint the Dutch text the screen shows, the English words the wiki is searched with, and a picture: one the wiki
+// finds, one found elsewhere (Google, AniList, MyAnimeList) and uploaded, or one of the anime's characters. It saves only
+// when all three hints are complete. The parent mounts it again for every anime, so it starts from that anime's hints.
 
 export type HintEditorProps = {
 	open: boolean;
@@ -36,12 +40,13 @@ export type HintEditorProps = {
 	imageBase: string;
 	// Whether a save is under way; the button waits meanwhile.
 	isSaving: boolean;
-	// Saves the three hints and the wiki's host, or null without a wiki.
-	onSave: (entries: AnimeHintEntry[], wikiHost: string | null) => void;
+	// Saves the three hints, the wiki's host (or null without a wiki), and the pictures picked on this device by the
+	// preview address a hint holds until they are uploaded.
+	onSave: (entries: AnimeHintEntry[], wikiHost: string | null, pickedPictures: Map<string, File>) => void;
 	onOpenChange: (open: boolean) => void;
 };
 
-// What the drawer sees with a hint: a picture from the wiki, or a character's portrait.
+// What the drawer sees with a hint: a picture (from the wiki or uploaded), or a character's portrait.
 type HintPictureKind = 'picture' | 'portrait';
 
 // One hint while it is being written.
@@ -70,6 +75,13 @@ const WIKI_HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.fandom\.com$/;
 // The widest a portrait is drawn in the list of characters, and a picture in the list of pictures.
 const PORTRAIT_SIZE = 64;
 const PICTURE_SIZE = 160;
+
+// The largest picture someone can pick; it is made small before it uploads.
+const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
+
+// Where to look for a picture outside the wiki: the anime on AniList (by its title) and on MyAnimeList (by its id).
+const ANILIST_SEARCH_URL = 'https://anilist.co/search/anime?search=';
+const MYANIMELIST_ANIME_URL = 'https://myanimelist.net/anime/';
 
 // A hint with both a picture and a portrait shows the picture in the game (buildHints.ts), so it opens on the picture.
 const toDraft = (entry: AnimeHintEntry | undefined): HintDraft => ({
@@ -108,7 +120,7 @@ const toEntry = (draft: HintDraft): AnimeHintEntry => {
 // What to say instead of or above the pictures to choose from, or null when there is nothing to say.
 const getPictureStatus = (hasWiki: boolean, hasSearch: boolean, found: string[] | null | undefined): string | null => {
 	if (!hasWiki) {
-		return 'Vul bovenaan de Fandom-wiki in: daar komen de plaatjes vandaan.';
+		return 'Zonder wiki zoekt het spel geen plaatjes: zoek er hieronder een en upload hem, of kies een personage.';
 	}
 
 	if (!hasSearch) {
@@ -183,6 +195,61 @@ const PicturePicker = ({
 	</>
 );
 
+type PictureFinderProps = {
+	anime: CatalogAnime;
+	// The hint's English words, for the search on Google.
+	search: string;
+	// Called with the picture someone picked.
+	onPick: (file: File) => void;
+};
+
+// Finding a picture outside the wiki: searches that open in a new tab, and the place to add what was found. The picture
+// is made small and uploaded when the hints are saved.
+const PictureFinder = ({
+	anime,
+	search,
+	onPick,
+}: PictureFinderProps) => {
+	const actions: Action[] = [
+		{
+			value: 'Google Afbeeldingen',
+			url: getImageSearchUrl(anime, search),
+			target: '_blank',
+			icon: 'arrow-up-right',
+		},
+		{
+			value: 'AniList',
+			url: `${ANILIST_SEARCH_URL}${encodeURIComponent(getDisplayTitle(anime))}`,
+			target: '_blank',
+			icon: 'arrow-up-right',
+		},
+		{
+			value: 'MyAnimeList',
+			url: `${MYANIMELIST_ANIME_URL}${anime.mal_id}`,
+			target: '_blank',
+			icon: 'arrow-up-right',
+		},
+	];
+
+	return (
+		<div className="hint-editor-finder">
+			<p className="body is-small hint-editor-status">Niet het goede plaatje? Zoek er een en voeg hem hier toe.</p>
+			<Actions
+				actions={actions}
+				defaultVariant="outline"
+			/>
+			<FileUpload
+				label="Sleep een plaatje hierheen"
+				buttonLabel="Kies een plaatje"
+				accept="image/jpeg,image/png,image/webp"
+				maxSize={MAX_PICTURE_BYTES}
+				description="JPG, PNG of WebP, tot 5 MB. Bij opslaan wordt het verkleind en geüpload."
+				onFiles={(files) => files[0] && onPick(files[0])}
+			/>
+		</div>
+	);
+};
+
 type PortraitPickerProps = {
 	// The characters to choose from, each with its portrait.
 	items: AnimeCharacter[];
@@ -243,6 +310,8 @@ const HintEditor = ({
 	const [drafts, setDrafts] = useState<HintDraft[]>(() => Array.from({ length: HINT_COUNT }, (_, index) => toDraft(entries?.[index])));
 	const [chosenIndex, setChosenIndex] = useState(0);
 	const [wikiText, setWikiText] = useState(wiki ?? '');
+	// The pictures picked on this device, by the preview address the hint holds until the save uploads them.
+	const [pickedPictures, setPickedPictures] = useState<Map<string, File>>(() => new Map());
 	const draft = drafts[chosenIndex] ?? toDraft(undefined);
 	const wikiHost = toWikiHost(wikiText);
 	const isWikiValid = wikiHost === '' || WIKI_HOST.test(wikiHost);
@@ -278,6 +347,14 @@ const HintEditor = ({
 		...change,
 	} : item)));
 
+	// A picked picture shows at once from the device, under a preview address; the save uploads it.
+	const handlePicturePick = (file: File) => {
+		const previewUrl = URL.createObjectURL(file);
+
+		setPickedPictures(new Map(pickedPictures).set(previewUrl, file));
+		updateDraft({ picture: previewUrl });
+	};
+
 	return (
 		<Modal
 			open={open}
@@ -287,12 +364,12 @@ const HintEditor = ({
 			confirmLabel="Opslaan"
 			isConfirmDisabled={!canSave}
 			className="hint-editor"
-			onConfirm={() => onSave(drafts.map(toEntry), wikiHost || null)}
+			onConfirm={() => onSave(drafts.map(toEntry), wikiHost || null, pickedPictures)}
 			onOpenChange={onOpenChange}
 		>
 			<Field
 				label="Fandom-wiki"
-				description="Het adres van de wiki van deze anime, zoals onepiece.fandom.com. Daar haalt het spel de plaatjes vandaan."
+				description="Niet verplicht. Het adres van de wiki van deze anime, zoals onepiece.fandom.com: daar zoekt het spel plaatjes voor de hints."
 				error={isWikiValid ? undefined : 'Dit is geen wiki op fandom.com.'}
 				isInvalid={!isWikiValid}
 			>
@@ -335,12 +412,19 @@ const HintEditor = ({
 				/>
 			</Field>
 			{draft.kind === 'picture' && (
-				<PicturePicker
-					status={pictureStatus}
-					items={pictures}
-					value={draft.picture}
-					onValueChange={(picture) => updateDraft({ picture })}
-				/>
+				<>
+					<PicturePicker
+						status={pictureStatus}
+						items={pictures}
+						value={draft.picture}
+						onValueChange={(picture) => updateDraft({ picture })}
+					/>
+					<PictureFinder
+						anime={anime}
+						search={searchWords}
+						onPick={handlePicturePick}
+					/>
+				</>
 			)}
 			{draft.kind === 'portrait' && (
 				<PortraitPicker
