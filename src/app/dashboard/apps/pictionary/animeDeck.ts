@@ -8,15 +8,17 @@
 //
 // The pool: TV, ONA or film (no specials, OVAs or recaps), at least DECK_MIN_POPULARITY AniList users, not Ecchi or
 // Hentai, not a sequel less popular than the anime it continues ("Attack on Titan Season 2" is the same drawing as the
-// first season), already aired, with a cover, and with hand-picked hints of which at least one has a picture. The order is a weighted shuffle without replacement: well-known
-// anime tend to come early, every round still feels different, and nothing repeats until the pool is used up.
+// first season), already aired, with a cover, and with hand-picked hints of which at least one has a picture. The order
+// is a weighted shuffle without replacement: well-known anime tend to come early, every round still feels different,
+// and nothing repeats until the pool is used up.
 
 import { hasHintPicture } from './buildHints';
 import { findAnimeEntry } from './loadAnimeCatalog';
 import type { AnimeCatalog, AnimeType, CatalogAnime } from './loadAnimeCatalog';
 import type { AnimeHintList } from './loadAnimeHints';
 
-// With 60,000 AniList users as the bar, about 800 anime qualify, of which about 660 have hand-picked hints.
+// With 60,000 AniList users as the bar, about 800 anime qualify, of which about 650 have a hand-picked hint with a
+// picture.
 const DECK_MIN_POPULARITY = 60000;
 
 // How much an anime's age counts in the order, newest first: an anime gets the weight of the first row its year
@@ -96,13 +98,16 @@ const isDeckWorthy = (anime: CatalogAnime, now: Date): boolean => {
 export const buildDeckPool = (catalog: AnimeCatalog, hintList: AnimeHintList): CatalogAnime[] => {
 	const now = new Date();
 	const animeById = new Map(catalog.data.map((anime) => [anime.mal_id, anime]));
-	const hasPictureHint = (anime: CatalogAnime): boolean => {
+
+	return catalog.data.filter((anime) => {
+		if (!isDeckWorthy(anime, now)) {
+			return false;
+		}
+
 		const entries = findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById);
 
 		return entries !== null && entries.some(hasHintPicture);
-	};
-
-	return catalog.data.filter((anime) => isDeckWorthy(anime, now) && hasPictureHint(anime));
+	});
 };
 
 const getRecencyWeight = (year: number | null): number => {

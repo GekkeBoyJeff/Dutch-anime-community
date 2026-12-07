@@ -115,7 +115,6 @@ type PhoneTabsProps = {
 // The name beside the logo, and the word under it on a desktop.
 const BRAND_NAME = 'Dutch Anime Community';
 const BRAND_PLACE = 'Dashboard';
-// The same logo as the site's navigation; it is wider than high, so it fits inside its square.
 const LOGO_URL = '/media/dac-logo-cutout.svg';
 
 // A phone has room for four modules in the tab bar, plus "Jij". The other modules are under "Jij › Meer".

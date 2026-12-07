@@ -66,7 +66,13 @@ const NumberField = ({
 	// never keeps a decimal.
 	const handleValueChange = (next: number | null) => {
 		playHaptic();
-		onValueChange(next === null || isMoney ? next : Math.round(next));
+
+		if (next === null || isMoney) {
+			onValueChange(next);
+			return;
+		}
+
+		onValueChange(Math.round(next));
 	};
 
 	return (
