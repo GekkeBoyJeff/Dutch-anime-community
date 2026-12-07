@@ -186,7 +186,7 @@ const AnimeChooser = ({
 									size={4}
 									element="strong"
 								/>
-								Veeg door de stapel of zoek een titel.
+								Veeg naar rechts om hem te tekenen, naar links voor een andere, of zoek een titel.
 							</p>
 						</li>
 						<li className="anime-chooser-step">

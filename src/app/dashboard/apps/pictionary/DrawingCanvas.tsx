@@ -12,7 +12,7 @@ import type { PictionaryDrawing } from './renderDrawing';
 import { useDrawingCanvas } from './useDrawingCanvas';
 
 // The paper the player draws on, on this device's screen, with a finger, a pen or the mouse; under it the tools: three
-// thicknesses, six colours (four on a phone), the bucket to fill an area, the eraser, undo and clear.
+// thicknesses, the pen colours (the first four on a phone), the bucket to fill an area, the eraser, undo and clear.
 
 export type DrawingCanvasProps = {
 	drawing: PictionaryDrawing;
@@ -48,6 +48,10 @@ const PEN_COLORS = [
 		value: '#1f1620',
 	},
 	{
+		label: 'Wit',
+		value: '#ffffff',
+	},
+	{
 		label: 'Rood',
 		value: '#b8372e',
 	},
@@ -56,12 +60,24 @@ const PEN_COLORS = [
 		value: '#2f5da8',
 	},
 	{
+		label: 'Geel',
+		value: '#f2c14e',
+	},
+	{
 		label: 'Groen',
 		value: '#4e7b5a',
 	},
 	{
-		label: 'Geel',
-		value: '#f2c14e',
+		label: 'Oranje',
+		value: '#e07b39',
+	},
+	{
+		label: 'Paars',
+		value: '#7b5cb0',
+	},
+	{
+		label: 'Roze',
+		value: '#e58fb0',
 	},
 	{
 		label: 'Bruin',

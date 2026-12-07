@@ -103,15 +103,24 @@ const fillArea = (context: CanvasRenderingContext2D, fill: DrawingFill, scale: n
 	while (stack.length > 0) {
 		const pixel = stack.pop() ?? 0;
 
-		if (isVisited[pixel] || !isTarget(pixel * 4)) {
+		if (isVisited[pixel]) {
 			continue;
 		}
+
+		// Every pixel on the stack lies beside the area. One that is not its colour is the soft edge of a line (grey
+		// between the line and the paper): it takes the colour too, so no light ring stays behind, but the fill does not
+		// spread from it, so it cannot leak through the line.
+		const isInside = isTarget(pixel * 4);
 
 		isVisited[pixel] = 1;
 		pixels[pixel * 4] = red;
 		pixels[pixel * 4 + 1] = green;
 		pixels[pixel * 4 + 2] = blue;
 		pixels[pixel * 4 + 3] = 255;
+
+		if (!isInside) {
+			continue;
+		}
 
 		const x = pixel % width;
 

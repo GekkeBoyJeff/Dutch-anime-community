@@ -1,12 +1,13 @@
-// What: makes the picture of a round's drawing to keep, square for Discord and socials: on DAC's yellow, the logo with
-// the game's name, the drawing on a slightly tilted white card with the anime's title and how it ended, Amelia peeking
-// over the card, and the event and the day; and downloads it as a PNG.
+// What: makes the picture of a round's drawing to keep, square for Discord and socials: on the cream of the page, the
+// logo with the game's name, the drawing on a slightly tilted white card with the anime's title and how it ended, Amelia
+// peeking over the card, and the event and the day; and downloads it as a PNG.
 // Why: a drawing made at the stand is a memory to share, and the foot says where it was made. It is drawn on a canvas in
 // the browser, with the page's own colours and font, so no server is needed.
 // Use: await downloadDrawing({ drawing, title, guessedAfterSeconds: 52, eventName, day }, pageElement); pageElement is
 // an element inside the page's colours, such as the game's sheet.
 
 import { makeAddressPart } from '@/lib/loadContent';
+import type { Colorset } from '@/materials/basics/Section/Section';
 
 import { getDrawingSize, renderDrawing } from './renderDrawing';
 import type { PictionaryDrawing } from './renderDrawing';
@@ -24,11 +25,11 @@ export type DrawingPicture = {
 	day: string;
 };
 
-// The page's colour roles and font, read from the element the picture takes them from.
+// The colour roles of the ground (GROUND_COLORSET) and of the white card, and the font.
 type PictureStyle = {
 	font: string;
-	action: string;
-	onAction: string;
+	ground: string;
+	onGround: string;
 	background: string;
 	tag: string;
 	color: string;
@@ -57,6 +58,9 @@ type CardPlace = {
 	title: CardTitle;
 };
 
+// The colour set of the picture's ground (the cream of the page), and the logo that reads on it.
+const GROUND_COLORSET: Colorset = 'secondary';
+const LOGO_URL = '/media/dac-logo-cutout.svg';
 // The picture's size and margin, in pixels.
 const PICTURE_SIZE = 1080;
 const MARGIN = 56;
@@ -117,11 +121,23 @@ const loadImage = (url: string): Promise<HTMLImageElement> => new Promise((resol
 const readPictureStyle = (pageElement: HTMLElement): PictureStyle => {
 	const computed = getComputedStyle(pageElement);
 	const read = (name: string) => computed.getPropertyValue(name).trim();
+	// The ground's roles come from its own colour set, which the page does not use on an element of its own: a short-lived
+	// element in that set gives them.
+	const groundElement = document.createElement('div');
+
+	groundElement.dataset.colorset = GROUND_COLORSET;
+	pageElement.append(groundElement);
+
+	const groundStyle = getComputedStyle(groundElement);
+	const ground = groundStyle.getPropertyValue('--background').trim();
+	const onGround = groundStyle.getPropertyValue('--color').trim();
+
+	groundElement.remove();
 
 	return {
 		font: computed.fontFamily,
-		action: read('--action'),
-		onAction: read('--on-action'),
+		ground,
+		onGround,
 		background: read('--background'),
 		tag: read('--tag'),
 		color: read('--color'),
@@ -233,7 +249,7 @@ const drawHead = (context: CanvasRenderingContext2D, logo: HTMLImageElement, sty
 	const middle = (MARGIN + CARD_TOP) / 2;
 
 	context.drawImage(logo, place.left, middle - logoHeight / 2, HEAD_LOGO_SIZE, logoHeight);
-	context.fillStyle = style.onAction;
+	context.fillStyle = style.onGround;
 	context.font = `500 ${HEAD_SIZE}px ${style.font}`;
 	context.textAlign = 'left';
 	context.textBaseline = 'middle';
@@ -245,7 +261,7 @@ const drawHead = (context: CanvasRenderingContext2D, logo: HTMLImageElement, sty
 const drawFoot = (context: CanvasRenderingContext2D, picture: DrawingPicture, style: PictureStyle, place: CardPlace): void => {
 	const top = PICTURE_SIZE - MARGIN - FOOT_HEIGHT;
 
-	context.fillStyle = style.onAction;
+	context.fillStyle = style.onGround;
 	context.textAlign = 'left';
 	context.textBaseline = 'alphabetic';
 	context.font = `500 ${FOOT_NAME_SIZE}px ${style.font}`;
@@ -342,12 +358,12 @@ export const downloadDrawing = async (picture: DrawingPicture, pageElement: HTML
 		return;
 	}
 
-	const [logo, amelia] = await Promise.all([loadImage('/media/dac-logo-cutout.svg'), loadImage('/media/amelia-gluurt.webp')]);
+	const [logo, amelia] = await Promise.all([loadImage(LOGO_URL), loadImage('/media/amelia-gluurt.webp')]);
 	const place = getCardPlace(context, picture, style.font);
 
 	canvas.width = PICTURE_SIZE;
 	canvas.height = PICTURE_SIZE;
-	context.fillStyle = style.action;
+	context.fillStyle = style.ground;
 	context.fillRect(0, 0, PICTURE_SIZE, PICTURE_SIZE);
 	drawHead(context, logo, style, place);
 	drawFoot(context, picture, style, place);

@@ -4,12 +4,12 @@ import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 
-// The bar on top of Anime Pictionary: ✕ to close what is open, DAC's logo with the app's name, whether the publieksscherm
+// The bar on top of Anime Pictionary: a back arrow to leave what is open, DAC's logo with the app's name, whether the publieksscherm
 // is connected with a button to open it (when the player draws on this screen), the library (for whoever may change
 // Apps) and the settings.
 
 export type PictionaryBarProps = {
-	// The ✕ at the start: a link back to "Apps" while choosing, a button that ends the round during one.
+	// The back arrow at the start: a link back to "Apps" while choosing, a button that ends the round during one.
 	action: ButtonProps;
 	// Whether the publieksscherm answers.
 	isScreenConnected: boolean;
@@ -36,7 +36,7 @@ const PictionaryBar = ({
 			{...action}
 			variant="outline"
 			size="small"
-			icon="close"
+			icon="arrow-left"
 		/>
 		<span className="pictionary-bar-name">
 			<Media
