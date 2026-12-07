@@ -17,7 +17,8 @@ import { buildHints } from './buildHints';
 import CatalogLoading from './CatalogLoading';
 import { downloadDrawing } from './downloadDrawing';
 import { findAnimeEntry, getDisplayTitle, loadAnimeCatalog, loadAnimeCharacters, loadAnimeHints } from './loadAnimeCatalog';
-import type { AnimeCatalog, AnimeCharactersFile, AnimeHintsFile, CatalogAnime } from './loadAnimeCatalog';
+import type { AnimeCatalog, AnimeCharactersFile, CatalogAnime } from './loadAnimeCatalog';
+import type { AnimeHintList } from './loadAnimeHints';
 import PictionaryBar from './PictionaryBar';
 import { loadPictionarySettings, savePictionarySettings } from './pictionarySettings';
 import type { PictionarySettings } from './pictionarySettings';
@@ -87,7 +88,7 @@ const getPictionaryEvents = (events: LoadedEvent[], now: Date): PictionaryEvent[
 const PictionaryPage = () => {
 	const [catalog, setCatalog] = useState<AnimeCatalog | null>(null);
 	const [charactersFile, setCharactersFile] = useState<AnimeCharactersFile | null>(null);
-	const [hintsFile, setHintsFile] = useState<AnimeHintsFile | null>(null);
+	const [hintList, setHintList] = useState<AnimeHintList | null>(null);
 	// How far the anime have loaded, from 0 to 1, and whether loading failed.
 	const [loadProgress, setLoadProgress] = useState(0);
 	const [hasLoadFailed, setHasLoadFailed] = useState(false);
@@ -118,7 +119,7 @@ const PictionaryPage = () => {
 
 				setCatalog(loadedCatalog);
 				setCharactersFile(loadedCharacters);
-				setHintsFile(loadedHints);
+				setHintList(loadedHints);
 				setBasePool(loadedPool);
 				setDeck(createDeckState(getFilteredPool(loadedPool, DEFAULT_ANIME_FILTERS)));
 			})
@@ -145,15 +146,15 @@ const PictionaryPage = () => {
 	const shownMalId = result?.malId ?? round?.malId;
 	const shownAnime = shownMalId === undefined ? undefined : animeById.get(shownMalId);
 	const hints = useMemo(() => {
-		if (!shownAnime || !hintsFile || !charactersFile) {
+		if (!shownAnime || !hintList || !charactersFile) {
 			return [];
 		}
 
-		const entries = findAnimeEntry(hintsFile.hints, hintsFile.aliases, shownAnime, animeById);
+		const entries = findAnimeEntry(hintList.hints, hintList.aliases, shownAnime, animeById);
 
 		return buildHints(shownAnime, charactersFile, entries);
-	}, [shownAnime, hintsFile, charactersFile, animeById]);
-	const wiki = shownAnime && hintsFile ? findAnimeEntry(hintsFile.wikis, hintsFile.aliases, shownAnime, animeById) : null;
+	}, [shownAnime, hintList, charactersFile, animeById]);
+	const wiki = shownAnime && hintList ? findAnimeEntry(hintList.wikis, hintList.aliases, shownAnime, animeById) : null;
 	const stackIds = deck ? getStackIds(deck) : [];
 	const stackItems = stackIds.flatMap((malId) => animeById.get(malId) ?? []);
 	const chosenEvent = events.find((event) => event.id === settings.eventId) ?? events.find((event) => event.isToday);

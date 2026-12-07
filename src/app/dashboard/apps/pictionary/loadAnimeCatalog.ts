@@ -3,12 +3,14 @@
 // Why: every screen of the game reads them. They are static files in public/apps/pictionary/; the service worker keeps
 // a copy on the device (src/sw.ts), so a failing network at a convention still serves them.
 // Use: const catalog = await loadAnimeCatalog(setProgress); getDisplayTitle(anime), getAnimeFacts(anime);
-// const characters = getCharacters(await loadAnimeCharacters(), malId); const hintsFile = await loadAnimeHints();
-// const wiki = findAnimeEntry(hintsFile.wikis, hintsFile.aliases, anime, animeById);
+// const characters = getCharacters(await loadAnimeCharacters(), malId); const hintList = await loadAnimeHints();
+// const wiki = findAnimeEntry(hintList.wikis, hintList.aliases, anime, animeById);
 //
 // The catalog and the characters come from `npm run pictionary` (scripts/buildPictionaryCatalog.mjs). The hints file is
 // written by hand: per MAL id three hints, `aliases` for a sequel that shares the hints of another entry, and `wikis`
 // with the host of the anime's Fandom wiki, where the real pictures of a hint come from.
+
+import type { AnimeHintList } from './loadAnimeHints';
 
 const CATALOG_URL = '/apps/pictionary/anime-catalog.json';
 const CHARACTERS_URL = '/apps/pictionary/anime-characters.json';
@@ -78,29 +80,6 @@ export type AnimeCharactersFile = {
 	image_base: string;
 	total: number;
 	data: Record<string, [string, string][]>;
-};
-
-// One hand-picked hint, as the hints file holds it, with either a line drawing (`icon`, a name in hintIcons.ts) or the
-// portrait of the character it belongs to (`portrait`, a file in the characters file's image folder).
-export type AnimeHintEntry = {
-	// What to draw, in Dutch: "Een duivelsvrucht".
-	text: string;
-	// The same in English, for the image searches: "A devil fruit".
-	search: string;
-	icon?: string;
-	portrait?: {
-		name: string;
-		file: string;
-	};
-};
-
-export type AnimeHintsFile = {
-	// Per MAL id its three hints.
-	hints: Record<string, AnimeHintEntry[]>;
-	// Per MAL id of a sequel or film, the MAL id whose hints it shares.
-	aliases: Record<string, number>;
-	// Per MAL id, the host of its Fandom wiki: "onepiece.fandom.com".
-	wikis: Record<string, string>;
 };
 
 // One character of an anime, with the address of their portrait.
@@ -189,7 +168,7 @@ export const loadAnimeCatalog = createTabLoader<AnimeCatalog>(CATALOG_URL);
 
 export const loadAnimeCharacters = createTabLoader<AnimeCharactersFile>(CHARACTERS_URL);
 
-export const loadAnimeHints = createTabLoader<AnimeHintsFile>(HINTS_URL);
+export const loadAnimeHints = createTabLoader<AnimeHintList>(HINTS_URL);
 
 // The title the game shows: the English title when there is one, otherwise the main title.
 export const getDisplayTitle = (anime: CatalogAnime): string => anime.title_english?.trim() || anime.title;

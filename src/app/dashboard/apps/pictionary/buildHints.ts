@@ -3,7 +3,7 @@
 // Why: a hint must point at this anime, so the audience can guess it from the drawing: a devil fruit for One Piece, a
 // grimoire for Black Clover, never "a school bag" for every school anime. They come from static data only, so every
 // screen that builds them gets the same three.
-// Use: const entries = findAnimeEntry(hintsFile.hints, hintsFile.aliases, anime, animeById);
+// Use: const entries = findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById);
 // const hints = buildHints(anime, charactersFile, entries);
 //
 // Where they come from, in order:
@@ -20,7 +20,8 @@ import type { DrawableThing } from './drawableTags';
 import { HINT_ICONS } from './hintIcons';
 import type { HintIconName } from './hintIcons';
 import { getCharacters } from './loadAnimeCatalog';
-import type { AnimeCharacter, AnimeCharactersFile, AnimeHintEntry, CatalogAnime } from './loadAnimeCatalog';
+import type { AnimeCharacter, AnimeCharactersFile, CatalogAnime } from './loadAnimeCatalog';
+import type { AnimeHintEntry } from './loadAnimeHints';
 
 const HINT_COUNT = 3;
 // The most things that come before the main characters.
