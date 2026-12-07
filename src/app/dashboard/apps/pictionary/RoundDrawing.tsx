@@ -9,7 +9,6 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
-import Link from '@/materials/basics/Link/Link';
 import Progress from '@/materials/basics/Progress/Progress';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
@@ -33,7 +32,8 @@ import { useWikiPictures } from './useWikiPictures';
 // The round itself: on top, always in view, the time left, large, with +30 s for the host, and "Geraden!" to end it,
 // which Enter or a presentation clicker presses too. On paper, the hint the player draws is large, with real pictures
 // from the anime's wiki and a link to more on Google, and the other two beside it to draw as well when nobody guesses;
-// on this screen, the canvas takes the room and the hints sit beside it. The hints start hidden, so the audience cannot
+// on this screen, the canvas takes the room and the hints sit beside it, each way with a button to more pictures of the
+// hint on Google. The hints start hidden, so the audience cannot
 // read them. When the time is up, the host gives extra time or says how it ended.
 
 export type RoundDrawingProps = {
@@ -72,6 +72,12 @@ type ExtraTime = '15' | '30' | '60' | 'none';
 
 // Google Images, searched in English: the hint's words without the anime's name give stock photos.
 const IMAGE_SEARCH_URL = 'https://www.google.com/search?tbm=isch&q=';
+
+// The words of the button that opens more pictures of the hint drawn now.
+const IMAGE_SEARCH_LABEL = 'Meer plaatjes op Google';
+
+// Google Images for the hint, with the anime's title in front.
+const getImageSearchUrl = (anime: CatalogAnime, hint: PictionaryHint): string => `${IMAGE_SEARCH_URL}${encodeURIComponent(`${getDisplayTitle(anime)} ${hint.search}`)}`;
 
 const EXTRA_TIME_ITEMS: SegmentedControlItem<ExtraTime>[] = [
 	{
@@ -290,7 +296,6 @@ const PaperRound = ({
 	wiki,
 }: PaperRoundProps) => {
 	const drawnSearch = currentHint === undefined ? undefined : hints[currentHint]?.search;
-	const referenceSearch = `${getDisplayTitle(anime)} ${drawnSearch ?? ''}`;
 	// More pictures of the hint drawn now, to browse. Without an answer its own picture stays: a failing wiki or network
 	// must not take the hint away.
 	const pictures = useWikiPictures(wiki, drawnSearch ?? null) ?? [];
@@ -320,9 +325,12 @@ const PaperRound = ({
 						/>
 					)}
 					{visibleHint && (
-						<Link
-							value={`Meer referenties: ${referenceSearch}`}
-							url={`${IMAGE_SEARCH_URL}${encodeURIComponent(referenceSearch)}`}
+						<Button
+							variant="outline"
+							size="small"
+							value={IMAGE_SEARCH_LABEL}
+							icon="arrow-up-right"
+							url={getImageSearchUrl(anime, visibleHint)}
 							target="_blank"
 						/>
 					)}
@@ -352,6 +360,7 @@ const PaperRound = ({
 // Drawing on this screen: the canvas takes the room. On a desktop the hints stand beside it as rows; below that width
 // they become chips above it.
 const ScreenRound = ({
+	anime,
 	hints,
 	round,
 	currentHint,
@@ -382,6 +391,16 @@ const ScreenRound = ({
 							isShown={areHintsShown}
 							onDrawAlso={onDrawAlso}
 						/>
+						{visibleHint && (
+							<Button
+								variant="secondary"
+								size="small"
+								icon="search"
+								ariaLabel={IMAGE_SEARCH_LABEL}
+								url={getImageSearchUrl(anime, visibleHint)}
+								target="_blank"
+							/>
+						)}
 						<Button
 							variant="secondary"
 							size="small"
@@ -403,6 +422,16 @@ const ScreenRound = ({
 								number={currentHint + 1}
 								variant="row"
 								isChosen
+							/>
+						)}
+						{visibleHint && (
+							<Button
+								variant="outline"
+								size="small"
+								value={IMAGE_SEARCH_LABEL}
+								icon="arrow-up-right"
+								url={getImageSearchUrl(anime, visibleHint)}
+								target="_blank"
 							/>
 						)}
 						<p className="body is-small round-drawing-heading">Niemand raadt het? Teken er een bij</p>

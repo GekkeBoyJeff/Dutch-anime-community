@@ -1118,13 +1118,16 @@
 
 	.hint-chips {
 		display: flex;
-		flex-wrap: wrap;
 		gap: spacing(s);
+		overflow-x: auto;
+		scrollbar-width: none;
 
 		.hint-chips-chip,
 		> .interactive {
 			display: inline-flex;
+			flex: none;
 			align-items: center;
+			white-space: nowrap;
 			gap: spacing(s);
 			padding: spacing(xs) spacing(m) spacing(xs) spacing(xs);
 			border-radius: $rounded-full;
@@ -1346,6 +1349,7 @@
 
 				.hint-chips {
 					flex: 1;
+					min-inline-size: 0;
 				}
 			}
 		}
