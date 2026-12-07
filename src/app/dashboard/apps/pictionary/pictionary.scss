@@ -643,26 +643,39 @@
 			}
 
 			.round-intro-description {
-				display: -webkit-box;
-				min-block-size: 2lh;
-				overflow: hidden;
-				-webkit-box-orient: vertical;
-				-webkit-line-clamp: 2;
+				display: flex;
+				flex-direction: column;
+				min-block-size: 8lh;
 
 				@include bp(tablet) {
 					min-block-size: 3lh;
-					-webkit-line-clamp: 3;
-				}
 
-				@container (max-height: #{$short-height}) {
-					min-block-size: 2lh;
-					-webkit-line-clamp: 2;
+					@container (max-height: #{$short-height}) {
+						min-block-size: 2lh;
+					}
 				}
 
 				&.is-loading {
-					display: flex;
-					flex-direction: column;
 					gap: spacing(s);
+				}
+
+				.round-intro-description-text {
+					display: -webkit-box;
+					overflow: hidden;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 8;
+
+					@include bp(tablet) {
+						-webkit-line-clamp: 3;
+
+						@container (max-height: #{$short-height}) {
+							-webkit-line-clamp: 2;
+						}
+					}
+				}
+
+				&.is-open .round-intro-description-text {
+					-webkit-line-clamp: none;
 				}
 			}
 
@@ -695,40 +708,6 @@
 
 				@container (max-height: #{$short-height}) {
 					--hint-tile-picture-max-block-size: 15cqh;
-				}
-			}
-
-			.round-intro-words {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(s);
-				block-size: 100%;
-				padding: spacing(m);
-				overflow: hidden;
-				border-radius: $card-radius;
-				background-color: $card;
-				box-shadow: inset 0 0 0 $line $border;
-
-				@include bp(tablet, true) {
-					gap: spacing(xs);
-					padding: spacing(xs);
-				}
-
-				.round-intro-words-label {
-					color: $color-secondary;
-					font-weight: $weight-medium;
-				}
-
-				.round-intro-words-list {
-					display: flex;
-					flex-direction: column;
-					gap: spacing(xs);
-				}
-
-				.round-intro-words-lines {
-					display: flex;
-					flex-direction: column;
-					gap: spacing(s);
 				}
 			}
 
@@ -798,235 +777,6 @@
 		.hints-head-value {
 			color: $color-secondary;
 			font-weight: $weight-medium;
-		}
-	}
-
-	.hint-tile {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		gap: spacing(m);
-		inline-size: 100%;
-		block-size: 100%;
-		padding: spacing(m);
-		border-radius: $card-radius;
-		background-color: $card;
-		color: $color;
-		text-align: start;
-		box-shadow: inset 0 0 0 $line $border;
-
-		.hint-tile-picture {
-			position: relative;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			aspect-ratio: 16 / 10;
-			max-block-size: var(--hint-tile-picture-max-block-size, none);
-			overflow: hidden;
-			border-radius: $rounded-s;
-			background-color: $tint-yellow;
-
-			.hint-tile-number {
-				position: absolute;
-				inset-block-start: spacing(m);
-				inset-inline-start: spacing(m);
-				z-index: 1;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				inline-size: 2.25rem;
-				block-size: 2.25rem;
-				border-radius: $rounded-full;
-				background-color: $card;
-				@include type(small);
-				font-weight: $weight-medium;
-			}
-
-			.hint-tile-check {
-				position: absolute;
-				inset-block-start: spacing(s);
-				inset-inline-end: spacing(s);
-				z-index: 1;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				inline-size: 1.75rem;
-				block-size: 1.75rem;
-				border-radius: $rounded-full;
-				background-color: $card;
-				box-shadow: inset 0 0 0 $line $border-strong;
-			}
-
-
-			> .icon {
-				color: $color-tertiary;
-				font-size: 1.75rem;
-			}
-
-			.hint-pictures {
-				position: absolute;
-				inset: 0;
-			}
-		}
-
-		.hint-tile-lines {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(s);
-			padding: spacing(s);
-		}
-
-		&.is-choice {
-			@include bp(tablet, true) {
-				gap: spacing(xs);
-				padding: spacing(xs);
-
-				.hint-tile-picture {
-					aspect-ratio: 1;
-
-					.hint-tile-number {
-						inset-block-start: spacing(xs);
-						inset-inline-start: spacing(xs);
-						inline-size: 1.5rem;
-						block-size: 1.5rem;
-						@include type(caption);
-					}
-
-					.hint-tile-check {
-						inset-block-start: spacing(xs);
-						inset-inline-end: spacing(xs);
-						inline-size: 1.5rem;
-						block-size: 1.5rem;
-					}
-				}
-			}
-
-			> .title,
-			.hint-tile-lines {
-				min-block-size: 4lh;
-
-				@include bp(tablet) {
-					min-block-size: 3lh;
-				}
-			}
-
-			> .title {
-				display: -webkit-box;
-				overflow: hidden;
-				-webkit-box-orient: vertical;
-				-webkit-line-clamp: 4;
-
-				@include bp(tablet) {
-					-webkit-line-clamp: 3;
-				}
-			}
-
-			.hint-tile-lines {
-				@include type(title-4);
-			}
-		}
-
-		.hint-tile-add {
-			flex: none;
-
-			@include bp(desktop, true) {
-				&.is-hidden {
-					display: none;
-				}
-			}
-		}
-
-		.hint-tile-add-round {
-			flex: none;
-
-			@include bp(desktop) {
-				&.is-hidden {
-					display: none;
-				}
-			}
-		}
-
-		&.is-current {
-			.hint-tile-picture {
-				@include bp(desktop, true) {
-					aspect-ratio: 2 / 1;
-				}
-
-				@include bp(desktop) {
-					flex: 1;
-					aspect-ratio: auto;
-					min-block-size: 10rem;
-				}
-			}
-		}
-
-		&.is-extra,
-		&.is-row {
-			flex-direction: row;
-			align-items: center;
-
-			.hint-tile-picture {
-				flex: none;
-				aspect-ratio: 1;
-
-				.hint-tile-number {
-					inset-block-start: spacing(xs);
-					inset-inline-start: spacing(xs);
-					inline-size: 1.625rem;
-					block-size: 1.625rem;
-					@include type(caption);
-				}
-			}
-
-			> .title {
-				flex: 1;
-				min-inline-size: 0;
-				hyphens: auto;
-				overflow-wrap: break-word;
-			}
-		}
-
-		&.is-extra {
-			gap: spacing(l);
-			padding: spacing(s) spacing(l) spacing(s) spacing(s);
-
-			.hint-tile-picture {
-				inline-size: 4rem;
-				background-color: $tag;
-
-				@include bp(desktop) {
-					align-self: stretch;
-					inline-size: 9.375rem;
-					aspect-ratio: auto;
-				}
-			}
-		}
-
-		&.is-row {
-			gap: spacing(m);
-			padding: spacing(s) spacing(m) spacing(s) spacing(s);
-
-			.hint-tile-picture {
-				inline-size: 5rem;
-			}
-		}
-
-		&.is-closed {
-			.hint-tile-picture {
-				background: repeating-linear-gradient(-45deg, $tag 0 1rem, $background 1rem 2rem);
-			}
-		}
-
-		&.is-chosen {
-			box-shadow: inset 0 0 0 $line-strong $selected;
-
-			.hint-tile-picture {
-				.hint-tile-check {
-					background-color: $selected;
-					color: $on-selected;
-					box-shadow: none;
-				}
-			}
 		}
 	}
 
@@ -1641,6 +1391,242 @@
 					}
 				}
 			}
+		}
+	}
+}
+
+.hint-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	inline-size: 100%;
+	block-size: 100%;
+	padding: spacing(m);
+	border-radius: $card-radius;
+	background-color: $card;
+	color: $color;
+	text-align: start;
+	box-shadow: inset 0 0 0 $line $border;
+
+	.hint-tile-picture {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		aspect-ratio: 16 / 10;
+		max-block-size: var(--hint-tile-picture-max-block-size, none);
+		overflow: hidden;
+		border-radius: $rounded-s;
+		background-color: $tint-yellow;
+
+		.hint-tile-number {
+			position: absolute;
+			inset-block-start: spacing(m);
+			inset-inline-start: spacing(m);
+			z-index: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			inline-size: 2.25rem;
+			block-size: 2.25rem;
+			border-radius: $rounded-full;
+			background-color: $card;
+			@include type(small);
+			font-weight: $weight-medium;
+		}
+
+		.hint-tile-check {
+			position: absolute;
+			inset-block-start: spacing(s);
+			inset-inline-end: spacing(s);
+			z-index: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			inline-size: 1.75rem;
+			block-size: 1.75rem;
+			border-radius: $rounded-full;
+			background-color: $card;
+			box-shadow: inset 0 0 0 $line $border-strong;
+		}
+
+
+		> .icon {
+			color: $color-tertiary;
+			font-size: 1.75rem;
+		}
+
+		.hint-pictures {
+			position: absolute;
+			inset: 0;
+		}
+	}
+
+	.hint-tile-lines {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		padding: spacing(s);
+	}
+
+	&.is-choice {
+		> .title,
+		.hint-tile-lines {
+			min-block-size: 4lh;
+
+			@include bp(tablet) {
+				min-block-size: 3lh;
+			}
+		}
+
+		> .title {
+			display: -webkit-box;
+			overflow: hidden;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 4;
+
+			@include bp(tablet) {
+				-webkit-line-clamp: 3;
+			}
+		}
+
+		.hint-tile-lines {
+			@include type(title-4);
+		}
+	}
+
+	.hint-tile-add {
+		flex: none;
+
+		@include bp(desktop, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+
+	.hint-tile-add-round {
+		flex: none;
+
+		@include bp(desktop) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+
+	&.is-current {
+		.hint-tile-picture {
+			@include bp(desktop, true) {
+				aspect-ratio: 2 / 1;
+			}
+
+			@include bp(desktop) {
+				flex: 1;
+				aspect-ratio: auto;
+				min-block-size: 10rem;
+			}
+		}
+	}
+
+	&.is-extra,
+	&.is-row {
+		flex-direction: row;
+		align-items: center;
+
+		.hint-tile-picture {
+			flex: none;
+			aspect-ratio: 1;
+
+			.hint-tile-number {
+				inset-block-start: spacing(xs);
+				inset-inline-start: spacing(xs);
+				inline-size: 1.625rem;
+				block-size: 1.625rem;
+				@include type(caption);
+			}
+		}
+
+		> .title {
+			flex: 1;
+			min-inline-size: 0;
+			hyphens: auto;
+			overflow-wrap: break-word;
+		}
+	}
+
+	&.is-extra {
+		gap: spacing(l);
+		padding: spacing(s) spacing(l) spacing(s) spacing(s);
+
+		.hint-tile-picture {
+			inline-size: 4rem;
+			background-color: $tag;
+
+			@include bp(desktop) {
+				align-self: stretch;
+				inline-size: 9.375rem;
+				aspect-ratio: auto;
+			}
+		}
+	}
+
+	&.is-row {
+		gap: spacing(m);
+		padding: spacing(s) spacing(m) spacing(s) spacing(s);
+
+		.hint-tile-picture {
+			inline-size: 5rem;
+		}
+	}
+
+	&.is-closed {
+		.hint-tile-picture {
+			background: repeating-linear-gradient(-45deg, $tag 0 1rem, $background 1rem 2rem);
+		}
+	}
+
+	&.is-chosen {
+		box-shadow: inset 0 0 0 $line-strong $selected;
+
+		.hint-tile-picture {
+			.hint-tile-check {
+				background-color: $selected;
+				color: $on-selected;
+				box-shadow: none;
+			}
+		}
+	}
+}
+
+.hint-choices {
+	.hint-choices-words {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		block-size: 100%;
+		padding: spacing(m);
+		overflow: hidden;
+		border-radius: $card-radius;
+		background-color: $card;
+		box-shadow: inset 0 0 0 $line $border;
+
+		.hint-choices-words-label {
+			color: $color-secondary;
+			font-weight: $weight-medium;
+		}
+
+		.hint-choices-words-list {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+		}
+
+		.hint-choices-words-lines {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
 		}
 	}
 }

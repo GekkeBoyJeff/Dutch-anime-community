@@ -2,15 +2,20 @@
 
 import { useEffect, useEffectEvent, useState } from 'react';
 
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
+import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
+import Modal from '@/materials/components/Modal/Modal';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
 import { getGenreLabels } from './animeFilters';
@@ -23,7 +28,8 @@ import type { CatalogAnime } from './loadAnimeCatalog';
 // The start of a round: the anime the player draws, with its cover and what it is about, its hints, and a tile with
 // things the anime is known for that have no picture. The hints and the tile stay closed until the player opens them,
 // because the audience may see this screen; with the hints open, the player picks one to draw, with them closed they
-// draw something they know themselves. "Start de ronde" counts 3, 2, 1 before the time runs.
+// draw something they know themselves. On a phone the hints open in a sheet, so the screen keeps its room for what the
+// anime is about. "Start de ronde" counts 3, 2, 1 before the time runs.
 
 export type RoundIntroProps = {
 	anime: CatalogAnime;
@@ -40,7 +46,7 @@ export type RoundIntroProps = {
 	onPick: (hintIndex: number) => void;
 	// Called after 3, 2, 1 with the hint the player draws, or null without one: the time starts.
 	onStart: (hintIndex: number | null) => void;
-	// Back to the stack for another anime. On a phone only the back arrow in the bar does this, so the hints fit.
+	// Back to the stack for another anime. On a phone only the back arrow in the bar does this.
 	onBack: () => void;
 };
 
@@ -53,11 +59,80 @@ const COVER_SIZE: MediaSize = {
 
 const COUNTDOWN_FROM = 3;
 
+// What the head and the sheet ask once the hints show.
+const CHOOSE_HINT = 'Kies de hint die je tekent';
+
+// Two hints side by side in the sheet on a phone, three in a row from the tablet up.
+const HINT_SPAN: ResponsiveSpan = {
+	default: 6,
+	tablet: 4,
+};
+
 // The count before the time runs, and the hint it is for (null: the player draws something they know themselves).
 type RoundCountdown = {
 	count: number;
 	hintIndex: number | null;
 };
+
+type HintChoicesProps = {
+	// The hints, each with a picture.
+	hints: PictionaryHint[];
+	// Things the anime is known for without a picture, on a tile of their own, in Dutch.
+	words: string[];
+	// Whether the hints show; closed, every tile is a placeholder.
+	areHintsShown: boolean;
+	// The place of the hint the player picked, or null.
+	chosenHint: number | null;
+	// Called with the place of the tile the player taps.
+	onPick: (hintIndex: number) => void;
+};
+
+// The hints to pick from and the tile with the words that have no picture: in the screen's column from the tablet up,
+// in the sheet on a phone (the page renders in the browser only, as the dashboard waits for the session, so the width is
+// known at once).
+const HintChoices = ({
+	hints,
+	words,
+	areHintsShown,
+	chosenHint,
+	onPick,
+}: HintChoicesProps) => (
+	<Columns className="hint-choices">
+		{hints.map((hint, index) => (
+			<Column
+				key={hint.text}
+				span={HINT_SPAN}
+			>
+				<HintTile
+					hint={areHintsShown ? hint : null}
+					number={index + 1}
+					variant="choice"
+					isChosen={areHintsShown && index === chosenHint}
+					onSelect={areHintsShown ? () => onPick(index) : undefined}
+				/>
+			</Column>
+		))}
+		{words.length > 0 && (
+			<Column span={HINT_SPAN}>
+				<div className="hint-choices-words">
+					<p className="body is-small hint-choices-words-label">Goed om te weten</p>
+					{areHintsShown ? (
+						<ul className="body is-small hint-choices-words-list">
+							{words.map((word) => (
+								<li key={word}>{word}</li>
+							))}
+						</ul>
+					) : (
+						<span className="hint-choices-words-lines">
+							<Skeleton />
+							<Skeleton width="55%" />
+						</span>
+					)}
+				</div>
+			</Column>
+		)}
+	</Columns>
+);
 
 const RoundIntro = ({
 	anime,
@@ -70,7 +145,10 @@ const RoundIntro = ({
 	onStart,
 	onBack,
 }: RoundIntroProps) => {
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [areHintsShown, setAreHintsShown] = useState(false);
+	const [isHintsSheetOpen, setIsHintsSheetOpen] = useState(false);
+	const [isTextOpen, setIsTextOpen] = useState(false);
 	const [countdown, setCountdown] = useState<RoundCountdown | null>(null);
 	const countdownHint = countdown?.hintIndex === null || countdown === null ? undefined : hints[countdown.hintIndex];
 	// With the hints open the player draws one of them; an anime whose hints all lack a picture has none to pick.
@@ -105,6 +183,24 @@ const RoundIntro = ({
 		hintIndex,
 	});
 
+	const handleHintsToggle = () => {
+		setIsHintsSheetOpen(!areHintsShown);
+		setAreHintsShown(!areHintsShown);
+	};
+
+	// On a phone the picked hint is in the sheet, not on the screen, so the head says which one it is.
+	const getHintsHeadValue = (): string => {
+		if (!isChoiceNeeded) {
+			return 'Hints';
+		}
+
+		if (isPhone && chosenHint !== null) {
+			return `Je tekent hint ${chosenHint + 1}`;
+		}
+
+		return CHOOSE_HINT;
+	};
+
 	return (
 		<div className="round-intro">
 			<Columns>
@@ -137,14 +233,30 @@ const RoundIntro = ({
 					/>
 					<p className="body round-intro-facts">{getAnimeFacts(anime)}</p>
 					<p
-						className={classNames('body is-small round-intro-description', text === null && 'is-loading')}
-						lang="en"
+						className={classNames(
+							'body is-small round-intro-description',
+							text === null && 'is-loading',
+							isTextOpen && 'is-open',
+						)}
 					>
-						{text ?? (
+						{text === null && (
 							<>
 								<Skeleton />
 								<Skeleton width="70%" />
 							</>
+						)}
+						{text && (
+							<Interactive
+								ariaExpanded={isTextOpen}
+								onClick={() => setIsTextOpen(!isTextOpen)}
+							>
+								<span
+									className="round-intro-description-text"
+									lang="en"
+								>
+									{text}
+								</span>
+							</Interactive>
 						)}
 					</p>
 					<div className="round-intro-genres">
@@ -165,45 +277,19 @@ const RoundIntro = ({
 					className="round-intro-hints"
 				>
 					<HintsHead
-						value={isChoiceNeeded ? 'Kies de hint die je tekent' : 'Hints'}
+						value={getHintsHeadValue()}
 						areHintsShown={areHintsShown}
-						onToggle={() => setAreHintsShown(!areHintsShown)}
+						onToggle={handleHintsToggle}
 					/>
-					<Columns>
-						{hints.map((hint, index) => (
-							<Column
-								key={hint.text}
-								span={4}
-							>
-								<HintTile
-									hint={areHintsShown ? hint : null}
-									number={index + 1}
-									variant="choice"
-									isChosen={areHintsShown && index === chosenHint}
-									onSelect={areHintsShown ? () => onPick(index) : undefined}
-								/>
-							</Column>
-						))}
-						{words.length > 0 && (
-							<Column span={4}>
-								<div className="round-intro-words">
-									<p className="body is-small round-intro-words-label">Goed om te weten</p>
-									{areHintsShown ? (
-										<ul className="body is-small round-intro-words-list">
-											{words.map((word) => (
-												<li key={word}>{word}</li>
-											))}
-										</ul>
-									) : (
-										<span className="round-intro-words-lines">
-											<Skeleton />
-											<Skeleton width="55%" />
-										</span>
-									)}
-								</div>
-							</Column>
-						)}
-					</Columns>
+					{!isPhone && (
+						<HintChoices
+							hints={hints}
+							words={words}
+							areHintsShown={areHintsShown}
+							chosenHint={chosenHint}
+							onPick={onPick}
+						/>
+					)}
 					<div className="round-intro-actions">
 						<Button
 							value={`Start de ronde · ${roundSeconds} s`}
@@ -223,6 +309,22 @@ const RoundIntro = ({
 					</div>
 				</Column>
 			</Columns>
+			<Modal
+				open={isPhone && isHintsSheetOpen}
+				title={CHOOSE_HINT}
+				confirmLabel="Klaar"
+				cancelLabel=""
+				onConfirm={() => setIsHintsSheetOpen(false)}
+				onOpenChange={setIsHintsSheetOpen}
+			>
+				<HintChoices
+					hints={hints}
+					words={words}
+					areHintsShown={areHintsShown}
+					chosenHint={chosenHint}
+					onPick={onPick}
+				/>
+			</Modal>
 			{countdown !== null && (
 				<div
 					className="round-intro-countdown"

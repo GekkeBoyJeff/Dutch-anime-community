@@ -40,7 +40,7 @@ export type HintTileProps = {
 // The widest a picture is drawn in each variant.
 const PICTURE_SIZES: Record<HintTileVariant, MediaSize> = {
 	choice: {
-		default: 104,
+		default: 149,
 		tablet: 241,
 	},
 	current: {
@@ -55,8 +55,8 @@ const PICTURE_SIZES: Record<HintTileVariant, MediaSize> = {
 	row: 80,
 };
 
-// The size of the hint's words in each variant: small in the three tiles to choose from, which stand side by side on a
-// phone too, large on the hint drawn now.
+// The size of the hint's words in each variant: small in the tiles to choose from, which stand two or three side by side,
+// large on the hint drawn now.
 const TITLE_SIZES: Record<HintTileVariant, 2 | 3 | 4> = {
 	choice: 4,
 	current: 2,
