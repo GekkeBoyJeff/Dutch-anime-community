@@ -1363,6 +1363,35 @@ export type Database = {
           },
         ]
       }
+      pictionary_anime: {
+        Row: {
+          hints: Json | null
+          hints_from: number | null
+          mal_id: number
+          wiki: string | null
+        }
+        Insert: {
+          hints?: Json | null
+          hints_from?: number | null
+          mal_id: number
+          wiki?: string | null
+        }
+        Update: {
+          hints?: Json | null
+          hints_from?: number | null
+          mal_id?: number
+          wiki?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pictionary_anime_hints_from_fkey"
+            columns: ["hints_from"]
+            isOneToOne: false
+            referencedRelation: "pictionary_anime"
+            referencedColumns: ["mal_id"]
+          },
+        ]
+      }
       post_partnerships: {
         Row: {
           amount_cents: number
