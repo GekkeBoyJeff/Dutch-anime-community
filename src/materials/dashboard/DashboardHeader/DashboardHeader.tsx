@@ -34,8 +34,8 @@ export type HeaderTab = {
 	count?: number;
 };
 
-// Where a button of the header goes on a phone: in the bar at the bottom of the screen ('bar'), under the title as on
-// a computer ('inline'), or nowhere ('hidden'), for a button the phone does without or shows in another way.
+// Where a button of the header goes on a phone: in the bar at the bottom of the screen ('bar'), in the header under the
+// title ('inline'), or nowhere ('hidden'), for a button the phone does without or shows in another way.
 export type HeaderActionPlace = 'bar' | 'inline' | 'hidden';
 
 // One button of the header: everything a Button takes, plus where it goes on a phone.
