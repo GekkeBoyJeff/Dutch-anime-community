@@ -46,6 +46,10 @@
 				}
 			}
 
+			> .button {
+				flex: none;
+			}
+
 			.pictionary-bar-screen {
 				@include bp(desktop, true) {
 					&.is-hidden {
@@ -57,6 +61,7 @@
 			.pictionary-bar-screen-round {
 				position: relative;
 				display: inline-flex;
+				flex: none;
 
 				@include bp(desktop) {
 					&.is-hidden {
@@ -84,17 +89,24 @@
 				display: flex;
 				align-items: center;
 				gap: spacing(s);
+				min-inline-size: 0;
 				margin-inline-end: auto;
 				@include type(body);
 				font-weight: $weight-medium;
 				white-space: nowrap;
 
 				.media {
+					flex: none;
 					inline-size: 1.625rem;
 
 					@include bp(tablet) {
 						inline-size: 1.875rem;
 					}
+				}
+
+				.pictionary-bar-title {
+					overflow: hidden;
+					text-overflow: ellipsis;
 				}
 			}
 		}
@@ -1576,6 +1588,7 @@
 
 			.round-result-actions {
 				display: flex;
+				align-items: center;
 				align-self: stretch;
 				gap: spacing(m);
 
