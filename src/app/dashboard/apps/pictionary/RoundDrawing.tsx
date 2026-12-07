@@ -17,9 +17,9 @@ import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedContro
 import Field from '@/materials/forms/Field/Field';
 
 import type { PictionaryHint } from './buildHints';
+import CompactHints from './CompactHints';
 import DrawingCanvas from './DrawingCanvas';
 import { getImageSearchUrl } from './getImageSearchUrl';
-import HintChips from './HintChips';
 import HintsHead from './HintsHead';
 import HintTile from './HintTile';
 import { getDisplayTitle } from './loadAnimeCatalog';
@@ -353,7 +353,7 @@ const PaperRound = ({
 };
 
 // Drawing on this screen: the canvas takes the room. On a desktop the hints stand beside it as rows; below that width
-// they become chips above it.
+// the hint drawn now is a card above it, with the others as small buttons.
 const ScreenRound = ({
 	anime,
 	hints,
@@ -379,13 +379,12 @@ const ScreenRound = ({
 				className="round-drawing-side"
 			>
 				{isBelowDesktop ? (
-					<div className="round-drawing-chips">
-						<HintChips
-							hints={hints}
-							drawnHints={round.drawnHints}
-							isShown={areHintsShown}
-							onDrawAlso={onDrawAlso}
-						/>
+					<CompactHints
+						hints={hints}
+						drawnHints={round.drawnHints}
+						isShown={areHintsShown}
+						onDrawAlso={onDrawAlso}
+					>
 						{visibleHint && (
 							<Button
 								variant="secondary"
@@ -403,7 +402,7 @@ const ScreenRound = ({
 							ariaLabel={areHintsShown ? 'Verberg de hints' : 'Toon de hints'}
 							onClick={onToggleHints}
 						/>
-					</div>
+					</CompactHints>
 				) : (
 					<div className="round-drawing-tiles">
 						<HintsHead
