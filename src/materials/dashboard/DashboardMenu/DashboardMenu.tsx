@@ -115,7 +115,8 @@ type PhoneTabsProps = {
 // The name beside the logo, and the word under it on a desktop.
 const BRAND_NAME = 'Dutch Anime Community';
 const BRAND_PLACE = 'Dashboard';
-const LOGO_URL = '/media/dac-logo.svg';
+// The same logo as the site's navigation; it is wider than high, so it fits inside its square.
+const LOGO_URL = '/media/dac-logo-cutout.svg';
 
 // A phone has room for four modules in the tab bar, plus "Jij". The other modules are under "Jij › Meer".
 const PHONE_TAB_COUNT = 4;
@@ -175,6 +176,7 @@ const Sidebar = ({
 					alt=""
 					size={40}
 					ratio="1by1"
+					mode="fit"
 				/>
 				<p className="dashboard-menu-name">
 					{BRAND_NAME}
@@ -305,6 +307,7 @@ const Rail = ({
 				alt=""
 				size={40}
 				ratio="1by1"
+				mode="fit"
 			/>
 			<Interactive onClick={onOpenSearch}>
 				<Icon name="search" />
@@ -362,6 +365,7 @@ const PhoneBar = ({
 					alt=""
 					size={40}
 					ratio="1by1"
+					mode="fit"
 				/>
 				<span className="dashboard-menu-name">{BRAND_NAME}</span>
 			</Interactive>
