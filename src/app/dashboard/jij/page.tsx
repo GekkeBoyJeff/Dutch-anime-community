@@ -2,10 +2,8 @@
 
 // 'use client' makes this page also run in the browser: it loads your card there, with your session.
 
-import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { useDashboard } from '@/hooks/useDashboard';
 import { getStandingTag } from '@/lib/getStanding';
 import { loadOwnCard } from '@/lib/loadOwnCard';
 import type { OwnCard } from '@/lib/loadOwnCard';
@@ -16,9 +14,9 @@ import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
 import FactList from '@/materials/components/FactList/FactList';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
+import JijHeader from './JijHeader';
 import MyEvents from './MyEvents';
 import StandingHistory from './StandingHistory';
 
@@ -46,8 +44,6 @@ const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 });
 
 const OwnOverviewPage = () => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
 	const [state, setState] = useState<LoadState>({ status: 'loading' });
 
 	const load = useCallback(() => {
@@ -69,15 +65,22 @@ const OwnOverviewPage = () => {
 	};
 
 	if (state.status === 'loading') {
-		return null;
+		return (
+			<div className="jij">
+				<JijHeader />
+			</div>
+		);
 	}
 
 	if (state.status === 'failed') {
 		return (
-			<InlineError
-				text="Je kaart is niet geladen."
-				onRetry={handleRetry}
-			/>
+			<div className="jij">
+				<JijHeader />
+				<InlineError
+					text="Je kaart is niet geladen."
+					onRetry={handleRetry}
+				/>
+			</div>
 		);
 	}
 
@@ -87,17 +90,7 @@ const OwnOverviewPage = () => {
 
 	return (
 		<div className="jij">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-				title={own.name}
-				avatar={{ src: own.avatarUrl }}
-				facts={[
-					{ text: own.handle },
-					{ text: own.rankLabel },
-				]}
-			/>
+			<JijHeader />
 			<Columns>
 				<Column
 					span={{

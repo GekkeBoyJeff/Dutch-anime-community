@@ -2,11 +2,8 @@
 
 // 'use client' makes this page also run in the browser: it loads and saves your choices there, with your session.
 
-import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { useDashboard } from '@/hooks/useDashboard';
-import { RANK_LABELS } from '@/lib/dashboardModules';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -15,10 +12,11 @@ import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import { notify } from '@/materials/components/Notification/Notification';
 import type { NotificationItem } from '@/materials/components/Notification/Notification';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Switch from '@/materials/forms/Switch/Switch';
 import type { Database } from '@/types/database.types';
+
+import JijHeader from '../JijHeader';
 
 import { subscribeToPush } from './subscribeToPush';
 import type { PushSubscribeResult } from './subscribeToPush';
@@ -80,49 +78,21 @@ const PUSH_RESULTS: Record<PushSubscribeResult, NotificationItem> = {
 	},
 };
 
-// Who the page is about, for the header, and the push choice per kind.
-type OwnNotifications = {
-	name: string;
-	handle: string;
-	avatarUrl?: string;
-	rankLabel: string;
-	push: Record<NotificationKind, boolean>;
-};
-
-// What the page has loaded: nothing yet, the choices, or a failure.
+// What the page has loaded: nothing yet, the push choice per kind, or a failure.
 type LoadState =
 	| { status: 'loading' }
 	| { status: 'failed' }
-	| { status: 'ready'; own: OwnNotifications };
+	| { status: 'ready'; choices: Record<NotificationKind, boolean> };
 
-// Loads the signed-in member's row for the header and their choices. The layout only shows this page with a session.
-const loadOwnNotifications = async (): Promise<OwnNotifications> => {
-	const supabase = getSupabase();
-	const { data: { session } } = await supabase.auth.getSession();
+// Loads the signed-in member's push choice per kind; RLS returns only their own rows. A kind without a row is on.
+const loadPushChoices = async (): Promise<Record<NotificationKind, boolean>> => {
+	const { data, error } = await getSupabase().from('notification_preferences').select('kind, push');
 
-	if (!session) {
-		throw new Error('Meldingen needs a session; the dashboard layout sends you to /login/ without one.');
+	if (error) {
+		throw error;
 	}
 
-	const [memberResult, preferencesResult] = await Promise.all([
-		supabase
-			.from('members')
-			.select('discord_name, discord_handle, discord_avatar_url, display_name, rank')
-			// Filtered on the own user: with access to "Leden" the same select would return every member.
-			.eq('auth_user_id', session.user.id)
-			.single(),
-		supabase.from('notification_preferences').select('kind, push'),
-	]);
-
-	if (memberResult.error) {
-		throw memberResult.error;
-	}
-
-	if (preferencesResult.error) {
-		throw preferencesResult.error;
-	}
-
-	const push: Record<NotificationKind, boolean> = {
+	const choices: Record<NotificationKind, boolean> = {
 		events: true,
 		reminders: true,
 		waitlist: true,
@@ -137,20 +107,11 @@ const loadOwnNotifications = async (): Promise<OwnNotifications> => {
 		content: true,
 	};
 
-	for (const preference of preferencesResult.data) {
-		push[preference.kind] = preference.push;
+	for (const preference of data) {
+		choices[preference.kind] = preference.push;
 	}
 
-	const row = memberResult.data;
-	const name = row.display_name ?? row.discord_name;
-
-	return {
-		name,
-		handle: `@${row.discord_handle}`,
-		avatarUrl: row.discord_avatar_url ?? undefined,
-		rankLabel: RANK_LABELS[row.rank],
-		push,
-	};
+	return choices;
 };
 
 // Stores one choice. There is no upsert: a member may only update the `push` column, and an upsert would also write
@@ -184,16 +145,14 @@ const savePushChoice = async (kind: NotificationKind, push: boolean) => {
 };
 
 const NotificationsPage = () => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
 	const [state, setState] = useState<LoadState>({ status: 'loading' });
 	const [isSubscribing, setIsSubscribing] = useState(false);
 
 	const load = useCallback(() => {
-		loadOwnNotifications()
-			.then((own) => setState({
+		loadPushChoices()
+			.then((choices) => setState({
 				status: 'ready',
-				own,
+				choices,
 			}))
 			.catch(() => setState({ status: 'failed' }));
 	}, []);
@@ -208,19 +167,22 @@ const NotificationsPage = () => {
 	};
 
 	if (state.status === 'loading') {
-		return null;
+		return <JijHeader />;
 	}
 
 	if (state.status === 'failed') {
 		return (
-			<InlineError
-				text="Je meldingen zijn niet geladen."
-				onRetry={handleRetry}
-			/>
+			<>
+				<JijHeader />
+				<InlineError
+					text="Je meldingen zijn niet geladen."
+					onRetry={handleRetry}
+				/>
+			</>
 		);
 	}
 
-	const { own } = state;
+	const { choices } = state;
 
 	// The switch moves at once; when saving fails it goes back and a toast says so.
 	const handlePushChange = async (kind: NotificationKind, push: boolean) => {
@@ -232,12 +194,9 @@ const NotificationsPage = () => {
 
 			return {
 				status: 'ready',
-				own: {
-					...previous.own,
-					push: {
-						...previous.own.push,
-						[kind]: value,
-					},
+				choices: {
+					...previous.choices,
+					[kind]: value,
 				},
 			};
 		});
@@ -273,17 +232,7 @@ const NotificationsPage = () => {
 
 	return (
 		<>
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-				title={own.name}
-				avatar={{ src: own.avatarUrl }}
-				facts={[
-					{ text: own.handle },
-					{ text: own.rankLabel },
-				]}
-			/>
+			<JijHeader />
 			<Columns>
 				<Column
 					span={{
@@ -297,7 +246,7 @@ const NotificationsPage = () => {
 								key={item.kind}
 								label={item.label}
 								description={item.description}
-								checked={own.push[item.kind]}
+								checked={choices[item.kind]}
 								onCheckedChange={(checked) => handlePushChange(item.kind, checked)}
 							/>
 						))}

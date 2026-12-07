@@ -2,12 +2,9 @@
 
 // 'use client' makes this page also run in the browser: it loads and saves your own row there, with your session.
 
-import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
-import { useDashboard } from '@/hooks/useDashboard';
-import { RANK_LABELS } from '@/lib/dashboardModules';
 import { getTeamGroup } from '@/lib/getTeamGroup';
 import { getImagePaths } from '@/lib/imageWidths.mjs';
 import { getSupabase } from '@/lib/supabase';
@@ -19,7 +16,6 @@ import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
@@ -30,9 +26,12 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
+import JijHeader from '../JijHeader';
+
 import BannerField from './BannerField';
 import type { CardBanner } from './BannerField';
 import DeleteAccount from './DeleteAccount';
+
 import './gegevens.scss';
 
 // "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your card, your
@@ -59,15 +58,12 @@ type Profile = {
 	isBannerShown: boolean;
 };
 
-// Who the page is about, for the header: this all comes from Discord.
+// Who the page is about: their account, their member id and name, and whether they are in the team.
 type Identity = {
 	userId: string;
 	// Their member id: their folder for banners.
 	memberId: number;
 	name: string;
-	handle: string;
-	avatarUrl?: string;
-	rankLabel: string;
 	// Whether they are in the team: only then they have a card on Het team, with their own banner at the top if they
 	// like and a few words of theirs on the back.
 	isInTeam: boolean;
@@ -112,7 +108,7 @@ const loadOwnDetails = async (): Promise<LoadState> => {
 
 	const { data, error } = await supabase
 		.from('members')
-		.select('id, discord_name, discord_handle, discord_avatar_url, display_name, favourite_anime, card_photo, show_on_thank_you_wall, rank, about, card_banner_path, shows_card_banner')
+		.select('id, discord_name, display_name, favourite_anime, card_photo, show_on_thank_you_wall, rank, about, card_banner_path, shows_card_banner')
 		// Filtered on the own user: with access to "Leden" the same select would return every member.
 		.eq('auth_user_id', session.user.id)
 		.single();
@@ -136,9 +132,6 @@ const loadOwnDetails = async (): Promise<LoadState> => {
 			userId: session.user.id,
 			memberId: data.id,
 			name: data.display_name ?? data.discord_name,
-			handle: `@${data.discord_handle}`,
-			avatarUrl: data.discord_avatar_url ?? undefined,
-			rankLabel: RANK_LABELS[data.rank],
 			isInTeam: getTeamGroup(data.rank, roles) !== undefined,
 		},
 		profile: {
@@ -234,8 +227,6 @@ const downloadOwnData = async (userId: string) => {
 };
 
 const OwnDetailsPage = () => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
 	const [state, setState] = useState<LoadState>({ status: 'loading' });
 	const [isSaving, setIsSaving] = useState(false);
 	const [isDownloadOpen, setIsDownloadOpen] = useState(false);
@@ -256,15 +247,22 @@ const OwnDetailsPage = () => {
 	};
 
 	if (state.status === 'loading') {
-		return null;
+		return (
+			<div className="gegevens">
+				<JijHeader />
+			</div>
+		);
 	}
 
 	if (state.status === 'failed') {
 		return (
-			<InlineError
-				text="Je gegevens zijn niet geladen."
-				onRetry={handleRetry}
-			/>
+			<div className="gegevens">
+				<JijHeader />
+				<InlineError
+					text="Je gegevens zijn niet geladen."
+					onRetry={handleRetry}
+				/>
+			</div>
 		);
 	}
 
@@ -336,17 +334,7 @@ const OwnDetailsPage = () => {
 
 	return (
 		<div className="gegevens">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-				title={identity.name}
-				avatar={{ src: identity.avatarUrl }}
-				facts={[
-					{ text: identity.handle },
-					{ text: identity.rankLabel },
-				]}
-				isOwn
+			<JijHeader
 				actions={[
 					{
 						value: 'Opslaan',
