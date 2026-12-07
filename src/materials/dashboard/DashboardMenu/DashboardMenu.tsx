@@ -1,18 +1,29 @@
+'use client';
+
 // DashboardMenu is the dashboard's one menu, which always says where you are: a module, and the pages of the one you
 // are in, never more levels. All four of its forms are in the HTML, and the stylesheet shows the one that fits the
-// screen: a column on a desktop (Sidebar), a rail of icons on a tablet (Rail), a bar and a tab bar on a phone. The
-// layout hides the tab bar with --dashboard-menu-tabs-display (not set: shown) while a page shows a bar of its own.
+// screen: a column on a desktop (Sidebar), a rail of icons on a tablet (Rail), and on a phone a bar at the top and a
+// floating row of icons at the bottom (PhoneTabs).
+
+// 'use client' makes this component also run in the browser: a tab on a phone remembers whether a press opened its
+// panel.
+
+import { useRef } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { findPlace, getPagePath } from '@/lib/dashboardModules';
 import type { DashboardLink, DashboardModule, DashboardPage, DashboardPlace } from '@/lib/dashboardModules';
 import Avatar from '@/materials/basics/Avatar/Avatar';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
+import Menu from '@/materials/components/Menu/Menu';
+import type { MenuItem } from '@/materials/components/Menu/Menu';
 import UserChip from '@/materials/components/UserChip/UserChip';
 
 // Who is signed in, shown at the foot of the menu.
@@ -36,7 +47,7 @@ export type DashboardMenuProps = {
 	currentPath: string;
 	// The links under "Help" at the foot of the menu ("Handboek"). With none, there is no "Help".
 	help: DashboardLink[];
-	// Signs the member out, from "Uitloggen" under the pages of "Jij".
+	// Signs the member out, from "Uitloggen" under the pages of "Jij" (on a phone in the panel of "Jij").
 	onSignOut: () => void;
 	// Called by the search field (desktop) or the search button (tablet and phone), to open the search.
 	onOpenSearch: () => void;
@@ -104,12 +115,27 @@ type PhoneBarProps = {
 type PhoneTabsProps = {
 	// The modules that get a tab: the first four the member may open.
 	modules: DashboardModule[];
+	// The modules beyond the first four, as tiles in the panel of "Jij".
+	moreModules: DashboardModule[];
 	// "Jij", the last tab, with the member's photo.
 	ownModule: DashboardModule;
 	// Who is signed in.
 	member: DashboardMember;
 	// Where the page on screen is: its module's tab is marked.
 	place: DashboardPlace;
+	// Signs the member out, from "Uitloggen" in the panel of "Jij".
+	onSignOut: () => void;
+};
+
+type PhoneTabProps = {
+	// The module the tab leads to.
+	module: DashboardModule;
+	// The tiles in the tab's panel. With none, the tab only leads to its module.
+	tiles: MenuItem[];
+	// Whether you are in the tab's module: the tab is marked, and a tap opens its panel instead of leading to it.
+	isCurrent: boolean;
+	// The member's face, shown instead of the module's icon on the tab of "Jij". Leave it out for a module.
+	avatar?: AvatarProps;
 };
 
 // The name beside the logo, and the word under it on a desktop.
@@ -117,8 +143,29 @@ const BRAND_NAME = 'Dutch Anime Community';
 const BRAND_PLACE = 'Dashboard';
 const LOGO_URL = '/media/dac-logo-cutout.svg';
 
-// A phone has room for four modules in the tab bar, plus "Jij". The other modules are under "Jij › Meer".
+// A phone has room for four modules in the tab bar, plus "Jij". The other modules are tiles in the panel of "Jij".
 const PHONE_TAB_COUNT = 4;
+
+// A page as a tile in the panel of its module on a phone, marked when you are on it.
+const getPageTile = (page: DashboardPage, currentPage?: DashboardPage): MenuItem => ({
+	label: page.label,
+	icon: page.icon,
+	url: page.url,
+	count: page.count,
+	ariaCurrent: page === currentPage ? 'page' : undefined,
+});
+
+// The tiles of a module's panel on a phone: its pages. A module with one page or none has no panel, as the tab itself
+// already leads there.
+const getModuleTiles = (module: DashboardModule, currentPage?: DashboardPage): MenuItem[] => {
+	const pages = module.pages ?? [];
+
+	if (pages.length < 2) {
+		return [];
+	}
+
+	return pages.map((page) => getPageTile(page, currentPage));
+};
 
 // The pages of the open module, as links under its name, and under "Jij" the way to sign out. The page you are on
 // is marked.
@@ -383,14 +430,12 @@ const PhoneBar = ({
 			</Interactive>
 			<Button
 				variant="secondary"
-				size="small"
 				icon="search"
 				ariaLabel="Zoeken"
 				onClick={onOpenSearch}
 			/>
 			<Button
 				variant="secondary"
-				size="small"
 				icon="bell"
 				ariaLabel="Meldingen"
 				url={notificationsUrl}
@@ -399,47 +444,137 @@ const PhoneBar = ({
 	);
 };
 
-// The floating tab bar at the bottom on a phone: the first four modules and "Jij". On a screen 360 px wide or narrower
-// only the tab you are on keeps its label, so five tabs still fit.
+// One tab of the row at the bottom on a phone. With tiles, a long press (or a right click) opens its panel above it,
+// and on the tab you are on a tap does too: the tab of the module you are in has nowhere new to lead.
+const PhoneTab = ({
+	module,
+	tiles,
+	isCurrent,
+	avatar,
+}: PhoneTabProps) => {
+	// Whether this press opened the tab's panel. A long press opens it while the finger is still down, and the finger
+	// lifting then also counts as a click on the tab, which must not lead away from the panel that just opened. A ref,
+	// not state: the panel may already have closed again, and rendered, by the time the click arrives. A click from the
+	// keyboard has no press (detail 0) and always leads to the module.
+	const hasPressOpenedRef = useRef(false);
+	const handlePointerDown = () => {
+		hasPressOpenedRef.current = false;
+	};
+	const handleOpenChange = (isOpen: boolean) => {
+		if (isOpen) {
+			hasPressOpenedRef.current = true;
+		}
+	};
+	const handleClick = (event: MouseEvent<HTMLElement>) => {
+		if (event.detail > 0 && hasPressOpenedRef.current) {
+			event.preventDefault();
+		}
+	};
+
+	if (tiles.length === 0) {
+		return (
+			<Interactive
+				url={module.url}
+				icon={avatar ? undefined : module.icon}
+				ariaLabel={module.label}
+				// 'location', not 'page': the icon stands for the module you are in, not for the exact page.
+				ariaCurrent={isCurrent ? 'location' : undefined}
+			>
+				{avatar && (
+					<Avatar
+						src={avatar.src}
+						size={24}
+					/>
+				)}
+			</Interactive>
+		);
+	}
+
+	return (
+		<Menu
+			items={tiles}
+			layout="tiles"
+			isContextMenu={!isCurrent}
+			onOpenChange={isCurrent ? undefined : handleOpenChange}
+		>
+			<Interactive
+				url={isCurrent ? undefined : module.url}
+				icon={avatar ? undefined : module.icon}
+				ariaLabel={module.label}
+				ariaCurrent={isCurrent ? 'location' : undefined}
+				onPointerDown={isCurrent ? undefined : handlePointerDown}
+				onClick={isCurrent ? undefined : handleClick}
+			>
+				{avatar && (
+					<Avatar
+						src={avatar.src}
+						size={24}
+					/>
+				)}
+			</Interactive>
+		</Menu>
+	);
+};
+
+// The floating row at the bottom on a phone: the first four modules as icons and "Jij" as the member's photo, all as
+// wide, the name of each for screen readers. A soft block marks the tab you are in and slides to the next one; it is
+// placed by --dashboard-menu-tab-index, so no tab moves. The panel of "Jij" holds its pages, the modules beyond the
+// first four and "Uitloggen".
 const PhoneTabs = ({
 	modules,
+	moreModules,
 	ownModule,
 	member,
 	place,
+	onSignOut,
 }: PhoneTabsProps) => {
-	// A module beyond the first four sits under "Jij › Meer", so then the "Jij" tab is the one marked.
+	// A module beyond the first four is a tile in the panel of "Jij", so then the "Jij" tab is the one marked.
 	const isBeyondTabs = place.module !== undefined && !modules.includes(place.module);
 	const isOwnTabCurrent = place.module === ownModule || isBeyondTabs;
+	const currentIndex = isOwnTabCurrent ? modules.length : modules.findIndex((module) => module === place.module);
+	// 'location', not 'page': a module tile stands for the module you are in, not for the exact page.
+	const moreTiles: MenuItem[] = moreModules.map((module) => ({
+		label: module.label,
+		icon: module.icon,
+		url: module.url,
+		ariaCurrent: module === place.module ? 'location' : undefined,
+	}));
+	const ownTiles: MenuItem[] = [
+		...(ownModule.pages ?? []).map((page) => getPageTile(page, place.page)),
+		...moreTiles,
+		{
+			label: 'Uitloggen',
+			icon: 'logout',
+			onClick: onSignOut,
+		},
+	];
 
 	return (
 		<div
 			className="dashboard-menu-tabs"
 			data-colorset="white"
+			style={{
+				'--dashboard-menu-tab-count': modules.length + 1,
+				'--dashboard-menu-tab-index': currentIndex,
+			} as CSSProperties}
 		>
-			{modules.map((module) => {
-				const isCurrent = module === place.module;
-
-				return (
-					<Interactive
-						key={module.url}
-						url={module.url}
-						ariaCurrent={isCurrent ? 'location' : undefined}
-					>
-						<Icon name={module.icon} />
-						<span className="dashboard-menu-tab-label">{module.label}</span>
-					</Interactive>
-				);
-			})}
-			<Interactive
-				url={ownModule.url}
-				ariaCurrent={isOwnTabCurrent ? 'location' : undefined}
-			>
-				<Avatar
-					src={member.avatarUrl}
-					size={24}
+			{currentIndex >= 0 && (
+				<span className="dashboard-menu-tabs-marker" />
+			)}
+			{modules.map((module) => (
+				<PhoneTab
+					key={module.url}
+					module={module}
+					tiles={getModuleTiles(module, place.page)}
+					isCurrent={module === place.module}
 				/>
-				<span className="dashboard-menu-tab-label">{ownModule.label}</span>
-			</Interactive>
+			))}
+			<PhoneTab
+				module={ownModule}
+				tiles={ownTiles}
+				isCurrent={isOwnTabCurrent}
+				avatar={{ src: member.avatarUrl }}
+			/>
 		</div>
 	);
 };
@@ -491,9 +626,11 @@ const DashboardMenu = ({
 			/>
 			<PhoneTabs
 				modules={visibleModules.slice(0, PHONE_TAB_COUNT)}
+				moreModules={visibleModules.slice(PHONE_TAB_COUNT)}
 				ownModule={ownModule}
 				member={member}
 				place={place}
+				onSignOut={onSignOut}
 			/>
 		</nav>
 	);

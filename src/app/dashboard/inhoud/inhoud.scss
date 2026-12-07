@@ -43,7 +43,11 @@
 	display: flex;
 	flex-direction: column;
 	gap: spacing(l);
-	padding: spacing(m);
+	padding:
+		max(#{spacing(m)}, env(safe-area-inset-top))
+		max(#{spacing(m)}, env(safe-area-inset-right))
+		max(#{spacing(m)}, env(safe-area-inset-bottom))
+		max(#{spacing(m)}, env(safe-area-inset-left));
 	background-color: $background;
 
 	.preview-screen-bar {

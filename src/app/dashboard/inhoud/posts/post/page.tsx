@@ -437,7 +437,8 @@ const PostEditor = () => {
 						variant: 'outline',
 						icon: 'eye',
 						iconPosition: 'end',
-						// On a phone the bar holds only "Instellingen" and "Publiceren"; "Voorbeeld" is for a computer.
+						// On a phone the round button holds only "Instellingen" and "Publiceren"; "Voorbeeld" is for a
+						// computer.
 						phonePlace: 'hidden',
 						onClick: async () => {
 							await flushSave();
@@ -455,6 +456,7 @@ const PostEditor = () => {
 					},
 					{
 						value: 'Publiceren',
+						icon: 'globe',
 						onClick: openPublish,
 					},
 				]}

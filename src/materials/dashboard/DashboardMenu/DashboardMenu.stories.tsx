@@ -41,10 +41,12 @@ export const Default: Story = {
 				pages: [
 					{
 						label: 'Overzicht',
+						icon: 'calendar',
 						url: '/dashboard/evenementen/',
 					},
 					{
 						label: 'Mijn aanmeldingen',
+						icon: 'ticket',
 						url: '/dashboard/evenementen/aanmeldingen/',
 					},
 				],
@@ -57,20 +59,24 @@ export const Default: Story = {
 				pages: [
 					{
 						label: 'Iedereen',
+						icon: 'users',
 						url: '/dashboard/leden/',
 					},
 					{
 						label: 'Tickets',
+						icon: 'chat',
 						url: '/dashboard/leden/tickets/',
 						count: 1,
 					},
 					{
 						label: 'Bans',
+						icon: 'ban',
 						url: '/dashboard/leden/bans/',
 						count: 2,
 					},
 					{
 						label: 'Logboek',
+						icon: 'history',
 						url: '/dashboard/leden/logboek/',
 					},
 				],
@@ -83,19 +89,23 @@ export const Default: Story = {
 				pages: [
 					{
 						label: 'Kosten',
+						icon: 'euro',
 						url: '/dashboard/geld/kosten/',
 					},
 					{
 						label: 'Inkomsten',
+						icon: 'arrow-down',
 						url: '/dashboard/geld/inkomsten/',
 					},
 					{
 						label: 'Declaraties',
+						icon: 'file',
 						url: '/dashboard/geld/declaraties/',
 						count: 3,
 					},
 					{
 						label: 'Jaaroverzicht',
+						icon: 'list',
 						url: '/dashboard/geld/jaaroverzicht/',
 					},
 				],
@@ -108,10 +118,12 @@ export const Default: Story = {
 				pages: [
 					{
 						label: 'Pagina’s',
+						icon: 'file',
 						url: '/dashboard/inhoud/',
 					},
 					{
 						label: 'Posts',
+						icon: 'edit',
 						url: '/dashboard/inhoud/posts/',
 					},
 				],
@@ -131,18 +143,22 @@ export const Default: Story = {
 			pages: [
 				{
 					label: 'Overzicht',
+					icon: 'id-card',
 					url: '/dashboard/jij/',
 				},
 				{
 					label: 'Declaraties',
+					icon: 'file',
 					url: '/dashboard/jij/declaraties/',
 				},
 				{
 					label: 'Meldingen',
+					icon: 'bell',
 					url: '/dashboard/jij/meldingen/',
 				},
 				{
 					label: 'Gegevens',
+					icon: 'settings',
 					url: '/dashboard/jij/gegevens/',
 				},
 			],

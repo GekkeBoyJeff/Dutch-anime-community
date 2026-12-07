@@ -1,13 +1,7 @@
-'use client';
-
 // DashboardHeader is the same header on every page of the dashboard, so it always says where you are: a way back, the
 // breadcrumb, the title with its facts, the actions and the tabs of a detail. It reads the same modules and path as
-// DashboardMenu (through findPlace), so the two can never say different things. It runs in the browser ('use client')
-// because it tells the dashboard's layout when it shows its bar of actions.
+// DashboardMenu (through findPlace), so the two can never say different things.
 
-import { useContext, useLayoutEffect } from 'react';
-
-import { DashboardContext } from '@/hooks/useDashboard';
 import { classNames } from '@/lib/classNames';
 import { findPlace } from '@/lib/dashboardModules';
 import type { DashboardModule } from '@/lib/dashboardModules';
@@ -22,6 +16,8 @@ import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
+import Menu from '@/materials/components/Menu/Menu';
+import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Tabs from '@/materials/components/Tabs/Tabs';
 
 // One part of a detail, shown as a tab under the title ("Rooster").
@@ -34,13 +30,14 @@ export type HeaderTab = {
 	count?: number;
 };
 
-// Where a button of the header goes on a phone: in the bar at the bottom of the screen ('bar'), in the header under the
-// title ('inline'), or nowhere ('hidden'), for a button the phone does without or shows in another way.
-export type HeaderActionPlace = 'bar' | 'inline' | 'hidden';
+// Where a button of the header goes on a phone: in the round button at the bottom of the screen, beside the menu
+// ('bottom'), in the header under the title ('inline'), or nowhere ('hidden'), for a button the phone does without or
+// shows in another way.
+export type HeaderActionPlace = 'bottom' | 'inline' | 'hidden';
 
 // One button of the header: everything a Button takes, plus where it goes on a phone.
 export type HeaderAction = ButtonProps & {
-	// Where the button goes on a phone (see HeaderActionPlace). Defaults to 'bar'.
+	// Where the button goes on a phone (see HeaderActionPlace). Defaults to 'bottom'.
 	phonePlace?: HeaderActionPlace;
 	// Only a phone shows the button, for one a computer does not need, such as "Instellingen" for a post, which a
 	// computer shows beside the editor. Defaults to false.
@@ -74,7 +71,7 @@ export type DashboardHeaderProps = {
 	avatar?: AvatarProps;
 	// The buttons on the right, the main one last. They only show with edit access to the module (or on a page that is
 	// the viewer's own, see isOwn); with read access the header says "Alleen lezen" instead. On a phone each goes where
-	// its phonePlace says, by default the bar at the bottom. Defaults to none.
+	// its phonePlace says, by default the round button at the bottom, which shows its icon. Defaults to none.
 	actions?: HeaderAction[];
 	// The parts of a detail, as tabs under the title ("Overzicht", "Programma", "Rooster" …). Defaults to none.
 	tabs?: HeaderTab[];
@@ -89,12 +86,22 @@ export type DashboardHeaderProps = {
 // The props of the Button itself: an action without where it goes on a phone.
 const getButtonProps = ({ phonePlace, isPhoneOnly, ...button }: HeaderAction): ButtonProps => button;
 
+// An action as a tile in the panel the round button opens: its name, its icon, red when it removes something.
+const getActionTile = (action: HeaderAction): MenuItem => ({
+	label: action.value ?? action.ariaLabel ?? '',
+	icon: action.icon,
+	isDanger: action.variant === 'danger' || action.variant === 'text-danger',
+	disabled: action.disabled,
+	url: action.url,
+	onClick: action.onClick,
+});
+
 // From top to bottom: a way back one level (only on a detail), the breadcrumb module › page › detail, the title with
 // its facts, the actions on the right, and the tabs. Access is per module: with read access the page looks the same,
 // with an "Alleen lezen" tag and no actions. On a tablet and a phone a module's pages are tabs under the title, and the
-// title is then the module ("Leden"). On a phone the actions move to a bar at the bottom of the screen, where a thumb
-// reaches them (the main one last, so on the right). That bar takes the place of the tab bar: the header tells the
-// dashboard layout (setHasActionBar), which hides the tab bar while the bar shows.
+// title is then the module ("Leden"). On a phone the actions move to a round button at the bottom right, beside the
+// menu, where a thumb reaches them: with one action it is that action, shown by its icon; with more it is a + that
+// opens them as tiles above it, and turns into a × while they are open.
 const DashboardHeader = ({
 	modules,
 	ownModule,
@@ -120,11 +127,11 @@ const DashboardHeader = ({
 	// does that.
 	const hasActions = (module?.access === 'edit' || isOwn) && actions.length > 0;
 	const wideActions = actions.filter((action) => !action.isPhoneOnly);
-	const barActions = actions.filter((action) => (action.phonePlace ?? 'bar') === 'bar');
+	const bottomActions = actions.filter((action) => (action.phonePlace ?? 'bottom') === 'bottom');
+	// With one action the round button is that action; with more it opens them as tiles.
+	const onlyBottomAction = bottomActions.length === 1 ? bottomActions[0] : undefined;
 	const hasInlineOnPhone = wideActions.some((action) => action.phonePlace === 'inline');
-	const hasActionBar = hasActions && barActions.length > 0;
-	// Outside the dashboard's layout, as in a story, there is no layout to tell.
-	const setHasActionBar = useContext(DashboardContext)?.setHasActionBar;
+	const hasBottomActions = hasActions && bottomActions.length > 0;
 	// The first page of a module is where the module itself opens. On a detail under it the module's name already
 	// leads there, so the page is not named twice ("Leden › Name Surname", not "Leden › Iedereen › Name Surname"); on
 	// the page itself the breadcrumb does name it ("Inhoud › Pagina’s").
@@ -165,18 +172,6 @@ const DashboardHeader = ({
 	const trail = crumbs.map((crumb, index) => (index === crumbs.length - 1 ? { value: crumb.value } : crumb));
 	// The tab whose url is the current path is marked; without one, the first.
 	const currentTab = Math.max(tabs.findIndex((tab) => tab.url === currentPath), 0);
-
-	// The cleanup tells the layout the bar is gone again, when the page changes or the actions go. A layout effect runs
-	// before the browser paints, so the tab bar and this bar never show together for a moment.
-	useLayoutEffect(() => {
-		if (!hasActionBar || !setHasActionBar) {
-			return undefined;
-		}
-
-		setHasActionBar(true);
-
-		return () => setHasActionBar(false);
-	}, [hasActionBar, setHasActionBar]);
 
 	return (
 		<header className={classNames('dashboard-header', className)}>
@@ -257,14 +252,28 @@ const DashboardHeader = ({
 				)}
 			</div>
 
-			{hasActionBar && (
-				<div className="dashboard-header-bar">
-					{barActions.map((action) => (
+			{hasBottomActions && (
+				<div className="dashboard-header-bottom">
+					{onlyBottomAction ? (
 						<Button
-							key={action.value}
-							{...getButtonProps(action)}
+							icon={onlyBottomAction.icon}
+							ariaLabel={onlyBottomAction.value ?? onlyBottomAction.ariaLabel}
+							url={onlyBottomAction.url}
+							target={onlyBottomAction.target}
+							disabled={onlyBottomAction.disabled}
+							onClick={onlyBottomAction.onClick}
 						/>
-					))}
+					) : (
+						<Menu
+							items={bottomActions.map(getActionTile)}
+							layout="tiles"
+						>
+							<Button
+								icon="plus"
+								ariaLabel="Acties"
+							/>
+						</Menu>
+					)}
 				</div>
 			)}
 

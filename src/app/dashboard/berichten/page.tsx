@@ -218,8 +218,8 @@ const FormsPage = () => {
 		showForms();
 	};
 
-	// On a phone an opened form's buttons sit in the bar at the bottom of the screen, the main one last, where the
-	// thumb reaches it; on a wider screen they stay under the message.
+	// On a phone an opened form's buttons sit in the round button at the bottom of the screen, where the thumb reaches
+	// them; on a wider screen they stay under the message.
 	const phoneActions: HeaderAction[] = [];
 
 	if (openedFromUrl && !isReplying) {

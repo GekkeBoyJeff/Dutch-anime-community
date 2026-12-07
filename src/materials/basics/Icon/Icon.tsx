@@ -38,6 +38,7 @@ import {
 	Film,
 	Flag,
 	Gamepad2,
+	Globe,
 	GripVertical,
 	Hash,
 	Heart,
@@ -207,6 +208,8 @@ const ICONS = {
 	film: Film,
 	flag: Flag,
 	gamepad: Gamepad2,
+	// On the public site, for publishing something there.
+	globe: Globe,
 	// The handle you drag a row by.
 	grip: GripVertical,
 	// The sign before a channel on Discord.

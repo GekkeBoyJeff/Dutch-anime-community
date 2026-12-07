@@ -32,8 +32,8 @@ type SignUpCardProps = {
 	address?: string;
 	// The programme, for the notes in the calendar.
 	programme: ProgrammeItem[];
-	// The sheet that is open. The page keeps it, because on a phone its bar at the bottom opens the same sheets.
-	// Defaults to none: no sheet open.
+	// The sheet that is open. The page keeps it, because on a phone its round button at the bottom opens the same
+	// sheets. Defaults to none: no sheet open.
 	sheet?: SignUpSheet;
 	// Called with the sheet to open, or undefined to close it.
 	onSheetChange: (sheet?: SignUpSheet) => void;
@@ -113,8 +113,8 @@ const downloadCalendarFile = (loadedEvent: LoadedEvent, address: string | undefi
 // The database decides who gets a spot (sign_up), so two people can never take the last one together. A free spot is
 // offered to the first who waits, who has 24 hours to take it (take_offered_spot) or let it go; until then it counts as
 // taken. When the team chose no waiting list, a full event just says so. On a phone the button to sign up, take the
-// spot or cancel is in the page's bar at the bottom instead, so the card leaves it out there, and is not shown at all
-// when that button is all it has.
+// spot or cancel is the page's round button at the bottom instead, so the card leaves it out there, and is not shown at
+// all when that button is all it has.
 const SignUpCard = ({
 	loadedEvent,
 	address,

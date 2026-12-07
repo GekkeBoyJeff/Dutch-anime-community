@@ -420,7 +420,8 @@ const EventPage = () => {
 		];
 	};
 
-	// On a phone the button to sign up or cancel is in the bar at the bottom; a computer has it in the sign-up card.
+	// On a phone the button to sign up or cancel is in the round button at the bottom; a computer has it in the sign-up
+	// card.
 	// Only on the "Overzicht", where that card is.
 	const actions: HeaderAction[] = [];
 	const hasSignUpCard = part === 'overzicht' && !(convention && canEdit) && event.status === 'published' && !loaded.isPast;
@@ -430,6 +431,7 @@ const EventPage = () => {
 	if (hasSignUpCard && loaded.ownStatus === 'offered') {
 		actions.push({
 			value: 'Plek nemen',
+			icon: 'plus',
 			isPhoneOnly: true,
 			onClick: () => setSignUpSheet('take'),
 		});
@@ -437,6 +439,7 @@ const EventPage = () => {
 		actions.push({
 			value: 'Afmelden',
 			variant: 'outline',
+			icon: 'close',
 			isPhoneOnly: true,
 			onClick: () => setSignUpSheet('cancel'),
 		});
@@ -444,12 +447,14 @@ const EventPage = () => {
 		actions.push({
 			value: 'Van de wachtlijst af',
 			variant: 'outline',
+			icon: 'close',
 			isPhoneOnly: true,
 			onClick: () => setSignUpSheet('cancel'),
 		});
 	} else if (hasSignUpCard && !loaded.ownStatus && !isClosed) {
 		actions.push({
 			value: 'Aanmelden',
+			icon: 'calendar-plus',
 			isPhoneOnly: true,
 			onClick: () => setSignUpSheet(loaded.isFull ? 'full' : 'sign-up'),
 		});
@@ -467,6 +472,7 @@ const EventPage = () => {
 	if (canEdit && event.status === 'concept') {
 		actions.push({
 			value: 'Publiceren',
+			icon: 'globe',
 			disabled: !isReadyToPublish,
 			onClick: () => setIsPublishOpen(true),
 		});

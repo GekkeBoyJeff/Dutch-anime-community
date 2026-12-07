@@ -3,46 +3,65 @@
 // Menu is the ⋯ menu: a short list of actions on a row or card, such as "Aanpassen", "Dupliceren" and, last and in
 // red, "Verwijderen"; an item that only goes to another page is a link. With a `value` it is a choice instead, the
 // picked item marked with a tick (the access of a role in "Beheer": "Bewerken", "Lezen" or "Geen toegang"). It opens
-// from the round ⋯ button, or from the one element put in it, such as a cell of a table.
+// from the round ⋯ button, or from the one element put in it, such as a cell of a table; as tiles it is a panel of
+// pages or actions at the bottom of a phone.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
+import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import type { ReactElement } from 'react';
+import { useRef } from 'react';
+import type { MouseEventHandler, ReactElement, RefObject } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Tag from '@/materials/basics/Tag/Tag';
 
 // One line in the menu.
 export type MenuItem = {
 	// The visible text ("Aanpassen"). In a choice it is also the value that is picked.
 	label: string;
-	// An icon before the text.
+	// An icon before the text, or above it as a tile.
 	icon?: IconName;
+	// How many things wait behind the item, beside its name ("Concepten 1"). Leave it out when nothing waits.
+	count?: number;
 	// Shows the item in red, for the last item when it removes something ("Verwijderen").
 	isDanger?: boolean;
 	// Shows the item greyed out and not clickable, such as "Omlaag" on the last row. Defaults to false.
 	disabled?: boolean;
+	// Marks the item you are on, for a link: the page itself ('page'), or the module the page is in ('location').
+	// Defaults to none.
+	ariaCurrent?: 'page' | 'location';
 	// The key that does the same, shown in grey on the right ("⌘D"). Leave it out when there is none.
 	shortcut?: string;
 	// Where the item goes: it is then a link, so a middle click opens it in a new tab and hovering shows its address.
 	// Defaults to none: an action with onClick.
 	url?: string;
 	// Called when the item is chosen.
-	onClick?: () => void;
+	onClick?: MouseEventHandler<HTMLElement>;
 };
+
+// How the items are laid out: one under the other ('list'), or as tiles with the icon above the name, several in a row
+// ('tiles').
+export type MenuLayout = 'list' | 'tiles';
 
 export type MenuProps = {
 	// The items, top to bottom.
 	items: MenuItem[];
 	// Makes the menu a choice: the label of the picked item, which gets a tick ("Lezen").
 	value?: string;
+	// How the items are laid out (see MenuLayout). Defaults to 'list'.
+	layout?: MenuLayout;
 	// The one element that opens the menu, such as a cell of a table: Base UI gives it the menu's behaviour. Defaults
 	// to the round ⋯ button.
 	children?: ReactElement;
+	// Opens the menu with a long press or a right click on its element instead of a click, for an element whose click
+	// does something else, such as a tab that leads to its module. It still opens above or below that element. Defaults
+	// to false.
+	isContextMenu?: boolean;
 	// The screen-reader name of the round ⋯ button. Defaults to 'Meer acties'.
 	triggerLabel?: string;
 	// Whether it is open, when the parent keeps track of that. Leave it out to let the menu track it.
@@ -62,18 +81,53 @@ export type MenuProps = {
 // The gap between the trigger and the list, in pixels (Base UI places the list in pixels): spacing(s).
 const SIDE_OFFSET = 8;
 
+// Without room below its element, a menu that opens on a long press would by Base UI's default slide up over that
+// element, under the finger, so lifting the finger would pick the tile there. Flipping to above the element, as a menu
+// that opens on a click does, keeps the tiles clear of the finger.
+const LONG_PRESS_COLLISION_AVOIDANCE = {
+	side: 'flip',
+	fallbackAxisSide: 'none',
+} as const;
+
 type MenuItemContentProps = {
 	// The line to show.
 	item: MenuItem;
 };
 
-// What a line of the menu shows, the same for an action, a link and a choice: its icon, its text and its key.
+type MenuListProps = {
+	// The items, top to bottom.
+	items: MenuItem[];
+	// The label of the picked item, for a choice. Leave it out for a menu of actions or pages.
+	value?: string;
+	// Called with the label of the item picked in a choice.
+	onValueChange?: (value: string) => void;
+	// How the items are laid out.
+	layout: MenuLayout;
+	// Where the list opens along its trigger.
+	align: 'start' | 'center' | 'end';
+	// Whether the list opens at the pointer, against it.
+	isAtPointer: boolean;
+	// The element the list opens against, for a menu that opens from a long press, which Base UI would otherwise open
+	// at the finger. Leave it out to open against the trigger.
+	anchor?: RefObject<HTMLDivElement | null>;
+	// Extra class names on the list.
+	className?: string;
+};
+
+// What a line of the menu shows, the same for an action, a link and a choice: its icon, its text, how many things wait
+// and its key.
 const MenuItemContent = ({ item }: MenuItemContentProps) => (
 	<>
 		{item.icon && (
 			<Icon name={item.icon} />
 		)}
 		{item.label}
+		{typeof item.count === 'number' && (
+			<Tag
+				value={String(item.count)}
+				tone="count"
+			/>
+		)}
 		{item.shortcut && (
 			<kbd
 				className="menu-item-shortcut"
@@ -85,11 +139,100 @@ const MenuItemContent = ({ item }: MenuItemContentProps) => (
 	</>
 );
 
-// Base UI's Menu handles arrow-key focus, typing a letter to jump to an item, and keeping the list on the screen.
+// The list that opens, the same for a menu that opens on a click and one that opens on a long press: its items as
+// actions, links or a choice.
+const MenuList = ({
+	items,
+	value,
+	onValueChange,
+	layout,
+	align,
+	isAtPointer,
+	anchor,
+	className,
+}: MenuListProps) => (
+	<BaseMenu.Portal>
+		<BaseMenu.Positioner
+			className="menu-positioner"
+			anchor={anchor}
+			collisionAvoidance={anchor ? LONG_PRESS_COLLISION_AVOIDANCE : undefined}
+			align={align}
+			sideOffset={isAtPointer ? 0 : SIDE_OFFSET}
+			alignOffset={0}
+			arrowPadding={isAtPointer ? 0 : undefined}
+		>
+			<BaseMenu.Popup
+				className={classNames('menu', layout === 'tiles' && 'is-tiles', className)}
+				data-colorset="white"
+			>
+				{value !== undefined ? (
+					<BaseMenu.RadioGroup
+						value={value}
+						onValueChange={(next) => onValueChange?.(next as string)}
+					>
+						{items.map((item) => (
+							<BaseMenu.RadioItem
+								key={item.label}
+								value={item.label}
+								label={item.label}
+								className="menu-item"
+							>
+								<MenuItemContent item={item} />
+								<BaseMenu.RadioItemIndicator className="menu-item-tick">
+									<Icon name="check" />
+								</BaseMenu.RadioItemIndicator>
+							</BaseMenu.RadioItem>
+						))}
+					</BaseMenu.RadioGroup>
+				) : (
+					items.map((item) => {
+						if (item.url) {
+							// A link item leaves its menu open after a click (Base UI's default); a menu that
+							// stays on screen while the next page loads would then stay open over it.
+							return (
+								<BaseMenu.LinkItem
+									key={item.label}
+									label={item.label}
+									closeOnClick
+									className={classNames('menu-item', item.isDanger && 'is-danger')}
+									render={(
+										<Interactive
+											url={item.url}
+											ariaCurrent={item.ariaCurrent}
+										/>
+									)}
+								>
+									<MenuItemContent item={item} />
+								</BaseMenu.LinkItem>
+							);
+						}
+
+						return (
+							<BaseMenu.Item
+								key={item.label}
+								label={item.label}
+								disabled={item.disabled}
+								className={classNames('menu-item', item.isDanger && 'is-danger')}
+								onClick={item.onClick}
+							>
+								<MenuItemContent item={item} />
+							</BaseMenu.Item>
+						);
+					})
+				)}
+			</BaseMenu.Popup>
+		</BaseMenu.Positioner>
+	</BaseMenu.Portal>
+);
+
+// Base UI's Menu handles arrow-key focus, typing a letter to jump to an item, and keeping the list on the screen: a
+// list that has no room below its trigger, such as one opened from the bottom of a phone, opens above it.
 const Menu = ({
 	items,
 	value,
+	layout = 'list',
 	children,
+	isContextMenu = false,
 	triggerLabel = 'Meer acties',
 	open,
 	onValueChange,
@@ -97,17 +240,42 @@ const Menu = ({
 	isAtPointer = false,
 	className,
 }: MenuProps) => {
-	const isChoice = value !== undefined;
-	// A ⋯ menu sits at the right end of a row, so it opens to the left; a choice opens centred under the cell; a menu at
-	// the pointer opens to the right of it.
+	// The element of a menu that opens on a long press, so its list opens against that element and not at the finger.
+	const contextTriggerRef = useRef<HTMLDivElement>(null);
+	// A ⋯ menu sits at the right end of a row, so it opens to the left; a choice and tiles open centred on their
+	// element; a menu at the pointer opens to the right of it.
 	let align: 'start' | 'center' | 'end' = 'end';
 
-	if (isChoice) {
+	if (value !== undefined || layout === 'tiles') {
 		align = 'center';
 	}
 
 	if (isAtPointer) {
 		align = 'start';
+	}
+
+	if (isContextMenu) {
+		return (
+			<BaseContextMenu.Root
+				open={open}
+				onOpenChange={(isOpen) => onOpenChange?.(isOpen)}
+			>
+				<BaseContextMenu.Trigger
+					ref={contextTriggerRef}
+					render={children}
+				/>
+				<MenuList
+					items={items}
+					value={value}
+					onValueChange={onValueChange}
+					layout={layout}
+					align={align}
+					isAtPointer={isAtPointer}
+					anchor={contextTriggerRef}
+					className={className}
+				/>
+			</BaseContextMenu.Root>
+		);
 	}
 
 	return (
@@ -125,71 +293,15 @@ const Menu = ({
 					/>
 				)}
 			/>
-
-			<BaseMenu.Portal>
-				<BaseMenu.Positioner
-					className="menu-positioner"
-					align={align}
-					sideOffset={isAtPointer ? 0 : SIDE_OFFSET}
-					arrowPadding={isAtPointer ? 0 : undefined}
-				>
-					<BaseMenu.Popup
-						className={classNames('menu', className)}
-						data-colorset="white"
-					>
-						{isChoice ? (
-							<BaseMenu.RadioGroup
-								value={value}
-								onValueChange={(next) => onValueChange?.(next as string)}
-							>
-								{items.map((item) => (
-									<BaseMenu.RadioItem
-										key={item.label}
-										value={item.label}
-										label={item.label}
-										className="menu-item"
-									>
-										<MenuItemContent item={item} />
-										<BaseMenu.RadioItemIndicator className="menu-item-tick">
-											<Icon name="check" />
-										</BaseMenu.RadioItemIndicator>
-									</BaseMenu.RadioItem>
-								))}
-							</BaseMenu.RadioGroup>
-						) : (
-							items.map((item) => {
-								if (item.url) {
-									// A link item leaves its menu open after a click (Base UI's default); a menu that
-									// stays on screen while the next page loads would then stay open over it.
-									return (
-										<BaseMenu.LinkItem
-											key={item.label}
-											label={item.label}
-											closeOnClick
-											className={classNames('menu-item', item.isDanger && 'is-danger')}
-											render={<Interactive url={item.url} />}
-										>
-											<MenuItemContent item={item} />
-										</BaseMenu.LinkItem>
-									);
-								}
-
-								return (
-									<BaseMenu.Item
-										key={item.label}
-										label={item.label}
-										disabled={item.disabled}
-										className={classNames('menu-item', item.isDanger && 'is-danger')}
-										onClick={item.onClick}
-									>
-										<MenuItemContent item={item} />
-									</BaseMenu.Item>
-								);
-							})
-						)}
-					</BaseMenu.Popup>
-				</BaseMenu.Positioner>
-			</BaseMenu.Portal>
+			<MenuList
+				items={items}
+				value={value}
+				onValueChange={onValueChange}
+				layout={layout}
+				align={align}
+				isAtPointer={isAtPointer}
+				className={className}
+			/>
 		</BaseMenu.Root>
 	);
 };

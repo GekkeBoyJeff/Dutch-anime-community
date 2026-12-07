@@ -2,23 +2,26 @@
 	display: grid;
 	grid-template-rows: auto 1fr;
 	min-block-size: 100dvh;
+	padding-block-start: env(safe-area-inset-top);
+	padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 	background-color: $page;
+
+	@include bp(tablet, true) {
+		block-size: 100dvh;
+	}
 
 	@include bp(tablet) {
 		grid-template-columns: auto minmax(0, 1fr);
 		grid-template-rows: none;
 	}
 
-	&.has-action-bar {
-		> .dashboard-menu {
-			--dashboard-menu-tabs-display: none;
-		}
-
-		.dashboard-shell-panel {
-			@include bp(tablet, true) {
-				padding-block-end: spacing(6xl);
-			}
-		}
+	.dashboard-shell-status-bar {
+		position: fixed;
+		inset-block-start: 0;
+		inset-inline: 0;
+		z-index: $z-sticky;
+		block-size: env(safe-area-inset-top);
+		background-color: $page;
 	}
 
 	> .dashboard-menu {
@@ -44,6 +47,11 @@
 		border-start-end-radius: var(--panel-radius);
 		background-color: $background;
 		color: $color;
+
+		@include bp(tablet, true) {
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
 
 		@include bp(tablet) {
 			--grid-gap: #{spacing(xl)};

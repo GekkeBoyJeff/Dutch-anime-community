@@ -261,7 +261,7 @@ const SurveyResults = ({
 							{
 								value: 'Sluiten',
 								variant: 'outline' as const,
-								// On a phone the bar holds only "Exporteren".
+								// On a phone the round button holds only "Exporteren".
 								phonePlace: 'hidden' as const,
 								onClick: () => setIsClosing(true),
 							},

@@ -39,8 +39,8 @@ import './gegevens.scss';
 // the back of your card and your own banner at its top, on Het team), downloading everything DAC keeps about you, and
 // deleting your account.
 
-// "Opslaan" is in the header, which on a phone puts it in the bar at the bottom of the screen; Enter in a field saves
-// too. The database decides what may change: a column grant lets a member update only these fields of their own
+// "Opslaan" is in the header, which on a phone makes it the round button at the bottom of the screen; Enter in a field
+// saves too. The database decides what may change: a column grant lets a member update only these fields of their own
 // members row (RLS), never their rank or Discord ID.
 
 type CardPhoto = Database['public']['Enums']['card_photo'];
@@ -338,6 +338,7 @@ const OwnDetailsPage = () => {
 				actions={[
 					{
 						value: 'Opslaan',
+						icon: 'check',
 						disabled: isSaving,
 						onClick: handleSave,
 					},
