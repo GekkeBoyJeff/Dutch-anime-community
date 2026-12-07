@@ -186,7 +186,7 @@ const AnimeChooser = ({
 									size={4}
 									element="strong"
 								/>
-								Veeg naar rechts om hem te tekenen, naar links voor een andere, of zoek een titel.
+								<span className="anime-chooser-step-explanation">Veeg naar rechts om hem te tekenen, naar links voor een andere, of zoek een titel.</span>
 							</p>
 						</li>
 						<li className="anime-chooser-step">
@@ -197,7 +197,7 @@ const AnimeChooser = ({
 									size={4}
 									element="strong"
 								/>
-								Die teken je. Het publiek ziet de hints niet.
+								<span className="anime-chooser-step-explanation">Die teken je. Het publiek ziet de hints niet.</span>
 							</p>
 						</li>
 						<li className="anime-chooser-step">
@@ -208,7 +208,7 @@ const AnimeChooser = ({
 									size={4}
 									element="strong"
 								/>
-								Het publiek raadt de anime. Lukt het niet, teken er een hint bij.
+								<span className="anime-chooser-step-explanation">Het publiek raadt de anime. Lukt het niet, teken er een hint bij.</span>
 							</p>
 						</li>
 					</ol>
