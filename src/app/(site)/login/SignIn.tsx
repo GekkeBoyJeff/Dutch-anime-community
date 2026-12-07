@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
+import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -198,15 +199,9 @@ const SignIn = () => {
 
 		// Supabase sends you back to this address only when it is listed under the project's allowed redirect URLs
 		// (Authentication › URL Configuration, or config.toml locally); any other address falls back to its Site URL.
-		const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-
-		if (!siteUrl) {
-			throw new Error('Set NEXT_PUBLIC_SITE_URL (see .env.example).');
-		}
-
 		await getSupabase().auth.signInWithOAuth({
 			provider: 'discord',
-			options: { redirectTo: new URL('/login/', siteUrl).href },
+			options: { redirectTo: buildSiteUrl('/login/') },
 		});
 	};
 

@@ -1,9 +1,10 @@
 // What: what the pages of Inhoud share: the names of the people on them (who edited, who wrote), where a photo of the
 // media library lives, uploading a photo, and how a "last changed" moment is written.
-// Why: the pages of Inhoud show these the same way, and an event's "Na afloop" tab writes the site's address too.
+// Why: the pages of Inhoud show these the same way, the site's address before a page's path too.
 // Inhoud may not read the members table (only Leden may), so names come through the RPC content_people.
 // Use: const people = await loadContentPeople([authorId]); people.get(authorId)?.name;
 
+import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { getSupabase } from '@/lib/supabase';
 import { uploadImage } from '@/lib/uploadImage';
 import type { Database } from '@/types/database.types';
@@ -18,8 +19,9 @@ export type ContentPerson = {
 	isEditor: boolean;
 };
 
-// The site's address, written before a page's path ("dutchanimecommunity.nl/over-dac").
-export const SITE_HOST = 'dutchanimecommunity.nl';
+// The public site's address without http:// or https://, written before a page's path
+// ("dutchanimecommunity.nl/over-dac"): the site of this build (see buildSiteUrl).
+export const getSiteHost = (): string => new URL(buildSiteUrl('/')).host;
 
 // The public bucket that holds the photos of the media library.
 const MEDIA_BUCKET = 'media' as const;

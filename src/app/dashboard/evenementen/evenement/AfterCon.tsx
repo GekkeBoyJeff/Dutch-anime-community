@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { SITE_HOST } from '@/lib/loadContent';
+import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { formatWeekday } from '@/lib/loadConvention';
 import type { LoadedConvention } from '@/lib/loadConvention';
 import { EUROS } from '@/lib/loadMoney';
@@ -534,7 +534,7 @@ const AfterCon = ({
 							icon: 'users',
 						},
 					]}
-					url={`https://${SITE_HOST}/e/?id=${surveyInDialog.survey.id}`}
+					url={buildSiteUrl(`/e/?id=${surveyInDialog.survey.id}`)}
 					fillModes={surveyInDialog.survey.fill_modes}
 					closingDay={CLOSING_DAY_FORMAT.format(new Date(`${surveyInDialog.survey.closes_on}T12:00:00`))}
 					open

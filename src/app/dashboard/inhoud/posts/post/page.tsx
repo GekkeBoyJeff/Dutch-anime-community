@@ -8,7 +8,7 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import type { ContentPerson } from '@/lib/loadContent';
-import { makeAddressPart, formatTime, loadContentPeople, loadContentViewer, getMediaUrl, SITE_HOST } from '@/lib/loadContent';
+import { makeAddressPart, formatTime, loadContentPeople, loadContentViewer, getMediaUrl, getSiteHost } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -801,7 +801,7 @@ const PostEditor = () => {
 						size={4}
 						element="span"
 					/>
-					<span className="body is-small">{`${SITE_HOST}/nieuws/${slug}`}</span>
+					<span className="body is-small">{`${getSiteHost()}/nieuws/${slug}`}</span>
 				</p>
 			</Modal>
 		</>

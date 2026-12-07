@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { makeAddressPart, formatEdited, loadContentPeople, loadContentViewer, SITE_HOST } from '@/lib/loadContent';
+import { makeAddressPart, formatEdited, getSiteHost, loadContentPeople, loadContentViewer } from '@/lib/loadContent';
 import type { ContentPerson, ContentViewer } from '@/lib/loadContent';
 import { getSupabase } from '@/lib/supabase';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -225,6 +225,7 @@ const SitePagesPage = () => {
 	const ofFilter = pages.filter((page) => filter === 'all' || page.status === 'waiting');
 	const matching = ofFilter.filter((page) => `${page.title} ${page.path}`.toLowerCase().includes(search));
 	const isWebDeveloper = loaded?.viewer.isWebDeveloper ?? false;
+	const siteHost = getSiteHost();
 
 	return (
 		<>
@@ -321,7 +322,7 @@ const SitePagesPage = () => {
 									kind: 'title',
 									value: page.title,
 									url: `/dashboard/inhoud/pagina/?id=${page.id}`,
-									sub: `${SITE_HOST}${page.path}`,
+									sub: `${siteHost}${page.path}`,
 									summary: [page.path, edited].filter(Boolean).join(' · '),
 									icon: page.icon,
 								},
@@ -397,7 +398,7 @@ const SitePagesPage = () => {
 				>
 					<TextInput
 						size="small"
-						prefix={`${SITE_HOST}/`}
+						prefix={`${siteHost}/`}
 						className="content-form-address"
 						value={newAddress}
 						onChange={(change) => {
@@ -419,7 +420,7 @@ const SitePagesPage = () => {
 				}}
 				variant="danger"
 				title={`${pageToDelete?.title ?? ''} verwijderen?`}
-				text={`${SITE_HOST}${pageToDelete?.path ?? ''} gaat offline. Links ernaar gaan naar Home.${isLinkedPageToDelete ? ' Een menubalk of footer linkt ernaar: haal die link daar weg.' : ''}`}
+				text={`${siteHost}${pageToDelete?.path ?? ''} gaat offline. Links ernaar gaan naar Home.${isLinkedPageToDelete ? ' Een menubalk of footer linkt ernaar: haal die link daar weg.' : ''}`}
 				confirmLabel="Verwijderen"
 				onConfirm={handleDelete}
 			/>

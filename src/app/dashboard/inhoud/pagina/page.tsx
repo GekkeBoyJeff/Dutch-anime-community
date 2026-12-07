@@ -11,7 +11,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import type { ContentPerson, ContentViewer } from '@/lib/loadContent';
-import { formatTime, loadContentPeople, loadContentViewer, SITE_HOST } from '@/lib/loadContent';
+import { formatTime, getSiteHost, loadContentPeople, loadContentViewer } from '@/lib/loadContent';
 import type { PageBlock, PageSettings } from '@/lib/pageVersion';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
@@ -1355,7 +1355,7 @@ const PageEditor = () => {
 				developerName={devName}
 				isPublish={viewer.isWebDeveloper}
 				pageTitle={settings.title}
-				pageAddress={`${SITE_HOST}${settings.path}`}
+				pageAddress={`${getSiteHost()}${settings.path}`}
 				message={message}
 				onMessageChange={setMessage}
 				onGoTo={handleGoTo}
