@@ -8,6 +8,7 @@ import Button from '@/materials/basics/Button/Button';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 
 import AnimeCard from './AnimeCard';
+import { isKeyTaken } from './isKeyTaken';
 import { getDisplayTitle } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
 import { useSwipeGesture } from './useSwipeGesture';
@@ -39,9 +40,6 @@ const PLACES: CardPlace[] = ['top', 'right', 'left', 'waiting'];
 const THROW_MS = 300;
 // How far a dragged card turns per pixel it moves, in degrees.
 const DRAG_TURN = 1 / 18;
-
-// Where a key press belongs to the control in focus instead of to the stack.
-const OWN_KEYS_SELECTOR = 'input, textarea, select, [role="dialog"], [role="listbox"]';
 
 const AnimeStack = ({
 	items,
@@ -102,9 +100,7 @@ const AnimeStack = ({
 
 	// An effect event reads the latest stack without adding the listener again on every render.
 	const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-		const target = event.target as HTMLElement | null;
-
-		if (event.altKey || event.ctrlKey || event.metaKey || target?.closest(OWN_KEYS_SELECTOR)) {
+		if (isKeyTaken(event)) {
 			return;
 		}
 
@@ -118,8 +114,7 @@ const AnimeStack = ({
 			handleBack();
 		}
 
-		// Enter on a focused button presses that button.
-		if (event.key === 'Enter' && top && !target?.closest('button, a')) {
+		if (event.key === 'Enter' && top) {
 			event.preventDefault();
 			onChoose(top);
 		}

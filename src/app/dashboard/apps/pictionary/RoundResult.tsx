@@ -58,9 +58,6 @@ const STAMP_LOGO_SIZE = 32;
 // The width of a hint's picture in the list of hints.
 const HINT_PICTURE_SIZE = 28;
 
-// The shape of the cover, width over height.
-const COVER_RATIO = 2 / 3;
-
 const RoundResult = ({
 	anime,
 	hints,
@@ -72,9 +69,9 @@ const RoundResult = ({
 	onSave,
 	onNext,
 }: RoundResultProps) => {
-	// The frame takes the shape of the drawing, or of the cover when it was drawn on paper, and the stylesheet makes it
-	// as large as that shape fits in the room there is.
-	const frameStyle = { '--round-result-ratio': drawing ? 1 / drawing.aspect : COVER_RATIO } as CSSProperties;
+	// The frame takes the shape of the drawing (the cover's is the stylesheet's own), and the stylesheet makes it as
+	// large as that shape fits in the room there is.
+	const frameStyle = drawing ? { '--round-result-ratio': 1 / drawing.aspect } as CSSProperties : undefined;
 
 	return (
 		<div className="round-result">

@@ -1211,7 +1211,8 @@
 				color: $color-secondary;
 			}
 
-			.compact-hints-other {
+			> .interactive,
+			.compact-hints-drawn {
 				display: inline-flex;
 				align-items: center;
 				gap: spacing(xs);
@@ -1226,12 +1227,12 @@
 					flex: none;
 					inline-size: 1.5rem;
 				}
+			}
 
-				&.is-drawn {
-					background-color: $tint-green;
-					color: $tint-green-text;
-					box-shadow: none;
-				}
+			.compact-hints-drawn {
+				background-color: $tint-green;
+				color: $tint-green-text;
+				box-shadow: none;
 			}
 		}
 	}
@@ -1290,54 +1291,51 @@
 			gap: spacing(l);
 
 			.round-drawing-clock {
-				flex: 1;
-			}
-		}
-
-		.round-drawing-clock {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: spacing(m) spacing(l);
-
-			.round-drawing-time {
 				display: flex;
 				flex: 1;
-				align-items: baseline;
-				gap: spacing(l);
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(m) spacing(l);
 
-				.round-drawing-seconds {
-					@include type(jumbo);
-					font-variant-numeric: tabular-nums;
-				}
-
-				.round-drawing-label {
-					display: none;
-					color: $color-secondary;
-					@include type(body-large);
-
-					@include bp(tablet) {
-						display: inline;
-					}
-				}
-			}
-
-			> .progress {
-				--progress-color: #{$action};
-
-				flex-basis: 100%;
-			}
-
-			&.is-hot {
 				.round-drawing-time {
-					.round-drawing-seconds,
+					display: flex;
+					flex: 1;
+					align-items: baseline;
+					gap: spacing(l);
+
+					.round-drawing-seconds {
+						@include type(jumbo);
+						font-variant-numeric: tabular-nums;
+					}
+
 					.round-drawing-label {
-						color: $status-error-text;
+						display: none;
+						color: $color-secondary;
+						@include type(body-large);
+
+						@include bp(tablet) {
+							display: inline;
+						}
 					}
 				}
 
 				> .progress {
-					--progress-color: #{$status-error};
+					--progress-color: #{$action};
+
+					flex-basis: 100%;
+				}
+
+				&.is-hot {
+					.round-drawing-time {
+						.round-drawing-seconds,
+						.round-drawing-label {
+							color: $status-error-text;
+						}
+					}
+
+					> .progress {
+						--progress-color: #{$status-error};
+					}
 				}
 			}
 		}
@@ -1377,14 +1375,16 @@
 				}
 			}
 
-			.round-drawing-clock {
-				.round-drawing-time {
-					.round-drawing-seconds {
-						@include type(display);
-					}
+			.round-drawing-top {
+				.round-drawing-clock {
+					.round-drawing-time {
+						.round-drawing-seconds {
+							@include type(display);
+						}
 
-					.round-drawing-label {
-						display: none;
+						.round-drawing-label {
+							display: none;
+						}
 					}
 				}
 			}
@@ -1409,7 +1409,7 @@
 
 		}
 
-		.round-drawing-paper {
+		.round-drawing-canvas {
 			display: flex;
 			min-block-size: 15rem;
 
@@ -1489,6 +1489,8 @@
 			container-type: size;
 
 			.round-result-frame {
+				--round-result-ratio: 2 / 3;
+
 				position: relative;
 				inline-size: min(100cqw, 100cqh * var(--round-result-ratio));
 				aspect-ratio: var(--round-result-ratio);
