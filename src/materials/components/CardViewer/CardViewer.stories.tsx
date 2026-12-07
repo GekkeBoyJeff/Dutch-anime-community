@@ -10,7 +10,7 @@ const meta: Meta<typeof CardViewer> = {
 		docs: {
 			description: {
 				component:
-					'A member card on the full screen, on the surface of its rank with the gold lines around it. A card that may turn turns round in 3D with a drag, a tap or the switch under it: your own card ("Groot bekijken") to the QR code for the stand, and it can be shared; someone in the team ("Bekijk ledenkaart") to what they wrote about themselves. With several cards the faces at the foot, the arrows and the arrow keys go through them (in a story the args hold the place, so try that in TeamGrid), and what someone does stands beside the card.',
+					'A member card on the full screen, on the surface of its rank with the gold lines around it. A card that may turn turns round in 3D with a drag, a tap or the switch under it: your own card ("Groot bekijken") to the QR code for the stand; someone in the team ("Bekijk ledenkaart") to what they wrote about themselves. With several cards the faces at the foot, the arrows and the arrow keys go through them (in a story the args hold the place, so try that in TeamGrid), and what someone does stands beside the card.',
 			},
 			// The open view covers the page, so the story gets its own frame on the docs page.
 			story: {
@@ -23,7 +23,6 @@ const meta: Meta<typeof CardViewer> = {
 		open: true,
 		value: 0,
 		canTurn: true,
-		canShare: true,
 		items: [
 			{
 				card: {
@@ -49,7 +48,6 @@ export const Default: Story = {};
 
 export const Team: Story = {
 	args: {
-		canShare: false,
 		items: [
 			{
 				card: {

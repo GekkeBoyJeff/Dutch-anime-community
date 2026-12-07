@@ -51,7 +51,6 @@ const CardPanel = ({
 				open={isViewerOpen}
 				items={[{ card }]}
 				canTurn
-				canShare
 				onOpenChange={setIsViewerOpen}
 			/>
 		</div>

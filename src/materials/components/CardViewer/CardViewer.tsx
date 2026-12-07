@@ -8,8 +8,8 @@
 // or the switch under it: your own to the QR code for the scanner at the DAC stand, someone in the team to what they
 // wrote about themselves.
 
-// 'use client' makes this component also run in the browser: it opens as a dialog, listens to the arrow keys, shares
-// through the browser and measures the room for the card.
+// 'use client' makes this component also run in the browser: it opens as a dialog, listens to the arrow keys and
+// measures the room for the card.
 import { Dialog } from '@base-ui/react/dialog';
 import { useState } from 'react';
 import type { AnimationEvent, KeyboardEvent } from 'react';
@@ -48,8 +48,6 @@ export type CardViewerProps = {
 	// Lets the card turn round to its back (a drag, a tap, or the switch under it): your own card to its QR code, someone
 	// in the team to what they wrote about themselves. Defaults to false: the card only tilts towards the pointer.
 	canTurn?: boolean;
-	// Shows "Delen", which shares the card's front, for the member's own card. Defaults to false.
-	canShare?: boolean;
 	// Called with the new state when the view opens or closes (the close button, Escape).
 	onOpenChange: (open: boolean) => void;
 	// Called with the place in items of the card to show next: a face at the foot, an arrow or an arrow key. Only needed
@@ -143,7 +141,6 @@ const CardViewer = ({
 	items,
 	value = 0,
 	canTurn = false,
-	canShare = false,
 	onOpenChange,
 	onValueChange,
 }: CardViewerProps) => {
@@ -152,7 +149,6 @@ const CardViewer = ({
 	// Counts the cards that came in. The text and the number take it as their key, so they come in anew for every card,
 	// also when the view goes back to the card that was just going away.
 	const [arrivals, setArrivals] = useState(0);
-	const [isCopied, setIsCopied] = useState(false);
 
 	const item = items[value];
 
@@ -217,31 +213,6 @@ const CardViewer = ({
 		}
 	};
 
-	// "Delen" shares what is on the card's front: the name, the rank and the address of the site. Never the back: its QR
-	// code is the member's own scan code, and with it anyone could have their card scanned at the stand. It opens the
-	// phone's own share sheet (the Web Share API). A browser without one, as most desktop browsers, gets the address on
-	// its clipboard, and the button says so.
-	const handleShare = async () => {
-		const url = `${window.location.origin}/`;
-
-		if (navigator.share) {
-			try {
-				await navigator.share({
-					title: 'Mijn DAC-kaart',
-					text: `${item.card.name} · ${item.card.rankLabel} bij de Dutch Anime Community`,
-					url,
-				});
-			} catch {
-				// Closing the share sheet without choosing anything rejects; nothing to do then.
-			}
-
-			return;
-		}
-
-		await navigator.clipboard.writeText(url);
-		setIsCopied(true);
-	};
-
 	// Only the end of the card's own turn counts, not an animation on the card inside it. The text and the number fade
 	// as long as the card turns, so they are gone by then too.
 	const handleLeavingEnd = (event: AnimationEvent<HTMLDivElement>) => {
@@ -253,7 +224,6 @@ const CardViewer = ({
 	// A card still going away when the view closes must not go away again when it opens.
 	const handleOpenChange = (isOpen: boolean) => {
 		setLeaving(undefined);
-		setIsCopied(false);
 		onOpenChange(isOpen);
 	};
 
@@ -291,26 +261,15 @@ const CardViewer = ({
 								</p>
 							)}
 						</div>
-						<div className="card-viewer-actions">
-							{canShare && (
+						<Dialog.Close
+							render={(
 								<Button
-									value={isCopied ? 'Link gekopieerd' : 'Delen'}
 									variant="secondary"
-									icon={isCopied ? 'check' : 'upload'}
-									iconPosition="start"
-									onClick={handleShare}
+									icon="close"
+									ariaLabel="Sluiten"
 								/>
 							)}
-							<Dialog.Close
-								render={(
-									<Button
-										variant="secondary"
-										icon="close"
-										ariaLabel="Sluiten"
-									/>
-								)}
-							/>
-						</div>
+						/>
 					</div>
 
 					<div className="card-viewer-main">
