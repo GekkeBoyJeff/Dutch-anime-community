@@ -387,12 +387,13 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 	];
 
 	// A tool for the stand or the podium (Anime Pictionary) fills the screen and draws its own bar, so the layout gives it
-	// only the dashboard's context, once the session and the access are known. Closed to the viewer, it stays in the
-	// frame and says it does not exist.
+	// only the dashboard's context and the toasts, once the session and the access are known. Closed to the viewer, it
+	// stays in the frame and says it does not exist.
 	if (isFullScreenPage(pathname) && !isClosed) {
 		return (
 			<DashboardContext.Provider value={dashboard}>
 				{children}
+				<Notification />
 			</DashboardContext.Provider>
 		);
 	}

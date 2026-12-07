@@ -4,21 +4,28 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useDashboard } from '@/hooks/useDashboard';
+import { hasEditAccess } from '@/lib/dashboardModules';
 import { loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
+import { getSupabase } from '@/lib/supabase';
 import Modal from '@/materials/components/Modal/Modal';
+import { notify } from '@/materials/components/Notification/Notification';
 
 import AnimeChooser from './AnimeChooser';
 import { advanceDeck, buildDeckPool, createDeckState, getStackIds, rewindDeck } from './animeDeck';
 import type { DeckState } from './animeDeck';
 import { DEFAULT_ANIME_FILTERS, matchesAnimeFilters } from './animeFilters';
 import type { AnimeFilters } from './animeFilters';
+import AnimeLibrary from './AnimeLibrary';
 import { buildHints } from './buildHints';
 import CatalogLoading from './CatalogLoading';
 import { downloadDrawing } from './downloadDrawing';
-import { findAnimeEntry, getDisplayTitle, loadAnimeCatalog, loadAnimeCharacters, loadAnimeHints } from './loadAnimeCatalog';
+import HintEditor from './HintEditor';
+import { findAnimeEntry, getCharacters, getDisplayTitle, loadAnimeCatalog, loadAnimeCharacters } from './loadAnimeCatalog';
 import type { AnimeCatalog, AnimeCharactersFile, CatalogAnime } from './loadAnimeCatalog';
-import type { AnimeHintList } from './loadAnimeHints';
+import { addSavedHints, keepHintListOnDevice, loadAnimeHints } from './loadAnimeHints';
+import type { AnimeHintEntry, AnimeHintList } from './loadAnimeHints';
 import PictionaryBar from './PictionaryBar';
 import { loadPictionarySettings, savePictionarySettings } from './pictionarySettings';
 import type { PictionarySettings } from './pictionarySettings';
@@ -38,8 +45,9 @@ import './pictionary.scss';
 
 // "Anime Pictionary", at /dashboard/apps/pictionary/: the stage tool where a player picks an anime from a stack or a
 // search, draws one of its three hints on paper or on this screen, and the audience guesses which anime it is. It fills
-// the screen (dashboardModules.ts). This page loads the anime, holds which screen shows (choosing, the round, or how it
-// ended) and the drawing, and keeps the publieksscherm in the other window up to date.
+// the screen (dashboardModules.ts). This page loads the anime and their hints, holds which screen shows (choosing, the
+// round, or how it ended) and the drawing, keeps the publieksscherm in the other window up to date, and saves the hints
+// written in the library.
 
 // A round that ended, for the last screen.
 type PictionaryResult = {
@@ -86,6 +94,7 @@ const getPictionaryEvents = (events: LoadedEvent[], now: Date): PictionaryEvent[
 };
 
 const PictionaryPage = () => {
+	const { modules } = useDashboard();
 	const [catalog, setCatalog] = useState<AnimeCatalog | null>(null);
 	const [charactersFile, setCharactersFile] = useState<AnimeCharactersFile | null>(null);
 	const [hintList, setHintList] = useState<AnimeHintList | null>(null);
@@ -93,7 +102,6 @@ const PictionaryPage = () => {
 	const [loadProgress, setLoadProgress] = useState(0);
 	const [hasLoadFailed, setHasLoadFailed] = useState(false);
 	const [loadAttempt, setLoadAttempt] = useState(0);
-	const [basePool, setBasePool] = useState<CatalogAnime[]>([]);
 	const [filters, setFilters] = useState(DEFAULT_ANIME_FILTERS);
 	const [deck, setDeck] = useState<DeckState | null>(null);
 	const [settings, setSettings] = useState<PictionarySettings>(loadPictionarySettings);
@@ -103,6 +111,10 @@ const PictionaryPage = () => {
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 	const [isStopOpen, setIsStopOpen] = useState(false);
 	const [drawing, setDrawing] = useState<PictionaryDrawing>(EMPTY_DRAWING);
+	const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+	// The anime whose hints are open in the library, and whether they are being saved.
+	const [editedAnime, setEditedAnime] = useState<CatalogAnime | null>(null);
+	const [isSavingHints, setIsSavingHints] = useState(false);
 	// The page's own colours, which the saved picture of a drawing takes.
 	const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -115,13 +127,10 @@ const PictionaryPage = () => {
 					return;
 				}
 
-				const loadedPool = buildDeckPool(loadedCatalog, loadedHints);
-
 				setCatalog(loadedCatalog);
 				setCharactersFile(loadedCharacters);
 				setHintList(loadedHints);
-				setBasePool(loadedPool);
-				setDeck(createDeckState(getFilteredPool(loadedPool, DEFAULT_ANIME_FILTERS)));
+				setDeck(createDeckState(getFilteredPool(buildDeckPool(loadedCatalog, loadedHints), DEFAULT_ANIME_FILTERS)));
 			})
 			.catch(() => {
 				if (isCurrent) {
@@ -141,6 +150,8 @@ const PictionaryPage = () => {
 			.catch(() => setEvents([]));
 	}, []);
 
+	// The stack follows the hints: an anime that gets hints in the library joins it the next time the stack fills up.
+	const basePool = useMemo(() => (catalog && hintList ? buildDeckPool(catalog, hintList) : []), [catalog, hintList]);
 	const filteredPool = useMemo(() => getFilteredPool(basePool, filters), [basePool, filters]);
 	const animeById = useMemo(() => new Map(catalog?.data.map((anime) => [anime.mal_id, anime])), [catalog]);
 	const shownMalId = result?.malId ?? round?.malId;
@@ -159,6 +170,8 @@ const PictionaryPage = () => {
 	const stackItems = stackIds.flatMap((malId) => animeById.get(malId) ?? []);
 	const chosenEvent = events.find((event) => event.id === settings.eventId) ?? events.find((event) => event.isToday);
 	const isOnScreen = settings.drawingPlace === 'screen';
+	// Hiding the library protects nothing; the database refuses a save from anyone without edit access to Apps.
+	const canEditHints = hasEditAccess(modules, '/dashboard/apps/');
 	const resultDayText = result ? formatStampDay.format(result.endedAt) : '';
 	// The stamp starts the day with a capital: "Zaterdag 21 november 2026".
 	const resultDay = resultDayText.charAt(0).toUpperCase() + resultDayText.slice(1);
@@ -292,6 +305,38 @@ const PictionaryPage = () => {
 		}, sheetRef.current);
 	};
 
+	// Saves the hints of the anime open in the library, then shows them in the game and keeps them on the device.
+	const handleHintsSave = async (entries: AnimeHintEntry[], wikiHost: string | null) => {
+		if (!editedAnime || !hintList) {
+			return;
+		}
+
+		setIsSavingHints(true);
+
+		const { error } = await getSupabase().from('pictionary_anime').upsert({
+			mal_id: editedAnime.mal_id,
+			wiki: wikiHost,
+			hints: entries,
+		});
+
+		setIsSavingHints(false);
+
+		if (error) {
+			notify({
+				type: 'error',
+				title: 'De hints zijn niet opgeslagen. Controleer de wifi en probeer het opnieuw.',
+			});
+			return;
+		}
+
+		const nextHintList = addSavedHints(hintList, editedAnime.mal_id, entries, wikiHost);
+
+		keepHintListOnDevice(nextHintList);
+		setHintList(nextHintList);
+		setEditedAnime(null);
+		notify({ title: `De hints van ${getDisplayTitle(editedAnime)} zijn opgeslagen.` });
+	};
+
 	const getBarAction = () => {
 		if (result) {
 			return {
@@ -331,6 +376,7 @@ const PictionaryPage = () => {
 					action={getBarAction()}
 					isScreenConnected={isScreenConnected}
 					onScreenOpen={isOnScreen ? openPublicScreen : undefined}
+					onLibraryOpen={canEditHints && catalog ? () => setIsLibraryOpen(true) : undefined}
 					onSettingsOpen={() => setIsSettingsOpen(true)}
 				/>
 				<main className="pictionary-main">
@@ -408,6 +454,30 @@ const PictionaryPage = () => {
 				onScreenOpen={openPublicScreen}
 				onOpenChange={setIsSettingsOpen}
 			/>
+			{canEditHints && catalog && hintList && (
+				<AnimeLibrary
+					open={isLibraryOpen && !editedAnime}
+					catalog={catalog}
+					animeById={animeById}
+					hintList={hintList}
+					onChoose={setEditedAnime}
+					onOpenChange={setIsLibraryOpen}
+				/>
+			)}
+			{editedAnime && hintList && charactersFile && (
+				<HintEditor
+					key={editedAnime.mal_id}
+					open
+					anime={editedAnime}
+					entries={hintList.hints[String(editedAnime.mal_id)] ?? null}
+					wiki={findAnimeEntry(hintList.wikis, hintList.aliases, editedAnime, animeById)}
+					characters={getCharacters(charactersFile, editedAnime.mal_id)}
+					imageBase={charactersFile.image_base}
+					isSaving={isSavingHints}
+					onSave={handleHintsSave}
+					onOpenChange={() => setEditedAnime(null)}
+				/>
+			)}
 			<Modal
 				open={isStopOpen}
 				title="Ronde stoppen?"

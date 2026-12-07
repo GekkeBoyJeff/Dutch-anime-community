@@ -124,8 +124,8 @@ import {
 	Zap,
 } from 'lucide-react';
 
-// Every line drawing a hint can show. TypeScript refuses a name in drawableTags.ts that is not here; a name in
-// anime-hints.json that is not here shows no drawing (buildHints.ts).
+// Every line drawing a hint can show, and the ones the hint editor offers. TypeScript refuses a name in drawableTags.ts
+// that is not here; a stored hint with a name that is not here shows no drawing (buildHints.ts).
 export const HINT_ICONS = {
 	Apple,
 	Axe,

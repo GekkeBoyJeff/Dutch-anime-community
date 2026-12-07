@@ -1,15 +1,10 @@
-import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import Icon from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
-import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Title from '@/materials/basics/Title/Title';
-import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
 import { TYPE_BUCKETS } from './animeFilters';
 import type { AnimeTypeBucket } from './animeFilters';
-import { getAnimeFacts, getDisplayTitle, TYPE_NAMES } from './loadAnimeCatalog';
+import AnimeRow from './AnimeRow';
+import { getDisplayTitle, TYPE_NAMES } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
 
 // The anime found for what a player typed, best first, a row each with its cover; Enter opens the first. When the
@@ -31,9 +26,6 @@ export type AnimeResultsProps = {
 	// Empties the search, back to the stack.
 	onClear: () => void;
 };
-
-// The width of a cover in a row.
-const COVER_SIZE = 60;
 
 // The kind to look in for an anime of another kind: the first narrow kind that holds its type, otherwise "Alles".
 const getKindOf = (anime: CatalogAnime): AnimeTypeBucket => {
@@ -125,35 +117,12 @@ const AnimeResults = ({
 			</div>
 			<ul className="anime-results-list">
 				{items.map((anime, index) => (
-					<li
+					<AnimeRow
 						key={anime.mal_id}
-						className={classNames('anime-results-row', index === 0 && 'is-first')}
-					>
-						<Interactive onClick={() => onChoose(anime)}>
-							{anime.picture ? (
-								<Media
-									src={anime.picture}
-									alt=""
-									ratio="2by3"
-									size={COVER_SIZE}
-								/>
-							) : (
-								<PhotoPlaceholder
-									ratio="2by3"
-									size={COVER_SIZE}
-								/>
-							)}
-							<span className="anime-results-text">
-								<Title
-									text={getDisplayTitle(anime)}
-									size={4}
-									element="span"
-								/>
-								<span className="body is-small anime-results-facts">{getAnimeFacts(anime)}</span>
-							</span>
-							{index === 0 ? <Shortcut value="Enter" /> : <Icon name="chevron-right" />}
-						</Interactive>
-					</li>
+						anime={anime}
+						isEnterTarget={index === 0}
+						onChoose={onChoose}
+					/>
 				))}
 			</ul>
 		</div>

@@ -1,14 +1,13 @@
 // What: the three hints of an anime in Anime Pictionary, what the drawer draws, each with a line drawing or a portrait
 // of exactly what it names.
 // Why: a hint must point at this anime, so the audience can guess it from the drawing: a devil fruit for One Piece, a
-// grimoire for Black Clover, never "a school bag" for every school anime. They come from static data only, so every
-// screen that builds them gets the same three.
+// grimoire for Black Clover, never "a school bag" for every school anime. They come from the loaded data alone, never
+// from chance, so every screen that builds them gets the same three.
 // Use: const entries = findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById);
 // const hints = buildHints(anime, charactersFile, entries);
 //
 // Where they come from, in order:
-// 1. The hand-picked hints of the hints file (public/apps/pictionary/anime-hints.json), also for a sequel through its
-//    first season.
+// 1. The hand-picked hints in the database (loadAnimeHints.ts), also for a sequel through its first season.
 // 2. Without those: specific things from the anime's own AniList tags (drawableTags.ts), a volleyball for Haikyu!!, and
 //    its main characters with their portrait.
 // 3. Only to fill up: prompts about the cover.

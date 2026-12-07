@@ -5,7 +5,7 @@
 // ids), enriches every entry from AniList (50 ids per GraphQL call; adult titles never enter), and fetches characters.
 // Why: a round must not wait on a third-party API while a player stands on stage, the hints must be the same on every
 // visit, and a convention's wifi shares one IP for every device. So the app reads static files, and this script makes
-// the catalog and the characters; the third, anime-hints.json, is written by hand.
+// the catalog and the characters; the hand-picked hints live in the database, by the same MAL id.
 // Use: npm run pictionary. AniList allows ~30 requests a minute, so a full run takes ~30 minutes; its answers are kept
 // in scripts/.anilist-*.json (not in git), so an interrupted run goes on where it stopped and a second run is nearly
 // instant. Delete those files before a con to refresh popularity and pick up new shows. If AniList blocks the IP,
