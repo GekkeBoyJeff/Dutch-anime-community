@@ -19,8 +19,8 @@ export type AnimeRowProps = {
 	onChoose: (anime: CatalogAnime) => void;
 };
 
-// The width of a cover in a row.
-const COVER_SIZE = 60;
+// The width of a cover in a row: small, so a search shows many anime at once.
+const COVER_SIZE = 40;
 
 const AnimeRow = ({
 	anime,
