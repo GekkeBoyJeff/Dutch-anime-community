@@ -13,7 +13,6 @@
 // and nothing repeats until the pool is used up.
 
 import { hasHintPicture } from './buildHints';
-import { findAnimeEntry } from './loadAnimeCatalog';
 import type { AnimeCatalog, AnimeType, CatalogAnime } from './loadAnimeCatalog';
 import type { AnimeHintList } from './loadAnimeHints';
 
@@ -99,15 +98,7 @@ export const buildDeckPool = (catalog: AnimeCatalog, hintList: AnimeHintList): C
 	const now = new Date();
 	const animeById = new Map(catalog.data.map((anime) => [anime.mal_id, anime]));
 
-	return catalog.data.filter((anime) => {
-		if (!isDeckWorthy(anime, now)) {
-			return false;
-		}
-
-		const entries = findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById);
-
-		return entries !== null && entries.some(hasHintPicture);
-	});
+	return catalog.data.filter((anime) => isDeckWorthy(anime, now) && hasHintPicture(anime, hintList, animeById));
 };
 
 const getRecencyWeight = (year: number | null): number => {

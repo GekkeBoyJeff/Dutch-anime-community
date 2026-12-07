@@ -12,14 +12,14 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import { DEFAULT_ANIME_FILTERS } from './animeFilters';
 import type { AnimeFilters } from './animeFilters';
 import AnimeRow from './AnimeRow';
-import { findAnimeEntry } from './loadAnimeCatalog';
+import { hasHintPicture } from './buildHints';
 import type { AnimeCatalog, CatalogAnime } from './loadAnimeCatalog';
 import type { AnimeHintList } from './loadAnimeHints';
 import { searchAnime } from './searchAnime';
 
-// The library of Anime Pictionary, for whoever may change Apps: the anime that get no hints of ours in the game yet, the
-// best known first, and a search through every anime, to give one its hints or change them. The panel stays mounted
-// while an anime's hints are open, so what was typed is still there after saving.
+// The library of Anime Pictionary, for whoever may change Apps: the anime without a hand-picked hint with a picture
+// yet, which the deck leaves out, the best known first, and a search through every anime, to give one its hints or
+// change them. The panel stays mounted while an anime's hints are open, so what was typed is still there after saving.
 
 export type AnimeLibraryProps = {
 	open: boolean;
@@ -32,7 +32,7 @@ export type AnimeLibraryProps = {
 	onOpenChange: (open: boolean) => void;
 };
 
-// How many anime without hints show at first, and how many more each "Meer laden" adds.
+// How many anime without a hint picture show at first, and how many more each "Meer laden" adds.
 const PAGE_SIZE = 40;
 
 // The library searches every kind of anime.
@@ -51,20 +51,20 @@ const AnimeLibrary = ({
 }: AnimeLibraryProps) => {
 	const [text, setText] = useState('');
 	const [shownCount, setShownCount] = useState(PAGE_SIZE);
-	// The catalog is ordered best known first, and a sequel without hints of its own takes those of its first season.
-	const withoutHints = useMemo(
-		() => catalog.data.filter((anime) => findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById) === null),
+	// The catalog is ordered best known first.
+	const withoutHintPicture = useMemo(
+		() => catalog.data.filter((anime) => !hasHintPicture(anime, hintList, animeById)),
 		[catalog, hintList, animeById],
 	);
 	const found = useMemo(() => searchAnime(catalog, text, SEARCH_FILTERS).results, [catalog, text]);
 	const isSearching = text.trim() !== '';
-	const items = isSearching ? found : withoutHints.slice(0, shownCount);
+	const items = isSearching ? found : withoutHintPicture.slice(0, shownCount);
 
 	return (
 		<Modal
 			open={open}
 			title="Bibliotheek"
-			text={`${withoutHints.length.toLocaleString('nl-NL')} anime krijgen nog geen eigen hints; de bekendste staan bovenaan. Zoek om de hints van een anime aan te passen.`}
+			text={`${withoutHintPicture.length.toLocaleString('nl-NL')} anime hebben nog geen eigen hint met een plaatje; de bekendste staan bovenaan. Zoek om de hints van een anime aan te passen.`}
 			isDrawer
 			confirmLabel="Klaar"
 			cancelLabel=""
@@ -98,7 +98,7 @@ const AnimeLibrary = ({
 					icon="search"
 				/>
 			)}
-			{!isSearching && shownCount < withoutHints.length && (
+			{!isSearching && shownCount < withoutHintPicture.length && (
 				<Button
 					variant="outline"
 					value="Meer laden"
