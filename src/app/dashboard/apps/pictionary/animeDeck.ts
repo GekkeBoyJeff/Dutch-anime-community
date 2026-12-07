@@ -3,7 +3,7 @@
 // Why: a drawer who gets an anime nobody in the audience knows cannot win the round, and an even pick from the whole
 // catalog shows children's ONAs, two-minute commercials and worse on a stage screen. So the deck only holds anime a
 // convention crowd recognises, and the well-known and recent ones tend to come first.
-// Use: const pool = buildDeckPool(catalog, hintsFile); let deck = createDeckState(pool); deck = advanceDeck(deck, pool);
+// Use: const pool = buildDeckPool(catalog, hintList); let deck = createDeckState(pool); deck = advanceDeck(deck, pool);
 // the card on screen is deck.order[deck.position].
 //
 // The pool: TV, ONA or film (no specials, OVAs or recaps), at least DECK_MIN_POPULARITY AniList users, not Ecchi or
@@ -12,7 +12,8 @@
 // anime tend to come early, every round still feels different, and nothing repeats until the pool is used up.
 
 import { findAnimeEntry } from './loadAnimeCatalog';
-import type { AnimeCatalog, AnimeHintsFile, AnimeType, CatalogAnime } from './loadAnimeCatalog';
+import type { AnimeCatalog, AnimeType, CatalogAnime } from './loadAnimeCatalog';
+import type { AnimeHintList } from './loadAnimeHints';
 
 // With 60,000 AniList users as the bar, about 800 anime qualify, of which about 660 have hand-picked hints.
 const DECK_MIN_POPULARITY = 60000;
@@ -90,10 +91,10 @@ const isDeckWorthy = (anime: CatalogAnime, now: Date): boolean => {
 
 // The anime the deck may show: well known and safe, and with hand-picked hints, so every card swiped to has hints that
 // point at it. The search still finds the others.
-export const buildDeckPool = (catalog: AnimeCatalog, hintsFile: AnimeHintsFile): CatalogAnime[] => {
+export const buildDeckPool = (catalog: AnimeCatalog, hintList: AnimeHintList): CatalogAnime[] => {
 	const now = new Date();
 	const animeById = new Map(catalog.data.map((anime) => [anime.mal_id, anime]));
-	const hasHints = (anime: CatalogAnime): boolean => findAnimeEntry(hintsFile.hints, hintsFile.aliases, anime, animeById) !== null;
+	const hasHints = (anime: CatalogAnime): boolean => findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById) !== null;
 
 	return catalog.data.filter((anime) => isDeckWorthy(anime, now) && hasHints(anime));
 };

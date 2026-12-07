@@ -5,7 +5,8 @@ import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 
 // The bar on top of Anime Pictionary: ✕ to close what is open, DAC's logo with the app's name, whether the publieksscherm
-// is connected with a button to open it (when the player draws on this screen), and the settings.
+// is connected with a button to open it (when the player draws on this screen), the library (for whoever may change
+// Apps) and the settings.
 
 export type PictionaryBarProps = {
 	// The ✕ at the start: a link back to "Apps" while choosing, a button that ends the round during one.
@@ -14,6 +15,8 @@ export type PictionaryBarProps = {
 	isScreenConnected: boolean;
 	// Opens the publieksscherm; without it (drawing on paper) the bar shows nothing about it. Defaults to none.
 	onScreenOpen?: () => void;
+	// Opens the library of hints; without it the bar shows no button for it. Defaults to none.
+	onLibraryOpen?: () => void;
 	// Opens the settings.
 	onSettingsOpen: () => void;
 };
@@ -25,6 +28,7 @@ const PictionaryBar = ({
 	action,
 	isScreenConnected,
 	onScreenOpen,
+	onLibraryOpen,
 	onSettingsOpen,
 }: PictionaryBarProps) => (
 	<header className="pictionary-bar">
@@ -72,6 +76,15 @@ const PictionaryBar = ({
 					<span className={classNames('pictionary-bar-dot', isScreenConnected && 'is-connected')} />
 				</span>
 			</>
+		)}
+		{onLibraryOpen && (
+			<Button
+				variant="outline"
+				size="small"
+				icon="book"
+				ariaLabel="Bibliotheek"
+				onClick={onLibraryOpen}
+			/>
 		)}
 		<Button
 			variant="outline"

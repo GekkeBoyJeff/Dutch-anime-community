@@ -1,18 +1,16 @@
-// What: loads Anime Pictionary's three data files once per tab: the anime catalog, their characters, and the hand-picked
-// hints with each anime's Fandom wiki; and gives an anime's title, facts and characters.
+// What: loads Anime Pictionary's two data files once per tab, the anime catalog and their characters; gives an anime's
+// title, facts and characters; and finds an anime's entry in a list of hints or wikis.
 // Why: every screen of the game reads them. They are static files in public/apps/pictionary/; the service worker keeps
 // a copy on the device (src/sw.ts), so a failing network at a convention still serves them.
 // Use: const catalog = await loadAnimeCatalog(setProgress); getDisplayTitle(anime), getAnimeFacts(anime);
-// const characters = getCharacters(await loadAnimeCharacters(), malId); const hintsFile = await loadAnimeHints();
-// const wiki = findAnimeEntry(hintsFile.wikis, hintsFile.aliases, anime, animeById);
+// const characters = getCharacters(await loadAnimeCharacters(), malId);
+// const wiki = findAnimeEntry(hintList.wikis, hintList.aliases, anime, animeById);
 //
-// The catalog and the characters come from `npm run pictionary` (scripts/buildPictionaryCatalog.mjs). The hints file is
-// written by hand: per MAL id three hints, `aliases` for a sequel that shares the hints of another entry, and `wikis`
-// with the host of the anime's Fandom wiki, where the real pictures of a hint come from.
+// Both files come from `npm run pictionary` (scripts/buildPictionaryCatalog.mjs). The hand-picked hints and wikis live
+// in the database (loadAnimeHints.ts), by the same MAL id.
 
 const CATALOG_URL = '/apps/pictionary/anime-catalog.json';
 const CHARACTERS_URL = '/apps/pictionary/anime-characters.json';
-const HINTS_URL = '/apps/pictionary/anime-hints.json';
 
 // Every anime in the catalog has this key once. Counting it in the text that has come in, against the file's `total`,
 // says how far the download is; the size in bytes cannot, because the server sends the file compressed and the browser
@@ -69,6 +67,7 @@ export type AnimeCatalog = {
 	generated_at: string;
 	release: string;
 	total: number;
+	// Every anime, the best known first (the script sorts them by popularity).
 	data: CatalogAnime[];
 };
 
@@ -80,32 +79,10 @@ export type AnimeCharactersFile = {
 	data: Record<string, [string, string][]>;
 };
 
-// One hand-picked hint, as the hints file holds it, with either a line drawing (`icon`, a name in hintIcons.ts) or the
-// portrait of the character it belongs to (`portrait`, a file in the characters file's image folder).
-export type AnimeHintEntry = {
-	// What to draw, in Dutch: "Een duivelsvrucht".
-	text: string;
-	// The same in English, for the image searches: "A devil fruit".
-	search: string;
-	icon?: string;
-	portrait?: {
-		name: string;
-		file: string;
-	};
-};
-
-export type AnimeHintsFile = {
-	// Per MAL id its three hints.
-	hints: Record<string, AnimeHintEntry[]>;
-	// Per MAL id of a sequel or film, the MAL id whose hints it shares.
-	aliases: Record<string, number>;
-	// Per MAL id, the host of its Fandom wiki: "onepiece.fandom.com".
-	wikis: Record<string, string>;
-};
-
-// One character of an anime, with the address of their portrait.
+// One character of an anime, with their portrait: its file in the characters file's image folder, and its address.
 export type AnimeCharacter = {
 	name: string;
+	file: string;
 	portraitUrl: string;
 };
 
@@ -189,8 +166,6 @@ export const loadAnimeCatalog = createTabLoader<AnimeCatalog>(CATALOG_URL);
 
 export const loadAnimeCharacters = createTabLoader<AnimeCharactersFile>(CHARACTERS_URL);
 
-export const loadAnimeHints = createTabLoader<AnimeHintsFile>(HINTS_URL);
-
 // The title the game shows: the English title when there is one, otherwise the main title.
 export const getDisplayTitle = (anime: CatalogAnime): string => anime.title_english?.trim() || anime.title;
 
@@ -229,8 +204,8 @@ export const getAnimeFacts = (anime: CatalogAnime): string => {
 // How far back a sequel's line of prequels is followed to find its entry; a long franchise has fewer entries than this.
 const MAX_PREQUEL_STEPS = 12;
 
-// The entry of an anime in one of the hints file's lists (its hints or its wiki): its own, the one of the entry it is
-// an alias of, or the first one along its line of prequels. A sequel gets the hints of its first season.
+// The entry of an anime in one of the hint list's lists (its hints or its wiki): its own, the one of the entry it is an
+// alias of, or the first one along its line of prequels. A sequel gets the hints of its first season.
 export const findAnimeEntry = <T>(
 	entries: Record<string, T>,
 	aliases: Record<string, number>,
@@ -264,6 +239,7 @@ export const getCharacters = (file: AnimeCharactersFile | null, malId: number): 
 
 	return rows.map(([name, imageFile]) => ({
 		name,
+		file: imageFile,
 		portraitUrl: `${file.image_base}${imageFile}`,
 	}));
 };
