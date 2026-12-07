@@ -45,8 +45,8 @@ const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	month: 'long',
 });
 
-// On a phone only the list shows, with one line under it; "Koppeling toevoegen" is then in the bar at the bottom of the
-// screen (the dossier passes it to the header).
+// On a phone only the list shows, with one line under it; "Koppeling toevoegen" is then the round button at the bottom
+// of the screen (the dossier passes it to the header).
 const LinksTab = ({
 	name,
 	items,

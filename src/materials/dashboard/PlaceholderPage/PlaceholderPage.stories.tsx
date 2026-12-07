@@ -35,18 +35,22 @@ export const Default: Story = {
 			pages: [
 				{
 					label: 'Rollen',
+					icon: 'shield',
 					url: '/dashboard/beheer/',
 				},
 				{
 					label: 'Interne rollen',
+					icon: 'id-card',
 					url: '/dashboard/beheer/interne-rollen/',
 				},
 				{
 					label: 'Logboek',
+					icon: 'history',
 					url: '/dashboard/beheer/logboek/',
 				},
 				{
 					label: 'Koppelingen',
+					icon: 'link',
 					url: '/dashboard/beheer/koppelingen/',
 					isMenuOnly: true,
 				},

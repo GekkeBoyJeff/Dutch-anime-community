@@ -180,6 +180,7 @@ const ClaimPage = () => {
 		actions.push({
 			value: 'Afkeuren',
 			variant: 'outline',
+			icon: 'close',
 			onClick: () => setIsRejecting(true),
 		});
 	}
@@ -187,6 +188,7 @@ const ClaimPage = () => {
 	if (claim?.status === 'open' && !isOwn) {
 		actions.push({
 			value: 'Goedkeuren',
+			icon: 'check',
 			onClick: handleApprove,
 		});
 	}

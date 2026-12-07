@@ -13,7 +13,6 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue, OwnMember } from '@/hooks/useDashboard';
-import { classNames } from '@/lib/classNames';
 import {
 	NOTIFICATIONS_URL,
 	OWN_PAGE_URLS,
@@ -207,9 +206,8 @@ const isBrowserOnline = () => navigator.onLine;
 const isOnlineWhileBuilding = () => true;
 
 // Without a session it sends you to /login/ with ?terug= (Dutch for "back"), so you return here after signing in. The
-// bell opens your notifications in a panel beside the menu; on a phone it leads to the "Meldingen" page instead. On a
-// phone, a page whose header has a bar of actions at the bottom shows that bar instead of the tab bar (layout.scss), so
-// the two never stack. Without a network a banner says so.
+// bell opens your notifications in a panel beside the menu; on a phone it leads to the "Meldingen" page instead.
+// Without a network a banner says so.
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 	const router = useRouter();
 	const pathname = usePathname();
@@ -236,8 +234,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 		path,
 	}), [pathname]);
 	const menuPath = menuPlace?.pathname === pathname ? menuPlace.path : pathname;
-	// Whether the page's header shows its bar of actions at the bottom of a phone (DashboardHeader says so).
-	const [hasActionBar, setHasActionBar] = useState(false);
 	// What every page gets from useDashboard(): the viewer's map with the counts beside the pages, so the tabs of a
 	// module on a tablet and a phone show the same counts as the menu, and the search. useMemo keeps the same object
 	// until the map or the counts change, so the pages that read it do not render again for nothing.
@@ -252,7 +248,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 			modules: addPageCounts(readyMap.modules, counts),
 			openSearch,
 			setMenuPath,
-			setHasActionBar,
 		};
 	}, [readyMap, readyOwn, counts, openSearch, setMenuPath]);
 
@@ -408,9 +403,15 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 		);
 	}
 
+	// On a phone the frame stands still and only the white panel scrolls, so the bar at the top and the menu at the
+	// bottom stay in place. A fixed strip in the page colour stands behind the phone's status bar: an iPhone that runs
+	// the dashboard as an installed app (iOS 26 and up) then paints its status bar in that colour, where it would
+	// otherwise blur the top. The phone looks for a fixed, opaque element across the full width there, so it stays a
+	// real element. Without a status bar (a browser) it has no height.
 	return (
 		<DashboardContext.Provider value={dashboard}>
-			<div className={classNames('dashboard-shell', hasActionBar && 'has-action-bar')}>
+			<div className="dashboard-shell">
+				<div className="dashboard-shell-status-bar" />
 				<DashboardMenu
 					modules={dashboard.modules}
 					ownModule={map.ownModule}

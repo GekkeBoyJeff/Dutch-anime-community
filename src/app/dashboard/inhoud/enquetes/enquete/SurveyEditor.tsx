@@ -265,6 +265,7 @@ const SurveyEditor = ({
 					},
 					{
 						value: 'Versturen',
+						icon: 'send',
 						onClick: handleOpenSend,
 					},
 				]}

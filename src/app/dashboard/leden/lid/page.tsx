@@ -150,7 +150,7 @@ const DossierPage = () => {
 		: undefined);
 	const linkedNames = dossier.links.map((link) => link.other.handle).join(', ');
 	// On a phone "Ban" and "Warn geven" stay under the title. Under "Koppelingen" a phone shows neither, but "Koppeling
-	// toevoegen" in the bar at the bottom of the screen; from the tablet up that button is in the card instead.
+	// toevoegen" as the round button at the bottom of the screen; from the tablet up that button is in the card instead.
 	const isLinksPart = part === 'koppelingen';
 
 	const handleWarnGiven = (isBanSuggested: boolean, ticket?: DossierTicket) => {

@@ -361,11 +361,13 @@ const RolesPage = () => {
 						{
 							value: 'Annuleren',
 							variant: 'outline',
+							icon: 'close',
 							onClick: handleCancel,
 						},
 						{
 							value: 'Opslaan',
 							variant: 'primary',
+							icon: 'check',
 							onClick: handleOpenSave,
 						},
 					]

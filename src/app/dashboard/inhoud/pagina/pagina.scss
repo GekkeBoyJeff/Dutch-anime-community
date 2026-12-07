@@ -8,12 +8,20 @@
 		display: flex;
 		flex-direction: column;
 		gap: spacing(s);
-		padding: 0 spacing(m) spacing(m);
+		padding:
+			env(safe-area-inset-top)
+			max(#{spacing(m)}, env(safe-area-inset-right))
+			max(#{spacing(m)}, env(safe-area-inset-bottom))
+			max(#{spacing(m)}, env(safe-area-inset-left));
 		background-color: $background;
 		color: $color;
 
 		@include bp(desktop, true) {
-			padding: 0 spacing(s) spacing(5xl);
+			padding:
+				env(safe-area-inset-top)
+				max(#{spacing(s)}, env(safe-area-inset-right))
+				spacing(5xl)
+				max(#{spacing(s)}, env(safe-area-inset-left));
 		}
 
 		&.is-empty {
@@ -384,7 +392,11 @@
 					inset-block-end: 0;
 					z-index: $z-base;
 					justify-content: stretch;
-					padding: spacing(m);
+					padding:
+						spacing(m)
+						max(#{spacing(m)}, env(safe-area-inset-right))
+						max(#{spacing(m)}, env(safe-area-inset-bottom))
+						max(#{spacing(m)}, env(safe-area-inset-left));
 					background-color: $background;
 
 					> * {

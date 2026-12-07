@@ -17,7 +17,11 @@
 		inline-size: 100%;
 		block-size: 100%;
 		overflow: hidden;
-		padding: spacing(l);
+		padding:
+			max(#{spacing(l)}, env(safe-area-inset-top))
+			max(#{spacing(l)}, env(safe-area-inset-right))
+			max(#{spacing(l)}, env(safe-area-inset-bottom))
+			max(#{spacing(l)}, env(safe-area-inset-left));
 		background-color: $background;
 		color: $color;
 

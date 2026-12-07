@@ -1,13 +1,19 @@
 .pictionary {
+	--pictionary-margin: #{spacing(s)};
+
 	display: flex;
 	block-size: 100dvh;
-	padding: spacing(s);
+	padding:
+		max(var(--pictionary-margin), env(safe-area-inset-top))
+		max(var(--pictionary-margin), env(safe-area-inset-right))
+		max(var(--pictionary-margin), env(safe-area-inset-bottom))
+		max(var(--pictionary-margin), env(safe-area-inset-left));
 	background-color: $page;
 	user-select: none;
 	-webkit-touch-callout: none;
 
 	@include bp(tablet) {
-		padding: spacing(m);
+		--pictionary-margin: #{spacing(m)};
 	}
 
 	.pictionary-sheet {

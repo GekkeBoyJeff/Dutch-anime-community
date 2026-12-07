@@ -32,14 +32,17 @@ const meta: Meta<typeof DashboardHeader> = {
 				pages: [
 					{
 						label: 'Overzicht',
+						icon: 'calendar',
 						url: '/dashboard/evenementen/',
 					},
 					{
 						label: 'Mijn aanmeldingen',
+						icon: 'ticket',
 						url: '/dashboard/evenementen/aanmeldingen/',
 					},
 					{
 						label: 'Concepten',
+						icon: 'edit',
 						url: '/dashboard/evenementen/concepten/',
 						count: 1,
 					},
@@ -53,18 +56,22 @@ const meta: Meta<typeof DashboardHeader> = {
 				pages: [
 					{
 						label: 'Pagina’s',
+						icon: 'file',
 						url: '/dashboard/inhoud/',
 					},
 					{
 						label: 'Posts',
+						icon: 'edit',
 						url: '/dashboard/inhoud/posts/',
 					},
 					{
 						label: 'Media',
+						icon: 'image',
 						url: '/dashboard/inhoud/media/',
 					},
 					{
 						label: 'Enquêtes',
+						icon: 'list',
 						url: '/dashboard/inhoud/enquetes/',
 					},
 				],

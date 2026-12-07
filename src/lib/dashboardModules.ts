@@ -17,6 +17,8 @@ export type Access = 'edit' | 'read' | 'none';
 export type DashboardPage = {
 	// The name in the menu, the breadcrumb and the tabs ("Declaraties").
 	label: string;
+	// The icon of the page, on its tile in the phone's panel of the module's pages.
+	icon: IconName;
 	// Where the page is ("/dashboard/geld/declaraties/"). A detail under it (one declaration) has a longer url that
 	// starts with this one, so the page stays marked while you look at the detail.
 	url: string;
@@ -158,6 +160,7 @@ export type Viewer = {
 // elsewhere whose screens belong under this page: the menu marks it there, and the breadcrumb names it.
 type PageEntry = {
 	label: string;
+	icon: IconName;
 	url: string;
 	shows?: (viewer: Viewer) => boolean;
 	isMenuOnly?: boolean;
@@ -207,14 +210,17 @@ export const MODULES: ModuleEntry[] = [
 		pages: [
 			{
 				label: 'Overzicht',
+				icon: 'calendar',
 				url: '/dashboard/evenementen/',
 			},
 			{
 				label: 'Mijn aanmeldingen',
+				icon: 'ticket',
 				url: '/dashboard/evenementen/aanmeldingen/',
 			},
 			{
 				label: 'Concepten',
+				icon: 'edit',
 				url: '/dashboard/evenementen/concepten/',
 				// A draft is an event still being planned, so only those who plan events see the drafts.
 				shows: (viewer) => viewer.access.events === 'edit',
@@ -240,19 +246,23 @@ export const MODULES: ModuleEntry[] = [
 		pages: [
 			{
 				label: 'Iedereen',
+				icon: 'users',
 				url: '/dashboard/leden/',
 			},
 			{
 				label: 'Tickets',
+				icon: 'chat',
 				url: '/dashboard/leden/tickets/',
 				shows: (viewer) => MODERATION_RANKS.includes(viewer.rank),
 			},
 			{
 				label: 'Bans',
+				icon: 'ban',
 				url: '/dashboard/leden/bans/',
 			},
 			{
 				label: 'Logboek',
+				icon: 'history',
 				url: '/dashboard/leden/logboek/',
 			},
 		],
@@ -265,18 +275,22 @@ export const MODULES: ModuleEntry[] = [
 		pages: [
 			{
 				label: 'Kosten',
+				icon: 'euro',
 				url: '/dashboard/geld/',
 			},
 			{
 				label: 'Inkomsten',
+				icon: 'arrow-down',
 				url: '/dashboard/geld/inkomsten/',
 			},
 			{
 				label: 'Declaraties',
+				icon: 'file',
 				url: '/dashboard/geld/declaraties/',
 			},
 			{
 				label: 'Jaaroverzicht',
+				icon: 'list',
 				url: '/dashboard/geld/jaaroverzicht/',
 			},
 		],
@@ -289,18 +303,22 @@ export const MODULES: ModuleEntry[] = [
 		pages: [
 			{
 				label: 'Pagina’s',
+				icon: 'file',
 				url: '/dashboard/inhoud/',
 			},
 			{
 				label: 'Posts',
+				icon: 'edit',
 				url: '/dashboard/inhoud/posts/',
 			},
 			{
 				label: 'Media',
+				icon: 'image',
 				url: '/dashboard/inhoud/media/',
 			},
 			{
 				label: 'Enquêtes',
+				icon: 'list',
 				url: '/dashboard/inhoud/enquetes/',
 			},
 		],
@@ -313,10 +331,12 @@ export const MODULES: ModuleEntry[] = [
 		pages: [
 			{
 				label: 'Formulieren',
+				icon: 'chat',
 				url: '/dashboard/berichten/',
 			},
 			{
 				label: 'Mail',
+				icon: 'mail',
 				url: '/dashboard/berichten/mail/',
 			},
 		],
@@ -329,18 +349,22 @@ export const MODULES: ModuleEntry[] = [
 		pages: [
 			{
 				label: 'Rollen',
+				icon: 'shield',
 				url: '/dashboard/beheer/',
 			},
 			{
 				label: 'Interne rollen',
+				icon: 'id-card',
 				url: '/dashboard/beheer/interne-rollen/',
 			},
 			{
 				label: 'Logboek',
+				icon: 'history',
 				url: '/dashboard/beheer/logboek/',
 			},
 			{
 				label: 'Koppelingen',
+				icon: 'link',
 				url: '/dashboard/beheer/koppelingen/',
 				// It has no screen yet ("Binnenkort"), so it is not one of Beheer's tabs on a tablet and a phone.
 				isMenuOnly: true,
@@ -365,20 +389,24 @@ const OWN_MODULE: ModuleEntry = {
 	pages: [
 		{
 			label: 'Overzicht',
+			icon: 'id-card',
 			url: OWN_PAGE_URLS.card,
 		},
 		{
 			label: 'Declaraties',
+			icon: 'file',
 			url: '/dashboard/jij/declaraties/',
 			// Declarations are expenses paid for DAC, so they are for the staff: everyone above a plain member.
 			shows: (viewer) => viewer.rank !== 'member',
 		},
 		{
 			label: 'Meldingen',
+			icon: 'bell',
 			url: OWN_PAGE_URLS.notifications,
 		},
 		{
 			label: 'Gegevens',
+			icon: 'settings',
 			url: '/dashboard/jij/gegevens/',
 		},
 	],
@@ -412,6 +440,7 @@ const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: bool
 		.filter((page) => hasAllPages || !page.shows || page.shows(viewer))
 		.map((page) => ({
 			label: page.label,
+			icon: page.icon,
 			url: page.url,
 			isMenuOnly: page.isMenuOnly,
 			otherUrls: page.otherUrls,

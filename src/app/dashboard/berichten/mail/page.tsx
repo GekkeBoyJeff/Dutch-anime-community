@@ -230,8 +230,8 @@ const MailPage = () => {
 		return true;
 	};
 
-	// On a phone an opened mail's buttons sit in the bar at the bottom of the screen, the main one last, where the
-	// thumb reaches it; on a wider screen they stay under the mail.
+	// On a phone an opened mail's buttons sit in the round button at the bottom of the screen, where the thumb reaches
+	// them; on a wider screen they stay under the mail.
 	const phoneActions: HeaderAction[] = [];
 
 	if (openedFromUrl && !isReplying) {

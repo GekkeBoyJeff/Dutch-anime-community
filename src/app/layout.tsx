@@ -5,7 +5,7 @@
 import '@/design-system/globalStyles';
 
 import { SerwistProvider } from '@serwist/next/react';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import { defaultFont } from '@/design-system/fonts';
@@ -22,6 +22,14 @@ export const metadata: Metadata = {
 		// iOS ignores SVG icons for "Add to Home Screen", so it gets the PNG.
 		apple: '/icon-192.png',
 	},
+};
+
+// Every page runs to the edges of a phone's screen, under its rounded corners, its home bar and (turned on its side)
+// its camera cut-out. The phone then gives the room those take as env(safe-area-inset-…), and each frame (the site's,
+// the dashboard's, a survey's) and every overlay keep their content out of it. Without this the phone reports no room
+// at all, and the buttons at the foot of a menu sit under the rounded corners.
+export const viewport: Viewport = {
+	viewportFit: 'cover',
 };
 
 type RootLayoutProps = {

@@ -9,7 +9,7 @@ const meta: Meta<typeof Menu> = {
 		docs: {
 			description: {
 				component:
-					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. With a `value` it is a choice, the picked item with a tick. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click.',
+					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. With a `value` it is a choice, the picked item with a tick. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click. With `layout: tiles` the items are tiles, the icon above the name, the page you are on marked: the panel of pages or actions at the bottom of a phone. With `isContextMenu` it opens from a long press or a right click on its element instead of a click.',
 			},
 			// An open menu floats over the page, so each story gets its own frame on the docs page.
 			story: {
@@ -57,6 +57,47 @@ export const Choice: Story = {
 			{ label: 'Bewerken' },
 			{ label: 'Lezen' },
 			{ label: 'Geen toegang' },
+		],
+	},
+};
+
+export const Tiles: Story = {
+	args: {
+		open: true,
+		layout: 'tiles',
+		items: [
+			{
+				label: 'Pagina’s',
+				icon: 'file',
+				url: '/dashboard/inhoud/',
+				ariaCurrent: 'page',
+			},
+			{
+				label: 'Posts',
+				icon: 'edit',
+				url: '/dashboard/inhoud/posts/',
+				count: 2,
+			},
+			{
+				label: 'Media',
+				icon: 'image',
+				url: '/dashboard/inhoud/media/',
+			},
+			{
+				label: 'Enquêtes',
+				icon: 'list',
+				url: '/dashboard/inhoud/enquetes/',
+			},
+			{
+				label: 'Archiveren',
+				icon: 'archive',
+				disabled: true,
+			},
+			{
+				label: 'Verwijderen',
+				icon: 'trash',
+				isDanger: true,
+			},
 		],
 	},
 };

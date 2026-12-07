@@ -318,75 +318,64 @@
 
 	.dashboard-menu-tabs {
 		position: fixed;
-		inset-inline: spacing(m);
-		inset-block-end: spacing(m);
+		inset-inline: spacing(m) calc(#{spacing(m)} + #{$phone-menu-height} + #{spacing(s)});
+		inset-block-end: max(#{spacing(m)}, env(safe-area-inset-bottom));
 		z-index: $z-sticky;
-		display: var(--dashboard-menu-tabs-display, flex);
-		gap: spacing(xs);
+		display: flex;
+		block-size: $phone-menu-height;
 		padding: spacing(xs);
-		border-radius: $rounded-m;
+		border-radius: $rounded-full;
 		background-color: $background;
 		box-shadow: $shadow-large;
-		container-type: inline-size;
-
-		&::before {
-			content: '';
-			position: absolute;
-			inset-inline: calc(-1 * #{spacing(m)});
-			inset-block-end: calc(-1 * #{spacing(m)});
-			z-index: -1;
-			block-size: spacing(6xl);
-			background: linear-gradient(transparent, $background 60%);
-			pointer-events: none;
-		}
+		user-select: none;
+		-webkit-touch-callout: none;
 
 		@include bp(tablet) {
 			display: none;
 		}
 
+		.dashboard-menu-tabs-marker {
+			position: absolute;
+			inset-block: spacing(xs);
+			inset-inline-start: spacing(xs);
+			inline-size: calc((100% - 2 * #{spacing(xs)}) / var(--dashboard-menu-tab-count));
+			border-radius: $rounded-full;
+			background-color: $tag;
+			transform: translateX(calc(var(--dashboard-menu-tab-index) * 100%));
+			transition: transform $speed-fast $ease;
+		}
+
 		> .interactive {
+			position: relative;
 			display: flex;
 			flex: 1 1 0;
-			flex-direction: column;
 			align-items: center;
 			justify-content: center;
-			gap: spacing(xs);
 			min-inline-size: 0;
-			padding-block: spacing(s);
-			border-radius: $rounded-m;
+			border-radius: $rounded-full;
 			color: $color-tertiary;
+			transition:
+				color $speed-fast $ease,
+				transform $speed-fast $ease;
 
 			.icon {
 				font-size: spacing(xl);
 			}
 
 			@include interactive {
-				background-color: $hover;
 				color: $color;
 			}
 
+			&:active {
+				transform: scale(0.92);
+			}
+
 			&[aria-current] {
-				flex-grow: 2;
-				background-color: $tag;
 				color: $color;
 
 				.avatar {
 					box-shadow: 0 0 0 $ring $color;
 				}
-			}
-
-			@container (max-width: 21rem) {
-				&:not([aria-current]) .dashboard-menu-tab-label {
-					display: none;
-				}
-			}
-
-			.dashboard-menu-tab-label {
-				max-inline-size: 100%;
-				overflow: hidden;
-				@include type(caption);
-				text-overflow: ellipsis;
-				white-space: nowrap;
 			}
 		}
 	}

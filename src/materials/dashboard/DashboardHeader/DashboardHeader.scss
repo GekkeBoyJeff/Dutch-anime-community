@@ -94,37 +94,30 @@
 		}
 	}
 
-	.dashboard-header-bar {
+	.dashboard-header-bottom {
 		position: fixed;
-		inset-inline: spacing(s);
-		inset-block-end: 0;
+		inset-inline-end: spacing(m);
+		inset-block-end: max(#{spacing(m)}, env(safe-area-inset-bottom));
 		z-index: $z-sticky;
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(m);
-		padding: spacing(m) spacing(l) spacing(2xl);
-		background-color: $background;
-		box-shadow: 0 calc(-1 * #{$line}) 0 $border;
-
-		.button {
-			flex: 1 1 0;
-			min-inline-size: max-content;
-		}
-
-		@include bp(tablet, true) {
-			&:has(> .button:nth-child(2):last-child) {
-				display: grid;
-				grid-template-columns: 1fr 1fr;
-
-				.button {
-					min-inline-size: 0;
-					padding-inline: spacing(s);
-				}
-			}
-		}
 
 		@include bp(tablet) {
 			display: none;
+		}
+
+		.button {
+			inline-size: $phone-menu-height;
+			block-size: $phone-menu-height;
+			box-shadow: $shadow-large;
+
+			.icon {
+				transition: transform $speed-fast $ease;
+			}
+
+			&[data-popup-open] {
+				.icon {
+					transform: rotate(45deg);
+				}
+			}
 		}
 	}
 

@@ -352,10 +352,12 @@ const PlanEventPage = () => {
 						{
 							value: 'Annuleren',
 							variant: 'outline',
+							icon: 'close',
 							url: buildEventPageUrl(existing.event.id),
 						},
 						{
 							value: 'Opslaan',
+							icon: 'check',
 							disabled: isSaving,
 							onClick: () => handleSave('published'),
 						},
@@ -364,11 +366,13 @@ const PlanEventPage = () => {
 						{
 							value: conceptSaveLabel,
 							variant: 'outline',
+							icon: 'file',
 							disabled: isSaving,
 							onClick: () => handleSave('concept'),
 						},
 						{
 							value: 'Publiceren',
+							icon: 'globe',
 							disabled: isSaving || missing.whenAndWhere || missing.photo,
 							onClick: () => setIsPublishOpen(true),
 						},
