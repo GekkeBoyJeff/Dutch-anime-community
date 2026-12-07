@@ -788,6 +788,7 @@
 		block-size: 100%;
 
 		.drawing-canvas-paper {
+			position: relative;
 			flex: 1;
 			min-block-size: 0;
 			overflow: hidden;
@@ -799,6 +800,13 @@
 				display: block;
 				cursor: crosshair;
 				touch-action: none;
+				transform-origin: 0 0;
+			}
+
+			> .button {
+				position: absolute;
+				inset-block-start: spacing(s);
+				inset-inline-end: spacing(s);
 			}
 		}
 
