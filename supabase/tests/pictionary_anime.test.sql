@@ -36,7 +36,7 @@ insert into public.member_internal_roles (member_id, internal_role)
 select id, 'editor' from public.members where discord_handle = 'pa_editor';
 
 insert into public.pictionary_anime (mal_id, wiki, hints)
-values (900000001, 'pgtap.fandom.com', '[{"text": "Een", "search": "One", "icon": "Star"}, {"text": "Twee", "search": "Two", "icon": "Star"}, {"text": "Drie", "search": "Three", "icon": "Star"}]');
+values (900000001, 'pgtap.fandom.com', '[{"text": "Een", "search": "One"}, {"text": "Twee", "search": "Two"}, {"text": "Drie", "search": "Three"}]');
 
 insert into public.pictionary_anime (mal_id, hints_from)
 values (900000002, 900000001);
@@ -70,7 +70,7 @@ select throws_ok(
 	'23514', null, 'a wiki outside fandom.com is refused'
 );
 select throws_ok(
-	$$ insert into public.pictionary_anime (mal_id, hints) values (900000003, '[{"text": "Een", "search": "One", "icon": "Star"}]') $$,
+	$$ insert into public.pictionary_anime (mal_id, hints) values (900000003, '[{"text": "Een", "search": "One"}]') $$,
 	'23514', null, 'an anime with one hint instead of three is refused'
 );
 
@@ -87,7 +87,7 @@ select is(
 );
 select lives_ok(
 	$$ insert into public.pictionary_anime (mal_id, wiki, hints)
-	values (900000004, 'other.fandom.com', '[{"text": "Een", "search": "One", "icon": "Star"}, {"text": "Twee", "search": "Two", "icon": "Star"}, {"text": "Drie", "search": "Three", "portrait": {"name": "Someone", "file": "b1-x.png"}}]')
+	values (900000004, 'other.fandom.com', '[{"text": "Een", "search": "One"}, {"text": "Twee", "search": "Two"}, {"text": "Drie", "search": "Three", "portrait": {"name": "Someone", "file": "b1-x.png"}}]')
 	on conflict (mal_id) do update set mal_id = excluded.mal_id, wiki = excluded.wiki, hints = excluded.hints $$,
 	'stand-staff adds an anime with the upsert the game sends'
 );
@@ -95,7 +95,7 @@ select lives_ok(
 select pg_temp.sign_in('pa_event_manager');
 select lives_ok(
 	$$ insert into public.pictionary_anime (mal_id, wiki, hints)
-	values (900000001, 'changed.fandom.com', '[{"text": "Vier", "search": "Four", "icon": "Star"}, {"text": "Twee", "search": "Two", "icon": "Star"}, {"text": "Drie", "search": "Three", "icon": "Star"}]')
+	values (900000001, 'changed.fandom.com', '[{"text": "Vier", "search": "Four"}, {"text": "Twee", "search": "Two"}, {"text": "Drie", "search": "Three"}]')
 	on conflict (mal_id) do update set mal_id = excluded.mal_id, wiki = excluded.wiki, hints = excluded.hints $$,
 	'the event manager changes an anime with the upsert the game sends'
 );

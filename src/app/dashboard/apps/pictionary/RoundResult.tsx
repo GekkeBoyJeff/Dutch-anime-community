@@ -22,7 +22,7 @@ import { formatRoundTime } from './savedRound';
 
 export type RoundResultProps = {
 	anime: CatalogAnime;
-	// The three hints.
+	// The hints, each with a picture.
 	hints: PictionaryHint[];
 	// The places of the hints that were drawn.
 	drawnHints: number[];
@@ -53,6 +53,8 @@ const AMELIA_SIZE: MediaSize = {
 };
 // The width of DAC's logo in the stamp; an SVG.
 const STAMP_LOGO_SIZE = 48;
+// The width of a hint's picture in the list of hints.
+const HINT_PICTURE_SIZE = 28;
 
 const RoundResult = ({
 	anime,
@@ -153,6 +155,11 @@ const RoundResult = ({
 								className={classNames('round-result-hint', isDrawn && 'is-drawn')}
 							>
 								<span className="round-result-number">{isDrawn ? <Icon name="check" /> : index + 1}</span>
+								<Media
+									src={hint.media.src}
+									ratio="1by1"
+									size={HINT_PICTURE_SIZE}
+								/>
 								{hint.text}
 							</li>
 						);

@@ -5,27 +5,31 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
+import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
 import { getGenreLabels } from './animeFilters';
 import type { PictionaryHint } from './buildHints';
+import HintsHead from './HintsHead';
 import HintTile from './HintTile';
 import { getAnimeFacts, getDisplayTitle } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
 
-// The start of a round: the anime the player draws, with its cover, and its three hints. They stay closed until the
-// player opens them, because the audience may see this screen; the player picks one, or plays without a hint when they
-// know something themselves, and 3, 2, 1 comes before the time runs.
+// The start of a round: the anime the player draws, with its cover, its hints, and a tile with things the anime is known
+// for that have no picture. The hints and the tile stay closed until the player opens them, because the audience may see
+// this screen; with the hints open, the player picks one to draw, with them closed they draw something they know
+// themselves. "Start de ronde" counts 3, 2, 1 before the time runs.
 
 export type RoundIntroProps = {
 	anime: CatalogAnime;
-	// The three hints.
+	// The hints, each with a picture.
 	hints: PictionaryHint[];
+	// Things the anime is known for without a picture, on a tile of their own, in Dutch.
+	words: string[];
 	// The place of the hint the player picked, or null.
 	chosenHint: number | null;
 	// The seconds the round lasts, on the start button.
@@ -33,13 +37,13 @@ export type RoundIntroProps = {
 	onPick: (hintIndex: number) => void;
 	// Called after 3, 2, 1 with the hint the player draws, or null without one: the time starts.
 	onStart: (hintIndex: number | null) => void;
-	// Back to the stack for another anime.
+	// Back to the stack for another anime. On a phone only the back arrow in the bar does this, so the hints fit.
 	onBack: () => void;
 };
 
 // The widest the cover is drawn.
 const COVER_SIZE: MediaSize = {
-	default: 128,
+	default: 112,
 	tablet: 240,
 	desktop: 413,
 };
@@ -55,6 +59,7 @@ type RoundCountdown = {
 const RoundIntro = ({
 	anime,
 	hints,
+	words,
 	chosenHint,
 	roundSeconds,
 	onPick,
@@ -64,6 +69,8 @@ const RoundIntro = ({
 	const [areHintsShown, setAreHintsShown] = useState(false);
 	const [countdown, setCountdown] = useState<RoundCountdown | null>(null);
 	const countdownHint = countdown?.hintIndex === null || countdown === null ? undefined : hints[countdown.hintIndex];
+	// With the hints open the player draws one of them; an anime whose hints all lack a picture has none to pick.
+	const isChoiceNeeded = areHintsShown && hints.length > 0;
 
 	// An effect event calls the latest onStart: the page passes a new function on every render, and a new onStart in the
 	// effect's list would restart the count.
@@ -142,72 +149,63 @@ const RoundIntro = ({
 					}}
 					className="round-intro-hints"
 				>
-					<div className="round-intro-head">
-						<p className="body is-small round-intro-label">{areHintsShown ? 'Kies de hint die je tekent' : 'Drie hints'}</p>
-						<Button
-							variant="secondary"
-							size="small"
-							value={areHintsShown ? 'Verberg' : 'Toon hints'}
-							icon={areHintsShown ? 'eye-off' : 'eye'}
-							iconPosition="start"
-							onClick={() => setAreHintsShown(!areHintsShown)}
-						/>
-					</div>
+					<HintsHead
+						value={isChoiceNeeded ? 'Kies de hint die je tekent' : 'Hints'}
+						areHintsShown={areHintsShown}
+						onToggle={() => setAreHintsShown(!areHintsShown)}
+					/>
 					<Columns>
 						{hints.map((hint, index) => (
 							<Column
 								key={hint.text}
-								span={{
-									default: 12,
-									tablet: 4,
-								}}
+								span={4}
 							>
 								<HintTile
 									hint={areHintsShown ? hint : null}
 									number={index + 1}
 									variant="choice"
-									isChosen={index === chosenHint}
-									onSelect={() => onPick(index)}
+									isChosen={areHintsShown && index === chosenHint}
+									onSelect={areHintsShown ? () => onPick(index) : undefined}
 								/>
 							</Column>
 						))}
+						{words.length > 0 && (
+							<Column span={4}>
+								<div className="round-intro-words">
+									<p className="body is-small round-intro-words-label">Goed om te weten</p>
+									{areHintsShown ? (
+										<ul className="body is-small round-intro-words-list">
+											{words.map((word) => (
+												<li key={word}>{word}</li>
+											))}
+										</ul>
+									) : (
+										<span className="round-intro-words-lines">
+											<Skeleton />
+											<Skeleton width="55%" />
+										</span>
+									)}
+								</div>
+							</Column>
+						)}
 					</Columns>
 					<div className="round-intro-actions">
-						{areHintsShown ? (
-							<Button
-								value={`Start de ronde · ${roundSeconds} s`}
-								icon="play"
-								iconPosition="start"
-								disabled={chosenHint === null}
-								onClick={() => handleCountdown(chosenHint)}
-							/>
-						) : (
-							<Button
-								value="Toon hints"
-								icon="eye"
-								iconPosition="start"
-								onClick={() => setAreHintsShown(true)}
-							/>
-						)}
+						<Button
+							value={`Start de ronde · ${roundSeconds} s`}
+							icon="play"
+							iconPosition="start"
+							disabled={isChoiceNeeded && chosenHint === null}
+							onClick={() => handleCountdown(isChoiceNeeded ? chosenHint : null)}
+						/>
 						<Button
 							variant="outline"
 							value="Andere anime"
 							icon="undo"
 							iconPosition="start"
+							className="round-intro-back is-hidden"
 							onClick={onBack}
 						/>
-						<Button
-							variant="text"
-							value="Zonder hint spelen"
-							icon="edit"
-							iconPosition="start"
-							onClick={() => handleCountdown(null)}
-						/>
 					</div>
-					<p className="body is-small round-intro-note">
-						<Icon name={areHintsShown ? 'list-plus' : 'eye-off'} />
-						{areHintsShown ? 'Raadt niemand het? Dan teken je er in de ronde een hint bij.' : 'Kijkt het publiek mee op dit scherm? Draai het weg voor je de hints opent.'}
-					</p>
 				</Column>
 			</Columns>
 			{countdown !== null && (
