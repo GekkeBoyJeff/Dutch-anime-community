@@ -13,8 +13,6 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
-import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import UserChip from '@/materials/components/UserChip/UserChip';
 
 // Who is signed in, shown at the foot of the menu.
@@ -38,8 +36,8 @@ export type DashboardMenuProps = {
 	currentPath: string;
 	// The links under "Help" at the foot of the menu ("Handboek"). With none, there is no "Help".
 	help: DashboardLink[];
-	// The member's own menu, opened by pressing their name ("Je kaart", "Gegevens", "Meldingen", "Uitloggen").
-	memberMenu: MenuItem[];
+	// Signs the member out, from "Uitloggen" under the pages of "Jij".
+	onSignOut: () => void;
 	// Called by the search field (desktop) or the search button (tablet and phone), to open the search.
 	onOpenSearch: () => void;
 	// Called by the bell beside the logo (desktop) and in the rail (tablet), to open the notifications panel.
@@ -54,6 +52,8 @@ type PageLinksProps = {
 	pages: DashboardPage[];
 	// The page you are on, which is marked.
 	currentPage?: DashboardPage;
+	// Signs the member out; with it the list ends with "Uitloggen" (under the pages of "Jij"). Defaults to none.
+	onSignOut?: () => void;
 };
 
 type SidebarProps = {
@@ -69,8 +69,8 @@ type SidebarProps = {
 	place: DashboardPlace;
 	// The links under "Help". With none, there is no "Help".
 	help: DashboardLink[];
-	// The member's own menu, opened by pressing their name.
-	memberMenu: MenuItem[];
+	// Signs the member out, from "Uitloggen" under the pages of "Jij".
+	onSignOut: () => void;
 	// Called by the search field.
 	onOpenSearch: () => void;
 	// Called by the bell beside the logo.
@@ -120,10 +120,12 @@ const LOGO_URL = '/media/dac-logo-cutout.svg';
 // A phone has room for four modules in the tab bar, plus "Jij". The other modules are under "Jij › Meer".
 const PHONE_TAB_COUNT = 4;
 
-// The pages of the open module, as links under its name. The page you are on is marked.
+// The pages of the open module, as links under its name, and under "Jij" the way to sign out. The page you are on
+// is marked.
 const PageLinks = ({
 	pages,
 	currentPage,
+	onSignOut,
 }: PageLinksProps) => {
 	return (
 		<ul className="dashboard-menu-pages">
@@ -147,6 +149,14 @@ const PageLinks = ({
 					</li>
 				);
 			})}
+			{onSignOut && (
+				<li>
+					<Interactive
+						value="Uitloggen"
+						onClick={onSignOut}
+					/>
+				</li>
+			)}
 		</ul>
 	);
 };
@@ -160,7 +170,7 @@ const Sidebar = ({
 	currentPath,
 	place,
 	help,
-	memberMenu,
+	onSignOut,
 	onOpenSearch,
 	onOpenNotifications,
 }: SidebarProps) => {
@@ -267,18 +277,18 @@ const Sidebar = ({
 				className={classNames('dashboard-menu-member', isOwnModuleCurrent && 'is-current')}
 				data-colorset={isOwnModuleCurrent ? 'white' : undefined}
 			>
-				<Menu items={memberMenu}>
-					<UserChip
-						name={member.name}
-						detail={member.role}
-						avatarUrl={member.avatarUrl}
-						layout="full"
-					/>
-				</Menu>
+				<UserChip
+					name={member.name}
+					detail={member.role}
+					avatarUrl={member.avatarUrl}
+					url={ownModule.url}
+					layout="name"
+				/>
 				{isOwnModuleCurrent && (
 					<PageLinks
 						pages={ownModule.pages ?? []}
 						currentPage={place.page}
+						onSignOut={onSignOut}
 					/>
 				)}
 			</div>
@@ -437,7 +447,7 @@ const DashboardMenu = ({
 	member,
 	currentPath,
 	help,
-	memberMenu,
+	onSignOut,
 	onOpenSearch,
 	onOpenNotifications,
 	notificationsUrl,
@@ -459,7 +469,7 @@ const DashboardMenu = ({
 				currentPath={currentPath}
 				place={place}
 				help={help}
-				memberMenu={memberMenu}
+				onSignOut={onSignOut}
 				onOpenSearch={onOpenSearch}
 				onOpenNotifications={onOpenNotifications}
 			/>

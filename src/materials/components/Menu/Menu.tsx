@@ -3,7 +3,7 @@
 // Menu is the ⋯ menu: a short list of actions on a row or card, such as "Aanpassen", "Dupliceren" and, last and in
 // red, "Verwijderen"; an item that only goes to another page is a link. With a `value` it is a choice instead, the
 // picked item marked with a tick (the access of a role in "Beheer": "Bewerken", "Lezen" or "Geen toegang"). It opens
-// from the round ⋯ button, or from the one element put in it, such as the member's name in the dashboard menu.
+// from the round ⋯ button, or from the one element put in it, such as a cell of a table.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -159,8 +159,8 @@ const Menu = ({
 						) : (
 							items.map((item) => {
 								if (item.url) {
-									// A link item leaves its menu open after a click (Base UI's default), and the dashboard menu
-									// stays on screen when the page changes.
+									// A link item leaves its menu open after a click (Base UI's default); a menu that
+									// stays on screen while the next page loads would then stay open over it.
 									return (
 										<BaseMenu.LinkItem
 											key={item.label}

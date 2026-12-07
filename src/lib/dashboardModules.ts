@@ -349,17 +349,23 @@ export const MODULES: ModuleEntry[] = [
 	},
 ];
 
+// The pages of Jij that other screens link to: "Je kaart" on Start, and "Meldingen" from the notifications panel.
+export const OWN_PAGE_URLS = {
+	card: '/dashboard/jij/',
+	notifications: '/dashboard/jij/meldingen/',
+};
+
 // Jij, the member's own module. It is not in the list of modules: it opens from the member's name at the foot of
 // the menu.
 const OWN_MODULE: ModuleEntry = {
 	key: 'me',
 	label: 'Jij',
 	icon: 'user',
-	url: '/dashboard/jij/',
+	url: OWN_PAGE_URLS.card,
 	pages: [
 		{
 			label: 'Overzicht',
-			url: '/dashboard/jij/',
+			url: OWN_PAGE_URLS.card,
 		},
 		{
 			label: 'Declaraties',
@@ -369,7 +375,7 @@ const OWN_MODULE: ModuleEntry = {
 		},
 		{
 			label: 'Meldingen',
-			url: '/dashboard/jij/meldingen/',
+			url: OWN_PAGE_URLS.notifications,
 		},
 		{
 			label: 'Gegevens',
@@ -390,13 +396,6 @@ const HANDBOOK_PAGE: DashboardLink = {
 	label: 'Handboek',
 	url: '/dashboard/handboek/',
 	icon: 'book',
-};
-
-// The pages of Jij that the member menu (beside the member's name) leads to.
-export const OWN_PAGE_URLS = {
-	card: '/dashboard/jij/',
-	details: '/dashboard/jij/gegevens/',
-	notifications: '/dashboard/jij/meldingen/',
 };
 
 // The notifications as a page of their own, where the bell on a phone leads; a tablet and a computer open them in a

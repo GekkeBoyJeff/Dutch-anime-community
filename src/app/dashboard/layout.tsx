@@ -407,28 +407,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 					member={member}
 					currentPath={menuPath}
 					help={map.help}
-					memberMenu={[
-						{
-							label: 'Je kaart',
-							icon: 'id-card',
-							url: OWN_PAGE_URLS.card,
-						},
-						{
-							label: 'Gegevens',
-							icon: 'user',
-							url: OWN_PAGE_URLS.details,
-						},
-						{
-							label: 'Meldingen',
-							icon: 'bell',
-							url: OWN_PAGE_URLS.notifications,
-						},
-						{
-							label: 'Uitloggen',
-							icon: 'logout',
-							onClick: handleSignOut,
-						},
-					]}
+					onSignOut={handleSignOut}
 					onOpenSearch={openSearch}
 					onOpenNotifications={handleOpenNotifications}
 					notificationsUrl={NOTIFICATIONS_URL}
