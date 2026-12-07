@@ -163,6 +163,7 @@ const PageLinks = ({
 
 // The column on a desktop: the logo and the bell, the search, the modules, "Help", the way back to the site and the
 // member's name. The module you are in opens as one white block with its pages; in "Jij" its pages open under the name.
+// Only the modules and "Help" scroll, so the member's name stays in view however many modules there are.
 const Sidebar = ({
 	modules,
 	ownModule,
@@ -209,61 +210,63 @@ const Sidebar = ({
 				<Shortcut value="⌘K" />
 			</Interactive>
 
-			<ul className="dashboard-menu-modules">
-				{modules.map((module) => {
-					const isCurrent = module === place.module;
-					const pages = module.pages ?? [];
+			<div className="dashboard-menu-scroll">
+				<ul className="dashboard-menu-modules">
+					{modules.map((module) => {
+						const isCurrent = module === place.module;
+						const pages = module.pages ?? [];
 
-					return (
-						<li
-							key={module.url}
-							className={classNames('dashboard-menu-module', isCurrent && 'is-current')}
-							data-colorset={isCurrent ? 'white' : undefined}
-						>
-							<Interactive
-								url={module.url}
-								ariaCurrent={isCurrent && pages.length === 0 ? 'page' : undefined}
+						return (
+							<li
+								key={module.url}
+								className={classNames('dashboard-menu-module', isCurrent && 'is-current')}
+								data-colorset={isCurrent ? 'white' : undefined}
 							>
-								<Icon name={module.icon} />
-								{module.label}
-							</Interactive>
-							{isCurrent && pages.length > 0 && (
-								<PageLinks
-									pages={pages}
-									currentPage={place.page}
-								/>
-							)}
-						</li>
-					);
-				})}
-			</ul>
-
-			{help.length > 0 && (
-				<>
-					<p className="dashboard-menu-group">Help</p>
-					<ul className="dashboard-menu-modules">
-						{help.map((link) => {
-							const isCurrent = getPagePath(currentPath) === link.url;
-
-							return (
-								<li
-									key={link.url}
-									className={classNames('dashboard-menu-module', isCurrent && 'is-current')}
-									data-colorset={isCurrent ? 'white' : undefined}
+								<Interactive
+									url={module.url}
+									ariaCurrent={isCurrent && pages.length === 0 ? 'page' : undefined}
 								>
-									<Interactive
-										url={link.url}
-										ariaCurrent={isCurrent ? 'page' : undefined}
+									<Icon name={module.icon} />
+									{module.label}
+								</Interactive>
+								{isCurrent && pages.length > 0 && (
+									<PageLinks
+										pages={pages}
+										currentPage={place.page}
+									/>
+								)}
+							</li>
+						);
+					})}
+				</ul>
+
+				{help.length > 0 && (
+					<>
+						<p className="dashboard-menu-group">Help</p>
+						<ul className="dashboard-menu-modules">
+							{help.map((link) => {
+								const isCurrent = getPagePath(currentPath) === link.url;
+
+								return (
+									<li
+										key={link.url}
+										className={classNames('dashboard-menu-module', isCurrent && 'is-current')}
+										data-colorset={isCurrent ? 'white' : undefined}
 									>
-										<Icon name={link.icon} />
-										{link.label}
-									</Interactive>
-								</li>
-							);
-						})}
-					</ul>
-				</>
-			)}
+										<Interactive
+											url={link.url}
+											ariaCurrent={isCurrent ? 'page' : undefined}
+										>
+											<Icon name={link.icon} />
+											{link.label}
+										</Interactive>
+									</li>
+								);
+							})}
+						</ul>
+					</>
+				)}
+			</div>
 
 			<Interactive
 				url="/"
