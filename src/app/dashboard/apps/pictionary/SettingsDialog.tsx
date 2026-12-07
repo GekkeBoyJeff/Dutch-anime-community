@@ -10,8 +10,8 @@ import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS } from './pictionarySettings';
 import type { DrawingPlace, PictionarySettings } from './pictionarySettings';
 
 // Anime Pictionary's settings, for everyone who plays that day: the time per round, where the player draws (with the
-// publieksscherm to open when it is on this screen), and the event in DAC's stamp at the end of a round. A change holds
-// at once.
+// publieksscherm to open when it is on this screen, not on a phone), and the event in DAC's stamp at the end of a round.
+// A change holds at once.
 
 // An event the stamp can show: a con from Evenementen, with its first day.
 export type PictionaryEvent = {

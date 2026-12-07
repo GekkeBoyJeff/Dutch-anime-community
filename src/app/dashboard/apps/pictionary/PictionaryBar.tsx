@@ -5,8 +5,8 @@ import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 
 // The bar on top of Anime Pictionary: a back arrow to leave what is open, DAC's logo with the app's name, whether the
-// publieksscherm is connected with a button to open it (when the player draws on this screen), the library (for whoever
-// may change Apps) and the settings.
+// publieksscherm is connected with a button to open it (when the player draws on this screen, not on a phone), the
+// library (for whoever may change Apps) and the settings.
 
 export type PictionaryBarProps = {
 	// The back arrow at the start: a link back to "Apps" while choosing, a button that ends the round during one.
@@ -35,7 +35,6 @@ const PictionaryBar = ({
 		<Button
 			{...action}
 			variant="outline"
-			size="small"
 			icon="arrow-left"
 		/>
 		<span className="pictionary-bar-name">
@@ -68,7 +67,6 @@ const PictionaryBar = ({
 				<span className="pictionary-bar-screen-round is-hidden">
 					<Button
 						variant="outline"
-						size="small"
 						icon="monitor"
 						ariaLabel="Publieksscherm openen"
 						onClick={onScreenOpen}
@@ -80,7 +78,6 @@ const PictionaryBar = ({
 		{onLibraryOpen && (
 			<Button
 				variant="outline"
-				size="small"
 				icon="book"
 				ariaLabel="Bibliotheek"
 				onClick={onLibraryOpen}
@@ -88,7 +85,6 @@ const PictionaryBar = ({
 		)}
 		<Button
 			variant="outline"
-			size="small"
 			icon="sliders"
 			ariaLabel="Instellingen"
 			onClick={onSettingsOpen}
