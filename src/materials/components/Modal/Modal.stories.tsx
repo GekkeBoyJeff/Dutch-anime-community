@@ -13,7 +13,7 @@ const meta: Meta<typeof Modal> = {
 		docs: {
 			description: {
 				component:
-					'A dialog for a decision that needs a second look. It always says what happens next; on a phone it is a panel from the bottom. As a drawer (`isDrawer`) it is a panel from the right for adding something to a list without leaving it; the form goes in as its children.',
+					'A dialog for a decision that needs a second look. It always says what happens next; on a phone it is a sheet from the bottom that a finger drags down to close (the grip on top shows that it can). As a drawer (`isDrawer`) it is a panel from the right for adding something to a list without leaving it; the form goes in as its children.',
 			},
 			// An open dialog covers the page, so each story gets its own frame on the docs page.
 			story: {
