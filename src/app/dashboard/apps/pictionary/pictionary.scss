@@ -34,11 +34,10 @@
 			display: flex;
 			flex: none;
 			align-items: center;
-			gap: spacing(s);
+			gap: spacing(m);
 			padding-block: spacing(m);
 
 			@include bp(tablet) {
-				gap: spacing(m);
 				padding-block: spacing(l);
 			}
 
@@ -62,8 +61,12 @@
 
 			.pictionary-bar-screen-round {
 				position: relative;
-				display: inline-flex;
+				display: none;
 				flex: none;
+
+				@include bp(tablet) {
+					display: inline-flex;
+				}
 
 				@include bp(desktop) {
 					&.is-hidden {
@@ -177,6 +180,7 @@
 
 			.anime-chooser-query {
 				display: flex;
+				align-items: center;
 				gap: spacing(s);
 
 				.text-input {
@@ -1655,7 +1659,7 @@
 
 .settings-dialog {
 	.settings-dialog-screen {
-		display: flex;
+		display: none;
 		align-items: center;
 		justify-content: space-between;
 		gap: spacing(m);
@@ -1663,6 +1667,10 @@
 		border-radius: $rounded-s;
 		background-color: $tint-yellow;
 		color: $tint-yellow-text;
+
+		@include bp(tablet) {
+			display: flex;
+		}
 
 		.settings-dialog-screen-text {
 			display: flex;
