@@ -590,8 +590,28 @@
 			}
 
 			.round-intro-eyebrow,
-			.round-intro-facts {
+			.round-intro-facts,
+			.round-intro-description {
 				color: $color-secondary;
+			}
+
+			.round-intro-description {
+				display: -webkit-box;
+				min-block-size: 2lh;
+				overflow: hidden;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 2;
+
+				@include bp(tablet) {
+					min-block-size: 3lh;
+					-webkit-line-clamp: 3;
+				}
+
+				&.is-loading {
+					display: flex;
+					flex-direction: column;
+					gap: spacing(s);
+				}
 			}
 
 			.round-intro-genres {

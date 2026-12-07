@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from 'react';
 
+import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -19,8 +20,8 @@ import HintTile from './HintTile';
 import { getAnimeFacts, getDisplayTitle } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
 
-// The start of a round: the anime the player draws, with its cover, its hints, and a tile with things the anime is known
-// for that have no picture. The hints and the tile stay closed until the player opens them, because the audience may see
+// The start of a round: the anime the player draws, with its cover and what it is about, its hints, and a tile with
+// things the anime is known for that have no picture. The hints and the tile stay closed until the player opens them, because the audience may see
 // this screen; with the hints open, the player picks one to draw, with them closed they draw something they know
 // themselves. "Start de ronde" counts 3, 2, 1 before the time runs.
 
@@ -30,6 +31,8 @@ export type RoundIntroProps = {
 	hints: PictionaryHint[];
 	// Things the anime is known for without a picture, on a tile of their own, in Dutch.
 	words: string[];
+	// What the anime is about, in English from AniList, under its title; null while it loads, empty when there is none.
+	text: string | null;
 	// The place of the hint the player picked, or null.
 	chosenHint: number | null;
 	// The seconds the round lasts, on the start button.
@@ -60,6 +63,7 @@ const RoundIntro = ({
 	anime,
 	hints,
 	words,
+	text,
 	chosenHint,
 	roundSeconds,
 	onPick,
@@ -132,6 +136,17 @@ const RoundIntro = ({
 						size={1}
 					/>
 					<p className="body round-intro-facts">{getAnimeFacts(anime)}</p>
+					<p
+						className={classNames('body is-small round-intro-description', text === null && 'is-loading')}
+						lang="en"
+					>
+						{text ?? (
+							<>
+								<Skeleton />
+								<Skeleton width="70%" />
+							</>
+						)}
+					</p>
 					<div className="round-intro-genres">
 						{getGenreLabels(anime).map((genre) => (
 							<Tag
