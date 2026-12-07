@@ -82,10 +82,11 @@ const PhotoBoothPicture = () => (
 		<span className="app-card-logo">
 			<Media
 				variant="plain"
-				src="/media/dac-logo.svg"
+				src="/media/dac-logo-cutout.svg"
 				alt=""
 				size={LOGO_SIZE}
 				ratio="1by1"
+				mode="fit"
 			/>
 		</span>
 		<span className="app-card-count">3</span>
