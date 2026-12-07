@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { formatCsvCell } from '@/lib/formatCsvCell';
 import { makeAddressPart } from '@/lib/loadContent';
+import { loadInPages } from '@/lib/loadInPages';
 import { getSupabase } from '@/lib/supabase';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
@@ -65,35 +66,11 @@ type ExportDialogProps = {
 	onOpenChange: (open: boolean) => void;
 };
 
-// PostgREST gives at most 1000 rows per request, so the answers are read in pages of that size.
-const PAGE_SIZE = 1000;
-
 // How the csv's "Ingevuld" column names each way of filling in.
 const MODE_LABELS: Record<FillMode, string> = {
 	anonymous: 'Anoniem',
 	discord_name: 'Discord-naam',
 	account: 'Ingelogd',
-};
-
-// Reads every row of a query, page by page, because one request stops at PAGE_SIZE rows.
-const loadInPages = async <Row,>(
-	loadPage: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: unknown }>,
-): Promise<Row[]> => {
-	const rows: Row[] = [];
-
-	for (let from = 0; ; from += PAGE_SIZE) {
-		const { data, error } = await loadPage(from, from + PAGE_SIZE - 1);
-
-		if (error) {
-			throw error;
-		}
-
-		rows.push(...(data ?? []));
-
-		if (!data || data.length < PAGE_SIZE) {
-			return rows;
-		}
-	}
 };
 
 // One answer as text for the csv and the pdf: the picked choices, the score, or what was written.
