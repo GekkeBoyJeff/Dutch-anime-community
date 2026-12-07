@@ -5,9 +5,9 @@ import Media from '@/materials/basics/Media/Media';
 
 import type { PictionaryHint } from './buildHints';
 
-// The hints as a row of chips over the canvas on a tablet or a phone, where there is no room for tiles, each with a
-// small picture: the hint drawn now dark, one drawn before with a check, the others with + to draw as well. Hidden, only
-// their numbers show.
+// The hints as one row of chips over the canvas on a tablet or a phone, where there is no room for tiles, each with a
+// small picture; the row slides sideways when they do not fit, so the canvas keeps its height. The hint drawn now is
+// dark, one drawn before has a check, the others a + to draw as well. Hidden, only their numbers show.
 
 export type HintChipsProps = {
 	hints: PictionaryHint[];
