@@ -2,10 +2,8 @@
 
 // 'use client' makes this page also run in the browser: it loads your claims there, with your session.
 
-import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { useDashboard } from '@/hooks/useDashboard';
 import { CLAIM_STATUSES, EUROS, loadMoneyEvents } from '@/lib/loadMoney';
 import type { ClaimRow, MoneyEvent } from '@/lib/loadMoney';
 import { getSupabase } from '@/lib/supabase';
@@ -17,9 +15,9 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 
+import JijHeader from '../JijHeader';
 import './declaraties.scss';
 
 // "Jij › Declaraties", at /dashboard/jij/declaraties/: the money you paid for DAC and get back, with each claim and
@@ -72,8 +70,6 @@ const loadOwnClaims = async (): Promise<OwnClaims> => {
 // What you still get, what was paid out this year, and each claim; "Nieuwe declaratie" starts with a photo of the
 // receipt.
 const OwnClaimsPage = () => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
 	const [loaded, setLoaded] = useState<OwnClaims>();
 	const [hasFailed, setHasFailed] = useState(false);
 	const thisYear = new Date().getFullYear();
@@ -103,10 +99,7 @@ const OwnClaimsPage = () => {
 
 	return (
 		<div className="jij-declaraties">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
+			<JijHeader
 				actions={[
 					{
 						value: 'Nieuwe declaratie',

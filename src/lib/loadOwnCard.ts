@@ -25,9 +25,6 @@ export type OwnWarn = {
 // What Jij and Start show about the signed-in member.
 export type OwnCard = {
 	name: string;
-	handle: string;
-	avatarUrl?: string;
-	rankLabel: string;
 	memberSince: string;
 	card: MemberCardProps;
 	standing: Standing;
@@ -125,9 +122,6 @@ export const loadOwnCard = async (): Promise<OwnCard> => {
 
 	return {
 		name,
-		handle,
-		avatarUrl: row.discord_avatar_url ?? undefined,
-		rankLabel,
 		memberSince: month.charAt(0).toUpperCase() + month.slice(1),
 		standing: getStanding(warnsResult.data, ownBan !== undefined),
 		countingWarns: countingWarns.map((warn) => ({

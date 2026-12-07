@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { DashboardContext } from '@/hooks/useDashboard';
-import type { DashboardValue } from '@/hooks/useDashboard';
+import type { DashboardValue, OwnMember } from '@/hooks/useDashboard';
 import { classNames } from '@/lib/classNames';
 import {
 	NOTIFICATIONS_URL,
@@ -61,7 +61,7 @@ type InternalRole = Database['public']['Enums']['internal_role'];
 type LoadState =
 	| { status: 'loading' }
 	| { status: 'failed' }
-	| { status: 'ready'; member: DashboardMember; map: ViewerMap };
+	| { status: 'ready'; member: DashboardMember; own: OwnMember; map: ViewerMap };
 
 // The internal roles as the menu writes them after the rank under the member's name ("Yakuza · penningmeester").
 const INTERNAL_ROLE_LABELS: Record<InternalRole, string> = {
@@ -83,7 +83,7 @@ const loadDashboard = async (): Promise<LoadState | undefined> => {
 	const [memberResult, accessResult] = await Promise.all([
 		supabase
 			.from('members')
-			.select('id, display_name, discord_name, discord_avatar_url, rank')
+			.select('id, display_name, discord_name, discord_handle, discord_avatar_url, rank')
 			.eq('auth_user_id', session.user.id)
 			.single(),
 		supabase.rpc('my_access'),
@@ -104,6 +104,8 @@ const loadDashboard = async (): Promise<LoadState | undefined> => {
 
 	const row = memberResult.data;
 	const name = row.display_name ?? row.discord_name;
+	const rankLabel = RANK_LABELS[row.rank];
+	const avatarUrl = row.discord_avatar_url ?? undefined;
 	const roles = rolesResult.data.map((role) => INTERNAL_ROLE_LABELS[role.internal_role]);
 	const access = Object.fromEntries(accessResult.data.map((cell) => [cell.module, cell.access])) as Record<ModuleKey, Access>;
 
@@ -111,8 +113,14 @@ const loadDashboard = async (): Promise<LoadState | undefined> => {
 		status: 'ready',
 		member: {
 			name,
-			role: [RANK_LABELS[row.rank], ...roles].join(' · '),
-			avatarUrl: row.discord_avatar_url ?? undefined,
+			role: [rankLabel, ...roles].join(' · '),
+			avatarUrl,
+		},
+		own: {
+			name,
+			handle: `@${row.discord_handle}`,
+			rankLabel,
+			avatarUrl,
 		},
 		map: buildViewerMap({
 			access,
@@ -218,6 +226,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 	const [hasNotificationsFailed, setHasNotificationsFailed] = useState(false);
 	const isOnline = useSyncExternalStore(subscribeToNetwork, isBrowserOnline, isOnlineWhileBuilding);
 	const readyMap = state.status === 'ready' ? state.map : undefined;
+	const readyOwn = state.status === 'ready' ? state.own : undefined;
 	// useCallback keeps these functions the same between renders, so the value pages read below stays the same too.
 	const openSearch = useCallback(() => setIsSearchOpen(true), []);
 	// An address a page asked the menu to mark (setMenuPath), kept with the page that asked, so it ends with that page.
@@ -233,18 +242,19 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 	// module on a tablet and a phone show the same counts as the menu, and the search. useMemo keeps the same object
 	// until the map or the counts change, so the pages that read it do not render again for nothing.
 	const dashboard = useMemo<DashboardValue | undefined>(() => {
-		if (!readyMap) {
+		if (!readyMap || !readyOwn) {
 			return undefined;
 		}
 
 		return {
 			...readyMap,
+			own: readyOwn,
 			modules: addPageCounts(readyMap.modules, counts),
 			openSearch,
 			setMenuPath,
 			setHasActionBar,
 		};
-	}, [readyMap, counts, openSearch, setMenuPath]);
+	}, [readyMap, readyOwn, counts, openSearch, setMenuPath]);
 
 	const sendToLogin = useCallback(() => {
 		const terug = `${window.location.pathname}${window.location.search}`;
