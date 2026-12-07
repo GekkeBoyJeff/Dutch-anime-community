@@ -9,6 +9,7 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import { getSupabase } from '@/lib/supabase';
+import { uploadImage } from '@/lib/uploadImage';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 
@@ -66,6 +67,9 @@ type LoadedDescription = {
 	malId: number;
 	text: string;
 };
+
+// The longest side of a picture uploaded for a hint: about as sharp as the pictures from the wiki, and small to load.
+const PICTURE_LONGEST_SIDE = 800;
 
 const formatEventDay = new Intl.DateTimeFormat('nl-NL', {
 	weekday: 'short',
@@ -344,18 +348,49 @@ const PictionaryPage = () => {
 		}, sheetRef.current);
 	};
 
-	// Saves the hints of the anime open in the library, then shows them in the game and keeps them on the device.
-	const handleHintsSave = async (entries: AnimeHintEntry[], wikiHost: string | null) => {
+	// Uploads the picture someone picked for a hint, made small first, in place of its preview, and gives back the hint
+	// with the picture's public address. A hint without a picked picture stays as it is.
+	const storePickedPicture = async (entry: AnimeHintEntry, pickedPictures: Map<string, File>): Promise<AnimeHintEntry> => {
+		const file = entry.picture ? pickedPictures.get(entry.picture) : undefined;
+
+		if (!file) {
+			return entry;
+		}
+
+		const path = await uploadImage('pictionary-pictures', file, { longestSide: PICTURE_LONGEST_SIDE });
+
+		return {
+			...entry,
+			picture: getSupabase().storage.from('pictionary-pictures').getPublicUrl(path).data.publicUrl,
+		};
+	};
+
+	// Saves the hints of the anime open in the library, after uploading the pictures picked for them, then shows them in
+	// the game and keeps them on the device. A picture that is never saved is never uploaded.
+	const handleHintsSave = async (entries: AnimeHintEntry[], wikiHost: string | null, pickedPictures: Map<string, File>) => {
 		if (!editedAnime || !hintList) {
 			return;
 		}
 
 		setIsSavingHints(true);
 
+		let savedEntries: AnimeHintEntry[];
+
+		try {
+			savedEntries = await Promise.all(entries.map((entry) => storePickedPicture(entry, pickedPictures)));
+		} catch {
+			setIsSavingHints(false);
+			notify({
+				type: 'error',
+				title: 'Het plaatje is niet geüpload. Controleer de wifi en probeer het opnieuw.',
+			});
+			return;
+		}
+
 		const { error } = await getSupabase().from('pictionary_anime').upsert({
 			mal_id: editedAnime.mal_id,
 			wiki: wikiHost,
-			hints: entries,
+			hints: savedEntries,
 		});
 
 		setIsSavingHints(false);
@@ -368,7 +403,7 @@ const PictionaryPage = () => {
 			return;
 		}
 
-		const nextHintList = addSavedHints(hintList, editedAnime.mal_id, entries, wikiHost);
+		const nextHintList = addSavedHints(hintList, editedAnime.mal_id, savedEntries, wikiHost);
 
 		keepHintListOnDevice(nextHintList);
 		setHintList(nextHintList);
