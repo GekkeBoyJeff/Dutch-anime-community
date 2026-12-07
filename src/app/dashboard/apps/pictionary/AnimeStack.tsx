@@ -13,9 +13,9 @@ import type { CatalogAnime } from './loadAnimeCatalog';
 import { useSwipeGesture } from './useSwipeGesture';
 import type { SwipeDirection } from './useSwipeGesture';
 
-// The stack of anime to choose from: the card on top, which a finger or a mouse throws away, and the next two tilted
-// behind it; under it ↶ for the one before, "Deze teken ik", and → for another. The arrow keys and a presentation
-// clicker do the same, and Enter chooses.
+// The stack of anime to choose from: the card on top, which a finger or a mouse throws left for another or right to draw
+// it, and the next two tilted behind it; under it ↶ for the one before, "Deze teken ik", and → for another. The arrow
+// keys and a presentation clicker go back and forth, and Enter chooses.
 //
 // Every card keeps its own element, keyed by its anime, and only its place in the stack changes. So when the top card
 // flies off, the card behind it turns into its place instead of appearing anew, and no cover loads twice.
@@ -77,19 +77,28 @@ const AnimeStack = ({
 		isEnabled: !thrownDirection,
 	});
 
-	// The stack moves on once the thrown card has flown off.
+	// Once the thrown card has flown off: thrown right, the player draws it; thrown left, the stack moves on. An effect
+	// event reads the latest top card and callbacks without restarting the timer.
+	const handleThrowEnd = useEffectEvent((direction: SwipeDirection) => {
+		if (direction === 'right' && top) {
+			onChoose(top);
+		} else {
+			onNext();
+		}
+	});
+
 	useEffect(() => {
 		if (!thrownDirection) {
 			return undefined;
 		}
 
 		const timer = window.setTimeout(() => {
-			onNext();
+			handleThrowEnd(thrownDirection);
 			setThrownDirection(null);
 		}, THROW_MS);
 
 		return () => window.clearTimeout(timer);
-	}, [thrownDirection, onNext]);
+	}, [thrownDirection]);
 
 	// An effect event reads the latest stack without adding the listener again on every render.
 	const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
