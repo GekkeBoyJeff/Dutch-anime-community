@@ -8,7 +8,7 @@ const meta: Meta<typeof UserChip> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'A member as a chip: photo, name, an optional line under the name, and in the full layout a chevron to a menu. By default only the photo shows on a phone.',
+				component: 'A member as a chip: photo, name and an optional line under the name; in the dashboard menu a link to "Jij". By default only the photo shows on a phone.',
 			},
 		},
 	},

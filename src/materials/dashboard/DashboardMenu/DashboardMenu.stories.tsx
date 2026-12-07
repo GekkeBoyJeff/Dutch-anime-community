@@ -159,26 +159,5 @@ export const Default: Story = {
 			},
 		],
 		notificationsUrl: '/dashboard/meldingen/',
-		memberMenu: [
-			{
-				label: 'Je kaart',
-				icon: 'id-card',
-				url: '/dashboard/jij/',
-			},
-			{
-				label: 'Gegevens',
-				icon: 'user',
-				url: '/dashboard/jij/gegevens/',
-			},
-			{
-				label: 'Meldingen',
-				icon: 'bell',
-				url: '/dashboard/jij/meldingen/',
-			},
-			{
-				label: 'Uitloggen',
-				icon: 'logout',
-			},
-		],
 	},
 };
