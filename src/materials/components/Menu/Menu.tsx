@@ -63,9 +63,12 @@ export type MenuProps = {
 	// to the round ⋯ button.
 	children?: ReactElement;
 	// Opens the menu with a long press or a right click on its element instead of a click, for an element whose click
-	// does something else, such as a tab that leads to its module. It still opens above or below that element. Defaults
-	// to false.
+	// does something else, such as a tab that leads to its module. It still opens above or below that element, or its
+	// anchor. Defaults to false.
 	isContextMenu?: boolean;
+	// The element the list opens against instead of the menu's own element, such as the whole row of tabs a tab is in,
+	// so the list of every tab opens in the same place. Leave it out to open against the menu's own element.
+	anchor?: RefObject<HTMLElement | null>;
 	// The screen-reader name of the round ⋯ button. Defaults to 'Meer acties'.
 	triggerLabel?: string;
 	// Whether it is open, when the parent keeps track of that. Leave it out to let the menu track it.
@@ -111,9 +114,11 @@ type MenuListProps = {
 	align: 'start' | 'center' | 'end';
 	// Whether the list opens at the pointer, against it.
 	isAtPointer: boolean;
-	// The element the list opens against, for a menu that opens from a long press, which Base UI would otherwise open
-	// at the finger. Leave it out to open against the trigger.
-	anchor?: RefObject<HTMLDivElement | null>;
+	// Whether the menu opens on a long press, which keeps the list clear of the finger.
+	isContextMenu: boolean;
+	// The element the list opens against. A menu that opens on a long press always gets one, as Base UI would otherwise
+	// open it at the finger. Leave it out to open against the trigger.
+	anchor?: RefObject<HTMLElement | null>;
 	// Extra class names on the list.
 	className?: string;
 };
@@ -166,6 +171,7 @@ const MenuList = ({
 	layout,
 	align,
 	isAtPointer,
+	isContextMenu,
 	anchor,
 	className,
 }: MenuListProps) => (
@@ -173,7 +179,7 @@ const MenuList = ({
 		<BaseMenu.Positioner
 			className="menu-positioner"
 			anchor={anchor}
-			collisionAvoidance={anchor ? LONG_PRESS_COLLISION_AVOIDANCE : undefined}
+			collisionAvoidance={isContextMenu ? LONG_PRESS_COLLISION_AVOIDANCE : undefined}
 			align={align}
 			sideOffset={isAtPointer ? 0 : SIDE_OFFSET}
 			alignOffset={0}
@@ -260,6 +266,7 @@ const Menu = ({
 	onValueChange,
 	onOpenChange,
 	isAtPointer = false,
+	anchor,
 	className,
 }: MenuProps) => {
 	// The element of a menu that opens on a long press, so its list opens against that element and not at the finger.
@@ -293,7 +300,8 @@ const Menu = ({
 					layout={layout}
 					align={align}
 					isAtPointer={isAtPointer}
-					anchor={contextTriggerRef}
+					isContextMenu
+					anchor={anchor ?? contextTriggerRef}
 					className={className}
 				/>
 			</BaseContextMenu.Root>
@@ -322,6 +330,8 @@ const Menu = ({
 				layout={layout}
 				align={align}
 				isAtPointer={isAtPointer}
+				isContextMenu={false}
+				anchor={anchor}
 				className={className}
 			/>
 		</BaseMenu.Root>
