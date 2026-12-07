@@ -12,7 +12,8 @@ import type { PictionaryDrawing } from './renderDrawing';
 import { useDrawingCanvas } from './useDrawingCanvas';
 
 // The paper the player draws on, on this device's screen, with a finger, a pen or the mouse; under it the tools: three
-// thicknesses, the pen colours (the first four on a phone), the bucket to fill an area, the eraser, undo and clear.
+// thicknesses, the pen colours (the first four on a phone), the bucket to fill an area, the eraser, undo and clear. Two
+// fingers zoom in on the paper and move it, for the details; "100%" shows the whole drawing again.
 
 export type DrawingCanvasProps = {
 	drawing: PictionaryDrawing;
@@ -89,6 +90,68 @@ const PHONE_COLOR_COUNT = 4;
 // Points closer together than this, as a fraction of the canvas width, add nothing to a line.
 const MIN_POINT_DISTANCE = 0.002;
 
+// How many times larger two fingers can make the drawing.
+const MAX_ZOOM = 4;
+
+// The part of the drawing the paper shows: how many times larger than the whole, and how far its top-left corner is
+// moved, as fractions of the canvas's width and height (from 1 − scale to 0, so the drawing always covers the paper).
+// Only this screen zooms: the drawing itself, the audience's screen and the saved picture always show it whole.
+type DrawingZoom = {
+	scale: number;
+	x: number;
+	y: number;
+};
+
+const WHOLE_DRAWING: DrawingZoom = {
+	scale: 1,
+	x: 0,
+	y: 0,
+};
+
+// The spot between two fingers, as fractions of the paper's width and height, and how far apart they are in pixels.
+type PinchPosition = {
+	x: number;
+	y: number;
+	distance: number;
+};
+
+// A pinch: where the two fingers started, and the zoom at that moment.
+type Pinch = {
+	start: PinchPosition;
+	zoom: DrawingZoom;
+};
+
+// Where the first two fingers on the paper are; null with fewer than two.
+const getPinchPosition = (fingers: Map<number, [number, number]>, paper: HTMLElement | null): PinchPosition | null => {
+	const [first, second] = [...fingers.values()];
+
+	if (!first || !second || !paper) {
+		return null;
+	}
+
+	const box = paper.getBoundingClientRect();
+
+	return {
+		x: ((first[0] + second[0]) / 2 - box.left) / box.width,
+		y: ((first[1] + second[1]) / 2 - box.top) / box.height,
+		distance: Math.hypot(first[0] - second[0], first[1] - second[1]),
+	};
+};
+
+// The zoom after the fingers moved: larger by how much further apart they are, and moved so the spot of the drawing
+// that was between them when the pinch began stays between them.
+const getPinchZoom = (pinch: Pinch, current: PinchPosition): DrawingZoom => {
+	const scale = Math.min(Math.max(pinch.zoom.scale * (current.distance / pinch.start.distance), 1), MAX_ZOOM);
+	const spotX = (pinch.start.x - pinch.zoom.x) / pinch.zoom.scale;
+	const spotY = (pinch.start.y - pinch.zoom.y) / pinch.zoom.scale;
+
+	return {
+		scale,
+		x: Math.min(Math.max(current.x - spotX * scale, 1 - scale), 0),
+		y: Math.min(Math.max(current.y - spotY * scale, 1 - scale), 0),
+	};
+};
+
 const DrawingCanvas = ({
 	drawing,
 	onDrawingChange,
@@ -98,6 +161,11 @@ const DrawingCanvas = ({
 	const [tool, setTool] = useState<DrawingTool>('pen');
 	const [lineWidth, setLineWidth] = useState(LINE_WIDTHS[1]?.value ?? 0);
 	const [color, setColor] = useState(PEN_COLORS[0]?.value ?? PAPER_COLOR);
+	const [zoom, setZoom] = useState<DrawingZoom>(WHOLE_DRAWING);
+	// The fingers on the paper now, by pointer, with where they are on the screen. A ref, as every movement changes it.
+	const fingersRef = useRef(new Map<number, [number, number]>());
+	// The pinch under way. It lasts until every finger is off, so a finger left behind does not start a line.
+	const pinchRef = useRef<Pinch | null>(null);
 	const { steps, live } = drawing;
 
 	// Where the pointer is, as fractions of the canvas width.
@@ -111,21 +179,37 @@ const DrawingCanvas = ({
 	const aspect = size.width > 0 ? size.height / size.width : drawing.aspect;
 
 	const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
-		const [x, y] = getPoint(event);
+		if (event.pointerType === 'touch') {
+			fingersRef.current.set(event.pointerId, [event.clientX, event.clientY]);
+		}
 
-		if (tool === 'fill') {
-			onDrawingChange({
-				aspect,
-				steps: [...steps, {
-					kind: 'fill',
-					color,
-					x,
-					y,
-				}],
-				live: null,
-			});
+		// A second finger starts a pinch, and the line the first finger began is taken back.
+		if (fingersRef.current.size > 1) {
+			const start = getPinchPosition(fingersRef.current, event.currentTarget.parentElement);
+
+			if (start) {
+				pinchRef.current = {
+					start,
+					zoom,
+				};
+			}
+
+			if (live) {
+				onDrawingChange({
+					...drawing,
+					live: null,
+				});
+			}
+
 			return;
 		}
+
+		// The bucket fills when the finger lifts, so the start of a pinch never fills.
+		if (tool === 'fill') {
+			return;
+		}
+
+		const [x, y] = getPoint(event);
 
 		// The canvas keeps the pointer while the line is drawn, also when it leaves the canvas.
 		event.currentTarget.setPointerCapture(event.pointerId);
@@ -142,6 +226,20 @@ const DrawingCanvas = ({
 	};
 
 	const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
+		if (fingersRef.current.has(event.pointerId)) {
+			fingersRef.current.set(event.pointerId, [event.clientX, event.clientY]);
+		}
+
+		if (pinchRef.current) {
+			const current = getPinchPosition(fingersRef.current, event.currentTarget.parentElement);
+
+			if (current) {
+				setZoom(getPinchZoom(pinchRef.current, current));
+			}
+
+			return;
+		}
+
 		if (!live) {
 			return;
 		}
@@ -163,7 +261,40 @@ const DrawingCanvas = ({
 		});
 	};
 
-	const handlePointerUp = () => {
+	const handlePointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
+		fingersRef.current.delete(event.pointerId);
+
+		if (pinchRef.current) {
+			if (fingersRef.current.size === 0) {
+				pinchRef.current = null;
+			}
+
+			return;
+		}
+
+		// A touch the browser cancelled fills nothing, nor does a finger lifted outside the paper.
+		if (tool === 'fill') {
+			const paper = event.currentTarget.parentElement?.getBoundingClientRect();
+			const isOnPaper = paper !== undefined && event.clientX >= paper.left && event.clientX <= paper.right
+				&& event.clientY >= paper.top && event.clientY <= paper.bottom;
+			const [x, y] = getPoint(event);
+
+			if (event.type === 'pointerup' && isOnPaper) {
+				onDrawingChange({
+					aspect,
+					steps: [...steps, {
+						kind: 'fill',
+						color,
+						x,
+						y,
+					}],
+					live: null,
+				});
+			}
+
+			return;
+		}
+
 		if (!live) {
 			return;
 		}
@@ -174,6 +305,12 @@ const DrawingCanvas = ({
 			live: null,
 		});
 	};
+
+	const isZoomed = zoom.scale > 1;
+	// The canvas grows from its top-left corner and moves by fractions of its own size (see DrawingZoom).
+	const zoomTransform = isZoomed
+		? `translate(${zoom.x * 100}%, ${zoom.y * 100}%) scale(${zoom.scale})`
+		: undefined;
 
 	const handleColorPick = (value: string) => {
 		setColor(value);
@@ -189,6 +326,7 @@ const DrawingCanvas = ({
 					style={{
 						inlineSize: size.width,
 						blockSize: size.height,
+						transform: zoomTransform,
 					}}
 					aria-label="Tekenvel"
 					onPointerDown={handlePointerDown}
@@ -196,6 +334,15 @@ const DrawingCanvas = ({
 					onPointerUp={handlePointerUp}
 					onPointerCancel={handlePointerUp}
 				/>
+				{isZoomed && (
+					<Button
+						variant="secondary"
+						size="small"
+						value="100%"
+						ariaLabel="Hele tekening tonen"
+						onClick={() => setZoom(WHOLE_DRAWING)}
+					/>
+				)}
 			</div>
 			<div
 				className="drawing-canvas-tools"
