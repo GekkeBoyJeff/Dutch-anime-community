@@ -47,7 +47,7 @@ const PictionaryBar = ({
 				ratio="1by1"
 				mode="fit"
 			/>
-			Anime Pictionary
+			<span className="pictionary-bar-title">Anime Pictionary</span>
 		</span>
 		{onScreenOpen && (
 			<>
