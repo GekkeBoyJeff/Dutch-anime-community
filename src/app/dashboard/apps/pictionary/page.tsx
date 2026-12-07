@@ -189,7 +189,8 @@ const PictionaryPage = () => {
 		};
 	}, [chosenMalId]);
 
-	// The stack follows the hints: an anime that gets hints in the library joins it the next time the stack fills up.
+	// The stack follows the hints: an anime that gets a hint with a picture in the library joins it the next time the
+	// stack fills up.
 	const basePool = useMemo(() => (catalog && hintList ? buildDeckPool(catalog, hintList) : []), [catalog, hintList]);
 	const filteredPool = useMemo(() => getFilteredPool(basePool, filters), [basePool, filters]);
 	const animeById = useMemo(() => new Map(catalog?.data.map((anime) => [anime.mal_id, anime])), [catalog]);

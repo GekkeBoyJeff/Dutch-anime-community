@@ -280,8 +280,8 @@ type ScreenRoundProps = RoundLayoutProps & {
 	onDrawingChange: (drawing: PictionaryDrawing) => void;
 };
 
-// Drawing on paper: the hint drawn now large, with real pictures from the anime's wiki and a link to more on Google, the
-// other two beside it.
+// Drawing on paper: the hint drawn now large, with real pictures from the anime's wiki and a button to more on Google,
+// the other two beside it.
 const PaperRound = ({
 	anime,
 	hints,

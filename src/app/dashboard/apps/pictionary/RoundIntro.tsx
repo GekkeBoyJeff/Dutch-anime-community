@@ -21,9 +21,9 @@ import { getAnimeFacts, getDisplayTitle } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
 
 // The start of a round: the anime the player draws, with its cover and what it is about, its hints, and a tile with
-// things the anime is known for that have no picture. The hints and the tile stay closed until the player opens them, because the audience may see
-// this screen; with the hints open, the player picks one to draw, with them closed they draw something they know
-// themselves. "Start de ronde" counts 3, 2, 1 before the time runs.
+// things the anime is known for that have no picture. The hints and the tile stay closed until the player opens them,
+// because the audience may see this screen; with the hints open, the player picks one to draw, with them closed they
+// draw something they know themselves. "Start de ronde" counts 3, 2, 1 before the time runs.
 
 export type RoundIntroProps = {
 	anime: CatalogAnime;

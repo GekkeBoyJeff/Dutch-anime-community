@@ -585,11 +585,7 @@
 		}
 
 		.round-intro-cover {
-			--round-intro-cover-height: 32cqh;
-
 			@include bp(desktop) {
-				--round-intro-cover-height: 100cqh;
-
 				grid-row: span 2;
 			}
 
@@ -597,10 +593,14 @@
 			.photo-placeholder {
 				--media-radius: #{$card-radius};
 
-				inline-size: min(100%, var(--round-intro-cover-height) * 2 / 3);
+				inline-size: min(100%, 38cqh * 2 / 3);
 				margin-inline-start: auto;
 				border-radius: $card-radius;
 				box-shadow: $shadow-large;
+
+				@include bp(desktop) {
+					inline-size: min(100%, 100cqh * 2 / 3);
+				}
 			}
 		}
 

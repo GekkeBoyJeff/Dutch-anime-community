@@ -317,7 +317,8 @@ const HintEditor = ({
 	const isWikiValid = wikiHost === '' || WIKI_HOST.test(wikiHost);
 	const hasWiki = wikiHost !== '' && isWikiValid;
 	const searchWords = draft.search.trim();
-	const foundPictures = useWikiPictures(hasWiki ? wikiHost : null, draft.kind === 'picture' && searchWords !== '' ? searchWords : null);
+	const pictureSearch = draft.kind === 'picture' && searchWords !== '' ? searchWords : null;
+	const foundPictures = useWikiPictures(hasWiki ? wikiHost : null, pictureSearch);
 	const pictureStatus = getPictureStatus(hasWiki, searchWords !== '', foundPictures);
 	const foundUrls = foundPictures ?? [];
 	// The picture saved before and the one chosen stay choices, first, also when the words changed or the wiki no longer
