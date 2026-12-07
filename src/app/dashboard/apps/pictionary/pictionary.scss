@@ -1408,49 +1408,61 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		justify-content: center;
-		padding-block: spacing(l);
+		min-block-size: 0;
 
 		> .columns {
-			align-items: start;
+			flex: 1;
+			grid-template-rows: minmax(0, 1fr) auto;
+			min-block-size: 0;
+
+			@include bp(desktop) {
+				grid-template-rows: minmax(0, 1fr);
+				align-items: center;
+			}
 		}
 
 		.round-result-cover {
-			position: relative;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			align-self: stretch;
+			min-block-size: 12rem;
+			container-type: size;
 
-			@include bp(desktop) {
-				grid-row: span 2;
-			}
+			.round-result-frame {
+				position: relative;
+				inline-size: min(100cqw, 100cqh * var(--round-result-ratio));
+				aspect-ratio: var(--round-result-ratio);
 
-			.round-result-picture {
-				--media-radius: #{$card-radius};
+				.round-result-picture {
+					--media-radius: #{$card-radius};
 
-				border-radius: $card-radius;
-				box-shadow: $shadow-large;
-			}
-
-			.round-result-drawing {
-				overflow: hidden;
-				border-radius: $card-radius;
-				background-color: $card;
-				box-shadow: $shadow-large, inset 0 0 0 $line $border;
-			}
-
-			.round-result-amelia {
-				position: absolute;
-				inset-block-end: 0;
-				inset-inline-end: calc(-1 * spacing(s));
-				display: none;
-				inline-size: 10rem;
-
-				@include bp(tablet) {
-					display: block;
+					border-radius: $card-radius;
+					box-shadow: $shadow-large;
 				}
 
-				@include bp(desktop) {
-					inset-block-end: calc(-1 * spacing(xl));
-					inset-inline-end: calc(-1 * spacing(3xl));
-					inline-size: 11.875rem;
+				.round-result-drawing {
+					block-size: 100%;
+					overflow: hidden;
+					border-radius: $card-radius;
+					background-color: $card;
+					box-shadow: $shadow-large, inset 0 0 0 $line $border;
+				}
+
+				.round-result-amelia {
+					position: absolute;
+					inset-block-end: calc(-1 * spacing(s));
+					inset-inline-end: calc(-1 * spacing(2xl));
+					display: none;
+					inline-size: 8rem;
+
+					@include bp(tablet) {
+						display: block;
+					}
+
+					@include bp(desktop) {
+						inline-size: 10rem;
+					}
 				}
 			}
 		}
@@ -1459,37 +1471,19 @@
 			display: flex;
 			flex-direction: column;
 			align-items: flex-start;
-			align-self: center;
-			gap: spacing(s);
+			gap: spacing(m);
 
 			@include bp(desktop) {
-				align-self: end;
+				gap: spacing(l);
 			}
 
-			.round-result-eyebrow {
-				margin-block-start: spacing(l);
-				color: $color-secondary;
-			}
-
-			.round-result-facts {
-				color: $color-secondary;
-			}
-		}
-
-		.round-result-end {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			gap: spacing(xl);
-
-			.round-result-actions {
+			.round-result-anime {
 				display: flex;
-				flex-wrap: wrap;
-				gap: spacing(m);
+				flex-direction: column;
+				gap: spacing(xs);
 
-				@include bp(tablet, true) {
-					flex-direction: column;
-					align-self: stretch;
+				.round-result-facts {
+					color: $color-secondary;
 				}
 			}
 
@@ -1533,17 +1527,42 @@
 				}
 			}
 
+			.round-result-actions {
+				display: flex;
+				align-self: stretch;
+				gap: spacing(m);
+
+				> .button:first-child {
+					@include bp(tablet, true) {
+						flex: 1;
+					}
+				}
+
+				.round-result-save {
+					@include bp(tablet, true) {
+						&.is-hidden {
+							display: none;
+						}
+					}
+				}
+
+				.round-result-save-round {
+					@include bp(tablet) {
+						&.is-hidden {
+							display: none;
+						}
+					}
+				}
+			}
+
 			.round-result-stamp {
 				display: flex;
 				align-items: center;
-				align-self: stretch;
 				gap: spacing(m);
-				padding-block-start: spacing(xl);
-				border-block-start: $line solid $border;
 
 				.media {
 					flex: none;
-					inline-size: 3rem;
+					inline-size: 2rem;
 				}
 
 				.round-result-event {
