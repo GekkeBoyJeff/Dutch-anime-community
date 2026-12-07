@@ -524,23 +524,6 @@ $card-viewer-surface-change: $speed * 1.5;
 		}
 	}
 
-	@include bp(tablet, true) {
-		&.is-showing-code {
-			--color: var(--color-on-light);
-			--color-secondary: var(--color-secondary-on-light);
-			--color-tertiary: var(--color-tertiary-on-light);
-			background: var(--background-white);
-
-			.card-viewer-main {
-				.card-viewer-stage {
-					&::before,
-					&::after {
-						display: none;
-					}
-				}
-			}
-		}
-	}
 }
 
 @keyframes card-viewer-arrive {
