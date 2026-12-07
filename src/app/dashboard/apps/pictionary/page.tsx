@@ -19,6 +19,7 @@ import { DEFAULT_ANIME_FILTERS, matchesAnimeFilters } from './animeFilters';
 import type { AnimeFilters } from './animeFilters';
 import AnimeLibrary from './AnimeLibrary';
 import { buildHints } from './buildHints';
+import type { AnimeHints } from './buildHints';
 import CatalogLoading from './CatalogLoading';
 import { downloadDrawing } from './downloadDrawing';
 import HintEditor from './HintEditor';
@@ -156,9 +157,12 @@ const PictionaryPage = () => {
 	const animeById = useMemo(() => new Map(catalog?.data.map((anime) => [anime.mal_id, anime])), [catalog]);
 	const shownMalId = result?.malId ?? round?.malId;
 	const shownAnime = shownMalId === undefined ? undefined : animeById.get(shownMalId);
-	const hints = useMemo(() => {
+	const { hints, words } = useMemo((): AnimeHints => {
 		if (!shownAnime || !hintList || !charactersFile) {
-			return [];
+			return {
+				hints: [],
+				words: [],
+			};
 		}
 
 		const entries = findAnimeEntry(hintList.hints, hintList.aliases, shownAnime, animeById);
@@ -418,6 +422,7 @@ const PictionaryPage = () => {
 						<RoundIntro
 							anime={shownAnime}
 							hints={hints}
+							words={words}
 							chosenHint={round.drawnHints[0] ?? null}
 							roundSeconds={settings.roundSeconds}
 							onPick={(hintIndex) => handleRoundChange({

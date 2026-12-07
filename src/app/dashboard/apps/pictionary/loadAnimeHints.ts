@@ -19,14 +19,15 @@ export type AnimeHintPortrait = {
 	file: string;
 };
 
-// One hand-picked hint, as a row stores it, with either a line drawing (`icon`, a name in hintIcons.ts) or the portrait
-// of the character it belongs to.
+// One hand-picked hint, as a row stores it, with a picture from the anime's wiki or the portrait of the character it is
+// about; with neither, the hint screen shows its words as extra information instead.
 export type AnimeHintEntry = {
 	// What to draw, in Dutch: "Een duivelsvrucht".
 	text: string;
-	// The same in English, for the image searches: "A devil fruit".
+	// The same in English, for the wiki's search: "A devil fruit".
 	search: string;
-	icon?: string;
+	// The address of its picture on the wiki: "https://static.wikia.nocookie.net/…".
+	picture?: string;
 	portrait?: AnimeHintPortrait;
 };
 

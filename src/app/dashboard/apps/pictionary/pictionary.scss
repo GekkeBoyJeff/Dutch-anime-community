@@ -549,7 +549,6 @@
 		flex: 1;
 		flex-direction: column;
 		justify-content: center;
-		padding-block: spacing(s);
 
 		> .columns {
 			align-items: start;
@@ -579,6 +578,17 @@
 				align-self: start;
 			}
 
+			> .title {
+				display: -webkit-box;
+				overflow: hidden;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 3;
+
+				@include bp(tablet) {
+					-webkit-line-clamp: 2;
+				}
+			}
+
 			.round-intro-eyebrow,
 			.round-intro-facts {
 				color: $color-secondary;
@@ -591,7 +601,6 @@
 					display: flex;
 					flex-wrap: wrap;
 					gap: spacing(xs);
-					margin-block-start: spacing(s);
 				}
 			}
 		}
@@ -599,17 +608,43 @@
 		.round-intro-hints {
 			display: flex;
 			flex-direction: column;
-			gap: spacing(l);
+			gap: spacing(m);
 
-			.round-intro-head {
+			@include bp(tablet) {
+				gap: spacing(l);
+			}
+
+			.round-intro-words {
 				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: spacing(m);
+				flex-direction: column;
+				gap: spacing(s);
+				block-size: 100%;
+				padding: spacing(m);
+				overflow: hidden;
+				border-radius: $card-radius;
+				background-color: $card;
+				box-shadow: inset 0 0 0 $line $border;
 
-				.round-intro-label {
+				@include bp(tablet, true) {
+					gap: spacing(xs);
+					padding: spacing(xs);
+				}
+
+				.round-intro-words-label {
 					color: $color-secondary;
 					font-weight: $weight-medium;
+				}
+
+				.round-intro-words-list {
+					display: flex;
+					flex-direction: column;
+					gap: spacing(xs);
+				}
+
+				.round-intro-words-lines {
+					display: flex;
+					flex-direction: column;
+					gap: spacing(s);
 				}
 			}
 
@@ -622,13 +657,14 @@
 					flex-direction: row;
 					gap: spacing(l);
 				}
-			}
 
-			.round-intro-note {
-				display: flex;
-				align-items: center;
-				gap: spacing(s);
-				color: $color-tertiary;
+				.round-intro-back {
+					@include bp(tablet, true) {
+						&.is-hidden {
+							display: none;
+						}
+					}
+				}
 			}
 		}
 
@@ -666,6 +702,18 @@
 				background-color: $card;
 				color: $color;
 			}
+		}
+	}
+
+	.hints-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+
+		.hints-head-value {
+			color: $color-secondary;
+			font-weight: $weight-medium;
 		}
 	}
 
@@ -724,26 +772,13 @@
 				box-shadow: inset 0 0 0 $line $border-strong;
 			}
 
-			.hint-tile-icon {
-				inline-size: 5rem;
-				block-size: 5rem;
-				stroke-width: 1.75;
-			}
 
 			> .icon {
 				color: $color-tertiary;
 				font-size: 1.75rem;
 			}
 
-			> .media {
-				--media-block-size: 100%;
-				--media-radius: 0;
-				--media-background: transparent;
-
-				inline-size: 100%;
-			}
-
-			.wiki-pictures {
+			.hint-pictures {
 				position: absolute;
 				inset: 0;
 			}
@@ -754,6 +789,56 @@
 			flex-direction: column;
 			gap: spacing(s);
 			padding: spacing(s);
+		}
+
+		&.is-choice {
+			@include bp(tablet, true) {
+				gap: spacing(xs);
+				padding: spacing(xs);
+
+				.hint-tile-picture {
+					aspect-ratio: 1;
+
+					.hint-tile-number {
+						inset-block-start: spacing(xs);
+						inset-inline-start: spacing(xs);
+						inline-size: 1.5rem;
+						block-size: 1.5rem;
+						@include type(caption);
+					}
+
+					.hint-tile-check {
+						inset-block-start: spacing(xs);
+						inset-inline-end: spacing(xs);
+						inline-size: 1.5rem;
+						block-size: 1.5rem;
+					}
+				}
+			}
+
+			> .title,
+			.hint-tile-lines {
+				min-block-size: 4lh;
+
+				@include bp(tablet) {
+					min-block-size: 3lh;
+				}
+			}
+
+			> .title {
+				display: -webkit-box;
+				overflow: hidden;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 4;
+
+				@include bp(tablet) {
+					-webkit-line-clamp: 3;
+				}
+			}
+
+			.hint-tile-lines {
+				@include type(title-4);
+			}
 		}
 
 		.hint-tile-add {
@@ -776,40 +861,6 @@
 			}
 		}
 
-		@include bp(tablet, true) {
-			&.is-choice {
-				flex-direction: row;
-				align-items: center;
-				gap: spacing(l);
-				padding: spacing(s) spacing(5xl) spacing(s) spacing(s);
-
-				.hint-tile-picture {
-					position: static;
-					flex: none;
-					inline-size: 6.5rem;
-					aspect-ratio: 4 / 3;
-
-					.hint-tile-number {
-						inset-block-start: spacing(xs);
-						inset-inline-start: spacing(xs);
-						inline-size: 1.625rem;
-						block-size: 1.625rem;
-						@include type(caption);
-					}
-
-					.hint-tile-check {
-						inset-block-start: calc(50% - 0.875rem);
-						inset-inline-end: spacing(l);
-					}
-
-					.hint-tile-icon {
-						inline-size: 3rem;
-						block-size: 3rem;
-					}
-				}
-			}
-		}
-
 		&.is-current {
 			.hint-tile-picture {
 				@include bp(desktop, true) {
@@ -820,16 +871,6 @@
 					flex: 1;
 					aspect-ratio: auto;
 					min-block-size: 10rem;
-				}
-
-				.hint-tile-icon {
-					inline-size: 7rem;
-					block-size: 7rem;
-
-					@include bp(tablet) {
-						inline-size: 9rem;
-						block-size: 9rem;
-					}
 				}
 			}
 		}
@@ -873,16 +914,6 @@
 					inline-size: 9.375rem;
 					aspect-ratio: auto;
 				}
-
-				.hint-tile-icon {
-					inline-size: 2.5rem;
-					block-size: 2.5rem;
-
-					@include bp(desktop) {
-						inline-size: 3.25rem;
-						block-size: 3.25rem;
-					}
-				}
 			}
 		}
 
@@ -892,11 +923,6 @@
 
 			.hint-tile-picture {
 				inline-size: 5rem;
-
-				.hint-tile-icon {
-					inline-size: 2.75rem;
-					block-size: 2.75rem;
-				}
 			}
 		}
 
@@ -1049,6 +1075,13 @@
 				background-color: $tag;
 				@include type(caption);
 			}
+
+			.media {
+				--media-radius: #{$rounded-full};
+
+				flex: none;
+				inline-size: 1.75rem;
+			}
 		}
 
 		.hint-chips-chip {
@@ -1069,18 +1102,16 @@
 		}
 	}
 
-	.wiki-pictures {
-		background-color: $card;
-
+	.hint-pictures {
 		> .media {
 			--media-block-size: 100%;
 			--media-radius: 0;
-			--media-background: #{$card};
+			--media-background: transparent;
 
 			block-size: 100%;
 		}
 
-		.wiki-pictures-controls {
+		.hint-pictures-controls {
 			position: absolute;
 			inset-block-end: spacing(m);
 			inset-inline-start: 50%;
@@ -1093,7 +1124,7 @@
 			transform: translateX(-50%);
 			backdrop-filter: blur($glass-blur);
 
-			.wiki-pictures-count {
+			.hint-pictures-count {
 				min-inline-size: 3rem;
 				text-align: center;
 			}
@@ -1165,13 +1196,6 @@
 					--progress-color: #{$status-error};
 				}
 			}
-		}
-
-		.round-drawing-head {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: spacing(m);
 		}
 
 		> .columns {
@@ -1442,6 +1466,13 @@
 						background-color: $card;
 						@include type(caption);
 					}
+
+					.media {
+						--media-radius: #{$rounded-full};
+
+						flex: none;
+						inline-size: 1.75rem;
+					}
 				}
 			}
 
@@ -1530,61 +1561,18 @@
 }
 
 .hint-editor {
-	.hint-editor-icons {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(xs);
-		max-block-size: 16rem;
-		padding: spacing(xs);
-		overflow-y: auto;
-		border-radius: $rounded-s;
-		box-shadow: inset 0 0 0 $line $border;
-
-		> .interactive {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			inline-size: 3rem;
-			aspect-ratio: 1;
-			border-radius: $rounded-s;
-			color: $color;
-
-			&:hover {
-				background-color: $hover;
-			}
-
-			&[aria-pressed='true'] {
-				background-color: $selected;
-				color: $on-selected;
-			}
-
-			.hint-editor-icon {
-				inline-size: 1.75rem;
-				block-size: 1.75rem;
-				stroke-width: 1.75;
-			}
-		}
-	}
-
+	.hint-editor-pictures,
 	.hint-editor-portraits {
 		display: flex;
 		flex-wrap: wrap;
 		gap: spacing(s);
-		max-block-size: 18rem;
 		padding: spacing(xs);
 		overflow-y: auto;
 		border-radius: $rounded-s;
 		box-shadow: inset 0 0 0 $line $border;
 
 		> .interactive {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			gap: spacing(xs);
-			inline-size: 6rem;
-			padding: spacing(s);
 			border-radius: $rounded-s;
-			text-align: center;
 
 			&:hover {
 				background-color: $hover;
@@ -1593,6 +1581,33 @@
 			&[aria-pressed='true'] {
 				box-shadow: inset 0 0 0 $line-strong $selected;
 			}
+		}
+	}
+
+	.hint-editor-pictures {
+		max-block-size: 22rem;
+
+		> .interactive {
+			inline-size: 10rem;
+			padding: spacing(xs);
+
+			> .media {
+				--media-background: #{$tag};
+			}
+		}
+	}
+
+	.hint-editor-portraits {
+		max-block-size: 18rem;
+
+		> .interactive {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: spacing(xs);
+			inline-size: 6rem;
+			padding: spacing(s);
+			text-align: center;
 
 			> .media {
 				--media-radius: #{$rounded-full};
@@ -1606,7 +1621,7 @@
 		}
 	}
 
-	.hint-editor-empty {
+	.hint-editor-status {
 		color: $color-secondary;
 	}
 }

@@ -1,11 +1,13 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Media from '@/materials/basics/Media/Media';
 
 import type { PictionaryHint } from './buildHints';
 
-// The three hints as a row of chips over the canvas on a tablet or a phone, where there is no room for tiles: the hint
-// drawn now dark, one drawn before with a check, the others with + to draw as well. Hidden, only their numbers show.
+// The hints as a row of chips over the canvas on a tablet or a phone, where there is no room for tiles, each with a
+// small picture: the hint drawn now dark, one drawn before with a check, the others with + to draw as well. Hidden, only
+// their numbers show.
 
 export type HintChipsProps = {
 	hints: PictionaryHint[];
@@ -16,6 +18,9 @@ export type HintChipsProps = {
 	// Draws a hint as well.
 	onDrawAlso: (hintIndex: number) => void;
 };
+
+// The width of the picture in a chip.
+const PICTURE_SIZE = 28;
 
 const HintChips = ({
 	hints,
@@ -49,6 +54,11 @@ const HintChips = ({
 							className={classNames('hint-chips-chip', isCurrent && 'is-current')}
 						>
 							<span className="hint-chips-number">{index + 1}</span>
+							<Media
+								src={hint.media.src}
+								ratio="1by1"
+								size={PICTURE_SIZE}
+							/>
 							{hint.text}
 							{isDrawn && <Icon name="check" />}
 						</span>
@@ -61,6 +71,11 @@ const HintChips = ({
 						onClick={() => onDrawAlso(index)}
 					>
 						<span className="hint-chips-number">{index + 1}</span>
+						<Media
+							src={hint.media.src}
+							ratio="1by1"
+							size={PICTURE_SIZE}
+						/>
 						{hint.text}
 						<Icon name="plus" />
 					</Interactive>

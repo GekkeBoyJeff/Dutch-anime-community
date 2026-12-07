@@ -20,14 +20,15 @@ import Field from '@/materials/forms/Field/Field';
 import type { PictionaryHint } from './buildHints';
 import DrawingCanvas from './DrawingCanvas';
 import HintChips from './HintChips';
+import HintsHead from './HintsHead';
 import HintTile from './HintTile';
 import { getDisplayTitle } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
-import { loadWikiPictures } from './loadWikiPictures';
 import type { DrawingPlace } from './pictionarySettings';
 import type { PictionaryDrawing } from './renderDrawing';
 import { addSeconds, formatRoundTime, getElapsedSeconds, getRemainingSeconds } from './savedRound';
 import type { PictionaryRound } from './savedRound';
+import { useWikiPictures } from './useWikiPictures';
 
 // The round itself: the time left, large, with +30 s for the host, and "Geraden!" to end it. On paper, the hint the
 // player draws is large, with real pictures from the anime's wiki and a link to more on Google, and the other two beside
@@ -37,7 +38,7 @@ import type { PictionaryRound } from './savedRound';
 
 export type RoundDrawingProps = {
 	anime: CatalogAnime;
-	// The three hints.
+	// The hints, each with a picture.
 	hints: PictionaryHint[];
 	// The round, started.
 	round: PictionaryRound;
@@ -247,29 +248,6 @@ const TimeUpDialog = ({
 	</Modal>
 );
 
-type HintsHeadProps = {
-	areHintsShown: boolean;
-	onToggle: () => void;
-};
-
-// "Je tekent", with the button that hides every hint at once and shows them again.
-const HintsHead = ({
-	areHintsShown,
-	onToggle,
-}: HintsHeadProps) => (
-	<div className="round-drawing-head">
-		<p className="body is-small round-drawing-heading">Je tekent</p>
-		<Button
-			variant="secondary"
-			size="small"
-			value={areHintsShown ? 'Verberg' : 'Toon hints'}
-			icon={areHintsShown ? 'eye-off' : 'eye'}
-			iconPosition="start"
-			onClick={onToggle}
-		/>
-	</div>
-);
-
 // What both layouts get from the round.
 type RoundLayoutProps = {
 	anime: CatalogAnime;
@@ -298,12 +276,6 @@ type ScreenRoundProps = RoundLayoutProps & {
 	onDrawingChange: (drawing: PictionaryDrawing) => void;
 };
 
-// The pictures found on the wiki, with the words they were found for: a picture of the previous hint never shows.
-type FoundPictures = {
-	search: string;
-	urls: string[];
-};
-
 // Drawing on paper: the hint drawn now large, with real pictures from the anime's wiki and a link to more on Google, the
 // other two beside it.
 const PaperRound = ({
@@ -321,31 +293,11 @@ const PaperRound = ({
 	onDrawAlso,
 	wiki,
 }: PaperRoundProps) => {
-	const [found, setFound] = useState<FoundPictures | null>(null);
 	const drawnSearch = currentHint === undefined ? undefined : hints[currentHint]?.search;
 	const referenceSearch = `${getDisplayTitle(anime)} ${drawnSearch ?? ''}`;
-	const pictures = found && found.search === drawnSearch ? found.urls : [];
-
-	// The real pictures of the hint drawn now. Without an answer the drawing stays: a failing wiki or network must not
-	// take the hint away.
-	useEffect(() => {
-		if (!wiki || !drawnSearch) {
-			return undefined;
-		}
-
-		let isCurrent = true;
-
-		loadWikiPictures(wiki, drawnSearch)
-			.then((urls) => isCurrent && setFound({
-				search: drawnSearch,
-				urls,
-			}))
-			.catch(() => undefined);
-
-		return () => {
-			isCurrent = false;
-		};
-	}, [wiki, drawnSearch]);
+	// More pictures of the hint drawn now, to browse. Without an answer its own picture stays: a failing wiki or network
+	// must not take the hint away.
+	const pictures = useWikiPictures(wiki, drawnSearch ?? null) ?? [];
 
 	return (
 		<>
@@ -356,6 +308,7 @@ const PaperRound = ({
 				onAdd={onAdd}
 			/>
 			<HintsHead
+				value="Je tekent"
 				areHintsShown={areHintsShown}
 				onToggle={onToggleHints}
 			/>
@@ -478,6 +431,7 @@ const ScreenRound = ({
 				) : (
 					<div className="round-drawing-tiles">
 						<HintsHead
+							value="Je tekent"
 							areHintsShown={areHintsShown}
 							onToggle={onToggleHints}
 						/>

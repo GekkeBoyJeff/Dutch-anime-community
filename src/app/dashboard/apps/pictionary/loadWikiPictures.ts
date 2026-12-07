@@ -1,7 +1,8 @@
 // What: finds real pictures of a hint on the anime's own Fandom wiki: the main picture of each page its search finds
-// for the hint's English words, best match first.
-// Why: a line drawing or a small portrait is not always clear enough to draw from. The wiki holds pictures from the
-// anime itself, and Fandom's MediaWiki API is free and answers the browser directly, so no server or key is needed.
+// for the hint's English words, best match first, each once.
+// Why: one picture is not always clear enough to draw from, and the library picks a hint's picture from these. The wiki
+// holds pictures from the anime itself, and Fandom's MediaWiki API is free and answers the browser directly, so no
+// server or key is needed.
 // Use: const urls = await loadWikiPictures('onepiece.fandom.com', 'A devil fruit');
 
 // The pages of one search, and the width of the pictures asked for.
@@ -50,8 +51,10 @@ const searchWiki = async (wiki: string, search: string): Promise<string[]> => {
 	const answer = (await response.json()) as WikiSearchAnswer;
 	const pages = Object.values(answer.query?.pages ?? {});
 	const bestFirst = pages.toSorted((first, second) => first.index - second.index);
+	const urls = bestFirst.flatMap((page) => page.thumbnail?.source ?? []);
 
-	return bestFirst.flatMap((page) => page.thumbnail?.source ?? []);
+	// Several pages can have the same main picture (a crew's flag on the crew, its ship and its captain), so each shows once.
+	return [...new Set(urls)];
 };
 
 export const loadWikiPictures = (wiki: string, search: string): Promise<string[]> => {

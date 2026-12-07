@@ -3,19 +3,17 @@ import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 
 import type { PictionaryHint } from './buildHints';
-import { HINT_ICONS } from './hintIcons';
-import WikiPictures from './WikiPictures';
+import HintPictures from './HintPictures';
 
-// One of an anime's three hints: its number, a line drawing or a picture of what to draw, and the words. Closed, it
-// shows only its number on stripes, so the audience cannot read it from the screen. The hint drawn now also shows real
-// pictures from the anime's wiki, to browse when the drawing is not clear.
+// One of an anime's three hints: its number, a picture of what to draw, and the words. Closed, it shows only its number
+// on stripes, so the audience cannot read it from the screen. The hint drawn now also shows more pictures from the
+// anime's wiki, to browse when its own picture is not clear.
 
 // Where a hint is shown: 'choice' among the three to pick from, 'current' large as the hint drawn now, 'extra' beside
 // it as one to draw as well, and 'row' as a compact row beside the canvas when the player draws on the screen.
@@ -35,8 +33,7 @@ export type HintTileProps = {
 	action?: ButtonProps;
 	// For an extra that was drawn before: the word beside it ("Getekend"). Defaults to none.
 	status?: string;
-	// Real pictures of the hint, from the anime's wiki, shown instead of its drawing with ‹ › to browse. Defaults to
-	// none: the drawing.
+	// More pictures of the hint from the anime's wiki, to browse with ‹ › after its own. Defaults to none: only its own.
 	pictures?: string[];
 };
 
@@ -58,42 +55,13 @@ const PICTURE_SIZES: Record<HintTileVariant, MediaSize> = {
 	row: 80,
 };
 
-type HintPictureProps = {
-	hint: PictionaryHint | null;
-	variant: HintTileVariant;
-};
-
-const HintPicture = ({
-	hint,
-	variant,
-}: HintPictureProps) => {
-	if (!hint) {
-		return <Icon name="eye-off" />;
-	}
-
-	// A portrait is upright and a hint's frame is wide: the whole portrait shows, so no face is cut to its eyes.
-	if (hint.media) {
-		return (
-			<Media
-				{...hint.media}
-				size={PICTURE_SIZES[variant]}
-				mode="fit"
-			/>
-		);
-	}
-
-	if (!hint.icon) {
-		return null;
-	}
-
-	const HintIcon = HINT_ICONS[hint.icon];
-
-	return (
-		<HintIcon
-			className="hint-tile-icon"
-			aria-hidden
-		/>
-	);
+// The size of the hint's words in each variant: small in the three tiles to choose from, which stand side by side on a
+// phone too, large on the hint drawn now.
+const TITLE_SIZES: Record<HintTileVariant, 2 | 3 | 4> = {
+	choice: 4,
+	current: 2,
+	extra: 3,
+	row: 3,
 };
 
 const HintTileContent = ({
@@ -108,19 +76,14 @@ const HintTileContent = ({
 	<>
 		<span className="hint-tile-picture">
 			<span className="hint-tile-number">{number}</span>
-			{hint && pictures.length > 0 ? (
-				<WikiPictures
+			{hint ? (
+				<HintPictures
 					key={hint.search}
-					items={pictures}
-					alt={hint.text}
+					items={[hint.media.src, ...pictures.filter((url) => url !== hint.media.src)]}
+					alt={hint.media.alt ?? hint.text}
 					size={PICTURE_SIZES[variant]}
 				/>
-			) : (
-				<HintPicture
-					hint={hint}
-					variant={variant}
-				/>
-			)}
+			) : <Icon name="eye-off" />}
 			{(variant === 'choice' || variant === 'current') && hint && (
 				<span className="hint-tile-check">
 					{isChosen && <Icon name="check" />}
@@ -130,7 +93,7 @@ const HintTileContent = ({
 		{hint ? (
 			<Title
 				text={hint.text}
-				size={variant === 'current' ? 2 : 3}
+				size={TITLE_SIZES[variant]}
 				element="span"
 			/>
 		) : (

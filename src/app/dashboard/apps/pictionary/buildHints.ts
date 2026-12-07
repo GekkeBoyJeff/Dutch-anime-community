@@ -1,53 +1,64 @@
-// What: the three hints of an anime in Anime Pictionary, what the drawer draws, each with a line drawing or a portrait
-// of exactly what it names.
+// What: the hints of an anime in Anime Pictionary, what the drawer draws, each with a real picture of what it names; and
+// the words of things the anime is known for that have no picture, for the information tile.
 // Why: a hint must point at this anime, so the audience can guess it from the drawing: a devil fruit for One Piece, a
-// grimoire for Black Clover, never "a school bag" for every school anime. They come from the loaded data alone, never
-// from chance, so every screen that builds them gets the same three.
+// grimoire for Black Clover, never "a school bag" for every school anime; and the drawer needs a real picture to draw
+// from. They come from the loaded data alone, never from chance, so every screen that builds them gets the same.
 // Use: const entries = findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById);
-// const hints = buildHints(anime, charactersFile, entries);
+// const { hints, words } = buildHints(anime, charactersFile, entries);
 //
-// Where they come from, in order:
-// 1. The hand-picked hints in the database (loadAnimeHints.ts), also for a sequel through its first season.
-// 2. Without those: specific things from the anime's own AniList tags (drawableTags.ts), a volleyball for Haikyu!!, and
-//    its main characters with their portrait.
-// 3. Only to fill up: prompts about the cover.
+// Where they come from:
+// 1. The hand-picked hints in the database (loadAnimeHints.ts), also for a sequel through its first season, with the
+//    picture from the anime's wiki or the portrait of the character they are about. One with neither is a word.
+// 2. Without those: the anime's main characters with their portrait, filled up with prompts about the cover; the
+//    specific things from its AniList tags (drawableTags.ts), a volleyball for Haikyu!!, are words, and take the place
+//    of the third hint.
 
 import type { MediaProps } from '@/materials/basics/Media/Media';
 
-import { findDrawableThing } from './drawableTags';
-import type { DrawableThing } from './drawableTags';
-import { HINT_ICONS } from './hintIcons';
-import type { HintIconName } from './hintIcons';
+import { DRAWABLE_TAGS } from './drawableTags';
 import { getCharacters } from './loadAnimeCatalog';
 import type { AnimeCharacter, AnimeCharactersFile, CatalogAnime } from './loadAnimeCatalog';
 import type { AnimeHintEntry } from './loadAnimeHints';
 
-const HINT_COUNT = 3;
-// The most things that come before the main characters.
-const MAX_THINGS_FIRST = 2;
+// How many hints an anime has: the hint screen has three places, and the database holds three per anime.
+export const HINT_COUNT = 3;
 
-// One hint: what to draw, with either a line drawing (a thing) or a picture (a character, or the cover).
+// One hint: what to draw, with the picture to draw it from.
 export type PictionaryHint = {
 	// What to draw, in Dutch: "Een volleybal", "Kakashi's masker".
 	text: string;
 	// The same in English, for the image searches: "A volleyball".
 	search: string;
-	// The line drawing that shows how to draw the thing; null for a hint with a picture.
-	icon: HintIconName | null;
-	// The character's portrait, or the cover for a hint about the cover, with the character's name (or "Cover") as alt;
-	// null for a thing.
-	media: MediaProps | null;
+	// The wiki's picture, the character's portrait, or the cover, with what it shows as alt.
+	media: MediaProps;
 };
 
-const isHintIconName = (name: string): name is HintIconName => name in HINT_ICONS;
+// The hints of one anime, and the words that have no picture.
+export type AnimeHints = {
+	// At most three hints, each with a picture.
+	hints: PictionaryHint[];
+	// Things the anime is known for, in Dutch, that have no picture: extra information, not a hint.
+	words: string[];
+};
 
-// A hand-picked hint; its portrait is a file in the characters file's image folder.
-const createEntryHint = (entry: AnimeHintEntry, imageBase: string): PictionaryHint => {
+// A hand-picked hint with its picture from the wiki, or its character's portrait (a file in the characters file's image
+// folder); null without either.
+const createEntryHint = (entry: AnimeHintEntry, imageBase: string): PictionaryHint | null => {
+	if (entry.picture) {
+		return {
+			text: entry.text,
+			search: entry.search,
+			media: {
+				src: entry.picture,
+				alt: entry.text,
+			},
+		};
+	}
+
 	if (entry.portrait) {
 		return {
 			text: entry.text,
 			search: entry.search,
-			icon: null,
 			media: {
 				src: `${imageBase}${entry.portrait.file}`,
 				alt: entry.portrait.name,
@@ -55,56 +66,45 @@ const createEntryHint = (entry: AnimeHintEntry, imageBase: string): PictionaryHi
 		};
 	}
 
-	return {
-		text: entry.text,
-		search: entry.search,
-		icon: entry.icon && isHintIconName(entry.icon) ? entry.icon : null,
-		media: null,
-	};
+	return null;
 };
 
-// The things to draw from the anime's tags (in rank order) and genres. Two things with the same text or line drawing
-// (a katana and a sword) count once: three swords make a dull round.
-const findDrawableThings = (anime: CatalogAnime): DrawableThing[] => {
-	const things: DrawableThing[] = [];
+// The things the anime is known for, from its tags (in rank order) and genres, each once.
+const findThingWords = (anime: CatalogAnime): string[] => {
+	const words: string[] = [];
 
 	for (const tag of [...anime.tags, ...anime.genres]) {
-		const thing = findDrawableThing(tag);
-		const isLookAlike = things.some((chosen) => chosen.text === thing?.text || chosen.icon === thing?.icon);
+		// Genres come capitalised ("Music"); the keys are lower case.
+		const thing = DRAWABLE_TAGS[tag.toLowerCase()];
 
-		if (thing && !isLookAlike) {
-			things.push(thing);
+		if (thing && !words.includes(thing)) {
+			words.push(thing);
 		}
 	}
 
-	return things;
+	return words;
 };
-
-const createThingHint = (thing: DrawableThing): PictionaryHint => ({
-	text: thing.text,
-	search: thing.search,
-	icon: thing.icon,
-	media: null,
-});
 
 const createCharacterHint = (character: AnimeCharacter): PictionaryHint => ({
 	text: character.name,
 	search: character.name,
-	icon: null,
 	media: {
 		src: character.portraitUrl,
 		alt: character.name,
 	},
 });
 
-// Plain but still right for an anime with nothing else to go on: whatever the cover shows is part of the anime.
+// Plain but still right for an anime with nothing else to go on: whatever the cover shows is part of the anime. None
+// without a cover.
 const createCoverHints = (cover: string | null): PictionaryHint[] => {
-	const media: MediaProps | null = cover
-		? {
-			src: cover,
-			alt: 'Cover',
-		}
-		: null;
+	if (!cover) {
+		return [];
+	}
+
+	const media: MediaProps = {
+		src: cover,
+		alt: 'Cover',
+	};
 	const prompts = [
 		{
 			text: 'Iets wat op de cover staat',
@@ -122,29 +122,40 @@ const createCoverHints = (cover: string | null): PictionaryHint[] => {
 
 	return prompts.map((prompt) => ({
 		...prompt,
-		icon: null,
 		media,
 	}));
 };
 
-// Always three hints, with three different texts. `entries` are the anime's hand-picked hints, or null.
-export const buildHints = (anime: CatalogAnime, charactersFile: AnimeCharactersFile, entries: AnimeHintEntry[] | null): PictionaryHint[] => {
+// `entries` are the anime's hand-picked hints, or null.
+export const buildHints = (anime: CatalogAnime, charactersFile: AnimeCharactersFile, entries: AnimeHintEntry[] | null): AnimeHints => {
 	if (entries) {
-		return entries.map((entry) => createEntryHint(entry, charactersFile.image_base));
+		const hints: PictionaryHint[] = [];
+		const words: string[] = [];
+
+		for (const entry of entries) {
+			const hint = createEntryHint(entry, charactersFile.image_base);
+
+			if (hint) {
+				hints.push(hint);
+			} else {
+				words.push(entry.text);
+			}
+		}
+
+		return {
+			hints,
+			words,
+		};
 	}
 
-	const things = findDrawableThings(anime).map(createThingHint);
-	const people = getCharacters(charactersFile, anime.mal_id).map(createCharacterHint);
-	const candidates = [
-		...things.slice(0, MAX_THINGS_FIRST),
-		...people,
-		...things.slice(MAX_THINGS_FIRST),
-		...createCoverHints(anime.picture),
-	];
+	const words = findThingWords(anime);
+	// The hint screen has three places in a row, and the words take one of them.
+	const hintCount = words.length > 0 ? HINT_COUNT - 1 : HINT_COUNT;
+	const candidates = [...getCharacters(charactersFile, anime.mal_id).map(createCharacterHint), ...createCoverHints(anime.picture)];
 	const hints: PictionaryHint[] = [];
 
 	for (const candidate of candidates) {
-		if (hints.length === HINT_COUNT) {
+		if (hints.length === hintCount) {
 			break;
 		}
 
@@ -153,5 +164,8 @@ export const buildHints = (anime: CatalogAnime, charactersFile: AnimeCharactersF
 		}
 	}
 
-	return hints;
+	return {
+		hints,
+		words,
+	};
 };
