@@ -9,7 +9,7 @@ const meta: Meta<typeof Menu> = {
 		docs: {
 			description: {
 				component:
-					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. With a `value` it is a choice, the picked item with a tick. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click. With `layout: tiles` the items are tiles, the icon above the name, the page you are on marked: the panel of pages or actions at the bottom of a phone. With `isContextMenu` it opens from a long press or a right click on its element instead of a click. Items with a `color` are swatches, for a choice of colours.',
+					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. With a `value` it is a choice, the picked item with a tick. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click. With `layout: tiles` the items are tiles, the icon above the name, the page you are on marked: the panel of pages or actions at the bottom of a phone. With `isContextMenu` it opens from a long press or a right click on its element instead of a click. With `anchor` it opens against another element than its own, such as the row of tabs a tab is in. Items with a `color` are swatches, for a choice of colours.',
 			},
 			// An open menu floats over the page, so each story gets its own frame on the docs page.
 			story: {

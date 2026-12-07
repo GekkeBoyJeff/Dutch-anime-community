@@ -9,7 +9,7 @@
 // panel.
 
 import { useRef } from 'react';
-import type { CSSProperties, MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent, RefObject } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { findPlace, getPagePath } from '@/lib/dashboardModules';
@@ -134,6 +134,8 @@ type PhoneTabProps = {
 	tiles: MenuItem[];
 	// Whether you are in the tab's module: the tab is marked, and a tap opens its panel instead of leading to it.
 	isCurrent: boolean;
+	// The row of tabs, which the panel of every tab opens centred above.
+	anchor: RefObject<HTMLDivElement | null>;
 	// The member's face, shown instead of the module's icon on the tab of "Jij". Leave it out for a module.
 	avatar?: AvatarProps;
 };
@@ -444,12 +446,13 @@ const PhoneBar = ({
 	);
 };
 
-// One tab of the row at the bottom on a phone. With tiles, a long press (or a right click) opens its panel above it,
-// and on the tab you are on a tap does too: the tab of the module you are in has nowhere new to lead.
+// One tab of the row at the bottom on a phone. With tiles, a long press (or a right click) opens its panel above the
+// row, and on the tab you are on a tap does too: the tab of the module you are in has nowhere new to lead.
 const PhoneTab = ({
 	module,
 	tiles,
 	isCurrent,
+	anchor,
 	avatar,
 }: PhoneTabProps) => {
 	// Whether this press opened the tab's panel. A long press opens it while the finger is still down, and the finger
@@ -495,6 +498,7 @@ const PhoneTab = ({
 			items={tiles}
 			layout="tiles"
 			isContextMenu={!isCurrent}
+			anchor={anchor}
 			onOpenChange={isCurrent ? undefined : handleOpenChange}
 		>
 			<Interactive
@@ -516,10 +520,11 @@ const PhoneTab = ({
 	);
 };
 
-// The floating row at the bottom on a phone: the first four modules as icons and "Jij" as the member's photo, all as
-// wide, the name of each for screen readers. A soft block marks the tab you are in and slides to the next one; it is
-// placed by --dashboard-menu-tab-index, so no tab moves. The panel of "Jij" holds its pages, the modules beyond the
-// first four and "Uitloggen".
+// The floating row at the bottom on a phone, in the middle and as wide on every page, with on either side the room of
+// the round button DashboardHeader puts at the bottom right of a page with actions: the first four modules as icons
+// and "Jij" as the member's photo, all as wide, the name of each for screen readers. A soft block marks the tab you are
+// in and slides to the next one; it is placed by --dashboard-menu-tab-index, so no tab moves. The panel of every tab
+// opens centred above the row; the panel of "Jij" holds its pages, the modules beyond the first four and "Uitloggen".
 const PhoneTabs = ({
 	modules,
 	moreModules,
@@ -528,6 +533,7 @@ const PhoneTabs = ({
 	place,
 	onSignOut,
 }: PhoneTabsProps) => {
+	const tabsRef = useRef<HTMLDivElement>(null);
 	// A module beyond the first four is a tile in the panel of "Jij", so then the "Jij" tab is the one marked.
 	const isBeyondTabs = place.module !== undefined && !modules.includes(place.module);
 	const isOwnTabCurrent = place.module === ownModule || isBeyondTabs;
@@ -551,6 +557,7 @@ const PhoneTabs = ({
 
 	return (
 		<div
+			ref={tabsRef}
 			className="dashboard-menu-tabs"
 			data-colorset="white"
 			style={{
@@ -567,12 +574,14 @@ const PhoneTabs = ({
 					module={module}
 					tiles={getModuleTiles(module, place.page)}
 					isCurrent={module === place.module}
+					anchor={tabsRef}
 				/>
 			))}
 			<PhoneTab
 				module={ownModule}
 				tiles={ownTiles}
 				isCurrent={isOwnTabCurrent}
+				anchor={tabsRef}
 				avatar={{ src: member.avatarUrl }}
 			/>
 		</div>

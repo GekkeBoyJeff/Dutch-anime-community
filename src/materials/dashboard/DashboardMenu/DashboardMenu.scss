@@ -318,7 +318,7 @@
 
 	.dashboard-menu-tabs {
 		position: fixed;
-		inset-inline: spacing(m) calc(#{spacing(m)} + #{$phone-menu-height} + #{spacing(s)});
+		inset-inline: calc(#{spacing(m)} + #{$phone-menu-height} + #{spacing(s)});
 		inset-block-end: max(#{spacing(m)}, env(safe-area-inset-bottom));
 		z-index: $z-sticky;
 		display: flex;
