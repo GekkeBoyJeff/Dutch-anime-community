@@ -1,9 +1,9 @@
 'use client';
 
-// NumberField is a number input with − and + buttons, for a number of places or people, or an amount in euros. It
-// shows and reads the number the Dutch way ("7,50"), steps with the arrow keys, repeats while a button is held down,
-// and keeps the value between min and max. Put it in a Field, so the Field's label, hint and error are tied to the
-// input for screen readers.
+// NumberField is a number input with − and + buttons, for a count (places, people, seconds: always a whole number), or
+// an amount in euros. It shows and reads the number the Dutch way ("7,50"), steps with the arrow keys, repeats while a
+// button is held down, and keeps the value between min and max. Put it in a Field, so the Field's label, hint and error
+// are tied to the input for screen readers.
 
 // 'use client' makes this component also run in the browser: Base UI's number field and useHaptics use React hooks,
 // which Next.js allows only there.
@@ -43,6 +43,11 @@ const MONEY_FORMAT: Intl.NumberFormatOptions = {
 	currency: 'EUR',
 };
 
+// A count has no decimals: Base UI rounds a typed "2,5" when the field loses focus.
+const COUNT_FORMAT: Intl.NumberFormatOptions = {
+	maximumFractionDigits: 0,
+};
+
 const NumberField = ({
 	value,
 	onValueChange,
@@ -57,9 +62,11 @@ const NumberField = ({
 	// playHaptic() gives a short vibration on a phone, the same feedback every control gives when it is used.
 	const { playHaptic } = useHaptics();
 
+	// A count reaches the page as a whole number while it is typed too, so a dialog closed before the field loses focus
+	// never keeps a decimal.
 	const handleValueChange = (next: number | null) => {
 		playHaptic();
-		onValueChange(next);
+		onValueChange(next === null || isMoney ? next : Math.round(next));
 	};
 
 	return (
@@ -70,7 +77,7 @@ const NumberField = ({
 			min={min}
 			max={max}
 			step={step}
-			format={isMoney ? MONEY_FORMAT : undefined}
+			format={isMoney ? MONEY_FORMAT : COUNT_FORMAT}
 			locale="nl-NL"
 			disabled={disabled}
 			readOnly={readOnly}

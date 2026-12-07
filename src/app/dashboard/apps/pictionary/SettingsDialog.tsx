@@ -63,8 +63,7 @@ const SettingsDialog = ({
 	onScreenOpen,
 	onOpenChange,
 }: SettingsDialogProps) => {
-	// An emptied field keeps the last time: a round always has one. The field takes a decimal comma too, and the clock
-	// counts whole seconds.
+	// An emptied field keeps the last time: a round always has one.
 	const handleRoundSecondsChange = (roundSeconds: number | null) => {
 		if (roundSeconds === null) {
 			return;
@@ -72,7 +71,7 @@ const SettingsDialog = ({
 
 		onSettingsChange({
 			...settings,
-			roundSeconds: Math.round(roundSeconds),
+			roundSeconds,
 		});
 	};
 
