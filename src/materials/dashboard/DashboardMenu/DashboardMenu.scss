@@ -14,7 +14,7 @@
 		display: none;
 		flex-direction: column;
 		inline-size: panel-width(sidebar);
-		min-block-size: 100%;
+		block-size: 100%;
 		padding: spacing(l) spacing(m);
 		background-color: $background;
 
@@ -72,47 +72,62 @@
 			}
 		}
 
-		.dashboard-menu-modules {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(xs);
+		.dashboard-menu-scroll {
+			flex: 1;
+			min-block-size: 0;
+			margin: calc(-1 * #{spacing(xs)});
+			padding: spacing(xs);
+			overflow-y: auto;
+			scrollbar-width: none;
 
-			.dashboard-menu-module {
-				border-radius: $rounded-s;
+			.dashboard-menu-modules {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
 
-				&.is-current {
-					padding-block-end: spacing(s);
-					background-color: $background;
-					box-shadow: $shadow-small;
+				.dashboard-menu-module {
+					border-radius: $rounded-s;
 
-					&:not(:has(.dashboard-menu-pages)) {
-						padding-block-end: 0;
+					&.is-current {
+						padding-block-end: spacing(s);
+						background-color: $background;
+						box-shadow: $shadow-small;
+
+						&:not(:has(.dashboard-menu-pages)) {
+							padding-block-end: 0;
+						}
+
+						> .interactive {
+							color: $color;
+						}
 					}
 
 					> .interactive {
-						color: $color;
+						display: flex;
+						align-items: center;
+						gap: spacing(m);
+						padding: spacing(s) spacing(m);
+						border-radius: $rounded-s;
+						color: $color-secondary;
+						@include type(body);
+						font-weight: $weight-medium;
+
+						.icon {
+							color: $color-tertiary;
+						}
+
+						@include interactive {
+							background-color: $hover;
+							color: $color;
+						}
 					}
 				}
+			}
 
-				> .interactive {
-					display: flex;
-					align-items: center;
-					gap: spacing(m);
-					padding: spacing(s) spacing(m);
-					border-radius: $rounded-s;
-					color: $color-secondary;
-					@include type(body);
-					font-weight: $weight-medium;
-
-					.icon {
-						color: $color-tertiary;
-					}
-
-					@include interactive {
-						background-color: $hover;
-						color: $color;
-					}
-				}
+			.dashboard-menu-group {
+				margin: spacing(l) spacing(m) spacing(s);
+				color: $color-tertiary;
+				@include type(caption);
 			}
 		}
 
@@ -163,17 +178,11 @@
 			}
 		}
 
-		.dashboard-menu-group {
-			margin: spacing(l) spacing(m) spacing(s);
-			color: $color-tertiary;
-			@include type(caption);
-		}
-
 		.dashboard-menu-site {
 			display: flex;
 			align-items: center;
 			gap: spacing(s);
-			margin-block: auto spacing(s);
+			margin-block-end: spacing(s);
 			padding: spacing(l) spacing(m) 0;
 			color: $color-tertiary;
 			@include type(small);
