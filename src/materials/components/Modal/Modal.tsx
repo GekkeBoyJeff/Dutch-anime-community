@@ -1,14 +1,18 @@
 'use client';
 
 // Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
-// next, what the page puts in it, and two buttons. As a drawer (`isDrawer`) it is a panel from the right instead, for
-// a form you fill without leaving the list behind it.
+// next, what the page puts in it, and two buttons; on a phone a sheet from the bottom. As a drawer (`isDrawer`) it is a
+// panel from the right instead, for a form you fill without leaving the list behind it.
 
-// 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state.
+// 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state,
+// and the component reads the screen's width there.
 
 import { Dialog } from '@base-ui/react/dialog';
+import { Drawer } from '@base-ui/react/drawer';
 import type { ReactNode } from 'react';
 
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -54,26 +58,107 @@ export type ModalProps = {
 	className?: string;
 };
 
-// On a phone a dialog is a panel that slides up from the bottom, with the main button nearest the thumb; a dialog
-// taller than the screen moves up and scrolls instead of running off the screen. A drawer is the same on every screen.
-// Base UI's Dialog keeps focus inside, locks the page scroll and closes on Escape, as a dialog must for keyboard and
-// screen-reader users.
-const Modal = ({
-	open,
+// The title, the line under it, what the page puts in, and the buttons: the same inside the sheet on a phone and the
+// dialog elsewhere. Base UI's Drawer uses Dialog's own title, description and close, so these parts serve both.
+const ModalBody = ({
 	title,
 	text,
 	children,
 	variant = 'default',
-	size = 'default',
-	isDrawer = false,
 	confirmLabel,
 	confirmIcon,
 	isConfirmDisabled = false,
 	cancelLabel = 'Annuleren',
 	onConfirm,
-	onOpenChange,
-	className,
-}: ModalProps) => {
+}: ModalProps) => (
+	<>
+		<div className="modal-head">
+			<div>
+				<Dialog.Title className="modal-title">{title}</Dialog.Title>
+				{text && (
+					<Dialog.Description className="modal-description">{text}</Dialog.Description>
+				)}
+			</div>
+			<Dialog.Close
+				render={(
+					<Button
+						variant="secondary"
+						size="small"
+						icon="close"
+						ariaLabel="Sluiten"
+					/>
+				)}
+			/>
+		</div>
+
+		{children && <div className="modal-content">{children}</div>}
+
+		<div className="modal-actions">
+			{cancelLabel && (
+				<Dialog.Close
+					render={(
+						<Button
+							variant="outline"
+							size="small"
+							value={cancelLabel}
+						/>
+					)}
+				/>
+			)}
+			<Button
+				variant={variant === 'danger' ? 'danger' : 'primary'}
+				size="small"
+				value={confirmLabel}
+				icon={confirmIcon}
+				disabled={isConfirmDisabled}
+				onClick={onConfirm}
+			/>
+		</div>
+	</>
+);
+
+// On a phone a dialog is a sheet that slides up from the bottom, with the main button nearest the thumb, and a finger
+// drags the sheet down to close it (Base UI's Drawer; the grip on top shows that it can); one taller than the screen
+// scrolls inside, it opens with the focus on the sheet rather than its first field, so the keyboard waits for a tap,
+// and it rises above the keyboard while a field is typed in. From the tablet up it is a dialog in the middle, which a
+// mouse drag must never close. A drawer (`isDrawer`) slides in from the right on every screen. Base UI keeps focus
+// inside, locks the page scroll and closes on Escape, as a dialog must for keyboard and screen-reader users. A modal
+// starts closed, so on the built site the switch to the sheet after loading changes nothing on screen.
+const Modal = (props: ModalProps) => {
+	const {
+		open,
+		size = 'default',
+		isDrawer = false,
+		onOpenChange,
+		className,
+	} = props;
+	const isSheet = useMediaQuery(PHONE_QUERY) && !isDrawer;
+	const popupClassName = classNames('modal', size === 'wide' && 'is-wide', isDrawer && 'is-drawer', className);
+
+	if (isSheet) {
+		return (
+			<Drawer.Root
+				open={open}
+				onOpenChange={onOpenChange}
+			>
+				<Drawer.VirtualKeyboardProvider>
+					<Drawer.Portal>
+						<Drawer.Backdrop className="modal-backdrop" />
+
+						<Drawer.Viewport className="modal-viewport">
+							<Drawer.Popup
+								className={popupClassName}
+								data-colorset="white"
+							>
+								<ModalBody {...props} />
+							</Drawer.Popup>
+						</Drawer.Viewport>
+					</Drawer.Portal>
+				</Drawer.VirtualKeyboardProvider>
+			</Drawer.Root>
+		);
+	}
+
 	return (
 		<Dialog.Root
 			open={open}
@@ -84,51 +169,10 @@ const Modal = ({
 
 				<Dialog.Viewport className="modal-viewport">
 					<Dialog.Popup
-						className={classNames('modal', size === 'wide' && 'is-wide', isDrawer && 'is-drawer', className)}
+						className={popupClassName}
 						data-colorset="white"
 					>
-						<div className="modal-head">
-							<div>
-								<Dialog.Title className="modal-title">{title}</Dialog.Title>
-								{text && (
-									<Dialog.Description className="modal-description">{text}</Dialog.Description>
-								)}
-							</div>
-							<Dialog.Close
-								render={(
-									<Button
-										variant="secondary"
-										size="small"
-										icon="close"
-										ariaLabel="Sluiten"
-									/>
-								)}
-							/>
-						</div>
-
-						{children && <div className="modal-content">{children}</div>}
-
-						<div className="modal-actions">
-							{cancelLabel && (
-								<Dialog.Close
-									render={(
-										<Button
-											variant="outline"
-											size="small"
-											value={cancelLabel}
-										/>
-									)}
-								/>
-							)}
-							<Button
-								variant={variant === 'danger' ? 'danger' : 'primary'}
-								size="small"
-								value={confirmLabel}
-								icon={confirmIcon}
-								disabled={isConfirmDisabled}
-								onClick={onConfirm}
-							/>
-						</div>
+						<ModalBody {...props} />
 					</Dialog.Popup>
 				</Dialog.Viewport>
 			</Dialog.Portal>
