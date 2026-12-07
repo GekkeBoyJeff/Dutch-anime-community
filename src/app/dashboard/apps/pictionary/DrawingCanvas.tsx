@@ -6,14 +6,16 @@ import type { PointerEvent } from 'react';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Menu from '@/materials/components/Menu/Menu';
 
 import { PAPER_COLOR } from './renderDrawing';
 import type { PictionaryDrawing } from './renderDrawing';
 import { useDrawingCanvas } from './useDrawingCanvas';
 
 // The paper the player draws on, on this device's screen, with a finger, a pen or the mouse; under it the tools: three
-// thicknesses, the pen colours (the first four on a phone), the bucket to fill an area, the eraser, undo and clear. Two
-// fingers zoom in on the paper and move it, for the details; "100%" shows the whole drawing again.
+// thicknesses, the colour in hand (a tap opens all colours) and the three drawn with before it, the bucket to fill an
+// area, the eraser, undo and clear. Two fingers zoom in on the paper and move it, for the details; "100%" shows the
+// whole drawing again.
 
 export type DrawingCanvasProps = {
 	drawing: PictionaryDrawing;
@@ -42,50 +44,115 @@ const LINE_WIDTHS = [
 	},
 ];
 
-// The pen colours; a phone shows the first PHONE_COLOR_COUNT.
-const PEN_COLORS = [
+// One colour of the pen (#rrggbb), with its name for screen readers. It is also a tile of the panel (a MenuItem).
+type PenColor = {
+	label: string;
+	color: string;
+};
+
+// Every pen colour, in rows of six as the panel shows them: skin tones, hair colours, greys, and bright colours.
+const PEN_COLORS: PenColor[] = [
 	{
-		label: 'Zwart',
-		value: '#1f1620',
+		label: 'Huid licht',
+		color: '#f7dfcc',
 	},
 	{
-		label: 'Wit',
-		value: '#ffffff',
+		label: 'Huid',
+		color: '#efc6a5',
 	},
 	{
-		label: 'Rood',
-		value: '#b8372e',
+		label: 'Huid getint',
+		color: '#dca57f',
 	},
 	{
-		label: 'Blauw',
-		value: '#2f5da8',
+		label: 'Huid warm',
+		color: '#b97c55',
 	},
 	{
-		label: 'Geel',
-		value: '#f2c14e',
+		label: 'Huid bruin',
+		color: '#8d5a3b',
 	},
 	{
-		label: 'Groen',
-		value: '#4e7b5a',
+		label: 'Huid donker',
+		color: '#5a3826',
 	},
 	{
-		label: 'Oranje',
-		value: '#e07b39',
+		label: 'Blond',
+		color: '#f3d27c',
 	},
 	{
-		label: 'Paars',
-		value: '#7b5cb0',
-	},
-	{
-		label: 'Roze',
-		value: '#e58fb0',
+		label: 'Rossig',
+		color: '#c9572c',
 	},
 	{
 		label: 'Bruin',
-		value: '#a65a3a',
+		color: '#a65a3a',
+	},
+	{
+		label: 'Donkerbruin',
+		color: '#4a2e22',
+	},
+	{
+		label: 'Roze',
+		color: '#e58fb0',
+	},
+	{
+		label: 'Lichtblauw',
+		color: '#9fb4d8',
+	},
+	{
+		label: 'Zwart',
+		color: '#1f1620',
+	},
+	{
+		label: 'Donkergrijs',
+		color: '#4b4450',
+	},
+	{
+		label: 'Grijs',
+		color: '#8a8490',
+	},
+	{
+		label: 'Lichtgrijs',
+		color: '#c9c5cc',
+	},
+	{
+		label: 'Gebroken wit',
+		color: '#f2eee6',
+	},
+	{
+		label: 'Wit',
+		color: '#ffffff',
+	},
+	{
+		label: 'Rood',
+		color: '#b8372e',
+	},
+	{
+		label: 'Oranje',
+		color: '#e07b39',
+	},
+	{
+		label: 'Geel',
+		color: '#f2c14e',
+	},
+	{
+		label: 'Groen',
+		color: '#4e7b5a',
+	},
+	{
+		label: 'Blauw',
+		color: '#2f5da8',
+	},
+	{
+		label: 'Paars',
+		color: '#7b5cb0',
 	},
 ];
-const PHONE_COLOR_COUNT = 4;
+
+// The colours the tools show before anything is picked, in the order of PEN_COLORS: black in hand, then white, red
+// and blue. Their number is how many colours the tools show.
+const FIRST_COLORS = PEN_COLORS.filter((penColor) => ['Zwart', 'Wit', 'Rood', 'Blauw'].includes(penColor.label));
 
 // Points closer together than this, as a fraction of the canvas width, add nothing to a line.
 const MIN_POINT_DISTANCE = 0.002;
@@ -160,7 +227,10 @@ const DrawingCanvas = ({
 	const size = useDrawingCanvas(canvasRef, drawing, 'fill');
 	const [tool, setTool] = useState<DrawingTool>('pen');
 	const [lineWidth, setLineWidth] = useState(LINE_WIDTHS[1]?.value ?? 0);
-	const [color, setColor] = useState(PEN_COLORS[0]?.value ?? PAPER_COLOR);
+	// The colours drawn with, the one in hand first.
+	const [usedColors, setUsedColors] = useState(FIRST_COLORS);
+	const [currentColor] = usedColors;
+	const color = currentColor?.color ?? PAPER_COLOR;
 	const [zoom, setZoom] = useState<DrawingZoom>(WHOLE_DRAWING);
 	// The fingers on the paper now, by pointer, with where they are on the screen. A ref, as every movement changes it.
 	const fingersRef = useRef(new Map<number, [number, number]>());
@@ -312,8 +382,16 @@ const DrawingCanvas = ({
 		? `translate(${zoom.x * 100}%, ${zoom.y * 100}%) scale(${zoom.scale})`
 		: undefined;
 
-	const handleColorPick = (value: string) => {
-		setColor(value);
+	// Takes the colour with this name in hand: it goes first among the colours shown, the oldest drops off. The eraser
+	// puts the pen back.
+	const handleColorPick = (label: string) => {
+		const picked = PEN_COLORS.find((penColor) => penColor.label === label);
+
+		if (!picked) {
+			return;
+		}
+
+		setUsedColors((colors) => [picked, ...colors.filter((used) => used !== picked)].slice(0, FIRST_COLORS.length));
 		setTool(tool === 'eraser' ? 'pen' : tool);
 	};
 
@@ -362,18 +440,32 @@ const DrawingCanvas = ({
 						</Interactive>
 					))}
 				</div>
-				<div className="drawing-canvas-group">
-					{PEN_COLORS.map((penColor, index) => (
+				<div className="drawing-canvas-group is-colors">
+					<Menu
+						items={PEN_COLORS}
+						value={currentColor?.label}
+						layout="tiles"
+						onValueChange={handleColorPick}
+					>
 						<Interactive
-							key={penColor.value}
-							className={classNames('drawing-canvas-color', index >= PHONE_COLOR_COUNT && 'is-hidden')}
-							ariaLabel={penColor.label}
-							ariaPressed={penColor.value === color && tool !== 'eraser'}
-							onClick={() => handleColorPick(penColor.value)}
+							className={classNames(tool !== 'eraser' && 'is-chosen')}
+							ariaLabel={`Alle kleuren, nu ${currentColor?.label}`}
 						>
 							<span
 								className="drawing-canvas-swatch"
-								style={{ backgroundColor: penColor.value }}
+								style={{ backgroundColor: color }}
+							/>
+						</Interactive>
+					</Menu>
+					{usedColors.slice(1).map((penColor) => (
+						<Interactive
+							key={penColor.color}
+							ariaLabel={penColor.label}
+							onClick={() => handleColorPick(penColor.label)}
+						>
+							<span
+								className="drawing-canvas-swatch"
+								style={{ backgroundColor: penColor.color }}
 							/>
 						</Interactive>
 					))}
