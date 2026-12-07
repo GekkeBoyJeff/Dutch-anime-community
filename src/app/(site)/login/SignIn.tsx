@@ -196,11 +196,19 @@ const SignIn = () => {
 			sessionStorage.setItem(DESTINATION_STORAGE_KEY, terug);
 		}
 
+		// The address of the site this build serves: http://localhost:3000 on this computer, the test site or the live
+		// site after a deploy (.env.example). Supabase sends you back to that site's /login/ only when the address is
+		// listed under its allowed redirect URLs (Authentication › URL Configuration, or config.toml locally); otherwise
+		// it falls back to the project's Site URL.
+		const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
+		if (!siteUrl) {
+			throw new Error('Set NEXT_PUBLIC_SITE_URL (see .env.example).');
+		}
+
 		await getSupabase().auth.signInWithOAuth({
 			provider: 'discord',
-			// Where Discord sends you back to. This address must also be listed under the allowed
-			// redirect URLs in Supabase (Authentication › URL Configuration, or config.toml locally).
-			options: { redirectTo: `${window.location.origin}/login/` },
+			options: { redirectTo: new URL('/login/', siteUrl).href },
 		});
 	};
 
