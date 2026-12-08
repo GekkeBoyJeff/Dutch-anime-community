@@ -489,20 +489,23 @@ const ConPlanning = ({
 
 			<Divider />
 
-			<section className="event-form-section">
+			<section className="plannen-section">
 				<Title
 					value="Dagen en openingstijden"
 					size={4}
 					element="h2"
 				/>
-				<ul className="con-form-list">
+				<ul className="con-planning-list">
 					{value.days.map((day, index) => (
-						<li key={day.id ?? `new-${index}`}>
-							<div className="con-form-day">
+						<li
+							key={day.id ?? `new-${index}`}
+							className="con-planning-item"
+						>
+							<div className="con-planning-day">
 								<Interactive
 									value={formatDayLabel(day.day)}
 									ariaLabel={`${formatDayLabel(day.day)}: datum veranderen`}
-									className="con-form-day-label"
+									className="con-planning-day-label"
 									onClick={() => setEditingIndex(index)}
 								/>
 								<TextInput
@@ -534,8 +537,8 @@ const ConPlanning = ({
 								/>
 							</div>
 							<Interactive onClick={() => setEditingIndex(index)}>
-								<span className="body is-small con-form-row-name">{formatDayLabel(day.day)}</span>
-								<span className="body is-small con-form-row-value">{`${day.opensAt} – ${day.closesAt}`}</span>
+								<span className="body is-small con-planning-row-name">{formatDayLabel(day.day)}</span>
+								<span className="body is-small con-planning-row-value">{`${day.opensAt} – ${day.closesAt}`}</span>
 								<Icon name="chevron-right" />
 							</Interactive>
 						</li>
@@ -607,42 +610,42 @@ const ConPlanning = ({
 
 			<Divider />
 
-			<section className="event-form-section">
+			<section className="plannen-section">
 				<Title
 					value="Rooster"
 					size={4}
 					element="h2"
 				/>
-				<ul className="con-form-list is-hidden">
-					<li>
+				<ul className="con-planning-list is-hidden">
+					<li className="con-planning-item">
 						<Interactive onClick={() => setIsRosterOpen(true)}>
-							<span className="body is-small con-form-row-name">Blokken van</span>
-							<span className="body is-small con-form-row-value">{`${HOURS_FORMAT.format(value.blockMinutes / 60)} uur`}</span>
+							<span className="body is-small con-planning-row-name">Blokken van</span>
+							<span className="body is-small con-planning-row-value">{`${HOURS_FORMAT.format(value.blockMinutes / 60)} uur`}</span>
 							<Icon name="chevron-right" />
 						</Interactive>
 					</li>
-					<li>
+					<li className="con-planning-item">
 						<Interactive onClick={() => setIsRosterOpen(true)}>
-							<span className="body is-small con-form-row-name">Inschrijven tot</span>
-							<span className="body is-small con-form-row-value">{formatSignupCloses(value.signupClosesAt)}</span>
+							<span className="body is-small con-planning-row-name">Inschrijven tot</span>
+							<span className="body is-small con-planning-row-value">{formatSignupCloses(value.signupClosesAt)}</span>
 							<Icon name="chevron-right" />
 						</Interactive>
 					</li>
-					<li>
+					<li className="con-planning-item">
 						<Interactive onClick={() => setIsRosterOpen(true)}>
-							<span className="body is-small con-form-row-name">Per blok</span>
-							<span className="body is-small con-form-row-value">{`${value.minPerBlock ?? 1} tot ${value.maxPerBlock ?? value.minPerBlock ?? 1} mensen`}</span>
+							<span className="body is-small con-planning-row-name">Per blok</span>
+							<span className="body is-small con-planning-row-value">{`${value.minPerBlock ?? 1} tot ${value.maxPerBlock ?? value.minPerBlock ?? 1} mensen`}</span>
 							<Icon name="chevron-right" />
 						</Interactive>
 					</li>
 				</ul>
-				<div className="con-form-roster">
+				<div className="con-planning-roster">
 					<RosterFields
 						value={value}
 						onChange={onChange}
 					/>
 				</div>
-				<p className="body is-caption">Een dag die niet uitkomt op 2 uur, krijgt aan het eind een korter blok.</p>
+				<p className="body is-caption plannen-hint">Een dag die niet uitkomt op 2 uur, krijgt aan het eind een korter blok.</p>
 			</section>
 
 			<Modal
@@ -662,13 +665,13 @@ const ConPlanning = ({
 
 			<Divider />
 
-			<section className="event-form-section">
+			<section className="plannen-section">
 				<Title
 					value="Staff"
 					size={4}
 					element="h2"
 				/>
-				<div className="con-form-staff">
+				<div className="con-planning-staff">
 					{value.staff.map((person, index) => (
 						<PersonChip
 							key={person.id ?? `new-${person.memberId ?? person.name}`}
@@ -686,7 +689,7 @@ const ConPlanning = ({
 						onClick={() => setIsAddStaffOpen(true)}
 					/>
 				</div>
-				<p className="body is-caption">Wie zich bij jou heeft aangemeld, of iemand zonder account met alleen een naam. Kan later ook, onder Staff.</p>
+				<p className="body is-caption plannen-hint">Wie zich bij jou heeft aangemeld, of iemand zonder account met alleen een naam. Kan later ook, onder Staff.</p>
 			</section>
 
 			<AddStaffDialog
@@ -698,10 +701,10 @@ const ConPlanning = ({
 
 			<Divider />
 
-			<section className="event-form-section">
+			<section className="plannen-section">
 				<h2 className="title is-h4">
 					Op de dag
-					<span className="body is-caption">Niet verplicht</span>
+					<span className="body is-caption plannen-optional">Niet verplicht</span>
 				</h2>
 				<div className="event-form-pair">
 					<Field label="Opbouw">
@@ -731,7 +734,7 @@ const ConPlanning = ({
 						onChange={(change) => updateDraft({ stand: change.target.value })}
 					/>
 				</Field>
-				<p className="body is-caption">Na het publiceren kiest de staff zelf blokken.</p>
+				<p className="body is-caption plannen-hint">Na het publiceren kiest de staff zelf blokken.</p>
 			</section>
 		</>
 	);

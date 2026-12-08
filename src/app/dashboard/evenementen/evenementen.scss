@@ -17,12 +17,12 @@
 		@include bp(tablet) {
 			display: flex;
 			inline-size: auto;
-			min-inline-size: panel-width(menu);
+			min-inline-size: 20rem;
 		}
 	}
 }
 
-.events-overview-past {
+.events-past {
 	display: flex;
 	flex-direction: column;
 	gap: spacing(m);
@@ -33,7 +33,7 @@
 		box-shadow: inset 0 0 0 $line $border;
 	}
 
-	.events-overview-past-head {
+	.events-past-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -46,30 +46,36 @@
 	flex-wrap: wrap;
 	gap: spacing(l);
 
-	> * {
+	> .field {
 		flex: 1 1 0;
-		min-inline-size: spacing(6xl);
+		min-inline-size: 8rem;
 	}
 }
 
-.event-waitlist {
+.event-people {
 	display: flex;
 	flex-direction: column;
 
-	li {
+	.event-people-item {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
 		padding-block: spacing(m);
 
-		& + li {
+		& + .event-people-item {
 			border-block-start: $line solid $border;
 		}
-	}
 
-	.event-waitlist-name {
-		flex: 1;
-		font-weight: $weight-medium;
+		.event-people-name {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			font-weight: $weight-medium;
+
+			.event-people-sub {
+				color: $color-secondary;
+			}
+		}
 	}
 }
 
@@ -80,19 +86,20 @@
 		gap: spacing(s);
 		margin-block-start: spacing(l);
 
-		h2 {
-			margin: 0;
+		.publish-checklist-heading {
 			color: $color-secondary;
 		}
 	}
 
 	&:not(.is-in-form) {
 		.publish-checklist-list {
-			.is-done {
-				.publish-checklist-text {
-					.publish-checklist-label {
-						color: $color-tertiary;
-						text-decoration: line-through;
+			.publish-checklist-item {
+				&.is-done {
+					.publish-checklist-text {
+						.publish-checklist-label {
+							color: $color-tertiary;
+							text-decoration: line-through;
+						}
 					}
 				}
 			}
@@ -103,51 +110,51 @@
 		display: flex;
 		flex-direction: column;
 
-		li {
+		.publish-checklist-item {
 			display: flex;
 			align-items: center;
 			gap: spacing(m);
 			padding-block: spacing(m);
 
-			& + li {
+			& + .publish-checklist-item {
 				border-block-start: $line solid $border;
 			}
-		}
 
-		.is-done {
+			&.is-done {
+				.publish-checklist-box {
+					background-color: $selected;
+					box-shadow: none;
+					color: $on-selected;
+				}
+			}
+
 			.publish-checklist-box {
-				background-color: $selected;
-				box-shadow: none;
-				color: $on-selected;
-			}
-		}
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				padding: spacing(xs);
+				border-radius: $rounded-xs;
+				box-shadow: inset 0 0 0 $line-strong $border-strong;
 
-		.publish-checklist-box {
-			display: inline-flex;
-			flex: none;
-			align-items: center;
-			justify-content: center;
-			padding: spacing(xs);
-			border-radius: $rounded-xs;
-			box-shadow: inset 0 0 0 $line-strong $border-strong;
-
-			&:empty::before {
-				content: '';
-				inline-size: 1em;
-				block-size: 1em;
-			}
-		}
-
-		.publish-checklist-text {
-			display: flex;
-			flex-direction: column;
-
-			.body.is-caption {
-				color: $color-secondary;
+				&:empty::before {
+					content: '';
+					inline-size: 1em;
+					block-size: 1em;
+				}
 			}
 
-			.publish-checklist-label {
-				font-weight: $weight-medium;
+			.publish-checklist-text {
+				display: flex;
+				flex-direction: column;
+
+				.publish-checklist-sub {
+					color: $color-secondary;
+				}
+
+				.publish-checklist-label {
+					font-weight: $weight-medium;
+				}
 			}
 		}
 	}
@@ -161,14 +168,13 @@
 	border-radius: $rounded-s;
 	background-color: $card;
 
-	p {
+	.con-notice-text {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-	}
 
-	strong {
-		font-weight: $weight-medium;
+		.con-notice-title {
+			font-weight: $weight-medium;
+		}
 	}
 
 	&.is-open {

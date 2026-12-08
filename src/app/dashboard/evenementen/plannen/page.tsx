@@ -395,10 +395,10 @@ const PlanEventPage = () => {
 							default: 12,
 							desktop: 7,
 						}}
-						className="event-form"
+						className="plannen-form"
 					>
 						<Card variant="outline">
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<Title
 									value="Soort"
 									size={4}
@@ -425,7 +425,7 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<Title
 									value="Foto"
 									size={4}
@@ -439,7 +439,7 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<Title
 									value="Wat het is"
 									size={4}
@@ -481,7 +481,7 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<Title
 									value="Wanneer en waar"
 									size={4}
@@ -489,38 +489,38 @@ const PlanEventPage = () => {
 								/>
 								{draft.kind !== 'con' && (
 									<>
-									<div className="event-form-pair">
-										<Field label="Datum">
-											<TextInput
-												type="date"
-												size="small"
-												required
-												value={draft.date}
-												onChange={(change) => updateDraft({ date: change.target.value })}
-											/>
-										</Field>
-									</div>
-									<div className="event-form-pair">
-										<Field label="Begint om">
-											<TextInput
-												type="time"
-												size="small"
-												icon="clock"
-												required
-												value={draft.startTime}
-												onChange={(change) => updateDraft({ startTime: change.target.value })}
-											/>
-										</Field>
-										<Field label="Tot">
-											<TextInput
-												type="time"
-												size="small"
-												icon="clock"
-												value={draft.endTime}
-												onChange={(change) => updateDraft({ endTime: change.target.value })}
-											/>
-										</Field>
-									</div>
+										<div className="event-form-pair">
+											<Field label="Datum">
+												<TextInput
+													type="date"
+													size="small"
+													required
+													value={draft.date}
+													onChange={(change) => updateDraft({ date: change.target.value })}
+												/>
+											</Field>
+										</div>
+										<div className="event-form-pair">
+											<Field label="Begint om">
+												<TextInput
+													type="time"
+													size="small"
+													icon="clock"
+													required
+													value={draft.startTime}
+													onChange={(change) => updateDraft({ startTime: change.target.value })}
+												/>
+											</Field>
+											<Field label="Tot">
+												<TextInput
+													type="time"
+													size="small"
+													icon="clock"
+													value={draft.endTime}
+													onChange={(change) => updateDraft({ endTime: change.target.value })}
+												/>
+											</Field>
+										</div>
 									</>
 								)}
 								<Field
@@ -580,70 +580,70 @@ const PlanEventPage = () => {
 
 							{draft.kind !== 'con' && (
 								<>
-								<Divider />
+									<Divider />
 
-								<section className="event-form-section">
-									<Title
-										value="Aanmelden"
-										size={4}
-										element="h2"
-									/>
-									<Switch
-										label="Een limiet op het aantal plekken"
-										description={limitDescription}
-										checked={draft.hasLimit}
-										onCheckedChange={(hasLimit) => updateDraft({ hasLimit })}
-									/>
-									{draft.hasLimit && (
-										<div className="event-form-pair">
-											<Field label="Plekken">
-												<NumberField
-													min={1}
-													max={10000}
-													value={draft.limit}
-													onValueChange={(limit) => updateDraft({ limit })}
-												/>
-											</Field>
-											<Field label="Als het vol is">
-												<Select
-													size="small"
-													items={WHEN_FULL_CHOICES}
-													value={draft.hasWaitlist ? 'waitlist' : 'closed'}
-													onValueChange={(value) => updateDraft({ hasWaitlist: value === 'waitlist' })}
-												/>
-											</Field>
-										</div>
-									)}
-									<div className="event-form-choice">
-										<p className="body is-small">Bijdrage</p>
-										<SegmentedControl
-											items={CONTRIBUTIONS}
-											value={draft.hasContribution ? 'contribution' : 'free'}
-											ariaLabel="Bijdrage"
-											onValueChange={(value) => updateDraft({ hasContribution: value === 'contribution' })}
+									<section className="plannen-section">
+										<Title
+											value="Aanmelden"
+											size={4}
+											element="h2"
 										/>
-									</div>
-									{draft.hasContribution && (
-										<Field label="Wat en hoe">
-											<TextInput
-												size="small"
-												maxLength={200}
-												placeholder="€ 3, aan de deur"
-												value={draft.contribution}
-												onChange={(change) => updateDraft({ contribution: change.target.value })}
+										<Switch
+											label="Een limiet op het aantal plekken"
+											description={limitDescription}
+											checked={draft.hasLimit}
+											onCheckedChange={(hasLimit) => updateDraft({ hasLimit })}
+										/>
+										{draft.hasLimit && (
+											<div className="event-form-pair">
+												<Field label="Plekken">
+													<NumberField
+														min={1}
+														max={10000}
+														value={draft.limit}
+														onValueChange={(limit) => updateDraft({ limit })}
+													/>
+												</Field>
+												<Field label="Als het vol is">
+													<Select
+														size="small"
+														items={WHEN_FULL_CHOICES}
+														value={draft.hasWaitlist ? 'waitlist' : 'closed'}
+														onValueChange={(value) => updateDraft({ hasWaitlist: value === 'waitlist' })}
+													/>
+												</Field>
+											</div>
+										)}
+										<div className="plannen-choice">
+											<p className="body is-small plannen-choice-label">Bijdrage</p>
+											<SegmentedControl
+												items={CONTRIBUTIONS}
+												value={draft.hasContribution ? 'contribution' : 'free'}
+												ariaLabel="Bijdrage"
+												onValueChange={(value) => updateDraft({ hasContribution: value === 'contribution' })}
 											/>
-										</Field>
-									)}
-								</section>
+										</div>
+										{draft.hasContribution && (
+											<Field label="Wat en hoe">
+												<TextInput
+													size="small"
+													maxLength={200}
+													placeholder="€ 3, aan de deur"
+													value={draft.contribution}
+													onChange={(change) => updateDraft({ contribution: change.target.value })}
+												/>
+											</Field>
+										)}
+									</section>
 								</>
 							)}
 
 							<Divider />
 
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<h2 className="title is-h4">
 									Goed om te weten
-									<span className="body is-caption">Niet verplicht</span>
+									<span className="body is-caption plannen-optional">Niet verplicht</span>
 								</h2>
 								<Field label="Meenemen">
 									<TextInput
@@ -669,7 +669,7 @@ const PlanEventPage = () => {
 							{existing && (
 								<>
 									<Divider />
-									<section className="event-form-section is-delete">
+									<section className="plannen-section is-delete">
 										<div>
 											<Title
 												value="Evenement verwijderen"
@@ -696,7 +696,6 @@ const PlanEventPage = () => {
 							default: 12,
 							desktop: 5,
 						}}
-						className="event-form-side"
 					>
 						<EventPreview
 							kind={draft.kind}

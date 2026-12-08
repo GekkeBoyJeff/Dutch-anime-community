@@ -60,16 +60,16 @@ const PhotoField = ({
 	}
 
 	return (
-		<div className="event-form-photo">
+		<div className="photo-field">
 			<Media
 				src={photo.previewUrl}
 				alt=""
 				ratio="4by3"
 			/>
-			<div className="event-form-photo-text">
+			<div className="photo-field-text">
 				<p className="body is-small">{photo.file?.name ?? 'De huidige foto'}</p>
-				<p className="body is-caption">Bovenaan de eventpagina en in de agenda</p>
-				<div className="event-form-photo-actions">
+				<p className="body is-caption photo-field-hint">Bovenaan de eventpagina en in de agenda</p>
+				<div className="photo-field-actions">
 					<Button
 						variant="outline"
 						size="small"

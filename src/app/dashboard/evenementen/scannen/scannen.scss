@@ -15,8 +15,6 @@
 			max(#{spacing(l)}, env(safe-area-inset-bottom))
 			max(#{spacing(l)}, env(safe-area-inset-left));
 		overflow-y: auto;
-		background-color: $background;
-		color: $color;
 
 		.scannen-top {
 			display: flex;
@@ -26,24 +24,22 @@
 
 			.title {
 				flex: 1;
-				margin: 0;
 				text-align: center;
 			}
 
 			.scannen-top-space {
-				inline-size: spacing(2xl) + spacing(s);
+				inline-size: 2.5rem;
 			}
 		}
 
 		.scannen-frame {
-			inline-size: min(100%, #{panel-width(s)});
+			inline-size: min(100%, 25rem);
 			aspect-ratio: 1;
 			overflow: hidden;
 			border-radius: $rounded-m;
 			box-shadow: inset 0 0 0 $line-strong $status-warning-dot;
 
 			.scannen-video {
-				display: block;
 				inline-size: 100%;
 				block-size: 100%;
 				object-fit: cover;
@@ -52,7 +48,6 @@
 
 		.scannen-hint {
 			max-inline-size: $measure;
-			margin: 0;
 			color: $color-secondary;
 			text-align: center;
 		}
@@ -74,17 +69,13 @@
 			overflow-y: auto;
 			border-start-start-radius: $rounded-l;
 			border-start-end-radius: $rounded-l;
-			background-color: $background;
 			box-shadow: $shadow-xlarge;
-			color: $color;
 
-			h2 {
+			> .title {
 				align-self: flex-start;
-				margin: 0;
 			}
 
-			.alert,
-			.button {
+			.alert {
 				align-self: stretch;
 			}
 

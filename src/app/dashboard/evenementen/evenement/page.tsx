@@ -548,7 +548,7 @@ const EventPage = () => {
 							default: 12,
 							desktop: 8,
 						}}
-						className="event-page-main"
+						className="evenement-main"
 					>
 						{loaded.photoUrl ? (
 							<Media
@@ -573,7 +573,7 @@ const EventPage = () => {
 							default: 12,
 							desktop: 4,
 						}}
-						className="event-page-side"
+						className="evenement-side"
 					>
 						<SignUpCard
 							loadedEvent={loaded}

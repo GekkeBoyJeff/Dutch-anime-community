@@ -220,11 +220,12 @@ const ProgrammeCard = ({
 					onClick: () => handleOpenDraft(),
 				}
 				: undefined}
+			className="event-programme"
 		>
 			{items.length === 0 && <p className="body is-small">Nog geen programma.</p>}
 
 			{items.length > 0 && (
-				<ul className="event-programme">
+				<ul className="event-programme-list">
 					{items.map((item, index) => {
 						const host = item.host_member_id ? hostNames.get(item.host_member_id) : undefined;
 						const sub = [item.note, host && `Host: ${host}`].filter(Boolean).join(' · ');

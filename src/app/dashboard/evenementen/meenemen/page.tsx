@@ -293,19 +293,22 @@ const PackingPage = () => {
 						title="Bij de anderen"
 						className="meenemen-cards"
 					>
-						<ul className="event-waitlist">
+						<ul className="event-people">
 							{others.map((item) => {
 								const bringer = findBringer(item.staff_id);
 
 								return (
-									<li key={item.id}>
+									<li
+										key={item.id}
+										className="event-people-item"
+									>
 										<Avatar
 											src={bringer?.avatarUrl}
 											size={32}
 										/>
-										<span className="event-waitlist-name">
+										<span className="event-people-name">
 											<span className="body is-small">{item.name}</span>
-											<span className="body is-caption">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
+											<span className="body is-caption event-people-sub">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
 										</span>
 										<PackingStatusTag isPacked={item.is_packed} />
 									</li>

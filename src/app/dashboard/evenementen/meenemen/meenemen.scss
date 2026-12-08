@@ -39,15 +39,6 @@
 			@include bp(tablet) {
 				display: none;
 			}
-
-			.event-waitlist-name {
-				display: flex;
-				flex-direction: column;
-
-				.body.is-caption {
-					color: $color-secondary;
-				}
-			}
 		}
 	}
 }

@@ -1,7 +1,7 @@
 .aanmeldingen {
 	display: contents;
 
-	.my-signups-coming {
+	.aanmeldingen-coming {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(m);
@@ -12,7 +12,7 @@
 			}
 		}
 
-		.my-signups-timeline {
+		.aanmeldingen-timeline {
 			display: none;
 
 			@include bp(tablet) {
@@ -20,7 +20,7 @@
 			}
 		}
 
-		.my-signups-rows {
+		.aanmeldingen-rows {
 			@include bp(tablet) {
 				display: none;
 			}

@@ -243,7 +243,7 @@ const SignUpCard = ({
 	};
 
 	return (
-		<div className={classNames('sign-up-card', isOnlyTheButton && 'is-button-only')}>
+		<div className={classNames('sign-up-card', isOnlyTheButton && 'is-hidden')}>
 			{event.status === 'concept' && (
 				<p className="body is-small">Aanmelden kan zodra het gepubliceerd is.</p>
 			)}
@@ -277,7 +277,7 @@ const SignUpCard = ({
 						value="Afmelden"
 						isWide
 						onClick={() => onSheetChange('cancel')}
-						className="sign-up-card-main"
+						className="is-hidden"
 					/>
 				</>
 			)}
@@ -296,7 +296,7 @@ const SignUpCard = ({
 						value="Van de wachtlijst af"
 						isWide
 						onClick={() => onSheetChange('cancel')}
-						className="sign-up-card-main"
+						className="is-hidden"
 					/>
 				</>
 			)}
@@ -314,7 +314,7 @@ const SignUpCard = ({
 						value="Plek nemen"
 						isWide
 						onClick={() => onSheetChange('take')}
-						className="sign-up-card-main"
+						className="is-hidden"
 					/>
 					<Button
 						variant="outline"
@@ -351,7 +351,7 @@ const SignUpCard = ({
 						value="Aanmelden"
 						isWide
 						onClick={() => onSheetChange(isFull ? 'full' : 'sign-up')}
-						className="sign-up-card-main"
+						className="is-hidden"
 					/>
 				</>
 			)}
@@ -374,7 +374,7 @@ const SignUpCard = ({
 					/>
 					<span className="sign-up-sheet-when-text">
 						<span className="body">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
-						<span className="body is-small">{[event.place, times].filter(Boolean).join(' · ')}</span>
+						<span className="body is-small sign-up-sheet-when-sub">{[event.place, times].filter(Boolean).join(' · ')}</span>
 					</span>
 				</p>
 				{event.contribution && (
