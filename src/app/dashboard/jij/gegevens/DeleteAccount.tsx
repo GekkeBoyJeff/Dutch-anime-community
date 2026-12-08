@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
+import { CARD_BANNER_BUCKET } from '@/lib/getCardBannerUrl';
 import { getSupabase } from '@/lib/supabase';
 import Icon from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/basics/ListItem/ListItem';
@@ -35,7 +36,7 @@ const WHAT_STAYS = [
 // Removes every file in the member's own folder of card-banners: each banner with its widths, also one a save failed to
 // remove. Supabase removes files only through its Storage API, never in SQL.
 const removeOwnBanners = async (memberId: number): Promise<void> => {
-	const storage = getSupabase().storage.from('card-banners');
+	const storage = getSupabase().storage.from(CARD_BANNER_BUCKET);
 	const { data: files, error } = await storage.list(String(memberId));
 
 	if (error) {
@@ -120,7 +121,10 @@ const DeleteAccount = ({ memberId }: DeleteAccountProps) => {
 				<p className="delete-account-heading">Dit gaat weg</p>
 				<ul className="delete-account-list">
 					{WHAT_GOES.map((item) => (
-						<li key={item}>
+						<li
+							key={item}
+							className="delete-account-item"
+						>
 							<Icon name="check" />
 							{item}
 						</li>
@@ -129,7 +133,10 @@ const DeleteAccount = ({ memberId }: DeleteAccountProps) => {
 				<p className="delete-account-heading">Dit blijft staan</p>
 				<ul className="delete-account-list">
 					{WHAT_STAYS.map((item) => (
-						<li key={item}>
+						<li
+							key={item}
+							className="delete-account-item"
+						>
 							<Icon name="lock" />
 							{item}
 						</li>

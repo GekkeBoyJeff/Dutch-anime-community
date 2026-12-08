@@ -104,13 +104,16 @@ const getRatioValue = (ratio: MediaRatio): number => {
 	return width / height;
 };
 
+// The width a picture takes on a phone: the one number, or the phone's width of a size per screen width.
+const getPhoneSize = (size: MediaSize): number => (typeof size === 'number' ? size : size.default);
+
 // The picture's `sizes`: per screen width, how wide a file the browser should take, never wider than the screen minus
 // the page's margins (2rem). The widest screen comes first, because the browser takes the first condition that holds:
 // '(min-width: 80rem) min(1248px, calc(100vw - 2rem)), (min-width: 48rem) min(1168px, …), min(704px, …)'.
 // The screen's width sits inside calc(): next/image reads a bare '100vw' in `sizes` as a picture across the whole
 // screen and then leaves every width under 384 out of the srcset, so a face of 72 pixels would load a file of 384.
 const buildSizes = (size: MediaSize, ratio: Responsive<MediaRatio>, isFramed: boolean): string => {
-	const sizes = getBreakpointValues(size, typeof size === 'number' ? size : size.default);
+	const sizes = getBreakpointValues(size, getPhoneSize(size));
 	const ratios = getBreakpointValues(ratio, DEFAULT_RATIO);
 
 	const buildFileWidth = (breakpoint: Breakpoint): string => {
@@ -175,7 +178,7 @@ const Media = ({
 	// that space on the page before the file arrives. A plain picture without a size (a receipt, a photo whose shape
 	// nobody knows) has no width and height to give, so it is a bare <img> at its own size.
 	if (isPlain) {
-		const width = size ? getBreakpointValues(size, typeof size === 'number' ? size : size.default).default : 0;
+		const width = size ? getPhoneSize(size) : 0;
 		const height = Math.round(width / getRatioValue(getBreakpointValues(ratio, DEFAULT_RATIO).default));
 
 		return (

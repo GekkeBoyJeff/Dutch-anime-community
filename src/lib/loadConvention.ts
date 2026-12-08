@@ -218,14 +218,12 @@ export const buildRosterDays = (
 			period,
 			isSelected: block.id === selectedBlockId,
 			people: people.map((person) => {
-				let variant: 'me' | 'name' | 'new' | 'default' = 'default';
+				let variant: 'me' | 'new' | 'default' = 'default';
 
 				if (person.isMe) {
 					variant = 'me';
 				} else if (newEntries.has(`${block.id}:${person.id}`)) {
 					variant = 'new';
-				} else if (person.memberId === undefined) {
-					variant = 'name';
 				}
 
 				return {

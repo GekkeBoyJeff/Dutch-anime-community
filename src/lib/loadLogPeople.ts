@@ -1,10 +1,11 @@
 // What: loads the members that steps of the audit log mention (who did it, who it is about, the other member of a link),
 // each with the name the log shows: "Name Surname (@name_surname)", or the name a deleted account has ("Verwijderd lid")
-// with its Discord ID after it.
+// with its Discord ID after it. getLogPerson finds the member of an id in a step, or "Verwijderd lid" when there is none;
+// AMELIA is who did an unban.
 // Why: "Leden › Logboek" and "Beheer › Logboek" name people the same way. Deleting an account wipes the member's name and
 // username but keeps their Discord ID, as the deletion promises ("Het staat dan alleen op je Discord-ID"), so that ID is
 // what the log can still show of them.
-// Use: const people = await loadLogPeople(steps); const name = people.get(step.subject_member_id)?.name;
+// Use: const people = await loadLogPeople(steps); const subject = getLogPerson(people, step.subject_member_id).name;
 
 import { getDetailText } from '@/lib/getDetailText';
 import { getSupabase } from '@/lib/supabase';
@@ -33,6 +34,13 @@ export type LogPerson = {
 	// Their Discord photo. Defaults to none: Amelia shows.
 	avatarUrl?: string;
 };
+
+// An unban comes from Amelia, after the unban server, so she is the one who did it. She has no photo here: without
+// one, the avatar shows her.
+export const AMELIA: LogPerson = { name: 'Amelia' };
+
+// A member the log cannot find: a step without one, or an id the loaded people do not hold.
+const DELETED_MEMBER: LogPerson = { name: 'Verwijderd lid' };
 
 // The name of a member in the log: the name the row has, with the username after it, or the Discord ID after it when
 // the account was deleted.
@@ -75,4 +83,13 @@ export const loadLogPeople = async (steps: LogStepMembers[]): Promise<Map<number
 		name: buildLogName(member),
 		avatarUrl: member.discord_avatar_url ?? undefined,
 	}]));
+};
+
+// The member of an id in a step, as the log shows them, or "Verwijderd lid" when there is none to find.
+export const getLogPerson = (people: Map<number, LogPerson>, id: number | null): LogPerson => {
+	if (id === null) {
+		return DELETED_MEMBER;
+	}
+
+	return people.get(id) ?? DELETED_MEMBER;
 };

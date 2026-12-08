@@ -3,6 +3,7 @@
 // Why: the page only shows and edits the form; loading and saving the member's own row live beside it.
 // Use: const bannerPath = await saveOwnDetails(identity, profile, savedBannerPath);
 
+import { CARD_BANNER_BUCKET } from '@/lib/getCardBannerUrl';
 import { getImagePaths } from '@/lib/imageWidths.mjs';
 import { getSupabase } from '@/lib/supabase';
 import { uploadImage } from '@/lib/uploadImage';
@@ -14,7 +15,7 @@ import type { Identity, Profile } from './loadOwnDetails';
 // allows), and returns the path the row points at: the new one, the one already there, or null without a banner.
 const storeBanner = async (banner: CardBanner | undefined, memberId: number): Promise<string | null> => {
 	if (banner?.file) {
-		return uploadImage('card-banners', banner.file, { folder: `${memberId}/` });
+		return uploadImage(CARD_BANNER_BUCKET, banner.file, { folder: `${memberId}/` });
 	}
 
 	return banner?.path ?? null;
@@ -46,7 +47,7 @@ export const saveOwnDetails = async (identity: Identity, profile: Profile, saved
 	// The banner that was replaced or taken away goes, with its widths, once the row no longer points at it. When that
 	// fails, its files stay in the member's own folder, where nobody sees them, until the account goes.
 	if (savedBannerPath && savedBannerPath !== bannerPath) {
-		await getSupabase().storage.from('card-banners').remove(getImagePaths(savedBannerPath));
+		await getSupabase().storage.from(CARD_BANNER_BUCKET).remove(getImagePaths(savedBannerPath));
 	}
 
 	return bannerPath;

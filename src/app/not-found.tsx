@@ -1,3 +1,8 @@
+// The 404 page: what the site shows at an address that does not exist, in the site's frame: the logo on top (a link to
+// Home), and in the white panel Amelia peeking over its edge, one sentence and the way back to Home and the agenda.
+// Next.js shows it for every address the site does not have, and for a page that calls notFound() (an event or a post
+// that is not there).
+
 import type { Metadata } from 'next';
 
 import Actions from '@/materials/basics/Actions/Actions';
@@ -9,20 +14,13 @@ import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import './not-found.scss';
 
-// The 404 page: what the site shows at an address that does not exist, in the site's frame: the logo on top (a link to
-// Home), and in the white panel Amelia peeking over its edge, one sentence and the way back to Home and the agenda.
-// Next.js shows it for every address the site does not have, and for a page that calls notFound() (an event or a post
-// that is not there). The static export writes it to out/404.html, which the web host serves for any unknown address
-// (public/.htaccess). It reads nothing from the database: Next.js renders this file along with every route of the app,
-// the dashboard's too, where a database read would run and fail the build. So it has the site's frame with a fixed logo
-// and no footer instead of the menu bar and footer that are edited in the dashboard.
-
 // Next.js adds "noindex" to this page itself, so search engines leave it out.
 export const metadata: Metadata = {
 	title: 'Deze pagina bestaat niet',
 };
 
-// The logo and name in the fixed bar of the 404 page.
+// The logo and name in the page's own fixed bar, and no footer: Next.js renders this page along with every route, the
+// dashboard's too, where reading the menu bar and footer from the database would fail the build.
 const BRAND = {
 	title: 'Dutch Anime Community',
 	src: '/media/dac-logo.svg',
@@ -41,7 +39,7 @@ const NotFound = () => {
 							variant="plain"
 							src="/media/amelia-gluurt.webp"
 							alt=""
-							size={256}
+							size={128}
 							ratio="1by1"
 							mode="fit"
 						/>

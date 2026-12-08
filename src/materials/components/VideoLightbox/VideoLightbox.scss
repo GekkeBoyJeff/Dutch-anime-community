@@ -3,8 +3,6 @@
 }
 
 .video-lightbox {
-	--video-lightbox-width: 64rem;
-
 	position: fixed;
 	inset: 0;
 	z-index: $z-modal;
@@ -16,7 +14,7 @@
 	.video-lightbox-frame {
 		position: relative;
 		inline-size: 100%;
-		max-inline-size: var(--video-lightbox-width);
+		max-inline-size: 64rem;
 		aspect-ratio: 16 / 9;
 		overflow: hidden;
 		border-radius: $rounded-m;
@@ -42,10 +40,7 @@
 		position: absolute;
 		inset-block-start: spacing(m);
 		inset-inline-end: spacing(m);
-		z-index: 1;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
+		z-index: $z-base;
 		inline-size: 2.5rem;
 		block-size: 2.5rem;
 		border-radius: $rounded-full;
@@ -53,10 +48,5 @@
 		line-height: 1;
 		color: var(--background-white);
 		background-color: $overlay;
-		cursor: pointer;
-
-		@include interactive {
-			background-color: $overlay;
-		}
 	}
 }

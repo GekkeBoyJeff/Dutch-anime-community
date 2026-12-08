@@ -4,6 +4,7 @@
 // Why: the page only shows and edits the form; loading and saving the member's own row live beside it.
 // Use: loadOwnDetails().then(setState); const banner = toCardBanner(bannerPath);
 
+import { getCardBannerUrl } from '@/lib/getCardBannerUrl';
 import { getTeamGroup } from '@/lib/getTeamGroup';
 import { getSupabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
@@ -50,7 +51,7 @@ export const toCardBanner = (path: string | null): CardBanner | undefined => {
 
 	return {
 		path,
-		previewUrl: getSupabase().storage.from('card-banners').getPublicUrl(path).data.publicUrl,
+		previewUrl: getCardBannerUrl(getSupabase(), path),
 	};
 };
 

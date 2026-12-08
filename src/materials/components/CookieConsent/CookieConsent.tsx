@@ -28,24 +28,23 @@ export type CookieConsentProps = {
 	// The kinds of cookie the visitor can switch on or off in the preferences panel. Without any, the
 	// bar only offers accept and reject. Defaults to none.
 	items?: CookieConsentCategory[];
-	// The localStorage key the choice is saved under. Defaults to 'cookie-consent'.
-	storageKey?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
+
+// The localStorage key the visitor's choice is saved under.
+export const CONSENT_STORAGE_KEY = 'cookie-consent';
 
 // Which category ids the visitor allowed.
 type ConsentChoices = Record<string, boolean>;
 
 // Reads and writes the saved choice in localStorage, and tells React when it changes (also from another
 // tab), so the bar can hide itself as soon as a choice is made.
-const makeConsentStore = (storageKey: string) => {
+const makeConsentStore = () => {
 	const listeners = new Set<() => void>();
 	const notify = () => listeners.forEach((listener) => listener());
 
 	const subscribe = (listener: () => void) => {
 		const handleStorage = (event: StorageEvent) => {
-			if (event.key === storageKey) {
+			if (event.key === CONSENT_STORAGE_KEY) {
 				notify();
 			}
 		};
@@ -62,7 +61,7 @@ const makeConsentStore = (storageKey: string) => {
 	// localStorage throws in some private windows; then the visitor simply has not chosen yet.
 	const read = (): string | null => {
 		try {
-			return window.localStorage.getItem(storageKey);
+			return window.localStorage.getItem(CONSENT_STORAGE_KEY);
 		} catch {
 			return null;
 		}
@@ -70,7 +69,7 @@ const makeConsentStore = (storageKey: string) => {
 
 	const write = (choices: ConsentChoices) => {
 		try {
-			window.localStorage.setItem(storageKey, JSON.stringify(choices));
+			window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(choices));
 		} catch {}
 		notify();
 	};
@@ -82,14 +81,10 @@ const makeConsentStore = (storageKey: string) => {
 // page over (hydrates) without a mismatch, and hides the bar once it has read the choice.
 const readOnServer = () => null;
 
-const CookieConsent = ({
-	items = [],
-	storageKey = 'cookie-consent',
-	className,
-}: CookieConsentProps) => {
+const CookieConsent = ({ items = [] }: CookieConsentProps) => {
 	// useSyncExternalStore reads a value that lives outside React (here localStorage) and renders again whenever the
 	// store says it changed. useState with a function makes the store once, on the first render.
-	const [store] = useState(() => makeConsentStore(storageKey));
+	const [store] = useState(makeConsentStore);
 	const savedChoice = useSyncExternalStore(store.subscribe, store.read, readOnServer);
 
 	const buildAllChoices = (isOn: boolean): ConsentChoices =>
@@ -130,7 +125,7 @@ const CookieConsent = ({
 			role="dialog"
 			aria-modal="false"
 			aria-label="We gebruiken cookies"
-			className={classNames('cookie-consent', isPreferencesOpen && 'has-preferences', className)}
+			className={classNames('cookie-consent', isPreferencesOpen && 'has-preferences')}
 		>
 			<div className="cookie-consent-panel" data-colorset="white">
 				<div className="cookie-consent-body">

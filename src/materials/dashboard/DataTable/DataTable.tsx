@@ -2,7 +2,7 @@
 // text, a tag, a person or faces); a title cell links the whole row. Below the tablet width the header row and the
 // detail columns hide, the title shows its summary line, and a row without a title stacks its cells.
 // Each kind draws existing components (a title Interactive, Icon and Avatar; a tag Tag; a person and faces Avatar), so
-// DataTable only places them and a kind looks the same in every table. A new kind comes once two tables need it.
+// DataTable only places them and a kind looks the same in every table.
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -17,7 +17,7 @@ import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 
 // One column of the table.
-export type DataTableColumn = {
+type DataTableColumn = {
 	// The text in the header row: 'Naam'.
 	heading: string;
 	// Hidden below the tablet width, where the name's summary line stands in for it. Defaults to false.
@@ -99,34 +99,57 @@ export type DataTableProps = {
 	items: DataTableItem[];
 };
 
-// The contents of one cell, by its kind.
-const DataTableCellContent = ({ cell }: { cell: DataTableCell }) => {
-	if (cell.kind === 'title') {
-		return (
-			<span className="data-table-name">
-				{cell.icon && (
-					<span className="data-table-icon">
-						<Icon name={cell.icon} />
-					</span>
-				)}
-				{cell.avatar && (
-					<Avatar
-						src={cell.avatar.src}
-						name={cell.avatar.name}
-						alt={cell.avatar.alt}
-						size={40}
-					/>
-				)}
-				<span className="data-table-text">
-					<Interactive
-						url={cell.url}
-						value={cell.value}
-					/>
-					{cell.sub && <span className={classNames('data-table-sub', cell.summary && 'is-hidden')}>{cell.sub}</span>}
-					{cell.summary && <span className="data-table-summary">{cell.summary}</span>}
+// Whether a row has a ⋯ menu: actions, at least one. A type guard (`item is …`), so where it is true TypeScript knows
+// the row's actions are there.
+const hasItemActions = (item: DataTableItem): item is DataTableItem & { actions: MenuItem[] } => (item.actions ?? []).length > 0;
+
+type DataTableTitleProps = {
+	// The title cell of a row.
+	cell: DataTableTitleCell;
+};
+
+// The contents of a title cell: the icon or face, the name as the row's link, and the lines under it.
+const DataTableTitle = ({ cell }: DataTableTitleProps) => {
+	return (
+		<span className="data-table-name">
+			{cell.icon && (
+				<span className="data-table-icon">
+					<Icon name={cell.icon} />
 				</span>
+			)}
+			{cell.avatar && (
+				<Avatar
+					src={cell.avatar.src}
+					name={cell.avatar.name}
+					alt={cell.avatar.alt}
+					size={40}
+				/>
+			)}
+			<span className="data-table-text">
+				<Interactive
+					url={cell.url}
+					value={cell.value}
+				/>
+				{cell.sub && <span className={classNames('data-table-sub', cell.summary && 'is-hidden')}>{cell.sub}</span>}
+				{cell.summary && <span className="data-table-summary">{cell.summary}</span>}
 			</span>
-		);
+		</span>
+	);
+};
+
+type DataTableCellContentProps = {
+	// One cell of a row, of any kind.
+	cell: DataTableCell;
+};
+
+// The contents of one cell, by its kind.
+const DataTableCellContent = ({ cell }: DataTableCellContentProps) => {
+	if (cell.kind === 'title') {
+		return <DataTableTitle cell={cell} />;
+	}
+
+	if (cell.kind === 'text') {
+		return cell.value;
 	}
 
 	if (cell.kind === 'tag') {
@@ -168,15 +191,64 @@ const DataTableCellContent = ({ cell }: { cell: DataTableCell }) => {
 			</span>
 		);
 	}
+};
 
-	return cell.value;
+type DataTableRowProps = {
+	// The row's record.
+	item: DataTableItem;
+	// The table's columns, in order.
+	columns: DataTableColumn[];
+	// Whether any row of the table has a ⋯ menu, so every row keeps a cell for it.
+	hasActions: boolean;
+};
+
+// One row: a cell per column, and the cell of the ⋯ menu. A row without a title cell stacks its cells on a phone.
+const DataTableRow = ({
+	item,
+	columns,
+	hasActions,
+}: DataTableRowProps) => {
+	const titleCell = item.cells.find((cell): cell is DataTableTitleCell => cell?.kind === 'title');
+
+	return (
+		<tr className={classNames('data-table-row', !titleCell && 'is-stacked')}>
+			{columns.map((column, place) => {
+				const cell = item.cells[place];
+
+				return (
+					<td
+						key={column.heading}
+						className={classNames(
+							'data-table-cell',
+							cell?.kind === 'title' && 'is-title',
+							column.isDetail && 'is-hidden',
+							column.isNowrap && 'is-nowrap',
+							cell?.kind === 'text' && cell.tone === 'quiet' && 'is-quiet',
+						)}
+					>
+						{cell && <DataTableCellContent cell={cell} />}
+					</td>
+				);
+			})}
+			{hasActions && (
+				<td className="data-table-cell is-actions">
+					{hasItemActions(item) && (
+						<Menu
+							triggerLabel={titleCell && `Meer acties voor ${titleCell.value}`}
+							items={item.actions}
+						/>
+					)}
+				</td>
+			)}
+		</tr>
+	);
 };
 
 const DataTable = ({
 	columns,
 	items,
 }: DataTableProps) => {
-	const hasActions = items.some((item) => (item.actions ?? []).length > 0);
+	const hasActions = items.some(hasItemActions);
 
 	return (
 		<table className="data-table">
@@ -202,45 +274,14 @@ const DataTable = ({
 				</tr>
 			</thead>
 			<tbody>
-				{items.map((item) => {
-					const titleCell = item.cells.find((cell): cell is DataTableTitleCell => cell?.kind === 'title');
-
-					return (
-						<tr
-							key={item.id}
-							className={classNames('data-table-row', !titleCell && 'is-stacked')}
-						>
-							{columns.map((column, place) => {
-								const cell = item.cells[place];
-
-								return (
-									<td
-										key={column.heading}
-										className={classNames(
-											'data-table-cell',
-											cell?.kind === 'title' && 'is-title',
-											column.isDetail && 'is-hidden',
-											column.isNowrap && 'is-nowrap',
-											cell?.kind === 'text' && cell.tone === 'quiet' && 'is-quiet',
-										)}
-									>
-										{cell && <DataTableCellContent cell={cell} />}
-									</td>
-								);
-							})}
-							{hasActions && (
-								<td className="data-table-cell is-actions">
-									{item.actions && item.actions.length > 0 && (
-										<Menu
-											triggerLabel={titleCell && `Meer acties voor ${titleCell.value}`}
-											items={item.actions}
-										/>
-									)}
-								</td>
-							)}
-						</tr>
-					);
-				})}
+				{items.map((item) => (
+					<DataTableRow
+						key={item.id}
+						item={item}
+						columns={columns}
+						hasActions={hasActions}
+					/>
+				))}
 			</tbody>
 		</table>
 	);

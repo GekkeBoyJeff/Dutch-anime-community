@@ -15,23 +15,23 @@
 				display: none;
 			}
 
-			th {
+			.meenemen-table-heading {
 				padding-block: spacing(s);
 				color: $color-secondary;
 				font-weight: $weight-medium;
 				text-align: start;
 			}
 
-			td {
+			.meenemen-table-cell {
 				padding-block: spacing(m);
 				border-block-start: $line solid $border;
-			}
 
-			.meenemen-table-person {
-				display: inline-flex;
-				align-items: center;
-				gap: spacing(m);
-				font-weight: $weight-medium;
+				.meenemen-table-label {
+					display: inline-flex;
+					align-items: center;
+					gap: spacing(m);
+					font-weight: $weight-medium;
+				}
 			}
 		}
 

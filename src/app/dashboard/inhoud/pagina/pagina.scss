@@ -787,7 +787,7 @@
 				flex: none;
 				align-items: center;
 				justify-content: center;
-				inline-size: spacing(5xl);
+				inline-size: 6rem;
 				aspect-ratio: 4 / 3;
 				overflow: hidden;
 				border-radius: $rounded-xs;
@@ -817,8 +817,9 @@
 					white-space: nowrap;
 				}
 
-				.button.is-text-danger {
-					margin: calc(-1 * #{spacing(xs)}) auto calc(-1 * #{spacing(xs)}) calc(-1 * #{spacing(s)});
+				.image-field-remove {
+					margin-block: calc(-1 * #{spacing(xs)});
+					margin-inline: calc(-1 * #{spacing(s)}) auto;
 				}
 			}
 		}
@@ -1114,7 +1115,7 @@
 						> .button {
 							margin: calc(-1 * #{spacing(xs)}) calc(-1 * #{spacing(s)});
 
-							&.is-text-danger {
+							&.block-fields-remove {
 								margin-inline-end: auto;
 							}
 						}

@@ -1,14 +1,16 @@
 .gegevens {
 	display: contents;
 
-	.banner-field-preview {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: spacing(s);
+	.banner-field {
+		.banner-field-preview {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: spacing(s);
 
-		.media {
-			inline-size: 100%;
+			.media {
+				inline-size: 100%;
+			}
 		}
 	}
 
@@ -29,18 +31,18 @@
 		gap: spacing(s);
 		margin-block-start: calc(-1 * #{spacing(xs)});
 
-		li {
+		.delete-account-item {
 			display: flex;
 			align-items: flex-start;
 			gap: spacing(s);
 			@include type(small);
 			color: $color;
-		}
 
-		.icon {
-			flex: none;
-			margin-block-start: spacing(xs);
-			color: $color-secondary;
+			.icon {
+				flex: none;
+				margin-block-start: spacing(xs);
+				color: $color-secondary;
+			}
 		}
 	}
 

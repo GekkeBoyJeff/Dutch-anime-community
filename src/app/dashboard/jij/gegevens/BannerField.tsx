@@ -53,7 +53,10 @@ const BannerField = ({
 	const handleRemove = () => onBannerChange(undefined);
 
 	return (
-		<FieldSet legend="Je banner">
+		<FieldSet
+			legend="Je banner"
+			className="banner-field"
+		>
 			{banner && (
 				<div className="banner-field-preview">
 					<Media

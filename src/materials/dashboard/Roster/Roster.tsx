@@ -23,7 +23,7 @@ import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 export type RosterPerson = {
 	// Their name, or "Jij" for you.
 	name: string;
-	// How the chip looks: 'me' (gold), 'name' (no account), 'new' (just planned in, green). Defaults to 'default'.
+	// How the chip looks: 'me' (gold) or 'new' (just planned in, green). Defaults to 'default'.
 	variant?: PersonChipVariant;
 	// Their Discord photo. Defaults to none: Amelia shows.
 	avatarUrl?: string;

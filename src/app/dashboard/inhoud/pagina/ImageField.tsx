@@ -51,6 +51,7 @@ const ImageField = ({
 					{value && (
 						<Media
 							src={value}
+							size={96}
 							ratio="4by3"
 							mode={value.endsWith('.svg') ? 'fit' : 'fill'}
 						/>
@@ -72,6 +73,7 @@ const ImageField = ({
 						<Button
 							variant="text-danger"
 							value="Weghalen"
+							className="image-field-remove"
 							onClick={() => onChange(undefined)}
 						/>
 					)}
