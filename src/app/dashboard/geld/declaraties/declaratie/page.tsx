@@ -30,8 +30,8 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import Receipt from '../../Receipt';
-import RejectDialog from '../RejectDialog';
+import Receipt from '../_parts/Receipt';
+import RejectDialog from '../_parts/RejectDialog';
 
 import '../../money.scss';
 import './claim.scss';

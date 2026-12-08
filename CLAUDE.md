@@ -76,9 +76,9 @@ steps, what `npm run check` does, deploy and secrets, and an overview of the rul
 
 Each line holds everywhere; the rule after it works it out and loads by itself when you read or edit its files.
 
-- **Where code lives** (`placing-code.md`): who uses it decides. One page: its folder (`./X`); one module: the module folder
-  (`../X`); several modules: `src/lib`, `src/hooks` or `src/materials`. Never import `@/app/…`; imports flow
-  `src/app` → `src/materials` → `src/hooks` / `src/lib`.
+- **Where code lives** (`placing-code.md`): who uses it decides. One page: its folder; one module: the module folder;
+  there, parts in `_parts/` and loading and saving in `_data/`. Several modules: `src/lib`, `src/hooks` or
+  `src/materials`. Never import `@/app/…`; imports flow `src/app` → `src/materials` → `src/hooks` / `src/lib`.
 - **Names and comments** (`readable-code.md`): a name says what a thing does (`getStanding`, `EventDraft`, `isOpen`,
   `handleSave`, `url`), and the same thing has the same prop name everywhere (`items`, `media`, `url`, `heading`,
   `value`, `text`, `icon`). Every file starts with what it is and why; a helper with What, Why and Use. Never point at

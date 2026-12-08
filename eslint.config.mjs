@@ -35,8 +35,8 @@ const config = [
 			'@typescript-eslint/consistent-type-definitions': ['error', 'type'],
 		},
 	},
-	// Nothing imports from src/app: a page's own parts are imported as ./X, a module's shared parts as ../X, and what
-	// several modules share lives in src/lib, src/hooks or src/materials, so every import shows where its file is.
+	// Nothing imports from src/app through @/app: a page imports what is beside it with a relative path, and what several
+	// modules share lives in src/lib, src/hooks or src/materials (.claude/rules/placing-code.md).
 	{
 		files: ['src/**/*.{ts,tsx}'],
 		rules: {
@@ -46,7 +46,7 @@ const config = [
 					patterns: [
 						{
 							group: ['@/app', '@/app/*', '@/app/**'],
-							message: 'Never import from src/app: own folder = ./X, module = ../X, shared = src/lib, src/hooks or src/materials.',
+							message: 'Never import from src/app: where a file goes instead is in .claude/rules/placing-code.md.',
 						},
 					],
 				},

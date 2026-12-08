@@ -35,9 +35,9 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
 
-import ClaimPanel from './ClaimPanel';
-import ClaimsPrint from './ClaimsPrint';
-import RejectDialog from './RejectDialog';
+import ClaimPanel from './_parts/ClaimPanel';
+import ClaimsPrint from './_parts/ClaimsPrint';
+import RejectDialog from './_parts/RejectDialog';
 
 import '../money.scss';
 import './claims.scss';

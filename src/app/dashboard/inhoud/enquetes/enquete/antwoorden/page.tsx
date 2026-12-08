@@ -17,8 +17,8 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
-import type { SurveyNumbers } from '../ExportDialog';
-import ExportDialog from '../ExportDialog';
+import type { SurveyNumbers } from '../_parts/ExportDialog';
+import ExportDialog from '../_parts/ExportDialog';
 
 import '../../../content.scss';
 import './open-answers.scss';

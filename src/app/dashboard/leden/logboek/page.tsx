@@ -19,8 +19,8 @@ import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { LINK_KIND_LABELS } from '../lid/History';
-import type { LinkKind } from '../lid/loadDossier';
+import type { LinkKind } from '../_data/loadDossier';
+import { LINK_KIND_LABELS } from '../_parts/History';
 
 import '../members.scss';
 

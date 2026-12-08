@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 
-import SurveyFill from './SurveyFill';
+import SurveyFill from './_parts/SurveyFill';
 
 import './survey-fill.scss';
 

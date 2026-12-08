@@ -30,16 +30,16 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
-import DeleteEventDialog from '../DeleteEventDialog';
-import PublishDialog from '../PublishDialog';
+import DeleteEventDialog from '../_parts/DeleteEventDialog';
+import PublishDialog from '../_parts/PublishDialog';
 
-import type { ConDraft } from './ConPlanning';
-import ConPlanning, { countBlocksInDay, getConDates, EMPTY_CON_DRAFT } from './ConPlanning';
-import EventPreview from './EventPreview';
-import { buildEventDraft, loadEventDraft } from './loadEventDraft';
-import type { EventDraft, EventDraftSource } from './loadEventDraft';
-import PhotoField from './PhotoField';
-import { saveEventDraft } from './saveEventDraft';
+import { buildEventDraft, loadEventDraft } from './_data/loadEventDraft';
+import type { EventDraft, EventDraftSource } from './_data/loadEventDraft';
+import { saveEventDraft } from './_data/saveEventDraft';
+import type { ConDraft } from './_parts/ConPlanning';
+import ConPlanning, { countBlocksInDay, getConDates, EMPTY_CON_DRAFT } from './_parts/ConPlanning';
+import EventPreview from './_parts/EventPreview';
+import PhotoField from './_parts/PhotoField';
 
 import '../events.scss';
 import './plan-event.scss';

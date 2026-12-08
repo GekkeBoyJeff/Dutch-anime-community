@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
-import { loadPage, loadPageFrame, loadPagePaths } from '../loadPage';
-import PageBlocks from '../PageBlocks';
+import { loadPage, loadPageFrame, loadPagePaths } from '../_data/loadPage';
+import PageBlocks from '../_parts/PageBlocks';
 
 // Every page of the site made in the page editor ("Inhoud › Pagina's"), at its own address: /, /agenda,
 // /over-dac/geschiedenis. Its blocks, title and description come from Supabase (loadPage.ts), and so do its menu bar

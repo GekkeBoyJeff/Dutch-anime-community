@@ -30,13 +30,13 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import MediaPicker from '../../MediaPicker';
-import PreviewScreen from '../../PreviewScreen';
+import MediaPicker from '../../_parts/MediaPicker';
+import PreviewScreen from '../../_parts/PreviewScreen';
 
-import PostBodyEditor from './PostBodyEditor';
-import type { EventOption, PartnershipDraft, PostChange, PostRow } from './PostSettings';
-import PostSettings from './PostSettings';
-import { usePostAutosave } from './usePostAutosave';
+import { usePostAutosave } from './_data/usePostAutosave';
+import PostBodyEditor from './_parts/PostBodyEditor';
+import type { EventOption, PartnershipDraft, PostChange, PostRow } from './_parts/PostSettings';
+import PostSettings from './_parts/PostSettings';
 
 import '../../content.scss';
 import './post.scss';

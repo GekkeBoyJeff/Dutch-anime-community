@@ -15,7 +15,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DRAWABLE_TAGS } from '../src/app/dashboard/apps/pictionary/drawableTags.ts';
+import { DRAWABLE_TAGS } from '../src/app/dashboard/apps/pictionary/_data/drawableTags.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 

@@ -10,11 +10,11 @@ import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 
-import DrawingView from '../DrawingView';
-import { HEARTBEAT_MS, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '../publicScreen';
-import type { PublicScreenMessage, PublicScreenState } from '../publicScreen';
-import type { DrawingStroke } from '../renderDrawing';
-import { formatRoundOutcome } from '../savedRound';
+import { formatRoundOutcome } from '../_data/savedRound';
+import DrawingView from '../_parts/DrawingView';
+import { HEARTBEAT_MS, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '../_parts/publicScreen';
+import type { PublicScreenMessage, PublicScreenState } from '../_parts/publicScreen';
+import type { DrawingStroke } from '../_parts/renderDrawing';
 import '../pictionary.scss';
 import './public-screen.scss';
 

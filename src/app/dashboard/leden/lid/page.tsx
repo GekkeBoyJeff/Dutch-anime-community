@@ -19,17 +19,17 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
-import TicketRows from '../TicketRows';
+import type { Dossier, DossierTicket, DossierWarn } from '../_data/loadDossier';
+import { loadDossier } from '../_data/loadDossier';
+import History, { buildHistory } from '../_parts/History';
+import TicketRows from '../_parts/TicketRows';
 
-import BanDialog from './BanDialog';
-import History, { buildHistory } from './History';
-import LinkDialog from './LinkDialog';
-import LinksTab from './LinksTab';
-import type { Dossier, DossierTicket, DossierWarn } from './loadDossier';
-import { loadDossier } from './loadDossier';
-import NotesTab from './NotesTab';
-import RevokeDialog from './RevokeDialog';
-import WarnDialog from './WarnDialog';
+import BanDialog from './_parts/BanDialog';
+import LinkDialog from './_parts/LinkDialog';
+import LinksTab from './_parts/LinksTab';
+import NotesTab from './_parts/NotesTab';
+import RevokeDialog from './_parts/RevokeDialog';
+import WarnDialog from './_parts/WarnDialog';
 
 import '../members.scss';
 import './dossier.scss';

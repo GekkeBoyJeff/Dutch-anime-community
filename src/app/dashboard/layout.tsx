@@ -35,12 +35,12 @@ import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSear
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 
-import { loadDashboard } from './loadDashboard';
-import type { LoadedDashboard } from './loadDashboard';
-import { loadMenuCounts } from './loadMenuCounts';
-import { notificationsQuery } from './loadNotifications';
-import { loadSearchResults } from './loadSearchResults';
-import { useMarkNotificationsRead } from './useMarkNotificationsRead';
+import { loadDashboard } from './_data/loadDashboard';
+import type { LoadedDashboard } from './_data/loadDashboard';
+import { loadMenuCounts } from './_data/loadMenuCounts';
+import { notificationsQuery } from './_data/loadNotifications';
+import { loadSearchResults } from './_data/loadSearchResults';
+import { useMarkNotificationsRead } from './_data/useMarkNotificationsRead';
 
 import './layout.scss';
 
