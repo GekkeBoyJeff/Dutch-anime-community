@@ -65,13 +65,13 @@ const ClaimPanel = ({
 			</div>
 			<Receipt path={claim.receipt_path} />
 			<dl className="money-facts">
-				<div>
-					<dt>Waarvoor</dt>
-					<dd>{eventName}</dd>
+				<div className="money-facts-row">
+					<dt className="money-facts-label">Waarvoor</dt>
+					<dd className="money-facts-value">{eventName}</dd>
 				</div>
-				<div>
-					<dt>Rekening</dt>
-					<dd>{claim.iban ? maskIban(claim.iban) : 'Niet opgegeven'}</dd>
+				<div className="money-facts-row">
+					<dt className="money-facts-label">Rekening</dt>
+					<dd className="money-facts-value">{claim.iban ? maskIban(claim.iban) : 'Niet opgegeven'}</dd>
 				</div>
 			</dl>
 			<Timeline
@@ -87,7 +87,7 @@ const ClaimPanel = ({
 				/>
 			)}
 			{!isOwn && (
-				<div className="money-buttons">
+				<div className="money-claim-panel-actions">
 					<Button
 						variant="outline"
 						value="Afkeuren"

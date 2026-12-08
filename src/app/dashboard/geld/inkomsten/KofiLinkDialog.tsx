@@ -117,7 +117,6 @@ const KofiLinkDialog = ({
 			confirmLabel="Koppelen"
 			isConfirmDisabled={!chosen}
 			onConfirm={handleLink}
-			className="money-form"
 		>
 			<Field label="Welk lid">
 				<TextInput

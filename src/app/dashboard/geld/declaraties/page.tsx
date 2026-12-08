@@ -272,10 +272,10 @@ const ClaimsPage = () => {
 					>
 						<div className="money-claims">
 							<div className="money-claims-head body is-caption">
-								<span className="money-claim-who">Wie</span>
-								<span className="money-claim-what">Wat</span>
-								<span className="money-claim-amount">Bedrag</span>
-								<span className="money-claim-when">Ingediend</span>
+								<span className="money-claims-who">Wie</span>
+								<span className="money-claims-what">Wat</span>
+								<span className="money-claims-amount">Bedrag</span>
+								<span className="money-claims-when">Ingediend</span>
 							</div>
 							{inTab.map((claim) => (
 								<Interactive
@@ -283,16 +283,16 @@ const ClaimsPage = () => {
 									ariaPressed={claim.id === selected?.id}
 									onClick={() => setSelectedId(claim.id)}
 								>
-									<span className="money-claim-who">
+									<span className="money-claims-who">
 										<Avatar
 											src={people.get(claim.member_id)?.avatarUrl}
 											size={32}
 										/>
 										<span className="body">{getClaimantName(claim)}</span>
 									</span>
-									<span className="money-claim-what body is-small">{claim.description}</span>
-									<span className="money-claim-amount body is-small">{EUROS.format(claim.amount_cents / 100)}</span>
-									<span className="money-claim-when body is-small">{formatMoneyWhen(claim.submitted_at, false)}</span>
+									<span className="money-claims-what body is-small">{claim.description}</span>
+									<span className="money-claims-amount body is-small">{EUROS.format(claim.amount_cents / 100)}</span>
+									<span className="money-claims-when body is-small">{formatMoneyWhen(claim.submitted_at, false)}</span>
 								</Interactive>
 							))}
 						</div>
@@ -328,17 +328,17 @@ const ClaimsPage = () => {
 								onCheckedChange={(isChecked) => setTickedIds(isChecked ? inTab.map((claim) => claim.id) : [])}
 							/>
 						)}
-						<span className="money-claim-who">Wie</span>
-						<span className="money-claim-what">Wat</span>
-						<span className="money-claim-for">Waarvoor</span>
-						<span className="money-claim-account">{tab === 'approved' ? 'Rekening' : 'Betaald'}</span>
-						<span className="money-claim-amount">Bedrag</span>
-						<span className="money-claim-chevron" />
+						<span className="money-claims-who">Wie</span>
+						<span className="money-claims-what">Wat</span>
+						<span className="money-claims-for">Waarvoor</span>
+						<span className="money-claims-account">{tab === 'approved' ? 'Rekening' : 'Betaald'}</span>
+						<span className="money-claims-amount">Bedrag</span>
+						<span className="money-claims-chevron" />
 					</div>
 					{inTab.map((claim) => (
 						<div
 							key={claim.id}
-							className="money-claim"
+							className="money-claims-row"
 						>
 							{tab === 'approved' && (
 								<Checkbox
@@ -347,25 +347,25 @@ const ClaimsPage = () => {
 									onCheckedChange={(isChecked) => handleTick(claim, isChecked)}
 								/>
 							)}
-							<span className="money-claim-who">
+							<span className="money-claims-who">
 								<Avatar
 									src={people.get(claim.member_id)?.avatarUrl}
 									size={32}
 								/>
-								<span className="money-claim-name">
+								<span className="money-claims-text">
 									<span className="body">{getClaimantName(claim)}</span>
-									<span className="money-claim-sub body is-caption">
+									<span className="money-claims-sub body is-caption">
 										{`${claim.description} · ${claim.iban ? maskIban(claim.iban) : 'Niet opgegeven'}`}
 									</span>
 								</span>
 							</span>
-							<span className="money-claim-what body is-small">{claim.description}</span>
-							<span className="money-claim-for body is-small">{getClaimEventName(claim)}</span>
-							<span className="money-claim-account body is-small">
+							<span className="money-claims-what body is-small">{claim.description}</span>
+							<span className="money-claims-for body is-small">{getClaimEventName(claim)}</span>
+							<span className="money-claims-account body is-small">
 								{tab === 'paid' && claim.paid_at && SHORT_DAY.format(new Date(claim.paid_at))}
 								{tab === 'approved' && (claim.iban ? maskIban(claim.iban) : 'Niet opgegeven')}
 							</span>
-							<span className="money-claim-amount body">{EUROS.format(claim.amount_cents / 100)}</span>
+							<span className="money-claims-amount body">{EUROS.format(claim.amount_cents / 100)}</span>
 							<Interactive
 								icon="chevron-right"
 								ariaLabel={`${claim.description} van ${getClaimantName(claim)} openen`}
@@ -384,11 +384,8 @@ const ClaimsPage = () => {
 			)}
 
 			{tab === 'approved' && ticked.length > 0 && (
-				<div
-					className="money-selection"
-					data-colorset="plum"
-				>
-					<span className="money-selection-count body is-small">
+				<div className="money-selection">
+					<span className="body is-small is-hidden">
 						{`${ticked.length} geselecteerd · ${EUROS.format(tickedCents / 100)}`}
 					</span>
 					<Button
@@ -398,7 +395,7 @@ const ClaimsPage = () => {
 						icon="download"
 						iconPosition="end"
 						onClick={handleExport}
-						className="money-selection-export"
+						className="is-hidden"
 					/>
 					<Button
 						size="small"
@@ -434,14 +431,17 @@ const ClaimsPage = () => {
 			>
 				<ul className="money-pay-list">
 					{ticked.map((claim) => (
-						<li key={claim.id}>
+						<li
+							key={claim.id}
+							className="money-pay-list-claim"
+						>
 							<Avatar
 								src={people.get(claim.member_id)?.avatarUrl}
 								size={32}
 							/>
-							<span className="money-claim-name">
+							<span className="money-pay-list-text">
 								<span className="body">{getClaimantName(claim)}</span>
-								<span className="body is-caption">
+								<span className="money-pay-list-sub body is-caption">
 									{`${claim.description} · ${EUROS.format(claim.amount_cents / 100)}${claim.iban ? '' : ' · contant'}`}
 								</span>
 							</span>

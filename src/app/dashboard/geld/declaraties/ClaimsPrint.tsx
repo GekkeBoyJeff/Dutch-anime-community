@@ -66,17 +66,22 @@ const ClaimsPrint = ({
 					<tbody>
 						{items.map((claim) => (
 							<tr key={claim.id}>
-								<td>{people.get(claim.member_id)?.name ?? 'Verwijderd lid'}</td>
-								<td>{claim.description}</td>
-								<td>{formatAccount(claim)}</td>
-								<td>{EUROS.format(claim.amount_cents / 100)}</td>
+								<td className="money-print-cell">{people.get(claim.member_id)?.name ?? 'Verwijderd lid'}</td>
+								<td className="money-print-cell">{claim.description}</td>
+								<td className="money-print-cell">{formatAccount(claim)}</td>
+								<td className="money-print-cell">{EUROS.format(claim.amount_cents / 100)}</td>
 							</tr>
 						))}
 					</tbody>
-					<tfoot>
+					<tfoot className="money-print-total">
 						<tr>
-							<td colSpan={3}>Samen</td>
-							<td>{EUROS.format(totalCents / 100)}</td>
+							<td
+								colSpan={3}
+								className="money-print-cell"
+							>
+								Samen
+							</td>
+							<td className="money-print-cell">{EUROS.format(totalCents / 100)}</td>
 						</tr>
 					</tfoot>
 				</table>

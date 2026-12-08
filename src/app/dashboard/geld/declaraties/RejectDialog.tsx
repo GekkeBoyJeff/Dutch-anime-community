@@ -80,7 +80,6 @@ const RejectDialog = ({
 			text={`${claim.description} · ${EUROS.format(claim.amount_cents / 100)} · ${claimantName} · ${eventName}`}
 			confirmLabel="Afkeuren"
 			onConfirm={handleReject}
-			className="money-form"
 		>
 			<Field label="Waarom">
 				<Select

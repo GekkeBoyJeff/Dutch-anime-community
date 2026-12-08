@@ -258,27 +258,27 @@ const ClaimPage = () => {
 							desktop: 7,
 						}}
 					>
-						<div className="money-stack">
+						<div className="geld-declaratie-stack">
 							<Card
 								variant="outline"
 								title="Gegevens"
 							>
 								<dl className="money-facts">
-									<div>
-										<dt>Wie</dt>
-										<dd>{claimant}</dd>
+									<div className="money-facts-row">
+										<dt className="money-facts-label">Wie</dt>
+										<dd className="money-facts-value">{claimant}</dd>
 									</div>
-									<div>
-										<dt>Waarvoor</dt>
-										<dd>{loaded.eventName}</dd>
+									<div className="money-facts-row">
+										<dt className="money-facts-label">Waarvoor</dt>
+										<dd className="money-facts-value">{loaded.eventName}</dd>
 									</div>
-									<div>
-										<dt>Datum op de bon</dt>
-										<dd>{LONG_DAY.format(new Date(claim.receipt_date))}</dd>
+									<div className="money-facts-row">
+										<dt className="money-facts-label">Datum op de bon</dt>
+										<dd className="money-facts-value">{LONG_DAY.format(new Date(claim.receipt_date))}</dd>
 									</div>
-									<div>
-										<dt>Rekening</dt>
-										<dd>{claim.iban ? maskIban(claim.iban) : 'Niet opgegeven'}</dd>
+									<div className="money-facts-row">
+										<dt className="money-facts-label">Rekening</dt>
+										<dd className="money-facts-value">{claim.iban ? maskIban(claim.iban) : 'Niet opgegeven'}</dd>
 									</div>
 								</dl>
 								{!claim.iban && claim.status !== 'paid' && (

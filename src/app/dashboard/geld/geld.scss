@@ -1,13 +1,21 @@
 .geld {
 	display: contents;
 
+	.column {
+		@include bp(tablet, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+
 	.money-total {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: spacing(s) spacing(l);
 
-		.body {
+		.money-total-note {
 			color: $color-secondary;
 		}
 	}
@@ -23,15 +31,13 @@
 			align-items: center;
 			gap: spacing(xs) spacing(l);
 			inline-size: 100%;
-			padding: spacing(xs) 0;
-			color: $color;
-			text-align: start;
+			padding-block: spacing(xs);
 
 			@include bp(tablet) {
 				flex-wrap: nowrap;
 			}
 
-			.money-bar-label {
+			.money-bars-label {
 				flex: 1 1 auto;
 
 				@include bp(tablet) {
@@ -39,13 +45,13 @@
 				}
 			}
 
-			.money-bar-amount {
+			.money-bars-amount {
 				font-weight: $weight-medium;
 				text-align: end;
 
 				@include bp(tablet) {
 					flex: 0 0 auto;
-					min-inline-size: spacing(5xl);
+					min-inline-size: 6rem;
 				}
 			}
 
@@ -61,12 +67,6 @@
 				}
 			}
 		}
-	}
-}
-
-.money-this-year {
-	@include bp(tablet, true) {
-		display: none;
 	}
 }
 
@@ -93,7 +93,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: spacing(s);
-	min-block-size: spacing(6xl);
+	min-block-size: 8rem;
 	padding: spacing(xl);
 	border-radius: $section-radius;
 	background-color: $tag;
@@ -101,7 +101,7 @@
 
 	> .media {
 		inline-size: 100%;
-		max-inline-size: spacing(6xl) * 2;
+		max-inline-size: 16rem;
 	}
 
 	.money-receipt-file {
@@ -115,33 +115,31 @@
 .money-facts {
 	display: flex;
 	flex-direction: column;
-	margin: 0;
 
-	> div {
+	.money-facts-row {
 		display: flex;
 		justify-content: space-between;
 		gap: spacing(l);
-		padding: spacing(m) 0;
+		padding-block: spacing(m);
 		@include type(small);
 
-		& + div {
+		& + .money-facts-row {
 			box-shadow: inset 0 $line 0 $border;
 		}
 
 		&.is-strong {
 			font-weight: $weight-medium;
 
-			dt {
+			.money-facts-label {
 				color: $color;
 			}
 		}
 
-		dt {
+		.money-facts-label {
 			color: $color-secondary;
 		}
 
-		dd {
-			margin: 0;
+		.money-facts-value {
 			font-weight: $weight-medium;
 			text-align: end;
 
@@ -168,18 +166,13 @@
 		flex-wrap: wrap;
 		gap: spacing(l);
 
-		> * {
-			flex: 1 1 spacing(6xl);
+		> .field {
+			flex: 1 1 8rem;
 		}
 	}
 }
 
 .money-print {
-	h2,
-	p {
-		margin: 0;
-	}
-
 	.money-print-page {
 		display: flex;
 		flex-direction: column;
@@ -203,8 +196,9 @@
 			inline-size: 100%;
 			border-collapse: collapse;
 
-			td {
-				padding: spacing(s) spacing(s) spacing(s) 0;
+			.money-print-cell {
+				padding-block: spacing(s);
+				padding-inline: 0 spacing(s);
 				box-shadow: inset 0 calc(-1 * $line) 0 $border;
 				vertical-align: top;
 
@@ -215,9 +209,11 @@
 				}
 			}
 
-			tfoot td {
-				box-shadow: none;
-				font-weight: $weight-medium;
+			.money-print-total {
+				.money-print-cell {
+					box-shadow: none;
+					font-weight: $weight-medium;
+				}
 			}
 		}
 

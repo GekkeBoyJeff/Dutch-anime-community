@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import { classNames } from '@/lib/classNames';
 import type { ClaimRow, CostRow, MoneyEvent, MoneyPerson } from '@/lib/loadMoney';
 import {
 	getCostGroup,
@@ -299,7 +300,7 @@ const CostsPage = () => {
 									size={1}
 									element="span"
 								/>
-								<span className="body is-small">{`${costs.length} ${costs.length === 1 ? 'kost' : 'kosten'} · 1 januari ${lastDay}`}</span>
+								<span className="money-total-note body is-small">{`${costs.length} ${costs.length === 1 ? 'kost' : 'kosten'} · 1 januari ${lastDay}`}</span>
 							</p>
 							{bars.length > 0 && (
 								<ul className="money-bars">
@@ -309,13 +310,13 @@ const CostsPage = () => {
 												url={bar.url}
 												onClick={bar.url ? undefined : () => setGroup(bar.label)}
 											>
-												<span className="money-bar-label body is-small">{bar.label}</span>
+												<span className="money-bars-label body is-small">{bar.label}</span>
 												<Progress
 													value={bar.cents}
 													max={largestBar}
 													ariaLabel={bar.label}
 												/>
-												<span className="money-bar-amount body is-small">{EUROS.format(bar.cents / 100)}</span>
+												<span className="money-bars-amount body is-small">{EUROS.format(bar.cents / 100)}</span>
 											</Interactive>
 										</li>
 									))}
@@ -328,30 +329,30 @@ const CostsPage = () => {
 							default: 12,
 							desktop: 4,
 						}}
-						className="money-this-year"
+						className="is-hidden"
 					>
 						<Card
 							variant="outline"
 							title="Dit jaar"
 						>
 							<dl className="money-facts">
-								<div>
-									<dt>Kosten</dt>
-									<dd>{EUROS.format(paidCents / 100)}</dd>
+								<div className="money-facts-row">
+									<dt className="money-facts-label">Kosten</dt>
+									<dd className="money-facts-value">{EUROS.format(paidCents / 100)}</dd>
 								</div>
-								<div>
-									<dt>Inkomsten</dt>
-									<dd>{EUROS.format(loaded.receivedCents / 100)}</dd>
+								<div className="money-facts-row">
+									<dt className="money-facts-label">Inkomsten</dt>
+									<dd className="money-facts-value">{EUROS.format(loaded.receivedCents / 100)}</dd>
 								</div>
-								<div className="is-strong">
-									<dt>Resultaat</dt>
-									<dd className={resultCents >= 0 ? 'is-positive' : 'is-negative'}>
+								<div className="money-facts-row is-strong">
+									<dt className="money-facts-label">Resultaat</dt>
+									<dd className={classNames('money-facts-value', resultCents >= 0 ? 'is-positive' : 'is-negative')}>
 										{`${resultCents >= 0 ? '+ ' : '− '}${EUROS.format(Math.abs(resultCents) / 100)}`}
 									</dd>
 								</div>
-								<div>
-									<dt>Declaraties te betalen</dt>
-									<dd>{EUROS.format(loaded.claimsToPayCents / 100)}</dd>
+								<div className="money-facts-row">
+									<dt className="money-facts-label">Declaraties te betalen</dt>
+									<dd className="money-facts-value">{EUROS.format(loaded.claimsToPayCents / 100)}</dd>
 								</div>
 							</dl>
 							<Button
