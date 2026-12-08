@@ -279,7 +279,7 @@ const NewClaimPage = () => {
 			{context && !file && (
 				<Card
 					variant="outline"
-					className="money-claim-form"
+					className="nieuw-claim-form"
 				>
 					{camera === 'closed' && (
 						<Button
@@ -306,7 +306,7 @@ const NewClaimPage = () => {
 			{context && file && (
 				<Card
 					variant="outline"
-					className="money-claim-form"
+					className="nieuw-claim-form"
 				>
 					<Field label="Bedrag">
 						<NumberField
@@ -317,13 +317,13 @@ const NewClaimPage = () => {
 							size="large"
 						/>
 					</Field>
-					<div className="money-claim-file">
-						<span className="money-receipt-file">
+					<div className="nieuw-claim-file">
+						<span className="nieuw-claim-file-icon">
 							<Icon name="file" />
 						</span>
-						<span className="money-claim-file-text">
+						<span className="nieuw-claim-file-text">
 							<span className="body">{file.name}</span>
-							<span className="body is-caption">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
+							<span className="body is-caption nieuw-claim-file-sub">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
 						</span>
 						<Button
 							variant="outline"
@@ -367,7 +367,7 @@ const NewClaimPage = () => {
 							onChange={(change) => updateDraft({ receiptDate: change.target.value })}
 						/>
 					</Field>
-					<div className="money-form-pair">
+					<div className="nieuw-form-pair">
 						<Field label="Rekeningnummer">
 							<TextInput
 								size="small"

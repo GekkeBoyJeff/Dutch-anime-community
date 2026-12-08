@@ -1,20 +1,20 @@
 .nieuw {
 	display: contents;
 
-	.money-claim-form {
+	.nieuw-claim-form {
 		max-inline-size: panel-width(m);
 
-		.money-form-pair {
+		.nieuw-form-pair {
 			display: flex;
 			flex-wrap: wrap;
 			gap: spacing(l);
 
-			> * {
-				flex: 1 1 spacing(6xl);
+			> .field {
+				flex: 1 1 8rem;
 			}
 		}
 
-		.money-claim-file {
+		.nieuw-claim-file {
 			display: flex;
 			align-items: center;
 			gap: spacing(l);
@@ -22,20 +22,20 @@
 			border-radius: $section-radius;
 			box-shadow: inset 0 0 0 $line $border;
 
-			.money-receipt-file {
+			.nieuw-claim-file-icon {
 				display: inline-flex;
 				padding: spacing(l);
 				border-radius: $rounded-xs;
 				background-color: $tag;
 			}
 
-			.money-claim-file-text {
+			.nieuw-claim-file-text {
 				display: flex;
 				flex: 1 1 auto;
 				flex-direction: column;
 				min-inline-size: 0;
 
-				.is-caption {
+				.nieuw-claim-file-sub {
 					color: $color-secondary;
 				}
 			}
@@ -55,8 +55,6 @@
 			max(#{spacing(l)}, env(safe-area-inset-right))
 			max(#{spacing(2xl)}, env(safe-area-inset-bottom))
 			max(#{spacing(l)}, env(safe-area-inset-left));
-		background-color: $background;
-		color: $color;
 
 		.receipt-camera-top {
 			display: flex;
@@ -66,12 +64,11 @@
 
 			.title {
 				flex: 1;
-				margin: 0;
 				text-align: center;
 			}
 
 			.receipt-camera-top-space {
-				inline-size: spacing(2xl) + spacing(s);
+				inline-size: 2.5rem;
 			}
 		}
 
@@ -96,14 +93,14 @@
 
 			.receipt-camera-frame {
 				position: relative;
-				inline-size: min(75%, #{panel-width(s)});
+				inline-size: min(75%, 25rem);
 				max-block-size: 90%;
 				aspect-ratio: 3 / 4;
 
 				.receipt-camera-corner {
 					position: absolute;
-					inline-size: spacing(2xl) + spacing(s);
-					block-size: spacing(2xl) + spacing(s);
+					inline-size: 2.5rem;
+					aspect-ratio: 1;
 					border: $line-strong solid $status-warning-dot;
 
 					&.is-top-start {
@@ -143,7 +140,6 @@
 
 		.receipt-camera-hint {
 			max-inline-size: $measure;
-			margin: 0;
 			color: $color-secondary;
 			text-align: center;
 		}
@@ -161,16 +157,16 @@
 			}
 
 			.receipt-camera-shutter {
-				inline-size: spacing(4xl);
+				inline-size: 4rem;
 				aspect-ratio: 1;
 				border-radius: $rounded-full;
 				background-color: $color;
 				box-shadow:
-					0 0 0 spacing(xs) $background,
-					0 0 0 calc(#{spacing(xs)} + #{$ring}) $color;
+					0 0 0 0.25rem $background,
+					0 0 0 calc(0.25rem + #{$ring}) $color;
 
 				@include interactive {
-					outline: $ring solid $focus;
+					@include focus-outline;
 					outline-offset: spacing(s);
 				}
 			}

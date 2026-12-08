@@ -142,7 +142,7 @@ const OwnClaimPage = () => {
 				<Card
 					variant="outline"
 					title="Status"
-					className="money-own-status"
+					className="jij-declaratie-status"
 				>
 					<Timeline
 						items={buildClaimSteps(own.claim, own.people, {
@@ -154,7 +154,7 @@ const OwnClaimPage = () => {
 			)}
 
 			{own?.claim.status === 'rejected' && (
-				<div className="money-own-again">
+				<div className="jij-declaratie-again">
 					<Button
 						value="Nieuwe foto en opnieuw indienen"
 						icon="camera"

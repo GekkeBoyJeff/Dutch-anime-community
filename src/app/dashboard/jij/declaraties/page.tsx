@@ -152,16 +152,19 @@ const OwnClaimsPage = () => {
 					>
 						{loaded.claims.length > 0 && (
 							<Card variant="outline">
-								<ul className="money-own-claims">
+								<ul className="jij-declaraties-claims">
 									{loaded.claims.map((claim) => (
-										<li key={claim.id}>
+										<li
+											key={claim.id}
+											className="jij-declaraties-claim"
+										>
 											<Interactive url={`/dashboard/jij/declaraties/declaratie/?id=${claim.id}`}>
-												<span className="money-own-claim-icon">
+												<span className="jij-declaraties-claim-icon">
 													<Icon name="file" />
 												</span>
-												<span className="money-own-claim-text">
+												<span className="jij-declaraties-claim-text">
 													<span className="body">{claim.description}</span>
-													<span className="body is-caption">
+													<span className="body is-caption jij-declaraties-claim-sub">
 														{claim.event_id === null ? 'Algemeen' : loaded.events.get(claim.event_id)?.name ?? 'Algemeen'}
 													</span>
 												</span>
