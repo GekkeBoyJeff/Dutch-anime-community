@@ -1,75 +1,3 @@
-.money {
-	display: contents;
-
-	.column {
-		@include bp(tablet, true) {
-			&.is-hidden {
-				display: none;
-			}
-		}
-	}
-
-	.money-total {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: spacing(s) spacing(l);
-
-		.money-total-note {
-			color: $color-secondary;
-		}
-	}
-
-	.money-bars {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(s);
-
-		.interactive {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: spacing(xs) spacing(l);
-			inline-size: 100%;
-			padding-block: spacing(xs);
-
-			@include bp(tablet) {
-				flex-wrap: nowrap;
-			}
-
-			.money-bars-label {
-				flex: 1 1 auto;
-
-				@include bp(tablet) {
-					flex: 0 0 30%;
-				}
-			}
-
-			.money-bars-amount {
-				font-weight: $weight-medium;
-				text-align: end;
-
-				@include bp(tablet) {
-					flex: 0 0 auto;
-					min-inline-size: 6rem;
-				}
-			}
-
-			> .progress {
-				--progress-color: #{$chart-plum};
-
-				flex: 1 0 100%;
-				order: 3;
-
-				@include bp(tablet) {
-					flex: 1 1 auto;
-					order: 0;
-				}
-			}
-		}
-	}
-}
-
 .money-filters {
 	display: flex;
 	flex-wrap: wrap;
@@ -150,24 +78,6 @@
 			&.is-negative {
 				color: $status-error-text;
 			}
-		}
-	}
-}
-
-.money-form {
-	.money-form-pills {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(s);
-	}
-
-	.money-form-pair {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(l);
-
-		> .field {
-			flex: 1 1 8rem;
 		}
 	}
 }

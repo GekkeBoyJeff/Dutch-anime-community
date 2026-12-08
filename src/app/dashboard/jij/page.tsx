@@ -20,7 +20,7 @@ import MeHeader from './MeHeader';
 import MyEvents from './MyEvents';
 import StandingHistory from './StandingHistory';
 
-import './me.scss';
+import './own-overview.scss';
 
 // "Jij › Overzicht", at /dashboard/jij/: your own member card in a CardPanel (its CardStage lets you tilt and turn it
 // to the QR code that is scanned at the DAC stand), and your status: in order, or your warns and ban with why. The
@@ -66,7 +66,7 @@ const OwnOverviewPage = () => {
 
 	if (state.status === 'loading') {
 		return (
-			<div className="me">
+			<div className="own-overview">
 				<MeHeader />
 			</div>
 		);
@@ -74,7 +74,7 @@ const OwnOverviewPage = () => {
 
 	if (state.status === 'failed') {
 		return (
-			<div className="me">
+			<div className="own-overview">
 				<MeHeader />
 				<InlineError
 					text="Je kaart is niet geladen."
@@ -89,7 +89,7 @@ const OwnOverviewPage = () => {
 	const isFine = status.tone === 'good';
 
 	return (
-		<div className="me">
+		<div className="own-overview">
 			<MeHeader />
 			<Columns>
 				<Column

@@ -317,13 +317,13 @@ const NewClaimPage = () => {
 							size="large"
 						/>
 					</Field>
-					<div className="new-claim-file">
-						<span className="new-claim-file-icon">
+					<div className="new-claim-form-file">
+						<span className="new-claim-form-file-icon">
 							<Icon name="file" />
 						</span>
-						<span className="new-claim-file-text">
+						<span className="new-claim-form-file-text">
 							<span className="body">{file.name}</span>
-							<span className="body is-caption new-claim-file-sub">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
+							<span className="body is-caption new-claim-form-file-sub">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
 						</span>
 						<Button
 							variant="outline"

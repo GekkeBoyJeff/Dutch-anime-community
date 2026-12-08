@@ -239,7 +239,7 @@ const OwnDetailsPage = () => {
 						default: 12,
 						desktop: 5,
 					}}
-					className="your-data"
+					className="own-details-data"
 				>
 					<Card title="Je gegevens">
 						<DownloadOwnData userId={identity.userId} />

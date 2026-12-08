@@ -35,6 +35,7 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import './money.scss';
+import './costs.scss';
 
 // "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and "Algemeen", the
 // year in four numbers beside it, then every cost in a list. Only "Geld" opens it (the hoofd yakuza, the Oyabun and the
@@ -166,7 +167,7 @@ const CostsPage = () => {
 	const [year, setYear] = useState(thisYear);
 	const [loaded, setLoaded] = useState<CostsOfYear>();
 	const [hasFailed, setHasFailed] = useState(false);
-	const [group, setGroup] = useState('Alles');
+	const [group, setGroup] = useState('all');
 	const [query, setQuery] = useState('');
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
 	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
@@ -234,7 +235,7 @@ const CostsPage = () => {
 	const search = query.trim().toLowerCase();
 	// A cost or claim is in the list when it is in the chosen group and matches the search.
 	const isShown = (eventId: number | null, description: string): boolean => {
-		const isInGroup = group === 'Alles' || getCostGroup(eventId, events) === group;
+		const isInGroup = group === 'all' || getCostGroup(eventId, events) === group;
 
 		return isInGroup && description.toLowerCase().includes(search);
 	};
@@ -249,7 +250,7 @@ const CostsPage = () => {
 	const lastDay = year === thisYear ? 'tot vandaag' : 'tot 31 december';
 
 	return (
-		<div className="money">
+		<div className="costs">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -294,29 +295,29 @@ const CostsPage = () => {
 									onValueChange={(option) => setYear(Number(option))}
 								/>
 							</div>
-							<p className="money-total">
+							<p className="costs-total">
 								<Title
 									value={EUROS.format(paidCents / 100)}
 									size={1}
 									element="span"
 								/>
-								<span className="money-total-note body is-small">{`${costs.length} ${costs.length === 1 ? 'kost' : 'kosten'} · 1 januari ${lastDay}`}</span>
+								<span className="costs-total-note body is-small">{`${costs.length} ${costs.length === 1 ? 'kost' : 'kosten'} · 1 januari ${lastDay}`}</span>
 							</p>
 							{bars.length > 0 && (
-								<ul className="money-bars">
+								<ul className="costs-bars">
 									{bars.map((bar) => (
 										<li key={bar.label}>
 											<Interactive
 												url={bar.url}
 												onClick={bar.url ? undefined : () => setGroup(bar.label)}
 											>
-												<span className="money-bars-label body is-small">{bar.label}</span>
+												<span className="costs-bars-label body is-small">{bar.label}</span>
 												<Progress
 													value={bar.cents}
 													max={largestBar}
 													ariaLabel={bar.label}
 												/>
-												<span className="money-bars-amount body is-small">{EUROS.format(bar.cents / 100)}</span>
+												<span className="costs-bars-amount body is-small">{EUROS.format(bar.cents / 100)}</span>
 											</Interactive>
 										</li>
 									))}
@@ -370,10 +371,16 @@ const CostsPage = () => {
 						>
 							<div className="money-filters">
 								<SegmentedControl
-									items={['Alles', ...bars.map((bar) => bar.label)].map((option) => ({
-										value: option,
-										label: option,
-									}))}
+									items={[
+										{
+											value: 'all',
+											label: 'Alles',
+										},
+										...bars.map((bar) => ({
+											value: bar.label,
+											label: bar.label,
+										})),
+									]}
 									value={group}
 									ariaLabel="Waarvoor"
 									onValueChange={setGroup}

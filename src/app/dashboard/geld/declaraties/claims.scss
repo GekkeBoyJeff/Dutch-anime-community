@@ -1,8 +1,8 @@
 .claims {
 	display: contents;
 
-	.money-claim-panel {
-		.money-claim-panel-head {
+	.claim-panel {
+		.claim-panel-head {
 			display: flex;
 			flex-wrap: wrap;
 			align-items: center;
@@ -10,7 +10,7 @@
 			gap: spacing(m);
 		}
 
-		.money-claim-panel-actions {
+		.claim-panel-actions {
 			display: flex;
 			flex-wrap: wrap;
 			gap: spacing(m);
@@ -21,8 +21,8 @@
 		}
 	}
 
-	.money-claims {
-		--money-claims-chevron: 1.5rem;
+	.claims-list {
+		--claims-chevron: 1.5rem;
 
 		display: flex;
 		flex-direction: column;
@@ -30,8 +30,8 @@
 		box-shadow: inset 0 0 0 $line $border;
 		overflow: hidden;
 
-		.money-claims-head,
-		.money-claims-row,
+		.claims-head,
+		.claims-row,
 		> .interactive {
 			display: flex;
 			align-items: center;
@@ -39,7 +39,7 @@
 			padding: spacing(m) spacing(xl);
 		}
 
-		.money-claims-head {
+		.claims-head {
 			display: none;
 			color: $color-secondary;
 
@@ -47,12 +47,12 @@
 				display: flex;
 			}
 
-			.money-claims-chevron {
-				flex: 0 0 var(--money-claims-chevron);
+			.claims-chevron {
+				flex: 0 0 var(--claims-chevron);
 			}
 		}
 
-		.money-claims-row,
+		.claims-row,
 		> .interactive {
 			inline-size: 100%;
 			box-shadow: inset 0 $line 0 $border;
@@ -64,19 +64,19 @@
 			}
 		}
 
-		.money-claims-row {
+		.claims-row {
 			> .interactive {
-				flex: 0 0 var(--money-claims-chevron);
+				flex: 0 0 var(--claims-chevron);
 				color: $color-tertiary;
 			}
 
-			.money-claims-who {
-				.money-claims-text {
+			.claims-who {
+				.claims-text {
 					display: flex;
 					flex-direction: column;
 					min-inline-size: 0;
 
-					.money-claims-sub {
+					.claims-sub {
 						overflow: hidden;
 						color: $color-secondary;
 						text-overflow: ellipsis;
@@ -90,7 +90,7 @@
 			}
 		}
 
-		.money-claims-who {
+		.claims-who {
 			display: flex;
 			flex: 1 1 0;
 			align-items: center;
@@ -98,10 +98,10 @@
 			min-inline-size: 0;
 		}
 
-		.money-claims-what,
-		.money-claims-for,
-		.money-claims-account,
-		.money-claims-when {
+		.claims-what,
+		.claims-for,
+		.claims-account,
+		.claims-when {
 			display: none;
 			flex: 1 1 0;
 			color: $color-secondary;
@@ -111,17 +111,17 @@
 			}
 		}
 
-		.money-claims-what {
+		.claims-what {
 			color: $color;
 		}
 
-		.money-claims-for {
+		.claims-for {
 			@include bp(desktop, true) {
 				display: none;
 			}
 		}
 
-		.money-claims-amount {
+		.claims-amount {
 			flex: 0 0 auto;
 			min-inline-size: 6rem;
 			font-weight: $weight-medium;
@@ -129,7 +129,7 @@
 		}
 	}
 
-	.money-selection {
+	.claims-selection {
 		position: sticky;
 		inset-block-end: spacing(l);
 		z-index: $z-sticky;
@@ -154,7 +154,7 @@
 			}
 		}
 
-		.money-selection-pay {
+		.claims-selection-pay {
 			@include bp(tablet, true) {
 				flex: 1 1 auto;
 			}
@@ -162,25 +162,25 @@
 	}
 }
 
-.money-pay-list {
+.claims-pay-list {
 	display: flex;
 	flex-direction: column;
 
-	.money-pay-list-claim {
+	.claims-pay-list-row {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
 		padding-block: spacing(m);
 
-		& + .money-pay-list-claim {
+		& + .claims-pay-list-row {
 			box-shadow: inset 0 $line 0 $border;
 		}
 
-		.money-pay-list-text {
+		.claims-pay-list-text {
 			display: flex;
 			flex-direction: column;
 
-			.money-pay-list-sub {
+			.claims-pay-list-sub {
 				color: $color-secondary;
 			}
 		}
