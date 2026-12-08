@@ -6,7 +6,7 @@ import type { BlockEditor } from '@/lib/blockEditor';
 
 export const textWithContentsEditor: BlockEditor = {
 	label: 'Tekst met inhoudsopgave',
-	group: 'Tekst',
+	group: 'text',
 	startProps: {
 		heading: {
 			label: 'Privacy',

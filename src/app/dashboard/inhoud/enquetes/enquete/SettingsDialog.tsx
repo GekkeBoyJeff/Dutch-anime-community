@@ -9,7 +9,7 @@ import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
-// "Instellingen" of a survey concept in one dialog: its title, the ways it can be filled in (at least one) and the last
+// "Instellingen" of a survey draft in one dialog: its title, the ways it can be filled in (at least one) and the last
 // day answers come in. The "Instellingen" card of the editor opens it.
 
 type FillMode = Database['public']['Enums']['survey_fill_mode'];

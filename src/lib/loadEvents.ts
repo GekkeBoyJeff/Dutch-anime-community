@@ -1,8 +1,8 @@
 // What: loads the events of Evenementen with what the pages say about them: how many signed up, how many wait, and
 // whether the viewer is on the list.
-// Why: Overzicht, Mijn aanmeldingen, Concepten, an event's page, Jij and Start all read events this way, so the numbers
-// agree everywhere. Which events come back is decided by the database: a concept only for the event team (RLS on
-// events).
+// Why: "Overzicht", "Mijn aanmeldingen", "Concepten", an event's page, "Jij" and "Start" all read events this way, so
+// the numbers agree everywhere. Which events come back is decided by the database: a draft only for the event team
+// (RLS on events).
 // Use: const events = await loadEvents(); for one event, loadEvents(eventId).
 
 import { buildSiteUrl } from '@/lib/buildSiteUrl';

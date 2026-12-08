@@ -6,7 +6,7 @@ import type { BlockEditor } from '@/lib/blockEditor';
 
 export const numberedListEditor: BlockEditor = {
 	label: 'Genummerde lijst',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Regels en veiligheid',

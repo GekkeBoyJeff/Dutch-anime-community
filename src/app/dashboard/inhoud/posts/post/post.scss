@@ -26,7 +26,7 @@
 						padding-inline: spacing(2xl);
 					}
 
-					textarea {
+					.post-editor-field {
 						inline-size: 100%;
 						padding: 0;
 						border: 0;
@@ -47,7 +47,7 @@
 						gap: spacing(l);
 						inline-size: 100%;
 
-						textarea {
+						.post-editor-field {
 							color: $color-secondary;
 						}
 
@@ -70,7 +70,7 @@
 							padding-inline: spacing(xl);
 						}
 
-						strong {
+						.post-editor-thanks-emphasis {
 							color: $color;
 							font-weight: $weight-medium;
 						}
@@ -241,21 +241,24 @@
 				display: flex;
 				align-items: baseline;
 
-				> :is(h2, p, ul, blockquote) {
+				.post-body-editable {
 					flex: 1 1 auto;
 					min-inline-size: 0;
-					margin: 0;
 					outline: none;
 				}
 
-				ul {
-					padding-inline-start: spacing(xl);
+				&.is-list {
+					.post-body-editable {
+						padding-inline-start: spacing(xl);
+					}
 				}
 
-				blockquote {
-					padding-inline-start: spacing(l);
-					box-shadow: inset $line-strong 0 0 $border-strong;
-					font-style: italic;
+				&.is-quote {
+					.post-body-editable {
+						padding-inline-start: spacing(l);
+						box-shadow: inset $line-strong 0 0 $border-strong;
+						font-style: italic;
+					}
 				}
 
 				&.is-heading {
@@ -330,22 +333,18 @@
 	}
 }
 
-.content-pills {
-	display: flex;
-	flex-wrap: wrap;
-	gap: spacing(s);
-}
+.post-publish {
+	.post-publish-page {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: spacing(m) spacing(l);
+		border-radius: $section-radius;
+		box-shadow: inset 0 0 0 $line $border;
 
-.content-dialog-page {
-	display: flex;
-	flex-direction: column;
-	margin: 0;
-	padding: spacing(m) spacing(l);
-	border-radius: $section-radius;
-	box-shadow: inset 0 0 0 $line $border;
-
-	.body {
-		color: $color-secondary;
+		.body {
+			color: $color-secondary;
+		}
 	}
 }
 
@@ -353,6 +352,12 @@
 	display: flex;
 	flex-direction: column;
 	gap: spacing(l);
+
+	.post-settings-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+	}
 
 	.post-settings-logo {
 		display: flex;

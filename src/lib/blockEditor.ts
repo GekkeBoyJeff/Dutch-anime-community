@@ -3,23 +3,23 @@
 // its fields in groups.
 // Why: every content block describes its own fields in <Name>.editor.ts beside its component; the page editor reads
 // them all through src/materials/contentBlocks/contentBlocks.ts and draws the fields from these types.
-// Use: export const faqListEditor: BlockEditor = { label: 'Vragen', group: 'Lijsten', startProps: {…}, sections: […] };
+// Use: export const faqListEditor: BlockEditor = { label: 'Vragen', group: 'lists', startProps: {…}, sections: […] };
 
 import type { IconName } from '@/materials/basics/Icon/Icon';
 
-// The groups of "Blok toevoegen", in their order there. A block is in the group of its form: a head, text beside
-// something, cards, a list, pictures, events and posts from the database, or a form.
-export const BLOCK_GROUPS = [
-	'Koppen',
-	'Tekst',
-	'Kaarten',
-	'Lijsten',
-	'Beeld',
-	'Agenda en nieuws',
-	'Formulieren',
-] as const;
+// The groups of "Blok toevoegen", in their order there, each with its name there. A block is in the group of its form: a
+// head, text beside something, cards, a list, pictures, events and posts from the database, or a form.
+export const BLOCK_GROUPS = {
+	heads: 'Koppen',
+	text: 'Tekst',
+	cards: 'Kaarten',
+	lists: 'Lijsten',
+	pictures: 'Beeld',
+	eventsAndPosts: 'Agenda en nieuws',
+	forms: 'Formulieren',
+} as const;
 
-export type BlockGroup = (typeof BLOCK_GROUPS)[number];
+export type BlockGroup = keyof typeof BLOCK_GROUPS;
 
 // Everything the page editor knows about one kind of block.
 export type BlockEditor = {

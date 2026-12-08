@@ -7,7 +7,7 @@ import { createButtonLookFields } from '@/materials/basics/Actions/Actions.edito
 
 export const memberCardFanEditor: BlockEditor = {
 	label: 'Waaier van ledenkaarten',
-	group: 'Tekst',
+	group: 'text',
 	startProps: {
 		label: 'Jouw kaart',
 		title: 'Je kaart staat klaar.',

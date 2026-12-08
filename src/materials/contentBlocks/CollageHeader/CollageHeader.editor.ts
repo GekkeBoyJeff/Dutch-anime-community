@@ -7,7 +7,7 @@ import { createButtonLookFields } from '@/materials/basics/Actions/Actions.edito
 
 export const collageHeaderEditor: BlockEditor = {
 	label: 'Kop met fotocollage',
-	group: 'Koppen',
+	group: 'heads',
 	startProps: {
 		label: 'Over DAC',
 		title: 'Gemaakt door vrijwilligers, sinds 2019.',

@@ -16,12 +16,6 @@
 	}
 }
 
-.content-form {
-	.content-form-address {
-		gap: 0;
-	}
-}
-
 .site-preview {
 	display: flex;
 	justify-content: center;
@@ -113,29 +107,54 @@
 		max-block-size: 50vh;
 		overflow-y: auto;
 
-		li {
+		.media-picker-item {
 			flex: 0 0 calc((100% - 2 * spacing(m)) / 3);
-		}
 
-		.interactive {
+			.interactive {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+				inline-size: 100%;
+				padding: spacing(xs);
+				border-radius: $rounded-s;
+				color: $color;
+				text-align: start;
+
+				&[aria-pressed='true'] {
+					box-shadow: inset 0 0 0 $line-strong $focus;
+				}
+
+				.media-picker-name {
+					overflow: hidden;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+				}
+			}
+		}
+	}
+}
+
+.content-quotes {
+	display: flex;
+	flex-direction: column;
+
+	.quote:first-child {
+		padding-block-start: 0;
+	}
+}
+
+.content-print {
+	.content-print-question {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+		margin-block-start: spacing(2xl);
+		break-inside: avoid;
+
+		.content-print-answers {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(xs);
-			inline-size: 100%;
-			padding: spacing(xs);
-			border-radius: $rounded-s;
-			color: $color;
-			text-align: start;
-
-			&[aria-pressed='true'] {
-				box-shadow: inset 0 0 0 $line-strong $focus;
-			}
-
-			.media-picker-name {
-				overflow: hidden;
-				text-overflow: ellipsis;
-				white-space: nowrap;
-			}
 		}
 	}
 }

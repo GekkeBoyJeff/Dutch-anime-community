@@ -6,7 +6,7 @@ import type { BlockEditor } from '@/lib/blockEditor';
 
 export const galleryEditor: BlockEditor = {
 	label: 'Galerij',
-	group: 'Beeld',
+	group: 'pictures',
 	startProps: {
 		heading: {
 			label: 'Amelia',

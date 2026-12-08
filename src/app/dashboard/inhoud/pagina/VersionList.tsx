@@ -34,9 +34,9 @@ export type LiveVersion = {
 type VersionListProps = {
 	// The versions that were live, newest first; the first is on the site now.
 	items: LiveVersion[];
-	// What the concept in the editor changes against the live page, as "Wijzigingen" shows it.
+	// What the draft in the editor changes against the live page, as "Wijzigingen" shows it.
 	changes: PageChange[];
-	// The first name of whose concept it is. Defaults to none, when nothing was changed yet: then no "Nu" line shows.
+	// The first name of whose draft it is. Defaults to none, when nothing was changed yet: then no "Nu" line shows.
 	draftAuthor?: string;
 	// The first name of the web developer, who approves what is put back.
 	developerName: string;
@@ -94,7 +94,7 @@ const summarizeChanges = (changes: PageChange[]): string => {
 	return more > 0 ? `${firstPhrases} en nog ${more}` : firstPhrases;
 };
 
-// On top the concept as it is now; each version that was live can be put back, which makes it the concept. It goes live
+// On top the draft as it is now; each version that was live can be put back, which makes it the draft. It goes live
 // only when the web developer approves it.
 const VersionList = ({
 	items,
@@ -104,7 +104,7 @@ const VersionList = ({
 	canEdit,
 	onRestore,
 }: VersionListProps) => {
-	// The version whose changes are open ('now' for the concept), one at a time.
+	// The version whose changes are open ('now' for the draft), one at a time.
 	const [openKey, setOpenKey] = useState<string>();
 
 	const handleToggle = (key: string) => () => setOpenKey((current) => (current === key ? undefined : key));

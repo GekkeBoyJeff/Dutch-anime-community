@@ -18,10 +18,10 @@ import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Database } from '@/types/database.types';
 
-import '../inhoud.scss';
+import '../content.scss';
 
 // "Inhoud › Posts", at /dashboard/inhoud/posts/: every post with its kind, status and date; a row opens the post. The
-// redactie writes and publishes posts themselves.
+// editors write and publish posts themselves.
 
 type PostKind = Database['public']['Enums']['post_kind'];
 

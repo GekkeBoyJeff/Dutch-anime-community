@@ -1,11 +1,10 @@
-.enquete {
+.survey {
 	display: contents;
 
 	.survey-questions {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(s);
-		margin: 0;
 
 		.survey-questions-row {
 			display: flex;
@@ -48,7 +47,6 @@
 	.survey-settings {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
 
 		.survey-settings-row {
 			display: flex;
@@ -60,12 +58,11 @@
 				border-block-start: $line solid $border;
 			}
 
-			dt {
+			.survey-settings-label {
 				color: $color-secondary;
 			}
 
-			dd {
-				margin: 0;
+			.survey-settings-value {
 				text-align: end;
 			}
 		}

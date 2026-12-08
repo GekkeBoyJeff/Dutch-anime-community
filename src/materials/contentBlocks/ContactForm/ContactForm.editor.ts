@@ -6,7 +6,7 @@ import type { BlockEditor } from '@/lib/blockEditor';
 
 export const contactFormEditor: BlockEditor = {
 	label: 'Contactformulier',
-	group: 'Formulieren',
+	group: 'forms',
 	startProps: {
 		heading: {
 			label: 'Contact',

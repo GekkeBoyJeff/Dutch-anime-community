@@ -11,7 +11,7 @@ import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-// The field of the block "Evenement": which published event it shows, chosen by name and date. A concept is not in the
+// The field of the block "Evenement": which published event it shows, chosen by name and date. A draft is not in the
 // list, because the site only shows published events.
 
 type EventFieldProps = {

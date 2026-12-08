@@ -215,7 +215,7 @@ const loadNewModuleKeys = async (): Promise<ModuleKey[]> => {
 };
 
 // Loads the own card and the events side by side, then the cons the member helps at and, with access to "Leden", the
-// blocks of the yakuza and the Oyabun. Which events come back is up to the database: a concept only for the event team
+// blocks of the yakuza and the Oyabun. Which events come back is up to the database: a draft only for the event team
 // (RLS on events).
 const loadStart = async (leadersAccess?: LeadersAccess): Promise<StartData> => {
 	const [own, allEvents, newModuleKeys] = await Promise.all([loadOwnCard(), loadEvents(), loadNewModuleKeys()]);
@@ -519,7 +519,7 @@ const OwnColumn = ({
 );
 
 // A member sees their next event, the agenda, their card and their status; whoever plans events (edit access to
-// "Evenementen") sees the coming events with the concepts and how many signed up, beside their card and status. With
+// "Evenementen") sees the coming events with the drafts and how many signed up, beside their card and status. With
 // access to "Leden" (the yakuza) and to "Berichten" (the Oyabun) Start becomes LeadersStart: what they can arrange.
 // Someone on a con's staff sees their next shift and what to do before it ("Te doen"); on the con day itself the shift
 // is the page (ConDay). The events and cons come from the same loaders as "Evenementen", so the numbers agree.
@@ -582,7 +582,7 @@ const StartPage = () => {
 	const now = new Date();
 	const today = DATE_FORMAT.format(now);
 	const firstName = own.name.split(' ')[0];
-	// Whoever may change "Evenementen" plans events, so sees the concepts and the numbers.
+	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.
 	const isEventTeam = getModuleAccess(EVENTS_URL) === 'edit';
 	// The page wishes luck on a con day, and once the member's own shifts of the day are over, says well done. On other
 	// days it greets by the time of day; a phone keeps it short.

@@ -7,7 +7,7 @@ import { loadPageFrame } from '../loadPage';
 
 import SignIn from './SignIn';
 
-import './SignIn.scss';
+import './sign-in.scss';
 
 // "Inloggen", at /login/: signing in with Discord beside the empty member card, then "Tot zo op Discord." for whoever
 // is not a member yet. The dashboard sends you here when you are not signed in, with ?terug= to come back.

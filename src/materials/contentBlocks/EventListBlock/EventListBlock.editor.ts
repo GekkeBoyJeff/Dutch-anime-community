@@ -7,7 +7,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const eventListBlockEditor: BlockEditor = {
 	label: 'Lijst van evenementen',
-	group: 'Agenda en nieuws',
+	group: 'eventsAndPosts',
 	dataFrom: 'Evenementen',
 	startProps: {
 		heading: {

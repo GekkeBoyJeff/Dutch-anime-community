@@ -12,7 +12,7 @@ import './Preview.scss';
 // The <title>, and no place in search engines.
 export const metadata: Metadata = {
 	title: 'Voorbeeld',
-	// A preview of a concept is never meant for search engines.
+	// A preview of a draft is never meant for search engines.
 	robots: {
 		index: false,
 		follow: false,

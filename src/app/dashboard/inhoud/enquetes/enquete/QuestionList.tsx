@@ -3,7 +3,7 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { Database } from '@/types/database.types';
 
 // The questions of a survey as numbered rows: the question, what kind it is, and in the editor a ⋯ menu per row. The
-// editor of a concept and the "Vragen" tab of a sent survey both show it.
+// editor of a draft and the "Vragen" tab of a sent survey both show it.
 
 type SurveyQuestion = Database['public']['Tables']['survey_questions']['Row'];
 

@@ -7,7 +7,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const groupedCardsEditor: BlockEditor = {
 	label: 'Kaarten per groep',
-	group: 'Kaarten',
+	group: 'cards',
 	startProps: {
 		heading: {
 			label: 'Cons',

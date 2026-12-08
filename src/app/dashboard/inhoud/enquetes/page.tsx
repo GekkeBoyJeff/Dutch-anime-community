@@ -17,10 +17,10 @@ import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import type { Database } from '@/types/database.types';
 
-import '../inhoud.scss';
+import '../content.scss';
 
 // "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/: every survey with its status, how many answered and when it
-// closes. A row opens the survey (a concept in its editor, a sent one at its results); "Nieuwe enquête" makes a concept
+// closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" makes a draft
 // and opens it.
 
 type Survey = Database['public']['Tables']['surveys']['Row'];

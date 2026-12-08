@@ -20,9 +20,8 @@ import type { Database } from '@/types/database.types';
 import type { SurveyNumbers } from '../ExportDialog';
 import ExportDialog from '../ExportDialog';
 
-import '../../../inhoud.scss';
-import '../../enquetes.scss';
-import './antwoorden.scss';
+import '../../../content.scss';
+import './open-answers.scss';
 
 // Every answer to one open question of a survey, at /dashboard/inhoud/enquetes/enquete/antwoorden/?id=…&vraag=…, where
 // "Alle 88" under its first answers leads: eight at a time, with a search and the filter "Met een idee".
@@ -239,9 +238,9 @@ const OpenAnswers = () => {
 					{answers.length > 0 && (
 						<Card
 							variant="outline"
-							className="survey-answers"
+							className="open-answers-list"
 						>
-							<div className="survey-results-quotes">
+							<div className="content-quotes">
 								{answers.map((text, place) => (
 									<Quote
 										key={place}
@@ -249,7 +248,7 @@ const OpenAnswers = () => {
 									/>
 								))}
 							</div>
-							<div className="survey-answers-foot">
+							<div className="open-answers-list-foot">
 								<span className="body is-small">{`${answers.length} van ${NUMBER_FORMAT.format(matchCount)}`}</span>
 								{answers.length < matchCount && (
 									<Button
@@ -282,7 +281,7 @@ const OpenAnswers = () => {
 // and ?vraag= only in the browser.
 const OpenAnswersPage = () => {
 	return (
-		<div className="antwoorden">
+		<div className="open-answers">
 			<Suspense>
 				<OpenAnswers />
 			</Suspense>

@@ -212,9 +212,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 	}, [readyMap, readyOwn, counts, openSearch, setMenuPath]);
 
 	const sendToLogin = useCallback(() => {
-		const terug = `${window.location.pathname}${window.location.search}`;
+		const returnPath = `${window.location.pathname}${window.location.search}`;
 
-		router.replace(`/login/?terug=${encodeURIComponent(terug)}`);
+		router.replace(`/login/?terug=${encodeURIComponent(returnPath)}`);
 	}, [router]);
 
 	// Loads who is signed in and shows it, or sends you to sign in when there is no session.

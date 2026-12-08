@@ -28,7 +28,7 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import './media.scss';
+import './content-media.scss';
 
 // "Inhoud › Media", at /dashboard/inhoud/media/: the photos the pages and posts of the site use, newest first. Upload
 // adds photos (to an event, so a thank-you post finds the photos of its con); a photo opens in a drawer to say what is
@@ -176,7 +176,7 @@ const MediaPage = () => {
 	];
 
 	return (
-		<div className="inhoud-media">
+		<div className="content-media">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}

@@ -409,7 +409,7 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 			.from('events')
 			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, contribution, bring_along, age_note')
 			// RLS gives the build (anon) only published events. The preview runs signed in, as someone who may also see
-			// concepts, so the site's rule is written out here as well.
+			// drafts, so the site's rule is written out here as well.
 			.eq('status', 'published'),
 		supabase.from('programme_items').select('event_id, starts_at, title, note').order('starts_at'),
 		supabase.rpc('event_hosts'),

@@ -6,7 +6,7 @@ import type { BlockEditor } from '@/lib/blockEditor';
 
 export const donationPickerEditor: BlockEditor = {
 	label: 'Donatiekiezer',
-	group: 'Formulieren',
+	group: 'forms',
 	startProps: {
 		label: 'Steun DAC',
 		title: 'Eén keer geven, als je wilt.',

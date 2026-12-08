@@ -8,7 +8,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const pictureStepsEditor: BlockEditor = {
 	label: 'Stappen met plaatjes',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Zo word je lid',

@@ -56,8 +56,8 @@ import { useEditHistory } from './useEditHistory';
 import type { LiveVersion } from './VersionList';
 import VersionList from './VersionList';
 
-import '../inhoud.scss';
-import './pagina.scss';
+import '../content.scss';
+import './page-editor.scss';
 
 // The page editor over the whole screen, at /dashboard/inhoud/pagina/?id=…: the blocks of a page on the left, the page
 // in the middle as it will be on the site, and the fields of the chosen block on the right. Every change is saved as a
@@ -264,7 +264,7 @@ const PageEditor = () => {
 	const [isSendOpen, setIsSendOpen] = useState(false);
 	const [isReturnOpen, setIsReturnOpen] = useState(false);
 	// Whether only the page shows: the blocks and the fields fade and their columns shrink to nothing, so the page has
-	// the whole width. pagina.scss writes the grid as 3 + 6 + 3 columns in both states, because a browser animates
+	// the whole width. page-editor.scss writes the grid as 3 + 6 + 3 columns in both states, because a browser animates
 	// columns only between lists of the same shape.
 	const [isPageOnly, setIsPageOnly] = useState(false);
 	// Below the desktop width the bar has no screen picker: the page shows as it does on the screen it is edited on.
@@ -772,7 +772,7 @@ const PageEditor = () => {
 	if (state.status === 'loading') {
 		return (
 			<div
-				className="page-editor is-loading"
+				className="page-editor-screen is-loading"
 				data-colorset="secondary"
 				aria-busy="true"
 			>
@@ -822,7 +822,7 @@ const PageEditor = () => {
 	if (state.status !== 'ready') {
 		return (
 			<div
-				className="page-editor is-empty"
+				className="page-editor-screen is-empty"
 				data-colorset="secondary"
 			>
 				{state.status === 'failed' && (
@@ -895,7 +895,7 @@ const PageEditor = () => {
 	const [latestLive] = page.liveVersions;
 	const liveSince = latestLive ? `Live sinds ${DATE_FORMAT.format(new Date(latestLive.decidedAt))}` : undefined;
 	// The rows in the left column that open a panel of the page itself. On a computer the gear opens "Pagina" and
-	// "Versies", so only "Wijzigingen" shows there (pagina.scss).
+	// "Versies", so only "Wijzigingen" shows there (page-editor.scss).
 	const moreRows: { panel: Panel; icon: IconName; value: string; text: string }[] = [
 		{
 			panel: 'page',
@@ -1094,7 +1094,7 @@ const PageEditor = () => {
 
 	return (
 		<div
-			className={classNames('page-editor', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
+			className={classNames('page-editor-screen', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
 			data-colorset="secondary"
 		>
 			{isSheetOpen && (
@@ -1390,7 +1390,7 @@ const PageEditor = () => {
 // only in the browser.
 const PageEditorPage = () => {
 	return (
-		<div className="pagina">
+		<div className="page-editor">
 			<Suspense>
 				<PageEditor />
 			</Suspense>

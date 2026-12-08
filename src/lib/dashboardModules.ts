@@ -27,8 +27,8 @@ export type DashboardPage = {
 	// The page is in the menu but not one of the tabs under the title on a tablet and a phone, such as a page without
 	// a screen yet. Defaults to false.
 	isMenuOnly?: boolean;
-	// Addresses outside this page's own url whose screens belong under it, as details of this page ("the plan form
-	// belongs under Concepten"). Defaults to none.
+	// Addresses outside this page's own url whose screens belong under it, as details of this page (the plan form
+	// belongs under "Concepten"). Defaults to none.
 	otherUrls?: string[];
 };
 
@@ -224,8 +224,8 @@ export const MODULES: ModuleEntry[] = [
 				url: '/dashboard/evenementen/concepten/',
 				// A draft is an event still being planned, so only those who plan events see the drafts.
 				shows: (viewer) => viewer.access.events === 'edit',
-				// The plan form makes a new event or changes a concept, so it belongs under Concepten
-				// ("Evenementen › Concepten › Nieuw evenement"), and is closed to whoever does not see Concepten.
+				// The plan form makes a new event or changes a draft, so it belongs under "Concepten"
+				// ("Evenementen › Concepten › Nieuw evenement"), and is closed to whoever does not see "Concepten".
 				otherUrls: ['/dashboard/evenementen/plannen/'],
 			},
 		],
@@ -466,8 +466,8 @@ export const filterModulesByKeys = (map: ViewerMap, keys: ModuleKey[]): Dashboar
 };
 
 // Whether the page at `path` is closed to the viewer. A path in a module without access is closed, and so is a page
-// that the viewer's map leaves out (Concepten without edit access). A path outside the modules (Help, Handboek) is
-// open.
+// that the viewer's map leaves out ("Concepten" without edit access). A path outside the modules ("Help",
+// "Handboek") is open.
 export const isClosedToViewer = (map: ViewerMap, path: string): boolean => {
 	const { module, page } = findPlace(map.allModules, path);
 

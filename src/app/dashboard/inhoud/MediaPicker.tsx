@@ -110,7 +110,10 @@ const MediaPicker = ({
 			{hasFailed && <InlineError text="Dat ging niet. Probeer het nog eens." />}
 			<ul className="media-picker-grid">
 				{(media ?? []).map((item) => (
-					<li key={item.id}>
+					<li
+						key={item.id}
+						className="media-picker-item"
+					>
 						<Interactive
 							ariaPressed={chosen?.id === item.id}
 							onClick={() => setChosen(item)}

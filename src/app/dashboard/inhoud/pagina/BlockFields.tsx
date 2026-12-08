@@ -346,7 +346,7 @@ type IconFieldProps = {
 };
 
 // The value of "Geen" among the icons: every option of a Select needs a value, and this one takes the icon away.
-const NO_ICON = 'geen';
+const NO_ICON = 'none';
 
 // An icon out of the design system's whole set: a list that shows every icon beside its name, with "Geen" first.
 const IconField = ({

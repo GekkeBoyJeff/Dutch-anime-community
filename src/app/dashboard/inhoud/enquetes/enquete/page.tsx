@@ -17,11 +17,10 @@ import SurveyEditor from './SurveyEditor';
 import type { ResultsPart } from './SurveyResults';
 import SurveyResults from './SurveyResults';
 
-import '../../inhoud.scss';
-import '../enquetes.scss';
-import './enquete.scss';
+import '../../content.scss';
+import './survey.scss';
 
-// One survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: a concept opens in its editor, a
+// One survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: a draft opens in its editor, a
 // sent survey at its results.
 
 type Survey = Database['public']['Tables']['surveys']['Row'];
@@ -36,7 +35,7 @@ type PageState =
 // The tabs of a sent survey, as ?deel= names them.
 const RESULTS_PARTS: ResultsPart[] = ['resultaten', 'vragen', 'wie'];
 
-// Loads the survey and its questions in order. RLS hides a concept from whoever has no access to "Inhoud", so it is
+// Loads the survey and its questions in order. RLS hides a draft from whoever has no access to "Inhoud", so it is
 // then "missing".
 const loadSurvey = async (surveyId: number) => {
 	const supabase = getSupabase();
@@ -142,9 +141,9 @@ const SurveyPage = () => {
 
 // useSearchParams needs a <Suspense> boundary in a static export: the page is built without an address, and reads ?id=
 // only in the browser.
-const SurveyPageWithParams = () => {
+const SurveyPageWithSearchParams = () => {
 	return (
-		<div className="enquete">
+		<div className="survey">
 			<Suspense>
 				<SurveyPage />
 			</Suspense>
@@ -152,4 +151,4 @@ const SurveyPageWithParams = () => {
 	);
 };
 
-export default SurveyPageWithParams;
+export default SurveyPageWithSearchParams;
