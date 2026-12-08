@@ -1,3 +1,5 @@
+// Storybook stories for SiteFrame: the menu bar, one block in the white panel, and the footer.
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Container from '@/materials/basics/Container/Container';

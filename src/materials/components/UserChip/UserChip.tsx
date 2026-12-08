@@ -11,7 +11,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 export type UserChipLayout = 'face' | 'name';
 
 export type UserChipProps = {
-	// The member's first name, beside the photo.
+	// The member's name, beside the photo.
 	name: string;
 	// A second line under the name, any short text, such as a rank with its roles ("Yakuza · penningmeester"). Defaults
 	// to none.

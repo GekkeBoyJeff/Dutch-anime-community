@@ -12,7 +12,7 @@ import { useRef } from 'react';
 import type { CSSProperties, MouseEvent, RefObject } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { findPlace, getPagePath } from '@/lib/dashboardModules';
+import { NOTIFICATIONS_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
 import type { DashboardLink, DashboardModule, DashboardPage, DashboardPlace } from '@/lib/dashboardModules';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
@@ -53,9 +53,6 @@ export type DashboardMenuProps = {
 	onOpenSearch: () => void;
 	// Called by the bell beside the logo (desktop) and in the rail (tablet), to open the notifications panel.
 	onOpenNotifications: () => void;
-	// Where the bell in the bar on a phone leads: the notifications as a page of their own, as a phone has no room for
-	// a panel beside the menu.
-	notificationsUrl: string;
 };
 
 type PageLinksProps = {
@@ -65,6 +62,17 @@ type PageLinksProps = {
 	currentPage?: DashboardPage;
 	// Signs the member out; with it the list ends with "Uitloggen" (under the pages of "Jij"). Defaults to none.
 	onSignOut?: () => void;
+};
+
+type SidebarRowProps = {
+	// The module or the link under "Help" that the row leads to.
+	item: DashboardLink;
+	// Whether you are in it: the row is then a white block, with its pages under it.
+	isCurrent: boolean;
+	// The pages that open under the row while you are in it. Defaults to none: the row itself is then the page marked.
+	pages?: DashboardPage[];
+	// The page you are on, marked among the pages.
+	currentPage?: DashboardPage;
 };
 
 type SidebarProps = {
@@ -104,12 +112,8 @@ type RailProps = {
 };
 
 type PhoneBarProps = {
-	// Where the logo leads: the first module.
-	homeUrl: string;
 	// Called by the search button.
 	onOpenSearch: () => void;
-	// Where the bell leads.
-	notificationsUrl: string;
 };
 
 type PhoneTabsProps = {
@@ -160,7 +164,7 @@ const getPageTile = (page: DashboardPage, currentPage?: DashboardPage): MenuItem
 // The tiles of a module's panel on a phone: its pages. A module with one page or none has no panel, as the tab itself
 // already leads there.
 const getModuleTiles = (module: DashboardModule, currentPage?: DashboardPage): MenuItem[] => {
-	const pages = module.pages ?? [];
+	const { pages } = module;
 
 	if (pages.length < 2) {
 		return [];
@@ -210,6 +214,50 @@ const PageLinks = ({
 	);
 };
 
+// The logo of DAC, at the top of the column, the rail and the bar.
+const MenuLogo = () => (
+	<Media
+		variant="plain"
+		src={LOGO_URL}
+		alt=""
+		size={40}
+		ratio="1by1"
+		mode="fit"
+	/>
+);
+
+// One row of the column on a desktop: a module, or a link under "Help". The one you are in is a white block, with its
+// pages under it.
+const SidebarRow = ({
+	item,
+	isCurrent,
+	pages = [],
+	currentPage,
+}: SidebarRowProps) => {
+	const hasPages = pages.length > 0;
+
+	return (
+		<li
+			className={classNames('dashboard-menu-row', isCurrent && 'is-current')}
+			data-colorset={isCurrent ? 'white' : undefined}
+		>
+			<Interactive
+				url={item.url}
+				ariaCurrent={isCurrent && !hasPages ? 'page' : undefined}
+			>
+				<Icon name={item.icon} />
+				{item.label}
+			</Interactive>
+			{isCurrent && hasPages && (
+				<PageLinks
+					pages={pages}
+					currentPage={currentPage}
+				/>
+			)}
+		</li>
+	);
+};
+
 // The column on a desktop: the logo and the bell, the search, the modules, "Help", the way back to the site and the
 // member's name. The module you are in opens as one white block with its pages; in "Jij" its pages open under the name.
 // Only the modules and "Help" scroll, so the member's name stays in view however many modules there are.
@@ -229,14 +277,7 @@ const Sidebar = ({
 	return (
 		<div className="dashboard-menu-sidebar">
 			<div className="dashboard-menu-brand">
-				<Media
-					variant="plain"
-					src={LOGO_URL}
-					alt=""
-					size={40}
-					ratio="1by1"
-					mode="fit"
-				/>
+				<MenuLogo />
 				<p className="dashboard-menu-name">
 					{BRAND_NAME}
 					<span className="dashboard-menu-place">{BRAND_PLACE}</span>
@@ -260,58 +301,29 @@ const Sidebar = ({
 			</Interactive>
 
 			<div className="dashboard-menu-scroll">
-				<ul className="dashboard-menu-modules">
-					{modules.map((module) => {
-						const isCurrent = module === place.module;
-						const pages = module.pages ?? [];
-
-						return (
-							<li
-								key={module.url}
-								className={classNames('dashboard-menu-module', isCurrent && 'is-current')}
-								data-colorset={isCurrent ? 'white' : undefined}
-							>
-								<Interactive
-									url={module.url}
-									ariaCurrent={isCurrent && pages.length === 0 ? 'page' : undefined}
-								>
-									<Icon name={module.icon} />
-									{module.label}
-								</Interactive>
-								{isCurrent && pages.length > 0 && (
-									<PageLinks
-										pages={pages}
-										currentPage={place.page}
-									/>
-								)}
-							</li>
-						);
-					})}
+				<ul className="dashboard-menu-rows">
+					{modules.map((module) => (
+						<SidebarRow
+							key={module.url}
+							item={module}
+							isCurrent={module === place.module}
+							pages={module.pages}
+							currentPage={place.page}
+						/>
+					))}
 				</ul>
 
 				{help.length > 0 && (
 					<>
 						<p className="dashboard-menu-group">Help</p>
-						<ul className="dashboard-menu-modules">
-							{help.map((link) => {
-								const isCurrent = getPagePath(currentPath) === link.url;
-
-								return (
-									<li
-										key={link.url}
-										className={classNames('dashboard-menu-module', isCurrent && 'is-current')}
-										data-colorset={isCurrent ? 'white' : undefined}
-									>
-										<Interactive
-											url={link.url}
-											ariaCurrent={isCurrent ? 'page' : undefined}
-										>
-											<Icon name={link.icon} />
-											{link.label}
-										</Interactive>
-									</li>
-								);
-							})}
+						<ul className="dashboard-menu-rows">
+							{help.map((link) => (
+								<SidebarRow
+									key={link.url}
+									item={link}
+									isCurrent={getPagePath(currentPath) === link.url}
+								/>
+							))}
 						</ul>
 					</>
 				)}
@@ -338,7 +350,7 @@ const Sidebar = ({
 				/>
 				{isOwnModuleCurrent && (
 					<PageLinks
-						pages={ownModule.pages ?? []}
+						pages={ownModule.pages}
 						currentPage={place.page}
 						onSignOut={onSignOut}
 					/>
@@ -362,14 +374,7 @@ const Rail = ({
 
 	return (
 		<div className="dashboard-menu-rail">
-			<Media
-				variant="plain"
-				src={LOGO_URL}
-				alt=""
-				size={40}
-				ratio="1by1"
-				mode="fit"
-			/>
+			<MenuLogo />
 			<Interactive onClick={onOpenSearch}>
 				<Icon name="search" />
 				Zoeken
@@ -385,7 +390,7 @@ const Rail = ({
 					<Interactive
 						key={module.url}
 						url={module.url}
-						// 'location', not 'page': the icon stands for the module you are in, not for the exact page.
+						// 'location': the icon stands for the module you are in, here and on the phone's tabs and tiles.
 						ariaCurrent={isCurrent ? 'location' : undefined}
 					>
 						<Icon name={module.icon} />
@@ -409,25 +414,14 @@ const Rail = ({
 };
 
 // The bar at the top on a phone: the logo with the name, the search and the bell.
-const PhoneBar = ({
-	homeUrl,
-	onOpenSearch,
-	notificationsUrl,
-}: PhoneBarProps) => {
+const PhoneBar = ({ onOpenSearch }: PhoneBarProps) => {
 	return (
 		<div className="dashboard-menu-bar">
 			<Interactive
-				url={homeUrl}
+				url="/dashboard/"
 				className="dashboard-menu-bar-brand"
 			>
-				<Media
-					variant="plain"
-					src={LOGO_URL}
-					alt=""
-					size={40}
-					ratio="1by1"
-					mode="fit"
-				/>
+				<MenuLogo />
 				<span className="dashboard-menu-name">{BRAND_NAME}</span>
 			</Interactive>
 			<Button
@@ -440,7 +434,7 @@ const PhoneBar = ({
 				variant="secondary"
 				icon="bell"
 				ariaLabel="Meldingen"
-				url={notificationsUrl}
+				url={NOTIFICATIONS_URL}
 			/>
 		</div>
 	);
@@ -480,7 +474,6 @@ const PhoneTab = ({
 				url={module.url}
 				icon={avatar ? undefined : module.icon}
 				ariaLabel={module.label}
-				// 'location', not 'page': the icon stands for the module you are in, not for the exact page.
 				ariaCurrent={isCurrent ? 'location' : undefined}
 			>
 				{avatar && (
@@ -536,7 +529,6 @@ const PhoneTabs = ({
 	const isBeyondTabs = place.module !== undefined && !modules.includes(place.module);
 	const isOwnTabCurrent = place.module === ownModule || isBeyondTabs;
 	const currentIndex = isOwnTabCurrent ? modules.length : modules.findIndex((module) => module === place.module);
-	// 'location', not 'page': a module tile stands for the module you are in, not for the exact page.
 	const moreTiles: MenuItem[] = moreModules.map((module) => ({
 		label: module.label,
 		icon: module.icon,
@@ -544,7 +536,7 @@ const PhoneTabs = ({
 		ariaCurrent: module === place.module ? 'location' : undefined,
 	}));
 	const ownTiles: MenuItem[] = [
-		...(ownModule.pages ?? []).map((page) => getPageTile(page, place.page)),
+		...ownModule.pages.map((page) => getPageTile(page, place.page)),
 		...moreTiles,
 		{
 			label: 'Uitloggen',
@@ -595,7 +587,6 @@ const DashboardMenu = ({
 	onSignOut,
 	onOpenSearch,
 	onOpenNotifications,
-	notificationsUrl,
 }: DashboardMenuProps) => {
 	// A module you have no access to is not in the menu: a link to it would only lead to "no access".
 	const visibleModules = modules.filter((module) => module.access !== 'none');
@@ -626,11 +617,7 @@ const DashboardMenu = ({
 				onOpenSearch={onOpenSearch}
 				onOpenNotifications={onOpenNotifications}
 			/>
-			<PhoneBar
-				homeUrl={visibleModules[0]?.url ?? ownModule.url}
-				onOpenSearch={onOpenSearch}
-				notificationsUrl={notificationsUrl}
-			/>
+			<PhoneBar onOpenSearch={onOpenSearch} />
 			<PhoneTabs
 				modules={visibleModules.slice(0, PHONE_TAB_COUNT)}
 				moreModules={visibleModules.slice(PHONE_TAB_COUNT)}

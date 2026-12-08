@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
 import Footer from '@/materials/structures/Footer/Footer';
 import type { NavigationProps } from '@/materials/structures/Navigation/Navigation';
@@ -21,10 +22,7 @@ export type SiteFrameProps = {
 };
 
 // The menu bar stands outside the part that scrolls, so the page goes away under a round edge instead of being cut off
-// straight under the menu bar. The <main> is here, so a page returns only its blocks. The strip behind the phone's
-// status bar makes an iPhone that runs the site as an installed app (iOS 26 and up) paint that bar in the page colour
-// instead of blurring the top; the phone looks for a fixed, opaque element across the full width, so the strip stays a
-// real element, without pointer-events: none.
+// straight under the menu bar. The <main> is here, so a page returns only its blocks.
 const SiteFrame = ({
 	navigation,
 	footer,
@@ -32,7 +30,7 @@ const SiteFrame = ({
 }: SiteFrameProps) => {
 	return (
 		<div className="site-frame">
-			<div className="site-frame-status-bar" />
+			<StatusBarFill />
 			{navigation && <Navigation {...navigation} />}
 			<SiteFrameScroll>
 				<div

@@ -23,6 +23,7 @@ const meta: Meta<typeof DashboardHeader> = {
 				icon: 'home',
 				url: '/dashboard/',
 				access: 'edit',
+				pages: [],
 			},
 			{
 				label: 'Evenementen',
@@ -82,6 +83,7 @@ const meta: Meta<typeof DashboardHeader> = {
 			icon: 'user',
 			url: '/dashboard/jij/',
 			access: 'edit',
+			pages: [],
 		},
 	},
 };

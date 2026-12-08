@@ -1,3 +1,5 @@
+// Storybook stories for CardViewer: your own card on the full screen, and three cards of the team to go through.
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import CardViewer from './CardViewer';

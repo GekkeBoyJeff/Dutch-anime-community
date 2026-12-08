@@ -80,22 +80,17 @@
 			overflow-y: auto;
 			scrollbar-width: none;
 
-			.dashboard-menu-modules {
+			.dashboard-menu-rows {
 				display: flex;
 				flex-direction: column;
 				gap: spacing(xs);
 
-				.dashboard-menu-module {
+				.dashboard-menu-row {
 					border-radius: $rounded-s;
 
 					&.is-current {
-						padding-block-end: spacing(s);
 						background-color: $background;
 						box-shadow: $shadow-small;
-
-						&:not(:has(.dashboard-menu-pages)) {
-							padding-block-end: 0;
-						}
 
 						> .interactive {
 							color: $color;
@@ -135,6 +130,7 @@
 			display: flex;
 			flex-direction: column;
 			padding-inline: spacing(s);
+			padding-block-end: spacing(s);
 
 			.interactive {
 				display: flex;
@@ -167,14 +163,14 @@
 						color: $on-selected;
 					}
 				}
+			}
 
-				.dashboard-menu-page-label {
-					flex: 1;
-					min-inline-size: 0;
-					overflow: hidden;
-					text-overflow: ellipsis;
-					white-space: nowrap;
-				}
+			.dashboard-menu-page-label {
+				flex: 1;
+				min-inline-size: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
 			}
 		}
 
@@ -214,7 +210,6 @@
 			}
 
 			&.is-current {
-				padding-block-end: spacing(s);
 				background-color: $background;
 				box-shadow: $shadow-small;
 
@@ -318,8 +313,8 @@
 
 	.dashboard-menu-tabs {
 		position: fixed;
-		inset-inline: calc(#{spacing(m)} + #{$phone-menu-height} + #{spacing(s)});
-		inset-block-end: max(#{spacing(m)}, env(safe-area-inset-bottom));
+		inset-inline: calc(#{$phone-menu-inset} + #{$phone-menu-height} + #{spacing(s)});
+		inset-block-end: max(#{$phone-menu-inset}, env(safe-area-inset-bottom));
 		z-index: $z-sticky;
 		display: flex;
 		block-size: $phone-menu-height;
@@ -354,13 +349,10 @@
 			min-inline-size: 0;
 			border-radius: $rounded-full;
 			color: $color-tertiary;
+			font-size: 1.5rem;
 			transition:
 				color $speed-fast $ease,
 				transform $speed-fast $ease;
-
-			.icon {
-				font-size: 1.5rem;
-			}
 
 			@include interactive {
 				color: $color;

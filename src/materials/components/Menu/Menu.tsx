@@ -98,6 +98,20 @@ type MenuItemContentProps = {
 	item: MenuItem;
 };
 
+type MenuChoiceProps = {
+	// The items to choose from, top to bottom.
+	items: MenuItem[];
+	// The label of the picked item, which gets a tick.
+	value: string;
+	// Called with the label of the item picked.
+	onValueChange?: (value: string) => void;
+};
+
+type MenuActionsProps = {
+	// The actions and links, top to bottom.
+	items: MenuItem[];
+};
+
 type MenuListProps = {
 	// The items, top to bottom.
 	items: MenuItem[];
@@ -157,6 +171,77 @@ const MenuItemContent = ({ item }: MenuItemContentProps) => {
 	);
 };
 
+// The items of a choice: picking one ticks it and closes the menu.
+const MenuChoice = ({
+	items,
+	value,
+	onValueChange,
+}: MenuChoiceProps) => (
+	<BaseMenu.RadioGroup
+		className="menu-choice"
+		value={value}
+		onValueChange={(next) => onValueChange?.(next as string)}
+	>
+		{items.map((item) => (
+			<BaseMenu.RadioItem
+				key={item.label}
+				value={item.label}
+				label={item.label}
+				// A choice is done once picked, so it closes; Base UI's default keeps a radio item's menu open.
+				closeOnClick
+				className={classNames('menu-item', item.color && 'has-swatch')}
+			>
+				<MenuItemContent item={item} />
+				<BaseMenu.RadioItemIndicator className="menu-item-tick">
+					<Icon name="check" />
+				</BaseMenu.RadioItemIndicator>
+			</BaseMenu.RadioItem>
+		))}
+	</BaseMenu.RadioGroup>
+);
+
+// The items of a menu of actions and links: a link goes to its page, an action calls its onClick.
+const MenuActions = ({ items }: MenuActionsProps) => (
+	<>
+		{items.map((item) => {
+			const className = classNames('menu-item', item.isDanger && 'is-danger', item.color && 'has-swatch');
+
+			if (item.url) {
+				// A link item leaves its menu open after a click (Base UI's default); a menu that stays on screen while
+				// the next page loads would then stay open over it.
+				return (
+					<BaseMenu.LinkItem
+						key={item.label}
+						label={item.label}
+						closeOnClick
+						className={className}
+						render={(
+							<Interactive
+								url={item.url}
+								ariaCurrent={item.ariaCurrent}
+							/>
+						)}
+					>
+						<MenuItemContent item={item} />
+					</BaseMenu.LinkItem>
+				);
+			}
+
+			return (
+				<BaseMenu.Item
+					key={item.label}
+					label={item.label}
+					disabled={item.disabled}
+					className={className}
+					onClick={item.onClick}
+				>
+					<MenuItemContent item={item} />
+				</BaseMenu.Item>
+			);
+		})}
+	</>
+);
+
 // The list that opens, the same for a menu that opens on a click and one that opens on a long press: its items as
 // actions, links or a choice.
 const MenuList = ({
@@ -184,63 +269,13 @@ const MenuList = ({
 				data-colorset="white"
 			>
 				{value !== undefined ? (
-					<BaseMenu.RadioGroup
-						className="menu-choice"
+					<MenuChoice
+						items={items}
 						value={value}
-						onValueChange={(next) => onValueChange?.(next as string)}
-					>
-						{items.map((item) => (
-							<BaseMenu.RadioItem
-								key={item.label}
-								value={item.label}
-								label={item.label}
-								// A choice is done once picked, so it closes; Base UI's default keeps a radio item's menu
-								// open.
-								closeOnClick
-								className="menu-item"
-							>
-								<MenuItemContent item={item} />
-								<BaseMenu.RadioItemIndicator className="menu-item-tick">
-									<Icon name="check" />
-								</BaseMenu.RadioItemIndicator>
-							</BaseMenu.RadioItem>
-						))}
-					</BaseMenu.RadioGroup>
+						onValueChange={onValueChange}
+					/>
 				) : (
-					items.map((item) => {
-						if (item.url) {
-							// A link item leaves its menu open after a click (Base UI's default); a menu that
-							// stays on screen while the next page loads would then stay open over it.
-							return (
-								<BaseMenu.LinkItem
-									key={item.label}
-									label={item.label}
-									closeOnClick
-									className={classNames('menu-item', item.isDanger && 'is-danger')}
-									render={(
-										<Interactive
-											url={item.url}
-											ariaCurrent={item.ariaCurrent}
-										/>
-									)}
-								>
-									<MenuItemContent item={item} />
-								</BaseMenu.LinkItem>
-							);
-						}
-
-						return (
-							<BaseMenu.Item
-								key={item.label}
-								label={item.label}
-								disabled={item.disabled}
-								className={classNames('menu-item', item.isDanger && 'is-danger')}
-								onClick={item.onClick}
-							>
-								<MenuItemContent item={item} />
-							</BaseMenu.Item>
-						);
-					})
+					<MenuActions items={items} />
 				)}
 			</BaseMenu.Popup>
 		</BaseMenu.Positioner>
@@ -280,7 +315,7 @@ const Menu = ({
 		return (
 			<BaseContextMenu.Root
 				open={open}
-				onOpenChange={(isOpen) => onOpenChange?.(isOpen)}
+				onOpenChange={onOpenChange}
 			>
 				<BaseContextMenu.Trigger
 					ref={contextTriggerRef}
@@ -303,7 +338,7 @@ const Menu = ({
 	return (
 		<BaseMenu.Root
 			open={open}
-			onOpenChange={(isOpen) => onOpenChange?.(isOpen)}
+			onOpenChange={onOpenChange}
 		>
 			<BaseMenu.Trigger
 				render={children ?? (

@@ -15,15 +15,6 @@
 		grid-template-rows: none;
 	}
 
-	.dashboard-shell-status-bar {
-		position: fixed;
-		inset-block-start: 0;
-		inset-inline: 0;
-		z-index: $z-sticky;
-		block-size: env(safe-area-inset-top);
-		background-color: $page;
-	}
-
 	> .dashboard-menu {
 		@include bp(tablet) {
 			position: sticky;

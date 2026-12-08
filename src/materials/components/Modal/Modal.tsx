@@ -130,7 +130,13 @@ const Modal = (props: ModalProps) => {
 		className,
 	} = props;
 	const isSheet = useMediaQuery(PHONE_QUERY) && !isDrawer;
-	const popupClassName = classNames('modal', size === 'wide' && 'is-wide', isDrawer && 'is-drawer', className);
+	const popupClassName = classNames(
+		'modal',
+		size === 'wide' && 'is-wide',
+		isDrawer && 'is-drawer',
+		isSheet && 'is-sheet',
+		className,
+	);
 
 	if (isSheet) {
 		return (

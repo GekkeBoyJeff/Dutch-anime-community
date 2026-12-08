@@ -1,3 +1,5 @@
+// Storybook stories for Navigation: the site's top bar with all its pages, two of them opening a menu.
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Navigation from './Navigation';

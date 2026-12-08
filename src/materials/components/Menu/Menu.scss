@@ -27,7 +27,6 @@
 		outline: none;
 
 		> .icon {
-			flex: none;
 			color: $color-tertiary;
 		}
 
@@ -102,6 +101,7 @@
 		}
 
 		.menu-item {
+			$last-staggered-tile: 12;
 			position: relative;
 			flex: 0 0 calc((100% - 2 * #{spacing(xs)}) / 3);
 			flex-direction: column;
@@ -117,7 +117,7 @@
 				opacity $speed-fast $ease,
 				transform $speed-fast $ease;
 
-			@for $index from 2 through 12 {
+			@for $index from 2 through $last-staggered-tile {
 				&:nth-child(#{$index}) {
 					transition-delay: $speed-fast * 0.125 * ($index - 1);
 				}
@@ -137,7 +137,7 @@
 				inset-inline-end: spacing(xs);
 			}
 
-			&:has(> .menu-item-swatch) {
+			&.has-swatch {
 				flex-basis: calc((100% - 5 * #{spacing(xs)}) / 6);
 				min-block-size: 0;
 				padding: spacing(xs);

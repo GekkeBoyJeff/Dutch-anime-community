@@ -1,6 +1,7 @@
 // Storybook stories for DashboardSearch: the open search with two members, an event and two things to do.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import DashboardSearch from './DashboardSearch';
 
@@ -24,6 +25,9 @@ type Story = StoryObj<typeof DashboardSearch>;
 export const Default: Story = {
 	args: {
 		open: true,
+		value: '',
+		onValueChange: fn(),
+		onOpenChange: fn(),
 		items: [
 			{
 				id: 'lid-1',

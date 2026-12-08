@@ -103,49 +103,47 @@
 		opacity: 0;
 	}
 
-	&:not(.is-drawer) {
-		@include bp(tablet, true) {
-			max-inline-size: none;
-			max-block-size: 100%;
-			padding: spacing(m) spacing(l) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			border-end-start-radius: 0;
-			border-end-end-radius: 0;
-			box-shadow: none;
-			transition: transform $speed $ease;
+	&.is-sheet {
+		max-inline-size: none;
+		max-block-size: 100%;
+		padding: spacing(m) spacing(l) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+		box-shadow: none;
+		transition: transform $speed $ease;
 
-			&::before {
-				content: '';
-				display: block;
-				inline-size: 2rem;
-				block-size: 0.25rem;
-				margin-inline: auto;
-				margin-block-end: spacing(l);
-				border-radius: $rounded-full;
-				background-color: $border-strong;
+		&::before {
+			content: '';
+			display: block;
+			inline-size: 2rem;
+			block-size: 0.25rem;
+			margin-inline: auto;
+			margin-block-end: spacing(l);
+			border-radius: $rounded-full;
+			background-color: $border-strong;
+		}
+
+		.modal-head {
+			.button {
+				display: none;
 			}
+		}
 
-			.modal-head {
-				.button {
-					display: none;
-				}
+		.modal-actions {
+			flex-direction: column;
+			gap: spacing(s);
+
+			.button {
+				inline-size: 100%;
 			}
+		}
 
-			.modal-actions {
-				flex-direction: column;
-				gap: spacing(s);
-
-				.button {
-					inline-size: 100%;
-				}
-			}
-
-			&[data-starting-style],
-			&[data-ending-style] {
-				opacity: 1;
-				transform: translateY(100%);
-			}
+		&[data-starting-style],
+		&[data-ending-style] {
+			opacity: 1;
+			transform: translateY(100%);
 		}
 	}
 

@@ -95,8 +95,43 @@ const getActionTile = (action: HeaderAction): MenuItem => ({
 	onClick: action.onClick,
 });
 
-// On a phone the actions move to a round button at the bottom right, beside the menu, where a thumb reaches them; with
-// more than one it is a + that turns into a × while their tiles are open.
+type PhoneActionsProps = {
+	// The actions that go to the round button, at least one.
+	actions: HeaderAction[];
+};
+
+// On a phone the actions move to a round button at the bottom right, beside the menu, where a thumb reaches them. With
+// one action it is that action, shown by its icon; with more it is a + that opens them as tiles and turns into a ×
+// while they are open.
+const PhoneActions = ({ actions }: PhoneActionsProps) => {
+	const [action] = actions;
+
+	if (action && actions.length === 1) {
+		return (
+			<Button
+				icon={action.icon}
+				ariaLabel={action.value ?? action.ariaLabel}
+				url={action.url}
+				target={action.target}
+				disabled={action.disabled}
+				onClick={action.onClick}
+			/>
+		);
+	}
+
+	return (
+		<Menu
+			items={actions.map(getActionTile)}
+			layout="tiles"
+		>
+			<Button
+				icon="plus"
+				ariaLabel="Acties"
+			/>
+		</Menu>
+	);
+};
+
 const DashboardHeader = ({
 	modules,
 	ownModule,
@@ -122,8 +157,6 @@ const DashboardHeader = ({
 	const hasActions = (module?.access === 'edit' || isOwn) && actions.length > 0;
 	const wideActions = actions.filter((action) => !action.isPhoneOnly);
 	const bottomActions = actions.filter((action) => (action.phonePlace ?? 'bottom') === 'bottom');
-	// With one action the round button is that action; with more it opens them as tiles.
-	const onlyBottomAction = bottomActions.length === 1 ? bottomActions[0] : undefined;
 	const hasInlineOnPhone = wideActions.some((action) => action.phonePlace === 'inline');
 	const hasBottomActions = hasActions && bottomActions.length > 0;
 	// The first page of a module is where the module itself opens. On a detail under it the module's name already
@@ -247,26 +280,7 @@ const DashboardHeader = ({
 
 			{hasBottomActions && (
 				<div className="dashboard-header-bottom">
-					{onlyBottomAction ? (
-						<Button
-							icon={onlyBottomAction.icon}
-							ariaLabel={onlyBottomAction.value ?? onlyBottomAction.ariaLabel}
-							url={onlyBottomAction.url}
-							target={onlyBottomAction.target}
-							disabled={onlyBottomAction.disabled}
-							onClick={onlyBottomAction.onClick}
-						/>
-					) : (
-						<Menu
-							items={bottomActions.map(getActionTile)}
-							layout="tiles"
-						>
-							<Button
-								icon="plus"
-								ariaLabel="Acties"
-							/>
-						</Menu>
-					)}
+					<PhoneActions actions={bottomActions} />
 				</div>
 			)}
 

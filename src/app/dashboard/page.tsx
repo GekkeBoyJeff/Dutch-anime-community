@@ -288,7 +288,7 @@ const getGreeting = (now: Date): string => {
 // What a module opens, from its pages in the menu: "Pagina’s, posts, media en enquêtes". With read access only, the
 // line says so first.
 const formatModulePages = (module: DashboardModule): string => {
-	const pages = (module.pages ?? []).map((page, index) => (index === 0 ? page.label : page.label.toLowerCase()));
+	const pages = module.pages.map((page, index) => (index === 0 ? page.label : page.label.toLowerCase()));
 	const list = LIST_FORMAT.format(pages);
 
 	return module.access === 'read' ? `Alleen lezen · ${list}` : list;
