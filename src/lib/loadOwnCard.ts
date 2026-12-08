@@ -1,15 +1,17 @@
 // What: loads the signed-in member's own card: their members row, which RLS lets them read, my_card_token(), the only
-// way to get the secret code behind the QR on the card's back, how often their card was scanned at the DAC stand (or,
-// for someone in the team, their group, from their rank and their own roles), and where they stand: their warns that
-// count and a ban, through my_warns() and my_ban() (a member may not read the warns and bans tables, which hold
-// everyone's).
+// way to get the secret code behind the QR on the card's back, how often their card was scanned at the DAC stand, and
+// where they stand: their warns that count and a ban, through my_warns() and my_ban() (a member may not read the warns
+// and bans tables, which hold everyone's). Their id and team group come from the dashboard's layout.
 // Why: Jij › Overzicht and Start both show the card, so they load it the same way.
-// Use: const card = await loadOwnCard();
+// Use: const card = useQuery(ownCardQuery(own)); or const card = await loadOwnCard(own);
 
+import { queryOptions } from '@tanstack/react-query';
+
+import type { OwnMember } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { isCounting, getStanding } from '@/lib/getStanding';
 import type { Standing } from '@/lib/getStanding';
-import { getTeamGroup, TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
+import { TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
 import { getSupabase } from '@/lib/supabase';
 import type { MemberCardProps, MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 
@@ -37,28 +39,29 @@ export type OwnCard = {
 	};
 };
 
-// Loads the signed-in member's row and card token. The dashboard layout only shows a page with a session, so it is
-// there.
-export const loadOwnCard = async (): Promise<OwnCard> => {
+export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 	const supabase = getSupabase();
-	const { data: { session } } = await supabase.auth.getSession();
-
-	if (!session) {
-		throw new Error('The own card needs a session; the dashboard layout sends you to /login/ without one.');
-	}
-
-	const [memberResult, tokenResult, warnsResult, banResult, tierResult] = await Promise.all([
+	const [memberResult, tokenResult, warnsResult, banResult, tierResult, visitsResult] = await Promise.all([
 		supabase
 			.from('members')
-			.select('id, discord_name, discord_handle, discord_avatar_url, display_name, favourite_anime, card_photo_url, rank, created_at')
-			// Filtered on the own user: with access to Leden the same select would return every member.
-			.eq('auth_user_id', session.user.id)
+			.select('discord_name, discord_handle, display_name, favourite_anime, card_photo_url, rank, created_at')
+			// Filtered on the member's own id: with access to Leden the same select would return every member.
+			.eq('id', own.id)
 			.single(),
 		supabase.rpc('my_card_token'),
 		supabase.rpc('my_warns'),
 		supabase.rpc('my_ban'),
 		// The supporter tier (Geld): from the total someone ever gave on Ko-fi, which a member may not read themselves.
 		supabase.rpc('my_supporter_tier'),
+		// Every scan is one visit to the stand: a card is scanned at most once per con day. RLS lets a member read their
+		// own scans; head: true only counts them, without loading the rows.
+		supabase
+			.from('scans')
+			.select('id', {
+				count: 'exact',
+				head: true,
+			})
+			.eq('member_id', own.id),
 	]);
 
 	if (memberResult.error) {
@@ -81,39 +84,16 @@ export const loadOwnCard = async (): Promise<OwnCard> => {
 		throw banResult.error;
 	}
 
-	const ownBan = banResult.data[0];
-	const countingWarns = warnsResult.data.filter((warn) => isCounting(warn));
-
-	const row = memberResult.data;
-	// Every scan is one visit to the stand: a card is scanned at most once per con day. RLS lets a member read their
-	// own scans; head: true only counts them, without loading the rows. RLS lets them read their own roles too.
-	const [visitsResult, rolesResult] = await Promise.all([
-		supabase
-			.from('scans')
-			.select('id', {
-				count: 'exact',
-				head: true,
-			})
-			.eq('member_id', row.id),
-		supabase
-			.from('member_internal_roles')
-			.select('internal_role')
-			.eq('member_id', row.id),
-	]);
-
 	if (visitsResult.error) {
 		throw visitsResult.error;
 	}
 
-	if (rolesResult.error) {
-		throw rolesResult.error;
-	}
-
+	const ownBan = banResult.data[0];
+	const countingWarns = warnsResult.data.filter((warn) => isCounting(warn));
+	const row = memberResult.data;
 	const name = row.display_name ?? row.discord_name;
 	const handle = `@${row.discord_handle}`;
 	const rankLabel = RANK_LABELS[row.rank];
-	const roles = rolesResult.data.map((held) => held.internal_role);
-	const teamGroup = getTeamGroup(row.rank, roles);
 	// "november 2026" with a capital, as the start of a line: "November 2026".
 	const month = new Intl.DateTimeFormat('nl-NL', {
 		month: 'long',
@@ -143,7 +123,7 @@ export const loadOwnCard = async (): Promise<OwnCard> => {
 			handle,
 			favoriteAnime: row.favourite_anime ?? '',
 			visits: visitsResult.count ?? 0,
-			teamGroup: teamGroup && TEAM_GROUP_TITLES[teamGroup],
+			teamGroup: own.teamGroup && TEAM_GROUP_TITLES[own.teamGroup],
 			// The photo the member picked for their card under Gegevens; without one the card shows Amelia.
 			photoUrl: row.card_photo_url ?? undefined,
 			cardToken: tokenResult.data ?? undefined,
@@ -154,3 +134,9 @@ export const loadOwnCard = async (): Promise<OwnCard> => {
 		},
 	};
 };
+
+// The card under the key ['me', 'card'], which a save on "Jij › Gegevens" loads again with everything about the member.
+export const ownCardQuery = (own: OwnMember) => queryOptions({
+	queryKey: ['me', 'card'],
+	queryFn: () => loadOwnCard(own),
+});

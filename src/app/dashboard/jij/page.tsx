@@ -2,21 +2,21 @@
 
 // 'use client' makes this page also run in the browser: it loads your card there, with your session.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
+import { useDashboard } from '@/hooks/useDashboard';
 import { getStandingTag } from '@/lib/getStanding';
-import { loadOwnCard } from '@/lib/loadOwnCard';
-import type { OwnCard } from '@/lib/loadOwnCard';
+import { ownCardQuery } from '@/lib/loadOwnCard';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
 import FactList from '@/materials/components/FactList/FactList';
-import InlineError from '@/materials/components/InlineError/InlineError';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
-import MeHeader from './MeHeader';
+import { getMeHeader } from './getMeHeader';
 import MyEvents from './MyEvents';
 import StandingHistory from './StandingHistory';
 
@@ -25,12 +25,6 @@ import './own-overview.scss';
 // "Jij › Overzicht", at /dashboard/jij/: your own member card in a CardPanel (its CardStage lets you tilt and turn it
 // to the QR code that is scanned at the DAC stand), and your status: in order, or your warns and ban with why. The
 // card comes from loadOwnCard(), which "Start" uses too.
-
-// What the page has loaded: nothing yet, the card, or a failure.
-type LoadState =
-	| { status: 'loading' }
-	| { status: 'failed' }
-	| { status: 'ready'; own: OwnCard };
 
 const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	day: 'numeric',
@@ -44,131 +38,102 @@ const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 });
 
 const OwnOverviewPage = () => {
-	const [state, setState] = useState<LoadState>({ status: 'loading' });
-
-	const load = useCallback(() => {
-		loadOwnCard()
-			.then((own) => setState({
-				status: 'ready',
-				own,
-			}))
-			.catch(() => setState({ status: 'failed' }));
-	}, []);
-
-	useEffect(() => {
-		load();
-	}, [load]);
-
-	const handleRetry = () => {
-		setState({ status: 'loading' });
-		load();
-	};
-
-	if (state.status === 'loading') {
-		return (
-			<div className="own-overview">
-				<MeHeader />
-			</div>
-		);
-	}
-
-	if (state.status === 'failed') {
-		return (
-			<div className="own-overview">
-				<MeHeader />
-				<InlineError
-					text="Je kaart is niet geladen."
-					onRetry={handleRetry}
-				/>
-			</div>
-		);
-	}
-
-	const { own } = state;
-	const status = getStandingTag(own.standing, 'Alles in orde');
-	const isFine = status.tone === 'good';
+	const { own } = useDashboard();
+	const card = useQuery(ownCardQuery(own));
 
 	return (
 		<div className="own-overview">
-			<MeHeader />
-			<Columns>
-				<Column
-					span={{
-						default: 12,
-						desktop: 5,
-					}}
-				>
-					<CardPanel
-						card={own.card}
-						hasSideSwitch
-					/>
-				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 7,
-					}}
-				>
-					<Card title="Status">
-						{isFine && (
-							<Tag
-								value={status.value}
-								tone={status.tone}
-								isPill
-							/>
-						)}
-						{!isFine && (
-							<WarnStatus
-								status={status.value}
-								tone={status.tone}
-								yellow={own.standing.yellow}
-								red={own.standing.red}
-							/>
-						)}
-						<FactList
-							items={[
-								...(isFine
-									? [{
-										label: 'Warns',
-										value: 'Geen',
-									}]
-									: []),
-								{
-									label: 'Lid sinds',
-									value: own.memberSince,
-								},
-							]}
-						/>
-					</Card>
-					{!isFine && (
-						<Card title="Waarom">
-							<StandingHistory
-								items={[
-									...(own.ban
-										? [{
-											kind: 'ban' as const,
-											date: DAY_FORMAT.format(new Date(own.ban.since)),
-											tag: 'Ban',
-											title: own.ban.reason,
-											meta: 'Wil je terug? Vraag het aan op de unban-server.',
-										}]
-										: []),
-									...own.countingWarns.map((warn) => ({
-										kind: warn.colour,
-										date: DAY_FORMAT.format(new Date(warn.createdAt)),
-										tag: warn.colour === 'yellow' ? 'Geel' : 'Rood',
-										title: warn.reason,
-										reason: warn.isCombined ? 'Je tweede gele warn; samen werden ze één rode.' : undefined,
-										meta: `Telt tot ${MONTH_FORMAT.format(new Date(warn.countsUntil))}`,
-									})),
-								]}
-							/>
-							<p className="body is-small">Niet eens? Open een ticket in Discord.</p>
-						</Card>
-					)}
-					<MyEvents />
-				</Column>
-			</Columns>
+			<DashboardPage
+				{...getMeHeader(own)}
+				query={card}
+				failedText="Je kaart is niet geladen."
+			>
+				{(ownCard) => {
+					const status = getStandingTag(ownCard.standing, 'Alles in orde');
+					const isFine = status.tone === 'good';
+
+					return (
+						<Columns>
+							<Column
+								span={{
+									default: 12,
+									desktop: 5,
+								}}
+							>
+								<CardPanel
+									card={ownCard.card}
+									hasSideSwitch
+								/>
+							</Column>
+							<Column
+								span={{
+									default: 12,
+									desktop: 7,
+								}}
+							>
+								<Card title="Status">
+									{isFine && (
+										<Tag
+											value={status.value}
+											tone={status.tone}
+											isPill
+										/>
+									)}
+									{!isFine && (
+										<WarnStatus
+											status={status.value}
+											tone={status.tone}
+											yellow={ownCard.standing.yellow}
+											red={ownCard.standing.red}
+										/>
+									)}
+									<FactList
+										items={[
+											...(isFine
+												? [{
+													label: 'Warns',
+													value: 'Geen',
+												}]
+												: []),
+											{
+												label: 'Lid sinds',
+												value: ownCard.memberSince,
+											},
+										]}
+									/>
+								</Card>
+								{!isFine && (
+									<Card title="Waarom">
+										<StandingHistory
+											items={[
+												...(ownCard.ban
+													? [{
+														kind: 'ban' as const,
+														date: DAY_FORMAT.format(new Date(ownCard.ban.since)),
+														tag: 'Ban',
+														title: ownCard.ban.reason,
+														meta: 'Wil je terug? Vraag het aan op de unban-server.',
+													}]
+													: []),
+												...ownCard.countingWarns.map((warn) => ({
+													kind: warn.colour,
+													date: DAY_FORMAT.format(new Date(warn.createdAt)),
+													tag: warn.colour === 'yellow' ? 'Geel' : 'Rood',
+													title: warn.reason,
+													reason: warn.isCombined ? 'Je tweede gele warn; samen werden ze één rode.' : undefined,
+													meta: `Telt tot ${MONTH_FORMAT.format(new Date(warn.countsUntil))}`,
+												})),
+											]}
+										/>
+										<p className="body is-small">Niet eens? Open een ticket in Discord.</p>
+									</Card>
+								)}
+								<MyEvents />
+							</Column>
+						</Columns>
+					);
+				}}
+			</DashboardPage>
 		</div>
 	);
 };

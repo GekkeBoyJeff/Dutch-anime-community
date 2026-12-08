@@ -1,5 +1,6 @@
 // Storybook story for DashboardPage: the "Meldingen" page in its frame, with its notifications loaded (Default). The
-// query's status and data are in the controls: without data and with status 'error' it shows the retry.
+// query's status and data are in the controls: without data and with status 'error' it shows the retry; with data
+// null and a `missing` it shows that empty state under the header.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -22,7 +23,7 @@ const meta: Meta<typeof DashboardPage<NotificationListItem[]>> = {
 		},
 		docs: {
 			description: {
-				component: 'The frame of a dashboard page: its header, and under it the page once its data has loaded, or the same "niet geladen" with a retry when loading failed.',
+				component: 'The frame of a dashboard page: its header, and under it the page once its data has loaded, the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist.',
 			},
 		},
 	},

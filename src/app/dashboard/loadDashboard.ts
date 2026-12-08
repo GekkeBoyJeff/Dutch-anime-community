@@ -8,6 +8,7 @@
 import type { OwnMember } from '@/hooks/useDashboard';
 import { RANK_LABELS, buildViewerMap } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, ViewerMap } from '@/lib/dashboardModules';
+import { getTeamGroup } from '@/lib/getTeamGroup';
 import { getRoleLabel } from '@/lib/internalRoles';
 import { getSupabase } from '@/lib/supabase';
 import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
@@ -57,20 +58,23 @@ export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
 	const name = row.display_name ?? row.discord_name;
 	const rankLabel = RANK_LABELS[row.rank];
 	const avatarUrl = row.discord_avatar_url ?? undefined;
+	const roles = rolesResult.data.map((held) => held.internal_role);
 	// After the rank under the member's name, in lower case: "Yakuza · penningmeester".
-	const roles = rolesResult.data.map((role) => getRoleLabel(role.internal_role).toLowerCase());
+	const roleLabels = roles.map((role) => getRoleLabel(role).toLowerCase());
 	const access = Object.fromEntries(accessResult.data.map((cell) => [cell.module, cell.access])) as Record<ModuleKey, Access>;
 
 	return {
 		member: {
 			name,
-			role: [rankLabel, ...roles].join(' · '),
+			role: [rankLabel, ...roleLabels].join(' · '),
 			avatarUrl,
 		},
 		own: {
+			id: row.id,
 			name,
 			handle: `@${row.discord_handle}`,
 			rankLabel,
+			teamGroup: getTeamGroup(row.rank, roles),
 			avatarUrl,
 		},
 		map: buildViewerMap({

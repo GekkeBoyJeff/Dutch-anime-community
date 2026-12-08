@@ -19,6 +19,10 @@ skill new-dashboard-page.
 | the page, `page.tsx` | `useQuery(xQuery(…))`, and the screen built from components in `src/materials` inside `DashboardPage` | its route folder |
 | a save, `useX()` | a hook around `useMutation`: it saves and throws on an error, `onSuccess` refreshes the queries it changed, `onError` says in a toast what did not happen | beside its loader, or where its users are |
 
+A dialog never calls Supabase itself: it gets `onConfirm`, and the page calls the save. A loader that needs only the
+signed-in member's id or roles takes them from `useDashboard().own` as an argument, instead of looking up their row
+again.
+
 ## The frame: DashboardPage
 
 `DashboardPage` draws the header with the modules from the layout and the address, and under it the page once its data
@@ -26,9 +30,35 @@ has loaded, or the same "niet geladen" with a retry when loading failed (`failed
 `useQuery` gives it, its header's props (`title`, `tabs`, `actions` …), and the page itself as `children`, given the
 data. A page never draws its own loading or failure, and never passes `modules`, `ownModule` or the path to a header.
 
-The frame takes one query. A page that shows the data of several queries, a part that loads its own, a detail that may
-not exist and a form whose header button depends on what is typed get their way when the first such page is rebuilt;
-this rule then says it.
+- **One query per frame**: the page's main query, the data it cannot show without. A page that needs two things at
+  once loads them in one loader. A part that shows data of its own ("Je evenementen" on "Jij › Overzicht") reads its
+  own query with `useQuery(xQuery())` in its own file, shows its own `InlineError` with a retry when that fails, and
+  nothing while it loads.
+- **A detail that may not exist** (`?id=`): its loader returns `null` when nothing is found, and the page passes
+  `missing`, the EmptyState the frame then shows under the header.
+- **A page with styles of its own** keeps its main class on a wrapper around the frame, with `display: contents`
+  (`scss.md`, rule 2): `<div className="own-overview"><DashboardPage …>…</DashboardPage></div>`. DashboardPage takes
+  no `className`.
+- **The same header on every page of a module** comes from one helper in the module folder, spread into the frame
+  beside the page's own `actions`: `<DashboardPage {...getMeHeader(own)} actions={…}>` on every page in the menu of
+  "Jij" (a detail such as one claim has its own title).
+
+## A form
+
+What the member types is a draft over the loaded data, never a copy of it in state:
+
+```ts
+const [draft, setDraft] = useState<OwnProfile>();
+// in the children of DashboardPage, given the loaded details:
+const profile = draft ?? details.profile;
+// on every change:
+setDraft({ ...profile, ...change });
+```
+
+Its save is a hook as above, whose `onSuccess` returns the `invalidateQueries(…)`, so the save stays pending until the
+new data has loaded. The page saves with `save.mutate(draft, { onSuccess: () => setDraft(undefined) })`: the form then
+shows the saved data without flashing back to the old values. The header's button is off while `save.isPending`. No
+`useEffect` copies loaded data into state.
 
 ## The cache
 
@@ -36,9 +66,12 @@ this rule then says it.
   coming back to a page within that time shows what it loaded without loading again; later it shows it and loads it
   again behind it. Data no page shows is forgotten after 5 minutes. A failed load is not tried again by itself: the
   page shows its retry. Without a network a page waits, and loads once the network is back.
-- **A query's key starts with the English word for its domain** (`['notifications']`, `['events', eventId]`), so one
-  word refreshes everything about a domain: `invalidateQueries({ queryKey: notificationsQuery().queryKey })`, never
-  state set by hand. A save that two screens share is one hook (`useMarkNotificationsRead`).
+- **A query's key starts with the English word for its domain** (`['notifications']`, `['events', eventId]`; what
+  only "Jij" has under `me`: `['me', 'claims']`, but the member's own events under `['events', 'mine']`), so one word
+  refreshes everything about a domain: `invalidateQueries({ queryKey: notificationsQuery().queryKey })`, never state
+  set by hand. A save that two screens share is one hook (`useMarkNotificationsRead`). The one exception is a switch
+  that saves by itself: its hook puts the new value in the cache in `onMutate`, puts it back in `onError`, and loads
+  the query again after the last save (`useSavePushChoice`), so the switch moves at once.
 - A loader never returns `undefined`: TanStack Query takes that for a failure.
 - A page never loads in a `useEffect`, and never keeps loaded data or a `hasFailed` in `useState`: that is the query's
   job.

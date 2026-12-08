@@ -2,14 +2,15 @@
 
 // 'use client' makes this page also run in the browser: it loads and saves your own row there, with your session.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
+import { useDashboard } from '@/hooks/useDashboard';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
-import InlineError from '@/materials/components/InlineError/InlineError';
-import { notify } from '@/materials/components/Notification/Notification';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
@@ -19,15 +20,17 @@ import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import MeHeader from '../MeHeader';
+import { getMeHeader } from '../getMeHeader';
 
 import BannerField from './BannerField';
 import type { CardBanner } from './BannerField';
 import DeleteAccount from './DeleteAccount';
 import DownloadOwnData from './DownloadOwnData';
-import { loadOwnDetails, toCardBanner } from './loadOwnDetails';
+import { ownDetailsQuery } from './loadOwnDetails';
 import type { CardPhoto, OwnDetails, OwnProfile } from './loadOwnDetails';
-import { saveOwnDetails } from './saveOwnDetails';
+import { useDeleteAccount } from './useDeleteAccount';
+import { useDownloadOwnData } from './useDownloadOwnData';
+import { useSaveOwnDetails } from './useSaveOwnDetails';
 
 import './own-details.scss';
 
@@ -36,217 +39,187 @@ import './own-details.scss';
 // the back of your card and your own banner at its top, on Het team), downloading everything DAC keeps about you, and
 // deleting your account.
 
-// "Opslaan" is in the header, which on a phone makes it the round button at the bottom of the screen; Enter in a field
-// saves too. The database decides what may change: a column grant lets a member update only these fields of their own
-// members row (RLS), never their rank or Discord ID.
-
-// What the page has: nothing loaded yet, a failure, or the member with the form as it is being filled in.
-type PageState =
-	| { status: 'loading' }
-	| { status: 'failed' }
-	| ({ status: 'ready' } & OwnDetails);
+// "Opslaan" is in the header once your details have loaded, which on a phone makes it the round button at the bottom
+// of the screen; Enter in a field saves too. The database decides what may change: a column grant lets a member update
+// only these fields of their own members row (RLS), never their rank or Discord ID.
 
 const OwnDetailsPage = () => {
-	const [state, setState] = useState<PageState>({ status: 'loading' });
-	const [isSaving, setIsSaving] = useState(false);
+	const { own } = useDashboard();
+	const details = useQuery(ownDetailsQuery(own.id));
+	const save = useSaveOwnDetails();
+	const deleteAccount = useDeleteAccount();
+	const download = useDownloadOwnData();
+	// What the member typed, over the loaded details: undefined until they change something.
+	const [draft, setDraft] = useState<OwnProfile>();
+	const [isDownloadOpen, setIsDownloadOpen] = useState(false);
+	const loaded = details.data;
+	// Once the account is gone the button stays off, while the browser moves on to /account-verwijderd/.
+	const isDeleting = deleteAccount.isPending || deleteAccount.isSuccess;
+	// Only someone in the team has a card on Het team, with a few words of theirs on the back and, if they like, their
+	// own banner at the top.
+	const isInTeam = own.teamGroup !== undefined;
 
-	const load = useCallback(() => {
-		loadOwnDetails()
-			.then((details) => setState({
-				status: 'ready',
-				...details,
-			}))
-			.catch(() => setState({ status: 'failed' }));
-	}, []);
+	// Saves the form; once the saved details have loaded, the form shows them. While it saves, Enter saves nothing more.
+	const handleSave = (loadedDetails: OwnDetails) => {
+		if (save.isPending) {
+			return;
+		}
 
-	useEffect(() => {
-		load();
-	}, [load]);
-
-	const handleRetry = () => {
-		setState({ status: 'loading' });
-		load();
-	};
-
-	if (state.status === 'loading') {
-		return (
-			<div className="own-details">
-				<MeHeader />
-			</div>
-		);
-	}
-
-	if (state.status === 'failed') {
-		return (
-			<div className="own-details">
-				<MeHeader />
-				<InlineError
-					text="Je gegevens zijn niet geladen."
-					onRetry={handleRetry}
-				/>
-			</div>
-		);
-	}
-
-	const { identity, profile, savedBannerPath } = state;
-
-	const updateProfile = (change: Partial<OwnProfile>) => {
-		setState({
-			...state,
-			profile: {
-				...profile,
-				...change,
-			},
+		save.mutate({
+			memberId: own.id,
+			profile: draft ?? loadedDetails.profile,
+			savedBannerPath: loadedDetails.savedBannerPath,
+		}, {
+			onSuccess: () => setDraft(undefined),
 		});
 	};
 
-	const handleDisplayNameChange = (event: ChangeEvent<HTMLInputElement>) => updateProfile({ displayName: event.target.value });
-	const handleFavouriteAnimeChange = (event: ChangeEvent<HTMLInputElement>) => updateProfile({ favouriteAnime: event.target.value });
-	const handleCardPhotoChange = (value: string) => updateProfile({ cardPhoto: value as CardPhoto });
-	const handleThankYouWallChange = (checked: boolean) => updateProfile({ isOnThankYouWall: checked });
-	const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => updateProfile({ about: event.target.value });
-	// A banner just picked shows at once (picking one is choosing to show it); without one there is nothing to show.
-	const handleBannerChange = (banner?: CardBanner) => updateProfile({
-		banner,
-		isBannerShown: banner !== undefined,
+	const handleDownload = () => download.mutate(own.id, {
+		onSuccess: () => setIsDownloadOpen(false),
 	});
-	const handleBannerShownChange = (checked: boolean) => updateProfile({ isBannerShown: checked });
-
-	const handleSave = async () => {
-		setIsSaving(true);
-
-		try {
-			const bannerPath = await saveOwnDetails(identity, profile, savedBannerPath);
-			// The form now holds the saved banner, so saving again uploads nothing. Through the current state, because the
-			// member may have typed on while this saved.
-			setState((current) => (current.status === 'ready'
-				? {
-					...current,
-					profile: {
-						...current.profile,
-						banner: toCardBanner(bannerPath),
-					},
-					savedBannerPath: bannerPath,
-				}
-				: current));
-			notify({ title: 'Je gegevens zijn opgeslagen.' });
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Je gegevens zijn niet opgeslagen. Probeer het nog eens.',
-			});
-		}
-
-		setIsSaving(false);
-	};
 
 	return (
 		<div className="own-details">
-			<MeHeader
-				actions={[
+			<DashboardPage
+				{...getMeHeader(own)}
+				actions={loaded && [
 					{
 						value: 'Opslaan',
 						icon: 'check',
-						disabled: isSaving,
-						onClick: handleSave,
+						disabled: save.isPending,
+						onClick: () => handleSave(loaded),
 					},
 				]}
-			/>
-			<Columns>
-				<Column
-					span={{
-						default: 12,
-						desktop: 7,
-					}}
-				>
-					<Form onSubmit={handleSave}>
-						<Field label="Weergavenaam">
-							<TextInput
-								size="small"
-								value={profile.displayName}
-								maxLength={50}
-								placeholder={identity.name}
-								onChange={handleDisplayNameChange}
-							/>
-						</Field>
-						<Field label="Favoriete anime">
-							<TextInput
-								size="small"
-								value={profile.favouriteAnime}
-								maxLength={100}
-								onChange={handleFavouriteAnimeChange}
-							/>
-						</Field>
-						{identity.isInTeam && (
-							<Field
-								label="Over jou"
-								description="Staat op de achterkant van je kaart op Het team, voor iedereen te lezen."
+				query={details}
+				failedText="Je gegevens zijn niet geladen."
+			>
+				{(loadedDetails) => {
+					const profile = draft ?? loadedDetails.profile;
+
+					// Every change goes into the draft, over what the form shows now.
+					const updateProfile = (change: Partial<OwnProfile>) => setDraft({
+						...profile,
+						...change,
+					});
+
+					const handleDisplayNameChange = (event: ChangeEvent<HTMLInputElement>) => updateProfile({ displayName: event.target.value });
+					const handleFavouriteAnimeChange = (event: ChangeEvent<HTMLInputElement>) => updateProfile({ favouriteAnime: event.target.value });
+					const handleCardPhotoChange = (value: string) => updateProfile({ cardPhoto: value as CardPhoto });
+					const handleThankYouWallChange = (checked: boolean) => updateProfile({ isOnThankYouWall: checked });
+					const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => updateProfile({ about: event.target.value });
+					// A banner just picked shows at once (picking one is choosing to show it); without one there is nothing to show.
+					const handleBannerChange = (banner?: CardBanner) => updateProfile({
+						banner,
+						isBannerShown: banner !== undefined,
+					});
+					const handleBannerShownChange = (checked: boolean) => updateProfile({ isBannerShown: checked });
+
+					return (
+						<Columns>
+							<Column
+								span={{
+									default: 12,
+									desktop: 7,
+								}}
 							>
-								<TextArea
-									size="small"
-									value={profile.about}
-									maxLength={200}
-									rows={3}
-									onChange={handleAboutChange}
-								/>
-							</Field>
-						)}
-						<FieldSet legend="Foto op je kaart">
-							<RadioGroup
-								variant="card"
-								columns={2}
-								value={profile.cardPhoto}
-								ariaLabel="Foto op je kaart"
-								items={[
-									{
-										value: 'discord',
-										label: 'Discord-foto',
-										description: 'Past zich aan',
-										icon: 'discord',
-									},
-									{
-										value: 'amelia',
-										label: 'Amelia',
-										description: 'Je foto blijft verborgen',
-										icon: 'image',
-									},
-								]}
-								onValueChange={handleCardPhotoChange}
-							/>
-						</FieldSet>
-						{identity.isInTeam && (
-							<BannerField
-								banner={profile.banner}
-								isShown={profile.isBannerShown}
-								onBannerChange={handleBannerChange}
-								onShownChange={handleBannerShownChange}
-							/>
-						)}
-						<Switch
-							label="Je naam op de Thank you-muur"
-							description="Op de site, bij iedereen die DAC steunt"
-							checked={profile.isOnThankYouWall}
-							onCheckedChange={handleThankYouWallChange}
-						/>
-						<Hint
-							icon="discord"
-							text="Naam, Discord-naam en rang komen uit Discord."
-						/>
-					</Form>
-				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 5,
-					}}
-					className="own-details-data"
-				>
-					<Card title="Je gegevens">
-						<DownloadOwnData userId={identity.userId} />
-						<DeleteAccount memberId={identity.memberId} />
-					</Card>
-				</Column>
-			</Columns>
+								<Form onSubmit={() => handleSave(loadedDetails)}>
+									<Field label="Weergavenaam">
+										<TextInput
+											size="small"
+											value={profile.displayName}
+											maxLength={50}
+											placeholder={loadedDetails.name}
+											onChange={handleDisplayNameChange}
+										/>
+									</Field>
+									<Field label="Favoriete anime">
+										<TextInput
+											size="small"
+											value={profile.favouriteAnime}
+											maxLength={100}
+											onChange={handleFavouriteAnimeChange}
+										/>
+									</Field>
+									{isInTeam && (
+										<Field
+											label="Over jou"
+											description="Staat op de achterkant van je kaart op Het team, voor iedereen te lezen."
+										>
+											<TextArea
+												size="small"
+												value={profile.about}
+												maxLength={200}
+												rows={3}
+												onChange={handleAboutChange}
+											/>
+										</Field>
+									)}
+									<FieldSet legend="Foto op je kaart">
+										<RadioGroup
+											variant="card"
+											columns={2}
+											value={profile.cardPhoto}
+											ariaLabel="Foto op je kaart"
+											items={[
+												{
+													value: 'discord',
+													label: 'Discord-foto',
+													description: 'Past zich aan',
+													icon: 'discord',
+												},
+												{
+													value: 'amelia',
+													label: 'Amelia',
+													description: 'Je foto blijft verborgen',
+													icon: 'image',
+												},
+											]}
+											onValueChange={handleCardPhotoChange}
+										/>
+									</FieldSet>
+									{isInTeam && (
+										<BannerField
+											banner={profile.banner}
+											isShown={profile.isBannerShown}
+											onBannerChange={handleBannerChange}
+											onShownChange={handleBannerShownChange}
+										/>
+									)}
+									<Switch
+										label="Je naam op de Thank you-muur"
+										description="Op de site, bij iedereen die DAC steunt"
+										checked={profile.isOnThankYouWall}
+										onCheckedChange={handleThankYouWallChange}
+									/>
+									<Hint
+										icon="discord"
+										text="Naam, Discord-naam en rang komen uit Discord."
+									/>
+								</Form>
+							</Column>
+							<Column
+								span={{
+									default: 12,
+									desktop: 5,
+								}}
+								className="own-details-data"
+							>
+								<Card title="Je gegevens">
+									<DownloadOwnData
+										open={isDownloadOpen}
+										onOpenChange={setIsDownloadOpen}
+										onConfirm={handleDownload}
+									/>
+									<DeleteAccount
+										isDeleting={isDeleting}
+										onConfirm={() => deleteAccount.mutate(own.id)}
+									/>
+								</Card>
+							</Column>
+						</Columns>
+					);
+				}}
+			</DashboardPage>
 		</div>
 	);
 };

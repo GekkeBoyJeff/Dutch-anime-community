@@ -9,15 +9,22 @@
 import { createContext, useContext } from 'react';
 
 import type { ViewerMap } from '@/lib/dashboardModules';
+import type { TeamGroup } from '@/lib/getTeamGroup';
 
-// The signed-in member as the header of "Jij" shows them.
+// The signed-in member: as the header of "Jij" shows them, and their member id and team group, which the pages that
+// load the member's own things take from here instead of looking them up again.
 export type OwnMember = {
+	// Their member id, the id of their row in members.
+	id: number;
 	// Their name ("Name Surname").
 	name: string;
 	// Their Discord name with an @ ("@name").
 	handle: string;
 	// Their rank ("Yakuza").
 	rankLabel: string;
+	// The group of the team they stand in, from their rank and their roles (getTeamGroup). Defaults to none: not in
+	// the team.
+	teamGroup?: TeamGroup;
 	// Their Discord photo. Without it Amelia shows.
 	avatarUrl?: string;
 };
@@ -25,7 +32,8 @@ export type OwnMember = {
 // What the layout hands to every page: the signed-in member's map of the dashboard (src/lib/dashboardModules.ts),
 // with the counts beside the pages, a way to open the search, and a way to tell the menu which page to mark.
 export type DashboardValue = ViewerMap & {
-	// The signed-in member, for the header of "Jij", so it never waits for a page's own data.
+	// The signed-in member, for the header of "Jij", so it never waits for a page's own data, and for what the pages of
+	// "Jij" load.
 	own: OwnMember;
 	// Opens the search (⌘K), for a button on a page such as "Een lid zoeken" on Start.
 	openSearch: () => void;
