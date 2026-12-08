@@ -25,7 +25,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import ReceiptCamera from './ReceiptCamera';
 
-import './nieuw.scss';
+import './new-claim.scss';
 
 // "Jij › Declaraties › Nieuw", at /dashboard/jij/declaraties/nieuw/: claiming back money you paid for DAC. First the
 // photo of the receipt, then the amount and the details; the account number is optional, because the treasurer can
@@ -53,7 +53,7 @@ type FormContext = {
 type CameraState = 'open' | 'closed' | 'unavailable';
 
 // "Algemeen" in the select: a claim for no event.
-const GENERAL = 'algemeen';
+const GENERAL = 'general';
 
 // A receipt is a photo or a pdf of at most 10 MB, as the receipts bucket allows.
 const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
@@ -258,7 +258,7 @@ const NewClaimPage = () => {
 	};
 
 	return (
-		<div className="nieuw">
+		<div className="new-claim">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -279,7 +279,7 @@ const NewClaimPage = () => {
 			{context && !file && (
 				<Card
 					variant="outline"
-					className="nieuw-claim-form"
+					className="new-claim-form"
 				>
 					{camera === 'closed' && (
 						<Button
@@ -306,7 +306,7 @@ const NewClaimPage = () => {
 			{context && file && (
 				<Card
 					variant="outline"
-					className="nieuw-claim-form"
+					className="new-claim-form"
 				>
 					<Field label="Bedrag">
 						<NumberField
@@ -317,13 +317,13 @@ const NewClaimPage = () => {
 							size="large"
 						/>
 					</Field>
-					<div className="nieuw-claim-file">
-						<span className="nieuw-claim-file-icon">
+					<div className="new-claim-form-file">
+						<span className="new-claim-form-file-icon">
 							<Icon name="file" />
 						</span>
-						<span className="nieuw-claim-file-text">
+						<span className="new-claim-form-file-text">
 							<span className="body">{file.name}</span>
-							<span className="body is-caption nieuw-claim-file-sub">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
+							<span className="body is-caption new-claim-form-file-sub">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
 						</span>
 						<Button
 							variant="outline"
@@ -367,7 +367,7 @@ const NewClaimPage = () => {
 							onChange={(change) => updateDraft({ receiptDate: change.target.value })}
 						/>
 					</Field>
-					<div className="nieuw-form-pair">
+					<div className="new-claim-form-pair">
 						<Field label="Rekeningnummer">
 							<TextInput
 								size="small"

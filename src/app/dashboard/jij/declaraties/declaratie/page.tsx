@@ -16,7 +16,7 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import './declaratie.scss';
+import './own-claim.scss';
 
 // "Jij › Declaraties" › one claim, at /dashboard/jij/declaraties/declaratie/?id=…: what you claimed and where it
 // stands, from "Ingediend" through the treasurer's decision to "Betaald". A rejected claim shows why, with one button
@@ -142,7 +142,7 @@ const OwnClaimPage = () => {
 				<Card
 					variant="outline"
 					title="Status"
-					className="jij-declaratie-status"
+					className="own-claim-status"
 				>
 					<Timeline
 						items={buildClaimSteps(own.claim, own.people, {
@@ -154,7 +154,7 @@ const OwnClaimPage = () => {
 			)}
 
 			{own?.claim.status === 'rejected' && (
-				<div className="jij-declaratie-again">
+				<div className="own-claim-again">
 					<Button
 						value="Nieuwe foto en opnieuw indienen"
 						icon="camera"
@@ -170,7 +170,7 @@ const OwnClaimPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const OwnClaimPageWithSearchParams = () => (
-	<div className="jij-declaratie">
+	<div className="own-claim">
 		<Suspense>
 			<OwnClaimPage />
 		</Suspense>

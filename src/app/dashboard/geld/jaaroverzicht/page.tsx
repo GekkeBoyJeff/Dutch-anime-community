@@ -22,8 +22,8 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 
-import '../geld.scss';
-import './jaaroverzicht.scss';
+import '../money.scss';
+import './year-overview.scss';
 
 // "Geld › Jaaroverzicht", at /dashboard/geld/jaaroverzicht/: the year on one A4. DAC is no foundation yet, so there is
 // no annual account: costs per con, "Meetups" and "Algemeen", incomes per kind, and saldo on 1 January + received −
@@ -207,7 +207,7 @@ const YearOverviewPage = () => {
 	const resultCents = (overview?.receivedCents ?? 0) - (overview?.paidCents ?? 0);
 
 	return (
-		<div className="jaaroverzicht">
+		<div className="year-overview">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}

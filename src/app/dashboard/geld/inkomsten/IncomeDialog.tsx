@@ -34,7 +34,7 @@ type IncomeDialogProps = {
 const MANUAL_KINDS: Exclude<IncomeKind, 'kofi'>[] = ['sale', 'sponsor', 'contribution', 'other'];
 
 // "Algemeen" in the select: an income for no event.
-const GENERAL = 'algemeen';
+const GENERAL = 'general';
 
 // Ko-fi donations are not added here: the webhook stores them, and the database refuses a Ko-fi income from the
 // browser. The page mounts the dialog per income, so the form starts fresh each time.
@@ -121,11 +121,11 @@ const IncomeDialog = ({
 			confirmLabel={income ? 'Opslaan' : 'Toevoegen'}
 			isConfirmDisabled={isSaving}
 			onConfirm={handleSave}
-			className="money-form"
+			className="income-dialog"
 		>
 			<Field label="Soort">
 				<div
-					className="money-form-pills"
+					className="income-dialog-pills"
 					role="group"
 					aria-label="Soort"
 				>
@@ -139,7 +139,7 @@ const IncomeDialog = ({
 					))}
 				</div>
 			</Field>
-			<div className="money-form-pair">
+			<div className="income-dialog-pair">
 				<Field label="Van">
 					<TextInput
 						size="small"
@@ -167,7 +167,7 @@ const IncomeDialog = ({
 					onChange={(change) => setDescription(change.target.value)}
 				/>
 			</Field>
-			<div className="money-form-pair">
+			<div className="income-dialog-pair">
 				<Field label="Datum">
 					<TextInput
 						type="date"

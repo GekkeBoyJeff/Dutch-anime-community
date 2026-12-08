@@ -17,8 +17,8 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 
-import JijHeader from '../JijHeader';
-import './declaraties.scss';
+import MeHeader from '../MeHeader';
+import './own-claims.scss';
 
 // "Jij › Declaraties", at /dashboard/jij/declaraties/: the money you paid for DAC and get back, with each claim and
 // where it stands. Everyone from stand-staff up has this page; a plain member does not, because they do not pay for
@@ -98,8 +98,8 @@ const OwnClaimsPage = () => {
 	}
 
 	return (
-		<div className="jij-declaraties">
-			<JijHeader
+		<div className="own-claims">
+			<MeHeader
 				actions={[
 					{
 						value: 'Nieuwe declaratie',
@@ -152,19 +152,19 @@ const OwnClaimsPage = () => {
 					>
 						{loaded.claims.length > 0 && (
 							<Card variant="outline">
-								<ul className="jij-declaraties-claims">
+								<ul className="own-claims-list">
 									{loaded.claims.map((claim) => (
 										<li
 											key={claim.id}
-											className="jij-declaraties-claim"
+											className="own-claims-row"
 										>
 											<Interactive url={`/dashboard/jij/declaraties/declaratie/?id=${claim.id}`}>
-												<span className="jij-declaraties-claim-icon">
+												<span className="own-claims-icon">
 													<Icon name="file" />
 												</span>
-												<span className="jij-declaraties-claim-text">
+												<span className="own-claims-text">
 													<span className="body">{claim.description}</span>
-													<span className="body is-caption jij-declaraties-claim-sub">
+													<span className="body is-caption own-claims-sub">
 														{claim.event_id === null ? 'Algemeen' : loaded.events.get(claim.event_id)?.name ?? 'Algemeen'}
 													</span>
 												</span>

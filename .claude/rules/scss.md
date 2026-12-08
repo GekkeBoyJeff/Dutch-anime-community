@@ -24,9 +24,10 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    code with styles of its own has one main class, its own English name (the name of its page component without
    "Page": `PackingPage` → `.packing`, never the Dutch folder `meenemen`), on its own outermost element; in the
    dashboard that is a wrapper with `display: contents`, because the layout's panel lays out the page. When that name
-   is already another class, the module's name goes in front (`.content-media`). A module's root page takes the
-   module's English key from `dashboardModules.ts` (`.money`, `.members`), and its rules sit in the module's stylesheet
-   next to the parts its pages share. The stylesheet is named after that class (`packing.scss`).
+   is already another class, the module's name goes in front (`.content-media`). A module's root page is named the
+   same way (`CostsPage` → `.costs`). The stylesheet is named after that class (`packing.scss`); what several pages of a
+   module share sits in the module's stylesheet, named after the module's English key from `dashboardModules.ts`
+   (`money.scss` with `.money-filters`), so a shared part never reads as a child of one page.
    A component you place in it, Section, Columns and Column included, gets no class of its own: it is styled
    through its own root class (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own
    element it sits in (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or

@@ -1,9 +1,9 @@
-.jij-declaraties {
+.own-claims {
 	display: contents;
 
-	.jij-declaraties-claims {
-		.jij-declaraties-claim {
-			& + .jij-declaraties-claim {
+	.own-claims-list {
+		.own-claims-row {
+			& + .own-claims-row {
 				box-shadow: inset 0 $line 0 $border;
 			}
 
@@ -14,7 +14,7 @@
 				padding-block: spacing(m);
 				color: $color;
 
-				.jij-declaraties-claim-icon {
+				.own-claims-icon {
 					display: inline-flex;
 					padding: spacing(m);
 					border-radius: $rounded-xs;
@@ -22,13 +22,13 @@
 					color: $color-secondary;
 				}
 
-				.jij-declaraties-claim-text {
+				.own-claims-text {
 					display: flex;
 					flex: 1 1 auto;
 					flex-direction: column;
 					min-inline-size: 0;
 
-					.jij-declaraties-claim-sub {
+					.own-claims-sub {
 						color: $color-secondary;
 					}
 				}

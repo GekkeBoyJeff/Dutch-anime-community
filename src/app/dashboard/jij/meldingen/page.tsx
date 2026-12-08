@@ -16,7 +16,7 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Switch from '@/materials/forms/Switch/Switch';
 import type { Database } from '@/types/database.types';
 
-import JijHeader from '../JijHeader';
+import MeHeader from '../MeHeader';
 
 import { subscribeToPush } from './subscribeToPush';
 import type { PushSubscribeResult } from './subscribeToPush';
@@ -167,13 +167,13 @@ const NotificationsPage = () => {
 	};
 
 	if (state.status === 'loading') {
-		return <JijHeader />;
+		return <MeHeader />;
 	}
 
 	if (state.status === 'failed') {
 		return (
 			<>
-				<JijHeader />
+				<MeHeader />
 				<InlineError
 					text="Je meldingen zijn niet geladen."
 					onRetry={handleRetry}
@@ -232,7 +232,7 @@ const NotificationsPage = () => {
 
 	return (
 		<>
-			<JijHeader />
+			<MeHeader />
 			<Columns>
 				<Column
 					span={{

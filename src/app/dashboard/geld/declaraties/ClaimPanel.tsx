@@ -46,9 +46,9 @@ const ClaimPanel = ({
 	return (
 		<Card
 			variant="outline"
-			className="money-claim-panel"
+			className="claim-panel"
 		>
-			<div className="money-claim-panel-head">
+			<div className="claim-panel-head">
 				<div>
 					<Title
 						value={EUROS.format(claim.amount_cents / 100)}
@@ -87,7 +87,7 @@ const ClaimPanel = ({
 				/>
 			)}
 			{!isOwn && (
-				<div className="money-claim-panel-actions">
+				<div className="claim-panel-actions">
 					<Button
 						variant="outline"
 						value="Afkeuren"
