@@ -119,7 +119,7 @@ const EventPreview = ({
 
 	return (
 		<>
-			<p className="body is-caption">{isCon ? 'Zo staat het in de agenda' : 'Zo staat het op de site'}</p>
+			<p className="body is-caption event-preview-caption">{isCon ? 'Zo staat het in de agenda' : 'Zo staat het op de site'}</p>
 
 			<article className="event-preview">
 				{photoUrl ? (
@@ -149,7 +149,7 @@ const EventPreview = ({
 							size={4}
 							element="p"
 						/>
-						{whenAndWhere && <p className="body is-small">{whenAndWhere}</p>}
+						{whenAndWhere && <p className="body is-small event-preview-when">{whenAndWhere}</p>}
 					</div>
 				</div>
 
@@ -164,12 +164,12 @@ const EventPreview = ({
 
 				{goodToKnow.length > 0 && (
 					<div className="event-preview-facts">
-						<p className="body is-small">Goed om te weten</p>
-						<ul>
+						<p className="body is-small event-preview-facts-label">Goed om te weten</p>
+						<ul className="event-preview-facts-list">
 							{goodToKnow.map((fact) => (
 								<li
 									key={fact.icon}
-									className="body is-small"
+									className="body is-small event-preview-fact"
 								>
 									<Icon name={fact.icon} />
 									{fact.text}
@@ -182,22 +182,30 @@ const EventPreview = ({
 
 			{isCon && days.length > 0 && (
 				<section className="event-preview-roster">
-					<p className="body is-caption">Het rooster</p>
-					<ul>
+					<p className="body is-caption event-preview-roster-label">Het rooster</p>
+					<ul className="event-preview-roster-list">
 						{days.map((day) => (
-							<li key={day.key}>
+							<li
+								key={day.key}
+								className="event-preview-roster-row"
+							>
 								<span className="body is-small event-preview-roster-day">{day.weekday}</span>
 								<span
 									className="event-preview-roster-blocks"
 									aria-hidden="true"
 								>
-									{Array.from({ length: day.blocks }, (_, index) => <span key={index} />)}
+									{Array.from({ length: day.blocks }, (_, index) => (
+										<span
+											key={index}
+											className="event-preview-roster-block"
+										/>
+									))}
 								</span>
-								<span className="body is-caption">{day.blocks === 1 ? '1 blok' : `${day.blocks} blokken`}</span>
+								<span className="body is-caption event-preview-roster-count">{day.blocks === 1 ? '1 blok' : `${day.blocks} blokken`}</span>
 							</li>
 						))}
 					</ul>
-					<p className="body is-caption">Na het publiceren krijgt de staff een melding en kiest zelf blokken.</p>
+					<p className="body is-caption event-preview-roster-note">Na het publiceren krijgt de staff een melding en kiest zelf blokken.</p>
 				</section>
 			)}
 

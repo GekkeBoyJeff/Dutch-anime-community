@@ -497,7 +497,10 @@ const ConPlanning = ({
 				/>
 				<ul className="con-form-list">
 					{value.days.map((day, index) => (
-						<li key={day.id ?? `new-${index}`}>
+						<li
+							key={day.id ?? `new-${index}`}
+							className="con-form-item"
+						>
 							<div className="con-form-day">
 								<Interactive
 									value={formatDayLabel(day.day)}
@@ -614,21 +617,21 @@ const ConPlanning = ({
 					element="h2"
 				/>
 				<ul className="con-form-list is-hidden">
-					<li>
+					<li className="con-form-item">
 						<Interactive onClick={() => setIsRosterOpen(true)}>
 							<span className="body is-small con-form-row-name">Blokken van</span>
 							<span className="body is-small con-form-row-value">{`${HOURS_FORMAT.format(value.blockMinutes / 60)} uur`}</span>
 							<Icon name="chevron-right" />
 						</Interactive>
 					</li>
-					<li>
+					<li className="con-form-item">
 						<Interactive onClick={() => setIsRosterOpen(true)}>
 							<span className="body is-small con-form-row-name">Inschrijven tot</span>
 							<span className="body is-small con-form-row-value">{formatSignupCloses(value.signupClosesAt)}</span>
 							<Icon name="chevron-right" />
 						</Interactive>
 					</li>
-					<li>
+					<li className="con-form-item">
 						<Interactive onClick={() => setIsRosterOpen(true)}>
 							<span className="body is-small con-form-row-name">Per blok</span>
 							<span className="body is-small con-form-row-value">{`${value.minPerBlock ?? 1} tot ${value.maxPerBlock ?? value.minPerBlock ?? 1} mensen`}</span>
@@ -642,7 +645,7 @@ const ConPlanning = ({
 						onChange={onChange}
 					/>
 				</div>
-				<p className="body is-caption">Een dag die niet uitkomt op 2 uur, krijgt aan het eind een korter blok.</p>
+				<p className="body is-caption event-form-hint">Een dag die niet uitkomt op 2 uur, krijgt aan het eind een korter blok.</p>
 			</section>
 
 			<Modal
@@ -686,7 +689,7 @@ const ConPlanning = ({
 						onClick={() => setIsAddStaffOpen(true)}
 					/>
 				</div>
-				<p className="body is-caption">Wie zich bij jou heeft aangemeld, of iemand zonder account met alleen een naam. Kan later ook, onder Staff.</p>
+				<p className="body is-caption event-form-hint">Wie zich bij jou heeft aangemeld, of iemand zonder account met alleen een naam. Kan later ook, onder Staff.</p>
 			</section>
 
 			<AddStaffDialog
@@ -701,7 +704,7 @@ const ConPlanning = ({
 			<section className="event-form-section">
 				<h2 className="title is-h4">
 					Op de dag
-					<span className="body is-caption">Niet verplicht</span>
+					<span className="body is-caption event-form-optional">Niet verplicht</span>
 				</h2>
 				<div className="event-form-pair">
 					<Field label="Opbouw">
@@ -731,7 +734,7 @@ const ConPlanning = ({
 						onChange={(change) => updateDraft({ stand: change.target.value })}
 					/>
 				</Field>
-				<p className="body is-caption">Na het publiceren kiest de staff zelf blokken.</p>
+				<p className="body is-caption event-form-hint">Na het publiceren kiest de staff zelf blokken.</p>
 			</section>
 		</>
 	);

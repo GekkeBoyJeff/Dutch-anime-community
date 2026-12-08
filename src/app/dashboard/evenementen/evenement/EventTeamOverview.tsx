@@ -176,7 +176,7 @@ const EventTeamOverview = ({
 								</span>
 								<span className="event-team-overview-shared-text">
 									<span className="body is-small event-team-overview-shared-title">Op de site</span>
-									<span className="body is-caption">{siteUrl.replace(/^https:\/\//, '').replace(/\/$/, '')}</span>
+									<span className="body is-caption event-team-overview-shared-sub">{siteUrl.replace(/^https:\/\//, '').replace(/\/$/, '')}</span>
 								</span>
 								<Link
 									value="Open"

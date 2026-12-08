@@ -133,7 +133,7 @@ const RequestPanel = ({
 						size={3}
 						element="h2"
 					/>
-					<p className="body is-caption">{`${span} · ${ASKED_FORMAT.format(new Date(request.created_at))}`}</p>
+					<p className="body is-caption con-panel-sub">{`${span} · ${ASKED_FORMAT.format(new Date(request.created_at))}`}</p>
 				</div>
 				<Tag
 					value="Vraag"
@@ -148,7 +148,7 @@ const RequestPanel = ({
 				/>
 				<span className="con-panel-person-text">
 					<span className="body is-small">{person?.name}</span>
-					<span className="body is-caption">{`Staat ${span.toLowerCase()} in het rooster`}</span>
+					<span className="body is-caption con-panel-person-sub">{`Staat ${span.toLowerCase()} in het rooster`}</span>
 				</span>
 			</div>
 			{request.reason && <Quote text={request.reason} />}
@@ -226,7 +226,7 @@ const GapPanel = ({
 						size={3}
 						element="h2"
 					/>
-					<p className="body is-caption">{day ? formatDayTitle(day) : ''}</p>
+					<p className="body is-caption con-panel-sub">{day ? formatDayTitle(day) : ''}</p>
 				</div>
 				<Tag
 					value={`${countShortBy(gapBlock, settings)} tekort`}
@@ -450,7 +450,7 @@ const RosterTab = ({
 							<p className="body is-small con-phase-text">Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan.</p>
 						</>
 					)}
-					<span className="body is-caption">{rules}</span>
+					<span className="body is-caption con-phase-rules">{rules}</span>
 					{phase === 'fixed' && (
 						<Button
 							variant="outline"
@@ -465,8 +465,8 @@ const RosterTab = ({
 			{!canEdit && (
 				<div className={phase === 'open' ? 'con-notice is-open' : 'con-notice'}>
 					<Icon name={phase === 'open' ? 'clock' : 'lock'} />
-					<p className="body is-small">
-						<strong>{staffNotice.title}</strong>
+					<p className="body is-small con-notice-text">
+						<strong className="con-notice-title">{staffNotice.title}</strong>
 						{staffNotice.value}
 					</p>
 				</div>

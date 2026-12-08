@@ -374,7 +374,7 @@ const SignUpCard = ({
 					/>
 					<span className="sign-up-sheet-when-text">
 						<span className="body">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
-						<span className="body is-small">{[event.place, times].filter(Boolean).join(' · ')}</span>
+						<span className="body is-small sign-up-sheet-when-sub">{[event.place, times].filter(Boolean).join(' · ')}</span>
 					</span>
 				</p>
 				{event.contribution && (

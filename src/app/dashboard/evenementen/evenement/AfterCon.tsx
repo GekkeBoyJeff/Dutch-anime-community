@@ -428,7 +428,7 @@ const AfterCon = ({
 									style={{ insetBlockEnd: `${(tick / axisTop) * 100}%` }}
 									aria-hidden="true"
 								>
-									<span className="body is-caption">{tick}</span>
+									<span className="body is-caption after-con-chart-label">{tick}</span>
 								</span>
 							))}
 							<ol
@@ -438,6 +438,7 @@ const AfterCon = ({
 								{hours.map((hour) => (
 									<li
 										key={hour.hour}
+										className="after-con-chart-slot"
 										title={`${hour.hour}:00 – ${hour.hour + 1}:00 · ${hour.scans} gescand`}
 									>
 										<span
@@ -456,7 +457,7 @@ const AfterCon = ({
 							{hours.map((hour) => (
 								<li
 									key={hour.hour}
-									className="body is-caption"
+									className="body is-caption after-con-chart-hour"
 								>
 									{hour.hour}
 								</li>
@@ -483,17 +484,20 @@ const AfterCon = ({
 				>
 					<ul className="con-todo">
 						{remaining.map((row) => (
-							<li key={row.title}>
+							<li
+								key={row.title}
+								className="con-todo-item"
+							>
 								<Interactive
 									url={row.url}
 									onClick={row.onClick}
 								>
-									<span className="con-todo-icon is-neutral">
+									<span className="con-todo-icon">
 										<Icon name={row.icon} />
 									</span>
 									<span className="con-todo-text">
 										<span className="body is-small con-todo-title">{row.title}</span>
-										<span className="body is-caption">{row.sub}</span>
+										<span className="body is-caption con-todo-sub">{row.sub}</span>
 									</span>
 									{row.count !== undefined && (
 										<Tag

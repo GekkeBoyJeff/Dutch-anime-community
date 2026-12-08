@@ -615,7 +615,7 @@ const PlanEventPage = () => {
 										</div>
 									)}
 									<div className="event-form-choice">
-										<p className="body is-small">Bijdrage</p>
+										<p className="body is-small event-form-choice-label">Bijdrage</p>
 										<SegmentedControl
 											items={CONTRIBUTIONS}
 											value={draft.hasContribution ? 'contribution' : 'free'}
@@ -643,7 +643,7 @@ const PlanEventPage = () => {
 							<section className="event-form-section">
 								<h2 className="title is-h4">
 									Goed om te weten
-									<span className="body is-caption">Niet verplicht</span>
+									<span className="body is-caption event-form-optional">Niet verplicht</span>
 								</h2>
 								<Field label="Meenemen">
 									<TextInput

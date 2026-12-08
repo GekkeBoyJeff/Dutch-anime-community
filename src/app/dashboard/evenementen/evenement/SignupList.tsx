@@ -160,7 +160,10 @@ const SignupList = ({
 						<>
 							<ul className="event-waitlist">
 								{offered.map((person) => (
-									<li key={person.memberId}>
+									<li
+										key={person.memberId}
+										className="event-waitlist-item"
+									>
 										<Avatar
 											src={person.avatarUrl}
 											size={32}
@@ -174,7 +177,10 @@ const SignupList = ({
 									</li>
 								))}
 								{waiting.map((person, index) => (
-									<li key={person.memberId}>
+									<li
+										key={person.memberId}
+										className="event-waitlist-item"
+									>
 										<Avatar
 											src={person.avatarUrl}
 											size={32}

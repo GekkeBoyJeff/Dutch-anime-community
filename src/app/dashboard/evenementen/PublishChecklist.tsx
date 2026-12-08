@@ -1,3 +1,4 @@
+import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
@@ -46,14 +47,14 @@ const RequirementList = ({ items }: RequirementListProps) => (
 		{items.map((requirement) => (
 			<li
 				key={requirement.label}
-				className={requirement.isDone ? 'is-done' : undefined}
+				className={classNames('publish-checklist-item', requirement.isDone && 'is-done')}
 			>
 				<span className="publish-checklist-box">
 					{requirement.isDone && <Icon name="check" />}
 				</span>
 				<span className="publish-checklist-text">
 					<span className="body is-small publish-checklist-label">{requirement.label}</span>
-					{requirement.sub && <span className="body is-caption">{requirement.sub}</span>}
+					{requirement.sub && <span className="body is-caption publish-checklist-sub">{requirement.sub}</span>}
 				</span>
 				<VisuallyHidden value={requirement.isDone ? 'klaar' : 'nog nodig'} />
 			</li>
@@ -95,7 +96,7 @@ const PublishChecklist = ({
 	if (isInForm) {
 		return (
 			<section className="publish-checklist is-in-form">
-				<h2 className="body is-caption">Nog nodig om te publiceren</h2>
+				<h2 className="body is-caption publish-checklist-heading">Nog nodig om te publiceren</h2>
 				<RequirementList items={requirements} />
 			</section>
 		);

@@ -68,7 +68,7 @@ const PhotoField = ({
 			/>
 			<div className="event-form-photo-text">
 				<p className="body is-small">{photo.file?.name ?? 'De huidige foto'}</p>
-				<p className="body is-caption">Bovenaan de eventpagina en in de agenda</p>
+				<p className="body is-caption event-form-photo-hint">Bovenaan de eventpagina en in de agenda</p>
 				<div className="event-form-photo-actions">
 					<Button
 						variant="outline"

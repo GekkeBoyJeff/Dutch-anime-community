@@ -298,14 +298,17 @@ const PackingPage = () => {
 								const bringer = findBringer(item.staff_id);
 
 								return (
-									<li key={item.id}>
+									<li
+										key={item.id}
+										className="event-waitlist-item"
+									>
 										<Avatar
 											src={bringer?.avatarUrl}
 											size={32}
 										/>
 										<span className="event-waitlist-name">
 											<span className="body is-small">{item.name}</span>
-											<span className="body is-caption">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
+											<span className="body is-caption meenemen-bringer">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
 										</span>
 										<PackingStatusTag isPacked={item.is_packed} />
 									</li>

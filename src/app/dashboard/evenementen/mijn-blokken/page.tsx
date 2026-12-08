@@ -396,8 +396,8 @@ const MyBlocksPage = () => {
 				{isOpen && (
 					<div className="con-notice is-open">
 						<Icon name="clock" />
-						<p className="body is-small">
-							<strong>{settings.signup_closes_at ? `Inschrijven kan tot ${DEADLINE_FORMAT.format(new Date(settings.signup_closes_at))}` : 'Inschrijven kan tot de con begint'}</strong>
+						<p className="body is-small con-notice-text">
+							<strong className="con-notice-title">{settings.signup_closes_at ? `Inschrijven kan tot ${DEADLINE_FORMAT.format(new Date(settings.signup_closes_at))}` : 'Inschrijven kan tot de con begint'}</strong>
 							Kies blokken van 2 uur. Tot dan wijzig je ze zelf; daarna staat het rooster vast.
 						</p>
 					</div>
@@ -405,8 +405,8 @@ const MyBlocksPage = () => {
 				{!isOpen && (
 					<div className="con-notice">
 						<Icon name="lock" />
-						<p className="body is-small">
-							<strong>Het rooster staat vast</strong>
+						<p className="body is-small con-notice-text">
+							<strong className="con-notice-title">Het rooster staat vast</strong>
 							{`Een gat vullen kan nog. Eruit? Dat vraag je ${contactName}.`}
 						</p>
 					</div>

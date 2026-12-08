@@ -2,6 +2,7 @@
 
 // 'use client' makes this component also run in the browser, as part of the event page that loads the con there.
 
+import { classNames } from '@/lib/classNames';
 import { findRosterGaps, buildPackingUrl, buildRosterUrl, countShortBy, buildStaffDay, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
 import type { LoadedConvention } from '@/lib/loadConvention';
 import Column from '@/materials/basics/Column/Column';
@@ -33,8 +34,8 @@ type ConOverviewProps = {
 // One thing to arrange: a gap, a request, things not packed.
 type ToDo = {
 	icon: IconName;
-	// The colour of the square behind the icon: a request purple, a gap red, the packing plain.
-	tone: 'red' | 'purple' | 'neutral';
+	// The colour of the square behind the icon: a request purple, a gap red. Defaults to plain, as for the packing.
+	tone?: 'red' | 'purple';
 	title: string;
 	sub: string;
 	url: string;
@@ -111,7 +112,6 @@ const ConOverview = ({
 	if (notPacked > 0) {
 		toDos.push({
 			icon: 'layers',
-			tone: 'neutral',
 			title: 'Meenemen',
 			sub: notPacked === 1 ? '1 ding nog niet ingepakt' : `${notPacked} dingen nog niet ingepakt`,
 			url: buildPackingUrl(eventId),
@@ -238,14 +238,17 @@ const ConOverview = ({
 					{toDos.length > 0 && (
 						<ul className="con-todo">
 							{toDos.map((toDo) => (
-								<li key={toDo.title}>
+								<li
+									key={toDo.title}
+									className="con-todo-item"
+								>
 									<Interactive url={toDo.url}>
-										<span className={`con-todo-icon is-${toDo.tone}`}>
+										<span className={classNames('con-todo-icon', toDo.tone && `is-${toDo.tone}`)}>
 											<Icon name={toDo.icon} />
 										</span>
 										<span className="con-todo-text">
 											<span className="body is-small con-todo-title">{toDo.title}</span>
-											<span className="body is-caption">{toDo.sub}</span>
+											<span className="body is-caption con-todo-sub">{toDo.sub}</span>
 										</span>
 										{toDo.count !== undefined && (
 											<Tag

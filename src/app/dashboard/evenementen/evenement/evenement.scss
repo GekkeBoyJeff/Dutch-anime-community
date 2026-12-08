@@ -40,7 +40,7 @@
 					flex-direction: column;
 					min-inline-size: 0;
 
-					.body.is-caption {
+					.event-team-overview-shared-sub {
 						overflow: hidden;
 						color: $color-secondary;
 						text-overflow: ellipsis;
@@ -72,7 +72,7 @@
 
 		.after-con-chart-plot {
 			position: relative;
-			block-size: spacing(6xl) + spacing(4xl);
+			block-size: 12rem;
 			margin-block-start: spacing(l);
 			padding-inline-start: spacing(2xl);
 
@@ -81,7 +81,7 @@
 				inset-inline: 0;
 				border-block-end: $line solid $border;
 
-				.body.is-caption {
+				.after-con-chart-label {
 					position: absolute;
 					inset-block-end: 0;
 					inset-inline-start: 0;
@@ -96,7 +96,7 @@
 				gap: spacing(s);
 				block-size: 100%;
 
-				li {
+				.after-con-chart-slot {
 					display: flex;
 					flex: 1;
 					align-items: flex-end;
@@ -104,9 +104,9 @@
 				}
 
 				.after-con-chart-bar {
-					inline-size: min(100%, #{spacing(xl)});
-					border-start-start-radius: spacing(xs);
-					border-start-end-radius: spacing(xs);
+					inline-size: min(100%, 1.5rem);
+					border-start-start-radius: 0.25rem;
+					border-start-end-radius: 0.25rem;
 					background-color: $tint-purple;
 
 					&.is-busiest {
@@ -122,7 +122,7 @@
 			padding-inline-start: spacing(2xl);
 			color: $color-secondary;
 
-			li {
+			.after-con-chart-hour {
 				flex: 1;
 				text-align: center;
 			}
@@ -182,7 +182,7 @@
 
 			.event-programme-time {
 				flex: none;
-				inline-size: spacing(3xl);
+				inline-size: 3rem;
 				font-weight: $weight-medium;
 				font-variant-numeric: tabular-nums;
 			}
@@ -213,7 +213,7 @@
 		display: flex;
 		flex-direction: column;
 
-		li + li {
+		.con-todo-item + .con-todo-item {
 			border-block-start: $line solid $border;
 		}
 
@@ -254,7 +254,7 @@
 				flex-direction: column;
 				min-inline-size: 0;
 
-				.body.is-caption {
+				.con-todo-sub {
 					color: $color-secondary;
 				}
 
@@ -299,7 +299,7 @@
 					@include bp(tablet) {
 						display: flex;
 						inline-size: auto;
-						min-inline-size: panel-width(menu);
+						min-inline-size: 20rem;
 					}
 				}
 
@@ -317,14 +317,14 @@
 			border-radius: $card-radius;
 			box-shadow: inset 0 0 0 $line $border;
 
-			li {
+			.con-staff-row {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: center;
 				gap: spacing(m) spacing(xl);
 				padding: spacing(l) $card-padding;
 
-				& + li {
+				& + .con-staff-row {
 					border-block-start: $line solid $border;
 				}
 
@@ -359,11 +359,11 @@
 					display: flex;
 					flex-direction: column;
 
-					.body.is-small {
+					.con-staff-title {
 						font-weight: $weight-medium;
 					}
 
-					.body.is-caption {
+					.con-staff-sub {
 						color: $color-secondary;
 					}
 				}
@@ -379,7 +379,7 @@
 				}
 
 				.con-staff-day-label {
-					inline-size: spacing(xl);
+					inline-size: 1.5rem;
 					color: $color-secondary;
 
 					@include bp(desktop) {
@@ -391,8 +391,13 @@
 					display: flex;
 					flex-direction: column;
 
-					.body.is-caption,
-					.is-quiet {
+					.con-staff-day-value {
+						&.is-quiet {
+							color: $color-secondary;
+						}
+					}
+
+					.con-staff-day-count {
 						color: $color-secondary;
 					}
 				}
@@ -400,12 +405,12 @@
 
 			.con-staff-total {
 				flex: none;
-				min-inline-size: spacing(4xl);
+				min-inline-size: 4rem;
 			}
 
 			.con-staff-menu {
 				flex: none;
-				inline-size: spacing(2xl) + spacing(s);
+				inline-size: 2.5rem;
 			}
 		}
 	}
@@ -440,10 +445,9 @@
 
 		.con-phase-text {
 			flex: 1 1 20rem;
-			margin: 0;
 		}
 
-		.body.is-caption {
+		.con-phase-rules {
 			color: $color-secondary;
 		}
 	}
@@ -457,12 +461,7 @@
 			justify-content: space-between;
 			gap: spacing(m);
 
-			h2 {
-				margin: 0;
-			}
-
-			.body.is-caption {
-				margin: 0;
+			.con-panel-sub {
 				color: $color-secondary;
 			}
 		}
@@ -476,7 +475,7 @@
 				display: flex;
 				flex-direction: column;
 
-				.body.is-caption {
+				.con-panel-person-sub {
 					color: $color-secondary;
 				}
 			}
@@ -492,7 +491,7 @@
 			display: flex;
 			gap: spacing(s);
 
-			> * {
+			> .button {
 				flex: 1;
 			}
 		}
@@ -547,7 +546,7 @@
 			display: flex;
 			flex-direction: column;
 
-			.body.is-small {
+			.sign-up-sheet-when-sub {
 				color: $color-secondary;
 			}
 		}

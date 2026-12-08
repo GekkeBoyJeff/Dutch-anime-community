@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 
+import { classNames } from '@/lib/classNames';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatBlockCount, buildStaffDay, formatWeekday } from '@/lib/loadConvention';
 import type { ConventionStaff, LoadedConvention } from '@/lib/loadConvention';
@@ -238,7 +239,7 @@ const StaffTab = ({
 			{filtered.length > 0 && (
 				<ul className="con-staff-list">
 					<li
-						className="con-staff-head"
+						className="con-staff-row con-staff-head"
 						aria-hidden="true"
 					>
 						<span className="con-staff-who">Wie</span>
@@ -254,15 +255,18 @@ const StaffTab = ({
 						<span className="con-staff-menu" />
 					</li>
 					{filtered.map((row) => (
-						<li key={row.person.id}>
+						<li
+							key={row.person.id}
+							className="con-staff-row"
+						>
 							<span className="con-staff-who">
 								<Avatar
 									src={row.person.avatarUrl}
 									size={32}
 								/>
 								<span className="con-staff-name">
-									<span className="body is-small">{row.person.name}</span>
-									<span className="body is-caption">{formatStaffSub(row.person, row.isNew)}</span>
+									<span className="body is-small con-staff-title">{row.person.name}</span>
+									<span className="body is-caption con-staff-sub">{formatStaffSub(row.person, row.isNew)}</span>
 								</span>
 								{row.onlyDay && (
 									<Tag
@@ -282,8 +286,8 @@ const StaffTab = ({
 									>
 										<span className="con-staff-day-label body is-caption">{formatWeekday(day, true)}</span>
 									<span className="con-staff-day-text">
-										<span className={perDay.blocks.length > 0 ? 'body is-small' : 'body is-small is-quiet'}>{perDay.text}</span>
-										{perDay.blocks.length > 0 && <span className="body is-caption">{formatBlockCount(perDay.blocks.length)}</span>}
+										<span className={classNames('body is-small con-staff-day-value', perDay.blocks.length === 0 && 'is-quiet')}>{perDay.text}</span>
+										{perDay.blocks.length > 0 && <span className="body is-caption con-staff-day-count">{formatBlockCount(perDay.blocks.length)}</span>}
 										</span>
 									</span>
 								);
