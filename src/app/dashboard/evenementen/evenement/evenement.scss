@@ -1,14 +1,14 @@
 .evenement {
 	display: contents;
 
-	.event-page-main,
-	.event-page-side {
+	.evenement-main,
+	.evenement-side {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(xl);
 	}
 
-	.event-page-side {
+	.evenement-side {
 		@include bp(desktop) {
 			grid-row: span 2;
 		}
@@ -63,68 +63,68 @@
 				}
 			}
 		}
-	}
 
-	.after-con-chart {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(s);
+		.con-after-chart {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
 
-		.after-con-chart-plot {
-			position: relative;
-			block-size: 12rem;
-			margin-block-start: spacing(l);
-			padding-inline-start: spacing(2xl);
-
-			.after-con-chart-line {
-				position: absolute;
-				inset-inline: 0;
-				border-block-end: $line solid $border;
-
-				.after-con-chart-label {
-					position: absolute;
-					inset-block-end: 0;
-					inset-inline-start: 0;
-					color: $color-tertiary;
-					line-height: 1;
-				}
-			}
-
-			.after-con-chart-bars {
+			.con-after-chart-plot {
 				position: relative;
-				display: flex;
-				gap: spacing(s);
-				block-size: 100%;
+				block-size: 12rem;
+				margin-block-start: spacing(l);
+				padding-inline-start: spacing(2xl);
 
-				.after-con-chart-slot {
-					display: flex;
-					flex: 1;
-					align-items: flex-end;
-					justify-content: center;
+				.con-after-chart-line {
+					position: absolute;
+					inset-inline: 0;
+					border-block-end: $line solid $border;
+
+					.con-after-chart-label {
+						position: absolute;
+						inset-block-end: 0;
+						inset-inline-start: 0;
+						color: $color-tertiary;
+						line-height: 1;
+					}
 				}
 
-				.after-con-chart-bar {
-					inline-size: min(100%, 1.5rem);
-					border-start-start-radius: 0.25rem;
-					border-start-end-radius: 0.25rem;
-					background-color: $tint-purple;
+				.con-after-chart-bars {
+					position: relative;
+					display: flex;
+					gap: spacing(s);
+					block-size: 100%;
 
-					&.is-busiest {
-						background-color: $chart-plum;
+					.con-after-chart-slot {
+						display: flex;
+						flex: 1;
+						align-items: flex-end;
+						justify-content: center;
+
+						.con-after-chart-bar {
+							inline-size: min(100%, 1.5rem);
+							border-start-start-radius: 0.25rem;
+							border-start-end-radius: 0.25rem;
+							background-color: $tint-purple;
+
+							&.is-busiest {
+								background-color: $chart-plum;
+							}
+						}
 					}
 				}
 			}
-		}
 
-		.after-con-chart-hours {
-			display: flex;
-			gap: spacing(s);
-			padding-inline-start: spacing(2xl);
-			color: $color-secondary;
+			.con-after-chart-hours {
+				display: flex;
+				gap: spacing(s);
+				padding-inline-start: spacing(2xl);
+				color: $color-secondary;
 
-			.after-con-chart-hour {
-				flex: 1;
-				text-align: center;
+				.con-after-chart-hour {
+					flex: 1;
+					text-align: center;
+				}
 			}
 		}
 	}
@@ -146,7 +146,7 @@
 		background-color: $card;
 
 		@include bp(tablet, true) {
-			&.is-button-only {
+			&.is-hidden {
 				display: none;
 			}
 		}
@@ -213,53 +213,55 @@
 		display: flex;
 		flex-direction: column;
 
-		.con-todo-item + .con-todo-item {
-			border-block-start: $line solid $border;
-		}
-
-		.interactive {
-			display: flex;
-			align-items: center;
-			gap: spacing(m);
-			padding-block: spacing(m);
-			color: $color;
-
-			> .icon {
-				color: $color-tertiary;
+		.con-todo-item {
+			& + .con-todo-item {
+				border-block-start: $line solid $border;
 			}
 
-			.con-todo-icon {
-				display: inline-flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				padding: spacing(m);
-				border-radius: $rounded-xs;
-				background-color: $card;
-
-				&.is-red {
-					background-color: $status-error;
-					color: $status-error-text;
-				}
-
-				&.is-purple {
-					background-color: $tint-purple;
-					color: $tint-purple-text;
-				}
-			}
-
-			.con-todo-text {
+			.interactive {
 				display: flex;
-				flex: 1;
-				flex-direction: column;
-				min-inline-size: 0;
+				align-items: center;
+				gap: spacing(m);
+				padding-block: spacing(m);
+				color: $color;
 
-				.con-todo-sub {
-					color: $color-secondary;
+				> .icon {
+					color: $color-tertiary;
 				}
 
-				.con-todo-title {
-					font-weight: $weight-medium;
+				.con-todo-icon {
+					display: inline-flex;
+					flex: none;
+					align-items: center;
+					justify-content: center;
+					padding: spacing(m);
+					border-radius: $rounded-xs;
+					background-color: $card;
+
+					&.is-red {
+						background-color: $status-error;
+						color: $status-error-text;
+					}
+
+					&.is-purple {
+						background-color: $tint-purple;
+						color: $tint-purple-text;
+					}
+				}
+
+				.con-todo-text {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
+					min-inline-size: 0;
+
+					.con-todo-sub {
+						color: $color-secondary;
+					}
+
+					.con-todo-title {
+						font-weight: $weight-medium;
+					}
 				}
 			}
 		}
@@ -342,75 +344,75 @@
 						display: flex;
 					}
 				}
-			}
 
-			.con-staff-who {
-				display: flex;
-				flex: 1 1 100%;
-				align-items: center;
-				gap: spacing(m);
-				min-inline-size: 0;
-
-				@include bp(desktop) {
-					flex: 3 1 0;
-				}
-
-				.con-staff-name {
+				.con-staff-who {
 					display: flex;
-					flex-direction: column;
-
-					.con-staff-title {
-						font-weight: $weight-medium;
-					}
-
-					.con-staff-sub {
-						color: $color-secondary;
-					}
-				}
-			}
-
-			.con-staff-day {
-				display: flex;
-				flex: 1 1 100%;
-				gap: spacing(m);
-
-				@include bp(desktop) {
-					flex: 2 1 0;
-				}
-
-				.con-staff-day-label {
-					inline-size: 1.5rem;
-					color: $color-secondary;
+					flex: 1 1 100%;
+					align-items: center;
+					gap: spacing(m);
+					min-inline-size: 0;
 
 					@include bp(desktop) {
-						display: none;
+						flex: 3 1 0;
 					}
-				}
 
-				.con-staff-day-text {
-					display: flex;
-					flex-direction: column;
+					.con-staff-name {
+						display: flex;
+						flex-direction: column;
 
-					.con-staff-day-value {
-						&.is-quiet {
+						.con-staff-title {
+							font-weight: $weight-medium;
+						}
+
+						.con-staff-sub {
 							color: $color-secondary;
 						}
 					}
+				}
 
-					.con-staff-day-count {
+				.con-staff-day {
+					display: flex;
+					flex: 1 1 100%;
+					gap: spacing(m);
+
+					@include bp(desktop) {
+						flex: 2 1 0;
+					}
+
+					.con-staff-day-label {
+						inline-size: 1.5rem;
 						color: $color-secondary;
+
+						@include bp(desktop) {
+							display: none;
+						}
+					}
+
+					.con-staff-day-text {
+						display: flex;
+						flex-direction: column;
+
+						.con-staff-day-value {
+							&.is-quiet {
+								color: $color-secondary;
+							}
+						}
+
+						.con-staff-day-count {
+							color: $color-secondary;
+						}
 					}
 				}
-			}
 
-			.con-staff-total {
-				flex: none;
-				min-inline-size: 4rem;
-			}
+				.con-staff-total {
+					flex: none;
+					min-inline-size: 4rem;
+				}
 
-			.con-staff-menu {
-				flex: none;
-				inline-size: 2.5rem;
+				.con-staff-menu {
+					flex: none;
+					inline-size: 2.5rem;
+				}
 			}
 		}
 	}
@@ -427,73 +429,73 @@
 			}
 		}
 
-		.con-roster-actions {
+		.con-roster-phase {
 			display: flex;
 			flex-wrap: wrap;
-			gap: spacing(s);
-		}
-	}
+			align-items: center;
+			gap: spacing(m) spacing(l);
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $card;
 
-	.con-phase {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: spacing(m) spacing(l);
-		padding: spacing(m) spacing(l);
-		border-radius: $rounded-s;
-		background-color: $card;
+			.con-roster-phase-text {
+				flex: 1 1 20rem;
+			}
 
-		.con-phase-text {
-			flex: 1 1 20rem;
-		}
-
-		.con-phase-rules {
-			color: $color-secondary;
-		}
-	}
-
-	.con-panel {
-		align-self: start;
-
-		.con-panel-head {
-			display: flex;
-			align-items: flex-start;
-			justify-content: space-between;
-			gap: spacing(m);
-
-			.con-panel-sub {
+			.con-roster-phase-rules {
 				color: $color-secondary;
 			}
 		}
 
-		.con-panel-person {
-			display: flex;
-			align-items: center;
-			gap: spacing(m);
+		.con-roster-panel {
+			align-self: start;
 
-			.con-panel-person-text {
+			.con-roster-panel-head {
 				display: flex;
-				flex-direction: column;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: spacing(m);
 
-				.con-panel-person-sub {
+				.con-roster-panel-sub {
 					color: $color-secondary;
+				}
+			}
+
+			.con-roster-panel-person {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+
+				.con-roster-panel-person-text {
+					display: flex;
+					flex-direction: column;
+
+					.con-roster-panel-person-sub {
+						color: $color-secondary;
+					}
+				}
+			}
+
+			.con-roster-panel-chips {
+				display: flex;
+				flex-wrap: wrap;
+				gap: spacing(s);
+			}
+
+			.con-roster-panel-actions {
+				display: flex;
+				gap: spacing(s);
+
+				> .button {
+					flex: 1;
 				}
 			}
 		}
 
-		.con-panel-chips {
+		.con-roster-actions {
 			display: flex;
 			flex-wrap: wrap;
 			gap: spacing(s);
-		}
-
-		.con-panel-actions {
-			display: flex;
-			gap: spacing(s);
-
-			> .button {
-				flex: 1;
-			}
 		}
 	}
 

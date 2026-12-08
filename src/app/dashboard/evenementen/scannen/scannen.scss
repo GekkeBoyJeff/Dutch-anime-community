@@ -76,7 +76,10 @@
 				align-self: flex-start;
 			}
 
-			.alert,
+			.alert {
+				align-self: stretch;
+			}
+
 			.button {
 				align-self: stretch;
 			}

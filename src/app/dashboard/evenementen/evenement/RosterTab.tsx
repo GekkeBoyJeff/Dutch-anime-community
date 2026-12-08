@@ -126,14 +126,14 @@ const RequestPanel = ({
 
 	return (
 		<>
-			<div className="con-panel-head">
+			<div className="con-roster-panel-head">
 				<div>
 					<Title
 						text={`${person?.name ?? 'Iemand'} kan toch niet`}
 						size={3}
 						element="h2"
 					/>
-					<p className="body is-caption con-panel-sub">{`${span} · ${ASKED_FORMAT.format(new Date(request.created_at))}`}</p>
+					<p className="body is-caption con-roster-panel-sub">{`${span} · ${ASKED_FORMAT.format(new Date(request.created_at))}`}</p>
 				</div>
 				<Tag
 					value="Vraag"
@@ -141,14 +141,14 @@ const RequestPanel = ({
 					isPill
 				/>
 			</div>
-			<div className="con-panel-person">
+			<div className="con-roster-panel-person">
 				<Avatar
 					src={person?.avatarUrl}
 					size={32}
 				/>
-				<span className="con-panel-person-text">
+				<span className="con-roster-panel-person-text">
 					<span className="body is-small">{person?.name}</span>
-					<span className="body is-caption con-panel-person-sub">{`Staat ${span.toLowerCase()} in het rooster`}</span>
+					<span className="body is-caption con-roster-panel-person-sub">{`Staat ${span.toLowerCase()} in het rooster`}</span>
 				</span>
 			</div>
 			{request.reason && <Quote text={request.reason} />}
@@ -156,7 +156,7 @@ const RequestPanel = ({
 				variant="warning"
 				value={warning}
 			/>
-			<div className="con-panel-actions">
+			<div className="con-roster-panel-actions">
 				<Button
 					variant="outline"
 					size="small"
@@ -219,14 +219,14 @@ const GapPanel = ({
 
 	return (
 		<>
-			<div className="con-panel-head">
+			<div className="con-roster-panel-head">
 				<div>
 					<Title
 						value={`${day ? formatWeekday(day) : ''} · ${formatTimeSpan(gapBlock.startsAt, gapBlock.endsAt)}`}
 						size={3}
 						element="h2"
 					/>
-					<p className="body is-caption con-panel-sub">{day ? formatDayTitle(day) : ''}</p>
+					<p className="body is-caption con-roster-panel-sub">{day ? formatDayTitle(day) : ''}</p>
 				</div>
 				<Tag
 					value={`${countShortBy(gapBlock, settings)} tekort`}
@@ -235,7 +235,7 @@ const GapPanel = ({
 				/>
 			</div>
 			<p className="body is-small">Er staan nu</p>
-			<div className="con-panel-chips">
+			<div className="con-roster-panel-chips">
 				{gapBlock.staffIds.length === 0 && <span className="body is-small">Nog niemand</span>}
 				{gapBlock.staffIds.map((staffId) => {
 					const person = staff.find((item) => item.id === staffId);
@@ -414,7 +414,7 @@ const RosterTab = ({
 	return (
 		<div className="con-roster">
 			{canEdit && (
-				<div className="con-phase">
+				<div className="con-roster-phase">
 					{phase === 'open' && (
 						<>
 							<Tag
@@ -422,7 +422,7 @@ const RosterTab = ({
 								tone="good"
 								isPill
 							/>
-							<p className="body is-small con-phase-text">
+							<p className="body is-small con-roster-phase-text">
 								{settings.signup_closes_at
 									? `Inschrijven kan tot ${MOMENT_FORMAT.format(new Date(settings.signup_closes_at))}. De staff kiest en wijzigt zelf.`
 									: 'De staff kiest en wijzigt zelf, tot de con begint.'}
@@ -435,7 +435,7 @@ const RosterTab = ({
 								value="Vast"
 								isPill
 							/>
-							<p className="body is-small con-phase-text">
+							<p className="body is-small con-roster-phase-text">
 								{`Sinds ${settings.signup_closes_at ? formatFixedSince(settings.signup_closes_at) : ''}. De staff vult alleen nog een gat; eruit gaat via jou.`}
 							</p>
 						</>
@@ -447,10 +447,10 @@ const RosterTab = ({
 								tone="purple"
 								isPill
 							/>
-							<p className="body is-small con-phase-text">Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan.</p>
+							<p className="body is-small con-roster-phase-text">Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan.</p>
 						</>
 					)}
-					<span className="body is-caption con-phase-rules">{rules}</span>
+					<span className="body is-caption con-roster-phase-rules">{rules}</span>
 					{phase === 'fixed' && (
 						<Button
 							variant="outline"
@@ -497,7 +497,7 @@ const RosterTab = ({
 								default: 12,
 								desktop: 4,
 							}}
-							className="con-panel"
+							className="con-roster-panel"
 						>
 							<Card variant="outline">
 								{request && (

@@ -395,10 +395,10 @@ const PlanEventPage = () => {
 							default: 12,
 							desktop: 7,
 						}}
-						className="event-form"
+						className="plannen-form"
 					>
 						<Card variant="outline">
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<Title
 									value="Soort"
 									size={4}
@@ -425,7 +425,7 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<Title
 									value="Foto"
 									size={4}
@@ -439,7 +439,7 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<Title
 									value="Wat het is"
 									size={4}
@@ -481,7 +481,7 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<Title
 									value="Wanneer en waar"
 									size={4}
@@ -582,7 +582,7 @@ const PlanEventPage = () => {
 								<>
 								<Divider />
 
-								<section className="event-form-section">
+								<section className="plannen-section">
 									<Title
 										value="Aanmelden"
 										size={4}
@@ -614,8 +614,8 @@ const PlanEventPage = () => {
 											</Field>
 										</div>
 									)}
-									<div className="event-form-choice">
-										<p className="body is-small event-form-choice-label">Bijdrage</p>
+									<div className="plannen-choice">
+										<p className="body is-small plannen-choice-label">Bijdrage</p>
 										<SegmentedControl
 											items={CONTRIBUTIONS}
 											value={draft.hasContribution ? 'contribution' : 'free'}
@@ -640,10 +640,10 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="event-form-section">
+							<section className="plannen-section">
 								<h2 className="title is-h4">
 									Goed om te weten
-									<span className="body is-caption event-form-optional">Niet verplicht</span>
+									<span className="body is-caption plannen-optional">Niet verplicht</span>
 								</h2>
 								<Field label="Meenemen">
 									<TextInput
@@ -669,7 +669,7 @@ const PlanEventPage = () => {
 							{existing && (
 								<>
 									<Divider />
-									<section className="event-form-section is-delete">
+									<section className="plannen-section is-delete">
 										<div>
 											<Title
 												value="Evenement verwijderen"
@@ -696,7 +696,7 @@ const PlanEventPage = () => {
 							default: 12,
 							desktop: 5,
 						}}
-						className="event-form-side"
+						className="plannen-side"
 					>
 						<EventPreview
 							kind={draft.kind}

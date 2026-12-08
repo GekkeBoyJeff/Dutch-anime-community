@@ -194,8 +194,8 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 			)}
 
 			{!isConceptsOnly && pastThisYear.length > 0 && (
-				<section className="events-overview-past">
-					<div className="events-overview-past-head">
+				<section className="events-past">
+					<div className="events-past-head">
 						<Title
 							value="Geweest"
 							size={4}

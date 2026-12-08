@@ -243,7 +243,7 @@ const SignUpCard = ({
 	};
 
 	return (
-		<div className={classNames('sign-up-card', isOnlyTheButton && 'is-button-only')}>
+		<div className={classNames('sign-up-card', isOnlyTheButton && 'is-hidden')}>
 			{event.status === 'concept' && (
 				<p className="body is-small">Aanmelden kan zodra het gepubliceerd is.</p>
 			)}

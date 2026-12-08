@@ -61,7 +61,7 @@ const SignupsPage = () => {
 			)}
 
 			{coming.length > 0 && (
-				<section className="my-signups-coming">
+				<section className="aanmeldingen-coming">
 					<Title
 						value="Komend"
 						size={4}
@@ -69,12 +69,12 @@ const SignupsPage = () => {
 					/>
 					<EventList
 						items={coming.map((loaded) => toEventListItem(loaded, true))}
-						className="my-signups-timeline"
+						className="aanmeldingen-timeline"
 					/>
 					<EventList
 						layout="rows"
 						items={coming.map((loaded) => toEventListItem(loaded, true))}
-						className="my-signups-rows"
+						className="aanmeldingen-rows"
 					/>
 				</section>
 			)}
@@ -93,8 +93,8 @@ const SignupsPage = () => {
 			)}
 
 			{past.length > 0 && (
-				<section className="events-overview-past">
-					<div className="events-overview-past-head">
+				<section className="events-past">
+					<div className="events-past-head">
 						<Title
 							value="Geweest"
 							size={4}

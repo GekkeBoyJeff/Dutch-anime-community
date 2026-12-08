@@ -121,7 +121,7 @@ const EventPreview = ({
 		<>
 			<p className="body is-caption event-preview-caption">{isCon ? 'Zo staat het in de agenda' : 'Zo staat het op de site'}</p>
 
-			<article className="event-preview">
+			<article className="event-preview-card">
 				{photoUrl ? (
 					<Media
 						src={photoUrl}

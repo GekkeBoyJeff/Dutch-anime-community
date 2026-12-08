@@ -419,30 +419,30 @@ const AfterCon = ({
 							}))}
 						/>
 					)}
-					<div className="after-con-chart">
-						<div className="after-con-chart-plot">
+					<div className="con-after-chart">
+						<div className="con-after-chart-plot">
 							{ticks.map((tick) => (
 								<span
 									key={tick}
-									className="after-con-chart-line"
+									className="con-after-chart-line"
 									style={{ insetBlockEnd: `${(tick / axisTop) * 100}%` }}
 									aria-hidden="true"
 								>
-									<span className="body is-caption after-con-chart-label">{tick}</span>
+									<span className="body is-caption con-after-chart-label">{tick}</span>
 								</span>
 							))}
 							<ol
-								className="after-con-chart-bars"
+								className="con-after-chart-bars"
 								aria-label="Gescande kaarten per uur"
 							>
 								{hours.map((hour) => (
 									<li
 										key={hour.hour}
-										className="after-con-chart-slot"
+										className="con-after-chart-slot"
 										title={`${hour.hour}:00 – ${hour.hour + 1}:00 · ${hour.scans} gescand`}
 									>
 										<span
-											className={hour === busiest && hour.scans > 0 ? 'after-con-chart-bar is-busiest' : 'after-con-chart-bar'}
+											className={hour === busiest && hour.scans > 0 ? 'con-after-chart-bar is-busiest' : 'con-after-chart-bar'}
 											style={{ blockSize: `${(hour.scans / axisTop) * 100}%` }}
 										/>
 										<VisuallyHidden value={`${hour.hour}:00, ${hour.scans} gescand`} />
@@ -451,13 +451,13 @@ const AfterCon = ({
 							</ol>
 						</div>
 						<ol
-							className="after-con-chart-hours"
+							className="con-after-chart-hours"
 							aria-hidden="true"
 						>
 							{hours.map((hour) => (
 								<li
 									key={hour.hour}
-									className="body is-caption after-con-chart-hour"
+									className="body is-caption con-after-chart-hour"
 								>
 									{hour.hour}
 								</li>
