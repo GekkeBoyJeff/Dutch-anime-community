@@ -158,17 +158,17 @@ const SignupList = ({
 
 					{(waiting.length > 0 || offered.length > 0) && (
 						<>
-							<ul className="event-people">
+							<ul className="events-people">
 								{offered.map((person) => (
 									<li
 										key={person.memberId}
-										className="event-people-item"
+										className="events-people-item"
 									>
 										<Avatar
 											src={person.avatarUrl}
 											size={32}
 										/>
-										<span className="event-people-name">{person.name}</span>
+										<span className="events-people-name">{person.name}</span>
 										<Tag
 											value="Plek aangeboden"
 											tone="good"
@@ -179,13 +179,13 @@ const SignupList = ({
 								{waiting.map((person, index) => (
 									<li
 										key={person.memberId}
-										className="event-people-item"
+										className="events-people-item"
 									>
 										<Avatar
 											src={person.avatarUrl}
 											size={32}
 										/>
-										<span className="event-people-name">{person.name}</span>
+										<span className="events-people-name">{person.name}</span>
 										<Tag
 											value={`Plek ${index + 1}`}
 											tone="yellow"

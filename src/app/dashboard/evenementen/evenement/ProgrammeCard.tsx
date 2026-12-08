@@ -220,12 +220,12 @@ const ProgrammeCard = ({
 					onClick: () => handleOpenDraft(),
 				}
 				: undefined}
-			className="event-programme"
+			className="programme-card"
 		>
 			{items.length === 0 && <p className="body is-small">Nog geen programma.</p>}
 
 			{items.length > 0 && (
-				<ul className="event-programme-list">
+				<ul className="programme-card-list">
 					{items.map((item, index) => {
 						const host = item.host_member_id ? hostNames.get(item.host_member_id) : undefined;
 						const sub = [item.note, host && `Host: ${host}`].filter(Boolean).join(' · ');
@@ -233,12 +233,12 @@ const ProgrammeCard = ({
 						return (
 							<li
 								key={item.id}
-								className="event-programme-row"
+								className="programme-card-row"
 							>
-								<span className="event-programme-time">{item.starts_at.slice(0, 5)}</span>
-								<span className="event-programme-text">
-									<span className="event-programme-title">{item.title}</span>
-									{sub && <span className="event-programme-sub">{sub}</span>}
+								<span className="programme-card-time">{item.starts_at.slice(0, 5)}</span>
+								<span className="programme-card-text">
+									<span className="programme-card-title">{item.title}</span>
+									{sub && <span className="programme-card-sub">{sub}</span>}
 								</span>
 								{isEditable && (
 									<Menu
@@ -284,7 +284,7 @@ const ProgrammeCard = ({
 			>
 				{draft && (
 					<>
-						<div className="event-form-pair">
+						<div className="events-form-pair">
 							<Field label="Tijd">
 								<TextInput
 									type="time"

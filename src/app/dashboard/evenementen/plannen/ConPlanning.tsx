@@ -362,7 +362,7 @@ const RosterFields = ({
 
 	return (
 		<>
-			<div className="event-form-pair">
+			<div className="events-form-pair">
 				<Field label="Blokken van">
 					<Select
 						size="small"
@@ -383,7 +383,7 @@ const RosterFields = ({
 					/>
 				</Field>
 			</div>
-			<div className="event-form-pair">
+			<div className="events-form-pair">
 				<Field
 					label="Minimaal op de stand"
 					description="Per blok. Minder is een gat."
@@ -489,7 +489,7 @@ const ConPlanning = ({
 
 			<Divider />
 
-			<section className="plannen-section">
+			<section className="plan-event-section">
 				<Title
 					value="Dagen en openingstijden"
 					size={4}
@@ -575,7 +575,7 @@ const ConPlanning = ({
 								onChange={(change) => updateDay(editingIndex, { day: change.target.value })}
 							/>
 						</Field>
-						<div className="event-form-pair">
+						<div className="events-form-pair">
 							<Field label="Open om">
 								<TextInput
 									type="time"
@@ -610,7 +610,7 @@ const ConPlanning = ({
 
 			<Divider />
 
-			<section className="plannen-section">
+			<section className="plan-event-section">
 				<Title
 					value="Rooster"
 					size={4}
@@ -645,7 +645,7 @@ const ConPlanning = ({
 						onChange={onChange}
 					/>
 				</div>
-				<p className="body is-caption plannen-hint">Een dag die niet uitkomt op 2 uur, krijgt aan het eind een korter blok.</p>
+				<p className="body is-caption plan-event-hint">Een dag die niet uitkomt op 2 uur, krijgt aan het eind een korter blok.</p>
 			</section>
 
 			<Modal
@@ -665,7 +665,7 @@ const ConPlanning = ({
 
 			<Divider />
 
-			<section className="plannen-section">
+			<section className="plan-event-section">
 				<Title
 					value="Staff"
 					size={4}
@@ -689,7 +689,7 @@ const ConPlanning = ({
 						onClick={() => setIsAddStaffOpen(true)}
 					/>
 				</div>
-				<p className="body is-caption plannen-hint">Wie zich bij jou heeft aangemeld, of iemand zonder account met alleen een naam. Kan later ook, onder Staff.</p>
+				<p className="body is-caption plan-event-hint">Wie zich bij jou heeft aangemeld, of iemand zonder account met alleen een naam. Kan later ook, onder Staff.</p>
 			</section>
 
 			<AddStaffDialog
@@ -701,12 +701,12 @@ const ConPlanning = ({
 
 			<Divider />
 
-			<section className="plannen-section">
+			<section className="plan-event-section">
 				<h2 className="title is-h4">
 					Op de dag
-					<span className="body is-caption plannen-optional">Niet verplicht</span>
+					<span className="body is-caption plan-event-optional">Niet verplicht</span>
 				</h2>
-				<div className="event-form-pair">
+				<div className="events-form-pair">
 					<Field label="Opbouw">
 						<TextInput
 							type="datetime-local"
@@ -734,7 +734,7 @@ const ConPlanning = ({
 						onChange={(change) => updateDraft({ stand: change.target.value })}
 					/>
 				</Field>
-				<p className="body is-caption plannen-hint">Na het publiceren kiest de staff zelf blokken.</p>
+				<p className="body is-caption plan-event-hint">Na het publiceren kiest de staff zelf blokken.</p>
 			</section>
 		</>
 	);

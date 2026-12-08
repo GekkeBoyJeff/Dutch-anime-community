@@ -1,6 +1,6 @@
 // What: saves the plan form: the photo in Storage, the event (changed, or added under a free address), its private
 // address, a con's days and staff, and for a copy the programme of the event it was copied from. Returns the event's id.
-// Why: the form has one save for a new event, a change and a copy, as a concept or published; the page only checks
+// Why: the form has one save for a new event, a change and a copy, as a draft or published; the page only checks
 // the form first and says how it went.
 // Use: const eventId = await saveEventDraft({ status, draft, startsAt, endsAt, conDraft, source, editId, copyId });
 
@@ -135,7 +135,7 @@ const copyProgramme = async (eventId: number, programme: ProgrammeItem[]) => {
 
 // What the page saves: the form, and the event it started from.
 type EventDraftToSave = {
-	// Saved as a concept, or published.
+	// Saved as a draft, or published.
 	status: EventStatus;
 	// The form as it is filled in.
 	draft: EventDraft;

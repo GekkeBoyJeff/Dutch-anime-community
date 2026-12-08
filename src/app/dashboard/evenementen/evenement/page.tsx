@@ -46,8 +46,8 @@ import SignupList from './SignupList';
 import StaffTab from './StaffTab';
 
 import '../../eventPlaces.scss';
-import '../evenementen.scss';
-import './evenement.scss';
+import '../events.scss';
+import './event.scss';
 
 // One event in the dashboard, at /dashboard/evenementen/evenement/?id=…: one static page for every event, because the
 // site is a static export and events are made after it is built. A member reads the event and signs up here; the event
@@ -215,8 +215,8 @@ const formatPlaceLine = (loaded: LoadedEvent, address: string | undefined): stri
 };
 
 // A member sees the photo, what it is, the programme, who comes and "Goed om te weten". The event team gets its own
-// "Overzicht" (how full, the day, where it is shared, or what a concept still needs), the tabs "Programma",
-// "Aanmeldingen" and "Kosten", the button "Aanpassen", and "Publiceren" for a concept.
+// "Overzicht" (how full, the day, where it is shared, or what a draft still needs), the tabs "Programma",
+// "Aanmeldingen" and "Kosten", the button "Aanpassen", and "Publiceren" for a draft.
 const EventPage = () => {
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -290,7 +290,7 @@ const EventPage = () => {
 		src: person.avatarUrl,
 	}));
 	const others = signedUp.length - faces.length;
-	// A concept can be published once it says when and where it is; a meetup or con also needs its photo, which is
+	// A draft can be published once it says when and where it is; a meetup or con also needs its photo, which is
 	// the first thing people see in the agenda. An online event without a photo shows Amelia.
 	const isReadyToPublish = Boolean(event.place) && (event.kind === 'online' || Boolean(event.photo_path));
 	// Without a photo the event shows the placeholder picture of its kind.
@@ -318,7 +318,7 @@ const EventPage = () => {
 		});
 	}
 
-	// The tag beside the title. "Live" is for the event team, who also have concepts; for a member an event that is on
+	// The tag beside the title. "Live" is for the event team, who also have drafts; for a member an event that is on
 	// needs no tag.
 	let statusTag: { value: string; tone?: 'good' | 'purple' } | undefined;
 
@@ -548,7 +548,7 @@ const EventPage = () => {
 							default: 12,
 							desktop: 8,
 						}}
-						className="evenement-main"
+						className="event-main"
 					>
 						{loaded.photoUrl ? (
 							<Media
@@ -573,7 +573,7 @@ const EventPage = () => {
 							default: 12,
 							desktop: 4,
 						}}
-						className="evenement-side"
+						className="event-side"
 					>
 						<SignUpCard
 							loadedEvent={loaded}
@@ -740,7 +740,7 @@ const EventPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const EventPageWithSearchParams = () => (
-	<div className="evenement">
+	<div className="event">
 		<Suspense>
 			<EventPage />
 		</Suspense>

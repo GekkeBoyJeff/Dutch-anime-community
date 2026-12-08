@@ -24,11 +24,11 @@ import DeleteEventDialog from './DeleteEventDialog';
 
 // "Evenementen › Overzicht" and "Concepten": what is coming per month as a timeline, then what has been. Everyone reads
 // it; with edit access each event gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw
-// evenement". Concepts come back from the database only for the event team, and show with a "Concept" tag.
+// evenement". Drafts come back from the database only for the event team, and show with a "Concept" tag.
 
 type EventsOverviewProps = {
-	// Shows only the concepts, without filters and without what has been: the page "Concepten". Defaults to false.
-	isConceptsOnly?: boolean;
+	// Shows only the drafts, without filters and without what has been: the page "Concepten". Defaults to false.
+	isDraftsOnly?: boolean;
 };
 
 type KindFilter = 'all' | EventKind;
@@ -61,7 +61,7 @@ const PAST_PREVIEW_COUNT = 3;
 
 const PLAN_URL = '/dashboard/evenementen/plannen/';
 
-const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
+const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 	const pathname = usePathname();
 	const { modules, ownModule } = useDashboard();
 	const [events, setEvents] = useState<LoadedEvent[]>();
@@ -92,7 +92,7 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 		showEvents();
 	};
 
-	// The ⋯ menu of one event. "Dupliceren" opens the form as a new concept, filled in from this event.
+	// The ⋯ menu of one event. "Dupliceren" opens the form as a new draft, filled in from this event.
 	const buildEventActions = (loaded: LoadedEvent): MenuItem[] | undefined => {
 		if (!canEdit) {
 			return undefined;
@@ -120,7 +120,7 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 
 	const all = events ?? [];
 	const search = query.trim().toLowerCase();
-	const coming = all.filter((loaded) => !loaded.isPast && (!isConceptsOnly || loaded.event.status === 'concept'));
+	const coming = all.filter((loaded) => !loaded.isPast && (!isDraftsOnly || loaded.event.status === 'concept'));
 	const matching = coming.filter((loaded) => (filter === 'all' || loaded.event.kind === filter)
 		&& loaded.event.name.toLowerCase().includes(search));
 	const thisYear = new Date().getFullYear();
@@ -135,7 +135,7 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 				modules={modules}
 				ownModule={ownModule}
 				currentPath={pathname}
-				title={isConceptsOnly ? undefined : 'Evenementen'}
+				title={isDraftsOnly ? undefined : 'Evenementen'}
 				isOwn
 				actions={canEdit
 					? [
@@ -155,7 +155,7 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 				/>
 			)}
 
-			{events && !isConceptsOnly && (
+			{events && !isDraftsOnly && (
 				<div className="events-overview-filters">
 					<SegmentedControl
 						items={FILTERS.map((option) => ({
@@ -187,13 +187,13 @@ const EventsOverview = ({ isConceptsOnly = false }: EventsOverviewProps) => {
 			{events && matching.length === 0 && (
 				<EmptyState
 					amelia="peeking"
-					text={isConceptsOnly
+					text={isDraftsOnly
 						? 'Geen concepten. Een evenement dat je als concept bewaart, staat hier.'
 						: 'Er staat nu niets in de agenda.'}
 				/>
 			)}
 
-			{!isConceptsOnly && pastThisYear.length > 0 && (
+			{!isDraftsOnly && pastThisYear.length > 0 && (
 				<section className="events-past">
 					<div className="events-past-head">
 						<Title

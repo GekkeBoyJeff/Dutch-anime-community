@@ -25,8 +25,8 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import '../evenementen.scss';
-import './mijn-blokken.scss';
+import '../events.scss';
+import './my-blocks.scss';
 
 // "Evenementen › Mijn blokken", at /dashboard/evenementen/mijn-blokken/?id=…, for someone on a con's staff: per day,
 // can you come, and which blocks. While the roster is open you choose and change freely (a full block cannot be
@@ -377,7 +377,7 @@ const MyBlocksPage = () => {
 				isOwn
 			/>
 
-			<div className="mijn-blokken-stack">
+			<div className="my-blocks-stack">
 				{days.length > 1 && (
 					<SegmentedControl
 						items={days.map((item, index) => ({
@@ -429,7 +429,7 @@ const MyBlocksPage = () => {
 
 				{current.canCome && <Roster items={[rosterDay]} />}
 
-				<div className="mijn-blokken-actions">
+				<div className="my-blocks-actions">
 					{(isOpen || hasChanged) && (
 						<Button
 							value={saveLabel}
@@ -484,7 +484,7 @@ const MyBlocksPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const MyBlocksPageWithSearchParams = () => (
-	<div className="mijn-blokken">
+	<div className="my-blocks">
 		<Suspense>
 			<MyBlocksPage />
 		</Suspense>

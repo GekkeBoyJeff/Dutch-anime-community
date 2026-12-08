@@ -1,12 +1,12 @@
-.meenemen {
+.packing {
 	display: contents;
 
-	.meenemen-list {
+	.packing-list {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(l);
 
-		.meenemen-table {
+		.packing-table {
 			inline-size: 100%;
 			border-collapse: collapse;
 			@include type(small);
@@ -15,18 +15,18 @@
 				display: none;
 			}
 
-			.meenemen-table-heading {
+			.packing-table-heading {
 				padding-block: spacing(s);
 				color: $color-secondary;
 				font-weight: $weight-medium;
 				text-align: start;
 			}
 
-			.meenemen-table-cell {
+			.packing-table-cell {
 				padding-block: spacing(m);
 				border-block-start: $line solid $border;
 
-				.meenemen-table-label {
+				.packing-table-label {
 					display: inline-flex;
 					align-items: center;
 					gap: spacing(m);
@@ -35,7 +35,7 @@
 			}
 		}
 
-		.meenemen-cards {
+		.packing-cards {
 			@include bp(tablet) {
 				display: none;
 			}
