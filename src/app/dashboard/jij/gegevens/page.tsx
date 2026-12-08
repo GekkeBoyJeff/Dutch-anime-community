@@ -5,10 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
-import { getTeamGroup } from '@/lib/getTeamGroup';
-import { getImagePaths } from '@/lib/imageWidths.mjs';
 import { getSupabase } from '@/lib/supabase';
-import { uploadImage } from '@/lib/uploadImage';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';
@@ -24,13 +21,15 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { Database } from '@/types/database.types';
 
 import JijHeader from '../JijHeader';
 
 import BannerField from './BannerField';
 import type { CardBanner } from './BannerField';
 import DeleteAccount from './DeleteAccount';
+import { loadOwnDetails, toCardBanner } from './loadOwnDetails';
+import type { CardPhoto, LoadState, Profile } from './loadOwnDetails';
+import { saveOwnDetails } from './saveOwnDetails';
 
 import './gegevens.scss';
 
@@ -42,142 +41,6 @@ import './gegevens.scss';
 // "Opslaan" is in the header, which on a phone makes it the round button at the bottom of the screen; Enter in a field
 // saves too. The database decides what may change: a column grant lets a member update only these fields of their own
 // members row (RLS), never their rank or Discord ID.
-
-type CardPhoto = Database['public']['Enums']['card_photo'];
-
-// The fields a member may change, as the form holds them.
-type Profile = {
-	displayName: string;
-	favouriteAnime: string;
-	cardPhoto: CardPhoto;
-	isOnThankYouWall: boolean;
-	about: string;
-	// The banner of their team card: the one in card-banners, or a file just picked. Defaults to none.
-	banner?: CardBanner;
-	// Whether their team card shows the banner.
-	isBannerShown: boolean;
-};
-
-// Who the page is about: their account, their member id and name, and whether they are in the team.
-type Identity = {
-	userId: string;
-	// Their member id: their folder for banners.
-	memberId: number;
-	name: string;
-	// Whether they are in the team: only then they have a card on Het team, with their own banner at the top if they
-	// like and a few words of theirs on the back.
-	isInTeam: boolean;
-};
-
-// What the page has loaded: nothing yet, the member, or a failure.
-type LoadState =
-	| { status: 'loading' }
-	| { status: 'failed' }
-	| { status: 'ready'; identity: Identity; profile: Profile; savedBannerPath: string | null };
-
-// The banner of a path in the public bucket card-banners, as the form shows it; none without a path.
-const toCardBanner = (path: string | null): CardBanner | undefined => {
-	if (!path) {
-		return undefined;
-	}
-
-	return {
-		path,
-		previewUrl: getSupabase().storage.from('card-banners').getPublicUrl(path).data.publicUrl,
-	};
-};
-
-// Puts a banner just picked in storage, in its widths, inside the member's own folder (the only one the upload policy
-// allows), and returns the path the row points at: the new one, the one already there, or null without a banner.
-const storeBanner = async (banner: CardBanner | undefined, memberId: number): Promise<string | null> => {
-	if (banner?.file) {
-		return uploadImage('card-banners', banner.file, { folder: `${memberId}/` });
-	}
-
-	return banner?.path ?? null;
-};
-
-// Loads the signed-in member's own row. The layout only shows this page with a session, so it is there.
-const loadOwnDetails = async (): Promise<LoadState> => {
-	const supabase = getSupabase();
-	const { data: { session } } = await supabase.auth.getSession();
-
-	if (!session) {
-		throw new Error('Gegevens needs a session; the dashboard layout sends you to /login/ without one.');
-	}
-
-	const { data, error } = await supabase
-		.from('members')
-		.select('id, discord_name, display_name, favourite_anime, card_photo, show_on_thank_you_wall, rank, about, card_banner_path, shows_card_banner')
-		// Filtered on the own user: with access to "Leden" the same select would return every member.
-		.eq('auth_user_id', session.user.id)
-		.single();
-
-	if (error) {
-		throw error;
-	}
-
-	// Their own roles, which RLS lets them read: someone who writes or builds the site is in the team without a team rank.
-	const rolesResult = await supabase.from('member_internal_roles').select('internal_role').eq('member_id', data.id);
-
-	if (rolesResult.error) {
-		throw rolesResult.error;
-	}
-
-	const roles = rolesResult.data.map((held) => held.internal_role);
-
-	return {
-		status: 'ready',
-		identity: {
-			userId: session.user.id,
-			memberId: data.id,
-			name: data.display_name ?? data.discord_name,
-			isInTeam: getTeamGroup(data.rank, roles) !== undefined,
-		},
-		profile: {
-			displayName: data.display_name ?? '',
-			favouriteAnime: data.favourite_anime ?? '',
-			cardPhoto: data.card_photo,
-			isOnThankYouWall: data.show_on_thank_you_wall,
-			about: data.about ?? '',
-			banner: toCardBanner(data.card_banner_path),
-			isBannerShown: data.shows_card_banner,
-		},
-		savedBannerPath: data.card_banner_path,
-	};
-};
-
-// Saves the form to the member's own row and returns the path of the banner the row now points at. A banner just picked
-// goes up first; the banner it replaced goes afterwards.
-const saveOwnDetails = async (identity: Identity, profile: Profile, savedBannerPath: string | null): Promise<string | null> => {
-	const bannerPath = await storeBanner(profile.banner, identity.memberId);
-	// An empty field is stored as nothing (null): the card then shows the Discord name, and the database refuses an empty
-	// text.
-	const { error } = await getSupabase()
-		.from('members')
-		.update({
-			display_name: profile.displayName.trim() || null,
-			favourite_anime: profile.favouriteAnime.trim() || null,
-			card_photo: profile.cardPhoto,
-			show_on_thank_you_wall: profile.isOnThankYouWall,
-			about: profile.about.trim() || null,
-			card_banner_path: bannerPath,
-			shows_card_banner: profile.isBannerShown,
-		})
-		.eq('auth_user_id', identity.userId);
-
-	if (error) {
-		throw error;
-	}
-
-	// The banner that was replaced or taken away goes, with its widths, once the row no longer points at it. When that
-	// fails, its files stay in the member's own folder, where nobody sees them, until the account goes.
-	if (savedBannerPath && savedBannerPath !== bannerPath) {
-		await getSupabase().storage.from('card-banners').remove(getImagePaths(savedBannerPath));
-	}
-
-	return bannerPath;
-};
 
 // Everything the member may read about themselves, as one JSON file made in the browser: the profile, internal roles,
 // notification choices, notifications and the installs for push. The card token (the secret behind the QR code) is
