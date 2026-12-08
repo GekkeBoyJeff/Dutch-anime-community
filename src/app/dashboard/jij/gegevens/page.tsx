@@ -26,7 +26,7 @@ import type { CardBanner } from './BannerField';
 import DeleteAccount from './DeleteAccount';
 import DownloadOwnData from './DownloadOwnData';
 import { loadOwnDetails, toCardBanner } from './loadOwnDetails';
-import type { CardPhoto, LoadState, OwnProfile } from './loadOwnDetails';
+import type { CardPhoto, OwnDetails, OwnProfile } from './loadOwnDetails';
 import { saveOwnDetails } from './saveOwnDetails';
 
 import './gegevens.scss';
@@ -40,13 +40,22 @@ import './gegevens.scss';
 // saves too. The database decides what may change: a column grant lets a member update only these fields of their own
 // members row (RLS), never their rank or Discord ID.
 
+// What the page has: nothing loaded yet, a failure, or the member with the form as it is being filled in.
+type PageState =
+	| { status: 'loading' }
+	| { status: 'failed' }
+	| ({ status: 'ready' } & OwnDetails);
+
 const OwnDetailsPage = () => {
-	const [state, setState] = useState<LoadState>({ status: 'loading' });
+	const [state, setState] = useState<PageState>({ status: 'loading' });
 	const [isSaving, setIsSaving] = useState(false);
 
 	const load = useCallback(() => {
 		loadOwnDetails()
-			.then(setState)
+			.then((details) => setState({
+				status: 'ready',
+				...details,
+			}))
 			.catch(() => setState({ status: 'failed' }));
 	}, []);
 

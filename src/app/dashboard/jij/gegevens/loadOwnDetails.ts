@@ -2,7 +2,8 @@
 // fields they may change, and the banner the row points at; and turns a banner path into the banner the form shows
 // (toCardBanner).
 // Why: the page only shows and edits the form; loading and saving the member's own row live beside it.
-// Use: loadOwnDetails().then(setState); const banner = toCardBanner(bannerPath);
+// Use: loadOwnDetails().then((details) => setState({ status: 'ready', ...details }));
+// const banner = toCardBanner(bannerPath);
 
 import { getCardBannerUrl } from '@/lib/getCardBannerUrl';
 import { getTeamGroup } from '@/lib/getTeamGroup';
@@ -37,11 +38,13 @@ export type OwnIdentity = {
 	isInTeam: boolean;
 };
 
-// What the page has loaded: nothing yet, the member, or a failure.
-export type LoadState =
-	| { status: 'loading' }
-	| { status: 'failed' }
-	| { status: 'ready'; identity: OwnIdentity; profile: OwnProfile; savedBannerPath: string | null };
+// The member as the page loads them: who they are, the fields they may change, and the banner the row points at.
+export type OwnDetails = {
+	identity: OwnIdentity;
+	profile: OwnProfile;
+	// The path of the banner the row points at now, so a save knows which banner it replaces. Null without one.
+	savedBannerPath: string | null;
+};
 
 // The banner of a path in the public bucket card-banners, as the form shows it; none without a path.
 export const toCardBanner = (path: string | null): CardBanner | undefined => {
@@ -56,7 +59,7 @@ export const toCardBanner = (path: string | null): CardBanner | undefined => {
 };
 
 // Loads the signed-in member's own row. The layout only shows this page with a session, so it is there.
-export const loadOwnDetails = async (): Promise<LoadState> => {
+export const loadOwnDetails = async (): Promise<OwnDetails> => {
 	const supabase = getSupabase();
 	const { data: { session } } = await supabase.auth.getSession();
 
@@ -85,7 +88,6 @@ export const loadOwnDetails = async (): Promise<LoadState> => {
 	const roles = rolesResult.data.map((held) => held.internal_role);
 
 	return {
-		status: 'ready',
 		identity: {
 			userId: session.user.id,
 			memberId: data.id,
