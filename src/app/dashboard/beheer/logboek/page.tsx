@@ -12,10 +12,9 @@ import { formatWhen } from '@/lib/formatWhen';
 import { getDetailText } from '@/lib/getDetailText';
 import type { InternalRole } from '@/lib/internalRoles';
 import { ACCESS_LABELS, getRoleLabel } from '@/lib/internalRoles';
-import { loadLogPeople } from '@/lib/loadLogPeople';
+import { AMELIA, getLogPerson, loadLogPeople } from '@/lib/loadLogPeople';
 import type { LogPerson } from '@/lib/loadLogPeople';
 import { getSupabase } from '@/lib/supabase';
-import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -85,13 +84,7 @@ const GROUP_LABELS: Record<AdminLogGroup, string> = {
 // The newest steps the page loads; the search and filters work on these.
 const LOG_LIMIT = 300;
 
-// An unban comes from Amelia, after the unban server, so she is the one who did it. Any other step without a member
-// was done in the database itself, such as a migration.
-const AMELIA: LogPerson = {
-	name: 'Amelia',
-	avatarUrl: AMELIA_PHOTO,
-};
-
+// A step without a member other than an unban was done in the database itself, such as a migration.
 const DATABASE: LogPerson = { name: 'Database' };
 
 // "€ 12,50", as Geld writes amounts.
@@ -117,7 +110,7 @@ const buildLogSentence = (action: string, subject: string, details: unknown, peo
 	const colour = getDetailText(details, 'colour') === 'red' ? 'Rode' : 'Gele';
 	const ticket = getDetailText(details, 'ticket');
 	const role = getRoleLabel(getDetailText(details, 'internal_role') as InternalRole);
-	const other = people.get(Number(getDetailText(details, 'other_member_id')))?.name ?? 'Verwijderd lid';
+	const other = getLogPerson(people, Number(getDetailText(details, 'other_member_id'))).name;
 
 	switch (action) {
 		case 'module_access_changed':
@@ -221,14 +214,14 @@ const loadLog = async (): Promise<AdminLogRow[]> => {
 
 	return steps.map((step) => {
 		const nobody = step.action === 'ban_lifted' ? AMELIA : DATABASE;
-		const actor = step.actor_member_id ? people.get(step.actor_member_id) : nobody;
-		const subject = (step.subject_member_id && people.get(step.subject_member_id)?.name) || 'Verwijderd lid';
+		const actor = step.actor_member_id ? getLogPerson(people, step.actor_member_id) : nobody;
+		const subject = getLogPerson(people, step.subject_member_id).name;
 
 		return {
 			id: step.id,
 			createdAt: step.created_at,
-			who: actor?.name ?? 'Verwijderd lid',
-			whoAvatarUrl: actor?.avatarUrl,
+			who: actor.name,
+			whoAvatarUrl: actor.avatarUrl,
 			...buildLogSentence(step.action, subject, step.details, people),
 		};
 	});

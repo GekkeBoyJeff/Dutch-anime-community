@@ -1,5 +1,4 @@
 .cookie-consent {
-	--cookie-consent-width: 34rem;
 	--cookie-consent-inset: #{spacing(l)};
 
 	position: fixed;
@@ -12,10 +11,10 @@
 
 	.cookie-consent-panel {
 		inline-size: 100%;
-		max-inline-size: var(--cookie-consent-width);
+		max-inline-size: 34rem;
 		padding: spacing(xl);
 		border-radius: $rounded-m;
-		box-shadow: inset 0 0 0 0.0625rem $border, $shadow-medium;
+		box-shadow: inset 0 0 0 $line $border, $shadow-medium;
 		pointer-events: auto;
 		animation: cookie-consent-in $speed $ease both;
 
@@ -25,12 +24,10 @@
 			gap: spacing(xs);
 
 			.cookie-consent-cookie-title {
-				margin: 0;
 				font-weight: $weight-medium;
 			}
 
 			.cookie-consent-cookie-text {
-				margin: 0;
 				color: $color-secondary;
 				@include type-size(small);
 			}

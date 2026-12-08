@@ -877,6 +877,7 @@ const ListField = ({
 											<Button
 												variant="text-danger"
 												value="Weghalen"
+												className="block-fields-remove"
 												onClick={() => {
 													onChange(items.toSpliced(index, 1));
 													setOpenIndex(undefined);

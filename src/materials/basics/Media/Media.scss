@@ -38,10 +38,10 @@
 			border-radius: 50%;
 			background-color: $glass;
 			color: $on-glass;
-			font-size: spacing(l);
+			font-size: 1rem;
 			backdrop-filter: blur($glass-blur);
 			transform: translate(-50%, -50%);
-			transition: background-color $speed-fast $ease, box-shadow $speed-fast $ease;
+			transition: background-color $speed-fast $ease;
 
 			.icon {
 				fill: currentColor;

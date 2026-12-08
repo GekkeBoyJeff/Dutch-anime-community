@@ -332,7 +332,6 @@ const MyBlocksPage = () => {
 			const ownChip = staff.find((person) => person.id === ownId);
 			const people: RosterPerson[] = others.map((person) => ({
 				name: person.name,
-				variant: person.memberId === undefined ? 'name' : 'default',
 				avatarUrl: person.avatarUrl,
 			}));
 

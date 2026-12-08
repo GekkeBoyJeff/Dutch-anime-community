@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import CookieConsent from './CookieConsent';
+import CookieConsent, { CONSENT_STORAGE_KEY } from './CookieConsent';
 
 const meta: Meta<typeof CookieConsent> = {
 	title: 'Components/CookieConsent',
@@ -9,16 +9,10 @@ const meta: Meta<typeof CookieConsent> = {
 		layout: 'fullscreen',
 		docs: { description: { component: 'A cookie bar: accept all, reject all, or open a panel to pick per category. The choice is saved in localStorage, so the bar stays hidden on later visits.' } },
 	},
-	// Each story render clears its own decision so the bar always shows in Storybook.
-	decorators: [
-		(Story, context) => {
-			const key = `sb-cookie-consent-${context.name}`;
-			if (typeof window !== 'undefined') {
-				window.localStorage.removeItem(key);
-			}
-			return <Story args={{ ...context.args, storageKey: key }} />;
-		},
-	],
+	// The bar hides once a choice is saved, so every story starts without one.
+	beforeEach: () => {
+		window.localStorage.removeItem(CONSENT_STORAGE_KEY);
+	},
 };
 
 export default meta;

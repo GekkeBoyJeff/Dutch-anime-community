@@ -8,10 +8,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatWhen } from '@/lib/formatWhen';
 import { getDetailText } from '@/lib/getDetailText';
-import { loadLogPeople } from '@/lib/loadLogPeople';
+import { AMELIA, getLogPerson, loadLogPeople } from '@/lib/loadLogPeople';
 import type { LogPerson } from '@/lib/loadLogPeople';
 import { getSupabase } from '@/lib/supabase';
-import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -62,17 +61,11 @@ const FILTERS: { value: MemberLogFilter; label: string }[] = [
 // The newest steps the page loads; the search and filters work on these.
 const LOG_LIMIT = 300;
 
-// An unban comes from Amelia, after the unban server, so she is the one who did it.
-const AMELIA: LogPerson = {
-	name: 'Amelia',
-	avatarUrl: AMELIA_PHOTO,
-};
-
 // One step as a short Dutch sentence ("Rode warn voor Name Surname · ticket-0418"), and the filter it belongs to.
 const buildLogSentence = (action: string, subject: string, details: unknown, people: Map<number, LogPerson>): { what: string; group: MemberLogFilter } => {
 	const colour = getDetailText(details, 'colour') === 'red' ? 'Rode' : 'Gele';
 	const ticket = getDetailText(details, 'ticket');
-	const other = people.get(Number(getDetailText(details, 'other_member_id')))?.name ?? 'Verwijderd lid';
+	const other = getLogPerson(people, Number(getDetailText(details, 'other_member_id'))).name;
 	const kind = LINK_KIND_LABELS[getDetailText(details, 'kind') as LinkKind] ?? '';
 
 	switch (action) {
@@ -137,14 +130,14 @@ const loadLog = async (): Promise<MemberLogRow[]> => {
 	const people = await loadLogPeople(steps);
 
 	return steps.map((step) => {
-		const actor = step.actor_member_id ? people.get(step.actor_member_id) : AMELIA;
-		const subject = (step.subject_member_id && people.get(step.subject_member_id)?.name) || 'Verwijderd lid';
+		const actor = step.actor_member_id ? getLogPerson(people, step.actor_member_id) : AMELIA;
+		const subject = getLogPerson(people, step.subject_member_id).name;
 
 		return {
 			id: step.id,
 			createdAt: step.created_at,
-			who: actor?.name ?? 'Verwijderd lid',
-			whoAvatarUrl: actor?.avatarUrl,
+			who: actor.name,
+			whoAvatarUrl: actor.avatarUrl,
 			...buildLogSentence(step.action, subject, step.details, people),
 		};
 	});

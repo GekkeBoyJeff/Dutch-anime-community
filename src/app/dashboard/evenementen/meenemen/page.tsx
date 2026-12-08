@@ -191,10 +191,32 @@ const PackingPage = () => {
 					<table className="meenemen-table">
 						<thead>
 							<tr>
-								<th scope="col">Wat</th>
-								<th scope="col">Wie neemt het mee</th>
-								<th scope="col">Status</th>
-								{canEdit && <th scope="col"><VisuallyHidden value="Weghalen" /></th>}
+								<th
+									className="meenemen-table-heading"
+									scope="col"
+								>
+									Wat
+								</th>
+								<th
+									className="meenemen-table-heading"
+									scope="col"
+								>
+									Wie neemt het mee
+								</th>
+								<th
+									className="meenemen-table-heading"
+									scope="col"
+								>
+									Status
+								</th>
+								{canEdit && (
+									<th
+										className="meenemen-table-heading"
+										scope="col"
+									>
+										<VisuallyHidden value="Weghalen" />
+									</th>
+								)}
 							</tr>
 						</thead>
 						<tbody>
@@ -204,8 +226,8 @@ const PackingPage = () => {
 
 								return (
 									<tr key={item.id}>
-										<td>
-											<span className="meenemen-table-person">
+										<td className="meenemen-table-cell">
+											<span className="meenemen-table-label">
 												<Checkbox
 													checked={item.is_packed}
 													isLocked={!isMine}
@@ -215,8 +237,8 @@ const PackingPage = () => {
 												{item.name}
 											</span>
 										</td>
-										<td>
-											<span className="meenemen-table-person">
+										<td className="meenemen-table-cell">
+											<span className="meenemen-table-label">
 												<Avatar
 													src={bringer?.avatarUrl}
 													size={24}
@@ -224,9 +246,11 @@ const PackingPage = () => {
 												{isMine ? 'Jij' : bringer?.name}
 											</span>
 										</td>
-										<td><PackingStatusTag isPacked={item.is_packed} /></td>
+										<td className="meenemen-table-cell">
+											<PackingStatusTag isPacked={item.is_packed} />
+										</td>
 										{canEdit && (
-											<td>
+											<td className="meenemen-table-cell">
 												<Button
 													variant="outline"
 													size="small"

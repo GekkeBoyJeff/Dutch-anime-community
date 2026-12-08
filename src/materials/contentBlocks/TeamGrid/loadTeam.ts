@@ -10,6 +10,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { getCardBannerUrl } from '@/lib/getCardBannerUrl';
 import { getTeamGroup } from '@/lib/getTeamGroup';
 import type { BlockLoader } from '@/lib/pageVersion';
 import type { MediaProps } from '@/materials/basics/Media/Media';
@@ -126,7 +127,7 @@ export const loadTeamPeople = async (supabase: SupabaseClient<Database>): Promis
 	return data.map((row) => {
 		// team_members() gives the banner's path only when it is switched on. The bucket card-banners is public.
 		const banner = row.banner_path
-			? { src: supabase.storage.from('card-banners').getPublicUrl(row.banner_path).data.publicUrl }
+			? { src: getCardBannerUrl(supabase, row.banner_path) }
 			: undefined;
 
 		return toTeamPerson(row, banner);

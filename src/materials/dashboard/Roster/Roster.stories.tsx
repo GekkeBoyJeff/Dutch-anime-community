@@ -62,7 +62,6 @@ export const Default: Story = {
 							},
 							{
 								name: 'Name Surname',
-								variant: 'name',
 							},
 						],
 					},
@@ -180,7 +179,6 @@ export const Today: Story = {
 							},
 							{
 								name: 'Name Surname',
-								variant: 'name',
 							},
 						],
 					},
