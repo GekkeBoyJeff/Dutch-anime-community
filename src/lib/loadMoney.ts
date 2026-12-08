@@ -4,7 +4,9 @@
 // Why: those pages show the same rows, so they word and count them the same way. Which rows come back is decided by
 // the database: only Geld (the hoofd yakuza, the oyabun and the treasurer) reads costs and incomes, and a member reads
 // only their own claims (RLS).
-// Use: const events = await loadMoneyEvents(); EUROS.format(cost.amount_cents / 100);
+// Use: const events = await client.fetchQuery(moneyEventsQuery()); EUROS.format(cost.amount_cents / 100);
+
+import { queryOptions } from '@tanstack/react-query';
 
 import { getEventPhotoUrl } from '@/lib/loadEvents';
 import { getSupabase } from '@/lib/supabase';
@@ -27,6 +29,9 @@ export type IncomeRow = Tables['incomes']['Row'];
 export type CostRow = Tables['costs']['Row'] & {
 	expense_claims: { member_id: number } | null;
 };
+
+// The columns to select for a CostRow: the cost, and the member of the paid claim it came from.
+export const COST_COLUMNS = '*, expense_claims (member_id)';
 
 // An event as Geld shows it: its name, and its kind to put meetups and online evenings together; its days and photo
 // for the head of its own costs.
@@ -160,19 +165,6 @@ export const MONTH = new Intl.DateTimeFormat('nl-NL', {
 // over your shoulder at.
 export const maskIban = (iban: string): string => `${iban.slice(0, 2)}·· ·· ${iban.slice(-4)}`;
 
-// The line a cost or claim belongs to on Kosten and Jaaroverzicht: each con on its own line ("Dutch Comic Con
-// winter"), every meetup and online evening together under Meetups, and Algemeen for what is for no event (the DAC
-// Krant, hosting).
-export const getCostGroup = (eventId: number | null, events: Map<number, MoneyEvent>): string => {
-	const event = eventId === null ? undefined : events.get(eventId);
-
-	if (!event) {
-		return 'Algemeen';
-	}
-
-	return event.kind === 'con' ? event.name : 'Meetups';
-};
-
 // The events Geld can book money on, newest first. Every signed-in member reads the published ones; the event team
 // also reads drafts.
 export const loadMoneyEvents = async (): Promise<Map<number, MoneyEvent>> => {
@@ -198,6 +190,14 @@ export const loadMoneyEvents = async (): Promise<Map<number, MoneyEvent>> => {
 	]));
 };
 
+// The events under the key ['money', 'events'], one list for every page of Geld that needs them all: "Kosten" and
+// "Jaaroverzicht" frame it, and the loaders of "Inkomsten" and one event's costs take it with client.fetchQuery, so
+// moving between those pages loads it once.
+export const moneyEventsQuery = () => queryOptions({
+	queryKey: ['money', 'events'],
+	queryFn: loadMoneyEvents,
+});
+
 // The names, photos and supporter tiers of these members. Only Leden may read the members table, so this goes through
 // money_people(), which gives Geld the people its rows point at, and a claimant who decided on their own claims.
 export const loadMoneyPeople = async (memberIds: (number | null)[]): Promise<Map<number, MoneyPerson>> => {
@@ -222,18 +222,6 @@ export const loadMoneyPeople = async (memberIds: (number | null)[]): Promise<Map
 			tier: person.tier ?? undefined,
 		},
 	]));
-};
-
-// A link to a receipt in the private bucket, valid for an hour. The bucket's policies decide who gets one: the member
-// who uploaded it, and Geld. Undefined when the file is not there (a seeded claim has no file).
-export const loadReceiptUrl = async (path: string): Promise<string | undefined> => {
-	const { data, error } = await getSupabase().storage.from('receipts').createSignedUrl(path, 60 * 60);
-
-	if (error) {
-		return undefined;
-	}
-
-	return data.signedUrl;
 };
 
 // Whether a receipt is a picture (shown on screen and in the pdf) or a pdf (opened on its own).
@@ -372,7 +360,7 @@ export const toCostRow = (
 	}
 
 	if (claimant) {
-		parts.push(claimant.name.split(' ')[0] ?? claimant.name);
+		parts.push(getFirstName(claimant.name));
 	}
 
 	return {

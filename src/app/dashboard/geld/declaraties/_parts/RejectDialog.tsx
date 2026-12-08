@@ -5,28 +5,26 @@
 import { useState } from 'react';
 
 import { EUROS, getFirstName } from '@/lib/loadMoney';
-import type { ClaimRow } from '@/lib/loadMoney';
-import { getSupabase } from '@/lib/supabase';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-// "Declaratie afkeuren": why, and a word to the member, who gets both as a push. reject_expense_claim() does it in the
-// database, and refuses a claim of your own.
+import type { MoneyClaim } from '../_data/loadClaims';
+import type { ClaimRejection } from '../_data/useRejectClaim';
+
+// "Declaratie afkeuren": why, and a word to the member, who gets both as a push. This dialog only asks; the page
+// rejects the claim (useRejectClaim), and the database refuses a claim of your own.
 
 type RejectDialogProps = {
 	// The claim to reject.
-	claim: ClaimRow;
-	// Who claimed it ("Name Surname").
-	claimantName: string;
-	// What it was for ("Dutch Comic Con winter", "Algemeen").
-	eventName: string;
+	claim: MoneyClaim;
+	// Whether the claim is being rejected: the button in the dialog is off then.
+	isPending: boolean;
 	// Called when the dialog is closed without rejecting.
 	onClose: () => void;
-	// Called after the claim is rejected.
-	onRejected: () => void;
+	// Called with the reason and the word to the member once it is confirmed; the page rejects the claim.
+	onConfirm: (rejection: ClaimRejection) => void;
 };
 
 // The usual reasons, so the member sees at a glance what is wrong.
@@ -40,33 +38,20 @@ const REASONS = [
 
 const RejectDialog = ({
 	claim,
-	claimantName,
-	eventName,
+	isPending,
 	onClose,
-	onRejected,
+	onConfirm,
 }: RejectDialogProps) => {
 	const [reason, setReason] = useState(REASONS[0] ?? 'Anders');
 	const [message, setMessage] = useState('');
-	const firstName = getFirstName(claimantName);
+	const firstName = getFirstName(claim.claimantName);
 
-	const handleReject = async () => {
-		const { error } = await getSupabase().rpc('reject_expense_claim', {
-			target_claim: claim.id,
-			reason,
-			message: message.trim() || undefined,
-		});
-
-		if (error) {
-			notify({
-				type: 'error',
-				title: 'Niet afgekeurd. Probeer het opnieuw.',
-			});
-			return;
-		}
-
-		notify({ title: `Afgekeurd. ${firstName} krijgt een melding met de reden.` });
-		onRejected();
-	};
+	const handleConfirm = () => onConfirm({
+		claimId: claim.id,
+		claimantName: claim.claimantName,
+		reason,
+		message: message.trim() || undefined,
+	});
 
 	return (
 		<Modal
@@ -77,9 +62,10 @@ const RejectDialog = ({
 				}
 			}}
 			title="Declaratie afkeuren"
-			text={`${claim.description} · ${EUROS.format(claim.amount_cents / 100)} · ${claimantName} · ${eventName}`}
+			text={`${claim.description} · ${EUROS.format(claim.amount_cents / 100)} · ${claim.claimantName} · ${claim.eventName}`}
 			confirmLabel="Afkeuren"
-			onConfirm={handleReject}
+			isConfirmDisabled={isPending}
+			onConfirm={handleConfirm}
 		>
 			<Field label="Waarom">
 				<Select

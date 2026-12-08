@@ -2,19 +2,16 @@
 
 // 'use client' makes this page also run in the browser: it loads the incomes there, with your session.
 
-import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
-import { useDashboard } from '@/hooks/useDashboard';
-import type { IncomeKind, IncomeRow, MoneyEvent, MoneyPerson } from '@/lib/loadMoney';
-import { EUROS, INCOME_KINDS, loadMoneyEvents, loadMoneyPeople } from '@/lib/loadMoney';
-import { getSupabase } from '@/lib/supabase';
+import type { IncomeKind, IncomeRow, MoneyPerson } from '@/lib/loadMoney';
+import { EUROS, INCOME_KINDS } from '@/lib/loadMoney';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
@@ -22,6 +19,12 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
+import { incomesQuery } from './_data/loadIncomes';
+import { useLinkKofiName } from './_data/useLinkKofiName';
+import type { KofiLink } from './_data/useLinkKofiName';
+import { useRemoveIncome } from './_data/useRemoveIncome';
+import { useSaveIncome } from './_data/useSaveIncome';
+import type { IncomeFields } from './_data/useSaveIncome';
 import IncomeDialog from './_parts/IncomeDialog';
 import KofiLinkDialog from './_parts/KofiLinkDialog';
 
@@ -30,15 +33,6 @@ import './incomes.scss';
 
 // "Geld › Inkomsten", at /dashboard/geld/inkomsten/: what came in this year, Ko-fi apart from the rest, then every
 // income in a list. Only "Geld" reads incomes.
-
-// Everything "Inkomsten" shows.
-type LoadedIncomes = {
-	incomes: IncomeRow[];
-	// Which member each linked Ko-fi name belongs to.
-	kofiLinks: Map<string, number>;
-	people: Map<number, MoneyPerson>;
-	events: Map<number, MoneyEvent>;
-};
 
 // The open dialog: adding or changing an income, or linking a Ko-fi name.
 type OpenDialog =
@@ -50,63 +44,34 @@ type KindFilter = 'all' | IncomeKind;
 // The list shows this many incomes, and "Meer laden" this many more.
 const PAGE_SIZE = 20;
 
-// Loads every income, newest first, with the Ko-fi names that are linked and the members they belong to.
-const loadIncomes = async (): Promise<LoadedIncomes> => {
-	const supabase = getSupabase();
-	const [incomesResult, linksResult, events] = await Promise.all([
-		supabase
-			.from('incomes')
-			.select('*')
-			.order('received_on', { ascending: false })
-			.order('id', { ascending: false }),
-		supabase.from('kofi_names').select('name, member_id'),
-		loadMoneyEvents(),
-	]);
-
-	if (incomesResult.error) {
-		throw incomesResult.error;
-	}
-
-	if (linksResult.error) {
-		throw linksResult.error;
-	}
-
-	const kofiLinks = new Map(linksResult.data.map((link) => [link.name, link.member_id]));
-
-	return {
-		incomes: incomesResult.data,
-		kofiLinks,
-		people: await loadMoneyPeople([...kofiLinks.values()]),
-		events,
-	};
-};
-
 // Ko-fi donations come in by themselves with the donor's Ko-fi name; linking that name to a member gives them the
 // supporter rim on their card. The rest (a sponsor, the stand, a contribution) the treasurer adds.
 const IncomesPage = () => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
-	const [loaded, setLoaded] = useState<LoadedIncomes>();
-	const [hasFailed, setHasFailed] = useState(false);
+	const loadedIncomes = useQuery(incomesQuery());
+	const saveIncome = useSaveIncome();
+	const removeIncome = useRemoveIncome();
+	const linkKofiName = useLinkKofiName();
 	const [filter, setFilter] = useState<KindFilter>('all');
 	const [query, setQuery] = useState('');
 	const [dialog, setDialog] = useState<OpenDialog>();
 	const thisYear = new Date().getFullYear();
+	const loaded = loadedIncomes.data;
 
-	const showIncomes = useCallback(() => {
-		loadIncomes()
-			.then(setLoaded)
-			.catch(() => setHasFailed(true));
-	}, []);
+	// Each dialog closes once its save is done and the incomes have loaded again.
+	const handleSave = (income: IncomeRow | undefined, fields: IncomeFields) => saveIncome.mutate({
+		id: income?.id,
+		fields,
+	}, {
+		onSuccess: () => setDialog(undefined),
+	});
 
-	useEffect(() => {
-		showIncomes();
-	}, [showIncomes]);
+	const handleRemove = (income: IncomeRow) => removeIncome.mutate(income, {
+		onSuccess: () => setDialog(undefined),
+	});
 
-	const handleSaved = () => {
-		setDialog(undefined);
-		showIncomes();
-	};
+	const handleLink = (link: KofiLink) => linkKofiName.mutate(link, {
+		onSuccess: () => setDialog(undefined),
+	});
 
 	const incomes = loaded?.incomes ?? [];
 	let kofiCents = 0;
@@ -184,10 +149,7 @@ const IncomesPage = () => {
 
 	return (
 		<div className="incomes">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
+			<DashboardPage
 				actions={[
 					{
 						value: 'Inkomsten toevoegen',
@@ -197,129 +159,129 @@ const IncomesPage = () => {
 						onClick: () => setDialog({ kind: 'income' }),
 					},
 				]}
-			/>
-
-			{hasFailed && (
-				<InlineError
-					text="De inkomsten zijn niet geladen."
-					onRetry={() => {
-						setHasFailed(false);
-						showIncomes();
-					}}
-				/>
-			)}
-
-			{loaded && (
-				<Columns>
-					<Column
-						span={{
-							default: 6,
-							tablet: 4,
-						}}
-					>
-						<NumberTile
-							label={`Ko-fi ${thisYear}`}
-							value={EUROS.format(kofiCents / 100)}
-							context={`${kofiCount} ${kofiCount === 1 ? 'donatie' : 'donaties'}, komt vanzelf binnen`}
-						/>
-					</Column>
-					<Column
-						span={{
-							default: 6,
-							tablet: 4,
-						}}
-					>
-						<NumberTile
-							label={`Overig ${thisYear}`}
-							value={EUROS.format(otherCents / 100)}
-							context="De stand, sponsors, bijdragen"
-						/>
-					</Column>
-					<Column
-						span={{
-							default: 12,
-							tablet: 4,
-						}}
-						className="is-hidden"
-					>
-						<NumberTile
-							label="Samen"
-							value={EUROS.format((kofiCents + otherCents) / 100)}
-						/>
-					</Column>
-					<Column span={{ default: 12 }}>
-						<Card
-							variant="outline"
-							title="Alle inkomsten"
-						>
-							<div className="money-filters">
-								<SegmentedControl<KindFilter>
-									items={[
-										{
-											value: 'all',
-											label: 'Alles',
-										},
-										...kindsPresent.map((kind) => ({
-											value: kind,
-											label: INCOME_KINDS[kind].label,
-										})),
-									]}
-									value={filter}
-									ariaLabel="Soort"
-									onValueChange={setFilter}
+				query={loadedIncomes}
+				failedText="De inkomsten zijn niet geladen."
+			>
+				{(incomesData) => (
+					<>
+						<Columns>
+							<Column
+								span={{
+									default: 6,
+									tablet: 4,
+								}}
+							>
+								<NumberTile
+									label={`Ko-fi ${thisYear}`}
+									value={EUROS.format(kofiCents / 100)}
+									context={`${kofiCount} ${kofiCount === 1 ? 'donatie' : 'donaties'}, komt vanzelf binnen`}
 								/>
-								<TextInput
-									type="search"
-									size="small"
-									icon="search"
-									placeholder="Zoek een naam of bron"
-									aria-label="Zoek een naam of bron"
-									value={query}
-									onChange={(change) => setQuery(change.target.value)}
+							</Column>
+							<Column
+								span={{
+									default: 6,
+									tablet: 4,
+								}}
+							>
+								<NumberTile
+									label={`Overig ${thisYear}`}
+									value={EUROS.format(otherCents / 100)}
+									context="De stand, sponsors, bijdragen"
 								/>
-							</div>
-							{matching.length > 0 && (
-								<MoneyList
-									key={`${filter}-${search}`}
-									items={matching.map(toRow)}
-									isIncome
-									pageSize={PAGE_SIZE}
+							</Column>
+							<Column
+								span={{
+									default: 12,
+									tablet: 4,
+								}}
+								className="is-hidden"
+							>
+								<NumberTile
+									label="Samen"
+									value={EUROS.format((kofiCents + otherCents) / 100)}
 								/>
-							)}
-							{matching.length === 0 && (
-								<EmptyState
-									icon="euro"
-									text={incomes.length === 0 ? 'Nog geen inkomsten.' : 'Geen inkomsten die hierbij passen.'}
+							</Column>
+							<Column span={{ default: 12 }}>
+								<Card
+									variant="outline"
+									title="Alle inkomsten"
+								>
+									<div className="money-filters">
+										<SegmentedControl<KindFilter>
+											items={[
+												{
+													value: 'all',
+													label: 'Alles',
+												},
+												...kindsPresent.map((kind) => ({
+													value: kind,
+													label: INCOME_KINDS[kind].label,
+												})),
+											]}
+											value={filter}
+											ariaLabel="Soort"
+											onValueChange={setFilter}
+										/>
+										<TextInput
+											type="search"
+											size="small"
+											icon="search"
+											placeholder="Zoek een naam of bron"
+											aria-label="Zoek een naam of bron"
+											value={query}
+											onChange={(change) => setQuery(change.target.value)}
+										/>
+									</div>
+									{matching.length > 0 && (
+										<MoneyList
+											key={`${filter}-${search}`}
+											items={matching.map(toRow)}
+											isIncome
+											pageSize={PAGE_SIZE}
+										/>
+									)}
+									{matching.length === 0 && (
+										<EmptyState
+											icon="euro"
+											text={incomes.length === 0 ? 'Nog geen inkomsten.' : 'Geen inkomsten die hierbij passen.'}
+										/>
+									)}
+								</Card>
+							</Column>
+							<Column span={{ default: 12 }}>
+								<Hint
+									icon="heart"
+									text="Ko-fi zet elke donatie hier met de Ko-fi-naam. Koppel je die aan een lid, dan krijgt dat lid de supportersrand op de kaart."
 								/>
-							)}
-						</Card>
-					</Column>
-					<Column span={{ default: 12 }}>
-						<Hint
-							icon="heart"
-							text="Ko-fi zet elke donatie hier met de Ko-fi-naam. Koppel je die aan een lid, dan krijgt dat lid de supportersrand op de kaart."
-						/>
-					</Column>
-				</Columns>
-			)}
+							</Column>
+						</Columns>
 
-			{dialog?.kind === 'income' && loaded && (
-				<IncomeDialog
-					income={dialog.income}
-					events={loaded.events}
-					onClose={() => setDialog(undefined)}
-					onSaved={handleSaved}
-				/>
-			)}
+						{dialog?.kind === 'income' && (
+							<IncomeDialog
+								income={dialog.income}
+								events={incomesData.events}
+								isPending={saveIncome.isPending}
+								onClose={() => setDialog(undefined)}
+								onConfirm={(fields) => handleSave(dialog.income, fields)}
+								onRemove={handleRemove}
+							/>
+						)}
 
-			{dialog?.kind === 'kofi' && (
-				<KofiLinkDialog
-					income={dialog.income}
-					linkedMemberId={loaded?.kofiLinks.get(dialog.income.source)}
-					onClose={() => setDialog(undefined)}
-					onLinked={handleSaved}
-				/>
-			)}
+						{dialog?.kind === 'kofi' && (
+							<KofiLinkDialog
+								income={dialog.income}
+								isPending={linkKofiName.isPending}
+								onClose={() => setDialog(undefined)}
+								onConfirm={(member) => handleLink({
+									name: dialog.income.source,
+									member,
+									hasLink: incomesData.kofiLinks.has(dialog.income.source),
+								})}
+							/>
+						)}
+					</>
+				)}
+			</DashboardPage>
 		</div>
 	);
 };

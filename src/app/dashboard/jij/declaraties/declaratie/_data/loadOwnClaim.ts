@@ -6,7 +6,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { loadMoneyEvents, loadMoneyPeople } from '@/lib/loadMoney';
+import { loadMoneyPeople } from '@/lib/loadMoney';
 import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
 import { getSupabase } from '@/lib/supabase';
 
@@ -22,10 +22,9 @@ type OwnClaim = {
 
 const loadOwnClaim = async (claimId: number, memberId: number): Promise<OwnClaim | null> => {
 	const supabase = getSupabase();
-	const [claimResult, treasurerResult, events] = await Promise.all([
-		supabase.from('expense_claims').select('*').eq('id', claimId).eq('member_id', memberId).maybeSingle(),
+	const [claimResult, treasurerResult] = await Promise.all([
+		supabase.from('expense_claims').select('*, events (name)').eq('id', claimId).eq('member_id', memberId).maybeSingle(),
 		supabase.rpc('treasurer_name'),
-		loadMoneyEvents(),
 	]);
 
 	if (claimResult.error) {
@@ -36,15 +35,16 @@ const loadOwnClaim = async (claimId: number, memberId: number): Promise<OwnClaim
 		throw treasurerResult.error;
 	}
 
-	const claim = claimResult.data;
-
-	if (!claim) {
+	if (!claimResult.data) {
 		return null;
 	}
 
+	const { events, ...claim } = claimResult.data;
+
 	return {
 		claim,
-		eventName: claim.event_id === null ? 'Algemeen' : events.get(claim.event_id)?.name ?? 'Algemeen',
+		// A claim for no event, or for one the member may not read, is for "Algemeen".
+		eventName: events?.name ?? 'Algemeen',
 		people: await loadMoneyPeople([claim.decided_by, claim.paid_by]),
 		treasurerName: treasurerResult.data ?? undefined,
 	};

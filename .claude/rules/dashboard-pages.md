@@ -87,7 +87,8 @@ shows the saved data without flashing back to the old values. The header's butto
 - A loader never returns `undefined`: TanStack Query takes that for a failure.
 - A page never loads in a `useEffect`, and never keeps its data or a `hasFailed` in `useState`: that is the query's
   job. What a click loaded for a dialog is not the page's data but a snapshot of one question, and is kept in state
-  while the dialog is open.
+  while the dialog is open. The one exception is a load the address starts once, for a dialog ("Geld › Kosten" with
+  `?bijlage=` opens the cost panel with a mail's invoice): a one-shot `useEffect`, guarded against running twice.
 
 Build the screen from `src/materials` (the skill component-docs); a list, row or table built by hand next to a component
 that does it is a second source.
