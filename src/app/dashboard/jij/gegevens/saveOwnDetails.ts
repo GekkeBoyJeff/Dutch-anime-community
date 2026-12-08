@@ -9,7 +9,7 @@ import { getSupabase } from '@/lib/supabase';
 import { uploadImage } from '@/lib/uploadImage';
 
 import type { CardBanner } from './BannerField';
-import type { Identity, Profile } from './loadOwnDetails';
+import type { OwnIdentity, OwnProfile } from './loadOwnDetails';
 
 // Puts a banner just picked in storage, in its widths, inside the member's own folder (the only one the upload policy
 // allows), and returns the path the row points at: the new one, the one already there, or null without a banner.
@@ -23,7 +23,7 @@ const storeBanner = async (banner: CardBanner | undefined, memberId: number): Pr
 
 // Saves the form to the member's own row and returns the path of the banner the row now points at. A banner just picked
 // goes up first; the banner it replaced goes afterwards.
-export const saveOwnDetails = async (identity: Identity, profile: Profile, savedBannerPath: string | null): Promise<string | null> => {
+export const saveOwnDetails = async (identity: OwnIdentity, profile: OwnProfile, savedBannerPath: string | null): Promise<string | null> => {
 	const bannerPath = await storeBanner(profile.banner, identity.memberId);
 	// An empty field is stored as nothing (null): the card then shows the Discord name, and the database refuses an empty
 	// text.

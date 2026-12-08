@@ -1,5 +1,4 @@
-// Storybook stories for PersonChip: a member (Default), you (Me) and someone without an account, so without a photo
-// (WithoutAccount).
+// Storybook stories for PersonChip: a member (Default) and you (Me).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -34,11 +33,5 @@ export const Me: Story = {
 		name: 'Jij',
 		variant: 'me',
 		avatarUrl: '/media/demo-avatar.jpg',
-	},
-};
-
-export const WithoutAccount: Story = {
-	args: {
-		name: 'Name',
 	},
 };

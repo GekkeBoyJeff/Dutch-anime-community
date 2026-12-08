@@ -14,7 +14,7 @@ import type { CardBanner } from './BannerField';
 export type CardPhoto = Database['public']['Enums']['card_photo'];
 
 // The fields a member may change, as the form holds them.
-export type Profile = {
+export type OwnProfile = {
 	displayName: string;
 	favouriteAnime: string;
 	cardPhoto: CardPhoto;
@@ -27,7 +27,7 @@ export type Profile = {
 };
 
 // Who the page is about: their account, their member id and name, and whether they are in the team.
-export type Identity = {
+export type OwnIdentity = {
 	userId: string;
 	// Their member id: their folder for banners.
 	memberId: number;
@@ -41,7 +41,7 @@ export type Identity = {
 export type LoadState =
 	| { status: 'loading' }
 	| { status: 'failed' }
-	| { status: 'ready'; identity: Identity; profile: Profile; savedBannerPath: string | null };
+	| { status: 'ready'; identity: OwnIdentity; profile: OwnProfile; savedBannerPath: string | null };
 
 // The banner of a path in the public bucket card-banners, as the form shows it; none without a path.
 export const toCardBanner = (path: string | null): CardBanner | undefined => {

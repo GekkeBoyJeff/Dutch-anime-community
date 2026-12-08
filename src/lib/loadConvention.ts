@@ -9,6 +9,7 @@
 import { loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import { getSupabase } from '@/lib/supabase';
+import type { PersonChipVariant } from '@/materials/dashboard/PersonChip/PersonChip';
 import type { RosterDay } from '@/materials/dashboard/Roster/Roster';
 import type { Database } from '@/types/database.types';
 
@@ -218,7 +219,7 @@ export const buildRosterDays = (
 			period,
 			isSelected: block.id === selectedBlockId,
 			people: people.map((person) => {
-				let variant: 'me' | 'new' | 'default' = 'default';
+				let variant: PersonChipVariant = 'default';
 
 				if (person.isMe) {
 					variant = 'me';

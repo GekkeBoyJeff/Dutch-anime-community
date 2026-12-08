@@ -31,10 +31,10 @@ const NotFound = () => {
 		<SiteFrame navigation={{ brand: BRAND }}>
 			<Section
 				colorset="white"
-				className="page-not-found"
+				className="not-found"
 			>
 				<Container>
-					<div className="page-not-found-content">
+					<div className="not-found-content">
 						<Media
 							variant="plain"
 							src="/media/amelia-gluurt.webp"
@@ -44,7 +44,7 @@ const NotFound = () => {
 							mode="fit"
 						/>
 						<Title value="Deze pagina bestaat niet." size={1} />
-						<p className="body is-large page-not-found-text">Misschien is de link oud, of zit er een typfout in het adres.</p>
+						<p className="body is-large not-found-text">Misschien is de link oud, of zit er een typfout in het adres.</p>
 						<Actions
 							actions={[
 								{

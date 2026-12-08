@@ -28,7 +28,7 @@ import BannerField from './BannerField';
 import type { CardBanner } from './BannerField';
 import DeleteAccount from './DeleteAccount';
 import { loadOwnDetails, toCardBanner } from './loadOwnDetails';
-import type { CardPhoto, LoadState, Profile } from './loadOwnDetails';
+import type { CardPhoto, LoadState, OwnProfile } from './loadOwnDetails';
 import { saveOwnDetails } from './saveOwnDetails';
 
 import './gegevens.scss';
@@ -131,7 +131,7 @@ const OwnDetailsPage = () => {
 
 	const { identity, profile, savedBannerPath } = state;
 
-	const updateProfile = (change: Partial<Profile>) => {
+	const updateProfile = (change: Partial<OwnProfile>) => {
 		setState({
 			...state,
 			profile: {

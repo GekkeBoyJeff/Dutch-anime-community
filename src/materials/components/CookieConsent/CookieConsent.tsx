@@ -6,7 +6,6 @@
 // 'use client' makes this component also run in the browser: the saved choice lives in the browser's localStorage.
 import { useState, useSyncExternalStore } from 'react';
 
-import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -125,7 +124,7 @@ const CookieConsent = ({ items = [] }: CookieConsentProps) => {
 			role="dialog"
 			aria-modal="false"
 			aria-label="We gebruiken cookies"
-			className={classNames('cookie-consent', isPreferencesOpen && 'has-preferences')}
+			className="cookie-consent"
 		>
 			<div className="cookie-consent-panel" data-colorset="white">
 				<div className="cookie-consent-body">

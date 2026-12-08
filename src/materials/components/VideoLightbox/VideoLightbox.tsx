@@ -7,7 +7,6 @@
 
 import { Dialog } from '@base-ui/react/dialog';
 
-import { classNames } from '@/lib/classNames';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
@@ -23,8 +22,6 @@ export type VideoLightboxProps = {
 	poster?: string;
 	// The video's title, read out by screen readers.
 	title?: string;
-	// Extra class names on the panel, for the consumer's own styling.
-	className?: string;
 };
 
 // Base UI's Dialog keeps focus inside the overlay and gives it the title below, so a screen reader knows what opened.
@@ -34,7 +31,6 @@ const VideoLightbox = ({
 	src,
 	poster,
 	title,
-	className,
 }: VideoLightboxProps) => {
 	return (
 		<Dialog.Root
@@ -44,7 +40,7 @@ const VideoLightbox = ({
 			<Dialog.Portal>
 				<Dialog.Backdrop className="video-lightbox-backdrop" />
 
-				<Dialog.Popup className={classNames('video-lightbox', className)}>
+				<Dialog.Popup className="video-lightbox">
 					<Dialog.Title render={<VisuallyHidden value={title || 'Video'} />} />
 
 					<Dialog.Close
