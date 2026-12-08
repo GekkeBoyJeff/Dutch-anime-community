@@ -64,7 +64,7 @@ const PictionaryBar = ({
 					className="pictionary-bar-screen is-hidden"
 					onClick={onScreenOpen}
 				/>
-				<span className="pictionary-bar-screen-round is-hidden">
+				<span className="pictionary-bar-screen-round">
 					<Button
 						variant="outline"
 						icon="monitor"

@@ -337,16 +337,15 @@ const DrawingTools = ({
 			role="toolbar"
 			aria-label="Tekengereedschap"
 		>
-			<div className="drawing-canvas-group">
+			<div className="drawing-canvas-group is-widths">
 				{LINE_WIDTHS.map((width) => (
 					<Interactive
 						key={width.name}
-						className={classNames('drawing-canvas-width', `is-${width.name}`)}
 						ariaLabel={width.label}
 						ariaPressed={width.value === lineWidth}
 						onClick={() => onLineWidthChange(width.value)}
 					>
-						<span className="drawing-canvas-dot" />
+						<span className={classNames('drawing-canvas-dot', `is-${width.name}`)} />
 					</Interactive>
 				))}
 			</div>

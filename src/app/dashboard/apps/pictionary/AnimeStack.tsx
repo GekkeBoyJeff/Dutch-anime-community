@@ -36,8 +36,10 @@ type CardPlace = 'top' | 'right' | 'left' | 'waiting' | 'thrown-left' | 'thrown-
 
 const PLACES: CardPlace[] = ['top', 'right', 'left', 'waiting'];
 
-// How long a thrown card takes to fly off, in milliseconds, as in the stylesheet; the stack moves on after it.
+// How long a thrown card takes to fly off, in milliseconds; the stack moves on after it.
 const THROW_MS = 300;
+// The stylesheet times the flight with the same number, so the card has flown off when the stack moves on.
+const THROW_STYLE = { '--anime-stack-throw-duration': `${THROW_MS}ms` } as CSSProperties;
 // How far a dragged card turns per pixel it moves, in degrees.
 const DRAG_TURN = 1 / 18;
 
@@ -155,6 +157,7 @@ const AnimeStack = ({
 					role="group"
 					aria-roledescription="kaartenstapel"
 					aria-label={`Anime om te tekenen: ${getDisplayTitle(top)}`}
+					style={THROW_STYLE}
 					{...handlers}
 					// The browser's own dragging of a picture would take the press away from the swipe.
 					onDragStart={(event) => event.preventDefault()}

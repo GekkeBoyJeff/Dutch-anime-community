@@ -21,7 +21,6 @@ const DrawingView = ({ drawing }: DrawingViewProps) => {
 		<div className="drawing-view">
 			<canvas
 				ref={canvasRef}
-				className="drawing-view-canvas"
 				role="img"
 				aria-label="De tekening"
 				style={{

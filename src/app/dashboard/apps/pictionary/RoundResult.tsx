@@ -158,6 +158,7 @@ const RoundResult = ({
 							value="Volgende speler"
 							icon="arrow-right"
 							iconPosition="start"
+							className="round-result-next"
 							onClick={onNext}
 						/>
 						{drawing && (
