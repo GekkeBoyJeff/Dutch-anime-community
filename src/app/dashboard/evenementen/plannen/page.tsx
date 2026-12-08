@@ -489,7 +489,7 @@ const PlanEventPage = () => {
 								/>
 								{draft.kind !== 'con' && (
 									<>
-										<div className="event-form-pair">
+										<div className="events-form-pair">
 											<Field label="Datum">
 												<TextInput
 													type="date"
@@ -500,7 +500,7 @@ const PlanEventPage = () => {
 												/>
 											</Field>
 										</div>
-										<div className="event-form-pair">
+										<div className="events-form-pair">
 											<Field label="Begint om">
 												<TextInput
 													type="time"
@@ -595,7 +595,7 @@ const PlanEventPage = () => {
 											onCheckedChange={(hasLimit) => updateDraft({ hasLimit })}
 										/>
 										{draft.hasLimit && (
-											<div className="event-form-pair">
+											<div className="events-form-pair">
 												<Field label="Plekken">
 													<NumberField
 														min={1}

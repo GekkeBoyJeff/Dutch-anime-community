@@ -293,22 +293,22 @@ const PackingPage = () => {
 						title="Bij de anderen"
 						className="packing-cards"
 					>
-						<ul className="event-people">
+						<ul className="events-people">
 							{others.map((item) => {
 								const bringer = findBringer(item.staff_id);
 
 								return (
 									<li
 										key={item.id}
-										className="event-people-item"
+										className="events-people-item"
 									>
 										<Avatar
 											src={bringer?.avatarUrl}
 											size={32}
 										/>
-										<span className="event-people-name">
+										<span className="events-people-name">
 											<span className="body is-small">{item.name}</span>
-											<span className="body is-caption event-people-sub">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
+											<span className="body is-caption events-people-sub">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
 										</span>
 										<PackingStatusTag isPacked={item.is_packed} />
 									</li>
@@ -328,7 +328,7 @@ const PackingPage = () => {
 						variant="outline"
 						title="Iets toevoegen"
 					>
-						<div className="event-form-pair">
+						<div className="events-form-pair">
 							<Field label="Wat">
 								<TextInput
 									size="small"

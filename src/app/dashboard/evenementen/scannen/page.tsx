@@ -68,7 +68,7 @@ const makeQrReader = async (): Promise<QrReader> => {
 };
 
 // What the screen is doing.
-type ScannerState =
+type PageState =
 	| { status: 'loading' }
 	| { status: 'not-today' }
 	| { status: 'no-camera' }
@@ -92,7 +92,7 @@ const BadgeScanPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
 	const videoRef = useRef<HTMLVideoElement>(null);
-	const [state, setState] = useState<ScannerState>({ status: 'loading' });
+	const [state, setState] = useState<PageState>({ status: 'loading' });
 	const [scannedToday, setScannedToday] = useState(0);
 	// A ref, not state: the timer reads it between frames without a new render, so a slow read never starts twice.
 	const isBusy = useRef(false);

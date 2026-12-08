@@ -362,7 +362,7 @@ const RosterFields = ({
 
 	return (
 		<>
-			<div className="event-form-pair">
+			<div className="events-form-pair">
 				<Field label="Blokken van">
 					<Select
 						size="small"
@@ -383,7 +383,7 @@ const RosterFields = ({
 					/>
 				</Field>
 			</div>
-			<div className="event-form-pair">
+			<div className="events-form-pair">
 				<Field
 					label="Minimaal op de stand"
 					description="Per blok. Minder is een gat."
@@ -575,7 +575,7 @@ const ConPlanning = ({
 								onChange={(change) => updateDay(editingIndex, { day: change.target.value })}
 							/>
 						</Field>
-						<div className="event-form-pair">
+						<div className="events-form-pair">
 							<Field label="Open om">
 								<TextInput
 									type="time"
@@ -706,7 +706,7 @@ const ConPlanning = ({
 					Op de dag
 					<span className="body is-caption plan-event-optional">Niet verplicht</span>
 				</h2>
-				<div className="event-form-pair">
+				<div className="events-form-pair">
 					<Field label="Opbouw">
 						<TextInput
 							type="datetime-local"

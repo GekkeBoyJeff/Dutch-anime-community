@@ -41,7 +41,7 @@
 	}
 }
 
-.event-form-pair {
+.events-form-pair {
 	display: flex;
 	flex-wrap: wrap;
 	gap: spacing(l);
@@ -52,27 +52,27 @@
 	}
 }
 
-.event-people {
+.events-people {
 	display: flex;
 	flex-direction: column;
 
-	.event-people-item {
+	.events-people-item {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
 		padding-block: spacing(m);
 
-		& + .event-people-item {
+		& + .events-people-item {
 			border-block-start: $line solid $border;
 		}
 
-		.event-people-name {
+		.events-people-name {
 			display: flex;
 			flex: 1;
 			flex-direction: column;
 			font-weight: $weight-medium;
 
-			.event-people-sub {
+			.events-people-sub {
 				color: $color-secondary;
 			}
 		}

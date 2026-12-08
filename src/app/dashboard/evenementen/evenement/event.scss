@@ -171,32 +171,32 @@
 		}
 	}
 
-	.event-programme {
-		.event-programme-list {
-			.event-programme-row {
+	.programme-card {
+		.programme-card-list {
+			.programme-card-row {
 				display: flex;
 				align-items: center;
 				gap: spacing(l);
 				padding-block: spacing(m);
 
-				& + .event-programme-row {
+				& + .programme-card-row {
 					border-block-start: $line solid $border;
 				}
 
-				.event-programme-time {
+				.programme-card-time {
 					flex: none;
 					inline-size: 3rem;
 					font-weight: $weight-medium;
 					font-variant-numeric: tabular-nums;
 				}
 
-				.event-programme-text {
+				.programme-card-text {
 					display: flex;
 					flex: 1;
 					flex-direction: column;
 					min-inline-size: 0;
 
-					.event-programme-sub {
+					.programme-card-sub {
 						color: $color-secondary;
 						@include type(small);
 					}
