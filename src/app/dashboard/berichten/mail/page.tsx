@@ -283,7 +283,7 @@ const MailPage = () => {
 
 			{mails && (
 				<div className={classNames('messages-inbox', openedFromUrl && 'has-open')}>
-					<div className="messages-filters">
+					<div className="messages-inbox-filters">
 						<SegmentedControl<MailFilter>
 							items={[
 								{
@@ -366,8 +366,8 @@ const MailPage = () => {
 									variant="outline"
 									ariaLabel={open.subject || NO_SUBJECT}
 								>
-									<div className="messages-open-head">
-										<p className="body is-small messages-meta">
+									<div className="messages-inbox-head">
+										<p className="body is-small messages-inbox-meta">
 											{open.topic && <TopicTag topic={open.topic} />}
 											<span>{`van ${open.from_address} · ${formatWhen(open.sent_or_received_at).toLowerCase()}`}</span>
 										</p>
@@ -387,21 +387,21 @@ const MailPage = () => {
 										size={3}
 										element="h2"
 									/>
-									<p className="body messages-text">{open.body}</p>
+									<p className="body messages-inbox-text">{open.body}</p>
 									{open.attachments.length > 0 && (
-										<ul className="messages-files">
+										<ul className="messages-inbox-files">
 											{open.attachments.map((attachment) => (
 												<li
 													key={attachment.id}
-													className="messages-file"
+													className="messages-inbox-file"
 												>
 													<Icon name="file" />
 													<Interactive
 														value={attachment.file_name}
 														onClick={() => openAttachment(attachment)}
-														className="body is-small messages-file-name"
+														className="body is-small messages-inbox-file-name"
 													/>
-													<span className="body is-caption messages-file-size">{SIZE_FORMAT.format(attachment.size_bytes / 1000)}</span>
+													<span className="body is-caption messages-inbox-file-size">{SIZE_FORMAT.format(attachment.size_bytes / 1000)}</span>
 													{canAddCosts && (
 														<Link
 															value="Als kosten toevoegen"
@@ -419,7 +419,7 @@ const MailPage = () => {
 										onSend={(body) => handleSend(open, body)}
 									/>
 									{!isReplying && (
-										<div className="messages-actions">
+										<div className="messages-inbox-actions">
 											<Button
 												value="Beantwoorden"
 												icon="reply"

@@ -1,11 +1,9 @@
 .dossier {
 	display: contents;
 
-	.members-stack {
-		.dossier-details {
-			@include bp(tablet, true) {
-				display: none;
-			}
+	.dossier-details {
+		@include bp(tablet, true) {
+			display: none;
 		}
 	}
 
@@ -89,66 +87,68 @@
 					> .button {
 						margin-block-start: spacing(s);
 					}
-				}
 
-				.history-quote {
-					align-self: stretch;
-					padding-block: spacing(m);
-					padding-inline: spacing(l);
-					border-radius: $rounded-s;
-					background: $card;
+					.history-quote {
+						align-self: stretch;
+						padding-block: spacing(m);
+						padding-inline: spacing(l);
+						border-radius: $rounded-s;
+						background: $card;
+					}
 				}
 			}
 		}
 	}
 
 	.dossier-links {
-		display: flex;
-		flex-direction: column;
-
-		.dossier-links-row {
-			display: flex;
-			align-items: flex-start;
-			gap: spacing(l);
-			padding-block: spacing(l);
-
-			& + .dossier-links-row {
-				border-block-start: $line solid $border;
+		.dossier-links-main {
+			@include bp(tablet, true) {
+				--card-head-display: none;
 			}
-		}
 
-		.dossier-links-body {
-			display: flex;
-			flex-direction: column;
-			flex: 1;
-			gap: spacing(xs);
-			min-inline-size: 0;
+			> .hint {
+				@include bp(tablet) {
+					display: none;
+				}
+			}
 
-			.dossier-links-head {
+			.dossier-links-list {
 				display: flex;
-				flex-wrap: wrap;
-				align-items: center;
-				gap: spacing(s);
-				font-weight: $weight-medium;
+				flex-direction: column;
+
+				.dossier-links-list-row {
+					display: flex;
+					align-items: flex-start;
+					gap: spacing(l);
+					padding-block: spacing(l);
+
+					& + .dossier-links-list-row {
+						border-block-start: $line solid $border;
+					}
+
+					.dossier-links-list-body {
+						display: flex;
+						flex-direction: column;
+						flex: 1;
+						gap: spacing(xs);
+						min-inline-size: 0;
+
+						.dossier-links-list-head {
+							display: flex;
+							flex-wrap: wrap;
+							align-items: center;
+							gap: spacing(s);
+							font-weight: $weight-medium;
+						}
+					}
+				}
 			}
 		}
-	}
 
-	.dossier-links-list {
-		@include bp(tablet, true) {
-			--card-head-display: none;
-		}
-
-		> .hint {
-			@include bp(tablet) {
+		.dossier-links-about {
+			@include bp(tablet, true) {
 				display: none;
 			}
-		}
-	}
-
-	.dossier-links-about {
-		@include bp(tablet, true) {
-			display: none;
 		}
 	}
 }

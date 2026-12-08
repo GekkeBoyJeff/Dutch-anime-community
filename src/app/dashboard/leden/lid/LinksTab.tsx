@@ -70,13 +70,13 @@ const LinksTab = ({
 	};
 
 	return (
-		<Columns>
+		<Columns className="dossier-links">
 			<Column
 				span={{
 					default: 12,
 					desktop: 8,
 				}}
-				className="dossier-links-list"
+				className="dossier-links-main"
 			>
 				<Card
 					title={`Gekoppeld aan ${name}`}
@@ -89,18 +89,18 @@ const LinksTab = ({
 						: undefined}
 				>
 					{items.length === 0 && <p className="body is-small members-quiet">Nog geen koppelingen.</p>}
-					<ul className="dossier-links">
+					<ul className="dossier-links-list">
 						{items.map((link) => (
 							<li
 								key={link.id}
-								className="dossier-links-row"
+								className="dossier-links-list-row"
 							>
 								<Avatar
 									src={link.other.avatarUrl}
 									size={40}
 								/>
-								<div className="dossier-links-body">
-									<p className="dossier-links-head">
+								<div className="dossier-links-list-body">
+									<p className="dossier-links-list-head">
 										<Link
 											url={`/dashboard/leden/lid/?id=${link.other.id}`}
 											value={link.other.name}

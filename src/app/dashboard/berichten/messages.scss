@@ -4,7 +4,7 @@
 	gap: $group-gap;
 
 	@include bp(desktop, true) {
-		&.has-open .messages-filters,
+		&.has-open .messages-inbox-filters,
 		&.has-open .messages-inbox-list,
 		&:not(.has-open) .messages-inbox-open {
 			display: none;
@@ -15,7 +15,7 @@
 		}
 	}
 
-	.messages-filters {
+	.messages-inbox-filters {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -41,13 +41,13 @@
 			}
 		}
 
-		.messages-open-head {
+		.messages-inbox-head {
 			display: flex;
 			align-items: flex-start;
 			justify-content: space-between;
 			gap: spacing(m);
 
-			.messages-meta {
+			.messages-inbox-meta {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: center;
@@ -66,13 +66,13 @@
 			background: $hover;
 		}
 
-		.messages-text {
+		.messages-inbox-text {
 			white-space: pre-wrap;
 			overflow-wrap: anywhere;
 		}
 
-		.messages-files {
-			.messages-file {
+		.messages-inbox-files {
+			.messages-inbox-file {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: center;
@@ -81,11 +81,11 @@
 				border-radius: $rounded-m;
 				box-shadow: inset 0 0 0 $line $border;
 
-				& + .messages-file {
+				& + .messages-inbox-file {
 					margin-block-start: spacing(s);
 				}
 
-				.messages-file-name {
+				.messages-inbox-file-name {
 					color: $color;
 					font-weight: $weight-medium;
 					text-align: start;
@@ -96,7 +96,7 @@
 					}
 				}
 
-				.messages-file-size {
+				.messages-inbox-file-size {
 					color: $color-secondary;
 					white-space: nowrap;
 				}
@@ -109,8 +109,8 @@
 			}
 		}
 
-		.messages-answer,
-		.messages-reply {
+		.messages-inbox-answer,
+		.messages-inbox-reply {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(s);
@@ -119,10 +119,10 @@
 			box-shadow: inset 0 0 0 $line $border;
 		}
 
-		.messages-reply {
+		.messages-inbox-reply {
 			box-shadow: inset 0 0 0 $line-strong $color;
 
-			.messages-reply-actions {
+			.messages-inbox-reply-actions {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: center;
@@ -130,7 +130,7 @@
 			}
 		}
 
-		.messages-answer-head {
+		.messages-inbox-answer-head {
 			display: flex;
 			align-items: center;
 			gap: spacing(s);
@@ -138,7 +138,7 @@
 			overflow-wrap: anywhere;
 		}
 
-		.messages-actions {
+		.messages-inbox-actions {
 			display: flex;
 			flex-wrap: wrap;
 			align-items: center;

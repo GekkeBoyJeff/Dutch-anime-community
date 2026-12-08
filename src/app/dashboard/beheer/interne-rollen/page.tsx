@@ -311,15 +311,18 @@ const InternalRolesPage = () => {
 								)}
 								<ul className="internal-roles-people">
 									{loaded.holders.map((holder) => (
-										<li key={`${holder.memberId}-${holder.role}`}>
+										<li
+											key={`${holder.memberId}-${holder.role}`}
+											className="internal-roles-people-row"
+										>
 											<Avatar
 												src={holder.avatarUrl}
 											/>
 											<span className="internal-roles-text">
 												<span className="internal-roles-name">{holder.name}</span>
-												<span className="body is-small manage-quiet">{`${RANK_LABELS[holder.rank]} in Discord`}</span>
+												<span className="body is-small manage-quiet internal-roles-sub">{`${RANK_LABELS[holder.rank]} in Discord`}</span>
 											</span>
-											<span className="internal-roles-row-actions">
+											<span className="internal-roles-people-actions">
 												<Tag
 													value={getRoleLabel(holder.role)}
 													tone="purple"
@@ -365,14 +368,17 @@ const InternalRolesPage = () => {
 							>
 								<ul className="internal-roles-list">
 									{INTERNAL_ROLES.map((entry) => (
-										<li key={entry.key}>
+										<li
+											key={entry.key}
+											className="internal-roles-list-row"
+										>
 											<Interactive onClick={() => setOpenRole(entry.key)}>
 												<span className={`manage-tile is-${entry.key}`}>
 													<Icon name={entry.icon} />
 												</span>
 												<span className="internal-roles-text">
 													<span className="internal-roles-name">{entry.label}</span>
-													<span className="body is-small manage-quiet">{entry.description}</span>
+													<span className="body is-small manage-quiet internal-roles-sub">{entry.description}</span>
 												</span>
 												<Icon name="chevron-right" />
 											</Interactive>
@@ -388,7 +394,7 @@ const InternalRolesPage = () => {
 								ariaLabel={openEntry.label}
 							>
 								<div className="internal-roles-panel-head">
-									<div>
+									<div className="internal-roles-panel-text">
 										<Title
 											value={openEntry.label}
 											size={4}
@@ -422,14 +428,14 @@ const InternalRolesPage = () => {
 												{levelCells.map((cell) => (
 													<li
 														key={cell.module}
-														className="internal-roles-list-row"
+														className="internal-roles-list-row is-static"
 													>
 														<span className="manage-tile">
 															<Icon name={findModule(cell.module)?.icon ?? 'sliders'} />
 														</span>
 														<span className="internal-roles-text">
 															<span className="internal-roles-name">{findModule(cell.module)?.label}</span>
-															<span className="body is-small manage-quiet">{MODULE_DESCRIPTIONS[cell.module]}</span>
+															<span className="body is-small manage-quiet internal-roles-sub">{MODULE_DESCRIPTIONS[cell.module]}</span>
 														</span>
 													</li>
 												))}
@@ -443,14 +449,17 @@ const InternalRolesPage = () => {
 									{openHolders.length === 0 && <p className="body is-small">Nog niemand.</p>}
 									<ul className="internal-roles-people">
 										{openHolders.map((holder) => (
-											<li key={holder.memberId}>
+											<li
+												key={holder.memberId}
+												className="internal-roles-people-row"
+											>
 												<Avatar
 													src={holder.avatarUrl}
 													size={32}
 												/>
 												<span className="internal-roles-text">
 													<span className="internal-roles-name">{holder.name}</span>
-													<span className="body is-small manage-quiet">{`Sinds ${formatWhen(holder.grantedAt, false).toLowerCase()}`}</span>
+													<span className="body is-small manage-quiet internal-roles-sub">{`Sinds ${formatWhen(holder.grantedAt, false).toLowerCase()}`}</span>
 												</span>
 											</li>
 										))}

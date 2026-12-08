@@ -12,6 +12,7 @@ import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
 import { countDaysAgo } from '@/lib/formatWhen';
 import { getStanding, getStandingTag } from '@/lib/getStanding';
+import type { StandingTag } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -39,7 +40,7 @@ type MemberRow = {
 	rank: Rank;
 	memberSince: string;
 	lastSeenAt: string | null;
-	status: { value: string; tone: 'good' | 'yellow' | 'red' };
+	status: StandingTag;
 };
 
 type MemberCounts = Record<MemberFilter, number>;

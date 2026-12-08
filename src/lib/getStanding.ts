@@ -24,6 +24,12 @@ export type Standing = {
 	isBanned: boolean;
 };
 
+// The status pill's words and colour, as getStandingTag gives them.
+export type StandingTag = {
+	value: string;
+	tone: 'good' | 'yellow' | 'red';
+};
+
 // Whether a warn counts right now.
 export const isCounting = (warn: CountedWarn, now = new Date()): boolean => !warn.revoked_at
 	&& warn.merged_into === null
@@ -55,7 +61,7 @@ export const getStanding = (warns: CountedWarn[], isBanned: boolean): Standing =
 
 // The status pill: "Gebannen", "1 rode warn", "1 gele warn", or the words for "all is well", which differ per screen
 // ("In orde" in a list, "Alles in orde" under Jij).
-export const getStandingTag = (standing: Standing, fineLabel = 'In orde'): { value: string; tone: 'good' | 'yellow' | 'red' } => {
+export const getStandingTag = (standing: Standing, fineLabel = 'In orde'): StandingTag => {
 	if (standing.isBanned) {
 		return {
 			value: 'Gebannen',

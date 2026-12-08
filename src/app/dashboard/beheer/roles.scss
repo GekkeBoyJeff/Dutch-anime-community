@@ -50,94 +50,94 @@
 			border-collapse: separate;
 			border-spacing: 0;
 
-			th,
-			td {
+			.roles-table-cell {
 				padding: spacing(m) spacing(xs);
 				text-align: center;
 				vertical-align: middle;
-			}
 
-			thead th {
-				vertical-align: bottom;
-				color: $color;
-				font-weight: $weight-medium;
-				@include type(caption);
-			}
+				&.is-role {
+					background: $tag;
+				}
 
-			tbody th,
-			tbody td {
-				border-block-start: $line solid $border;
-			}
-
-			th:first-child {
-				position: sticky;
-				inset-inline-start: 0;
-				z-index: 1;
-				padding-inline: spacing(xs);
-				background: $background;
-				text-align: start;
-			}
-
-			.is-role {
-				background: $tag;
-			}
-
-			.roles-column-name {
-				display: block;
-			}
-
-			.roles-column-source {
-				display: block;
-				color: $color-secondary;
-				font-weight: $weight-regular;
-			}
-
-			.roles-module {
-				display: inline-flex;
-				align-items: center;
-				gap: spacing(s);
-				font-weight: $weight-medium;
-				white-space: nowrap;
-
-				.icon {
-					color: $color-secondary;
+				&:first-child {
+					position: sticky;
+					inset-inline-start: 0;
+					z-index: 1;
+					padding-inline: spacing(xs);
+					background: $background;
+					text-align: start;
 				}
 			}
 
-			.roles-cell {
-				display: inline-flex;
-				align-items: center;
-				gap: spacing(xs);
-			}
-
-			td {
-				> .interactive {
-					display: inline-flex;
-					align-items: center;
-					justify-content: center;
-					gap: spacing(xs);
-					padding: spacing(xs);
-					border-radius: $rounded-full;
-					background: $background;
-					box-shadow: inset 0 0 0 $line $border-strong;
-					color: $color-tertiary;
+			.roles-table-head {
+				.roles-table-cell {
+					vertical-align: bottom;
+					color: $color;
 					font-weight: $weight-medium;
-					white-space: nowrap;
 					@include type(caption);
 
-					&:hover,
-					&[data-popup-open] {
-						background: $hover;
-						box-shadow: inset 0 0 0 $line $color;
+					.roles-column-name {
+						display: block;
+					}
+
+					.roles-column-source {
+						display: block;
+						color: $color-secondary;
+						font-weight: $weight-regular;
 					}
 				}
+			}
 
-				&.is-edit > .interactive {
-					color: $status-success-text;
-				}
+			.roles-table-row {
+				.roles-table-cell {
+					border-block-start: $line solid $border;
 
-				&.is-read > .interactive {
-					color: $tint-purple-text;
+					.roles-module {
+						display: inline-flex;
+						align-items: center;
+						gap: spacing(s);
+						font-weight: $weight-medium;
+						white-space: nowrap;
+
+						.icon {
+							color: $color-secondary;
+						}
+					}
+
+					.roles-cell {
+						display: inline-flex;
+						align-items: center;
+						gap: spacing(xs);
+					}
+
+					> .interactive {
+						display: inline-flex;
+						align-items: center;
+						justify-content: center;
+						gap: spacing(xs);
+						padding: spacing(xs);
+						border-radius: $rounded-full;
+						background: $background;
+						box-shadow: inset 0 0 0 $line $border-strong;
+						color: $color-tertiary;
+						font-weight: $weight-medium;
+						white-space: nowrap;
+						@include type(caption);
+
+						&:hover,
+						&[data-popup-open] {
+							background: $hover;
+							box-shadow: inset 0 0 0 $line $color;
+						}
+					}
+
+					&.is-edit > .interactive {
+						color: $status-success-text;
+					}
+
+					&.is-read > .interactive {
+						color: $tint-purple-text;
+					}
 				}
 			}
 		}
@@ -149,15 +149,15 @@
 	flex-direction: column;
 	gap: spacing(l);
 
-	li {
+	.roles-changes-row {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(m);
-	}
 
-	.roles-change {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
+		.roles-change {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+		}
 	}
 }

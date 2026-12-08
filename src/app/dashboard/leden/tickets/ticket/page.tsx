@@ -10,6 +10,7 @@ import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatWhen';
 import { getStanding, getStandingTag } from '@/lib/getStanding';
+import type { StandingTag } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -103,7 +104,7 @@ const parseTicketMessages = (json: Json): TicketMessage[] => {
 
 // What the ticket page says under a person's name.
 const formatPersonLine = (
-	member: { rank: Rank; in_server: boolean; status: string } | undefined,
+	member: { rank: Rank; in_server: boolean; status: StandingTag } | undefined,
 	messageCount: number,
 	isCloser: boolean,
 ): string => {
@@ -115,8 +116,8 @@ const formatPersonLine = (
 
 	if (isCloser) {
 		parts.push('sloot het ticket');
-	} else if (member.status !== 'In orde') {
-		parts.push(member.status.toLowerCase());
+	} else if (member.status.tone !== 'good') {
+		parts.push(member.status.value.toLowerCase());
 	}
 
 	if (!member.in_server) {
@@ -161,7 +162,6 @@ const loadTicket = async (ticketId: number): Promise<LoadedTicket | undefined> =
 			|| second.message_count - first.message_count)
 		.map((person) => {
 			const member = membersByDiscordId.get(person.discord_id);
-			const status = member ? getStandingTag(getStanding(member.warns, member.bans.length > 0)).value : '';
 
 			return {
 				discordId: person.discord_id,
@@ -172,7 +172,7 @@ const loadTicket = async (ticketId: number): Promise<LoadedTicket | undefined> =
 				line: formatPersonLine(member && {
 					rank: member.rank,
 					in_server: member.in_server,
-					status,
+					status: getStandingTag(getStanding(member.warns, member.bans.length > 0)),
 				}, person.message_count, person.discord_id === row.closed_by_discord_id),
 			};
 		});
@@ -234,8 +234,11 @@ const PeopleCard = ({
 	ticketId,
 	isTranscript,
 }: PeopleCardProps) => (
-	<Card title="Mensen in dit ticket">
-		<ul className="ticket-people">
+	<Card
+		title="Mensen in dit ticket"
+		className="ticket-people"
+	>
+		<ul className="ticket-people-list">
 			{items.map((person) => (
 				<li
 					key={person.discordId}

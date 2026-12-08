@@ -262,7 +262,7 @@ const FormsPage = () => {
 
 			{forms && (
 				<div className={classNames('messages-inbox', openedFromUrl && 'has-open')}>
-					<div className="messages-filters">
+					<div className="messages-inbox-filters">
 						<SegmentedControl<MessageFilter>
 							items={[
 								{
@@ -340,8 +340,8 @@ const FormsPage = () => {
 									variant="outline"
 									ariaLabel={open.subject}
 								>
-									<div className="messages-open-head">
-										<p className="body is-small messages-meta">
+									<div className="messages-inbox-head">
+										<p className="body is-small messages-inbox-meta">
 											<TopicTag topic={open.topic} />
 											<span>{`formulier op ${open.page} · ${formatWhen(open.created_at).toLowerCase()}`}</span>
 											{open.handled_at && (
@@ -389,7 +389,7 @@ const FormsPage = () => {
 										onSend={(body) => handleSend(open, body)}
 									/>
 									{!isReplying && (
-										<div className="messages-actions">
+										<div className="messages-inbox-actions">
 											<Button
 												value="Beantwoorden"
 												icon="reply"

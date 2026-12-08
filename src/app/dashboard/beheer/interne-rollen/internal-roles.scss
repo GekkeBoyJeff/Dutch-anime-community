@@ -16,26 +16,26 @@
 		display: flex;
 		flex-direction: column;
 
-		.internal-roles-text {
-			flex-basis: 50%;
-		}
-
-		.internal-roles-row-actions {
-			display: flex;
-			align-items: center;
-			gap: spacing(m);
-			margin-inline-start: auto;
-		}
-
-		li {
+		.internal-roles-people-row {
 			display: flex;
 			flex-wrap: wrap;
 			align-items: center;
 			gap: spacing(m);
 			padding-block: spacing(m);
 
-			& + li {
+			& + .internal-roles-people-row {
 				border-block-start: $line solid $border;
+			}
+
+			.internal-roles-text {
+				flex-basis: 50%;
+			}
+
+			.internal-roles-people-actions {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				margin-inline-start: auto;
 			}
 		}
 	}
@@ -47,7 +47,7 @@
 		}
 
 		.internal-roles-people {
-			li {
+			.internal-roles-people-row {
 				@include bp(tablet, true) {
 					position: relative;
 					flex-wrap: nowrap;
@@ -64,81 +64,86 @@
 						border-radius: $rounded-s;
 					}
 				}
-			}
 
-			.internal-roles-text {
-				@include bp(tablet, true) {
-					flex-basis: 0;
+				.internal-roles-text {
+					@include bp(tablet, true) {
+						flex-basis: 0;
+					}
 
-					> span {
-						overflow: hidden;
-						white-space: nowrap;
-						text-overflow: ellipsis;
+					.internal-roles-name,
+					.internal-roles-sub {
+						@include bp(tablet, true) {
+							overflow: hidden;
+							white-space: nowrap;
+							text-overflow: ellipsis;
+						}
+					}
+				}
+
+				.internal-roles-people-actions > .button {
+					@include bp(tablet, true) {
+						display: none;
 					}
 				}
 			}
-
-			.internal-roles-row-actions > .button {
-				@include bp(tablet, true) {
-					display: none;
-				}
-			}
 		}
-	}
-
-	.internal-roles-list {
-		display: flex;
-		flex-direction: column;
-
-		li + li {
-			border-block-start: $line solid $border;
-		}
-
-		.internal-roles-list-row,
-		.interactive {
-			display: flex;
-			align-items: center;
-			gap: spacing(m);
-			inline-size: 100%;
-			padding-block: spacing(m);
-			color: $color;
-			text-align: start;
-
-			> .icon {
-				flex: none;
-				color: $color-secondary;
-			}
-		}
-
-		.interactive {
-			border-radius: $rounded-s;
-
-			&:hover {
-				background: $hover;
-			}
-		}
-	}
-
-	.internal-roles-panel-head {
-		display: flex;
-		align-items: flex-start;
-		gap: spacing(m);
-
-		> div {
-			flex: 1;
-			min-inline-size: 0;
-		}
-	}
-
-	.internal-roles-panel-part {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(xs);
 	}
 
 	.internal-roles-panel {
 		@include bp(tablet, true) {
 			display: none;
+		}
+
+		.internal-roles-list {
+			display: flex;
+			flex-direction: column;
+
+			.internal-roles-list-row {
+				& + .internal-roles-list-row {
+					border-block-start: $line solid $border;
+				}
+
+				&.is-static,
+				> .interactive {
+					display: flex;
+					align-items: center;
+					gap: spacing(m);
+					inline-size: 100%;
+					padding-block: spacing(m);
+					color: $color;
+					text-align: start;
+
+					> .icon {
+						flex: none;
+						color: $color-secondary;
+					}
+				}
+
+				> .interactive {
+					border-radius: $rounded-s;
+
+					&:hover {
+						background: $hover;
+					}
+				}
+			}
+		}
+
+		.internal-roles-panel-head {
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(m);
+
+			.internal-roles-panel-text {
+				flex: 1;
+				min-inline-size: 0;
+			}
+		}
+
+		.internal-roles-panel-part {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
 		}
 	}
 }

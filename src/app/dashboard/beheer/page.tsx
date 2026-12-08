@@ -410,13 +410,18 @@ const RolesPage = () => {
 						>
 							<table className={classNames('roles-table', isEditing && 'is-editing')}>
 								<thead>
-									<tr>
-										<th scope="col">Module</th>
+									<tr className="roles-table-head">
+										<th
+											scope="col"
+											className="roles-table-cell"
+										>
+											Module
+										</th>
 										{COLUMNS.map((column) => (
 											<th
 												key={column.key}
 												scope="col"
-												className={classNames(column.internalRole && 'is-role')}
+												className={classNames('roles-table-cell', column.internalRole && 'is-role')}
 											>
 												<span className="roles-column-name">{column.label}</span>
 												<span className="roles-column-source">{column.internalRole ? 'Intern' : 'Discord'}</span>
@@ -426,8 +431,14 @@ const RolesPage = () => {
 								</thead>
 								<tbody>
 									{MODULES.map((module) => (
-										<tr key={module.key}>
-											<th scope="row">
+										<tr
+											key={module.key}
+											className="roles-table-row"
+										>
+											<th
+												scope="row"
+												className="roles-table-cell"
+											>
 												<span className="roles-module">
 													<Icon name={module.icon} />
 													{module.label}
@@ -438,7 +449,12 @@ const RolesPage = () => {
 													&& (item.rank ?? item.internalRole) === column.key);
 
 												if (!cell) {
-													return <td key={column.key} />;
+													return (
+														<td
+															key={column.key}
+															className="roles-table-cell"
+														/>
+													);
 												}
 
 												const access = getCellAccess(cell);
@@ -447,7 +463,7 @@ const RolesPage = () => {
 												return (
 													<td
 														key={column.key}
-														className={classNames(column.internalRole && 'is-role', `is-${access}`)}
+														className={classNames('roles-table-cell', column.internalRole && 'is-role', `is-${access}`)}
 													>
 														{(!isEditing || lockReason) && (
 															<span
@@ -512,7 +528,10 @@ const RolesPage = () => {
 			>
 				<ul className="roles-changes">
 					{(pending ?? []).map((change) => (
-						<li key={change.cell.id}>
+						<li
+							key={change.cell.id}
+							className="roles-changes-row"
+						>
 							<div className="roles-change">
 								<span className="manage-tile">
 									<Icon name={MODULES.find((module) => module.key === change.cell.module)?.icon ?? 'sliders'} />

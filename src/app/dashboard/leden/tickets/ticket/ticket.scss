@@ -10,48 +10,50 @@
 			display: flex;
 			align-items: flex-start;
 			gap: spacing(m);
-		}
 
-		.ticket-messages-head {
-			display: flex;
-			align-items: baseline;
-			gap: spacing(s);
+			.ticket-messages-head {
+				display: flex;
+				align-items: baseline;
+				gap: spacing(s);
 
-			.ticket-messages-name {
-				font-weight: $weight-medium;
+				.ticket-messages-name {
+					font-weight: $weight-medium;
+				}
 			}
 		}
 	}
 
 	.ticket-people {
-		display: flex;
-		flex-direction: column;
-
-		.ticket-people-row {
+		.ticket-people-list {
 			display: flex;
-			align-items: center;
-			gap: spacing(m);
-			padding-block: spacing(m);
-
-			& + .ticket-people-row {
-				border-block-start: $line solid $border;
-			}
-		}
-
-		.ticket-people-text {
-			display: flex;
-			flex: 1;
 			flex-direction: column;
-			min-inline-size: 0;
 
-			.ticket-people-name {
-				font-weight: $weight-medium;
-			}
+			.ticket-people-row {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				padding-block: spacing(m);
 
-			.ticket-people-sub {
-				color: $color-secondary;
-				@include type(caption);
-				font-weight: $weight-regular;
+				& + .ticket-people-row {
+					border-block-start: $line solid $border;
+				}
+
+				.ticket-people-text {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
+					min-inline-size: 0;
+
+					.ticket-people-name {
+						font-weight: $weight-medium;
+					}
+
+					.ticket-people-sub {
+						color: $color-secondary;
+						@include type(caption);
+						font-weight: $weight-regular;
+					}
+				}
 			}
 		}
 	}
