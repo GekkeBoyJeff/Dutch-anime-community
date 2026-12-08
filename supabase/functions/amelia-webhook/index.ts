@@ -1,14 +1,14 @@
 // Edge Function amelia-webhook: where Amelia (the DAC bot, run by the owner) hands what happens in Discord to the
-// dashboard (decision V22). One POST per event, as JSON with a `type`:
+// dashboard. One POST per event, as JSON with a `type`:
 //
 //   ticket       Ticket Tool closed a ticket and posted it in #ticket-logs; Amelia read it. Writes the ticket (by its
 //                number, so sending it again updates it) and who was in it, matched on Discord ID.
 //                { type, ticket: { number, subject, opened_by?, closed_by?, opened_at?, closed_at, transcript_url?,
 //                  log_message_url?, messages: [{ discord_id, name, sent_at, text, avatar_url? }] } }
 //                opened_by / closed_by are { discord_id, name }.
-//   members      Amelia's member file: the people in the server. Adds whoever is new and updates name, handle, photo
-//                (not the name, handle and photo of a deleted account), when they joined and when they were last seen.
-//                Rank and profile fields stay as they are.
+//   members      Amelia's member file: the people in the server. Adds whoever is new and updates the known ones: name,
+//                handle, photo, whether they are in the server, when they joined and when they were last seen. A
+//                deleted account keeps its wiped name, handle and photo. Rank and profile fields stay as they are.
 //                { type, members: [{ discord_id, name, handle, avatar_url?, joined_at?, last_seen_at?, in_server }] }
 //   unban        Someone was unbanned (after the separate unban server). Lifts their standing ban here.
 //                { type, discord_id }

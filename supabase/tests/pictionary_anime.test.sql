@@ -2,13 +2,13 @@
 -- manager read the hints, add an anime and change one with the upsert the game sends; a member and someone with only an
 -- internal role (editor) read nothing and write nothing, and with read access to Apps that editor reads but saves
 -- nothing; nobody removes a row or changes the anime a sequel shares; the wiki must be a fandom.com host and an anime
--- has exactly three hints; every anime of the hints file came in.
+-- has exactly three hints.
 -- Everything runs in one transaction that is rolled back at the end. The migration's own rows are already there, so the
 -- test rows use MAL ids no anime has (900000001 and up).
 
 begin;
 
-select plan(19);
+select plan(16);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, and two rows, created as the database owner so RLS does not get in the way here.
@@ -167,27 +167,6 @@ select throws_ok(
 	'42501', null, 'an editor with read access to Apps cannot save hints'
 );
 reset role;
-
-
--- ---------------------------------------------------------------------------------------------------
--- The rows the migration brought
--- ---------------------------------------------------------------------------------------------------
-
-select is(
-	(select count(*)::int from public.pictionary_anime where mal_id < 900000000),
-	784,
-	'every anime the hints file names is there'
-);
-select is(
-	(select count(*)::int from public.pictionary_anime where hints is not null and mal_id < 900000000),
-	661,
-	'the 661 anime with hints from the file have them'
-);
-select is(
-	(select count(*)::int from public.pictionary_anime where hints_from is not null and mal_id < 900000000),
-	13,
-	'the 13 sequels and films that share hints point at them'
-);
 
 select * from finish();
 

@@ -1,9 +1,9 @@
 -- pgTAP tests for the banner on a team card (migration add_team_card_banner): the bucket takes only small jpeg, png and
 -- webp files; site_roles() gives only the roles that build the site; everyone in the team (a team rank, or the role
 -- editor or web developer) uploads into their own folder only, a plain member (also a treasurer) and a visitor upload
--- nothing; a member reads and removes only their own files; a member sets the
--- banner on their own row only, and only to a file in their own folder; team_members() gives the banner only when it is
--- switched on. Everything runs in one transaction that is rolled back at the end.
+-- nothing; a member reads and removes only their own files; a member sets the banner on their own row only, and only
+-- to a file in their own folder; team_members() gives the banner only when it is switched on.
+-- Everything runs in one transaction that is rolled back at the end.
 
 begin;
 
