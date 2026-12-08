@@ -5,26 +5,17 @@
 // convention crowd recognises, and the well-known and recent ones tend to come first.
 // Use: const pool = buildDeckPool(catalog, hintList); let deck = createDeckState(pool); deck = advanceDeck(deck, pool);
 // the card on screen is deck.order[deck.position].
-//
-// The pool: TV, ONA or film (no specials, OVAs or recaps), at least DECK_MIN_POPULARITY AniList users, not Ecchi or
-// Hentai, not a sequel less popular than the anime it continues ("Attack on Titan Season 2" is the same drawing as the
-// first season), already aired, with a cover, and with hand-picked hints of which at least one has a picture. The order
-// is a weighted shuffle without replacement: well-known anime tend to come early, every round still feels different,
-// and nothing repeats until the pool is used up.
 
 import { hasHintPicture } from './buildHints';
 import type { AnimeCatalog, AnimeType, CatalogAnime } from './loadAnimeCatalog';
 import type { AnimeHintList } from './loadAnimeHints';
 
-// With 60,000 AniList users as the bar, about 800 anime qualify, of which about 650 have a hand-picked hint with a
-// picture.
+// The fewest AniList users an anime needs for the deck: a convention crowd knows an anime that this many people track.
 const DECK_MIN_POPULARITY = 60000;
 
 // How much an anime's age counts in the order, newest first: an anime gets the weight of the first row its year
 // reaches, and one without a year counts as the oldest. Popularity alone favours the classics, which had the most years
-// to gather AniList users, while a convention crowd mostly knows what aired in the last ten years. With these weights
-// about three in four of the first 30 cards aired in 2015 or later (popularity alone: three in five), and the first
-// card is from before 2010 in 7 in 100 decks (popularity alone: 16).
+// to gather AniList users, while a convention crowd mostly knows what aired in the last ten years.
 const DECK_RECENCY: { fromYear: number; weight: number }[] = [
 	{
 		fromYear: 2015,
@@ -60,6 +51,8 @@ export type DeckState = {
 	position: number;
 };
 
+// A sequel less popular than the anime it continues stays out: "Attack on Titan Season 2" is the same drawing as the
+// first season.
 const isOvershadowedSequel = (anime: CatalogAnime): boolean => {
 	if (!anime.prequel) {
 		return false;

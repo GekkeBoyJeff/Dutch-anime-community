@@ -160,8 +160,8 @@ const loadCache = async (path) => {
 
 const saveCache = (path, cache) => writeFile(path, JSON.stringify(cache), 'utf-8');
 
-// The deck hides "Season 2" when "Season 1" is already in the pool, so each show keeps its most popular prequel or
-// parent in a story format, as { mal_id, popularity }.
+// Each show keeps its most popular prequel or parent in a story format, as { mal_id, popularity }: the deck leaves out
+// a sequel less popular than the show it continues, and a sequel uses its first season's hints.
 const pickPrequel = (media) => {
 	const candidates = (media.relations?.edges ?? [])
 		.filter(

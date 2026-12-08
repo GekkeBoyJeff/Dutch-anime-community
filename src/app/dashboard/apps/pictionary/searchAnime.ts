@@ -7,9 +7,9 @@
 // How it ranks:
 // 1. Once per catalog, every title and synonym is written plain (lower case, no accents or punctuation), split into
 //    words, and also kept without spaces ("dragonball") and as its first letters ("attack on titan" → "aot").
-// 2. A strict pass scores the best-matching name of each anime: exact > starts with > every word starts with > first
-//    letters > without spaces. A synonym counts a little less than a real title, so a stray translation cannot beat
-//    the anime itself.
+// 2. A strict pass scores the best-matching name of each anime: exact > the same without spaces > starts with > every
+//    word starts with > first letters > without spaces from the start of a word. A synonym counts a little less than a
+//    real title, so a stray translation cannot beat the anime itself.
 // 3. Only when the strict pass finds little, a typo pass lets every word be one or two letters off.
 // 4. The rank is the score plus the popularity on a log scale, and a strict match always ranks above a typo match.
 

@@ -5,15 +5,15 @@ import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 
 // The bar on top of Anime Pictionary: a back arrow to leave what is open, DAC's logo with the app's name, whether the
-// publieksscherm is connected with a button to open it (when the player draws on this screen, not on a phone), the
-// library (for whoever may change Apps) and the settings.
+// "Publieksscherm" is connected with a button to open it (when the player draws on this screen, not on a phone), the
+// library (for whoever may change "Apps") and the settings.
 
 export type PictionaryBarProps = {
 	// The back arrow at the start: a link back to "Apps" while choosing, a button that ends the round during one.
 	action: ButtonProps;
-	// Whether the publieksscherm answers.
+	// Whether the "Publieksscherm" answers.
 	isScreenConnected: boolean;
-	// Opens the publieksscherm; without it (drawing on paper) the bar shows nothing about it. Defaults to none.
+	// Opens the "Publieksscherm"; without it (drawing on paper) the bar shows nothing about it. Defaults to none.
 	onScreenOpen?: () => void;
 	// Opens the library of hints; without it the bar shows no button for it. Defaults to none.
 	onLibraryOpen?: () => void;

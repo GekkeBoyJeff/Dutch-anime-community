@@ -28,7 +28,9 @@ import { useWikiPictures } from './useWikiPictures';
 // when all three hints are complete. The parent mounts it again for every anime, so it starts from that anime's hints.
 
 export type HintEditorProps = {
+	// Whether the dialog is open.
 	open: boolean;
+	// The anime whose hints are written.
 	anime: CatalogAnime;
 	// The anime's own hints, or null when it has none yet.
 	entries: AnimeHintEntry[] | null;
@@ -43,6 +45,7 @@ export type HintEditorProps = {
 	// Saves the three hints, the wiki's host (or null without a wiki), and the pictures picked on this device by the
 	// preview address a hint holds until they are uploaded.
 	onSave: (entries: AnimeHintEntry[], wikiHost: string | null, pickedPictures: Map<string, File>) => void;
+	// Called when it opens or closes.
 	onOpenChange: (open: boolean) => void;
 };
 
@@ -157,6 +160,7 @@ type PicturePickerProps = {
 	items: string[];
 	// The address of the chosen picture, or null.
 	value: string | null;
+	// Called with the address of the picture someone picks.
 	onValueChange: (url: string) => void;
 };
 
@@ -196,6 +200,7 @@ const PicturePicker = ({
 );
 
 type PictureFinderProps = {
+	// The anime to look for: its title in the searches, its MAL id for MyAnimeList.
 	anime: CatalogAnime;
 	// The hint's English words, for the search on Google.
 	search: string;
@@ -255,6 +260,7 @@ type PortraitPickerProps = {
 	items: AnimeCharacter[];
 	// The file of the chosen character's portrait, or null.
 	value: string | null;
+	// Called with the portrait of the character someone picks.
 	onValueChange: (portrait: AnimeHintPortrait) => void;
 };
 

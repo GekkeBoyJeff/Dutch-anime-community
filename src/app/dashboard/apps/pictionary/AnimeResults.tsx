@@ -17,9 +17,10 @@ export type AnimeResultsProps = {
 	// The anime found in the chosen kind.
 	items: CatalogAnime[];
 	// The best match of another kind, when the chosen kind has few; null when there is none.
-	otherKind: CatalogAnime | null;
+	otherKindAnime: CatalogAnime | null;
 	// The kind searched in.
 	typeBucket: AnimeTypeBucket;
+	// Called with the anime the player picks.
 	onChoose: (anime: CatalogAnime) => void;
 	// Searches the same text in another kind.
 	onKindChange: (typeBucket: AnimeTypeBucket) => void;
@@ -28,7 +29,7 @@ export type AnimeResultsProps = {
 };
 
 // The kind to look in for an anime of another kind: the first narrow kind that holds its type, otherwise "Alles".
-const getKindOf = (anime: CatalogAnime): AnimeTypeBucket => {
+const getTypeBucket = (anime: CatalogAnime): AnimeTypeBucket => {
 	const narrowKinds: AnimeTypeBucket[] = ['series', 'film'];
 	const kind = narrowKinds.find((typeBucket) => TYPE_BUCKETS[typeBucket].types.includes(anime.type));
 
@@ -47,7 +48,7 @@ const getKindAction = (typeBucket: AnimeTypeBucket): string => {
 const AnimeResults = ({
 	text,
 	items,
-	otherKind,
+	otherKindAnime,
 	typeBucket,
 	onChoose,
 	onKindChange,
@@ -55,7 +56,7 @@ const AnimeResults = ({
 }: AnimeResultsProps) => {
 	const kindLabel = TYPE_BUCKETS[typeBucket].label;
 
-	if (items.length === 0 && !otherKind) {
+	if (items.length === 0 && !otherKindAnime) {
 		return (
 			<div className="anime-results is-empty">
 				<Title
@@ -86,15 +87,15 @@ const AnimeResults = ({
 
 	return (
 		<div className="anime-results">
-			{otherKind && (
+			{otherKindAnime && (
 				<div className="anime-results-other">
 					<p className="body">
-						{getDisplayTitle(otherKind)} is {TYPE_NAMES[otherKind.type].inSentence}. Je zoekt nu in {kindLabel}.
+						{getDisplayTitle(otherKindAnime)} is {TYPE_NAMES[otherKindAnime.type].inSentence}. Je zoekt nu in {kindLabel}.
 					</p>
 					<Button
 						size="small"
-						value={getKindAction(getKindOf(otherKind))}
-						onClick={() => onKindChange(getKindOf(otherKind))}
+						value={getKindAction(getTypeBucket(otherKindAnime))}
+						onClick={() => onKindChange(getTypeBucket(otherKindAnime))}
 					/>
 				</div>
 			)}

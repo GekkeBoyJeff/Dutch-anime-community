@@ -31,14 +31,11 @@ import { addSeconds, formatRoundTime, getElapsedSeconds, getRemainingSeconds } f
 import type { PictionaryRound } from './savedRound';
 import { useWikiPictures } from './useWikiPictures';
 
-// The round itself: on top, always in view, the time left, large, with +30 s for the host, and "Geraden!" to end it,
-// which Enter or a presentation clicker presses too. On paper, the hint the player draws is large, with real pictures
-// from the anime's wiki, and the other two beside it to draw as well when nobody guesses; on this screen, the canvas
-// takes the room and the hints sit beside it. Either way the hint drawn now has a button to more pictures on Google.
-// The hints start hidden, so the audience cannot read them. When the time is up, the host gives extra time or says how
-// it ended.
+// The round itself: the time left on top with "Geraden!" to end it, and below it the hints, large when the player draws
+// on paper and small beside the canvas when they draw on this screen.
 
 export type RoundDrawingProps = {
+	// The anime the player draws.
 	anime: CatalogAnime;
 	// The hints, each with a picture.
 	hints: PictionaryHint[];
@@ -52,7 +49,9 @@ export type RoundDrawingProps = {
 	drawingPlace: DrawingPlace;
 	// The drawing on this screen.
 	drawing: PictionaryDrawing;
+	// Called with the drawing after every change on the canvas.
 	onDrawingChange: (drawing: PictionaryDrawing) => void;
+	// Called with the changed round: time added, the limit taken off, or a hint drawn as well.
 	onRoundChange: (round: PictionaryRound) => void;
 	// Ends the round, with the seconds it took when it was guessed, or null when it was not.
 	onEnd: (guessedAfterSeconds: number | null) => void;
@@ -95,9 +94,13 @@ const EXTRA_TIME_ITEMS: SegmentedControlItem<ExtraTime>[] = [
 ];
 
 type RoundClockProps = {
+	// The round under way.
 	round: PictionaryRound;
+	// The seconds per round from the settings.
 	roundSeconds: number;
+	// The time the clock is read at, in milliseconds as Date.now() gives it.
 	now: number;
+	// Adds ADD_SECONDS to the time left.
 	onAdd: () => void;
 };
 
@@ -161,11 +164,15 @@ const OwnHint = () => (
 );
 
 type ExtraHintsProps = {
+	// The hints, each with a picture.
 	hints: PictionaryHint[];
+	// The round under way, for the hints drawn so far.
 	round: PictionaryRound;
-	areHintsShown: boolean;
+	// Whether the words and pictures show; false while the hints are hidden.
+	isShowingHints: boolean;
 	// 'extra' beside the hint drawn on paper, 'row' compact beside the canvas.
 	variant: 'extra' | 'row';
+	// Draws a hint as well.
 	onDrawAlso: (hintIndex: number) => void;
 };
 
@@ -173,14 +180,14 @@ type ExtraHintsProps = {
 const ExtraHints = ({
 	hints,
 	round,
-	areHintsShown,
+	isShowingHints,
 	variant,
 	onDrawAlso,
 }: ExtraHintsProps) => {
-	const currentHint = round.drawnHints.at(-1);
+	const currentHintIndex = round.drawnHints.at(-1);
 
 	return hints.map((hint, index) => {
-		if (index === currentHint) {
+		if (index === currentHintIndex) {
 			return null;
 		}
 
@@ -189,7 +196,7 @@ const ExtraHints = ({
 		return (
 			<HintTile
 				key={hint.text}
-				hint={areHintsShown ? hint : null}
+				hint={isShowingHints ? hint : null}
 				number={index + 1}
 				variant={variant}
 				action={isDrawn ? undefined : {
@@ -203,11 +210,17 @@ const ExtraHints = ({
 };
 
 type TimeUpDialogProps = {
+	// Whether the dialog is open: while the time is up.
 	open: boolean;
+	// The extra time chosen.
 	extraTime: ExtraTime;
+	// Called with the extra time the host picks.
 	onExtraTimeChange: (extraTime: ExtraTime) => void;
+	// Draws on with the extra time chosen.
 	onDrawMore: () => void;
+	// Ends the round as not guessed.
 	onNotGuessed: () => void;
+	// Ends the round as guessed.
 	onGuessed: () => void;
 };
 
@@ -256,27 +269,35 @@ const TimeUpDialog = ({
 
 // What both layouts get from the round.
 type RoundLayoutProps = {
+	// The hints, each with a picture.
 	hints: PictionaryHint[];
+	// The round under way.
 	round: PictionaryRound;
 	// The place of the hint drawn now, or undefined while the player draws something they know themselves.
-	currentHint: number | undefined;
+	currentHintIndex: number | undefined;
 	// The hint drawn now, or null while there is none or the hints are hidden.
 	visibleHint: PictionaryHint | null;
-	areHintsShown: boolean;
+	// Whether the words and pictures show; false while the hints are hidden.
+	isShowingHints: boolean;
 	// Google Images for the hint drawn now, or null while there is none or the hints are hidden.
 	imageSearchUrl: string | null;
-	onToggleHints: () => void;
+	// Hides every hint at once, or shows them again.
+	onHintsToggle: () => void;
+	// Draws a hint as well.
 	onDrawAlso: (hintIndex: number) => void;
 };
 
 type PaperRoundProps = RoundLayoutProps & {
+	// The anime the player draws, its title under the hints.
 	anime: CatalogAnime;
 	// The host of the anime's Fandom wiki, for real pictures of the hint drawn now, or null.
 	wiki: string | null;
 };
 
 type ScreenRoundProps = RoundLayoutProps & {
+	// The drawing on this screen.
 	drawing: PictionaryDrawing;
+	// Called with the drawing after every change on the canvas.
 	onDrawingChange: (drawing: PictionaryDrawing) => void;
 };
 
@@ -286,15 +307,15 @@ const PaperRound = ({
 	anime,
 	hints,
 	round,
-	currentHint,
+	currentHintIndex,
 	visibleHint,
-	areHintsShown,
+	isShowingHints,
 	imageSearchUrl,
-	onToggleHints,
+	onHintsToggle,
 	onDrawAlso,
 	wiki,
 }: PaperRoundProps) => {
-	const drawnSearch = currentHint === undefined ? undefined : hints[currentHint]?.search;
+	const drawnSearch = currentHintIndex === undefined ? undefined : hints[currentHintIndex]?.search;
 	// More pictures of the hint drawn now, to browse. Without an answer its own picture stays: a failing wiki or network
 	// must not take the hint away.
 	const pictures = useWikiPictures(wiki, drawnSearch ?? null) ?? [];
@@ -303,8 +324,8 @@ const PaperRound = ({
 		<>
 			<HintsHead
 				value="Je tekent"
-				areHintsShown={areHintsShown}
-				onToggle={onToggleHints}
+				isShowingHints={isShowingHints}
+				onHintsToggle={onHintsToggle}
 			/>
 			<Columns>
 				<Column
@@ -314,10 +335,10 @@ const PaperRound = ({
 					}}
 					className="round-drawing-current"
 				>
-					{currentHint === undefined ? <OwnHint /> : (
+					{currentHintIndex === undefined ? <OwnHint /> : (
 						<HintTile
 							hint={visibleHint}
-							number={currentHint + 1}
+							number={currentHintIndex + 1}
 							variant="current"
 							isChosen
 							pictures={pictures}
@@ -345,7 +366,7 @@ const PaperRound = ({
 					<ExtraHints
 						hints={hints}
 						round={round}
-						areHintsShown={areHintsShown}
+						isShowingHints={isShowingHints}
 						variant="extra"
 						onDrawAlso={onDrawAlso}
 					/>
@@ -361,11 +382,11 @@ const PaperRound = ({
 const ScreenRound = ({
 	hints,
 	round,
-	currentHint,
+	currentHintIndex,
 	visibleHint,
-	areHintsShown,
+	isShowingHints,
 	imageSearchUrl,
-	onToggleHints,
+	onHintsToggle,
 	onDrawAlso,
 	drawing,
 	onDrawingChange,
@@ -386,22 +407,22 @@ const ScreenRound = ({
 					<CompactHints
 						hints={hints}
 						drawnHints={round.drawnHints}
-						areHintsShown={areHintsShown}
+						isShowingHints={isShowingHints}
 						url={imageSearchUrl}
-						onToggle={onToggleHints}
+						onHintsToggle={onHintsToggle}
 						onDrawAlso={onDrawAlso}
 					/>
 				) : (
 					<div className="round-drawing-tiles">
 						<HintsHead
 							value="Je tekent"
-							areHintsShown={areHintsShown}
-							onToggle={onToggleHints}
+							isShowingHints={isShowingHints}
+							onHintsToggle={onHintsToggle}
 						/>
-						{currentHint === undefined ? <OwnHint /> : (
+						{currentHintIndex === undefined ? <OwnHint /> : (
 							<HintTile
 								hint={visibleHint}
-								number={currentHint + 1}
+								number={currentHintIndex + 1}
 								variant="row"
 								isChosen
 							/>
@@ -420,7 +441,7 @@ const ScreenRound = ({
 						<ExtraHints
 							hints={hints}
 							round={round}
-							areHintsShown={areHintsShown}
+							isShowingHints={isShowingHints}
 							variant="row"
 							onDrawAlso={onDrawAlso}
 						/>
@@ -457,12 +478,12 @@ const RoundDrawing = ({
 }: RoundDrawingProps) => {
 	const [now, setNow] = useState<number | null>(null);
 	// The hints start hidden, so the audience cannot read what is being drawn. The player opens them with "Toon hints".
-	const [areHintsShown, setAreHintsShown] = useState(false);
+	const [isShowingHints, setIsShowingHints] = useState(false);
 	const [extraTime, setExtraTime] = useState<ExtraTime>('30');
 	// Undefined while the player draws something they know themselves.
-	const currentHint = round.drawnHints.at(-1);
-	const drawnHint = currentHint === undefined ? undefined : hints[currentHint];
-	const visibleHint = areHintsShown && drawnHint ? drawnHint : null;
+	const currentHintIndex = round.drawnHints.at(-1);
+	const drawnHint = currentHintIndex === undefined ? undefined : hints[currentHintIndex];
+	const visibleHint = isShowingHints && drawnHint ? drawnHint : null;
 	const isTimeUp = now !== null && !round.hasNoLimit && getRemainingSeconds(round, roundSeconds, now) === 0;
 
 	useEffect(() => {
@@ -508,11 +529,11 @@ const RoundDrawing = ({
 	const layoutProps: RoundLayoutProps = {
 		hints,
 		round,
-		currentHint,
+		currentHintIndex,
 		visibleHint,
-		areHintsShown,
+		isShowingHints,
 		imageSearchUrl: visibleHint ? getImageSearchUrl(anime, visibleHint.search) : null,
-		onToggleHints: () => setAreHintsShown(!areHintsShown),
+		onHintsToggle: () => setIsShowingHints(!isShowingHints),
 		onDrawAlso: (hintIndex) => onRoundChange({
 			...round,
 			drawnHints: [...round.drawnHints, hintIndex],

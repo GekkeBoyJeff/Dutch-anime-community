@@ -23,6 +23,7 @@ import { formatRoundTime } from './savedRound';
 // was, the hints with the drawn ones marked, and DAC's stamp with the event and the day. Then the next player.
 
 export type RoundResultProps = {
+	// The anime that was drawn.
 	anime: CatalogAnime;
 	// The hints, each with a picture.
 	hints: PictionaryHint[];

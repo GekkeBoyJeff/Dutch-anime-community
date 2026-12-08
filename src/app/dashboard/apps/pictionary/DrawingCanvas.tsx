@@ -18,6 +18,7 @@ import { useDrawingCanvas } from './useDrawingCanvas';
 // whole drawing again.
 
 export type DrawingCanvasProps = {
+	// The drawing on the canvas, with every line drawn so far.
 	drawing: PictionaryDrawing;
 	// Called with the drawing after every change, also while a line is being drawn.
 	onDrawingChange: (drawing: PictionaryDrawing) => void;

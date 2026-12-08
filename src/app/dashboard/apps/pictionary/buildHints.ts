@@ -90,7 +90,7 @@ const findThingWords = (anime: CatalogAnime): string[] => {
 	const words: string[] = [];
 
 	for (const tag of [...anime.tags, ...anime.genres]) {
-		// Genres come capitalised ("Music"); the keys are lower case.
+		// Genres come capitalised ("Mecha"); the keys are lower case.
 		const thing = DRAWABLE_TAGS[tag.toLowerCase()];
 
 		if (thing && !words.includes(thing)) {

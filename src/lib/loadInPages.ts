@@ -4,7 +4,6 @@
 // Use: const rows = await loadInPages((from, to) => getSupabase().from('x').select('*').order('id').range(from, to));
 // Order the query by a unique column, so a page never skips or repeats a row.
 
-// PostgREST gives at most 1000 rows per request, so the rows are read in pages of that size.
 const PAGE_SIZE = 1000;
 
 export const loadInPages = async <Row,>(

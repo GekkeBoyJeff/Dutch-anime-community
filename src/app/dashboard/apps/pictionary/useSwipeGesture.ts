@@ -34,10 +34,10 @@ type SwipeIntent = 'pending' | 'horizontal' | 'vertical';
 
 export type SwipeDirection = 'left' | 'right';
 
-// One pointer position along the drag: x in pixels, t its time in milliseconds.
+// One pointer position along the drag: x in pixels, time in milliseconds.
 type SwipeSample = {
 	x: number;
-	t: number;
+	time: number;
 };
 
 type SwipeOffset = {
@@ -70,8 +70,8 @@ const getReleaseVelocity = (samples: SwipeSample[]): number => {
 		return 0;
 	}
 
-	const first = samples.find((sample) => last.t - sample.t <= VELOCITY_WINDOW_MS) ?? last;
-	const duration = last.t - first.t;
+	const first = samples.find((sample) => last.time - sample.time <= VELOCITY_WINDOW_MS) ?? last;
+	const duration = last.time - first.time;
 
 	if (duration <= 0) {
 		return 0;
@@ -95,7 +95,8 @@ const classifyRelease = ({ dx, velocityX, width }: SwipeRelease): SwipeDirection
 	return isFlick ? direction : null;
 };
 
-// The velocity is measured over the last few positions only.
+// The most pointer positions a press keeps, so a long drag does not pile them up; the speed is taken from the ones
+// inside VELOCITY_WINDOW_MS.
 const MAX_SAMPLES = 6;
 
 type SwipeGestureOptions = {
@@ -158,7 +159,7 @@ export const useSwipeGesture = ({ onSwipe, isEnabled = true }: SwipeGestureOptio
 			samples: [
 				{
 					x: event.clientX,
-					t: event.timeStamp,
+					time: event.timeStamp,
 				},
 			],
 		};
@@ -216,7 +217,7 @@ export const useSwipeGesture = ({ onSwipe, isEnabled = true }: SwipeGestureOptio
 
 		press.samples.push({
 			x: event.clientX,
-			t: event.timeStamp,
+			time: event.timeStamp,
 		});
 
 		if (press.samples.length > MAX_SAMPLES) {

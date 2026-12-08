@@ -17,17 +17,17 @@ import type { SwipeDirection } from './useSwipeGesture';
 // The stack of anime to choose from: the card on top, which a finger or a mouse throws left for another or right to draw
 // it, and the next two tilted behind it; under it ↶ for the one before, "Deze teken ik", and → for another. The arrow
 // keys and a presentation clicker go back and forth, and Enter chooses.
-//
-// Every card keeps its own element, keyed by its anime, and only its place in the stack changes. So when the top card
-// flies off, the card behind it turns into its place instead of appearing anew, and no cover loads twice.
 
 export type AnimeStackProps = {
 	// The card on top first, then the two behind it, then one that waits out of sight while its cover loads.
 	items: CatalogAnime[];
 	// Whether there is a card before the top one, for ↶; there is none on the first card of a visit.
 	canGoBack: boolean;
+	// Moves the stack one card on, once the top card is thrown left: a swipe, →, the right arrow key or a clicker.
 	onNext: () => void;
+	// Brings back the card before the top one: ↶, the left arrow key or a clicker.
 	onPrevious: () => void;
+	// Called with the anime the player draws: the top card thrown right, "Deze teken ik", or Enter.
 	onChoose: (anime: CatalogAnime) => void;
 };
 
@@ -161,6 +161,9 @@ const AnimeStack = ({
 				>
 					{items.map((anime, index) => (
 						<div
+							// Keyed by its anime, a card keeps its element while only its place changes: the card
+							// behind a thrown one turns into its place instead of appearing anew, and no cover loads
+							// twice.
 							key={anime.mal_id}
 							className={classNames(
 								'anime-stack-card',

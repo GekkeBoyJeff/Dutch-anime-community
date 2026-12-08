@@ -76,7 +76,8 @@ const PublicScreenPage = () => {
 		};
 	}, []);
 
-	// The browser allows full screen only after a press, so it is a button.
+	// The browser allows full screen only after a press, so it is a button. A refused request leaves the window as it
+	// is, with the button still there.
 	const handleFullScreen = () => document.documentElement.requestFullscreen().catch(() => undefined);
 	const isWaiting = !state || state.phase === 'waiting';
 

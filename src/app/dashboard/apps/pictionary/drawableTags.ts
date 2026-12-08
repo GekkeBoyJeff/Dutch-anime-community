@@ -13,7 +13,7 @@
 // - The thing points at the anime. A broad tag (school, travel, magic) promises no thing that tells one anime from
 //   another, so it is not here: "a school bag" helps nobody guess.
 // - The word is Dutch, short, and drawable in a few seconds.
-// Keys are lower case; genres (Music, Mecha, Mahou Shoujo) are here too.
+// Keys are lower case; genres (Mecha, Mahou Shoujo) are here too.
 
 export const DRAWABLE_TAGS: Record<string, string> = {
 	volleyball: 'Een volleybal',

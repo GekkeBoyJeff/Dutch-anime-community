@@ -25,15 +25,19 @@ import type { CatalogAnime } from './loadAnimeCatalog';
 // anime that are left, and only applies the choice when pressed.
 
 export type FilterSheetProps = {
+	// Whether the sheet is open.
 	open: boolean;
 	// The filters that apply now; the sheet starts from them.
 	filters: AnimeFilters;
 	// Every anime the stack can show, to count what the filters leave.
 	pool: CatalogAnime[];
-	// The seasons and the genres to choose from.
+	// The seasons to choose from.
 	seasons: AnimeSeason[];
+	// The genres to choose from, as AniList names them; the sheet shows each in Dutch.
 	genres: string[];
+	// Called with the chosen filters when "Toon" is pressed.
 	onFiltersChange: (filters: AnimeFilters) => void;
+	// Called when it opens or closes.
 	onOpenChange: (open: boolean) => void;
 };
 

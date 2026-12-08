@@ -13,6 +13,7 @@ import type { CatalogAnime } from './loadAnimeCatalog';
 // not set, they show.
 
 export type AnimeCardProps = {
+	// The anime the card shows.
 	anime: CatalogAnime;
 };
 

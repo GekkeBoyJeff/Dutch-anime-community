@@ -49,8 +49,8 @@ import './pictionary.scss';
 // "Anime Pictionary", at /dashboard/apps/pictionary/: the stage tool where a player picks an anime from a stack or a
 // search, draws one of its three hints on paper or on this screen, and the audience guesses which anime it is. It fills
 // the screen (dashboardModules.ts). This page loads the anime and their hints, holds which screen shows (choosing, the
-// round, or how it ended) and the drawing, keeps the publieksscherm in the other window up to date, and saves the hints
-// written in the library.
+// round, or how it ended) and the drawing, keeps the "Publieksscherm" in the other window up to date, and saves the
+// hints written in the library.
 
 // A round that ended, for the last screen.
 type PictionaryResult = {
@@ -71,12 +71,12 @@ type LoadedDescription = {
 // The longest side of a picture uploaded for a hint: about as sharp as the pictures from the wiki, and small to load.
 const PICTURE_LONGEST_SIDE = 800;
 
-const formatEventDay = new Intl.DateTimeFormat('nl-NL', {
+const EVENT_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	weekday: 'short',
 	day: 'numeric',
 	month: 'long',
 });
-const formatStampDay = new Intl.DateTimeFormat('nl-NL', {
+const STAMP_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	weekday: 'long',
 	day: 'numeric',
 	month: 'long',
@@ -99,7 +99,7 @@ const getPictionaryEvents = (events: LoadedEvent[], now: Date): PictionaryEvent[
 		return {
 			id: loaded.event.id,
 			name: loaded.event.name,
-			label: `${loaded.event.name} · ${formatEventDay.format(loaded.startsAt)}`,
+			label: `${loaded.event.name} · ${EVENT_DAY_FORMAT.format(loaded.startsAt)}`,
 			isToday: loaded.startsAt < endOfToday && endsAt >= startOfToday,
 		};
 	});
@@ -194,34 +194,35 @@ const PictionaryPage = () => {
 	const basePool = useMemo(() => (catalog && hintList ? buildDeckPool(catalog, hintList) : []), [catalog, hintList]);
 	const filteredPool = useMemo(() => getFilteredPool(basePool, filters), [basePool, filters]);
 	const animeById = useMemo(() => new Map(catalog?.data.map((anime) => [anime.mal_id, anime])), [catalog]);
-	const shownMalId = result?.malId ?? round?.malId;
-	const shownAnime = shownMalId === undefined ? undefined : animeById.get(shownMalId);
+	const currentMalId = result?.malId ?? round?.malId;
+	const currentAnime = currentMalId === undefined ? undefined : animeById.get(currentMalId);
 	const { hints, words } = useMemo((): AnimeHints => {
-		if (!shownAnime || !hintList || !charactersFile) {
+		if (!currentAnime || !hintList || !charactersFile) {
 			return {
 				hints: [],
 				words: [],
 			};
 		}
 
-		const entries = findAnimeEntry(hintList.hints, hintList.aliases, shownAnime, animeById);
+		const entries = findAnimeEntry(hintList.hints, hintList.aliases, currentAnime, animeById);
 
-		return buildHints(shownAnime, charactersFile, entries);
-	}, [shownAnime, hintList, charactersFile, animeById]);
-	const wiki = shownAnime && hintList ? findAnimeEntry(hintList.wikis, hintList.aliases, shownAnime, animeById) : null;
+		return buildHints(currentAnime, charactersFile, entries);
+	}, [currentAnime, hintList, charactersFile, animeById]);
+	const wiki = currentAnime && hintList ? findAnimeEntry(hintList.wikis, hintList.aliases, currentAnime, animeById) : null;
 	// Null while it loads.
 	const description = loadedDescription && loadedDescription.malId === chosenMalId ? loadedDescription.text : null;
 	const stackIds = deck ? getStackIds(deck) : [];
 	const stackItems = stackIds.flatMap((malId) => animeById.get(malId) ?? []);
 	const chosenEvent = events.find((event) => event.id === settings.eventId) ?? events.find((event) => event.isToday);
-	const isOnScreen = settings.drawingPlace === 'screen';
-	// Hiding the library protects nothing; the database refuses a save from anyone without edit access to Apps.
+	const isDrawingOnScreen = settings.drawingPlace === 'screen';
+	// Hiding the library protects nothing; the database refuses a save from anyone without edit access to "Apps".
 	const canEditHints = hasEditAccess(modules, '/dashboard/apps/');
-	const resultDayText = result ? formatStampDay.format(result.endedAt) : '';
+	const resultDayText = result ? STAMP_DAY_FORMAT.format(result.endedAt) : '';
 	// The stamp starts the day with a capital: "Zaterdag 21 november 2026".
 	const resultDay = resultDayText.charAt(0).toUpperCase() + resultDayText.slice(1);
 
-	// What the audience sees on the publieksscherm; the line being drawn travels apart, as it changes on every movement.
+	// What the audience sees on the "Publieksscherm"; the line being drawn travels apart, as it changes on every
+	// movement.
 	const publicScreenState = useMemo<PublicScreenState>(() => {
 		const finishedDrawing = {
 			aspect: drawing.aspect,
@@ -229,12 +230,12 @@ const PictionaryPage = () => {
 			live: null,
 		};
 
-		if (result && shownAnime) {
+		if (result && currentAnime) {
 			return {
 				phase: 'answer',
 				drawing: finishedDrawing,
 				answer: {
-					title: getDisplayTitle(shownAnime),
+					title: getDisplayTitle(currentAnime),
 					guessedAfterSeconds: result.guessedAfterSeconds,
 					eventName: chosenEvent?.name ?? null,
 					day: resultDay,
@@ -250,8 +251,8 @@ const PictionaryPage = () => {
 		}
 
 		return { phase: 'waiting' };
-	}, [result, shownAnime, round, drawing.aspect, drawing.steps, chosenEvent, resultDay]);
-	const isScreenConnected = usePublicScreen(publicScreenState, drawing.live, isOnScreen);
+	}, [result, currentAnime, round, drawing.aspect, drawing.steps, chosenEvent, resultDay]);
+	const isScreenConnected = usePublicScreen(publicScreenState, drawing.live, isDrawingOnScreen);
 
 	const handleRetry = () => {
 		setLoadProgress(0);
@@ -336,13 +337,13 @@ const PictionaryPage = () => {
 	};
 
 	const handleSave = () => {
-		if (!result || !shownAnime || !sheetRef.current) {
+		if (!result || !currentAnime || !sheetRef.current) {
 			return;
 		}
 
 		void downloadDrawing({
 			drawing,
-			title: getDisplayTitle(shownAnime),
+			title: getDisplayTitle(currentAnime),
 			guessedAfterSeconds: result.guessedAfterSeconds,
 			eventName: chosenEvent?.name ?? null,
 			day: resultDay,
@@ -450,12 +451,12 @@ const PictionaryPage = () => {
 				<PictionaryBar
 					action={getBarAction()}
 					isScreenConnected={isScreenConnected}
-					onScreenOpen={isOnScreen ? openPublicScreen : undefined}
+					onScreenOpen={isDrawingOnScreen ? openPublicScreen : undefined}
 					onLibraryOpen={canEditHints && catalog ? () => setIsLibraryOpen(true) : undefined}
 					onSettingsOpen={() => setIsSettingsOpen(true)}
 				/>
 				<main className="pictionary-main">
-					{!shownAnime && (
+					{!currentAnime && (
 						<AnimeChooser
 							catalog={catalog}
 							items={stackItems}
@@ -477,26 +478,26 @@ const PictionaryPage = () => {
 							)}
 						</AnimeChooser>
 					)}
-					{shownAnime && result && (
+					{currentAnime && result && (
 						<RoundResult
-							anime={shownAnime}
+							anime={currentAnime}
 							hints={hints}
 							drawnHints={result.drawnHints}
 							guessedAfterSeconds={result.guessedAfterSeconds}
 							eventName={chosenEvent?.name ?? null}
 							day={resultDay}
-							drawing={isOnScreen && drawing.steps.length > 0 ? drawing : null}
+							drawing={isDrawingOnScreen && drawing.steps.length > 0 ? drawing : null}
 							onSave={handleSave}
 							onNext={handleNextPlayer}
 						/>
 					)}
-					{shownAnime && round && round.startedAt === null && (
+					{currentAnime && round && round.startedAt === null && (
 						<RoundIntro
-							anime={shownAnime}
+							anime={currentAnime}
 							hints={hints}
 							words={words}
 							text={description}
-							chosenHint={round.drawnHints[0] ?? null}
+							chosenHintIndex={round.drawnHints[0] ?? null}
 							roundSeconds={settings.roundSeconds}
 							onPick={(hintIndex) => handleRoundChange({
 								...round,
@@ -506,9 +507,9 @@ const PictionaryPage = () => {
 							onBack={handleStop}
 						/>
 					)}
-					{shownAnime && round && round.startedAt !== null && (
+					{currentAnime && round && round.startedAt !== null && (
 						<RoundDrawing
-							anime={shownAnime}
+							anime={currentAnime}
 							hints={hints}
 							round={round}
 							wiki={wiki}

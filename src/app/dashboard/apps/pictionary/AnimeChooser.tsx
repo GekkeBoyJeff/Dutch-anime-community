@@ -48,14 +48,19 @@ export type AnimeChooserProps = {
 	items: CatalogAnime[];
 	// Whether there is a card before the top one.
 	canGoBack: boolean;
+	// The kind, season and genres the stack is filtered by.
 	filters: AnimeFilters;
 	// Every anime the stack can show, before the filters.
 	pool: CatalogAnime[];
 	// The seconds per round, in the third step.
 	roundSeconds: number;
+	// Called with the filters after the player changes one.
 	onFiltersChange: (filters: AnimeFilters) => void;
+	// Moves the stack one card on.
 	onNext: () => void;
+	// Brings back the card before the top one.
 	onPrevious: () => void;
+	// Called with the anime the player draws, from the stack or the search.
 	onChoose: (anime: CatalogAnime) => void;
 	// What shows in the place of the stack while there is no catalog: how far the loading is, or that it failed. Defaults
 	// to none.
@@ -225,7 +230,7 @@ const AnimeChooser = ({
 						<AnimeResults
 							text={text}
 							items={found.results}
-							otherKind={found.otherKind}
+							otherKindAnime={found.otherKind}
 							typeBucket={filters.typeBucket}
 							onChoose={onChoose}
 							onKindChange={handleKindChange}
