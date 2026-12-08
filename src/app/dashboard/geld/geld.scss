@@ -1,6 +1,14 @@
 .geld {
 	display: contents;
 
+	.column {
+		@include bp(tablet, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+
 	.money-total {
 		display: flex;
 		flex-wrap: wrap;
@@ -29,7 +37,7 @@
 				flex-wrap: nowrap;
 			}
 
-			.money-bar-label {
+			.money-bars-label {
 				flex: 1 1 auto;
 
 				@include bp(tablet) {
@@ -37,7 +45,7 @@
 				}
 			}
 
-			.money-bar-amount {
+			.money-bars-amount {
 				font-weight: $weight-medium;
 				text-align: end;
 
@@ -59,12 +67,6 @@
 				}
 			}
 		}
-	}
-}
-
-.money-this-year {
-	@include bp(tablet, true) {
-		display: none;
 	}
 }
 

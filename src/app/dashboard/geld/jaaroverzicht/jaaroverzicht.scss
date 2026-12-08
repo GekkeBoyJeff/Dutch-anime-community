@@ -1,9 +1,11 @@
 .jaaroverzicht {
 	display: contents;
 
-	.jaaroverzicht-result {
+	.column {
 		@include bp(tablet, true) {
-			order: -1;
+			&.is-first {
+				order: -1;
+			}
 		}
 	}
 }

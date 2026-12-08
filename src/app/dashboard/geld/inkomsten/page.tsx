@@ -26,6 +26,7 @@ import IncomeDialog from './IncomeDialog';
 import KofiLinkDialog from './KofiLinkDialog';
 
 import '../geld.scss';
+import './inkomsten.scss';
 
 // "Geld › Inkomsten", at /dashboard/geld/inkomsten/: what came in this year, Ko-fi apart from the rest, then every
 // income in a list. Only "Geld" reads incomes.
@@ -182,7 +183,7 @@ const IncomesPage = () => {
 	const kindsPresent = Object.keys(INCOME_KINDS).filter((kind) => incomes.some((income) => income.kind === kind)) as IncomeKind[];
 
 	return (
-		<>
+		<div className="inkomsten">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -239,7 +240,7 @@ const IncomesPage = () => {
 							default: 12,
 							tablet: 4,
 						}}
-						className="money-this-year"
+						className="is-hidden"
 					>
 						<NumberTile
 							label="Samen"
@@ -319,7 +320,7 @@ const IncomesPage = () => {
 					onLinked={handleSaved}
 				/>
 			)}
-		</>
+		</div>
 	);
 };
 

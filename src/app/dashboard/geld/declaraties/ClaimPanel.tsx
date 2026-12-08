@@ -87,7 +87,7 @@ const ClaimPanel = ({
 				/>
 			)}
 			{!isOwn && (
-				<div className="money-claim-panel-buttons">
+				<div className="money-claim-panel-actions">
 					<Button
 						variant="outline"
 						value="Afkeuren"

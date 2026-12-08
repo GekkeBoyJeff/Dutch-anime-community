@@ -310,13 +310,13 @@ const CostsPage = () => {
 												url={bar.url}
 												onClick={bar.url ? undefined : () => setGroup(bar.label)}
 											>
-												<span className="money-bar-label body is-small">{bar.label}</span>
+												<span className="money-bars-label body is-small">{bar.label}</span>
 												<Progress
 													value={bar.cents}
 													max={largestBar}
 													ariaLabel={bar.label}
 												/>
-												<span className="money-bar-amount body is-small">{EUROS.format(bar.cents / 100)}</span>
+												<span className="money-bars-amount body is-small">{EUROS.format(bar.cents / 100)}</span>
 											</Interactive>
 										</li>
 									))}
@@ -329,7 +329,7 @@ const CostsPage = () => {
 							default: 12,
 							desktop: 4,
 						}}
-						className="money-this-year"
+						className="is-hidden"
 					>
 						<Card
 							variant="outline"

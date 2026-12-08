@@ -10,7 +10,7 @@
 			gap: spacing(m);
 		}
 
-		.money-claim-panel-buttons {
+		.money-claim-panel-actions {
 			display: flex;
 			flex-wrap: wrap;
 			gap: spacing(m);
@@ -31,7 +31,7 @@
 		overflow: hidden;
 
 		.money-claims-head,
-		.money-claim,
+		.money-claims-row,
 		> .interactive {
 			display: flex;
 			align-items: center;
@@ -47,12 +47,12 @@
 				display: flex;
 			}
 
-			.money-claim-chevron {
+			.money-claims-chevron {
 				flex: 0 0 var(--money-claims-chevron);
 			}
 		}
 
-		.money-claim,
+		.money-claims-row,
 		> .interactive {
 			inline-size: 100%;
 			box-shadow: inset 0 $line 0 $border;
@@ -64,19 +64,19 @@
 			}
 		}
 
-		.money-claim {
+		.money-claims-row {
 			> .interactive {
 				flex: 0 0 var(--money-claims-chevron);
 				color: $color-tertiary;
 			}
 
-			.money-claim-who {
-				.money-claim-name {
+			.money-claims-who {
+				.money-claims-text {
 					display: flex;
 					flex-direction: column;
 					min-inline-size: 0;
 
-					.money-claim-sub {
+					.money-claims-sub {
 						overflow: hidden;
 						color: $color-secondary;
 						text-overflow: ellipsis;
@@ -90,7 +90,7 @@
 			}
 		}
 
-		.money-claim-who {
+		.money-claims-who {
 			display: flex;
 			flex: 1 1 0;
 			align-items: center;
@@ -98,10 +98,10 @@
 			min-inline-size: 0;
 		}
 
-		.money-claim-what,
-		.money-claim-for,
-		.money-claim-account,
-		.money-claim-when {
+		.money-claims-what,
+		.money-claims-for,
+		.money-claims-account,
+		.money-claims-when {
 			display: none;
 			flex: 1 1 0;
 			color: $color-secondary;
@@ -111,17 +111,17 @@
 			}
 		}
 
-		.money-claim-what {
+		.money-claims-what {
 			color: $color;
 		}
 
-		.money-claim-for {
+		.money-claims-for {
 			@include bp(desktop, true) {
 				display: none;
 			}
 		}
 
-		.money-claim-amount {
+		.money-claims-amount {
 			flex: 0 0 auto;
 			min-inline-size: 6rem;
 			font-weight: $weight-medium;
@@ -148,11 +148,8 @@
 		@include bp(tablet, true) {
 			align-self: stretch;
 			padding-inline-start: spacing(s);
-		}
 
-		.money-selection-count,
-		.money-selection-export {
-			@include bp(tablet, true) {
+			> .is-hidden {
 				display: none;
 			}
 		}
@@ -169,21 +166,21 @@
 	display: flex;
 	flex-direction: column;
 
-	.money-pay-claim {
+	.money-pay-list-claim {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
 		padding-block: spacing(m);
 
-		& + .money-pay-claim {
+		& + .money-pay-list-claim {
 			box-shadow: inset 0 $line 0 $border;
 		}
 
-		.money-pay-claim-name {
+		.money-pay-list-text {
 			display: flex;
 			flex-direction: column;
 
-			.money-pay-claim-sub {
+			.money-pay-list-sub {
 				color: $color-secondary;
 			}
 		}
