@@ -374,8 +374,8 @@ const TodoCard = ({
 type NextEventCardProps = {
 	// The first coming event the member signed up for or waits for. Defaults to none: the card links to the agenda.
 	next?: LoadedEvent;
-	// Whether the card stays away on a phone, where the member's next shift comes first. Defaults to false.
-	isHiddenOnPhone?: boolean;
+	// Whether the card stays away on a phone, where the member's next shift comes first.
+	isHiddenOnPhone: boolean;
 };
 
 // "Je volgende evenement": the member's next event as one row, and for an event with a limit how full it is.
