@@ -139,15 +139,18 @@ const MoneyLines = ({
 }: MoneyLinesProps) => (
 	<dl className="money-facts">
 		{items.map((line) => (
-			<div key={line.label}>
-				<dt>{line.label}</dt>
-				<dd>{EUROS.format(line.cents / 100)}</dd>
+			<div
+				key={line.label}
+				className="money-facts-row"
+			>
+				<dt className="money-facts-label">{line.label}</dt>
+				<dd className="money-facts-value">{EUROS.format(line.cents / 100)}</dd>
 			</div>
 		))}
 		{total && (
-			<div className="is-strong">
-				<dt>{total.label}</dt>
-				<dd>{EUROS.format(total.cents / 100)}</dd>
+			<div className="money-facts-row is-strong">
+				<dt className="money-facts-label">{total.label}</dt>
+				<dd className="money-facts-value">{EUROS.format(total.cents / 100)}</dd>
 			</div>
 		)}
 	</dl>
@@ -288,21 +291,21 @@ const YearOverviewPage = () => {
 					>
 						<Card variant="outline">
 							<dl className="money-facts">
-								<div className="is-strong">
-									<dt>{`Resultaat ${year}`}</dt>
-									<dd>{formatSignedEuros(resultCents)}</dd>
+								<div className="money-facts-row is-strong">
+									<dt className="money-facts-label">{`Resultaat ${year}`}</dt>
+									<dd className="money-facts-value">{formatSignedEuros(resultCents)}</dd>
 								</div>
-								<div>
-									<dt>Declaraties nog te betalen</dt>
-									<dd>{EUROS.format(overview.claimsToPayCents / 100)}</dd>
+								<div className="money-facts-row">
+									<dt className="money-facts-label">Declaraties nog te betalen</dt>
+									<dd className="money-facts-value">{EUROS.format(overview.claimsToPayCents / 100)}</dd>
 								</div>
-								<div>
-									<dt>Saldo op 1 januari</dt>
-									<dd>{EUROS.format(overview.startBalanceCents / 100)}</dd>
+								<div className="money-facts-row">
+									<dt className="money-facts-label">Saldo op 1 januari</dt>
+									<dd className="money-facts-value">{EUROS.format(overview.startBalanceCents / 100)}</dd>
 								</div>
-								<div className="is-strong">
-									<dt>Saldo nu</dt>
-									<dd>{EUROS.format(overview.endBalanceCents / 100)}</dd>
+								<div className="money-facts-row is-strong">
+									<dt className="money-facts-label">Saldo nu</dt>
+									<dd className="money-facts-value">{EUROS.format(overview.endBalanceCents / 100)}</dd>
 								</div>
 							</dl>
 							<div>
@@ -371,21 +374,21 @@ const YearOverviewPage = () => {
 						/>
 						<p className="money-print-label body is-caption">Resultaat</p>
 						<dl className="money-facts">
-							<div>
-								<dt>Saldo op 1 januari</dt>
-								<dd>{EUROS.format(overview.startBalanceCents / 100)}</dd>
+							<div className="money-facts-row">
+								<dt className="money-facts-label">Saldo op 1 januari</dt>
+								<dd className="money-facts-value">{EUROS.format(overview.startBalanceCents / 100)}</dd>
 							</div>
-							<div className="is-strong">
-								<dt>{`Resultaat ${year}`}</dt>
-								<dd>{formatSignedEuros(resultCents)}</dd>
+							<div className="money-facts-row is-strong">
+								<dt className="money-facts-label">{`Resultaat ${year}`}</dt>
+								<dd className="money-facts-value">{formatSignedEuros(resultCents)}</dd>
 							</div>
-							<div className="is-strong">
-								<dt>Saldo nu</dt>
-								<dd>{EUROS.format(overview.endBalanceCents / 100)}</dd>
+							<div className="money-facts-row is-strong">
+								<dt className="money-facts-label">Saldo nu</dt>
+								<dd className="money-facts-value">{EUROS.format(overview.endBalanceCents / 100)}</dd>
 							</div>
-							<div>
-								<dt>Declaraties nog te betalen</dt>
-								<dd>{EUROS.format(overview.claimsToPayCents / 100)}</dd>
+							<div className="money-facts-row">
+								<dt className="money-facts-label">Declaraties nog te betalen</dt>
+								<dd className="money-facts-value">{EUROS.format(overview.claimsToPayCents / 100)}</dd>
 							</div>
 						</dl>
 						<p className="body is-caption">{`Gemaakt door ${overview.viewerName} · ${DAY.format(new Date())}`}</p>

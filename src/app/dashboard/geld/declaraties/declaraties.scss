@@ -6,7 +6,7 @@
 		flex-wrap: wrap;
 		gap: spacing(m);
 
-		> * {
+		> .button {
 			flex: 1 1 0;
 		}
 	}
@@ -125,7 +125,7 @@
 
 		.money-claim-amount {
 			flex: 0 0 auto;
-			min-inline-size: spacing(5xl);
+			min-inline-size: 6rem;
 			font-weight: $weight-medium;
 			text-align: end;
 		}
@@ -141,7 +141,8 @@
 		justify-content: center;
 		gap: spacing(m);
 		align-self: center;
-		padding: spacing(s) spacing(s) spacing(s) spacing(xl);
+		padding: spacing(s);
+		padding-inline-start: spacing(xl);
 		border-radius: $rounded-full;
 		background-color: $background;
 		color: $color;
@@ -149,7 +150,7 @@
 
 		@include bp(tablet, true) {
 			align-self: stretch;
-			padding: spacing(s);
+			padding-inline-start: spacing(s);
 		}
 
 		.money-selection-count,
@@ -171,13 +172,13 @@
 	display: flex;
 	flex-direction: column;
 
-	li {
+	.money-pay-claim {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
-		padding: spacing(m) 0;
+		padding-block: spacing(m);
 
-		& + li {
+		& + .money-pay-claim {
 			box-shadow: inset 0 $line 0 $border;
 		}
 	}
@@ -186,7 +187,7 @@
 		display: flex;
 		flex-direction: column;
 
-		.is-caption {
+		.money-pay-claim-sub {
 			color: $color-secondary;
 		}
 	}

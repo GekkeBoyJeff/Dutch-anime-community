@@ -384,10 +384,7 @@ const ClaimsPage = () => {
 			)}
 
 			{tab === 'approved' && ticked.length > 0 && (
-				<div
-					className="money-selection"
-					data-colorset="plum"
-				>
+				<div className="money-selection">
 					<span className="money-selection-count body is-small">
 						{`${ticked.length} geselecteerd · ${EUROS.format(tickedCents / 100)}`}
 					</span>
@@ -434,14 +431,17 @@ const ClaimsPage = () => {
 			>
 				<ul className="money-pay-list">
 					{ticked.map((claim) => (
-						<li key={claim.id}>
+						<li
+							key={claim.id}
+							className="money-pay-claim"
+						>
 							<Avatar
 								src={people.get(claim.member_id)?.avatarUrl}
 								size={32}
 							/>
 							<span className="money-claim-name">
 								<span className="body">{getClaimantName(claim)}</span>
-								<span className="body is-caption">
+								<span className="money-pay-claim-sub body is-caption">
 									{`${claim.description} · ${EUROS.format(claim.amount_cents / 100)}${claim.iban ? '' : ' · contant'}`}
 								</span>
 							</span>
