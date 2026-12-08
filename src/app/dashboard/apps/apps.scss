@@ -57,7 +57,7 @@
 				position: absolute;
 				inset-block-start: 9%;
 				inset-inline-start: 8%;
-				z-index: 1;
+				z-index: $z-base;
 				display: inline-flex;
 				align-items: center;
 				gap: spacing(s);
@@ -81,7 +81,6 @@
 					inset-inline: auto 7%;
 					transform: rotate(3deg);
 				}
-
 			}
 
 			.app-card-count {
@@ -91,7 +90,7 @@
 					position: absolute;
 					inset-block-end: spacing(2xl);
 					inset-inline-end: spacing(2xl);
-					z-index: 1;
+					z-index: $z-base;
 					display: flex;
 					align-items: center;
 					justify-content: center;
@@ -109,7 +108,7 @@
 				--app-card-corner-line: 0.25rem;
 
 				position: absolute;
-				z-index: 1;
+				z-index: $z-base;
 				inline-size: 1.875rem;
 				block-size: 1.875rem;
 				border: 0 solid $on-photo;
@@ -156,13 +155,13 @@
 				position: absolute;
 				inset-block-start: spacing(xl);
 				inset-inline-start: spacing(xl);
-				z-index: 1;
+				z-index: $z-base;
 				display: flex;
 				align-items: center;
 				justify-content: center;
 				inline-size: 2.5rem;
 				block-size: 2.5rem;
-				border-radius: 50%;
+				border-radius: $rounded-full;
 				background-color: $glass;
 
 				@include bp(tablet) {

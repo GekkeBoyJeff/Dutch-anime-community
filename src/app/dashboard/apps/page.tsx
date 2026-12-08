@@ -14,12 +14,11 @@ import type { AppCardProps } from './AppCard';
 import './apps.scss';
 
 // "Apps", at /dashboard/apps/: the tools DAC uses at the stand and on the podium, a card per app, for stand-staff and
-// higher (module_access). A new app is a card more: an entry below, and its picture in AppCard.tsx. The Photo Booth says
-// "Binnenkort" until it is redesigned.
+// higher (module_access). A new app is a card more: an entry below, and its scene in AppCard.tsx.
 
 const APPS: AppCardProps[] = [
 	{
-		picture: 'pictionary',
+		scene: 'pictionary',
 		title: 'Anime Pictionary',
 		text: 'Kies een anime en een van de drie hints, en teken die. Het publiek raadt welke anime het is.',
 		icon: 'edit',
@@ -42,7 +41,7 @@ const APPS: AppCardProps[] = [
 		note: 'Opent schermvullend',
 	},
 	{
-		picture: 'photo-booth',
+		scene: 'photo-booth',
 		title: 'DAC Photo Booth',
 		text: 'Foto’s met de rand en mascottes van DAC. Ze staan meteen in Discord, zodat bezoekers er lid voor worden.',
 		icon: 'camera',

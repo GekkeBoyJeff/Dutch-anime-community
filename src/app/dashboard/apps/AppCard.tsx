@@ -1,3 +1,6 @@
+// One app on "Apps": a picture of it at work, its icon and name, what it does, where you use it, and the button that
+// opens it with a line on how it opens.
+
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -9,12 +12,9 @@ import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 
-// One app on "Apps": a picture of it at work, its icon and name, what it does, where you use it, and the button that
-// opens it with a line on how it opens.
-
 export type AppCardProps = {
-	// The picture above the text: a drawing of a round of Anime Pictionary, or a photo from the DAC Photo Booth.
-	picture: 'pictionary' | 'photo-booth';
+	// Which scene is drawn above the text: a round of Anime Pictionary, or a photo from the DAC Photo Booth.
+	scene: 'pictionary' | 'photo-booth';
 	// The app's name.
 	title: string;
 	// What the app does, in one or two sentences.
@@ -44,7 +44,7 @@ const PHOTO_SIZE: MediaSize = {
 const LOGO_SIZE = 28;
 
 // A drawn crow on a tilted sheet, with the time left and the hint: what a player draws during a round.
-const PictionaryPicture = () => (
+const PictionaryScene = () => (
 	<div className="app-card-picture is-pictionary">
 		<div className="app-card-paper">
 			<Media
@@ -66,7 +66,7 @@ const PictionaryPicture = () => (
 );
 
 // A group photo as the booth takes it: the frame's corners, DAC's logo and the count before the picture.
-const PhotoBoothPicture = () => (
+const PhotoBoothScene = () => (
 	<div className="app-card-picture is-photo-booth">
 		<Media
 			src="/media/hmia-2024-groep.webp"
@@ -94,7 +94,7 @@ const PhotoBoothPicture = () => (
 );
 
 const AppCard = ({
-	picture,
+	scene,
 	title,
 	text,
 	icon,
@@ -107,7 +107,7 @@ const AppCard = ({
 		className="app-card"
 		data-colorset="light"
 	>
-		{picture === 'pictionary' ? <PictionaryPicture /> : <PhotoBoothPicture />}
+		{scene === 'pictionary' ? <PictionaryScene /> : <PhotoBoothScene />}
 		<div className="app-card-body">
 			<div className="app-card-head">
 				<span className={classNames('app-card-icon', `is-${tone}`)}>

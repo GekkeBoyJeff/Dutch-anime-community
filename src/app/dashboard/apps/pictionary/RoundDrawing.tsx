@@ -60,7 +60,7 @@ export type RoundDrawingProps = {
 // How often the clock is read; more often than once a second, so a second never shows late.
 const TICK_MS = 250;
 // From this many seconds left, the time turns red.
-const HOT_SECONDS = 10;
+const ENDING_SECONDS = 10;
 // The time the "+" button beside the clock adds.
 const ADD_SECONDS = 30;
 
@@ -129,11 +129,11 @@ const RoundClock = ({
 	}
 
 	const remaining = getRemainingSeconds(round, roundSeconds, now);
-	const isHot = remaining <= HOT_SECONDS;
-	const label = isHot ? `Nog ${remaining} seconden` : 'Teken je hint';
+	const isEnding = remaining <= ENDING_SECONDS;
+	const label = isEnding ? `Nog ${remaining} seconden` : 'Teken je hint';
 
 	return (
-		<div className={classNames('round-drawing-clock', isHot && 'is-hot')}>
+		<div className={classNames('round-drawing-clock', isEnding && 'is-ending')}>
 			<p className="round-drawing-time">
 				<Title
 					text={formatRoundTime(remaining)}
@@ -428,7 +428,7 @@ const ScreenRound = ({
 					default: 12,
 					desktop: 4,
 				}}
-				className="round-drawing-side"
+				className="round-drawing-hints"
 			>
 				{isBelowDesktop ? (
 					<CompactHints
@@ -559,7 +559,7 @@ const RoundDrawing = ({
 
 	return (
 		<div className={classNames('round-drawing', drawingPlace === 'screen' && 'is-screen')}>
-			<div className="round-drawing-top">
+			<div className="round-drawing-controls">
 				<RoundClock
 					round={round}
 					roundSeconds={roundSeconds}

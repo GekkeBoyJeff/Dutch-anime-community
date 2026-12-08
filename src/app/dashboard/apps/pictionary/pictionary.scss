@@ -21,20 +21,12 @@
 		flex: 1;
 		flex-direction: column;
 		min-inline-size: 0;
-		padding-inline: spacing(l);
+		padding-inline: $section-padding-inline;
 		overflow-x: clip;
 		overflow-y: auto;
 		border-radius: var(--panel-radius);
 		background-color: $background;
 		color: $color;
-
-		@include bp(tablet) {
-			padding-inline: spacing(2xl);
-		}
-
-		@include bp(desktop) {
-			padding-inline: spacing(4xl);
-		}
 
 		.pictionary-bar {
 			display: flex;
@@ -75,9 +67,7 @@
 				}
 
 				@include bp(desktop) {
-					&.is-hidden {
-						display: none;
-					}
+					display: none;
 				}
 
 				.pictionary-bar-dot {
@@ -285,15 +275,17 @@
 		}
 
 		.anime-chooser-anime {
-			--anime-card-max-width: 27.5rem;
-			--anime-card-width: min(var(--anime-card-max-width), 100cqw - 2rem, 100cqh * 2 / 3);
+			--anime-chooser-card-max-width: 27.5rem;
+			--anime-chooser-card-ratio: 2 / 3;
+			--anime-chooser-card-width: min(var(--anime-chooser-card-max-width), 100cqw - 2rem, 100cqh * var(--anime-chooser-card-ratio));
+			--anime-chooser-stack-min-block-size: 15rem;
 
 			display: flex;
 			justify-content: center;
 			padding-block-start: spacing(l);
 
 			@include bp(desktop) {
-				--anime-card-max-width: 23.75rem;
+				--anime-chooser-card-max-width: 23.75rem;
 
 				align-self: stretch;
 				max-block-size: 100%;
@@ -315,15 +307,15 @@
 			align-self: stretch;
 			align-items: center;
 			justify-content: center;
-			min-block-size: 15rem;
+			min-block-size: var(--anime-chooser-stack-min-block-size);
 			container-type: size;
 
 			.anime-stack-cards {
 				--anime-stack-thrown-left: translate(-130%, 2rem) rotate(-22deg);
 
 				position: relative;
-				inline-size: var(--anime-card-width);
-				aspect-ratio: 2 / 3;
+				inline-size: var(--anime-chooser-card-width);
+				aspect-ratio: var(--anime-chooser-card-ratio);
 				isolation: isolate;
 				cursor: grab;
 				touch-action: pan-y;
@@ -390,7 +382,7 @@
 
 						z-index: 4;
 						opacity: 0;
-						transition-duration: 300ms;
+						transition-duration: var(--anime-stack-throw-duration);
 						transition-timing-function: $ease-in;
 
 						&::after {
@@ -547,12 +539,12 @@
 			align-self: stretch;
 			align-items: center;
 			justify-content: center;
-			min-block-size: 15rem;
+			min-block-size: var(--anime-chooser-stack-min-block-size);
 			container-type: size;
 
 			.catalog-loading-card {
-				inline-size: var(--anime-card-width);
-				aspect-ratio: 2 / 3;
+				inline-size: var(--anime-chooser-card-width);
+				aspect-ratio: var(--anime-chooser-card-ratio);
 
 				.skeleton {
 					border-radius: $rounded-m;
@@ -649,15 +641,17 @@
 			}
 
 			.round-intro-description {
+				--round-intro-description-lines: 8;
+
 				display: flex;
 				flex-direction: column;
-				min-block-size: 8lh;
+				min-block-size: calc(var(--round-intro-description-lines) * 1lh);
 
 				@include bp(tablet) {
-					min-block-size: 3lh;
+					--round-intro-description-lines: 3;
 
 					@container (max-height: #{$short-height}) {
-						min-block-size: 2lh;
+						--round-intro-description-lines: 2;
 					}
 				}
 
@@ -669,15 +663,7 @@
 					display: -webkit-box;
 					overflow: hidden;
 					-webkit-box-orient: vertical;
-					-webkit-line-clamp: 8;
-
-					@include bp(tablet) {
-						-webkit-line-clamp: 3;
-
-						@container (max-height: #{$short-height}) {
-							-webkit-line-clamp: 2;
-						}
-					}
+					-webkit-line-clamp: var(--round-intro-description-lines);
 				}
 
 				&.is-open .round-intro-description-text {
@@ -709,7 +695,7 @@
 				gap: spacing(l);
 			}
 
-			.hint-tile {
+			.hint-choices {
 				--hint-tile-picture-max-block-size: 20cqh;
 
 				@container (max-height: #{$short-height}) {
@@ -802,7 +788,6 @@
 			box-shadow: 0 0 0 $line-strong $border-strong, $shadow-medium;
 
 			.drawing-canvas-sheet {
-				display: block;
 				cursor: crosshair;
 				touch-action: none;
 				transform-origin: 0 0;
@@ -837,7 +822,7 @@
 				align-items: center;
 				gap: spacing(xs);
 
-				.drawing-canvas-width,
+				&.is-widths > .interactive,
 				&.is-colors > .interactive {
 					display: flex;
 					align-items: center;
@@ -847,30 +832,28 @@
 					border-radius: $rounded-full;
 				}
 
-				.drawing-canvas-width {
-					.drawing-canvas-dot {
-						inline-size: 0.625rem;
-						block-size: 0.625rem;
-						border-radius: $rounded-full;
-						background-color: $color;
-					}
-
-					&.is-thin {
+				&.is-widths {
+					> .interactive {
 						.drawing-canvas-dot {
-							inline-size: 0.375rem;
-							block-size: 0.375rem;
-						}
-					}
+							inline-size: 0.625rem;
+							block-size: 0.625rem;
+							border-radius: $rounded-full;
+							background-color: $color;
 
-					&.is-thick {
-						.drawing-canvas-dot {
-							inline-size: 0.875rem;
-							block-size: 0.875rem;
-						}
-					}
+							&.is-thin {
+								inline-size: 0.375rem;
+								block-size: 0.375rem;
+							}
 
-					&[aria-pressed='true'] {
-						background-color: $tag;
+							&.is-thick {
+								inline-size: 0.875rem;
+								block-size: 0.875rem;
+							}
+						}
+
+						&[aria-pressed='true'] {
+							background-color: $tag;
+						}
 					}
 				}
 
@@ -907,7 +890,6 @@
 			border-radius: $rounded-full;
 			background-color: $tag;
 			@include type(caption);
-			font-weight: $weight-medium;
 		}
 
 		.compact-hints-row {
@@ -982,8 +964,6 @@
 				gap: spacing(xs);
 				padding: spacing(xs) spacing(s) spacing(xs) spacing(xs);
 				border-radius: $rounded-full;
-				background-color: $card;
-				box-shadow: inset 0 0 0 $line $border;
 
 				> .media {
 					--media-radius: #{$rounded-full};
@@ -993,10 +973,14 @@
 				}
 			}
 
+			> .interactive {
+				background-color: $card;
+				box-shadow: inset 0 0 0 $line $border;
+			}
+
 			.compact-hints-drawn {
 				background-color: $tint-green;
 				color: $tint-green-text;
-				box-shadow: none;
 			}
 		}
 	}
@@ -1049,7 +1033,7 @@
 			font-weight: $weight-medium;
 		}
 
-		.round-drawing-top {
+		.round-drawing-controls {
 			display: flex;
 			align-items: center;
 			gap: spacing(l);
@@ -1088,7 +1072,7 @@
 					flex-basis: 100%;
 				}
 
-				&.is-hot {
+				&.is-ending {
 					.round-drawing-time {
 						> .title,
 						.round-drawing-label {
@@ -1130,15 +1114,14 @@
 
 			> .columns {
 				flex: 1;
-				grid-template-rows: auto minmax(0, 1fr);
 				min-block-size: 0;
 
-				@include bp(desktop) {
-					grid-template-rows: minmax(0, 1fr);
+				@include bp(desktop, true) {
+					grid-template-rows: auto minmax(0, 1fr);
 				}
 			}
 
-			.round-drawing-top {
+			.round-drawing-controls {
 				.round-drawing-clock {
 					.round-drawing-time {
 						.round-drawing-label {
@@ -1149,7 +1132,7 @@
 			}
 		}
 
-		.round-drawing-side {
+		.round-drawing-hints {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(l);
@@ -1165,7 +1148,6 @@
 				flex-direction: column;
 				gap: spacing(m);
 			}
-
 		}
 
 		.round-drawing-canvas {
@@ -1353,7 +1335,7 @@
 				align-self: stretch;
 				gap: spacing(m);
 
-				> .button:first-child {
+				.round-result-next {
 					@include bp(tablet, true) {
 						flex: 1;
 					}
@@ -1428,7 +1410,7 @@
 			position: absolute;
 			inset-block-start: spacing(m);
 			inset-inline-start: spacing(m);
-			z-index: 1;
+			z-index: $z-base;
 			display: flex;
 			align-items: center;
 			justify-content: center;
@@ -1444,7 +1426,7 @@
 			position: absolute;
 			inset-block-start: spacing(s);
 			inset-inline-end: spacing(s);
-			z-index: 1;
+			z-index: $z-base;
 			display: flex;
 			align-items: center;
 			justify-content: center;
@@ -1454,7 +1436,6 @@
 			background-color: $card;
 			box-shadow: inset 0 0 0 $line $border-strong;
 		}
-
 
 		> .icon {
 			color: $color-tertiary;
@@ -1475,24 +1456,22 @@
 	}
 
 	&.is-choice {
+		--hint-tile-title-lines: 4;
+
+		@include bp(tablet) {
+			--hint-tile-title-lines: 3;
+		}
+
 		> .title,
 		.hint-tile-lines {
-			min-block-size: 4lh;
-
-			@include bp(tablet) {
-				min-block-size: 3lh;
-			}
+			min-block-size: calc(var(--hint-tile-title-lines) * 1lh);
 		}
 
 		> .title {
 			display: -webkit-box;
 			overflow: hidden;
 			-webkit-box-orient: vertical;
-			-webkit-line-clamp: 4;
-
-			@include bp(tablet) {
-				-webkit-line-clamp: 3;
-			}
+			-webkit-line-clamp: var(--hint-tile-title-lines);
 		}
 
 		.hint-tile-lines {
@@ -1675,10 +1654,6 @@
 	justify-content: center;
 	inline-size: 100%;
 	block-size: 100%;
-
-	.drawing-view-canvas {
-		display: block;
-	}
 }
 
 .time-up {
