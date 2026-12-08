@@ -74,6 +74,8 @@ export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
 			name,
 			handle: `@${row.discord_handle}`,
 			rankLabel,
+			rank: row.rank,
+			roles,
 			teamGroup: getTeamGroup(row.rank, roles),
 			avatarUrl,
 		},

@@ -2,12 +2,12 @@
 
 // 'use client' makes this dialog also run in the browser: it searches members as you type and keeps the form in state.
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
-import { getSupabase } from '@/lib/supabase';
 import Pill from '@/materials/basics/Pill/Pill';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
@@ -15,8 +15,12 @@ import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { DossierMember, DossierTicket, LinkKind, LinkedMember } from '../../_data/loadDossier';
-import { LINK_KIND_LABELS } from '../../_parts/History';
+import type { LinkKind } from '../../_parts/linkKinds';
+import { LINK_KIND_LABELS } from '../../_parts/linkKinds';
+import { useDebouncedValue } from '../../_parts/useDebouncedValue';
+import type { DossierMember, DossierTicket } from '../_data/loadDossier';
+import { memberSearchQuery } from '../_data/searchMembers';
+import type { NewLink } from '../_data/useAddLink';
 
 // The dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by name), what kind, a
 // note, and optionally a ticket. It is one row in the database that both members' dossiers show.
@@ -26,75 +30,38 @@ type LinkDialogProps = {
 	member: DossierMember;
 	// The tickets this member was in, to pick one the link is about. Picking one is optional.
 	tickets: DossierTicket[];
+	// Whether the link is being added: the button in the dialog is off then.
+	isPending: boolean;
 	// Called when the dialog closes without adding.
 	onClose: () => void;
-	// Called after the link is added.
-	onAdded: () => void;
+	// Called with the link once it is confirmed; the page adds it (useAddLink).
+	onConfirm: (link: NewLink) => void;
 };
 
-// How many members the search shows.
-const RESULT_COUNT = 5;
-
-const KINDS: LinkKind[] = ['fight', 'drove_away', 'same_person', 'other'];
+// The kinds of link as pills, in the order LINK_KIND_LABELS lists them.
+const KINDS = Object.keys(LINK_KIND_LABELS) as LinkKind[];
 
 // The value of the ticket list for "no ticket".
 const NO_TICKET = 'none';
 
-// Looks members up by name or Discord name for "Met wie", leaving out the member of the dossier. Characters that mean
-// something in a PostgREST filter are dropped from what is typed, so the search cannot change the filter.
-const searchMembers = async (query: string, exceptId: number): Promise<LinkedMember[]> => {
-	const search = query.replace(/[,()*%\\:"]/g, ' ').trim();
-
-	if (!search) {
-		return [];
-	}
-
-	const { data, error } = await getSupabase()
-		.from('members')
-		.select('id, display_name, discord_name, discord_handle, discord_avatar_url, in_server')
-		.or(`display_name.ilike.*${search}*,discord_name.ilike.*${search}*,discord_handle.ilike.*${search}*`)
-		.neq('id', exceptId)
-		.order('discord_name')
-		.limit(RESULT_COUNT);
-
-	if (error) {
-		throw error;
-	}
-
-	return data.map((row) => ({
-		id: row.id,
-		name: row.display_name ?? row.discord_name,
-		handle: `@${row.discord_handle}`,
-		avatarUrl: row.discord_avatar_url ?? undefined,
-		isInServer: row.in_server,
-	}));
-};
-
 const LinkDialog = ({
 	member,
 	tickets,
+	isPending,
 	onClose,
-	onAdded,
+	onConfirm,
 }: LinkDialogProps) => {
 	const [query, setQuery] = useState('');
-	const [results, setResults] = useState<LinkedMember[]>([]);
+	// What was typed, once typing pauses: the search the choices are loaded for.
+	const search = useDebouncedValue(query, 250);
+	const found = useQuery(memberSearchQuery(search, member.id));
+	// Without a search, or when it did not load, there is nothing to choose.
+	const results = found.data ?? [];
 	const [otherId, setOtherId] = useState<string>();
 	const [kind, setKind] = useState<LinkKind>('fight');
 	const [note, setNote] = useState('');
 	const [ticketId, setTicketId] = useState(NO_TICKET);
-	const [isSaving, setIsSaving] = useState(false);
 	const other = results.find((result) => String(result.id) === otherId);
-
-	useEffect(() => {
-		// Waits a moment after typing, so the database is not asked for every letter.
-		const timer = setTimeout(() => {
-			searchMembers(query, member.id)
-				.then(setResults)
-				.catch(() => setResults([]));
-		}, 250);
-
-		return () => clearTimeout(timer);
-	}, [query, member.id]);
 
 	const handleOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
@@ -102,33 +69,18 @@ const LinkDialog = ({
 		}
 	};
 
-	const handleConfirm = async () => {
+	const handleConfirm = () => {
 		if (!other) {
 			return;
 		}
 
-		setIsSaving(true);
-
-		const { error } = await getSupabase().from('member_links').insert({
-			member_id: member.id,
-			other_member_id: other.id,
+		onConfirm({
+			member,
+			other,
 			kind,
 			note: note.trim(),
-			ticket_id: ticketId === NO_TICKET ? null : Number(ticketId),
+			ticket: tickets.find((ticket) => String(ticket.id) === ticketId),
 		});
-
-		setIsSaving(false);
-
-		if (error) {
-			notify({
-				title: 'De koppeling is niet toegevoegd. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({ title: `De koppeling staat bij ${member.name} en bij ${other.name}.` });
-		onAdded();
 	};
 
 	return (
@@ -138,7 +90,7 @@ const LinkDialog = ({
 			title="Koppeling toevoegen"
 			text={`Context tussen ${member.name} en een ander lid.`}
 			confirmLabel="Toevoegen"
-			isConfirmDisabled={!other || note.trim() === '' || isSaving}
+			isConfirmDisabled={!other || note.trim() === '' || isPending}
 			onConfirm={handleConfirm}
 			className="dossier-dialog"
 		>
@@ -152,6 +104,13 @@ const LinkDialog = ({
 					onChange={(change) => setQuery(change.target.value)}
 				/>
 			</Field>
+
+			{found.isError && (
+				<InlineError
+					text="De leden zijn niet geladen."
+					onRetry={() => found.refetch()}
+				/>
+			)}
 
 			{results.length > 0 && (
 				<RadioGroup

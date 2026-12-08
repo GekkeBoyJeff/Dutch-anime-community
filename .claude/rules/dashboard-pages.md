@@ -17,25 +17,31 @@ skill new-dashboard-page.
 | the loader, `loadX` | loads what the page shows and returns it in the shape the component that shows it takes (typed with that component's props type); throws when the database answers with an error | in `_data/` of the page's or the module's folder, or in `src/lib`, by who uses it |
 | the query, `xQuery()` | `queryOptions({ queryKey: ['<domain>', …], queryFn })`, after the loader in its file | with its loader |
 | the page, `page.tsx` | `useQuery(xQuery(…))`, and the screen built from components in `src/materials` inside `DashboardPage` | its route folder |
-| a save, `useX()` | a hook around `useMutation`: it saves and throws on an error, `onSuccess` refreshes the queries it changed, `onError` says in a toast what did not happen | in `_data/` beside its loader, or where its users are |
+| a save, `useX()` | a hook around `useMutation`: it saves and throws on an error, `onSuccess` says in a toast what happened (when the screen says so) and refreshes the queries it changed, `onError` says in a toast what did not happen | in `_data/` beside its loader, or where its users are |
 
-A dialog never calls Supabase itself: it gets `onConfirm`, and the page calls the save. A loader that needs only the
-signed-in member's id or roles takes them from `useDashboard().own` as an argument, instead of looking up their row
-again.
+The save is called where the state it ends lives: a dialog the page opens gets `onConfirm` and `isPending`, and the
+page saves and closes it in `mutate`'s `onSuccess`; a part with its own form (a dossier's "Notities") calls its save
+hook itself. A loader that needs only the signed-in member's id or roles takes them from `useDashboard().own` as an
+argument, instead of looking up their row again.
 
 ## The frame: DashboardPage
 
 `DashboardPage` draws the header with the modules from the layout and the address, and under it the page once its data
 has loaded, or the same "niet geladen" with a retry when loading failed (`failedText`). The page passes its query as
 `useQuery` gives it, its header's props (`title`, `tabs`, `actions` …), and the page itself as `children`, given the
-data. A page never draws its own loading or failure, and never passes `modules`, `ownModule` or the path to a header.
+data. A page never draws its own loading or failure, and never passes `modules` or `ownModule` to a header, nor the
+path, except as below.
 
 - **One query per frame**: the page's main query, the data it cannot show without. A page that needs two things at
   once loads them in one loader. A part that shows data of its own ("Je evenementen" on "Jij › Overzicht") reads its
   own query with `useQuery(xQuery())` in its own file, shows its own `InlineError` with a retry when that fails, and
   nothing while it loads.
+- **Controls that change a query's key stay outside the frame of that query**: "Leden › Iedereen" frames the counts
+  beside its filters, and its list, which changes with every search, is a part with its own query (`MemberList`).
 - **A detail that may not exist** (`?id=`): its loader returns `null` when nothing is found, and the page passes
   `missing`, the EmptyState the frame then shows under the header.
+- **A detail with tabs in its address** (`&deel=`, a member's dossier) passes `currentPath` with that query, so the
+  header marks the tab; every other page leaves it to the frame, which reads the path.
 - **A page with styles of its own** keeps its main class on a wrapper around the frame, with `display: contents`
   (`scss.md`, rule 2): `<div className="own-overview"><DashboardPage …>…</DashboardPage></div>`. DashboardPage takes
   no `className`.

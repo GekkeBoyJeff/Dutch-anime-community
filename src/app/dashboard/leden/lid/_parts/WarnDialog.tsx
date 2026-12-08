@@ -6,22 +6,19 @@ import { useState } from 'react';
 
 import { formatWhen } from '@/lib/formatWhen';
 import type { Standing } from '@/lib/getStanding';
-import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
 import Icon from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { DossierMember, DossierTicket } from '../../_data/loadDossier';
+import type { DossierMember, DossierTicket, WarnColour } from '../_data/loadDossier';
+import type { NewWarn } from '../_data/useGiveWarn';
 
 // The dialog "Warn geven", from a dossier: yellow or red, the reason, and what it is about (one of this member's
 // tickets or a pasted Discord link).
-
-type WarnColour = 'yellow' | 'red';
 
 type WarnDialogProps = {
 	// The member who gets the warn.
@@ -32,10 +29,12 @@ type WarnDialogProps = {
 	tickets: DossierTicket[];
 	// The ticket the dossier was opened from: then the warn is about that one, without a choice. Defaults to none.
 	fixedTicket?: DossierTicket;
+	// Whether the warn is being given: the button in the dialog is off then.
+	isPending: boolean;
 	// Called when the dialog closes without a warn.
 	onClose: () => void;
-	// Called after the warn is given, with whether a second red now counts and the ticket it was about.
-	onGiven: (isBanSuggested: boolean, ticket?: DossierTicket) => void;
+	// Called with the warn once it is confirmed; the page gives it (useGiveWarn).
+	onConfirm: (warn: NewWarn) => void;
 };
 
 // How many of the member's tickets the dialog offers; older ones are rarely what a new warn is about.
@@ -56,14 +55,14 @@ const WarnDialog = ({
 	standing,
 	tickets,
 	fixedTicket,
+	isPending,
 	onClose,
-	onGiven,
+	onConfirm,
 }: WarnDialogProps) => {
 	const [colour, setColour] = useState<WarnColour>('yellow');
 	const [reason, setReason] = useState('');
 	const [topic, setTopic] = useState(tickets[0] ? String(tickets[0].id) : 'link');
 	const [link, setLink] = useState('');
-	const [isSaving, setIsSaving] = useState(false);
 	const chosenTicket = fixedTicket ?? tickets.find((ticket) => String(ticket.id) === topic);
 	const isLinkChosen = !fixedTicket && topic === 'link';
 	const isComplete = reason.trim() !== '' && (isLinkChosen ? DISCORD_LINK.test(link.trim()) : chosenTicket !== undefined);
@@ -78,30 +77,13 @@ const WarnDialog = ({
 		}
 	};
 
-	const handleConfirm = async () => {
-		setIsSaving(true);
-
-		const { data, error } = await getSupabase().rpc('give_warn', {
-			target_member: member.id,
-			warn_colour: colour,
-			reason: reason.trim(),
-			target_ticket: isLinkChosen ? undefined : chosenTicket?.id,
-			discord_link: isLinkChosen ? link.trim() : undefined,
-		});
-
-		setIsSaving(false);
-
-		if (error) {
-			notify({
-				title: 'De warn is niet gegeven. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({ title: `Warn gegeven. Amelia stuurt ${member.name} een DM.` });
-		onGiven(data[0]?.suggests_ban ?? false, isLinkChosen ? undefined : chosenTicket);
-	};
+	const handleConfirm = () => onConfirm({
+		member,
+		colour,
+		reason: reason.trim(),
+		ticket: isLinkChosen ? undefined : chosenTicket,
+		discordLink: isLinkChosen ? link.trim() : undefined,
+	});
 
 	return (
 		<Modal
@@ -110,7 +92,7 @@ const WarnDialog = ({
 			title={`Warn geven aan ${member.name}`}
 			text={`De warn telt meteen. ${member.name} krijgt een push en ziet de warn onder Jij.`}
 			confirmLabel={colour === 'yellow' ? 'Gele warn geven' : 'Rode warn geven'}
-			isConfirmDisabled={!isComplete || isSaving}
+			isConfirmDisabled={!isComplete || isPending}
 			onConfirm={handleConfirm}
 			className="dossier-dialog"
 		>

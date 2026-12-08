@@ -4,61 +4,39 @@
 
 import { useState } from 'react';
 
-import { getSupabase } from '@/lib/supabase';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-import type { DossierWarn } from '../../_data/loadDossier';
+import type { DossierWarn } from '../_data/loadDossier';
 
 // The dialog that revokes a warn that was wrong, from the history of a dossier ("Intrekken").
 
 type RevokeDialogProps = {
 	// The warn to revoke.
 	warn: DossierWarn;
+	// Whether the warn is being revoked: the button in the dialog is off then.
+	isPending: boolean;
 	// Called when the dialog closes without revoking.
 	onClose: () => void;
-	// Called after the warn is revoked.
-	onRevoked: () => void;
+	// Called with the reason once it is confirmed; the page revokes the warn (useRevokeWarn).
+	onConfirm: (reason: string) => void;
 };
 
 // A reason is required; it goes into the log. A red that two yellows became gives the older yellow back (revoke_warn()
 // in the database).
 const RevokeDialog = ({
 	warn,
+	isPending,
 	onClose,
-	onRevoked,
+	onConfirm,
 }: RevokeDialogProps) => {
 	const [reason, setReason] = useState('');
-	const [isSaving, setIsSaving] = useState(false);
 
 	const handleOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
 			onClose();
 		}
-	};
-
-	const handleConfirm = async () => {
-		setIsSaving(true);
-
-		const { error } = await getSupabase().rpc('revoke_warn', {
-			target_warn: warn.id,
-			reason: reason.trim(),
-		});
-
-		setIsSaving(false);
-
-		if (error) {
-			notify({
-				title: 'Intrekken lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({ title: 'Warn ingetrokken.' });
-		onRevoked();
 	};
 
 	return (
@@ -69,8 +47,8 @@ const RevokeDialog = ({
 			text={`${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${warn.reason}. Deze warn telt dan niet meer mee.`}
 			variant="danger"
 			confirmLabel="Intrekken"
-			isConfirmDisabled={reason.trim() === '' || isSaving}
-			onConfirm={handleConfirm}
+			isConfirmDisabled={reason.trim() === '' || isPending}
+			onConfirm={() => onConfirm(reason.trim())}
 		>
 			<Field label="Waarom">
 				<TextArea

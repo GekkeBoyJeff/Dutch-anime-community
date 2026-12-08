@@ -47,6 +47,8 @@ const STORY_DASHBOARD: DashboardValue = {
 		name: 'Name Surname',
 		handle: '@namesurname',
 		rankLabel: 'Oyabun',
+		rank: 'oyabun',
+		roles: [],
 	},
 	openSearch: () => {},
 	setMenuPath: () => {},
