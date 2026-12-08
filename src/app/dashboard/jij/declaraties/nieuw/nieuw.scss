@@ -1,10 +1,10 @@
 .nieuw {
 	display: contents;
 
-	.money-claim-form {
+	.nieuw-claim-form {
 		max-inline-size: panel-width(m);
 
-		.money-form-pair {
+		.nieuw-form-pair {
 			display: flex;
 			flex-wrap: wrap;
 			gap: spacing(l);
@@ -14,7 +14,7 @@
 			}
 		}
 
-		.money-claim-file {
+		.nieuw-claim-file {
 			display: flex;
 			align-items: center;
 			gap: spacing(l);
@@ -22,20 +22,20 @@
 			border-radius: $section-radius;
 			box-shadow: inset 0 0 0 $line $border;
 
-			.money-receipt-file {
+			.nieuw-claim-file-icon {
 				display: inline-flex;
 				padding: spacing(l);
 				border-radius: $rounded-xs;
 				background-color: $tag;
 			}
 
-			.money-claim-file-text {
+			.nieuw-claim-file-text {
 				display: flex;
 				flex: 1 1 auto;
 				flex-direction: column;
 				min-inline-size: 0;
 
-				.money-claim-file-sub {
+				.nieuw-claim-file-sub {
 					color: $color-secondary;
 				}
 			}
@@ -166,7 +166,7 @@
 					0 0 0 calc(0.25rem + #{$ring}) $color;
 
 				@include interactive {
-					outline: $ring solid $focus;
+					@include focus-outline;
 					outline-offset: spacing(s);
 				}
 			}

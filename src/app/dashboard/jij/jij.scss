@@ -39,6 +39,18 @@
 				}
 			}
 
+			&.is-yellow {
+				--standing-history-dot: #{$status-warning-dot};
+			}
+
+			&.is-red {
+				--standing-history-dot: #{$status-error-dot};
+			}
+
+			&.is-ban {
+				--standing-history-dot: #{$color};
+			}
+
 			@include bp(tablet) {
 				flex-wrap: nowrap;
 				padding-inline-start: 0;
@@ -110,18 +122,6 @@
 					color: $color-tertiary;
 				}
 			}
-		}
-
-		.is-yellow {
-			--standing-history-dot: #{$status-warning-dot};
-		}
-
-		.is-red {
-			--standing-history-dot: #{$status-error-dot};
-		}
-
-		.is-ban {
-			--standing-history-dot: #{$color};
 		}
 	}
 }
