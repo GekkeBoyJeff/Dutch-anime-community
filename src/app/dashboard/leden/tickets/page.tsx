@@ -3,20 +3,17 @@
 // 'use client' makes this page also run in the browser: it loads the tickets there, with the signed-in member's
 // session.
 
-import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
-import { useDashboard } from '@/hooks/useDashboard';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
-import { getSupabase } from '@/lib/supabase';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { TicketRow } from '../_parts/TicketRows';
+import { ticketsQuery } from '../_data/loadTickets';
 import TicketRows from '../_parts/TicketRows';
 
 import '../members.scss';
@@ -27,119 +24,68 @@ import '../members.scss';
 
 type TicketFilter = 'week' | 'all';
 
-// The newest tickets the page loads. Searching and the filters work on these in the browser; that is about a year
-// of tickets.
-const TICKET_LIMIT = 500;
-
-const loadTickets = async (): Promise<TicketRow[]> => {
-	const { data, error } = await getSupabase()
-		.from('tickets')
-		.select('id, number, subject, closed_at, closed_by_name, closed_by_discord_id, ticket_participants(discord_id, name, avatar_url)')
-		.order('closed_at', { ascending: false })
-		.limit(TICKET_LIMIT);
-
-	if (error) {
-		throw error;
-	}
-
-	return data.map((ticket) => {
-		const closer = ticket.ticket_participants.find((person) => person.discord_id === ticket.closed_by_discord_id);
-
-		return {
-			id: ticket.id,
-			number: ticket.number,
-			subject: ticket.subject,
-			closedAt: ticket.closed_at,
-			closedByName: ticket.closed_by_name ?? undefined,
-			closedByAvatarUrl: closer?.avatar_url ?? undefined,
-			people: ticket.ticket_participants.map((person) => ({
-				name: person.name,
-				avatarUrl: person.avatar_url ?? undefined,
-			})),
-		};
-	});
-};
-
+// The hint below the list also shows while the tickets load or when they did not load, so it stands after the frame.
 const TicketsPage = () => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
-	const [tickets, setTickets] = useState<TicketRow[]>();
-	const [hasFailed, setHasFailed] = useState(false);
+	const tickets = useQuery(ticketsQuery());
 	const [filter, setFilter] = useState<TicketFilter>('week');
 	const [query, setQuery] = useState('');
 
-	const showTickets = useCallback(() => {
-		loadTickets()
-			.then(setTickets)
-			.catch(() => setHasFailed(true));
-	}, []);
-
-	useEffect(() => {
-		showTickets();
-	}, [showTickets]);
-
-	const all = tickets ?? [];
-	const weekStart = getStartOfWeek(new Date());
-	const thisWeek = all.filter((ticket) => new Date(ticket.closedAt) >= weekStart);
-	const search = query.trim().toLowerCase();
-	const visibleTickets = (filter === 'week' ? thisWeek : all).filter((ticket) => !search
-		|| `${ticket.number} ${ticket.subject} ${ticket.people.map((person) => person.name).join(' ')}`.toLowerCase().includes(search));
-
 	return (
 		<>
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-			/>
+			<DashboardPage
+				query={tickets}
+				failedText="De tickets zijn niet geladen."
+			>
+				{(all) => {
+					const weekStart = getStartOfWeek(new Date());
+					const thisWeek = all.filter((ticket) => new Date(ticket.closedAt) >= weekStart);
+					const search = query.trim().toLowerCase();
+					const visibleTickets = (filter === 'week' ? thisWeek : all).filter((ticket) => !search
+						|| `${ticket.number} ${ticket.subject} ${ticket.people.map((person) => person.name).join(' ')}`.toLowerCase().includes(search));
 
-			<div className="members-filters">
-				<TextInput
-					type="search"
-					size="small"
-					icon="search"
-					placeholder="Zoek op naam of onderwerp"
-					aria-label="Zoek een ticket op naam of onderwerp"
-					value={query}
-					onChange={(change) => setQuery(change.target.value)}
-				/>
-				<SegmentedControl
-					items={[
-						{
-							value: 'week',
-							label: 'Deze week',
-							count: tickets ? thisWeek.length : undefined,
-						},
-						{
-							value: 'all',
-							label: 'Alles',
-							count: tickets ? all.length : undefined,
-						},
-					]}
-					value={filter}
-					ariaLabel="Welke tickets"
-					onValueChange={setFilter}
-				/>
-			</div>
+					return (
+						<>
+							<div className="members-filters">
+								<TextInput
+									type="search"
+									size="small"
+									icon="search"
+									placeholder="Zoek op naam of onderwerp"
+									aria-label="Zoek een ticket op naam of onderwerp"
+									value={query}
+									onChange={(change) => setQuery(change.target.value)}
+								/>
+								<SegmentedControl
+									items={[
+										{
+											value: 'week',
+											label: 'Deze week',
+											count: thisWeek.length,
+										},
+										{
+											value: 'all',
+											label: 'Alles',
+											count: all.length,
+										},
+									]}
+									value={filter}
+									ariaLabel="Welke tickets"
+									onValueChange={setFilter}
+								/>
+							</div>
 
-			{hasFailed && (
-				<InlineError
-					text="De tickets zijn niet geladen."
-					onRetry={() => {
-						setHasFailed(false);
-						showTickets();
-					}}
-				/>
-			)}
+							{visibleTickets.length === 0 && (
+								<EmptyState
+									amelia="peeking"
+									text={search ? `Geen ticket gevonden voor "${query.trim()}".` : 'Deze week is er nog geen ticket gesloten.'}
+								/>
+							)}
 
-			{tickets && visibleTickets.length === 0 && (
-				<EmptyState
-					amelia="peeking"
-					text={search ? `Geen ticket gevonden voor "${query.trim()}".` : 'Deze week is er nog geen ticket gesloten.'}
-				/>
-			)}
-
-			{visibleTickets.length > 0 && <TicketRows items={visibleTickets} />}
+							{visibleTickets.length > 0 && <TicketRows items={visibleTickets} />}
+						</>
+					);
+				}}
+			</DashboardPage>
 
 			<Hint
 				icon="discord"

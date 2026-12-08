@@ -2,7 +2,6 @@
 
 // 'use client' makes this tab also run in the browser: removing a link happens there, with the member's session.
 
-import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -10,11 +9,12 @@ import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
-import { notify } from '@/materials/components/Notification/Notification';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-import type { DossierLink, LinkKind } from '../../_data/loadDossier';
-import { LINK_KIND_LABELS } from '../../_parts/History';
+import type { LinkKind } from '../../_parts/linkKinds';
+import { LINK_KIND_LABELS } from '../../_parts/linkKinds';
+import type { DossierLink } from '../_data/loadDossier';
+import { useRemoveLink } from '../_data/useRemoveLink';
 
 // The tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added it, and beside
 // it what links are for. The same link shows at the other member.
@@ -28,8 +28,6 @@ type LinksTabProps = {
 	canEdit: boolean;
 	// Called by "Koppeling toevoegen", to open its dialog.
 	onAdd: () => void;
-	// Called after a link is removed.
-	onChange: () => void;
 };
 
 // The colour of the kind of link: who drove someone away stands out the most.
@@ -52,22 +50,8 @@ const LinksTab = ({
 	items,
 	canEdit,
 	onAdd,
-	onChange,
 }: LinksTabProps) => {
-	const handleRemove = async (link: DossierLink) => {
-		const { error } = await getSupabase().from('member_links').delete().eq('id', link.id);
-
-		if (error) {
-			notify({
-				title: 'Weghalen lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({ title: `De koppeling met ${link.other.name} is weggehaald.` });
-		onChange();
-	};
+	const removeLink = useRemoveLink();
 
 	return (
 		<Columns className="dossier-links">
@@ -124,7 +108,7 @@ const LinksTab = ({
 												label: 'Weghalen',
 												icon: 'trash',
 												isDanger: true,
-												onClick: () => handleRemove(link),
+												onClick: () => removeLink.mutate(link),
 											},
 										]}
 									/>

@@ -5,16 +5,15 @@
 import { useState } from 'react';
 
 import { formatWhen } from '@/lib/formatWhen';
-import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
 import Icon from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { DossierMember, DossierTicket } from '../../_data/loadDossier';
+import type { DossierMember, DossierTicket } from '../_data/loadDossier';
+import type { NewBan } from '../_data/useBanMember';
 
 // The dialog that bans a member, from their dossier: from the button "Ban", or by itself, filled in, after a second
 // red warn.
@@ -27,10 +26,12 @@ type BanDialogProps = {
 	reason?: string;
 	// The ticket it is about. Defaults to none.
 	ticket?: DossierTicket;
+	// Whether the ban is being given: the button in the dialog is off then.
+	isPending: boolean;
 	// Called when the dialog closes without a ban.
 	onClose: () => void;
-	// Called after the ban.
-	onBanned: () => void;
+	// Called with the ban once it is confirmed; the page bans (useBanMember).
+	onConfirm: (ban: NewBan) => void;
 };
 
 // A ban has no end date and needs no second yes. With "Ook bannen in Discord" on, Amelia bans them there too and sends
@@ -39,12 +40,12 @@ const BanDialog = ({
 	member,
 	reason: startReason = '',
 	ticket,
+	isPending,
 	onClose,
-	onBanned,
+	onConfirm,
 }: BanDialogProps) => {
 	const [reason, setReason] = useState(startReason);
 	const [isAlsoInDiscord, setIsAlsoInDiscord] = useState(true);
-	const [isSaving, setIsSaving] = useState(false);
 
 	const handleOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
@@ -52,33 +53,12 @@ const BanDialog = ({
 		}
 	};
 
-	const handleConfirm = async () => {
-		setIsSaving(true);
-
-		const { error } = await getSupabase().rpc('ban_member', {
-			target_member: member.id,
-			reason: reason.trim(),
-			target_ticket: ticket?.id,
-			also_in_discord: isAlsoInDiscord,
-		});
-
-		setIsSaving(false);
-
-		if (error) {
-			notify({
-				title: 'Bannen lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({
-			title: isAlsoInDiscord
-				? `Ban gegeven. Amelia bant ${member.name} in Discord en stuurt een DM.`
-				: 'Ban gegeven.',
-		});
-		onBanned();
-	};
+	const handleConfirm = () => onConfirm({
+		member,
+		reason: reason.trim(),
+		ticket,
+		isAlsoInDiscord,
+	});
 
 	return (
 		<Modal
@@ -88,7 +68,7 @@ const BanDialog = ({
 			text="De ban geldt meteen."
 			variant="danger"
 			confirmLabel="Bannen"
-			isConfirmDisabled={reason.trim() === '' || isSaving}
+			isConfirmDisabled={reason.trim() === '' || isPending}
 			onConfirm={handleConfirm}
 			className="dossier-dialog"
 		>

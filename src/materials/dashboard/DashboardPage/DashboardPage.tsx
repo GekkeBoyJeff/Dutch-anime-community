@@ -29,6 +29,8 @@ export type DashboardPageQuery<T> = {
 type DashboardPageHeader = Omit<DashboardHeaderProps, 'modules' | 'ownModule' | 'currentPath'>;
 
 export type DashboardPageProps<T> = DashboardPageHeader & {
+	// The address with its query, so the header marks a tab that is in it (&deel=). Defaults to the path.
+	currentPath?: string;
 	// The page's data, from the query beside its loader (notificationsQuery() in loadNotifications.ts).
 	query: DashboardPageQuery<T>;
 	// What did not load, said under the header with a retry ("Je meldingen zijn niet geladen.").
@@ -42,6 +44,7 @@ export type DashboardPageProps<T> = DashboardPageHeader & {
 // Once a page has data it keeps showing it, also while it loads again or when loading again fails, so going back to
 // a page never shows an empty screen.
 const DashboardPage = <T,>({
+	currentPath,
 	query,
 	failedText,
 	missing,
@@ -57,7 +60,7 @@ const DashboardPage = <T,>({
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
-				currentPath={pathname}
+				currentPath={currentPath ?? pathname}
 				{...header}
 			/>
 

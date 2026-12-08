@@ -5,16 +5,18 @@
 
 import { useState } from 'react';
 
-import { getSupabase } from '@/lib/supabase';
+import { useDashboard } from '@/hooks/useDashboard';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-import type { Dossier, DossierNote } from '../../_data/loadDossier';
-import History, { buildNoteEntry } from '../../_parts/History';
+import type { DossierNote } from '../_data/loadDossier';
+import { useAddNote } from '../_data/useAddNote';
+import { useRemoveNote } from '../_data/useRemoveNote';
+
+import History, { buildNoteEntry } from './History';
 
 // The tab "Notities" of a dossier: a new note on top, then every note, newest first, each with "Verwijderen". For a
 // head yakuza, the oyabun and a web developer the notes others removed follow under "Gearchiveerd".
@@ -26,12 +28,8 @@ type NotesTabProps = {
 	items: DossierNote[];
 	// The notes removed by archiving them, newest first (see Dossier.archivedNotes).
 	archivedItems: DossierNote[];
-	// Who is looking (see Dossier.viewer).
-	viewer: Dossier['viewer'];
 	// Shows the form for a new note and "Verwijderen"; only with edit access to Leden.
 	canEdit: boolean;
-	// Called after a note is saved or removed.
-	onChange: () => void;
 };
 
 // A note goes in under the name of whoever writes it (the database fills that in) and lands in the log. Removing one
@@ -41,17 +39,19 @@ const NotesTab = ({
 	memberId,
 	items,
 	archivedItems,
-	viewer,
 	canEdit,
-	onChange,
 }: NotesTabProps) => {
+	const { own } = useDashboard();
+	const addNote = useAddNote();
+	const removeNote = useRemoveNote();
 	const [body, setBody] = useState('');
-	const [isSaving, setIsSaving] = useState(false);
 	const [noteToRemove, setNoteToRemove] = useState<DossierNote>();
-	// The three who delete notes (see Dossier.archivedNotes) delete a note for good only on someone else's dossier: a
-	// note about themselves they archive, as anyone else removes their own notes, and only another of the three deletes
-	// it. So on their own dossier they get the archive wording, and no "Verwijderen" on the archived notes.
-	const canDeleteForGood = viewer.canDeleteNotes && memberId !== viewer.id;
+	// Whether whoever looks deletes notes for real, exactly as private.can_delete_notes() in the database decides.
+	const canDeleteNotes = own.rank === 'head_yakuza' || own.rank === 'oyabun' || own.roles.includes('web_developer');
+	// The three who delete notes delete a note for good only on someone else's dossier: a note about themselves they
+	// archive, as anyone else removes their own notes, and only another of the three deletes it. So on their own dossier
+	// they get the archive wording, and no "Verwijderen" on the archived notes.
+	const canDeleteForGood = canDeleteNotes && memberId !== own.id;
 	const canRemove = (note: DossierNote): boolean => {
 		if (!canEdit) {
 			return false;
@@ -61,52 +61,25 @@ const NotesTab = ({
 			return canDeleteForGood;
 		}
 
-		return viewer.canDeleteNotes || note.writerId === viewer.id;
+		return canDeleteNotes || note.writerId === own.id;
 	};
 	const buildEntry = (note: DossierNote) => buildNoteEntry(note, canRemove(note) ? () => setNoteToRemove(note) : undefined);
 
-	const handleSave = async () => {
-		setIsSaving(true);
+	const handleSave = () => addNote.mutate({
+		memberId,
+		body: body.trim(),
+	}, {
+		onSuccess: () => setBody(''),
+	});
 
-		const { error } = await getSupabase().from('member_notes').insert({
-			member_id: memberId,
-			body: body.trim(),
-		});
-
-		setIsSaving(false);
-
-		if (error) {
-			notify({
-				title: 'De notitie is niet opgeslagen. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({ title: 'Notitie opgeslagen.' });
-		setBody('');
-		onChange();
-	};
-
-	const handleRemove = async () => {
+	const handleRemove = () => {
 		if (!noteToRemove) {
 			return;
 		}
 
-		const { error } = await getSupabase().rpc('remove_member_note', { target_note: noteToRemove.id });
-
-		setNoteToRemove(undefined);
-
-		if (error) {
-			notify({
-				title: 'Verwijderen lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({ title: 'Notitie verwijderd.' });
-		onChange();
+		removeNote.mutate(noteToRemove.id, {
+			onSuccess: () => setNoteToRemove(undefined),
+		});
 	};
 
 	return (
@@ -128,7 +101,7 @@ const NotesTab = ({
 					<Button
 						size="small"
 						value="Notitie opslaan"
-						disabled={body.trim() === '' || isSaving}
+						disabled={body.trim() === '' || addNote.isPending}
 						onClick={handleSave}
 					/>
 				</Card>
@@ -152,6 +125,7 @@ const NotesTab = ({
 				title="Notitie verwijderen?"
 				text={canDeleteForGood ? 'De notitie gaat voorgoed weg. Dit kan niet ongedaan worden gemaakt.' : 'De notitie verdwijnt uit het dossier.'}
 				confirmLabel="Verwijderen"
+				isConfirmDisabled={removeNote.isPending}
 				onConfirm={handleRemove}
 			/>
 		</div>

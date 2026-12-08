@@ -6,7 +6,6 @@ import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { countDaysAgo } from '@/lib/formatWhen';
-import { isCounting } from '@/lib/getStanding';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -15,10 +14,9 @@ import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
-import type { Dossier, DossierNote, LinkKind } from '../_data/loadDossier';
-
-import { buildTicketUrl } from './TicketRows';
-
+import { LINK_KIND_LABELS } from '../../_parts/linkKinds';
+import { buildTicketUrl } from '../../_parts/TicketRows';
+import type { Dossier, DossierNote, DossierWarn } from '../_data/loadDossier';
 
 // The card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest first, with a
 // filter for "Alles", "Warns" and "Notities". The tab "Notities" shows the same card with only the notes.
@@ -69,13 +67,6 @@ const ICONS: Record<HistoryKind, IconName> = {
 	joined: 'user',
 };
 
-export const LINK_KIND_LABELS: Record<LinkKind, string> = {
-	fight: 'Ruzie',
-	drove_away: 'Joeg iemand weg',
-	same_person: 'Zelfde persoon',
-	other: 'Anders',
-};
-
 const LONG_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	day: 'numeric',
 	month: 'long',
@@ -97,7 +88,7 @@ const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text
 const joinMeta = (parts: (string | undefined)[]): string => parts.filter(Boolean).join(' · ');
 
 // Whether a warn still counts, in words.
-const formatWarnStatus = (warn: Dossier['warns'][number]): string => {
+const formatWarnStatus = (warn: DossierWarn): string => {
 	if (warn.revokedAt) {
 		return `Ingetrokken: ${warn.revokeReason ?? ''}`;
 	}
@@ -106,11 +97,7 @@ const formatWarnStatus = (warn: Dossier['warns'][number]): string => {
 		return 'Telt nu mee in de rode warn';
 	}
 
-	if (isCounting({
-		colour: warn.colour,
-		counts_until: warn.countsUntil,
-		merged_into: warn.mergedInto,
-	})) {
+	if (warn.isCounting) {
 		return `Telt tot ${LONG_DATE_FORMAT.format(new Date(warn.countsUntil))}`;
 	}
 
@@ -136,17 +123,10 @@ export const buildNoteEntry = (note: DossierNote, onRemove?: () => void): Histor
 };
 
 // Every warn, ban, note, link and ticket of a dossier as one timeline, newest first, ending with "Lid geworden".
-export const buildHistory = (dossier: Dossier, onRevoke?: (warnId: number) => void): HistoryEntry[] => {
+export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) => void): HistoryEntry[] => {
 	const entries: HistoryEntry[] = [];
 
 	for (const warn of dossier.warns) {
-		const isWarnCounting = isCounting({
-			colour: warn.colour,
-			counts_until: warn.countsUntil,
-			merged_into: warn.mergedInto,
-			revoked_at: warn.revokedAt,
-		});
-
 		entries.push({
 			key: `warn-${warn.id}`,
 			kind: warn.colour,
@@ -155,8 +135,8 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warnId: number) => vo
 			meta: joinMeta([warn.givenBy, formatDay(warn.createdAt), warn.ticketNumber]),
 			status: warn.isCombined ? undefined : formatWarnStatus(warn),
 			quote: warn.isCombined ? `Twee gele samen · telt tot ${MONTH_FORMAT.format(new Date(warn.countsUntil))}` : undefined,
-			isQuiet: !isWarnCounting && warn.mergedInto === null,
-			onRevoke: isWarnCounting && onRevoke ? () => onRevoke(warn.id) : undefined,
+			isQuiet: !warn.isCounting && warn.mergedInto === null,
+			onRevoke: warn.isCounting && onRevoke ? () => onRevoke(warn) : undefined,
 		});
 	}
 

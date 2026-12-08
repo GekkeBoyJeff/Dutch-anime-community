@@ -8,11 +8,13 @@
 
 import { createContext, useContext } from 'react';
 
-import type { ViewerMap } from '@/lib/dashboardModules';
+import type { Rank, ViewerMap } from '@/lib/dashboardModules';
 import type { TeamGroup } from '@/lib/getTeamGroup';
+import type { InternalRole } from '@/lib/internalRoles';
 
-// The signed-in member: as the header of "Jij" shows them, and their member id and team group, which the pages that
-// load the member's own things take from here instead of looking them up again.
+// The signed-in member: as the header of "Jij" shows them, and their member id, rank, roles and team group, which every
+// page that loads the member's own things or decides what they may do takes from here instead of looking them up
+// again.
 export type OwnMember = {
 	// Their member id, the id of their row in members.
 	id: number;
@@ -22,6 +24,10 @@ export type OwnMember = {
 	handle: string;
 	// Their rank ("Yakuza").
 	rankLabel: string;
+	// Their rank as the database names it ('yakuza').
+	rank: Rank;
+	// Their internal roles ('web_developer'); most members have none.
+	roles: InternalRole[];
 	// The group of the team they stand in, from their rank and their roles (getTeamGroup). Defaults to none: not in
 	// the team.
 	teamGroup?: TeamGroup;
@@ -32,8 +38,8 @@ export type OwnMember = {
 // What the layout hands to every page: the signed-in member's map of the dashboard (src/lib/dashboardModules.ts),
 // with the counts beside the pages, a way to open the search, and a way to tell the menu which page to mark.
 export type DashboardValue = ViewerMap & {
-	// The signed-in member, for the header of "Jij", so it never waits for a page's own data, and for what the pages of
-	// "Jij" load.
+	// The signed-in member, for the header of "Jij", so it never waits for a page's own data, and for every page that
+	// loads their own things or decides what they may do (a dossier's notes).
 	own: OwnMember;
 	// Opens the search (⌘K), for a button on a page such as "Een lid zoeken" on Start.
 	openSearch: () => void;
