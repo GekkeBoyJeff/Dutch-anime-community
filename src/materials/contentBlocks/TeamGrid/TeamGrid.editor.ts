@@ -7,7 +7,7 @@ import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 
 export const teamGridEditor: BlockEditor = {
 	label: 'Teamkaarten',
-	group: 'Kaarten',
+	group: 'cards',
 	dataFrom: 'de rollen',
 	startProps: {
 		heading: {

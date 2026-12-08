@@ -6,7 +6,7 @@ import type { BlockEditor } from '@/lib/blockEditor';
 
 export const pageHeaderEditor: BlockEditor = {
 	label: 'Paginakop',
-	group: 'Koppen',
+	group: 'heads',
 	startProps: {
 		heading: {
 			label: 'Community',

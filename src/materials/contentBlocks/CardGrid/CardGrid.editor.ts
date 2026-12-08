@@ -8,7 +8,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const cardGridEditor: BlockEditor = {
 	label: 'Kaarten',
-	group: 'Kaarten',
+	group: 'cards',
 	startProps: {
 		heading: {
 			label: 'Wie we zijn',

@@ -38,7 +38,13 @@ type AddBlockDialogProps = {
 
 // The groups of "Blok toevoegen" in their order, and last "Overig" for a block that has no group yet: every block the
 // editor knows is always in the list, whether it was given a group or not.
-const GROUP_NAMES = [...BLOCK_GROUPS, 'Overig'];
+const GROUPS = [
+	...BLOCK_GROUPS,
+	{
+		key: 'other',
+		label: 'Overig',
+	},
+] as const;
 
 // Each kind is a radio with the icon of its group and its name, all in one radio group with the group names as
 // headings, so Tab goes in once and the arrow keys go through every block; a double click adds it at once. The list
@@ -122,21 +128,21 @@ const AddBlockDialog = ({
 							value={picked}
 							onValueChange={setPicked}
 						>
-							{GROUP_NAMES.map((category) => {
-								const inCategory = matching.filter(([, definition]) => (definition.group ?? 'Overig') === category);
+							{GROUPS.map((group) => {
+								const inGroup = matching.filter(([, definition]) => (definition.group ?? 'other') === group.key);
 
-								if (inCategory.length === 0) {
+								if (inGroup.length === 0) {
 									return null;
 								}
 
 								return (
 									<section
-										key={category}
+										key={group.key}
 										className="add-block-group"
 									>
-										<h3 className="add-block-group-title">{category}</h3>
+										<h3 className="add-block-group-title">{group.label}</h3>
 										<div className="add-block-options">
-											{inCategory.map(([name, definition]) => (
+											{inGroup.map(([name, definition]) => (
 												<Radio.Root
 													key={name}
 													value={name}

@@ -7,7 +7,7 @@ import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 
 export const downloadRowsEditor: BlockEditor = {
 	label: 'Downloads',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Voor pers',

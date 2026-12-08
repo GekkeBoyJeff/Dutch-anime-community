@@ -7,7 +7,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const eventTimelineEditor: BlockEditor = {
 	label: 'Evenementen op een tijdlijn',
-	group: 'Agenda en nieuws',
+	group: 'eventsAndNews',
 	dataFrom: 'Evenementen',
 	startProps: {
 		heading: {

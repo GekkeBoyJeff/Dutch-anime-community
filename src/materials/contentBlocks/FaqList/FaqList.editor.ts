@@ -6,7 +6,7 @@ import type { BlockEditor } from '@/lib/blockEditor';
 
 export const faqListEditor: BlockEditor = {
 	label: 'Vragen',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Vragen',

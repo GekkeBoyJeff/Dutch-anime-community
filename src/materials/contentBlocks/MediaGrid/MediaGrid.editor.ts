@@ -7,7 +7,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const mediaGridEditor: BlockEditor = {
 	label: 'Beelden met tekst',
-	group: 'Kaarten',
+	group: 'cards',
 	startProps: {
 		heading: {
 			label: 'Voor cons',

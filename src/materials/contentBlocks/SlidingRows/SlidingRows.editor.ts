@@ -7,7 +7,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const slidingRowsEditor: BlockEditor = {
 	label: 'Schuivende rijen',
-	group: 'Beeld',
+	group: 'pictures',
 	startProps: {
 		heading: {
 			label: 'Cons',

@@ -7,7 +7,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const photoTimelineEditor: BlockEditor = {
 	label: 'Tijdlijn met foto’s',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Geschiedenis',

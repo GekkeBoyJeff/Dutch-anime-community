@@ -20,7 +20,7 @@ const ONLY_SMALL: OnlyFor = {
 
 export const mediaTextEditor: BlockEditor = {
 	label: 'Tekst met beeld',
-	group: 'Tekst',
+	group: 'text',
 	startProps: {
 		heading: {
 			label: 'Community',

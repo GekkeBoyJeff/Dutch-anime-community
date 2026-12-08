@@ -16,31 +16,31 @@ type BlockIconProps = {
 
 // The colour and the icon of each group of "Blok toevoegen".
 const GROUP_LOOKS: Record<BlockGroup, { color: CategoryColor; icon: IconName }> = {
-	Koppen: {
+	heads: {
 		color: 'blue',
 		icon: 'file',
 	},
-	Tekst: {
+	text: {
 		color: 'plum',
 		icon: 'book',
 	},
-	Kaarten: {
+	cards: {
 		color: 'green',
 		icon: 'layers',
 	},
-	Lijsten: {
+	lists: {
 		color: 'teal',
 		icon: 'list',
 	},
-	Beeld: {
+	pictures: {
 		color: 'pink',
 		icon: 'image',
 	},
-	'Agenda en nieuws': {
+	eventsAndNews: {
 		color: 'gold',
 		icon: 'calendar',
 	},
-	Formulieren: {
+	forms: {
 		color: 'grey',
 		icon: 'mail',
 	},

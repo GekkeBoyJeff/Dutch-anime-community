@@ -9,7 +9,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const photoCardGridEditor: BlockEditor = {
 	label: 'Fotokaarten',
-	group: 'Kaarten',
+	group: 'cards',
 	startProps: {
 		heading: {
 			label: 'Geweest',

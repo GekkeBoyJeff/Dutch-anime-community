@@ -6,7 +6,7 @@ import type { BlockEditor } from '@/lib/blockEditor';
 
 export const supporterListEditor: BlockEditor = {
 	label: 'Lijst van supporters',
-	group: 'Lijsten',
+	group: 'lists',
 	dataFrom: 'de leden',
 	startProps: {
 		label: 'Supporters',

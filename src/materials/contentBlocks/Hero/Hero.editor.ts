@@ -7,7 +7,7 @@ import { createButtonLookFields } from '@/materials/basics/Actions/Actions.edito
 
 export const heroEditor: BlockEditor = {
 	label: 'Kop op een foto',
-	group: 'Koppen',
+	group: 'heads',
 	startProps: {
 		name: 'Dutch Anime Community',
 		logoUrl: '/media/dac-logo-white.svg',
