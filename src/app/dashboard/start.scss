@@ -16,10 +16,6 @@
 				padding: $card-padding;
 				border-radius: $card-radius;
 
-				p {
-					margin: 0;
-				}
-
 				.start-shift-label {
 					color: $status-warning-text;
 					font-weight: $weight-medium;
@@ -41,10 +37,6 @@
 				flex-wrap: wrap;
 				align-items: center;
 				gap: spacing(m);
-
-				p {
-					margin: 0;
-				}
 			}
 		}
 
@@ -111,10 +103,11 @@
 				.start-rows {
 					display: flex;
 					flex-direction: column;
-					margin: 0;
 
-					li + li {
-						border-block-start: $line solid $border;
+					.start-row {
+						& + .start-row {
+							border-block-start: $line solid $border;
+						}
 					}
 
 					.interactive {
@@ -170,7 +163,6 @@
 				}
 
 				.start-note {
-					margin: 0;
 					color: $color-secondary;
 				}
 
@@ -188,7 +180,8 @@
 							gap: spacing(m);
 							inline-size: 100%;
 							block-size: 100%;
-							padding: spacing(m) spacing(l);
+							padding-block: spacing(m);
+							padding-inline: spacing(l);
 							border-radius: $rounded-s;
 							background-color: $tag;
 							color: $color;
@@ -230,11 +223,13 @@
 					}
 
 					&.is-tiles {
-						@container (min-width: #{spacing(6xl) * 2 + spacing(3xl)}) {
+						$tiles-min-width: 19rem;
+
+						@container (min-width: #{$tiles-min-width}) {
 							.start-quick-list {
 								flex-direction: row;
 
-								li {
+								.start-quick-item {
 									flex: 1 1 0;
 									min-inline-size: 0;
 								}
@@ -277,10 +272,6 @@
 				padding: $card-padding;
 				border-radius: $card-radius;
 
-				p {
-					margin: 0;
-				}
-
 				.start-quiet-text {
 					display: flex;
 					flex-direction: column;
@@ -302,7 +293,7 @@
 
 				> .media {
 					flex: none;
-					inline-size: spacing(6xl);
+					inline-size: 8rem;
 
 					@include bp(tablet, true) {
 						display: none;
@@ -328,8 +319,6 @@
 				overflow: hidden;
 				padding: spacing(xl);
 				border-radius: $rounded-m;
-				background-color: $background;
-				color: $color;
 
 				@include bp(tablet) {
 					padding: spacing(2xl);
@@ -359,10 +348,9 @@
 							align-items: center;
 							gap: spacing(m);
 
-							p {
+							.con-day-hero-when-text {
 								display: flex;
 								flex-direction: column;
-								margin: 0;
 								color: $color-secondary;
 							}
 
@@ -372,9 +360,7 @@
 							}
 						}
 
-						h2 {
-							margin: 0;
-
+						> .title {
 							@include bp(tablet, true) {
 								padding-inline-end: spacing(2xl);
 							}
@@ -387,11 +373,10 @@
 							max-inline-size: 60%;
 
 							@include bp(tablet) {
-								max-inline-size: panel-width(menu);
+								max-inline-size: 20rem;
 							}
 
-							p {
-								margin: 0;
+							.con-day-hero-progress-text {
 								color: $color-secondary;
 							}
 						}
@@ -400,7 +385,7 @@
 							position: absolute;
 							inset-block-end: calc(-1 * #{spacing(l)});
 							inset-inline-end: calc(-1 * #{spacing(xl)});
-							inline-size: spacing(5xl);
+							inline-size: 6rem;
 						}
 
 						&:last-child {
@@ -416,7 +401,7 @@
 						display: flex;
 						gap: spacing(s);
 
-						li {
+						.con-day-number {
 							display: flex;
 							flex: 1 1 0;
 							flex-direction: column;
@@ -427,7 +412,7 @@
 							background-color: $card;
 
 							@include bp(tablet) {
-								padding: spacing(m) spacing(l);
+								padding-inline: spacing(l);
 							}
 
 							@include bp(desktop) {
@@ -435,7 +420,7 @@
 							}
 						}
 
-						.body {
+						.con-day-number-label {
 							color: $color-secondary;
 						}
 					}
@@ -447,7 +432,7 @@
 					flex: none;
 					align-items: flex-start;
 					justify-content: flex-end;
-					inline-size: calc(#{spacing(6xl)} + #{spacing(4xl)});
+					inline-size: 12rem;
 
 					.con-day-hero-amelia {
 						position: absolute;
@@ -458,20 +443,20 @@
 
 					&.has-photo {
 						@include bp(desktop) {
-							inline-size: calc(#{spacing(6xl)} * 2 + #{spacing(4xl)});
+							inline-size: 20rem;
 
 							.con-day-hero-amelia {
 								inset-inline-start: calc(-1 * #{spacing(2xl)});
 								inset-inline-end: auto;
-								inline-size: calc(#{spacing(6xl)} + #{spacing(3xl)});
+								inline-size: 11rem;
 							}
 						}
 					}
 
 					.con-day-hero-photo {
-						inline-size: calc(#{spacing(6xl)} * 2);
+						inline-size: 16rem;
 						overflow: hidden;
-						border: spacing(s) solid $card;
+						border: 0.5rem solid $card;
 						border-radius: $rounded-s;
 						box-shadow: $shadow-large;
 						rotate: 3deg;
@@ -496,8 +481,10 @@
 			display: flex;
 			flex-direction: column;
 
-			li + li {
-				border-block-start: $line solid $border;
+			.con-day-task {
+				& + .con-day-task {
+					border-block-start: $line solid $border;
+				}
 			}
 
 			.interactive {
@@ -555,10 +542,6 @@
 			align-items: flex-start;
 			gap: spacing(s);
 
-			p {
-				margin: 0;
-			}
-
 			.con-day-shift-label,
 			.con-day-shift-place {
 				color: $color-secondary;
@@ -577,25 +560,23 @@
 		.con-day-own {
 			display: flex;
 			flex-direction: column;
-			margin: 0;
 
-			div {
+			.con-day-own-row {
 				display: flex;
 				justify-content: space-between;
 				gap: spacing(l);
 				padding-block: spacing(m);
 
-				+ div {
+				& + .con-day-own-row {
 					border-block-start: $line solid $border;
 				}
 			}
 
-			dt {
+			.con-day-own-label {
 				color: $color-secondary;
 			}
 
-			dd {
-				margin: 0;
+			.con-day-own-value {
 				font-weight: $weight-medium;
 				text-align: end;
 			}
