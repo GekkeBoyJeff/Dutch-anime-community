@@ -24,8 +24,8 @@
 			&::before {
 				content: '';
 				position: absolute;
-				inset-block: spacing(2xl) 0;
-				inset-inline-start: calc(var(--standing-history-dot-size) / 2 - #{$line});
+				inset-block: calc(var(--standing-history-dot-size) + #{spacing(s)}) 0;
+				inset-inline-start: calc(var(--standing-history-dot-size) / 2 - #{$line-strong} / 2);
 				inline-size: $line-strong;
 				border-radius: $rounded-full;
 				background: $border;
@@ -56,7 +56,7 @@
 				padding-inline-start: 0;
 
 				&::before {
-					inset-inline-start: calc(var(--standing-history-date-width) + #{spacing(l)} + var(--standing-history-dot-size) / 2 - #{$line});
+					inset-inline-start: calc(var(--standing-history-date-width) + #{spacing(l)} + var(--standing-history-dot-size) / 2 - #{$line-strong} / 2);
 				}
 			}
 

@@ -100,7 +100,7 @@
 				.receipt-camera-corner {
 					position: absolute;
 					inline-size: 2.5rem;
-					block-size: 2.5rem;
+					aspect-ratio: 1;
 					border: $line-strong solid $status-warning-dot;
 
 					&.is-top-start {
