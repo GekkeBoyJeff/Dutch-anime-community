@@ -36,7 +36,7 @@ import NotificationList from '@/materials/dashboard/NotificationList/Notificatio
 import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
 
 import { loadDashboard } from './loadDashboard';
-import type { DashboardLoadState } from './loadDashboard';
+import type { LoadedDashboard } from './loadDashboard';
 import { loadMenuCounts } from './loadMenuCounts';
 import { loadNotifications } from './loadNotifications';
 import { loadSearchResults } from './loadSearchResults';
@@ -51,6 +51,12 @@ type DashboardLayoutProps = {
 	// The page that is open; Next.js passes it in.
 	children: ReactNode;
 };
+
+// What the layout has loaded: nothing yet, the member and their map, or a failure.
+type DashboardLoadState =
+	| { status: 'loading' }
+	| { status: 'failed' }
+	| ({ status: 'ready' } & LoadedDashboard);
 
 // How long after the last key the search asks the database.
 const SEARCH_DELAY = 250;
@@ -211,18 +217,25 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 		router.replace(`/login/?terug=${encodeURIComponent(terug)}`);
 	}, [router]);
 
-	// Shows what loadDashboard found, or sends you to sign in when there is no session.
-	const showLoaded = useCallback((loaded: DashboardLoadState | undefined) => {
-		if (!loaded) {
-			sendToLogin();
-			return;
-		}
+	// Loads who is signed in and shows it, or sends you to sign in when there is no session.
+	const showDashboard = useCallback(() => {
+		loadDashboard()
+			.then((loaded) => {
+				if (!loaded) {
+					sendToLogin();
+					return;
+				}
 
-		setState(loaded);
+				setState({
+					status: 'ready',
+					...loaded,
+				});
+			})
+			.catch(() => setState({ status: 'failed' }));
 	}, [sendToLogin]);
 
 	useEffect(() => {
-		loadDashboard().then(showLoaded);
+		showDashboard();
 
 		// Signing out, here or in another tab, leaves the dashboard.
 		const { data: listener } = getSupabase().auth.onAuthStateChange((event) => {
@@ -232,7 +245,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 		});
 
 		return () => listener.subscription.unsubscribe();
-	}, [showLoaded, sendToLogin]);
+	}, [showDashboard, sendToLogin]);
 
 	useEffect(() => {
 		if (!readyMap) {
@@ -257,7 +270,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
 	const handleRetry = () => {
 		setState({ status: 'loading' });
-		loadDashboard().then(showLoaded);
+		showDashboard();
 	};
 	const showNotifications = () => {
 		setNotifications(undefined);

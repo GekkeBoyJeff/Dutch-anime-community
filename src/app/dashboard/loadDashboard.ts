@@ -1,32 +1,25 @@
 // What: loads who is signed in and what they may open: their members row, their internal roles and my_access(), the
-// access per module that the database works out from their rank and roles. Returns undefined without a session.
+// access per module that the database works out from their rank and roles. Returns undefined without a session, and
+// throws when the database answers with an error.
 // Why: the dashboard's layout loads this once and keeps it while you move between pages, so the menu, the header and
 // every page (through useDashboard) agree on what you may open.
-// Use: loadDashboard().then(showLoaded);
+// Use: const loaded = await loadDashboard();
 
 import type { OwnMember } from '@/hooks/useDashboard';
 import { RANK_LABELS, buildViewerMap } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, ViewerMap } from '@/lib/dashboardModules';
+import { getRoleLabel } from '@/lib/internalRoles';
 import { getSupabase } from '@/lib/supabase';
 import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
-import type { Database } from '@/types/database.types';
 
-type InternalRole = Database['public']['Enums']['internal_role'];
-
-// What the layout has loaded: nothing yet, the member and their map, or a failure.
-export type DashboardLoadState =
-	| { status: 'loading' }
-	| { status: 'failed' }
-	| { status: 'ready'; member: DashboardMember; own: OwnMember; map: ViewerMap };
-
-// The internal roles as the menu writes them after the rank under the member's name ("Yakuza · penningmeester").
-const INTERNAL_ROLE_LABELS: Record<InternalRole, string> = {
-	editor: 'redacteur',
-	treasurer: 'penningmeester',
-	web_developer: 'web-developer',
+// The signed-in member, as the menu and the pages show them, and the modules they may open.
+export type LoadedDashboard = {
+	member: DashboardMember;
+	own: OwnMember;
+	map: ViewerMap;
 };
 
-export const loadDashboard = async (): Promise<DashboardLoadState | undefined> => {
+export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
 	const supabase = getSupabase();
 	const { data: { session } } = await supabase.auth.getSession();
 
@@ -43,8 +36,12 @@ export const loadDashboard = async (): Promise<DashboardLoadState | undefined> =
 		supabase.rpc('my_access'),
 	]);
 
-	if (memberResult.error || accessResult.error) {
-		return { status: 'failed' };
+	if (memberResult.error) {
+		throw memberResult.error;
+	}
+
+	if (accessResult.error) {
+		throw accessResult.error;
 	}
 
 	const rolesResult = await supabase
@@ -53,18 +50,18 @@ export const loadDashboard = async (): Promise<DashboardLoadState | undefined> =
 		.eq('member_id', memberResult.data.id);
 
 	if (rolesResult.error) {
-		return { status: 'failed' };
+		throw rolesResult.error;
 	}
 
 	const row = memberResult.data;
 	const name = row.display_name ?? row.discord_name;
 	const rankLabel = RANK_LABELS[row.rank];
 	const avatarUrl = row.discord_avatar_url ?? undefined;
-	const roles = rolesResult.data.map((role) => INTERNAL_ROLE_LABELS[role.internal_role]);
+	// After the rank under the member's name, in lower case: "Yakuza · penningmeester".
+	const roles = rolesResult.data.map((role) => getRoleLabel(role.internal_role).toLowerCase());
 	const access = Object.fromEntries(accessResult.data.map((cell) => [cell.module, cell.access])) as Record<ModuleKey, Access>;
 
 	return {
-		status: 'ready',
 		member: {
 			name,
 			role: [rankLabel, ...roles].join(' · '),

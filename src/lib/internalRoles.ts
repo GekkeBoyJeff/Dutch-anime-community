@@ -1,6 +1,6 @@
-// What: the Dutch words Beheer uses for the internal roles (name, icon, what each one gives) and the access levels.
-// Why: "Rollen", "Interne rollen" and "Logboek" all write them, so they say the same thing on every page. A rank's name
-// comes from RANK_LABELS in src/lib/dashboardModules.ts.
+// What: the Dutch words for the internal roles (name, icon, what each one gives) and the access levels.
+// Why: "Rollen", "Interne rollen", "Logboek" and the line under your name in the menu all write them, so they say the
+// same thing everywhere. A rank's name comes from RANK_LABELS in src/lib/dashboardModules.ts.
 // Use: const label = getRoleLabel(holder.role); or ACCESS_LABELS[access] → "Bewerken".
 
 import type { Access } from '@/lib/dashboardModules';
