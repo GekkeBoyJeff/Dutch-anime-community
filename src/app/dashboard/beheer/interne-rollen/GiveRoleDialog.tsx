@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
+import type { InternalRole } from '@/lib/internalRoles';
+import { INTERNAL_ROLES } from '@/lib/internalRoles';
 import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
@@ -15,8 +17,6 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { InternalRole } from '../internalRoles';
-import { INTERNAL_ROLES } from '../internalRoles';
 
 // "Beheer › Interne rollen › Rol geven": find a member by name and give them "Redacteur", "Penningmeester" or (for the
 // Oyabun) "Web-developer". The database checks the same rules (RLS on member_internal_roles), logs the step and sends

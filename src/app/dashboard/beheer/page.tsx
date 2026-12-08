@@ -10,6 +10,8 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { classNames } from '@/lib/classNames';
 import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
+import type { InternalRole } from '@/lib/internalRoles';
+import { ACCESS_LABELS, INTERNAL_ROLES } from '@/lib/internalRoles';
 import { getSupabase } from '@/lib/supabase';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -25,8 +27,6 @@ import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-import type { InternalRole } from './internalRoles';
-import { ACCESS_LABELS, INTERNAL_ROLES } from './internalRoles';
 
 import './beheer.scss';
 
