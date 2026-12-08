@@ -1,12 +1,10 @@
-// What: the hints of an anime in Anime Pictionary, what the drawer draws, each with a real picture of what it names;
-// the words of things the anime is known for that have no picture, for the information tile; and whether an anime has
-// a hand-picked hint with a picture, which decides the deck and the library's to-do list.
+// What: the hints of an anime in Anime Pictionary, what the drawer draws, each with a real picture of what it names,
+// and the words of things the anime is known for that have no picture, for the information tile.
 // Why: a hint must point at this anime, so the audience can guess it from the drawing: a devil fruit for One Piece, a
 // grimoire for Black Clover, never "a school bag" for every school anime; and the drawer needs a real picture to draw
 // from. They come from the loaded data alone, never from chance, so every screen that builds them gets the same.
-// Use: const entries = findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById);
+// Use: const entries = findAnimeHints(hintList, anime, animeById);
 // const { hints, words } = buildHints(anime, charactersFile, entries);
-// const hasPicture = hasHintPicture(anime, hintList, animeById);
 //
 // Where they come from:
 // 1. The hand-picked hints in the database (loadAnimeHints.ts), also for a sequel through its first season, with the
@@ -19,9 +17,9 @@
 import type { MediaProps } from '@/materials/basics/Media/Media';
 
 import { DRAWABLE_TAGS } from './drawableTags';
-import { findAnimeEntry, getCharacters } from './loadAnimeCatalog';
+import { getCharacters } from './loadAnimeCatalog';
 import type { AnimeCharacter, AnimeCharactersFile, CatalogAnime } from './loadAnimeCatalog';
-import type { AnimeHintEntry, AnimeHintList } from './loadAnimeHints';
+import type { AnimeHintEntry } from './loadAnimeHints';
 
 // How many hints an anime has: the hint screen has three places, and the database holds three per anime.
 export const HINT_COUNT = 3;
@@ -42,19 +40,6 @@ export type AnimeHints = {
 	hints: PictionaryHint[];
 	// Things the anime is known for, in Dutch, that have no picture: extra information, not a hint.
 	words: string[];
-};
-
-// Whether an anime has a hand-picked hint with something to draw from (its own, the one it is an alias of, or its first
-// season's): a picture from the wiki or uploaded in the library, or a character's portrait. The deck only deals such
-// anime, and the library lists the others to give them one.
-export const hasHintPicture = (
-	anime: CatalogAnime,
-	hintList: AnimeHintList,
-	animeById: Map<number, CatalogAnime>,
-): boolean => {
-	const entries = findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById);
-
-	return entries !== null && entries.some((entry) => Boolean(entry.picture || entry.portrait));
 };
 
 // A hand-picked hint with its picture (from the wiki or uploaded in the library), or its character's portrait (a file

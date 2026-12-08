@@ -46,8 +46,8 @@ export const loadPictionarySettings = (): PictionarySettings => {
 
 		return {
 			roundSeconds: isRoundSecondsValid ? roundSeconds : DEFAULT_SETTINGS.roundSeconds,
-			drawingPlace: saved.drawingPlace === 'screen' ? 'screen' : 'paper',
-			eventId: typeof saved.eventId === 'number' ? saved.eventId : null,
+			drawingPlace: saved.drawingPlace === 'screen' ? 'screen' : DEFAULT_SETTINGS.drawingPlace,
+			eventId: typeof saved.eventId === 'number' ? saved.eventId : DEFAULT_SETTINGS.eventId,
 		};
 	} catch {
 		return DEFAULT_SETTINGS;

@@ -6,8 +6,8 @@
 // Use: const pool = buildDeckPool(catalog, hintList); let deck = createDeckState(pool); deck = advanceDeck(deck, pool);
 // the card on screen is deck.order[deck.position].
 
-import { hasHintPicture } from './buildHints';
 import type { AnimeCatalog, AnimeType, CatalogAnime } from './loadAnimeCatalog';
+import { hasHintPicture } from './loadAnimeHints';
 import type { AnimeHintList } from './loadAnimeHints';
 
 // The fewest AniList users an anime needs for the deck: a convention crowd knows an anime that this many people track.
@@ -36,7 +36,6 @@ const DECK_RECENCY: { fromYear: number; weight: number }[] = [
 ];
 
 const DECK_TYPES = new Set<AnimeType>(['TV', 'ONA', 'MOVIE']);
-const EXCLUDED_GENRES = new Set(['Ecchi', 'Hentai']);
 
 // The order always holds this many cards from the current one on: the card on top, the two tilted behind it, and one
 // waiting out of sight while its cover loads.
@@ -69,11 +68,10 @@ const hasAired = (anime: CatalogAnime, now: Date): boolean => {
 	return anime.year <= now.getFullYear();
 };
 
-const hasExcludedGenre = (anime: CatalogAnime): boolean => anime.genres.some((genre) => EXCLUDED_GENRES.has(genre));
-
-// Whether an anime is well known and safe enough for the deck.
+// Whether an anime is well known and safe enough for the deck. Ecchi stays out, because the deck shows on a stage
+// screen.
 const isDeckWorthy = (anime: CatalogAnime, now: Date): boolean => {
-	if (!DECK_TYPES.has(anime.type) || !anime.picture || hasExcludedGenre(anime)) {
+	if (!DECK_TYPES.has(anime.type) || !anime.picture || anime.genres.includes('Ecchi')) {
 		return false;
 	}
 
@@ -91,7 +89,7 @@ export const buildDeckPool = (catalog: AnimeCatalog, hintList: AnimeHintList): C
 	const now = new Date();
 	const animeById = new Map(catalog.data.map((anime) => [anime.mal_id, anime]));
 
-	return catalog.data.filter((anime) => isDeckWorthy(anime, now) && hasHintPicture(anime, hintList, animeById));
+	return catalog.data.filter((anime) => isDeckWorthy(anime, now) && hasHintPicture(hintList, anime, animeById));
 };
 
 const getRecencyWeight = (year: number | null): number => {

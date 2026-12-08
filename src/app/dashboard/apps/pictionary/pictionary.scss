@@ -748,7 +748,7 @@
 			gap: spacing(xl);
 			background-color: $overlay;
 
-			.round-intro-count {
+			> .title {
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -757,7 +757,6 @@
 				border-radius: $rounded-full;
 				background-color: $card;
 				color: $color;
-				@include type(jumbo);
 
 				@include bp(tablet) {
 					inline-size: 15rem;
@@ -1068,8 +1067,7 @@
 					align-items: baseline;
 					gap: spacing(l);
 
-					.round-drawing-seconds {
-						@include type(jumbo);
+					> .title {
 						font-variant-numeric: tabular-nums;
 					}
 
@@ -1092,7 +1090,7 @@
 
 				&.is-hot {
 					.round-drawing-time {
-						.round-drawing-seconds,
+						> .title,
 						.round-drawing-label {
 							color: $status-error-text;
 						}
@@ -1143,10 +1141,6 @@
 			.round-drawing-top {
 				.round-drawing-clock {
 					.round-drawing-time {
-						.round-drawing-seconds {
-							@include type(display);
-						}
-
 						.round-drawing-label {
 							display: none;
 						}

@@ -69,9 +69,8 @@ const HINT_SPAN: ResponsiveSpan = {
 	tablet: 4,
 };
 
-// The count before the time runs, and the hint it is for (null: the player draws something they know themselves).
-type RoundCountdown = {
-	count: number;
+// The hint the count before the time runs is for (null: the player draws something they know themselves).
+type CountdownTarget = {
 	hintIndex: number | null;
 };
 
@@ -89,8 +88,7 @@ type HintChoicesProps = {
 };
 
 // The hints to pick from and the tile with the words that have no picture: in the screen's column from the tablet up,
-// in the sheet on a phone (the page renders in the browser only, as the dashboard waits for the session, so the width is
-// known at once).
+// in the sheet on a phone.
 const HintChoices = ({
 	hints,
 	words,
@@ -135,6 +133,58 @@ const HintChoices = ({
 	</Columns>
 );
 
+type RoundCountdownProps = {
+	// The hint the player draws, or undefined while they draw something they know themselves.
+	hint: PictionaryHint | undefined;
+	// Called after 3, 2, 1: the time starts.
+	onEnd: () => void;
+};
+
+// The count 3, 2, 1 over the whole screen before the time runs, with what the player draws.
+const RoundCountdown = ({
+	hint,
+	onEnd,
+}: RoundCountdownProps) => {
+	const [count, setCount] = useState(COUNTDOWN_FROM);
+	// An effect event calls the latest onEnd: RoundIntro passes a new function on every render, and a new onEnd in the
+	// effect's list would restart the count.
+	const handleEnd = useEffectEvent(() => onEnd());
+
+	useEffect(() => {
+		const timer = window.setTimeout(() => {
+			if (count > 1) {
+				setCount(count - 1);
+				return;
+			}
+
+			handleEnd();
+		}, 1000);
+
+		return () => window.clearTimeout(timer);
+	}, [count]);
+
+	return (
+		<div
+			className="round-intro-countdown"
+			// A screen reader says each number as it changes.
+			role="alert"
+		>
+			<Title
+				text={String(count)}
+				size="jumbo"
+				element="span"
+			/>
+			<p className="body is-large round-intro-drawing">
+				{hint ? (
+					<>
+						Je tekent: <strong>{hint.text}</strong>
+					</>
+				) : 'Je tekent iets wat je zelf kent'}
+			</p>
+		</div>
+	);
+};
+
 const RoundIntro = ({
 	anime,
 	hints,
@@ -146,43 +196,15 @@ const RoundIntro = ({
 	onStart,
 	onBack,
 }: RoundIntroProps) => {
+	// The page renders in the browser only (the dashboard waits for the session), so the width is known at once.
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [isShowingHints, setIsShowingHints] = useState(false);
 	const [isHintsSheetOpen, setIsHintsSheetOpen] = useState(false);
 	const [isTextOpen, setIsTextOpen] = useState(false);
-	const [countdown, setCountdown] = useState<RoundCountdown | null>(null);
-	const countdownHint = countdown?.hintIndex === null || countdown === null ? undefined : hints[countdown.hintIndex];
+	const [countdown, setCountdown] = useState<CountdownTarget | null>(null);
+	const countdownHint = countdown && countdown.hintIndex !== null ? hints[countdown.hintIndex] : undefined;
 	// With the hints open the player draws one of them; an anime whose hints all lack a picture has none to pick.
 	const isChoiceNeeded = isShowingHints && hints.length > 0;
-
-	// An effect event calls the latest onStart: the page passes a new function on every render, and a new onStart in the
-	// effect's list would restart the count.
-	const handleCountdownEnd = useEffectEvent((hintIndex: number | null) => onStart(hintIndex));
-
-	useEffect(() => {
-		if (countdown === null) {
-			return undefined;
-		}
-
-		const timer = window.setTimeout(() => {
-			if (countdown.count > 1) {
-				setCountdown({
-					...countdown,
-					count: countdown.count - 1,
-				});
-				return;
-			}
-
-			handleCountdownEnd(countdown.hintIndex);
-		}, 1000);
-
-		return () => window.clearTimeout(timer);
-	}, [countdown]);
-
-	const startCountdown = (hintIndex: number | null) => setCountdown({
-		count: COUNTDOWN_FROM,
-		hintIndex,
-	});
 
 	const handleHintsToggle = () => {
 		setIsHintsSheetOpen(!isShowingHints);
@@ -297,7 +319,7 @@ const RoundIntro = ({
 							icon="play"
 							iconPosition="start"
 							disabled={isChoiceNeeded && chosenHintIndex === null}
-							onClick={() => startCountdown(isChoiceNeeded ? chosenHintIndex : null)}
+							onClick={() => setCountdown({ hintIndex: isChoiceNeeded ? chosenHintIndex : null })}
 						/>
 						<Button
 							variant="outline"
@@ -327,20 +349,10 @@ const RoundIntro = ({
 				/>
 			</Modal>
 			{countdown !== null && (
-				<div
-					className="round-intro-countdown"
-					// A screen reader says each number as it changes.
-					role="alert"
-				>
-					<span className="round-intro-count">{countdown.count}</span>
-					<p className="body is-large round-intro-drawing">
-						{countdownHint ? (
-							<>
-								Je tekent: <strong>{countdownHint.text}</strong>
-							</>
-						) : 'Je tekent iets wat je zelf kent'}
-					</p>
-				</div>
+				<RoundCountdown
+					hint={countdownHint}
+					onEnd={() => onStart(countdown.hintIndex)}
+				/>
 			)}
 		</div>
 	);

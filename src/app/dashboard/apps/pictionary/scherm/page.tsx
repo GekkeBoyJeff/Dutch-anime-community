@@ -14,7 +14,7 @@ import DrawingView from '../DrawingView';
 import { HEARTBEAT_MS, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '../publicScreen';
 import type { PublicScreenMessage, PublicScreenState } from '../publicScreen';
 import type { DrawingStroke } from '../renderDrawing';
-import { formatRoundTime } from '../savedRound';
+import { formatRoundOutcome } from '../savedRound';
 import '../pictionary.scss';
 import './scherm.scss';
 
@@ -166,18 +166,11 @@ const PublicScreenPage = () => {
 						/>
 					</div>
 					<div className="scherm-solution">
-						{state.answer.guessedAfterSeconds === null ? (
-							<Tag
-								value="Niet geraden"
-								isPill
-							/>
-						) : (
-							<Tag
-								value={`Geraden in ${formatRoundTime(state.answer.guessedAfterSeconds)}`}
-								tone="good"
-								isPill
-							/>
-						)}
+						<Tag
+							value={formatRoundOutcome(state.answer.guessedAfterSeconds)}
+							tone={state.answer.guessedAfterSeconds === null ? undefined : 'good'}
+							isPill
+						/>
 						<p className="body is-large scherm-text">Het was</p>
 						<Title
 							text={state.answer.title}

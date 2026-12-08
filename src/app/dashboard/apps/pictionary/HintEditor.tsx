@@ -145,6 +145,30 @@ const getPictureStatus = (hasWiki: boolean, hasSearch: boolean, found: string[] 
 	return null;
 };
 
+// The pictures to choose from. The picture saved before and the one chosen stay choices, first, also when the words
+// changed or the wiki no longer finds them. One the wiki finds keeps its place, so nothing moves when it is chosen.
+const getPictureChoices = (savedPicture: string | undefined, chosenPicture: string | null, foundUrls: string[]): string[] => {
+	const keptPictures = [...new Set([savedPicture, chosenPicture])];
+	const missingPictures = keptPictures.filter((url): url is string => typeof url === 'string' && !foundUrls.includes(url));
+
+	return [...missingPictures, ...foundUrls];
+};
+
+// The characters to choose a portrait from. A portrait stored before that is not among the anime's characters (taken
+// from a film of the same series) stays a choice, so saving never drops it.
+const getPortraitChoices = (characters: AnimeCharacter[], drafts: HintDraft[], imageBase: string): AnimeCharacter[] => {
+	const storedPortraits = drafts.flatMap((item) => item.portrait ?? []);
+	const extraPortraits = storedPortraits.filter((portrait) => !characters.some((character) => character.file === portrait.file));
+
+	return [
+		...characters,
+		...extraPortraits.map((portrait) => ({
+			...portrait,
+			portraitUrl: `${imageBase}${portrait.file}`,
+		})),
+	];
+};
+
 // What was typed as the wiki, as the host the database takes: "https://OnePiece.fandom.com/wiki/Luffy" becomes
 // "onepiece.fandom.com".
 const toWikiHost = (text: string): string => {
@@ -249,7 +273,11 @@ const PictureFinder = ({
 				accept="image/jpeg,image/png,image/webp"
 				maxSize={MAX_PICTURE_BYTES}
 				description="JPG, PNG of WebP, tot 5 MB. Bij opslaan wordt het verkleind en geüpload."
-				onFiles={(files) => files[0] && onPick(files[0])}
+				onFiles={(files) => {
+					if (files[0]) {
+						onPick(files[0]);
+					}
+				}}
 			/>
 		</div>
 	);
@@ -326,28 +354,13 @@ const HintEditor = ({
 	const pictureSearch = draft.kind === 'picture' && searchWords !== '' ? searchWords : null;
 	const foundPictures = useWikiPictures(hasWiki ? wikiHost : null, pictureSearch);
 	const pictureStatus = getPictureStatus(hasWiki, searchWords !== '', foundPictures);
-	const foundUrls = foundPictures ?? [];
-	// The picture saved before and the one chosen stay choices, first, also when the words changed or the wiki no longer
-	// finds them. One the wiki finds keeps its place, so nothing moves when it is chosen.
-	const keptPictures = [...new Set([entries?.[chosenIndex]?.picture, draft.picture])];
-	const missingPictures = keptPictures.filter((url): url is string => typeof url === 'string' && !foundUrls.includes(url));
-	const pictures = [...missingPictures, ...foundUrls];
+	const pictures = getPictureChoices(entries?.[chosenIndex]?.picture, draft.picture, foundPictures ?? []);
 	const canSave = drafts.every(isDraftComplete) && isWikiValid && !isSaving;
 	const hintItems: SegmentedControlItem<string>[] = drafts.map((item, index) => ({
 		value: String(index),
 		label: isDraftComplete(item) ? `Hint ${index + 1} ✓` : `Hint ${index + 1}`,
 	}));
-	// A portrait stored before that is not among the anime's characters (taken from a film of the same series) stays a
-	// choice, so saving never drops it.
-	const storedPortraits = drafts.flatMap((item) => item.portrait ?? []);
-	const extraPortraits = storedPortraits.filter((portrait) => !characters.some((character) => character.file === portrait.file));
-	const portraits = [
-		...characters,
-		...extraPortraits.map((portrait) => ({
-			...portrait,
-			portraitUrl: `${imageBase}${portrait.file}`,
-		})),
-	];
+	const portraits = getPortraitChoices(characters, drafts, imageBase);
 
 	const updateDraft = (change: Partial<HintDraft>) => setDrafts(drafts.map((item, index) => (index === chosenIndex ? {
 		...item,

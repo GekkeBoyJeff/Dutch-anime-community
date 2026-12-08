@@ -39,15 +39,15 @@ const CompactHints = ({
 	onHintsToggle,
 	onDrawAlso,
 }: CompactHintsProps) => {
-	const currentIndex = drawnHints.at(-1);
-	const current = currentIndex === undefined ? undefined : hints[currentIndex];
+	const currentHintIndex = drawnHints.at(-1);
+	const current = currentHintIndex === undefined ? undefined : hints[currentHintIndex];
 
 	return (
 		<div className="compact-hints">
 			<div className="compact-hints-row">
-				{current && currentIndex !== undefined && (
+				{current && currentHintIndex !== undefined && (
 					<div className={classNames('compact-hints-current', !isShowingHints && 'is-closed')}>
-						<span className="compact-hints-number">{currentIndex + 1}</span>
+						<span className="compact-hints-number">{currentHintIndex + 1}</span>
 						{isShowingHints && (
 							<Media
 								src={current.media.src}
@@ -84,7 +84,7 @@ const CompactHints = ({
 				<div className="compact-hints-others">
 					<span className="body is-small compact-hints-label">Erbij tekenen</span>
 					{hints.map((hint, index) => {
-						if (index === currentIndex) {
+						if (index === currentHintIndex) {
 							return null;
 						}
 

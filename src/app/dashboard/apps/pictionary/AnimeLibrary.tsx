@@ -12,10 +12,10 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import { DEFAULT_ANIME_FILTERS } from './animeFilters';
 import type { AnimeFilters } from './animeFilters';
 import AnimeRow from './AnimeRow';
-import { hasHintPicture } from './buildHints';
 import type { AnimeCatalog, CatalogAnime } from './loadAnimeCatalog';
+import { hasHintPicture } from './loadAnimeHints';
 import type { AnimeHintList } from './loadAnimeHints';
-import { searchAnime } from './searchAnime';
+import { SEARCH_TIP, searchAnime } from './searchAnime';
 
 // The library of Anime Pictionary, for whoever may change "Apps": the anime without a hand-picked hint with a picture
 // yet, which the deck leaves out, the best known first, and a search through every anime, to give one its hints or
@@ -57,7 +57,7 @@ const AnimeLibrary = ({
 	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 	// The catalog is ordered best known first.
 	const withoutHintPicture = useMemo(
-		() => catalog.data.filter((anime) => !hasHintPicture(anime, hintList, animeById)),
+		() => catalog.data.filter((anime) => !hasHintPicture(hintList, anime, animeById)),
 		[catalog, hintList, animeById],
 	);
 	const found = useMemo(() => searchAnime(catalog, text, SEARCH_FILTERS).results, [catalog, text]);
@@ -98,7 +98,7 @@ const AnimeLibrary = ({
 			{isSearching && items.length === 0 && (
 				<EmptyState
 					title={`Niets gevonden voor “${text}”`}
-					text="Probeer de Engelse of de Japanse titel, of een afkorting zoals aot of jjk."
+					text={SEARCH_TIP}
 					icon="search"
 				/>
 			)}

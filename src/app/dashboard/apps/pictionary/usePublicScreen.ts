@@ -1,6 +1,6 @@
-// What: keeps the publieksscherm up to date from the game: sends what the audience sees whenever it changes and the
+// What: keeps the "Publieksscherm" up to date from the game: sends what the audience sees whenever it changes and the
 // line being drawn as it grows, and says whether the screen answers.
-// Why: the host drags the publieksscherm to the beamer; the game must show whether it is connected (the pill in the
+// Why: the host drags the "Publieksscherm" to the beamer; the game must show whether it is connected (the pill in the
 // bar) and a screen opened later must catch up at once.
 // Use: const isConnected = usePublicScreen(state, live, settings.drawingPlace === 'screen');
 

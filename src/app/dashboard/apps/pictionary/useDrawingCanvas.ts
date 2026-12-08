@@ -11,22 +11,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
 import { drawStroke, getDrawingSize, renderDrawing } from './renderDrawing';
-import type { PictionaryDrawing } from './renderDrawing';
+import type { DrawingSize, PictionaryDrawing } from './renderDrawing';
 
 // 'fill' takes the whole box, for the canvas the player draws on; 'fit' keeps the drawing's shape, to show it.
 type DrawingCanvasFit = 'fill' | 'fit';
-
-type DrawingCanvasSize = {
-	width: number;
-	height: number;
-};
 
 export const useDrawingCanvas = (
 	canvasRef: RefObject<HTMLCanvasElement | null>,
 	drawing: PictionaryDrawing,
 	fit: DrawingCanvasFit,
-): DrawingCanvasSize => {
-	const [box, setBox] = useState<DrawingCanvasSize>({
+): DrawingSize => {
+	const [box, setBox] = useState<DrawingSize>({
 		width: 0,
 		height: 0,
 	});

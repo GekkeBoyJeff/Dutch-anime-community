@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -26,20 +26,16 @@ import {
 import type { AnimeFilters, AnimeTypeBucket } from './animeFilters';
 import AnimeResults from './AnimeResults';
 import AnimeStack from './AnimeStack';
+import CatalogLoading from './CatalogLoading';
+import type { CatalogLoadingProps } from './CatalogLoading';
 import FilterSheet from './FilterSheet';
 import type { AnimeCatalog, CatalogAnime } from './loadAnimeCatalog';
-import { searchAnime } from './searchAnime';
+import { EMPTY_SEARCH_RESULT, searchAnime } from './searchAnime';
 
 // The screen where a player chooses what to draw: the stack to swipe through, or a search that turns the stack into
 // results; above it the kind, season and genre (on a phone in a sheet), and on a large screen the three steps of a
 // round. While the anime load it already stands in its own layout, with what it holds in the place of the stack, so
 // nothing jumps when they arrive.
-
-// What the search finds before the catalog is there.
-const NOTHING_FOUND = {
-	results: [],
-	otherKind: null,
-};
 
 export type AnimeChooserProps = {
 	// The anime to choose from, or null while they load.
@@ -62,9 +58,8 @@ export type AnimeChooserProps = {
 	onPrevious: () => void;
 	// Called with the anime the player draws, from the stack or the search.
 	onChoose: (anime: CatalogAnime) => void;
-	// What shows in the place of the stack while there is no catalog: how far the loading is, or that it failed. Defaults
-	// to none.
-	children?: ReactNode;
+	// What shows in the place of the stack while there is no catalog: how far the loading is, or that it failed.
+	catalogLoading: CatalogLoadingProps;
 };
 
 // The value of "Alle genres" in the genre picker.
@@ -81,15 +76,29 @@ const AnimeChooser = ({
 	onNext,
 	onPrevious,
 	onChoose,
-	children,
+	catalogLoading,
 }: AnimeChooserProps) => {
 	const [text, setText] = useState('');
 	const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 	const seasons = useMemo(() => (catalog ? getAvailableSeasons(catalog) : []), [catalog]);
 	const genres = useMemo(() => (catalog ? getAllGenres(catalog) : []), [catalog]);
-	const found = useMemo(() => (catalog ? searchAnime(catalog, text, filters) : NOTHING_FOUND), [catalog, text, filters]);
+	const found = useMemo(() => (catalog ? searchAnime(catalog, text, filters) : EMPTY_SEARCH_RESULT), [catalog, text, filters]);
 	const [top] = items;
 	const filterCount = countActiveFilters(filters);
+	const steps = [
+		{
+			title: 'Kies een anime',
+			text: 'Veeg naar rechts om hem te tekenen, naar links voor een andere, of zoek een titel.',
+		},
+		{
+			title: 'Kies een van de drie hints',
+			text: 'Die teken je. Het publiek ziet de hints niet.',
+		},
+		{
+			title: `Teken in ${roundSeconds} seconden`,
+			text: 'Het publiek raadt de anime. Lukt het niet, teken er een hint bij.',
+		},
+	];
 	const genreItems = [
 		{
 			value: ALL_GENRES,
@@ -183,39 +192,22 @@ const AnimeChooser = ({
 						/>
 					</div>
 					<ol className="anime-chooser-steps">
-						<li className="anime-chooser-step">
-							<span className="anime-chooser-number">1</span>
-							<p className="body anime-chooser-step-text">
-								<Title
-									text={'Kies een anime'}
-									size={4}
-									element="strong"
-								/>
-								<span className="anime-chooser-step-explanation">Veeg naar rechts om hem te tekenen, naar links voor een andere, of zoek een titel.</span>
-							</p>
-						</li>
-						<li className="anime-chooser-step">
-							<span className="anime-chooser-number">2</span>
-							<p className="body anime-chooser-step-text">
-								<Title
-									text={'Kies een van de drie hints'}
-									size={4}
-									element="strong"
-								/>
-								<span className="anime-chooser-step-explanation">Die teken je. Het publiek ziet de hints niet.</span>
-							</p>
-						</li>
-						<li className="anime-chooser-step">
-							<span className="anime-chooser-number">3</span>
-							<p className="body anime-chooser-step-text">
-								<Title
-									text={`Teken in ${roundSeconds} seconden`}
-									size={4}
-									element="strong"
-								/>
-								<span className="anime-chooser-step-explanation">Het publiek raadt de anime. Lukt het niet, teken er een hint bij.</span>
-							</p>
-						</li>
+						{steps.map((step, index) => (
+							<li
+								key={step.title}
+								className="anime-chooser-step"
+							>
+								<span className="anime-chooser-number">{index + 1}</span>
+								<p className="body anime-chooser-step-text">
+									<Title
+										text={step.title}
+										size={4}
+										element="strong"
+									/>
+									<span className="anime-chooser-step-explanation">{step.text}</span>
+								</p>
+							</li>
+						))}
 					</ol>
 				</Column>
 				<Column
@@ -225,12 +217,18 @@ const AnimeChooser = ({
 					}}
 					className="anime-chooser-anime"
 				>
-					{children}
+					{!catalog && (
+						<CatalogLoading
+							progress={catalogLoading.progress}
+							isFailed={catalogLoading.isFailed}
+							onRetry={catalogLoading.onRetry}
+						/>
+					)}
 					{text && (
 						<AnimeResults
 							text={text}
 							items={found.results}
-							otherKindAnime={found.otherKind}
+							otherKindAnime={found.otherKindAnime}
 							typeBucket={filters.typeBucket}
 							onChoose={onChoose}
 							onKindChange={handleKindChange}

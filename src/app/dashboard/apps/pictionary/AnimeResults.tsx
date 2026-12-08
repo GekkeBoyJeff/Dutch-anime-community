@@ -6,6 +6,7 @@ import type { AnimeTypeBucket } from './animeFilters';
 import AnimeRow from './AnimeRow';
 import { getDisplayTitle, TYPE_NAMES } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
+import { SEARCH_TIP } from './searchAnime';
 
 // The anime found for what a player typed, best first, a row each with its cover; Enter opens the first. When the
 // anime they mean is of another kind ("Your Name. is een film"), a line above says so with a button to look there, and
@@ -55,6 +56,7 @@ const AnimeResults = ({
 	onClear,
 }: AnimeResultsProps) => {
 	const kindLabel = TYPE_BUCKETS[typeBucket].label;
+	const otherTypeBucket = otherKindAnime ? getTypeBucket(otherKindAnime) : null;
 
 	if (items.length === 0 && !otherKindAnime) {
 		return (
@@ -64,7 +66,7 @@ const AnimeResults = ({
 					size={3}
 				/>
 				<p className="body anime-results-tip">
-					Probeer de Engelse of de Japanse titel, of een afkorting zoals aot of jjk. Je zoekt nu in {kindLabel}.
+					{SEARCH_TIP} Je zoekt nu in {kindLabel}.
 				</p>
 				<div className="anime-results-actions">
 					{typeBucket !== 'all' && (
@@ -87,15 +89,15 @@ const AnimeResults = ({
 
 	return (
 		<div className="anime-results">
-			{otherKindAnime && (
+			{otherKindAnime && otherTypeBucket && (
 				<div className="anime-results-other">
 					<p className="body">
 						{getDisplayTitle(otherKindAnime)} is {TYPE_NAMES[otherKindAnime.type].inSentence}. Je zoekt nu in {kindLabel}.
 					</p>
 					<Button
 						size="small"
-						value={getKindAction(getTypeBucket(otherKindAnime))}
-						onClick={() => onKindChange(getTypeBucket(otherKindAnime))}
+						value={getKindAction(otherTypeBucket)}
+						onClick={() => onKindChange(otherTypeBucket)}
 					/>
 				</div>
 			)}

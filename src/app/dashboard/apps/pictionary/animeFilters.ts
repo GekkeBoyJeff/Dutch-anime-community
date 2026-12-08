@@ -2,7 +2,7 @@
 // the genres in the catalog, with their Dutch labels.
 // Why: the pickers offer them, and the stack and the search filter on them, so they all use the same lists and the same
 // test.
-// Use: const seasons = getAvailableSeasons(catalog); formatSeason(seasons[0]); getGenreLabel('Action') gives 'Actie';
+// Use: const seasons = getAvailableSeasons(catalog); getGenreLabel('Action') gives 'Actie';
 // pool.filter((anime) => matchesAnimeFilters(anime, filters)).
 
 import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -38,21 +38,12 @@ export const TYPE_BUCKETS: Record<AnimeTypeBucket, { label: string; types: Anime
 
 const DEFAULT_TYPE_BUCKET: AnimeTypeBucket = 'series';
 
-// The kinds as the choices of a picker: "Series", "Films", "Alles".
-export const TYPE_BUCKET_ITEMS: SegmentedControlItem<AnimeTypeBucket>[] = [
-	{
-		value: 'series',
-		label: TYPE_BUCKETS.series.label,
-	},
-	{
-		value: 'film',
-		label: TYPE_BUCKETS.film.label,
-	},
-	{
-		value: 'all',
-		label: TYPE_BUCKETS.all.label,
-	},
-];
+// The kinds as the choices of a picker, in the order of TYPE_BUCKETS: "Series", "Films", "Alles".
+export const TYPE_BUCKET_ITEMS: SegmentedControlItem<AnimeTypeBucket>[] = (Object.keys(TYPE_BUCKETS) as AnimeTypeBucket[])
+	.map((value) => ({
+		value,
+		label: TYPE_BUCKETS[value].label,
+	}));
 
 // What a player filters the stack and the search on: the kind, one season or none, and genres an anime must all have.
 export type AnimeFilters = {
@@ -95,7 +86,6 @@ const GENRE_COUNT = 3;
 
 // The seasons of a year in order; UNDEFINED is not one of them.
 const SEASONS: AnimeSeasonName[] = ['WINTER', 'SPRING', 'SUMMER', 'FALL'];
-const SEASON_ORDER = new Map(SEASONS.map((season, index) => [season, index]));
 
 const SEASON_LABELS: Record<string, string> = {
 	WINTER: 'Winter',
@@ -145,15 +135,15 @@ const getSeasonForDate = (date: Date): AnimeSeasonName => {
 	return 'FALL';
 };
 
-const getSeasonIndex = (season: AnimeSeasonName): number => SEASON_ORDER.get(season) ?? 0;
-
 const isFutureSeason = (season: AnimeSeason, now: AnimeSeason): boolean => {
 	if (season.year !== now.year) {
 		return season.year > now.year;
 	}
 
-	return getSeasonIndex(season.season) > getSeasonIndex(now.season);
+	return SEASONS.indexOf(season.season) > SEASONS.indexOf(now.season);
 };
+
+const getSeasonKey = ({ season, year }: AnimeSeason): string => `${year}-${season}`;
 
 // The seasons in the catalog, newest first, up to SEASON_COUNT. Left out: anime without a year or season, the UNDEFINED
 // season, and every season still to come, because nobody draws an anime that has not aired.
@@ -166,7 +156,7 @@ export const getAvailableSeasons = (catalog: AnimeCatalog): AnimeSeason[] => {
 	const seasonsByKey = new Map<string, AnimeSeason>();
 
 	for (const anime of catalog.data) {
-		if (!anime.year || !anime.season || !SEASON_ORDER.has(anime.season)) {
+		if (!anime.year || !anime.season || !SEASONS.includes(anime.season)) {
 			continue;
 		}
 
@@ -179,11 +169,7 @@ export const getAvailableSeasons = (catalog: AnimeCatalog): AnimeSeason[] => {
 			continue;
 		}
 
-		const key = `${season.year}-${season.season}`;
-
-		if (!seasonsByKey.has(key)) {
-			seasonsByKey.set(key, season);
-		}
+		seasonsByKey.set(getSeasonKey(season), season);
 	}
 
 	const newestFirst = Array.from(seasonsByKey.values()).sort((a, b) => {
@@ -191,7 +177,7 @@ export const getAvailableSeasons = (catalog: AnimeCatalog): AnimeSeason[] => {
 			return b.year - a.year;
 		}
 
-		return getSeasonIndex(b.season) - getSeasonIndex(a.season);
+		return SEASONS.indexOf(b.season) - SEASONS.indexOf(a.season);
 	});
 
 	return newestFirst.slice(0, SEASON_COUNT);
@@ -208,20 +194,16 @@ export const getAllGenres = (catalog: AnimeCatalog): string[] => {
 		}
 	}
 
-	counts.delete('Hentai');
-
 	const mostCommonFirst = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
 
 	return mostCommonFirst.map(([genre]) => genre);
 };
 
 // A season in Dutch, such as "Herfst 2026".
-export const formatSeason = ({ season, year }: AnimeSeason): string => `${SEASON_LABELS[season] ?? season} ${year}`;
+const formatSeason = ({ season, year }: AnimeSeason): string => `${SEASON_LABELS[season] ?? season} ${year}`;
 
 // The value of "Alle seizoenen" in the season picker.
-export const ALL_SEASONS = 'all';
-
-const getSeasonKey = ({ season, year }: AnimeSeason): string => `${year}-${season}`;
+const ALL_SEASONS = 'all';
 
 // The choices of the season picker: "Alle seizoenen", then the seasons.
 export const getSeasonItems = (seasons: AnimeSeason[]): SelectOption[] => [

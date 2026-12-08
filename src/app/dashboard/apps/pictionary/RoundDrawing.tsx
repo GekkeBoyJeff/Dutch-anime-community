@@ -71,9 +71,6 @@ const GUESSED_KEYS = ['Enter', 'PageDown', 'ArrowRight'];
 // The extra time the host can give when the time is up; 'none' takes the limit off.
 type ExtraTime = '15' | '30' | '60' | 'none';
 
-// The words of the button that opens more pictures of the hint drawn now.
-const IMAGE_SEARCH_LABEL = 'Meer plaatjes op Google';
-
 const EXTRA_TIME_ITEMS: SegmentedControlItem<ExtraTime>[] = [
 	{
 		value: '15',
@@ -100,6 +97,8 @@ type RoundClockProps = {
 	roundSeconds: number;
 	// The time the clock is read at, in milliseconds as Date.now() gives it.
 	now: number;
+	// Where the player draws: on paper the clock is jumbo, beside the canvas it is smaller.
+	drawingPlace: DrawingPlace;
 	// Adds ADD_SECONDS to the time left.
 	onAdd: () => void;
 };
@@ -109,27 +108,38 @@ const RoundClock = ({
 	round,
 	roundSeconds,
 	now,
+	drawingPlace,
 	onAdd,
 }: RoundClockProps) => {
-	const remaining = getRemainingSeconds(round, roundSeconds, now);
-	const isHot = !round.hasNoLimit && remaining <= HOT_SECONDS;
-	const label = isHot ? `Nog ${remaining} seconden` : 'Teken je hint';
+	const clockSize = drawingPlace === 'screen' ? 'display' : 'jumbo';
 
 	if (round.hasNoLimit) {
 		return (
 			<div className="round-drawing-clock">
 				<p className="round-drawing-time">
-					<span className="round-drawing-seconds">{formatRoundTime(getElapsedSeconds(round, now))}</span>
+					<Title
+						text={formatRoundTime(getElapsedSeconds(round, now))}
+						size={clockSize}
+						element="span"
+					/>
 					<span className="round-drawing-label">Geen limiet</span>
 				</p>
 			</div>
 		);
 	}
 
+	const remaining = getRemainingSeconds(round, roundSeconds, now);
+	const isHot = remaining <= HOT_SECONDS;
+	const label = isHot ? `Nog ${remaining} seconden` : 'Teken je hint';
+
 	return (
-		<div className={isHot ? 'round-drawing-clock is-hot' : 'round-drawing-clock'}>
+		<div className={classNames('round-drawing-clock', isHot && 'is-hot')}>
 			<p className="round-drawing-time">
-				<span className="round-drawing-seconds">{formatRoundTime(remaining)}</span>
+				<Title
+					text={formatRoundTime(remaining)}
+					size={clockSize}
+					element="span"
+				/>
 				<span className="round-drawing-label">{label}</span>
 			</p>
 			<Button
@@ -163,6 +173,23 @@ const OwnHint = () => (
 	</div>
 );
 
+type ImageSearchButtonProps = {
+	// Google Images for the hint drawn now.
+	url: string;
+};
+
+// The button that opens more pictures of the hint drawn now, in a new tab.
+const ImageSearchButton = ({ url }: ImageSearchButtonProps) => (
+	<Button
+		variant="outline"
+		size="small"
+		value="Meer plaatjes op Google"
+		icon="arrow-up-right"
+		url={url}
+		target="_blank"
+	/>
+);
+
 type ExtraHintsProps = {
 	// The hints, each with a picture.
 	hints: PictionaryHint[];
@@ -176,7 +203,8 @@ type ExtraHintsProps = {
 	onDrawAlso: (hintIndex: number) => void;
 };
 
-// The hints beside the one drawn now: "Teken erbij" for one not drawn yet, "Getekend" for one drawn before.
+// The hints beside the one drawn now, under "Niemand raadt het?": "Teken erbij" for one not drawn yet, "Getekend" for
+// one drawn before.
 const ExtraHints = ({
 	hints,
 	round,
@@ -186,27 +214,32 @@ const ExtraHints = ({
 }: ExtraHintsProps) => {
 	const currentHintIndex = round.drawnHints.at(-1);
 
-	return hints.map((hint, index) => {
-		if (index === currentHintIndex) {
-			return null;
-		}
+	return (
+		<>
+			<p className="body is-small round-drawing-heading">Niemand raadt het? Teken er een bij</p>
+			{hints.map((hint, index) => {
+				if (index === currentHintIndex) {
+					return null;
+				}
 
-		const isDrawn = round.drawnHints.includes(index);
+				const isDrawn = round.drawnHints.includes(index);
 
-		return (
-			<HintTile
-				key={hint.text}
-				hint={isShowingHints ? hint : null}
-				number={index + 1}
-				variant={variant}
-				action={isDrawn ? undefined : {
-					value: 'Teken erbij',
-					onClick: () => onDrawAlso(index),
-				}}
-				status={isDrawn ? 'Getekend' : undefined}
-			/>
-		);
-	});
+				return (
+					<HintTile
+						key={hint.text}
+						hint={isShowingHints ? hint : null}
+						number={index + 1}
+						variant={variant}
+						action={isDrawn ? undefined : {
+							value: 'Teken erbij',
+							onClick: () => onDrawAlso(index),
+						}}
+						status={isDrawn ? 'Getekend' : undefined}
+					/>
+				);
+			})}
+		</>
+	);
 };
 
 type TimeUpDialogProps = {
@@ -242,7 +275,11 @@ const TimeUpDialog = ({
 		cancelLabel=""
 		className="time-up"
 		onConfirm={onDrawMore}
-		onOpenChange={(isOpen) => !isOpen && onDrawMore()}
+		onOpenChange={(isOpen) => {
+			if (!isOpen) {
+				onDrawMore();
+			}
+		}}
 	>
 		<Field label="Extra tijd">
 			<SegmentedControl<ExtraTime>
@@ -344,16 +381,7 @@ const PaperRound = ({
 							pictures={pictures}
 						/>
 					)}
-					{imageSearchUrl && (
-						<Button
-							variant="outline"
-							size="small"
-							value={IMAGE_SEARCH_LABEL}
-							icon="arrow-up-right"
-							url={imageSearchUrl}
-							target="_blank"
-						/>
-					)}
+					{imageSearchUrl && <ImageSearchButton url={imageSearchUrl} />}
 				</Column>
 				<Column
 					span={{
@@ -362,7 +390,6 @@ const PaperRound = ({
 					}}
 					className="round-drawing-extra"
 				>
-					<p className="body is-small round-drawing-heading">Niemand raadt het? Teken er een bij</p>
 					<ExtraHints
 						hints={hints}
 						round={round}
@@ -427,17 +454,7 @@ const ScreenRound = ({
 								isChosen
 							/>
 						)}
-						{imageSearchUrl && (
-							<Button
-								variant="outline"
-								size="small"
-								value={IMAGE_SEARCH_LABEL}
-								icon="arrow-up-right"
-								url={imageSearchUrl}
-								target="_blank"
-							/>
-						)}
-						<p className="body is-small round-drawing-heading">Niemand raadt het? Teken er een bij</p>
+						{imageSearchUrl && <ImageSearchButton url={imageSearchUrl} />}
 						<ExtraHints
 							hints={hints}
 							round={round}
@@ -541,12 +558,13 @@ const RoundDrawing = ({
 	};
 
 	return (
-		<div className={classNames('round-drawing', `is-${drawingPlace}`)}>
+		<div className={classNames('round-drawing', drawingPlace === 'screen' && 'is-screen')}>
 			<div className="round-drawing-top">
 				<RoundClock
 					round={round}
 					roundSeconds={roundSeconds}
 					now={now ?? round.startedAt ?? 0}
+					drawingPlace={drawingPlace}
 					onAdd={() => handleAdd(ADD_SECONDS)}
 				/>
 				<Button

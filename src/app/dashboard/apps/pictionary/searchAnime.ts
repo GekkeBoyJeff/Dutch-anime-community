@@ -2,7 +2,7 @@
 // "dragonball", "narto" and "totoro" all find the anime someone means.
 // Why: at the stand people type abbreviations and typos that a plain substring search misses, and the anime everyone
 // knows has to come before an obscure one with almost the same title.
-// Use: const { results, otherKind } = searchAnime(catalog, 'aot', filters);
+// Use: const { results, otherKindAnime } = searchAnime(catalog, 'aot', filters);
 //
 // How it ranks:
 // 1. Once per catalog, every title and synonym is written plain (lower case, no accents or punctuation), split into
@@ -25,6 +25,20 @@ const RESULT_LIMIT = 36;
 const OTHER_KIND_TRIGGER = 6;
 
 const SYNONYM_WEIGHT = 0.85;
+// The score of each way a name can match in the strict pass, best first.
+const STRICT_SCORES = {
+	exact: 100,
+	sameWithoutSpaces: 95,
+	startsWith: 85,
+	everyWordStarts: 70,
+	firstLetters: 65,
+	withoutSpacesFromAWord: 55,
+};
+// A typo match scores FUZZY_SCORE_MAX less FUZZY_SCORE_PER_EDIT for every letter off, and never less than
+// FUZZY_SCORE_MIN, so it stays below every strict match.
+const FUZZY_SCORE_MAX = 40;
+const FUZZY_SCORE_PER_EDIT = 8;
+const FUZZY_SCORE_MIN = 10;
 // log10(popularity) runs from about 0 to 6.2, so popularity adds up to about 31 points: more than the 15 between
 // "exact" and "starts with" on purpose. A famous anime that starts with the query ("aot" → Attack on Titan Season 2)
 // beats an obscure exact namesake, because that is what people mean. Between two well-known anime the better match
@@ -32,12 +46,21 @@ const SYNONYM_WEIGHT = 0.85;
 const POPULARITY_WEIGHT = 5;
 
 // Matches the accents that NFKD splits off a letter ("é" → "e" + "´").
-const ACCENTS = /[̀-ͯ]/g;
+const ACCENTS = /[\u0300-\u036f]/g;
+
+// The tip when a search finds nothing: the kinds of names the search understands.
+export const SEARCH_TIP = 'Probeer de Engelse of de Japanse titel, of een afkorting zoals aot of jjk.';
 
 export type AnimeSearchResult = {
 	results: CatalogAnime[];
 	// The best match of another kind, only when a search in a narrow kind finds little ("totoro" under "Series").
-	otherKind: CatalogAnime | null;
+	otherKindAnime: CatalogAnime | null;
+};
+
+// What a search finds without text, or before the catalog is there.
+export const EMPTY_SEARCH_RESULT: AnimeSearchResult = {
+	results: [],
+	otherKindAnime: null,
 };
 
 // One title or synonym of an anime, prepared for matching.
@@ -88,7 +111,7 @@ type RankedAnime = {
 };
 
 // Lower case, without accents and punctuation, with single spaces.
-const normalizeText = (value: string | null | undefined): string => {
+const normalizeText = (value: string | null): string => {
 	const withoutAccents = (value ?? '').normalize('NFKD').replace(ACCENTS, '');
 
 	return withoutAccents.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -220,33 +243,33 @@ const getEditDistance = (a: string, b: string, limit: number): number => {
 
 const getStrictScore = (name: IndexedName, query: AnimeSearchQuery): number => {
 	if (name.norm === query.norm) {
-		return 100;
+		return STRICT_SCORES.exact;
 	}
 
 	if (name.compact === query.compact) {
-		return 95;
+		return STRICT_SCORES.sameWithoutSpaces;
 	}
 
 	if (name.norm.startsWith(query.norm)) {
-		return 85;
+		return STRICT_SCORES.startsWith;
 	}
 
 	const isEveryWordPrefix = query.words.every((queryWord) => name.words.some((word) => word.startsWith(queryWord)));
 
 	if (isEveryWordPrefix) {
-		return 70;
+		return STRICT_SCORES.everyWordStarts;
 	}
 
 	// First letters are a guess ("mha" can be many anime), so they rank below real word matches and below a synonym
 	// such as "MHA".
 	if (query.compact.length >= 2 && name.acronym === query.compact) {
-		return 65;
+		return STRICT_SCORES.firstLetters;
 	}
 
 	const isCompactMatch = name.wordStarts.some((start) => name.compact.startsWith(query.compact, start));
 
 	if (query.compact.length >= 3 && isCompactMatch) {
-		return 55;
+		return STRICT_SCORES.withoutSpacesFromAWord;
 	}
 
 	return 0;
@@ -316,7 +339,7 @@ const getFuzzyScore = (name: IndexedName, query: FuzzyAnimeSearchQuery): number 
 		return 0;
 	}
 
-	return Math.max(10, 40 - totalEdits * 8);
+	return Math.max(FUZZY_SCORE_MIN, FUZZY_SCORE_MAX - totalEdits * FUZZY_SCORE_PER_EDIT);
 };
 
 const getBestNameScore = <Query>(
@@ -428,10 +451,7 @@ export const searchAnime = (catalog: AnimeCatalog, text: string, filters: AnimeF
 	const norm = normalizeText(text);
 
 	if (!norm) {
-		return {
-			results: [],
-			otherKind: null,
-		};
+		return EMPTY_SEARCH_RESULT;
 	}
 
 	const index = getSearchIndex(catalog);
@@ -442,7 +462,8 @@ export const searchAnime = (catalog: AnimeCatalog, text: string, filters: AnimeF
 		compact: norm.replace(/ /g, ''),
 	};
 
-	// Ranked once over every kind, then split: the chosen kind becomes the results, the best of the others otherKind.
+	// Ranked once over every kind, then split: the chosen kind becomes the results, the best of the others
+	// otherKindAnime.
 	const ranked = rankByText(index, query, {
 		...filters,
 		typeBucket: 'all',
@@ -451,7 +472,7 @@ export const searchAnime = (catalog: AnimeCatalog, text: string, filters: AnimeF
 	const otherTypes = ranked.filter((match) => !allowedTypes.has(match.anime.type));
 
 	// When the chosen kind has only typo guesses and another kind has the exact title ("totoro" under "Series"), the
-	// guesses are noise: show none, and let otherKind point at the real one.
+	// guesses are noise: show none, and let otherKindAnime point at the real one.
 	const hasStrictInBucket = inBucket.some((match) => match.tier === 0);
 	const hasStrictElsewhere = otherTypes.some((match) => match.tier === 0);
 	const usable = hasStrictInBucket || !hasStrictElsewhere ? inBucket : [];
@@ -461,6 +482,6 @@ export const searchAnime = (catalog: AnimeCatalog, text: string, filters: AnimeF
 
 	return {
 		results,
-		otherKind: isThin && bestOther ? bestOther.anime : null,
+		otherKindAnime: isThin && bestOther ? bestOther.anime : null,
 	};
 };
