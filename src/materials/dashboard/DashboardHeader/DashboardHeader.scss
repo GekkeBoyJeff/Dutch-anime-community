@@ -96,8 +96,8 @@
 
 	.dashboard-header-bottom {
 		position: fixed;
-		inset-inline-end: spacing(m);
-		inset-block-end: max(#{spacing(m)}, env(safe-area-inset-bottom));
+		inset-inline-end: $phone-menu-inset;
+		inset-block-end: max(#{$phone-menu-inset}, env(safe-area-inset-bottom));
 		z-index: $z-sticky;
 
 		@include bp(tablet) {
@@ -109,14 +109,8 @@
 			block-size: $phone-menu-height;
 			box-shadow: $shadow-large;
 
-			.icon {
-				transition: transform $speed-fast $ease;
-			}
-
 			&[data-popup-open] {
-				.icon {
-					transform: rotate(45deg);
-				}
+				--icon-rotate: 45deg;
 			}
 		}
 	}
@@ -124,8 +118,8 @@
 	> .tabs {
 		margin-block-start: spacing(s);
 
-		&.is-module-pages {
-			@include bp(desktop) {
+		@include bp(desktop) {
+			&.is-hidden {
 				display: none;
 			}
 		}

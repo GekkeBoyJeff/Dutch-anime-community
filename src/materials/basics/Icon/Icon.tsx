@@ -1,8 +1,9 @@
 // Icon is one icon as an inline SVG, in one line style: 1.8 wide with round ends. It is decorative (hidden from screen
 // readers), takes the text colour and scales with the font size, so the button or link around it carries the
 // accessible name.
-// An icon that another component draws (the icon of a Button) can be animated by setting --icon-animation (an animation,
-// such as a turn when a menu opens) on that component; not set, the icon does not move.
+// An icon that another component draws (the icon of a Button) can be turned by setting --icon-rotate (an angle, which it
+// turns to and back in a short transition) or animated by setting --icon-animation (an animation) on that component;
+// neither set, the icon does not move.
 
 import {
 	Archive,
@@ -293,7 +294,7 @@ const Icon = ({
 
 	return (
 		<Glyph
-			className={classNames('icon', `icon-${name}`, className)}
+			className={classNames('icon', className)}
 			strokeWidth={1.8}
 			aria-hidden="true"
 		/>

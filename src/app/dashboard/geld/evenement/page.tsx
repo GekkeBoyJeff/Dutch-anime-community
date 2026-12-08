@@ -178,7 +178,7 @@ const EventCostsPage = () => {
 				ownModule={ownModule}
 				currentPath={`${pathname}?id=${eventId}`}
 				title={loaded?.event.name ?? 'Kosten'}
-				pictureUrl={loaded?.event.photoUrl}
+				media={loaded?.event.photoUrl ? { src: loaded.event.photoUrl } : undefined}
 				facts={loaded
 					? [
 						{

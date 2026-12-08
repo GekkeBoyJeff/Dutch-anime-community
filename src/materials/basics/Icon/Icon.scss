@@ -5,5 +5,7 @@
 	block-size: 1em;
 	flex: none;
 	vertical-align: middle;
+	rotate: var(--icon-rotate, none);
+	transition: rotate $speed-fast $ease;
 	animation: var(--icon-animation, none);
 }

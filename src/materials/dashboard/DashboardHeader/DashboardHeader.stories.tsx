@@ -23,6 +23,7 @@ const meta: Meta<typeof DashboardHeader> = {
 				icon: 'home',
 				url: '/dashboard/',
 				access: 'edit',
+				pages: [],
 			},
 			{
 				label: 'Evenementen',
@@ -82,6 +83,7 @@ const meta: Meta<typeof DashboardHeader> = {
 			icon: 'user',
 			url: '/dashboard/jij/',
 			access: 'edit',
+			pages: [],
 		},
 	},
 };
@@ -94,7 +96,9 @@ export const Default: Story = {
 	args: {
 		currentPath: '/dashboard/evenementen/evenement/?id=dcc-winter&deel=rooster',
 		title: 'Dutch Comic Con winter',
-		pictureUrl: '/media/dcc-2024-groep.webp',
+		media: {
+			src: '/media/dcc-2024-groep.webp',
+		},
 		facts: [
 			{
 				text: '21 en 22 november',

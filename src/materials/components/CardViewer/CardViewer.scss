@@ -281,7 +281,7 @@ $card-viewer-surface-change: $speed * 1.5;
 				}
 			}
 
-			.card-viewer-name {
+			> .title {
 				margin-block-start: spacing(m);
 				@include card-viewer-arrive(1);
 
@@ -305,7 +305,7 @@ $card-viewer-surface-change: $speed * 1.5;
 				}
 			}
 
-			.card-viewer-name,
+			> .title,
 			.card-viewer-handle {
 				@include card-viewer-phone {
 					position: absolute;
@@ -520,7 +520,6 @@ $card-viewer-surface-change: $speed * 1.5;
 			}
 		}
 	}
-
 }
 
 @keyframes card-viewer-arrive {

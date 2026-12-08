@@ -1,3 +1,5 @@
+// Storybook stories for Menu: a ⋯ menu of actions and links, a choice, a panel of tiles and a choice of colours.
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Menu from './Menu';

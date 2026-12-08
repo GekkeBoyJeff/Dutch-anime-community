@@ -502,7 +502,7 @@ const EventPage = () => {
 					}
 					: undefined}
 				// The event team sees the photo small beside the title; a member sees it large on the page.
-				pictureUrl={canEdit ? loaded.photoUrl : undefined}
+				media={canEdit && loaded.photoUrl ? { src: loaded.photoUrl } : undefined}
 				tag={statusTag}
 				facts={[
 					{

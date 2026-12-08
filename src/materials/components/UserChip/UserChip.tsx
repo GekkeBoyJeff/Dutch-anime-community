@@ -11,7 +11,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 export type UserChipLayout = 'face' | 'name';
 
 export type UserChipProps = {
-	// The member's first name, beside the photo.
+	// The member's name, beside the photo.
 	name: string;
 	// A second line under the name, any short text, such as a rank with its roles ("Yakuza · penningmeester"). Defaults
 	// to none.
@@ -23,8 +23,6 @@ export type UserChipProps = {
 	// What it shows, for every width or per width (see UserChipLayout). Defaults to the photo on a phone and the photo
 	// with the name from a tablet up.
 	layout?: Responsive<UserChipLayout>;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 const UserChip = ({
@@ -36,13 +34,12 @@ const UserChip = ({
 		default: 'face',
 		tablet: 'name',
 	},
-	className,
 }: UserChipProps) => {
 	return (
 		<Interactive
 			url={url}
 			ariaLabel={name}
-			className={classNames('user-chip', buildResponsiveClasses('is', layout), className)}
+			className={classNames('user-chip', buildResponsiveClasses('is', layout))}
 		>
 			<Avatar
 				src={avatarUrl}

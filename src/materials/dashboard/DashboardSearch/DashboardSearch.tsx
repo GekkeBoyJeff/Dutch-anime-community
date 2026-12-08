@@ -13,6 +13,7 @@ import type { KeyboardEvent } from 'react';
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
+import type { AvatarSize } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -77,14 +78,26 @@ export type SearchResult = {
 export type DashboardSearchProps = {
 	// Whether the search is open.
 	open: boolean;
+	// What is typed in the field, the query.
+	value: string;
 	// What was found for the query, only what the member's rank may open. Defaults to none.
 	items?: SearchResult[];
 	// Called with the query on every keystroke, to find new results.
-	onQueryChange?: (query: string) => void;
+	onValueChange: (value: string) => void;
 	// Called when it wants to open or close: ⌘K, Escape, the esc key in the field, or a click beside it.
-	onOpenChange?: (open: boolean) => void;
-	// Extra classes on the root element.
-	className?: string;
+	onOpenChange: (open: boolean) => void;
+};
+
+type SearchResultMarkProps = {
+	// The result the mark stands for.
+	result: SearchResult;
+	// How wide a member's photo is drawn, in pixels.
+	size: AvatarSize;
+};
+
+type SearchPreviewPanelProps = {
+	// The chosen result. Without a preview it has no panel.
+	result: SearchResult;
 };
 
 // One scope above the results, with its name. A kind's name is also the heading of its group.
@@ -117,22 +130,103 @@ const SCOPES: ScopeOption[] = [
 	},
 ];
 
+// The mark before a result: a member's photo, or for anything else its icon in a small square in the colour of its
+// kind.
+const SearchResultMark = ({
+	result,
+	size,
+}: SearchResultMarkProps) => {
+	if (result.kind === 'member') {
+		return (
+			<Avatar
+				src={result.avatarUrl}
+				size={size}
+			/>
+		);
+	}
+
+	return (
+		<span className={classNames('dashboard-search-tile', `is-${result.kind}`)}>
+			<Icon name={result.icon ?? 'file'} />
+		</span>
+	);
+};
+
+// The preview of the chosen result beside the list, on a tablet and a desktop: its mark, name and line, its status,
+// its facts and its buttons.
+const SearchPreviewPanel = ({ result }: SearchPreviewPanelProps) => {
+	const { preview } = result;
+
+	if (!preview) {
+		return null;
+	}
+
+	const facts = preview.facts ?? [];
+	const actions = preview.actions ?? [];
+
+	return (
+		<aside className="dashboard-search-preview">
+			<div className="dashboard-search-preview-head">
+				<SearchResultMark
+					result={result}
+					size={48}
+				/>
+				<div>
+					<p className="dashboard-search-preview-title">{result.title}</p>
+					{preview.subtitle && (
+						<p className="dashboard-search-detail">{preview.subtitle}</p>
+					)}
+				</div>
+			</div>
+			{result.tag && (
+				<Tag
+					{...result.tag}
+					isPill
+				/>
+			)}
+			{facts.length > 0 && (
+				<dl className="dashboard-search-facts">
+					{facts.map((fact) => (
+						<div
+							key={fact.label}
+							className="dashboard-search-fact"
+						>
+							<dt className="dashboard-search-fact-label">{fact.label}</dt>
+							<dd className="dashboard-search-fact-value">{fact.value}</dd>
+						</div>
+					))}
+				</dl>
+			)}
+			{actions.length > 0 && (
+				<div className="dashboard-search-preview-actions">
+					{actions.map((action) => (
+						<Button
+							key={action.value}
+							size="small"
+							{...action}
+						/>
+					))}
+				</div>
+			)}
+		</aside>
+	);
+};
+
 // On a phone it fills the screen, so it also works at the door of a con. The list and its arrow keys come from the cmdk
 // library.
 const DashboardSearch = ({
 	open,
+	value,
 	items = [],
-	onQueryChange,
+	onValueChange,
 	onOpenChange,
-	className,
 }: DashboardSearchProps) => {
 	const router = useRouter();
-	const [query, setQuery] = useState('');
 	const [scope, setScope] = useState<SearchScope>('all');
 	const [chosenId, setChosenId] = useState('');
 
-	const handleClose = useCallback(() => onOpenChange?.(false), [onOpenChange]);
-	const handleToggle = useCallback(() => onOpenChange?.(!open), [onOpenChange, open]);
+	const handleClose = useCallback(() => onOpenChange(false), [onOpenChange]);
+	const handleToggle = useCallback(() => onOpenChange(!open), [onOpenChange, open]);
 
 	useHotkey('mod+k', handleToggle);
 	useOverlay(open, handleClose);
@@ -149,13 +243,6 @@ const DashboardSearch = ({
 	}));
 	const groups = allGroups.filter((group) => group.results.length > 0);
 	const chosen = visibleResults.find((result) => result.id === chosenId) ?? visibleResults[0];
-	const previewFacts = chosen?.preview?.facts ?? [];
-	const previewActions = chosen?.preview?.actions ?? [];
-
-	const handleQueryChange = (next: string) => {
-		setQuery(next);
-		onQueryChange?.(next);
-	};
 
 	// Enter clicks nothing, because cmdk keeps the focus in the field: so Enter opens the chosen result here.
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -169,7 +256,7 @@ const DashboardSearch = ({
 	return (
 		// A click beside the panel closes the search; the panel stops its own clicks from reaching this backdrop.
 		<div
-			className={classNames('dashboard-search', className)}
+			className="dashboard-search"
 			onClick={handleClose}
 		>
 			<Command
@@ -189,8 +276,8 @@ const DashboardSearch = ({
 					<Command.Input
 						className="dashboard-search-input"
 						placeholder="Zoeken"
-						value={query}
-						onValueChange={handleQueryChange}
+						value={value}
+						onValueChange={onValueChange}
 						autoFocus
 					/>
 					<Interactive
@@ -217,7 +304,7 @@ const DashboardSearch = ({
 						<Command.Empty>
 							<EmptyState
 								icon="search"
-								text={`Niets gevonden voor “${query}”.`}
+								text={`Niets gevonden voor “${value}”.`}
 							/>
 						</Command.Empty>
 
@@ -236,17 +323,10 @@ const DashboardSearch = ({
 										asChild
 									>
 										<Interactive url={result.url}>
-											{result.kind === 'member' && (
-												<Avatar
-													src={result.avatarUrl}
-													size={32}
-												/>
-											)}
-											{result.kind !== 'member' && (
-												<span className={classNames('dashboard-search-tile', `is-${result.kind}`)}>
-													<Icon name={result.icon ?? 'file'} />
-												</span>
-											)}
+											<SearchResultMark
+												result={result}
+												size={32}
+											/>
 											<span className="dashboard-search-text">
 												<span className="dashboard-search-title">{result.title}</span>
 												{result.detail && (
@@ -269,55 +349,8 @@ const DashboardSearch = ({
 						))}
 					</Command.List>
 
-					{chosen?.preview && (
-						<aside className="dashboard-search-preview">
-							<div className="dashboard-search-preview-head">
-								{chosen.kind === 'member' && (
-									<Avatar
-										src={chosen.avatarUrl}
-										size={48}
-									/>
-								)}
-								{chosen.kind !== 'member' && (
-									<span className={classNames('dashboard-search-tile', `is-${chosen.kind}`)}>
-										<Icon name={chosen.icon ?? 'file'} />
-									</span>
-								)}
-								<div>
-									<p className="dashboard-search-preview-title">{chosen.title}</p>
-									{chosen.preview.subtitle && (
-										<p className="dashboard-search-detail">{chosen.preview.subtitle}</p>
-									)}
-								</div>
-							</div>
-							{chosen.tag && (
-								<Tag
-									{...chosen.tag}
-									isPill
-								/>
-							)}
-							{previewFacts.length > 0 && (
-								<dl className="dashboard-search-facts">
-									{previewFacts.map((fact) => (
-										<div key={fact.label}>
-											<dt>{fact.label}</dt>
-											<dd>{fact.value}</dd>
-										</div>
-									))}
-								</dl>
-							)}
-							{previewActions.length > 0 && (
-								<div className="dashboard-search-preview-actions">
-									{previewActions.map((action) => (
-										<Button
-											key={action.value}
-											size="small"
-											{...action}
-										/>
-									))}
-								</div>
-							)}
-						</aside>
+					{chosen && (
+						<SearchPreviewPanel result={chosen} />
 					)}
 				</div>
 

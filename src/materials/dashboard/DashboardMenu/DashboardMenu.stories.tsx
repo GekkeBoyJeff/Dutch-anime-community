@@ -32,6 +32,7 @@ export const Default: Story = {
 				icon: 'home',
 				url: '/dashboard/',
 				access: 'edit',
+				pages: [],
 			},
 			{
 				label: 'Evenementen',
@@ -133,6 +134,7 @@ export const Default: Story = {
 				icon: 'sliders',
 				url: '/dashboard/beheer/',
 				access: 'none',
+				pages: [],
 			},
 		],
 		ownModule: {
@@ -174,6 +176,5 @@ export const Default: Story = {
 				icon: 'book',
 			},
 		],
-		notificationsUrl: '/dashboard/meldingen/',
 	},
 };

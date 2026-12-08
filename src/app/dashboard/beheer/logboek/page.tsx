@@ -10,6 +10,8 @@ import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatWhen';
 import { getDetailText } from '@/lib/getDetailText';
+import type { InternalRole } from '@/lib/internalRoles';
+import { ACCESS_LABELS, getRoleLabel } from '@/lib/internalRoles';
 import { loadLogPeople } from '@/lib/loadLogPeople';
 import type { LogPerson } from '@/lib/loadLogPeople';
 import { getSupabase } from '@/lib/supabase';
@@ -22,8 +24,6 @@ import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { InternalRole } from '../internalRoles';
-import { ACCESS_LABELS, getRoleLabel } from '../internalRoles';
 
 import './logboek.scss';
 

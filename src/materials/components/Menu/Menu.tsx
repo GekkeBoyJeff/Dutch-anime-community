@@ -1,10 +1,9 @@
 'use client';
 
-// Menu is the ⋯ menu: a short list of actions on a row or card, such as "Aanpassen", "Dupliceren" and, last and in
-// red, "Verwijderen"; an item that only goes to another page is a link. With a `value` it is a choice instead, the
-// picked item marked with a tick (the access of a role in "Beheer": "Bewerken", "Lezen" or "Geen toegang"). It opens
-// from the round ⋯ button, or from the one element put in it, such as a cell of a table; as tiles it is a panel of
-// pages or actions at the bottom of a phone, or with colours a choice of colours.
+// Menu is a short list that opens from one element, the round ⋯ button or the one put in it: actions, links or a
+// choice, as rows or as tiles. An action that removes something comes last, in red ("Verwijderen"); a choice ticks the
+// picked item (the access of a role in "Beheer"); tiles are a panel at the bottom of a phone, or with colours a choice
+// of colours.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -81,8 +80,6 @@ export type MenuProps = {
 	// at the pointer, whose trigger is an empty point there. It turns left or upwards only where there is no room.
 	// Defaults to false.
 	isAtPointer?: boolean;
-	// Extra class names on the list, for the consumer's own styling.
-	className?: string;
 };
 
 // The gap between the trigger and the list, in pixels (Base UI places the list in pixels): spacing(s).
@@ -99,6 +96,20 @@ const LONG_PRESS_COLLISION_AVOIDANCE = {
 type MenuItemContentProps = {
 	// The line to show.
 	item: MenuItem;
+};
+
+type MenuChoiceProps = {
+	// The items to choose from, top to bottom.
+	items: MenuItem[];
+	// The label of the picked item, which gets a tick.
+	value: string;
+	// Called with the label of the item picked.
+	onValueChange?: (value: string) => void;
+};
+
+type MenuActionsProps = {
+	// The actions and links, top to bottom.
+	items: MenuItem[];
 };
 
 type MenuListProps = {
@@ -119,8 +130,6 @@ type MenuListProps = {
 	// The element the list opens against. A menu that opens on a long press always gets one, as Base UI would otherwise
 	// open it at the finger. Leave it out to open against the trigger.
 	anchor?: RefObject<HTMLElement | null>;
-	// Extra class names on the list.
-	className?: string;
 };
 
 // What a line of the menu shows, the same for an action, a link and a choice: its icon, its text, how many things wait
@@ -162,6 +171,77 @@ const MenuItemContent = ({ item }: MenuItemContentProps) => {
 	);
 };
 
+// The items of a choice: picking one ticks it and closes the menu.
+const MenuChoice = ({
+	items,
+	value,
+	onValueChange,
+}: MenuChoiceProps) => (
+	<BaseMenu.RadioGroup
+		className="menu-choice"
+		value={value}
+		onValueChange={(next) => onValueChange?.(next as string)}
+	>
+		{items.map((item) => (
+			<BaseMenu.RadioItem
+				key={item.label}
+				value={item.label}
+				label={item.label}
+				// A choice is done once picked, so it closes; Base UI's default keeps a radio item's menu open.
+				closeOnClick
+				className={classNames('menu-item', item.color && 'has-swatch')}
+			>
+				<MenuItemContent item={item} />
+				<BaseMenu.RadioItemIndicator className="menu-item-tick">
+					<Icon name="check" />
+				</BaseMenu.RadioItemIndicator>
+			</BaseMenu.RadioItem>
+		))}
+	</BaseMenu.RadioGroup>
+);
+
+// The items of a menu of actions and links: a link goes to its page, an action calls its onClick.
+const MenuActions = ({ items }: MenuActionsProps) => (
+	<>
+		{items.map((item) => {
+			const className = classNames('menu-item', item.isDanger && 'is-danger', item.color && 'has-swatch');
+
+			if (item.url) {
+				// A link item leaves its menu open after a click (Base UI's default); a menu that stays on screen while
+				// the next page loads would then stay open over it.
+				return (
+					<BaseMenu.LinkItem
+						key={item.label}
+						label={item.label}
+						closeOnClick
+						className={className}
+						render={(
+							<Interactive
+								url={item.url}
+								ariaCurrent={item.ariaCurrent}
+							/>
+						)}
+					>
+						<MenuItemContent item={item} />
+					</BaseMenu.LinkItem>
+				);
+			}
+
+			return (
+				<BaseMenu.Item
+					key={item.label}
+					label={item.label}
+					disabled={item.disabled}
+					className={className}
+					onClick={item.onClick}
+				>
+					<MenuItemContent item={item} />
+				</BaseMenu.Item>
+			);
+		})}
+	</>
+);
+
 // The list that opens, the same for a menu that opens on a click and one that opens on a long press: its items as
 // actions, links or a choice.
 const MenuList = ({
@@ -173,7 +253,6 @@ const MenuList = ({
 	isAtPointer,
 	isContextMenu,
 	anchor,
-	className,
 }: MenuListProps) => (
 	<BaseMenu.Portal>
 		<BaseMenu.Positioner
@@ -186,67 +265,17 @@ const MenuList = ({
 			arrowPadding={isAtPointer ? 0 : undefined}
 		>
 			<BaseMenu.Popup
-				className={classNames('menu', layout === 'tiles' && 'is-tiles', className)}
+				className={classNames('menu', layout === 'tiles' && 'is-tiles')}
 				data-colorset="white"
 			>
 				{value !== undefined ? (
-					<BaseMenu.RadioGroup
-						className="menu-choice"
+					<MenuChoice
+						items={items}
 						value={value}
-						onValueChange={(next) => onValueChange?.(next as string)}
-					>
-						{items.map((item) => (
-							<BaseMenu.RadioItem
-								key={item.label}
-								value={item.label}
-								label={item.label}
-								// A choice is done once picked, so it closes; Base UI's default keeps a radio item's menu
-								// open.
-								closeOnClick
-								className="menu-item"
-							>
-								<MenuItemContent item={item} />
-								<BaseMenu.RadioItemIndicator className="menu-item-tick">
-									<Icon name="check" />
-								</BaseMenu.RadioItemIndicator>
-							</BaseMenu.RadioItem>
-						))}
-					</BaseMenu.RadioGroup>
+						onValueChange={onValueChange}
+					/>
 				) : (
-					items.map((item) => {
-						if (item.url) {
-							// A link item leaves its menu open after a click (Base UI's default); a menu that
-							// stays on screen while the next page loads would then stay open over it.
-							return (
-								<BaseMenu.LinkItem
-									key={item.label}
-									label={item.label}
-									closeOnClick
-									className={classNames('menu-item', item.isDanger && 'is-danger')}
-									render={(
-										<Interactive
-											url={item.url}
-											ariaCurrent={item.ariaCurrent}
-										/>
-									)}
-								>
-									<MenuItemContent item={item} />
-								</BaseMenu.LinkItem>
-							);
-						}
-
-						return (
-							<BaseMenu.Item
-								key={item.label}
-								label={item.label}
-								disabled={item.disabled}
-								className={classNames('menu-item', item.isDanger && 'is-danger')}
-								onClick={item.onClick}
-							>
-								<MenuItemContent item={item} />
-							</BaseMenu.Item>
-						);
-					})
+					<MenuActions items={items} />
 				)}
 			</BaseMenu.Popup>
 		</BaseMenu.Positioner>
@@ -267,7 +296,6 @@ const Menu = ({
 	onOpenChange,
 	isAtPointer = false,
 	anchor,
-	className,
 }: MenuProps) => {
 	// The element of a menu that opens on a long press, so its list opens against that element and not at the finger.
 	const contextTriggerRef = useRef<HTMLDivElement>(null);
@@ -287,7 +315,7 @@ const Menu = ({
 		return (
 			<BaseContextMenu.Root
 				open={open}
-				onOpenChange={(isOpen) => onOpenChange?.(isOpen)}
+				onOpenChange={onOpenChange}
 			>
 				<BaseContextMenu.Trigger
 					ref={contextTriggerRef}
@@ -302,7 +330,6 @@ const Menu = ({
 					isAtPointer={isAtPointer}
 					isContextMenu
 					anchor={anchor ?? contextTriggerRef}
-					className={className}
 				/>
 			</BaseContextMenu.Root>
 		);
@@ -311,7 +338,7 @@ const Menu = ({
 	return (
 		<BaseMenu.Root
 			open={open}
-			onOpenChange={(isOpen) => onOpenChange?.(isOpen)}
+			onOpenChange={onOpenChange}
 		>
 			<BaseMenu.Trigger
 				render={children ?? (
@@ -332,7 +359,6 @@ const Menu = ({
 				isAtPointer={isAtPointer}
 				isContextMenu={false}
 				anchor={anchor}
-				className={className}
 			/>
 		</BaseMenu.Root>
 	);

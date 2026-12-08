@@ -39,6 +39,7 @@ import '@/materials/basics/Section/Section.scss';
 import '@/materials/basics/Shortcut/Shortcut.scss';
 import '@/materials/basics/Skeleton/Skeleton.scss';
 import '@/materials/basics/Spinner/Spinner.scss';
+import '@/materials/basics/StatusBarFill/StatusBarFill.scss';
 import '@/materials/basics/Tag/Tag.scss';
 
 // Forms: the fields.

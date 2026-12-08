@@ -5,11 +5,10 @@
 // must change together.
 // Use: const group = getTeamGroup(member.rank, member.roles); const title = group && TEAM_GROUP_TITLES[group];
 
+import type { InternalRole } from '@/lib/internalRoles';
 import type { Database } from '@/types/database.types';
 
 type Rank = Database['public']['Enums']['member_rank'];
-
-type InternalRole = Database['public']['Enums']['internal_role'];
 
 // The groups of the team, each named after what it does: the leaders (oyabun, hoofd yakuza), the moderators
 // (yakuza, trial yakuza), the event team (event manager, stand-staff) and the site (redacteur, web-developer).

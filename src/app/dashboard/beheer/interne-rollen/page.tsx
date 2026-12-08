@@ -10,6 +10,8 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { MODULES, RANK_LABELS, hasEditAccess } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatWhen';
+import type { InternalRole } from '@/lib/internalRoles';
+import { INTERNAL_ROLES, getRoleLabel } from '@/lib/internalRoles';
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -27,8 +29,6 @@ import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-import type { InternalRole } from '../internalRoles';
-import { INTERNAL_ROLES, getRoleLabel } from '../internalRoles';
 
 import GiveRoleDialog from './GiveRoleDialog';
 

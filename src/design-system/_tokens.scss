@@ -148,7 +148,6 @@ $grid-gap: var(--grid-gap);
 $card-padding: var(--card-padding);
 
 $tap-target: 2.75rem;
-$phone-menu-height: 3.5rem;
 
 $speed: 0.45s;
 $speed-fast: 0.2s;
@@ -208,6 +207,9 @@ $spacing: (
 
 	@error 'Unknown spacing step: #{$step}';
 }
+
+$phone-menu-height: 3.5rem;
+$phone-menu-inset: spacing(m);
 
 @mixin type($step) {
 	@if not map.has-key($type-steps, $step) {

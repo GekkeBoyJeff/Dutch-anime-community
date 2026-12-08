@@ -117,13 +117,10 @@ const ModalBody = ({
 	</>
 );
 
-// On a phone a dialog is a sheet that slides up from the bottom, with the main button nearest the thumb, and a finger
-// drags the sheet down to close it (Base UI's Drawer; the grip on top shows that it can); one taller than the screen
-// scrolls inside, it opens with the focus on the sheet rather than its first field, so the keyboard waits for a tap,
-// and it rises above the keyboard while a field is typed in. From the tablet up it is a dialog in the middle, which a
-// mouse drag must never close. A drawer (`isDrawer`) slides in from the right on every screen. Base UI keeps focus
-// inside, locks the page scroll and closes on Escape, as a dialog must for keyboard and screen-reader users. A modal
-// starts closed, so on the built site the switch to the sheet after loading changes nothing on screen.
+// On a phone the dialog is a sheet from the bottom (Base UI's Drawer): a finger drags it down to close it, it opens
+// with the focus on the sheet so the keyboard waits for a tap, and it rises above the keyboard while a field is typed
+// in. From the tablet up it is a dialog in the middle, which a mouse drag must never close. A modal starts closed, so
+// on the built site the switch to the sheet after loading changes nothing on screen.
 const Modal = (props: ModalProps) => {
 	const {
 		open,
@@ -133,7 +130,13 @@ const Modal = (props: ModalProps) => {
 		className,
 	} = props;
 	const isSheet = useMediaQuery(PHONE_QUERY) && !isDrawer;
-	const popupClassName = classNames('modal', size === 'wide' && 'is-wide', isDrawer && 'is-drawer', className);
+	const popupClassName = classNames(
+		'modal',
+		size === 'wide' && 'is-wide',
+		isDrawer && 'is-drawer',
+		isSheet && 'is-sheet',
+		className,
+	);
 
 	if (isSheet) {
 		return (

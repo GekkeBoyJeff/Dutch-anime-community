@@ -1,3 +1,5 @@
+// Storybook stories for Modal: a dialog, a red one that removes something, a wide one and a drawer from the right.
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Field from '@/materials/forms/Field/Field';

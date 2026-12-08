@@ -1,3 +1,5 @@
+// Storybook stories for UserChip: a member's photo, with their name beside it from a tablet up.
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import UserChip from './UserChip';

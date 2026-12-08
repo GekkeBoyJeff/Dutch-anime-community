@@ -42,8 +42,8 @@ export type DashboardModule = {
 	url: string;
 	// What the signed-in member may do in it (see Access). A module with 'none' is left out of the menu.
 	access: Access;
-	// Its pages, in menu order. Start has none.
-	pages?: DashboardPage[];
+	// Its pages, in menu order. Start and Apps have none: an empty list.
+	pages: DashboardPage[];
 };
 
 // A link at the foot of the menu, under Help.
@@ -80,7 +80,7 @@ export const findPlace = (modules: DashboardModule[], currentPath: string): Dash
 	let matchLength = -1;
 
 	for (const dashboardModule of modules) {
-		const pages = dashboardModule.pages ?? [];
+		const { pages } = dashboardModule;
 		// A module without pages (Start, Apps) counts as one page, at the module's own url, and an address under it (a
 		// tool that opens from Apps) as its detail. Start claims only its own url: it is at /dashboard/, the start of
 		// every path, and would otherwise claim them all.
@@ -479,22 +479,20 @@ export const isClosedToViewer = (map: ViewerMap, path: string): boolean => {
 		return true;
 	}
 
-	const visibleModule = [...map.modules, map.ownModule].find((item) => item.label === module.label);
-
 	if (!page) {
 		return false;
 	}
 
-	return !(visibleModule?.pages ?? []).some((item) => item.url === page.url);
+	const visibleModule = [...map.modules, map.ownModule].find((item) => item.label === module.label);
+
+	return !visibleModule?.pages.some((item) => item.url === page.url);
 };
 
 // Everything the search can open for this viewer: each page they see, and Help and the handbook when they have them.
 export const getSearchablePages = (map: ViewerMap): DashboardLink[] => {
 	const modules = [...map.modules, map.ownModule].filter((module) => module.access !== 'none');
 	const pages = modules.flatMap((module) => {
-		const modulePages = module.pages ?? [];
-
-		if (modulePages.length === 0) {
+		if (module.pages.length === 0) {
 			return [{
 				label: module.label,
 				url: module.url,
@@ -502,7 +500,7 @@ export const getSearchablePages = (map: ViewerMap): DashboardLink[] => {
 			}];
 		}
 
-		return modulePages.map((page) => ({
+		return module.pages.map((page) => ({
 			label: `${module.label} › ${page.label}`,
 			url: page.url,
 			icon: module.icon,
