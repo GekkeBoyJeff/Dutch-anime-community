@@ -1,24 +1,22 @@
-.lid {
+.dossier {
 	display: contents;
 
-	.leden-stack {
-		.leden-details {
-			@include bp(tablet, true) {
-				display: none;
-			}
+	.dossier-details {
+		@include bp(tablet, true) {
+			display: none;
 		}
 	}
 
-	.leden-history {
+	.history {
 		.segmented-control {
 			align-self: flex-start;
 		}
 
-		.leden-history-list {
+		.history-list {
 			display: flex;
 			flex-direction: column;
 
-			.leden-history-entry {
+			.history-entry {
 				position: relative;
 				display: flex;
 				align-items: flex-start;
@@ -37,11 +35,11 @@
 					padding-block-end: 0;
 				}
 
-				&.is-quiet .leden-history-body {
+				&.is-quiet .history-body {
 					opacity: $disabled-opacity;
 				}
 
-				.leden-history-icon {
+				.history-icon {
 					display: inline-flex;
 					flex: none;
 					align-items: center;
@@ -52,29 +50,29 @@
 					color: $color-secondary;
 				}
 
-				&.is-yellow .leden-history-icon {
+				&.is-yellow .history-icon {
 					background: $status-warning;
 					color: $status-warning-text;
 				}
 
-				&.is-red .leden-history-icon,
-				&.is-ban .leden-history-icon {
+				&.is-red .history-icon,
+				&.is-ban .history-icon {
 					background: $status-error;
 					color: $status-error-text;
 				}
 
-				&.is-note .leden-history-icon,
-				&.is-link .leden-history-icon {
+				&.is-note .history-icon,
+				&.is-link .history-icon {
 					background: $tint-purple;
 					color: $tint-purple-text;
 				}
 
-				&.is-joined .leden-history-icon {
+				&.is-joined .history-icon {
 					background: $tint-green;
 					color: $tint-green-text;
 				}
 
-				.leden-history-body {
+				.history-body {
 					display: flex;
 					flex-direction: column;
 					flex: 1;
@@ -82,98 +80,92 @@
 					gap: spacing(xs);
 					min-inline-size: 0;
 
-					p {
-						margin: 0;
-					}
-
-					.leden-history-title {
+					.history-title {
 						font-weight: $weight-medium;
 					}
 
 					> .button {
 						margin-block-start: spacing(s);
 					}
-				}
 
-				.leden-history-quote {
-					align-self: stretch;
-					margin-block-start: spacing(s);
-					padding: spacing(m) spacing(l);
-					border-radius: $rounded-s;
-					background: $card;
+					.history-quote {
+						align-self: stretch;
+						padding-block: spacing(m);
+						padding-inline: spacing(l);
+						border-radius: $rounded-s;
+						background: $card;
+					}
 				}
 			}
 		}
 	}
 
-	.leden-links {
-		display: flex;
-		flex-direction: column;
-
-		li {
-			display: flex;
-			align-items: flex-start;
-			gap: spacing(l);
-			padding-block: spacing(l);
-
-			& + li {
-				border-block-start: $line solid $border;
-			}
-		}
-
-		.leden-links-body {
-			display: flex;
-			flex-direction: column;
-			flex: 1;
-			gap: spacing(xs);
-			min-inline-size: 0;
-
-			p {
-				margin: 0;
+	.dossier-links {
+		.dossier-links-main {
+			@include bp(tablet, true) {
+				--card-head-display: none;
 			}
 
-			.leden-links-head {
+			> .hint {
+				@include bp(tablet) {
+					display: none;
+				}
+			}
+
+			.dossier-links-list {
 				display: flex;
-				flex-wrap: wrap;
-				align-items: center;
-				gap: spacing(s);
-				font-weight: $weight-medium;
+				flex-direction: column;
+
+				.dossier-links-list-row {
+					display: flex;
+					align-items: flex-start;
+					gap: spacing(l);
+					padding-block: spacing(l);
+
+					& + .dossier-links-list-row {
+						border-block-start: $line solid $border;
+					}
+
+					.dossier-links-list-body {
+						display: flex;
+						flex-direction: column;
+						flex: 1;
+						gap: spacing(xs);
+						min-inline-size: 0;
+
+						.dossier-links-list-head {
+							display: flex;
+							flex-wrap: wrap;
+							align-items: center;
+							gap: spacing(s);
+							font-weight: $weight-medium;
+						}
+					}
+				}
 			}
 		}
-	}
 
-	.leden-links-list {
-		@include bp(tablet, true) {
-			--card-head-display: none;
-		}
-
-		> .hint {
-			@include bp(tablet) {
+		.dossier-links-about {
+			@include bp(tablet, true) {
 				display: none;
 			}
 		}
 	}
-
-	.leden-links-about {
-		@include bp(tablet, true) {
-			display: none;
-		}
-	}
 }
 
-.leden-dialog {
-	.leden-pills {
+.dossier-dialog {
+	.dossier-dialog-pills {
 		display: flex;
 		flex-wrap: wrap;
 		gap: spacing(s);
 	}
 
-	.leden-dialog-ticket {
+	.dossier-dialog-ticket {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
 
-		.leden-ticket-icon {
+		.dossier-dialog-ticket-icon {
 			display: inline-flex;
 			flex: none;
 			align-items: center;
@@ -184,15 +176,15 @@
 			color: $color-secondary;
 		}
 
-		.leden-person-text {
+		.dossier-dialog-ticket-text {
 			display: flex;
 			flex-direction: column;
 
-			.leden-person-name {
+			.dossier-dialog-ticket-name {
 				font-weight: $weight-medium;
 			}
 
-			.leden-person-sub {
+			.dossier-dialog-ticket-sub {
 				color: $color-secondary;
 				@include type(caption);
 				font-weight: $weight-regular;

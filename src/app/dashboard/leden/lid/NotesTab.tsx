@@ -110,7 +110,7 @@ const NotesTab = ({
 	};
 
 	return (
-		<div className="leden-stack">
+		<div className="members-stack">
 			{canEdit && (
 				<Card title="Notitie toevoegen">
 					<Field

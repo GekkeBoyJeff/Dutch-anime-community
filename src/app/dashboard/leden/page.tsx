@@ -12,6 +12,7 @@ import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
 import { countDaysAgo } from '@/lib/formatWhen';
 import { getStanding, getStandingTag } from '@/lib/getStanding';
+import type { StandingTag } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -22,7 +23,7 @@ import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import './leden.scss';
+import './members.scss';
 
 // "Leden › Iedereen", at /dashboard/leden/: every member the dashboard knows from Discord, with their rank and where
 // they stand (a warn, a ban). Searching and filtering happen in the database, because the server has thousands of
@@ -39,7 +40,7 @@ type MemberRow = {
 	rank: Rank;
 	memberSince: string;
 	lastSeenAt: string | null;
-	status: { value: string; tone: 'good' | 'yellow' | 'red' };
+	status: StandingTag;
 };
 
 type MemberCounts = Record<MemberFilter, number>;
@@ -242,14 +243,14 @@ const MembersPage = () => {
 	};
 
 	return (
-		<div className="leden">
+		<div className="members">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
 				currentPath={pathname}
 			/>
 
-			<div className="leden-filters">
+			<div className="members-filters">
 				<TextInput
 					type="search"
 					size="small"
@@ -349,7 +350,7 @@ const MembersPage = () => {
 					size="small"
 					value="Meer laden"
 					onClick={handleMore}
-					className="leden-more"
+					className="members-more"
 				/>
 			)}
 		</div>

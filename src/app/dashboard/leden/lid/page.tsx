@@ -31,11 +31,11 @@ import NotesTab from './NotesTab';
 import RevokeDialog from './RevokeDialog';
 import WarnDialog from './WarnDialog';
 
-import '../leden.scss';
-import './lid.scss';
+import '../members.scss';
+import './dossier.scss';
 
 // A member's dossier, at /dashboard/leden/lid/?id=…: where they stand (yellow and red warns, a ban), their details and
-// their history, with tabs for the notes, the tickets they were in and the koppelingen. It is one static page for
+// their history, with tabs for the notes, the tickets they were in and the links. It is one static page for
 // every member, because the site is a static export.
 
 // The parts of a dossier, as tabs: ?deel= in the address.
@@ -237,7 +237,7 @@ const DossierPage = () => {
 			/>
 
 			{part === 'overzicht' && (
-				<div className="leden-stack">
+				<div className="members-stack">
 					{standingBan && (
 						<Alert
 							variant="error"
@@ -255,7 +255,7 @@ const DossierPage = () => {
 								default: 12,
 								desktop: 5,
 							}}
-							className="leden-stack"
+							className="members-stack"
 						>
 							<Card title="Status">
 								<WarnStatus
@@ -267,7 +267,7 @@ const DossierPage = () => {
 							</Card>
 							<Card
 								title="Gegevens"
-								className="leden-details"
+								className="dossier-details"
 							>
 								<FactList
 									items={[
@@ -385,7 +385,7 @@ const DossierPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const DossierPageWithSearchParams = () => (
-	<div className="lid">
+	<div className="dossier">
 		<Suspense>
 			<DossierPage />
 		</Suspense>

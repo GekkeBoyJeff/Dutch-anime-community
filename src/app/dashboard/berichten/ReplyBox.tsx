@@ -84,19 +84,19 @@ const ReplyBox = ({
 			{items.map((answer) => (
 				<div
 					key={answer.id}
-					className="berichten-answer"
+					className="messages-inbox-answer"
 				>
-					<p className="body is-caption berichten-answer-head">
+					<p className="body is-caption messages-inbox-answer-head">
 						<Icon name="reply" />
 						{`Jouw antwoord vanaf ${DAC_ADDRESS} · ${formatAnswerState(answer)}`}
 					</p>
-					<p className="body berichten-text">{answer.body}</p>
+					<p className="body messages-inbox-text">{answer.body}</p>
 				</div>
 			))}
 
 			{isOpen && (
-				<div className="berichten-reply">
-					<p className="body is-caption berichten-answer-head">
+				<div className="messages-inbox-reply">
+					<p className="body is-caption messages-inbox-answer-head">
 						<Icon name="reply" />
 						{`Aan ${to} · van ${DAC_ADDRESS}`}
 					</p>
@@ -108,7 +108,7 @@ const ReplyBox = ({
 						onChange={(change) => setBody(change.target.value)}
 						autoFocus
 					/>
-					<div className="berichten-reply-actions">
+					<div className="messages-inbox-reply-actions">
 						<Button
 							value="Versturen"
 							icon="send"

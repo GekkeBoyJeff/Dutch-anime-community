@@ -32,8 +32,8 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 
 import GiveRoleDialog from './GiveRoleDialog';
 
-import '../beheer.scss';
-import './interne-rollen.scss';
+import '../manage.scss';
+import './internal-roles.scss';
 
 // "Beheer › Interne rollen", at /dashboard/beheer/interne-rollen/: who is "Redacteur", "Penningmeester" or
 // "Web-developer", and what each role gives. Internal roles are given here, not in Discord; a rank comes from Discord
@@ -263,7 +263,7 @@ const InternalRolesPage = () => {
 	};
 
 	return (
-		<div className="interne-rollen">
+		<div className="internal-roles">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -297,11 +297,11 @@ const InternalRolesPage = () => {
 							desktop: openEntry ? 7 : 8,
 						}}
 					>
-						<div className="beheer-stack">
+						<div className="manage-stack">
 							<Card
 								variant="outline"
 								title="Mensen met een interne rol"
-								className="beheer-holders"
+								className="internal-roles-holders"
 							>
 								{loaded.holders.length === 0 && (
 									<EmptyState
@@ -309,17 +309,20 @@ const InternalRolesPage = () => {
 										text="Nog niemand heeft een interne rol."
 									/>
 								)}
-								<ul className="beheer-people">
+								<ul className="internal-roles-people">
 									{loaded.holders.map((holder) => (
-										<li key={`${holder.memberId}-${holder.role}`}>
+										<li
+											key={`${holder.memberId}-${holder.role}`}
+											className="internal-roles-people-row"
+										>
 											<Avatar
 												src={holder.avatarUrl}
 											/>
-											<span className="beheer-person">
-												<span className="beheer-person-name">{holder.name}</span>
-												<span className="body is-small beheer-quiet">{`${RANK_LABELS[holder.rank]} in Discord`}</span>
+											<span className="internal-roles-text">
+												<span className="internal-roles-name">{holder.name}</span>
+												<span className="body is-small manage-quiet internal-roles-sub">{`${RANK_LABELS[holder.rank]} in Discord`}</span>
 											</span>
-											<span className="beheer-row-actions">
+											<span className="internal-roles-people-actions">
 												<Tag
 													value={getRoleLabel(holder.role)}
 													tone="purple"
@@ -356,23 +359,26 @@ const InternalRolesPage = () => {
 							default: 12,
 							desktop: openEntry ? 5 : 4,
 						}}
-						className="beheer-roles-column"
+						className="internal-roles-panel"
 					>
 						{!openEntry && (
 							<Card
 								variant="outline"
 								title="Wat een interne rol geeft"
 							>
-								<ul className="beheer-roles">
+								<ul className="internal-roles-list">
 									{INTERNAL_ROLES.map((entry) => (
-										<li key={entry.key}>
+										<li
+											key={entry.key}
+											className="internal-roles-list-row"
+										>
 											<Interactive onClick={() => setOpenRole(entry.key)}>
-												<span className={`beheer-tile is-${entry.key}`}>
+												<span className={`manage-tile is-${entry.key}`}>
 													<Icon name={entry.icon} />
 												</span>
-												<span className="beheer-person">
-													<span className="beheer-person-name">{entry.label}</span>
-													<span className="body is-small beheer-quiet">{entry.description}</span>
+												<span className="internal-roles-text">
+													<span className="internal-roles-name">{entry.label}</span>
+													<span className="body is-small manage-quiet internal-roles-sub">{entry.description}</span>
 												</span>
 												<Icon name="chevron-right" />
 											</Interactive>
@@ -387,14 +393,14 @@ const InternalRolesPage = () => {
 								variant="outline"
 								ariaLabel={openEntry.label}
 							>
-								<div className="beheer-panel-head">
-									<div>
+								<div className="internal-roles-panel-head">
+									<div className="internal-roles-panel-text">
 										<Title
 											value={openEntry.label}
 											size={4}
 											element="h2"
 										/>
-										<p className="body is-small beheer-quiet">Interne rol · gegeven in Beheer</p>
+										<p className="body is-small manage-quiet">Interne rol · gegeven in Beheer</p>
 									</div>
 									<Tag
 										value={openHolders.length === 1 ? '1 persoon' : `${openHolders.length} mensen`}
@@ -415,21 +421,21 @@ const InternalRolesPage = () => {
 									return levelCells.length > 0 && (
 										<div
 											key={level}
-											className="beheer-panel-part"
+											className="internal-roles-panel-part"
 										>
-											<p className="body is-small beheer-quiet">{level === 'edit' ? 'Geeft Bewerken op' : 'Geeft Lezen op'}</p>
-											<ul className="beheer-roles">
+											<p className="body is-small manage-quiet">{level === 'edit' ? 'Geeft Bewerken op' : 'Geeft Lezen op'}</p>
+											<ul className="internal-roles-list">
 												{levelCells.map((cell) => (
 													<li
 														key={cell.module}
-														className="beheer-role"
+														className="internal-roles-list-row is-static"
 													>
-														<span className="beheer-tile">
+														<span className="manage-tile">
 															<Icon name={findModule(cell.module)?.icon ?? 'sliders'} />
 														</span>
-														<span className="beheer-person">
-															<span className="beheer-person-name">{findModule(cell.module)?.label}</span>
-															<span className="body is-small beheer-quiet">{MODULE_DESCRIPTIONS[cell.module]}</span>
+														<span className="internal-roles-text">
+															<span className="internal-roles-name">{findModule(cell.module)?.label}</span>
+															<span className="body is-small manage-quiet internal-roles-sub">{MODULE_DESCRIPTIONS[cell.module]}</span>
 														</span>
 													</li>
 												))}
@@ -438,19 +444,22 @@ const InternalRolesPage = () => {
 									);
 								})}
 
-								<div className="beheer-panel-part">
-									<p className="body is-small beheer-quiet">Wie</p>
+								<div className="internal-roles-panel-part">
+									<p className="body is-small manage-quiet">Wie</p>
 									{openHolders.length === 0 && <p className="body is-small">Nog niemand.</p>}
-									<ul className="beheer-people">
+									<ul className="internal-roles-people">
 										{openHolders.map((holder) => (
-											<li key={holder.memberId}>
+											<li
+												key={holder.memberId}
+												className="internal-roles-people-row"
+											>
 												<Avatar
 													src={holder.avatarUrl}
 													size={32}
 												/>
-												<span className="beheer-person">
-													<span className="beheer-person-name">{holder.name}</span>
-													<span className="body is-small beheer-quiet">{`Sinds ${formatWhen(holder.grantedAt, false).toLowerCase()}`}</span>
+												<span className="internal-roles-text">
+													<span className="internal-roles-name">{holder.name}</span>
+													<span className="body is-small manage-quiet internal-roles-sub">{`Sinds ${formatWhen(holder.grantedAt, false).toLowerCase()}`}</span>
 												</span>
 											</li>
 										))}

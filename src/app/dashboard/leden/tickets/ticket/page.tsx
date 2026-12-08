@@ -10,6 +10,7 @@ import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatWhen';
 import { getStanding, getStandingTag } from '@/lib/getStanding';
+import type { StandingTag } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -24,7 +25,7 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database, Json } from '@/types/database.types';
 
-import '../../leden.scss';
+import '../../members.scss';
 import './ticket.scss';
 
 // One closed Discord ticket, at /dashboard/leden/tickets/ticket/?id=…, and its whole conversation at &deel=transcript:
@@ -103,7 +104,7 @@ const parseTicketMessages = (json: Json): TicketMessage[] => {
 
 // What the ticket page says under a person's name.
 const formatPersonLine = (
-	member: { rank: Rank; in_server: boolean; status: string } | undefined,
+	member: { rank: Rank; in_server: boolean; status: StandingTag } | undefined,
 	messageCount: number,
 	isCloser: boolean,
 ): string => {
@@ -115,8 +116,8 @@ const formatPersonLine = (
 
 	if (isCloser) {
 		parts.push('sloot het ticket');
-	} else if (member.status !== 'In orde') {
-		parts.push(member.status.toLowerCase());
+	} else if (member.status.tone !== 'good') {
+		parts.push(member.status.value.toLowerCase());
 	}
 
 	if (!member.in_server) {
@@ -161,7 +162,6 @@ const loadTicket = async (ticketId: number): Promise<LoadedTicket | undefined> =
 			|| second.message_count - first.message_count)
 		.map((person) => {
 			const member = membersByDiscordId.get(person.discord_id);
-			const status = member ? getStandingTag(getStanding(member.warns, member.bans.length > 0)).value : '';
 
 			return {
 				discordId: person.discord_id,
@@ -172,7 +172,7 @@ const loadTicket = async (ticketId: number): Promise<LoadedTicket | undefined> =
 				line: formatPersonLine(member && {
 					rank: member.rank,
 					in_server: member.in_server,
-					status,
+					status: getStandingTag(getStanding(member.warns, member.bans.length > 0)),
 				}, person.message_count, person.discord_id === row.closed_by_discord_id),
 			};
 		});
@@ -196,17 +196,20 @@ const Messages = ({
 	items,
 	avatars,
 }: MessagesProps) => (
-	<ol className="leden-messages">
+	<ol className="ticket-messages">
 		{items.map((message, index) => (
-			<li key={`${message.sentAt}-${index}`}>
+			<li
+				key={`${message.sentAt}-${index}`}
+				className="ticket-messages-row"
+			>
 				<Avatar
 					src={avatars.get(message.discordId)}
 					size={32}
 				/>
 				<div>
-					<p className="leden-messages-head">
-						<span className="leden-person-name">{message.name}</span>
-						<span className="body is-small leden-quiet">{TIME_FORMAT.format(new Date(message.sentAt))}</span>
+					<p className="ticket-messages-head">
+						<span className="ticket-messages-name">{message.name}</span>
+						<span className="body is-small members-quiet">{TIME_FORMAT.format(new Date(message.sentAt))}</span>
 					</p>
 					<p className="body is-small">{message.text}</p>
 				</div>
@@ -231,17 +234,23 @@ const PeopleCard = ({
 	ticketId,
 	isTranscript,
 }: PeopleCardProps) => (
-	<Card title="Mensen in dit ticket">
-		<ul className="leden-people">
+	<Card
+		title="Mensen in dit ticket"
+		className="ticket-people"
+	>
+		<ul className="ticket-people-list">
 			{items.map((person) => (
-				<li key={person.discordId}>
+				<li
+					key={person.discordId}
+					className="ticket-people-row"
+				>
 					<Avatar
 						src={person.avatarUrl}
 						size={40}
 					/>
-					<span className="leden-person-text">
-						<span className="leden-person-name">{person.name}</span>
-						<span className="leden-person-sub">{isTranscript ? `${person.messageCount} berichten` : person.line}</span>
+					<span className="ticket-people-text">
+						<span className="ticket-people-name">{person.name}</span>
+						<span className="ticket-people-sub">{isTranscript ? `${person.messageCount} berichten` : person.line}</span>
 					</span>
 					{!isTranscript && person.memberId !== undefined && (
 						<Link
@@ -350,7 +359,7 @@ const TicketPage = () => {
 								value={query}
 								onChange={(change) => setQuery(change.target.value)}
 							/>
-							{found.length === 0 && <p className="body is-small leden-quiet">Niets gevonden in dit gesprek.</p>}
+							{found.length === 0 && <p className="body is-small members-quiet">Niets gevonden in dit gesprek.</p>}
 							<Messages
 								items={found}
 								avatars={avatars}
@@ -362,7 +371,7 @@ const TicketPage = () => {
 							default: 12,
 							desktop: 4,
 						}}
-						className="leden-stack"
+						className="members-stack"
 					>
 						<PeopleCard
 							items={people}
@@ -435,7 +444,7 @@ const TicketPage = () => {
 							avatars={avatars}
 						/>
 						{messages.length > PREVIEW_COUNT && (
-							<p className="body is-small leden-quiet">
+							<p className="body is-small members-quiet">
 								<Link
 									url={`${pageUrl}&deel=transcript`}
 									value={`En nog ${messages.length - PREVIEW_COUNT} berichten in het transcript`}
@@ -449,7 +458,7 @@ const TicketPage = () => {
 						default: 12,
 						desktop: 5,
 					}}
-					className="leden-stack"
+					className="members-stack"
 				>
 					<PeopleCard
 						items={people}

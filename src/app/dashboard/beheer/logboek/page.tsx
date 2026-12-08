@@ -24,27 +24,27 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 
-import './logboek.scss';
+import './audit-log.scss';
 
 // "Beheer › Logboek", at /dashboard/beheer/logboek/: every step the audit log holds, from every module, with who did
 // it, when and in which module. The database writes the log itself (triggers) and nobody can change it; RLS shows the
 // whole log to anyone with access to Beheer.
 
 // The module a step belongs to, which is also its filter.
-type AdminLogGroup = 'manage' | 'members' | 'money' | 'events' | 'content' | 'other';
+type AuditLogGroup = 'manage' | 'members' | 'money' | 'events' | 'content' | 'other';
 
-type AdminLogFilter = 'all' | AdminLogGroup;
+type AuditLogFilter = 'all' | AuditLogGroup;
 
-type AdminLogRow = {
+type AuditLogRow = {
 	id: number;
 	createdAt: string;
 	who: string;
 	whoAvatarUrl?: string;
 	what: string;
-	group: AdminLogGroup;
+	group: AuditLogGroup;
 };
 
-const FILTERS: { value: AdminLogFilter; label: string }[] = [
+const FILTERS: { value: AuditLogFilter; label: string }[] = [
 	{
 		value: 'all',
 		label: 'Alles',
@@ -72,7 +72,7 @@ const FILTERS: { value: AdminLogFilter; label: string }[] = [
 ];
 
 // The name on each group's tag in the column "Module".
-const GROUP_LABELS: Record<AdminLogGroup, string> = {
+const GROUP_LABELS: Record<AuditLogGroup, string> = {
 	manage: 'Beheer',
 	members: 'Leden',
 	money: 'Geld',
@@ -106,7 +106,7 @@ const describeCellChange = (details: unknown): string => {
 };
 
 // One step as a short Dutch sentence ("Gaf Kiwi de interne rol Redacteur"), and the module it belongs to.
-const buildLogSentence = (action: string, subject: string, details: unknown, people: Map<number, LogPerson>): { what: string; group: AdminLogGroup } => {
+const buildLogSentence = (action: string, subject: string, details: unknown, people: Map<number, LogPerson>): { what: string; group: AuditLogGroup } => {
 	const colour = getDetailText(details, 'colour') === 'red' ? 'Rode' : 'Gele';
 	const ticket = getDetailText(details, 'ticket');
 	const role = getRoleLabel(getDetailText(details, 'internal_role') as InternalRole);
@@ -197,7 +197,7 @@ const buildLogSentence = (action: string, subject: string, details: unknown, peo
 };
 
 // Loads the steps and the names and photos of everyone they mention.
-const loadLog = async (): Promise<AdminLogRow[]> => {
+const loadLog = async (): Promise<AuditLogRow[]> => {
 	const supabase = getSupabase();
 	const { data: steps, error } = await supabase
 		.from('audit_log')
@@ -230,9 +230,9 @@ const loadLog = async (): Promise<AdminLogRow[]> => {
 const AuditLogPage = () => {
 	const pathname = usePathname();
 	const { modules, ownModule } = useDashboard();
-	const [rows, setRows] = useState<AdminLogRow[]>();
+	const [rows, setRows] = useState<AuditLogRow[]>();
 	const [hasFailed, setHasFailed] = useState(false);
-	const [filter, setFilter] = useState<AdminLogFilter>('all');
+	const [filter, setFilter] = useState<AuditLogFilter>('all');
 	const [query, setQuery] = useState('');
 
 	const showLog = useCallback(() => {
@@ -250,14 +250,14 @@ const AuditLogPage = () => {
 		&& (!search || `${row.who} ${row.what}`.toLowerCase().includes(search)));
 
 	return (
-		<div className="logboek">
+		<div className="audit-log">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
 				currentPath={pathname}
 			/>
 
-			<div className="beheer-filters">
+			<div className="audit-log-filters">
 				<TextInput
 					type="search"
 					size="small"

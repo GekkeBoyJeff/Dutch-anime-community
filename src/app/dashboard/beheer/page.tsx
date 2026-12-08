@@ -28,7 +28,8 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import Hint from '@/materials/dashboard/Hint/Hint';
 
 
-import './beheer.scss';
+import './manage.scss';
+import './roles.scss';
 
 // "Beheer › Rollen", at /dashboard/beheer/: the access table. Per module (rows) and per rank or internal role (columns)
 // one cell says "Bewerken", "Lezen" or nothing. It is the one source for RLS, the menu and the buttons, so a saved
@@ -202,7 +203,7 @@ const AccessValue = ({ access }: { access: Access }) => {
 
 	if (!icon) {
 		return (
-			<span className="beheer-access is-none">
+			<span className="roles-access is-none">
 				<span aria-hidden="true">—</span>
 				<VisuallyHidden value={ACCESS_LABELS.none} />
 			</span>
@@ -210,7 +211,7 @@ const AccessValue = ({ access }: { access: Access }) => {
 	}
 
 	return (
-		<span className={`beheer-access is-${access}`}>
+		<span className={`roles-access is-${access}`}>
 			<Icon name={icon} />
 			{ACCESS_LABELS[access]}
 		</span>
@@ -348,7 +349,7 @@ const RolesPage = () => {
 	};
 
 	return (
-		<div className="beheer">
+		<div className="roles">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -390,44 +391,55 @@ const RolesPage = () => {
 			)}
 
 			{table && (
-				<div className="beheer-stack">
+				<div className="manage-stack">
 					<Card variant="outline">
-						<div className="beheer-legend">
-							<ul className="beheer-legend-levels">
+						<div className="roles-legend">
+							<ul className="roles-legend-levels">
 								<li><AccessValue access="edit" /></li>
 								<li><AccessValue access="read" /></li>
-								<li className="beheer-access is-none">— Geen toegang</li>
+								<li className="roles-access is-none">— Geen toegang</li>
 							</ul>
-							<p className="body is-small beheer-quiet">Jij en Start heeft iedereen</p>
+							<p className="body is-small manage-quiet">Jij en Start heeft iedereen</p>
 						</div>
 
 						<div
-							className="beheer-scroll"
+							className="roles-scroll"
 							role="region"
 							aria-label="Toegang per module"
 							tabIndex={0}
 						>
-							<table className={classNames('beheer-table', isEditing && 'is-editing')}>
+							<table className={classNames('roles-table', isEditing && 'is-editing')}>
 								<thead>
-									<tr>
-										<th scope="col">Module</th>
+									<tr className="roles-table-head">
+										<th
+											scope="col"
+											className="roles-table-cell"
+										>
+											Module
+										</th>
 										{COLUMNS.map((column) => (
 											<th
 												key={column.key}
 												scope="col"
-												className={classNames(column.internalRole && 'is-role')}
+												className={classNames('roles-table-cell', column.internalRole && 'is-role')}
 											>
-												<span className="beheer-column-name">{column.label}</span>
-												<span className="beheer-column-source">{column.internalRole ? 'Intern' : 'Discord'}</span>
+												<span className="roles-column-name">{column.label}</span>
+												<span className="roles-column-source">{column.internalRole ? 'Intern' : 'Discord'}</span>
 											</th>
 										))}
 									</tr>
 								</thead>
 								<tbody>
 									{MODULES.map((module) => (
-										<tr key={module.key}>
-											<th scope="row">
-												<span className="beheer-module">
+										<tr
+											key={module.key}
+											className="roles-table-row"
+										>
+											<th
+												scope="row"
+												className="roles-table-cell"
+											>
+												<span className="roles-module">
 													<Icon name={module.icon} />
 													{module.label}
 												</span>
@@ -437,7 +449,12 @@ const RolesPage = () => {
 													&& (item.rank ?? item.internalRole) === column.key);
 
 												if (!cell) {
-													return <td key={column.key} />;
+													return (
+														<td
+															key={column.key}
+															className="roles-table-cell"
+														/>
+													);
 												}
 
 												const access = getCellAccess(cell);
@@ -446,11 +463,11 @@ const RolesPage = () => {
 												return (
 													<td
 														key={column.key}
-														className={classNames(column.internalRole && 'is-role', `is-${access}`)}
+														className={classNames('roles-table-cell', column.internalRole && 'is-role', `is-${access}`)}
 													>
 														{(!isEditing || lockReason) && (
 															<span
-																className="beheer-cell"
+																className="roles-cell"
 																title={isEditing ? lockReason : undefined}
 															>
 																<AccessValue access={access} />
@@ -490,7 +507,7 @@ const RolesPage = () => {
 								: 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, Berichten alleen de Oyabun, Beheer houden de Oyabun en jijzelf, en Web-developer past alleen de Oyabun aan.'}
 						/>
 					)}
-					<p className="body is-small beheer-quiet">
+					<p className="body is-small manage-quiet">
 						Rangen komen uit Discord en wisselen vanzelf. Interne rollen geef je hier, onder Interne rollen.
 					</p>
 				</div>
@@ -509,16 +526,19 @@ const RolesPage = () => {
 				isConfirmDisabled={isSaving}
 				onConfirm={handleSave}
 			>
-				<ul className="beheer-changes">
+				<ul className="roles-changes">
 					{(pending ?? []).map((change) => (
-						<li key={change.cell.id}>
-							<div className="beheer-change">
-								<span className="beheer-tile">
+						<li
+							key={change.cell.id}
+							className="roles-changes-row"
+						>
+							<div className="roles-change">
+								<span className="manage-tile">
 									<Icon name={MODULES.find((module) => module.key === change.cell.module)?.icon ?? 'sliders'} />
 								</span>
 								<div>
 									<p className="body">{`${findColumn(change.cell)?.label} · ${getModuleLabel(change.cell.module)}`}</p>
-									<p className="body is-small beheer-quiet">
+									<p className="body is-small manage-quiet">
 										{`${ACCESS_LABELS[change.cell.access]} wordt ${ACCESS_LABELS[change.to]}`}
 									</p>
 								</div>

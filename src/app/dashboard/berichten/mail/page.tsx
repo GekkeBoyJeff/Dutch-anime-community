@@ -33,7 +33,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { MailReply } from '../ReplyBox';
 import ReplyBox from '../ReplyBox';
 
-import '../berichten.scss';
+import '../messages.scss';
 
 // "Berichten › Mail", at /dashboard/berichten/mail/: the mailbox contact@dutchanimecommunity.nl, for the Oyabun only.
 // The Edge Function mail-sync copies new mail here every minute over IMAP.
@@ -74,7 +74,7 @@ const PAGE_URL = '/dashboard/berichten/mail/';
 const NO_SUBJECT = '(geen onderwerp)';
 
 // "Geld › Kosten" opens its panel with the file of ?bijlage= (an attachment's id) already in it.
-const GELD_URL = '/dashboard/geld/';
+const COSTS_URL = '/dashboard/geld/';
 
 // The newest mails the page loads; the views and the search work on these in the browser.
 const MAIL_LIMIT = 500;
@@ -144,7 +144,7 @@ const MailPage = () => {
 	const [replyingTo, setReplyingTo] = useState<number>();
 	const idInUrl = Number(searchParams.get('id'));
 	// "Als kosten toevoegen" is only for those who may add costs in "Geld".
-	const canAddCosts = hasEditAccess(modules, GELD_URL);
+	const canAddCosts = hasEditAccess(modules, COSTS_URL);
 
 	const showMail = useCallback(() => {
 		loadMail()
@@ -282,8 +282,8 @@ const MailPage = () => {
 			)}
 
 			{mails && (
-				<div className={classNames('berichten-inbox', openedFromUrl && 'has-open')}>
-					<div className="berichten-filters">
+				<div className={classNames('messages-inbox', openedFromUrl && 'has-open')}>
+					<div className="messages-inbox-filters">
 						<SegmentedControl<MailFilter>
 							items={[
 								{
@@ -331,7 +331,7 @@ const MailPage = () => {
 									default: 12,
 									desktop: 5,
 								}}
-								className="berichten-inbox-list"
+								className="messages-inbox-list"
 							>
 								<MessageList
 									pageUrl={PAGE_URL}
@@ -352,7 +352,7 @@ const MailPage = () => {
 									default: 12,
 									desktop: 7,
 								}}
-								className="berichten-inbox-open"
+								className="messages-inbox-open"
 							>
 								<Button
 									value="Mail"
@@ -366,8 +366,8 @@ const MailPage = () => {
 									variant="outline"
 									ariaLabel={open.subject || NO_SUBJECT}
 								>
-									<div className="berichten-open-head">
-										<p className="body is-small berichten-meta">
+									<div className="messages-inbox-head">
+										<p className="body is-small messages-inbox-meta">
 											{open.topic && <TopicTag topic={open.topic} />}
 											<span>{`van ${open.from_address} · ${formatWhen(open.sent_or_received_at).toLowerCase()}`}</span>
 										</p>
@@ -387,25 +387,25 @@ const MailPage = () => {
 										size={3}
 										element="h2"
 									/>
-									<p className="body berichten-text">{open.body}</p>
+									<p className="body messages-inbox-text">{open.body}</p>
 									{open.attachments.length > 0 && (
-										<ul className="berichten-files">
+										<ul className="messages-inbox-files">
 											{open.attachments.map((attachment) => (
 												<li
 													key={attachment.id}
-													className="berichten-file"
+													className="messages-inbox-file"
 												>
 													<Icon name="file" />
 													<Interactive
 														value={attachment.file_name}
 														onClick={() => openAttachment(attachment)}
-														className="body is-small berichten-file-name"
+														className="body is-small messages-inbox-file-name"
 													/>
-													<span className="body is-caption berichten-file-size">{SIZE_FORMAT.format(attachment.size_bytes / 1000)}</span>
+													<span className="body is-caption messages-inbox-file-size">{SIZE_FORMAT.format(attachment.size_bytes / 1000)}</span>
 													{canAddCosts && (
 														<Link
 															value="Als kosten toevoegen"
-															url={`${GELD_URL}?bijlage=${attachment.id}`}
+															url={`${COSTS_URL}?bijlage=${attachment.id}`}
 														/>
 													)}
 												</li>
@@ -419,7 +419,7 @@ const MailPage = () => {
 										onSend={(body) => handleSend(open, body)}
 									/>
 									{!isReplying && (
-										<div className="berichten-actions">
+										<div className="messages-inbox-actions">
 											<Button
 												value="Beantwoorden"
 												icon="reply"

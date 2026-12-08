@@ -1,12 +1,12 @@
-.leden {
+.members {
 	display: contents;
 
-	.leden-more {
+	.members-more {
 		align-self: center;
 	}
 }
 
-.leden-filters {
+.members-filters {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -24,7 +24,7 @@
 	}
 }
 
-.leden-stack {
+.members-stack {
 	display: flex;
 	flex-direction: column;
 	gap: $grid-gap;
@@ -34,7 +34,6 @@
 	}
 }
 
-.leden-quiet {
-	margin: 0;
+.members-quiet {
 	color: $color-secondary;
 }

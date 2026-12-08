@@ -34,7 +34,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { MailReply } from './ReplyBox';
 import ReplyBox from './ReplyBox';
 
-import './berichten.scss';
+import './messages.scss';
 
 // "Berichten › Formulieren", at /dashboard/berichten/: what visitors sent through the contact form of the site, for the
 // Oyabun only (RLS gives the forms to nobody else). The Oyabun answers from contact@ (the form is then handled) or
@@ -261,8 +261,8 @@ const FormsPage = () => {
 			)}
 
 			{forms && (
-				<div className={classNames('berichten-inbox', openedFromUrl && 'has-open')}>
-					<div className="berichten-filters">
+				<div className={classNames('messages-inbox', openedFromUrl && 'has-open')}>
+					<div className="messages-inbox-filters">
 						<SegmentedControl<MessageFilter>
 							items={[
 								{
@@ -305,7 +305,7 @@ const FormsPage = () => {
 									default: 12,
 									desktop: 5,
 								}}
-								className="berichten-inbox-list"
+								className="messages-inbox-list"
 							>
 								<MessageList
 									pageUrl={PAGE_URL}
@@ -326,7 +326,7 @@ const FormsPage = () => {
 									default: 12,
 									desktop: 7,
 								}}
-								className="berichten-inbox-open"
+								className="messages-inbox-open"
 							>
 								<Button
 									value="Formulieren"
@@ -340,8 +340,8 @@ const FormsPage = () => {
 									variant="outline"
 									ariaLabel={open.subject}
 								>
-									<div className="berichten-open-head">
-										<p className="body is-small berichten-meta">
+									<div className="messages-inbox-head">
+										<p className="body is-small messages-inbox-meta">
 											<TopicTag topic={open.topic} />
 											<span>{`formulier op ${open.page} · ${formatWhen(open.created_at).toLowerCase()}`}</span>
 											{open.handled_at && (
@@ -389,7 +389,7 @@ const FormsPage = () => {
 										onSend={(body) => handleSend(open, body)}
 									/>
 									{!isReplying && (
-										<div className="berichten-actions">
+										<div className="messages-inbox-actions">
 											<Button
 												value="Beantwoorden"
 												icon="reply"
