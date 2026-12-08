@@ -85,12 +85,17 @@ One folder in `src/materials/contentBlocks/` and one line in `contentBlocks.ts`,
 
 ### …add a page to the dashboard?
 
-1. A folder in its module: `src/app/dashboard/<module>/<page>/page.tsx`.
-2. Styles of its own go in a stylesheet next to `page.tsx`, under the page's main class: `.claude/rules/scss.md`,
-   rules 2 and 3.
-3. An entry in `MODULES` in `src/lib/dashboardModules.ts`. That puts it in the menu, the header and the search (⌘K).
+1. A folder in its module: `src/app/dashboard/<module>/<page>/page.tsx`. The folder is the address and keeps its Dutch
+   name; the page inside it has an English name.
+2. An entry in `MODULES` in `src/lib/dashboardModules.ts`. That puts it in the menu, the header and the search (⌘K).
    `shows` hides it from whoever has no use for it.
-4. Hiding a page in the menu protects nothing. What someone may read or change is decided in the database (next step).
+3. Its data comes from a loader with a query beside it (TanStack Query, which keeps what a page loaded so coming back
+   shows it at once), and the page sits in the frame `DashboardPage`, which draws the header and, when loading fails,
+   the same message with a retry on every page: `.claude/rules/dashboard-pages.md`, step by step in the skill
+   `.claude/skills/new-dashboard-page/`. Notifications (`src/app/dashboard/meldingen/`) is the example.
+4. Styles of its own go in a stylesheet next to `page.tsx`, under the page's main class: `.claude/rules/scss.md`,
+   rules 2 and 3.
+5. Hiding a page in the menu protects nothing. What someone may read or change is decided in the database (next step).
 
 ### …add a table?
 

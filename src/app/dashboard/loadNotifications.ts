@@ -1,7 +1,10 @@
-// What: loads the signed-in member's newest notifications, shaped as rows for NotificationList.
-// Why: the bell's panel (layout.tsx) and the phone's "Meldingen" page both show this list, so they load it the same
-// way. The other modules write notifications from the database; RLS lets a member read only their own.
-// Use: loadNotifications().then(setNotifications);
+// What: loads the signed-in member's newest notifications, shaped as rows for NotificationList, as a query.
+// Why: the bell's panel (layout.tsx) and the phone's "Meldingen" page both show this list, so they share one query and
+// its cache: what one loaded, the other shows at once. The other modules write notifications from the database; RLS
+// lets a member read only their own.
+// Use: const notifications = useQuery(notificationsQuery());
+
+import { queryOptions } from '@tanstack/react-query';
 
 import { countDaysAgo, formatWhen } from '@/lib/formatWhen';
 import { getSupabase } from '@/lib/supabase';
@@ -50,7 +53,7 @@ const formatAgo = (createdAt: string, now: Date): string => {
 };
 
 // Newest first; isNew is a notification the member has not read yet.
-export const loadNotifications = async (): Promise<NotificationListItem[]> => {
+const loadNotifications = async (): Promise<NotificationListItem[]> => {
 	const { data, error } = await getSupabase()
 		.from('notifications')
 		.select('id, kind, title, body, href, created_at, read_at')
@@ -74,3 +77,9 @@ export const loadNotifications = async (): Promise<NotificationListItem[]> => {
 		url: row.href ?? undefined,
 	}));
 };
+
+// The notifications under the key 'notifications', which useMarkNotificationsRead loads again after a save.
+export const notificationsQuery = () => queryOptions({
+	queryKey: ['notifications'],
+	queryFn: loadNotifications,
+});

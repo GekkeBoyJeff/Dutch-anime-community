@@ -1,0 +1,76 @@
+// Storybook story for DashboardPage: the "Meldingen" page in its frame, with its notifications loaded (Default). The
+// query's status and data are in the controls: without data and with status 'error' it shows the retry.
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
+
+import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
+import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
+
+import DashboardPage from './DashboardPage';
+
+const meta: Meta<typeof DashboardPage<NotificationListItem[]>> = {
+	title: 'Dashboard/DashboardPage',
+	component: DashboardPage,
+	parameters: {
+		layout: 'padded',
+		dashboard: true,
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/meldingen/',
+			},
+		},
+		docs: {
+			description: {
+				component: 'The frame of a dashboard page: its header, and under it the page once its data has loaded, or the same "niet geladen" with a retry when loading failed.',
+			},
+		},
+	},
+	args: {
+		title: 'Meldingen',
+		failedText: 'Je meldingen zijn niet geladen.',
+		query: {
+			status: 'success',
+			refetch: fn(),
+			data: [
+				{
+					id: 1,
+					title: 'Je declaratie is betaald',
+					text: '€ 24,50 voor de huur van het busje.',
+					icon: 'euro',
+					when: '10 min',
+					isToday: true,
+					isNew: true,
+					url: '/dashboard/jij/declaraties/',
+				},
+				{
+					id: 2,
+					title: 'Nieuw evenement: Watchparty in #cinema',
+					icon: 'calendar',
+					when: 'Gisteren',
+					isToday: false,
+					isNew: false,
+					url: '/dashboard/evenementen/',
+				},
+			],
+		},
+	},
+	// The page in the frame is JSX, given its data, so the render puts a notification list there; everything else comes
+	// from args.
+	render: (args) => (
+		<DashboardPage {...args}>
+			{(items) => (
+				<NotificationList
+					items={items}
+					onItemOpen={fn()}
+				/>
+			)}
+		</DashboardPage>
+	),
+};
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};

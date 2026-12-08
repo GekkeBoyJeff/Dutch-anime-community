@@ -23,6 +23,7 @@
 		"@base-ui/react": "^1.6.0",
 		"@serwist/next": "9.5.15",
 		"@supabase/supabase-js": "2.119.0",
+		"@tanstack/react-query": "^5.108.7",
 		"cmdk": "^1.1.1",
 		"embla-carousel-react": "^8.6.0",
 		"html-react-parser": "^6.1.3",

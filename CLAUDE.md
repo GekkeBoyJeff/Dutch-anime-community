@@ -96,6 +96,8 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
   `src/materials` gets stories ("every component" in AGENTS.md means those); a part in `src/app` never does.
 - **Content blocks** (`content-blocks.md`): named after their form, not their one use; one folder plus one line in
   `contentBlocks.ts`; every value a visitor sees can be reached in the editor.
+- **Dashboard pages** (`dashboard-pages.md`): a query beside each loader (`xQuery()`, its key starting with the English
+  domain word), the page inside `DashboardPage`, and every save refreshes what it changed; no loading in a `useEffect`.
 - **Styling** (`scss.md`): SCSS nested as deep as the markup; one main class per component, and a component placed in
   it only through its own root class nested under that (no class of its own) and the custom properties it reads; a
   modifier that changes at one width inside the element's `bp()`; `spacing()`, `type()` and the colour roles from the

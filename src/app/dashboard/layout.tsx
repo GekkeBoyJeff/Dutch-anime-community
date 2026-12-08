@@ -7,6 +7,7 @@
 import '@/materials/dashboard/dashboardStyles';
 
 import { Dialog } from '@base-ui/react/dialog';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -28,18 +29,18 @@ import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import Notification, { notify } from '@/materials/components/Notification/Notification';
+import Notification from '@/materials/components/Notification/Notification';
 import DashboardMenu from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
-import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
 
 import { loadDashboard } from './loadDashboard';
 import type { LoadedDashboard } from './loadDashboard';
 import { loadMenuCounts } from './loadMenuCounts';
-import { loadNotifications } from './loadNotifications';
+import { notificationsQuery } from './loadNotifications';
 import { loadSearchResults } from './loadSearchResults';
+import { useMarkNotificationsRead } from './useMarkNotificationsRead';
 
 import './layout.scss';
 
@@ -89,32 +90,30 @@ const isOnlineWhileBuilding = () => true;
 type NotificationsPanelProps = {
 	// Whether the panel is open.
 	open: boolean;
-	// The member's notifications; undefined while they load.
-	items?: NotificationListItem[];
-	// Whether loading them failed: the panel then offers to try again.
-	hasFailed: boolean;
 	// Called with the new state when the panel opens or closes.
 	onOpenChange: (open: boolean) => void;
-	// Loads the notifications again, after a failure.
-	onRetry: () => void;
-	// Called with the id of the notification that is opened.
-	onItemOpen: (id: number) => void;
-	// Marks every notification as read, from "Alles gelezen".
-	onMarkAllRead: () => void;
 };
 
 // The bell's panel beside the menu: the member's notifications, "Alles gelezen" while some are new, and the way to
-// what they get in "Jij › Meldingen".
+// what they get in "Jij › Meldingen". It loads them once it opens; what was loaded before, here or on "Meldingen", shows
+// at once.
 const NotificationsPanel = ({
 	open,
-	items,
-	hasFailed,
 	onOpenChange,
-	onRetry,
-	onItemOpen,
-	onMarkAllRead,
 }: NotificationsPanelProps) => {
+	const notifications = useQuery({
+		...notificationsQuery(),
+		enabled: open,
+	});
+	const markRead = useMarkNotificationsRead();
+	const items = notifications.data;
 	const hasUnread = items?.some((item) => item.isNew) ?? false;
+
+	// Opening a notification leads away, so the panel closes; it also counts as read.
+	const handleItemOpen = (id: number) => {
+		onOpenChange(false);
+		markRead.mutate(id);
+	};
 
 	return (
 		<Dialog.Root
@@ -136,20 +135,20 @@ const NotificationsPanel = ({
 						{hasUnread && (
 							<Interactive
 								value="Alles gelezen"
-								onClick={onMarkAllRead}
+								onClick={() => markRead.mutate(undefined)}
 							/>
 						)}
 					</div>
-					{hasFailed && (
+					{items === undefined && notifications.isError && (
 						<InlineError
 							text="Je meldingen zijn niet geladen."
-							onRetry={onRetry}
+							onRetry={() => notifications.refetch()}
 						/>
 					)}
 					{items && (
 						<NotificationList
 							items={items}
-							onItemOpen={onItemOpen}
+							onItemOpen={handleItemOpen}
 						/>
 					)}
 					<Interactive
@@ -168,7 +167,7 @@ const NotificationsPanel = ({
 // Without a session it sends you to /login/ with ?terug= (Dutch for "back"), so you return here after signing in. The
 // bell opens your notifications in a panel beside the menu; on a phone it leads to the "Meldingen" page instead.
 // Without a network a banner says so.
-const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	const router = useRouter();
 	const pathname = usePathname();
 	const [state, setState] = useState<DashboardLoadState>({ status: 'loading' });
@@ -179,9 +178,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 	// The members, events and things to do that match the search; the pages are matched below, without the database.
 	const [found, setFound] = useState<SearchResult[]>([]);
 	const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-	// The notifications in the panel, loaded each time it opens; undefined while they load.
-	const [notifications, setNotifications] = useState<NotificationListItem[]>();
-	const [hasNotificationsFailed, setHasNotificationsFailed] = useState(false);
 	const isOnline = useSyncExternalStore(subscribeToNetwork, isBrowserOnline, isOnlineWhileBuilding);
 	const readyMap = state.status === 'ready' ? state.map : undefined;
 	const readyOwn = state.status === 'ready' ? state.own : undefined;
@@ -272,53 +268,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 		setState({ status: 'loading' });
 		showDashboard();
 	};
-	const showNotifications = () => {
-		setNotifications(undefined);
-		setHasNotificationsFailed(false);
-		loadNotifications().then(setNotifications).catch(() => setHasNotificationsFailed(true));
-	};
-	const handleOpenNotifications = () => {
-		setIsNotificationsOpen(true);
-		showNotifications();
-	};
-	// Opening a notification leads away, so the panel closes; it also counts as read.
-	const handleOpenNotification = async (id: number) => {
-		setIsNotificationsOpen(false);
-
-		const { error } = await getSupabase()
-			.from('notifications')
-			.update({ read_at: new Date().toISOString() })
-			.eq('id', id)
-			.is('read_at', null);
-
-		if (error) {
-			notify({
-				type: 'error',
-				title: 'Deze melding staat nog op ongelezen.',
-			});
-		}
-	};
-	const handleMarkAllRead = async () => {
-		// Without a filter on the member: RLS lets a member change only their own notifications, and the column grant
-		// only read_at.
-		const { error } = await getSupabase()
-			.from('notifications')
-			.update({ read_at: new Date().toISOString() })
-			.is('read_at', null);
-
-		if (error) {
-			notify({
-				type: 'error',
-				title: 'Je meldingen staan nog op ongelezen. Probeer het opnieuw.',
-			});
-			return;
-		}
-
-		setNotifications((current) => current?.map((item) => ({
-			...item,
-			isNew: false,
-		})));
-	};
+	const handleOpenNotifications = () => setIsNotificationsOpen(true);
 	const handleSignOut = () => getSupabase().auth.signOut();
 
 	if (state.status === 'failed') {
@@ -414,12 +364,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
 			<NotificationsPanel
 				open={isNotificationsOpen}
-				items={notifications}
-				hasFailed={hasNotificationsFailed}
 				onOpenChange={setIsNotificationsOpen}
-				onRetry={showNotifications}
-				onItemOpen={handleOpenNotification}
-				onMarkAllRead={handleMarkAllRead}
 			/>
 
 			<Notification />
@@ -432,6 +377,33 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 				onOpenChange={setIsSearchOpen}
 			/>
 		</DashboardContext.Provider>
+	);
+};
+
+// How long loaded data counts as fresh: going back to a page within this time shows it without loading it again. A
+// save loads its own data again at once, so this only delays what someone else changed in the meantime.
+const FRESH_FOR = 30 * 1000;
+
+// One cache (TanStack Query) for the data of every dashboard page, around the frame, so a page you come back to shows
+// what it loaded before at once. It lives as long as the layout: signing out leaves the dashboard, and the cache with it.
+const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+	// useState keeps the same cache when the layout renders again.
+	const [queryClient] = useState(() => new QueryClient({
+		defaultOptions: {
+			queries: {
+				staleTime: FRESH_FOR,
+				// A page shows "niet geladen" with its own retry at once, instead of trying three more times first.
+				retry: false,
+			},
+		},
+	}));
+
+	return (
+		<QueryClientProvider client={queryClient}>
+			<DashboardShell>
+				{children}
+			</DashboardShell>
+		</QueryClientProvider>
 	);
 };
 
