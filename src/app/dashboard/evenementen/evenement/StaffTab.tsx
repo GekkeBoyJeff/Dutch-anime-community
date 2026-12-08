@@ -184,7 +184,6 @@ const StaffTab = ({
 		onChange();
 	};
 
-
 	return (
 		<div className="con-staff">
 			<div className="con-staff-filters">
@@ -239,7 +238,7 @@ const StaffTab = ({
 			{filtered.length > 0 && (
 				<ul className="con-staff-list">
 					<li
-						className="con-staff-row con-staff-head"
+						className="con-staff-row is-head"
 						aria-hidden="true"
 					>
 						<span className="con-staff-who">Wie</span>
@@ -285,9 +284,9 @@ const StaffTab = ({
 										className="con-staff-day"
 									>
 										<span className="con-staff-day-label body is-caption">{formatWeekday(day, true)}</span>
-									<span className="con-staff-day-text">
-										<span className={classNames('body is-small con-staff-day-value', perDay.blocks.length === 0 && 'is-quiet')}>{perDay.text}</span>
-										{perDay.blocks.length > 0 && <span className="body is-caption con-staff-day-count">{formatBlockCount(perDay.blocks.length)}</span>}
+										<span className="con-staff-day-text">
+											<span className={classNames('body is-small con-staff-day-value', perDay.blocks.length === 0 && 'is-quiet')}>{perDay.text}</span>
+											{perDay.blocks.length > 0 && <span className="body is-caption con-staff-day-count">{formatBlockCount(perDay.blocks.length)}</span>}
 										</span>
 									</span>
 								);

@@ -308,7 +308,7 @@ const PackingPage = () => {
 										/>
 										<span className="event-people-name">
 											<span className="body is-small">{item.name}</span>
-											<span className="body is-caption meenemen-bringer">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
+											<span className="body is-caption event-people-sub">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
 										</span>
 										<PackingStatusTag isPacked={item.is_packed} />
 									</li>

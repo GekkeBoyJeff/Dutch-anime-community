@@ -13,10 +13,6 @@
 
 			@include bp(tablet) {
 				flex-direction: row;
-
-				.button {
-					inline-size: auto;
-				}
 			}
 		}
 	}

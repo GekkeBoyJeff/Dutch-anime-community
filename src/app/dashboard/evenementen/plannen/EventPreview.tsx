@@ -118,7 +118,7 @@ const EventPreview = ({
 	const goodToKnow = facts.filter((fact) => fact.text);
 
 	return (
-		<>
+		<div className="event-preview">
 			<p className="body is-caption event-preview-caption">{isCon ? 'Zo staat het in de agenda' : 'Zo staat het op de site'}</p>
 
 			<article className="event-preview-card">
@@ -143,7 +143,7 @@ const EventPreview = ({
 							weekday={SHORT_WEEKDAY_FORMAT.format(startsAt)}
 						/>
 					)}
-					<div className="event-preview-title">
+					<div className="event-preview-text">
 						<Title
 							value={name.trim() || 'Naam van het evenement'}
 							size={4}
@@ -218,7 +218,7 @@ const EventPreview = ({
 					isInForm
 				/>
 			)}
-		</>
+		</div>
 	);
 };
 

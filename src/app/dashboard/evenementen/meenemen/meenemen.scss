@@ -39,15 +39,6 @@
 			@include bp(tablet) {
 				display: none;
 			}
-
-			.event-people-name {
-				display: flex;
-				flex-direction: column;
-
-				.meenemen-bringer {
-					color: $color-secondary;
-				}
-			}
 		}
 	}
 }

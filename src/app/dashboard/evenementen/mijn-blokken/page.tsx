@@ -433,7 +433,6 @@ const MyBlocksPage = () => {
 					{(isOpen || hasChanged) && (
 						<Button
 							value={saveLabel}
-							isWide
 							disabled={isSaving || !hasChanged}
 							onClick={handleSave}
 						/>
@@ -442,7 +441,6 @@ const MyBlocksPage = () => {
 						<Button
 							variant="outline"
 							value="Ik kan toch niet"
-							isWide
 							onClick={() => setIsAskOpen(true)}
 						/>
 					)}

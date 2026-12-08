@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
+import { classNames } from '@/lib/classNames';
 import { formatWeekday } from '@/lib/loadConvention';
 import type { LoadedConvention } from '@/lib/loadConvention';
 import { EUROS } from '@/lib/loadMoney';
@@ -442,7 +443,7 @@ const AfterCon = ({
 										title={`${hour.hour}:00 – ${hour.hour + 1}:00 · ${hour.scans} gescand`}
 									>
 										<span
-											className={hour === busiest && hour.scans > 0 ? 'con-after-chart-bar is-busiest' : 'con-after-chart-bar'}
+											className={classNames('con-after-chart-bar', hour === busiest && hour.scans > 0 && 'is-busiest')}
 											style={{ blockSize: `${(hour.scans / axisTop) * 100}%` }}
 										/>
 										<VisuallyHidden value={`${hour.hour}:00, ${hour.scans} gescand`} />

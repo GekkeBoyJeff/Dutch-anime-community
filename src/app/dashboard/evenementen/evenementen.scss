@@ -67,8 +67,14 @@
 		}
 
 		.event-people-name {
+			display: flex;
 			flex: 1;
+			flex-direction: column;
 			font-weight: $weight-medium;
+
+			.event-people-sub {
+				color: $color-secondary;
+			}
 		}
 	}
 }

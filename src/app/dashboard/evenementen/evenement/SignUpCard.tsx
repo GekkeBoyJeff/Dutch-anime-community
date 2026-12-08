@@ -277,7 +277,7 @@ const SignUpCard = ({
 						value="Afmelden"
 						isWide
 						onClick={() => onSheetChange('cancel')}
-						className="sign-up-card-main"
+						className="is-hidden"
 					/>
 				</>
 			)}
@@ -296,7 +296,7 @@ const SignUpCard = ({
 						value="Van de wachtlijst af"
 						isWide
 						onClick={() => onSheetChange('cancel')}
-						className="sign-up-card-main"
+						className="is-hidden"
 					/>
 				</>
 			)}
@@ -314,7 +314,7 @@ const SignUpCard = ({
 						value="Plek nemen"
 						isWide
 						onClick={() => onSheetChange('take')}
-						className="sign-up-card-main"
+						className="is-hidden"
 					/>
 					<Button
 						variant="outline"
@@ -351,7 +351,7 @@ const SignUpCard = ({
 						value="Aanmelden"
 						isWide
 						onClick={() => onSheetChange(isFull ? 'full' : 'sign-up')}
-						className="sign-up-card-main"
+						className="is-hidden"
 					/>
 				</>
 			)}

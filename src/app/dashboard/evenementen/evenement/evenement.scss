@@ -162,40 +162,44 @@
 			}
 		}
 
-		.sign-up-card-main {
+		> .button {
 			@include bp(tablet, true) {
-				display: none;
+				&.is-hidden {
+					display: none;
+				}
 			}
 		}
 	}
 
 	.event-programme {
-		.event-programme-row {
-			display: flex;
-			align-items: center;
-			gap: spacing(l);
-			padding-block: spacing(m);
-
-			& + .event-programme-row {
-				border-block-start: $line solid $border;
-			}
-
-			.event-programme-time {
-				flex: none;
-				inline-size: 3rem;
-				font-weight: $weight-medium;
-				font-variant-numeric: tabular-nums;
-			}
-
-			.event-programme-text {
+		.event-programme-list {
+			.event-programme-row {
 				display: flex;
-				flex: 1;
-				flex-direction: column;
-				min-inline-size: 0;
+				align-items: center;
+				gap: spacing(l);
+				padding-block: spacing(m);
 
-				.event-programme-sub {
-					color: $color-secondary;
-					@include type(small);
+				& + .event-programme-row {
+					border-block-start: $line solid $border;
+				}
+
+				.event-programme-time {
+					flex: none;
+					inline-size: 3rem;
+					font-weight: $weight-medium;
+					font-variant-numeric: tabular-nums;
+				}
+
+				.event-programme-text {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
+					min-inline-size: 0;
+
+					.event-programme-sub {
+						color: $color-secondary;
+						@include type(small);
+					}
 				}
 			}
 		}
@@ -223,7 +227,6 @@
 				align-items: center;
 				gap: spacing(m);
 				padding-block: spacing(m);
-				color: $color;
 
 				> .icon {
 					color: $color-tertiary;
@@ -334,7 +337,7 @@
 					flex-wrap: nowrap;
 				}
 
-				&.con-staff-head {
+				&.is-head {
 					display: none;
 					padding-block: spacing(m);
 					color: $color-secondary;
@@ -503,13 +506,7 @@
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
-		inline-size: 100%;
-		padding: spacing(s) 0;
-		text-align: start;
-
-		@include bp(desktop, true) {
-			min-block-size: $tap-target;
-		}
+		padding-block: spacing(s);
 
 		.person-avatar {
 			flex-shrink: 0;
@@ -523,7 +520,6 @@
 
 			.person-name {
 				overflow: hidden;
-				color: $color;
 				@include type-size(body);
 				font-weight: $weight-medium;
 				white-space: nowrap;

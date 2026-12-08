@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 
+import { classNames } from '@/lib/classNames';
 import { formatDayTitle, buildMyBlocksUrl, buildPackingUrl, buildRosterDays, buildScannerUrl, countShortBy, buildStaffDay, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
 import type { ConventionBlock, ConventionDay, ConventionWithdrawal, LoadedConvention } from '@/lib/loadConvention';
 import { getSupabase } from '@/lib/supabase';
@@ -463,7 +464,7 @@ const RosterTab = ({
 			)}
 
 			{!canEdit && (
-				<div className={phase === 'open' ? 'con-notice is-open' : 'con-notice'}>
+				<div className={classNames('con-notice', phase === 'open' && 'is-open')}>
 					<Icon name={phase === 'open' ? 'clock' : 'lock'} />
 					<p className="body is-small con-notice-text">
 						<strong className="con-notice-title">{staffNotice.title}</strong>
