@@ -5,6 +5,9 @@ import type { Decorator, Preview } from '@storybook/nextjs-vite';
 import { useEffect } from 'storybook/preview-api';
 
 import { defaultFont } from '@/design-system/fonts';
+import { DashboardContext } from '@/hooks/useDashboard';
+import type { DashboardValue } from '@/hooks/useDashboard';
+import { buildViewerMap } from '@/lib/dashboardModules';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -21,6 +24,31 @@ const COLORSET_NAMES: Record<Colorset, string> = {
 	secondary: 'Cream',
 	primary: 'Butter',
 	dark: 'Plum',
+};
+
+// The dashboard a part reads from the layout, as a member with edit access to every module sees it.
+const STORY_DASHBOARD: DashboardValue = {
+	...buildViewerMap({
+		access: {
+			start: 'edit',
+			events: 'edit',
+			apps: 'edit',
+			members: 'edit',
+			money: 'edit',
+			content: 'edit',
+			messages: 'edit',
+			manage: 'edit',
+			me: 'edit',
+		},
+		rank: 'oyabun',
+	}),
+	own: {
+		name: 'Name Surname',
+		handle: '@namesurname',
+		rankLabel: 'Oyabun',
+	},
+	openSearch: () => {},
+	setMenuPath: () => {},
 };
 
 // Puts the site's font and the colour theme picked in the toolbar on the story's page, the same way
@@ -42,8 +70,17 @@ const withSiteStyles: Decorator = (Story, context) => {
 // wrapper. `onPhoto: true` puts the part on a DAC group photo (for buttons and tags on a photo).
 // `grid: true` puts the story in a 12-column row and tints every Column cell, so spans and offsets show.
 // `column: 4` shows the part as wide as one cell of that many columns on a desktop (6 on a tablet, the full
-// width on a phone), the width a card has on the pages.
+// width on a phone), the width a card has on the pages. `dashboard: true` gives the part the dashboard the layout
+// hands to every dashboard page (useDashboard).
 const withSetting: Decorator = (Story, context) => {
+	if (context.parameters.dashboard) {
+		return (
+			<DashboardContext.Provider value={STORY_DASHBOARD}>
+				<Story />
+			</DashboardContext.Provider>
+		);
+	}
+
 	if (context.parameters.onPhoto) {
 		return (
 			<div className="story-on-photo">

@@ -13,7 +13,7 @@ import type { CSSProperties, MouseEvent, RefObject } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { NOTIFICATIONS_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
-import type { DashboardLink, DashboardModule, DashboardPage, DashboardPlace } from '@/lib/dashboardModules';
+import type { DashboardLink, DashboardModule, ModulePage, DashboardPlace } from '@/lib/dashboardModules';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -57,9 +57,9 @@ export type DashboardMenuProps = {
 
 type PageLinksProps = {
 	// The pages of the open module.
-	pages: DashboardPage[];
+	pages: ModulePage[];
 	// The page you are on, which is marked.
-	currentPage?: DashboardPage;
+	currentPage?: ModulePage;
 	// Signs the member out; with it the list ends with "Uitloggen" (under the pages of "Jij"). Defaults to none.
 	onSignOut?: () => void;
 };
@@ -70,9 +70,9 @@ type SidebarRowProps = {
 	// Whether you are in it: the row is then a white block, with its pages under it.
 	isCurrent: boolean;
 	// The pages that open under the row while you are in it. Defaults to none: the row itself is then the page marked.
-	pages?: DashboardPage[];
+	pages?: ModulePage[];
 	// The page you are on, marked among the pages.
-	currentPage?: DashboardPage;
+	currentPage?: ModulePage;
 };
 
 type SidebarProps = {
@@ -153,7 +153,7 @@ const LOGO_URL = '/media/dac-logo-cutout.svg';
 const PHONE_TAB_COUNT = 4;
 
 // A page as a tile in the panel of its module on a phone, marked when you are on it.
-const getPageTile = (page: DashboardPage, currentPage?: DashboardPage): MenuItem => ({
+const getPageTile = (page: ModulePage, currentPage?: ModulePage): MenuItem => ({
 	label: page.label,
 	icon: page.icon,
 	url: page.url,
@@ -163,7 +163,7 @@ const getPageTile = (page: DashboardPage, currentPage?: DashboardPage): MenuItem
 
 // The tiles of a module's panel on a phone: its pages. A module with one page or none has no panel, as the tab itself
 // already leads there.
-const getModuleTiles = (module: DashboardModule, currentPage?: DashboardPage): MenuItem[] => {
+const getModuleTiles = (module: DashboardModule, currentPage?: ModulePage): MenuItem[] => {
 	const { pages } = module;
 
 	if (pages.length < 2) {

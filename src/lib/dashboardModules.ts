@@ -14,7 +14,7 @@ import type { Database } from '@/types/database.types';
 export type Access = 'edit' | 'read' | 'none';
 
 // One page of a module, such as Declaraties under Geld.
-export type DashboardPage = {
+export type ModulePage = {
 	// The name in the menu, the breadcrumb and the tabs ("Declaraties").
 	label: string;
 	// The icon of the page, on its tile in the phone's panel of the module's pages.
@@ -43,7 +43,7 @@ export type DashboardModule = {
 	// What the signed-in member may do in it (see Access). A module with 'none' is left out of the menu.
 	access: Access;
 	// Its pages, in menu order. Start and Apps have none: an empty list.
-	pages: DashboardPage[];
+	pages: ModulePage[];
 };
 
 // A link at the foot of the menu, under Help.
@@ -60,7 +60,7 @@ export type DashboardLink = {
 // that page (one event, one member) rather than the page itself.
 export type DashboardPlace = {
 	module?: DashboardModule;
-	page?: DashboardPage;
+	page?: ModulePage;
 	isDetail: boolean;
 };
 
