@@ -6,7 +6,6 @@ import { useState } from 'react';
 
 import { INCOME_KINDS } from '@/lib/loadMoney';
 import type { IncomeKind, IncomeRow, MoneyEvent } from '@/lib/loadMoney';
-import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Pill from '@/materials/basics/Pill/Pill';
 import Modal from '@/materials/components/Modal/Modal';
@@ -16,18 +15,24 @@ import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
+import type { IncomeFields } from '../_data/useSaveIncome';
+
 // "Inkomsten toevoegen" under "Geld › Inkomsten": a sponsor, sales at the stand, a contribution at the door. The same
-// dialog changes or removes one.
+// dialog changes or removes one. It only asks; the page saves (useSaveIncome) or removes (useRemoveIncome).
 
 type IncomeDialogProps = {
 	// The income to change. Defaults to none: the dialog adds a new one.
 	income?: IncomeRow;
 	// The events an income can belong to, newest first.
 	events: Map<number, MoneyEvent>;
+	// Whether the income is being saved: the main button is off then.
+	isPending: boolean;
 	// Called when the dialog is closed without saving.
 	onClose: () => void;
-	// Called after a save or a removal, to load the list again.
-	onSaved: () => void;
+	// Called with the fields once they are complete and confirmed; the page saves them.
+	onConfirm: (fields: IncomeFields) => void;
+	// Called with the income when "Inkomsten weghalen" is pressed; the page removes it.
+	onRemove: (income: IncomeRow) => void;
 };
 
 // The kinds the treasurer adds by hand. Ko-fi is not among them: donations come in by themselves.
@@ -41,8 +46,10 @@ const GENERAL = 'general';
 const IncomeDialog = ({
 	income,
 	events,
+	isPending,
 	onClose,
-	onSaved,
+	onConfirm,
+	onRemove,
 }: IncomeDialogProps) => {
 	const [kind, setKind] = useState<Exclude<IncomeKind, 'kofi'>>(income && income.kind !== 'kofi' ? income.kind : 'sponsor');
 	const [source, setSource] = useState(income?.source ?? '');
@@ -50,9 +57,8 @@ const IncomeDialog = ({
 	const [description, setDescription] = useState(income?.description ?? '');
 	const [date, setDate] = useState(income?.received_on ?? new Date().toLocaleDateString('sv-SE'));
 	const [eventId, setEventId] = useState(income?.event_id ? String(income.event_id) : GENERAL);
-	const [isSaving, setIsSaving] = useState(false);
 
-	const handleSave = async () => {
+	const handleConfirm = () => {
 		const amountCents = Math.round((euros ?? 0) * 100);
 
 		if (!source.trim() || amountCents <= 0 || !date) {
@@ -63,49 +69,14 @@ const IncomeDialog = ({
 			return;
 		}
 
-		setIsSaving(true);
-		const row = {
+		onConfirm({
 			kind,
 			source: source.trim(),
 			description: description.trim() || null,
 			amount_cents: amountCents,
 			received_on: date,
 			event_id: eventId === GENERAL ? null : Number(eventId),
-		};
-		const { error } = income
-			? await getSupabase().from('incomes').update(row).eq('id', income.id)
-			: await getSupabase().from('incomes').insert(row);
-		setIsSaving(false);
-
-		if (error) {
-			notify({
-				type: 'error',
-				title: 'Niet opgeslagen. Probeer het opnieuw.',
-			});
-			return;
-		}
-
-		notify({ title: income ? 'Opgeslagen.' : 'Toegevoegd onder Inkomsten.' });
-		onSaved();
-	};
-
-	const handleRemove = async () => {
-		if (!income) {
-			return;
-		}
-
-		const { error } = await getSupabase().from('incomes').delete().eq('id', income.id);
-
-		if (error) {
-			notify({
-				type: 'error',
-				title: 'Niet weggehaald. Probeer het opnieuw.',
-			});
-			return;
-		}
-
-		notify({ title: `${income.source} is weggehaald.` });
-		onSaved();
+		});
 	};
 
 	return (
@@ -119,8 +90,8 @@ const IncomeDialog = ({
 			title={income ? 'Inkomsten aanpassen' : 'Inkomsten toevoegen'}
 			text="Donaties via Ko-fi komen vanzelf binnen, met de Ko-fi-naam. Dit is voor de rest."
 			confirmLabel={income ? 'Opslaan' : 'Toevoegen'}
-			isConfirmDisabled={isSaving}
-			onConfirm={handleSave}
+			isConfirmDisabled={isPending}
+			onConfirm={handleConfirm}
 			className="income-dialog"
 		>
 			<Field label="Soort">
@@ -201,7 +172,7 @@ const IncomeDialog = ({
 					size="small"
 					icon="trash"
 					value="Inkomsten weghalen"
-					onClick={handleRemove}
+					onClick={() => onRemove(income)}
 				/>
 			)}
 		</Modal>

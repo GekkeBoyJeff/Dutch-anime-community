@@ -1,9 +1,8 @@
-'use client';
-
-// 'use client' makes this component also run in the browser: its buttons call the page's handlers there.
+// The side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the account, its steps,
+// and "Afkeuren" or "Goedkeuren", so the treasurer checks it without leaving the list.
 
 import { CLAIM_STATUSES, EUROS, buildClaimSteps, maskIban } from '@/lib/loadMoney';
-import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
+import type { MoneyPerson } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -11,20 +10,19 @@ import Card from '@/materials/components/Card/Card';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import Receipt from './Receipt';
+import type { MoneyClaim } from '../_data/loadClaims';
 
-// The side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the account, its steps,
-// and "Afkeuren" or "Goedkeuren", so the treasurer checks it without leaving the list.
+import Receipt from './Receipt';
 
 type ClaimPanelProps = {
 	// The open claim to check.
-	claim: ClaimRow;
-	// The people the claim points at: who claimed it.
+	claim: MoneyClaim;
+	// The people the claim points at, for its steps.
 	people: Map<number, MoneyPerson>;
-	// What it was for ("Dutch Comic Con winter", "Algemeen").
-	eventName: string;
 	// The members row of whoever looks, to stop them deciding on their own claim.
 	viewerMemberId: number;
+	// Whether the claim is being approved: "Goedkeuren" is off then.
+	isPending: boolean;
 	// Called when "Goedkeuren" is pressed.
 	onApprove: () => void;
 	// Called when "Afkeuren" is pressed.
@@ -34,12 +32,11 @@ type ClaimPanelProps = {
 const ClaimPanel = ({
 	claim,
 	people,
-	eventName,
 	viewerMemberId,
+	isPending,
 	onApprove,
 	onReject,
 }: ClaimPanelProps) => {
-	const claimant = people.get(claim.member_id)?.name ?? 'Verwijderd lid';
 	// Nobody decides on their own claim; the database refuses it too.
 	const isOwn = claim.member_id === viewerMemberId;
 
@@ -55,7 +52,7 @@ const ClaimPanel = ({
 						size={3}
 						element="p"
 					/>
-					<p className="body is-small">{`${claim.description} · ${claimant}`}</p>
+					<p className="body is-small">{`${claim.description} · ${claim.claimantName}`}</p>
 				</div>
 				<Tag
 					value={CLAIM_STATUSES[claim.status].label}
@@ -67,7 +64,7 @@ const ClaimPanel = ({
 			<dl className="money-facts">
 				<div className="money-facts-row">
 					<dt className="money-facts-label">Waarvoor</dt>
-					<dd className="money-facts-value">{eventName}</dd>
+					<dd className="money-facts-value">{claim.eventName}</dd>
 				</div>
 				<div className="money-facts-row">
 					<dt className="money-facts-label">Rekening</dt>
@@ -95,6 +92,7 @@ const ClaimPanel = ({
 					/>
 					<Button
 						value="Goedkeuren"
+						disabled={isPending}
 						onClick={onApprove}
 					/>
 				</div>

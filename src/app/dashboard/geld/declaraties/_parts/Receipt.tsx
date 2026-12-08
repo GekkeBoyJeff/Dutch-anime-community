@@ -1,14 +1,17 @@
 'use client';
 
-// 'use client' makes this component also run in the browser: it asks Supabase for the receipt's link there.
+// 'use client' makes this part also run in the browser: it loads the receipt's link there, with the member's session.
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import { getFileName } from '@/lib/getFileName';
-import { isPicture, loadReceiptUrl } from '@/lib/loadMoney';
+import { isPicture } from '@/lib/loadMoney';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import InlineError from '@/materials/components/InlineError/InlineError';
+
+import { receiptUrlQuery } from '../_data/loadReceiptUrl';
 
 // The photo of a receipt (or a file icon with a pdf's name), which opens full size in a new tab. Used on the claim
 // panel of "Geld › Declaraties" and on a claim's own page.
@@ -18,16 +21,21 @@ type ReceiptProps = {
 	path: string;
 };
 
-// The bucket is private, so the picture comes through a signed link that works for an hour. When there is no link
-// (the file is missing), only the file's name shows.
+// The bucket is private, so the picture comes through a signed link that works for an hour; until it has loaded only
+// the file's name shows.
 const Receipt = ({ path }: ReceiptProps) => {
-	const [url, setUrl] = useState<string>();
-
-	useEffect(() => {
-		loadReceiptUrl(path).then(setUrl);
-	}, [path]);
-
+	const receipt = useQuery(receiptUrlQuery(path));
+	const url = receipt.data;
 	const name = getFileName(path);
+
+	if (!url && receipt.isError) {
+		return (
+			<InlineError
+				text="Het bonnetje is niet geladen."
+				onRetry={() => receipt.refetch()}
+			/>
+		);
+	}
 
 	return (
 		<Interactive
