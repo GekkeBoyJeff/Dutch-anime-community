@@ -144,7 +144,7 @@ const QuickLinks = ({
 		<Card title="Snel naar">
 			<div className={`start-quick is-${layout}`}>
 				<ul className="start-quick-list">
-					<li>
+					<li className="start-quick-item">
 						<Interactive onClick={onSearchMember}>
 							<Icon name="search" />
 							<span className="start-quick-title">Een lid zoeken</span>
@@ -155,7 +155,7 @@ const QuickLinks = ({
 						</Interactive>
 					</li>
 					{links.map((link) => (
-						<li key={link.title}>
+						<li key={link.title} className="start-quick-item">
 							<Interactive url={link.url}>
 								<Icon name={link.icon} />
 								<span className="start-quick-title">{link.title}</span>
@@ -192,7 +192,7 @@ const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 					const isLive = !isClaim && thing.event.event.status === 'published';
 
 					return (
-						<li key={isClaim ? `claim-${thing.claim.id}` : `host-${thing.event.event.id}`}>
+						<li key={isClaim ? `claim-${thing.claim.id}` : `host-${thing.event.event.id}`} className="start-row">
 							<Interactive url={isClaim ? OWN_CLAIMS_URL : buildEventPageUrl(thing.event.event.id)}>
 								<span className="start-row-icon">
 									<Icon name={isClaim ? 'file' : 'calendar'} />
@@ -486,7 +486,7 @@ const LeadersStart = ({
 						{forms.length > 0 && (
 							<ul className="start-rows">
 								{forms.slice(0, LIST_LENGTH).map((form) => (
-									<li key={form.id}>
+									<li key={form.id} className="start-row">
 										<Interactive url={`${MESSAGES_URL}?id=${form.id}`}>
 											<span className="start-row-icon">
 												<Icon name="mail" />
@@ -523,7 +523,7 @@ const LeadersStart = ({
 						{claims.length > 0 && (
 							<ul className="start-rows">
 								{claims.slice(0, LIST_LENGTH).map(({ claim, person, group }) => (
-									<li key={claim.id}>
+									<li key={claim.id} className="start-row">
 										<Interactive url={CLAIMS_URL}>
 											<Avatar
 												src={person?.avatarUrl}
@@ -568,7 +568,7 @@ const LeadersStart = ({
 					items={coming}
 				/>
 				{!isQuietWeek && (
-					<div className="is-second">
+					<div className="start-quick-links">
 						<QuickLinks
 							layout="tiles"
 							ticketsThisWeek={data.ticketsThisWeek ?? 0}

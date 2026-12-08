@@ -238,7 +238,7 @@ const ConHero = ({
 							month={SHORT_MONTH_FORMAT.format(today.date).replace('.', '')}
 							weekday={formatWeekday(today, true)}
 						/>
-						<p className="body is-small">
+						<p className="body is-small con-day-hero-when-text">
 							<strong className="con-day-hero-kicker">{kicker}</strong>
 							<span>{[loaded.event.place, settings.stand && `stand ${settings.stand}`].filter(Boolean).join(' · ')}</span>
 						</p>
@@ -251,7 +251,7 @@ const ConHero = ({
 								max={dayStatus.max}
 								ariaLabel="Hoe ver de dag is"
 							/>
-							<p className="body is-small">{dayStatus.text}</p>
+							<p className="body is-small con-day-hero-progress-text">{dayStatus.text}</p>
 						</div>
 					)}
 					{isPhone && (
@@ -266,29 +266,29 @@ const ConHero = ({
 				</div>
 				{isEventTeam && (
 					<ul className="con-day-numbers">
-						<li>
+						<li className="con-day-number">
 							<Title
 								value={String(scans.scanned)}
 								size={3}
 								element="span"
 							/>
-							<span className="body is-small">kaarten gescand</span>
+							<span className="body is-small con-day-number-label">kaarten gescand</span>
 						</li>
-						<li>
+						<li className="con-day-number">
 							<Title
 								value={String(scans.firstTime)}
 								size={3}
 								element="span"
 							/>
-							<span className="body is-small">{isPhone ? 'eerste keer' : 'eerste keer bij de stand'}</span>
+							<span className="body is-small con-day-number-label">{isPhone ? 'eerste keer' : 'eerste keer bij de stand'}</span>
 						</li>
-						<li>
+						<li className="con-day-number">
 							<Title
 								value={String(blockNow?.staffIds.length ?? 0)}
 								size={3}
 								element="span"
 							/>
-							<span className="body is-small">nu op de stand</span>
+							<span className="body is-small con-day-number-label">nu op de stand</span>
 						</li>
 					</ul>
 				)}
@@ -430,17 +430,17 @@ const OwnDayCard = ({
 }: OwnDayCardProps) => (
 	<Card title="Jij vandaag">
 		<dl className="con-day-own">
-			<div>
-				<dt>Kaarten gescand</dt>
-				<dd>{scans.scannedByMe}</dd>
+			<div className="con-day-own-row">
+				<dt className="con-day-own-label">Kaarten gescand</dt>
+				<dd className="con-day-own-value">{scans.scannedByMe}</dd>
 			</div>
-			<div>
-				<dt>Eerste keer bij de stand</dt>
-				<dd>{scans.firstTimeByMe}</dd>
+			<div className="con-day-own-row">
+				<dt className="con-day-own-label">Eerste keer bij de stand</dt>
+				<dd className="con-day-own-value">{scans.firstTimeByMe}</dd>
 			</div>
-			<div>
-				<dt>Op de stand</dt>
-				<dd>{formatDuration(minutes)}</dd>
+			<div className="con-day-own-row">
+				<dt className="con-day-own-label">Op de stand</dt>
+				<dd className="con-day-own-value">{formatDuration(minutes)}</dd>
 			</div>
 		</dl>
 	</Card>
@@ -536,7 +536,7 @@ const TasksCard = ({ items }: TasksCardProps) => (
 		{items.length > 0 && (
 			<ul className="con-day-tasks">
 				{items.map((task) => (
-					<li key={task.key}>
+					<li key={task.key} className="con-day-task">
 						<Interactive url={task.url}>
 							<span className={`con-day-task-icon is-${task.tone}`}>
 								<Icon name={task.icon} />

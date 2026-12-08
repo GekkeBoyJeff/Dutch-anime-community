@@ -4,6 +4,16 @@
 	.start-grid {
 		align-items: start;
 
+		@include bp(desktop) {
+			&.has-agenda {
+				grid-template-rows: auto 1fr;
+
+				.start-own {
+					grid-row: span 2;
+				}
+			}
+		}
+
 		.start-stack {
 			display: flex;
 			flex-direction: column;
@@ -15,10 +25,6 @@
 				gap: spacing(s);
 				padding: $card-padding;
 				border-radius: $card-radius;
-
-				p {
-					margin: 0;
-				}
 
 				.start-shift-label {
 					color: $status-warning-text;
@@ -41,34 +47,20 @@
 				flex-wrap: wrap;
 				align-items: center;
 				gap: spacing(m);
-
-				p {
-					margin: 0;
-				}
 			}
-		}
 
-		&.has-agenda {
-			@include bp(desktop) {
-				grid-template-rows: auto 1fr;
-
-				.start-own {
-					grid-row: span 2;
-				}
-			}
-		}
-
-		&.has-shift {
-			.start-stack {
-				.start-next-event {
-					@include bp(tablet, true) {
+			.start-next-event {
+				@include bp(tablet, true) {
+					&.is-hidden {
 						display: none;
 					}
 				}
 			}
+		}
 
-			.start-own {
-				@include bp(tablet, true) {
+		.start-own {
+			@include bp(tablet, true) {
+				&.is-hidden {
 					display: none;
 				}
 			}
@@ -99,7 +91,7 @@
 						order: -2;
 					}
 
-					> .is-second {
+					> .start-quick-links {
 						order: -1;
 					}
 
@@ -111,66 +103,67 @@
 				.start-rows {
 					display: flex;
 					flex-direction: column;
-					margin: 0;
 
-					li + li {
-						border-block-start: $line solid $border;
-					}
-
-					.interactive {
-						display: flex;
-						align-items: center;
-						gap: spacing(m);
-						padding-block: spacing(m);
-						color: $color;
-
-						.start-row-icon {
-							display: inline-flex;
-							flex: none;
-							padding: spacing(s);
-							border-radius: $rounded-xs;
-							background-color: $tag;
-							color: $color-secondary;
+					.start-row {
+						& + .start-row {
+							border-block-start: $line solid $border;
 						}
 
-						.start-row-text {
+						.interactive {
 							display: flex;
-							flex: 1;
-							flex-direction: column;
-							min-inline-size: 0;
+							align-items: center;
+							gap: spacing(m);
+							padding-block: spacing(m);
+							color: $color;
 
-							.start-row-title,
-							.start-row-sub {
-								overflow: hidden;
-								text-overflow: ellipsis;
-								white-space: nowrap;
+							.start-row-icon {
+								display: inline-flex;
+								flex: none;
+								padding: spacing(s);
+								border-radius: $rounded-xs;
+								background-color: $tag;
+								color: $color-secondary;
 							}
 
-							.start-row-title {
-								font-weight: $weight-medium;
+							.start-row-text {
+								display: flex;
+								flex: 1;
+								flex-direction: column;
+								min-inline-size: 0;
+
+								.start-row-title,
+								.start-row-sub {
+									overflow: hidden;
+									text-overflow: ellipsis;
+									white-space: nowrap;
+								}
+
+								.start-row-title {
+									font-weight: $weight-medium;
+								}
+
+								.start-row-sub {
+									color: $color-secondary;
+									@include type(small);
+								}
 							}
-						}
 
-						.start-row-text .start-row-sub,
-						.start-row-end {
-							color: $color-secondary;
-							@include type(small);
-						}
+							.start-row-end {
+								flex: none;
+								color: $color-secondary;
+								@include type(small);
 
-						.start-row-end {
-							flex: none;
-
-							&.is-strong {
-								color: $color;
-								font-weight: $weight-medium;
-								@include type(body);
+								&.is-strong {
+									color: $color;
+									font-weight: $weight-medium;
+									@include type(body);
+								}
 							}
 						}
 					}
 				}
 
 				.start-note {
-					margin: 0;
 					color: $color-secondary;
 				}
 
@@ -182,47 +175,50 @@
 						flex-direction: column;
 						gap: spacing(s);
 
-						.interactive {
-							display: flex;
-							align-items: center;
-							gap: spacing(m);
-							inline-size: 100%;
-							block-size: 100%;
-							padding: spacing(m) spacing(l);
-							border-radius: $rounded-s;
-							background-color: $tag;
-							color: $color;
+						.start-quick-item {
+							.interactive {
+								display: flex;
+								align-items: center;
+								gap: spacing(m);
+								inline-size: 100%;
+								block-size: 100%;
+								padding-block: spacing(m);
+								padding-inline: spacing(l);
+								border-radius: $rounded-s;
+								background-color: $tag;
+								color: $color;
 
-							.icon {
-								flex: none;
-								color: $color-secondary;
-							}
-
-							.start-quick-title {
-								flex: none;
-								font-weight: $weight-medium;
-								white-space: nowrap;
-							}
-
-							.start-quick-sub {
-								flex: 1;
-								min-inline-size: 0;
-								overflow: hidden;
-								color: $color-secondary;
-								text-align: end;
-								text-overflow: ellipsis;
-								white-space: nowrap;
-								@include type(small);
-
-								.start-quick-key {
-									@include bp(desktop, true) {
-										display: none;
-									}
+								.icon {
+									flex: none;
+									color: $color-secondary;
 								}
 
-								.start-quick-words {
-									@include bp(desktop) {
-										display: none;
+								.start-quick-title {
+									flex: none;
+									font-weight: $weight-medium;
+									white-space: nowrap;
+								}
+
+								.start-quick-sub {
+									flex: 1;
+									min-inline-size: 0;
+									overflow: hidden;
+									color: $color-secondary;
+									text-align: end;
+									text-overflow: ellipsis;
+									white-space: nowrap;
+									@include type(small);
+
+									.start-quick-key {
+										@include bp(desktop, true) {
+											display: none;
+										}
+									}
+
+									.start-quick-words {
+										@include bp(desktop) {
+											display: none;
+										}
 									}
 								}
 							}
@@ -230,37 +226,39 @@
 					}
 
 					&.is-tiles {
-						@container (min-width: #{spacing(6xl) * 2 + spacing(3xl)}) {
+						$tiles-min-width: 19rem;
+
+						@container (min-width: #{$tiles-min-width}) {
 							.start-quick-list {
 								flex-direction: row;
 
-								li {
+								.start-quick-item {
 									flex: 1 1 0;
 									min-inline-size: 0;
-								}
 
-								.interactive {
-									flex-direction: column;
-									align-items: flex-start;
-									gap: spacing(xs);
-									padding: spacing(m);
+									.interactive {
+										flex-direction: column;
+										align-items: flex-start;
+										gap: spacing(xs);
+										padding: spacing(m);
 
-									@include bp(desktop) {
-										padding: spacing(l);
-									}
+										@include bp(desktop) {
+											padding: spacing(l);
+										}
 
-									.icon {
-										margin-block-end: spacing(s);
-									}
+										.icon {
+											margin-block-end: spacing(s);
+										}
 
-									.start-quick-title {
-										white-space: normal;
-									}
+										.start-quick-title {
+											white-space: normal;
+										}
 
-									.start-quick-sub {
-										flex: none;
-										text-align: start;
-										white-space: normal;
+										.start-quick-sub {
+											flex: none;
+											text-align: start;
+											white-space: normal;
+										}
 									}
 								}
 							}
@@ -276,10 +274,6 @@
 				gap: spacing(xl);
 				padding: $card-padding;
 				border-radius: $card-radius;
-
-				p {
-					margin: 0;
-				}
 
 				.start-quiet-text {
 					display: flex;
@@ -302,7 +296,7 @@
 
 				> .media {
 					flex: none;
-					inline-size: spacing(6xl);
+					inline-size: 8rem;
 
 					@include bp(tablet, true) {
 						display: none;
@@ -328,8 +322,6 @@
 				overflow: hidden;
 				padding: spacing(xl);
 				border-radius: $rounded-m;
-				background-color: $background;
-				color: $color;
 
 				@include bp(tablet) {
 					padding: spacing(2xl);
@@ -359,22 +351,19 @@
 							align-items: center;
 							gap: spacing(m);
 
-							p {
+							.con-day-hero-when-text {
 								display: flex;
 								flex-direction: column;
-								margin: 0;
 								color: $color-secondary;
-							}
 
-							.con-day-hero-kicker {
-								color: $status-warning-text;
-								font-weight: $weight-medium;
+								.con-day-hero-kicker {
+									color: $status-warning-text;
+									font-weight: $weight-medium;
+								}
 							}
 						}
 
-						h2 {
-							margin: 0;
-
+						> .title {
 							@include bp(tablet, true) {
 								padding-inline-end: spacing(2xl);
 							}
@@ -387,11 +376,10 @@
 							max-inline-size: 60%;
 
 							@include bp(tablet) {
-								max-inline-size: panel-width(menu);
+								max-inline-size: 20rem;
 							}
 
-							p {
-								margin: 0;
+							.con-day-hero-progress-text {
 								color: $color-secondary;
 							}
 						}
@@ -400,7 +388,7 @@
 							position: absolute;
 							inset-block-end: calc(-1 * #{spacing(l)});
 							inset-inline-end: calc(-1 * #{spacing(xl)});
-							inline-size: spacing(5xl);
+							inline-size: 6rem;
 						}
 
 						&:last-child {
@@ -416,7 +404,7 @@
 						display: flex;
 						gap: spacing(s);
 
-						li {
+						.con-day-number {
 							display: flex;
 							flex: 1 1 0;
 							flex-direction: column;
@@ -427,16 +415,16 @@
 							background-color: $card;
 
 							@include bp(tablet) {
-								padding: spacing(m) spacing(l);
+								padding-inline: spacing(l);
 							}
 
 							@include bp(desktop) {
 								flex: none;
 							}
-						}
 
-						.body {
-							color: $color-secondary;
+							.con-day-number-label {
+								color: $color-secondary;
+							}
 						}
 					}
 				}
@@ -447,7 +435,19 @@
 					flex: none;
 					align-items: flex-start;
 					justify-content: flex-end;
-					inline-size: calc(#{spacing(6xl)} + #{spacing(4xl)});
+					inline-size: 12rem;
+
+					@include bp(desktop) {
+						&.has-photo {
+							inline-size: 20rem;
+
+							.con-day-hero-amelia {
+								inset-inline-start: calc(-1 * #{spacing(2xl)});
+								inset-inline-end: auto;
+								inline-size: 11rem;
+							}
+						}
+					}
 
 					.con-day-hero-amelia {
 						position: absolute;
@@ -456,22 +456,10 @@
 						inline-size: 100%;
 					}
 
-					&.has-photo {
-						@include bp(desktop) {
-							inline-size: calc(#{spacing(6xl)} * 2 + #{spacing(4xl)});
-
-							.con-day-hero-amelia {
-								inset-inline-start: calc(-1 * #{spacing(2xl)});
-								inset-inline-end: auto;
-								inline-size: calc(#{spacing(6xl)} + #{spacing(3xl)});
-							}
-						}
-					}
-
 					.con-day-hero-photo {
-						inline-size: calc(#{spacing(6xl)} * 2);
+						inline-size: 16rem;
 						overflow: hidden;
-						border: spacing(s) solid $card;
+						border: 0.5rem solid $card;
 						border-radius: $rounded-s;
 						box-shadow: $shadow-large;
 						rotate: 3deg;
@@ -496,54 +484,56 @@
 			display: flex;
 			flex-direction: column;
 
-			li + li {
-				border-block-start: $line solid $border;
-			}
-
-			.interactive {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				padding-block: spacing(m);
-				color: $color;
-
-				> .icon {
-					flex: none;
-					color: $color-secondary;
+			.con-day-task {
+				& + .con-day-task {
+					border-block-start: $line solid $border;
 				}
 
-				.con-day-task-icon {
-					display: inline-flex;
-					flex: none;
-					padding: spacing(s);
-					border-radius: $rounded-xs;
-					background-color: $tag;
-					color: $color-secondary;
-
-					&.is-purple {
-						background-color: $tint-purple;
-						color: $tint-purple-text;
-					}
-
-					&.is-red {
-						background-color: $status-error;
-						color: $status-error-text;
-					}
-				}
-
-				.con-day-task-text {
+				.interactive {
 					display: flex;
-					flex: 1;
-					flex-direction: column;
-					min-inline-size: 0;
+					align-items: center;
+					gap: spacing(m);
+					padding-block: spacing(m);
+					color: $color;
 
-					.con-day-task-title {
-						font-weight: $weight-medium;
+					> .icon {
+						flex: none;
+						color: $color-secondary;
 					}
 
-					.con-day-task-sub {
+					.con-day-task-icon {
+						display: inline-flex;
+						flex: none;
+						padding: spacing(s);
+						border-radius: $rounded-xs;
+						background-color: $tag;
 						color: $color-secondary;
-						@include type(small);
+
+						&.is-purple {
+							background-color: $tint-purple;
+							color: $tint-purple-text;
+						}
+
+						&.is-red {
+							background-color: $status-error;
+							color: $status-error-text;
+						}
+					}
+
+					.con-day-task-text {
+						display: flex;
+						flex: 1;
+						flex-direction: column;
+						min-inline-size: 0;
+
+						.con-day-task-title {
+							font-weight: $weight-medium;
+						}
+
+						.con-day-task-sub {
+							color: $color-secondary;
+							@include type(small);
+						}
 					}
 				}
 			}
@@ -554,10 +544,6 @@
 			flex-direction: column;
 			align-items: flex-start;
 			gap: spacing(s);
-
-			p {
-				margin: 0;
-			}
 
 			.con-day-shift-label,
 			.con-day-shift-place {
@@ -577,27 +563,25 @@
 		.con-day-own {
 			display: flex;
 			flex-direction: column;
-			margin: 0;
 
-			div {
+			.con-day-own-row {
 				display: flex;
 				justify-content: space-between;
 				gap: spacing(l);
 				padding-block: spacing(m);
 
-				+ div {
+				& + .con-day-own-row {
 					border-block-start: $line solid $border;
 				}
-			}
 
-			dt {
-				color: $color-secondary;
-			}
+				.con-day-own-label {
+					color: $color-secondary;
+				}
 
-			dd {
-				margin: 0;
-				font-weight: $weight-medium;
-				text-align: end;
+				.con-day-own-value {
+					font-weight: $weight-medium;
+					text-align: end;
+				}
 			}
 		}
 	}
