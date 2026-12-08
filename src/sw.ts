@@ -14,6 +14,8 @@ import { CacheFirst, ExpirationPlugin, NetworkFirst, Serwist, type PrecacheEntry
 //   not its own, including those an older worker left behind.
 
 declare global {
+	// Only an interface can add to a global type that TypeScript already declares (declaration merging).
+	// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 	interface WorkerGlobalScope extends SerwistGlobalConfig {
 		// The list of files to precache, filled in at build time.
 		__SW_MANIFEST: (PrecacheEntry | string)[] | undefined;

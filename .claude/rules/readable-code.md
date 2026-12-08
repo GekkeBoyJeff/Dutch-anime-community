@@ -12,12 +12,75 @@ paths:
 
 # Readable code
 
-The test for every file: someone who has never seen the project understands it without asking. Code, comments and
-names are in English; text on the site and in the dashboard is Dutch.
+The test for every file: someone who has never seen the project understands it without asking.
+
+## Language
+
+Everything in the code is English: names, types, files, CSS classes and custom properties, the keys and values the code
+compares, comments and commits. Only what a visitor or an editor reads is Dutch: text on the screen, labels, messages,
+notifications, and the addresses an editor gives a page. A route folder keeps its name, because the folder is the
+address in the browser (`src/app/dashboard/leden/`), and so does a search parameter in an address (`?deel=`, `?terug=`);
+everything inside the folder is English, and nothing takes its name from the folder: the page in `leden/` is
+`MembersPage`, its stylesheet `members.scss`, its main class `.members`. What the database stores keeps its name too:
+tables, columns, enum values (`'concept'`) and a block's props; renaming one is the owner's call ("Never rename",
+below). For each Dutch word in a folder or the domain, the table gives the English word. Ambiguous words stay out of the
+table but follow it too: "concept" is `draft`, "lid" is `member`, "rooster" is `roster`.
+
+<!-- glossary -->
+| Dutch | English |
+| --- | --- |
+| aanmeldingen | signups |
+| algemeen | general |
+| antwoorden | answers |
+| beheer | manage |
+| berichten | messages |
+| bijlage | attachment |
+| blokken | blocks |
+| concepten | drafts |
+| declaratie | claim |
+| declaraties | claims |
+| enquete | survey |
+| enquetes | surveys |
+| evenement | event |
+| evenementen | events |
+| gegevens | details |
+| geld | money |
+| handboek | handbook |
+| inhoud | content |
+| inkomsten | incomes |
+| interne | internal |
+| jaaroverzicht | year-overview |
+| jij | me |
+| kopie | copy |
+| kosten | costs |
+| koppelingen | links |
+| leden | members |
+| logboek | log |
+| meenemen | packing |
+| meldingen | notifications |
+| mijn | my |
+| nieuw | new |
+| nieuws | news |
+| notities | notes |
+| opnieuw | again |
+| overzicht | overview |
+| pagina | page |
+| plannen | plan |
+| programma | programme |
+| resultaten | results |
+| rollen | roles |
+| scannen | badge-scan |
+| scherm | screen |
+| terug | back |
+| verwijderd | deleted |
+| voorbeeld | preview |
+| vraag | question |
+| vragen | questions |
+<!-- /glossary -->
 
 ## Names
 
-- **A file is named after the one thing it exports or does** (`LoginButton.tsx`, `formatEuros.ts`); the banned names are
+- **A file is named after the one thing it exports or does** (`LoginButton.tsx`, `getStanding.ts`); the banned names are
   in `placing-code.md`.
 - **Functions are verb + thing:** `getStanding`, `findRosterGaps`, `loadShifts`. Never an `xOf` name for a function that
   does something (`standingOf`, `gapsOf`): it hides what happens.
@@ -32,8 +95,8 @@ names are in English; text on the site and in the dashboard is Dutch.
   Never the reason behind it: actions a phone shows elsewhere are `is-hidden`, not `is-elsewhere`, and the roster days
   a phone leaves out are `is-hidden`, not the one it shows `is-chosen`. A width in a name only as `scss.md`, "Sizes
   and screen widths" allows.
-- **Never rename** a content block's props, a table, a column or an SQL function the app calls without the owner:
-  stored data uses those names. A rename to the shared names below is the standing exception.
+- **Never rename** a content block's props, a table, a column, an enum value or an SQL function the app calls without
+  the owner: stored data uses those names. A rename to the shared names below is the standing exception.
 
 ## The same thing, the same prop name
 

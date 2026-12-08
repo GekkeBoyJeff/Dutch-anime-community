@@ -81,13 +81,18 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
 - **Names and comments** (`readable-code.md`): a name says what a thing does (`getStanding`, `EventDraft`, `isOpen`,
   `handleSave`, `url`), and the same thing has the same prop name everywhere (`items`, `media`, `url`, `heading`,
   `value`, `text`, `icon`). Every file starts with what it is and why; a helper with What, Why and Use. Never point at
-  what a reader cannot see (a board, a decision code, a date). Code and names in English; text on the site in Dutch.
+  what a reader cannot see (a board, a decision code, a date).
+- **Language** (`readable-code.md`): everything in the code is English (names, files, classes, keys, comments); only
+  what a visitor or editor reads is Dutch. A route folder keeps its Dutch name because it is the address, but nothing
+  takes its name from it: the page in `leden/` is `MembersPage` with the class `.members`; the glossary gives the
+  English word for each Dutch one.
 - **Code shape** (`readable-code.md`): the obvious version, the same thing written once, no nested ternaries, return
   early, `type` and never `interface`; arrow-function components, tabs, single quotes, more than two props one per line.
 - **Components** (`components.md`): one job, with its meaning sentence as the header comment. Props describe data
   (`icon="arrow-right"`, never `hasArrow`; `title="Te doen"`, never markup in a prop: only a component that holds
   others takes it, as `children`); no prop nobody passes; every picture through Media, every link or button through
-  Button, Link or Interactive (also in a page), every heading through Title; a story is data.
+  Button, Link or Interactive (also in a page), every heading through Title; a story is data. Only a component in
+  `src/materials` gets stories ("every component" in AGENTS.md means those); a part in `src/app` never does.
 - **Content blocks** (`content-blocks.md`): named after their form, not their one use; one folder plus one line in
   `contentBlocks.ts`; every value a visitor sees can be reached in the editor.
 - **Styling** (`scss.md`): SCSS nested as deep as the markup; one main class per component, and a component placed in
@@ -105,12 +110,12 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
   calculation with real branches (money, capacity). Do not test that a label renders or a date formats.
 - **Run only what the change touches:** `supabase test db` only when a migration changed. Everything together runs in
   CI (`.github/workflows/checks.yml`) on every pull request.
-- A test lives next to the file it tests: `formatEuros.test.ts` beside `formatEuros.ts`.
+- A test lives next to the file it tests: `getStanding.test.ts` beside `getStanding.ts`.
 - No JavaScript test tooling is installed; add Vitest (and its step in CI) with the first test that earns its place.
 
 ## 4. Done means
 
-1. `npm run check` (tsc + eslint + knip) passes, and you read the whole output, never a `tail`.
+1. `npm run check` (tsc + eslint + knip + names) passes, and you read the whole output, never a `tail`.
 2. The related tests pass; `supabase test db` if a migration changed.
 3. The page is opened in the dev server and looked at, or the claim says "unverified".
 4. A change that adds or moves files, components, routes, rules, workflows or database objects went through the skill
@@ -123,10 +128,11 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
 npm run dev               # dev server on :3000
 npm run build             # static export into out/, then the service worker (out/sw.js)
 npm run start             # the built site (out/) on :3000
-npm run check             # tsc + eslint + knip: run before saying something is done
+npm run check             # tsc + eslint + knip + Dutch names: run before saying something is done
 npm run unused            # knip alone: unused files, exports and packages
 npm run storybook         # the component library on :6006
 npm run images            # make the widths of the photos in public/media, after adding or replacing one
+npm run pictionary        # build Pictionary's anime catalog in public/apps/pictionary from AniList
 npm run db:types          # the TypeScript types from the local database
 supabase db start         # the local database only (after colima start)
 supabase db reset         # rebuild the local database from supabase/migrations

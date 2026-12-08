@@ -20,6 +20,8 @@ Ask who uses it, then take the first row that fits:
 | several modules, and it is a hook | `src/hooks/use<Thing>.ts` | `@/hooks/…` |
 | several modules, and it is UI | `src/materials/dashboard/<Name>/`, or `src/materials/components/` when the site uses it too, with a story | `@/materials/…` |
 
+A part in `src/app` (the first two rows) has no story; only a component in `src/materials` has one.
+
 - **Two modules that share something cannot import each other**, so it goes to `src/lib` (or `hooks`, `materials`),
   even when only two places use it.
 - **Move out only on real reuse.** Nothing goes to `lib` "because it might be reused". A file whose only user is one
