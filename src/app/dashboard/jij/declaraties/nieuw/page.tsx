@@ -323,7 +323,7 @@ const NewClaimPage = () => {
 						</span>
 						<span className="money-claim-file-text">
 							<span className="body">{file.name}</span>
-							<span className="body is-caption">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
+							<span className="body is-caption money-claim-file-sub">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
 						</span>
 						<Button
 							variant="outline"

@@ -10,19 +10,22 @@
 		flex-direction: column;
 
 		.standing-history-event {
+			--standing-history-date-width: 8rem;
+			--standing-history-dot-size: 1.5rem;
+
 			position: relative;
 			display: flex;
 			flex-wrap: wrap;
 			align-items: flex-start;
 			column-gap: spacing(l);
 			padding-block-end: spacing(2xl);
-			padding-inline-start: calc(spacing(xl) + spacing(l));
+			padding-inline-start: calc(var(--standing-history-dot-size) + #{spacing(l)});
 
 			&::before {
 				content: '';
 				position: absolute;
 				inset-block: spacing(2xl) 0;
-				inset-inline-start: calc(spacing(m) - #{$line});
+				inset-inline-start: calc(var(--standing-history-dot-size) / 2 - #{$line});
 				inline-size: $line-strong;
 				border-radius: $rounded-full;
 				background: $border;
@@ -41,7 +44,7 @@
 				padding-inline-start: 0;
 
 				&::before {
-					inset-inline-start: calc(spacing(6xl) + spacing(l) + spacing(m) - #{$line});
+					inset-inline-start: calc(var(--standing-history-date-width) + #{spacing(l)} + var(--standing-history-dot-size) / 2 - #{$line});
 				}
 			}
 
@@ -52,7 +55,7 @@
 
 				@include bp(tablet) {
 					flex: none;
-					inline-size: spacing(6xl);
+					inline-size: var(--standing-history-date-width);
 					margin: 0;
 					padding-block-start: spacing(xs);
 					text-align: end;
@@ -66,14 +69,14 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				inline-size: spacing(xl);
+				inline-size: var(--standing-history-dot-size);
 				aspect-ratio: 1;
 				border-radius: $rounded-full;
 				background: $tag;
 
 				&::after {
 					content: '';
-					inline-size: spacing(s);
+					inline-size: 0.5rem;
 					aspect-ratio: 1;
 					border-radius: $rounded-full;
 					background: var(--standing-history-dot);
