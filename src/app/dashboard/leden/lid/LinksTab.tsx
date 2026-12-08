@@ -91,7 +91,10 @@ const LinksTab = ({
 					{items.length === 0 && <p className="body is-small leden-quiet">Nog geen koppelingen.</p>}
 					<ul className="leden-links">
 						{items.map((link) => (
-							<li key={link.id}>
+							<li
+								key={link.id}
+								className="leden-links-row"
+							>
 								<Avatar
 									src={link.other.avatarUrl}
 									size={40}

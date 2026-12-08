@@ -198,7 +198,10 @@ const Messages = ({
 }: MessagesProps) => (
 	<ol className="leden-messages">
 		{items.map((message, index) => (
-			<li key={`${message.sentAt}-${index}`}>
+			<li
+				key={`${message.sentAt}-${index}`}
+				className="leden-messages-row"
+			>
 				<Avatar
 					src={avatars.get(message.discordId)}
 					size={32}
@@ -234,7 +237,10 @@ const PeopleCard = ({
 	<Card title="Mensen in dit ticket">
 		<ul className="leden-people">
 			{items.map((person) => (
-				<li key={person.discordId}>
+				<li
+					key={person.discordId}
+					className="leden-people-row"
+				>
 					<Avatar
 						src={person.avatarUrl}
 						size={40}

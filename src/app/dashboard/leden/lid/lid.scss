@@ -82,10 +82,6 @@
 					gap: spacing(xs);
 					min-inline-size: 0;
 
-					p {
-						margin: 0;
-					}
-
 					.leden-history-title {
 						font-weight: $weight-medium;
 					}
@@ -97,8 +93,8 @@
 
 				.leden-history-quote {
 					align-self: stretch;
-					margin-block-start: spacing(s);
-					padding: spacing(m) spacing(l);
+					padding-block: spacing(m);
+					padding-inline: spacing(l);
 					border-radius: $rounded-s;
 					background: $card;
 				}
@@ -110,13 +106,13 @@
 		display: flex;
 		flex-direction: column;
 
-		li {
+		.leden-links-row {
 			display: flex;
 			align-items: flex-start;
 			gap: spacing(l);
 			padding-block: spacing(l);
 
-			& + li {
+			& + .leden-links-row {
 				border-block-start: $line solid $border;
 			}
 		}
@@ -127,10 +123,6 @@
 			flex: 1;
 			gap: spacing(xs);
 			min-inline-size: 0;
-
-			p {
-				margin: 0;
-			}
 
 			.leden-links-head {
 				display: flex;
