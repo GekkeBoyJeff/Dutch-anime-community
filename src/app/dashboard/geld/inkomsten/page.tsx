@@ -25,8 +25,8 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import IncomeDialog from './IncomeDialog';
 import KofiLinkDialog from './KofiLinkDialog';
 
-import '../geld.scss';
-import './inkomsten.scss';
+import '../money.scss';
+import './incomes.scss';
 
 // "Geld › Inkomsten", at /dashboard/geld/inkomsten/: what came in this year, Ko-fi apart from the rest, then every
 // income in a list. Only "Geld" reads incomes.
@@ -183,7 +183,7 @@ const IncomesPage = () => {
 	const kindsPresent = Object.keys(INCOME_KINDS).filter((kind) => incomes.some((income) => income.kind === kind)) as IncomeKind[];
 
 	return (
-		<div className="inkomsten">
+		<div className="incomes">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}

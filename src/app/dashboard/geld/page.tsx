@@ -34,7 +34,7 @@ import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import './geld.scss';
+import './money.scss';
 
 // "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and "Algemeen", the
 // year in four numbers beside it, then every cost in a list. Only "Geld" opens it (the hoofd yakuza, the Oyabun and the
@@ -85,7 +85,7 @@ type CostBar = {
 // The list shows this many costs, and "Meer laden" this many more.
 const PAGE_SIZE = 20;
 
-const JAAROVERZICHT_URL = '/dashboard/geld/jaaroverzicht/';
+const YEAR_OVERVIEW_URL = '/dashboard/geld/jaaroverzicht/';
 
 // Loads the costs of one year, with who claimed the paid claims among them; the claims of the year that are not paid
 // yet, by the date on their receipt; and the year's incomes and the claims still to pay for "Dit jaar".
@@ -249,7 +249,7 @@ const CostsPage = () => {
 	const lastDay = year === thisYear ? 'tot vandaag' : 'tot 31 december';
 
 	return (
-		<div className="geld">
+		<div className="money">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -358,7 +358,7 @@ const CostsPage = () => {
 							<Button
 								variant="outline"
 								value="Jaaroverzicht"
-								url={JAAROVERZICHT_URL}
+								url={YEAR_OVERVIEW_URL}
 								isWide
 							/>
 						</Card>

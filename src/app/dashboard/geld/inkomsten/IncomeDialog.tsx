@@ -34,7 +34,7 @@ type IncomeDialogProps = {
 const MANUAL_KINDS: Exclude<IncomeKind, 'kofi'>[] = ['sale', 'sponsor', 'contribution', 'other'];
 
 // "Algemeen" in the select: an income for no event.
-const GENERAL = 'algemeen';
+const GENERAL = 'general';
 
 // Ko-fi donations are not added here: the webhook stores them, and the database refuses a Ko-fi income from the
 // browser. The page mounts the dialog per income, so the form starts fresh each time.

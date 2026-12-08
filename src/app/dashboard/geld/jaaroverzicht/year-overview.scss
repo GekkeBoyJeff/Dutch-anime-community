@@ -1,10 +1,10 @@
-.inkomsten {
+.year-overview {
 	display: contents;
 
 	.column {
 		@include bp(tablet, true) {
-			&.is-hidden {
-				display: none;
+			&.is-first {
+				order: -1;
 			}
 		}
 	}

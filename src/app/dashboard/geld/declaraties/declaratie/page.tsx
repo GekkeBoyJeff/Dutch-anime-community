@@ -33,8 +33,8 @@ import Timeline from '@/materials/dashboard/Timeline/Timeline';
 import Receipt from '../../Receipt';
 import RejectDialog from '../RejectDialog';
 
-import '../../geld.scss';
-import './declaratie.scss';
+import '../../money.scss';
+import './claim.scss';
 
 // "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its details and its
 // steps, with "Afkeuren", "Goedkeuren" or "Op betaald zetten" depending on where it stands. Without an account number
@@ -258,7 +258,7 @@ const ClaimPage = () => {
 							desktop: 7,
 						}}
 					>
-						<div className="geld-declaratie-stack">
+						<div className="claim-stack">
 							<Card
 								variant="outline"
 								title="Gegevens"
@@ -329,7 +329,7 @@ const ClaimPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const ClaimPageWithSearchParams = () => (
-	<div className="geld-declaratie">
+	<div className="claim">
 		<Suspense>
 			<ClaimPage />
 		</Suspense>

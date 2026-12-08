@@ -12,14 +12,14 @@ import { useDashboard } from '@/hooks/useDashboard';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 
-export type JijHeaderProps = {
+export type MeHeaderProps = {
 	// The buttons of the page, such as "Opslaan" on Gegevens. Defaults to none.
 	actions?: HeaderAction[];
 };
 
-const JijHeader = ({
+const MeHeader = ({
 	actions,
-}: JijHeaderProps) => {
+}: MeHeaderProps) => {
 	const pathname = usePathname();
 	const { modules, ownModule, own } = useDashboard();
 
@@ -39,4 +39,4 @@ const JijHeader = ({
 	);
 };
 
-export default JijHeader;
+export default MeHeader;

@@ -39,8 +39,8 @@ import ClaimPanel from './ClaimPanel';
 import ClaimsPrint from './ClaimsPrint';
 import RejectDialog from './RejectDialog';
 
-import '../geld.scss';
-import './declaraties.scss';
+import '../money.scss';
+import './claims.scss';
 
 // "Geld › Declaraties", at /dashboard/geld/declaraties/: claims from receipt to paid. Open claims are approved or
 // rejected; approved ones are exported as a pdf and marked paid after paying in the bank app or in cash (the site never
@@ -223,7 +223,7 @@ const ClaimsPage = () => {
 	const tickedEvents = NAMES.format([...new Set(ticked.map(getClaimEventName))]);
 
 	return (
-		<div className="geld-declaraties">
+		<div className="claims">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}

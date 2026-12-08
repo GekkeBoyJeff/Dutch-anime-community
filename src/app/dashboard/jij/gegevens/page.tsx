@@ -19,7 +19,7 @@ import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import JijHeader from '../JijHeader';
+import MeHeader from '../MeHeader';
 
 import BannerField from './BannerField';
 import type { CardBanner } from './BannerField';
@@ -29,7 +29,7 @@ import { loadOwnDetails, toCardBanner } from './loadOwnDetails';
 import type { CardPhoto, OwnDetails, OwnProfile } from './loadOwnDetails';
 import { saveOwnDetails } from './saveOwnDetails';
 
-import './gegevens.scss';
+import './own-details.scss';
 
 // "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your card, your
 // favourite anime, the photo on your card, your name on the Thank you wall on the site, and in the team a few words for
@@ -70,16 +70,16 @@ const OwnDetailsPage = () => {
 
 	if (state.status === 'loading') {
 		return (
-			<div className="gegevens">
-				<JijHeader />
+			<div className="own-details">
+				<MeHeader />
 			</div>
 		);
 	}
 
 	if (state.status === 'failed') {
 		return (
-			<div className="gegevens">
-				<JijHeader />
+			<div className="own-details">
+				<MeHeader />
 				<InlineError
 					text="Je gegevens zijn niet geladen."
 					onRetry={handleRetry}
@@ -141,8 +141,8 @@ const OwnDetailsPage = () => {
 	};
 
 	return (
-		<div className="gegevens">
-			<JijHeader
+		<div className="own-details">
+			<MeHeader
 				actions={[
 					{
 						value: 'Opslaan',
