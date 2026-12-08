@@ -41,8 +41,8 @@ import type { EventDraft, EventDraftSource } from './loadEventDraft';
 import PhotoField from './PhotoField';
 import { saveEventDraft } from './saveEventDraft';
 
-import '../evenementen.scss';
-import './plannen.scss';
+import '../events.scss';
+import './plan-event.scss';
 
 // "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change one, ?kopie= to
 // start from a copy): the event form, with beside it how the event will look on the site and what is still needed to
@@ -201,7 +201,7 @@ const PlanEventPage = () => {
 	// The address of the event's own page, once it is published. Changing a published event is a step under that page.
 	const publishedUrl = isPublished ? buildEventPageUrl(existing.event.id) : undefined;
 
-	// This page's address puts it under "Concepten", which is right for a new event and a concept. A published event is
+	// This page's address puts it under "Concepten", which is right for a new event and a draft. A published event is
 	// changed from its own page, so the menu marks "Overzicht", as on that page.
 	useEffect(() => {
 		if (publishedUrl) {
@@ -209,7 +209,7 @@ const PlanEventPage = () => {
 		}
 	}, [publishedUrl, setMenuPath]);
 
-	// Saves the form as a concept or published, then goes to "Concepten" or to the event's page.
+	// Saves the form as a draft or published, then goes to "Concepten" or to the event's page.
 	const handleSave = async (status: EventStatus) => {
 		if (missing.whenAndWhere && (status === 'published' || !draft.name.trim() || !effectiveDraft.date || !effectiveDraft.startTime)) {
 			let missingTitle = 'Vul eerst de naam, de datum en de tijd in.';
@@ -319,8 +319,8 @@ const PlanEventPage = () => {
 		deleteText = `Het verdwijnt van de site en uit de agenda. De ${listCount} aanmeldingen krijgen een melding.`;
 	}
 
-	// A new event is saved "als concept"; a concept that exists already is simply saved.
-	const conceptSaveLabel = existing ? 'Opslaan' : 'Opslaan als concept';
+	// A new event is saved "als concept"; a draft that exists already is simply saved.
+	const draftSaveLabel = existing ? 'Opslaan' : 'Opslaan als concept';
 	let statusTag: { value: string; tone?: 'good' } | undefined;
 
 	if (existing) {
@@ -364,7 +364,7 @@ const PlanEventPage = () => {
 					]
 					: [
 						{
-							value: conceptSaveLabel,
+							value: draftSaveLabel,
 							variant: 'outline',
 							icon: 'file',
 							disabled: isSaving,
@@ -395,10 +395,10 @@ const PlanEventPage = () => {
 							default: 12,
 							desktop: 7,
 						}}
-						className="plannen-form"
+						className="plan-event-form"
 					>
 						<Card variant="outline">
-							<section className="plannen-section">
+							<section className="plan-event-section">
 								<Title
 									value="Soort"
 									size={4}
@@ -425,7 +425,7 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="plannen-section">
+							<section className="plan-event-section">
 								<Title
 									value="Foto"
 									size={4}
@@ -439,7 +439,7 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="plannen-section">
+							<section className="plan-event-section">
 								<Title
 									value="Wat het is"
 									size={4}
@@ -481,7 +481,7 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="plannen-section">
+							<section className="plan-event-section">
 								<Title
 									value="Wanneer en waar"
 									size={4}
@@ -582,7 +582,7 @@ const PlanEventPage = () => {
 								<>
 									<Divider />
 
-									<section className="plannen-section">
+									<section className="plan-event-section">
 										<Title
 											value="Aanmelden"
 											size={4}
@@ -614,8 +614,8 @@ const PlanEventPage = () => {
 												</Field>
 											</div>
 										)}
-										<div className="plannen-choice">
-											<p className="body is-small plannen-choice-label">Bijdrage</p>
+										<div className="plan-event-choice">
+											<p className="body is-small plan-event-choice-label">Bijdrage</p>
 											<SegmentedControl
 												items={CONTRIBUTIONS}
 												value={draft.hasContribution ? 'contribution' : 'free'}
@@ -640,10 +640,10 @@ const PlanEventPage = () => {
 
 							<Divider />
 
-							<section className="plannen-section">
+							<section className="plan-event-section">
 								<h2 className="title is-h4">
 									Goed om te weten
-									<span className="body is-caption plannen-optional">Niet verplicht</span>
+									<span className="body is-caption plan-event-optional">Niet verplicht</span>
 								</h2>
 								<Field label="Meenemen">
 									<TextInput
@@ -669,7 +669,7 @@ const PlanEventPage = () => {
 							{existing && (
 								<>
 									<Divider />
-									<section className="plannen-section is-delete">
+									<section className="plan-event-section is-delete">
 										<div>
 											<Title
 												value="Evenement verwijderen"
@@ -746,7 +746,7 @@ const PlanEventPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // or ?kopie= in the browser.
 const PlanEventPageWithSearchParams = () => (
-	<div className="plannen">
+	<div className="plan-event">
 		<Suspense>
 			<PlanEventPage />
 		</Suspense>

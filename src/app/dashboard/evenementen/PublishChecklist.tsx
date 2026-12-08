@@ -4,8 +4,8 @@ import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
 import type { Database } from '@/types/database.types';
 
-// "Nog nodig om te publiceren": what a concept needs before "Publiceren" works, each line ticked once it is there. It
-// shows in the event form and beside a concept, and follows the same rule as the "Publiceren" button: a place, and for
+// "Nog nodig om te publiceren": what a draft needs before "Publiceren" works, each line ticked once it is there. It
+// shows in the event form and beside a draft, and follows the same rule as the "Publiceren" button: a place, and for
 // a meetup or a con a photo, which is the first thing people see in the agenda.
 
 type EventKind = Database['public']['Enums']['event_kind'];
@@ -23,12 +23,12 @@ type PublishChecklistProps = {
 	// are listed so the team sees them once more before it goes out. Leave it out in the form, whose preview shows the
 	// spots in its head already. Defaults to none.
 	spots?: string;
-	// In the form the list sits under a small caption and a ticked line stays as it is; beside a concept it is a card
+	// In the form the list sits under a small caption and a ticked line stays as it is; beside a draft it is a card
 	// with a heading and a ticked line is struck through. Defaults to false.
 	isInForm?: boolean;
 };
 
-// One thing a concept needs.
+// One thing a draft needs.
 type Requirement = {
 	label: string;
 	// What is filled in, such as the number of spots or the photo's file name.
@@ -37,7 +37,7 @@ type Requirement = {
 };
 
 type RequirementListProps = {
-	// What the concept needs, in the order the form asks for it.
+	// What the draft needs, in the order the form asks for it.
 	items: Requirement[];
 };
 

@@ -1,10 +1,10 @@
-.plannen {
+.plan-event {
 	display: contents;
 
-	.plannen-form {
+	.plan-event-form {
 		--card-content-gap: #{spacing(xl)};
 
-		.plannen-section {
+		.plan-event-section {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(l);
@@ -15,11 +15,11 @@
 				gap: spacing(m);
 			}
 
-			.plannen-optional {
+			.plan-event-optional {
 				color: $color-secondary;
 			}
 
-			.plannen-hint {
+			.plan-event-hint {
 				color: $color-secondary;
 			}
 
@@ -30,13 +30,13 @@
 				justify-content: space-between;
 			}
 
-			.plannen-choice {
+			.plan-event-choice {
 				display: flex;
 				flex-direction: column;
 				align-items: flex-start;
 				gap: spacing(s);
 
-				.plannen-choice-label {
+				.plan-event-choice-label {
 					font-weight: $weight-medium;
 				}
 			}

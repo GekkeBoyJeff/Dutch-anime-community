@@ -204,7 +204,7 @@ const AfterCon = ({
 		showNumbers();
 	}, [showNumbers]);
 
-	// Makes the survey with the fixed questions (or finds the concept made before) and opens the dialog with it.
+	// Makes the survey with the fixed questions (or finds the draft made before) and opens the dialog with it.
 	const handleOpenSurvey = async () => {
 		const supabase = getSupabase();
 		const { data: surveyId, error } = await supabase.rpc('create_con_survey', { target_event: convention.loaded.event.id });

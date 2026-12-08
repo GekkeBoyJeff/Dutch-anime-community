@@ -14,8 +14,8 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
-import '../evenementen.scss';
-import './aanmeldingen.scss';
+import '../events.scss';
+import './signups.scss';
 
 // "Evenementen › Mijn aanmeldingen", at /dashboard/evenementen/aanmeldingen/: the events you signed up for or wait
 // for, per month, then the ones you went to.
@@ -45,7 +45,7 @@ const SignupsPage = () => {
 	const past = (events ?? []).filter((loaded) => loaded.isPast && loaded.ownStatus === 'signed_up').toReversed();
 
 	return (
-		<div className="aanmeldingen">
+		<div className="signups">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -61,7 +61,7 @@ const SignupsPage = () => {
 			)}
 
 			{coming.length > 0 && (
-				<section className="aanmeldingen-coming">
+				<section className="signups-coming">
 					<Title
 						value="Komend"
 						size={4}
@@ -69,12 +69,12 @@ const SignupsPage = () => {
 					/>
 					<EventList
 						items={coming.map((loaded) => toEventListItem(loaded, true))}
-						className="aanmeldingen-timeline"
+						className="signups-timeline"
 					/>
 					<EventList
 						layout="rows"
 						items={coming.map((loaded) => toEventListItem(loaded, true))}
-						className="aanmeldingen-rows"
+						className="signups-rows"
 					/>
 				</section>
 			)}

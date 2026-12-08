@@ -1,14 +1,14 @@
-.evenement {
+.event {
 	display: contents;
 
-	.evenement-main,
-	.evenement-side {
+	.event-main,
+	.event-side {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(xl);
 	}
 
-	.evenement-side {
+	.event-side {
 		@include bp(desktop) {
 			grid-row: span 2;
 		}

@@ -17,7 +17,7 @@ import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCar
 import { notify } from '@/materials/components/Notification/Notification';
 import type { Database } from '@/types/database.types';
 
-import './scannen.scss';
+import './badge-scan.scss';
 
 // "Kaart scannen", at /dashboard/evenementen/scannen/?id=…, for the con's staff on a con day: the phone's camera over
 // the whole screen and how many cards were scanned today. A member's card is +1 visit, once per con day, and a sheet
@@ -87,7 +87,7 @@ const BANNED_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 });
 
 // The database decides what a scan counts (scan_member_card); the page only reads the QR code, with makeQrReader().
-const ScannerPage = () => {
+const BadgeScanPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
@@ -230,13 +230,13 @@ const ScannerPage = () => {
 
 	return (
 		<div
-			className="scannen-screen"
+			className="badge-scan-screen"
 			data-colorset="dark"
 			role="dialog"
 			aria-modal="true"
 			aria-label="Kaart scannen"
 		>
-			<div className="scannen-top">
+			<div className="badge-scan-top">
 				<Button
 					variant="outline-on-photo"
 					size="small"
@@ -249,7 +249,7 @@ const ScannerPage = () => {
 					size={4}
 					element="p"
 				/>
-				<span className="scannen-top-space" />
+				<span className="badge-scan-top-space" />
 			</div>
 			<Tag
 				value={`${scannedToday} gescand vandaag`}
@@ -258,28 +258,28 @@ const ScannerPage = () => {
 			/>
 
 			{(state.status === 'scanning' || state.status === 'result') && (
-				<div className="scannen-frame">
+				<div className="badge-scan-frame">
 					<video
 						ref={videoRef}
 						muted
 						playsInline
-						className="scannen-video"
+						className="badge-scan-video"
 					/>
 				</div>
 			)}
 
-			{state.status === 'scanning' && <p className="body scannen-hint">Houd de QR-code van de kaart in het kader</p>}
+			{state.status === 'scanning' && <p className="body badge-scan-hint">Houd de QR-code van de kaart in het kader</p>}
 
 			{state.status === 'not-today' && (
-				<p className="body scannen-hint">Scannen kan alleen op een con-dag, voor de staff van de con.</p>
+				<p className="body badge-scan-hint">Scannen kan alleen op een con-dag, voor de staff van de con.</p>
 			)}
 			{state.status === 'no-camera' && (
-				<p className="body scannen-hint">Geen toegang tot de camera. Sta de camera toe in je browser en open deze pagina opnieuw.</p>
+				<p className="body badge-scan-hint">Geen toegang tot de camera. Sta de camera toe in je browser en open deze pagina opnieuw.</p>
 			)}
 
 			{result && (
 				<section
-					className="scannen-sheet"
+					className="badge-scan-sheet"
 					data-colorset="white"
 					aria-live="polite"
 				>
@@ -324,12 +324,12 @@ const ScannerPage = () => {
 
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
-const ScannerPageWithSearchParams = () => (
-	<div className="scannen">
+const BadgeScanPageWithSearchParams = () => (
+	<div className="badge-scan">
 		<Suspense>
-			<ScannerPage />
+			<BadgeScanPage />
 		</Suspense>
 	</div>
 );
 
-export default ScannerPageWithSearchParams;
+export default BadgeScanPageWithSearchParams;

@@ -26,8 +26,8 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import '../evenementen.scss';
-import './meenemen.scss';
+import '../events.scss';
+import './packing.scss';
 
 // "Evenementen › Meenemen", at /dashboard/evenementen/meenemen/?id=…: what the con's staff brings, and who brings it.
 // Everyone ticks only their own things, because only who brings a thing knows it is packed; the event team adds and
@@ -184,34 +184,34 @@ const PackingPage = () => {
 				isOwn
 			/>
 
-			<div className="meenemen-list">
+			<div className="packing-list">
 				{packing.length === 0 && <p className="body is-small">Er staat nog niets op de lijst.</p>}
 
 				{packing.length > 0 && (
-					<table className="meenemen-table">
+					<table className="packing-table">
 						<thead>
 							<tr>
 								<th
-									className="meenemen-table-heading"
+									className="packing-table-heading"
 									scope="col"
 								>
 									Wat
 								</th>
 								<th
-									className="meenemen-table-heading"
+									className="packing-table-heading"
 									scope="col"
 								>
 									Wie neemt het mee
 								</th>
 								<th
-									className="meenemen-table-heading"
+									className="packing-table-heading"
 									scope="col"
 								>
 									Status
 								</th>
 								{canEdit && (
 									<th
-										className="meenemen-table-heading"
+										className="packing-table-heading"
 										scope="col"
 									>
 										<VisuallyHidden value="Weghalen" />
@@ -226,8 +226,8 @@ const PackingPage = () => {
 
 								return (
 									<tr key={item.id}>
-										<td className="meenemen-table-cell">
-											<span className="meenemen-table-label">
+										<td className="packing-table-cell">
+											<span className="packing-table-label">
 												<Checkbox
 													checked={item.is_packed}
 													isLocked={!isMine}
@@ -237,8 +237,8 @@ const PackingPage = () => {
 												{item.name}
 											</span>
 										</td>
-										<td className="meenemen-table-cell">
-											<span className="meenemen-table-label">
+										<td className="packing-table-cell">
+											<span className="packing-table-label">
 												<Avatar
 													src={bringer?.avatarUrl}
 													size={24}
@@ -246,11 +246,11 @@ const PackingPage = () => {
 												{isMine ? 'Jij' : bringer?.name}
 											</span>
 										</td>
-										<td className="meenemen-table-cell">
+										<td className="packing-table-cell">
 											<PackingStatusTag isPacked={item.is_packed} />
 										</td>
 										{canEdit && (
-											<td className="meenemen-table-cell">
+											<td className="packing-table-cell">
 												<Button
 													variant="outline"
 													size="small"
@@ -271,7 +271,7 @@ const PackingPage = () => {
 					<Card
 						variant="outline"
 						title={`Bij jou · ${own.filter((item) => item.is_packed).length} van ${own.length}`}
-						className="meenemen-cards"
+						className="packing-cards"
 					>
 						{own.length === 0 && <p className="body is-small">Jij hoeft niets mee te nemen.</p>}
 						{own.map((item) => (
@@ -291,7 +291,7 @@ const PackingPage = () => {
 					<Card
 						variant="outline"
 						title="Bij de anderen"
-						className="meenemen-cards"
+						className="packing-cards"
 					>
 						<ul className="event-people">
 							{others.map((item) => {
@@ -369,7 +369,7 @@ const PackingPage = () => {
 // useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
 // in the browser.
 const PackingPageWithSearchParams = () => (
-	<div className="meenemen">
+	<div className="packing">
 		<Suspense>
 			<PackingPage />
 		</Suspense>

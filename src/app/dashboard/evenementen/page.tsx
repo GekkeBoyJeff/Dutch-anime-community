@@ -1,6 +1,6 @@
 import EventsOverview from './EventsOverview';
 
-import './evenementen.scss';
+import './events.scss';
 
 // "Evenementen › Overzicht", at /dashboard/evenementen/: every event that is coming, per month, then what has been.
 
