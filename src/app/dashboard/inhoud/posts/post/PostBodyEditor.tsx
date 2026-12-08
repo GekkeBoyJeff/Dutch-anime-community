@@ -362,7 +362,7 @@ const PostBodyEditor = ({
 										elements.current.delete(paragraph.id);
 									}
 								}}
-								className={paragraph.type === 'heading' ? 'title is-h3' : 'body'}
+								className={classNames(paragraph.type === 'heading' ? 'title is-h3' : 'body', 'post-body-editable')}
 								contentEditable={isEditable}
 								suppressContentEditableWarning
 								// The text is set once, cleaned (parseParagraphs); after that the browser holds it while someone types.

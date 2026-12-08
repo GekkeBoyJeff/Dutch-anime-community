@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 
 import SurveyFill from './SurveyFill';
 
-import './SurveyFill.scss';
+import './survey-fill.scss';
 
 // /e/?id=12: filling in a survey, for anyone with the link (see SurveyFill). It lives outside /dashboard/ on purpose:
 // the dashboard sends whoever is not signed in to /login/, and a survey can be filled in without an account. The page

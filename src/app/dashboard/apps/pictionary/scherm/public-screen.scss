@@ -1,4 +1,4 @@
-.scherm {
+.public-screen {
 	position: relative;
 	display: flex;
 	align-items: center;
@@ -7,12 +7,12 @@
 	background-color: $page;
 	color: $color;
 
-	.scherm-text {
+	.public-screen-text {
 		max-inline-size: $measure;
 		color: $color-secondary;
 	}
 
-	.scherm-setup {
+	.public-screen-setup {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -24,7 +24,7 @@
 		text-align: center;
 		box-shadow: $shadow-large;
 
-		.scherm-icon {
+		.public-screen-icon {
 			display: flex;
 			align-items: center;
 			justify-content: center;
@@ -37,7 +37,7 @@
 		}
 	}
 
-	.scherm-waiting {
+	.public-screen-waiting {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -45,16 +45,16 @@
 		padding: spacing(3xl);
 		text-align: center;
 
-		.scherm-logo {
+		.public-screen-logo {
 			inline-size: 6rem;
 		}
 
-		.scherm-app {
+		.public-screen-app {
 			color: $tint-purple-text;
 			font-weight: $weight-medium;
 		}
 
-		.scherm-amelia {
+		.public-screen-amelia {
 			position: fixed;
 			inset-block-end: 0;
 			inset-inline-end: spacing(4xl);
@@ -62,7 +62,7 @@
 		}
 	}
 
-	.scherm-drawing {
+	.public-screen-drawing {
 		position: fixed;
 		inset: 0;
 		display: flex;
@@ -70,7 +70,7 @@
 		background-color: $card;
 	}
 
-	.scherm-answer {
+	.public-screen-answer {
 		display: flex;
 		align-items: center;
 		gap: spacing(4xl);
@@ -78,7 +78,7 @@
 		min-block-size: 100dvh;
 		padding: spacing(4xl);
 
-		.scherm-paper {
+		.public-screen-paper {
 			display: flex;
 			flex: 1.3;
 			align-self: stretch;
@@ -88,14 +88,14 @@
 			box-shadow: $shadow-large;
 		}
 
-		.scherm-solution {
+		.public-screen-solution {
 			display: flex;
 			flex: 1;
 			flex-direction: column;
 			align-items: flex-start;
 			gap: spacing(l);
 
-			.scherm-stamp {
+			.public-screen-stamp {
 				display: flex;
 				align-items: center;
 				gap: spacing(l);
@@ -106,11 +106,11 @@
 					inline-size: 5rem;
 				}
 
-				.scherm-event {
+				.public-screen-event {
 					display: flex;
 					flex-direction: column;
 
-					.scherm-day {
+					.public-screen-day {
 						color: $color-secondary;
 					}
 				}
@@ -118,7 +118,7 @@
 		}
 	}
 
-	.scherm-closed {
+	.public-screen-closed {
 		position: fixed;
 		inset-block-start: spacing(l);
 		inset-inline-start: 50%;

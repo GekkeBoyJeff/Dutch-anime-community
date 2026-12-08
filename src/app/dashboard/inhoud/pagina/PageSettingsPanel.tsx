@@ -35,7 +35,7 @@ type PageSettingsPanelProps = {
 };
 
 // The value of "Actief in het menu" when no item is chosen; the setting itself is then empty.
-const NO_ACTIVE_ITEM = 'geen';
+const NO_ACTIVE_ITEM = 'none';
 
 // Like the blocks, a change here goes live when the web developer approves it. Home keeps its address and stays on the
 // site.

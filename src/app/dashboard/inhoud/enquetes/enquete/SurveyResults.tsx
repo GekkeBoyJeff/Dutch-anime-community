@@ -125,7 +125,7 @@ const ResultCard = ({
 				: undefined}
 		>
 			{isOpenQuestion && firstAnswers.length > 0 && (
-				<div className="survey-results-quotes">
+				<div className="content-quotes">
 					{firstAnswers.map((text, place) => (
 						<Quote
 							key={place}

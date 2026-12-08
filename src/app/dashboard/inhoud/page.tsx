@@ -27,10 +27,11 @@ import type { Database } from '@/types/database.types';
 import { findPathProblem } from './findPathProblem';
 import { loadSiteLinks } from './loadSiteLinks';
 
-import './inhoud.scss';
+import './content.scss';
+import './site-pages.scss';
 
 // "Inhoud › Pagina's", at /dashboard/inhoud/: every page of the site, with its step, when it was last changed and by
-// whom. A row opens the page editor, where the redactie changes a page and sends it for approval.
+// whom. A row opens the page editor, where the editors change a page and send it for approval.
 
 type VersionStatus = Database['public']['Enums']['page_version_status'];
 
@@ -373,7 +374,7 @@ const SitePagesPage = () => {
 				confirmLabel="Maken"
 				isConfirmDisabled={!newTitle.trim() || !newAddress || newPathProblem !== undefined}
 				onConfirm={handleCreate}
-				className="content-form"
+				className="site-pages-form"
 			>
 				<Field label="Titel">
 					<TextInput
@@ -399,7 +400,7 @@ const SitePagesPage = () => {
 					<TextInput
 						size="small"
 						prefix={`${siteHost}/`}
-						className="content-form-address"
+						className="site-pages-form-address"
 						value={newAddress}
 						onChange={(change) => {
 							setIsAddressTouched(true);

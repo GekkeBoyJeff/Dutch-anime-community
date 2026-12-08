@@ -102,7 +102,7 @@ const PostSettings = ({
 					title="Van wie"
 				>
 					<div
-						className="content-pills"
+						className="post-settings-pills"
 						role="group"
 						aria-label="Van wie"
 					>
@@ -333,7 +333,7 @@ const PostSettings = ({
 				variant="outline"
 				title="Waar hij staat"
 			>
-				<div className="content-pills">
+				<div className="post-settings-pills">
 					<Pill
 						value="Nieuws"
 						url="/nieuws/"

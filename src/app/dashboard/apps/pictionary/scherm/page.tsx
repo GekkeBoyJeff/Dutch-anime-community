@@ -16,7 +16,7 @@ import type { PublicScreenMessage, PublicScreenState } from '../publicScreen';
 import type { DrawingStroke } from '../renderDrawing';
 import { formatRoundOutcome } from '../savedRound';
 import '../pictionary.scss';
-import './scherm.scss';
+import './public-screen.scss';
 
 // "Publieksscherm", at /dashboard/apps/pictionary/scherm/: the second window of Anime Pictionary, which the host drags to
 // the beamer. It shows the audience only what they may see: "Raad de anime!" between rounds, the drawing as it is
@@ -83,12 +83,12 @@ const PublicScreenPage = () => {
 
 	return (
 		<div
-			className="scherm"
+			className="public-screen"
 			data-colorset="white"
 		>
 			{isWaiting && !isFullScreen && (
-				<div className="scherm-setup">
-					<span className="scherm-icon">
+				<div className="public-screen-setup">
+					<span className="public-screen-icon">
 						<Icon name="monitor" />
 					</span>
 					<Title
@@ -96,7 +96,7 @@ const PublicScreenPage = () => {
 						size={2}
 						element="h1"
 					/>
-					<p className="body scherm-text">
+					<p className="body public-screen-text">
 						Sleep dit venster naar de beamer of het grote scherm en zet het op volledig scherm. Het publiek ziet hier alleen de tekening.
 					</p>
 					<Button
@@ -121,7 +121,7 @@ const PublicScreenPage = () => {
 				</div>
 			)}
 			{isWaiting && isFullScreen && (
-				<div className="scherm-waiting">
+				<div className="public-screen-waiting">
 					<Media
 						variant="plain"
 						src="/media/dac-logo-cutout.svg"
@@ -129,27 +129,27 @@ const PublicScreenPage = () => {
 						size={LOGO_SIZE}
 						ratio="1by1"
 						mode="fit"
-						className="scherm-logo"
+						className="public-screen-logo"
 					/>
-					<p className="body is-large scherm-app">Anime Pictionary</p>
+					<p className="body is-large public-screen-app">Anime Pictionary</p>
 					<Title
 						text="Raad de anime!"
 						size="jumbo"
 						element="h1"
 					/>
-					<p className="body is-large scherm-text">Zo meteen tekent iemand iets uit een anime. Weet jij welke?</p>
+					<p className="body is-large public-screen-text">Zo meteen tekent iemand iets uit een anime. Weet jij welke?</p>
 					<Media
 						variant="plain"
 						src="/media/amelia-gluurt.webp"
 						alt=""
 						size={AMELIA_SIZE}
 						ratio="1by1"
-						className="scherm-amelia"
+						className="public-screen-amelia"
 					/>
 				</div>
 			)}
 			{state?.phase === 'drawing' && (
-				<div className="scherm-drawing">
+				<div className="public-screen-drawing">
 					<DrawingView
 						drawing={{
 							...state.drawing,
@@ -159,25 +159,25 @@ const PublicScreenPage = () => {
 				</div>
 			)}
 			{state?.phase === 'answer' && (
-				<div className="scherm-answer">
-					<div className="scherm-paper">
+				<div className="public-screen-answer">
+					<div className="public-screen-paper">
 						<DrawingView
 							drawing={state.drawing}
 						/>
 					</div>
-					<div className="scherm-solution">
+					<div className="public-screen-solution">
 						<Tag
 							value={formatRoundOutcome(state.answer.guessedAfterSeconds)}
 							tone={state.answer.guessedAfterSeconds === null ? undefined : 'good'}
 							isPill
 						/>
-						<p className="body is-large scherm-text">Het was</p>
+						<p className="body is-large public-screen-text">Het was</p>
 						<Title
 							text={state.answer.title}
 							size="jumbo"
 							element="h1"
 						/>
-						<div className="scherm-stamp">
+						<div className="public-screen-stamp">
 							<Media
 								variant="plain"
 								src="/media/dac-logo-cutout.svg"
@@ -186,9 +186,9 @@ const PublicScreenPage = () => {
 								ratio="1by1"
 								mode="fit"
 							/>
-							<p className="body is-large scherm-event">
+							<p className="body is-large public-screen-event">
 								{state.answer.eventName && <strong>{state.answer.eventName}</strong>}
-								<span className="scherm-day">{state.answer.day}</span>
+								<span className="public-screen-day">{state.answer.day}</span>
 							</p>
 						</div>
 					</div>
@@ -196,7 +196,7 @@ const PublicScreenPage = () => {
 			)}
 			{hasGameLeft && (
 				<p
-					className="body is-small scherm-closed"
+					className="body is-small public-screen-closed"
 					// A screen reader says it as soon as it appears.
 					role="status"
 				>

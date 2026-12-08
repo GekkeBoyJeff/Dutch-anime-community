@@ -7,7 +7,7 @@ import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
-import './account-verwijderd.scss';
+import './account-deleted.scss';
 
 // The page after deleting your account ("Jij › Gegevens › Account verwijderen"), at /account-verwijderd/: it says
 // once more, plainly, what is gone and what stays, and signs you out. It lives outside /dashboard/ on purpose: the

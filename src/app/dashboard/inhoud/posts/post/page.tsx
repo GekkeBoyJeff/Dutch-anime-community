@@ -38,7 +38,7 @@ import type { EventOption, PartnershipDraft, PostChange, PostRow } from './PostS
 import PostSettings from './PostSettings';
 import { usePostAutosave } from './usePostAutosave';
 
-import '../../inhoud.scss';
+import '../../content.scss';
 import './post.scss';
 
 // The editor of one post, at /dashboard/inhoud/posts/post/?id=…: the post as it will be on the site, with its settings
@@ -196,7 +196,7 @@ const loadThanks = async (eventId: number): Promise<{ change: PostChange; staff:
 
 // The post is written in its order on the site: the photo, the tag, the title, the short description, the text, and
 // for a thank-you post the figures, photos and staff of its event. Beside it (in a sheet on a phone) from whom, the
-// event or the partner, and a paid partnership. The redactie publishes posts themselves; "Geschreven door" and the date
+// event or the partner, and a paid partnership. The editors publish posts themselves; "Geschreven door" and the date
 // come from publishing.
 const PostEditor = () => {
 	const pathname = usePathname();
@@ -504,7 +504,7 @@ const PostEditor = () => {
 								isPill
 							/>
 							<textarea
-								className="title is-h2 post-editor-title"
+								className="title is-h2 post-editor-title post-editor-field"
 								aria-label="Titel"
 								placeholder="Titel"
 								rows={1}
@@ -515,7 +515,7 @@ const PostEditor = () => {
 							/>
 							<div className="post-editor-intro">
 								<textarea
-									className="body is-large"
+									className="body is-large post-editor-field"
 									aria-label="Korte beschrijving"
 									placeholder="Een korte beschrijving, op de kaart en onder de titel"
 									rows={2}
@@ -542,7 +542,7 @@ const PostEditor = () => {
 									{post.show_figures && (
 										<div className="post-editor-thanks-part">
 											<p className="body is-small post-editor-thanks-label">
-												<strong>De cijfers</strong>
+												<strong className="post-editor-thanks-emphasis">De cijfers</strong>
 												{` uit ${eventName} · Na afloop`}
 											</p>
 											<Columns>
@@ -568,7 +568,7 @@ const PostEditor = () => {
 									{!post.show_figures && (
 										<p className="body is-small post-editor-thanks-off">
 											<Icon name="eye" />
-											<strong>De cijfers staan uit</strong>
+											<strong className="post-editor-thanks-emphasis">De cijfers staan uit</strong>
 											<span>· ze komen niet op de post</span>
 										</p>
 									)}
@@ -576,7 +576,7 @@ const PostEditor = () => {
 									{post.show_photos && (
 										<div className="post-editor-thanks-part">
 											<p className="body is-small post-editor-thanks-label">
-												<strong>Foto’s</strong>
+												<strong className="post-editor-thanks-emphasis">Foto’s</strong>
 												{post.photo_paths.length === 0 ? ' nog geen van dit evenement in Media' : ' uit Media'}
 											</p>
 											<ul className="post-editor-thanks-photos">
@@ -608,7 +608,7 @@ const PostEditor = () => {
 									{post.show_thanks && (
 										<div className="post-editor-thanks-part">
 											<p className="body is-small post-editor-thanks-label">
-												<strong>Met dank aan</strong>
+												<strong className="post-editor-thanks-emphasis">Met dank aan</strong>
 												{` ${thanksNote}`}
 											</p>
 											<ul className="post-editor-thanks-names">
@@ -795,7 +795,7 @@ const PostEditor = () => {
 				confirmLabel="Publiceren"
 				onConfirm={handlePublish}
 			>
-				<p className="content-dialog-page">
+				<p className="post-dialog-page">
 					<Title
 						value={post.title}
 						size={4}

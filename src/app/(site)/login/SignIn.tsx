@@ -37,13 +37,13 @@ const DESTINATION_STORAGE_KEY = 'dac-login-terug';
 // Turns ?terug= into a path on this site, or the dashboard when it is missing or points elsewhere.
 // Never pass an address from the URL on unchecked: /login/?terug=https://evil.example would otherwise
 // send someone who just signed in to another site (an "open redirect").
-const getSafeDestination = (terug: string | null): string => {
-	if (!terug) {
+const getSafeDestination = (returnPath: string | null): string => {
+	if (!returnPath) {
 		return DEFAULT_DESTINATION;
 	}
 
 	// Resolving against this site turns "//evil.example" and "https://…" into another origin, which is refused.
-	const url = new URL(terug, window.location.origin);
+	const url = new URL(returnPath, window.location.origin);
 
 	if (url.origin !== window.location.origin) {
 		return DEFAULT_DESTINATION;
@@ -163,12 +163,12 @@ const SignIn = () => {
 			// invoke() sends the session token along, so the function knows who is asking.
 			await supabase.functions.invoke('discord-sync');
 
-			const terug =
+			const returnPath =
 				new URLSearchParams(window.location.search).get('terug') ??
 				sessionStorage.getItem(DESTINATION_STORAGE_KEY);
 			sessionStorage.removeItem(DESTINATION_STORAGE_KEY);
 
-			router.replace(getSafeDestination(terug));
+			router.replace(getSafeDestination(returnPath));
 		};
 
 		supabase.auth.getSession().then(({ data }) => {
@@ -191,10 +191,10 @@ const SignIn = () => {
 	}, [router]);
 
 	const handleSignIn = async () => {
-		const terug = new URLSearchParams(window.location.search).get('terug');
+		const returnPath = new URLSearchParams(window.location.search).get('terug');
 
-		if (terug) {
-			sessionStorage.setItem(DESTINATION_STORAGE_KEY, terug);
+		if (returnPath) {
+			sessionStorage.setItem(DESTINATION_STORAGE_KEY, returnPath);
 		}
 
 		// Supabase sends you back to this address only when it is listed under the project's allowed redirect URLs

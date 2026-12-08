@@ -1,4 +1,4 @@
-.enquete {
+.survey {
 	display: contents;
 
 	.survey-questions {
@@ -60,11 +60,11 @@
 				border-block-start: $line solid $border;
 			}
 
-			dt {
+			.survey-settings-label {
 				color: $color-secondary;
 			}
 
-			dd {
+			.survey-settings-value {
 				margin: 0;
 				text-align: end;
 			}

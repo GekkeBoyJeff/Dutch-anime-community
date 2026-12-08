@@ -366,7 +366,7 @@ const LeadersStart = ({
 	const claims = data.claimsToPay ?? [];
 	const forms = data.newForms ?? [];
 	const nextEvent = events[0];
-	const helpMeeCount = forms.filter((form) => form.topic === 'help_mee').length;
+	const helpOutCount = forms.filter((form) => form.topic === 'help_mee').length;
 	let claimsTotal = 0;
 
 	for (const { claim } of claims) {
@@ -458,7 +458,7 @@ const LeadersStart = ({
 					<NumberTile
 						label="Berichten"
 						value={NUMBER_FORMAT.format(forms.length)}
-						context={helpMeeCount > 0 && !isPhone ? `Nieuw · ${helpMeeCount} voor Help mee` : 'Nieuw'}
+						context={helpOutCount > 0 && !isPhone ? `Nieuw · ${helpOutCount} voor Help mee` : 'Nieuw'}
 					/>
 				</Column>
 

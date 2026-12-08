@@ -1,6 +1,6 @@
 'use client';
 
-// 'use client' makes this component also run in the browser: it saves every change to the concept there.
+// 'use client' makes this component also run in the browser: it saves every change to the draft there.
 
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
@@ -25,7 +25,7 @@ import QuestionList from './QuestionList';
 import type { SettingsDraft } from './SettingsDialog';
 import SettingsDialog, { describeFillModes } from './SettingsDialog';
 
-// The editor of a survey concept: the questions on the left, each with a ⋯ menu, and its settings on the right.
+// The editor of a survey draft: the questions on the left, each with a ⋯ menu, and its settings on the right.
 // "Voorbeeld" shows the fill-in page as a member gets it; "Versturen" opens the dialog that sends it.
 
 type Survey = Database['public']['Tables']['surveys']['Row'];
@@ -33,11 +33,11 @@ type SurveyQuestion = Database['public']['Tables']['survey_questions']['Row'];
 type SurveyAudience = Database['public']['Enums']['survey_audience'];
 
 type SurveyEditorProps = {
-	// The concept.
+	// The draft.
 	survey: Survey;
 	// Its questions, in order.
 	questions: SurveyQuestion[];
-	// Shows the buttons, the ⋯ menus and "Vraag toevoegen". Without edit access to "Inhoud" the concept is only read.
+	// Shows the buttons, the ⋯ menus and "Vraag toevoegen". Without edit access to "Inhoud" the draft is only read.
 	canEdit: boolean;
 	// Called after every change, so the page loads the survey again (after "Versturen" it shows the results).
 	onChange: () => void;
@@ -63,7 +63,7 @@ const showError = () => notify({
 	type: 'error',
 });
 
-// A concept only changes here; once sent, the database keeps it as it is.
+// A draft only changes here; once sent, the database keeps it as it is.
 const SurveyEditor = ({
 	survey,
 	questions,
@@ -218,7 +218,7 @@ const SurveyEditor = ({
 		setIsPreviewOpen(false);
 		setIsSendOpen(true);
 
-		// The size of the staff, for the third choice. Only the number: the redactie may not read the members themselves.
+		// The size of the staff, for the third choice. Only the number: the editors may not read the members themselves.
 		const { data, error } = await supabase.rpc('count_staff');
 
 		if (!error) {
@@ -226,7 +226,7 @@ const SurveyEditor = ({
 		}
 	};
 
-	// send_survey checks it all again: a concept, at least one question, the closing day not over.
+	// send_survey checks it all again: a draft, at least one question, the closing day not over.
 	const handleSend = async (audience: SurveyAudience) => {
 		const { error } = await supabase.rpc('send_survey', {
 			target_survey: survey.id,
@@ -352,16 +352,16 @@ const SurveyEditor = ({
 					>
 						<dl className="survey-settings">
 							<div className="survey-settings-row">
-								<dt>Invullen</dt>
-								<dd>{describeFillModes(survey.fill_modes)}</dd>
+								<dt className="survey-settings-label">Invullen</dt>
+								<dd className="survey-settings-value">{describeFillModes(survey.fill_modes)}</dd>
 							</div>
 							<div className="survey-settings-row">
-								<dt>Sluit</dt>
-								<dd>{CLOSING_DAY_FORMAT.format(new Date(`${survey.closes_on}T12:00:00`))}</dd>
+								<dt className="survey-settings-label">Sluit</dt>
+								<dd className="survey-settings-value">{CLOSING_DAY_FORMAT.format(new Date(`${survey.closes_on}T12:00:00`))}</dd>
 							</div>
 							<div className="survey-settings-row">
-								<dt>Resultaten</dt>
-								<dd>Voor de redactie</dd>
+								<dt className="survey-settings-label">Resultaten</dt>
+								<dd className="survey-settings-value">Voor de redactie</dd>
 							</div>
 						</dl>
 					</Card>
