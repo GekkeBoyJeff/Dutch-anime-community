@@ -23,7 +23,9 @@ address in the browser (`src/app/dashboard/leden/`), and so does a search parame
 values (`?deel=kosten`, `?terug=`); everything inside the folder is English, and nothing takes its name from the
 folder: the page in `leden/` is `MembersPage`, its stylesheet `members.scss`, its main class `.members`. What the
 database stores keeps its name too: tables, columns, enum values (`'concept'`) and a block's props; renaming one is the
-owner's call ("Never rename", below). For each Dutch word in a folder or the domain, the table gives the English word.
+owner's call ("Never rename", below). For each Dutch word in a folder or the domain, the table gives the English word;
+`npm run check` and a hook after every edit hold the stylesheets and file names in `src/` to it
+(`scripts/checkNames.mjs`).
 Ambiguous words stay out of the table but follow it too: "concept" is `draft`, "lid" is `member`, "rooster" is `roster`.
 
 <!-- glossary -->

@@ -59,7 +59,7 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `supabase/migrations/` | the database, one change per file, in date order |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
 | `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push) |
-| `.claude/` | the working rules: rules, skills, the reviewer agent and the commit hook (see "Rules" below) |
+| `.claude/` | the working rules: rules, skills, the reviewer agent and the hooks (see "Rules" below) |
 
 Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A content
 block also has `<Name>.editor.ts`: the fields the page editor shows for it.
@@ -146,13 +146,14 @@ a stylesheet is nested and loaded are all in one place: `.claude/rules/scss.md`.
 
 ## `npm run check`, and what to do when it fails
 
-Run it before you call something done. It runs three tools after each other and stops at the first that fails:
+Run it before you call something done. It runs four tools after each other and stops at the first that fails:
 
 | Tool | What it checks | A failure looks like | What you do |
 | --- | --- | --- | --- |
 | `tsc` (TypeScript) | that every value has the type the code expects | `src/app/…/page.tsx(12,5): error TS2322: Type 'string' is not assignable to type 'number'.` | open that file at that line; pass the right type, or fix the type |
 | `eslint` | the code rules, among them the import rule below | `src/…/X.tsx  4:1  error  …  no-restricted-imports` | read the message; it says what to do |
 | `knip` | files, exports and packages that nothing uses | `Unused files (1)  src/lib/oldHelper.ts` or `Unused exports (1)` | remove what is unused, or use it where it was meant to be |
+| `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word from the glossary in `.claude/rules/readable-code.md` | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
 
 The rules that ESLint guards here:
 - **`no-restricted-imports`**: never import from `src/app`. A page never imports another page. Code used by one page
@@ -166,7 +167,7 @@ The rules that ESLint guards here:
 - **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`) and
   **`@next/next/no-img-element`** (every picture through Media) are errors.
 
-`npm run lint`, `npm run typecheck` and `npm run unused` run one tool alone.
+`npm run lint`, `npm run typecheck`, `npm run unused` and `npm run names` run one tool alone.
 
 ## Rules
 
@@ -186,9 +187,11 @@ Claude Code uses one by itself when a request fits its description; type `/` to 
 developer: is this the cleanest way to build it in this framework, with one place and one source for everything, and
 does it follow the rules. It only reads, and gives each finding with the simpler alternative.
 
-**Hook** (`.claude/settings.json`): before every `git commit` Claude makes, `.claude/hooks/check-commit-message.sh`
+**Hooks** (`.claude/settings.json`): before every `git commit` Claude makes, `.claude/hooks/check-commit-message.sh`
 checks that the message comes from a file and has a title, then "What:", "How:" and "Why:", and that no assistant or
-co-author is named. Commits you make yourself in a terminal are not checked.
+co-author is named. After every file Claude writes or edits, the names check (`npm run names`, see above) runs and
+shows Claude what it found. Commits and edits you make yourself are not checked by a hook; `npm run check` and the
+checks on a pull request still catch the names.
 
 ## Checks and deploy
 
