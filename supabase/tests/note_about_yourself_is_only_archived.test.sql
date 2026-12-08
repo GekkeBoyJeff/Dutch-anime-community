@@ -73,7 +73,7 @@ values
 	(pg_temp.member_id('ns_oyabun'), 'Nog een over de oyabun', pg_temp.member_id('ns_yakuza')),
 	(pg_temp.member_id('ns_webdev'), 'Over de web developer', pg_temp.member_id('ns_yakuza'));
 
--- The ids, kept as the database owner: a note that is archived or deleted can no longer be looked up by its text.
+-- The ids, kept as the database owner, so a check still finds a note's id after the note itself is deleted.
 create temporary table notes as
 select body, id from public.member_notes
 where body in ('Over de oyabun', 'Nog een over de oyabun', 'Over de web developer');

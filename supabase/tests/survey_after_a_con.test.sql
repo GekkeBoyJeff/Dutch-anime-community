@@ -115,7 +115,7 @@ $$;
 select pg_temp.sign_in('cs_event_manager');
 select throws_ok(
 	format($$ select public.create_con_survey(%s) $$, pg_temp.event_id('pgtap-con-survey-winter')),
-	'42501', null, 'an event manager without Inhoud makes no survey (V29)'
+	'42501', null, 'an event manager without Inhoud makes no survey'
 );
 
 select pg_temp.sign_in('cs_editor');

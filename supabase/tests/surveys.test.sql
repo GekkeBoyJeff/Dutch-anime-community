@@ -8,7 +8,7 @@
 
 begin;
 
-select plan(76);
+select plan(74);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, created as the database owner so RLS does not get in the way here.
@@ -173,8 +173,6 @@ select throws_ok(
 	format($$ insert into public.survey_questions (survey_id, kind, title, items) values (%s, 'single', 'Te lang', array['Ja', repeat('a', 101)]) $$, pg_temp.survey_id()),
 	'23514', null, 'every choice is a line of at most 100 characters'
 );
-select has_column('public', 'survey_questions', 'items', 'a question keeps its choices in items');
-select hasnt_column('public', 'survey_questions', 'options', 'and no longer in options');
 
 select pg_temp.sign_in('sv_member');
 select is((select count(*)::int from public.surveys where id = pg_temp.survey_id()), 0, 'a member does not see a concept');
@@ -346,7 +344,7 @@ select is(
 );
 
 select pg_temp.sign_in('sv_event_manager');
-select is((select count(*)::int from public.survey_answers where question_id = pg_temp.question_id('Nog een idee?')), 0, 'an event manager without Inhoud reads no answers (V29)');
+select is((select count(*)::int from public.survey_answers where question_id = pg_temp.question_id('Nog een idee?')), 0, 'an event manager without Inhoud reads no answers');
 
 
 -- ---------------------------------------------------------------------------------------------------

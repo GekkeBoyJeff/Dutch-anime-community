@@ -617,7 +617,7 @@ select is((select count(*)::int from public.push_subscriptions), 0, 'a member re
 
 
 -- ---------------------------------------------------------------------------------------------------
--- The access table: fixed cells (V30) cannot change, whoever tries; only Beheer reads it (10). Last,
+-- The access table: fixed cells cannot change, whoever tries; only Beheer reads it (10). Last,
 -- because one test changes a free cell.
 -- ---------------------------------------------------------------------------------------------------
 
