@@ -568,7 +568,7 @@ const LeadersStart = ({
 					items={coming}
 				/>
 				{!isQuietWeek && (
-					<div className="is-second">
+					<div className="start-quick-links is-second">
 						<QuickLinks
 							layout="tiles"
 							ticketsThisWeek={data.ticketsThisWeek ?? 0}

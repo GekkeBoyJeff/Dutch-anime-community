@@ -374,15 +374,20 @@ const TodoCard = ({
 type NextEventCardProps = {
 	// The first coming event the member signed up for or waits for. Defaults to none: the card links to the agenda.
 	next?: LoadedEvent;
+	// Whether the card stays away on a phone, where the member's next shift comes first. Defaults to false.
+	isHiddenOnPhone?: boolean;
 };
 
 // "Je volgende evenement": the member's next event as one row, and for an event with a limit how full it is.
-const NextEventCard = ({ next }: NextEventCardProps) => {
+const NextEventCard = ({
+	next,
+	isHiddenOnPhone,
+}: NextEventCardProps) => {
 	const limit = next?.event.signup_limit ?? null;
 
 	return (
 		<Card
-			className="start-next-event"
+			className={classNames('start-next-event', isHiddenOnPhone && 'is-hidden')}
 			title="Je volgende evenement"
 			link={{
 				value: next ? 'Bekijken' : 'Agenda',
@@ -453,6 +458,8 @@ type OwnColumnProps = {
 	paidClaims?: PaidClaim[];
 	// The moment the page shows, for the next shift.
 	now: Date;
+	// Whether the column stays away on a phone, where the member's next shift comes first. Defaults to false.
+	isHiddenOnPhone?: boolean;
 };
 
 // The member's own things, on the right on a desktop: their next shift with what to do before it, their card, which
@@ -462,13 +469,14 @@ const OwnColumn = ({
 	upcoming,
 	paidClaims,
 	now,
+	isHiddenOnPhone,
 }: OwnColumnProps) => (
 	<Column
 		span={{
 			default: 12,
 			desktop: 5,
 		}}
-		className="start-stack start-own"
+		className={classNames('start-stack start-own', isHiddenOnPhone && 'is-hidden')}
 	>
 		{upcoming && (
 			<NextShiftCard
@@ -651,7 +659,7 @@ const StartPage = () => {
 				</Columns>
 			)}
 			{!conToday && !leaders && !isEventTeam && (
-				<Columns className={classNames('start-grid has-agenda', upcoming && 'has-shift')}>
+				<Columns className="start-grid has-agenda">
 					<Column
 						span={{
 							default: 12,
@@ -669,11 +677,15 @@ const StartPage = () => {
 							convention={upcoming?.convention}
 							paidClaims={paidClaims}
 						/>
-						<NextEventCard next={next} />
+						<NextEventCard
+							next={next}
+							isHiddenOnPhone={upcoming !== undefined}
+						/>
 					</Column>
 					<OwnColumn
 						own={own}
 						now={now}
+						isHiddenOnPhone={upcoming !== undefined}
 					/>
 					<Column
 						span={{
