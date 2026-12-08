@@ -32,7 +32,7 @@ const DEFAULT_DESTINATION = '/dashboard/';
 
 // Remembers ?terug= while you are away at Discord: Discord sends you back to plain /login/, so the
 // parameter would be lost otherwise. sessionStorage lasts as long as the tab.
-const DESTINATION_STORAGE_KEY = 'dac-login-terug';
+const DESTINATION_STORAGE_KEY = 'dac-login:return-path';
 
 // Turns ?terug= into a path on this site, or the dashboard when it is missing or points elsewhere.
 // Never pass an address from the URL on unchecked: /login/?terug=https://evil.example would otherwise

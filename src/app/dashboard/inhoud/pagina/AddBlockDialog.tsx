@@ -38,13 +38,7 @@ type AddBlockDialogProps = {
 
 // The groups of "Blok toevoegen" in their order, and last "Overig" for a block that has no group yet: every block the
 // editor knows is always in the list, whether it was given a group or not.
-const GROUPS = [
-	...BLOCK_GROUPS,
-	{
-		key: 'other',
-		label: 'Overig',
-	},
-] as const;
+const GROUPS: [string, string][] = [...Object.entries(BLOCK_GROUPS), ['other', 'Overig']];
 
 // Each kind is a radio with the icon of its group and its name, all in one radio group with the group names as
 // headings, so Tab goes in once and the arrow keys go through every block; a double click adds it at once. The list
@@ -68,7 +62,7 @@ const AddBlockDialog = ({
 	// The chosen block as it would be added, for the frame.
 	const previewBlocks: PageBlock[] = picked
 		? [{
-			id: 'voorbeeld',
+			id: 'preview',
 			block: picked,
 			props: structuredClone(pickedDefinition?.startProps ?? {}) as PageBlock['props'],
 		}]
@@ -128,8 +122,8 @@ const AddBlockDialog = ({
 							value={picked}
 							onValueChange={setPicked}
 						>
-							{GROUPS.map((group) => {
-								const inGroup = matching.filter(([, definition]) => (definition.group ?? 'other') === group.key);
+							{GROUPS.map(([key, label]) => {
+								const inGroup = matching.filter(([, definition]) => (definition.group ?? 'other') === key);
 
 								if (inGroup.length === 0) {
 									return null;
@@ -137,10 +131,10 @@ const AddBlockDialog = ({
 
 								return (
 									<section
-										key={group.key}
+										key={key}
 										className="add-block-group"
 									>
-										<h3 className="add-block-group-title">{group.label}</h3>
+										<h3 className="add-block-group-title">{label}</h3>
 										<div className="add-block-options">
 											{inGroup.map(([name, definition]) => (
 												<Radio.Root

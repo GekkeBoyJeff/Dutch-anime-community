@@ -6,7 +6,7 @@ import type { BlockEditor } from '@/lib/blockEditor';
 
 export const eventDetailEditor: BlockEditor = {
 	label: 'Evenement in detail',
-	group: 'eventsAndNews',
+	group: 'eventsAndPosts',
 	dataFrom: 'Evenementen',
 	startProps: {},
 	sections: [

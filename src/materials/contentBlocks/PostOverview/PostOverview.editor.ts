@@ -7,7 +7,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const postOverviewEditor: BlockEditor = {
 	label: 'Overzicht van posts',
-	group: 'eventsAndNews',
+	group: 'eventsAndPosts',
 	dataFrom: 'Posts',
 	startProps: {
 		heading: {

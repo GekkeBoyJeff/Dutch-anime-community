@@ -174,7 +174,7 @@ export const getCostGroup = (eventId: number | null, events: Map<number, MoneyEv
 };
 
 // The events Geld can book money on, newest first. Every signed-in member reads the published ones; the event team
-// also reads concepts.
+// also reads drafts.
 export const loadMoneyEvents = async (): Promise<Map<number, MoneyEvent>> => {
 	const { data, error } = await getSupabase()
 		.from('events')

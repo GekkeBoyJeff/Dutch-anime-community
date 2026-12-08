@@ -143,28 +143,18 @@
 	}
 }
 
-.survey-print {
-	> .title,
-	> .body {
-		margin: 0;
-	}
-
-	.survey-print-question {
+.content-print {
+	.content-print-question {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(m);
 		margin-block-start: spacing(2xl);
 		break-inside: avoid;
 
-		> .title {
-			margin: 0;
-		}
-
-		.survey-print-answers {
+		.content-print-answers {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(xs);
-			margin: 0;
 		}
 	}
 }

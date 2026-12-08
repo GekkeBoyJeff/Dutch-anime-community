@@ -141,7 +141,7 @@ const SurveyPage = () => {
 
 // useSearchParams needs a <Suspense> boundary in a static export: the page is built without an address, and reads ?id=
 // only in the browser.
-const SurveyPageWithParams = () => {
+const SurveyPageWithSearchParams = () => {
 	return (
 		<div className="survey">
 			<Suspense>
@@ -151,4 +151,4 @@ const SurveyPageWithParams = () => {
 	);
 };
 
-export default SurveyPageWithParams;
+export default SurveyPageWithSearchParams;

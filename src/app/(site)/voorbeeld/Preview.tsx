@@ -171,7 +171,7 @@ const getPhotoUrl = (path: string): string => (path.startsWith('/')
 	: getSupabase().storage.from('media').getPublicUrl(path).data.publicUrl);
 
 // The open version of a page (a draft, or waiting for approval) for Inhoud, otherwise the live version, with what it
-// holds for its frame. RLS gives a concept only to Inhoud, so anyone else sees the page as it is live.
+// holds for its frame. RLS gives a draft only to Inhoud, so anyone else sees the page as it is live.
 const loadPageVersion = async (pageId: number): Promise<PreviewContent> => {
 	const { data, error } = await getSupabase()
 		.from('page_versions')

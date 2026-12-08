@@ -1,4 +1,4 @@
-// What: where a survey stands (Concept, Loopt, Gesloten), and whether it takes answers now.
+// What: where a survey stands ("Concept", "Loopt", "Gesloten"), and whether it takes answers now.
 // Why: Inhoud › Enquêtes, an event's survey in Evenementen and the survey page itself (/e/) say it the same way. The
 // database decides for real (private.is_survey_open refuses answers to a closed survey); this only words it for the
 // screen.
@@ -20,7 +20,7 @@ export const getClosingMoment = (closesOn: string): Date => new Date(`${closesOn
 export const isSurveyOpen = (survey: SurveyTimes): boolean => survey.status === 'open'
 	&& Date.now() < getClosingMoment(survey.closes_on).getTime();
 
-// The tag beside a survey: Concept, Loopt or Gesloten (by hand or because the closing day is over).
+// The tag beside a survey: "Concept", "Loopt" or "Gesloten" (by hand or because the closing day is over).
 export const getSurveyStatusTag = (survey: SurveyTimes): { value: string; tone: TagTone } => {
 	if (survey.status === 'draft') {
 		return {

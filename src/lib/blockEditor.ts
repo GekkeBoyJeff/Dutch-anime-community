@@ -9,38 +9,17 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 
 // The groups of "Blok toevoegen", in their order there, each with its name there. A block is in the group of its form: a
 // head, text beside something, cards, a list, pictures, events and posts from the database, or a form.
-export const BLOCK_GROUPS = [
-	{
-		key: 'heads',
-		label: 'Koppen',
-	},
-	{
-		key: 'text',
-		label: 'Tekst',
-	},
-	{
-		key: 'cards',
-		label: 'Kaarten',
-	},
-	{
-		key: 'lists',
-		label: 'Lijsten',
-	},
-	{
-		key: 'pictures',
-		label: 'Beeld',
-	},
-	{
-		key: 'eventsAndNews',
-		label: 'Agenda en nieuws',
-	},
-	{
-		key: 'forms',
-		label: 'Formulieren',
-	},
-] as const;
+export const BLOCK_GROUPS = {
+	heads: 'Koppen',
+	text: 'Tekst',
+	cards: 'Kaarten',
+	lists: 'Lijsten',
+	pictures: 'Beeld',
+	eventsAndPosts: 'Agenda en nieuws',
+	forms: 'Formulieren',
+} as const;
 
-export type BlockGroup = (typeof BLOCK_GROUPS)[number]['key'];
+export type BlockGroup = keyof typeof BLOCK_GROUPS;
 
 // Everything the page editor knows about one kind of block.
 export type BlockEditor = {

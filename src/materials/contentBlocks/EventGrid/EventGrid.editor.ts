@@ -7,7 +7,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const eventGridEditor: BlockEditor = {
 	label: 'Evenementen naast elkaar',
-	group: 'eventsAndNews',
+	group: 'eventsAndPosts',
 	dataFrom: 'Evenementen',
 	startProps: {
 		heading: {

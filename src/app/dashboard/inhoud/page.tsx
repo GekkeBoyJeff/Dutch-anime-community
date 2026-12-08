@@ -105,7 +105,7 @@ const loadPages = async (): Promise<LoadedPages> => {
 	};
 };
 
-// The tag of a page in the list: Live, Concept, waiting (for whom), or sent back.
+// The tag of a page in the list: "Live", "Concept", waiting (for whom), or sent back.
 const buildPageStatus = (page: PageRow, viewer: ContentViewer): { value: string; tone: TagTone } => {
 	if (page.status === 'waiting') {
 		return {

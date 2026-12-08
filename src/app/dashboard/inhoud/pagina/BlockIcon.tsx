@@ -36,7 +36,7 @@ const GROUP_LOOKS: Record<BlockGroup, { color: CategoryColor; icon: IconName }> 
 		color: 'pink',
 		icon: 'image',
 	},
-	eventsAndNews: {
+	eventsAndPosts: {
 		color: 'gold',
 		icon: 'calendar',
 	},

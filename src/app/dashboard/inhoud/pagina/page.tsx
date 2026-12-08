@@ -772,7 +772,7 @@ const PageEditor = () => {
 	if (state.status === 'loading') {
 		return (
 			<div
-				className="page-editor-layout is-loading"
+				className="page-editor-screen is-loading"
 				data-colorset="secondary"
 				aria-busy="true"
 			>
@@ -822,7 +822,7 @@ const PageEditor = () => {
 	if (state.status !== 'ready') {
 		return (
 			<div
-				className="page-editor-layout is-empty"
+				className="page-editor-screen is-empty"
 				data-colorset="secondary"
 			>
 				{state.status === 'failed' && (
@@ -1094,7 +1094,7 @@ const PageEditor = () => {
 
 	return (
 		<div
-			className={classNames('page-editor-layout', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
+			className={classNames('page-editor-screen', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
 			data-colorset="secondary"
 		>
 			{isSheetOpen && (

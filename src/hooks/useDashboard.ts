@@ -30,8 +30,8 @@ export type DashboardValue = ViewerMap & {
 	// Opens the search (⌘K), for a button on a page such as "Een lid zoeken" on Start.
 	openSearch: () => void;
 	// Tells the menu to mark the page at this address instead of the one in the address bar, for a screen whose place
-	// depends on its data: changing a live event belongs under the event (Overzicht), not under Concepten. Only for the
-	// page that asks; the next page is marked by its own address again.
+	// depends on its data: changing a live event belongs under the event ("Overzicht"), not under "Concepten". Only for
+	// the page that asks; the next page is marked by its own address again.
 	setMenuPath: (path: string) => void;
 };
 

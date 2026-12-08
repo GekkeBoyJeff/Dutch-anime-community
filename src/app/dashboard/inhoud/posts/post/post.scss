@@ -244,7 +244,6 @@
 				.post-body-editable {
 					flex: 1 1 auto;
 					min-inline-size: 0;
-					margin: 0;
 					outline: none;
 				}
 
@@ -334,16 +333,18 @@
 	}
 }
 
-.post-dialog-page {
-	display: flex;
-	flex-direction: column;
-	margin: 0;
-	padding: spacing(m) spacing(l);
-	border-radius: $section-radius;
-	box-shadow: inset 0 0 0 $line $border;
+.post-publish {
+	.post-publish-page {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: spacing(m) spacing(l);
+		border-radius: $section-radius;
+		box-shadow: inset 0 0 0 $line $border;
 
-	.body {
-		color: $color-secondary;
+		.body {
+			color: $color-secondary;
+		}
 	}
 }
 

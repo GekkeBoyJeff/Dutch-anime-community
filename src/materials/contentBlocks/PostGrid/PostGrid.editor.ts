@@ -7,7 +7,7 @@ import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.e
 
 export const postGridEditor: BlockEditor = {
 	label: 'Posts naast elkaar',
-	group: 'eventsAndNews',
+	group: 'eventsAndPosts',
 	dataFrom: 'Posts',
 	startProps: {
 		heading: {

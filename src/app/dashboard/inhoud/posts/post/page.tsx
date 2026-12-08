@@ -504,7 +504,7 @@ const PostEditor = () => {
 								isPill
 							/>
 							<textarea
-								className="title is-h2 post-editor-title post-editor-field"
+								className="title is-h2 post-editor-field"
 								aria-label="Titel"
 								placeholder="Titel"
 								rows={1}
@@ -794,8 +794,9 @@ const PostEditor = () => {
 				text={publishText}
 				confirmLabel="Publiceren"
 				onConfirm={handlePublish}
+				className="post-publish"
 			>
-				<p className="post-dialog-page">
+				<p className="post-publish-page">
 					<Title
 						value={post.title}
 						size={4}
@@ -810,7 +811,7 @@ const PostEditor = () => {
 
 // useSearchParams needs a <Suspense> boundary in a static export: the page is built without an address, and reads ?id=
 // only in the browser.
-const PostEditorPage = () => {
+const PostPage = () => {
 	return (
 		<div className="post">
 			<Suspense>
@@ -820,4 +821,4 @@ const PostEditorPage = () => {
 	);
 };
 
-export default PostEditorPage;
+export default PostPage;

@@ -211,7 +211,7 @@ const ExportDialog = ({
 
 			{openAnswers && (
 				<PrintSheet
-					className="survey-print"
+					className="content-print"
 					onDone={() => setOpenAnswers(undefined)}
 				>
 					<Title
@@ -227,7 +227,7 @@ const ExportDialog = ({
 						return (
 							<section
 								key={question.id}
-								className="survey-print-question"
+								className="content-print-question"
 							>
 								<Title
 									value={question.title}
@@ -235,7 +235,7 @@ const ExportDialog = ({
 									element="h2"
 								/>
 								{question.kind === 'open' && (
-									<ul className="survey-print-answers">
+									<ul className="content-print-answers">
 										{(openAnswers.get(question.id) ?? []).map((text, place) => (
 											<li
 												key={place}

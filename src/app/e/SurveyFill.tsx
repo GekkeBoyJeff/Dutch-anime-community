@@ -104,7 +104,7 @@ const buildAnswer = (question: SurveyQuestion, stored: Database['public']['Table
 };
 
 // Everything the page needs: the survey and its questions, and for a signed-in member whether they answered and their
-// own linked answers. RLS gives a visitor only a sent survey; the editor of a concept also sees it, as a preview.
+// own linked answers. RLS gives a visitor only a sent survey; the editor of a draft also sees it, as a preview.
 const loadFill = async (surveyId: number): Promise<SurveyFillData | undefined> => {
 	const supabase = getSupabase();
 	const [survey, questions, session] = await Promise.all([
@@ -209,7 +209,7 @@ const SurveyFill = () => {
 				setDiscordName(result.member?.discordHandle ?? '');
 				setAnswers(new Map(result.ownAnswers));
 
-				// A concept opens too, as the editor's preview; only a sent survey can be closed.
+				// A draft opens too, as the editor's preview; only a sent survey can be closed.
 				if (result.survey.status !== 'draft' && !isSurveyOpen(result.survey)) {
 					setStep({ name: 'closed' });
 				} else if (result.hasAnswered && result.ownAnswers.size === 0) {
