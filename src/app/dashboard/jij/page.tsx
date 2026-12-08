@@ -16,9 +16,9 @@ import FactList from '@/materials/components/FactList/FactList';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
-import { getMeHeader } from './getMeHeader';
-import MyEvents from './MyEvents';
-import StandingHistory from './StandingHistory';
+import { getMeHeader } from './_parts/getMeHeader';
+import MyEvents from './_parts/MyEvents';
+import StandingHistory from './_parts/StandingHistory';
 
 import './own-overview.scss';
 

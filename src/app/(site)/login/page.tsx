@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 import MediaText from '@/materials/contentBlocks/MediaText/MediaText';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
-import { loadPageFrame } from '../loadPage';
+import { loadPageFrame } from '../_data/loadPage';
 
-import SignIn from './SignIn';
+import SignIn from './_parts/SignIn';
 
 import './sign-in.scss';
 

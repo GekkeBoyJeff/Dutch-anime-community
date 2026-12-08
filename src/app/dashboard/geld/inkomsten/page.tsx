@@ -22,8 +22,8 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import IncomeDialog from './IncomeDialog';
-import KofiLinkDialog from './KofiLinkDialog';
+import IncomeDialog from './_parts/IncomeDialog';
+import KofiLinkDialog from './_parts/KofiLinkDialog';
 
 import '../money.scss';
 import './incomes.scss';

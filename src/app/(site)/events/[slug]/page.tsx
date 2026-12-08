@@ -7,10 +7,10 @@ import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
 import { loadSiteEvents } from '@/materials/contentBlocks/loadSiteEvents';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
-import { getBuildSupabase } from '../../getBuildSupabase';
-import { loadPageFrame } from '../../loadPage';
+import { getBuildSupabase } from '../../_data/getBuildSupabase';
+import { loadPageFrame } from '../../_data/loadPage';
 
-import ConnectedEvent from './ConnectedEvent';
+import ConnectedEvent from './_parts/ConnectedEvent';
 
 // One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up. Then the
 // questions of someone who comes for the first time, and three other events from the agenda. The site is a static

@@ -14,13 +14,25 @@ Ask who uses it, then take the first row that fits:
 
 | Used by | It lives in | Imported as |
 | --- | --- | --- |
-| one page only | that page's folder: `src/app/<route>/<Name>.tsx` (Next.js never serves it as a page) | `./Name` |
-| several pages of one module (all under `dashboard/evenementen/`, or all of `(site)`) | the module folder: `src/app/dashboard/evenementen/<Name>.tsx` | `../Name` |
+| pages of one module: one page, a page and its sub-pages, or the whole module (`(site)` is one module) | the nearest route folder above all of them, in `_parts/` or `_data/` (below) | `./_parts/Name`, `../_data/loadX` |
 | several modules, or the site and the dashboard, and it is logic (load, save, calculate, format) | `src/lib/<verbThing>.ts` | `@/lib/…` |
 | several modules, and it is a hook | `src/hooks/use<Thing>.ts` | `@/hooks/…` |
 | several modules, and it is UI | `src/materials/dashboard/<Name>/`, or `src/materials/components/` when the site uses it too, with a story | `@/materials/…` |
 
-A part in `src/app` (the first two rows) has no story; only a component in `src/materials` has one.
+A part in `src/app` (the first row) has no story; only a component in `src/materials` has one.
+
+**Every route folder has the same shape**, so you see at once what is an address and what a file is for:
+- `page.tsx` (and `layout.tsx`), and the page's stylesheet beside it;
+- `_parts/`: what the screen is made of: its parts (`.tsx`), and the hooks and helpers about the screen
+  (`useDragOrder`, `useEditHistory`, `getMeHeader`);
+- `_data/`: what loads or saves, and the rules about what is stored: loaders with their queries, save hooks, checks
+  (`loadDossier`, `useSubmitClaim`, `pageBlocks`, `findPathProblem`);
+- the folders of its sub-pages, which are addresses.
+
+A folder starting with `_` is never an address (Next.js private folders), and `_parts/` or `_data/` only exists when
+something is in it. A module folder has the same shape for what its pages share. The dashboard's own folder holds the
+layout and what the whole dashboard shares (`_data/loadNotifications.ts`); Start, the page at `/dashboard/`, sits in
+the route group `(start)/`, which adds nothing to the address, so it does not mix with the layout.
 
 - **Two modules that share something cannot import each other**, so it goes to `src/lib` (or `hooks`, `materials`),
   even when only two places use it.

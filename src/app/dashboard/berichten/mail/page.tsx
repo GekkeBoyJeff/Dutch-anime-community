@@ -30,8 +30,8 @@ import MessageList, { TopicTag } from '@/materials/dashboard/MessageList/Message
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { MailReply } from '../ReplyBox';
-import ReplyBox from '../ReplyBox';
+import type { MailReply } from '../_parts/ReplyBox';
+import ReplyBox from '../_parts/ReplyBox';
 
 import '../messages.scss';
 

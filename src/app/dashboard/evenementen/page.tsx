@@ -1,4 +1,4 @@
-import EventsOverview from './EventsOverview';
+import EventsOverview from './_parts/EventsOverview';
 
 import './events.scss';
 

@@ -16,9 +16,9 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 
-import { getMeHeader } from '../getMeHeader';
+import { getMeHeader } from '../_parts/getMeHeader';
 
-import { ownClaimsQuery } from './loadOwnClaims';
+import { ownClaimsQuery } from './_data/loadOwnClaims';
 
 import './own-claims.scss';
 

@@ -14,10 +14,10 @@ skill new-dashboard-page.
 
 | Part | What it does | Where it lives (`placing-code.md`) |
 | --- | --- | --- |
-| the loader, `loadX` | loads what the page shows and returns it in the shape the component that shows it takes (typed with that component's props type); throws when the database answers with an error | beside the page, in its module folder or in `src/lib`, by who uses it |
+| the loader, `loadX` | loads what the page shows and returns it in the shape the component that shows it takes (typed with that component's props type); throws when the database answers with an error | in `_data/` of the page's or the module's folder, or in `src/lib`, by who uses it |
 | the query, `xQuery()` | `queryOptions({ queryKey: ['<domain>', …], queryFn })`, after the loader in its file | with its loader |
 | the page, `page.tsx` | `useQuery(xQuery(…))`, and the screen built from components in `src/materials` inside `DashboardPage` | its route folder |
-| a save, `useX()` | a hook around `useMutation`: it saves and throws on an error, `onSuccess` refreshes the queries it changed, `onError` says in a toast what did not happen | beside its loader, or where its users are |
+| a save, `useX()` | a hook around `useMutation`: it saves and throws on an error, `onSuccess` refreshes the queries it changed, `onError` says in a toast what did not happen | in `_data/` beside its loader, or where its users are |
 
 A dialog never calls Supabase itself: it gets `onConfirm`, and the page calls the save. A loader that needs only the
 signed-in member's id or roles takes them from `useDashboard().own` as an argument, instead of looking up their row

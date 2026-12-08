@@ -45,7 +45,7 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | --- | --- |
 | `src/app/(site)/` | the public site. `[[...slug]]/page.tsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`) |
 | `src/app/(site)/voorbeeld/` | the preview the page editor shows while you edit |
-| `src/app/dashboard/` | the dashboard. One folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …) |
+| `src/app/dashboard/` | the dashboard. One folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …); Start, at `/dashboard/`, in `(start)/` |
 | `src/app/e/` | a survey that anyone with the link fills in, also without an account |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs, MemberCard … |
@@ -60,6 +60,9 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
 | `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push) |
 | `.claude/` | the working rules: rules, skills, the reviewer agent and the hooks (see "Rules" below) |
+
+Every route folder in `src/app` has the same shape: `page.tsx` and its stylesheet, `_parts/` for the parts of its screen
+and `_data/` for loading and saving (`.claude/rules/placing-code.md`).
 
 Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A content
 block also has `<Name>.editor.ts`: the fields the page editor shows for it.
@@ -161,9 +164,8 @@ Run it before you call something done. It runs four tools after each other and s
 | `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word from the glossary in `.claude/rules/readable-code.md` | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
 
 The rules that ESLint guards here:
-- **`no-restricted-imports`**: never import from `src/app`. A page never imports another page. Code used by one page
-  goes in that page's folder (`./X`); code used by a whole module in the module's folder (`../X`); code used in several
-  places in `src/lib`, `src/hooks` or `src/materials`.
+- **`no-restricted-imports`**: never import from `src/app`; a page never imports another page. Where a file goes
+  instead: `.claude/rules/placing-code.md`.
 - **`import/order`**: imports sorted by where they come from (packages first, then `@/…`, then `./…`), with a page's
   own stylesheet last. Moving the line fixes it.
 - **`@typescript-eslint/no-restricted-imports`**: a component in `src/materials` never imports `@/lib/supabase` (the page

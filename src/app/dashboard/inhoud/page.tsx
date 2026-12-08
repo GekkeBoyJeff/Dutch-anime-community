@@ -24,8 +24,8 @@ import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
-import { findPathProblem } from './findPathProblem';
-import { loadSiteLinks } from './loadSiteLinks';
+import { findPathProblem } from './_data/findPathProblem';
+import { loadSiteLinks } from './_data/loadSiteLinks';
 
 import './content.scss';
 import './site-pages.scss';

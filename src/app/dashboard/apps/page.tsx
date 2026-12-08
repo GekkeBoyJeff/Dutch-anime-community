@@ -9,8 +9,8 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 
-import AppCard from './AppCard';
-import type { AppCardProps } from './AppCard';
+import AppCard from './_parts/AppCard';
+import type { AppCardProps } from './_parts/AppCard';
 import './apps.scss';
 
 // "Apps", at /dashboard/apps/: the tools DAC uses at the stand and on the podium, a card per app, for stand-staff and

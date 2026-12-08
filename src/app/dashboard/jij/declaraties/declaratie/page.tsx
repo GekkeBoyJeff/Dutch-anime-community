@@ -13,7 +13,7 @@ import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import { ownClaimQuery } from './loadOwnClaim';
+import { ownClaimQuery } from './_data/loadOwnClaim';
 
 import './own-claim.scss';
 

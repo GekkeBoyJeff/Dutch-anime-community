@@ -29,21 +29,21 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { Database } from '@/types/database.types';
 
-import PublishChecklist from '../PublishChecklist';
-import PublishDialog from '../PublishDialog';
+import PublishChecklist from '../_parts/PublishChecklist';
+import PublishDialog from '../_parts/PublishDialog';
 
-import AfterCon from './AfterCon';
-import ConOverview from './ConOverview';
-import ConSurvey from './ConSurvey';
-import EventCosts from './EventCosts';
-import EventTeamOverview from './EventTeamOverview';
-import ProgrammeCard from './ProgrammeCard';
-import RosterTab from './RosterTab';
-import type { SignUpSheet } from './SignUpCard';
-import SignUpCard from './SignUpCard';
-import type { SignupPerson } from './SignupList';
-import SignupList from './SignupList';
-import StaffTab from './StaffTab';
+import AfterCon from './_parts/AfterCon';
+import ConOverview from './_parts/ConOverview';
+import ConSurvey from './_parts/ConSurvey';
+import EventCosts from './_parts/EventCosts';
+import EventTeamOverview from './_parts/EventTeamOverview';
+import ProgrammeCard from './_parts/ProgrammeCard';
+import RosterTab from './_parts/RosterTab';
+import type { SignUpSheet } from './_parts/SignUpCard';
+import SignUpCard from './_parts/SignUpCard';
+import type { SignupPerson } from './_parts/SignupList';
+import SignupList from './_parts/SignupList';
+import StaffTab from './_parts/StaffTab';
 
 import '../../eventPlaces.scss';
 import '../events.scss';

@@ -30,7 +30,7 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import Hint from '@/materials/dashboard/Hint/Hint';
 
 
-import GiveRoleDialog from './GiveRoleDialog';
+import GiveRoleDialog from './_parts/GiveRoleDialog';
 
 import '../manage.scss';
 import './internal-roles.scss';

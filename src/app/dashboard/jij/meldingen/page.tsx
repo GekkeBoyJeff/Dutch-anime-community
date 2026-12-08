@@ -13,12 +13,12 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Switch from '@/materials/forms/Switch/Switch';
 
-import { getMeHeader } from '../getMeHeader';
+import { getMeHeader } from '../_parts/getMeHeader';
 
-import { pushChoicesQuery } from './loadPushChoices';
-import type { NotificationKind } from './loadPushChoices';
-import { useSavePushChoice } from './useSavePushChoice';
-import { useSubscribeToPush } from './useSubscribeToPush';
+import { pushChoicesQuery } from './_data/loadPushChoices';
+import type { NotificationKind } from './_data/loadPushChoices';
+import { useSavePushChoice } from './_data/useSavePushChoice';
+import { useSubscribeToPush } from './_data/useSubscribeToPush';
 
 // "Jij › Meldingen", at /dashboard/jij/meldingen/: which kinds of notification you get as a push, each on or off, and
 // turning push on for the phone or browser you are using. A push only reaches someone who put the dashboard on their

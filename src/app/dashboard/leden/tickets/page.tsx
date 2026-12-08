@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import { getStartOfWeek } from '@/lib/getStartOfWeek';
 import { getSupabase } from '@/lib/supabase';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -15,9 +16,8 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { getStartOfWeek } from '../../getStartOfWeek';
-import type { TicketRow } from '../TicketRows';
-import TicketRows from '../TicketRows';
+import type { TicketRow } from '../_parts/TicketRows';
+import TicketRows from '../_parts/TicketRows';
 
 import '../members.scss';
 

@@ -20,10 +20,10 @@ import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { GENERAL, claimFormQuery } from './loadClaimForm';
-import type { ClaimDraft } from './loadClaimForm';
-import ReceiptCamera from './ReceiptCamera';
-import { useSubmitClaim } from './useSubmitClaim';
+import { GENERAL, claimFormQuery } from './_data/loadClaimForm';
+import type { ClaimDraft } from './_data/loadClaimForm';
+import { useSubmitClaim } from './_data/useSubmitClaim';
+import ReceiptCamera from './_parts/ReceiptCamera';
 
 import './new-claim.scss';
 

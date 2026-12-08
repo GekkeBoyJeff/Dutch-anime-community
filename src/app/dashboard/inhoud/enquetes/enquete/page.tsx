@@ -13,9 +13,9 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { Database } from '@/types/database.types';
 
-import SurveyEditor from './SurveyEditor';
-import type { ResultsPart } from './SurveyResults';
-import SurveyResults from './SurveyResults';
+import SurveyEditor from './_parts/SurveyEditor';
+import type { ResultsPart } from './_parts/SurveyResults';
+import SurveyResults from './_parts/SurveyResults';
 
 import '../../content.scss';
 import './survey.scss';

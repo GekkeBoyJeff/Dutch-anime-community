@@ -20,17 +20,17 @@ import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { getMeHeader } from '../getMeHeader';
+import { getMeHeader } from '../_parts/getMeHeader';
 
-import BannerField from './BannerField';
-import type { CardBanner } from './BannerField';
-import DeleteAccount from './DeleteAccount';
-import DownloadOwnData from './DownloadOwnData';
-import { ownDetailsQuery } from './loadOwnDetails';
-import type { CardPhoto, OwnDetails, OwnProfile } from './loadOwnDetails';
-import { useDeleteAccount } from './useDeleteAccount';
-import { useDownloadOwnData } from './useDownloadOwnData';
-import { useSaveOwnDetails } from './useSaveOwnDetails';
+import { ownDetailsQuery } from './_data/loadOwnDetails';
+import type { CardPhoto, OwnDetails, OwnProfile } from './_data/loadOwnDetails';
+import { useDeleteAccount } from './_data/useDeleteAccount';
+import { useDownloadOwnData } from './_data/useDownloadOwnData';
+import { useSaveOwnDetails } from './_data/useSaveOwnDetails';
+import type { CardBanner } from './_parts/BannerField';
+import BannerField from './_parts/BannerField';
+import DeleteAccount from './_parts/DeleteAccount';
+import DownloadOwnData from './_parts/DownloadOwnData';
 
 import './own-details.scss';
 
