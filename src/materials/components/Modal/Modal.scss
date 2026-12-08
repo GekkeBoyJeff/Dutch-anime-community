@@ -118,8 +118,8 @@
 			&::before {
 				content: '';
 				display: block;
-				inline-size: spacing(2xl);
-				block-size: spacing(xs);
+				inline-size: 2rem;
+				block-size: 0.25rem;
 				margin-inline: auto;
 				margin-block-end: spacing(l);
 				border-radius: $rounded-full;

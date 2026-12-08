@@ -5,7 +5,7 @@ $user-chip-layouts: face, name;
 		padding: spacing(xs);
 
 		.avatar {
-			--avatar-size: #{spacing(2xl)};
+			--avatar-size: 2rem;
 		}
 
 		.user-chip-text {
@@ -16,7 +16,7 @@ $user-chip-layouts: face, name;
 		padding-inline-end: spacing(l);
 
 		.avatar {
-			--avatar-size: #{spacing(2xl)};
+			--avatar-size: 2rem;
 		}
 
 		.user-chip-text {
@@ -27,7 +27,7 @@ $user-chip-layouts: face, name;
 			padding-inline-start: spacing(s);
 
 			.avatar {
-				--avatar-size: #{spacing(2xl) + spacing(s)};
+				--avatar-size: 2.5rem;
 			}
 		}
 	}

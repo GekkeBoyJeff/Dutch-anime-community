@@ -83,8 +83,6 @@ export type DashboardSearchProps = {
 	onQueryChange?: (query: string) => void;
 	// Called when it wants to open or close: ⌘K, Escape, the esc key in the field, or a click beside it.
 	onOpenChange?: (open: boolean) => void;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // One scope above the results, with its name. A kind's name is also the heading of its group.
@@ -124,7 +122,6 @@ const DashboardSearch = ({
 	items = [],
 	onQueryChange,
 	onOpenChange,
-	className,
 }: DashboardSearchProps) => {
 	const router = useRouter();
 	const [query, setQuery] = useState('');
@@ -169,7 +166,7 @@ const DashboardSearch = ({
 	return (
 		// A click beside the panel closes the search; the panel stops its own clicks from reaching this backdrop.
 		<div
-			className={classNames('dashboard-search', className)}
+			className="dashboard-search"
 			onClick={handleClose}
 		>
 			<Command
@@ -299,9 +296,12 @@ const DashboardSearch = ({
 							{previewFacts.length > 0 && (
 								<dl className="dashboard-search-facts">
 									{previewFacts.map((fact) => (
-										<div key={fact.label}>
-											<dt>{fact.label}</dt>
-											<dd>{fact.value}</dd>
+										<div
+											key={fact.label}
+											className="dashboard-search-fact"
+										>
+											<dt className="dashboard-search-fact-label">{fact.label}</dt>
+											<dd className="dashboard-search-fact-value">{fact.value}</dd>
 										</div>
 									))}
 								</dl>

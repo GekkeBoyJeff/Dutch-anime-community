@@ -520,11 +520,9 @@ const PhoneTab = ({
 	);
 };
 
-// The floating row at the bottom on a phone, in the middle and as wide on every page, with on either side the room of
-// the round button DashboardHeader puts at the bottom right of a page with actions: the first four modules as icons
-// and "Jij" as the member's photo, all as wide, the name of each for screen readers. A soft block marks the tab you are
-// in and slides to the next one; it is placed by --dashboard-menu-tab-index, so no tab moves. The panel of every tab
-// opens centred above the row; the panel of "Jij" holds its pages, the modules beyond the first four and "Uitloggen".
+// The floating row of tabs at the bottom on a phone. It leaves the room of DashboardHeader's round button on both sides,
+// so it is centred and as wide on every page, with or without that button. The block that marks your tab slides
+// through --dashboard-menu-tab-index, so no tab moves.
 const PhoneTabs = ({
 	modules,
 	moreModules,

@@ -124,8 +124,8 @@
 	> .tabs {
 		margin-block-start: spacing(s);
 
-		&.is-module-pages {
-			@include bp(desktop) {
+		@include bp(desktop) {
+			&.is-hidden {
 				display: none;
 			}
 		}

@@ -20,13 +20,11 @@ export type SiteFrameProps = {
 	children: ReactNode;
 };
 
-// The menu bar stands above the part that scrolls, instead of sticking inside it: the white panel and the footer
-// scroll under it, in a window with round top corners, so what scrolls up disappears behind a round edge rather than
-// being cut off straight under the menu bar. The <main> is here, so a page returns only its blocks (each a Section),
-// without a <main> of its own. A fixed strip in the page colour stands behind the phone's status bar: an iPhone that
-// runs the site as an installed app (iOS 26 and up) then paints its status bar in that colour, where it would otherwise
-// blur the top. The phone looks for a fixed, opaque element across the full width there, so it stays a real element,
-// without pointer-events: none. Without a status bar (a browser, a preview) it has no height.
+// The menu bar stands outside the part that scrolls, so the page goes away under a round edge instead of being cut off
+// straight under the menu bar. The <main> is here, so a page returns only its blocks. The strip behind the phone's
+// status bar makes an iPhone that runs the site as an installed app (iOS 26 and up) paint that bar in the page colour
+// instead of blurring the top; the phone looks for a fixed, opaque element across the full width, so the strip stays a
+// real element, without pointer-events: none.
 const SiteFrame = ({
 	navigation,
 	footer,

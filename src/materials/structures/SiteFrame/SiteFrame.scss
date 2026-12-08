@@ -38,8 +38,6 @@
 			flex: 1 0 auto;
 			flex-direction: column;
 			inline-size: 100%;
-			max-inline-size: 105rem;
-			margin-inline: auto;
 			border-radius: var(--panel-radius);
 			overflow: clip;
 
@@ -63,8 +61,6 @@
 
 		.footer {
 			inline-size: 100%;
-			max-inline-size: 105rem;
-			margin-inline: auto;
 			margin-block-start: var(--section-gap);
 		}
 	}

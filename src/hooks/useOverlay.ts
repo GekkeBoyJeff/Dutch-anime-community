@@ -18,8 +18,9 @@ export const useOverlay = (isOpen: boolean, onClose: () => void) => {
 			return undefined;
 		}
 
-		// On the site the page scrolls inside .site-frame-scroll, not the body. Where that element is
-		// missing (the dashboard, a story without the frame) the body scrolls, so both are locked.
+		// On the site the page scrolls inside .site-frame-scroll, not the body. Elsewhere (the dashboard from the tablet
+		// up, a story without the frame) the body scrolls, so both are locked. On a phone the dashboard scrolls its panel,
+		// which the full-screen search covers.
 		const frame = document.querySelector<HTMLElement>('.site-frame-scroll');
 		const previous = {
 			overflow: document.body.style.overflow,

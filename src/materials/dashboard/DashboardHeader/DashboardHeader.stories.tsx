@@ -94,7 +94,9 @@ export const Default: Story = {
 	args: {
 		currentPath: '/dashboard/evenementen/evenement/?id=dcc-winter&deel=rooster',
 		title: 'Dutch Comic Con winter',
-		pictureUrl: '/media/dcc-2024-groep.webp',
+		media: {
+			src: '/media/dcc-2024-groep.webp',
+		},
 		facts: [
 			{
 				text: '21 en 22 november',

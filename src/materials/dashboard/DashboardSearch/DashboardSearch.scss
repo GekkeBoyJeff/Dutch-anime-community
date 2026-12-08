@@ -159,8 +159,8 @@
 				flex: none;
 				align-items: center;
 				justify-content: center;
-				inline-size: spacing(2xl);
-				block-size: spacing(2xl);
+				inline-size: 2rem;
+				block-size: 2rem;
 				border-radius: $rounded-xs;
 				background-color: $tag;
 				color: $color-secondary;
@@ -204,24 +204,24 @@
 					align-self: stretch;
 					@include type(small);
 
-					div {
+					.dashboard-search-fact {
 						display: flex;
 						justify-content: space-between;
 						gap: spacing(l);
 						padding-block: spacing(s);
-					}
 
-					div + div {
-						border-block-start: $line solid $border;
-					}
+						& + .dashboard-search-fact {
+							border-block-start: $line solid $border;
+						}
 
-					dt {
-						color: $color-tertiary;
-					}
+						.dashboard-search-fact-label {
+							color: $color-tertiary;
+						}
 
-					dd {
-						font-weight: $weight-medium;
-						text-align: end;
+						.dashboard-search-fact-value {
+							font-weight: $weight-medium;
+							text-align: end;
+						}
 					}
 				}
 

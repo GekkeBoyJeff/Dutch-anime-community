@@ -12,6 +12,7 @@ import type { Crumb } from '@/materials/basics/Breadcrumb/Breadcrumb';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
+import type { MediaProps } from '@/materials/basics/Media/Media';
 import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -65,7 +66,7 @@ export type DashboardHeaderProps = {
 	// A tag beside the title, such as the kind of event ("Con"). It is always drawn as a pill.
 	tag?: TagProps;
 	// A photo before the title, such as the event's. Leave it out for a page.
-	pictureUrl?: string;
+	media?: MediaProps;
 	// The face of the member the page is about (a member's dossier, Jij): their photo, or Amelia without one. Leave it
 	// out for any other page.
 	avatar?: AvatarProps;
@@ -79,8 +80,6 @@ export type DashboardHeaderProps = {
 	// for an event: it shows no "Alleen lezen" and does show the actions, because there they do change things.
 	// Defaults to false.
 	isOwn?: boolean;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // The props of the Button itself: an action without where it goes on a phone.
@@ -96,12 +95,8 @@ const getActionTile = (action: HeaderAction): MenuItem => ({
 	onClick: action.onClick,
 });
 
-// From top to bottom: a way back one level (only on a detail), the breadcrumb module › page › detail, the title with
-// its facts, the actions on the right, and the tabs. Access is per module: with read access the page looks the same,
-// with an "Alleen lezen" tag and no actions. On a tablet and a phone a module's pages are tabs under the title, and the
-// title is then the module ("Leden"). On a phone the actions move to a round button at the bottom right, beside the
-// menu, where a thumb reaches them: with one action it is that action, shown by its icon; with more it is a + that
-// opens them as tiles above it, and turns into a × while they are open.
+// On a phone the actions move to a round button at the bottom right, beside the menu, where a thumb reaches them; with
+// more than one it is a + that turns into a × while their tiles are open.
 const DashboardHeader = ({
 	modules,
 	ownModule,
@@ -111,12 +106,11 @@ const DashboardHeader = ({
 	parent,
 	facts = [],
 	tag,
-	pictureUrl,
+	media,
 	avatar,
 	actions = [],
 	tabs = [],
 	isOwn = false,
-	className,
 }: DashboardHeaderProps) => {
 	const { module, page, isDetail } = findPlace(ownModule ? [...modules, ownModule] : modules, currentPath);
 	const pages = module?.pages ?? [];
@@ -174,7 +168,7 @@ const DashboardHeader = ({
 	const currentTab = Math.max(tabs.findIndex((tab) => tab.url === currentPath), 0);
 
 	return (
-		<header className={classNames('dashboard-header', className)}>
+		<header className="dashboard-header">
 			{trail.length > 0 && (
 				<div className="dashboard-header-trail">
 					{isDetail && backUrl && (
@@ -192,11 +186,10 @@ const DashboardHeader = ({
 
 			<div className="dashboard-header-main">
 				<div className="dashboard-header-identity">
-					{pictureUrl && (
+					{media && (
 						<Media
+							{...media}
 							variant="plain"
-							src={pictureUrl}
-							alt=""
 							size={64}
 							ratio="1by1"
 						/>
@@ -290,7 +283,7 @@ const DashboardHeader = ({
 					items={tabPages}
 					value={tabPages.findIndex((item) => item === page)}
 					ariaLabel={module?.label}
-					className="is-module-pages"
+					className="is-hidden"
 				/>
 			)}
 		</header>

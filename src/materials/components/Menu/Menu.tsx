@@ -1,10 +1,9 @@
 'use client';
 
-// Menu is the ⋯ menu: a short list of actions on a row or card, such as "Aanpassen", "Dupliceren" and, last and in
-// red, "Verwijderen"; an item that only goes to another page is a link. With a `value` it is a choice instead, the
-// picked item marked with a tick (the access of a role in "Beheer": "Bewerken", "Lezen" or "Geen toegang"). It opens
-// from the round ⋯ button, or from the one element put in it, such as a cell of a table; as tiles it is a panel of
-// pages or actions at the bottom of a phone, or with colours a choice of colours.
+// Menu is a short list that opens from one element, the round ⋯ button or the one put in it: actions, links or a
+// choice, as rows or as tiles. An action that removes something comes last, in red ("Verwijderen"); a choice ticks the
+// picked item (the access of a role in "Beheer"); tiles are a panel at the bottom of a phone, or with colours a choice
+// of colours.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -81,8 +80,6 @@ export type MenuProps = {
 	// at the pointer, whose trigger is an empty point there. It turns left or upwards only where there is no room.
 	// Defaults to false.
 	isAtPointer?: boolean;
-	// Extra class names on the list, for the consumer's own styling.
-	className?: string;
 };
 
 // The gap between the trigger and the list, in pixels (Base UI places the list in pixels): spacing(s).
@@ -119,8 +116,6 @@ type MenuListProps = {
 	// The element the list opens against. A menu that opens on a long press always gets one, as Base UI would otherwise
 	// open it at the finger. Leave it out to open against the trigger.
 	anchor?: RefObject<HTMLElement | null>;
-	// Extra class names on the list.
-	className?: string;
 };
 
 // What a line of the menu shows, the same for an action, a link and a choice: its icon, its text, how many things wait
@@ -173,7 +168,6 @@ const MenuList = ({
 	isAtPointer,
 	isContextMenu,
 	anchor,
-	className,
 }: MenuListProps) => (
 	<BaseMenu.Portal>
 		<BaseMenu.Positioner
@@ -186,7 +180,7 @@ const MenuList = ({
 			arrowPadding={isAtPointer ? 0 : undefined}
 		>
 			<BaseMenu.Popup
-				className={classNames('menu', layout === 'tiles' && 'is-tiles', className)}
+				className={classNames('menu', layout === 'tiles' && 'is-tiles')}
 				data-colorset="white"
 			>
 				{value !== undefined ? (
@@ -267,7 +261,6 @@ const Menu = ({
 	onOpenChange,
 	isAtPointer = false,
 	anchor,
-	className,
 }: MenuProps) => {
 	// The element of a menu that opens on a long press, so its list opens against that element and not at the finger.
 	const contextTriggerRef = useRef<HTMLDivElement>(null);
@@ -302,7 +295,6 @@ const Menu = ({
 					isAtPointer={isAtPointer}
 					isContextMenu
 					anchor={anchor ?? contextTriggerRef}
-					className={className}
 				/>
 			</BaseContextMenu.Root>
 		);
@@ -332,7 +324,6 @@ const Menu = ({
 				isAtPointer={isAtPointer}
 				isContextMenu={false}
 				anchor={anchor}
-				className={className}
 			/>
 		</BaseMenu.Root>
 	);

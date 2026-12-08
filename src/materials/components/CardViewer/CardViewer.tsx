@@ -1,12 +1,9 @@
 'use client';
 
 // CardViewer is a member card on the full screen, on a surface in the colour of its rank with the gold lines behind it.
-// It shows one card (your own, from "Groot bekijken") or goes through several (the team, from "Bekijk ledenkaart"):
-// then the faces at the foot, the arrows and the arrow keys go to another card, which turns over its edge to the next
-// one. What an item tells about the person (their role, what they do) stands beside the card, or under it on a phone
-// held upright where the screen is tall enough. A card that may turn (`canTurn`) turns round in 3D with a drag, a tap
-// or the switch under it: your own to the QR code for the scanner at the DAC stand, someone in the team to what they
-// wrote about themselves.
+// It shows one card (your own, from "Groot bekijken") or goes through several (the team, from "Bekijk ledenkaart").
+// What an item tells about the person stands beside the card, or under it on a phone held upright where the screen is
+// tall enough.
 
 // 'use client' makes this component also run in the browser: it opens as a dialog, listens to the arrow keys and
 // measures the room for the card.
