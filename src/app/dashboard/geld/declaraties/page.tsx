@@ -439,7 +439,7 @@ const ClaimsPage = () => {
 								src={people.get(claim.member_id)?.avatarUrl}
 								size={32}
 							/>
-							<span className="money-claim-name">
+							<span className="money-pay-claim-name">
 								<span className="body">{getClaimantName(claim)}</span>
 								<span className="money-pay-claim-sub body is-caption">
 									{`${claim.description} · ${EUROS.format(claim.amount_cents / 100)}${claim.iban ? '' : ' · contant'}`}

@@ -258,7 +258,7 @@ const ClaimPage = () => {
 							desktop: 7,
 						}}
 					>
-						<div className="money-stack">
+						<div className="geld-declaratie-stack">
 							<Card
 								variant="outline"
 								title="Gegevens"

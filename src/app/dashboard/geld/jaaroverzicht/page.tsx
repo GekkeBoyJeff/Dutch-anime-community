@@ -287,7 +287,7 @@ const YearOverviewPage = () => {
 					</Column>
 					<Column
 						span={{ default: 12 }}
-						className="money-year-result"
+						className="jaaroverzicht-result"
 					>
 						<Card variant="outline">
 							<dl className="money-facts">

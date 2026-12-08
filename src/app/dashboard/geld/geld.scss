@@ -24,8 +24,6 @@
 			gap: spacing(xs) spacing(l);
 			inline-size: 100%;
 			padding-block: spacing(xs);
-			color: $color;
-			text-align: start;
 
 			@include bp(tablet) {
 				flex-wrap: nowrap;
@@ -209,9 +207,11 @@
 				}
 			}
 
-			.money-print-total .money-print-cell {
-				box-shadow: none;
-				font-weight: $weight-medium;
+			.money-print-total {
+				.money-print-cell {
+					box-shadow: none;
+					font-weight: $weight-medium;
+				}
 			}
 		}
 

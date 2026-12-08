@@ -1,7 +1,7 @@
 .jaaroverzicht {
 	display: contents;
 
-	.money-year-result {
+	.jaaroverzicht-result {
 		@include bp(tablet, true) {
 			order: -1;
 		}
