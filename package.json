@@ -13,7 +13,8 @@
 		"lint": "eslint .",
 		"typecheck": "tsc --noEmit",
 		"unused": "knip",
-		"check": "tsc --noEmit && eslint . && knip",
+		"names": "node scripts/checkNames.mjs",
+		"check": "tsc --noEmit && eslint . && knip && node scripts/checkNames.mjs",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
 		"db:types": "supabase gen types typescript --db-url postgresql://postgres:postgres@127.0.0.1:54322/postgres > src/types/database.types.ts"

@@ -5,7 +5,8 @@ project, a junior included, finds any piece of code in one guess and understands
 
 This file holds what is true everywhere. The rules in `.claude/rules/` work each topic out and load as soon as a
 matching file is read or edited; the skills in `.claude/skills/` are procedures, step by step; the agent
-`architecture-reviewer` reviews a plan or a change; the hook in `.claude/settings.json` checks every commit message.
+`architecture-reviewer` reviews a plan or a change; the hooks in `.claude/settings.json` check every commit message and,
+after every edit, the names in `src/` for Dutch words.
 Claude Code lists the skills and the agent by itself; the README ("Rules") gives the overview.
 
 ## Git
@@ -21,7 +22,7 @@ Claude Code lists the skills and the agent by itself; the README ("Rules") gives
   several parts takes the part it is about: `feature/change-thank-you-content-block`, `feature/change-branch-name-rule`.
   Never a name that only says the topic, such as `feature/thank-you-names`.
 - To put a file back to HEAD use `git show HEAD:<path> > <path>`, never `git checkout` or `git restore`.
-- Never name Claude, AI or an assistant in a commit, a pull request or a comment, and never add a co-author. The hook in
+- Never name Claude, AI or an assistant in a commit, a pull request or a comment, and never add a co-author. The commit hook in
   `.claude/settings.json` refuses such a commit message, and one without "What:", "How:" and "Why:".
 
 ## Environment
@@ -40,7 +41,7 @@ Claude Code lists the skills and the agent by itself; the README ("Rules") gives
 ## What is here
 
 `README.md` is the handbook for people: how to start, the map of the folders ("Where things are"), the "How do I…"
-steps, what `npm run check` does, deploy and secrets, and an overview of the rules, skills, agent and hook in
+steps, what `npm run check` does, deploy and secrets, and an overview of the rules, skills, agent and hooks in
 `.claude/`. Read the part you need (where a file belongs: "Where things are"); it is not loaded with this file.
 
 ## 1. How to work
@@ -130,6 +131,7 @@ npm run build             # static export into out/, then the service worker (ou
 npm run start             # the built site (out/) on :3000
 npm run check             # tsc + eslint + knip + Dutch names: run before saying something is done
 npm run unused            # knip alone: unused files, exports and packages
+npm run names             # the Dutch-names check alone (scripts/checkNames.mjs)
 npm run storybook         # the component library on :6006
 npm run images            # make the widths of the photos in public/media, after adding or replacing one
 npm run pictionary        # build Pictionary's anime catalog in public/apps/pictionary from AniList

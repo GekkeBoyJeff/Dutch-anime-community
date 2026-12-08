@@ -1,6 +1,6 @@
 name: Checks
 
-# Every pull request runs the full check once: types, lint, unused code, a build and the database tests. While
+# Every pull request runs the full check once: `npm run check`, a build and the database tests. While
 # working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
 on:
   pull_request:
@@ -23,8 +23,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: Types, lint and unused code
-        run: npm run check
+      - run: npm run check
       # The site is built from the pages, events and posts in the hosted test project, the way `npm run build` does
       # with LOCAL_DEV=true. Without a database the build has nothing to render.
       - name: Build
