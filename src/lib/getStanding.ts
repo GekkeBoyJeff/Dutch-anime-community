@@ -3,7 +3,7 @@
 // Why: Leden (the list, a dossier, a ticket), Jij and Start all show it, so they count the same way here. The database
 // counts the same way in give_warn() (migration create_moderation): a warn counts until its end date, unless it was
 // revoked or merged into a red one.
-// Use: const standing = getStanding(member.warns, member.bans.length > 0);
+// Use: .select(`id, ${STANDING_COLUMNS}`); then const standing = getStanding(member.warns, member.bans.length > 0);
 
 import type { Database } from '@/types/database.types';
 
@@ -17,6 +17,11 @@ export type CountedWarn = {
 	merged_into: number | null;
 	revoked_at?: string | null;
 };
+
+// The columns of a members select that getStanding needs: their warns, and their bans to see whether one stands (with
+// .is('bans.lifted_at', null)). A member row has three links to warns (the member, who gave it, who revoked it), so the
+// embed names the one it means.
+export const STANDING_COLUMNS = 'warns!warns_member_id_fkey(colour, counts_until, merged_into, revoked_at), bans!bans_member_id_fkey(lifted_at)';
 
 export type Standing = {
 	yellow: number;

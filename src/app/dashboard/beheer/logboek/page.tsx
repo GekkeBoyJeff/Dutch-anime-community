@@ -2,27 +2,19 @@
 
 // 'use client' makes this page also run in the browser: it loads the log there, with the signed-in member's session.
 
-import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
-import { useDashboard } from '@/hooks/useDashboard';
-import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
-import type { Access, Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatWhen';
-import { getDetailText } from '@/lib/getDetailText';
-import type { InternalRole } from '@/lib/internalRoles';
-import { ACCESS_LABELS, getRoleLabel } from '@/lib/internalRoles';
-import { AMELIA, getLogPerson, loadLogPeople } from '@/lib/loadLogPeople';
-import type { LogPerson } from '@/lib/loadLogPeople';
-import { getSupabase } from '@/lib/supabase';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
+import { auditLogQuery } from './_data/loadAuditLog';
+import type { AuditLogGroup } from './_data/loadAuditLog';
 
 import './audit-log.scss';
 
@@ -30,19 +22,7 @@ import './audit-log.scss';
 // it, when and in which module. The database writes the log itself (triggers) and nobody can change it; RLS shows the
 // whole log to anyone with access to Beheer.
 
-// The module a step belongs to, which is also its filter.
-type AuditLogGroup = 'manage' | 'members' | 'money' | 'events' | 'content' | 'other';
-
 type AuditLogFilter = 'all' | AuditLogGroup;
-
-type AuditLogRow = {
-	id: number;
-	createdAt: string;
-	who: string;
-	whoAvatarUrl?: string;
-	what: string;
-	group: AuditLogGroup;
-};
 
 const FILTERS: { value: AuditLogFilter; label: string }[] = [
 	{
@@ -81,260 +61,96 @@ const GROUP_LABELS: Record<AuditLogGroup, string> = {
 	other: 'Overig',
 };
 
-// The newest steps the page loads; the search and filters work on these.
-const LOG_LIMIT = 300;
-
-// A step without a member other than an unban was done in the database itself, such as a migration.
-const DATABASE: LogPerson = { name: 'Database' };
-
-// "€ 12,50", as Geld writes amounts.
-const EUROS = new Intl.NumberFormat('nl-NL', {
-	style: 'currency',
-	currency: 'EUR',
-});
-
-// The rank or role and the module of a changed cell: "Yakuza: Geld van Bewerken naar Lezen".
-const describeCellChange = (details: unknown): string => {
-	const rank = getDetailText(details, 'rank');
-	const holder = rank ? RANK_LABELS[rank as Rank] : getRoleLabel(getDetailText(details, 'internal_role') as InternalRole);
-	const moduleKey = getDetailText(details, 'module');
-	const moduleLabel = MODULES.find((entry) => entry.key === moduleKey)?.label ?? moduleKey;
-	const from = ACCESS_LABELS[getDetailText(details, 'from') as Access];
-	const to = ACCESS_LABELS[getDetailText(details, 'to') as Access];
-
-	return `${holder}: ${moduleLabel} van ${from} naar ${to}`;
-};
-
-// One step as a short Dutch sentence ("Gaf Kiwi de interne rol Redacteur"), and the module it belongs to.
-const buildLogSentence = (action: string, subject: string, details: unknown, people: Map<number, LogPerson>): { what: string; group: AuditLogGroup } => {
-	const colour = getDetailText(details, 'colour') === 'red' ? 'Rode' : 'Gele';
-	const ticket = getDetailText(details, 'ticket');
-	const role = getRoleLabel(getDetailText(details, 'internal_role') as InternalRole);
-	const other = getLogPerson(people, Number(getDetailText(details, 'other_member_id'))).name;
-
-	switch (action) {
-		case 'module_access_changed':
-			return {
-				what: describeCellChange(details),
-				group: 'manage',
-			};
-		case 'internal_role_granted':
-			return {
-				what: `Gaf ${subject} de interne rol ${role}`,
-				group: 'manage',
-			};
-		case 'internal_role_revoked':
-			return {
-				what: `Haalde de interne rol ${role} af bij ${subject}`,
-				group: 'manage',
-			};
-		case 'warn_given':
-			return {
-				what: [`${colour} warn voor ${subject}`, ticket].filter(Boolean).join(' · '),
-				group: 'members',
-			};
-		case 'warn_revoked':
-			return {
-				what: `${colour} warn van ${subject} ingetrokken`,
-				group: 'members',
-			};
-		case 'ban_given':
-			return {
-				what: [`Ban voor ${subject}`, ticket].filter(Boolean).join(' · '),
-				group: 'members',
-			};
-		case 'ban_lifted':
-			return {
-				what: `Ban van ${subject} opgeheven`,
-				group: 'members',
-			};
-		case 'note_added':
-			return {
-				what: `Notitie bij ${subject}`,
-				group: 'members',
-			};
-		case 'note_removed':
-			return {
-				what: `Notitie bij ${subject} verwijderd`,
-				group: 'members',
-			};
-		case 'link_added':
-			return {
-				what: `Koppeling ${subject} en ${other}`,
-				group: 'members',
-			};
-		case 'link_removed':
-			return {
-				what: `Koppeling ${subject} en ${other} weggehaald`,
-				group: 'members',
-			};
-		case 'expense_claim_paid':
-			return {
-				what: `Declaratie van ${subject} uitbetaald · ${EUROS.format(Number(getDetailText(details, 'amount_cents')) / 100)}`,
-				group: 'money',
-			};
-		case 'event_published':
-			return {
-				what: `Publiceerde ${getDetailText(details, 'name')}`,
-				group: 'events',
-			};
-		case 'post_published':
-			return {
-				what: `Publiceerde ${getDetailText(details, 'title')}`,
-				group: 'content',
-			};
-		case 'page_version_approved':
-			return {
-				what: `Keurde ${getDetailText(details, 'title')} goed`,
-				group: 'content',
-			};
-		default:
-			return {
-				what: action,
-				group: 'other',
-			};
-	}
-};
-
-// Loads the steps and the names and photos of everyone they mention.
-const loadLog = async (): Promise<AuditLogRow[]> => {
-	const supabase = getSupabase();
-	const { data: steps, error } = await supabase
-		.from('audit_log')
-		.select('id, created_at, action, actor_member_id, subject_member_id, details')
-		.order('created_at', { ascending: false })
-		.order('id', { ascending: false })
-		.limit(LOG_LIMIT);
-
-	if (error) {
-		throw error;
-	}
-
-	const people = await loadLogPeople(steps);
-
-	return steps.map((step) => {
-		const nobody = step.action === 'ban_lifted' ? AMELIA : DATABASE;
-		const actor = step.actor_member_id ? getLogPerson(people, step.actor_member_id) : nobody;
-		const subject = getLogPerson(people, step.subject_member_id).name;
-
-		return {
-			id: step.id,
-			createdAt: step.created_at,
-			who: actor.name,
-			whoAvatarUrl: actor.avatarUrl,
-			...buildLogSentence(step.action, subject, step.details, people),
-		};
-	});
-};
-
 const AuditLogPage = () => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
-	const [rows, setRows] = useState<AuditLogRow[]>();
-	const [hasFailed, setHasFailed] = useState(false);
+	const log = useQuery(auditLogQuery());
 	const [filter, setFilter] = useState<AuditLogFilter>('all');
 	const [query, setQuery] = useState('');
 
-	const showLog = useCallback(() => {
-		loadLog()
-			.then(setRows)
-			.catch(() => setHasFailed(true));
-	}, []);
-
-	useEffect(() => {
-		showLog();
-	}, [showLog]);
-
-	const search = query.trim().toLowerCase();
-	const visibleRows = (rows ?? []).filter((row) => (filter === 'all' || row.group === filter)
-		&& (!search || `${row.who} ${row.what}`.toLowerCase().includes(search)));
-
 	return (
 		<div className="audit-log">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-			/>
+			<DashboardPage
+				query={log}
+				failedText="Het logboek is niet geladen."
+			>
+				{(rows) => {
+					const search = query.trim().toLowerCase();
+					const visibleRows = rows.filter((row) => (filter === 'all' || row.group === filter)
+						&& (!search || `${row.who} ${row.what}`.toLowerCase().includes(search)));
 
-			<div className="audit-log-filters">
-				<TextInput
-					type="search"
-					size="small"
-					icon="search"
-					placeholder="Zoek in het logboek"
-					aria-label="Zoek in het logboek"
-					value={query}
-					onChange={(change) => setQuery(change.target.value)}
-				/>
-				<SegmentedControl
-					items={FILTERS}
-					value={filter}
-					ariaLabel="Welke module"
-					onValueChange={setFilter}
-				/>
-			</div>
+					return (
+						<>
+							<div className="audit-log-filters">
+								<TextInput
+									type="search"
+									size="small"
+									icon="search"
+									placeholder="Zoek in het logboek"
+									aria-label="Zoek in het logboek"
+									value={query}
+									onChange={(change) => setQuery(change.target.value)}
+								/>
+								<SegmentedControl
+									items={FILTERS}
+									value={filter}
+									ariaLabel="Welke module"
+									onValueChange={setFilter}
+								/>
+							</div>
 
-			{hasFailed && (
-				<InlineError
-					text="Het logboek is niet geladen."
-					onRetry={() => {
-						setHasFailed(false);
-						showLog();
-					}}
-				/>
-			)}
+							{visibleRows.length === 0 && (
+								<EmptyState
+									amelia="peeking"
+									text={search ? `Niets gevonden voor "${query.trim()}".` : 'Nog geen stappen in het logboek.'}
+								/>
+							)}
 
-			{rows && visibleRows.length === 0 && (
-				<EmptyState
-					amelia="peeking"
-					text={search ? `Niets gevonden voor "${query.trim()}".` : 'Nog geen stappen in het logboek.'}
-				/>
-			)}
-
-			{visibleRows.length > 0 && (
-				<DataTable
-					columns={[
-						{
-							heading: 'Wanneer',
-							isNowrap: true,
-						},
-						{
-							heading: 'Wie',
-						},
-						{
-							heading: 'Wat',
-						},
-						{
-							heading: 'Module',
-						},
-					]}
-					items={visibleRows.map((row): DataTableItem => ({
-						id: row.id,
-						cells: [
-							{
-								kind: 'text',
-								value: formatWhen(row.createdAt),
-							},
-							{
-								kind: 'person',
-								name: row.who,
-								avatar: {
-									src: row.whoAvatarUrl,
-								},
-							},
-							{
-								kind: 'text',
-								value: row.what,
-							},
-							{
-								kind: 'tag',
-								value: GROUP_LABELS[row.group],
-							},
-						],
-					}))}
-				/>
-			)}
+							{visibleRows.length > 0 && (
+								<DataTable
+									columns={[
+										{
+											heading: 'Wanneer',
+											isNowrap: true,
+										},
+										{
+											heading: 'Wie',
+										},
+										{
+											heading: 'Wat',
+										},
+										{
+											heading: 'Module',
+										},
+									]}
+									items={visibleRows.map((row): DataTableItem => ({
+										id: row.id,
+										cells: [
+											{
+												kind: 'text',
+												value: formatWhen(row.createdAt),
+											},
+											{
+												kind: 'person',
+												name: row.who,
+												avatar: {
+													src: row.whoAvatarUrl,
+												},
+											},
+											{
+												kind: 'text',
+												value: row.what,
+											},
+											{
+												kind: 'tag',
+												value: GROUP_LABELS[row.group],
+											},
+										],
+									}))}
+								/>
+							)}
+						</>
+					);
+				}}
+			</DashboardPage>
 		</div>
 	);
 };

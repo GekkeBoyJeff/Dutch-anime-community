@@ -1,6 +1,7 @@
 // What: a value that follows another one only once that one has stopped changing for `delay` milliseconds.
-// Why: "Leden" searches the database as you type (the list on "Iedereen", "Met wie" when adding a link); waiting until
-// typing pauses keeps the database from being asked for every letter.
+// Why: "Leden" and "Beheer" search the database as you type (the list on "Leden › Iedereen", "Met wie" when adding a
+// link, "Wie" when giving an internal role); waiting until typing pauses keeps the database from being asked for every
+// letter.
 // Use: const search = useDebouncedValue(query, 250);
 
 'use client';
