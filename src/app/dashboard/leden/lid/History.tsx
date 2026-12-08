@@ -22,7 +22,7 @@ import type { Dossier, DossierNote, LinkKind } from './loadDossier';
 // The card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest first, with a
 // filter for "Alles", "Warns" and "Notities". The tab "Notities" shows the same card with only the notes.
 
-// What happened to a member, newest first: warns, bans, notes, koppelingen, tickets and when they joined.
+// What happened to a member, newest first: warns, bans, notes, links, tickets and when they joined.
 export type HistoryKind = 'yellow' | 'red' | 'ban' | 'note' | 'link' | 'ticket' | 'joined';
 
 export type HistoryEntry = {
@@ -134,7 +134,7 @@ export const buildNoteEntry = (note: DossierNote, onRemove?: () => void): Histor
 	};
 };
 
-// Every warn, ban, note, koppeling and ticket of a dossier as one timeline, newest first, ending with "Lid geworden".
+// Every warn, ban, note, link and ticket of a dossier as one timeline, newest first, ending with "Lid geworden".
 export const buildHistory = (dossier: Dossier, onRevoke?: (warnId: number) => void): HistoryEntry[] => {
 	const entries: HistoryEntry[] = [];
 
@@ -251,7 +251,7 @@ const History = ({
 	return (
 		<Card
 			title={title}
-			className="leden-history"
+			className="history"
 		>
 			{hasFilter && (
 				<SegmentedControl
@@ -261,21 +261,21 @@ const History = ({
 					onValueChange={setFilter}
 				/>
 			)}
-			{visibleItems.length === 0 && <p className="body is-small leden-quiet">Hier staat nog niets.</p>}
-			<ol className="leden-history-list">
+			{visibleItems.length === 0 && <p className="body is-small members-quiet">Hier staat nog niets.</p>}
+			<ol className="history-list">
 				{visibleItems.map((entry) => (
 					<li
 						key={entry.key}
-						className={classNames('leden-history-entry', `is-${entry.kind}`, entry.isQuiet && 'is-quiet')}
+						className={classNames('history-entry', `is-${entry.kind}`, entry.isQuiet && 'is-quiet')}
 					>
 						<span
-							className="leden-history-icon"
+							className="history-icon"
 							aria-hidden="true"
 						>
 							<Icon name={ICONS[entry.kind]} />
 						</span>
-						<div className="leden-history-body">
-							<p className="leden-history-title">
+						<div className="history-body">
+							<p className="history-title">
 								{entry.url
 									? (
 										<Link
@@ -285,9 +285,9 @@ const History = ({
 									)
 									: entry.title}
 							</p>
-							{entry.meta && <p className="body is-small leden-quiet">{entry.meta}</p>}
-							{entry.status && <p className="body is-small leden-quiet">{entry.status}</p>}
-							{entry.quote && <p className="body is-small leden-history-quote">{entry.quote}</p>}
+							{entry.meta && <p className="body is-small members-quiet">{entry.meta}</p>}
+							{entry.status && <p className="body is-small members-quiet">{entry.status}</p>}
+							{entry.quote && <p className="body is-small history-quote">{entry.quote}</p>}
 							{entry.onRevoke && (
 								<Button
 									variant="outline"

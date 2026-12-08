@@ -1,54 +1,54 @@
 .ticket {
 	display: contents;
 
-	.leden-messages {
+	.ticket-messages {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(l);
 
-		.leden-messages-row {
+		.ticket-messages-row {
 			display: flex;
 			align-items: flex-start;
 			gap: spacing(m);
 		}
 
-		.leden-messages-head {
+		.ticket-messages-head {
 			display: flex;
 			align-items: baseline;
 			gap: spacing(s);
 
-			.leden-person-name {
+			.ticket-messages-name {
 				font-weight: $weight-medium;
 			}
 		}
 	}
 
-	.leden-people {
+	.ticket-people {
 		display: flex;
 		flex-direction: column;
 
-		.leden-people-row {
+		.ticket-people-row {
 			display: flex;
 			align-items: center;
 			gap: spacing(m);
 			padding-block: spacing(m);
 
-			& + .leden-people-row {
+			& + .ticket-people-row {
 				border-block-start: $line solid $border;
 			}
 		}
 
-		.leden-person-text {
+		.ticket-people-text {
 			display: flex;
 			flex: 1;
 			flex-direction: column;
 			min-inline-size: 0;
 
-			.leden-person-name {
+			.ticket-people-name {
 				font-weight: $weight-medium;
 			}
 
-			.leden-person-sub {
+			.ticket-people-sub {
 				color: $color-secondary;
 				@include type(caption);
 				font-weight: $weight-regular;

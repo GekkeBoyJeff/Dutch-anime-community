@@ -1,12 +1,12 @@
-.berichten-inbox {
+.messages-inbox {
 	display: flex;
 	flex-direction: column;
 	gap: $group-gap;
 
 	@include bp(desktop, true) {
-		&.has-open .berichten-filters,
-		&.has-open .berichten-inbox-list,
-		&:not(.has-open) .berichten-inbox-open {
+		&.has-open .messages-filters,
+		&.has-open .messages-inbox-list,
+		&:not(.has-open) .messages-inbox-open {
 			display: none;
 		}
 
@@ -15,7 +15,7 @@
 		}
 	}
 
-	.berichten-filters {
+	.messages-filters {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -32,7 +32,7 @@
 		}
 	}
 
-	.berichten-inbox-open {
+	.messages-inbox-open {
 		> .button {
 			margin-block-end: spacing(l);
 
@@ -41,13 +41,13 @@
 			}
 		}
 
-		.berichten-open-head {
+		.messages-open-head {
 			display: flex;
 			align-items: flex-start;
 			justify-content: space-between;
 			gap: spacing(m);
 
-			.berichten-meta {
+			.messages-meta {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: center;
@@ -66,13 +66,13 @@
 			background: $hover;
 		}
 
-		.berichten-text {
+		.messages-text {
 			white-space: pre-wrap;
 			overflow-wrap: anywhere;
 		}
 
-		.berichten-files {
-			.berichten-file {
+		.messages-files {
+			.messages-file {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: center;
@@ -81,11 +81,11 @@
 				border-radius: $rounded-m;
 				box-shadow: inset 0 0 0 $line $border;
 
-				& + .berichten-file {
+				& + .messages-file {
 					margin-block-start: spacing(s);
 				}
 
-				.berichten-file-name {
+				.messages-file-name {
 					color: $color;
 					font-weight: $weight-medium;
 					text-align: start;
@@ -96,7 +96,7 @@
 					}
 				}
 
-				.berichten-file-size {
+				.messages-file-size {
 					color: $color-secondary;
 					white-space: nowrap;
 				}
@@ -109,8 +109,8 @@
 			}
 		}
 
-		.berichten-answer,
-		.berichten-reply {
+		.messages-answer,
+		.messages-reply {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(s);
@@ -119,10 +119,10 @@
 			box-shadow: inset 0 0 0 $line $border;
 		}
 
-		.berichten-reply {
+		.messages-reply {
 			box-shadow: inset 0 0 0 $line-strong $color;
 
-			.berichten-reply-actions {
+			.messages-reply-actions {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: center;
@@ -130,7 +130,7 @@
 			}
 		}
 
-		.berichten-answer-head {
+		.messages-answer-head {
 			display: flex;
 			align-items: center;
 			gap: spacing(s);
@@ -138,7 +138,7 @@
 			overflow-wrap: anywhere;
 		}
 
-		.berichten-actions {
+		.messages-actions {
 			display: flex;
 			flex-wrap: wrap;
 			align-items: center;

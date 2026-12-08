@@ -22,7 +22,7 @@ import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import './leden.scss';
+import './members.scss';
 
 // "Leden › Iedereen", at /dashboard/leden/: every member the dashboard knows from Discord, with their rank and where
 // they stand (a warn, a ban). Searching and filtering happen in the database, because the server has thousands of
@@ -242,14 +242,14 @@ const MembersPage = () => {
 	};
 
 	return (
-		<div className="leden">
+		<div className="members">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
 				currentPath={pathname}
 			/>
 
-			<div className="leden-filters">
+			<div className="members-filters">
 				<TextInput
 					type="search"
 					size="small"
@@ -349,7 +349,7 @@ const MembersPage = () => {
 					size="small"
 					value="Meer laden"
 					onClick={handleMore}
-					className="leden-more"
+					className="members-more"
 				/>
 			)}
 		</div>

@@ -24,11 +24,11 @@ import type { DossierMember, DossierTicket, LinkKind, LinkedMember } from './loa
 type LinkDialogProps = {
 	// The member whose dossier it is added from.
 	member: DossierMember;
-	// The tickets this member was in, to pick one the koppeling is about. Picking one is optional.
+	// The tickets this member was in, to pick one the link is about. Picking one is optional.
 	tickets: DossierTicket[];
 	// Called when the dialog closes without adding.
 	onClose: () => void;
-	// Called after the koppeling is added.
+	// Called after the link is added.
 	onAdded: () => void;
 };
 
@@ -38,7 +38,7 @@ const RESULT_COUNT = 5;
 const KINDS: LinkKind[] = ['fight', 'drove_away', 'same_person', 'other'];
 
 // The value of the ticket list for "no ticket".
-const NO_TICKET = 'geen';
+const NO_TICKET = 'none';
 
 // Looks members up by name or Discord name for "Met wie", leaving out the member of the dossier. Characters that mean
 // something in a PostgREST filter are dropped from what is typed, so the search cannot change the filter.
@@ -140,7 +140,7 @@ const LinkDialog = ({
 			confirmLabel="Toevoegen"
 			isConfirmDisabled={!other || note.trim() === '' || isSaving}
 			onConfirm={handleConfirm}
-			className="leden-dialog"
+			className="dossier-dialog"
 		>
 			<Field label="Met wie">
 				<TextInput
@@ -169,7 +169,7 @@ const LinkDialog = ({
 
 			<Field label="Wat voor koppeling">
 				<div
-					className="leden-pills"
+					className="dossier-dialog-pills"
 					role="group"
 					aria-label="Wat voor koppeling"
 				>

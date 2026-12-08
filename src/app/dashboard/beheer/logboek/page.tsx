@@ -24,7 +24,7 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 
-import './logboek.scss';
+import './audit-log.scss';
 
 // "Beheer › Logboek", at /dashboard/beheer/logboek/: every step the audit log holds, from every module, with who did
 // it, when and in which module. The database writes the log itself (triggers) and nobody can change it; RLS shows the
@@ -250,14 +250,14 @@ const AuditLogPage = () => {
 		&& (!search || `${row.who} ${row.what}`.toLowerCase().includes(search)));
 
 	return (
-		<div className="logboek">
+		<div className="audit-log">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
 				currentPath={pathname}
 			/>
 
-			<div className="beheer-filters">
+			<div className="audit-log-filters">
 				<TextInput
 					type="search"
 					size="small"

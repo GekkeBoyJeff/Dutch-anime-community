@@ -22,9 +22,9 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import { LINK_KIND_LABELS } from '../lid/History';
 import type { LinkKind } from '../lid/loadDossier';
 
-import '../leden.scss';
+import '../members.scss';
 
-// "Leden › Logboek", at /dashboard/leden/logboek/: every moderation step (warns, bans, notes, koppelingen) with who
+// "Leden › Logboek", at /dashboard/leden/logboek/: every moderation step (warns, bans, notes, links) with who
 // did it and when. The rows come from the audit log, which the database writes itself and nobody can change; RLS gives
 // Leden only these steps ("Beheer › Logboek" has the rest).
 
@@ -173,7 +173,7 @@ const LogPage = () => {
 				currentPath={pathname}
 			/>
 
-			<div className="leden-filters">
+			<div className="members-filters">
 				<TextInput
 					type="search"
 					size="small"

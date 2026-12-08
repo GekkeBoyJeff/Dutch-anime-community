@@ -24,7 +24,7 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database, Json } from '@/types/database.types';
 
-import '../../leden.scss';
+import '../../members.scss';
 import './ticket.scss';
 
 // One closed Discord ticket, at /dashboard/leden/tickets/ticket/?id=…, and its whole conversation at &deel=transcript:
@@ -196,20 +196,20 @@ const Messages = ({
 	items,
 	avatars,
 }: MessagesProps) => (
-	<ol className="leden-messages">
+	<ol className="ticket-messages">
 		{items.map((message, index) => (
 			<li
 				key={`${message.sentAt}-${index}`}
-				className="leden-messages-row"
+				className="ticket-messages-row"
 			>
 				<Avatar
 					src={avatars.get(message.discordId)}
 					size={32}
 				/>
 				<div>
-					<p className="leden-messages-head">
-						<span className="leden-person-name">{message.name}</span>
-						<span className="body is-small leden-quiet">{TIME_FORMAT.format(new Date(message.sentAt))}</span>
+					<p className="ticket-messages-head">
+						<span className="ticket-messages-name">{message.name}</span>
+						<span className="body is-small members-quiet">{TIME_FORMAT.format(new Date(message.sentAt))}</span>
 					</p>
 					<p className="body is-small">{message.text}</p>
 				</div>
@@ -235,19 +235,19 @@ const PeopleCard = ({
 	isTranscript,
 }: PeopleCardProps) => (
 	<Card title="Mensen in dit ticket">
-		<ul className="leden-people">
+		<ul className="ticket-people">
 			{items.map((person) => (
 				<li
 					key={person.discordId}
-					className="leden-people-row"
+					className="ticket-people-row"
 				>
 					<Avatar
 						src={person.avatarUrl}
 						size={40}
 					/>
-					<span className="leden-person-text">
-						<span className="leden-person-name">{person.name}</span>
-						<span className="leden-person-sub">{isTranscript ? `${person.messageCount} berichten` : person.line}</span>
+					<span className="ticket-people-text">
+						<span className="ticket-people-name">{person.name}</span>
+						<span className="ticket-people-sub">{isTranscript ? `${person.messageCount} berichten` : person.line}</span>
 					</span>
 					{!isTranscript && person.memberId !== undefined && (
 						<Link
@@ -356,7 +356,7 @@ const TicketPage = () => {
 								value={query}
 								onChange={(change) => setQuery(change.target.value)}
 							/>
-							{found.length === 0 && <p className="body is-small leden-quiet">Niets gevonden in dit gesprek.</p>}
+							{found.length === 0 && <p className="body is-small members-quiet">Niets gevonden in dit gesprek.</p>}
 							<Messages
 								items={found}
 								avatars={avatars}
@@ -368,7 +368,7 @@ const TicketPage = () => {
 							default: 12,
 							desktop: 4,
 						}}
-						className="leden-stack"
+						className="members-stack"
 					>
 						<PeopleCard
 							items={people}
@@ -441,7 +441,7 @@ const TicketPage = () => {
 							avatars={avatars}
 						/>
 						{messages.length > PREVIEW_COUNT && (
-							<p className="body is-small leden-quiet">
+							<p className="body is-small members-quiet">
 								<Link
 									url={`${pageUrl}&deel=transcript`}
 									value={`En nog ${messages.length - PREVIEW_COUNT} berichten in het transcript`}
@@ -455,7 +455,7 @@ const TicketPage = () => {
 						default: 12,
 						desktop: 5,
 					}}
-					className="leden-stack"
+					className="members-stack"
 				>
 					<PeopleCard
 						items={people}

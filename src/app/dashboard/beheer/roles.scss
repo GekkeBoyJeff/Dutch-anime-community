@@ -1,21 +1,21 @@
-.beheer {
+.roles {
 	display: contents;
 
-	.beheer-legend {
+	.roles-legend {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: spacing(s) spacing(l);
 
-		.beheer-legend-levels {
+		.roles-legend-levels {
 			display: flex;
 			flex-wrap: wrap;
 			gap: spacing(l);
 		}
 	}
 
-	.beheer-access {
+	.roles-access {
 		display: inline-flex;
 		align-items: center;
 		gap: spacing(xs);
@@ -37,7 +37,7 @@
 		}
 	}
 
-	.beheer-scroll {
+	.roles-scroll {
 		overflow-x: auto;
 		border-radius: $rounded-s;
 
@@ -45,7 +45,7 @@
 			@include focus-outline;
 		}
 
-		.beheer-table {
+		.roles-table {
 			inline-size: 100%;
 			border-collapse: separate;
 			border-spacing: 0;
@@ -82,17 +82,17 @@
 				background: $tag;
 			}
 
-			.beheer-column-name {
+			.roles-column-name {
 				display: block;
 			}
 
-			.beheer-column-source {
+			.roles-column-source {
 				display: block;
 				color: $color-secondary;
 				font-weight: $weight-regular;
 			}
 
-			.beheer-module {
+			.roles-module {
 				display: inline-flex;
 				align-items: center;
 				gap: spacing(s);
@@ -104,7 +104,7 @@
 				}
 			}
 
-			.beheer-cell {
+			.roles-cell {
 				display: inline-flex;
 				align-items: center;
 				gap: spacing(xs);
@@ -144,38 +144,7 @@
 	}
 }
 
-.beheer-stack {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-}
-
-.beheer-quiet {
-	color: $color-secondary;
-}
-
-.beheer-tile {
-	display: inline-flex;
-	flex: none;
-	align-items: center;
-	justify-content: center;
-	padding: spacing(m);
-	border-radius: $rounded-s;
-	background: $tint-purple;
-	color: $tint-purple-text;
-
-	&.is-treasurer {
-		background: $status-warning;
-		color: $status-warning-text;
-	}
-
-	&.is-web_developer {
-		background: $tag;
-		color: $color-secondary;
-	}
-}
-
-.beheer-changes {
+.roles-changes {
 	display: flex;
 	flex-direction: column;
 	gap: spacing(l);
@@ -186,7 +155,7 @@
 		gap: spacing(m);
 	}
 
-	.beheer-change {
+	.roles-change {
 		display: flex;
 		align-items: center;
 		gap: spacing(m);

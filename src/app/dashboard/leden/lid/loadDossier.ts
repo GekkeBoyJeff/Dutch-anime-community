@@ -1,4 +1,4 @@
-// What: loads everything a member's dossier shows: who they are, their warns, bans, notes, koppelingen and the tickets
+// What: loads everything a member's dossier shows: who they are, their warns, bans, notes, links and the tickets
 // they were in, shaped for the dossier's tabs.
 // Why: the dossier page and its tabs all show the same member; one load keeps them in step. Every read is a plain
 // select; RLS gives it only to those with access to Leden (tickets: the moderation ranks; archived notes: see
@@ -75,7 +75,7 @@ export type DossierNote = {
 	archivedBy?: string;
 };
 
-// The other member of a koppeling, seen from this dossier.
+// The other member of a link, seen from this dossier.
 export type LinkedMember = {
 	id: number;
 	name: string;
@@ -161,7 +161,7 @@ export const loadDossier = async (memberId: number): Promise<Dossier | undefined
 		supabase
 			.from('member_links')
 			.select(`id, kind, note, created_at, member_id, first:members!member_links_member_id_fkey(${LINKED_MEMBER_COLUMNS}), second:members!member_links_other_member_id_fkey(${LINKED_MEMBER_COLUMNS}), adder:members!member_links_added_by_fkey(display_name, discord_name), ticket:tickets(number)`)
-			// A koppeling stands at both members, so it is found from either side.
+			// A link stands at both members, so it is found from either side.
 			.or(`member_id.eq.${memberId},other_member_id.eq.${memberId}`)
 			.order('created_at', { ascending: false }),
 		supabase

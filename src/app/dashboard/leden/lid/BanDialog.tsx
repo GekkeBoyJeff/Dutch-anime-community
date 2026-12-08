@@ -90,19 +90,19 @@ const BanDialog = ({
 			confirmLabel="Bannen"
 			isConfirmDisabled={reason.trim() === '' || isSaving}
 			onConfirm={handleConfirm}
-			className="leden-dialog"
+			className="dossier-dialog"
 		>
 			{ticket && (
-				<div className="leden-dialog-ticket">
+				<div className="dossier-dialog-ticket">
 					<span
-						className="leden-ticket-icon"
+						className="dossier-dialog-ticket-icon"
 						aria-hidden="true"
 					>
 						<Icon name="file" />
 					</span>
-					<span className="leden-person-text">
-						<span className="leden-person-name">{`Bij ${ticket.number}`}</span>
-						<span className="leden-person-sub">{`${ticket.subject} · ${formatWhen(ticket.closedAt, false).toLowerCase()}`}</span>
+					<span className="dossier-dialog-ticket-text">
+						<span className="dossier-dialog-ticket-name">{`Bij ${ticket.number}`}</span>
+						<span className="dossier-dialog-ticket-sub">{`${ticket.subject} · ${formatWhen(ticket.closedAt, false).toLowerCase()}`}</span>
 					</span>
 				</div>
 			)}

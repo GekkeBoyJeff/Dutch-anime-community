@@ -1,6 +1,6 @@
 'use client';
 
-// 'use client' makes this tab also run in the browser: removing a koppeling happens there, with the member's session.
+// 'use client' makes this tab also run in the browser: removing a link happens there, with the member's session.
 
 import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -17,22 +17,22 @@ import { LINK_KIND_LABELS } from './History';
 import type { DossierLink, LinkKind } from './loadDossier';
 
 // The tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added it, and beside
-// it what koppelingen are for. The same koppeling shows at the other member.
+// it what links are for. The same link shows at the other member.
 
 type LinksTabProps = {
 	// The name of the member of the dossier.
 	name: string;
-	// Their koppelingen, newest first.
+	// Their links, newest first.
 	items: DossierLink[];
 	// Shows "Koppeling toevoegen" and the ⋯ menu; only with edit access to Leden.
 	canEdit: boolean;
 	// Called by "Koppeling toevoegen", to open its dialog.
 	onAdd: () => void;
-	// Called after a koppeling is removed.
+	// Called after a link is removed.
 	onChange: () => void;
 };
 
-// The colour of the kind of koppeling: who drove someone away stands out the most.
+// The colour of the kind of link: who drove someone away stands out the most.
 const KIND_TONES: Record<LinkKind, 'default' | 'yellow' | 'red'> = {
 	fight: 'yellow',
 	drove_away: 'red',
@@ -76,7 +76,7 @@ const LinksTab = ({
 					default: 12,
 					desktop: 8,
 				}}
-				className="leden-links-list"
+				className="dossier-links-list"
 			>
 				<Card
 					title={`Gekoppeld aan ${name}`}
@@ -88,19 +88,19 @@ const LinksTab = ({
 						}
 						: undefined}
 				>
-					{items.length === 0 && <p className="body is-small leden-quiet">Nog geen koppelingen.</p>}
-					<ul className="leden-links">
+					{items.length === 0 && <p className="body is-small members-quiet">Nog geen koppelingen.</p>}
+					<ul className="dossier-links">
 						{items.map((link) => (
 							<li
 								key={link.id}
-								className="leden-links-row"
+								className="dossier-links-row"
 							>
 								<Avatar
 									src={link.other.avatarUrl}
 									size={40}
 								/>
-								<div className="leden-links-body">
-									<p className="leden-links-head">
+								<div className="dossier-links-body">
+									<p className="dossier-links-head">
 										<Link
 											url={`/dashboard/leden/lid/?id=${link.other.id}`}
 											value={link.other.name}
@@ -112,7 +112,7 @@ const LinksTab = ({
 										/>
 									</p>
 									<p className="body is-small">{link.note}</p>
-									<p className="body is-small leden-quiet">
+									<p className="body is-small members-quiet">
 										{[link.addedBy, DAY_FORMAT.format(new Date(link.createdAt)), link.ticketNumber].filter(Boolean).join(' · ')}
 									</p>
 								</div>
@@ -143,7 +143,7 @@ const LinksTab = ({
 					default: 12,
 					desktop: 4,
 				}}
-				className="leden-links-about"
+				className="dossier-links-about"
 			>
 				<Card title="Waar koppelingen voor zijn">
 					<p className="body is-small">

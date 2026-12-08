@@ -19,7 +19,7 @@ import { getStartOfWeek } from '../../getStartOfWeek';
 import type { TicketRow } from '../TicketRows';
 import TicketRows from '../TicketRows';
 
-import '../leden.scss';
+import '../members.scss';
 
 // "Leden › Tickets", at /dashboard/leden/tickets/: the closed Discord tickets, for the moderation ranks only (RLS gives
 // them to nobody else). Ticket Tool closes a ticket in Discord, and Amelia reads #ticket-logs and puts it here with
@@ -93,7 +93,7 @@ const TicketsPage = () => {
 				currentPath={pathname}
 			/>
 
-			<div className="leden-filters">
+			<div className="members-filters">
 				<TextInput
 					type="search"
 					size="small"

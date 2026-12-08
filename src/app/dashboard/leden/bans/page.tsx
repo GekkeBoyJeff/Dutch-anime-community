@@ -16,7 +16,7 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import '../leden.scss';
+import '../members.scss';
 
 // "Leden › Bans", at /dashboard/leden/bans/: who is banned now, and the bans that were lifted. A ban is given from a
 // dossier and has no end date; an unban goes through the separate unban Discord server, and Amelia then moves it here
@@ -110,7 +110,7 @@ const BansPage = () => {
 				currentPath={pathname}
 			/>
 
-			<div className="leden-filters">
+			<div className="members-filters">
 				<TextInput
 					type="search"
 					size="small"
