@@ -21,6 +21,18 @@ const config = [
 					alphabetize: { order: 'asc', caseInsensitive: true },
 				},
 			],
+			// readable-code.md, "Code shape": give each part of a choice a name instead of a ternary in a ternary.
+			'no-nested-ternary': 'error',
+			// components.md rule 9: every picture goes through Media, so a bare <img> fails instead of warning.
+			'@next/next/no-img-element': 'error',
+		},
+	},
+	// readable-code.md, "Code shape": a plain `type`, never an `interface`. The TypeScript rules apply to TypeScript files,
+	// where eslint-config-next registers their plugin.
+	{
+		files: ['**/*.{ts,tsx}'],
+		rules: {
+			'@typescript-eslint/consistent-type-definitions': ['error', 'type'],
 		},
 	},
 	// Nothing imports from src/app: a page's own parts are imported as ./X, a module's shared parts as ../X, and what
@@ -34,7 +46,44 @@ const config = [
 					patterns: [
 						{
 							group: ['@/app', '@/app/*', '@/app/**'],
-							message: 'Importeer nooit uit src/app: eigen map = ./X, module = ../X, gedeeld = src/lib, src/hooks of src/materials.',
+							message: 'Never import from src/app: own folder = ./X, module = ../X, shared = src/lib, src/hooks or src/materials.',
+						},
+					],
+				},
+			],
+		},
+	},
+	// placing-code.md, "Imports": src/lib and src/hooks never use a component, only its props type (`import type`).
+	{
+		files: ['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							group: ['@/materials/**'],
+							allowTypeImports: true,
+							message: 'src/lib and src/hooks import only the props type of a component (import type).',
+						},
+					],
+				},
+			],
+		},
+	},
+	// components.md rule 5: the page loads, the component shows. A component never calls Supabase; a content block's
+	// own loader is the exception, as content-blocks.md says.
+	{
+		files: ['src/materials/**/*.{ts,tsx}'],
+		ignores: ['src/materials/contentBlocks/**'],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: '@/lib/supabase',
+							message: 'A component never calls Supabase: the page loads the data and passes it as props.',
 						},
 					],
 				},

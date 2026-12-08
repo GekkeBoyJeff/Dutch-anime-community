@@ -21,10 +21,12 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    `<Columns className="media-tiles">`), because it has no element of its own. A part's own name says what the part is
    (`con-day`, `media-tiles`, `person`); a second name for the page itself (`my-blocks`, `start-page`) is not a part:
    those elements take the page's prefix, in `page.tsx` or a file beside it (`LeadersStart.tsx`). A page we build in
-   code with styles of its own has one main class, its own name (`.plannen`), on its own outermost element; in the
+   code with styles of its own has one main class, its own English name (the name of its page component without
+   "Page": `PackingPage` → `.packing`, never the Dutch folder `meenemen`), on its own outermost element; in the
    dashboard that is a wrapper with `display: contents`, because the layout's panel lays out the page. When that name
-   is already another class, the module's name goes in front (`.inhoud-media`). A module's root page takes the
-   module's name, and its rules sit in the module's stylesheet next to the parts its pages share.
+   is already another class, the module's name goes in front (`.content-media`). A module's root page takes the
+   module's English key from `dashboardModules.ts` (`.money`, `.members`), and its rules sit in the module's stylesheet
+   next to the parts its pages share. The stylesheet is named after that class (`packing.scss`).
    A component you place in it, Section, Columns and Column included, gets no class of its own: it is styled
    through its own root class (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own
    element it sits in (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or

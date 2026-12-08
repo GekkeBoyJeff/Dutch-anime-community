@@ -90,8 +90,7 @@ knip finds unused files and exports, not an unused prop.
 ## Files and props type
 
 - One folder per component in `src/materials/<tier>/<Name>/`: `<Name>.tsx`, `<Name>.scss`, `<Name>.stories.tsx`. Every
-  component has a story; a page-local part next to its `page.tsx` gets none. The component does not import its
-  stylesheet (`scss.md`, "Where a stylesheet is loaded").
+  component has a story. The component does not import its stylesheet (`scss.md`, "Where a stylesheet is loaded").
 - `export type <Name>Props` in `<Name>.tsx`, a plain `type`, one comment line per prop: what it does, and its default.
 - General words, and the same name for the same thing in every component (`readable-code.md`).
 - A shape another component reuses (`IconName`, `MediaProps`, `Colorset`), or a small rule about it (`hasOwnName` in

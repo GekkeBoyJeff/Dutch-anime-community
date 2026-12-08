@@ -8,8 +8,9 @@ The website and the dashboard of the Dutch Anime Community (DAC), the Dutch-lang
 - **The dashboard** (`/dashboard/`) is where the team plans events, keeps the money, handles members and messages, and
   edits the site. You sign in with Discord.
 
-Built with Next.js 16 (App Router, **static export**), React 19, Sass and Supabase. Code and comments are in English; the
-text on the site is in Dutch.
+Built with Next.js 16 (App Router, **static export**), React 19, Sass and Supabase. Everything in the code is in English
+(names, files, CSS classes, comments); only the text a visitor or editor reads is in Dutch. The route folders keep their
+Dutch names, because a folder is the address in the browser (see `.claude/rules/readable-code.md`, "Language").
 
 **Static export** means `npm run build` writes plain HTML, CSS and JavaScript into `out/`, and that folder is copied to the
 web host. There is no server of our own. Every read and write of data happens in the browser, straight to Supabase, and
@@ -45,7 +46,7 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `src/app/(site)/` | the public site. `[[...slug]]/page.tsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`) |
 | `src/app/(site)/voorbeeld/` | the preview the page editor shows while you edit |
 | `src/app/dashboard/` | the dashboard. One folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …) |
-| `src/app/e/` | a survey that a member fills in from a link |
+| `src/app/e/` | a survey that anyone with the link fills in, also without an account |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs, MemberCard … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
@@ -159,6 +160,11 @@ The rules that ESLint guards here:
   places in `src/lib`, `src/hooks` or `src/materials`.
 - **`import/order`**: imports sorted by where they come from (packages first, then `@/…`, then `./…`), with a page's
   own stylesheet last. Moving the line fixes it.
+- **`@typescript-eslint/no-restricted-imports`**: a component in `src/materials` never imports `@/lib/supabase` (the page
+  loads, the component shows; a content block's own loader is the exception), and `src/lib` and `src/hooks` import only
+  the props type of a component (`import type`).
+- **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`) and
+  **`@next/next/no-img-element`** (every picture through Media) are errors.
 
 `npm run lint`, `npm run typecheck` and `npm run unused` run one tool alone.
 
