@@ -20,6 +20,6 @@ where each file goes is in `.claude/rules/placing-code.md`. This skill is the or
 3. **The loader, its query and the page**, as `dashboard-pages.md` says. Reuse a query another page already has for
    the same data: the cache then shares it.
 4. **The saves**, one hook each, as `dashboard-pages.md` says.
-5. **The stylesheet**, only when the page has styles of its own: `scss.md`.
+5. **The stylesheet**, only when the page has styles of its own: `scss.md`, on a wrapper as `dashboard-pages.md` says.
 6. **Check.** `npm run check`, then open the page in the dev server: as a member who may edit, one who may only read,
    and one without access (the layout then says the page does not exist). Then the skill review-changes.

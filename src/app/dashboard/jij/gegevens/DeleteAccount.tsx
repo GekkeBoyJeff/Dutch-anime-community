@@ -2,21 +2,17 @@
 
 // 'use client' makes this component also run in the browser: it keeps the open dialog and the typed word in state.
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
-import { CARD_BANNER_BUCKET } from '@/lib/getCardBannerUrl';
-import { getSupabase } from '@/lib/supabase';
 import Icon from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // "Account verwijderen" under "Jij › Gegevens": the row that opens the dialog, and the dialog that says what goes and
-// what stays before you type VERWIJDEREN. Afterwards you land on /account-verwijderd/, which signs you out.
+// what stays before you type VERWIJDEREN. The page deletes the account (useDeleteAccount).
 
 // The word to type before the account goes. Typing it makes sure nobody deletes their account by a slip of the thumb.
 const CONFIRM_WORD = 'VERWIJDEREN';
@@ -33,37 +29,19 @@ const WHAT_STAYS = [
 	'Bans',
 ];
 
-// Removes every file in the member's own folder of card-banners: each banner with its widths, also one a save failed to
-// remove. Supabase removes files only through its Storage API, never in SQL.
-const removeOwnBanners = async (memberId: number): Promise<void> => {
-	const storage = getSupabase().storage.from(CARD_BANNER_BUCKET);
-	const { data: files, error } = await storage.list(String(memberId));
-
-	if (error) {
-		throw error;
-	}
-
-	if (files.length === 0) {
-		return;
-	}
-
-	const { error: removeError } = await storage.remove(files.map((file) => `${memberId}/${file.name}`));
-
-	if (removeError) {
-		throw removeError;
-	}
-};
-
 type DeleteAccountProps = {
-	// Your member id: your folder of banners, which goes first.
-	memberId: number;
+	// Whether the account is being deleted, or is gone: the button in the dialog is off then.
+	isDeleting: boolean;
+	// Called when the member confirms, with the word typed; the page deletes the account.
+	onConfirm: () => void;
 };
 
-const DeleteAccount = ({ memberId }: DeleteAccountProps) => {
-	const router = useRouter();
+const DeleteAccount = ({
+	isDeleting,
+	onConfirm,
+}: DeleteAccountProps) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [typed, setTyped] = useState('');
-	const [isDeleting, setIsDeleting] = useState(false);
 
 	const handleOpen = () => {
 		setTyped('');
@@ -72,30 +50,6 @@ const DeleteAccount = ({ memberId }: DeleteAccountProps) => {
 
 	const handleTypedChange = (event: ChangeEvent<HTMLInputElement>) => {
 		setTyped(event.target.value);
-	};
-
-	// The database function delete_my_account() can only delete the account of whoever calls it. The banners go first,
-	// through the Storage API (SQL may not remove files); if that fails, nothing is deleted yet.
-	const handleDelete = async () => {
-		setIsDeleting(true);
-
-		try {
-			await removeOwnBanners(memberId);
-			const { error } = await getSupabase().rpc('delete_my_account');
-
-			if (error) {
-				throw error;
-			}
-		} catch {
-			setIsDeleting(false);
-			notify({
-				type: 'error',
-				title: 'Je account is niet verwijderd. Probeer het nog eens.',
-			});
-			return;
-		}
-
-		router.replace('/account-verwijderd/');
 	};
 
 	return (
@@ -114,7 +68,7 @@ const DeleteAccount = ({ memberId }: DeleteAccountProps) => {
 				text="Dit kan niet terug."
 				confirmLabel="Account verwijderen"
 				isConfirmDisabled={typed !== CONFIRM_WORD || isDeleting}
-				onConfirm={handleDelete}
+				onConfirm={onConfirm}
 				onOpenChange={setIsOpen}
 				className="delete-account"
 			>

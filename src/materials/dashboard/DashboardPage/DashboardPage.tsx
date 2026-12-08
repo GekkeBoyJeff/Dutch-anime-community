@@ -1,13 +1,15 @@
 'use client';
 
 // DashboardPage is the frame of a dashboard page: its header, and under it the page itself once its data has loaded,
-// or the same "niet geladen" with a retry when loading failed. It runs in the browser ('use client'): it reads the
-// dashboard from the layout and the address there.
+// or the same "niet geladen" with a retry when loading failed, or what a detail that does not exist shows. It runs in
+// the browser ('use client'): it reads the dashboard from the layout and the address there.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardHeaderProps } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -16,8 +18,8 @@ import type { DashboardHeaderProps } from '@/materials/dashboard/DashboardHeader
 export type DashboardPageQuery<T> = {
 	// 'pending' while it loads the first time, 'error' when that failed, 'success' once it has loaded.
 	status: 'pending' | 'error' | 'success';
-	// The page's data, undefined until it has loaded.
-	data: T | undefined;
+	// The page's data, undefined until it has loaded, and null for a detail that does not exist.
+	data: T | null | undefined;
 	// Loads it again, for the retry.
 	refetch: () => unknown;
 };
@@ -31,6 +33,8 @@ export type DashboardPageProps<T> = DashboardPageHeader & {
 	query: DashboardPageQuery<T>;
 	// What did not load, said under the header with a retry ("Je meldingen zijn niet geladen.").
 	failedText: string;
+	// What a detail that does not exist shows under the header, with Amelia peeking. Defaults to none.
+	missing?: EmptyStateProps;
 	// The page itself, given its data once it has loaded.
 	children: (data: T) => ReactNode;
 };
@@ -40,6 +44,7 @@ export type DashboardPageProps<T> = DashboardPageHeader & {
 const DashboardPage = <T,>({
 	query,
 	failedText,
+	missing,
 	children,
 	...header
 }: DashboardPageProps<T>) => {
@@ -63,7 +68,14 @@ const DashboardPage = <T,>({
 				/>
 			)}
 
-			{data !== undefined && children(data)}
+			{data === null && missing && (
+				<EmptyState
+					amelia="peeking"
+					{...missing}
+				/>
+			)}
+
+			{data !== undefined && data !== null && children(data)}
 		</>
 	);
 };

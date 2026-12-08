@@ -2,33 +2,27 @@
 
 // 'use client' makes this page also run in the browser: it loads and saves your choices there, with your session.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
-import { getSupabase } from '@/lib/supabase';
+import { useDashboard } from '@/hooks/useDashboard';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
-import InlineError from '@/materials/components/InlineError/InlineError';
-import { notify } from '@/materials/components/Notification/Notification';
-import type { NotificationItem } from '@/materials/components/Notification/Notification';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Switch from '@/materials/forms/Switch/Switch';
-import type { Database } from '@/types/database.types';
 
-import MeHeader from '../MeHeader';
+import { getMeHeader } from '../getMeHeader';
 
-import { subscribeToPush } from './subscribeToPush';
-import type { PushSubscribeResult } from './subscribeToPush';
+import { pushChoicesQuery } from './loadPushChoices';
+import type { NotificationKind } from './loadPushChoices';
+import { useSavePushChoice } from './useSavePushChoice';
+import { useSubscribeToPush } from './useSubscribeToPush';
 
 // "Jij › Meldingen", at /dashboard/jij/meldingen/: which kinds of notification you get as a push, each on or off, and
 // turning push on for the phone or browser you are using. A push only reaches someone who put the dashboard on their
 // phone as an app (a PWA).
-
-// The choices live in notification_preferences, where RLS lets a member read and change only their own rows; no row
-// for a kind means push is on.
-
-type NotificationKind = Database['public']['Enums']['notification_kind'];
 
 // One kind of notification in the list, with what it is about.
 type KindRow = {
@@ -61,213 +55,58 @@ const KINDS: KindRow[] = [
 	},
 ];
 
-// What the toast says after trying to turn push on for this device.
-const PUSH_RESULTS: Record<PushSubscribeResult, NotificationItem> = {
-	subscribed: { title: 'Meldingen staan aan op dit apparaat.' },
-	denied: {
-		type: 'error',
-		title: 'Je browser houdt meldingen tegen. Zet ze aan in de instellingen van je browser.',
-	},
-	unsupported: {
-		type: 'error',
-		title: 'Dit apparaat krijgt geen meldingen. Zet het dashboard eerst als app op je telefoon.',
-	},
-	not_configured: {
-		type: 'error',
-		title: 'Meldingen zijn nog niet ingesteld voor het dashboard.',
-	},
-};
-
-// What the page has loaded: nothing yet, the push choice per kind, or a failure.
-type LoadState =
-	| { status: 'loading' }
-	| { status: 'failed' }
-	| { status: 'ready'; choices: Record<NotificationKind, boolean> };
-
-// Loads the signed-in member's push choice per kind; RLS returns only their own rows. A kind without a row is on.
-const loadPushChoices = async (): Promise<Record<NotificationKind, boolean>> => {
-	const { data, error } = await getSupabase().from('notification_preferences').select('kind, push');
-
-	if (error) {
-		throw error;
-	}
-
-	const choices: Record<NotificationKind, boolean> = {
-		events: true,
-		reminders: true,
-		waitlist: true,
-		surveys: true,
-		// Your own expense claims (rejected, paid) have no switch here: they answer something you did yourself.
-		expense_claims: true,
-		// A warn has no switch either: it is something the member must hear about.
-		moderation: true,
-		// Nor a new internal role from "Beheer": it changes what you may do in the dashboard.
-		internal_roles: true,
-		// Nor a page sent for approval, approved or sent back: it answers something you sent or must decide.
-		content: true,
-	};
-
-	for (const preference of data) {
-		choices[preference.kind] = preference.push;
-	}
-
-	return choices;
-};
-
-// Stores one choice. There is no upsert: a member may only update the `push` column, and an upsert would also write
-// `kind`. So the row is updated, and added when it was not there yet.
-const savePushChoice = async (kind: NotificationKind, push: boolean) => {
-	const supabase = getSupabase();
-	const { data, error } = await supabase
-		.from('notification_preferences')
-		.update({ push })
-		.eq('kind', kind)
-		.select('kind');
-
-	if (error) {
-		throw error;
-	}
-
-	if (data.length > 0) {
-		return;
-	}
-
-	const { error: insertError } = await supabase
-		.from('notification_preferences')
-		.insert({
-			kind,
-			push,
-		});
-
-	if (insertError) {
-		throw insertError;
-	}
-};
-
-const NotificationsPage = () => {
-	const [state, setState] = useState<LoadState>({ status: 'loading' });
-	const [isSubscribing, setIsSubscribing] = useState(false);
-
-	const load = useCallback(() => {
-		loadPushChoices()
-			.then((choices) => setState({
-				status: 'ready',
-				choices,
-			}))
-			.catch(() => setState({ status: 'failed' }));
-	}, []);
-
-	useEffect(() => {
-		load();
-	}, [load]);
-
-	const handleRetry = () => {
-		setState({ status: 'loading' });
-		load();
-	};
-
-	if (state.status === 'loading') {
-		return <MeHeader />;
-	}
-
-	if (state.status === 'failed') {
-		return (
-			<>
-				<MeHeader />
-				<InlineError
-					text="Je meldingen zijn niet geladen."
-					onRetry={handleRetry}
-				/>
-			</>
-		);
-	}
-
-	const { choices } = state;
-
-	// The switch moves at once; when saving fails it goes back and a toast says so.
-	const handlePushChange = async (kind: NotificationKind, push: boolean) => {
-		// Through the previous state, so two switches flipped quickly do not undo each other.
-		const showPush = (value: boolean) => setState((previous) => {
-			if (previous.status !== 'ready') {
-				return previous;
-			}
-
-			return {
-				status: 'ready',
-				choices: {
-					...previous.choices,
-					[kind]: value,
-				},
-			};
-		});
-
-		showPush(push);
-
-		try {
-			await savePushChoice(kind, push);
-		} catch {
-			showPush(!push);
-			notify({
-				type: 'error',
-				title: 'Je keuze is niet opgeslagen. Probeer het nog eens.',
-			});
-		}
-	};
-
-	// Browsers only ask for permission after a click, so this runs from the button.
-	const handleSubscribe = async () => {
-		setIsSubscribing(true);
-
-		try {
-			notify(PUSH_RESULTS[await subscribeToPush()]);
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Meldingen aanzetten is niet gelukt. Probeer het nog eens.',
-			});
-		}
-
-		setIsSubscribing(false);
-	};
+const PushChoicesPage = () => {
+	const { own } = useDashboard();
+	const choices = useQuery(pushChoicesQuery());
+	const savePushChoice = useSavePushChoice();
+	const subscribe = useSubscribeToPush();
 
 	return (
-		<>
-			<MeHeader />
-			<Columns>
-				<Column
-					span={{
-						default: 12,
-						desktop: 7,
-					}}
-				>
-					<Card>
-						{KINDS.map((item) => (
-							<Switch
-								key={item.kind}
-								label={item.label}
-								description={item.description}
-								checked={choices[item.kind]}
-								onCheckedChange={(checked) => handlePushChange(item.kind, checked)}
-							/>
-						))}
-					</Card>
-					<Hint
-						icon="bell"
-						text="Meldingen komen als push, als je het dashboard als app op je telefoon hebt gezet."
-					/>
-					<Button
-						variant="outline"
-						size="small"
-						icon="bell"
-						iconPosition="start"
-						value="Meldingen aanzetten op dit apparaat"
-						disabled={isSubscribing}
-						onClick={handleSubscribe}
-					/>
-				</Column>
-			</Columns>
-		</>
+		<DashboardPage
+			{...getMeHeader(own)}
+			query={choices}
+			failedText="Je meldingen zijn niet geladen."
+		>
+			{(loaded) => (
+				<Columns>
+					<Column
+						span={{
+							default: 12,
+							desktop: 7,
+						}}
+					>
+						<Card>
+							{KINDS.map((item) => (
+								<Switch
+									key={item.kind}
+									label={item.label}
+									description={item.description}
+									checked={loaded[item.kind]}
+									onCheckedChange={(checked) => savePushChoice.mutate({
+										kind: item.kind,
+										push: checked,
+									})}
+								/>
+							))}
+						</Card>
+						<Hint
+							icon="bell"
+							text="Meldingen komen als push, als je het dashboard als app op je telefoon hebt gezet."
+						/>
+						<Button
+							variant="outline"
+							size="small"
+							icon="bell"
+							iconPosition="start"
+							value="Meldingen aanzetten op dit apparaat"
+							disabled={subscribe.isPending}
+							onClick={() => subscribe.mutate()}
+						/>
+					</Column>
+				</Columns>
+			)}
+		</DashboardPage>
 	);
 };
 
-export default NotificationsPage;
+export default PushChoicesPage;

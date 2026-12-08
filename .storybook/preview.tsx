@@ -43,6 +43,7 @@ const STORY_DASHBOARD: DashboardValue = {
 		rank: 'oyabun',
 	}),
 	own: {
+		id: 1,
 		name: 'Name Surname',
 		handle: '@namesurname',
 		rankLabel: 'Oyabun',

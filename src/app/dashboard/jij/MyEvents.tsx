@@ -2,27 +2,21 @@
 
 // 'use client' makes this component also run in the browser: it loads your events there, with your session.
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
-import { loadEvents, toEventListItem } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
 import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
+import { myEventsQuery } from './loadMyEvents';
+
 // "Je evenementen" on "Jij › Overzicht": the coming events you signed up for or wait for, as short rows, with a link
-// to the agenda ("Evenementen › Overzicht"). The events come from the same loader as the pages of "Evenementen", so
-// the lines read the same ("Je bent aangemeld", "Wachtlijst · plek 3").
+// to the agenda ("Evenementen › Overzicht"). It loads them itself, beside the card the page loads, and shows nothing
+// in the card while they load.
 
 const MyEvents = () => {
-	const [events, setEvents] = useState<LoadedEvent[]>();
-	const [hasFailed, setHasFailed] = useState(false);
-
-	useEffect(() => {
-		loadEvents()
-			.then((loaded) => setEvents(loaded.filter((event) => event.ownStatus !== undefined && !event.isPast)))
-			.catch(() => setHasFailed(true));
-	}, []);
+	const events = useQuery(myEventsQuery());
+	const items = events.data;
 
 	return (
 		<Card
@@ -33,12 +27,17 @@ const MyEvents = () => {
 				url: '/dashboard/evenementen/',
 			}}
 		>
-			{hasFailed && <InlineError text="Je evenementen zijn niet geladen." />}
-			{events && events.length === 0 && <p className="body is-small">Je hebt je nog nergens voor aangemeld.</p>}
-			{events && events.length > 0 && (
+			{items === undefined && events.isError && (
+				<InlineError
+					text="Je evenementen zijn niet geladen."
+					onRetry={() => events.refetch()}
+				/>
+			)}
+			{items && items.length === 0 && <p className="body is-small">Je hebt je nog nergens voor aangemeld.</p>}
+			{items && items.length > 0 && (
 				<EventList
 					layout="rows"
-					items={events.map((loaded) => toEventListItem(loaded, true))}
+					items={items}
 				/>
 			)}
 		</Card>

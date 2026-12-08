@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
+import type { OwnMember } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import type { DashboardModule, ModuleKey } from '@/lib/dashboardModules';
@@ -217,8 +218,8 @@ const loadNewModuleKeys = async (): Promise<ModuleKey[]> => {
 // Loads the own card and the events side by side, then the cons the member helps at and, with access to "Leden", the
 // blocks of the yakuza and the Oyabun. Which events come back is up to the database: a draft only for the event team
 // (RLS on events).
-const loadStart = async (leadersAccess?: LeadersAccess): Promise<StartData> => {
-	const [own, allEvents, newModuleKeys] = await Promise.all([loadOwnCard(), loadEvents(), loadNewModuleKeys()]);
+const loadStart = async (ownMember: OwnMember, leadersAccess?: LeadersAccess): Promise<StartData> => {
+	const [own, allEvents, newModuleKeys] = await Promise.all([loadOwnCard(ownMember), loadEvents(), loadNewModuleKeys()]);
 	const events = allEvents.filter((loaded) => !loaded.isPast);
 	const [conventions, leaders, paidClaims] = await Promise.all([
 		loadOwnConventions(events),
@@ -541,7 +542,7 @@ const StartPage = () => {
 	const hasContent = getModuleAccess('/dashboard/inhoud/') !== 'none';
 
 	const load = useCallback(() => {
-		loadStart(hasMembers
+		loadStart(map.own, hasMembers
 			? {
 				canOpenMembers: hasMembers,
 				canOpenMoney: hasMoney,
@@ -554,7 +555,7 @@ const StartPage = () => {
 				data,
 			}))
 			.catch(() => setState({ status: 'failed' }));
-	}, [hasMembers, hasMoney, hasMessages, hasContent]);
+	}, [map.own, hasMembers, hasMoney, hasMessages, hasContent]);
 
 	useEffect(() => {
 		load();
