@@ -13,15 +13,16 @@ import type { PictionaryHint } from './buildHints';
 // others stay away, so the audience cannot read them.
 
 export type CompactHintsProps = {
+	// The hints, each with a picture.
 	hints: PictionaryHint[];
 	// The places of the hints drawn so far, the one drawn now last.
 	drawnHints: number[];
 	// Whether the words and pictures show; false while the hints are hidden.
-	areHintsShown: boolean;
+	isShowingHints: boolean;
 	// Google Images for the hint drawn now, or null while there is none or the hints are hidden.
 	url: string | null;
 	// Hides every hint at once, or shows them again.
-	onToggle: () => void;
+	onHintsToggle: () => void;
 	// Draws a hint as well.
 	onDrawAlso: (hintIndex: number) => void;
 };
@@ -33,21 +34,21 @@ const BUTTON_PICTURE_SIZE = 24;
 const CompactHints = ({
 	hints,
 	drawnHints,
-	areHintsShown,
+	isShowingHints,
 	url,
-	onToggle,
+	onHintsToggle,
 	onDrawAlso,
 }: CompactHintsProps) => {
-	const currentIndex = drawnHints.at(-1);
-	const current = currentIndex === undefined ? undefined : hints[currentIndex];
+	const currentHintIndex = drawnHints.at(-1);
+	const current = currentHintIndex === undefined ? undefined : hints[currentHintIndex];
 
 	return (
 		<div className="compact-hints">
 			<div className="compact-hints-row">
-				{current && currentIndex !== undefined && (
-					<div className={classNames('compact-hints-current', !areHintsShown && 'is-closed')}>
-						<span className="compact-hints-number">{currentIndex + 1}</span>
-						{areHintsShown && (
+				{current && currentHintIndex !== undefined && (
+					<div className={classNames('compact-hints-current', !isShowingHints && 'is-closed')}>
+						<span className="compact-hints-number">{currentHintIndex + 1}</span>
+						{isShowingHints && (
 							<Media
 								src={current.media.src}
 								alt=""
@@ -55,7 +56,7 @@ const CompactHints = ({
 								size={CARD_PICTURE_SIZE}
 							/>
 						)}
-						{areHintsShown && <span className="body is-small compact-hints-text">{current.text}</span>}
+						{isShowingHints && <span className="body is-small compact-hints-text">{current.text}</span>}
 					</div>
 				)}
 				{!current && <p className="body is-small compact-hints-own">Je tekent iets wat je zelf kent</p>}
@@ -73,17 +74,17 @@ const CompactHints = ({
 					<Button
 						variant="secondary"
 						size="small"
-						icon={areHintsShown ? 'eye-off' : 'eye'}
-						ariaLabel={areHintsShown ? 'Verberg de hints' : 'Toon de hints'}
-						onClick={onToggle}
+						icon={isShowingHints ? 'eye-off' : 'eye'}
+						ariaLabel={isShowingHints ? 'Verberg de hints' : 'Toon de hints'}
+						onClick={onHintsToggle}
 					/>
 				</div>
 			</div>
-			{areHintsShown && hints.length > 1 && (
+			{isShowingHints && hints.length > 1 && (
 				<div className="compact-hints-others">
 					<span className="body is-small compact-hints-label">Erbij tekenen</span>
 					{hints.map((hint, index) => {
-						if (index === currentIndex) {
+						if (index === currentHintIndex) {
 							return null;
 						}
 

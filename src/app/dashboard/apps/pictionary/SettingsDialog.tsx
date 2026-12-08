@@ -10,10 +10,10 @@ import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS } from './pictionarySettings';
 import type { DrawingPlace, PictionarySettings } from './pictionarySettings';
 
 // Anime Pictionary's settings, for everyone who plays that day: the time per round, where the player draws (with the
-// publieksscherm to open when it is on this screen, not on a phone), and the event in DAC's stamp at the end of a round.
-// A change holds at once.
+// "Publieksscherm" to open when it is on this screen, not on a phone), and the event in DAC's stamp at the end of a
+// round. A change holds at once.
 
-// An event the stamp can show: a con from Evenementen, with its first day.
+// An event the stamp can show: a con from "Evenementen", with its first day.
 export type PictionaryEvent = {
 	id: number;
 	name: string;
@@ -24,15 +24,19 @@ export type PictionaryEvent = {
 };
 
 export type SettingsDialogProps = {
+	// Whether the dialog is open.
 	open: boolean;
+	// The settings that hold now.
 	settings: PictionarySettings;
 	// The events to choose from.
 	events: PictionaryEvent[];
 	// The event the stamp shows now, or null.
 	eventId: number | null;
+	// Called with the settings after every change; a change holds at once.
 	onSettingsChange: (settings: PictionarySettings) => void;
-	// Opens the publieksscherm, the second window for the audience.
+	// Opens the "Publieksscherm", the second window for the audience.
 	onScreenOpen: () => void;
+	// Called when it opens or closes.
 	onOpenChange: (open: boolean) => void;
 };
 

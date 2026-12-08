@@ -9,6 +9,7 @@ import { useDrawingCanvas } from './useDrawingCanvas';
 // on the audience's screen and on the last screen.
 
 export type DrawingViewProps = {
+	// The drawing to show, also while it is being made.
 	drawing: PictionaryDrawing;
 };
 

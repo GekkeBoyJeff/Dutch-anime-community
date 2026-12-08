@@ -31,14 +31,22 @@ export const useWikiPictures = (wiki: string | null, search: string | null): str
 		let isCurrent = true;
 		const timer = window.setTimeout(() => {
 			loadWikiPictures(wiki, search)
-				.then((urls) => isCurrent && setAnswer({
-					key,
-					urls,
-				}))
-				.catch(() => isCurrent && setAnswer({
-					key,
-					urls: null,
-				}));
+				.then((urls) => {
+					if (isCurrent) {
+						setAnswer({
+							key,
+							urls,
+						});
+					}
+				})
+				.catch(() => {
+					if (isCurrent) {
+						setAnswer({
+							key,
+							urls: null,
+						});
+					}
+				});
 		}, SEARCH_DELAY_MS);
 
 		return () => {

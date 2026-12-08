@@ -32,6 +32,14 @@ const ANILIST_BATCH_SIZE = 50;
 // AniList allows about 30 requests a minute; 2.1 s between requests stays under that, and the 429 handler in
 // fetchAniListBatch honours Retry-After.
 const ANILIST_DELAY_MS = 2100;
+// How often one batch is asked before it counts as failed.
+const MAX_ATTEMPTS = 5;
+// The wait after a 429 without a Retry-After header.
+const RETRY_AFTER_FALLBACK_SECONDS = 30;
+// The wait before the next attempt grows with each attempt: by BACKOFF_MS after an error answer, by
+// NETWORK_BACKOFF_MS when the request itself failed.
+const BACKOFF_MS = 2000;
+const NETWORK_BACKOFF_MS = 3000;
 
 const KEEP_TYPES = new Set(['TV', 'MOVIE', 'ONA', 'OVA', 'SPECIAL']);
 
@@ -40,6 +48,8 @@ const KEEP_TYPES = new Set(['TV', 'MOVIE', 'ONA', 'OVA', 'SPECIAL']);
 const STORY_FORMATS = new Set(['TV', 'TV_SHORT', 'ONA', 'MOVIE']);
 
 const MAX_SYNONYMS = 8;
+// A longer synonym is a sentence, not a title.
+const MAX_SYNONYM_LENGTH = 60;
 
 // Tags below this AniList rank do not describe the show well enough.
 const MIN_TAG_RANK = 60;
@@ -50,6 +60,8 @@ const MAX_TAGS = 8;
 const CHARACTER_MIN_POPULARITY = 1000;
 // Three hints plus one spare for when a portrait is missing.
 const CHARACTERS_PER_SHOW = 4;
+// A few extra are asked, because some have AniList's default picture instead of a portrait.
+const CHARACTERS_ASKED = CHARACTERS_PER_SHOW + 2;
 // Every AniList character portrait lives under this prefix; storing only the file name keeps anime-characters.json
 // about 60% smaller.
 const CHARACTER_IMAGE_BASE = 'https://s4.anilist.co/file/anilistcdn/character/large/';
@@ -96,7 +108,7 @@ const CHARACTER_QUERY = `
 		Page(page: 1, perPage: ${ANILIST_BATCH_SIZE}) {
 			media(idMal_in: $ids, type: ANIME) {
 				idMal
-				characters(sort: [ROLE, RELEVANCE, ID], perPage: ${CHARACTERS_PER_SHOW + 2}) {
+				characters(sort: [ROLE, RELEVANCE, ID], perPage: ${CHARACTERS_ASKED}) {
 					edges {
 						node {
 							name { full userPreferred }
@@ -112,7 +124,7 @@ const CHARACTER_QUERY = `
 // Returns AniList's media for one batch of MAL ids: [] when AniList knows none of them, null when every attempt
 // failed, so the caller can tell "no data for these ids" from "could not ask".
 const fetchAniListBatch = async (query, malIds) => {
-	for (let attempt = 0; attempt < 5; attempt++) {
+	for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
 		try {
 			const response = await fetch(ANILIST_ENDPOINT, {
 				method: 'POST',
@@ -129,22 +141,22 @@ const fetchAniListBatch = async (query, malIds) => {
 
 			if (response.status === 429) {
 				const retryAfter = Number.parseInt(response.headers.get('retry-after') ?? '', 10);
-				await sleep((Number.isFinite(retryAfter) ? retryAfter : 30) * 1000);
+				await sleep((Number.isFinite(retryAfter) ? retryAfter : RETRY_AFTER_FALLBACK_SECONDS) * 1000);
 				continue;
 			}
 			if (!response.ok) {
-				await sleep(2000 * (attempt + 1));
+				await sleep(BACKOFF_MS * (attempt + 1));
 				continue;
 			}
 
 			const json = await response.json();
 			if (json?.errors) {
-				await sleep(2000 * (attempt + 1));
+				await sleep(BACKOFF_MS * (attempt + 1));
 				continue;
 			}
 			return json?.data?.Page?.media ?? [];
 		} catch {
-			await sleep(3000 * (attempt + 1));
+			await sleep(NETWORK_BACKOFF_MS * (attempt + 1));
 		}
 	}
 	return null;
@@ -160,8 +172,8 @@ const loadCache = async (path) => {
 
 const saveCache = (path, cache) => writeFile(path, JSON.stringify(cache), 'utf-8');
 
-// The deck hides "Season 2" when "Season 1" is already in the pool, so each show keeps its most popular prequel or
-// parent in a story format, as { mal_id, popularity }.
+// Each show keeps its most popular prequel or parent in a story format, as { mal_id, popularity }: the deck leaves out
+// a sequel less popular than the show it continues, and a sequel uses its first season's hints.
 const pickPrequel = (media) => {
 	const candidates = (media.relations?.edges ?? [])
 		.filter(
@@ -221,7 +233,7 @@ const cleanSynonyms = (...synonymLists) => {
 	const synonyms = [];
 	for (const synonym of synonymLists.flat()) {
 		const trimmed = synonym?.trim();
-		if (!trimmed || trimmed.length > 60 || !LATIN_ONLY.test(trimmed)) continue;
+		if (!trimmed || trimmed.length > MAX_SYNONYM_LENGTH || !LATIN_ONLY.test(trimmed)) continue;
 		const key = trimmed.toLowerCase();
 		if (seenKeys.has(key)) continue;
 		seenKeys.add(key);
@@ -302,41 +314,30 @@ const writeJson = async (path, value) => {
 	console.log(`✓ Wrote ${path} (${(json.length / 1024 / 1024).toFixed(2)} MB)`);
 };
 
-const main = async () => {
-	console.log('→ Resolving latest manami release…');
-	const release = await resolveRelease();
-	console.log(`   tag: ${release.tag}`);
-
+// manami-project's catalog: the titles, seasons and MAL ids of every anime, one entry per source cluster.
+const downloadManamiEntries = async (release) => {
 	console.log('→ Downloading manami-project catalog…');
 	const response = await fetch(release.url);
 	if (!response.ok) throw new Error(`Download failed: HTTP ${response.status}`);
-	const manamiEntries = (await response.json())?.data ?? [];
-	console.log(`   ${manamiEntries.length.toLocaleString('en-US')} entries`);
+	const entries = (await response.json())?.data ?? [];
+	console.log(`   ${entries.length.toLocaleString('en-US')} entries`);
+	return entries;
+};
 
-	// manami lists one entry per source cluster; keep the first per MAL id.
+// manami lists one entry per source cluster; keep the first per MAL id.
+const pickAnimeByMalId = (entries) => {
 	const animeByMalId = new Map();
-	for (const anime of manamiEntries) {
+	for (const anime of entries) {
 		if (!anime?.title || !KEEP_TYPES.has(anime.type)) continue;
 		const malId = extractMalId(anime);
 		if (malId && !animeByMalId.has(malId)) animeByMalId.set(malId, anime);
 	}
 	console.log(`   ${animeByMalId.size.toLocaleString('en-US')} pass the type + MAL-id filter`);
+	return animeByMalId;
+};
 
-	const mediaCache = await loadCache(MEDIA_CACHE_PATH);
-	const mediaFailures = await fillCache({
-		label: 'AniList media',
-		query: MEDIA_QUERY,
-		malIds: Array.from(animeByMalId.keys()),
-		cache: mediaCache,
-		cachePath: MEDIA_CACHE_PATH,
-		compact: compactMedia,
-	});
-	if (mediaFailures > 0) {
-		// Refuse to write a half-enriched catalog: it would silently drop popular titles from search. Re-running
-		// resumes from the cache.
-		throw new Error(`${mediaFailures} AniList batches failed — run again to resume`);
-	}
-
+// The catalog entries, best known first: every anime AniList knows, adult titles left out.
+const buildCatalog = (animeByMalId, mediaCache) => {
 	const catalog = [];
 	let adultCount = 0;
 	let unknownCount = 0;
@@ -355,7 +356,41 @@ const main = async () => {
 	catalog.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
 	const keptCount = catalog.length.toLocaleString('en-US');
 	console.log(`   kept ${keptCount} · dropped ${adultCount} adult · ${unknownCount} unknown to AniList`);
+	return catalog;
+};
 
+// The characters per MAL id, for the shows that have any.
+const pickCharacters = (characterIds, characterCache) => {
+	const characters = {};
+	for (const id of characterIds) {
+		if (characterCache[id]?.length) characters[id] = characterCache[id];
+	}
+	return characters;
+};
+
+const main = async () => {
+	console.log('→ Resolving latest manami release…');
+	const release = await resolveRelease();
+	console.log(`   tag: ${release.tag}`);
+
+	const animeByMalId = pickAnimeByMalId(await downloadManamiEntries(release));
+
+	const mediaCache = await loadCache(MEDIA_CACHE_PATH);
+	const mediaFailures = await fillCache({
+		label: 'AniList media',
+		query: MEDIA_QUERY,
+		malIds: Array.from(animeByMalId.keys()),
+		cache: mediaCache,
+		cachePath: MEDIA_CACHE_PATH,
+		compact: compactMedia,
+	});
+	if (mediaFailures > 0) {
+		// Refuse to write a half-enriched catalog: it would silently drop popular titles from search. Re-running
+		// resumes from the cache.
+		throw new Error(`${mediaFailures} AniList batches failed — run again to resume`);
+	}
+
+	const catalog = buildCatalog(animeByMalId, mediaCache);
 	const characterIds = catalog
 		.filter((entry) => (entry.popularity ?? 0) >= CHARACTER_MIN_POPULARITY)
 		.map((entry) => entry.mal_id);
@@ -372,11 +407,7 @@ const main = async () => {
 		throw new Error(`${characterFailures} character batches failed — run again to resume`);
 	}
 
-	const characters = {};
-	for (const id of characterIds) {
-		if (characterCache[id]?.length) characters[id] = characterCache[id];
-	}
-
+	const characters = pickCharacters(characterIds, characterCache);
 	const generatedAt = new Date().toISOString();
 	await writeJson(CATALOG_PATH, {
 		generated_at: generatedAt,

@@ -6,6 +6,7 @@ import type { AnimeTypeBucket } from './animeFilters';
 import AnimeRow from './AnimeRow';
 import { getDisplayTitle, TYPE_NAMES } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
+import { SEARCH_TIP } from './searchAnime';
 
 // The anime found for what a player typed, best first, a row each with its cover; Enter opens the first. When the
 // anime they mean is of another kind ("Your Name. is een film"), a line above says so with a button to look there, and
@@ -17,9 +18,10 @@ export type AnimeResultsProps = {
 	// The anime found in the chosen kind.
 	items: CatalogAnime[];
 	// The best match of another kind, when the chosen kind has few; null when there is none.
-	otherKind: CatalogAnime | null;
+	otherKindAnime: CatalogAnime | null;
 	// The kind searched in.
 	typeBucket: AnimeTypeBucket;
+	// Called with the anime the player picks.
 	onChoose: (anime: CatalogAnime) => void;
 	// Searches the same text in another kind.
 	onKindChange: (typeBucket: AnimeTypeBucket) => void;
@@ -28,7 +30,7 @@ export type AnimeResultsProps = {
 };
 
 // The kind to look in for an anime of another kind: the first narrow kind that holds its type, otherwise "Alles".
-const getKindOf = (anime: CatalogAnime): AnimeTypeBucket => {
+const getTypeBucket = (anime: CatalogAnime): AnimeTypeBucket => {
 	const narrowKinds: AnimeTypeBucket[] = ['series', 'film'];
 	const kind = narrowKinds.find((typeBucket) => TYPE_BUCKETS[typeBucket].types.includes(anime.type));
 
@@ -47,15 +49,16 @@ const getKindAction = (typeBucket: AnimeTypeBucket): string => {
 const AnimeResults = ({
 	text,
 	items,
-	otherKind,
+	otherKindAnime,
 	typeBucket,
 	onChoose,
 	onKindChange,
 	onClear,
 }: AnimeResultsProps) => {
 	const kindLabel = TYPE_BUCKETS[typeBucket].label;
+	const otherTypeBucket = otherKindAnime ? getTypeBucket(otherKindAnime) : null;
 
-	if (items.length === 0 && !otherKind) {
+	if (items.length === 0 && !otherKindAnime) {
 		return (
 			<div className="anime-results is-empty">
 				<Title
@@ -63,7 +66,7 @@ const AnimeResults = ({
 					size={3}
 				/>
 				<p className="body anime-results-tip">
-					Probeer de Engelse of de Japanse titel, of een afkorting zoals aot of jjk. Je zoekt nu in {kindLabel}.
+					{SEARCH_TIP} Je zoekt nu in {kindLabel}.
 				</p>
 				<div className="anime-results-actions">
 					{typeBucket !== 'all' && (
@@ -86,15 +89,15 @@ const AnimeResults = ({
 
 	return (
 		<div className="anime-results">
-			{otherKind && (
+			{otherKindAnime && otherTypeBucket && (
 				<div className="anime-results-other">
 					<p className="body">
-						{getDisplayTitle(otherKind)} is {TYPE_NAMES[otherKind.type].inSentence}. Je zoekt nu in {kindLabel}.
+						{getDisplayTitle(otherKindAnime)} is {TYPE_NAMES[otherKindAnime.type].inSentence}. Je zoekt nu in {kindLabel}.
 					</p>
 					<Button
 						size="small"
-						value={getKindAction(getKindOf(otherKind))}
-						onClick={() => onKindChange(getKindOf(otherKind))}
+						value={getKindAction(otherTypeBucket)}
+						onClick={() => onKindChange(otherTypeBucket)}
 					/>
 				</div>
 			)}

@@ -18,12 +18,16 @@ import { useDrawingCanvas } from './useDrawingCanvas';
 // whole drawing again.
 
 export type DrawingCanvasProps = {
+	// The drawing on the canvas, with every line drawn so far.
 	drawing: PictionaryDrawing;
 	// Called with the drawing after every change, also while a line is being drawn.
 	onDrawingChange: (drawing: PictionaryDrawing) => void;
 };
 
 type DrawingTool = 'pen' | 'fill' | 'eraser';
+
+// The line a player starts with, as a fraction of the canvas width.
+const MEDIUM_LINE_WIDTH = 0.012;
 
 // The thicknesses of a line, as fractions of the canvas width.
 const LINE_WIDTHS = [
@@ -35,7 +39,7 @@ const LINE_WIDTHS = [
 	{
 		name: 'medium',
 		label: 'Middelste lijn',
-		value: 0.012,
+		value: MEDIUM_LINE_WIDTH,
 	},
 	{
 		name: 'thick',
@@ -219,6 +223,201 @@ const getPinchZoom = (pinch: Pinch, current: PinchPosition): DrawingZoom => {
 	};
 };
 
+// Two fingers on the paper zoom in on the drawing and move it. The canvas passes each pointer event here first:
+// addFinger, moveFinger and removeFinger give true when the event belongs to a pinch, so the canvas draws nothing with
+// it.
+const usePinchZoom = () => {
+	const [zoom, setZoom] = useState<DrawingZoom>(WHOLE_DRAWING);
+	// The fingers on the paper now, by pointer, with where they are on the screen. A ref, as every movement changes it.
+	const fingersRef = useRef(new Map<number, [number, number]>());
+	// The pinch under way. It lasts until every finger is off, so a finger left behind does not start a line.
+	const pinchRef = useRef<Pinch | null>(null);
+
+	// A second finger starts a pinch.
+	const addFinger = (event: PointerEvent<HTMLCanvasElement>): boolean => {
+		if (event.pointerType === 'touch') {
+			fingersRef.current.set(event.pointerId, [event.clientX, event.clientY]);
+		}
+
+		if (fingersRef.current.size <= 1) {
+			return false;
+		}
+
+		const start = getPinchPosition(fingersRef.current, event.currentTarget.parentElement);
+
+		if (start) {
+			pinchRef.current = {
+				start,
+				zoom,
+			};
+		}
+
+		return true;
+	};
+
+	const moveFinger = (event: PointerEvent<HTMLCanvasElement>): boolean => {
+		if (fingersRef.current.has(event.pointerId)) {
+			fingersRef.current.set(event.pointerId, [event.clientX, event.clientY]);
+		}
+
+		if (!pinchRef.current) {
+			return false;
+		}
+
+		const current = getPinchPosition(fingersRef.current, event.currentTarget.parentElement);
+
+		if (current) {
+			setZoom(getPinchZoom(pinchRef.current, current));
+		}
+
+		return true;
+	};
+
+	const removeFinger = (event: PointerEvent<HTMLCanvasElement>): boolean => {
+		fingersRef.current.delete(event.pointerId);
+
+		if (!pinchRef.current) {
+			return false;
+		}
+
+		if (fingersRef.current.size === 0) {
+			pinchRef.current = null;
+		}
+
+		return true;
+	};
+
+	return {
+		zoom,
+		resetZoom: () => setZoom(WHOLE_DRAWING),
+		addFinger,
+		moveFinger,
+		removeFinger,
+	};
+};
+
+type DrawingToolsProps = {
+	// The tool in hand.
+	tool: DrawingTool;
+	// The thickness of a line, as a fraction of the canvas width.
+	lineWidth: number;
+	// The colours drawn with, the one in hand first.
+	usedColors: PenColor[];
+	// Whether the drawing has a step to undo or clear.
+	canUndo: boolean;
+	// Called with the tool picked.
+	onToolChange: (tool: DrawingTool) => void;
+	// Called with the thickness picked.
+	onLineWidthChange: (lineWidth: number) => void;
+	// Called with the name of the colour picked.
+	onColorPick: (label: string) => void;
+	// Takes the last step back.
+	onUndo: () => void;
+	// Wipes the whole drawing.
+	onClear: () => void;
+};
+
+// The toolbar under the paper: the thicknesses, the colours, the bucket, the eraser, undo and clear.
+const DrawingTools = ({
+	tool,
+	lineWidth,
+	usedColors,
+	canUndo,
+	onToolChange,
+	onLineWidthChange,
+	onColorPick,
+	onUndo,
+	onClear,
+}: DrawingToolsProps) => {
+	const [currentColor] = usedColors;
+
+	return (
+		<div
+			className="drawing-canvas-tools"
+			role="toolbar"
+			aria-label="Tekengereedschap"
+		>
+			<div className="drawing-canvas-group">
+				{LINE_WIDTHS.map((width) => (
+					<Interactive
+						key={width.name}
+						className={classNames('drawing-canvas-width', `is-${width.name}`)}
+						ariaLabel={width.label}
+						ariaPressed={width.value === lineWidth}
+						onClick={() => onLineWidthChange(width.value)}
+					>
+						<span className="drawing-canvas-dot" />
+					</Interactive>
+				))}
+			</div>
+			<div className="drawing-canvas-group is-colors">
+				<Menu
+					items={PEN_COLORS}
+					value={currentColor?.label}
+					layout="tiles"
+					onValueChange={onColorPick}
+				>
+					<Interactive
+						className={classNames(tool !== 'eraser' && 'is-chosen')}
+						ariaLabel={`Alle kleuren, nu ${currentColor?.label}`}
+					>
+						<span
+							className="drawing-canvas-swatch"
+							style={{ backgroundColor: currentColor?.color }}
+						/>
+					</Interactive>
+				</Menu>
+				{usedColors.slice(1).map((penColor) => (
+					<Interactive
+						key={penColor.color}
+						ariaLabel={penColor.label}
+						onClick={() => onColorPick(penColor.label)}
+					>
+						<span
+							className="drawing-canvas-swatch"
+							style={{ backgroundColor: penColor.color }}
+						/>
+					</Interactive>
+				))}
+			</div>
+			<div className="drawing-canvas-group">
+				<Button
+					variant={tool === 'fill' ? 'secondary' : 'text'}
+					size="small"
+					icon="paint-bucket"
+					ariaLabel="Emmer: een vlak vullen"
+					ariaPressed={tool === 'fill'}
+					onClick={() => onToolChange(tool === 'fill' ? 'pen' : 'fill')}
+				/>
+				<Button
+					variant={tool === 'eraser' ? 'secondary' : 'text'}
+					size="small"
+					icon="eraser"
+					ariaLabel="Gum"
+					ariaPressed={tool === 'eraser'}
+					onClick={() => onToolChange(tool === 'eraser' ? 'pen' : 'eraser')}
+				/>
+				<Button
+					variant="text"
+					size="small"
+					icon="undo"
+					ariaLabel="Ongedaan maken"
+					disabled={!canUndo}
+					onClick={onUndo}
+				/>
+				<Button
+					variant="text"
+					size="small"
+					icon="trash"
+					ariaLabel="Alles wissen"
+					disabled={!canUndo}
+					onClick={onClear}
+				/>
+			</div>
+		</div>
+	);
+};
+
 const DrawingCanvas = ({
 	drawing,
 	onDrawingChange,
@@ -226,17 +425,21 @@ const DrawingCanvas = ({
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const size = useDrawingCanvas(canvasRef, drawing, 'fill');
 	const [tool, setTool] = useState<DrawingTool>('pen');
-	const [lineWidth, setLineWidth] = useState(LINE_WIDTHS[1]?.value ?? 0);
+	const [lineWidth, setLineWidth] = useState(MEDIUM_LINE_WIDTH);
 	// The colours drawn with, the one in hand first.
 	const [usedColors, setUsedColors] = useState(FIRST_COLORS);
 	const [currentColor] = usedColors;
+	// usedColors always holds as many colours as FIRST_COLORS; the fallback is only there for TypeScript.
 	const color = currentColor?.color ?? PAPER_COLOR;
-	const [zoom, setZoom] = useState<DrawingZoom>(WHOLE_DRAWING);
-	// The fingers on the paper now, by pointer, with where they are on the screen. A ref, as every movement changes it.
-	const fingersRef = useRef(new Map<number, [number, number]>());
-	// The pinch under way. It lasts until every finger is off, so a finger left behind does not start a line.
-	const pinchRef = useRef<Pinch | null>(null);
+	const { zoom, resetZoom, addFinger, moveFinger, removeFinger } = usePinchZoom();
 	const { steps, live } = drawing;
+	// The canvas's shape now, kept with the drawing so other screens show it the same.
+	const aspect = size.width > 0 ? size.height / size.width : drawing.aspect;
+	const isZoomed = zoom.scale > 1;
+	// The canvas grows from its top-left corner and moves by fractions of its own size (see DrawingZoom).
+	const zoomTransform = isZoomed
+		? `translate(${zoom.x * 100}%, ${zoom.y * 100}%) scale(${zoom.scale})`
+		: undefined;
 
 	// Where the pointer is, as fractions of the canvas width.
 	const getPoint = (event: PointerEvent<HTMLCanvasElement>): [number, number] => {
@@ -245,25 +448,11 @@ const DrawingCanvas = ({
 		return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.width];
 	};
 
-	// The canvas's shape now, kept with the drawing so other screens show it the same.
-	const aspect = size.width > 0 ? size.height / size.width : drawing.aspect;
-
 	const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
-		if (event.pointerType === 'touch') {
-			fingersRef.current.set(event.pointerId, [event.clientX, event.clientY]);
-		}
+		const isPinching = addFinger(event);
 
 		// A second finger starts a pinch, and the line the first finger began is taken back.
-		if (fingersRef.current.size > 1) {
-			const start = getPinchPosition(fingersRef.current, event.currentTarget.parentElement);
-
-			if (start) {
-				pinchRef.current = {
-					start,
-					zoom,
-				};
-			}
-
+		if (isPinching) {
 			if (live) {
 				onDrawingChange({
 					...drawing,
@@ -296,21 +485,9 @@ const DrawingCanvas = ({
 	};
 
 	const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
-		if (fingersRef.current.has(event.pointerId)) {
-			fingersRef.current.set(event.pointerId, [event.clientX, event.clientY]);
-		}
+		const isPinching = moveFinger(event);
 
-		if (pinchRef.current) {
-			const current = getPinchPosition(fingersRef.current, event.currentTarget.parentElement);
-
-			if (current) {
-				setZoom(getPinchZoom(pinchRef.current, current));
-			}
-
-			return;
-		}
-
-		if (!live) {
+		if (isPinching || !live) {
 			return;
 		}
 
@@ -332,13 +509,9 @@ const DrawingCanvas = ({
 	};
 
 	const handlePointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
-		fingersRef.current.delete(event.pointerId);
+		const wasPinching = removeFinger(event);
 
-		if (pinchRef.current) {
-			if (fingersRef.current.size === 0) {
-				pinchRef.current = null;
-			}
-
+		if (wasPinching) {
 			return;
 		}
 
@@ -376,12 +549,6 @@ const DrawingCanvas = ({
 		});
 	};
 
-	const isZoomed = zoom.scale > 1;
-	// The canvas grows from its top-left corner and moves by fractions of its own size (see DrawingZoom).
-	const zoomTransform = isZoomed
-		? `translate(${zoom.x * 100}%, ${zoom.y * 100}%) scale(${zoom.scale})`
-		: undefined;
-
 	// Takes the colour with this name in hand: it goes first among the colours shown, the oldest drops off. The eraser
 	// puts the pen back.
 	const handleColorPick = (label: string) => {
@@ -418,99 +585,27 @@ const DrawingCanvas = ({
 						size="small"
 						value="100%"
 						ariaLabel="Hele tekening tonen"
-						onClick={() => setZoom(WHOLE_DRAWING)}
+						onClick={resetZoom}
 					/>
 				)}
 			</div>
-			<div
-				className="drawing-canvas-tools"
-				role="toolbar"
-				aria-label="Tekengereedschap"
-			>
-				<div className="drawing-canvas-group">
-					{LINE_WIDTHS.map((width) => (
-						<Interactive
-							key={width.name}
-							className={classNames('drawing-canvas-width', `is-${width.name}`)}
-							ariaLabel={width.label}
-							ariaPressed={width.value === lineWidth}
-							onClick={() => setLineWidth(width.value)}
-						>
-							<span className="drawing-canvas-dot" />
-						</Interactive>
-					))}
-				</div>
-				<div className="drawing-canvas-group is-colors">
-					<Menu
-						items={PEN_COLORS}
-						value={currentColor?.label}
-						layout="tiles"
-						onValueChange={handleColorPick}
-					>
-						<Interactive
-							className={classNames(tool !== 'eraser' && 'is-chosen')}
-							ariaLabel={`Alle kleuren, nu ${currentColor?.label}`}
-						>
-							<span
-								className="drawing-canvas-swatch"
-								style={{ backgroundColor: color }}
-							/>
-						</Interactive>
-					</Menu>
-					{usedColors.slice(1).map((penColor) => (
-						<Interactive
-							key={penColor.color}
-							ariaLabel={penColor.label}
-							onClick={() => handleColorPick(penColor.label)}
-						>
-							<span
-								className="drawing-canvas-swatch"
-								style={{ backgroundColor: penColor.color }}
-							/>
-						</Interactive>
-					))}
-				</div>
-				<div className="drawing-canvas-group">
-					<Button
-						variant={tool === 'fill' ? 'secondary' : 'text'}
-						size="small"
-						icon="paint-bucket"
-						ariaLabel="Emmer: een vlak vullen"
-						ariaPressed={tool === 'fill'}
-						onClick={() => setTool(tool === 'fill' ? 'pen' : 'fill')}
-					/>
-					<Button
-						variant={tool === 'eraser' ? 'secondary' : 'text'}
-						size="small"
-						icon="eraser"
-						ariaLabel="Gum"
-						ariaPressed={tool === 'eraser'}
-						onClick={() => setTool(tool === 'eraser' ? 'pen' : 'eraser')}
-					/>
-					<Button
-						variant="text"
-						size="small"
-						icon="undo"
-						ariaLabel="Ongedaan maken"
-						disabled={steps.length === 0}
-						onClick={() => onDrawingChange({
-							...drawing,
-							steps: steps.slice(0, -1),
-						})}
-					/>
-					<Button
-						variant="text"
-						size="small"
-						icon="trash"
-						ariaLabel="Alles wissen"
-						disabled={steps.length === 0}
-						onClick={() => onDrawingChange({
-							...drawing,
-							steps: [],
-						})}
-					/>
-				</div>
-			</div>
+			<DrawingTools
+				tool={tool}
+				lineWidth={lineWidth}
+				usedColors={usedColors}
+				canUndo={steps.length > 0}
+				onToolChange={setTool}
+				onLineWidthChange={setLineWidth}
+				onColorPick={handleColorPick}
+				onUndo={() => onDrawingChange({
+					...drawing,
+					steps: steps.slice(0, -1),
+				})}
+				onClear={() => onDrawingChange({
+					...drawing,
+					steps: [],
+				})}
+			/>
 		</div>
 	);
 };

@@ -13,9 +13,11 @@ import type { CatalogAnime } from './loadAnimeCatalog';
 // arrow. The row that Enter opens stands out and shows the Enter key instead of the arrow.
 
 export type AnimeRowProps = {
+	// The anime the row shows.
 	anime: CatalogAnime;
 	// Whether Enter opens this row. Defaults to false.
 	isEnterTarget?: boolean;
+	// Called with the anime when the row is pressed.
 	onChoose: (anime: CatalogAnime) => void;
 };
 

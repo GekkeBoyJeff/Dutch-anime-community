@@ -2,7 +2,7 @@
 // how far it is dragged, and a call to onSwipe when it is thrown.
 // Why: the stack of Anime Pictionary is swiped, and a tap on a button must stay a tap and a vertical move must still
 // scroll the page; the thresholds for a throw sit together at the top, to tune them in one place.
-// Use: const { dx, isDragging, handlers } = useSwipeGesture({ onSwipe: handleSwipe });
+// Use: const { dx, isDragging, handlers } = useSwipeGesture({ onSwipe: handleSwipe, isEnabled: !isBusy });
 // then <div {...handlers}> on the card, with touch-action: pan-y in its stylesheet.
 //
 // - The pointer is captured only once the move is clearly a horizontal drag. Capturing it on pointerdown sends the
@@ -12,7 +12,7 @@
 
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { MouseEvent, PointerEvent } from 'react';
 
 // How far a finger may move before it counts as a drag. Smaller, and every tap becomes a tiny drag that swallows the
@@ -28,16 +28,19 @@ const FLICK_VELOCITY = 0.5;
 const FLICK_MIN_DISTANCE = 30;
 // The speed is measured over the last part of the movement only, so a slow drag that ends in a flick counts as fast.
 const VELOCITY_WINDOW_MS = 100;
+// The most pointer positions a press keeps, so a long drag does not pile them up; the speed is taken from the ones
+// inside VELOCITY_WINDOW_MS.
+const MAX_SAMPLES = 6;
 
 // 'pending' until the finger has moved past the slop, then the direction it mostly moves in.
 type SwipeIntent = 'pending' | 'horizontal' | 'vertical';
 
 export type SwipeDirection = 'left' | 'right';
 
-// One pointer position along the drag: x in pixels, t its time in milliseconds.
+// One pointer position along the drag: x in pixels, time in milliseconds.
 type SwipeSample = {
 	x: number;
-	t: number;
+	time: number;
 };
 
 type SwipeOffset = {
@@ -70,8 +73,8 @@ const getReleaseVelocity = (samples: SwipeSample[]): number => {
 		return 0;
 	}
 
-	const first = samples.find((sample) => last.t - sample.t <= VELOCITY_WINDOW_MS) ?? last;
-	const duration = last.t - first.t;
+	const first = samples.find((sample) => last.time - sample.time <= VELOCITY_WINDOW_MS) ?? last;
+	const duration = last.time - first.time;
 
 	if (duration <= 0) {
 		return 0;
@@ -95,14 +98,11 @@ const classifyRelease = ({ dx, velocityX, width }: SwipeRelease): SwipeDirection
 	return isFlick ? direction : null;
 };
 
-// The velocity is measured over the last few positions only.
-const MAX_SAMPLES = 6;
-
 type SwipeGestureOptions = {
 	// Called with the direction when the card is thrown.
 	onSwipe: (direction: SwipeDirection) => void;
-	// Whether a press can start a drag, false while the deck is busy. Defaults to true.
-	isEnabled?: boolean;
+	// Whether a press can start a drag, false while the deck is busy.
+	isEnabled: boolean;
 };
 
 // The press being followed, from pointerdown until it is released or turns out to be vertical.
@@ -121,21 +121,38 @@ type SwipeDrag = {
 	isDragging: boolean;
 };
 
-export const useSwipeGesture = ({ onSwipe, isEnabled = true }: SwipeGestureOptions) => {
+// Makes the press a drag and captures the pointer, so the card keeps following it when it leaves the card.
+const startDrag = (press: SwipePress, event: PointerEvent<HTMLElement>): void => {
+	press.mode = 'drag';
+
+	try {
+		press.element.setPointerCapture(event.pointerId);
+	} catch {
+		// The pointer can already be gone after a fast flick on a slow device; the drag still works on the card.
+	}
+};
+
+// Adds the pointer's position to the press, keeping the last MAX_SAMPLES.
+const addSample = (press: SwipePress, event: PointerEvent<HTMLElement>): void => {
+	press.samples.push({
+		x: event.clientX,
+		time: event.timeStamp,
+	});
+
+	if (press.samples.length > MAX_SAMPLES) {
+		press.samples.shift();
+	}
+};
+
+export const useSwipeGesture = ({ onSwipe, isEnabled }: SwipeGestureOptions) => {
 	const [drag, setDrag] = useState<SwipeDrag>({
 		dx: 0,
 		isDragging: false,
 	});
 	const pressRef = useRef<SwipePress | null>(null);
 	const isClickSuppressedRef = useRef(false);
-	const onSwipeRef = useRef(onSwipe);
 
-	// The handlers stay the same between renders, so they read the latest onSwipe from a ref.
-	useEffect(() => {
-		onSwipeRef.current = onSwipe;
-	}, [onSwipe]);
-
-	const handlePointerDown = useCallback((event: PointerEvent<HTMLElement>) => {
+	const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
 		// Every new press starts clean, also while the deck is busy.
 		isClickSuppressedRef.current = false;
 
@@ -158,13 +175,13 @@ export const useSwipeGesture = ({ onSwipe, isEnabled = true }: SwipeGestureOptio
 			samples: [
 				{
 					x: event.clientX,
-					t: event.timeStamp,
+					time: event.timeStamp,
 				},
 			],
 		};
-	}, [isEnabled]);
+	};
 
-	const handlePointerMove = useCallback((event: PointerEvent<HTMLElement>) => {
+	const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
 		const press = pressRef.current;
 
 		if (!press || press.pointerId !== event.pointerId) {
@@ -186,50 +203,33 @@ export const useSwipeGesture = ({ onSwipe, isEnabled = true }: SwipeGestureOptio
 			return;
 		}
 
-		const dx = event.clientX - press.startX;
-		const dy = event.clientY - press.startY;
+		const offset: SwipeOffset = {
+			dx: event.clientX - press.startX,
+			dy: event.clientY - press.startY,
+		};
 
 		if (press.mode === 'pending') {
-			const intent = classifyIntent({
-				dx,
-				dy,
-			});
-
-			if (intent === 'pending') {
-				return;
-			}
+			const intent = classifyIntent(offset);
 
 			if (intent === 'vertical') {
 				pressRef.current = null;
+			}
 
+			if (intent !== 'horizontal') {
 				return;
 			}
 
-			press.mode = 'drag';
-
-			try {
-				press.element.setPointerCapture(event.pointerId);
-			} catch {
-				// The pointer can already be gone after a fast flick on a slow device; the drag still works on the card.
-			}
+			startDrag(press, event);
 		}
 
-		press.samples.push({
-			x: event.clientX,
-			t: event.timeStamp,
-		});
-
-		if (press.samples.length > MAX_SAMPLES) {
-			press.samples.shift();
-		}
-
+		addSample(press, event);
 		setDrag({
-			dx,
+			dx: offset.dx,
 			isDragging: true,
 		});
-	}, []);
+	};
 
-	const finishPress = useCallback((event: PointerEvent<HTMLElement>, isCancelled: boolean) => {
+	const finishPress = (event: PointerEvent<HTMLElement>, isCancelled: boolean) => {
 		const press = pressRef.current;
 
 		if (!press || press.pointerId !== event.pointerId) {
@@ -265,24 +265,24 @@ export const useSwipeGesture = ({ onSwipe, isEnabled = true }: SwipeGestureOptio
 		});
 
 		if (direction) {
-			onSwipeRef.current(direction);
+			onSwipe(direction);
 		}
-	}, []);
+	};
 
-	const handlePointerUp = useCallback((event: PointerEvent<HTMLElement>) => finishPress(event, false), [finishPress]);
-	const handlePointerCancel = useCallback((event: PointerEvent<HTMLElement>) => finishPress(event, true), [finishPress]);
+	const handlePointerUp = (event: PointerEvent<HTMLElement>) => finishPress(event, false);
+	const handlePointerCancel = (event: PointerEvent<HTMLElement>) => finishPress(event, true);
 	// The capture can be lost without a pointerup (the card removed, another window in front); then the card snaps back
 	// instead of sticking. Only the card's own loss counts: on a touchscreen the browser first captures the finger to
 	// the element under it, and taking the capture for the card makes that element lose it, which bubbles up here too.
-	const handleLostPointerCapture = useCallback((event: PointerEvent<HTMLElement>) => {
+	const handleLostPointerCapture = (event: PointerEvent<HTMLElement>) => {
 		if (event.target !== event.currentTarget) {
 			return;
 		}
 
 		finishPress(event, true);
-	}, [finishPress]);
+	};
 
-	const handleClickCapture = useCallback((event: MouseEvent<HTMLElement>) => {
+	const handleClickCapture = (event: MouseEvent<HTMLElement>) => {
 		if (!isClickSuppressedRef.current) {
 			return;
 		}
@@ -290,7 +290,7 @@ export const useSwipeGesture = ({ onSwipe, isEnabled = true }: SwipeGestureOptio
 		isClickSuppressedRef.current = false;
 		event.preventDefault();
 		event.stopPropagation();
-	}, []);
+	};
 
 	return {
 		dx: drag.dx,

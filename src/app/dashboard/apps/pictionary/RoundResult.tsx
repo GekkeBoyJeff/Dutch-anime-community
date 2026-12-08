@@ -16,24 +16,22 @@ import DrawingView from './DrawingView';
 import { getAnimeFacts, getDisplayTitle } from './loadAnimeCatalog';
 import type { CatalogAnime } from './loadAnimeCatalog';
 import type { PictionaryDrawing } from './renderDrawing';
-import { formatRoundTime } from './savedRound';
+import { formatRoundOutcome } from './savedRound';
+import type { RoundAnswer } from './savedRound';
 
 // The end of a round, for everyone to see: the drawing (when it was drawn on this screen, to keep as a picture) or the
 // anime's cover, as large as the screen allows, with Amelia waving; whether it was guessed and how fast, which anime it
 // was, the hints with the drawn ones marked, and DAC's stamp with the event and the day. Then the next player.
 
 export type RoundResultProps = {
+	// The anime that was drawn.
 	anime: CatalogAnime;
 	// The hints, each with a picture.
 	hints: PictionaryHint[];
 	// The places of the hints that were drawn.
 	drawnHints: number[];
-	// The seconds it took to guess, or null when nobody guessed it.
-	guessedAfterSeconds: number | null;
-	// The event in DAC's stamp, or null for none.
-	eventName: string | null;
-	// The day of the round, as it shows in the stamp: "Zaterdag 21 november 2026".
-	day: string;
+	// How the round ended: how fast it was guessed, and the event and the day in DAC's stamp.
+	answer: RoundAnswer;
 	// The drawing made on this screen, shown instead of the cover; null when the player drew on paper.
 	drawing: PictionaryDrawing | null;
 	// Saves the drawing as a picture ("Tekening bewaren").
@@ -62,9 +60,7 @@ const RoundResult = ({
 	anime,
 	hints,
 	drawnHints,
-	guessedAfterSeconds,
-	eventName,
-	day,
+	answer,
 	drawing,
 	onSave,
 	onNext,
@@ -125,18 +121,11 @@ const RoundResult = ({
 					}}
 					className="round-result-text"
 				>
-					{guessedAfterSeconds === null ? (
-						<Tag
-							value="Niet geraden"
-							isPill
-						/>
-					) : (
-						<Tag
-							value={`Geraden in ${formatRoundTime(guessedAfterSeconds)}`}
-							tone="good"
-							isPill
-						/>
-					)}
+					<Tag
+						value={formatRoundOutcome(answer.guessedAfterSeconds)}
+						tone={answer.guessedAfterSeconds === null ? undefined : 'good'}
+						isPill
+					/>
 					<div className="round-result-anime">
 						<Title
 							text={getDisplayTitle(anime)}
@@ -201,8 +190,8 @@ const RoundResult = ({
 							mode="fit"
 						/>
 						<p className="body is-small round-result-event">
-							{eventName && <strong>{eventName}</strong>}
-							<span className="round-result-day">{day}</span>
+							{answer.eventName && <strong>{answer.eventName}</strong>}
+							<span className="round-result-day">{answer.day}</span>
 						</p>
 					</div>
 				</Column>

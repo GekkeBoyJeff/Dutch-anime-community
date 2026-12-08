@@ -12,23 +12,27 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import { DEFAULT_ANIME_FILTERS } from './animeFilters';
 import type { AnimeFilters } from './animeFilters';
 import AnimeRow from './AnimeRow';
-import { hasHintPicture } from './buildHints';
 import type { AnimeCatalog, CatalogAnime } from './loadAnimeCatalog';
+import { hasHintPicture } from './loadAnimeHints';
 import type { AnimeHintList } from './loadAnimeHints';
-import { searchAnime } from './searchAnime';
+import { SEARCH_TIP, searchAnime } from './searchAnime';
 
-// The library of Anime Pictionary, for whoever may change Apps: the anime without a hand-picked hint with a picture
+// The library of Anime Pictionary, for whoever may change "Apps": the anime without a hand-picked hint with a picture
 // yet, which the deck leaves out, the best known first, and a search through every anime, to give one its hints or
 // change them. The panel stays mounted while an anime's hints are open, so what was typed is still there after saving.
 
 export type AnimeLibraryProps = {
+	// Whether the panel is open.
 	open: boolean;
+	// Every anime, to list and to search.
 	catalog: AnimeCatalog;
 	// Every anime of the catalog by its MAL id, to follow a sequel to its first season.
 	animeById: Map<number, CatalogAnime>;
+	// The hand-picked hints, to leave out the anime that already have one with a picture.
 	hintList: AnimeHintList;
 	// Opens an anime to write its hints.
 	onChoose: (anime: CatalogAnime) => void;
+	// Called when it opens or closes.
 	onOpenChange: (open: boolean) => void;
 };
 
@@ -50,15 +54,15 @@ const AnimeLibrary = ({
 	onOpenChange,
 }: AnimeLibraryProps) => {
 	const [text, setText] = useState('');
-	const [shownCount, setShownCount] = useState(PAGE_SIZE);
+	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 	// The catalog is ordered best known first.
 	const withoutHintPicture = useMemo(
-		() => catalog.data.filter((anime) => !hasHintPicture(anime, hintList, animeById)),
+		() => catalog.data.filter((anime) => !hasHintPicture(hintList, anime, animeById)),
 		[catalog, hintList, animeById],
 	);
 	const found = useMemo(() => searchAnime(catalog, text, SEARCH_FILTERS).results, [catalog, text]);
 	const isSearching = text.trim() !== '';
-	const items = isSearching ? found : withoutHintPicture.slice(0, shownCount);
+	const items = isSearching ? found : withoutHintPicture.slice(0, visibleCount);
 
 	return (
 		<Modal
@@ -94,15 +98,15 @@ const AnimeLibrary = ({
 			{isSearching && items.length === 0 && (
 				<EmptyState
 					title={`Niets gevonden voor “${text}”`}
-					text="Probeer de Engelse of de Japanse titel, of een afkorting zoals aot of jjk."
+					text={SEARCH_TIP}
 					icon="search"
 				/>
 			)}
-			{!isSearching && shownCount < withoutHintPicture.length && (
+			{!isSearching && visibleCount < withoutHintPicture.length && (
 				<Button
 					variant="outline"
 					value="Meer laden"
-					onClick={() => setShownCount(shownCount + PAGE_SIZE)}
+					onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)}
 				/>
 			)}
 		</Modal>

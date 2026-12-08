@@ -24,6 +24,12 @@ type DrawingFill = {
 
 export type DrawingStep = DrawingStroke | DrawingFill;
 
+// A drawing's size in pixels, as getDrawingSize gives it.
+export type DrawingSize = {
+	width: number;
+	height: number;
+};
+
 export type PictionaryDrawing = {
 	// The canvas's height divided by its width when it was drawn on.
 	aspect: number;
@@ -79,6 +85,41 @@ const toRgb = (color: string): [number, number, number] => {
 	return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 };
 
+// The colour of the pixel whose red value is at `index` in an image's data, which holds four values per pixel.
+const readRgb = (pixels: Uint8ClampedArray, index: number): [number, number, number] => [
+	pixels[index] ?? 0,
+	pixels[index + 1] ?? 0,
+	pixels[index + 2] ?? 0,
+];
+
+// Whether that pixel is within FILL_TOLERANCE of the target colour on every channel.
+const isNearColor = (pixels: Uint8ClampedArray, index: number, target: [number, number, number]): boolean => {
+	return Math.abs((pixels[index] ?? 0) - target[0]) <= FILL_TOLERANCE
+		&& Math.abs((pixels[index + 1] ?? 0) - target[1]) <= FILL_TOLERANCE
+		&& Math.abs((pixels[index + 2] ?? 0) - target[2]) <= FILL_TOLERANCE;
+};
+
+// Puts the pixels left of, right of, above and below a pixel on the stack, where the image has them.
+const pushNeighbours = (stack: number[], pixel: number, width: number, height: number): void => {
+	const x = pixel % width;
+
+	if (x > 0) {
+		stack.push(pixel - 1);
+	}
+
+	if (x < width - 1) {
+		stack.push(pixel + 1);
+	}
+
+	if (pixel >= width) {
+		stack.push(pixel - width);
+	}
+
+	if (pixel < width * (height - 1)) {
+		stack.push(pixel + width);
+	}
+};
+
 // Fills the area around a point that has nearly the colour of that point, pixel by pixel, as a paint bucket does.
 const fillArea = (context: CanvasRenderingContext2D, fill: DrawingFill, scale: number): void => {
 	const { width, height } = context.canvas;
@@ -91,12 +132,8 @@ const fillArea = (context: CanvasRenderingContext2D, fill: DrawingFill, scale: n
 
 	const image = context.getImageData(0, 0, width, height);
 	const pixels = image.data;
-	const startIndex = (startY * width + startX) * 4;
-	const target = [pixels[startIndex] ?? 0, pixels[startIndex + 1] ?? 0, pixels[startIndex + 2] ?? 0];
+	const target = readRgb(pixels, (startY * width + startX) * 4);
 	const [red, green, blue] = toRgb(fill.color);
-	const isTarget = (index: number): boolean => Math.abs((pixels[index] ?? 0) - (target[0] ?? 0)) <= FILL_TOLERANCE
-		&& Math.abs((pixels[index + 1] ?? 0) - (target[1] ?? 0)) <= FILL_TOLERANCE
-		&& Math.abs((pixels[index + 2] ?? 0) - (target[2] ?? 0)) <= FILL_TOLERANCE;
 	const isVisited = new Uint8Array(width * height);
 	const stack = [startY * width + startX];
 
@@ -110,7 +147,7 @@ const fillArea = (context: CanvasRenderingContext2D, fill: DrawingFill, scale: n
 		// Every pixel on the stack lies beside the area. One that is not its colour is the soft edge of a line (grey
 		// between the line and the paper): it takes the colour too, so no light ring stays behind, but the fill does not
 		// spread from it, so it cannot leak through the line.
-		const isInside = isTarget(pixel * 4);
+		const isInside = isNearColor(pixels, pixel * 4, target);
 
 		isVisited[pixel] = 1;
 		pixels[pixel * 4] = red;
@@ -118,26 +155,8 @@ const fillArea = (context: CanvasRenderingContext2D, fill: DrawingFill, scale: n
 		pixels[pixel * 4 + 2] = blue;
 		pixels[pixel * 4 + 3] = 255;
 
-		if (!isInside) {
-			continue;
-		}
-
-		const x = pixel % width;
-
-		if (x > 0) {
-			stack.push(pixel - 1);
-		}
-
-		if (x < width - 1) {
-			stack.push(pixel + 1);
-		}
-
-		if (pixel >= width) {
-			stack.push(pixel - width);
-		}
-
-		if (pixel < width * (height - 1)) {
-			stack.push(pixel + width);
+		if (isInside) {
+			pushNeighbours(stack, pixel, width, height);
 		}
 	}
 
@@ -159,7 +178,7 @@ export const renderDrawing = (context: CanvasRenderingContext2D, steps: DrawingS
 };
 
 // The largest size with the drawing's shape that fits in a box.
-export const getDrawingSize = (boxWidth: number, boxHeight: number, aspect: number): { width: number; height: number } => {
+export const getDrawingSize = (boxWidth: number, boxHeight: number, aspect: number): DrawingSize => {
 	const width = Math.min(boxWidth, boxHeight / aspect);
 
 	return {

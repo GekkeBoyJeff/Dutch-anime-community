@@ -9,15 +9,15 @@ import Title from '@/materials/basics/Title/Title';
 export type CatalogLoadingProps = {
 	// How far the anime have loaded, from 0 to 1.
 	progress: number;
-	// Whether loading failed. Defaults to false.
-	isFailed?: boolean;
+	// Whether loading failed.
+	isFailed: boolean;
 	// Tries again after a failure.
 	onRetry: () => void;
 };
 
 const CatalogLoading = ({
 	progress,
-	isFailed = false,
+	isFailed,
 	onRetry,
 }: CatalogLoadingProps) => {
 	if (isFailed) {

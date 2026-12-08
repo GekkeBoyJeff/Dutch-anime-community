@@ -1,10 +1,9 @@
-// What: loads Anime Pictionary's two data files once per tab, the anime catalog and their characters; gives an anime's
-// title, facts and characters; and finds an anime's entry in a list of hints or wikis.
+// What: loads Anime Pictionary's two data files once per tab, the anime catalog and their characters, and gives an
+// anime's title, facts and characters.
 // Why: every screen of the game reads them. They are static files in public/apps/pictionary/; the service worker keeps
 // a copy on the device (src/sw.ts), so a failing network at a convention still serves them.
 // Use: const catalog = await loadAnimeCatalog(setProgress); getDisplayTitle(anime), getAnimeFacts(anime);
 // const characters = getCharacters(await loadAnimeCharacters(), malId);
-// const wiki = findAnimeEntry(hintList.wikis, hintList.aliases, anime, animeById);
 //
 // Both files come from `npm run pictionary` (scripts/buildPictionaryCatalog.mjs). The hand-picked hints and wikis live
 // in the database (loadAnimeHints.ts), by the same MAL id.
@@ -64,18 +63,13 @@ export type CatalogAnime = {
 };
 
 export type AnimeCatalog = {
-	generated_at: string;
-	release: string;
-	total: number;
 	// Every anime, the best known first (the script sorts them by popularity).
 	data: CatalogAnime[];
 };
 
 // The characters file: per MAL id the most relevant characters as [name, image file], with the image folder once.
 export type AnimeCharactersFile = {
-	generated_at: string;
 	image_base: string;
-	total: number;
 	data: Record<string, [string, string][]>;
 };
 
@@ -96,9 +90,9 @@ const fetchFile = async (url: string): Promise<Response> => {
 	return response;
 };
 
-// The text of a response. With onProgress it reports, as the text comes in, how many of the catalog's anime have.
-const readText = async (response: Response, onProgress?: LoadProgress): Promise<string> => {
-	if (!onProgress || !response.body) {
+// The catalog's text, reporting as it comes in how many of its anime have.
+const readCatalogText = async (response: Response, onProgress: LoadProgress): Promise<string> => {
+	if (!response.body) {
 		return response.text();
 	}
 
@@ -136,16 +130,22 @@ const readText = async (response: Response, onProgress?: LoadProgress): Promise<
 	}
 };
 
-const loadJsonFile = async <T>(url: string, onProgress?: LoadProgress): Promise<T> => {
-	const response = await fetchFile(url);
-	const text = await readText(response, onProgress);
+const loadCatalogFile = async (onProgress?: LoadProgress): Promise<AnimeCatalog> => {
+	const response = await fetchFile(CATALOG_URL);
+	const text = onProgress ? await readCatalogText(response, onProgress) : await response.text();
 
-	return JSON.parse(text) as T;
+	return JSON.parse(text) as AnimeCatalog;
+};
+
+const loadCharactersFile = async (): Promise<AnimeCharactersFile> => {
+	const response = await fetchFile(CHARACTERS_URL);
+
+	return JSON.parse(await response.text()) as AnimeCharactersFile;
 };
 
 // A loader that every call in this tab shares: the first call loads, and reports its progress; later calls get the same
 // promise. A failed load is forgotten, so the next call tries again instead of failing for the rest of the visit.
-const createTabLoader = <T>(url: string): ((onProgress?: LoadProgress) => Promise<T>) => {
+const createTabLoader = <T>(load: (onProgress?: LoadProgress) => Promise<T>): ((onProgress?: LoadProgress) => Promise<T>) => {
 	let promise: Promise<T> | null = null;
 
 	return (onProgress) => {
@@ -153,7 +153,7 @@ const createTabLoader = <T>(url: string): ((onProgress?: LoadProgress) => Promis
 			return promise;
 		}
 
-		promise = loadJsonFile<T>(url, onProgress).catch((error: unknown) => {
+		promise = load(onProgress).catch((error: unknown) => {
 			promise = null;
 			throw error;
 		});
@@ -162,9 +162,9 @@ const createTabLoader = <T>(url: string): ((onProgress?: LoadProgress) => Promis
 	};
 };
 
-export const loadAnimeCatalog = createTabLoader<AnimeCatalog>(CATALOG_URL);
+export const loadAnimeCatalog = createTabLoader(loadCatalogFile);
 
-export const loadAnimeCharacters = createTabLoader<AnimeCharactersFile>(CHARACTERS_URL);
+export const loadAnimeCharacters = createTabLoader(loadCharactersFile);
 
 // The title the game shows: the English title when there is one, otherwise the main title.
 export const getDisplayTitle = (anime: CatalogAnime): string => anime.title_english?.trim() || anime.title;
@@ -199,34 +199,6 @@ export const getAnimeFacts = (anime: CatalogAnime): string => {
 	const facts = [anime.year, TYPE_NAMES[anime.type].label, episodes];
 
 	return facts.filter(Boolean).join(' · ');
-};
-
-// How far back a sequel's line of prequels is followed to find its entry; a long franchise has fewer entries than this.
-const MAX_PREQUEL_STEPS = 12;
-
-// The entry of an anime in one of the hint list's lists (its hints or its wiki): its own, the one of the entry it is an
-// alias of, or the first one along its line of prequels. A sequel gets the hints of its first season.
-export const findAnimeEntry = <T>(
-	entries: Record<string, T>,
-	aliases: Record<string, number>,
-	anime: CatalogAnime,
-	animeById: Map<number, CatalogAnime>,
-): T | null => {
-	let current: CatalogAnime | undefined = anime;
-
-	for (let step = 0; current && step < MAX_PREQUEL_STEPS; step += 1) {
-		const ownEntry = entries[String(current.mal_id)];
-		const aliasId = aliases[String(current.mal_id)];
-		const aliasEntry = aliasId === undefined ? undefined : entries[String(aliasId)];
-
-		if (ownEntry ?? aliasEntry) {
-			return ownEntry ?? aliasEntry ?? null;
-		}
-
-		current = current.prequel ? animeById.get(current.prequel.mal_id) : undefined;
-	}
-
-	return null;
 };
 
 // An anime's characters, most relevant first; none while the file has not loaded yet.

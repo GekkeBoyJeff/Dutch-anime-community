@@ -7,24 +7,25 @@ export type HintsHeadProps = {
 	// The words before the button: "Je tekent", "Kies de hint die je tekent".
 	value: string;
 	// Whether the hints show now.
-	areHintsShown: boolean;
-	onToggle: () => void;
+	isShowingHints: boolean;
+	// Hides every hint at once, or shows them again.
+	onHintsToggle: () => void;
 };
 
 const HintsHead = ({
 	value,
-	areHintsShown,
-	onToggle,
+	isShowingHints,
+	onHintsToggle,
 }: HintsHeadProps) => (
 	<div className="hints-head">
 		<p className="body is-small hints-head-value">{value}</p>
 		<Button
 			variant="secondary"
 			size="small"
-			value={areHintsShown ? 'Verberg' : 'Toon hints'}
-			icon={areHintsShown ? 'eye-off' : 'eye'}
+			value={isShowingHints ? 'Verberg' : 'Toon hints'}
+			icon={isShowingHints ? 'eye-off' : 'eye'}
 			iconPosition="start"
-			onClick={onToggle}
+			onClick={onHintsToggle}
 		/>
 	</div>
 );
