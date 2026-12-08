@@ -4,10 +4,11 @@
 // which rows come back, so the search never shows more than the viewer may open.
 // Use: loadSearchResults(query, readyMap).then(setFound);
 
+import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
-import { getStanding, getStandingTag } from '@/lib/getStanding';
+import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/getStanding';
 import { buildEventPageUrl } from '@/lib/loadEvents';
 import { getSupabase } from '@/lib/supabase';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -16,7 +17,7 @@ import type { Database } from '@/types/database.types';
 
 // The columns of a member in the results: name, handle, rank, when they joined and were last seen, and what their
 // standing needs (warns, and a ban that stands).
-const MEMBER_COLUMNS = 'id, discord_id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at, warns!warns_member_id_fkey(colour, counts_until, merged_into, revoked_at), bans!bans_member_id_fkey(lifted_at), links:member_links!member_links_member_id_fkey(kind, other:members!member_links_other_member_id_fkey(discord_handle)), linkedFrom:member_links!member_links_other_member_id_fkey(kind, main:members!member_links_member_id_fkey(display_name, discord_name, discord_handle))';
+const MEMBER_COLUMNS = `id, discord_id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at, ${STANDING_COLUMNS}, links:member_links!member_links_member_id_fkey(kind, other:members!member_links_other_member_id_fkey(discord_handle)), linkedFrom:member_links!member_links_other_member_id_fkey(kind, main:members!member_links_member_id_fkey(display_name, discord_name, discord_handle))` as const;
 
 // How many members and events a search shows at most.
 const MAX_MEMBERS = 5;
@@ -86,7 +87,7 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 	const { data, error } = await getSupabase()
 		.from('members')
 		.select(MEMBER_COLUMNS)
-		.or(`display_name.ilike.*${query}*,discord_name.ilike.*${query}*,discord_handle.ilike.*${query}*`)
+		.or(buildMemberNameFilter(query))
 		// Only a ban that stands counts for the status.
 		.is('bans.lifted_at', null)
 		.limit(MAX_MEMBERS);

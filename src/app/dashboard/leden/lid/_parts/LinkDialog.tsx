@@ -5,6 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import Pill from '@/materials/basics/Pill/Pill';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
@@ -17,7 +18,6 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import type { LinkKind } from '../../_parts/linkKinds';
 import { LINK_KIND_LABELS } from '../../_parts/linkKinds';
-import { useDebouncedValue } from '../../_parts/useDebouncedValue';
 import type { DossierMember, DossierTicket } from '../_data/loadDossier';
 import { memberSearchQuery } from '../_data/searchMembers';
 import type { NewLink } from '../_data/useAddLink';

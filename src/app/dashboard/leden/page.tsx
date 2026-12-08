@@ -6,6 +6,7 @@
 import { usePrefetchInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cleanSearch } from '@/lib/cleanSearch';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -14,7 +15,6 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import { memberCountsQuery, membersQuery } from './_data/loadMembers';
 import type { MemberFilter } from './_data/loadMembers';
 import MemberList from './_parts/MemberList';
-import { useDebouncedValue } from './_parts/useDebouncedValue';
 
 import './members.scss';
 

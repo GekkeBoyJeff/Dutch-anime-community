@@ -7,9 +7,10 @@
 
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 
+import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
-import { getStanding, getStandingTag } from '@/lib/getStanding';
+import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/getStanding';
 import type { StandingTag } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
 
@@ -31,11 +32,11 @@ type MemberCounts = Record<MemberFilter, number>;
 
 const PAGE_SIZE = 50;
 
-// The columns of a member plus their warns and standing ban. A member row has three links to warns (the member, who
-// gave it, who revoked it), so the embed names the one it means.
-const MEMBER_COLUMNS = 'id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at, warns!warns_member_id_fkey(colour, counts_until, merged_into, revoked_at), bans!bans_member_id_fkey(lifted_at)';
+// The columns of a member plus their warns and standing ban.
+const MEMBER_COLUMNS = `id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at, ${STANDING_COLUMNS}` as const;
 
-// The same for "Met warn": the warns are an inner join (!inner), so only members with a warn that counts come back.
+// The same for "Met warn", with the warns of STANDING_COLUMNS as an inner join (!inner), so only members with a warn
+// that counts come back.
 const WARNED_MEMBER_COLUMNS = 'id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at, warns!warns_member_id_fkey!inner(colour, counts_until, merged_into, revoked_at), bans!bans_member_id_fkey(lifted_at)';
 
 const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
@@ -71,7 +72,7 @@ const buildMembersQuery = (filter: MemberFilter, search: string, isCount: boolea
 	}
 
 	if (search) {
-		query = query.or(`display_name.ilike.*${search}*,discord_name.ilike.*${search}*,discord_handle.ilike.*${search}*`);
+		query = query.or(buildMemberNameFilter(search));
 	}
 
 	return query;

@@ -8,7 +8,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
-import { getStanding, getStandingTag } from '@/lib/getStanding';
+import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/getStanding';
 import type { StandingTag } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
 import type { Json } from '@/types/database.types';
@@ -127,7 +127,7 @@ const loadTicket = async (ticketId: number): Promise<LoadedTicket | null> => {
 	const { ticket_participants: participants, ...row } = ticket;
 	const { data: members, error: membersError } = await supabase
 		.from('members')
-		.select('id, discord_id, rank, in_server, warns!warns_member_id_fkey(colour, counts_until, merged_into, revoked_at), bans!bans_member_id_fkey(lifted_at)')
+		.select(`id, discord_id, rank, in_server, ${STANDING_COLUMNS}`)
 		.in('discord_id', participants.map((person) => person.discord_id))
 		.is('bans.lifted_at', null);
 

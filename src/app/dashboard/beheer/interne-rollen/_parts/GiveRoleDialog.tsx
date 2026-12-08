@@ -3,126 +3,65 @@
 // 'use client' makes this dialog also run in the browser: it searches members as you type and keeps the choice in
 // state.
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { RANK_LABELS } from '@/lib/dashboardModules';
-import type { Rank } from '@/lib/dashboardModules';
 import type { InternalRole } from '@/lib/internalRoles';
 import { INTERNAL_ROLES } from '@/lib/internalRoles';
-import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
+import { memberWithAccountSearchQuery } from '../_data/searchMembersWithAccount';
+import type { RoleGrant } from '../_data/useGiveRole';
 
 // "Beheer › Interne rollen › Rol geven": find a member by name and give them "Redacteur", "Penningmeester" or (for the
 // Oyabun) "Web-developer". The database checks the same rules (RLS on member_internal_roles), logs the step and sends
-// the member a notification; this dialog only asks.
+// the member a notification; this dialog only asks, and the page gives the role (useGiveRole).
 
 type GiveRoleDialogProps = {
 	// The role chosen when the dialog opens, from a role's own panel. Defaults to none.
 	initialRole?: InternalRole;
 	// Whether the viewer is the Oyabun: only the Oyabun gives "Web-developer".
 	isOyabun: boolean;
+	// Whether the role is being given: the button in the dialog is off then.
+	isPending: boolean;
 	// Called when the dialog wants to close.
 	onClose: () => void;
-	// Called after the role is given, to load the list again.
-	onGiven: () => void;
+	// Called with the member and the role once it is confirmed; the page gives the role.
+	onConfirm: (grant: RoleGrant) => void;
 };
-
-// A member found by the search.
-type FoundMember = {
-	id: number;
-	name: string;
-	rank: Rank;
-};
-
-// How many people the search shows.
-const FOUND_LIMIT = 5;
 
 const GiveRoleDialog = ({
 	initialRole,
 	isOyabun,
+	isPending,
 	onClose,
-	onGiven,
+	onConfirm,
 }: GiveRoleDialogProps) => {
 	const [query, setQuery] = useState('');
-	const [found, setFound] = useState<FoundMember[]>([]);
+	// Waits a moment after the last key, so typing a name is one search, not one per letter.
+	const search = useDebouncedValue(query, 250);
+	const found = useQuery(memberWithAccountSearchQuery(search));
+	const results = found.data ?? [];
 	const [chosenId, setChosenId] = useState<string>();
 	const [role, setRole] = useState<InternalRole | undefined>(initialRole);
-	const [isGiving, setIsGiving] = useState(false);
-	const chosen = found.find((person) => String(person.id) === chosenId);
+	const chosen = results.find((person) => String(person.id) === chosenId);
 
-	useEffect(() => {
-		// The search is part of a PostgREST filter, where commas, brackets and wildcards mean something; a name needs none.
-		const search = query.trim().replace(/[,()*%\\:"]/g, '');
-
-		if (search.length < 2) {
-			return;
-		}
-
-		// Waits a moment after the last key, so typing a name is one search, not one per letter. Beheer reads every
-		// member (RLS), so this is a plain select; only members with an account can sign in to use a role.
-		const timer = setTimeout(() => {
-			getSupabase()
-				.from('members')
-				.select('id, display_name, discord_name, rank')
-				.not('auth_user_id', 'is', null)
-				.or(`display_name.ilike.*${search}*,discord_name.ilike.*${search}*,discord_handle.ilike.*${search}*`)
-				.order('discord_name')
-				.limit(FOUND_LIMIT)
-				.then(({ data, error }) => {
-					if (error) {
-						return;
-					}
-
-					setFound(data.map((member) => ({
-						id: member.id,
-						name: member.display_name ?? member.discord_name,
-						rank: member.rank,
-					})));
-				});
-		}, 250);
-
-		return () => clearTimeout(timer);
-	}, [query]);
-
-	const handleGive = async () => {
+	const handleConfirm = () => {
 		if (!chosen || !role) {
 			return;
 		}
 
-		setIsGiving(true);
-		const { error } = await getSupabase().from('member_internal_roles').insert({
-			member_id: chosen.id,
-			internal_role: role,
+		onConfirm({
+			member: chosen,
+			role,
 		});
-		setIsGiving(false);
-
-		const label = INTERNAL_ROLES.find((entry) => entry.key === role)?.label ?? '';
-
-		// 23505 is Postgres's "unique violation": this member already has this role.
-		if (error?.code === '23505') {
-			notify({
-				type: 'error',
-				title: `${chosen.name} is al ${label.toLowerCase()}.`,
-			});
-			return;
-		}
-
-		if (error) {
-			notify({
-				type: 'error',
-				title: 'Niet gegeven. Probeer het opnieuw.',
-			});
-			return;
-		}
-
-		notify({ title: `${chosen.name} is nu ${label.toLowerCase()}.` });
-		onGiven();
 	};
 
 	return (
@@ -136,8 +75,8 @@ const GiveRoleDialog = ({
 			title="Interne rol geven"
 			text="Je geeft een rol hier, niet in Discord. Het gaat meteen in."
 			confirmLabel="Rol geven"
-			isConfirmDisabled={!chosen || !role || isGiving}
-			onConfirm={handleGive}
+			isConfirmDisabled={!chosen || !role || isPending}
+			onConfirm={handleConfirm}
 		>
 			<Field label="Wie">
 				<TextInput
@@ -149,11 +88,17 @@ const GiveRoleDialog = ({
 					onChange={(change) => setQuery(change.target.value)}
 				/>
 			</Field>
-			{query.trim().length >= 2 && found.length > 0 && (
+			{found.isError && (
+				<InlineError
+					text="De leden zijn niet geladen."
+					onRetry={() => found.refetch()}
+				/>
+			)}
+			{results.length > 0 && (
 				<RadioGroup
 					variant="card"
 					ariaLabel="Wie"
-					items={found.map((person) => ({
+					items={results.map((person) => ({
 						value: String(person.id),
 						label: person.name,
 						description: RANK_LABELS[person.rank],
