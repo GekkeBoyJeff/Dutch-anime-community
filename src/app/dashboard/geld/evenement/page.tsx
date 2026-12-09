@@ -11,7 +11,9 @@ import { toClaimRow, toCostRow } from '@/lib/loadMoney';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
+import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 
@@ -40,6 +42,44 @@ const formatEventDays = (event: MoneyEvent): string => {
 	return `${firstText} ${joiner} ${formatDate(last, 'day')}`;
 };
 
+// The header: "Kosten" until the event has loaded, then its name, photo, days and kind. "Kosten toevoegen" shows unless
+// the event does not exist.
+const getEventCostsHeader = (event: MoneyEvent | undefined, isMissing: boolean, onAddCost: () => void): DashboardPageHeader => {
+	if (isMissing) {
+		return { title: 'Kosten' };
+	}
+
+	const addCost: HeaderAction = {
+		value: 'Kosten toevoegen',
+		icon: 'plus',
+		iconPosition: 'end',
+		onClick: onAddCost,
+	};
+
+	if (!event) {
+		return {
+			title: 'Kosten',
+			actions: [addCost],
+		};
+	}
+
+	return {
+		title: event.name,
+		media: event.photoUrl ? { src: event.photoUrl } : undefined,
+		facts: [
+			{
+				text: formatEventDays(event),
+				icon: 'calendar',
+			},
+		],
+		tag: {
+			value: EVENT_KIND_LABELS[event.kind],
+			tone: 'purple',
+		},
+		actions: [addCost],
+	};
+};
+
 // The site is a static export, so there is one built page for every event: the event comes from ?id= in the address
 // and is read in the browser.
 const EventCostsPage = () => {
@@ -56,32 +96,7 @@ const EventCostsPage = () => {
 
 	return (
 		<DashboardPage
-			title={loaded?.event.name ?? 'Kosten'}
-			media={loaded?.event.photoUrl ? { src: loaded.event.photoUrl } : undefined}
-			facts={loaded
-				? [
-					{
-						text: formatEventDays(loaded.event),
-						icon: 'calendar',
-					},
-				]
-				: []}
-			tag={loaded
-				? {
-					value: EVENT_KIND_LABELS[loaded.event.kind],
-					tone: 'purple',
-				}
-				: undefined}
-			actions={isMissing
-				? []
-				: [
-					{
-						value: 'Kosten toevoegen',
-						icon: 'plus',
-						iconPosition: 'end',
-						onClick: () => setCostInPanel(null),
-					},
-				]}
+			{...getEventCostsHeader(loaded?.event, isMissing, () => setCostInPanel(null))}
 			query={eventCosts}
 			failedText="De kosten van dit evenement zijn niet geladen."
 			missing={{

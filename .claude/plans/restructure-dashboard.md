@@ -13,12 +13,11 @@ at this list.
   `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
   chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
 - Modules in the new shape: Leden (Phase 3), Beheer, Berichten, Jij, Geld, Start, Apps, the dashboard's own folder,
-  Evenementen and Inhoud (Phase 4); the layout's own loads follow in Phase 5.
-  The header helpers (`getDossierHeader` …) come in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines →
-  1,938. Berichten: 18 files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829
-  lines → 2,609. Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366. Evenementen: 66 files in 17 folders → 45
-  in 10, 10,499 lines → 9,671; `useSave`'s `success` also reads what the save returned (a sign-up's place on the
-  list). Inhoud: 64 files in 17 folders → 53 in 10, 14,748 lines → 14,259.
+  Evenementen and Inhoud (Phase 4); the layout's own loads followed in Phase 5. Beheer: 18 files in 9 folders → 13 in 6,
+  2,108 lines → 1,938. Berichten: 18 files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23
+  in 8, 2,829 lines → 2,609. Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366. Evenementen: 66 files in 17
+  folders → 45 in 10, 10,499 lines → 9,671; `useSave`'s `success` also reads what the save returned (a sign-up's place
+  on the list). Inhoud: 64 files in 17 folders → 53 in 10, 14,748 lines → 14,259.
 - Phase 5, one page per branch. Start: its five loaders left the page for `(start)/_data/start.ts`, and it loads
   through `startQuery` inside `DashboardPage`. Start loads again every time it opens (`refetchOnMount: 'always'`),
   because the saves of the other modules refresh only their own data, as it did before. "Mee naar huis" on a con day
@@ -35,9 +34,18 @@ at this list.
   status. The editor's autosave and its four steps still call Supabase in the page (section 8).
   The layout: `dashboardQuery` (`_data/dashboard.ts`) loads who is signed in and their map once (`staleTime: 'static'`);
   the search is `SearchDialog` in the layout file, with `searchResultsQuery` under what was typed, only while it is
-  open, so an older answer no longer shows over a newer one. The menu counts were queries already; the effect that marks them to load again on
-  another page stays. With that, the paragraph in `dashboard-pages.md` about pages that still load in an effect is
-  gone. Still to do in Phase 5: the header helpers.
+  open, so an older answer no longer shows over a newer one. The menu counts were queries already; the effect that marks
+  them to load again on another page stays. With that, the paragraph in `dashboard-pages.md` about pages that still load
+  in an effect is gone.
+  The header helpers: `DashboardPage` exports `DashboardPageHeader`, the header as a page gives it, and every
+  `get…Header` returns it (`getStartHeader`, `getMeHeader`, `getTicketHeader`, `getSurveyHeader`,
+  `getOpenAnswersHeader`, `getPostHeader`, and new: `getEventHeader`, `getPlanHeader`, `getConSurveyHeader`,
+  `getDossierHeader`, `getOwnClaimHeader`, `getClaimHeader`, `getEventCostsHeader`); a page's buttons built from its own
+  state stand beside the spread. Left as they are, for the owner: "Meenemen" (two props on the loaded con), "Mijn
+  blokken" (one), and buttons that only wait for the data ("Jij › Gegevens", "Inhoud › Pagina's", a post); the rule
+  gives no threshold, so a line in `dashboard-pages.md` ("two or more header props, or one that is more than the data
+  having loaded") would settle it. `ConSurvey`'s `buildSurveyTag` does the job of `getSurveyStatusTag`
+  (`src/lib/surveyStatus.ts`) from an `isOpen` its loader works out. The rest of Phase 5 is done.
 
 ## 1. Why
 

@@ -7,6 +7,7 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import AnswerBars, { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import type { Tables } from '@/types/database.types';
@@ -22,7 +23,7 @@ type ConSurveyProps = {
 	// The con the survey is about.
 	eventId: number;
 	// The con's name, the step back in the breadcrumb. Defaults to none: no step back.
-	eventName?: string;
+	eventName: string;
 	// The address of the con's page, where the breadcrumb leads.
 	conUrl: string;
 };
@@ -47,31 +48,47 @@ const buildSurveyTag = (isOpen: boolean): TagProps => {
 	};
 };
 
+// The header: "Enquête" under the con until the survey has loaded, then its title, whether it runs, and when it closes.
+const getConSurveyHeader = (
+	loaded: { survey: Tables<'surveys'>; isOpen: boolean } | undefined,
+	eventName: string,
+	conUrl: string,
+): DashboardPageHeader => {
+	const header: DashboardPageHeader = {
+		title: 'Enquête',
+		parent: {
+			value: eventName,
+			url: conUrl,
+		},
+	};
+
+	if (!loaded) {
+		return header;
+	}
+
+	return {
+		...header,
+		title: loaded.survey.title,
+		tag: buildSurveyTag(loaded.isOpen),
+		facts: [
+			{
+				text: `${loaded.isOpen ? 'Sluit' : 'Sloot'} ${formatDate(loaded.survey.closes_on, 'weekdayShortDay')} 23:59`,
+				icon: 'clock',
+			},
+		],
+	};
+};
+
 const ConSurvey = ({
 	eventId,
 	eventName,
 	conUrl,
 }: ConSurveyProps) => {
 	const conSurvey = useQuery(conSurveyQuery(eventId));
-	const loaded = conSurvey.data ?? undefined;
 
 	return (
 		<DashboardPage
-			currentPath={`${conUrl}&deel=enquete`}
-			title={loaded ? loaded.survey.title : 'Enquête'}
-			parent={eventName
-				? {
-					value: eventName,
-					url: conUrl,
-				}
-				: undefined}
-			tag={loaded && buildSurveyTag(loaded.isOpen)}
-			facts={loaded && [
-				{
-					text: `${loaded.isOpen ? 'Sluit' : 'Sloot'} ${formatDate(loaded.survey.closes_on, 'weekdayShortDay')} 23:59`,
-					icon: 'clock',
-				},
-			]}
+			{...getConSurveyHeader(conSurvey.data ?? undefined, eventName, conUrl)}
 			query={conSurvey}
 			failedText="De enquête is niet geladen."
 			missing={{

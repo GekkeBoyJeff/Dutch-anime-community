@@ -9,7 +9,9 @@ import { buildClaimSteps } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
+import type { Tables } from '@/types/database.types';
 
 import { ownClaimQuery } from '../../_data/ownClaims';
 
@@ -19,6 +21,20 @@ import './own-claim.scss';
 // stands, from "Ingediend" through the treasurer's decision to "Betaald". A rejected claim shows why, with one button
 // to send it again with a new photo.
 
+// The header: "Declaratie" until the claim has loaded, or when it is not the member's own; then its amount, what it was
+// for and for which event.
+const getOwnClaimHeader = (ownClaim: { claim: Tables<'expense_claims'>; eventName: string } | null | undefined): DashboardPageHeader => {
+	if (!ownClaim) {
+		return { title: 'Declaratie' };
+	}
+
+	return {
+		title: formatEuros(ownClaim.claim.amount_cents),
+		crumb: ownClaim.claim.description,
+		facts: [{ text: `${ownClaim.claim.description} · ${ownClaim.eventName}` }],
+	};
+};
+
 // The site is a static export, so there is one built page for every claim: the claim comes from ?id= and is read in
 // the browser.
 const OwnClaimPage = () => {
@@ -26,14 +42,11 @@ const OwnClaimPage = () => {
 	const claimId = Number(searchParams.get('id'));
 	const { own } = useDashboard();
 	const claim = useQuery(ownClaimQuery(claimId, own.id));
-	const ownClaim = claim.data;
 
 	return (
 		<div className="own-claim">
 			<DashboardPage
-				title={ownClaim ? formatEuros(ownClaim.claim.amount_cents) : 'Declaratie'}
-				crumb={ownClaim?.claim.description}
-				facts={ownClaim ? [{ text: `${ownClaim.claim.description} · ${ownClaim.eventName}` }] : []}
+				{...getOwnClaimHeader(claim.data)}
 				query={claim}
 				failedText="Je declaratie is niet geladen."
 				missing={{

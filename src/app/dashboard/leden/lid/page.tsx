@@ -9,11 +9,12 @@ import { hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 import { useBanMember } from '../_data/bans';
 import type { NewBan } from '../_data/bans';
 import { dossierQuery } from '../_data/dossier';
-import type { DossierTicket, DossierWarn } from '../_data/dossier';
+import type { Dossier, DossierTicket, DossierWarn } from '../_data/dossier';
 import { useAddLink } from '../_data/links';
 import type { NewLink } from '../_data/links';
 import type { NewWarn } from '../_data/warns';
@@ -45,6 +46,97 @@ type BanRequest = {
 	ticket?: DossierTicket;
 };
 
+// What the dossier's header needs besides the dossier.
+type DossierHeaderContext = {
+	part: MemberTab;
+	isOwnDossier: boolean;
+	canReadTickets: boolean;
+	onBan: () => void;
+	onWarn: () => void;
+	onAddLink: () => void;
+};
+
+// The header: "Lid" until the dossier has loaded, or when it does not exist; then the member's name, face, handle and
+// since when, "Ban" and "Warn geven" (on a phone also "Koppeling toevoegen" on "Koppelingen"), and the tabs with counts.
+const getDossierHeader = (dossier: Dossier | undefined, {
+	part,
+	isOwnDossier,
+	canReadTickets,
+	onBan,
+	onWarn,
+	onAddLink,
+}: DossierHeaderContext): DashboardPageHeader => {
+	if (!dossier) {
+		return { title: 'Lid' };
+	}
+
+	const { member } = dossier;
+	const pageUrl = `/dashboard/leden/lid/?id=${member.id}`;
+	const currentPath = part === 'overzicht' ? pageUrl : `${pageUrl}&deel=${part}`;
+	// On a phone "Ban" and "Warn geven" stay under the title. Under "Koppelingen" a phone shows neither, but "Koppeling
+	// toevoegen" as the round button at the bottom of the screen; from the tablet up that button is in the card instead.
+	const isLinksPart = part === 'koppelingen';
+
+	return {
+		currentPath,
+		title: member.name,
+		avatar: { src: member.avatarUrl },
+		facts: [
+			{ text: member.handle },
+			{ text: `Lid sinds ${formatDate(member.memberSince, 'monthWithYear')}` },
+		],
+		actions: [
+			{
+				value: 'Ban',
+				variant: 'outline',
+				icon: 'ban',
+				disabled: dossier.standingBan !== undefined || isOwnDossier,
+				onClick: onBan,
+				phonePlace: isLinksPart ? 'hidden' : 'inline',
+			},
+			{
+				value: 'Warn geven',
+				icon: 'flag',
+				disabled: isOwnDossier,
+				onClick: onWarn,
+				phonePlace: isLinksPart ? 'hidden' : 'inline',
+			},
+			...(isLinksPart
+				? [{
+					value: 'Koppeling toevoegen',
+					variant: 'outline' as const,
+					icon: 'plus' as const,
+					onClick: onAddLink,
+					isPhoneOnly: true,
+				}]
+				: []),
+		],
+		tabs: [
+			{
+				label: 'Overzicht',
+				url: pageUrl,
+			},
+			{
+				label: 'Notities',
+				url: `${pageUrl}&deel=notities`,
+				count: dossier.notes.length || undefined,
+			},
+			...(canReadTickets
+				? [{
+					label: 'Tickets',
+					url: `${pageUrl}&deel=tickets`,
+					count: dossier.tickets.length || undefined,
+				}]
+				: []),
+			{
+				label: 'Koppelingen',
+				url: `${pageUrl}&deel=koppelingen`,
+				count: dossier.links.length || undefined,
+			},
+		],
+	};
+};
+
 // "Warn geven" and "Ban" open their dialogs. A second red warn is a reason to ban, so after a warn that makes a second
 // red the ban dialog opens by itself, filled in with "Tweede rode warn". Opened from a ticket (&ticket=…), a new warn is
 // about that ticket.
@@ -68,18 +160,13 @@ const DossierPage = () => {
 	const canEdit = hasEditAccess(modules, 'members');
 	// Tickets are for the moderation ranks only; the map leaves the page out for anyone else.
 	const canReadTickets = !isClosedToViewer(dashboard, '/dashboard/leden/tickets/');
-	const pageUrl = `/dashboard/leden/lid/?id=${memberId}`;
 	const loadedDossier = dossier.data ?? undefined;
-	const member = loadedDossier?.member;
 	const contextTicket = loadedDossier?.tickets.find((ticket) => ticket.id === contextTicketId);
 	// Nobody warns, bans or revokes a warn of themselves (the database refuses it), so their own dossier offers none of
 	// those buttons.
 	const isOwnDossier = memberId === own.id;
 	// "Intrekken" in the history, for a warn that counts.
 	const canRevoke = canEdit && !isOwnDossier;
-	// On a phone "Ban" and "Warn geven" stay under the title. Under "Koppelingen" a phone shows neither, but "Koppeling
-	// toevoegen" as the round button at the bottom of the screen; from the tablet up that button is in the card instead.
-	const isLinksPart = part === 'koppelingen';
 
 	// Each dialog closes once its save is done and the dossier has loaded again.
 	const handleGiveWarn = (warn: NewWarn) => giveWarn.mutate(warn, {
@@ -113,65 +200,17 @@ const DossierPage = () => {
 	return (
 		<div className="dossier">
 			<DashboardPage
-				currentPath={part === 'overzicht' ? pageUrl : `${pageUrl}&deel=${part}`}
-				title={member?.name ?? 'Lid'}
-				avatar={member && { src: member.avatarUrl }}
-				facts={member && [
-					{ text: member.handle },
-					{ text: `Lid sinds ${formatDate(member.memberSince, 'monthWithYear')}` },
-				]}
-				actions={member && [
-					{
-						value: 'Ban',
-						variant: 'outline',
-						icon: 'ban',
-						disabled: loadedDossier?.standingBan !== undefined || isOwnDossier,
-						onClick: () => setBanRequest({
-							reason: '',
-							ticket: contextTicket,
-						}),
-						phonePlace: isLinksPart ? 'hidden' : 'inline',
-					},
-					{
-						value: 'Warn geven',
-						icon: 'flag',
-						disabled: isOwnDossier,
-						onClick: () => setIsWarnOpen(true),
-						phonePlace: isLinksPart ? 'hidden' : 'inline',
-					},
-					...(isLinksPart
-						? [{
-							value: 'Koppeling toevoegen',
-							variant: 'outline' as const,
-							icon: 'plus' as const,
-							onClick: () => setIsLinkOpen(true),
-							isPhoneOnly: true,
-						}]
-						: []),
-				]}
-				tabs={loadedDossier && [
-					{
-						label: 'Overzicht',
-						url: pageUrl,
-					},
-					{
-						label: 'Notities',
-						url: `${pageUrl}&deel=notities`,
-						count: loadedDossier.notes.length || undefined,
-					},
-					...(canReadTickets
-						? [{
-							label: 'Tickets',
-							url: `${pageUrl}&deel=tickets`,
-							count: loadedDossier.tickets.length || undefined,
-						}]
-						: []),
-					{
-						label: 'Koppelingen',
-						url: `${pageUrl}&deel=koppelingen`,
-						count: loadedDossier.links.length || undefined,
-					},
-				]}
+				{...getDossierHeader(loadedDossier, {
+					part,
+					isOwnDossier,
+					canReadTickets,
+					onBan: () => setBanRequest({
+						reason: '',
+						ticket: contextTicket,
+					}),
+					onWarn: () => setIsWarnOpen(true),
+					onAddLink: () => setIsLinkOpen(true),
+				})}
 				query={dossier}
 				failedText="Het dossier is niet geladen."
 				missing={{

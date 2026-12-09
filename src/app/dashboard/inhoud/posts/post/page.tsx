@@ -25,6 +25,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -52,7 +53,7 @@ const INTRO_LIMIT = 160;
 
 // The header of a post: its title as typed, its step with the time it was saved last, and its kind. Until the post has
 // loaded, or when it does not exist, only "Post".
-const getPostHeader = (edited: PostDraft | undefined) => {
+const getPostHeader = (edited: PostDraft | undefined): DashboardPageHeader => {
 	if (!edited) {
 		return { title: 'Post' };
 	}
