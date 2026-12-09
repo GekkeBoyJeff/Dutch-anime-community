@@ -2,17 +2,15 @@ import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
-import type { Database } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
 
 // "Nog nodig om te publiceren": what a draft needs before "Publiceren" works, each line ticked once it is there. It
 // shows in the event form and beside a draft, and follows the same rule as the "Publiceren" button: a place, and for
 // a meetup or a con a photo, which is the first thing people see in the agenda.
 
-type EventKind = Database['public']['Enums']['event_kind'];
-
 type PublishChecklistProps = {
 	// The kind: an online event needs no photo.
-	kind: EventKind;
+	kind: Enums<'event_kind'>;
 	// Whether the name, the date and the place are filled in.
 	hasWhenAndWhere: boolean;
 	// Whether there is a photo.

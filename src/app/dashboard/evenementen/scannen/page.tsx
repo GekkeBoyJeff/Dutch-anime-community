@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it uses the phone's camera there.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -19,9 +17,8 @@ import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import { notify } from '@/materials/components/Notification/Notification';
 
-import { scanCountQuery } from './_data/loadScanCount';
-import { useScanCard } from './_data/useScanCard';
-import type { ScanResult } from './_data/useScanCard';
+import { scanCountQuery, useScanCard } from '../_data/scan';
+import type { ScanResult } from '../_data/scan';
 
 import './badge-scan.scss';
 

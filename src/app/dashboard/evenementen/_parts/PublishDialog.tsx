@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog also run in the browser: it opens and closes on a click of the page that holds it.
-
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 

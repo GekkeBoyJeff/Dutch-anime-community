@@ -12,11 +12,12 @@ at this list.
   shape), `src/lib/downloadFile.ts`, `src/lib/formatEuros.ts`, `src/lib/formatDates.ts` (which replaces
   `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
   chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
-- Modules in the new shape: Leden (Phase 3), Beheer, Berichten, Jij, Geld, Start, Apps and the dashboard's own folder
-  (Phase 4); Start's five loaders inside its page and the layout's own loads follow in Phase 5. The header helpers
+- Modules in the new shape: Leden (Phase 3), Beheer, Berichten, Jij, Geld, Start, Apps, the dashboard's own folder
+  and Evenementen (Phase 4); Start's five loaders inside its page and the layout's own loads follow in Phase 5. The header helpers
   (`getDossierHeader` …) come in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines → 1,938. Berichten: 18
   files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829 lines → 2,609.
-  Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366.
+  Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366. Evenementen: 66 files in 17 folders → 45 in 10,
+  10,499 lines → 9,671; `useSave`'s `success` also reads what the save returned (a sign-up's place on the list).
 
 ## 1. Why
 
@@ -391,6 +392,10 @@ Found on the way, for the owner to decide separately:
 - One receipt upload is written twice (`dashboard/_data/costs.ts`, `jij/_data/ownClaims.ts`), the result of
   `survey_results()` is typed by hand three times, and Start loads the claims to pay its own way beside Geld's
   `claims.ts`: for Phase 6.
+- Three saves are written with `useMutation` only because they load again after a failure too (taking an offered spot,
+  choosing blocks, moving a programme part). If `useSave` loaded again in `onSettled` instead of `onSuccess`, they
+  would be `useSave` calls; every other save would then also load again after a failure (one request more). A change
+  to "The cache" in `dashboard-pages.md`, for the owner.
 - The search decides whether to offer "Warn geven aan …" by comparing a Dutch button text; it can decide from the
   member's standing and the access instead.
 - The ban and warn dialogs of a dossier draw the same ticket block by hand (`BanDialog`, `WarnDialog`): one part in
@@ -439,9 +444,9 @@ A proposal per module; it is confirmed when the module is converted. File names 
 | Evenementen | `event.ts` | `loadEventDetails`, `usePublishEvent`, `useDeleteEvent` |
 | | `hosts.ts` | `searchHosts` |
 | | `staff.ts` | `toStaffRow`, `useAddStaff`, `useRemoveStaff` |
-| | `signups.ts` | `useSignUp`, `useCancelSignup`, `useTakeOfferedSpot`, `useDecideWithdrawal`, `useRequestWithdrawal` |
+| | `signups.ts` | `useSignUp`, `useCancelSignup`, `useTakeOfferedSpot` |
 | | `programme.ts` | `useSaveProgrammeItem`, `useMoveProgrammeItem`, `useRemoveProgrammeItem` |
-| | `roster.ts` | `useAssignToBlock`, `useReopenRoster`, `useChooseBlocks` |
+| | `roster.ts` | `useAssignToBlock`, `useReopenRoster`, `useChooseBlocks`, `useRequestWithdrawal`, `useDecideWithdrawal` (asking out of blocks is about the roster, not about signing up for the event) |
 | | `eventCosts.ts` | `loadEventCosts`, `loadEventCostsTab` |
 | | `afterCon.ts` | `loadAfterCon`, `loadConSurvey`, `loadSurveyToSend`, `useCreateConSurvey`, `useSendConSurvey` |
 | | `packing.ts` | `useAddPackingItem`, `useRemovePackingItem`, `useTickPackingItem` |

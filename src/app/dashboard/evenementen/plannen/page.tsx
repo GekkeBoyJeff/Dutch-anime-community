@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it reads ?id= or ?kopie= and loads the event there.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -30,19 +28,17 @@ import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { Database } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
 
-import { useDeleteEvent } from '../_data/useDeleteEvent';
+import { useDeleteEvent } from '../_data/event';
+import { EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '../_data/eventDraft';
+import type { EventDraft } from '../_data/eventDraft';
+import type { ConDraft } from '../_parts/ConPlanning';
+import ConPlanning, { countBlocksInDay, getConDates, EMPTY_CON_DRAFT } from '../_parts/ConPlanning';
 import DeleteEventDialog, { formatWhoIsTold } from '../_parts/DeleteEventDialog';
+import EventPreview from '../_parts/EventPreview';
+import PhotoField from '../_parts/PhotoField';
 import PublishDialog from '../_parts/PublishDialog';
-
-import { EMPTY_DRAFT, eventDraftQuery } from './_data/loadEventDraft';
-import type { EventDraft } from './_data/loadEventDraft';
-import { useSaveEventDraft } from './_data/useSaveEventDraft';
-import type { ConDraft } from './_parts/ConPlanning';
-import ConPlanning, { countBlocksInDay, getConDates, EMPTY_CON_DRAFT } from './_parts/ConPlanning';
-import EventPreview from './_parts/EventPreview';
-import PhotoField from './_parts/PhotoField';
 
 import '../events.scss';
 import './plan-event.scss';
@@ -50,9 +46,6 @@ import './plan-event.scss';
 // "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change one, ?kopie= to
 // start from a copy): the event form, with beside it how the event will look on the site and what is still needed to
 // publish. Only the event team gets here; the database refuses anyone else.
-
-type EventKind = Database['public']['Enums']['event_kind'];
-type EventStatus = Database['public']['Enums']['event_status'];
 
 const EVENT_KINDS = [
 	{
@@ -142,7 +135,7 @@ const PlanEventPage = () => {
 	const start = plan.data ?? undefined;
 	const source = start?.source;
 	// Until the event has loaded the form is empty; the header shows no buttons then.
-	const draft = changedDraft ?? start?.draft ?? EMPTY_DRAFT;
+	const draft = changedDraft ?? start?.draft ?? EMPTY_EVENT_DRAFT;
 	const conDraft = changedConDraft ?? source?.conDraft ?? EMPTY_CON_DRAFT;
 	// Once saved, the buttons stay off while the browser moves on to the event or to "Concepten".
 	const isSaveStarted = save.isPending || save.isSuccess;
@@ -177,7 +170,7 @@ const PlanEventPage = () => {
 	}, [publishedUrl, setMenuPath]);
 
 	// Saves the form as a draft or published, then goes to "Concepten" or to the event's page.
-	const handleSave = (status: EventStatus) => {
+	const handleSave = (status: Enums<'event_status'>) => {
 		if (missing.whenAndWhere && (status === 'published' || !draft.name.trim() || !effectiveDraft.date || !effectiveDraft.startTime)) {
 			let missingTitle = 'Vul eerst de naam, de datum en de tijd in.';
 
@@ -364,7 +357,7 @@ const PlanEventPage = () => {
 												ariaLabel="Soort"
 												items={EVENT_KINDS}
 												value={draft.kind}
-												onValueChange={(kind) => updateDraft({ kind: kind as EventKind })}
+												onValueChange={(kind) => updateDraft({ kind: kind as Enums<'event_kind'> })}
 											/>
 										)}
 									</section>

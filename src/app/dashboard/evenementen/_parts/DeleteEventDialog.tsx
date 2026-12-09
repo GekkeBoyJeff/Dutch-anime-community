@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog also run in the browser: it keeps the typed message in state.
-
 import { useState } from 'react';
 
 import { formatDate } from '@/lib/formatDates';

@@ -1,8 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it reads ?id= and loads the event there, with the member's
-// session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -27,23 +24,21 @@ import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
+import { eventDetailsQuery, usePublishEvent } from '../_data/event';
+import type { EventDetails } from '../_data/event';
+import AfterCon from '../_parts/AfterCon';
+import ConOverview from '../_parts/ConOverview';
+import ConSurvey from '../_parts/ConSurvey';
+import EventCosts from '../_parts/EventCosts';
+import EventTeamOverview from '../_parts/EventTeamOverview';
+import ProgrammeCard from '../_parts/ProgrammeCard';
 import PublishChecklist from '../_parts/PublishChecklist';
 import PublishDialog from '../_parts/PublishDialog';
-
-import { eventDetailsQuery } from './_data/loadEventDetails';
-import type { EventDetails } from './_data/loadEventDetails';
-import { usePublishEvent } from './_data/usePublishEvent';
-import AfterCon from './_parts/AfterCon';
-import ConOverview from './_parts/ConOverview';
-import ConSurvey from './_parts/ConSurvey';
-import EventCosts from './_parts/EventCosts';
-import EventTeamOverview from './_parts/EventTeamOverview';
-import ProgrammeCard from './_parts/ProgrammeCard';
-import RosterTab from './_parts/RosterTab';
-import type { SignUpSheet } from './_parts/SignUpCard';
-import SignUpCard from './_parts/SignUpCard';
-import SignupList from './_parts/SignupList';
-import StaffTab from './_parts/StaffTab';
+import RosterTab from '../_parts/RosterTab';
+import type { SignUpSheet } from '../_parts/SignUpCard';
+import SignUpCard from '../_parts/SignUpCard';
+import SignupList from '../_parts/SignupList';
+import StaffTab from '../_parts/StaffTab';
 
 import '../events.scss';
 import './event.scss';

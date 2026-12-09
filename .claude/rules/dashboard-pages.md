@@ -56,7 +56,8 @@ export const useRemoveNote = () => useSave({
 });
 ```
 
-`success` and `failure` are a text, or a function of what was saved or of the error; without one there is no toast.
+`success` is a text, or a function of what was saved and what the save returned (undefined for no toast); `failure` is
+a text, or a function of the error and what was saved; without one there is no toast.
 `refresh` lists the query keys that load again, and the save stays pending until they have. A save that does more than
 this is written with `useMutation` itself, in the same file: which ones is under "The cache".
 

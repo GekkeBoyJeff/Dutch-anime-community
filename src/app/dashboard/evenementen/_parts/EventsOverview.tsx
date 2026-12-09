@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this list also run in the browser: it loads the events there, with the member's session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -19,7 +15,7 @@ import type { EventKind } from '@/materials/dashboard/EventList/EventList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { useDeleteEvent } from '../_data/useDeleteEvent';
+import { useDeleteEvent } from '../_data/event';
 
 import DeleteEventDialog from './DeleteEventDialog';
 
