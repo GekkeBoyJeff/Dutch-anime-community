@@ -1,10 +1,10 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
+import type { OwnMember } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import type { DashboardModule } from '@/lib/dashboardModules';
@@ -24,16 +24,17 @@ import type { OwnCard } from '@/lib/loadOwnCard';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';
+import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
+import type { Tables } from '@/types/database.types';
 
-import type { PaidClaim, StartData } from './_data/start';
-import { loadStart } from './_data/start';
+import type { StartData } from './_data/start';
+import { startQuery } from './_data/start';
 import ConDay, { isOwnDayDone } from './_parts/ConDay';
 import LeadersStart from './_parts/LeadersStart';
 import type { UpcomingShift } from './_parts/StartCards';
@@ -53,11 +54,11 @@ const FORMS_URL = '/dashboard/berichten/';
 
 const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
 
-// What the page has loaded: nothing yet, the data, or a failure.
-type LoadState =
-	| { status: 'loading' }
-	| { status: 'failed' }
-	| { status: 'ready'; data: StartData };
+// The header of Start, as DashboardPage takes it.
+type StartHeaderProps = {
+	title: string;
+	facts: MetaItem[];
+};
 
 // The member's first shift still to come over all their cons, or undefined without one.
 const findFirstShift = (conventions: LoadedConvention[], now: Date): UpcomingShift | undefined => {
@@ -90,6 +91,32 @@ const getGreeting = (now: Date): string => {
 	}
 
 	return 'Goedenavond';
+};
+
+// The header: a greeting by the time of day, kept short on a phone, with today's date. On a con day, once Start has
+// loaded, the page wishes luck, and once the member's own shifts of the day are over, says well done. The name comes
+// from the member's card once it has loaded, which follows a new name at once; the layout's only after reloading.
+const getStartHeader = (own: OwnMember, data: StartData | undefined, isEventTeam: boolean, isPhone: boolean, now: Date): StartHeaderProps => {
+	const today = formatDate(now, 'weekdayShortDay');
+	const firstName = (data?.own.name ?? own.name).split(' ')[0];
+	const conToday = data?.conToday;
+	let title = isPhone ? `Hoi ${firstName}` : `${getGreeting(now)}, ${firstName}`;
+
+	if (conToday && !isEventTeam && isOwnDayDone(conToday.convention, conToday.day, now)) {
+		title = `Goed gedaan, ${firstName}!`;
+	} else if (conToday) {
+		title = `Succes vandaag, ${firstName}!`;
+	}
+
+	return {
+		title,
+		facts: [
+			{
+				text: today.charAt(0).toUpperCase() + today.slice(1),
+				icon: 'calendar',
+			},
+		],
+	};
 };
 
 // What a module opens, from its pages in the menu: "Pagina’s, posts, media en enquêtes". With read access only, the
@@ -136,7 +163,7 @@ type TodoCardProps = {
 	// The con of the member's next shift, for "Meenemen voor zaterdag". Defaults to none: no coming shift.
 	convention?: LoadedConvention;
 	// The member's declarations paid out lately.
-	paidClaims: PaidClaim[];
+	paidClaims: Tables<'expense_claims'>[];
 };
 
 // "Te doen": before a con how many of the member's own things to bring are packed, and each declaration the treasurer
@@ -248,7 +275,7 @@ type OwnColumnProps = {
 	// none.
 	upcoming?: UpcomingShift;
 	// The member's declarations paid out lately, for "Te doen". Defaults to none: "Te doen" stands elsewhere.
-	paidClaims?: PaidClaim[];
+	paidClaims?: Tables<'expense_claims'>[];
 	// The moment the page shows, for the next shift.
 	now: Date;
 	// Whether the column stays away on a phone, where the member's next shift comes first. Defaults to false.
@@ -317,183 +344,137 @@ const OwnColumn = ({
 // Someone on a con's staff sees their next shift and what to do before it ("Te doen"); on the con day itself the shift
 // is the page (ConDay). The events and cons come from the same loaders as "Evenementen", so the numbers agree.
 const StartPage = () => {
-	const pathname = usePathname();
-	const map = useDashboard();
-	const { modules, ownModule, openSearch } = map;
-	// On a phone Start greets with "Hoi" and, on a con day, puts what matters now first. The static export renders as a
-	// desktop; Start itself only shows once its data has loaded in the browser.
+	const dashboard = useDashboard();
+	const { modules, own, openSearch } = dashboard;
+	// On a phone Start greets with "Hoi" and, on a con day, puts what matters now first. The dashboard draws a page only
+	// in the browser, once it knows who is signed in, so the width is known at the first render.
 	const isPhone = useMediaQuery(PHONE_QUERY);
-	const [state, setState] = useState<LoadState>({ status: 'loading' });
 	// Which blocks show follows the access that my_access() gives per module, never a rank name. Access to "Leden"
 	// makes the yakuza's version; "Berichten › Formulieren", which only the Oyabun opens, the Oyabun's. That is the
 	// page, not the module: whoever holds a mailbox opens "Berichten" for its mail alone. The database still decides
 	// what each block may read.
 	const hasMembers = getModuleAccess(modules, 'members') !== 'none';
-	const hasMoney = getModuleAccess(modules, 'money') !== 'none';
-	const hasMessages = !isClosedToViewer(map, FORMS_URL);
-	const hasContent = getModuleAccess(modules, 'content') !== 'none';
-
-	const load = useCallback(() => {
-		loadStart(map.own, hasMembers
-			? {
-				canOpenMembers: hasMembers,
-				canOpenMoney: hasMoney,
-				canOpenMessages: hasMessages,
-				canOpenContent: hasContent,
-			}
-			: undefined)
-			.then((data) => setState({
-				status: 'ready',
-				data,
-			}))
-			.catch(() => setState({ status: 'failed' }));
-	}, [map.own, hasMembers, hasMoney, hasMessages, hasContent]);
-
-	useEffect(() => {
-		load();
-	}, [load]);
-
-	const handleRetry = () => {
-		setState({ status: 'loading' });
-		load();
-	};
-
-	if (state.status === 'loading') {
-		return null;
-	}
-
-	if (state.status === 'failed') {
-		return (
-			<InlineError
-				text="Start is niet geladen."
-				onRetry={handleRetry}
-			/>
-		);
-	}
-
-	const { own, events, conventions, conToday, paidClaims, newModuleKeys, leaders } = state.data;
+	const hasMessages = !isClosedToViewer(dashboard, FORMS_URL);
+	const start = useQuery(startQuery(own, hasMembers
+		? {
+			canOpenMembers: hasMembers,
+			canOpenMoney: getModuleAccess(modules, 'money') !== 'none',
+			canOpenMessages: hasMessages,
+			canOpenContent: getModuleAccess(modules, 'content') !== 'none',
+		}
+		: undefined));
 	const now = new Date();
-	const today = formatDate(now, 'weekdayShortDay');
-	const firstName = own.name.split(' ')[0];
 	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.
 	const isEventTeam = getModuleAccess(modules, 'events') === 'edit';
-	// The page wishes luck on a con day, and once the member's own shifts of the day are over, says well done. On other
-	// days it greets by the time of day; a phone keeps it short.
-	let title = isPhone ? `Hoi ${firstName}` : `${getGreeting(now)}, ${firstName}`;
-
-	if (conToday && !isEventTeam && isOwnDayDone(conToday.convention, conToday.day, now)) {
-		title = `Goed gedaan, ${firstName}!`;
-	} else if (conToday) {
-		title = `Succes vandaag, ${firstName}!`;
-	}
-	const next = events.find((loaded) => loaded.ownStatus !== undefined);
-	const agenda = events.filter((loaded) => loaded !== next).slice(0, AGENDA_LENGTH);
-	const upcoming = findFirstShift(conventions, now);
-	// Only modules the member can open: the access comes from my_access(), through the map of the layout.
-	const newModules = filterModulesByKeys(map, newModuleKeys).filter((module) => module.access !== 'none');
 
 	return (
 		<div className="start">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-				title={title}
-				facts={[
-					{
-						text: today.charAt(0).toUpperCase() + today.slice(1),
-						icon: 'calendar',
-					},
-				]}
-			/>
-			{conToday && (
-				<ConDay
-					convention={conToday.convention}
-					today={conToday.day}
-					scans={conToday.scans}
-					isEventTeam={isEventTeam}
-					isPhone={isPhone}
-				/>
-			)}
-			{!conToday && newModules.length > 0 && <NewForYouCard items={newModules} />}
-			{!conToday && leaders && (
-				<LeadersStart
-					data={leaders}
-					events={events}
-					upcoming={upcoming}
-					now={now}
-					canPlanEvents={isEventTeam}
-					isOyabun={hasMessages}
-					agendaLength={AGENDA_LENGTH}
-					onSearchMember={openSearch}
-					isPhone={isPhone}
-				/>
-			)}
-			{!conToday && !leaders && isEventTeam && (
-				<Columns className="start-grid">
-					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
-					>
-						<EventsCard
-							title="Komend"
-							linkLabel="Evenementen"
-							items={events.slice(0, AGENDA_LENGTH)}
-						/>
-					</Column>
-					<OwnColumn
-						own={own}
-						upcoming={upcoming}
-						paidClaims={paidClaims}
-						now={now}
-					/>
-				</Columns>
-			)}
-			{!conToday && !leaders && !isEventTeam && (
-				<Columns className="start-grid has-agenda">
-					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
-						className="start-stack"
-					>
-						{upcoming && (
-							<NextShiftCard
-								upcoming={upcoming}
-								now={now}
-							/>
-						)}
-						<TodoCard
-							convention={upcoming?.convention}
-							paidClaims={paidClaims}
-						/>
-						<NextEventCard
-							next={next}
-							isHiddenOnPhone={upcoming !== undefined}
-						/>
-					</Column>
-					<OwnColumn
-						own={own}
-						now={now}
-						isHiddenOnPhone={upcoming !== undefined}
-					/>
-					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
-					>
-						<EventsCard
-							title="Agenda"
-							linkLabel="Alle evenementen"
-							items={agenda}
-						/>
-					</Column>
-				</Columns>
-			)}
+			<DashboardPage
+				{...getStartHeader(own, start.data, isEventTeam, isPhone, now)}
+				query={start}
+				failedText="Start is niet geladen."
+			>
+				{({ own: ownCard, events, conventions, conToday, paidClaims, newModuleKeys, leaders }) => {
+					const next = events.find((loaded) => loaded.ownStatus !== undefined);
+					const agenda = events.filter((loaded) => loaded !== next).slice(0, AGENDA_LENGTH);
+					const upcoming = findFirstShift(conventions, now);
+					// Only modules the member can open: the access comes from my_access(), through the map of the layout.
+					const newModules = filterModulesByKeys(dashboard, newModuleKeys).filter((module) => module.access !== 'none');
+
+					return (
+						<>
+							{conToday && (
+								<ConDay
+									convention={conToday.convention}
+									today={conToday.day}
+									scans={conToday.scans}
+									isEventTeam={isEventTeam}
+									isPhone={isPhone}
+								/>
+							)}
+							{!conToday && newModules.length > 0 && <NewForYouCard items={newModules} />}
+							{!conToday && leaders && (
+								<LeadersStart
+									data={leaders}
+									events={events}
+									upcoming={upcoming}
+									now={now}
+									canPlanEvents={isEventTeam}
+									isOyabun={hasMessages}
+									agendaLength={AGENDA_LENGTH}
+									onSearchMember={openSearch}
+									isPhone={isPhone}
+								/>
+							)}
+							{!conToday && !leaders && isEventTeam && (
+								<Columns className="start-grid">
+									<Column
+										span={{
+											default: 12,
+											desktop: 7,
+										}}
+									>
+										<EventsCard
+											title="Komend"
+											linkLabel="Evenementen"
+											items={events.slice(0, AGENDA_LENGTH)}
+										/>
+									</Column>
+									<OwnColumn
+										own={ownCard}
+										upcoming={upcoming}
+										paidClaims={paidClaims}
+										now={now}
+									/>
+								</Columns>
+							)}
+							{!conToday && !leaders && !isEventTeam && (
+								<Columns className="start-grid has-agenda">
+									<Column
+										span={{
+											default: 12,
+											desktop: 7,
+										}}
+										className="start-stack"
+									>
+										{upcoming && (
+											<NextShiftCard
+												upcoming={upcoming}
+												now={now}
+											/>
+										)}
+										<TodoCard
+											convention={upcoming?.convention}
+											paidClaims={paidClaims}
+										/>
+										<NextEventCard
+											next={next}
+											isHiddenOnPhone={upcoming !== undefined}
+										/>
+									</Column>
+									<OwnColumn
+										own={ownCard}
+										now={now}
+										isHiddenOnPhone={upcoming !== undefined}
+									/>
+									<Column
+										span={{
+											default: 12,
+											desktop: 7,
+										}}
+									>
+										<EventsCard
+											title="Agenda"
+											linkLabel="Alle evenementen"
+											items={agenda}
+										/>
+									</Column>
+								</Columns>
+							)}
+						</>
+					);
+				}}
+			</DashboardPage>
 		</div>
 	);
 };

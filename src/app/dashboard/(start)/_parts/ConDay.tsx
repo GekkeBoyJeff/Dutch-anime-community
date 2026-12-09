@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { classNames } from '@/lib/classNames';
 import { countDaysAgo, formatDate, getDutchDay } from '@/lib/formatDates';
 import {
@@ -15,7 +13,6 @@ import {
 	formatWeekday,
 } from '@/lib/loadConvention';
 import type { ConventionBlock, ConventionDay, LoadedConvention, OwnShift } from '@/lib/loadConvention';
-import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -28,11 +25,12 @@ import Progress from '@/materials/basics/Progress/Progress';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
-import { notify } from '@/materials/components/Notification/Notification';
 import Roster from '@/materials/dashboard/Roster/Roster';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 import type { TimelineStep } from '@/materials/dashboard/Timeline/Timeline';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
+
+import { useTickTakeHomeItem } from '../_data/start';
 
 // "Start" on a con day, for someone on the con's staff: the shift is the page. On top the con and how far the day is;
 // under it the viewer's shift and today's roster, or for the event team what to arrange and the plan of the day.
@@ -339,33 +337,9 @@ type TakeHomeCardProps = {
 };
 
 // "Mee naar huis" at the end of the viewer's day: the things they brought, to tick once they are back in their bag.
-// The tick shows at once and is saved in the background (is_taken_home); only who brings a thing may tick it (RLS on
-// packing_list), so a failure puts the tick back.
+// The tick shows at once and is saved in the background (is_taken_home).
 const TakeHomeCard = ({ items }: TakeHomeCardProps) => {
-	const [takenHome, setTakenHome] = useState(() => new Set(items.filter((item) => item.is_taken_home).map((item) => item.id)));
-
-	const handleTick = async (itemId: number, isTakenHome: boolean) => {
-		const before = takenHome;
-		const after = new Set(takenHome);
-
-		if (isTakenHome) {
-			after.add(itemId);
-		} else {
-			after.delete(itemId);
-		}
-
-		setTakenHome(after);
-
-		const { error } = await getSupabase().from('packing_list').update({ is_taken_home: isTakenHome }).eq('id', itemId);
-
-		if (error) {
-			setTakenHome(before);
-			notify({
-				title: 'Afvinken lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-		}
-	};
+	const tickItem = useTickTakeHomeItem();
 
 	return (
 		<Card title="Mee naar huis">
@@ -375,8 +349,11 @@ const TakeHomeCard = ({ items }: TakeHomeCardProps) => {
 					variant="row"
 					label={item.name}
 					description="Bij jou"
-					checked={takenHome.has(item.id)}
-					onCheckedChange={(checked) => handleTick(item.id, checked)}
+					checked={item.is_taken_home}
+					onCheckedChange={(checked) => tickItem.mutate({
+						itemId: item.id,
+						isTakenHome: checked,
+					})}
 				/>
 			))}
 		</Card>
