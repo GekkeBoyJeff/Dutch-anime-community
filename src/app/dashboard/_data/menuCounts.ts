@@ -1,11 +1,7 @@
-// What: the counts beside the pages in the menu and in the tabs of a module, as queries: how much waits there. Events
-// still being planned, declarations not handled yet, this week's tickets, the bans that stand, and in the inbox the
-// forms not read yet and the mail conversations with a mail not read yet. A count that fails is left out.
-// Why: the layout shows them on every page. Each count's key starts with the key of the page it counts for
-// (['messages', 'mail', …]), so a save that refreshes that page refreshes its count too: a mail you open leaves the
-// count at once. Only pages in the viewer's menu are counted, and each is a count without rows, so RLS still decides
-// what is counted.
-// Use: const counts = useQueries({ queries: menuCountQueries(map), combine: getCountsByUrl });
+// The counts beside the pages in the menu and in the tabs of a module: how much waits there. Events still being
+// planned, declarations not handled yet, this week's tickets, the bans that stand, and in the inbox the forms not read
+// yet and the mail conversations with a mail not read yet. Only pages in the viewer's menu are counted, and each is a
+// count without rows, so RLS still decides what is counted.
 
 import { queryOptions } from '@tanstack/react-query';
 import type { Query, UseQueryResult } from '@tanstack/react-query';
@@ -24,7 +20,7 @@ type MenuCount = {
 type MenuCountSource = {
 	url: string;
 	queryKey: string[];
-	countRows: () => PromiseLike<{ count: number | null; error: unknown }>;
+	countRows: () => PromiseLike<{ count: number | null }>;
 };
 
 // The last part of every count's key, so the layout finds them all to load them again on another page.
@@ -37,7 +33,7 @@ const SOURCES: MenuCountSource[] = [
 		countRows: () => getSupabase().from('events').select('id', {
 			count: 'exact',
 			head: true,
-		}).eq('status', 'concept').gte('starts_at', new Date().toISOString()),
+		}).eq('status', 'concept').gte('starts_at', new Date().toISOString()).throwOnError(),
 	},
 	{
 		url: '/dashboard/geld/declaraties/',
@@ -45,7 +41,7 @@ const SOURCES: MenuCountSource[] = [
 		countRows: () => getSupabase().from('expense_claims').select('id', {
 			count: 'exact',
 			head: true,
-		}).eq('status', 'open'),
+		}).eq('status', 'open').throwOnError(),
 	},
 	{
 		url: '/dashboard/leden/tickets/',
@@ -53,7 +49,7 @@ const SOURCES: MenuCountSource[] = [
 		countRows: () => getSupabase().from('tickets').select('id', {
 			count: 'exact',
 			head: true,
-		}).gte('closed_at', getStartOfWeek(new Date()).toISOString()),
+		}).gte('closed_at', getStartOfWeek(new Date()).toISOString()).throwOnError(),
 	},
 	{
 		url: '/dashboard/leden/bans/',
@@ -61,7 +57,7 @@ const SOURCES: MenuCountSource[] = [
 		countRows: () => getSupabase().from('bans').select('id', {
 			count: 'exact',
 			head: true,
-		}).is('lifted_at', null),
+		}).is('lifted_at', null).throwOnError(),
 	},
 	// Forms still in the inbox (not archived) that are not opened yet.
 	{
@@ -70,7 +66,7 @@ const SOURCES: MenuCountSource[] = [
 		countRows: () => getSupabase().from('form_messages').select('id', {
 			count: 'exact',
 			head: true,
-		}).is('read_at', null).is('archived_at', null),
+		}).is('read_at', null).is('archived_at', null).throwOnError(),
 	},
 	// Conversations still in the inbox (not archived) with a mail that came in and is not opened yet.
 	{
@@ -79,10 +75,13 @@ const SOURCES: MenuCountSource[] = [
 		countRows: () => getSupabase().from('mail_conversations').select('id, mail_messages!inner (id)', {
 			count: 'exact',
 			head: true,
-		}).is('archived_at', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null),
+		}).is('archived_at', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null).throwOnError(),
 	},
 ];
 
+// One query per page in the viewer's menu that counts something, for the layout's useQueries. Each count's key starts
+// with the key of the page it counts for (['messages', 'mail', …]), so a save that refreshes that page refreshes its
+// count too: a mail you open leaves the count at once. A count that fails is left out.
 export const menuCountQueries = (map: ViewerMap) => {
 	const inMenu = new Set(map.modules.flatMap((module) => module.pages).map((page) => page.url));
 	const counted = SOURCES.filter((source) => inMenu.has(source.url));
@@ -90,11 +89,7 @@ export const menuCountQueries = (map: ViewerMap) => {
 	return counted.map((source) => queryOptions({
 		queryKey: [...source.queryKey, MENU_COUNT],
 		queryFn: async (): Promise<MenuCount> => {
-			const { count, error } = await source.countRows();
-
-			if (error) {
-				throw error;
-			}
+			const { count } = await source.countRows();
 
 			return {
 				url: source.url,

@@ -1,8 +1,7 @@
-// What: what the dashboard search (⌘K) finds beyond the pages: the members and events whose name matches what is typed,
-// and what you can do with them ("Warn geven aan Kiwi", "Nieuw evenement").
-// Why: the layout opens the search on every page. It only searches the modules in the viewer's menu, and RLS decides
-// which rows come back, so the search never shows more than the viewer may open.
-// Use: loadSearchResults(query, readyMap).then(setFound);
+// What the dashboard search (⌘K) finds beyond the pages: the members and events whose name matches what is typed, and
+// what you can do with them ("Warn geven aan Kiwi", "Nieuw evenement"). The layout opens the search on every page. It
+// only searches the modules in the viewer's menu, and RLS decides which rows come back, so the search never shows more
+// than the viewer may open.
 
 import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
@@ -14,7 +13,7 @@ import { buildEventPageUrl } from '@/lib/loadEvents';
 import { getSupabase } from '@/lib/supabase';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
-import type { Database } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
 
 // The columns of a member in the results: name, handle, rank, when they joined and were last seen, and what their
 // standing needs (warns, and a ban that stands).
@@ -25,7 +24,7 @@ const MAX_MEMBERS = 5;
 const MAX_EVENTS = 4;
 
 // The statuses of an event as the search writes them after its date.
-const EVENT_STATUS_WORDS: Record<Database['public']['Enums']['event_status'], string> = {
+const EVENT_STATUS_WORDS: Record<Enums<'event_status'>, string> = {
 	concept: 'concept',
 	published: 'live',
 };
@@ -33,14 +32,11 @@ const EVENT_STATUS_WORDS: Record<Database['public']['Enums']['event_status'], st
 // How many tickets each of these Discord accounts took part in, for the preview. RLS returns only the tickets the
 // viewer may read, so without that right the count is simply not there.
 const loadTicketCounts = async (discordIds: string[]): Promise<Map<string, number>> => {
-	const { data, error } = await getSupabase()
+	const { data } = await getSupabase()
 		.from('ticket_participants')
 		.select('ticket_id, discord_id')
-		.in('discord_id', discordIds);
-
-	if (error) {
-		throw error;
-	}
+		.in('discord_id', discordIds)
+		.throwOnError();
 
 	const counts = new Map<string, number>();
 
@@ -53,17 +49,14 @@ const loadTicketCounts = async (discordIds: string[]): Promise<Map<string, numbe
 
 // The members whose name or handle holds the query, with their standing as a tag and a preview.
 const searchMembers = async (query: string, canWarn: boolean): Promise<SearchResult[]> => {
-	const { data, error } = await getSupabase()
+	const { data } = await getSupabase()
 		.from('members')
 		.select(MEMBER_COLUMNS)
 		.or(buildMemberNameFilter(query))
 		// Only a ban that stands counts for the status.
 		.is('bans.lifted_at', null)
-		.limit(MAX_MEMBERS);
-
-	if (error) {
-		throw error;
-	}
+		.limit(MAX_MEMBERS)
+		.throwOnError();
 
 	const ticketCounts = await loadTicketCounts(data.map((member) => member.discord_id));
 
@@ -139,16 +132,13 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 
 // The events whose name holds the query, the latest date first.
 const searchEvents = async (query: string): Promise<SearchResult[]> => {
-	const { data, error } = await getSupabase()
+	const { data } = await getSupabase()
 		.from('events')
 		.select('id, name, starts_at, status')
 		.ilike('name', `*${query}*`)
 		.order('starts_at', { ascending: false })
-		.limit(MAX_EVENTS);
-
-	if (error) {
-		throw error;
-	}
+		.limit(MAX_EVENTS)
+		.throwOnError();
 
 	return data.map((event) => ({
 		id: `event-${event.id}`,

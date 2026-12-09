@@ -1,9 +1,7 @@
-// What: loads who is signed in and what they may open: their members row, their internal roles, my_access() (the
-// access per module that the database works out from their rank and roles) and whether they may use a mailbox.
-// Returns undefined without a session, and throws when the database answers with an error.
-// Why: the dashboard's layout loads this once and keeps it while you move between pages, so the menu, the header and
-// every page (through useDashboard) agree on what you may open.
-// Use: const loaded = await loadDashboard();
+// Who is signed in and what they may open: their members row, their internal roles, my_access() (the access per module
+// that the database works out from their rank and roles) and whether they may use a mailbox. The dashboard's layout
+// loads this once and keeps it while you move between pages, so the menu, the header and every page (through
+// useDashboard) agree on what you may open.
 
 import type { OwnMember } from '@/hooks/useDashboard';
 import { RANK_LABELS, buildViewerMap } from '@/lib/dashboardModules';
@@ -20,6 +18,7 @@ export type LoadedDashboard = {
 	map: ViewerMap;
 };
 
+// The signed-in member, their map of modules, and undefined without a session.
 export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
 	const supabase = getSupabase();
 	const { data: { session } } = await supabase.auth.getSession();
@@ -33,35 +32,21 @@ export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
 			.from('members')
 			.select('id, display_name, discord_name, discord_handle, discord_avatar_url, rank')
 			.eq('auth_user_id', session.user.id)
-			.single(),
-		supabase.rpc('my_access'),
+			.single()
+			.throwOnError(),
+		supabase.rpc('my_access').throwOnError(),
 		// RLS shows only the mailboxes the member may use, so any row means "Mail" is theirs.
 		supabase.from('mailboxes').select('id', {
 			count: 'exact',
 			head: true,
-		}),
+		}).throwOnError(),
 	]);
-
-	if (memberResult.error) {
-		throw memberResult.error;
-	}
-
-	if (accessResult.error) {
-		throw accessResult.error;
-	}
-
-	if (mailboxResult.error) {
-		throw mailboxResult.error;
-	}
 
 	const rolesResult = await supabase
 		.from('member_internal_roles')
 		.select('internal_role')
-		.eq('member_id', memberResult.data.id);
-
-	if (rolesResult.error) {
-		throw rolesResult.error;
-	}
+		.eq('member_id', memberResult.data.id)
+		.throwOnError();
 
 	const row = memberResult.data;
 	const name = row.display_name ?? row.discord_name;

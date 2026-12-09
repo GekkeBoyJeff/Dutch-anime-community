@@ -20,8 +20,7 @@ import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 
-import { useRemoveCost } from '../../../_data/useRemoveCost';
-import { useSaveCost } from '../../../_data/useSaveCost';
+import { useRemoveCost, useSaveCost } from '../../../_data/costs';
 import { eventCostsTabQuery } from '../_data/loadEventCostsTab';
 
 // The "Kosten" tab of an event: what it cost, the claims still open and what the event before it cost, then every cost

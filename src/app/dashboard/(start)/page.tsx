@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the member's Start there, with their session.
-
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -38,8 +36,8 @@ import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
-import type { LeadersAccess, LeadersStartData } from './_data/loadLeadersStart';
-import { loadLeadersStart } from './_data/loadLeadersStart';
+import type { LeadersAccess, LeadersStartData } from './_data/leadersStart';
+import { PAID_CLAIM_DAYS, loadLeadersStart } from './_data/leadersStart';
 import type { TodayScans } from './_parts/ConDay';
 import ConDay, { isOwnDayDone } from './_parts/ConDay';
 import LeadersStart from './_parts/LeadersStart';
@@ -62,9 +60,6 @@ const DAY = 24 * 60 * 60 * 1000;
 
 // How long "Nieuw voor jou" shows the modules a new internal role opened: two weeks after the role was given.
 const NEW_ROLE_DAYS = 14;
-
-// How long "Te doen" says a declaration was paid out: two weeks after the treasurer paid it.
-const PAID_CLAIM_DAYS = 14;
 
 const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
 
@@ -213,7 +208,7 @@ const loadStart = async (ownMember: OwnMember, leadersAccess?: LeadersAccess): P
 	const events = allEvents.filter((loaded) => !loaded.isPast);
 	const [conventions, leaders, paidClaims] = await Promise.all([
 		loadOwnConventions(events),
-		leadersAccess ? loadLeadersStart(leadersAccess, events) : undefined,
+		leadersAccess ? loadLeadersStart(leadersAccess, events, ownMember.id) : undefined,
 		leadersAccess ? [] : loadPaidClaims(),
 	]);
 	const data: StartData = {

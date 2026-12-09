@@ -8,8 +8,7 @@ import { moneyEventsQuery } from '@/lib/loadMoney';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
-import { useRemoveCost } from '../_data/useRemoveCost';
-import { useSaveCost } from '../_data/useSaveCost';
+import { useRemoveCost, useSaveCost } from '../_data/costs';
 
 import { costsOfYearQuery } from './_data/costsOfYear';
 import CostsOfYear from './_parts/CostsOfYear';

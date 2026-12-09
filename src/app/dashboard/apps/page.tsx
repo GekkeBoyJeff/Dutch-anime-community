@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: the dashboard's menu and header come from the session there.
-
 import { usePathname } from 'next/navigation';
 
 import { useDashboard } from '@/hooks/useDashboard';

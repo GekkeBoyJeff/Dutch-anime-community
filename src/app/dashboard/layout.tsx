@@ -1,8 +1,5 @@
 'use client';
 
-// 'use client' makes this layout also run in the browser: the session lives there, and the site is a static export
-// without a server.
-
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/materials/dashboard/dashboardStyles';
 
@@ -35,11 +32,11 @@ import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSear
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 
-import { loadDashboard } from './_data/loadDashboard';
-import type { LoadedDashboard } from './_data/loadDashboard';
-import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from './_data/loadMenuCounts';
-import { loadSearchResults } from './_data/loadSearchResults';
+import { loadDashboard } from './_data/dashboard';
+import type { LoadedDashboard } from './_data/dashboard';
+import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from './_data/menuCounts';
 import { notificationsQuery, useMarkNotificationsRead } from './_data/notifications';
+import { loadSearchResults } from './_data/searchResults';
 
 import './layout.scss';
 
