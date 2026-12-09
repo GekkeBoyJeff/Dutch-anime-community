@@ -55,6 +55,7 @@ export const Default: Story = {
 		url: 'https://dutchanimecommunity.nl/e/?id=12',
 		fillModes: ['anonymous', 'discord_name', 'account'],
 		closingDay: '30 november',
+		isPending: false,
 	},
 };
 

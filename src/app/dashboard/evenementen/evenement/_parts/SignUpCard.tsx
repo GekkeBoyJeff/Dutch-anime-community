@@ -7,14 +7,16 @@ import { useState } from 'react';
 import { classNames } from '@/lib/classNames';
 import { buildEventSiteUrl } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
-import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import type { Database } from '@/types/database.types';
+
+import { useCancelSignup } from '../_data/useCancelSignup';
+import { useSignUp } from '../_data/useSignUp';
+import { useTakeOfferedSpot } from '../_data/useTakeOfferedSpot';
 
 // The card on an event's page where a member signs up, sees that they are on the list or the waiting list, adds the
 // event to their calendar and cancels. Each step asks in a dialog, which on a phone is a sheet that slides up.
@@ -37,8 +39,6 @@ type SignUpCardProps = {
 	sheet?: SignUpSheet;
 	// Called with the sheet to open, or undefined to close it.
 	onSheetChange: (sheet?: SignUpSheet) => void;
-	// Called after signing up or cancelling, so the page loads the new numbers and the address.
-	onChange: () => void;
 };
 
 const LONG_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
@@ -121,9 +121,11 @@ const SignUpCard = ({
 	programme,
 	sheet,
 	onSheetChange,
-	onChange,
 }: SignUpCardProps) => {
 	const { event } = loadedEvent;
+	const signUp = useSignUp();
+	const takeSpot = useTakeOfferedSpot();
+	const cancelSignup = useCancelSignup();
 	const { isFull } = loadedEvent;
 	const isOnlyTheButton = event.status === 'published' && !loadedEvent.isPast && !loadedEvent.ownStatus && !isFull;
 	// When the offered spot runs out, as it was when the page loaded: "nog 23 uur", at least 1.
@@ -145,73 +147,20 @@ const SignUpCard = ({
 		}
 	};
 
-	const handleSignUp = async () => {
-		const { data, error } = await getSupabase().rpc('sign_up', { target_event: event.id });
+	// A spot opens "Je staat erop!"; the waiting list says so in a toast.
+	const handleSignUp = () => signUp.mutate(event.id, {
+		onSuccess: (status) => onSheetChange(status === 'signed_up' ? 'signed-up' : undefined),
+	});
 
-		if (error) {
-			onSheetChange(undefined);
-			notify({
-				title: 'Aanmelden lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
+	// When taking the spot fails, the offer may have run out, so the sheet that offers it closes.
+	const handleTakeSpot = () => takeSpot.mutate(event.id, {
+		onSuccess: () => onSheetChange('signed-up'),
+		onError: () => onSheetChange(undefined),
+	});
 
-		if (data === 'signed_up') {
-			onSheetChange('signed-up');
-		} else {
-			onSheetChange(undefined);
-			notify({ title: 'Je staat op de wachtlijst. Komt er een plek vrij, dan krijg je een melding en 24 uur om hem te nemen.' });
-		}
-
-		onChange();
-	};
-
-	const handleTakeSpot = async () => {
-		const { error } = await getSupabase().rpc('take_offered_spot', { target_event: event.id });
-
-		if (error) {
-			onSheetChange(undefined);
-			// 23514 is Postgres's check_violation, which take_offered_spot raises when the 24 hours have passed.
-			notify({
-				title: error.code === '23514'
-					? 'De 24 uur zijn voorbij. De plek ging naar de volgende op de wachtlijst.'
-					: 'De plek nemen lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			onChange();
-			return;
-		}
-
-		onSheetChange('signed-up');
-		onChange();
-	};
-
-	const handleCancel = async () => {
-		const isOnWaitlist = loadedEvent.ownStatus === 'waitlist';
-		const isOffered = loadedEvent.ownStatus === 'offered';
-		const { data: nextInLine, error } = await getSupabase().rpc('cancel_signup', { target_event: event.id });
-
-		onSheetChange(undefined);
-
-		if (error) {
-			notify({
-				title: 'Afmelden lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		if (isOnWaitlist) {
-			notify({ title: 'Je staat niet meer op de wachtlijst.' });
-		} else if (isOffered) {
-			notify({ title: nextInLine ? `De plek gaat naar ${nextInLine}.` : 'Je hebt de plek laten gaan.' });
-		} else {
-			notify({ title: nextInLine ? `Je bent afgemeld. ${nextInLine} krijgt 24 uur om je plek te nemen.` : 'Je bent afgemeld.' });
-		}
-
-		onChange();
-	};
+	const handleCancel = () => cancelSignup.mutate(loadedEvent, {
+		onSuccess: () => onSheetChange(undefined),
+	});
 
 	// The question before cancelling: a spot, a place on the waiting list, or a spot offered to you.
 	let cancelSheet = {
@@ -234,11 +183,9 @@ const SignUpCard = ({
 		};
 	}
 
-	// Right after signing up the page may not have the address yet, so it is read here once more.
-	const handleAddToCalendar = async () => {
-		const { data } = await getSupabase().from('event_addresses').select('address').eq('event_id', event.id).maybeSingle();
-
-		downloadCalendarFile(loadedEvent, data?.address ?? address, programme);
+	// "Je staat erop!" opens once the event has loaded again after signing up, so the address is there by then.
+	const handleAddToCalendar = () => {
+		downloadCalendarFile(loadedEvent, address, programme);
 		onSheetChange(undefined);
 	};
 
@@ -365,6 +312,7 @@ const SignUpCard = ({
 					? 'Je staat er dan meteen op. Het adres zie je daarna op de pagina.'
 					: 'Je staat er dan meteen op.'}
 				confirmLabel="Aanmelden"
+				isConfirmDisabled={signUp.isPending}
 				onConfirm={handleSignUp}
 			>
 				<p className="sign-up-sheet-when">
@@ -391,6 +339,7 @@ const SignUpCard = ({
 				title={`${event.name} is vol`}
 				text={`Er zijn ${event.signup_limit} plekken en ze zijn bezet. Komt er een plek vrij, dan krijg je een melding en 24 uur om hem te nemen.`}
 				confirmLabel="Op de wachtlijst"
+				isConfirmDisabled={signUp.isPending}
 				onConfirm={handleSignUp}
 			/>
 
@@ -401,6 +350,7 @@ const SignUpCard = ({
 				title={`Plek nemen voor ${event.name}`}
 				text={`Er is een plek vrijgekomen. Je hebt nog ${offerHoursLeft} uur om hem te nemen.`}
 				confirmLabel="Plek nemen"
+				isConfirmDisabled={takeSpot.isPending}
 				onConfirm={handleTakeSpot}
 			>
 				{event.contribution && (
@@ -437,6 +387,7 @@ const SignUpCard = ({
 				text={cancelSheet.description}
 				cancelLabel="Toch blijven"
 				confirmLabel={cancelSheet.confirmLabel}
+				isConfirmDisabled={cancelSignup.isPending}
 				onConfirm={handleCancel}
 			/>
 		</div>

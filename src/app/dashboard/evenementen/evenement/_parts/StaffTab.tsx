@@ -9,18 +9,17 @@ import { classNames } from '@/lib/classNames';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatBlockCount, buildStaffDay, formatWeekday } from '@/lib/loadConvention';
 import type { ConventionStaff, LoadedConvention } from '@/lib/loadConvention';
-import { getSupabase } from '@/lib/supabase';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { PickedStaff } from '../../_parts/AddStaffDialog';
 import AddStaffDialog from '../../_parts/AddStaffDialog';
+import { useAddStaff } from '../_data/useAddStaff';
+import { useRemoveStaff } from '../_data/useRemoveStaff';
 
 // The "Staff" tab of a con, for the event team: who helps and what they do each day, in words (never a bar per hour),
 // with filters and a search. Here the team adds a member (who then picks their own blocks) or someone without an
@@ -29,8 +28,6 @@ import AddStaffDialog from '../../_parts/AddStaffDialog';
 type StaffTabProps = {
 	// The con with its staff and roster.
 	convention: LoadedConvention;
-	// Called after a change, to load the con again.
-	onChange: () => void;
 };
 
 // The filters above the list.
@@ -67,11 +64,10 @@ const formatDayHead = (date: Date): string => {
 // "8 uur", "7,5 uur".
 const formatHours = (minutes: number): string => `${new Intl.NumberFormat('nl-NL').format(minutes / 60)} uur`;
 
-const StaffTab = ({
-	convention,
-	onChange,
-}: StaffTabProps) => {
+const StaffTab = ({ convention }: StaffTabProps) => {
 	const { loaded, days, staff } = convention;
+	const addStaff = useAddStaff();
+	const removeStaff = useRemoveStaff();
 	const [filter, setFilter] = useState<StaffFilter>('all');
 	const [search, setSearch] = useState('');
 	const [isAddOpen, setIsAddOpen] = useState(false);
@@ -134,54 +130,12 @@ const StaffTab = ({
 		return isNew ? `${RANK_LABELS[person.rank]} · net toegevoegd` : RANK_LABELS[person.rank];
 	};
 
-	// Puts the person picked in "Staff toevoegen" on the staff: a member, who is told and picks their own blocks, or a
-	// name that the event team plans in.
-	const handleAdd = async (person: PickedStaff) => {
-		const { error } = await getSupabase().from('staff').insert(person.memberId === undefined
-			? {
-				event_id: loaded.event.id,
-				name: person.name,
-			}
-			: {
-				event_id: loaded.event.id,
-				member_id: person.memberId,
-			});
-
-		if (error) {
-			notify({
-				title: 'Toevoegen lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({
-			title: person.memberId === undefined
-				? `${person.name} staat in de staff, zonder blokken. Plan de blokken in het rooster.`
-				: `${person.name} staat in de staff. Die krijgt een melding en kiest zelf blokken.`,
-		});
-		onChange();
-	};
-
-	const handleRemove = async () => {
+	const handleRemove = () => {
 		if (!leaving) {
 			return;
 		}
 
-		const { error } = await getSupabase().from('staff').delete().eq('id', leaving.id);
-
-		setLeaving(undefined);
-
-		if (error) {
-			notify({
-				title: 'Weghalen lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({ title: `${leaving.name} staat niet meer in de staff.` });
-		onChange();
+		removeStaff.mutate(leaving, { onSuccess: () => setLeaving(undefined) });
 	};
 
 	return (
@@ -324,9 +278,13 @@ const StaffTab = ({
 
 			<AddStaffDialog
 				open={isAddOpen}
-				onOpenChange={setIsAddOpen}
 				takenMemberIds={staff.flatMap((person) => (person.memberId === undefined ? [] : [person.memberId]))}
-				onAdd={handleAdd}
+				isPending={addStaff.isPending}
+				onClose={() => setIsAddOpen(false)}
+				onConfirm={(person) => addStaff.mutate({
+					eventId: loaded.event.id,
+					person,
+				}, { onSuccess: () => setIsAddOpen(false) })}
 			/>
 
 			<Modal
@@ -336,6 +294,7 @@ const StaffTab = ({
 				title={`${leaving?.name ?? ''} uit de staff halen?`}
 				text="Die gaat ook uit het rooster en uit Meenemen."
 				confirmLabel="Uit de staff"
+				isConfirmDisabled={removeStaff.isPending}
 				onConfirm={handleRemove}
 			/>
 		</div>

@@ -6,9 +6,8 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { formatDayTitle, buildMyBlocksUrl, buildPackingUrl, buildRosterDays, buildScannerUrl, countShortBy, buildStaffDay, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
+import { formatDayTitle, buildMyBlocksUrl, buildPackingUrl, buildRosterDays, buildScannerUrl, countShortBy, buildStaffDay, formatMoment, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/loadConvention';
 import type { ConventionBlock, ConventionDay, ConventionWithdrawal, LoadedConvention } from '@/lib/loadConvention';
-import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -19,13 +18,16 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import Roster from '@/materials/dashboard/Roster/Roster';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+
+import { useAssignToBlock } from '../_data/useAssignToBlock';
+import { useDecideWithdrawal } from '../_data/useDecideWithdrawal';
+import { useReopenRoster } from '../_data/useReopenRoster';
 
 // The "Rooster" tab of a con. The event team sees the phase in a strip above the roster, can open signing up again, and
 // in a panel beside the roster decides a request "Ik kan toch niet" or fills a gap ("Inplannen"). Someone on the staff
@@ -39,8 +41,6 @@ type RosterTabProps = {
 	// The name of the con's contact person, whom staff asks to get out of the roster. Defaults to none: the notice then
 	// names "het event-team".
 	contactName?: string;
-	// Called after a change, to load the con again.
-	onChange: () => void;
 };
 
 // What the panel beside the roster shows: a request, or a gap being filled.
@@ -50,15 +50,6 @@ const LONG_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	weekday: 'long',
 	day: 'numeric',
 	month: 'long',
-	timeZone: 'Europe/Amsterdam',
-});
-
-const MOMENT_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-	hour: '2-digit',
-	minute: '2-digit',
 	timeZone: 'Europe/Amsterdam',
 });
 
@@ -87,7 +78,7 @@ type RequestPanelProps = {
 	// The request "Ik kan toch niet" to decide.
 	request: ConventionWithdrawal;
 	// Called with true to take the person out of the roster, with false to leave them in.
-	onDecide: (remove: boolean) => void;
+	onDecide: (isRemoved: boolean) => void;
 };
 
 // The panel beside the roster for a request: who asks, for which block, why, and the gap it would leave.
@@ -280,10 +271,12 @@ const RosterTab = ({
 	convention,
 	canEdit,
 	contactName,
-	onChange,
 }: RosterTabProps) => {
 	const { loaded, settings, days, staff, withdrawals, phase } = convention;
 	const eventId = loaded.event.id;
+	const decideWithdrawal = useDecideWithdrawal();
+	const assignToBlock = useAssignToBlock();
+	const reopenRoster = useReopenRoster();
 	const [selection, setSelection] = useState<RosterSelection | undefined>(withdrawals[0]
 		? {
 			kind: 'request',
@@ -296,8 +289,7 @@ const RosterTab = ({
 	const [reopenUntil, setReopenUntil] = useState('');
 	const blocks = days.flatMap((day) => day.blocks);
 	const isOnTheDay = phase === 'on_the_day';
-	// The Swedish date format is YYYY-MM-DD, the same as day.day, so this gives today's date in Dutch time.
-	const isConToday = days.some((day) => day.day === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));
+	const isConToday = days.some((day) => day.day === getDutchDay(new Date()));
 	const rules = `Blokken van ${new Intl.NumberFormat('nl-NL').format(settings.block_minutes / 60)} uur · min. ${settings.min_per_block}, max. ${settings.max_per_block}`;
 
 	const request = selection?.kind === 'request' ? withdrawals.find((item) => item.id === selection.id) : undefined;
@@ -312,88 +304,47 @@ const RosterTab = ({
 		setChosenStaff(undefined);
 	};
 
-	const handleDecide = async (remove: boolean) => {
+	const handleDecide = (isRemoved: boolean) => {
 		if (!request) {
 			return;
 		}
 
-		const person = staff.find((item) => item.id === request.staff_id);
-		const { error } = await getSupabase().rpc('decide_withdrawal', {
-			target_withdrawal: request.id,
-			remove,
-		});
-
-		if (error) {
-			notify({
-				title: 'Dat lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		setSelection(undefined);
-		notify({
-			title: remove
-				? `${person?.name ?? 'Deze persoon'} staat er niet meer in. De staff ziet het gat en kan het vullen.`
-				: `${person?.name ?? 'Deze persoon'} blijft staan en krijgt een melding.`,
-		});
-		onChange();
+		decideWithdrawal.mutate({
+			request,
+			isRemoved,
+			name: staff.find((item) => item.id === request.staff_id)?.name,
+		}, { onSuccess: () => setSelection(undefined) });
 	};
 
-	const handleAssign = async () => {
+	const handleAssign = () => {
 		const person = staff.find((item) => String(item.id) === chosenStaff);
 
 		if (!gapBlock || !person) {
 			return;
 		}
 
-		const { error } = await getSupabase().rpc('assign_to_block', {
-			target_block: gapBlock.id,
-			target_staff: person.id,
+		assignToBlock.mutate({
+			block: gapBlock,
+			person,
+			day: findBlockDay(days, gapBlock),
+		}, {
+			onSuccess: () => {
+				setNewEntries((current) => new Set([...current, `${gapBlock.id}:${person.id}`]));
+				setSelection(undefined);
+				setChosenStaff(undefined);
+			},
 		});
-
-		if (error) {
-			notify({
-				title: 'Inplannen lukte niet. Misschien is het blok net vol of begonnen.',
-				type: 'error',
-			});
-			return;
-		}
-
-		const day = findBlockDay(days, gapBlock);
-
-		setNewEntries((current) => new Set([...current, `${gapBlock.id}:${person.id}`]));
-		setSelection(undefined);
-		setChosenStaff(undefined);
-		notify({
-			title: `${person.name} staat ${day ? formatWeekday(day).toLowerCase() : ''} tot ${formatTimeSpan(gapBlock.startsAt, gapBlock.endsAt).split(' – ')[1]}.${person.memberId ? ' Die krijgt een melding.' : ''}`,
-		});
-		onChange();
 	};
 
-	const handleReopen = async () => {
+	const handleReopen = () => {
 		if (!reopenUntil) {
 			return;
 		}
 
-		const until = new Date(reopenUntil);
-		const { error } = await getSupabase()
-			.from('conventions')
-			.update({ signup_closes_at: until.toISOString() })
-			.eq('event_id', eventId);
-
-		setIsReopenOpen(false);
-
-		if (error) {
-			notify({
-				title: 'Openzetten lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		notify({ title: `De staff kiest weer zelf, tot ${MOMENT_FORMAT.format(until)}.` });
-		onChange();
+		reopenRoster.mutate({
+			eventId,
+			until: new Date(reopenUntil),
+		}, { onSuccess: () => setIsReopenOpen(false) });
 	};
 
 	const firstGap = blocks.find((block) => countShortBy(block, settings) > 0);
@@ -402,7 +353,7 @@ const RosterTab = ({
 
 	if (phase === 'open' && settings.signup_closes_at) {
 		staffNotice = {
-			title: `Inschrijven kan tot ${MOMENT_FORMAT.format(new Date(settings.signup_closes_at))}`,
+			title: `Inschrijven kan tot ${formatMoment(new Date(settings.signup_closes_at))}`,
 			value: 'Kies blokken van 2 uur. Tot dan wijzig je ze zelf; daarna staat het rooster vast.',
 		};
 	} else if (isOnTheDay) {
@@ -425,7 +376,7 @@ const RosterTab = ({
 							/>
 							<p className="body is-small con-roster-phase-text">
 								{settings.signup_closes_at
-									? `Inschrijven kan tot ${MOMENT_FORMAT.format(new Date(settings.signup_closes_at))}. De staff kiest en wijzigt zelf.`
+									? `Inschrijven kan tot ${formatMoment(new Date(settings.signup_closes_at))}. De staff kiest en wijzigt zelf.`
 									: 'De staff kiest en wijzigt zelf, tot de con begint.'}
 							</p>
 						</>
@@ -559,7 +510,7 @@ const RosterTab = ({
 				title="Weer openzetten"
 				text="De staff kiest en wijzigt de blokken weer zelf, tot het moment dat je kiest. Daarna staat het rooster weer vast."
 				confirmLabel="Openzetten"
-				isConfirmDisabled={!reopenUntil || new Date(reopenUntil) <= new Date()}
+				isConfirmDisabled={reopenRoster.isPending || !reopenUntil || new Date(reopenUntil) <= new Date()}
 				onConfirm={handleReopen}
 			>
 				<Field label="Inschrijven kan tot">

@@ -30,11 +30,11 @@ import { getSupabase } from '@/lib/supabase';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';
-import Progress from '@/materials/basics/Progress/Progress';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
 import InlineError from '@/materials/components/InlineError/InlineError';
+import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
@@ -46,7 +46,6 @@ import LeadersStart from './_parts/LeadersStart';
 import type { UpcomingShift } from './_parts/StartCards';
 import { EVENTS_URL, EventsCard, NextShiftCard } from './_parts/StartCards';
 
-import '../eventPlaces.scss';
 import './start.scss';
 
 // "Start", at /dashboard/: "what do I need to do now?". Everyone gets their own version, built from blocks that follow
@@ -403,20 +402,12 @@ const NextEventCard = ({
 				/>
 			)}
 			{next && limit !== null && (
-				<div className="event-places">
-					<p className="event-places-count">
-						<span className="body is-small">Plekken bezet</span>
-						<span>
-							<strong>{next.signedUp}</strong>
-							{` / ${limit}`}
-						</span>
-					</p>
-					<Progress
-						value={Math.min(next.signedUp, limit)}
-						max={limit}
-						ariaLabel={`${next.signedUp} van ${limit} plekken bezet`}
-					/>
-				</div>
+				<CountBar
+					label="Plekken bezet"
+					value={next.signedUp}
+					max={limit}
+					ariaLabel={`${next.signedUp} van ${limit} plekken bezet`}
+				/>
 			)}
 		</Card>
 	);

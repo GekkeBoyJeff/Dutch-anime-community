@@ -93,6 +93,15 @@ const DAY_TITLE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	timeZone: 'Europe/Amsterdam',
 });
 
+const MOMENT_FORMAT = new Intl.DateTimeFormat('nl-NL', {
+	weekday: 'long',
+	day: 'numeric',
+	month: 'long',
+	hour: '2-digit',
+	minute: '2-digit',
+	timeZone: 'Europe/Amsterdam',
+});
+
 const WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	weekday: 'long',
 	timeZone: 'Europe/Amsterdam',
@@ -103,6 +112,9 @@ const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text
 
 // "10:00 – 12:00".
 export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${TIME_FORMAT.format(startsAt)} – ${TIME_FORMAT.format(endsAt)}`;
+
+// "zaterdag 21 november 23:59": until when the staff signs up for the roster.
+export const formatMoment = (moment: Date): string => MOMENT_FORMAT.format(moment);
 
 // "Zaterdag 21 november".
 export const formatDayTitle = (day: ConventionDay): string => capitalize(DAY_TITLE_FORMAT.format(day.date));

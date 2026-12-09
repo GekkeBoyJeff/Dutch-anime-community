@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { getFileName } from '@/lib/getFileName';
 import { COST_CATEGORIES } from '@/lib/loadMoney';
 import type { CostCategory, CostRow, MoneyEvent } from '@/lib/loadMoney';
-import type { CostFields } from '@/lib/saveCost';
 import Button from '@/materials/basics/Button/Button';
 import Pill from '@/materials/basics/Pill/Pill';
 import Modal from '@/materials/components/Modal/Modal';
@@ -20,6 +19,30 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { Database } from '@/types/database.types';
+
+// The columns of a cost that the cost panel fills in.
+type CostFields = {
+	event_id: number | null;
+	description: string;
+	category: CostCategory | null;
+	amount_cents: number;
+	spent_on: string;
+	paid_with: Database['public']['Enums']['cost_paid_with'] | null;
+	// The invoice the cost has now. A new file in the save takes its place.
+	receipt_path: string | null;
+};
+
+// A cost the panel hands its page to save (useSaveCost): the id of the one to change, or none for a new one, its
+// fields, and a new invoice.
+export type CostSave = {
+	id?: number;
+	fields: CostFields;
+	// A new invoice, uploaded first. Defaults to none: the cost keeps the invoice it has.
+	file?: File;
+	// Where a new cost goes, for the toast: the name of its event, or "Algemeen".
+	groupName?: string;
+};
 
 export type CostDrawerProps = {
 	// Whether the panel is open.
@@ -35,15 +58,14 @@ export type CostDrawerProps = {
 	// Books only on an event, without the choice "Algemeen": for the event team without "Geld", who may add costs to an
 	// event but not to "Algemeen" (the database refuses those). Defaults to false.
 	isForEventsOnly?: boolean;
-	// Adds the cost (without an id) or changes the cost with this id, with a new invoice when one was chosen. The pages
-	// pass saveCost from src/lib/saveCost.ts.
-	onSave: (id: number | undefined, fields: CostFields, file?: File) => Promise<void>;
-	// Removes the cost with this id. The pages pass removeCost from src/lib/saveCost.ts.
-	onRemove: (id: number) => Promise<void>;
+	// Whether the cost is being saved or removed: "Toevoegen", "Opslaan" and "Kosten weghalen" are off then.
+	isPending: boolean;
 	// Called when the panel wants to close.
 	onClose: () => void;
-	// Called after a save or a removal, to load the list again.
-	onSaved: () => void;
+	// Called with the cost once the form is complete and confirmed; the page saves it (useSaveCost).
+	onConfirm: (cost: CostSave) => void;
+	// Called with the cost when "Kosten weghalen" is pressed; the page removes it (useRemoveCost).
+	onRemove: (cost: CostRow) => void;
 };
 
 // The form as it is typed, before it becomes the fields of a cost.
@@ -78,7 +100,7 @@ const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | unde
 
 // "Geld" opens it on "Kosten", and the event team in an event's "Kosten" tab. Only "Geld" changes a cost. For a paid
 // claim only what it was for, its category and its date can change, because the money already went to someone. The
-// pages give it a React `key` per cost, so the form starts fresh for each one.
+// pages give it a React `key` per cost, so the form starts fresh for each one. It only asks; the page saves.
 const CostDrawer = ({
 	open,
 	cost,
@@ -86,13 +108,12 @@ const CostDrawer = ({
 	defaultEventId,
 	file,
 	isForEventsOnly = false,
-	onSave,
-	onRemove,
+	isPending,
 	onClose,
-	onSaved,
+	onConfirm,
+	onRemove,
 }: CostDrawerProps) => {
 	const [draft, setDraft] = useState<CostDraft>(() => buildCostDraft(cost, defaultEventId, file));
-	const [isSaving, setIsSaving] = useState(false);
 	const isClaim = cost?.expense_claim_id !== null && cost?.expense_claim_id !== undefined;
 
 	const updateDraft = (change: Partial<CostDraft>) => setDraft({
@@ -100,7 +121,7 @@ const CostDrawer = ({
 		...change,
 	});
 
-	const handleSave = async () => {
+	const handleConfirm = () => {
 		const amountCents = Math.round((draft.euros ?? 0) * 100);
 		const eventId = draft.isForEvent && draft.eventId ? Number(draft.eventId) : null;
 
@@ -112,10 +133,9 @@ const CostDrawer = ({
 			return;
 		}
 
-		setIsSaving(true);
-
-		try {
-			await onSave(cost?.id, {
+		onConfirm({
+			id: cost?.id,
+			fields: {
 				event_id: eventId,
 				description: draft.description.trim(),
 				category: draft.category ?? null,
@@ -124,40 +144,10 @@ const CostDrawer = ({
 				// A paid claim keeps who paid it: the member, not DAC.
 				paid_with: isClaim ? null : draft.paidWith,
 				receipt_path: cost?.receipt_path ?? null,
-			}, draft.file);
-
-			// A new cost says where it went: under its event, or under "Algemeen".
-			const groupName = eventId ? events.get(eventId)?.name : 'Algemeen';
-
-			notify({ title: cost ? 'Opgeslagen.' : `Toegevoegd onder ${groupName}.` });
-			onSaved();
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Niet opgeslagen. Probeer het opnieuw.',
-			});
-		} finally {
-			setIsSaving(false);
-		}
-	};
-
-	const handleRemove = async () => {
-		if (!cost) {
-			return;
-		}
-
-		try {
-			await onRemove(cost.id);
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Niet weggehaald. Probeer het opnieuw.',
-			});
-			return;
-		}
-
-		notify({ title: `${cost.description} is weggehaald.` });
-		onSaved();
+			},
+			file: draft.file,
+			groupName: eventId ? events.get(eventId)?.name : 'Algemeen',
+		});
 	};
 
 	return (
@@ -172,7 +162,8 @@ const CostDrawer = ({
 			title={cost ? 'Kosten aanpassen' : 'Kosten toevoegen'}
 			text="Geld › Kosten"
 			confirmLabel={cost ? 'Opslaan' : 'Toevoegen'}
-			onConfirm={isSaving ? undefined : handleSave}
+			isConfirmDisabled={isPending}
+			onConfirm={handleConfirm}
 			className="cost-drawer"
 		>
 			<Field label="Bedrag">
@@ -299,7 +290,8 @@ const CostDrawer = ({
 					size="small"
 					icon="trash"
 					value="Kosten weghalen"
-					onClick={handleRemove}
+					disabled={isPending}
+					onClick={() => onRemove(cost)}
 				/>
 			)}
 		</Modal>

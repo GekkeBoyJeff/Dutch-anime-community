@@ -10,11 +10,11 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Progress from '@/materials/basics/Progress/Progress';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
+import CountBar from '@/materials/dashboard/CountBar/CountBar';
 
 import Person from './Person';
 
@@ -172,34 +172,18 @@ const ConOverview = ({
 						url: buildRosterUrl(eventId),
 					}}
 				>
-					<div className="event-places">
-						<p className="event-places-count">
-							<span className="body is-small">Blokken met genoeg mensen</span>
-							<span>
-								<strong>{enoughBlocks}</strong>
-								{` / ${blocks.length}`}
-							</span>
-						</p>
-						<Progress
-							value={enoughBlocks}
-							max={Math.max(blocks.length, 1)}
-							ariaLabel={`${enoughBlocks} van ${blocks.length} blokken met genoeg mensen`}
-						/>
-					</div>
-					<div className="event-places">
-						<p className="event-places-count">
-							<span className="body is-small">Meenemen ingepakt</span>
-							<span>
-								<strong>{packedCount}</strong>
-								{` / ${packing.length}`}
-							</span>
-						</p>
-						<Progress
-							value={packedCount}
-							max={Math.max(packing.length, 1)}
-							ariaLabel={`${packedCount} van ${packing.length} ingepakt`}
-						/>
-					</div>
+					<CountBar
+						label="Blokken met genoeg mensen"
+						value={enoughBlocks}
+						max={blocks.length}
+						ariaLabel={`${enoughBlocks} van ${blocks.length} blokken met genoeg mensen`}
+					/>
+					<CountBar
+						label="Meenemen ingepakt"
+						value={packedCount}
+						max={packing.length}
+						ariaLabel={`${packedCount} van ${packing.length} ingepakt`}
+					/>
 				</Card>
 			</Column>
 

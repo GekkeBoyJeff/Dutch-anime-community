@@ -10,6 +10,7 @@ import '@/materials/dashboard/Category/Category.scss';
 import '@/materials/dashboard/CopyLink/CopyLink.scss';
 import '@/materials/dashboard/Hint/Hint.scss';
 import '@/materials/dashboard/CostDrawer/CostDrawer.scss';
+import '@/materials/dashboard/CountBar/CountBar.scss';
 import '@/materials/dashboard/DashboardHeader/DashboardHeader.scss';
 import '@/materials/dashboard/DashboardMenu/DashboardMenu.scss';
 import '@/materials/dashboard/DashboardSearch/DashboardSearch.scss';

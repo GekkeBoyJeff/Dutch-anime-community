@@ -4,11 +4,11 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
-import Progress from '@/materials/basics/Progress/Progress';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
+import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import type { Database } from '@/types/database.types';
 
 import PublishChecklist from '../../_parts/PublishChecklist';
@@ -38,8 +38,6 @@ type EventTeamOverviewProps = {
 	signUpSheet?: SignUpSheet;
 	// Called with the sign-up sheet to open, or undefined to close it.
 	onSignUpSheetChange: (sheet?: SignUpSheet) => void;
-	// Called after signing up or cancelling, so the page loads the new numbers.
-	onChange: () => void;
 };
 
 const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
@@ -55,7 +53,6 @@ const EventTeamOverview = ({
 	contactName,
 	signUpSheet,
 	onSignUpSheetChange,
-	onChange,
 }: EventTeamOverviewProps) => {
 	const { event } = loadedEvent;
 	const siteUrl = buildEventSiteUrl(event.slug);
@@ -116,20 +113,12 @@ const EventTeamOverview = ({
 					title="Aanmeldingen"
 				>
 					{event.signup_limit !== null && (
-						<div className="event-places">
-							<p className="event-places-count">
-								<span className="body is-small">Plekken bezet</span>
-								<span>
-									<strong>{loadedEvent.signedUp}</strong>
-									{` / ${event.signup_limit}`}
-								</span>
-							</p>
-							<Progress
-								value={Math.min(loadedEvent.signedUp, event.signup_limit)}
-								max={event.signup_limit}
-								ariaLabel={`${loadedEvent.signedUp} van ${event.signup_limit} plekken bezet`}
-							/>
-						</div>
+						<CountBar
+							label="Plekken bezet"
+							value={loadedEvent.signedUp}
+							max={event.signup_limit}
+							ariaLabel={`${loadedEvent.signedUp} van ${event.signup_limit} plekken bezet`}
+						/>
 					)}
 					{signupsLine.length > 0 && <p className="body is-small">{signupsLine.join(' ')}</p>}
 				</Card>
@@ -193,7 +182,6 @@ const EventTeamOverview = ({
 							programme={programme}
 							sheet={signUpSheet}
 							onSheetChange={onSignUpSheetChange}
-							onChange={onChange}
 						/>
 					</>
 				)}

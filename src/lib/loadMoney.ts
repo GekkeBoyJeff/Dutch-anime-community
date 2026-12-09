@@ -33,6 +33,21 @@ export type CostRow = Tables['costs']['Row'] & {
 // The columns to select for a CostRow: the cost, and the member of the paid claim it came from.
 export const COST_COLUMNS = '*, expense_claims (member_id)';
 
+// What the row of a claim in the list shows. A ClaimRow has it, and so does a claim the event team reads through
+// event_claims(), which leaves out the account number.
+export type ClaimSummary = {
+	id: number;
+	event_id: number | null;
+	member_id: number;
+	description: string;
+	amount_cents: number;
+	receipt_date: string;
+	status: ClaimStatus;
+};
+
+// Who a row names, by member id: the name is all a row shows of them.
+type PeopleNames = Map<number, { name: string }>;
+
 // An event as Geld shows it: its name, and its kind to put meetups and online evenings together; its days and photo
 // for the head of its own costs.
 export type MoneyEvent = {
@@ -343,7 +358,7 @@ export const buildClaimUrl = (claimId: number): string => `/dashboard/geld/decla
 export const toCostRow = (
 	cost: CostRow,
 	events: Map<number, MoneyEvent>,
-	people: Map<number, MoneyPerson>,
+	people: PeopleNames,
 	isEventShown: boolean,
 	onSelect?: () => void,
 ): MoneyListRow => {
@@ -395,9 +410,9 @@ export const toCostRow = (
 // line under it says the event (on Kosten) and who claimed it, with where the claim stands: "Name, declaratie open".
 // It counts in no total until it is paid; then it comes back as a cost.
 export const toClaimRow = (
-	claim: ClaimRow,
+	claim: ClaimSummary,
 	events: Map<number, MoneyEvent>,
-	people: Map<number, MoneyPerson>,
+	people: PeopleNames,
 	isEventShown: boolean,
 ): MoneyListRow => {
 	const claimant = people.get(claim.member_id);

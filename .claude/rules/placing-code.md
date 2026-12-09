@@ -16,7 +16,7 @@ Ask who uses it, then take the first row that fits:
 | --- | --- | --- |
 | pages of one module: one page, a page and its sub-pages, or the whole module (`(site)` is one module) | the nearest route folder above all of them, in `_parts/` or `_data/` (below) | `./_parts/Name`, `../_data/loadX` |
 | several modules, or the site and the dashboard, and it is logic (load, save, calculate, format) | `src/lib/<verbThing>.ts` | `@/lib/…` |
-| several modules, and it is a hook | `src/hooks/use<Thing>.ts` | `@/hooks/…` |
+| several modules, and it is a hook | `src/hooks/use<Thing>.ts`; a save hook (around `useMutation`, with its toasts) of several dashboard modules in the dashboard's own `_data/` (`useSaveCost`), because `src/hooks` may not import `notify` | `@/hooks/…`, `../_data/useX` |
 | several modules, and it is UI | `src/materials/dashboard/<Name>/`, or `src/materials/components/` when the site uses it too, with a story | `@/materials/…` |
 
 A part in `src/app` (the first row) has no story; only a component in `src/materials` has one.
@@ -56,8 +56,10 @@ the route group `(start)/`, which adds nothing to the address, so it does not mi
 - A page (or its module) loads and saves with `getSupabase()`, and checks `error` where it calls:
   `const { data, error } = await …; if (error) throw error;`.
 - It passes plain data to components and handles their `onX` callbacks to save.
-- A UI part that saved by itself (CostDrawer, MediaPicker) gets `onSave` or `onPick`; the saving moves to the page, or
-  to `src/lib/save<Thing>.ts` when several pages share it.
+- A UI part never saves by itself: a picker (MediaPicker) gets `onPick`, a dialog or panel that asks (CostDrawer)
+  `onConfirm` and `isPending`, as `dashboard-pages.md` says, and the page saves with a hook around `useMutation` in
+  the nearest `_data/` above its users; when several modules share it, in the dashboard's own `_data/`
+  (`useSaveCost`), because `src/hooks` may not import `notify`.
 - **One place loads and shapes the data.** A loader in `src/lib` may return rows already shaped for the component that
   shows them (`EventListItem`, `RosterDay`), typed with that component's props type. Splitting loading and shaping over
   two files only adds a place to look.
