@@ -18,13 +18,17 @@ at this list.
   1,938. Berichten: 18 files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829
   lines → 2,609. Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366. Evenementen: 66 files in 17 folders → 45
   in 10, 10,499 lines → 9,671; `useSave`'s `success` also reads what the save returned (a sign-up's place on the
-  list). Inhoud: 64 files in 17 folders → 53 in 10, 14,748 lines → 14,259; the three survey pages and the page editor
-  still load in an effect (Phase 5), and so does the page editor's `EventField`, and `loadContentViewer` still looks
-  up the member's own row until the page editor's loader takes it from `useDashboard().own` there.
+  list). Inhoud: 64 files in 17 folders → 53 in 10, 14,748 lines → 14,259; the page editor still loads in an effect
+  (Phase 5), and so does its `EventField`, and `loadContentViewer` still looks up the member's own row until the page
+  editor's loader takes it from `useDashboard().own` there.
 - Phase 5, one page per branch. Start: its five loaders left the page for `(start)/_data/start.ts`, and it loads
   through `startQuery` inside `DashboardPage`. Start loads again every time it opens (`refetchOnMount: 'always'`),
   because the saves of the other modules refresh only their own data, as it did before. "Mee naar huis" on a con day
   saves through `useTickTakeHomeItem`, so its ticks live in the cache instead of in the card.
+  Enquêtes: `inhoud/_data/surveys.ts` loads and saves everything of the three survey pages and their parts, and each
+  page stands in `DashboardPage`. The survey page holds the header and the dialogs its buttons open ("Voorbeeld",
+  "Versturen", "Exporteren", "Sluiten"); `SurveyEditor` and `SurveyResults` draw the rest, the results with their own
+  query. The answers to one question are `OpenAnswerList`, with an infinite query for "Meer laden".
 
 ## 1. Why
 
@@ -407,6 +411,10 @@ Found on the way, for the owner to decide separately:
   `(start)/_data/start.ts`): show the change in `onMutate`, put it back with a toast in `onError`, load again after the
   last one. A `useSaveSwitch` beside `useSave` would make each about ten lines; a change to "The cache" in
   `dashboard-pages.md`, for the owner.
+- `queryClient.fetchQuery` is deprecated in the installed TanStack Query ("Use queryClient.query(options) instead",
+  `node_modules/@tanstack/query-core/src/queryClient.ts`). New code uses `client.query`; eight loaders still call
+  `fetchQuery` (`eventCosts.ts`, `scan.ts`, `event.ts`, `posts.ts`, `media.ts` twice, `incomes.ts`, `costsOfYear.ts`),
+  and so does the `Use:` line of `src/lib/loadMoney.ts`: a one-word change each, in a change of its own.
 - Inhoud: the page editor writes the open steps of a version again beside `OPEN_STATUSES` in `sitePages.ts` (Phase 5
   can use the one constant); `PostRow` and `PostChange` are names for `Tables<'posts'>` and `TablesUpdate<'posts'>`
   with three importers; `QuestionList`, `QuestionDialog`, `QuestionBars`, `TypedField` and `ImageField` could carry
