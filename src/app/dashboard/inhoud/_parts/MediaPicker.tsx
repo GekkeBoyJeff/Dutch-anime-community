@@ -2,16 +2,18 @@
 
 // 'use client' makes this dialog also run in the browser: it loads the media library there and uploads from it.
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
-import { MAX_MEDIA_SIZE, getMediaUrl, uploadMedia } from '@/lib/loadContent';
-import type { MediaRow } from '@/lib/loadContent';
-import { getSupabase } from '@/lib/supabase';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
+
+import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, getMediaUrl, mediaQuery } from '../_data/loadMedia';
+import type { MediaRow } from '../_data/loadMedia';
+import { useUploadMedia } from '../_data/useUploadMedia';
 
 // "Kies een foto": the media library in a dialog, newest first, with an upload on top. The photo fields of a block,
 // a post and a page's settings open it; a new upload is chosen at once.
@@ -27,60 +29,33 @@ type MediaPickerProps = {
 	eventId?: number;
 };
 
-// The photo types the media bucket takes.
-const ACCEPT = 'image/jpeg,image/png,image/webp,image/svg+xml';
-
+// It loads the library itself, once it opens, and shows nothing in the grid while it loads.
 const MediaPicker = ({
 	open,
 	onOpenChange,
 	onPick,
 	eventId,
 }: MediaPickerProps) => {
-	const [media, setMedia] = useState<MediaRow[]>();
+	const media = useQuery({
+		...mediaQuery(),
+		enabled: open,
+	});
+	const upload = useUploadMedia();
 	const [chosen, setChosen] = useState<MediaRow>();
-	const [isUploading, setIsUploading] = useState(false);
-	const [hasFailed, setHasFailed] = useState(false);
 
-	useEffect(() => {
-		if (!open) {
-			return;
-		}
-
-		getSupabase()
-			.from('media')
-			.select('*')
-			.order('created_at', { ascending: false })
-			.then(({ data, error }) => {
-				if (error) {
-					setHasFailed(true);
-
-					return;
-				}
-
-				setMedia(data);
-			});
-	}, [open]);
-
-	const handleFiles = async (files: File[]) => {
+	const handleFiles = (files: File[]) => {
 		const file = files[0];
 
 		if (!file) {
 			return;
 		}
 
-		setIsUploading(true);
-		setHasFailed(false);
-
-		try {
-			const uploaded = await uploadMedia(file, eventId);
-
-			setMedia((current) => [uploaded, ...(current ?? [])]);
-			setChosen(uploaded);
-		} catch {
-			setHasFailed(true);
-		} finally {
-			setIsUploading(false);
-		}
+		upload.mutate({
+			files: [file],
+			eventId,
+		}, {
+			onSuccess: ([uploaded]) => setChosen(uploaded),
+		});
 	};
 
 	return (
@@ -100,16 +75,22 @@ const MediaPicker = ({
 			className="media-picker"
 		>
 			<FileUpload
-				accept={ACCEPT}
+				accept={MEDIA_FILE_TYPES}
 				maxSize={MAX_MEDIA_SIZE}
-				isBusy={isUploading}
+				isBusy={upload.isPending}
 				label="Sleep een foto hierheen of klik om te kiezen"
 				description="JPG, PNG, WebP of SVG, tot 10 MB"
 				onFiles={handleFiles}
 			/>
-			{hasFailed && <InlineError text="Dat ging niet. Probeer het nog eens." />}
+			{media.data === undefined && media.isError && (
+				<InlineError
+					text="Dat ging niet. Probeer het nog eens."
+					onRetry={() => media.refetch()}
+				/>
+			)}
+			{upload.isError && <InlineError text="Dat ging niet. Probeer het nog eens." />}
 			<ul className="media-picker-grid">
-				{(media ?? []).map((item) => (
+				{(media.data ?? []).map((item) => (
 					<li
 						key={item.id}
 						className="media-picker-item"

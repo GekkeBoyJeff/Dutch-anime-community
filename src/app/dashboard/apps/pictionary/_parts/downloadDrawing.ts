@@ -6,7 +6,7 @@
 // Use: await downloadDrawing(drawing, answer, pageElement); answer is how the round ended (RoundAnswer), and
 // pageElement is an element inside the page's colours, such as the game's sheet.
 
-import { makeAddressPart } from '@/lib/loadContent';
+import { makeAddressPart } from '@/lib/makeAddressPart';
 import type { Colorset } from '@/materials/basics/Section/Section';
 
 import { formatRoundOutcome } from '../_data/savedRound';

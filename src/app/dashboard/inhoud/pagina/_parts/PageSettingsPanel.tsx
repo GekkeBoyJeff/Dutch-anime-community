@@ -1,4 +1,3 @@
-import { getMediaUrl, getSiteHost } from '@/lib/loadContent';
 import type { PageSettings } from '@/lib/pageVersion';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -9,6 +8,8 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
 
 import { findPathProblem } from '../../_data/findPathProblem';
+import { getMediaUrl } from '../../_data/loadMedia';
+import { getSiteHost } from '../../_parts/getSiteHost';
 import { PAGE_DESCRIPTION_MAX, PAGE_TITLE_MAX } from '../_data/pageBlocks';
 
 import ImageField from './ImageField';
