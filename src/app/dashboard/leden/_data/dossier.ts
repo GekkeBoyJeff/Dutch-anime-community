@@ -277,8 +277,8 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 	};
 };
 
-// One member's dossier, or null when there is no such member, under ['members', id], so every save in "Leden" loads
-// it again; a link loads both members' dossiers again, because it stands at both.
+// One member's dossier, or null when there is no such member. A link loads both members' dossiers again, because it
+// stands at both.
 export const dossierQuery = (memberId: number) => queryOptions({
 	queryKey: ['members', memberId],
 	queryFn: () => loadDossier(memberId),

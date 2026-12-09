@@ -98,9 +98,8 @@ const loadMemberCounts = async (): Promise<Record<MemberFilter, number>> => {
 	};
 };
 
-// The members of "Leden › Iedereen" for one filter and what was typed, under ['members', 'list', filter, search], as
-// one list of every page of 50 loaded so far ("Meer laden" loads the next). While another filter or search loads, the
-// list keeps the members it showed.
+// The members of "Leden › Iedereen" for one filter and what was typed, as one list of every page of 50 loaded so far
+// ("Meer laden" loads the next). While another filter or search loads, the list keeps the members it showed.
 export const membersQuery = (filter: MemberFilter, search: string) => infiniteQueryOptions({
 	queryKey: ['members', 'list', filter, search],
 	queryFn: ({ pageParam }) => loadMembers(filter, search, pageParam),
@@ -111,8 +110,8 @@ export const membersQuery = (filter: MemberFilter, search: string) => infiniteQu
 	placeholderData: keepPreviousData,
 });
 
-// How many members each filter of "Leden › Iedereen" has, under ['members', 'counts']. The counts leave the search out,
-// so they load once, apart from the list, and a warn or a ban in a dossier loads them again.
+// How many members each filter of "Leden › Iedereen" has. The counts leave the search out, so they load once, apart
+// from the list.
 export const memberCountsQuery = () => queryOptions({
 	queryKey: ['members', 'counts'],
 	queryFn: loadMemberCounts,
@@ -135,9 +134,9 @@ const searchMembers = async (search: string, exceptId: number) => {
 	return data.map(toLinkedMember);
 };
 
-// The members found, shaped as a dossier shows the other member of a link, under ['members', 'search', search,
-// exceptId]. What was typed is cleaned before it goes into the key; while the next search loads, the dialog keeps the
-// members it showed, so the choices do not flicker away while you type.
+// The members found, shaped as a dossier shows the other member of a link. What was typed is cleaned before it goes
+// into the key; while the next search loads, the dialog keeps the members it showed, so the choices do not flicker
+// away.
 export const memberSearchQuery = (query: string, exceptId: number) => {
 	const search = cleanSearch(query);
 
