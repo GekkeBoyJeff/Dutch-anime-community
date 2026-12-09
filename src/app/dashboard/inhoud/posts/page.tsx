@@ -1,8 +1,7 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the posts there, with the signed-in member's session.
-
 import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -11,10 +10,9 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
+import type { Enums } from '@/types/database.types';
 
-import { postsQuery } from './_data/loadPosts';
-import { useAddPost } from './_data/useAddPost';
-import type { PostKind } from './_data/useAddPost';
+import { postsQuery, useAddPost } from '../_data/posts';
 
 import '../content.scss';
 
@@ -25,9 +23,15 @@ import '../content.scss';
 // after an event.
 const PostsPage = () => {
 	const posts = useQuery(postsQuery());
+	const router = useRouter();
 	const addPost = useAddPost();
 	const [isNewOpen, setIsNewOpen] = useState(false);
-	const [newKind, setNewKind] = useState<PostKind>('news');
+	const [newKind, setNewKind] = useState<Enums<'post_kind'>>('news');
+
+	// Once the post is added, its editor opens.
+	const handleAddPost = () => addPost.mutate(newKind, {
+		onSuccess: (postId) => router.push(`/dashboard/inhoud/posts/post/?id=${postId}`),
+	});
 
 	return (
 		<>
@@ -110,14 +114,14 @@ const PostsPage = () => {
 				text="Je schrijft de post zoals hij op de site komt: de foto, de titel, de korte beschrijving en de tekst, in die volgorde. Of hij van DAC is of met een partner, en of die ervoor betaalt, kies je naast de post."
 				confirmLabel="Verder"
 				isConfirmDisabled={addPost.isPending}
-				onConfirm={() => addPost.mutate(newKind)}
+				onConfirm={handleAddPost}
 			>
 				<RadioGroup
 					variant="card"
 					columns={2}
 					ariaLabel="Soort post"
 					value={newKind}
-					onValueChange={(value) => setNewKind(value as PostKind)}
+					onValueChange={(value) => setNewKind(value as Enums<'post_kind'>)}
 					items={[
 						{
 							value: 'news',

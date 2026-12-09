@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog also run in the browser: it loads the media library there and uploads from it.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -10,10 +6,9 @@ import Media from '@/materials/basics/Media/Media';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
+import type { Tables } from '@/types/database.types';
 
-import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, getMediaUrl, mediaQuery } from '../_data/loadMedia';
-import type { MediaRow } from '../_data/loadMedia';
-import { useUploadMedia } from '../_data/useUploadMedia';
+import { getMediaUrl, MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaQuery, useUploadMedia } from '../_data/media';
 
 // "Kies een foto": the media library in a dialog, newest first, with an upload on top. The photo fields of a block,
 // a post and a page's settings open it; a new upload is chosen at once.
@@ -24,7 +19,7 @@ type MediaPickerProps = {
 	// Called when the dialog opens or closes.
 	onOpenChange: (open: boolean) => void;
 	// Called with the chosen photo by "Kiezen".
-	onPick: (media: MediaRow) => void;
+	onPick: (media: Tables<'media'>) => void;
 	// The event a new upload belongs to, such as the con of a thank-you post. Defaults to none.
 	eventId?: number;
 };
@@ -41,7 +36,7 @@ const MediaPicker = ({
 		enabled: open,
 	});
 	const upload = useUploadMedia();
-	const [chosen, setChosen] = useState<MediaRow>();
+	const [chosen, setChosen] = useState<Tables<'media'>>();
 
 	const handleFiles = (files: File[]) => {
 		const file = files[0];

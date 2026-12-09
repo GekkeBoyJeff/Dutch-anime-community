@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this component also run in the browser: it measures its space and talks with the frame there.
-
 import { useEffect, useRef, useState } from 'react';
 
 import type { PageBlock } from '@/lib/pageVersion';

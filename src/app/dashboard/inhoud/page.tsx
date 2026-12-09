@@ -1,8 +1,7 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the pages there, with the signed-in member's session.
-
 import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -20,10 +19,8 @@ import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import { findPathProblem } from './_data/findPathProblem';
-import { sitePagesQuery } from './_data/loadSitePages';
-import type { PageListRow } from './_data/loadSitePages';
-import { useAddSitePage } from './_data/useAddSitePage';
-import { useRemoveSitePage } from './_data/useRemoveSitePage';
+import { sitePagesQuery, useAddSitePage, useRemoveSitePage } from './_data/sitePages';
+import type { PageListRow } from './_data/sitePages';
 import { getSiteHost } from './_parts/getSiteHost';
 
 import './content.scss';
@@ -69,6 +66,7 @@ const buildPageStatus = (page: PageListRow, isWebDeveloper: boolean, webDevelope
 const SitePagesPage = () => {
 	const { own } = useDashboard();
 	const sitePages = useQuery(sitePagesQuery());
+	const router = useRouter();
 	const addPage = useAddSitePage();
 	const removePage = useRemoveSitePage();
 	const isWebDeveloper = own.roles.includes('web_developer');
@@ -89,6 +87,7 @@ const SitePagesPage = () => {
 		title: newTitle.trim(),
 		path: newPath,
 	}, {
+		onSuccess: (pageId) => router.push(`/dashboard/inhoud/pagina/?id=${pageId}`),
 		// 23505: the address is taken; anything else is a refusal or a bad address.
 		onError: (error) => setNewError('code' in error && error.code === '23505' ? 'Dit adres bestaat al.' : 'De pagina is niet gemaakt. Kijk het adres na.'),
 	});

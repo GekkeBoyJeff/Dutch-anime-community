@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the surveys there, with the member's session.
-
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -16,15 +14,13 @@ import { notify } from '@/materials/components/Notification/Notification';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import type { Database } from '@/types/database.types';
+import type { Tables } from '@/types/database.types';
 
 import '../content.scss';
 
 // "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/: every survey with its status, how many answered and when it
 // closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" makes a draft
 // and opens it.
-
-type Survey = Database['public']['Tables']['surveys']['Row'];
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -49,7 +45,7 @@ const SurveysPage = () => {
 	const pathname = usePathname();
 	const router = useRouter();
 	const { modules, ownModule } = useDashboard();
-	const [surveys, setSurveys] = useState<Survey[]>();
+	const [surveys, setSurveys] = useState<Tables<'surveys'>[]>();
 	const [hasFailed, setHasFailed] = useState(false);
 	// Who may only read Inhoud sees the surveys but not "Nieuwe enquête"; the database refuses the insert anyway.
 	const canEdit = hasEditAccess(modules, 'content');

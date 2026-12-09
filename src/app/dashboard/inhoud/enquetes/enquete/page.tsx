@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the survey there, with the member's session.
-
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -11,11 +9,11 @@ import { getSupabase } from '@/lib/supabase';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import type { Database } from '@/types/database.types';
+import type { Tables } from '@/types/database.types';
 
-import SurveyEditor from './_parts/SurveyEditor';
-import type { ResultsPart } from './_parts/SurveyResults';
-import SurveyResults from './_parts/SurveyResults';
+import SurveyEditor from '../../_parts/SurveyEditor';
+import type { ResultsPart } from '../../_parts/SurveyResults';
+import SurveyResults from '../../_parts/SurveyResults';
 
 import '../../content.scss';
 import './survey.scss';
@@ -23,14 +21,11 @@ import './survey.scss';
 // One survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: a draft opens in its editor, a
 // sent survey at its results.
 
-type Survey = Database['public']['Tables']['surveys']['Row'];
-type SurveyQuestion = Database['public']['Tables']['survey_questions']['Row'];
-
 type PageState =
 	| { status: 'loading' }
 	| { status: 'missing' }
 	| { status: 'failed' }
-	| { status: 'ready'; survey: Survey; questions: SurveyQuestion[] };
+	| { status: 'ready'; survey: Tables<'surveys'>; questions: Tables<'survey_questions'>[] };
 
 // The tabs of a sent survey, as ?deel= names them.
 const RESULTS_PARTS: ResultsPart[] = ['resultaten', 'vragen', 'wie'];
