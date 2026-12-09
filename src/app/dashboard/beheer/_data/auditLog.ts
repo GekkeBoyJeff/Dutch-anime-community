@@ -1,8 +1,5 @@
-// What: loads the newest steps of the audit log, from every module, each as who did it, a short Dutch sentence of what
-// they did, and the module it belongs to, as a query.
-// Why: "Beheer › Logboek" lists them; the page only searches and filters what this loads. The database writes the log
-// itself (triggers) and nobody can change it; RLS shows the whole log to anyone with access to Beheer.
-// Use: const log = useQuery(auditLogQuery());
+// The audit log of every module, as "Beheer › Logboek" lists it. The database writes the log itself (triggers) and
+// nobody can change it; RLS shows the whole log to anyone with access to "Beheer".
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -18,16 +15,6 @@ import { getSupabase } from '@/lib/supabase';
 
 // The module a step belongs to, which is also its filter.
 export type AuditLogGroup = 'manage' | 'members' | 'money' | 'events' | 'content' | 'other';
-
-// One step as the log shows it.
-type AuditLogRow = {
-	id: number;
-	createdAt: string;
-	who: string;
-	whoAvatarUrl?: string;
-	what: string;
-	group: AuditLogGroup;
-};
 
 // The newest steps the page loads; the search and filters work on these.
 const LOG_LIMIT = 300;
@@ -139,18 +126,14 @@ const buildLogSentence = (action: string, subject: string, details: unknown, peo
 };
 
 // Loads the steps and the names and photos of everyone they mention.
-const loadAuditLog = async (): Promise<AuditLogRow[]> => {
-	const supabase = getSupabase();
-	const { data: steps, error } = await supabase
+const loadAuditLog = async () => {
+	const { data: steps } = await getSupabase()
 		.from('audit_log')
 		.select('id, created_at, action, actor_member_id, subject_member_id, details')
 		.order('created_at', { ascending: false })
 		.order('id', { ascending: false })
-		.limit(LOG_LIMIT);
-
-	if (error) {
-		throw error;
-	}
+		.limit(LOG_LIMIT)
+		.throwOnError();
 
 	const people = await loadLogPeople(steps);
 
@@ -169,7 +152,8 @@ const loadAuditLog = async (): Promise<AuditLogRow[]> => {
 	});
 };
 
-// The log under the key ['manage', 'log'], so every save in "Beheer" (a role, the access table) loads it again too.
+// The newest steps for "Beheer › Logboek": who did it, a short Dutch sentence of what, and its module; the page only
+// searches and filters these.
 export const auditLogQuery = () => queryOptions({
 	queryKey: ['manage', 'log'],
 	queryFn: loadAuditLog,

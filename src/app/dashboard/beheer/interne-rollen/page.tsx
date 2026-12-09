@@ -1,8 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads who holds which role there, with the signed-in
-// member's session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -26,12 +23,9 @@ import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-import { internalRolesQuery } from './_data/loadInternalRoles';
-import type { LoadedInternalRoles, RoleHolder } from './_data/loadInternalRoles';
-import { useGiveRole } from './_data/useGiveRole';
-import type { RoleGrant } from './_data/useGiveRole';
-import { useRemoveRole } from './_data/useRemoveRole';
-import GiveRoleDialog from './_parts/GiveRoleDialog';
+import type { LoadedInternalRoles, RoleGrant, RoleHolder } from '../_data/internalRoles';
+import { internalRolesQuery, useGiveRole, useRemoveRole } from '../_data/internalRoles';
+import GiveRoleDialog from '../_parts/GiveRoleDialog';
 
 import '../manage.scss';
 import './internal-roles.scss';
@@ -71,11 +65,11 @@ const describeRemoval = (holder: RoleHolder, loaded: LoadedInternalRoles): strin
 	const onlyRead: string[] = [];
 	const gone: string[] = [];
 
-	for (const cell of loaded.cells.filter((item) => item.internalRole === holder.role && item.access !== 'none')) {
+	for (const cell of loaded.cells.filter((item) => item.internal_role === holder.role && item.access !== 'none')) {
 		let kept = 0;
 
 		for (const other of loaded.cells) {
-			const isTheirs = other.rank === holder.rank || (other.internalRole !== null && otherRoles.includes(other.internalRole));
+			const isTheirs = other.rank === holder.rank || (other.internal_role !== null && otherRoles.includes(other.internal_role));
 
 			if (other.module === cell.module && isTheirs) {
 				kept = Math.max(kept, ACCESS_ORDER.indexOf(other.access));
@@ -167,7 +161,7 @@ const InternalRolesPage = () => {
 			>
 				{(loaded) => {
 					const openHolders = loaded.holders.filter((held) => held.role === openRole);
-					const openCells = loaded.cells.filter((cell) => cell.internalRole === openRole);
+					const openCells = loaded.cells.filter((cell) => cell.internal_role === openRole);
 
 					return (
 						<>

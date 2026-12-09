@@ -1,8 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog also run in the browser: it searches members as you type and keeps the choice in
-// state.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -17,8 +12,8 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { memberWithAccountSearchQuery } from '../_data/searchMembersWithAccount';
-import type { RoleGrant } from '../_data/useGiveRole';
+import { memberWithAccountSearchQuery } from '../_data/internalRoles';
+import type { RoleGrant } from '../_data/internalRoles';
 
 // "Beheer › Interne rollen › Rol geven": find a member by name and give them "Redacteur", "Penningmeester" or (for the
 // Oyabun) "Web-developer". The database checks the same rules (RLS on member_internal_roles), logs the step and sends
@@ -29,11 +24,8 @@ type GiveRoleDialogProps = {
 	initialRole?: InternalRole;
 	// Whether the viewer is the Oyabun: only the Oyabun gives "Web-developer".
 	isOyabun: boolean;
-	// Whether the role is being given: the button in the dialog is off then.
 	isPending: boolean;
-	// Called when the dialog wants to close.
 	onClose: () => void;
-	// Called with the member and the role once it is confirmed; the page gives the role.
 	onConfirm: (grant: RoleGrant) => void;
 };
 
