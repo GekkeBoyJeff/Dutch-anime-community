@@ -5,6 +5,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -35,12 +36,6 @@ type ConSurveyProps = {
 const CHOICE_TILES = 2;
 
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
-const CLOSING_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-});
 
 // The tag beside the title: whether the survey still takes answers.
 const buildSurveyTag = (isOpen: boolean): TagProps => {
@@ -78,9 +73,7 @@ const ConSurvey = ({
 			tag={loaded && buildSurveyTag(loaded.isOpen)}
 			facts={loaded && [
 				{
-					// A date alone would be read as midnight UTC, which is the day before west of UTC; noon in the
-					// browser's own time keeps the closing day right everywhere.
-					text: `${loaded.isOpen ? 'Sluit' : 'Sloot'} ${CLOSING_FORMAT.format(new Date(`${loaded.survey.closes_on}T12:00:00`))} 23:59`,
+					text: `${loaded.isOpen ? 'Sluit' : 'Sloot'} ${formatDate(loaded.survey.closes_on, 'weekdayShortDay')} 23:59`,
 					icon: 'clock',
 				},
 			]}

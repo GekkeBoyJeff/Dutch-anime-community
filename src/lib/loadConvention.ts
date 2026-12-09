@@ -8,6 +8,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
 import { loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import { getSupabase } from '@/lib/supabase';
@@ -56,7 +57,7 @@ export type ConventionDay = {
 	id: number;
 	// The date as the database writes it ("2026-11-21").
 	day: string;
-	// Noon on that day, for formatting the date without slipping into the day before.
+	// Noon on that day in the Netherlands, for formatting the date.
 	date: Date;
 	// The opening hours in Dutch time ("10:00").
 	opensAt: string;
@@ -79,49 +80,18 @@ export type LoadedConvention = {
 	ownStaffId?: number;
 };
 
-// Every time and date in a con is Dutch time, wherever the browser is.
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-	timeZone: 'Europe/Amsterdam',
-});
-
-const DAY_TITLE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-	timeZone: 'Europe/Amsterdam',
-});
-
-const MOMENT_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-	hour: '2-digit',
-	minute: '2-digit',
-	timeZone: 'Europe/Amsterdam',
-});
-
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	timeZone: 'Europe/Amsterdam',
-});
-
 // "Zaterdag" from "zaterdag": the start of a line or a label.
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 // "10:00 – 12:00".
-export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${TIME_FORMAT.format(startsAt)} – ${TIME_FORMAT.format(endsAt)}`;
+export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${formatDate(startsAt, 'time')} – ${formatDate(endsAt, 'time')}`;
 
-// "zaterdag 21 november 23:59": until when the staff signs up for the roster.
-export const formatMoment = (moment: Date): string => MOMENT_FORMAT.format(moment);
-
-// "Zaterdag 21 november".
-export const formatDayTitle = (day: ConventionDay): string => capitalize(DAY_TITLE_FORMAT.format(day.date));
+// "Zaterdag 21 nov".
+export const formatDayTitle = (day: ConventionDay): string => capitalize(formatDate(day.date, 'weekdayShortDay'));
 
 // "Zaterdag" or, with isShort, "za".
 export const formatWeekday = (day: ConventionDay, isShort = false): string => {
-	const weekday = WEEKDAY_FORMAT.format(day.date);
+	const weekday = formatDate(day.date, 'weekday');
 
 	return isShort ? weekday.slice(0, 2) : capitalize(weekday);
 };
@@ -252,9 +222,6 @@ export const buildRosterDays = (
 	}),
 }));
 
-// The date in the Netherlands as the database writes a con day ("2026-11-21"), to find today among a con's days.
-export const getDutchDay = (moment: Date): string => moment.toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
-
 // One stretch of blocks the viewer stands in, with its day.
 export type OwnShift = {
 	day: ConventionDay;
@@ -332,7 +299,7 @@ export const loadConvention = async (eventId: number, ownMemberId: number): Prom
 	const days: ConventionDay[] = (daysResult.data ?? []).map((day) => ({
 		id: day.id,
 		day: day.day,
-		date: new Date(`${day.day}T12:00:00`),
+		date: parseDutchDateTime(`${day.day}T12:00`),
 		opensAt: day.opens_at.slice(0, 5),
 		closesAt: day.closes_at.slice(0, 5),
 		blocks: day.blocks

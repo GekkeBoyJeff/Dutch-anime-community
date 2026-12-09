@@ -1,6 +1,8 @@
+import { formatDate, formatWhen } from '@/lib/formatDates';
+import { formatEuros } from '@/lib/formatEuros';
 import { buildEventPageUrl } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
-import { CLAIM_STATUSES, EUROS } from '@/lib/loadMoney';
+import { CLAIM_STATUSES } from '@/lib/loadMoney';
 import { TOPICS } from '@/lib/messageTopics';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -38,51 +40,7 @@ const QUIET_WEEK_DAYS = 7;
 
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
-// "Za 21 nov".
-const NEXT_EVENT_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'short',
-	day: 'numeric',
-	month: 'short',
-});
-
-// The same day on a phone, without the weekday: "21 nov".
-const NEXT_EVENT_SHORT_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-});
-
-// "donderdag".
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { weekday: 'long' });
-
-// "10:42".
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: 'numeric',
-	minute: '2-digit',
-});
-
-// "19 nov".
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-});
-
 const capitalize = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-
-// When a message came in: the time today, "Gisteren", or the day.
-const formatArrived = (moment: string, now: Date): string => {
-	const arrived = new Date(moment);
-	const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-
-	if (arrived.toDateString() === now.toDateString()) {
-		return TIME_FORMAT.format(arrived);
-	}
-
-	if (arrived.toDateString() === yesterday.toDateString()) {
-		return 'Gisteren';
-	}
-
-	return DAY_FORMAT.format(arrived).replace('.', '');
-};
 
 type QuickLinksProps = {
 	// 'tiles' puts the links side by side as squares (a normal day); 'rows' as compact rows with the count on the right
@@ -202,8 +160,8 @@ const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 									<span className="start-row-title">{isClaim ? thing.claim.description : thing.event.event.name}</span>
 									<span className="start-row-sub">
 										{isClaim
-											? `Declaratie · ${EUROS.format(thing.claim.amount_cents / 100)}`
-											: `Jij bent host · ${WEEKDAY_FORMAT.format(thing.event.startsAt)} ${thing.time}`}
+											? `Declaratie · ${formatEuros(thing.claim.amount_cents)}`
+											: `Jij bent host · ${formatDate(thing.event.startsAt, 'weekday')} ${thing.time}`}
 									</span>
 								</span>
 								<Tag
@@ -378,7 +336,7 @@ const LeadersStart = ({
 	let claimsContext = 'Niets te betalen';
 
 	if (claims.length > 0) {
-		claimsContext = isPhone ? 'Te betalen' : `Te betalen · samen ${EUROS.format(claimsTotal / 100)}`;
+		claimsContext = isPhone ? 'Te betalen' : `Te betalen · samen ${formatEuros(claimsTotal)}`;
 	}
 
 	// "+3 deze maand" beside the members, on a phone only "+3".
@@ -391,11 +349,11 @@ const LeadersStart = ({
 	let nextEventContext = 'Niets gepland';
 
 	if (nextEvent) {
-		const dayFormat = isPhone ? NEXT_EVENT_SHORT_FORMAT : NEXT_EVENT_FORMAT;
+		const dayShape = isPhone ? 'shortDay' : 'shortWeekdayShortDay';
 		const gaps = nextEvent.conCounts?.gaps;
 		const gapsWord = gaps === 1 ? 'gat' : 'gaten';
 
-		nextEventDay = capitalize(dayFormat.format(nextEvent.startsAt).replaceAll('.', ''));
+		nextEventDay = capitalize(formatDate(nextEvent.startsAt, dayShape));
 		nextEventContext = [
 			nextEvent.event.name,
 			!isPhone && gaps && `${gaps} ${gapsWord}`,
@@ -498,7 +456,7 @@ const LeadersStart = ({
 													{`${TOPICS.find((topic) => topic.value === form.topic)?.label ?? ''} · ${form.name}`}
 												</span>
 											</span>
-											<span className="start-row-end">{formatArrived(form.created_at, now)}</span>
+											<span className="start-row-end">{formatWhen(form.created_at, 'time')}</span>
 										</Interactive>
 									</li>
 								))}
@@ -534,7 +492,7 @@ const LeadersStart = ({
 												<span className="start-row-title">{person?.name ?? 'Onbekend'}</span>
 												<span className="start-row-sub">{isPhone ? claim.description : `${claim.description} · ${group}`}</span>
 											</span>
-											<span className="start-row-end is-strong">{EUROS.format(claim.amount_cents / 100)}</span>
+											<span className="start-row-end is-strong">{formatEuros(claim.amount_cents)}</span>
 										</Interactive>
 									</li>
 								))}

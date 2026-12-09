@@ -10,6 +10,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { parseDutchDateTime } from '@/lib/formatDates';
 import { getImagePaths, getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import { getSupabase } from '@/lib/supabase';
 import { uploadImage } from '@/lib/uploadImage';
@@ -180,8 +181,8 @@ const saveConDraft = async (eventId: number, draft: ConDraft, saved: ConDraft | 
 			block_minutes: draft.blockMinutes,
 			min_per_block: draft.minPerBlock ?? 1,
 			max_per_block: draft.maxPerBlock ?? draft.minPerBlock ?? 1,
-			signup_closes_at: draft.signupClosesAt ? new Date(draft.signupClosesAt).toISOString() : null,
-			setup_at: draft.setupAt ? new Date(draft.setupAt).toISOString() : null,
+			signup_closes_at: draft.signupClosesAt ? parseDutchDateTime(draft.signupClosesAt).toISOString() : null,
+			setup_at: draft.setupAt ? parseDutchDateTime(draft.setupAt).toISOString() : null,
 			staff_entrance: draft.staffEntrance.trim() || null,
 			stand: draft.stand.trim() || null,
 			needs_con_ticket: draft.isConTicketNeeded,

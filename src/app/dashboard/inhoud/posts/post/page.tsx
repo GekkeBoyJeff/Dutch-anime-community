@@ -4,10 +4,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
+import { formatEuros } from '@/lib/formatEuros';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -53,20 +55,6 @@ import './post.scss';
 // The longest short description: what fits on a card (the counter "119 / 160").
 const INTRO_LIMIT = 160;
 
-// A long day, "zaterdag 21 november", for the last day of a paid partnership in the publish dialog.
-const LONG_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-});
-
-// The time of day a post was saved last, for "Concept · opgeslagen 14:02".
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-	timeZone: 'Europe/Amsterdam',
-});
-
 // The header of a post: its title as typed, its step with the time it was saved last, and its kind. Until the post has
 // loaded, or when it does not exist, only "Post".
 const getPostHeader = (edited: PostDraft | undefined) => {
@@ -86,7 +74,7 @@ const getPostHeader = (edited: PostDraft | undefined) => {
 	}
 
 	let status: TagProps = {
-		value: `Concept · opgeslagen ${TIME_FORMAT.format(new Date(post.updated_at))}`,
+		value: `Concept · opgeslagen ${formatDate(post.updated_at, 'time')}`,
 		tone: 'default',
 	};
 
@@ -113,7 +101,7 @@ const getPostHeader = (edited: PostDraft | undefined) => {
 // for a thank-you post the figures, photos and staff of its event. Beside it (in a sheet on a phone) from whom, the
 // event or the partner, and a paid partnership. The editors publish posts themselves; "Geschreven door" and the date
 // come from publishing.
-const PostEditor = () => {
+const PostPage = () => {
 	const searchParams = useSearchParams();
 	const { modules, own } = useDashboard();
 	const postId = Number(searchParams.get('id'));
@@ -254,341 +242,362 @@ const PostEditor = () => {
 	};
 
 	return (
-		<DashboardPage
-			{...getPostHeader(edited)}
-			actions={start && [
-				{
-					value: 'Voorbeeld',
-					variant: 'outline',
-					icon: 'eye',
-					iconPosition: 'end',
-					// On a phone the round button holds only "Instellingen" and "Publiceren"; "Voorbeeld" is for a
-					// computer.
-					phonePlace: 'hidden',
-					onClick: async () => {
-						await flushSave();
-						setIsPreviewOpen(true);
+		<div className="post">
+			<DashboardPage
+				{...getPostHeader(edited)}
+				actions={start && [
+					{
+						value: 'Voorbeeld',
+						variant: 'outline',
+						icon: 'eye',
+						iconPosition: 'end',
+						// On a phone the round button holds only "Instellingen" and "Publiceren"; "Voorbeeld" is for a
+						// computer.
+						phonePlace: 'hidden',
+						onClick: async () => {
+							await flushSave();
+							setIsPreviewOpen(true);
+						},
 					},
-				},
-				{
-					value: 'Instellingen',
-					variant: 'outline',
-					icon: 'list',
-					iconPosition: 'end',
-					// A computer shows the settings beside the post; a phone opens them in a sheet.
-					isPhoneOnly: true,
-					onClick: () => setIsSettingsOpen(true),
-				},
-				{
-					value: 'Publiceren',
-					icon: 'globe',
-					onClick: openPublish,
-				},
-			]}
-			query={loadedPost}
-			failedText="De post is niet geladen."
-			missing={{ text: 'Deze post bestaat niet (meer).' }}
-		>
-			{(loaded) => {
-				const { post, partnership } = getEditedPost(loaded);
-				const staff = chosenStaff ?? loaded.staff;
-				const isThankYou = post.kind === 'thank_you';
-				const isPaid = partnership !== null;
-				const slug = post.slug ?? makeAddressPart(post.title);
-				const figures = post.figures as ThanksFigure[];
-				const eventName = loaded.events.find((event) => event.id === post.event_id)?.name ?? 'het evenement';
-				const thanksChoices = [...new Set([...staff.map((person) => person.name), ...post.thanks_names])];
-				const offNames = thanksChoices.filter((name) => !post.thanks_names.includes(name));
-				// "Robin staat uit" or "Robin en Sam staan uit": who of the staff is switched off and so not on the site.
-				let thanksNote = 'de staff van het evenement; wie uit staat, komt niet op de site';
+					{
+						value: 'Instellingen',
+						variant: 'outline',
+						icon: 'list',
+						iconPosition: 'end',
+						// A computer shows the settings beside the post; a phone opens them in a sheet.
+						isPhoneOnly: true,
+						onClick: () => setIsSettingsOpen(true),
+					},
+					{
+						value: 'Publiceren',
+						icon: 'globe',
+						onClick: openPublish,
+					},
+				]}
+				query={loadedPost}
+				failedText="De post is niet geladen."
+				missing={{ text: 'Deze post bestaat niet (meer).' }}
+			>
+				{(loaded) => {
+					const { post, partnership } = getEditedPost(loaded);
+					const staff = chosenStaff ?? loaded.staff;
+					const isThankYou = post.kind === 'thank_you';
+					const isPaid = partnership !== null;
+					const slug = post.slug ?? makeAddressPart(post.title);
+					const figures = post.figures as ThanksFigure[];
+					const eventName = loaded.events.find((event) => event.id === post.event_id)?.name ?? 'het evenement';
+					const thanksChoices = [...new Set([...staff.map((person) => person.name), ...post.thanks_names])];
+					const offNames = thanksChoices.filter((name) => !post.thanks_names.includes(name));
+					// "Robin staat uit" or "Robin en Sam staan uit": who of the staff is switched off and so not on the site.
+					let thanksNote = 'de staff van het evenement; wie uit staat, komt niet op de site';
 
-				if (offNames.length > 0) {
-					const names = new Intl.ListFormat('nl', { type: 'conjunction' }).format(offNames);
+					if (offNames.length > 0) {
+						const names = new Intl.ListFormat('nl', { type: 'conjunction' }).format(offNames);
 
-					thanksNote = `de staff van het evenement; ${names} ${offNames.length === 1 ? 'staat' : 'staan'} uit`;
-				}
+						thanksNote = `de staff van het evenement; ${names} ${offNames.length === 1 ? 'staat' : 'staan'} uit`;
+					}
 
-				let tagValue = 'Nieuws';
+					let tagValue = 'Nieuws';
 
-				if (isThankYou) {
-					tagValue = 'Bedankpost';
-				} else if (isPaid) {
-					tagValue = `In samenwerking met ${post.partner_name || '…'}`;
-				}
+					if (isThankYou) {
+						tagValue = 'Bedankpost';
+					} else if (isPaid) {
+						tagValue = `In samenwerking met ${post.partner_name || '…'}`;
+					}
 
-				// What the publish dialog says: where the post appears, and for a paid partnership until when and where the
-				// money is.
-				let publishText = 'Komt op Nieuws en in het blok Nieuws op Home.';
+					// What the publish dialog says: where the post appears, and for a paid partnership until when and where the
+					// money is.
+					let publishText = 'Komt op Nieuws en in het blok Nieuws op Home.';
 
-				if (isPaid) {
-					const lastDay = partnership.liveUntil ? LONG_DAY_FORMAT.format(new Date(partnership.liveUntil)) : '…';
+					if (isPaid) {
+						const lastDay = partnership.liveUntil ? formatDate(partnership.liveUntil, 'weekdayShortDay') : '…';
 
-					publishText = `Komt op Nieuws en in het blok Nieuws op Home, met “In samenwerking met ${post.partner_name ?? ''}”, tot en met ${lastDay}. De € ${(partnership.amountCents / 100).toLocaleString('nl-NL')} staat bij Geld › Inkomsten.`;
-				}
+						publishText = `Komt op Nieuws en in het blok Nieuws op Home, met “In samenwerking met ${post.partner_name ?? ''}”, tot en met ${lastDay}. De ${formatEuros(partnership.amountCents)} staat bij Geld › Inkomsten.`;
+					}
 
-				return (
-					<>
-						{hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
+					return (
+						<>
+							{hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
 
-						<Columns className="post-editor">
-							<Column
-								span={{
-									default: 12,
-									desktop: 8,
-								}}
-							>
-								<Card variant="outline">
-									<div className="post-editor-photo">
-										{post.photo_path ? (
-											<Media
-												src={getMediaUrl(post.photo_path)}
-												alt=""
-												ratio="16by10"
-											/>
-										) : (
-											<PhotoPlaceholder
-												name="online"
-												ratio="16by10"
-											/>
-										)}
-										{canEdit && (
-											<Button
-												variant="secondary"
-												size="small"
-												value={post.photo_path ? 'Andere foto' : 'Kies een foto'}
-												icon="image"
-												iconPosition="end"
-												onClick={() => setPickingPhotoFor('cover')}
-											/>
-										)}
-									</div>
-
-									<div className="post-editor-text">
-										<Tag
-											value={tagValue}
-											tone={isPaid ? 'yellow' : 'purple'}
-											isPill
-										/>
-										<textarea
-											className="title is-h2 post-editor-field"
-											aria-label="Titel"
-											placeholder="Titel"
-											rows={1}
-											maxLength={150}
-											value={post.title}
-											readOnly={!canEdit}
-											onChange={(change) => handleChangePost({ title: change.target.value.replace(/\n/g, ' ') })}
-										/>
-										<div className="post-editor-intro">
-											<textarea
-												className="body is-large post-editor-field"
-												aria-label="Korte beschrijving"
-												placeholder="Een korte beschrijving, op de kaart en onder de titel"
-												rows={2}
-												maxLength={INTRO_LIMIT}
-												value={post.intro}
-												readOnly={!canEdit}
-												onChange={(change) => handleChangePost({ intro: change.target.value.replace(/\n/g, ' ') })}
-											/>
-											<span className="body is-caption post-editor-count">{`${post.intro.length} / ${INTRO_LIMIT}`}</span>
+							<Columns className="post-editor">
+								<Column
+									span={{
+										default: 12,
+										desktop: 8,
+									}}
+								>
+									<Card variant="outline">
+										<div className="post-editor-photo">
+											{post.photo_path ? (
+												<Media
+													src={getMediaUrl(post.photo_path)}
+													alt=""
+													ratio="16by10"
+												/>
+											) : (
+												<PhotoPlaceholder
+													name="online"
+													ratio="16by10"
+												/>
+											)}
+											{canEdit && (
+												<Button
+													variant="secondary"
+													size="small"
+													value={post.photo_path ? 'Andere foto' : 'Kies een foto'}
+													icon="image"
+													iconPosition="end"
+													onClick={() => setPickingPhotoFor('cover')}
+												/>
+											)}
 										</div>
 
-										<PostBodyEditor
-											value={post.body}
-											isEditable={canEdit}
-											onChange={(body) => handleChangePost({ body })}
-										/>
+										<div className="post-editor-text">
+											<Tag
+												value={tagValue}
+												tone={isPaid ? 'yellow' : 'purple'}
+												isPill
+											/>
+											<textarea
+												className="title is-h2 post-editor-field"
+												aria-label="Titel"
+												placeholder="Titel"
+												rows={1}
+												maxLength={150}
+												value={post.title}
+												readOnly={!canEdit}
+												onChange={(change) => handleChangePost({ title: change.target.value.replace(/\n/g, ' ') })}
+											/>
+											<div className="post-editor-intro">
+												<textarea
+													className="body is-large post-editor-field"
+													aria-label="Korte beschrijving"
+													placeholder="Een korte beschrijving, op de kaart en onder de titel"
+													rows={2}
+													maxLength={INTRO_LIMIT}
+													value={post.intro}
+													readOnly={!canEdit}
+													onChange={(change) => handleChangePost({ intro: change.target.value.replace(/\n/g, ' ') })}
+												/>
+												<span className="body is-caption post-editor-count">{`${post.intro.length} / ${INTRO_LIMIT}`}</span>
+											</div>
 
-										{isThankYou && (
-											<section
-												className="post-editor-thanks"
-												data-colorset="light"
-												aria-label="Van het evenement"
-											>
-												{post.show_figures && (
-													<div className="post-editor-thanks-part">
-														<p className="body is-small post-editor-thanks-label">
-															<strong className="post-editor-thanks-emphasis">De cijfers</strong>
-															{` uit ${eventName} · Na afloop`}
-														</p>
-														<Columns>
-															{figures.map((figure) => (
-																<Column
-																	key={figure.label}
-																	span={4}
-																>
-																	<p className="post-editor-figure">
-																		<Title
-																			value={figure.value}
-																			size={3}
-																			element="span"
-																		/>
-																		<span className="body is-caption">{figure.label}</span>
-																	</p>
-																</Column>
-															))}
-														</Columns>
-													</div>
-												)}
+											<PostBodyEditor
+												value={post.body}
+												isEditable={canEdit}
+												onChange={(body) => handleChangePost({ body })}
+											/>
 
-												{!post.show_figures && (
-													<p className="body is-small post-editor-thanks-off">
-														<Icon name="eye" />
-														<strong className="post-editor-thanks-emphasis">De cijfers staan uit</strong>
-														<span>· ze komen niet op de post</span>
-													</p>
-												)}
-
-												{post.show_photos && (
-													<div className="post-editor-thanks-part">
-														<p className="body is-small post-editor-thanks-label">
-															<strong className="post-editor-thanks-emphasis">Foto’s</strong>
-															{post.photo_paths.length === 0 ? ' nog geen van dit evenement in Media' : ' uit Media'}
-														</p>
-														<ul className="post-editor-thanks-photos">
-															{post.photo_paths.map((path) => (
-																<li
-																	key={path}
-																	className="post-editor-thanks-photo"
-																>
-																	<Media
-																		src={getMediaUrl(path)}
-																		alt=""
-																		ratio="4by3"
-																	/>
-																</li>
-															))}
-															{canEdit && (
-																<li>
-																	<Interactive
-																		icon="plus"
-																		value="Foto toevoegen"
-																		onClick={() => setPickingPhotoFor('thanks')}
-																	/>
-																</li>
-															)}
-														</ul>
-													</div>
-												)}
-
-												{post.show_thanks && (
-													<div className="post-editor-thanks-part">
-														<p className="body is-small post-editor-thanks-label">
-															<strong className="post-editor-thanks-emphasis">Met dank aan</strong>
-															{` ${thanksNote}`}
-														</p>
-														<ul className="post-editor-thanks-names">
-															{thanksChoices.map((name) => {
-																const isOn = post.thanks_names.includes(name);
-																const person = staff.find((member) => member.name === name);
-
-																return (
-																	<li
-																		key={name}
-																		className="post-editor-thanks-name"
+											{isThankYou && (
+												<section
+													className="post-editor-thanks"
+													data-colorset="light"
+													aria-label="Van het evenement"
+												>
+													{post.show_figures && (
+														<div className="post-editor-thanks-part">
+															<p className="body is-small post-editor-thanks-label">
+																<strong className="post-editor-thanks-emphasis">De cijfers</strong>
+																{` uit ${eventName} · Na afloop`}
+															</p>
+															<Columns>
+																{figures.map((figure) => (
+																	<Column
+																		key={figure.label}
+																		span={4}
 																	>
-																		{isOn && (
-																			<PersonChip
-																				name={name}
-																				avatarUrl={person?.avatarUrl}
-																				onRemove={canEdit
-																					? () => handleChangePost({ thanks_names: post.thanks_names.filter((thanked) => thanked !== name) })
-																					: undefined}
+																		<p className="post-editor-figure">
+																			<Title
+																				value={figure.value}
+																				size={3}
+																				element="span"
 																			/>
-																		)}
-																		{!isOn && (
-																			<Interactive
-																				ariaLabel={`${name} weer aanzetten`}
-																				disabled={!canEdit}
-																				onClick={() => handleChangePost({ thanks_names: [...post.thanks_names, name] })}
-																			>
+																			<span className="body is-caption">{figure.label}</span>
+																		</p>
+																	</Column>
+																))}
+															</Columns>
+														</div>
+													)}
+
+													{!post.show_figures && (
+														<p className="body is-small post-editor-thanks-off">
+															<Icon name="eye" />
+															<strong className="post-editor-thanks-emphasis">De cijfers staan uit</strong>
+															<span>· ze komen niet op de post</span>
+														</p>
+													)}
+
+													{post.show_photos && (
+														<div className="post-editor-thanks-part">
+															<p className="body is-small post-editor-thanks-label">
+																<strong className="post-editor-thanks-emphasis">Foto’s</strong>
+																{post.photo_paths.length === 0 ? ' nog geen van dit evenement in Media' : ' uit Media'}
+															</p>
+															<ul className="post-editor-thanks-photos">
+																{post.photo_paths.map((path) => (
+																	<li
+																		key={path}
+																		className="post-editor-thanks-photo"
+																	>
+																		<Media
+																			src={getMediaUrl(path)}
+																			alt=""
+																			ratio="4by3"
+																		/>
+																	</li>
+																))}
+																{canEdit && (
+																	<li>
+																		<Interactive
+																			icon="plus"
+																			value="Foto toevoegen"
+																			onClick={() => setPickingPhotoFor('thanks')}
+																		/>
+																	</li>
+																)}
+															</ul>
+														</div>
+													)}
+
+													{post.show_thanks && (
+														<div className="post-editor-thanks-part">
+															<p className="body is-small post-editor-thanks-label">
+																<strong className="post-editor-thanks-emphasis">Met dank aan</strong>
+																{` ${thanksNote}`}
+															</p>
+															<ul className="post-editor-thanks-names">
+																{thanksChoices.map((name) => {
+																	const isOn = post.thanks_names.includes(name);
+																	const person = staff.find((member) => member.name === name);
+
+																	return (
+																		<li
+																			key={name}
+																			className="post-editor-thanks-name"
+																		>
+																			{isOn && (
 																				<PersonChip
 																					name={name}
-																					variant="off"
+																					avatarUrl={person?.avatarUrl}
+																					onRemove={canEdit
+																						? () => handleChangePost({ thanks_names: post.thanks_names.filter((thanked) => thanked !== name) })
+																						: undefined}
 																				/>
-																			</Interactive>
-																		)}
+																			)}
+																			{!isOn && (
+																				<Interactive
+																					ariaLabel={`${name} weer aanzetten`}
+																					disabled={!canEdit}
+																					onClick={() => handleChangePost({ thanks_names: [...post.thanks_names, name] })}
+																				>
+																					<PersonChip
+																						name={name}
+																						variant="off"
+																					/>
+																				</Interactive>
+																			)}
+																		</li>
+																	);
+																})}
+																{canEdit && !isAddingName && (
+																	<li>
+																		<Button
+																			variant="dashed"
+																			size="small"
+																			icon="plus"
+																			iconPosition="start"
+																			value="Iemand toevoegen"
+																			onClick={() => setIsAddingName(true)}
+																		/>
 																	</li>
-																);
-															})}
-															{canEdit && !isAddingName && (
-																<li>
-																	<Button
-																		variant="dashed"
+																)}
+															</ul>
+															{canEdit && isAddingName && (
+																<form
+																	className="post-editor-thanks-add-name"
+																	onSubmit={(event) => {
+																		event.preventDefault();
+
+																		const name = newName.trim();
+
+																		if (name && !post.thanks_names.includes(name)) {
+																			handleChangePost({ thanks_names: [...post.thanks_names, name] });
+																		}
+
+																		setNewName('');
+																		setIsAddingName(false);
+																	}}
+																>
+																	<TextInput
 																		size="small"
-																		icon="plus"
-																		iconPosition="start"
-																		value="Iemand toevoegen"
-																		onClick={() => setIsAddingName(true)}
+																		placeholder="Naam"
+																		aria-label="Naam van wie je toevoegt"
+																		maxLength={60}
+																		autoFocus
+																		value={newName}
+																		onChange={(change) => setNewName(change.target.value)}
 																	/>
-																</li>
+																	<Button
+																		type="submit"
+																		variant="outline"
+																		size="small"
+																		value="Toevoegen"
+																	/>
+																</form>
 															)}
-														</ul>
-														{canEdit && isAddingName && (
-															<form
-																className="post-editor-thanks-add-name"
-																onSubmit={(event) => {
-																	event.preventDefault();
+														</div>
+													)}
+												</section>
+											)}
 
-																	const name = newName.trim();
-
-																	if (name && !post.thanks_names.includes(name)) {
-																		handleChangePost({ thanks_names: [...post.thanks_names, name] });
-																	}
-
-																	setNewName('');
-																	setIsAddingName(false);
-																}}
-															>
-																<TextInput
-																	size="small"
-																	placeholder="Naam"
-																	aria-label="Naam van wie je toevoegt"
-																	maxLength={60}
-																	autoFocus
-																	value={newName}
-																	onChange={(change) => setNewName(change.target.value)}
-																/>
-																<Button
-																	type="submit"
-																	variant="outline"
-																	size="small"
-																	value="Toevoegen"
-																/>
-															</form>
-														)}
-													</div>
-												)}
-											</section>
-										)}
-
-										<footer className="post-editor-author">
-											<Avatar
-												src={loaded.author?.avatarUrl}
-												size={40}
-											/>
-											<p className="post-editor-author-text">
-												<Title
-													text={`Geschreven door ${loaded.author?.name ?? ''}`}
-													size={4}
-													element="span"
+											<footer className="post-editor-author">
+												<Avatar
+													src={loaded.author?.avatarUrl}
+													size={40}
 												/>
-												<span className="body is-small">Redacteur</span>
-											</p>
-											<span className="body is-small post-editor-author-note">
-												<Icon name="lock" />
-												Vult de site zelf in
-											</span>
-										</footer>
-									</div>
-								</Card>
-							</Column>
-							<Column
-								span={{
-									default: 12,
-									desktop: 4,
-								}}
-								className="post-editor-side"
+												<p className="post-editor-author-text">
+													<Title
+														text={`Geschreven door ${loaded.author?.name ?? ''}`}
+														size={4}
+														element="span"
+													/>
+													<span className="body is-small">Redacteur</span>
+												</p>
+												<span className="body is-small post-editor-author-note">
+													<Icon name="lock" />
+													Vult de site zelf in
+												</span>
+											</footer>
+										</div>
+									</Card>
+								</Column>
+								<Column
+									span={{
+										default: 12,
+										desktop: 4,
+									}}
+									className="post-editor-side"
+								>
+									<PostSettings
+										post={post}
+										partnership={partnership}
+										events={loaded.events}
+										canEdit={canEdit}
+										onChange={handleChangePost}
+										onPartnershipChange={handleChangePartnership}
+										onChooseEvent={handleChooseEvent}
+									/>
+								</Column>
+							</Columns>
+
+							<Modal
+								isDrawer
+								open={isSettingsOpen}
+								onOpenChange={setIsSettingsOpen}
+								title="Instellingen"
+								confirmLabel="Klaar"
+								onConfirm={() => setIsSettingsOpen(false)}
 							>
 								<PostSettings
 									post={post}
@@ -599,94 +608,63 @@ const PostEditor = () => {
 									onPartnershipChange={handleChangePartnership}
 									onChooseEvent={handleChooseEvent}
 								/>
-							</Column>
-						</Columns>
+							</Modal>
 
-						<Modal
-							isDrawer
-							open={isSettingsOpen}
-							onOpenChange={setIsSettingsOpen}
-							title="Instellingen"
-							confirmLabel="Klaar"
-							onConfirm={() => setIsSettingsOpen(false)}
-						>
-							<PostSettings
-								post={post}
-								partnership={partnership}
-								events={loaded.events}
-								canEdit={canEdit}
-								onChange={handleChangePost}
-								onPartnershipChange={handleChangePartnership}
-								onChooseEvent={handleChooseEvent}
-							/>
-						</Modal>
+							<MediaPicker
+								open={pickingPhotoFor !== undefined}
+								onOpenChange={(open) => setPickingPhotoFor(open ? pickingPhotoFor : undefined)}
+								eventId={post.event_id ?? undefined}
+								onPick={(media) => {
+									if (pickingPhotoFor === 'cover') {
+										handleChangePost({ photo_path: media.path });
 
-						<MediaPicker
-							open={pickingPhotoFor !== undefined}
-							onOpenChange={(open) => setPickingPhotoFor(open ? pickingPhotoFor : undefined)}
-							eventId={post.event_id ?? undefined}
-							onPick={(media) => {
-								if (pickingPhotoFor === 'cover') {
-									handleChangePost({ photo_path: media.path });
-
-									return;
-								}
-
-								if (!post.photo_paths.includes(media.path)) {
-									handleChangePost({ photo_paths: [...post.photo_paths, media.path] });
-								}
-							}}
-						/>
-
-						{isPreviewOpen && (
-							<PreviewScreen
-								src={`/voorbeeld/?post=${post.id}`}
-								title={post.title || 'Nieuwe post'}
-								action={canEdit
-									? {
-										value: 'Publiceren',
-										variant: 'secondary',
-										onClick: openPublish,
+										return;
 									}
-									: undefined}
-								onClose={() => setIsPreviewOpen(false)}
+
+									if (!post.photo_paths.includes(media.path)) {
+										handleChangePost({ photo_paths: [...post.photo_paths, media.path] });
+									}
+								}}
 							/>
-						)}
 
-						<Modal
-							open={isPublishOpen}
-							onOpenChange={setIsPublishOpen}
-							title={`${post.title} publiceren?`}
-							text={publishText}
-							confirmLabel="Publiceren"
-							isConfirmDisabled={publish.isPending}
-							onConfirm={() => handlePublish(slug)}
-							className="post-publish"
-						>
-							<p className="post-publish-page">
-								<Title
-									value={post.title}
-									size={4}
-									element="span"
+							{isPreviewOpen && (
+								<PreviewScreen
+									src={`/voorbeeld/?post=${post.id}`}
+									title={post.title || 'Nieuwe post'}
+									action={canEdit
+										? {
+											value: 'Publiceren',
+											variant: 'secondary',
+											onClick: openPublish,
+										}
+										: undefined}
+									onClose={() => setIsPreviewOpen(false)}
 								/>
-								<span className="body is-small">{`${getSiteHost()}/nieuws/${slug}`}</span>
-							</p>
-						</Modal>
-					</>
-				);
-			}}
-		</DashboardPage>
-	);
-};
+							)}
 
-// useSearchParams needs a <Suspense> boundary in a static export: the page is built without an address, and reads ?id=
-// only in the browser.
-const PostPage = () => {
-	return (
-		<div className="post">
-			<Suspense>
-				<PostEditor />
-			</Suspense>
+							<Modal
+								open={isPublishOpen}
+								onOpenChange={setIsPublishOpen}
+								title={`${post.title} publiceren?`}
+								text={publishText}
+								confirmLabel="Publiceren"
+								isConfirmDisabled={publish.isPending}
+								onConfirm={() => handlePublish(slug)}
+								className="post-publish"
+							>
+								<p className="post-publish-page">
+									<Title
+										value={post.title}
+										size={4}
+										element="span"
+									/>
+									<span className="body is-small">{`${getSiteHost()}/nieuws/${slug}`}</span>
+								</p>
+							</Modal>
+						</>
+					);
+				}}
+			</DashboardPage>
 		</div>
 	);
 };

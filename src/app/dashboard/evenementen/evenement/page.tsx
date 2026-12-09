@@ -5,10 +5,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
 import { findRosterGaps } from '@/lib/loadConvention';
 import type { LoadedConvention } from '@/lib/loadConvention';
 import { buildEventPageUrl } from '@/lib/loadEvents';
@@ -60,22 +61,6 @@ const PARTS: EventTab[] = ['programma', 'aanmeldingen', 'staff', 'rooster', 'kos
 // How many faces show beside "en 9 anderen".
 const FACE_COUNT = 5;
 
-// "6 december", for the event team's date line and a con's days.
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-});
-// "zo 29 nov", for a member's date line.
-const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'short',
-	day: 'numeric',
-	month: 'short',
-});
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-});
-
 // The days of a con under its title: "21 november", "21 en 22 november", "12 t/m 14 maart".
 const formatConDates = (convention: LoadedConvention): string | undefined => {
 	const first = convention.days[0];
@@ -86,14 +71,14 @@ const formatConDates = (convention: LoadedConvention): string | undefined => {
 	}
 
 	if (first === last) {
-		return DATE_FORMAT.format(first.date);
+		return formatDate(first.date, 'day');
 	}
 
-	const isSameMonth = first.date.getMonth() === last.date.getMonth();
-	const start = isSameMonth ? String(first.date.getDate()) : DATE_FORMAT.format(first.date);
+	const isSameMonth = first.day.slice(0, 7) === last.day.slice(0, 7);
+	const start = isSameMonth ? formatDate(first.date, 'dayNumber') : formatDate(first.date, 'day');
 	const joiner = convention.days.length === 2 ? 'en' : 't/m';
 
-	return `${start} ${joiner} ${DATE_FORMAT.format(last.date)}`;
+	return `${start} ${joiner} ${formatDate(last.date, 'day')}`;
 };
 
 // The date under the title. A member reads the day of the week and until when ("Zo 29 nov · 13:00 – 18:00"); the event
@@ -105,14 +90,14 @@ const formatDateLine = (loaded: LoadedEvent, convention: LoadedConvention | null
 		return conDates;
 	}
 
-	const start = TIME_FORMAT.format(loaded.startsAt);
+	const start = formatDate(loaded.startsAt, 'time');
 
 	if (isTeam) {
-		return `${DATE_FORMAT.format(loaded.startsAt)} · ${start}`;
+		return `${formatDate(loaded.startsAt, 'day')} · ${start}`;
 	}
 
-	const day = SHORT_DATE_FORMAT.format(loaded.startsAt);
-	const times = loaded.endsAt ? `${start} – ${TIME_FORMAT.format(loaded.endsAt)}` : start;
+	const day = formatDate(loaded.startsAt, 'shortWeekdayShortDay');
+	const times = loaded.endsAt ? `${start} – ${formatDate(loaded.endsAt, 'time')}` : start;
 
 	return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${times}`;
 };
@@ -335,307 +320,301 @@ const EventPage = () => {
 	// The con's survey is a page of its own inside the con, with its own header.
 	if (part === 'enquete' && eventDetails?.convention && canOpenContent) {
 		return (
-			<ConSurvey
-				eventId={eventId}
-				eventName={eventDetails.loaded.event.name}
-				conUrl={pageUrl}
-			/>
+			<div className="event">
+				<ConSurvey
+					eventId={eventId}
+					eventName={eventDetails.loaded.event.name}
+					conUrl={pageUrl}
+				/>
+			</div>
 		);
 	}
 
 	return (
-		<DashboardPage
-			currentPath={part === 'overzicht' ? pageUrl : `${pageUrl}&deel=${part}`}
-			title={loadedEvent ? loadedEvent.event.name : 'Evenement'}
-			parent={loadedEvent?.event.status === 'concept'
-				? {
-					value: 'Concepten',
-					url: '/dashboard/evenementen/concepten/',
-				}
-				: undefined}
-			// The event team sees the photo small beside the title; a member sees it large on the page.
-			media={canEdit && loadedEvent?.photoUrl ? { src: loadedEvent.photoUrl } : undefined}
-			tag={eventDetails && buildStatusTag(eventDetails, canEdit)}
-			facts={eventDetails && [
-				{
-					text: formatDateLine(eventDetails.loaded, eventDetails.convention, canEdit),
-					icon: 'calendar',
-				},
-				{
-					text: formatPlaceLine(eventDetails.loaded, eventDetails.address),
-					icon: 'map-pin',
-				},
-			]}
-			actions={eventDetails && buildActions(eventDetails, {
-				part,
-				canEdit,
-				onSignUpSheetChange: setSignUpSheet,
-				onPublishOpen: () => setIsPublishOpen(true),
-			})}
-			tabs={eventDetails && buildTabs(eventDetails, canEdit)}
-			// A member only reads "Evenementen", but signs up here: their own part of the page, so no "Alleen lezen".
-			isOwn={eventDetails !== undefined && !canEdit}
-			query={details}
-			failedText="Het evenement is niet geladen."
-			missing={{
-				title: 'Dit evenement bestaat niet',
-				text: 'Misschien is het verwijderd.',
-				action: {
-					value: 'Naar het overzicht',
-					url: '/dashboard/evenementen/',
-				},
-			}}
-		>
-			{({ loaded, programme, people, names, address, convention }) => {
-				const { event } = loaded;
-				const isStaff = convention?.ownStaffId !== undefined;
-				const contactName = event.created_by ? names.get(event.created_by) : undefined;
-				const signedUp = people.filter((person) => person.status === 'signed_up');
-				const faces = signedUp.slice(0, FACE_COUNT).map((person) => ({
-					src: person.avatarUrl,
-				}));
-				const others = signedUp.length - faces.length;
-				// Without a photo the event shows the placeholder picture of its kind.
-				const placeholderName = event.kind === 'online' ? 'online' : 'creative';
-				const goodToKnow: Fact[] = [];
+		<div className="event">
+			<DashboardPage
+				currentPath={part === 'overzicht' ? pageUrl : `${pageUrl}&deel=${part}`}
+				title={loadedEvent ? loadedEvent.event.name : 'Evenement'}
+				parent={loadedEvent?.event.status === 'concept'
+					? {
+						value: 'Concepten',
+						url: '/dashboard/evenementen/concepten/',
+					}
+					: undefined}
+				// The event team sees the photo small beside the title; a member sees it large on the page.
+				media={canEdit && loadedEvent?.photoUrl ? { src: loadedEvent.photoUrl } : undefined}
+				tag={eventDetails && buildStatusTag(eventDetails, canEdit)}
+				facts={eventDetails && [
+					{
+						text: formatDateLine(eventDetails.loaded, eventDetails.convention, canEdit),
+						icon: 'calendar',
+					},
+					{
+						text: formatPlaceLine(eventDetails.loaded, eventDetails.address),
+						icon: 'map-pin',
+					},
+				]}
+				actions={eventDetails && buildActions(eventDetails, {
+					part,
+					canEdit,
+					onSignUpSheetChange: setSignUpSheet,
+					onPublishOpen: () => setIsPublishOpen(true),
+				})}
+				tabs={eventDetails && buildTabs(eventDetails, canEdit)}
+				// A member only reads "Evenementen", but signs up here: their own part of the page, so no "Alleen lezen".
+				isOwn={eventDetails !== undefined && !canEdit}
+				query={details}
+				failedText="Het evenement is niet geladen."
+				missing={{
+					title: 'Dit evenement bestaat niet',
+					text: 'Misschien is het verwijderd.',
+					action: {
+						value: 'Naar het overzicht',
+						url: '/dashboard/evenementen/',
+					},
+				}}
+			>
+				{({ loaded, programme, people, names, address, convention }) => {
+					const { event } = loaded;
+					const isStaff = convention?.ownStaffId !== undefined;
+					const contactName = event.created_by ? names.get(event.created_by) : undefined;
+					const signedUp = people.filter((person) => person.status === 'signed_up');
+					const faces = signedUp.slice(0, FACE_COUNT).map((person) => ({
+						src: person.avatarUrl,
+					}));
+					const others = signedUp.length - faces.length;
+					// Without a photo the event shows the placeholder picture of its kind.
+					const placeholderName = event.kind === 'online' ? 'online' : 'creative';
+					const goodToKnow: Fact[] = [];
 
-				if (event.contribution) {
-					goodToKnow.push({
-						label: 'Bijdrage',
-						value: event.contribution,
-					});
-				}
+					if (event.contribution) {
+						goodToKnow.push({
+							label: 'Bijdrage',
+							value: event.contribution,
+						});
+					}
 
-				if (event.bring_along) {
-					goodToKnow.push({
-						label: 'Meenemen',
-						value: event.bring_along,
-					});
-				}
+					if (event.bring_along) {
+						goodToKnow.push({
+							label: 'Meenemen',
+							value: event.bring_along,
+						});
+					}
 
-				if (event.age_note) {
-					goodToKnow.push({
-						label: 'Leeftijd',
-						value: event.age_note,
-					});
-				}
+					if (event.age_note) {
+						goodToKnow.push({
+							label: 'Leeftijd',
+							value: event.age_note,
+						});
+					}
 
-				return (
-					<>
-						{part === 'overzicht' && convention && canEdit && (
-							<ConOverview
-								convention={convention}
-								contactName={contactName}
-								staffUrl={`${pageUrl}&deel=staff`}
-							/>
-						)}
+					return (
+						<>
+							{part === 'overzicht' && convention && canEdit && (
+								<ConOverview
+									convention={convention}
+									contactName={contactName}
+									staffUrl={`${pageUrl}&deel=staff`}
+								/>
+							)}
 
-						{part === 'overzicht' && !convention && canEdit && (
-							<EventTeamOverview
-								loadedEvent={loaded}
-								programme={programme}
-								hostNames={names}
-								address={address}
-								contactName={contactName}
-								signUpSheet={signUpSheet}
-								onSignUpSheetChange={setSignUpSheet}
-							/>
-						)}
+							{part === 'overzicht' && !convention && canEdit && (
+								<EventTeamOverview
+									loadedEvent={loaded}
+									programme={programme}
+									hostNames={names}
+									address={address}
+									contactName={contactName}
+									signUpSheet={signUpSheet}
+									onSignUpSheetChange={setSignUpSheet}
+								/>
+							)}
 
-						{part === 'overzicht' && !canEdit && (
-							<Columns>
-								<Column
-									span={{
-										default: 12,
-										desktop: 8,
-									}}
-									className="event-main"
-								>
-									{loaded.photoUrl ? (
-										<Media
-											src={loaded.photoUrl}
-											alt=""
-											ratio="16by10"
-											isEager
-										/>
-									) : (
-										<PhotoPlaceholder
-											name={placeholderName}
-											ratio="16by10"
-										/>
-									)}
-									{(event.description ?? event.short_description) && (
-										<p className="body is-large">{event.description ?? event.short_description}</p>
-									)}
-								</Column>
-
-								<Column
-									span={{
-										default: 12,
-										desktop: 4,
-									}}
-									className="event-side"
-								>
-									<SignUpCard
-										loadedEvent={loaded}
-										address={address}
-										programme={programme}
-										sheet={signUpSheet}
-										onSheetChange={setSignUpSheet}
-									/>
-
-									<Card
-										variant="outline"
-										title={event.signup_limit === null ? 'Wie komt' : 'Plekken'}
+							{part === 'overzicht' && !canEdit && (
+								<Columns>
+									<Column
+										span={{
+											default: 12,
+											desktop: 8,
+										}}
+										className="event-main"
 									>
-										{event.signup_limit === null && <p className="body is-small">Geen limiet: iedereen kan erbij.</p>}
-										{event.signup_limit !== null && (
-											<CountBar
-												label="Bezet"
-												value={loaded.signedUp}
-												max={event.signup_limit}
-												ariaLabel={`${loaded.signedUp} van ${event.signup_limit} plekken bezet`}
+										{loaded.photoUrl ? (
+											<Media
+												src={loaded.photoUrl}
+												alt=""
+												ratio="16by10"
+												isEager
+											/>
+										) : (
+											<PhotoPlaceholder
+												name={placeholderName}
+												ratio="16by10"
 											/>
 										)}
-										{signedUp.length === 0 && <p className="body is-small">Nog niemand aangemeld.</p>}
-										{signedUp.length > 0 && (
-											<AvatarStack
-												items={faces}
-												value={[
-													others > 0 && `en ${others} ${others === 1 ? 'ander' : 'anderen'}`,
-													event.signup_limit === null && `${signedUp.length} aangemeld`,
-												].filter(Boolean).join(' · ') || `${signedUp.length} aangemeld`}
-											/>
+										{(event.description ?? event.short_description) && (
+											<p className="body is-large">{event.description ?? event.short_description}</p>
 										)}
-									</Card>
+									</Column>
 
-									{goodToKnow.length > 0 && (
+									<Column
+										span={{
+											default: 12,
+											desktop: 4,
+										}}
+										className="event-side"
+									>
+										<SignUpCard
+											loadedEvent={loaded}
+											address={address}
+											programme={programme}
+											sheet={signUpSheet}
+											onSheetChange={setSignUpSheet}
+										/>
+
 										<Card
 											variant="outline"
-											title="Goed om te weten"
+											title={event.signup_limit === null ? 'Wie komt' : 'Plekken'}
 										>
-											<FactList items={goodToKnow} />
+											{event.signup_limit === null && <p className="body is-small">Geen limiet: iedereen kan erbij.</p>}
+											{event.signup_limit !== null && (
+												<CountBar
+													label="Bezet"
+													value={loaded.signedUp}
+													max={event.signup_limit}
+													ariaLabel={`${loaded.signedUp} van ${event.signup_limit} plekken bezet`}
+												/>
+											)}
+											{signedUp.length === 0 && <p className="body is-small">Nog niemand aangemeld.</p>}
+											{signedUp.length > 0 && (
+												<AvatarStack
+													items={faces}
+													value={[
+														others > 0 && `en ${others} ${others === 1 ? 'ander' : 'anderen'}`,
+														event.signup_limit === null && `${signedUp.length} aangemeld`,
+													].filter(Boolean).join(' · ') || `${signedUp.length} aangemeld`}
+												/>
+											)}
 										</Card>
-									)}
-								</Column>
 
-								<Column
-									span={{
-										default: 12,
-										desktop: 8,
-									}}
-								>
-									<ProgrammeCard
-										eventId={event.id}
-										items={programme}
-										hostNames={names}
-									/>
-								</Column>
-							</Columns>
-						)}
+										{goodToKnow.length > 0 && (
+											<Card
+												variant="outline"
+												title="Goed om te weten"
+											>
+												<FactList items={goodToKnow} />
+											</Card>
+										)}
+									</Column>
 
-						{part === 'programma' && canEdit && event.status === 'published' && (
-							<ProgrammeCard
-								eventId={event.id}
-								items={programme}
-								hostNames={names}
-								isEditable
+									<Column
+										span={{
+											default: 12,
+											desktop: 8,
+										}}
+									>
+										<ProgrammeCard
+											eventId={event.id}
+											items={programme}
+											hostNames={names}
+										/>
+									</Column>
+								</Columns>
+							)}
+
+							{part === 'programma' && canEdit && event.status === 'published' && (
+								<ProgrammeCard
+									eventId={event.id}
+									items={programme}
+									hostNames={names}
+									isEditable
+								/>
+							)}
+
+							{part === 'programma' && canEdit && event.status === 'concept' && (
+								<Columns>
+									<Column
+										span={{
+											default: 12,
+											desktop: 8,
+										}}
+									>
+										<ProgrammeCard
+											eventId={event.id}
+											items={programme}
+											hostNames={names}
+											isEditable
+										/>
+									</Column>
+									<Column
+										span={{
+											default: 12,
+											desktop: 4,
+										}}
+									>
+										<PublishChecklist
+											kind={event.kind}
+											hasWhenAndWhere={Boolean(event.place)}
+											hasPhoto={Boolean(event.photo_path)}
+											photoName={event.photo_path?.split('/').at(-1)}
+											spots={event.signup_limit === null ? 'Geen limiet' : String(event.signup_limit)}
+										/>
+									</Column>
+								</Columns>
+							)}
+
+							{part === 'aanmeldingen' && canEdit && (
+								<SignupList
+									eventName={event.name}
+									limit={event.signup_limit}
+									items={people}
+								/>
+							)}
+
+							{part === 'staff' && convention && canEdit && (
+								<StaffTab convention={convention} />
+							)}
+
+							{part === 'rooster' && convention && (canEdit || isStaff) && (
+								<RosterTab
+									// A new key starts the tab fresh when the requests change, so it opens on the first request
+									// again.
+									key={convention.withdrawals.map((request) => request.id).join()}
+									convention={convention}
+									canEdit={canEdit}
+									contactName={contactName}
+								/>
+							)}
+
+							{part === 'kosten' && canEdit && (
+								<EventCosts
+									loadedEvent={loaded}
+									canEditMoney={canEditMoney}
+								/>
+							)}
+
+							{part === 'na-afloop' && convention && canEdit && (
+								<AfterCon
+									convention={convention}
+									conUrl={pageUrl}
+									canOpenContent={canOpenContent}
+									canEditContent={canEditContent}
+								/>
+							)}
+
+							<PublishDialog
+								name={event.name}
+								open={isPublishOpen}
+								isPending={publish.isPending}
+								onOpenChange={setIsPublishOpen}
+								onConfirm={() => publish.mutate(event.id, { onSuccess: () => setIsPublishOpen(false) })}
 							/>
-						)}
-
-						{part === 'programma' && canEdit && event.status === 'concept' && (
-							<Columns>
-								<Column
-									span={{
-										default: 12,
-										desktop: 8,
-									}}
-								>
-									<ProgrammeCard
-										eventId={event.id}
-										items={programme}
-										hostNames={names}
-										isEditable
-									/>
-								</Column>
-								<Column
-									span={{
-										default: 12,
-										desktop: 4,
-									}}
-								>
-									<PublishChecklist
-										kind={event.kind}
-										hasWhenAndWhere={Boolean(event.place)}
-										hasPhoto={Boolean(event.photo_path)}
-										photoName={event.photo_path?.split('/').at(-1)}
-										spots={event.signup_limit === null ? 'Geen limiet' : String(event.signup_limit)}
-									/>
-								</Column>
-							</Columns>
-						)}
-
-						{part === 'aanmeldingen' && canEdit && (
-							<SignupList
-								eventName={event.name}
-								limit={event.signup_limit}
-								items={people}
-							/>
-						)}
-
-						{part === 'staff' && convention && canEdit && (
-							<StaffTab convention={convention} />
-						)}
-
-						{part === 'rooster' && convention && (canEdit || isStaff) && (
-							<RosterTab
-								// A new key starts the tab fresh when the requests change, so it opens on the first request
-								// again.
-								key={convention.withdrawals.map((request) => request.id).join()}
-								convention={convention}
-								canEdit={canEdit}
-								contactName={contactName}
-							/>
-						)}
-
-						{part === 'kosten' && canEdit && (
-							<EventCosts
-								loadedEvent={loaded}
-								canEditMoney={canEditMoney}
-							/>
-						)}
-
-						{part === 'na-afloop' && convention && canEdit && (
-							<AfterCon
-								convention={convention}
-								conUrl={pageUrl}
-								canOpenContent={canOpenContent}
-								canEditContent={canEditContent}
-							/>
-						)}
-
-						<PublishDialog
-							name={event.name}
-							open={isPublishOpen}
-							isPending={publish.isPending}
-							onOpenChange={setIsPublishOpen}
-							onConfirm={() => publish.mutate(event.id, { onSuccess: () => setIsPublishOpen(false) })}
-						/>
-					</>
-				);
-			}}
-		</DashboardPage>
+						</>
+					);
+				}}
+			</DashboardPage>
+		</div>
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// in the browser.
-const EventPageWithSearchParams = () => (
-	<div className="event">
-		<Suspense>
-			<EventPage />
-		</Suspense>
-	</div>
-);
-
-export default EventPageWithSearchParams;
+export default EventPage;

@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react';
 import type { ChangeEvent } from 'react';
 
+import { getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
@@ -96,7 +97,7 @@ const ReceiptCamera = ({
 				return;
 			}
 
-			const today = new Date().toLocaleDateString('sv-SE');
+			const today = getDutchDay(new Date());
 			onFile(new File([blob], `bon-${today}.jpg`, { type: 'image/jpeg' }));
 		}, 'image/jpeg', JPEG_QUALITY);
 	};

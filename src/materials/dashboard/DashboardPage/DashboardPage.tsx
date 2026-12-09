@@ -31,7 +31,7 @@ type DashboardPageHeader = Omit<DashboardHeaderProps, 'modules' | 'ownModule' | 
 export type DashboardPageProps<T> = DashboardPageHeader & {
 	// The address with its query, so the header marks a tab that is in it (&deel=). Defaults to the path.
 	currentPath?: string;
-	// The page's data, from the query beside its loader (notificationsQuery() in loadNotifications.ts).
+	// The page's data, from the query beside its loader (notificationsQuery() in notifications.ts).
 	query: DashboardPageQuery<T>;
 	// What did not load, said under the header with a retry ("Je meldingen zijn niet geladen.").
 	failedText: string;

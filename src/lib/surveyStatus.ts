@@ -4,6 +4,7 @@
 // screen.
 // Use: const tag = getSurveyStatusTag(survey); if (isSurveyOpen(survey)) { … }
 
+import { parseDutchDateTime } from '@/lib/formatDates';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
 import type { Database } from '@/types/database.types';
 
@@ -13,8 +14,8 @@ type SurveyTimes = {
 	closes_on: string;
 };
 
-// The last moment answers come in: 23:59 on the closing day, in the browser's time (Dutch time for the members).
-export const getClosingMoment = (closesOn: string): Date => new Date(`${closesOn}T23:59:59`);
+// The last moment answers come in: the end of 23:59 on the closing day, in Dutch time.
+export const getClosingMoment = (closesOn: string): Date => new Date(parseDutchDateTime(`${closesOn}T23:59`).getTime() + 59 * 1000);
 
 // Whether the survey takes answers now: sent, not closed by hand, and its closing day not over.
 export const isSurveyOpen = (survey: SurveyTimes): boolean => survey.status === 'open'

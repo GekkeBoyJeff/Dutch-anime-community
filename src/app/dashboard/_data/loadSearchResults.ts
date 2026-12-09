@@ -8,6 +8,7 @@ import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
+import { formatDate, formatWhen } from '@/lib/formatDates';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/getStanding';
 import { buildEventPageUrl } from '@/lib/loadEvents';
 import { getSupabase } from '@/lib/supabase';
@@ -23,39 +24,10 @@ const MEMBER_COLUMNS = `id, discord_id, discord_name, display_name, discord_hand
 const MAX_MEMBERS = 5;
 const MAX_EVENTS = 4;
 
-const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	month: 'long',
-	year: 'numeric',
-});
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'short',
-	day: 'numeric',
-	month: 'long',
-});
-
 // The statuses of an event as the search writes them after its date.
 const EVENT_STATUS_WORDS: Record<Database['public']['Enums']['event_status'], string> = {
 	concept: 'concept',
 	published: 'live',
-};
-
-// "Vandaag", "Gisteren" or the date a member was last seen.
-const formatLastSeenDay = (moment: string | null): string => {
-	if (!moment) {
-		return 'Nog nooit';
-	}
-
-	const days = Math.floor((Date.now() - new Date(moment).getTime()) / 86400000);
-
-	if (days < 1) {
-		return 'Vandaag';
-	}
-
-	if (days < 2) {
-		return 'Gisteren';
-	}
-
-	return DAY_FORMAT.format(new Date(moment));
 };
 
 // How many tickets each of these Discord accounts took part in, for the preview. RLS returns only the tickets the
@@ -115,7 +87,7 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 		const facts = [
 			{
 				label: 'Laatst gezien',
-				value: formatLastSeenDay(member.last_seen_at),
+				value: member.last_seen_at ? formatWhen(member.last_seen_at, 'day') : 'Nog nooit',
 			},
 		];
 
@@ -139,7 +111,7 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 			title: name,
 			detail: mainAccount
 				? `Tweede account van ${mainAccount.display_name ?? mainAccount.discord_name}`
-				: `@${member.discord_handle} · lid sinds ${MONTH_YEAR_FORMAT.format(new Date(member.joined_at ?? member.created_at))}`,
+				: `@${member.discord_handle} · lid sinds ${formatDate(member.joined_at ?? member.created_at, 'monthWithYear')}`,
 			url,
 			avatarUrl: member.discord_avatar_url ?? undefined,
 			tag: isFine ? linkedTag : getStandingTag(standing),
@@ -182,7 +154,7 @@ const searchEvents = async (query: string): Promise<SearchResult[]> => {
 		id: `event-${event.id}`,
 		kind: 'event',
 		title: event.name,
-		detail: `${DAY_FORMAT.format(new Date(event.starts_at))} · ${EVENT_STATUS_WORDS[event.status]}`,
+		detail: `${formatDate(event.starts_at, 'shortWeekdayShortDay')} · ${EVENT_STATUS_WORDS[event.status]}`,
 		url: buildEventPageUrl(event.id),
 		icon: 'calendar',
 	}));

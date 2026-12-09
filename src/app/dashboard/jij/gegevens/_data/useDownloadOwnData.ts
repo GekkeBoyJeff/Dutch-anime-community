@@ -7,6 +7,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 
+import { downloadFile } from '@/lib/downloadFile';
 import { getSupabase } from '@/lib/supabase';
 import { notify } from '@/materials/components/Notification/Notification';
 
@@ -43,13 +44,8 @@ const downloadOwnData = async (memberId: number) => {
 		notifications: notifications.data,
 		pushSubscriptions: pushSubscriptions.data,
 	};
-	const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, '\t')], { type: 'application/json' }));
-	const link = document.createElement('a');
 
-	link.href = url;
-	link.download = 'dac-gegevens.json';
-	link.click();
-	URL.revokeObjectURL(url);
+	downloadFile(new Blob([JSON.stringify(file, null, '\t')], { type: 'application/json' }), 'dac-gegevens.json');
 };
 
 export const useDownloadOwnData = () => useMutation({

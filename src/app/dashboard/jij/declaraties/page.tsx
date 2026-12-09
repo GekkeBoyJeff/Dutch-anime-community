@@ -5,7 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { EUROS } from '@/lib/loadMoney';
+import { formatEuros } from '@/lib/formatEuros';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -60,7 +60,7 @@ const OwnClaimsPage = () => {
 						>
 							<NumberTile
 								label="Nog te ontvangen"
-								value={EUROS.format(loaded.toReceiveCents / 100)}
+								value={formatEuros(loaded.toReceiveCents)}
 							/>
 						</Column>
 						<Column
@@ -71,7 +71,7 @@ const OwnClaimsPage = () => {
 						>
 							<NumberTile
 								label={`Uitbetaald ${thisYear}`}
-								value={EUROS.format(loaded.paidThisYearCents / 100)}
+								value={formatEuros(loaded.paidThisYearCents)}
 							/>
 						</Column>
 						<Column

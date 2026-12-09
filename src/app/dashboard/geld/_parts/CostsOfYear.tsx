@@ -6,8 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import { formatEuros } from '@/lib/formatEuros';
 import type { CostRow, MoneyEvent, MoneyPerson } from '@/lib/loadMoney';
-import { EUROS, toClaimRow, toCostRow } from '@/lib/loadMoney';
+import { toClaimRow, toCostRow } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -158,7 +159,7 @@ const CostsOfYear = ({
 					{loaded && (
 						<p className="costs-total">
 							<Title
-								value={EUROS.format(paidCents / 100)}
+								value={formatEuros(paidCents)}
 								size={1}
 								element="span"
 							/>
@@ -179,7 +180,7 @@ const CostsOfYear = ({
 											max={largestBar}
 											ariaLabel={bar.label}
 										/>
-										<span className="costs-bars-amount body is-small">{EUROS.format(bar.cents / 100)}</span>
+										<span className="costs-bars-amount body is-small">{formatEuros(bar.cents)}</span>
 									</Interactive>
 								</li>
 							))}
@@ -202,11 +203,11 @@ const CostsOfYear = ({
 						<dl className="money-facts">
 							<div className="money-facts-row">
 								<dt className="money-facts-label">Kosten</dt>
-								<dd className="money-facts-value">{EUROS.format(paidCents / 100)}</dd>
+								<dd className="money-facts-value">{formatEuros(paidCents)}</dd>
 							</div>
 							<div className="money-facts-row">
 								<dt className="money-facts-label">Inkomsten</dt>
-								<dd className="money-facts-value">{EUROS.format(loaded.receivedCents / 100)}</dd>
+								<dd className="money-facts-value">{formatEuros(loaded.receivedCents)}</dd>
 							</div>
 							<div className="money-facts-row is-strong">
 								<dt className="money-facts-label">Resultaat</dt>
@@ -216,7 +217,7 @@ const CostsOfYear = ({
 							</div>
 							<div className="money-facts-row">
 								<dt className="money-facts-label">Declaraties te betalen</dt>
-								<dd className="money-facts-value">{EUROS.format(loaded.claimsToPayCents / 100)}</dd>
+								<dd className="money-facts-value">{formatEuros(loaded.claimsToPayCents)}</dd>
 							</div>
 						</dl>
 						<Button

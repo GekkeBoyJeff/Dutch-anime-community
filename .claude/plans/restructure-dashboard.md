@@ -7,9 +7,12 @@ Written on 9 December 2026. This file is the record of what is changed and why. 
 at this list.
 
 - The rules were changed on 9 December 2026 (section 4, column "now").
+- Phase 1: measured, and not chosen by the owner (D7). Nothing was installed; one key and one prop per line stay.
+- Phase 2: `src/app/dashboard/_data/useSave.ts`, `src/app/dashboard/_data/notifications.ts` (the example in the new
+  shape), `src/lib/downloadFile.ts`, `src/lib/formatEuros.ts`, `src/lib/formatDates.ts` (which replaces
+  `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
+  chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
 - Modules in the new shape: none yet.
-- Shared files that exist: none yet. `useSave.ts`, `formatDates.ts`, `formatEuros.ts` and `downloadFile.ts` come in
-  Phase 2.
 
 ## 1. Why
 
@@ -170,7 +173,13 @@ The date functions grow from what exists: `src/lib/formatWhen.ts` (three formats
 formats in `src/lib/loadMoney.ts` become one `src/lib/formatDates.ts`. Functions, not format constants, so the
 `new Date(value)` and the `.replace('.', '')` after it are written once too. Amounts get `formatEuros(cents)`.
 
-The owner decides one thing here: whether every date shows Dutch time. Today about two thirds of the formats follow
+Decided in Phase 2: every date shows Dutch time, every time reads "09:07", one `formatWhen` writes "Vandaag 09:07 /
+Gisteren / 5 mrt / 5 mrt 2025" everywhere, and of two shapes that differed only in "mrt" or "maart" after a weekday the
+short one stays ("do 5 mrt", "donderdag 5 mrt"). Every event runs on Dutch time whatever the device's time zone, so the
+date and time fields of a form read and save in Dutch time too (`parseDutchDateTime`, `getDutchDay`), and so do a
+con's days, a survey's closing moment and the day number in a date tile.
+
+The owner decided one thing here: whether every date shows Dutch time. Today about two thirds of the formats follow
 the viewer's own time zone and one third the Dutch one, so someone abroad sees two clocks. The recommendation is Dutch
 time everywhere, because every event is in the Netherlands. This is the one place where Phases 1 to 6 can change what
 is on screen, and only for a device that is not on Dutch time.
@@ -209,7 +218,7 @@ to the owner in screenshots before any place is converted.
 
 | Today | Then | Places |
 | --- | --- | --- |
-| Each page that reads the address wraps itself in `<Suspense>` | One `<Suspense>` around `{children}` in `src/app/dashboard/layout.tsx`. Next asks only for "the closest Suspense boundary" (`03-api-reference/04-functions/use-search-params.md`). A build must prove it. | 17 pages, about 160 lines |
+| Each page that reads the address wraps itself in `<Suspense>` | No `<Suspense>` at all. Next asks for "the closest Suspense boundary" only when a page is prerendered (`03-api-reference/04-functions/use-search-params.md`), and the layout draws a page only in the browser, once it knows who is signed in. Phase 2 proved it: `npm run build` passes without any boundary in the dashboard. | 17 pages, about 160 lines |
 | `'use client'` with a comment that explains it, in parts and data files too | Every dashboard `page.tsx` starts with `'use client'`; nothing it imports from the dashboard does; `src/materials` keeps its own. Next needs the directive only where the server hands over to the browser (`01-directives/use-client.md`). Four pages lack it today, two of which show a part with hooks; they get it. The rule explains it once. | the directive in about 125 files, its comment in 106 |
 | A What / Why / Use header on every save | One header per subject file: the subject, who may read or change it. Each export gets one to three sentences: where on screen, what the database does beyond the call, what it returns. A file with one export keeps What / Why / Use. | 62 files |
 | A comment line on every prop of a part | A part's prop gets a comment only where its name and type do not say it. A component in `src/materials` keeps one line per prop, as `components.md` says: its props are read in Storybook. | 70 comment lines in two modules alone |
@@ -224,6 +233,13 @@ documentation since version 3.5) folds what fits on a line. An estimate, made by
 dashboard's TypeScript 13% shorter, stories 25%, the `.editor.ts` files 33%. It would also break the lines that are
 longer than 120 today (290 to 470, depending on how wide a tab counts), so the net is nearer 10%. Prettier is not
 installed, so this is an estimate until Phase 1 measures it.
+
+**Measured in Phase 1, and not chosen.** Prettier 3.10.2 on a copy of `src`, with the settings above and a tab counted
+as 4: the dashboard 11.5% shorter (46,845 to 41,454 lines), all of `src` 15.1%, stories 23.8%, the `.editor.ts` files
+33.5%; 648 of 699 files change; `tsc` and ESLint stay clean on the result; SCSS would grow by 205 lines. The owner
+keeps one key per line for an object with more than one key. `objectWrap: "preserve"` would keep that for objects,
+but Prettier puts the props of a JSX element on one line when they fit, and no option stops it, so the rules on
+formatting stay as they are and the column "With the formatter" in section 6 no longer applies.
 
 It changes no behaviour and it is not less logic; it is less scrolling. It also makes D5 pay off: an item of a
 `FactList` costs four lines as data today, the same as the hand-built row it replaces.
@@ -257,14 +273,14 @@ its own. That section goes when the last module is converted. What is not yet de
 | File | Changed now | Changes later, with its phase |
 | --- | --- | --- |
 | `.claude/rules/placing-code.md` | The section "While the code is being moved". The first row of "Where a file goes". "Every route folder has the same shape" becomes "A module folder has one shape". "Move out only on real reuse": a file whose users are in one module lives in that module. "The nearest `_data/` above its users" becomes "the module's `_data/`". The error check becomes `.throwOnError()`. "Names of files": a subject file is not a bare noun. "No helper for what the language already does" becomes D4. The new heading from D5. "Before you create or move a file" starts with "does it exist already?". | Phase 4: the section "While the code is being moved" goes. |
-| `.claude/rules/dashboard-pages.md` | The table "The parts of a page" (loader, query, save). The subject files. `useSave`, and the existing exceptions (`useSavePushChoice`, `useScanCard`) reworded as "when `useMutation` itself"; no second paragraph. Types from the database (D3). `'use client'` and the header helper (D6). Its last sentence, about hand-built lists, becomes a pointer to D5. | Phase 2: the `useSave` example checked against the helper as built (the Supabase call it returns is awaited by the helper); the one `<Suspense>`, once a build has proven it. Phase 5: the paragraph about pages that still load in a `useEffect` goes. |
-| `.claude/rules/readable-code.md` | "Names": a data file is named after its subject. "Comments": the header of a subject file; a part's props, with a pointer to `components.md` for a component's; `'use client'` explained in the rule instead of in each file. | Phase 1: "Formatting", if D7 is accepted. |
+| `.claude/rules/dashboard-pages.md` | The table "The parts of a page" (loader, query, save). The subject files. `useSave`, and the existing exceptions (`useSavePushChoice`, `useScanCard`) reworded as "when `useMutation` itself"; no second paragraph. Types from the database (D3). `'use client'` and the header helper (D6). Its last sentence, about hand-built lists, becomes a pointer to D5. | Phase 2: the `useSave` example checked against the helper as built (the Supabase call it returns is awaited by the helper); a page that reads its address needs no `<Suspense>` (the build proved it). Phase 5: the paragraph about pages that still load in a `useEffect` goes. |
+| `.claude/rules/readable-code.md` | "Names": a data file is named after its subject. "Comments": the header of a subject file; a part's props, with a pointer to `components.md` for a component's; `'use client'` explained in the rule instead of in each file. | Phase 1: nothing; D7 was not chosen. |
 | `.claude/rules/scss.md` | "Where a stylesheet is loaded", the line "A page's own parts are styled in the page's stylesheet": a part is styled in the stylesheet of the page that shows it, or in the module's stylesheet when several pages show it. | |
 | `.claude/rules/database.md` | Line 41 points to `placing-code.md` for the error check. It keeps "no helper layers", and still governs the Edge Functions, which do not change. | |
 | `.claude/rules/components.md` | | Phase 7, only if the owner agrees: rule 6, Modal reports closing through `onClose`, because it has no trigger and never opens itself (about 14 adapters of five lines become one line each). |
 | `.claude/agents/architecture-reviewer.md` | Question 1: "A route folder holds its page and its page-local parts" and "`'use client'` only where there is browser state" follow D1 and D6. | |
-| `CLAUDE.md` | Section 2: "Where code lives" (with D4 and D5 in a line each), "Names and comments", "Dashboard pages". | Phase 1: "Code shape", "Done means" and "Commands", if D7 is accepted. |
-| `README.md` | "Where things are": the shape of a module folder. "Rules": the plans in `.claude/plans/`. "How do I add a page to the dashboard", step 3. | Phase 1: the table of what `npm run check` does, if D7 is accepted. |
+| `CLAUDE.md` | Section 2: "Where code lives" (with D4 and D5 in a line each), "Names and comments", "Dashboard pages". | Phase 1: nothing; D7 was not chosen. |
+| `README.md` | "Where things are": the shape of a module folder. "Rules": the plans in `.claude/plans/`. "How do I add a page to the dashboard", step 3. | Phase 1: nothing; D7 was not chosen. |
 | `.claude/skills/new-dashboard-page/SKILL.md` | Steps 3 and 4 follow D2. Notifications is named as the example for the page and the frame only. | Phase 2: `_data/notifications.ts` becomes the example for the data too, when that file exists. |
 
 The texts themselves are in the rule files and are not repeated here.
@@ -285,8 +301,11 @@ nothing else depends on it.
 **Phase 2. The foundations, before any module changes.** `useSave`, and `_data/notifications.ts` as the example the
 skill points at. `src/lib/formatDates.ts` and `formatEuros`, after the owner's answer on the time zone; every date and
 amount in `src` goes through them. `downloadFile` in `src/lib` (it exists in `berichten/_data/openAttachment.ts` and is
-rebuilt in five places). One `<Suspense>` in the layout and the 17 wrappers gone, proven by `npm run build`; if the
-build refuses, the wrappers stay and the rule is not written.
+rebuilt in five places). The 17 `<Suspense>` wrappers gone, proven by `npm run build`; if the build refuses, the
+wrappers stay and the rule is not written. (Done: the build needs no boundary at all, see D6.) `formatEuros` covers
+every amount in euros; a count (`new Intl.NumberFormat('nl-NL')`) and the number in an amount field (AmountPicker,
+PostSettings) stay where they are, because they are not an amount in euros and changing them would change the screen;
+`placing-code.md` says so.
 
 **Phase 3. Leden as the example.** Leden in its new shape: parts and data moved first (a pure move), then renamed
 where a name lacks its domain word, then the saves on `useSave`, queries on `.throwOnError()`, types from the
@@ -356,6 +375,10 @@ Found on the way, for the owner to decide separately:
 - Every dashboard page has the same `<title>`. Next announces a navigation to a screen reader only when the title
   changes, so navigation is never announced.
 - Every story repeats its component's meaning sentence as a description (141 of 141): the same sentence in two places.
+- Calendar sums that still use the device's clock (`getFullYear`, `getDay`, `new Date(y, m, d)`): "this year" in Geld
+  and Jij, the start of the week for the tickets count, the start of the month on Start, Pictionary, the site's weekly
+  evenings (`WeeklyEventTabs`), `EventTimeline` and the weekly repeat in `loadEvents.ts` (which runs in the build, on a
+  server in UTC). On a device in the Netherlands they are right; elsewhere a day or a year can slip at its edges.
 
 ## 9. What was considered and not chosen
 

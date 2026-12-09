@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { formatDate } from '@/lib/formatDates';
 import { getSupabase } from '@/lib/supabase';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Field from '@/materials/forms/Field/Field';
@@ -34,16 +35,10 @@ type EventChoice = {
 	starts_at: string;
 };
 
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-	year: 'numeric',
-});
-
 // "Spelletjesmiddag · 1 december 2026", stored as its slug.
 const buildEventOption = (event: EventChoice): SelectOption => ({
 	value: event.slug,
-	label: `${event.name} · ${DATE_FORMAT.format(new Date(event.starts_at))}`,
+	label: `${event.name} · ${formatDate(event.starts_at, 'dayWithYear')}`,
 });
 
 // The events that are still to come stand first, the soonest on top; then the ones that were, the last one on top. RLS

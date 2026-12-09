@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { formatWhen } from '@/lib/formatWhen';
+import { formatWhen } from '@/lib/formatDates';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -197,7 +197,7 @@ const SitePagesPage = () => {
 								items={matching.map((page): DataTableItem => {
 									const status = buildPageStatus(page, isWebDeveloper, webDeveloperName);
 									const person = page.editedBy === undefined ? undefined : people.get(page.editedBy);
-									const edited = page.editedAt ? formatWhen(page.editedAt) : '';
+									const edited = page.editedAt ? formatWhen(page.editedAt, 'dayTime') : '';
 									const canDelete = isWebDeveloper && page.path !== '/';
 
 									return {

@@ -7,8 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 
-import { notificationsQuery } from '../_data/loadNotifications';
-import { useMarkNotificationsRead } from '../_data/useMarkNotificationsRead';
+import { notificationsQuery, useMarkNotificationsRead } from '../_data/notifications';
 
 // "Meldingen", at /dashboard/meldingen/: your notifications as a page of their own, where the bell on a phone leads (a
 // tablet and a computer open them in a panel beside the menu, in layout.tsx). Which kinds you get as a push is set in

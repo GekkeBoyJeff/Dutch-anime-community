@@ -12,10 +12,10 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import type { DashboardModule, ModuleKey } from '@/lib/dashboardModules';
 import { OWN_PAGE_URLS, filterModulesByKeys, getModuleAccess, isClosedToViewer } from '@/lib/dashboardModules';
+import { formatDate, getDutchDay } from '@/lib/formatDates';
 import { getStandingTag } from '@/lib/getStanding';
 import type { ConventionDay, LoadedConvention } from '@/lib/loadConvention';
 import {
-	getDutchDay,
 	loadConvention,
 	findNextOwnShift,
 	countOwnPacking,
@@ -66,19 +66,7 @@ const NEW_ROLE_DAYS = 14;
 // How long "Te doen" says a declaration was paid out: two weeks after the treasurer paid it.
 const PAID_CLAIM_DAYS = 14;
 
-// "16 nov.", for the receipt date of a paid declaration.
-const RECEIPT_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-});
-
 const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
-
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-});
 
 // A con whose day is today, with that day and what was scanned so far.
 type ConToday = {
@@ -364,7 +352,7 @@ const TodoCard = ({
 				<ListItem
 					key={claim.id}
 					title="Declaratie"
-					sub={`${claim.description} van ${RECEIPT_DATE_FORMAT.format(new Date(`${claim.receipt_date}T12:00:00`)).replace('.', '')} is uitbetaald`}
+					sub={`${claim.description} van ${formatDate(claim.receipt_date, 'shortDay')} is uitbetaald`}
 					icon="file"
 					url={`/dashboard/jij/declaraties/declaratie/?id=${claim.id}`}
 					trailingIcon="arrow-right"
@@ -416,16 +404,10 @@ const NextEventCard = ({
 	);
 };
 
-const STATUS_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-	year: 'numeric',
-});
-
 // The line under the status pill: no warns, until when the last warn counts, or since when the member is banned.
 const formatStatusLine = (own: OwnCard): string => {
 	if (own.ban) {
-		return `Gebannen sinds ${STATUS_DATE_FORMAT.format(new Date(own.ban.since))}.`;
+		return `Gebannen sinds ${formatDate(own.ban.since, 'dayWithYear')}.`;
 	}
 
 	if (own.countingWarns.length === 0) {
@@ -440,7 +422,7 @@ const formatStatusLine = (own: OwnCard): string => {
 		}
 	}
 
-	return `Telt tot ${STATUS_DATE_FORMAT.format(new Date(lastEnd))}.`;
+	return `Telt tot ${formatDate(lastEnd, 'dayWithYear')}.`;
 };
 
 type OwnColumnProps = {
@@ -575,7 +557,7 @@ const StartPage = () => {
 
 	const { own, events, conventions, conToday, paidClaims, newModuleKeys, leaders } = state.data;
 	const now = new Date();
-	const today = DATE_FORMAT.format(now);
+	const today = formatDate(now, 'weekdayShortDay');
 	const firstName = own.name.split(' ')[0];
 	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.
 	const isEventTeam = getModuleAccess(modules, 'events') === 'edit';

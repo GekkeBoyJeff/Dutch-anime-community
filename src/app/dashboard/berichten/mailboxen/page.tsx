@@ -5,7 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fragment } from 'react';
 
-import { formatWhen } from '@/lib/formatWhen';
+import { formatWhen } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -31,7 +31,7 @@ const formatSynced = (mailbox: ManagedMailbox): string => {
 		return 'Nog nooit opgehaald';
 	}
 
-	return `Laatst opgehaald ${formatWhen(mailbox.last_synced_at).toLowerCase()}`;
+	return `Laatst opgehaald ${formatWhen(mailbox.last_synced_at, 'dayTime').toLowerCase()}`;
 };
 
 // Whether mail-sync skips the mailbox for now, after signing in failed.
@@ -43,7 +43,7 @@ const formatPauseTitle = (mailbox: ManagedMailbox): string => {
 		return 'Inloggen lukt niet';
 	}
 
-	return `Inloggen lukt niet sinds ${formatWhen(mailbox.last_synced_at).toLowerCase()}`;
+	return `Inloggen lukt niet sinds ${formatWhen(mailbox.last_synced_at, 'dayTime').toLowerCase()}`;
 };
 
 const MailboxesPage = () => {

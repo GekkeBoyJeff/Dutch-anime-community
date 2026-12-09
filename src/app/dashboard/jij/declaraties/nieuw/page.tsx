@@ -4,7 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -282,12 +282,4 @@ const NewClaimPage = () => {
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads
-// ?opnieuw= in the browser.
-const NewClaimPageWithSearchParams = () => (
-	<Suspense>
-		<NewClaimPage />
-	</Suspense>
-);
-
-export default NewClaimPageWithSearchParams;
+export default NewClaimPage;

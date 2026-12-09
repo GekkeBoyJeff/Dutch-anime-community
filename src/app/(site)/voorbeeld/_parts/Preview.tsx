@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
+import { formatDate } from '@/lib/formatDates';
 import type { FillBlock, PageBlock } from '@/lib/pageVersion';
 import { getSupabase } from '@/lib/supabase';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
@@ -159,12 +160,6 @@ const CANCELLED_EVENTS = ['click', 'dblclick', 'auxclick', 'submit', 'dragstart'
 // tab) and a form sent.
 const LEAVING_EVENTS = ['click', 'auxclick', 'submit'];
 
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-});
-const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', { month: 'short' });
-
 // The address of a photo: a file of the site itself ("/media/…") or a file in the public media bucket.
 const getPhotoUrl = (path: string): string => (path.startsWith('/')
 	? path
@@ -250,10 +245,10 @@ const loadPost = async (postId: number): Promise<ArticlePost | undefined> => {
 		aside = {
 			label: 'Over dit evenement',
 			title: event.name,
-			detail: [DATE_FORMAT.format(startsAt), event.place].filter(Boolean).join(' · '),
+			detail: [formatDate(startsAt, 'day'), event.place].filter(Boolean).join(' · '),
 			date: {
-				day: String(startsAt.getDate()),
-				month: MONTH_FORMAT.format(startsAt).replace('.', ''),
+				day: formatDate(startsAt, 'dayNumber'),
+				month: formatDate(startsAt, 'shortMonth'),
 			},
 			link: {
 				value: 'Bekijk in de agenda',
@@ -285,7 +280,7 @@ const loadPost = async (postId: number): Promise<ArticlePost | undefined> => {
 	return {
 		slug: post.slug ?? 'voorbeeld',
 		kind,
-		date: DATE_FORMAT.format(new Date(post.published_at ?? Date.now())),
+		date: formatDate(post.published_at ?? new Date(), 'day'),
 		title: post.title,
 		intro: post.intro,
 		media: post.photo_path

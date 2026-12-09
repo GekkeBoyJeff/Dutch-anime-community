@@ -4,10 +4,10 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { EUROS, buildClaimSteps } from '@/lib/loadMoney';
+import { formatEuros } from '@/lib/formatEuros';
+import { buildClaimSteps } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -33,7 +33,7 @@ const OwnClaimPage = () => {
 	return (
 		<div className="own-claim">
 			<DashboardPage
-				title={ownClaim ? EUROS.format(ownClaim.claim.amount_cents / 100) : 'Declaratie'}
+				title={ownClaim ? formatEuros(ownClaim.claim.amount_cents) : 'Declaratie'}
 				crumb={ownClaim?.claim.description}
 				facts={ownClaim ? [{ text: `${ownClaim.claim.description} · ${ownClaim.eventName}` }] : []}
 				query={claim}
@@ -80,12 +80,4 @@ const OwnClaimPage = () => {
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// in the browser.
-const OwnClaimPageWithSearchParams = () => (
-	<Suspense>
-		<OwnClaimPage />
-	</Suspense>
-);
-
-export default OwnClaimPageWithSearchParams;
+export default OwnClaimPage;

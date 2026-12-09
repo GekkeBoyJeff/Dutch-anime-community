@@ -7,7 +7,8 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
-import { conventionQuery, getDutchDay } from '@/lib/loadConvention';
+import { getDutchDay } from '@/lib/formatDates';
+import { conventionQuery } from '@/lib/loadConvention';
 import { getSupabase } from '@/lib/supabase';
 
 const loadScanCount = async (eventId: number, ownMemberId: number, client: QueryClient): Promise<number | null> => {

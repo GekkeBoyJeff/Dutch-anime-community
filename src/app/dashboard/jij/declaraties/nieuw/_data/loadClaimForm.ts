@@ -5,6 +5,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getDutchDay } from '@/lib/formatDates';
 import { loadMoneyEvents } from '@/lib/loadMoney';
 import type { MoneyEvent } from '@/lib/loadMoney';
 import { getSupabase } from '@/lib/supabase';
@@ -48,7 +49,7 @@ const loadClaimForm = async (againId: number | undefined, memberId: number): Pro
 			euros: null,
 			eventId: GENERAL,
 			description: '',
-			receiptDate: new Date().toLocaleDateString('sv-SE'),
+			receiptDate: getDutchDay(new Date()),
 			iban: '',
 			accountHolder: '',
 		},

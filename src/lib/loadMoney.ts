@@ -1,13 +1,14 @@
 // What: what the pages of Geld (Kosten, Inkomsten, Declaraties, Jaaroverzicht) and Jij › Declaraties share: the rows
-// as the database gives them, the Dutch words and colours for categories and steps, how amounts and dates are written,
+// as the database gives them, the Dutch words and colours for categories and steps,
 // the loaders for the events and the people that the rows point at, and a cost or claim as a row of MoneyList.
 // Why: those pages show the same rows, so they word and count them the same way. Which rows come back is decided by
 // the database: only Geld (the hoofd yakuza, the oyabun and the treasurer) reads costs and incomes, and a member reads
 // only their own claims (RLS).
-// Use: const events = await client.fetchQuery(moneyEventsQuery()); EUROS.format(cost.amount_cents / 100);
+// Use: const events = await client.fetchQuery(moneyEventsQuery());
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { formatDate, formatWhen } from '@/lib/formatDates';
 import { getEventPhotoUrl } from '@/lib/loadEvents';
 import { getSupabase } from '@/lib/supabase';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
@@ -149,33 +150,6 @@ export const CLAIM_STATUSES: Record<ClaimStatus, { label: string; tone: TagTone 
 	},
 };
 
-// "€ 1.320,00". Amounts are whole cents in the database; divide by 100 before formatting.
-export const EUROS = new Intl.NumberFormat('nl-NL', {
-	style: 'currency',
-	currency: 'EUR',
-});
-
-// "21 nov".
-export const SHORT_DAY = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-	timeZone: 'Europe/Amsterdam',
-});
-
-// "21 november".
-export const LONG_DAY = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-	timeZone: 'Europe/Amsterdam',
-});
-
-// "november 2026", for the month heads of a list.
-export const MONTH = new Intl.DateTimeFormat('nl-NL', {
-	month: 'long',
-	year: 'numeric',
-	timeZone: 'Europe/Amsterdam',
-});
-
 // "NL·· ·· 4821": enough of an account number to recognise it, without showing all of it on a screen someone looks
 // over your shoulder at.
 export const maskIban = (iban: string): string => `${iban.slice(0, 2)}·· ·· ${iban.slice(-4)}`;
@@ -242,31 +216,6 @@ export const loadMoneyPeople = async (memberIds: (number | null)[]): Promise<Map
 // Whether a receipt is a picture (shown on screen and in the pdf) or a pdf (opened on its own).
 export const isPicture = (path: string): boolean => !path.toLowerCase().endsWith('.pdf');
 
-const TIME = new Intl.DateTimeFormat('nl-NL', {
-	hour: 'numeric',
-	minute: '2-digit',
-	timeZone: 'Europe/Amsterdam',
-});
-
-// When something happened, as a person says it: "Vandaag 17:42", "Gisteren 21:10", or "16 nov" for longer ago.
-// Without the time ("Vandaag") for a column of dates.
-export const formatMoneyWhen = (moment: string, hasTime = true): string => {
-	const date = new Date(moment);
-	const day = date.toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
-	const today = new Date();
-	const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
-
-	if (day === today.toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' })) {
-		return hasTime ? `Vandaag ${TIME.format(date)}` : 'Vandaag';
-	}
-
-	if (day === yesterday.toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' })) {
-		return hasTime ? `Gisteren ${TIME.format(date)}` : 'Gisteren';
-	}
-
-	return SHORT_DAY.format(date);
-};
-
 // The first word of a name, as the dashboard calls people in a sentence ("Eva kijkt ernaar").
 export const getFirstName = (name: string): string => name.split(' ')[0] ?? name;
 
@@ -283,7 +232,7 @@ export const buildClaimSteps = (claim: ClaimRow, people: Map<number, MoneyPerson
 	const steps: TimelineStep[] = [
 		{
 			title: 'Ingediend',
-			sub: viewer.kind === 'money' ? `${formatMoneyWhen(claim.submitted_at)} · ${claimant}` : formatMoneyWhen(claim.submitted_at),
+			sub: viewer.kind === 'money' ? `${formatWhen(claim.submitted_at, 'dayTime')} · ${claimant}` : formatWhen(claim.submitted_at, 'dayTime'),
 			state: 'done',
 			icon: 'check',
 		},
@@ -322,7 +271,7 @@ export const buildClaimSteps = (claim: ClaimRow, people: Map<number, MoneyPerson
 
 		steps.push({
 			title: viewer.kind === 'own' ? `Goedgekeurd door ${decider}` : 'Goedgekeurd',
-			sub: viewer.kind === 'own' ? SHORT_DAY.format(new Date(decidedAt)) : `${formatMoneyWhen(decidedAt)} · ${decider}`,
+			sub: viewer.kind === 'own' ? formatDate(decidedAt, 'shortDay') : `${formatWhen(decidedAt, 'dayTime')} · ${decider}`,
 			state: 'done',
 			icon: 'check',
 		});
@@ -331,7 +280,7 @@ export const buildClaimSteps = (claim: ClaimRow, people: Map<number, MoneyPerson
 	if (claim.status === 'paid' && claim.paid_at) {
 		steps.push({
 			title: 'Betaald',
-			sub: `${SHORT_DAY.format(new Date(claim.paid_at))} · ${claim.iban ? 'op je rekening' : 'contant'}`,
+			sub: `${formatDate(claim.paid_at, 'shortDay')} · ${claim.iban ? 'op je rekening' : 'contant'}`,
 			state: 'done',
 			icon: 'euro',
 		});

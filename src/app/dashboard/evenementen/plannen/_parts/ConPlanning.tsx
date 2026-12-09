@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 
+import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Divider from '@/materials/basics/Divider/Divider';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -102,17 +103,8 @@ const BLOCK_LENGTHS = [
 ];
 
 const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
-const DEADLINE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'short',
-	day: 'numeric',
-	month: 'long',
-});
 
-const DAY_LABEL_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-});
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // How many blocks a day gets: the hours divided into blocks, a shorter one at the end counting as one.
 export const countBlocksInDay = (day: ConDayDraft, blockMinutes: number): number => {
@@ -127,13 +119,13 @@ export const countBlocksInDay = (day: ConDayDraft, blockMinutes: number): number
 	return minutes > 0 ? Math.ceil(minutes / blockMinutes) : 0;
 };
 
-// "Zaterdag 21 november" for a day field.
+// "Zaterdag 21 nov" for a day field.
 const formatDayLabel = (day: string): string => {
 	if (!day) {
 		return 'Kies een datum';
 	}
 
-	const label = DAY_LABEL_FORMAT.format(new Date(`${day}T12:00:00`));
+	const label = formatDate(day, 'weekdayShortDay');
 
 	return label.charAt(0).toUpperCase() + label.slice(1);
 };
@@ -144,7 +136,7 @@ const formatSignupCloses = (signupClosesAt: string): string => {
 		return 'Tot de con begint';
 	}
 
-	const label = DEADLINE_FORMAT.format(new Date(signupClosesAt));
+	const label = formatDate(parseDutchDateTime(signupClosesAt), 'shortWeekdayShortDay');
 
 	return label.charAt(0).toUpperCase() + label.slice(1);
 };
@@ -263,10 +255,8 @@ const ConPlanning = ({
 		let next = '';
 
 		if (last?.day) {
-			const date = new Date(`${last.day}T12:00:00`);
-
-			date.setDate(date.getDate() + 1);
-			next = date.toLocaleDateString('sv-SE');
+			// Both days read as midnight UTC, so adding a day never meets a change to summer time.
+			next = new Date(Date.parse(last.day) + MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
 		}
 
 		updateDraft({

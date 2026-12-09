@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 
+import { downloadFile } from '@/lib/downloadFile';
 import { formatCsvCell } from '@/lib/formatCsvCell';
 import { loadInPages } from '@/lib/loadInPages';
 import { makeAddressPart } from '@/lib/makeAddressPart';
@@ -136,12 +137,8 @@ const ExportDialog = ({
 
 		// The byte order mark tells Excel the file is UTF-8, so "ê" in Enquête stays "ê".
 		const file = new Blob([`﻿${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
-		const link = document.createElement('a');
 
-		link.href = URL.createObjectURL(file);
-		link.download = `${makeAddressPart(survey.title)}.csv`;
-		link.click();
-		URL.revokeObjectURL(link.href);
+		downloadFile(file, `${makeAddressPart(survey.title)}.csv`);
 	};
 
 	// The pdf shows every open answer, so those are read first; mounting the PrintSheet then opens the print dialog.

@@ -5,7 +5,7 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { countDaysAgo } from '@/lib/formatWhen';
+import { countDaysAgo, formatDate } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -67,19 +67,8 @@ const ICONS: Record<HistoryKind, IconName> = {
 	joined: 'user',
 };
 
-const LONG_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-	year: 'numeric',
-});
-
-const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	month: 'long',
-	year: 'numeric',
-});
-
 // "vandaag", or the day written out: "10 november 2026".
-const formatDay = (value: string): string => (countDaysAgo(new Date(value)) === 0 ? 'vandaag' : LONG_DATE_FORMAT.format(new Date(value)));
+const formatDay = (value: string): string => (countDaysAgo(value) === 0 ? 'vandaag' : formatDate(value, 'dayWithYear'));
 
 const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
@@ -98,10 +87,10 @@ const formatWarnStatus = (warn: DossierWarn): string => {
 	}
 
 	if (warn.isCounting) {
-		return `Telt tot ${LONG_DATE_FORMAT.format(new Date(warn.countsUntil))}`;
+		return `Telt tot ${formatDate(warn.countsUntil, 'dayWithYear')}`;
 	}
 
-	return `Telde tot ${LONG_DATE_FORMAT.format(new Date(warn.countsUntil))}`;
+	return `Telde tot ${formatDate(warn.countsUntil, 'dayWithYear')}`;
 };
 
 // One note as an entry: who wrote it and when, the note itself, and for a removed one who removed it and when.
@@ -134,7 +123,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 			title: `${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${lowerFirst(warn.reason)}`,
 			meta: joinMeta([warn.givenBy, formatDay(warn.createdAt), warn.ticketNumber]),
 			status: warn.isCombined ? undefined : formatWarnStatus(warn),
-			quote: warn.isCombined ? `Twee gele samen · telt tot ${MONTH_FORMAT.format(new Date(warn.countsUntil))}` : undefined,
+			quote: warn.isCombined ? `Twee gele samen · telt tot ${formatDate(warn.countsUntil, 'monthWithYear')}` : undefined,
 			isQuiet: !warn.isCounting && warn.mergedInto === null,
 			onRevoke: warn.isCounting && onRevoke ? () => onRevoke(warn) : undefined,
 		});
@@ -147,7 +136,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 			at: ban.createdAt,
 			title: ban.liftedAt ? 'Ban · opgeheven' : 'Ban',
 			meta: joinMeta([ban.bannedBy, formatDay(ban.createdAt), ban.ticketNumber]),
-			status: ban.liftedAt ? `Opgeheven op ${LONG_DATE_FORMAT.format(new Date(ban.liftedAt))}` : undefined,
+			status: ban.liftedAt ? `Opgeheven op ${formatDate(ban.liftedAt, 'dayWithYear')}` : undefined,
 			quote: ban.reason,
 			isQuiet: Boolean(ban.liftedAt),
 		});
@@ -186,7 +175,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 		kind: 'joined',
 		at: dossier.member.memberSince.toISOString(),
 		title: 'Lid geworden',
-		meta: capitalize(MONTH_FORMAT.format(dossier.member.memberSince)),
+		meta: capitalize(formatDate(dossier.member.memberSince, 'monthWithYear')),
 	});
 
 	return sorted;

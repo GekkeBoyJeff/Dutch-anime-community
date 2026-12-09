@@ -8,7 +8,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { formatMoment } from '@/lib/loadConvention';
+import { formatDate } from '@/lib/formatDates';
 import { getSupabase } from '@/lib/supabase';
 import { notify } from '@/materials/components/Notification/Notification';
 
@@ -36,7 +36,7 @@ export const useReopenRoster = () => {
 		mutationFn: reopenRoster,
 		// The toast shows as soon as the roster is open; the save stays pending until the con has loaded again.
 		onSuccess: (_data, { until }) => {
-			notify({ title: `De staff kiest weer zelf, tot ${formatMoment(until)}.` });
+			notify({ title: `De staff kiest weer zelf, tot ${formatDate(until, 'weekdayDayTime')}.` });
 
 			return queryClient.invalidateQueries({ queryKey: ['events'] });
 		},

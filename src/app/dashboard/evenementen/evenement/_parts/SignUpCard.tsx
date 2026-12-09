@@ -5,6 +5,8 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import { downloadFile } from '@/lib/downloadFile';
+import { formatDate } from '@/lib/formatDates';
 import { buildEventSiteUrl } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Button from '@/materials/basics/Button/Button';
@@ -41,18 +43,7 @@ type SignUpCardProps = {
 	onSheetChange: (sheet?: SignUpSheet) => void;
 };
 
-const LONG_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-});
-const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', { month: 'short' });
 const HOUR = 60 * 60 * 1000;
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-});
-
 // A calendar file lists times in UTC as 20261129T120000Z.
 const toCalendarTime = (date: Date): string => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
@@ -101,12 +92,8 @@ const downloadCalendarFile = (loadedEvent: LoadedEvent, address: string | undefi
 	].filter(Boolean);
 	// A calendar file ends every line with CR LF.
 	const file = new Blob([`${lines.join('\r\n')}\r\n`], { type: 'text/calendar' });
-	const link = document.createElement('a');
 
-	link.href = URL.createObjectURL(file);
-	link.download = `${event.slug}.ics`;
-	link.click();
-	URL.revokeObjectURL(link.href);
+	downloadFile(file, `${event.slug}.ics`);
 };
 
 // Signing up asks no questions, only shows the contribution as a reminder; when it is full, it offers the waiting list.
@@ -136,10 +123,10 @@ const SignUpCard = ({
 
 		return Math.max(Math.ceil((loadedEvent.ownOfferExpiresAt.getTime() - Date.now()) / HOUR), 1);
 	});
-	const day = LONG_DATE_FORMAT.format(loadedEvent.startsAt);
+	const day = formatDate(loadedEvent.startsAt, 'weekdayShortDay');
 	const times = loadedEvent.endsAt
-		? `${TIME_FORMAT.format(loadedEvent.startsAt)} – ${TIME_FORMAT.format(loadedEvent.endsAt)}`
-		: TIME_FORMAT.format(loadedEvent.startsAt);
+		? `${formatDate(loadedEvent.startsAt, 'time')} – ${formatDate(loadedEvent.endsAt, 'time')}`
+		: formatDate(loadedEvent.startsAt, 'time');
 
 	const handleOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
@@ -317,8 +304,8 @@ const SignUpCard = ({
 			>
 				<p className="sign-up-sheet-when">
 					<DateTile
-						day={String(loadedEvent.startsAt.getDate())}
-						month={MONTH_FORMAT.format(loadedEvent.startsAt)}
+						day={formatDate(loadedEvent.startsAt, 'dayNumber')}
+						month={formatDate(loadedEvent.startsAt, 'shortMonth')}
 					/>
 					<span className="sign-up-sheet-when-text">
 						<span className="body">{day.charAt(0).toUpperCase() + day.slice(1)}</span>

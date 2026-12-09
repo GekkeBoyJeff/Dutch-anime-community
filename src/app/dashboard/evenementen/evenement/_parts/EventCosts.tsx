@@ -5,9 +5,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { formatEuros } from '@/lib/formatEuros';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import type { CostRow } from '@/lib/loadMoney';
-import { EUROS, toClaimRow, toCostRow } from '@/lib/loadMoney';
+import { toClaimRow, toCostRow } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -89,7 +90,7 @@ const EventCosts = ({
 			>
 				<NumberTile
 					label="Kosten"
-					value={EUROS.format(costs.totalCents / 100)}
+					value={formatEuros(costs.totalCents)}
 					context={costCount}
 				/>
 			</Column>
@@ -102,7 +103,7 @@ const EventCosts = ({
 				<NumberTile
 					label="Declaraties open"
 					value={String(costs.openClaims.length)}
-					context={costs.openClaims.length > 0 ? `Samen ${EUROS.format(openCents / 100)}` : 'Niets open'}
+					context={costs.openClaims.length > 0 ? `Samen ${formatEuros(openCents)}` : 'Niets open'}
 				/>
 			</Column>
 			{previous && (
@@ -114,7 +115,7 @@ const EventCosts = ({
 				>
 					<NumberTile
 						label="Vorige keer"
-						value={EUROS.format(previous.totalCents / 100)}
+						value={formatEuros(previous.totalCents)}
 						context={previous.name}
 					/>
 				</Column>

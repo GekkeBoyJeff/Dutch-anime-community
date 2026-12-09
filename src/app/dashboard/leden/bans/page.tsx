@@ -5,6 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { formatDate } from '@/lib/formatDates';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
@@ -22,12 +23,6 @@ import '../members.scss';
 // under "Opgeheven".
 
 type BanFilter = 'standing' | 'lifted';
-
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-	year: 'numeric',
-});
 
 // The hint below the list also shows while the bans load or when they did not load, so it stands after the frame.
 const BansPage = () => {
@@ -118,7 +113,7 @@ const BansPage = () => {
 											},
 											{
 												kind: 'text',
-												value: DATE_FORMAT.format(new Date(ban.liftedAt ?? ban.createdAt)),
+												value: formatDate(ban.liftedAt ?? ban.createdAt, 'dayWithYear'),
 											},
 											{
 												kind: 'text',

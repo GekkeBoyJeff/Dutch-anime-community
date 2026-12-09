@@ -4,7 +4,7 @@
 // colour.
 
 import { classNames } from '@/lib/classNames';
-import { countDaysAgo, formatWhen } from '@/lib/formatWhen';
+import { formatWhen } from '@/lib/formatDates';
 import { TOPICS } from '@/lib/messageTopics';
 import type { MessageTopic } from '@/lib/messageTopics';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -37,22 +37,6 @@ export type MessageListProps = {
 	// The page the list is on. A row links to it with ?id=, because the site is a static export: there is no page per
 	// message.
 	pageUrl: string;
-};
-
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: 'numeric',
-	minute: '2-digit',
-});
-
-// "10:42" today, "Gisteren", "17 nov" before that.
-const formatListTime = (at: string): string => {
-	const moment = new Date(at);
-
-	if (countDaysAgo(moment) === 0) {
-		return TIME_FORMAT.format(moment);
-	}
-
-	return formatWhen(at, false);
 };
 
 type TopicTagProps = {
@@ -95,7 +79,7 @@ const MessageList = ({
 							{row.isNew && <VisuallyHidden value="Nieuw: " />}
 							{row.sender}
 						</span>
-						<span className="body is-caption message-list-row-time">{formatListTime(row.at)}</span>
+						<span className="body is-caption message-list-row-time">{formatWhen(row.at, 'time')}</span>
 					</span>
 					<span className="body is-small message-list-row-title">{row.title}</span>
 					{(row.topic || row.preview) && (

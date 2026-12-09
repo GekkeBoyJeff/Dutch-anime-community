@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { RANK_LABELS } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
 import { formatBlockCount, buildStaffDay, formatWeekday } from '@/lib/loadConvention';
 import type { ConventionStaff, LoadedConvention } from '@/lib/loadConvention';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -48,15 +49,8 @@ const findOnlyDay = (convention: LoadedConvention, person: ConventionStaff): str
 	return undefined;
 };
 
-// "Zaterdag 21 nov" above a day's column.
-const DAY_HEAD_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'short',
-});
-
 const formatDayHead = (date: Date): string => {
-	const text = DAY_HEAD_FORMAT.format(date).replace('.', '');
+	const text = formatDate(date, 'weekdayShortDay');
 
 	return text.charAt(0).toUpperCase() + text.slice(1);
 };

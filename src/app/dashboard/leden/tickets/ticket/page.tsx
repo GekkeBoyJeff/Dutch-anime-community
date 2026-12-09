@@ -4,9 +4,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 
-import { formatWhen } from '@/lib/formatWhen';
+import { formatDate, formatWhen } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -41,11 +41,6 @@ type TicketHeaderProps = {
 // How many messages the ticket shows before "En nog … berichten in het transcript".
 const PREVIEW_COUNT = 4;
 
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-});
-
 // The header: "Ticket" until the ticket has loaded (or when it does not exist), then the ticket's number with what it
 // was about and when, or for the transcript the number of messages and a link to the log message in Discord.
 const getTicketHeader = (loaded: LoadedTicket | undefined, isTranscript: boolean): TicketHeaderProps => {
@@ -72,7 +67,7 @@ const getTicketHeader = (loaded: LoadedTicket | undefined, isTranscript: boolean
 		};
 	}
 
-	const opened = ticket.openedAt ? `${formatWhen(ticket.openedAt)} – ${TIME_FORMAT.format(new Date(ticket.closedAt))}` : formatWhen(ticket.closedAt);
+	const opened = ticket.openedAt ? `${formatWhen(ticket.openedAt, 'dayTime')} – ${formatDate(ticket.closedAt, 'time')}` : formatWhen(ticket.closedAt, 'dayTime');
 
 	return {
 		title: ticket.number,
@@ -119,7 +114,7 @@ const Messages = ({
 				<div>
 					<p className="ticket-messages-head">
 						<span className="ticket-messages-name">{message.name}</span>
-						<span className="body is-small members-quiet">{TIME_FORMAT.format(new Date(message.sentAt))}</span>
+						<span className="body is-small members-quiet">{formatDate(message.sentAt, 'time')}</span>
 					</p>
 					<p className="body is-small">{message.text}</p>
 				</div>
@@ -212,7 +207,7 @@ const TicketPage = () => {
 										desktop: 8,
 									}}
 								>
-									<Card title={formatWhen(messages[0]?.sentAt ?? details.closedAt, false)}>
+									<Card title={formatWhen(messages[0]?.sentAt ?? details.closedAt, 'day')}>
 										<TextInput
 											type="search"
 											size="small"
@@ -318,7 +313,7 @@ const TicketPage = () => {
 											},
 											{
 												label: 'Gesloten',
-												value: formatWhen(details.closedAt),
+												value: formatWhen(details.closedAt, 'dayTime'),
 											},
 											{
 												label: 'Bericht',
@@ -336,12 +331,4 @@ const TicketPage = () => {
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// in the browser.
-const TicketPageWithSearchParams = () => (
-	<Suspense>
-		<TicketPage />
-	</Suspense>
-);
-
-export default TicketPageWithSearchParams;
+export default TicketPage;

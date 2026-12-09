@@ -7,6 +7,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { formatDate, getDutchDay } from '@/lib/formatDates';
 import { getSupabase } from '@/lib/supabase';
 
 import { loadContentPeople } from '../../../_data/loadContentPeople';
@@ -28,23 +29,17 @@ export type LoadedPost = {
 	staff: StaffMember[];
 };
 
-// A short day, "21 nov", for an event's days.
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-});
-
 // An event as a choice: its name and its days ("Dutch Comic Con winter · 21 en 22 nov").
 const formatEventLabel = (event: EventChoice): string => {
 	const start = new Date(event.starts_at);
 	const end = event.ends_at ? new Date(event.ends_at) : start;
-	const startDay = DAY_FORMAT.format(start).replace('.', '');
+	const startDay = formatDate(start, 'shortDay');
 
-	if (start.toDateString() === end.toDateString()) {
+	if (getDutchDay(start) === getDutchDay(end)) {
 		return `${event.name} · ${startDay}`;
 	}
 
-	return `${event.name} · ${start.getDate()} en ${DAY_FORMAT.format(end).replace('.', '')}`;
+	return `${event.name} · ${formatDate(start, 'dayNumber')} en ${formatDate(end, 'shortDay')}`;
 };
 
 const loadPost = async (postId: number, ownMemberId: number, client: QueryClient): Promise<LoadedPost | null> => {

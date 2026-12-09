@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 
-import { formatWhen } from '@/lib/formatWhen';
+import { formatWhen } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Icon from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
@@ -82,7 +82,7 @@ const BanDialog = ({
 					</span>
 					<span className="dossier-dialog-ticket-text">
 						<span className="dossier-dialog-ticket-name">{`Bij ${ticket.number}`}</span>
-						<span className="dossier-dialog-ticket-sub">{`${ticket.subject} · ${formatWhen(ticket.closedAt, false).toLowerCase()}`}</span>
+						<span className="dossier-dialog-ticket-sub">{`${ticket.subject} · ${formatWhen(ticket.closedAt, 'day').toLowerCase()}`}</span>
 					</span>
 				</div>
 			)}

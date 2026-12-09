@@ -2,8 +2,10 @@
 
 // 'use client' makes this component also run in the browser: the page mounts it there to print, with today's date.
 
+import { formatDate } from '@/lib/formatDates';
+import { formatEuros } from '@/lib/formatEuros';
 import { getFileName } from '@/lib/getFileName';
-import { EUROS, isPicture } from '@/lib/loadMoney';
+import { isPicture } from '@/lib/loadMoney';
 import type { ClaimRow } from '@/lib/loadMoney';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
@@ -21,13 +23,6 @@ type ClaimsPrintProps = {
 	// Who made the pdf ("Name Surname").
 	makerName: string;
 };
-
-const DAY = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-	year: 'numeric',
-	timeZone: 'Europe/Amsterdam',
-});
 
 // The account to pay into, in full with the name on it, or cash when the member gave none.
 const formatAccount = (claim: ClaimRow): string => {
@@ -58,7 +53,7 @@ const ClaimsPrint = ({
 						size={4}
 						element="p"
 					/>
-					<p className="body is-small">{`Declaraties te betalen · ${DAY.format(new Date())}`}</p>
+					<p className="body is-small">{`Declaraties te betalen · ${formatDate(new Date(), 'dayWithYear')}`}</p>
 				</header>
 				<p className="money-print-label body is-caption">{`${items.length} ${items.length === 1 ? 'declaratie' : 'declaraties'}`}</p>
 				<table className="money-print-table body is-small">
@@ -68,7 +63,7 @@ const ClaimsPrint = ({
 								<td className="money-print-cell">{claim.claimantName}</td>
 								<td className="money-print-cell">{claim.description}</td>
 								<td className="money-print-cell">{formatAccount(claim)}</td>
-								<td className="money-print-cell">{EUROS.format(claim.amount_cents / 100)}</td>
+								<td className="money-print-cell">{formatEuros(claim.amount_cents)}</td>
 							</tr>
 						))}
 					</tbody>
@@ -80,7 +75,7 @@ const ClaimsPrint = ({
 							>
 								Samen
 							</td>
-							<td className="money-print-cell">{EUROS.format(totalCents / 100)}</td>
+							<td className="money-print-cell">{formatEuros(totalCents)}</td>
 						</tr>
 					</tfoot>
 				</table>
@@ -96,7 +91,7 @@ const ClaimsPrint = ({
 						className="money-print-page"
 					>
 						<p className="body is-small">
-							{`${claim.claimantName} · ${claim.description} · ${EUROS.format(claim.amount_cents / 100)}`}
+							{`${claim.claimantName} · ${claim.description} · ${formatEuros(claim.amount_cents)}`}
 						</p>
 						{pictureUrl && (
 							// Loaded at once, not when scrolled into view: the print dialog does not scroll.

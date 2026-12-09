@@ -6,7 +6,8 @@
 
 import { useState } from 'react';
 
-import { EUROS, MONTH, SHORT_DAY } from '@/lib/loadMoney';
+import { formatDate } from '@/lib/formatDates';
+import { formatEuros } from '@/lib/formatEuros';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -75,7 +76,7 @@ const groupPerMonth = (rows: MoneyListRow[]): MonthGroup[] => {
 	const groups: MonthGroup[] = [];
 
 	for (const row of rows) {
-		const month = MONTH.format(row.date);
+		const month = formatDate(row.date, 'monthWithYear');
 		const label = month.charAt(0).toUpperCase() + month.slice(1);
 		let group = groups.at(-1);
 
@@ -109,7 +110,7 @@ const MoneyListRowText = ({
 	isIncome,
 }: MoneyListRowTextProps) => (
 	<>
-		<span className="money-list-date body is-small">{SHORT_DAY.format(row.date)}</span>
+		<span className="money-list-date body is-small">{formatDate(row.date, 'shortDay')}</span>
 		<span className="money-list-text">
 			<span className="money-list-title body">{row.title}</span>
 			<span className="money-list-sub body is-caption">
@@ -128,7 +129,7 @@ const MoneyListRowText = ({
 		/>
 		<span className={isIncome ? 'money-list-amount is-income' : 'money-list-amount'}>
 			{isIncome ? '+ ' : ''}
-			{EUROS.format(row.amountCents / 100)}
+			{formatEuros(row.amountCents)}
 		</span>
 	</>
 );
@@ -160,7 +161,7 @@ const MoneyList = ({
 				>
 					<h3 className="money-list-month-head body is-small">
 						<span>{group.label}</span>
-						{!total && <span className="money-list-month-total">{EUROS.format(group.totalCents / 100)}</span>}
+						{!total && <span className="money-list-month-total">{formatEuros(group.totalCents)}</span>}
 					</h3>
 					<ul className="money-list-rows">
 						{group.rows.map((row) => (
@@ -195,7 +196,7 @@ const MoneyList = ({
 				<p className="money-list-total">
 					<span className="body is-small">{total}</span>
 					<Title
-						value={EUROS.format(totalCents / 100)}
+						value={formatEuros(totalCents)}
 						size={4}
 						element="span"
 					/>

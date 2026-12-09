@@ -4,10 +4,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
@@ -47,11 +48,6 @@ type BanRequest = {
 	reason: string;
 	ticket?: DossierTicket;
 };
-
-const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	month: 'long',
-	year: 'numeric',
-});
 
 // "Warn geven" and "Ban" open their dialogs. A second red warn is a reason to ban, so after a warn that makes a second
 // red the ban dialog opens by itself, filled in with "Tweede rode warn". Opened from a ticket (&ticket=…), a new warn is
@@ -126,7 +122,7 @@ const DossierPage = () => {
 				avatar={member && { src: member.avatarUrl }}
 				facts={member && [
 					{ text: member.handle },
-					{ text: `Lid sinds ${MONTH_FORMAT.format(member.memberSince)}` },
+					{ text: `Lid sinds ${formatDate(member.memberSince, 'monthWithYear')}` },
 				]}
 				actions={member && [
 					{
@@ -275,12 +271,4 @@ const DossierPage = () => {
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// in the browser.
-const DossierPageWithSearchParams = () => (
-	<Suspense>
-		<DossierPage />
-	</Suspense>
-);
-
-export default DossierPageWithSearchParams;
+export default DossierPage;

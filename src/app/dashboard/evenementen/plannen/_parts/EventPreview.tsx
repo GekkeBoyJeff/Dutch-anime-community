@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/formatDates';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -60,15 +61,12 @@ type EventPreviewProps = {
 	photoName?: string;
 };
 
-const SHORT_WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
-const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', { month: 'short' });
-
 // "za en zo" for two days, "vr t/m zo" for more, as the lists write the days of a con.
 const formatConDays = (startsAt: Date, endsAt: Date): string => {
 	const dayCount = Math.round((endsAt.getTime() - startsAt.getTime()) / (24 * 60 * 60 * 1000));
 	const joiner = dayCount > 1 ? 't/m' : 'en';
 
-	return `${SHORT_WEEKDAY_FORMAT.format(startsAt)} ${joiner} ${SHORT_WEEKDAY_FORMAT.format(endsAt)}`;
+	return `${formatDate(startsAt, 'shortWeekday')} ${joiner} ${formatDate(endsAt, 'shortWeekday')}`;
 };
 
 const EventPreview = ({
@@ -138,9 +136,9 @@ const EventPreview = ({
 				<div className="event-preview-head">
 					{startsAt && (
 						<DateTile
-							day={String(startsAt.getDate())}
-							month={SHORT_MONTH_FORMAT.format(startsAt).replace('.', '')}
-							weekday={SHORT_WEEKDAY_FORMAT.format(startsAt)}
+							day={formatDate(startsAt, 'dayNumber')}
+							month={formatDate(startsAt, 'shortMonth')}
+							weekday={formatDate(startsAt, 'shortWeekday')}
 						/>
 					)}
 					<div className="event-preview-text">

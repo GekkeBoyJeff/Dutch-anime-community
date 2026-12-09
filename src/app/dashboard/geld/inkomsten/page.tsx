@@ -5,8 +5,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { formatEuros } from '@/lib/formatEuros';
 import type { IncomeKind, IncomeRow, MoneyPerson } from '@/lib/loadMoney';
-import { EUROS, INCOME_KINDS } from '@/lib/loadMoney';
+import { INCOME_KINDS } from '@/lib/loadMoney';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -173,7 +174,7 @@ const IncomesPage = () => {
 							>
 								<NumberTile
 									label={`Ko-fi ${thisYear}`}
-									value={EUROS.format(kofiCents / 100)}
+									value={formatEuros(kofiCents)}
 									context={`${kofiCount} ${kofiCount === 1 ? 'donatie' : 'donaties'}, komt vanzelf binnen`}
 								/>
 							</Column>
@@ -185,7 +186,7 @@ const IncomesPage = () => {
 							>
 								<NumberTile
 									label={`Overig ${thisYear}`}
-									value={EUROS.format(otherCents / 100)}
+									value={formatEuros(otherCents)}
 									context="De stand, sponsors, bijdragen"
 								/>
 							</Column>
@@ -198,7 +199,7 @@ const IncomesPage = () => {
 							>
 								<NumberTile
 									label="Samen"
-									value={EUROS.format((kofiCents + otherCents) / 100)}
+									value={formatEuros(kofiCents + otherCents)}
 								/>
 							</Column>
 							<Column span={{ default: 12 }}>

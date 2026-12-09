@@ -9,6 +9,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import type { OwnMember } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
 import { isCounting, getStanding } from '@/lib/getStanding';
 import type { Standing } from '@/lib/getStanding';
 import { TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
@@ -95,10 +96,7 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 	const handle = `@${row.discord_handle}`;
 	const rankLabel = RANK_LABELS[row.rank];
 	// "november 2026" with a capital, as the start of a line: "November 2026".
-	const month = new Intl.DateTimeFormat('nl-NL', {
-		month: 'long',
-		year: 'numeric',
-	}).format(new Date(row.created_at));
+	const month = formatDate(row.created_at, 'monthWithYear');
 
 	return {
 		name,

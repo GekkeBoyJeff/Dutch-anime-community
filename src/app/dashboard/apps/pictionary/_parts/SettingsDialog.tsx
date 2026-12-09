@@ -17,7 +17,7 @@ import type { DrawingPlace, PictionarySettings } from '../_data/pictionarySettin
 export type PictionaryEvent = {
 	id: number;
 	name: string;
-	// "Dutch Comic Con winter · za 21 november".
+	// "Dutch Comic Con winter · za 21 nov".
 	label: string;
 	// Whether it is on today, so it is the one the stamp shows when nobody chose.
 	isToday: boolean;

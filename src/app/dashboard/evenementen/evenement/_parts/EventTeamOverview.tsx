@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/formatDates';
 import { buildEventSiteUrl } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Column from '@/materials/basics/Column/Column';
@@ -40,11 +41,6 @@ type EventTeamOverviewProps = {
 	onSignUpSheetChange: (sheet?: SignUpSheet) => void;
 };
 
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-});
-
 const EventTeamOverview = ({
 	loadedEvent,
 	programme,
@@ -59,7 +55,7 @@ const EventTeamOverview = ({
 	const onTheDay: Fact[] = [
 		{
 			label: 'Verzamelen',
-			value: [TIME_FORMAT.format(loadedEvent.startsAt), address ?? event.place].filter(Boolean).join(', '),
+			value: [formatDate(loadedEvent.startsAt, 'time'), address ?? event.place].filter(Boolean).join(', '),
 		},
 		{
 			label: 'Bijdrage',

@@ -6,6 +6,7 @@
 
 import { FunctionsHttpError } from '@supabase/supabase-js';
 
+import { downloadFile } from '@/lib/downloadFile';
 import { getSupabase } from '@/lib/supabase';
 import { notify } from '@/materials/components/Notification/Notification';
 
@@ -34,16 +35,6 @@ const readFailedStatus = async (error: unknown): Promise<string> => {
 	return answer.status ?? 'error';
 };
 
-// Saves the file under its own name, through a link the browser clicks itself: the way a browser saves a Blob. The
-// Blob keeps the type it came with, application/octet-stream, which a browser never shows.
-const downloadFile = (data: Blob, fileName: string) => {
-	const link = document.createElement('a');
-
-	link.href = URL.createObjectURL(data);
-	link.download = fileName;
-	link.click();
-};
-
 export const openAttachment = async (attachment: ConversationAttachment): Promise<void> => {
 	// The type the mail gave, without its parameters ("text/plain; charset=utf-8").
 	const type = (attachment.content_type.split(';')[0] ?? '').trim().toLowerCase();
@@ -65,6 +56,8 @@ export const openAttachment = async (attachment: ConversationAttachment): Promis
 		return;
 	}
 
+	// Saved under its own name: the Blob keeps the type it came with, application/octet-stream, which a browser never
+	// shows.
 	if (!isShownInTab) {
 		downloadFile(data, attachment.file_name);
 		return;

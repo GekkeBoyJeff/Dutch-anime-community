@@ -8,7 +8,7 @@ import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { formatWhen } from '@/lib/formatWhen';
+import { formatWhen } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -153,7 +153,7 @@ const MediaPage = () => {
 												/>
 												<span className="body is-small media-tiles-name">{media.file_name}</span>
 												<span className="body is-caption media-tiles-sub">
-													{[media.event_id === null ? undefined : loaded.events.get(media.event_id), formatWhen(media.created_at)].filter(Boolean).join(' · ')}
+													{[media.event_id === null ? undefined : loaded.events.get(media.event_id), formatWhen(media.created_at, 'dayTime')].filter(Boolean).join(' · ')}
 												</span>
 											</Interactive>
 										</Column>

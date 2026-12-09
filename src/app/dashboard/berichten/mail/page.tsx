@@ -4,7 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -154,12 +154,4 @@ const MailPage = () => {
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// in the browser.
-const MailPageWithSearchParams = () => (
-	<Suspense>
-		<MailPage />
-	</Suspense>
-);
-
-export default MailPageWithSearchParams;
+export default MailPage;

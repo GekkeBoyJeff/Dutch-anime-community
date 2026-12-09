@@ -4,7 +4,9 @@
 
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
+import { downloadFile } from '@/lib/downloadFile';
 import { formatCsvCell } from '@/lib/formatCsvCell';
+import { formatDate } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -39,11 +41,6 @@ type SignupListProps = {
 	items: SignupPerson[];
 };
 
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-});
-
 // Where someone stands, as the csv says it.
 const STATUS_LABELS: Record<SignupStatus, string> = {
 	signed_up: 'Aangemeld',
@@ -59,18 +56,14 @@ const downloadCsv = (eventName: string, people: SignupPerson[]) => {
 		rows.push([
 			person.name,
 			person.rank ? RANK_LABELS[person.rank] : '',
-			new Date(person.since).toLocaleDateString('nl-NL'),
+			formatDate(person.since, 'numericDay'),
 			STATUS_LABELS[person.status],
 		]);
 	}
 
 	const text = rows.map((row) => row.map(formatCsvCell).join(',')).join('\r\n');
-	const link = document.createElement('a');
 
-	link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-	link.download = `aanmeldingen ${eventName}.csv`;
-	link.click();
-	URL.revokeObjectURL(link.href);
+	downloadFile(new Blob([text], { type: 'text/csv' }), `aanmeldingen ${eventName}.csv`);
 };
 
 // A free spot is offered to the first who waits, who gets 24 hours to take it; while it is offered they stand at the
@@ -135,7 +128,7 @@ const SignupList = ({
 									},
 									{
 										kind: 'text',
-										value: DAY_FORMAT.format(new Date(person.since)).replace('.', ''),
+										value: formatDate(person.since, 'shortDay'),
 									},
 								],
 							}))}

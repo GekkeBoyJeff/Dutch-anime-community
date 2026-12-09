@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import { formatDate } from '@/lib/formatDates';
 import type { PageBlock, PageSettings } from '@/lib/pageVersion';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -46,11 +47,6 @@ type VersionListProps = {
 	// Called by "Terugzetten" with the version to put back.
 	onRestore: (version: LiveVersion) => void;
 };
-
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-});
 
 // The most changes a line names before it says how many more.
 const SHOWN_CHANGES = 2;
@@ -153,7 +149,7 @@ const VersionList = ({
 						// The oldest version made the page: everything in it is new.
 						const versionChanges = findVersionChanges(previous ?? { blocks: [], settings: version.settings }, version);
 						const key = String(version.id);
-						const when = DATE_FORMAT.format(new Date(version.decidedAt));
+						const when = formatDate(version.decidedAt, 'day');
 
 						return (
 							<li

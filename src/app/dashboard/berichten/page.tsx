@@ -4,7 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -163,12 +163,4 @@ const FormsPage = () => {
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// in the browser.
-const FormsPageWithSearchParams = () => (
-	<Suspense>
-		<FormsPage />
-	</Suspense>
-);
-
-export default FormsPageWithSearchParams;
+export default FormsPage;

@@ -22,7 +22,8 @@ skill new-dashboard-page.
 `'use client'` stands at the top of every dashboard `page.tsx`, and of the layout: it makes the page also run in the
 browser, where it loads with the member's session. Nothing a page imports from the dashboard has it, because a part or
 a data file runs in the browser with its page. A component in `src/materials` keeps its own: the site's pages, which
-the build draws, use it too.
+the build draws, use it too. A page that reads its address (`useSearchParams`) needs no `<Suspense>` around it: the
+layout draws a page only in the browser, once it knows who is signed in, so the build never reaches it.
 
 The save is called where the state it ends lives: a dialog the page opens gets `onConfirm` and `isPending`, and the
 page saves and closes it in `mutate`'s `onSuccess`; a part with its own form (a dossier's "Notities") calls its save

@@ -6,7 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { EUROS, INCOME_KINDS } from '@/lib/loadMoney';
+import { formatDate } from '@/lib/formatDates';
+import { formatEuros } from '@/lib/formatEuros';
+import { INCOME_KINDS } from '@/lib/loadMoney';
 import type { MoneyEvent } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -59,13 +61,6 @@ type MoneyLinesProps = {
 	};
 };
 
-const DAY = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-	year: 'numeric',
-	timeZone: 'Europe/Amsterdam',
-});
-
 // Adds up amounts per key, the largest first; "Algemeen" always last, as what is left over.
 const groupAmountsByKey = (amounts: YearOverviewLine[]): YearOverviewLine[] => {
 	const lines = new Map<string, YearOverviewLine>();
@@ -96,13 +91,13 @@ const MoneyLines = ({
 				className="money-facts-row"
 			>
 				<dt className="money-facts-label">{line.label}</dt>
-				<dd className="money-facts-value">{EUROS.format(line.cents / 100)}</dd>
+				<dd className="money-facts-value">{formatEuros(line.cents)}</dd>
 			</div>
 		))}
 		{total && (
 			<div className="money-facts-row is-strong">
 				<dt className="money-facts-label">{total.label}</dt>
-				<dd className="money-facts-value">{EUROS.format(total.cents / 100)}</dd>
+				<dd className="money-facts-value">{formatEuros(total.cents)}</dd>
 			</div>
 		)}
 	</dl>
@@ -207,15 +202,15 @@ const YearOverview = ({
 							</div>
 							<div className="money-facts-row">
 								<dt className="money-facts-label">Declaraties nog te betalen</dt>
-								<dd className="money-facts-value">{EUROS.format(overview.claimsToPayCents / 100)}</dd>
+								<dd className="money-facts-value">{formatEuros(overview.claimsToPayCents)}</dd>
 							</div>
 							<div className="money-facts-row">
 								<dt className="money-facts-label">Saldo op 1 januari</dt>
-								<dd className="money-facts-value">{EUROS.format(overview.startBalanceCents / 100)}</dd>
+								<dd className="money-facts-value">{formatEuros(overview.startBalanceCents)}</dd>
 							</div>
 							<div className="money-facts-row is-strong">
 								<dt className="money-facts-label">Saldo nu</dt>
-								<dd className="money-facts-value">{EUROS.format(overview.endBalanceCents / 100)}</dd>
+								<dd className="money-facts-value">{formatEuros(overview.endBalanceCents)}</dd>
 							</div>
 						</dl>
 						<div>
@@ -286,7 +281,7 @@ const YearOverview = ({
 						<dl className="money-facts">
 							<div className="money-facts-row">
 								<dt className="money-facts-label">Saldo op 1 januari</dt>
-								<dd className="money-facts-value">{EUROS.format(overview.startBalanceCents / 100)}</dd>
+								<dd className="money-facts-value">{formatEuros(overview.startBalanceCents)}</dd>
 							</div>
 							<div className="money-facts-row is-strong">
 								<dt className="money-facts-label">{`Resultaat ${overview.year}`}</dt>
@@ -294,14 +289,14 @@ const YearOverview = ({
 							</div>
 							<div className="money-facts-row is-strong">
 								<dt className="money-facts-label">Saldo nu</dt>
-								<dd className="money-facts-value">{EUROS.format(overview.endBalanceCents / 100)}</dd>
+								<dd className="money-facts-value">{formatEuros(overview.endBalanceCents)}</dd>
 							</div>
 							<div className="money-facts-row">
 								<dt className="money-facts-label">Declaraties nog te betalen</dt>
-								<dd className="money-facts-value">{EUROS.format(overview.claimsToPayCents / 100)}</dd>
+								<dd className="money-facts-value">{formatEuros(overview.claimsToPayCents)}</dd>
 							</div>
 						</dl>
-						<p className="body is-caption">{`Gemaakt door ${own.name} · ${DAY.format(new Date())}`}</p>
+						<p className="body is-caption">{`Gemaakt door ${own.name} · ${formatDate(new Date(), 'dayWithYear')}`}</p>
 					</section>
 				</PrintSheet>
 			)}

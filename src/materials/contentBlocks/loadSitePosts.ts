@@ -8,6 +8,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
+import { formatDate } from '@/lib/formatDates';
 import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
 import type { PostAsideProps } from '@/materials/structures/Article/PostAside';
@@ -22,17 +23,6 @@ export type SitePost = {
 	// The post as a news card in the lists.
 	card: PostOverviewItem;
 };
-
-// Every date on the site is Dutch time, also when the build runs on a server elsewhere.
-const TIME_ZONE = 'Europe/Amsterdam';
-
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	timeZone: TIME_ZONE,
-	day: 'numeric',
-	month: 'long',
-});
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, day: 'numeric' });
-const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, month: 'short' });
 
 // Every post is written by an editor; the site says so under the text.
 const AUTHOR_ROLE = 'Redacteur';
@@ -109,10 +99,10 @@ const buildPostAside = (post: PostRow, supabase: SupabaseClient<Database>): Post
 	return {
 		label: 'Over dit evenement',
 		title: event.name,
-		detail: [DATE_FORMAT.format(startsAt), event.place].filter(Boolean).join(' · '),
+		detail: [formatDate(startsAt, 'day'), event.place].filter(Boolean).join(' · '),
 		date: {
-			day: DAY_FORMAT.format(startsAt),
-			month: SHORT_MONTH_FORMAT.format(startsAt).replace('.', ''),
+			day: formatDate(startsAt, 'dayNumber'),
+			month: formatDate(startsAt, 'shortMonth'),
 		},
 		link: {
 			value: 'Bekijk in de agenda',
@@ -147,7 +137,7 @@ const toArticle = (post: PostRow, slug: string, publishedAt: string, authorName:
 	return {
 		slug,
 		kind,
-		date: DATE_FORMAT.format(new Date(publishedAt)),
+		date: formatDate(publishedAt, 'day'),
 		title: post.title,
 		intro: post.intro,
 		media: post.photo_path

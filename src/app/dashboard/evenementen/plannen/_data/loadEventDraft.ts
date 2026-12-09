@@ -7,6 +7,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { formatDate, getDutchDay } from '@/lib/formatDates';
 import { getEventPhotoUrl, loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import { getSupabase } from '@/lib/supabase';
@@ -83,15 +84,6 @@ export const EMPTY_DRAFT: EventDraft = {
 	ageNote: '',
 };
 
-// A date as the browser's date field writes it, in the browser's own time zone. Swedish writes dates as 2026-12-06,
-// exactly the format the field needs.
-const toDateField = (date: Date): string => date.toLocaleDateString('sv-SE');
-
-const toTimeField = (date: Date): string => date.toLocaleTimeString('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-});
-
 // The form filled in from an existing event. For a weekly event this is its first time, not its next.
 const buildEventDraft = (source: EventDraftSource): EventDraft => {
 	const { event } = source.loaded;
@@ -103,10 +95,10 @@ const buildEventDraft = (source: EventDraftSource): EventDraft => {
 		name: event.name,
 		shortDescription: event.short_description ?? '',
 		description: event.description ?? '',
-		date: toDateField(startsAt),
-		lastDate: endsAt ? toDateField(endsAt) : '',
-		startTime: toTimeField(startsAt),
-		endTime: endsAt ? toTimeField(endsAt) : '',
+		date: getDutchDay(startsAt),
+		lastDate: endsAt ? getDutchDay(endsAt) : '',
+		startTime: formatDate(startsAt, 'time'),
+		endTime: endsAt ? formatDate(endsAt, 'time') : '',
 		place: event.place ?? '',
 		hasPrivateAddress: source.address !== undefined,
 		address: source.address ?? '',
@@ -127,18 +119,13 @@ const buildEventDraft = (source: EventDraftSource): EventDraft => {
 	};
 };
 
-// A moment as a datetime-local field writes it, in the browser's own time zone ("2026-11-18T23:59").
+// A moment as a datetime-local field writes it, in Dutch time ("2026-11-18T23:59").
 const toMomentField = (value: string | null): string => {
 	if (!value) {
 		return '';
 	}
 
-	const date = new Date(value);
-
-	return `${date.toLocaleDateString('sv-SE')}T${date.toLocaleTimeString('nl-NL', {
-		hour: '2-digit',
-		minute: '2-digit',
-	})}`;
+	return `${getDutchDay(value)}T${formatDate(value, 'time')}`;
 };
 
 // Loads a con's settings, days and staff into the form. The save compares the form with them, to know which days and

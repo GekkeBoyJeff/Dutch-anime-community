@@ -1,4 +1,5 @@
-import { getDutchDay, buildMyBlocksUrl, buildRosterUrl, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
+import { getDutchDay } from '@/lib/formatDates';
+import { buildMyBlocksUrl, buildRosterUrl, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
 import type { ConventionDay, LoadedConvention, OwnShift } from '@/lib/loadConvention';
 import { toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
