@@ -204,7 +204,7 @@ const PostEditor = () => {
 	const router = useRouter();
 	const { modules, ownModule } = useDashboard();
 	const postId = Number(searchParams.get('id'));
-	const canEdit = hasEditAccess(modules, '/dashboard/inhoud/');
+	const canEdit = hasEditAccess(modules, 'content');
 	const [state, setState] = useState<PageState>({ status: 'loading' });
 	const [post, setPost] = useState<PostRow>();
 	const [partnership, setPartnership] = useState<PartnershipDraft | null>(null);

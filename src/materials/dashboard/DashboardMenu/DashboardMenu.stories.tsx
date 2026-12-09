@@ -28,6 +28,7 @@ export const Default: Story = {
 		currentPath: '/dashboard/geld/declaraties/',
 		modules: [
 			{
+				key: 'start',
 				label: 'Start',
 				icon: 'home',
 				url: '/dashboard/',
@@ -35,6 +36,7 @@ export const Default: Story = {
 				pages: [],
 			},
 			{
+				key: 'events',
 				label: 'Evenementen',
 				icon: 'calendar',
 				url: '/dashboard/evenementen/',
@@ -53,6 +55,7 @@ export const Default: Story = {
 				],
 			},
 			{
+				key: 'members',
 				label: 'Leden',
 				icon: 'users',
 				url: '/dashboard/leden/',
@@ -83,6 +86,7 @@ export const Default: Story = {
 				],
 			},
 			{
+				key: 'money',
 				label: 'Geld',
 				icon: 'euro',
 				url: '/dashboard/geld/kosten/',
@@ -112,6 +116,7 @@ export const Default: Story = {
 				],
 			},
 			{
+				key: 'content',
 				label: 'Inhoud',
 				icon: 'layers',
 				url: '/dashboard/inhoud/',
@@ -130,6 +135,7 @@ export const Default: Story = {
 				],
 			},
 			{
+				key: 'manage',
 				label: 'Beheer',
 				icon: 'sliders',
 				url: '/dashboard/beheer/',
@@ -138,6 +144,7 @@ export const Default: Story = {
 			},
 		],
 		ownModule: {
+			key: 'me',
 			label: 'Jij',
 			icon: 'user',
 			url: '/dashboard/jij/',

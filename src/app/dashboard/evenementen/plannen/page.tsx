@@ -124,7 +124,7 @@ const PlanEventPage = () => {
 	const editId = Number(searchParams.get('id')) || undefined;
 	const copyId = Number(searchParams.get('kopie')) || undefined;
 	const { modules, own, setMenuPath } = useDashboard();
-	const canEdit = hasEditAccess(modules, '/dashboard/evenementen/');
+	const canEdit = hasEditAccess(modules, 'events');
 	const deleteEvent = useDeleteEvent();
 	const save = useSaveEventDraft();
 	const plan = useQuery({

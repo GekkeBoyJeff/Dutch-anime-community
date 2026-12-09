@@ -58,7 +58,7 @@ const SurveysPage = () => {
 	const [surveys, setSurveys] = useState<Survey[]>();
 	const [hasFailed, setHasFailed] = useState(false);
 	// Who may only read Inhoud sees the surveys but not "Nieuwe enquête"; the database refuses the insert anyway.
-	const canEdit = hasEditAccess(modules, '/dashboard/inhoud/');
+	const canEdit = hasEditAccess(modules, 'content');
 
 	const showSurveys = useCallback(() => {
 		getSupabase()

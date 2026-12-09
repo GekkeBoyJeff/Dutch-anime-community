@@ -1,6 +1,6 @@
-// What: loads who is signed in and what they may open: their members row, their internal roles and my_access(), the
-// access per module that the database works out from their rank and roles. Returns undefined without a session, and
-// throws when the database answers with an error.
+// What: loads who is signed in and what they may open: their members row, their internal roles, my_access() (the
+// access per module that the database works out from their rank and roles) and whether they may use a mailbox.
+// Returns undefined without a session, and throws when the database answers with an error.
 // Why: the dashboard's layout loads this once and keeps it while you move between pages, so the menu, the header and
 // every page (through useDashboard) agree on what you may open.
 // Use: const loaded = await loadDashboard();
@@ -28,13 +28,18 @@ export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
 		return undefined;
 	}
 
-	const [memberResult, accessResult] = await Promise.all([
+	const [memberResult, accessResult, mailboxResult] = await Promise.all([
 		supabase
 			.from('members')
 			.select('id, display_name, discord_name, discord_handle, discord_avatar_url, rank')
 			.eq('auth_user_id', session.user.id)
 			.single(),
 		supabase.rpc('my_access'),
+		// RLS shows only the mailboxes the member may use, so any row means "Mail" is theirs.
+		supabase.from('mailboxes').select('id', {
+			count: 'exact',
+			head: true,
+		}),
 	]);
 
 	if (memberResult.error) {
@@ -43,6 +48,10 @@ export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
 
 	if (accessResult.error) {
 		throw accessResult.error;
+	}
+
+	if (mailboxResult.error) {
+		throw mailboxResult.error;
 	}
 
 	const rolesResult = await supabase
@@ -82,6 +91,8 @@ export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
 		map: buildViewerMap({
 			access,
 			rank: row.rank,
+			canUseMail: (mailboxResult.count ?? 0) > 0,
+			isWebDeveloper: roles.includes('web_developer'),
 		}),
 	};
 };

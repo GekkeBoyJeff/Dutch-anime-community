@@ -130,7 +130,7 @@ const InternalRolesPage = () => {
 	const [removing, setRemoving] = useState<RoleHolder>();
 
 	// Edit access to Beheer gives and takes roles; read access sees them. The database decides either way.
-	const canEdit = hasEditAccess(modules, '/dashboard/beheer/');
+	const canEdit = hasEditAccess(modules, 'manage');
 	const isOyabun = own.rank === 'oyabun';
 	// "Web-developer" is given and taken only by the Oyabun.
 	const canChange = (role: InternalRole) => canEdit && (role !== 'web_developer' || isOyabun);

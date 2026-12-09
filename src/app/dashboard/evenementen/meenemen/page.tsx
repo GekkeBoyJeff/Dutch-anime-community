@@ -54,7 +54,7 @@ const PackingPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
 	const { modules, own } = useDashboard();
-	const canEdit = hasEditAccess(modules, '/dashboard/evenementen/');
+	const canEdit = hasEditAccess(modules, 'events');
 	const packing = useQuery({
 		...conventionQuery(eventId, own.id),
 		// "Meenemen" is for the con's staff and the event team: for anyone else the con counts as missing.

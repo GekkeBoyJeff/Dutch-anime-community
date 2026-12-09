@@ -22,6 +22,7 @@ const loadPushChoices = async (): Promise<Record<NotificationKind, boolean>> => 
 		reminders: true,
 		waitlist: true,
 		surveys: true,
+		mail: true,
 		// Your own expense claims (rejected, paid) have no switch here: they answer something you did yourself.
 		expense_claims: true,
 		// A warn has no switch either: it is something the member must hear about.

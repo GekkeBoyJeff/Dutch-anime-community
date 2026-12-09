@@ -419,10 +419,16 @@ verify_jwt = false
 verify_jwt = false
 
 # Called by the database (the pg_cron job in migration create_messages) with the secret key, not a user's session, so
-# the platform's JWT check is off; the function (auth: 'secret') checks the key itself. Its secrets MAIL_HOST,
-# MAIL_USER and MAIL_PASSWORD are set only on the hosted project.
+# the platform's JWT check is off; the function (auth: 'secret') checks the key itself. Its secrets MAIL_HOST and, per
+# mailbox, MAIL_ADDRESS_n with MAIL_PASSWORD_n are set only on the hosted project.
 [functions.mail-sync]
 verify_jwt = false
+
+# Called by the signed-in member from "Berichten › Mail", with their own session token, to open a file of a mail.
+# verify_jwt on: the platform checks that token before the function runs, and the function (auth: 'user') checks it
+# again. It reads mail-sync's secrets.
+[functions.mail-attachment]
+verify_jwt = true
 
 # Off locally: the log collector mounts the Docker socket, which Colima does not allow.
 [analytics]

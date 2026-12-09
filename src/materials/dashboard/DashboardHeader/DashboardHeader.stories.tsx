@@ -19,6 +19,7 @@ const meta: Meta<typeof DashboardHeader> = {
 	args: {
 		modules: [
 			{
+				key: 'start',
 				label: 'Start',
 				icon: 'home',
 				url: '/dashboard/',
@@ -26,6 +27,7 @@ const meta: Meta<typeof DashboardHeader> = {
 				pages: [],
 			},
 			{
+				key: 'events',
 				label: 'Evenementen',
 				icon: 'calendar',
 				url: '/dashboard/evenementen/',
@@ -50,6 +52,7 @@ const meta: Meta<typeof DashboardHeader> = {
 				],
 			},
 			{
+				key: 'content',
 				label: 'Inhoud',
 				icon: 'layers',
 				url: '/dashboard/inhoud/',
@@ -79,6 +82,7 @@ const meta: Meta<typeof DashboardHeader> = {
 			},
 		],
 		ownModule: {
+			key: 'me',
 			label: 'Jij',
 			icon: 'user',
 			url: '/dashboard/jij/',

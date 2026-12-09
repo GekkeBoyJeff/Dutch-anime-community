@@ -4,12 +4,10 @@
 // session.
 
 import { useQuery, usePrefetchQuery } from '@tanstack/react-query';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import type { CostRow } from '@/lib/loadMoney';
 import { moneyEventsQuery } from '@/lib/loadMoney';
-import { notify } from '@/materials/components/Notification/Notification';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
@@ -17,7 +15,6 @@ import { useRemoveCost } from '../_data/useRemoveCost';
 import { useSaveCost } from '../_data/useSaveCost';
 
 import { costsOfYearQuery } from './_data/loadCostsOfYear';
-import { loadMailAttachment } from './_data/loadMailAttachment';
 import CostsOfYear from './_parts/CostsOfYear';
 
 import './money.scss';
@@ -30,8 +27,6 @@ import './costs.scss';
 // The frame loads the events, which every year groups its costs by and the cost panel books on; the year, with its
 // switch, loads itself (CostsOfYear), so a year that fails to load never takes the switch away.
 const CostsPage = () => {
-	const pathname = usePathname();
-	const router = useRouter();
 	const events = useQuery(moneyEventsQuery());
 	const saveCost = useSaveCost();
 	const removeCost = useRemoveCost();
@@ -40,38 +35,8 @@ const CostsPage = () => {
 	usePrefetchQuery(costsOfYearQuery(new Date().getFullYear()));
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
 	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
-	// The invoice a new cost starts with, from a mail.
-	const [mailInvoice, setMailInvoice] = useState<File>();
-	// The mail attachment this page already took up. In development React runs every effect twice (Strict Mode), and
-	// the address still has ?bijlage= the second time; this keeps it to one load and one message.
-	const takenAttachmentId = useRef<number>(undefined);
 
-	// "Berichten › Mail" opens this page with ?bijlage=<attachment id>: the panel opens with that invoice in it. When
-	// the invoice cannot be loaded the panel opens all the same, empty, and a message says to add the file yourself. The
-	// address loses ?bijlage= at once, so going back or reloading does not open it again. Read once from the address
-	// instead of with useSearchParams, so the page needs no Suspense boundary for it.
-	useEffect(() => {
-		const attachmentId = Number(new URLSearchParams(window.location.search).get('bijlage'));
-
-		if (!attachmentId || takenAttachmentId.current === attachmentId) {
-			return;
-		}
-
-		takenAttachmentId.current = attachmentId;
-		router.replace(pathname);
-		loadMailAttachment(attachmentId)
-			.then(setMailInvoice)
-			.catch(() => notify({
-				type: 'error',
-				title: 'De factuur uit de mail is niet geladen. Voeg hem zelf toe.',
-			}))
-			.finally(() => setCostInPanel(null));
-	}, [router, pathname]);
-
-	const handleClosePanel = () => {
-		setCostInPanel(undefined);
-		setMailInvoice(undefined);
-	};
+	const handleClosePanel = () => setCostInPanel(undefined);
 
 	return (
 		<div className="costs">
@@ -100,7 +65,6 @@ const CostsPage = () => {
 								open
 								cost={costInPanel ?? undefined}
 								events={moneyEvents}
-								file={costInPanel === null ? mailInvoice : undefined}
 								isPending={saveCost.isPending || removeCost.isPending}
 								onClose={handleClosePanel}
 								onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: handleClosePanel })}

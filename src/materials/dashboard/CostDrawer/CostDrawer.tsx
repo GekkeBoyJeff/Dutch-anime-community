@@ -53,8 +53,6 @@ export type CostDrawerProps = {
 	events: Map<number, MoneyEvent>;
 	// The event a new cost is for at the start, as on one event's costs. Defaults to none: "Algemeen".
 	defaultEventId?: number;
-	// The invoice a new cost starts with, such as one that came with a mail in "Berichten › Mail". Defaults to none.
-	file?: File;
 	// Books only on an event, without the choice "Algemeen": for the event team without "Geld", who may add costs to an
 	// event but not to "Algemeen" (the database refuses those). Defaults to false.
 	isForEventsOnly?: boolean;
@@ -87,7 +85,7 @@ const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 const getToday = (): string => new Date().toLocaleDateString('sv-SE');
 
 // The form filled with the cost to change, or empty for a new one.
-const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | undefined, file: File | undefined): CostDraft => ({
+const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | undefined): CostDraft => ({
 	euros: cost ? cost.amount_cents / 100 : null,
 	description: cost?.description ?? '',
 	isForEvent: cost ? cost.event_id !== null : defaultEventId !== undefined,
@@ -95,7 +93,6 @@ const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | unde
 	category: cost?.category ?? undefined,
 	date: cost?.spent_on ?? getToday(),
 	paidWith: cost?.paid_with ?? 'dac_account',
-	file,
 });
 
 // "Geld" opens it on "Kosten", and the event team in an event's "Kosten" tab. Only "Geld" changes a cost. For a paid
@@ -106,14 +103,13 @@ const CostDrawer = ({
 	cost,
 	events,
 	defaultEventId,
-	file,
 	isForEventsOnly = false,
 	isPending,
 	onClose,
 	onConfirm,
 	onRemove,
 }: CostDrawerProps) => {
-	const [draft, setDraft] = useState<CostDraft>(() => buildCostDraft(cost, defaultEventId, file));
+	const [draft, setDraft] = useState<CostDraft>(() => buildCostDraft(cost, defaultEventId));
 	const isClaim = cost?.expense_claim_id !== null && cost?.expense_claim_id !== undefined;
 
 	const updateDraft = (change: Partial<CostDraft>) => setDraft({

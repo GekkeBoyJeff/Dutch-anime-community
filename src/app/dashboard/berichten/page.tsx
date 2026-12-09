@@ -6,122 +6,79 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
-import { formatWhen } from '@/lib/formatWhen';
-import type { MessageTopic } from '@/lib/messageTopics';
-import { TOPICS } from '@/lib/messageTopics';
-import FactList from '@/materials/components/FactList/FactList';
+import { useDashboard } from '@/hooks/useDashboard';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import Quote from '@/materials/dashboard/Quote/Quote';
 
 import { formsQuery } from './_data/loadForms';
 import type { FormMessage } from './_data/loadForms';
+import { useChangeMessage } from './_data/useChangeMessage';
 import { useDeleteForm } from './_data/useDeleteForm';
-import { useMarkFormHandled } from './_data/useMarkFormHandled';
-import { useSendReply } from './_data/useSendReply';
-import Inbox from './_parts/Inbox';
-import OpenMessage, { getPhoneActions } from './_parts/OpenMessage';
-import type { OpenMessageAction } from './_parts/OpenMessage';
-import ReplyBox from './_parts/ReplyBox';
+import { useMarkFormRead } from './_data/useMarkFormRead';
+import Conversation, { buildChangeItems } from './_parts/Conversation';
+import Inbox, { sortIntoViews } from './_parts/Inbox';
+import type { InboxFilter } from './_parts/Inbox';
+import { useMarkReadOnOpen } from './_parts/useMarkReadOnOpen';
 
 import './messages.scss';
 
 // "Berichten › Formulieren", at /dashboard/berichten/: what visitors sent through the contact form of the site, for the
-// Oyabun only (RLS gives the forms to nobody else). The Oyabun answers from contact@ (the form is then handled) or
-// marks it handled.
+// Oyabun only (RLS gives the forms to nobody else). A form is read once it is opened, and goes to the archive when it is
+// done with, the same as a mail; the Oyabun answers it from contact@.
 
-// Views per topic with counts, the list, and the open form beside it: its subject as the title, its fields, then the
-// message. On a phone and a tablet the list and the open form are each the whole page: ?id= says which form is open.
-
-// A filter above the list: everything, or one topic.
-type MessageFilter = 'all' | MessageTopic;
+// The views (the inbox, per topic, and the archive) with counts, the list, and the open form beside it as a chat: the
+// form with its fields as the first bubble, the answers beside it, and the field to answer. On a phone and a tablet the
+// list and the open form are each the whole page: ?id= says which form is open.
 
 const PAGE_URL = '/dashboard/berichten/';
-
-// Where "Toevoegen aan de staff" leads for a "Help mee" form: the events, where a con's "Staff" tab adds someone.
-const EVENTS_URL = '/dashboard/evenementen/';
 
 const FormsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
-	const forms = useQuery(formsQuery());
-	const markHandled = useMarkFormHandled();
+	const { own } = useDashboard();
+	const forms = useQuery(formsQuery(own.id));
+	const { mutate: markFormRead } = useMarkFormRead();
+	const changeMessage = useChangeMessage();
 	const deleteForm = useDeleteForm();
-	const sendReply = useSendReply();
-	const [filter, setFilter] = useState<MessageFilter>('all');
+	const [filter, setFilter] = useState<InboxFilter>('inbox');
 	const [query, setQuery] = useState('');
-	// The form whose answer box is open, after "Beantwoorden". Another form opens with its box closed.
-	const [replyingTo, setReplyingTo] = useState<number>();
 	const [formToDelete, setFormToDelete] = useState<FormMessage>();
 	const idInUrl = Number(searchParams.get('id'));
 
 	const all = forms.data ?? [];
-	const filteredForms = all.filter((form) => filter === 'all' || form.topic === filter);
+	const views = sortIntoViews(all, filter);
 	const search = query.trim().toLowerCase();
-	const visibleForms = filteredForms.filter((form) => {
-		const fieldValues = form.fields.map((field) => field.value).join(' ');
-		const text = `${form.name} ${form.email} ${form.subject} ${form.message} ${fieldValues}`;
+	const visibleForms = views.chosen.filter((form) => {
+		const texts = form.items.map((item) => item.text).join(' ');
+		const fieldValues = form.items.flatMap((item) => item.facts ?? []).map((fact) => fact.value).join(' ');
+		const text = `${form.name} ${form.email} ${form.subject} ${texts} ${fieldValues}`;
 
 		return !search || text.toLowerCase().includes(search);
 	});
 	const openedFromUrl = all.find((form) => form.id === idInUrl);
 	// On a computer a form is always open beside the list: the one in the address, else the first in the list.
 	const open = openedFromUrl ?? visibleForms[0];
-	const isReplying = open !== undefined && replyingTo === open.id;
 
-	// "Afgehandeld" beside "Beantwoorden", for a form that is still open.
-	const getHandledAction = (form: FormMessage): OpenMessageAction | undefined => {
-		if (form.handled_at) {
-			return undefined;
-		}
+	useMarkReadOnOpen(openedFromUrl?.id, openedFromUrl?.read_at === null, markFormRead);
 
-		return {
-			value: 'Afgehandeld',
-			icon: 'success',
-			onClick: () => markHandled.mutate({
-				form,
-				isHandled: true,
-			}),
-		};
-	};
-
-	// The ⋯ menu of the open form: back to open when it was handled, and removing it (spam, or someone who asks).
-	const buildFormMenuItems = (form: FormMessage): MenuItem[] => {
-		const removeItem: MenuItem = {
+	// The ⋯ menu of the open form: unread again, into the archive or back to the inbox, and removing it (spam, or someone
+	// who asks).
+	const buildFormMenuItems = (form: FormMessage): MenuItem[] => [
+		...buildChangeItems(form.archived_at !== null, (change) => changeMessage.mutate({
+			change,
+			target: {
+				kind: 'form',
+				id: form.id,
+			},
+		})),
+		{
 			label: 'Verwijderen',
 			icon: 'trash',
 			isDanger: true,
 			onClick: () => setFormToDelete(form),
-		};
-
-		if (!form.handled_at) {
-			return [removeItem];
-		}
-
-		return [
-			{
-				label: 'Terug naar open',
-				icon: 'rotate',
-				onClick: () => markHandled.mutate({
-					form,
-					isHandled: false,
-				}),
-			},
-			removeItem,
-		];
-	};
-
-	const handleSend = (form: FormMessage, body: string) => sendReply.mutate({
-		target: {
-			kind: 'form',
-			id: form.id,
-			name: form.name,
 		},
-		body,
-	}, {
-		onSuccess: () => setReplyingTo(undefined),
-	});
+	];
 
 	const handleDelete = () => {
 		if (!formToDelete) {
@@ -139,26 +96,12 @@ const FormsPage = () => {
 	return (
 		<>
 			<DashboardPage
-				actions={openedFromUrl && !isReplying
-					? getPhoneActions(getHandledAction(openedFromUrl), () => setReplyingTo(openedFromUrl.id))
-					: []}
 				query={forms}
 				failedText="De formulieren zijn niet geladen."
 			>
 				{() => (
-					<Inbox<MessageFilter>
-						filters={[
-							{
-								value: 'all',
-								label: 'Alles',
-								count: all.length,
-							},
-							...TOPICS.map((topic) => ({
-								value: topic.value,
-								label: topic.label,
-								count: all.filter((form) => form.topic === topic.value).length,
-							})),
-						]}
+					<Inbox
+						filters={views.filters}
 						filter={filter}
 						filterLabel="Welke formulieren"
 						onFilterChange={setFilter}
@@ -173,8 +116,8 @@ const FormsPage = () => {
 							at: form.created_at,
 							title: form.subject,
 							topic: form.topic,
-							preview: form.message,
-							isNew: form.handled_at === null,
+							preview: form.items[0]?.text ?? '',
+							isNew: form.read_at === null,
 						}))}
 						openId={open?.id}
 						hasOpen={openedFromUrl !== undefined}
@@ -182,51 +125,21 @@ const FormsPage = () => {
 						backLabel="Formulieren"
 					>
 						{open && (
-							<OpenMessage
-								title={open.subject}
+							<Conversation
+								key={open.id}
 								topic={open.topic}
-								meta={`formulier op ${open.page} · ${formatWhen(open.created_at).toLowerCase()}`}
-								tag={open.handled_at
-									? {
-										value: 'Afgehandeld',
-										tone: 'good',
-									}
-									: undefined}
+								place={`formulier op ${open.page}`}
+								title={open.subject}
+								contactName={open.name}
+								contactAddress={open.email}
 								menuLabel={`Meer acties voor het bericht van ${open.name}`}
 								menuItems={buildFormMenuItems(open)}
-								isReplying={isReplying}
-								onReply={() => setReplyingTo(open.id)}
-								action={getHandledAction(open)}
-							>
-								<FactList
-									items={[
-										{
-											label: 'Naam',
-											value: open.name,
-										},
-										{
-											label: 'E-mail',
-											value: open.email,
-										},
-										...open.fields,
-									]}
-									variant="strong-value"
-								/>
-								<Quote text={open.message} />
-								<ReplyBox
-									to={open.email}
-									items={open.answers}
-									isOpen={isReplying}
-									action={open.topic === 'help_mee'
-										? {
-											value: 'Toevoegen aan de staff',
-											url: EVENTS_URL,
-										}
-										: undefined}
-									isPending={sendReply.isPending}
-									onSend={(body) => handleSend(open, body)}
-								/>
-							</OpenMessage>
+								items={open.items}
+								target={{
+									kind: 'form',
+									id: open.id,
+								}}
+							/>
 						)}
 					</Inbox>
 				)}

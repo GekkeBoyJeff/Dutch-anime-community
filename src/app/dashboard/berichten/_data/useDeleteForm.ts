@@ -10,7 +10,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSupabase } from '@/lib/supabase';
 import { notify } from '@/materials/components/Notification/Notification';
 
-import { formsQuery } from './loadForms';
 import type { FormMessage } from './loadForms';
 
 const deleteForm = async (form: FormMessage): Promise<void> => {
@@ -33,7 +32,7 @@ export const useDeleteForm = () => {
 		onSuccess: (_data, form) => {
 			notify({ title: `Het bericht van ${form.name} is verwijderd.` });
 
-			return queryClient.invalidateQueries({ queryKey: formsQuery().queryKey });
+			return queryClient.invalidateQueries({ queryKey: ['messages', 'forms'] });
 		},
 		onError: () => notify({
 			type: 'error',

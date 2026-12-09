@@ -520,38 +520,41 @@ export type Database = {
       }
       form_messages: {
         Row: {
+          archived_at: string | null
           created_at: string
           email: string
           fields: Json
-          handled_at: string | null
           id: number
           message: string
           name: string
           page: string
+          read_at: string | null
           subject: string
           topic: Database["public"]["Enums"]["message_topic"]
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           email: string
           fields?: Json
-          handled_at?: string | null
           id?: never
           message: string
           name: string
           page: string
+          read_at?: string | null
           subject: string
           topic: Database["public"]["Enums"]["message_topic"]
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           email?: string
           fields?: Json
-          handled_at?: string | null
           id?: never
           message?: string
           name?: string
           page?: string
+          read_at?: string | null
           subject?: string
           topic?: Database["public"]["Enums"]["message_topic"]
         }
@@ -653,24 +656,24 @@ export type Database = {
           file_name: string
           id: number
           mail_message_id: number
+          part: string
           size_bytes: number
-          storage_path: string
         }
         Insert: {
           content_type: string
           file_name: string
           id?: never
           mail_message_id: number
+          part: string
           size_bytes: number
-          storage_path: string
         }
         Update: {
           content_type?: string
           file_name?: string
           id?: never
           mail_message_id?: number
+          part?: string
           size_bytes?: number
-          storage_path?: string
         }
         Relationships: [
           {
@@ -682,10 +685,48 @@ export type Database = {
           },
         ]
       }
-      mail_messages: {
+      mail_conversations: {
         Row: {
           archived_at: string | null
+          contact_address: string
+          contact_name: string | null
+          id: number
+          last_message_at: string
+          mailbox_id: number
+          subject: string
+        }
+        Insert: {
+          archived_at?: string | null
+          contact_address: string
+          contact_name?: string | null
+          id?: never
+          last_message_at?: string
+          mailbox_id: number
+          subject?: string
+        }
+        Update: {
+          archived_at?: string | null
+          contact_address?: string
+          contact_name?: string | null
+          id?: never
+          last_message_at?: string
+          mailbox_id?: number
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_conversations_mailbox_id_fkey"
+            columns: ["mailbox_id"]
+            isOneToOne: false
+            referencedRelation: "mailboxes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mail_messages: {
+        Row: {
           body: string
+          conversation_id: number
           created_at: string
           direction: Database["public"]["Enums"]["mail_direction"]
           form_message_id: number | null
@@ -694,8 +735,10 @@ export type Database = {
           id: number
           imap_uid: number | null
           in_reply_to: string | null
+          mailbox_id: number
           message_id: string | null
           read_at: string | null
+          reference_ids: string[]
           reply_to_mail_id: number | null
           send_error: string | null
           sent_at: string | null
@@ -706,8 +749,8 @@ export type Database = {
           topic: Database["public"]["Enums"]["message_topic"] | null
         }
         Insert: {
-          archived_at?: string | null
           body?: string
+          conversation_id: number
           created_at?: string
           direction: Database["public"]["Enums"]["mail_direction"]
           form_message_id?: number | null
@@ -716,8 +759,10 @@ export type Database = {
           id?: never
           imap_uid?: number | null
           in_reply_to?: string | null
+          mailbox_id: number
           message_id?: string | null
           read_at?: string | null
+          reference_ids?: string[]
           reply_to_mail_id?: number | null
           send_error?: string | null
           sent_at?: string | null
@@ -728,8 +773,8 @@ export type Database = {
           topic?: Database["public"]["Enums"]["message_topic"] | null
         }
         Update: {
-          archived_at?: string | null
           body?: string
+          conversation_id?: number
           created_at?: string
           direction?: Database["public"]["Enums"]["mail_direction"]
           form_message_id?: number | null
@@ -738,8 +783,10 @@ export type Database = {
           id?: never
           imap_uid?: number | null
           in_reply_to?: string | null
+          mailbox_id?: number
           message_id?: string | null
           read_at?: string | null
+          reference_ids?: string[]
           reply_to_mail_id?: number | null
           send_error?: string | null
           sent_at?: string | null
@@ -751,10 +798,24 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "mail_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "mail_conversations"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "mail_messages_form_message_id_fkey"
             columns: ["form_message_id"]
             isOneToOne: false
             referencedRelation: "form_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mail_messages_mailbox_id_fkey"
+            columns: ["mailbox_id"]
+            isOneToOne: false
+            referencedRelation: "mailboxes"
             referencedColumns: ["id"]
           },
           {
@@ -767,6 +828,44 @@ export type Database = {
           {
             foreignKeyName: "mail_messages_sent_by_fkey"
             columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mailboxes: {
+        Row: {
+          address: string
+          id: number
+          last_error: string | null
+          last_synced_at: string | null
+          last_uid: number | null
+          member_id: number | null
+          paused_until: string | null
+        }
+        Insert: {
+          address: string
+          id?: never
+          last_error?: string | null
+          last_synced_at?: string | null
+          last_uid?: number | null
+          member_id?: number | null
+          paused_until?: string | null
+        }
+        Update: {
+          address?: string
+          id?: never
+          last_error?: string | null
+          last_synced_at?: string | null
+          last_uid?: number | null
+          member_id?: number | null
+          paused_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mailboxes_member_id_fkey"
+            columns: ["member_id"]
             isOneToOne: false
             referencedRelation: "members"
             referencedColumns: ["id"]
@@ -2383,6 +2482,13 @@ export type Database = {
           warn_id: number
         }[]
       }
+      list_mailbox_holders: {
+        Args: never
+        Returns: {
+          id: number
+          name: string
+        }[]
+      }
       mark_expense_claims_paid: {
         Args: { target_claims: number[] }
         Returns: number
@@ -2454,7 +2560,11 @@ export type Database = {
       }
       remove_member_note: { Args: { target_note: number }; Returns: undefined }
       reply_to_message: {
-        Args: { body?: string; form_message_id?: number; mail_id?: number }
+        Args: {
+          body?: string
+          conversation_id?: number
+          form_message_id?: number
+        }
         Returns: number
       }
       request_withdrawal: {
@@ -2655,6 +2765,7 @@ export type Database = {
         | "expense_claims"
         | "internal_roles"
         | "content"
+        | "mail"
       page_version_status:
         | "draft"
         | "waiting"
@@ -2853,6 +2964,7 @@ export const Constants = {
         "expense_claims",
         "internal_roles",
         "content",
+        "mail",
       ],
       page_version_status: ["draft", "waiting", "returned", "live", "replaced"],
       post_kind: ["news", "thank_you"],
