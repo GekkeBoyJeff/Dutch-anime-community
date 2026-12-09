@@ -1,15 +1,19 @@
-// The pages of the site in "Inhoud › Pagina's": the list with each page's step, adding a page and removing one. Everyone
-// with access to "Inhoud" reads the pages; only the web developer adds and removes them (RLS).
+// The pages of the site in "Inhoud › Pagina's": the list with each page's step, one page as its editor opens it, adding a
+// page and removing one. Everyone with access to "Inhoud" reads the pages; only the web developer adds and removes them
+// (RLS).
 
 import { queryOptions } from '@tanstack/react-query';
 
+import type { PageBlock, PageSettings } from '@/lib/pageVersion';
 import { getSupabase } from '@/lib/supabase';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { Enums } from '@/types/database.types';
+import type { Enums, Tables } from '@/types/database.types';
 
 import { useSave } from '../../_data/useSave';
+import type { LiveVersion } from '../_parts/PageVersionList';
 
-import { loadContentPeople, loadWebDeveloperName } from './contentPeople';
+import { loadContentPeople, loadContentViewer, loadWebDeveloperName } from './contentPeople';
+import type { ContentPerson, ContentViewer } from './contentPeople';
 import { loadSiteLinks } from './siteLinks';
 
 // One page as the list shows it.
@@ -106,3 +110,112 @@ export const useRemoveSitePage = () => useSave({
 	failure: 'De pagina is niet verwijderd.',
 	refresh: [sitePagesQuery().queryKey],
 });
+
+
+// The props of a menu bar or a footer, as stored on a version (navigation, footer).
+export type PartProps = PageBlock['props'];
+
+// The page as it is live, its open version (a draft, waiting, or sent back), the versions that were live, and the
+// people and other pages the editor needs.
+export type LoadedPage = {
+	row: Tables<'pages'>;
+	liveBlocks: PageBlock[];
+	// The page's own menu bar and footer as they are live; none: it follows Home.
+	liveNavigation?: PartProps;
+	liveFooter?: PartProps;
+	// Home's menu bar and footer as they are live: what a page without its own shows, and what "Eigen menubalk" copies.
+	homeNavigation: PartProps;
+	homeFooter: PartProps;
+	liveVersions: LiveVersion[];
+	open?: Tables<'page_versions'>;
+	people: Map<number, ContentPerson>;
+	viewer: ContentViewer;
+	// The addresses of the other records, which this page cannot take.
+	takenPaths: string[];
+	// The addresses of the pages that are on the site (visible and approved), for the links of the menu and footer.
+	sitePaths: string[];
+	// The addresses the menu bar and the footer link to as they are live.
+	siteLinks: string[];
+};
+
+// The settings of a page or a version, as the editor keeps them.
+export const getPageSettings = (row: Tables<'pages'> | Tables<'page_versions'>): PageSettings => ({
+	title: row.title,
+	path: row.path,
+	description: row.description ?? '',
+	shareImagePath: row.share_image_path ?? '',
+	isVisible: row.is_visible,
+	activeMenuUrl: row.active_menu_url ?? '',
+});
+
+// The menu bar or footer stored on a version: the props of Navigation or Footer (JSON), or none when it follows Home.
+export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | undefined): PartProps | undefined => (
+	stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : undefined
+);
+
+// The first name of a person, for "Concept van Sem", "Wat Sem veranderde".
+export const getFirstName = (person?: ContentPerson): string => person?.name.split(' ')[0] ?? 'iemand';
+
+// Loads one page, every version of it, the people on them, the other pages and the links of the menu and footer.
+export const loadPage = async (pageId: number): Promise<LoadedPage | undefined> => {
+	const supabase = getSupabase();
+	const [pageResult, versionsResult, pagesResult, homeResult, viewer, siteLinks] = await Promise.all([
+		supabase.from('pages').select('*').eq('id', pageId).maybeSingle(),
+		supabase.from('page_versions').select('*').eq('page_id', pageId).order('id', { ascending: false }),
+		supabase.from('pages').select('id, path, is_visible, live_version_id'),
+		supabase.from('pages').select('live_version:page_versions!pages_live_version_id_fkey (navigation, footer)').eq('path', '/').single(),
+		loadContentViewer(),
+		loadSiteLinks(),
+	]);
+
+	for (const result of [pageResult, versionsResult, pagesResult, homeResult]) {
+		if (result.error) {
+			throw result.error;
+		}
+	}
+
+	if (!pageResult.data) {
+		return undefined;
+	}
+
+	const versions = versionsResult.data ?? [];
+	const open = versions.find((version) => ['draft', 'waiting', 'returned'].includes(version.status));
+	const wereLive = versions.filter((version) => version.status === 'live' || version.status === 'replaced');
+	const people = await loadContentPeople([
+		open?.edited_by ?? null,
+		open?.sent_by ?? null,
+		open?.decided_by ?? null,
+		...wereLive.map((version) => version.decided_by),
+	]);
+	const liveVersions = wereLive
+		.toSorted((first, second) => (second.decided_at ?? '').localeCompare(first.decided_at ?? ''))
+		.map((version) => ({
+			id: version.id,
+			blocks: version.blocks as PageBlock[],
+			decidedAt: version.decided_at ?? version.edited_at,
+			approverName: getFirstName(version.decided_by ? people.get(version.decided_by) : undefined),
+			settings: getPageSettings(version),
+			navigation: toPartProps(version.navigation),
+			footer: toPartProps(version.footer),
+		}));
+	const live = versions.find((version) => version.id === pageResult.data?.live_version_id);
+	const otherRecords = (pagesResult.data ?? []).filter((other) => other.id !== pageId);
+	const pagesOnSite = (pagesResult.data ?? []).filter((other) => other.is_visible && other.live_version_id !== null);
+
+	return {
+		row: pageResult.data,
+		liveBlocks: (live?.blocks ?? []) as PageBlock[],
+		liveNavigation: toPartProps(live?.navigation),
+		liveFooter: toPartProps(live?.footer),
+		// The database keeps both on Home's every version, so they are there as soon as Home is live.
+		homeNavigation: toPartProps(homeResult.data?.live_version?.navigation) ?? {},
+		homeFooter: toPartProps(homeResult.data?.live_version?.footer) ?? {},
+		liveVersions,
+		open,
+		people,
+		viewer,
+		takenPaths: otherRecords.map((other) => other.path),
+		sitePaths: pagesOnSite.map((other) => other.path),
+		siteLinks,
+	};
+};
