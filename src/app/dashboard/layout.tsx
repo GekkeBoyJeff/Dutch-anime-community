@@ -7,7 +7,7 @@
 import '@/materials/dashboard/dashboardStyles';
 
 import { Dialog } from '@base-ui/react/dialog';
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -37,7 +37,7 @@ import NotificationList from '@/materials/dashboard/NotificationList/Notificatio
 
 import { loadDashboard } from './_data/loadDashboard';
 import type { LoadedDashboard } from './_data/loadDashboard';
-import { loadMenuCounts } from './_data/loadMenuCounts';
+import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from './_data/loadMenuCounts';
 import { notificationsQuery } from './_data/loadNotifications';
 import { loadSearchResults } from './_data/loadSearchResults';
 import { useMarkNotificationsRead } from './_data/useMarkNotificationsRead';
@@ -173,14 +173,19 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	const [state, setState] = useState<DashboardLoadState>({ status: 'loading' });
 	const [isSearchOpen, setIsSearchOpen] = useState(false);
 	const [query, setQuery] = useState('');
-	// The counts beside the pages in the menu, loaded again on every page, so a handled declaration leaves the count.
-	const [counts, setCounts] = useState<Record<string, number>>({});
 	// The members, events and things to do that match the search; the pages are matched below, without the database.
 	const [found, setFound] = useState<SearchResult[]>([]);
 	const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 	const isOnline = useSyncExternalStore(subscribeToNetwork, isBrowserOnline, isOnlineWhileBuilding);
 	const readyMap = state.status === 'ready' ? state.map : undefined;
 	const readyOwn = state.status === 'ready' ? state.own : undefined;
+	const queryClient = useQueryClient();
+	// The counts beside the pages in the menu. A save refreshes the count of its own page at once; every other page
+	// loads them all again (below), so what changed elsewhere, such as a new mail, shows there.
+	const counts = useQueries({
+		queries: readyMap ? menuCountQueries(readyMap) : [],
+		combine: getCountsByUrl,
+	});
 	// useCallback keeps these functions the same between renders, so the value pages read below stays the same too.
 	const openSearch = useCallback(() => setIsSearchOpen(true), []);
 	// An address a page asked the menu to mark (setMenuPath), kept with the page that asked, so it ends with that page.
@@ -243,13 +248,10 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 		return () => listener.subscription.unsubscribe();
 	}, [showDashboard, sendToLogin]);
 
+	// Another page loads the counts again.
 	useEffect(() => {
-		if (!readyMap) {
-			return;
-		}
-
-		loadMenuCounts(readyMap).then(setCounts).catch(() => setCounts({}));
-	}, [readyMap, pathname]);
+		queryClient.invalidateQueries({ predicate: isMenuCountQuery });
+	}, [queryClient, pathname]);
 
 	// Searches a moment after the last key, so typing a name is one search, not one per letter.
 	useEffect(() => {
