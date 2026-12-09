@@ -12,8 +12,8 @@ import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { DossierMember, DossierTicket } from '../_data/loadDossier';
-import type { NewBan } from '../_data/useBanMember';
+import type { DossierMember, DossierTicket } from '../lid/_data/loadDossier';
+import type { NewBan } from '../lid/_data/useBanMember';
 
 // The dialog that bans a member, from their dossier: from the button "Ban", or by itself, filled in, after a second
 // red warn.

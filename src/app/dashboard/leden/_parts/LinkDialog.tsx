@@ -16,11 +16,12 @@ import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { LinkKind } from '../../_parts/linkKinds';
-import { LINK_KIND_LABELS } from '../../_parts/linkKinds';
-import type { DossierMember, DossierTicket } from '../_data/loadDossier';
-import { memberSearchQuery } from '../_data/searchMembers';
-import type { NewLink } from '../_data/useAddLink';
+import type { DossierMember, DossierTicket } from '../lid/_data/loadDossier';
+import { memberSearchQuery } from '../lid/_data/searchMembers';
+import type { NewLink } from '../lid/_data/useAddLink';
+
+import { LINK_KIND_LABELS } from './linkKinds';
+import type { LinkKind } from './linkKinds';
 
 // The dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by name), what kind, a
 // note, and optionally a ticket. It is one row in the database that both members' dossiers show.

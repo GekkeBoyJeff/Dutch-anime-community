@@ -8,11 +8,11 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-import type { DossierWarn } from '../_data/loadDossier';
+import type { DossierWarn } from '../lid/_data/loadDossier';
 
 // The dialog that revokes a warn that was wrong, from the history of a dossier ("Intrekken").
 
-type RevokeDialogProps = {
+type RevokeWarnDialogProps = {
 	// The warn to revoke.
 	warn: DossierWarn;
 	// Whether the warn is being revoked: the button in the dialog is off then.
@@ -25,12 +25,12 @@ type RevokeDialogProps = {
 
 // A reason is required; it goes into the log. A red that two yellows became gives the older yellow back (revoke_warn()
 // in the database).
-const RevokeDialog = ({
+const RevokeWarnDialog = ({
 	warn,
 	isPending,
 	onClose,
 	onConfirm,
-}: RevokeDialogProps) => {
+}: RevokeWarnDialogProps) => {
 	const [reason, setReason] = useState('');
 
 	const handleOpenChange = (isOpen: boolean) => {
@@ -63,4 +63,4 @@ const RevokeDialog = ({
 	);
 };
 
-export default RevokeDialog;
+export default RevokeWarnDialog;

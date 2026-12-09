@@ -14,8 +14,8 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { DossierMember, DossierTicket, WarnColour } from '../_data/loadDossier';
-import type { NewWarn } from '../_data/useGiveWarn';
+import type { DossierMember, DossierTicket, WarnColour } from '../lid/_data/loadDossier';
+import type { NewWarn } from '../lid/_data/useGiveWarn';
 
 // The dialog "Warn geven", from a dossier: yellow or red, the reason, and what it is about (one of this member's
 // tickets or a pasted Discord link).

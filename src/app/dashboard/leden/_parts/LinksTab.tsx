@@ -12,10 +12,11 @@ import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-import type { LinkKind } from '../../_parts/linkKinds';
-import { LINK_KIND_LABELS } from '../../_parts/linkKinds';
-import type { DossierLink } from '../_data/loadDossier';
-import { useRemoveLink } from '../_data/useRemoveLink';
+import type { DossierLink } from '../lid/_data/loadDossier';
+import { useRemoveLink } from '../lid/_data/useRemoveLink';
+
+import type { LinkKind } from './linkKinds';
+import { LINK_KIND_LABELS } from './linkKinds';
 
 // The tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added it, and beside
 // it what links are for. The same link shows at the other member.

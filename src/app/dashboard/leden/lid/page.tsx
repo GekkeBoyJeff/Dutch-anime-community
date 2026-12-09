@@ -12,7 +12,14 @@ import { formatDate } from '@/lib/formatDates';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
+import BanDialog from '../_parts/BanDialog';
+import LinkDialog from '../_parts/LinkDialog';
+import LinksTab from '../_parts/LinksTab';
+import MemberOverviewTab from '../_parts/MemberOverviewTab';
+import NotesTab from '../_parts/NotesTab';
+import RevokeWarnDialog from '../_parts/RevokeWarnDialog';
 import TicketRows from '../_parts/TicketRows';
+import WarnDialog from '../_parts/WarnDialog';
 
 import { dossierQuery } from './_data/loadDossier';
 import type { DossierTicket, DossierWarn } from './_data/loadDossier';
@@ -23,13 +30,6 @@ import type { NewBan } from './_data/useBanMember';
 import { useGiveWarn } from './_data/useGiveWarn';
 import type { NewWarn } from './_data/useGiveWarn';
 import { useRevokeWarn } from './_data/useRevokeWarn';
-import BanDialog from './_parts/BanDialog';
-import LinkDialog from './_parts/LinkDialog';
-import LinksTab from './_parts/LinksTab';
-import NotesTab from './_parts/NotesTab';
-import OverviewTab from './_parts/OverviewTab';
-import RevokeDialog from './_parts/RevokeDialog';
-import WarnDialog from './_parts/WarnDialog';
 
 import '../members.scss';
 import './dossier.scss';
@@ -190,7 +190,7 @@ const DossierPage = () => {
 				{(loaded) => (
 					<>
 						{part === 'overzicht' && (
-							<OverviewTab
+							<MemberOverviewTab
 								dossier={loaded}
 								onRevoke={canRevoke ? setWarnToRevoke : undefined}
 							/>
@@ -257,7 +257,7 @@ const DossierPage = () => {
 						)}
 
 						{warnToRevoke && (
-							<RevokeDialog
+							<RevokeWarnDialog
 								warn={warnToRevoke}
 								isPending={revokeWarn.isPending}
 								onClose={() => setWarnToRevoke(undefined)}
