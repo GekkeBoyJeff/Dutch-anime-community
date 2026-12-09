@@ -15,6 +15,7 @@ export const toStaffRow = (eventId: number, person: PickedStaff) => ({
 	name: person.memberId === undefined ? person.name : null,
 });
 
+// The con, and who is added to its staff.
 type StaffAddition = {
 	eventId: number;
 	person: PickedStaff;

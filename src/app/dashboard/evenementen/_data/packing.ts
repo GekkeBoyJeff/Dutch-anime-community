@@ -9,6 +9,7 @@ import { notify } from '@/materials/components/Notification/Notification';
 
 import { useSave } from '../../_data/useSave';
 
+// The thing to add: on which con's list, what it is, and who on the staff brings it.
 type NewPackingItem = {
 	eventId: number;
 	name: string;
@@ -41,6 +42,7 @@ export const useRemovePackingItem = () => useSave({
 	refresh: [['events']],
 });
 
+// Which thing, and whether it is packed now.
 type PackingTick = {
 	itemId: number;
 	isPacked: boolean;

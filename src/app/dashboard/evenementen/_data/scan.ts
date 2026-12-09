@@ -38,6 +38,7 @@ export const scanCountQuery = (eventId: number, ownMemberId: number) => queryOpt
 	queryFn: ({ client }) => loadScanCount(eventId, ownMemberId, client),
 });
 
+// What a scan gives back: whose card it is, whether this visit counted, and how many were scanned today.
 export type ScanResult = Database['public']['Functions']['scan_member_card']['Returns'][number];
 
 // Scans the card whose QR holds `card` at the con of `eventId`.

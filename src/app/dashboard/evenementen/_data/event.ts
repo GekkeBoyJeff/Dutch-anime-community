@@ -96,6 +96,7 @@ export const usePublishEvent = () => useSave({
 	refresh: [['events']],
 });
 
+// The event to delete, and a word to everyone on its list.
 type EventDeletion = {
 	loaded: LoadedEvent;
 	// What everyone on its list reads with the notification. Defaults to none.

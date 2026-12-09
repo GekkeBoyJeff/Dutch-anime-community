@@ -9,6 +9,7 @@ import type { Tables } from '@/types/database.types';
 
 import { useSave } from '../../_data/useSave';
 
+// The columns of a part that the dialog fills in.
 type ProgrammeItemFields = {
 	starts_at: string;
 	duration_minutes: number | null;
