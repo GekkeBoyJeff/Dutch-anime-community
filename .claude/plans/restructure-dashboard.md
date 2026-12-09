@@ -33,6 +33,11 @@ at this list.
   loads once per opening (`staleTime: 'static'`) and is forgotten when the editor closes (`gcTime: 0`), so a draft
   never starts from an older load. `EventField` reads `eventChoicesQuery`, which now also holds each event's slug and
   status. The editor's autosave and its four steps still call Supabase in the page (section 8).
+  The layout: `dashboardQuery` (`_data/dashboard.ts`) loads who is signed in and their map once (`staleTime: 'static'`);
+  the search is `SearchDialog` in the layout file, with `searchResultsQuery` under what was typed, only while it is
+  open, so an older answer no longer shows over a newer one. The menu counts were queries already; the effect that marks them to load again on
+  another page stays. With that, the paragraph in `dashboard-pages.md` about pages that still load in an effect is
+  gone. Still to do in Phase 5: the header helpers.
 
 ## 1. Why
 
@@ -431,6 +436,9 @@ Found on the way, for the owner to decide separately:
 - The page editor covers the frame (`position: fixed`) and draws its own bar, loading and error, but is not in
   `fullScreenUrls`, the exception `dashboard-pages.md` names: list it there (the layout then drops the search and the
   offline line behind it), or widen that sentence to the page editor.
+- Pictionary still loads in effects (the events, an anime's description from AniList, its catalog, the pictures of
+  `useWikiPictures`), while `dashboard-pages.md` now says no page does; its inside is outside this plan (section 8).
+  Convert it, or name it as the exception in the rule.
 - The search decides whether to offer "Warn geven aan …" by comparing a Dutch button text; it can decide from the
   member's standing and the access instead.
 - The ban and warn dialogs of a dossier draw the same ticket block by hand (`BanDialog`, `WarnDialog`): one part in

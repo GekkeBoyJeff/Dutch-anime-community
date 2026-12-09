@@ -136,7 +136,3 @@ shows the saved data without flashing back to the old values. The header's butto
 
 Build the screen from `src/materials` (the skill component-docs); what a part may still draw itself is in
 `placing-code.md`, "A part places, a component draws".
-
-A page that still loads in a `useEffect` follows this when it is changed, as a whole and in a change of its own: a
-rebuilt page must look the same (the skill compare-before-after). The same holds for the layout's own loads (the
-access, the menu counts, the search).

@@ -3,6 +3,8 @@
 // loads this once and keeps it while you move between pages, so the menu, the header and every page (through
 // useDashboard) agree on what you may open.
 
+import { queryOptions } from '@tanstack/react-query';
+
 import type { OwnMember } from '@/hooks/useDashboard';
 import { RANK_LABELS, buildViewerMap } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, ViewerMap } from '@/lib/dashboardModules';
@@ -18,13 +20,13 @@ export type LoadedDashboard = {
 	map: ViewerMap;
 };
 
-// The signed-in member, their map of modules, and undefined without a session.
-export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
+// The signed-in member, their map of modules, and null without a session.
+const loadDashboard = async (): Promise<LoadedDashboard | null> => {
 	const supabase = getSupabase();
 	const { data: { session } } = await supabase.auth.getSession();
 
 	if (!session) {
-		return undefined;
+		return null;
 	}
 
 	const [memberResult, accessResult, mailboxResult] = await Promise.all([
@@ -81,3 +83,12 @@ export const loadDashboard = async (): Promise<LoadedDashboard | undefined> => {
 		}),
 	};
 };
+
+// The signed-in member and their map, for the layout; null without a session. It loads once, when the dashboard opens,
+// and never by itself after that (staleTime 'static'): the layout keeps it while you move between pages, and only its
+// "Opnieuw proberen" loads it again.
+export const dashboardQuery = () => queryOptions({
+	queryKey: ['dashboard'],
+	queryFn: loadDashboard,
+	staleTime: 'static',
+});

@@ -11,13 +11,14 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import {
 	OWN_PAGE_URLS,
 	isClosedToViewer,
 	isFullScreenPage,
 	getSearchablePages,
 } from '@/lib/dashboardModules';
-import type { DashboardModule } from '@/lib/dashboardModules';
+import type { DashboardModule, ViewerMap } from '@/lib/dashboardModules';
 import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -32,11 +33,10 @@ import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSear
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 
-import { loadDashboard } from './_data/dashboard';
-import type { LoadedDashboard } from './_data/dashboard';
+import { dashboardQuery } from './_data/dashboard';
 import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from './_data/menuCounts';
 import { notificationsQuery, useMarkNotificationsRead } from './_data/notifications';
-import { loadSearchResults } from './_data/searchResults';
+import { searchResultsQuery } from './_data/searchResults';
 
 import './layout.scss';
 
@@ -48,12 +48,6 @@ type DashboardLayoutProps = {
 	// The page that is open; Next.js passes it in.
 	children: ReactNode;
 };
-
-// What the layout has loaded: nothing yet, the member and their map, or a failure.
-type DashboardLoadState =
-	| { status: 'loading' }
-	| { status: 'failed' }
-	| ({ status: 'ready' } & LoadedDashboard);
 
 // How long after the last key the search asks the database.
 const SEARCH_DELAY = 250;
@@ -160,21 +154,63 @@ const NotificationsPanel = ({
 	);
 };
 
+type SearchDialogProps = {
+	// The viewer's map: which modules the search may look in, and the pages it finds without the database.
+	map: ViewerMap;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+};
+
+// The search (⌘K): the members, events and things to do that match, from the database a moment after the last key, so
+// typing a name is one search, not one per letter; and the pages of the viewer's menu, matched without the database.
+// What was typed stays while the search is closed, and it searches only while it is open.
+const SearchDialog = ({
+	map,
+	open,
+	onOpenChange,
+}: SearchDialogProps) => {
+	const [query, setQuery] = useState('');
+	const search = useDebouncedValue(query, SEARCH_DELAY);
+	const found = useQuery({
+		...searchResultsQuery(search, map),
+		enabled: open,
+	});
+	const pageSearch = query.trim().toLowerCase();
+	const matchingPages = getSearchablePages(map).filter((page) => page.label.toLowerCase().includes(pageSearch));
+	const searchResults: SearchResult[] = [
+		...(pageSearch ? found.data ?? [] : []),
+		...matchingPages.map((page) => ({
+			id: page.url,
+			kind: 'page' as const,
+			title: page.label,
+			url: page.url,
+			icon: page.icon,
+		})),
+	];
+
+	return (
+		<DashboardSearch
+			open={open}
+			value={query}
+			items={searchResults}
+			onValueChange={setQuery}
+			onOpenChange={onOpenChange}
+		/>
+	);
+};
+
 // Without a session it sends you to /login/ with ?terug= (Dutch for "back"), so you return here after signing in. The
 // bell opens your notifications in a panel beside the menu; on a phone it leads to the "Meldingen" page instead.
 // Without a network a banner says so.
 const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	const router = useRouter();
 	const pathname = usePathname();
-	const [state, setState] = useState<DashboardLoadState>({ status: 'loading' });
+	const loaded = useQuery(dashboardQuery());
 	const [isSearchOpen, setIsSearchOpen] = useState(false);
-	const [query, setQuery] = useState('');
-	// The members, events and things to do that match the search; the pages are matched below, without the database.
-	const [found, setFound] = useState<SearchResult[]>([]);
 	const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 	const isOnline = useSyncExternalStore(subscribeToNetwork, isBrowserOnline, isOnlineWhileBuilding);
-	const readyMap = state.status === 'ready' ? state.map : undefined;
-	const readyOwn = state.status === 'ready' ? state.own : undefined;
+	const readyMap = loaded.data?.map;
+	const readyOwn = loaded.data?.own;
 	const queryClient = useQueryClient();
 	// The counts beside the pages in the menu. A save refreshes the count of its own page at once; every other page
 	// loads them all again (below), so what changed elsewhere, such as a new mail, shows there.
@@ -214,27 +250,15 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 		router.replace(`/login/?terug=${encodeURIComponent(returnPath)}`);
 	}, [router]);
 
-	// Loads who is signed in and shows it, or sends you to sign in when there is no session.
-	const showDashboard = useCallback(() => {
-		loadDashboard()
-			.then((loaded) => {
-				if (!loaded) {
-					sendToLogin();
-					return;
-				}
-
-				setState({
-					status: 'ready',
-					...loaded,
-				});
-			})
-			.catch(() => setState({ status: 'failed' }));
-	}, [sendToLogin]);
-
+	// Without a session there is nothing to show: the dashboard sends you to sign in.
 	useEffect(() => {
-		showDashboard();
+		if (loaded.data === null) {
+			sendToLogin();
+		}
+	}, [loaded.data, sendToLogin]);
 
-		// Signing out, here or in another tab, leaves the dashboard.
+	// Signing out, here or in another tab, leaves the dashboard.
+	useEffect(() => {
 		const { data: listener } = getSupabase().auth.onAuthStateChange((event) => {
 			if (event === 'SIGNED_OUT') {
 				sendToLogin();
@@ -242,34 +266,18 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 		});
 
 		return () => listener.subscription.unsubscribe();
-	}, [showDashboard, sendToLogin]);
+	}, [sendToLogin]);
 
 	// Another page loads the counts again.
 	useEffect(() => {
 		queryClient.invalidateQueries({ predicate: isMenuCountQuery });
 	}, [queryClient, pathname]);
 
-	// Searches a moment after the last key, so typing a name is one search, not one per letter.
-	useEffect(() => {
-		if (!readyMap) {
-			return undefined;
-		}
-
-		const timer = setTimeout(() => {
-			loadSearchResults(query, readyMap).then(setFound).catch(() => setFound([]));
-		}, SEARCH_DELAY);
-
-		return () => clearTimeout(timer);
-	}, [readyMap, query]);
-
-	const handleRetry = () => {
-		setState({ status: 'loading' });
-		showDashboard();
-	};
 	const handleOpenNotifications = () => setIsNotificationsOpen(true);
 	const handleSignOut = () => getSupabase().auth.signOut();
 
-	if (state.status === 'failed') {
+	// While "Opnieuw proberen" loads, the screen stays empty, as on the first load.
+	if (loaded.isError && !loaded.isFetching) {
 		return (
 			<div className="dashboard-shell">
 				<main
@@ -278,32 +286,21 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 				>
 					<InlineError
 						text="Je gegevens zijn niet geladen. Het dashboard kan pas open als we weten wat je mag."
-						onRetry={handleRetry}
+						onRetry={() => loaded.refetch()}
 					/>
 				</main>
 			</div>
 		);
 	}
 
-	// Still loading. (Once the state is ready, dashboard is set in the same render; the check also tells TypeScript.)
-	if (state.status === 'loading' || !dashboard) {
+	// Still loading, or on the way to sign in. (Once the data is there, dashboard is set in the same render; the check
+	// also tells TypeScript.)
+	if (!loaded.data || !dashboard) {
 		return <div className="dashboard-shell" />;
 	}
 
-	const { member, map } = state;
+	const { member, map } = loaded.data;
 	const isClosed = isClosedToViewer(map, pathname);
-	const searchQuery = query.trim().toLowerCase();
-	const matchingPages = getSearchablePages(map).filter((page) => page.label.toLowerCase().includes(searchQuery));
-	const searchResults: SearchResult[] = [
-		...(searchQuery ? found : []),
-		...matchingPages.map((page) => ({
-			id: page.url,
-			kind: 'page' as const,
-			title: page.label,
-			url: page.url,
-			icon: page.icon,
-		})),
-	];
 
 	// A tool for the stand or the podium (Anime Pictionary) fills the screen and draws its own bar, so the layout gives it
 	// only the dashboard's context and the toasts, once the session and the access are known. Closed to the viewer, it
@@ -367,11 +364,9 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 
 			<Notification />
 
-			<DashboardSearch
+			<SearchDialog
+				map={map}
 				open={isSearchOpen}
-				value={query}
-				items={searchResults}
-				onValueChange={setQuery}
 				onOpenChange={setIsSearchOpen}
 			/>
 		</DashboardContext.Provider>
