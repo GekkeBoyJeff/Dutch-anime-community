@@ -3,7 +3,6 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { formatDate } from '@/lib/formatDates';
 import type { FillBlock, PageBlock } from '@/lib/pageVersion';
 import { getSupabase } from '@/lib/supabase';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
@@ -11,28 +10,20 @@ import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import Article from '@/materials/structures/Article/Article';
-import type { ArticlePost } from '@/materials/structures/Article/Article';
-import type { FooterProps } from '@/materials/structures/Footer/Footer';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
-import type { SiteNavigation } from '../../_data/buildNavigation';
-import { buildPageFrame, loadFramePages, type FramePage, type PageFrame } from '../../_data/buildPageFrame';
-import { loadTeamFaces } from '../../_data/loadTeamFaces';
-import PageBlocks from '../../_parts/PageBlocks';
+import { buildPageFrame, loadFramePages, type FramePage, type PageFrame } from '../_data/buildPageFrame';
+import { loadPageVersion, loadPost } from '../_data/loadPreview';
+import type { PreviewContent } from '../_data/loadPreview';
+import { loadTeamFaces } from '../_data/loadTeamFaces';
 
-import DragLabel from './DragLabel';
+import PageBlocks from './PageBlocks';
+import PreviewDragLabel from './PreviewDragLabel';
+
 
 // The preview of a page or a post as the site will show it, for the editors in the dashboard. It loads the version that
 // is not live yet; inside the page editor's frame it follows the blocks the editor sends while someone types, marks the
 // chosen block, and passes clicks, keys and drags back. 'use client': all of this happens in the browser.
-
-// What the preview shows: still loading, a page's blocks with what it holds for its frame (its address, its own menu
-// bar and footer, its current item), a post, or nothing (no such row, or not allowed to see it).
-type PreviewContent =
-	| { kind: 'loading' }
-	| { kind: 'page'; blocks: PageBlock[]; frame?: FramePage }
-	| { kind: 'post'; post: ArticlePost }
-	| { kind: 'nothing' };
 
 // The marks of the editor on the page: the chosen block and the block under the pointer, each with its name; the gap a
 // dragged block would land in (0 above the first block) with the dragged block's name; how far the frame is shrunk in
@@ -159,146 +150,6 @@ const CANCELLED_EVENTS = ['click', 'dblclick', 'auxclick', 'submit', 'dragstart'
 // The events by which the site in the frame would leave its page: a link followed (the middle button opens it in a new
 // tab) and a form sent.
 const LEAVING_EVENTS = ['click', 'auxclick', 'submit'];
-
-// The address of a photo: a file of the site itself ("/media/…") or a file in the public media bucket.
-const getPhotoUrl = (path: string): string => (path.startsWith('/')
-	? path
-	: getSupabase().storage.from('media').getPublicUrl(path).data.publicUrl);
-
-// The open version of a page (a draft, or waiting for approval) for Inhoud, otherwise the live version, with what it
-// holds for its frame. RLS gives a draft only to Inhoud, so anyone else sees the page as it is live.
-const loadPageVersion = async (pageId: number): Promise<PreviewContent> => {
-	const { data, error } = await getSupabase()
-		.from('page_versions')
-		.select('blocks, status, path, navigation, footer, active_menu_url')
-		.eq('page_id', pageId)
-		.in('status', ['draft', 'waiting', 'returned', 'live']);
-
-	if (error) {
-		throw error;
-	}
-
-	const open = data.find((version) => version.status !== 'live') ?? data[0];
-
-	if (!open) {
-		return { kind: 'nothing' };
-	}
-
-	return {
-		kind: 'page',
-		blocks: open.blocks as PageBlock[],
-		frame: {
-			path: open.path ?? '/',
-			// Stored as the props of Navigation and Footer (JSON); null means the page follows Home.
-			navigation: (open.navigation ?? undefined) as SiteNavigation | undefined,
-			footer: (open.footer ?? undefined) as FooterProps | undefined,
-			activeMenuUrl: open.active_menu_url ?? undefined,
-		},
-	};
-};
-
-// A post with what sits beside it, in the shape of the site's article.
-const loadPost = async (postId: number): Promise<ArticlePost | undefined> => {
-	const supabase = getSupabase();
-	const { data: post, error } = await supabase
-		.from('posts')
-		.select('*, post_partnerships (post_id), events (name, slug, starts_at, place)')
-		.eq('id', postId)
-		.maybeSingle();
-
-	if (error) {
-		throw error;
-	}
-
-	if (!post) {
-		return undefined;
-	}
-
-	const authorId = post.published_by ?? post.created_by;
-	const people = authorId === null
-		? { data: [] }
-		: await supabase.rpc('content_people', { member_ids: [authorId] });
-	const author = people.data?.[0];
-	const isPaid = post.post_partnerships !== null;
-	const event = post.events;
-	let aside: ArticlePost['aside'];
-
-	if (post.is_with_partner && post.partner_name) {
-		aside = {
-			label: 'Over de partner',
-			title: post.partner_name,
-			text: post.partner_line ?? undefined,
-			// The partner's letters when there is no logo: the first letter of each word, at most three ("DCC").
-			logoUrl: post.partner_logo_path ? getPhotoUrl(post.partner_logo_path) : undefined,
-			action: post.partner_button && post.partner_url
-				? {
-					value: post.partner_button,
-					url: post.partner_url,
-					target: '_blank',
-					variant: 'outline',
-				}
-				: undefined,
-		};
-	} else if (event) {
-		const startsAt = new Date(event.starts_at);
-
-		aside = {
-			label: 'Over dit evenement',
-			title: event.name,
-			detail: [formatDate(startsAt, 'day'), event.place].filter(Boolean).join(' · '),
-			date: {
-				day: formatDate(startsAt, 'dayNumber'),
-				month: formatDate(startsAt, 'shortMonth'),
-			},
-			link: {
-				value: 'Bekijk in de agenda',
-				url: `/events/${event.slug}`,
-			},
-		};
-	}
-
-	const isThankYou = post.kind === 'thank_you';
-	let kind: ArticlePost['kind'] = 'news';
-
-	if (isThankYou) {
-		kind = 'thankYou';
-	} else if (isPaid) {
-		kind = 'partnership';
-	}
-
-	// A thank-you post's figures, photos and staff, each only when the editor left it on.
-	let thanks: ArticlePost['thanks'];
-
-	if (isThankYou) {
-		thanks = {
-			figures: post.show_figures ? (post.figures as { value: string; label: string }[]) : [],
-			photos: post.show_photos ? post.photo_paths.map((path) => ({ src: getPhotoUrl(path), alt: '' })) : [],
-			staff: post.show_thanks ? post.thanks_names : [],
-		};
-	}
-
-	return {
-		slug: post.slug ?? 'voorbeeld',
-		kind,
-		date: formatDate(post.published_at ?? new Date(), 'day'),
-		title: post.title,
-		intro: post.intro,
-		media: post.photo_path
-			? {
-				src: getPhotoUrl(post.photo_path),
-				alt: '',
-			}
-			: undefined,
-		author: {
-			name: author?.name ?? 'Verwijderd lid',
-			role: 'Redacteur',
-		},
-		paidBy: isPaid ? post.partner_name ?? undefined : undefined,
-		text: post.body || undefined,
-		aside,
-		thanks,
-	};
-};
 
 // Tells the editor around the frame what happened. postMessage with this site as the target, so no other site that
 // might hold the frame can read it.
@@ -1044,7 +895,7 @@ const Preview = () => {
 			>
 				<PageBlocks items={pageFills ? fillPreviewBlocks(onPage, pageFills) : onPage} />
 				{frameDrag && (
-					<DragLabel
+					<PreviewDragLabel
 						value={frameDrag.label}
 						x={frameDrag.x}
 						y={frameDrag.y}

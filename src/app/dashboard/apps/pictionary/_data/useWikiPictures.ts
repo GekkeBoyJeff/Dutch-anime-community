@@ -4,8 +4,6 @@
 // same search, and an answer for words that changed meanwhile must never show.
 // Use: const pictures = useWikiPictures(wiki, search); // null for either: no search
 
-'use client';
-
 import { useEffect, useState } from 'react';
 
 import { loadWikiPictures } from './loadWikiPictures';

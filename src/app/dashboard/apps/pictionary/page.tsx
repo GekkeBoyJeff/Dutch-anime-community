@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page run in the browser: the catalog, the round and the settings live on the device.
-
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';

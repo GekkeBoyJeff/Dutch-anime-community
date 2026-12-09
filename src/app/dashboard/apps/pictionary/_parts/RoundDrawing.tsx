@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useEffectEvent, useState } from 'react';
 
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';

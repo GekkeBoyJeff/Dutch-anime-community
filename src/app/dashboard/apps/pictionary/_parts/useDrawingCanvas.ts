@@ -5,8 +5,6 @@
 // Use: const canvasRef = useRef<HTMLCanvasElement>(null); const size = useDrawingCanvas(canvasRef, drawing, 'fit');
 // then <canvas ref={canvasRef} style={{ inlineSize: size.width, blockSize: size.height }} /> in a box with a size.
 
-'use client';
-
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 

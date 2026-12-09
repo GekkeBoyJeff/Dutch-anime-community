@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page run in the browser: it listens to the game in the other window.
-
 import { useEffect, useRef, useState } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
