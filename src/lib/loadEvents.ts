@@ -2,8 +2,11 @@
 // whether the viewer is on the list.
 // Why: "Overzicht", "Mijn aanmeldingen", "Concepten", an event's page, "Jij" and "Start" all read events this way, so
 // the numbers agree everywhere. Which events come back is decided by the database: a draft only for the event team
-// (RLS on events).
-// Use: const events = await loadEvents(); for one event, loadEvents(eventId).
+// (RLS on events). The viewer's member id comes from useDashboard().own, so their own row is not looked up again.
+// Use: const events = useQuery(eventsQuery(own.id)); or await loadEvents(own.id), and for one event
+// loadEvents(own.id, eventId).
+
+import { queryOptions } from '@tanstack/react-query';
 
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { getSupabase } from '@/lib/supabase';
@@ -45,6 +48,9 @@ export type LoadedEvent = {
 	// For a con that is over, for everyone: how many visited the stand ("349 standbezoeken").
 	visits?: number;
 };
+
+// Everyone on an event's list: with a spot, offered one, or waiting.
+export const countEventList = (loaded: LoadedEvent): number => loaded.signedUp + loaded.offered + loaded.waiting;
 
 type ConCounts = {
 	staff: number;
@@ -116,39 +122,23 @@ const loadConCounts = async (eventIds: number[]): Promise<Map<number, ConCounts>
 // The address of an event photo. The bucket is public, so the address works without signing in.
 export const getEventPhotoUrl = (path: string): string => getSupabase().storage.from('event-photos').getPublicUrl(path).data.publicUrl;
 
-// The id of the signed-in member's own row.
-const loadOwnMemberId = async (): Promise<number> => {
+// Loads every event the viewer may see, or only one with `eventId`, in the order they happen. `ownMemberId` is the
+// viewer's member id, for their own place on each list.
+export const loadEvents = async (ownMemberId: number, eventId?: number): Promise<LoadedEvent[]> => {
 	const supabase = getSupabase();
-	const { data: { session } } = await supabase.auth.getSession();
-	const { data, error } = await supabase
-		.from('members')
-		.select('id')
-		.eq('auth_user_id', session?.user.id ?? '')
-		.single();
-
-	if (error) {
-		throw error;
-	}
-
-	return data.id;
-};
-
-// Loads every event the viewer may see, or only one with `eventId`, in the order they happen.
-export const loadEvents = async (eventId?: number): Promise<LoadedEvent[]> => {
-	const supabase = getSupabase();
-	let eventsQuery = supabase.from('events').select('*');
-	let signupsQuery = supabase
+	let eventsRequest = supabase.from('events').select('*');
+	let signupsRequest = supabase
 		.from('signups')
 		.select('event_id, member_id, status, created_at, offer_expires_at')
 		.order('created_at')
 		.order('id');
 
 	if (eventId !== undefined) {
-		eventsQuery = eventsQuery.eq('id', eventId);
-		signupsQuery = signupsQuery.eq('event_id', eventId);
+		eventsRequest = eventsRequest.eq('id', eventId);
+		signupsRequest = signupsRequest.eq('event_id', eventId);
 	}
 
-	const [ownMemberId, eventsResult, signupsResult] = await Promise.all([loadOwnMemberId(), eventsQuery, signupsQuery]);
+	const [eventsResult, signupsResult] = await Promise.all([eventsRequest, signupsRequest]);
 
 	if (eventsResult.error) {
 		throw eventsResult.error;
@@ -213,6 +203,13 @@ export const loadEvents = async (eventId?: number): Promise<LoadedEvent[]> => {
 
 	return loaded.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime());
 };
+
+// Every event under the key ['events', 'list'], one list for "Overzicht", "Concepten", "Mijn aanmeldingen" and "Je
+// evenementen" on "Jij", which each show their own part of it, so moving between them loads it once.
+export const eventsQuery = (ownMemberId: number) => queryOptions({
+	queryKey: ['events', 'list'],
+	queryFn: () => loadEvents(ownMemberId),
+});
 
 // The address of an event's page in the dashboard. It is one static page that reads ?id=, because the site is a
 // static export and the events are made after it is built.

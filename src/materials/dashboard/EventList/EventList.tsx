@@ -3,6 +3,7 @@
 // who comes (it knows the viewer and the sign-ups); this list only lays it out.
 
 import { classNames } from '@/lib/classNames';
+import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -90,12 +91,6 @@ type EventMonth = {
 	key: string;
 	label: string;
 	days: EventDay[];
-};
-
-const KIND_LABELS: Record<EventKind, string> = {
-	online: 'Online',
-	meetup: 'Meetup',
-	con: 'Con',
 };
 
 // All dates and times are written in Dutch, in the browser's own time zone (DAC's members are in the Netherlands).
@@ -201,7 +196,7 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 	// The short line starts with the kind ("Online"), so the place then leaves its own "Online" out; a weekly event
 	// starts with "Elke donderdag" instead and keeps it.
 	const shortPlace = weekly ? place : item.place;
-	const shortLine = [weekly ?? KIND_LABELS[item.kind], when, shortPlace].filter(Boolean).join(' · ');
+	const shortLine = [weekly ?? EVENT_KIND_LABELS[item.kind], when, shortPlace].filter(Boolean).join(' · ');
 	// Without a photo the event shows the placeholder picture of its kind.
 	const placeholderName = item.kind === 'online' ? 'online' : 'creative';
 
@@ -215,7 +210,7 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 
 			<div className="event-list-text">
 				<p className="event-list-when">
-					<span>{`${when} · ${KIND_LABELS[item.kind]}`}</span>
+					<span>{`${when} · ${EVENT_KIND_LABELS[item.kind]}`}</span>
 					{weekly && (
 						<span className="event-list-weekly">
 							<Icon name="rotate" />

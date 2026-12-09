@@ -4,6 +4,7 @@
 // countdown; a later month is written in gold above the day of its first event.
 
 import { classNames } from '@/lib/classNames';
+import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
@@ -72,13 +73,6 @@ type EventRowsRowProps = {
 	titleElement: 'h3' | 'h4';
 };
 
-// The word for a kind, in the line above an event's name.
-const KIND_LABELS: Record<EventRowsKind, string> = {
-	online: 'Online',
-	meetup: 'Meetup',
-	con: 'Con',
-};
-
 // The largest the photo of an event is drawn, measured on the site.
 const IMAGE_SIZE: MediaSize = {
 	default: 208,
@@ -139,7 +133,7 @@ const EventRowsRow = ({
 							{event.countdown ? `Eerstvolgende · ${event.countdown}` : 'Eerstvolgende'}
 						</p>
 					)}
-					<p className="body is-small event-rows-kind">{`${KIND_LABELS[event.kind]} · ${event.time}`}</p>
+					<p className="body is-small event-rows-kind">{`${EVENT_KIND_LABELS[event.kind]} · ${event.time}`}</p>
 					<TitleElement className="title is-h3 event-rows-title">
 						{event.url ? (
 							<Interactive

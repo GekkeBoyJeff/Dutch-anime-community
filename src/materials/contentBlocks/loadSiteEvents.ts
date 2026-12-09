@@ -9,6 +9,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
+import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
 import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
@@ -85,12 +86,6 @@ const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 
 // Elke week counts the days from Monday (1) to Sunday (7).
 const WEEKDAYS = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
-
-const KIND_LABELS: Record<EventKind, string> = {
-	online: 'Online',
-	meetup: 'Meetup',
-	con: 'Con',
-};
 
 // What the host's rank is called after their name: "Name Surname · eventmanager".
 const HOST_ROLES: Record<HostRow['rank'], string> = {
@@ -284,7 +279,7 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 		],
 		media: photo.media,
 		placeholder: photo.placeholder,
-		kind: KIND_LABELS[event.kind],
+		kind: EVENT_KIND_LABELS[event.kind],
 		price: event.contribution ?? 'Gratis',
 		title: event.name,
 		day: DAY_FORMAT.format(startsAt),

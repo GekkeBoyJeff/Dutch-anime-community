@@ -2,7 +2,8 @@
 // days; and fills the form in from it (buildEventDraft).
 // Why: "Aanpassen" (?id=) changes an event and "Dupliceren" (?kopie=) copies one; both start from the event as it is
 // saved.
-// Use: const loadedSource = await loadEventDraft(sourceId); if (loadedSource) setDraft(buildEventDraft(loadedSource));
+// Use: const loadedSource = await loadEventDraft(sourceId, own.id);
+// if (loadedSource) setDraft(buildEventDraft(loadedSource));
 
 import { getEventPhotoUrl, loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
@@ -94,11 +95,11 @@ export const buildEventDraft = (source: EventDraftSource): EventDraft => {
 	};
 };
 
-// Loads the event the form starts from, with its address and programme.
-export const loadEventDraft = async (eventId: number): Promise<EventDraftSource | undefined> => {
+// Loads the event the form starts from, with its address and programme. `ownMemberId` is the viewer's member id.
+export const loadEventDraft = async (eventId: number, ownMemberId: number): Promise<EventDraftSource | undefined> => {
 	const supabase = getSupabase();
 	const [events, addressResult, programmeResult] = await Promise.all([
-		loadEvents(eventId),
+		loadEvents(ownMemberId, eventId),
 		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle(),
 		supabase.from('programme_items').select('*').eq('event_id', eventId).order('starts_at'),
 	]);

@@ -133,7 +133,7 @@ const loadOwnConventions = async (events: LoadedEvent[]): Promise<LoadedConventi
 		throw error;
 	}
 
-	const conventions = await Promise.all(data.map((row) => loadConvention(row.event_id)));
+	const conventions = await Promise.all(data.map((row) => loadConvention(row.event_id, ownMemberId)));
 
 	return conventions.filter((convention) => convention !== undefined);
 };
@@ -219,7 +219,7 @@ const loadNewModuleKeys = async (): Promise<ModuleKey[]> => {
 // blocks of the yakuza and the Oyabun. Which events come back is up to the database: a draft only for the event team
 // (RLS on events).
 const loadStart = async (ownMember: OwnMember, leadersAccess?: LeadersAccess): Promise<StartData> => {
-	const [own, allEvents, newModuleKeys] = await Promise.all([loadOwnCard(ownMember), loadEvents(), loadNewModuleKeys()]);
+	const [own, allEvents, newModuleKeys] = await Promise.all([loadOwnCard(ownMember), loadEvents(ownMember.id), loadNewModuleKeys()]);
 	const events = allEvents.filter((loaded) => !loaded.isPast);
 	const [conventions, leaders, paidClaims] = await Promise.all([
 		loadOwnConventions(events),

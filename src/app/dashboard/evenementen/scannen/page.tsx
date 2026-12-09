@@ -2,28 +2,31 @@
 
 // 'use client' makes this page also run in the browser: it uses the phone's camera there.
 
+import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
+import { useDashboard } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
-import { loadConvention, buildRosterUrl } from '@/lib/loadConvention';
-import { getSupabase } from '@/lib/supabase';
+import { buildRosterUrl } from '@/lib/loadConvention';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import { notify } from '@/materials/components/Notification/Notification';
-import type { Database } from '@/types/database.types';
+
+import { scanCountQuery } from './_data/loadScanCount';
+import { useScanCard } from './_data/useScanCard';
+import type { ScanResult } from './_data/useScanCard';
 
 import './badge-scan.scss';
 
 // "Kaart scannen", at /dashboard/evenementen/scannen/?id=…, for the con's staff on a con day: the phone's camera over
 // the whole screen and how many cards were scanned today. A member's card is +1 visit, once per con day, and a sheet
 // shows their whole card; a banned member's visit counts as well, and the sheet says they are banned.
-
-type ScanResult = Database['public']['Functions']['scan_member_card']['Returns'][number];
 
 // The Shape Detection API: reads QR codes from a video frame in the browser itself. Chrome and Edge on Android, and
 // Chrome on a Mac, have it; Safari and Firefox do not. TypeScript does not know it yet, so this is its shape.
@@ -67,12 +70,10 @@ const makeQrReader = async (): Promise<QrReader> => {
 	};
 };
 
-// What the screen is doing.
-type PageState =
-	| { status: 'loading' }
-	| { status: 'not-today' }
-	| { status: 'no-camera' }
+// What the camera is doing on a con day: reading cards, refused by the browser, or paused under a scan's result.
+type CameraState =
 	| { status: 'scanning' }
+	| { status: 'no-camera' }
 	| { status: 'result'; result: ScanResult };
 
 // The code behind a card's QR: the member's card_token, a UUID.
@@ -92,36 +93,19 @@ const BadgeScanPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
 	const videoRef = useRef<HTMLVideoElement>(null);
-	const [state, setState] = useState<PageState>({ status: 'loading' });
-	const [scannedToday, setScannedToday] = useState(0);
+	const { own } = useDashboard();
+	const scanCount = useQuery(scanCountQuery(eventId, own.id));
+	const { mutateAsync: scanCard } = useScanCard(eventId, own.id);
+	const [camera, setCamera] = useState<CameraState>({ status: 'scanning' });
 	// A ref, not state: the timer reads it between frames without a new render, so a slow read never starts twice.
 	const isBusy = useRef(false);
-
-	// Whether the con has a day today and the viewer is on its staff; and today's count so far.
-	useEffect(() => {
-		loadConvention(eventId)
-			.then(async (convention) => {
-				const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
-				const day = convention?.days.find((item) => item.day === today);
-
-				if (!convention || !day || convention.ownStaffId === undefined) {
-					setState({ status: 'not-today' });
-					return;
-				}
-
-				const { count } = await getSupabase()
-					.from('scans')
-					.select('id', {
-						count: 'exact',
-						head: true,
-					})
-					.eq('day_id', day.id);
-
-				setScannedToday(count ?? 0);
-				setState({ status: 'scanning' });
-			})
-			.catch(() => setState({ status: 'not-today' }));
-	}, [eventId]);
+	// Today is a day of the con and the viewer is on its staff: the count has loaded as a number. Everything of a con day
+	// (the count, the camera and its line) shows from then on, all at once, so nothing moves when the count arrives.
+	const isConDay = typeof scanCount.data === 'number';
+	const isNotConDay = scanCount.data === null;
+	// The count did not load: a failure, said as one, never as a day without scanning.
+	const hasCountFailed = scanCount.data === undefined && scanCount.isError;
+	const isScanning = isConDay && camera.status === 'scanning';
 
 	// useCallback keeps this function the same between renders, so the camera effect below, which depends on it, does
 	// not restart.
@@ -134,32 +118,21 @@ const BadgeScanPage = () => {
 			return;
 		}
 
-		const { data, error } = await getSupabase().rpc('scan_member_card', {
-			target_event: eventId,
-			card: code,
-		});
-		const result = data?.[0];
+		// A scan that failed is said in a toast by useScanCard, and the camera reads on.
+		const result = await scanCard(code).catch(() => undefined);
 
-		if (error || !result) {
-			// scan_member_card raises P0002 (no_data_found) for a card it does not know, such as one that was renewed.
-			notify({
-				title: error?.code === 'P0002' ? 'Deze kaart kennen we niet. Misschien is hij vernieuwd.' : 'Scannen lukte niet. Probeer het opnieuw.',
-				type: 'error',
+		if (result) {
+			setCamera({
+				status: 'result',
+				result,
 			});
-			return;
 		}
-
-		setScannedToday(result.scanned_today);
-		setState({
-			status: 'result',
-			result,
-		});
-	}, [eventId]);
+	}, [scanCard]);
 
 	// The camera, while scanning: the back camera of the phone into the video, and every SCAN_INTERVAL one frame to the
 	// QR reader. The camera stops when the sheet opens or the page closes.
 	useEffect(() => {
-		if (state.status !== 'scanning') {
+		if (!isScanning) {
 			return;
 		}
 
@@ -206,14 +179,14 @@ const BadgeScanPage = () => {
 					}
 				}, SCAN_INTERVAL);
 			})
-			.catch(() => setState({ status: 'no-camera' }));
+			.catch(() => setCamera({ status: 'no-camera' }));
 
 		return () => {
 			isStopped = true;
 			window.clearInterval(timer);
 			stream?.getTracks().forEach((track) => track.stop());
 		};
-	}, [state.status, handleCode]);
+	}, [isScanning, handleCode]);
 
 	// Back to where the scanner was opened from. Opened straight from a link, there is no page to go back to, so it
 	// goes to the roster.
@@ -226,15 +199,12 @@ const BadgeScanPage = () => {
 		router.push(buildRosterUrl(eventId));
 	};
 
-	const result = state.status === 'result' ? state.result : undefined;
+	const result = camera.status === 'result' ? camera.result : undefined;
 
 	return (
 		<div
 			className="badge-scan-screen"
 			data-colorset="dark"
-			role="dialog"
-			aria-modal="true"
-			aria-label="Kaart scannen"
 		>
 			<div className="badge-scan-top">
 				<Button
@@ -251,30 +221,41 @@ const BadgeScanPage = () => {
 				/>
 				<span className="badge-scan-top-space" />
 			</div>
-			<Tag
-				value={`${scannedToday} gescand vandaag`}
-				tone="glass"
-				isPill
-			/>
-
-			{(state.status === 'scanning' || state.status === 'result') && (
-				<div className="badge-scan-frame">
-					<video
-						ref={videoRef}
-						muted
-						playsInline
-						className="badge-scan-video"
+			{isConDay && (
+				<>
+					<Tag
+						value={`${scanCount.data} gescand vandaag`}
+						tone="glass"
+						isPill
 					/>
-				</div>
+
+					{camera.status !== 'no-camera' && (
+						<div className="badge-scan-frame">
+							<video
+								ref={videoRef}
+								muted
+								playsInline
+								className="badge-scan-video"
+							/>
+						</div>
+					)}
+
+					{camera.status === 'scanning' && <p className="body badge-scan-hint">Houd de QR-code van de kaart in het kader</p>}
+
+					{camera.status === 'no-camera' && (
+						<p className="body badge-scan-hint">Geen toegang tot de camera. Sta de camera toe in je browser en open deze pagina opnieuw.</p>
+					)}
+				</>
 			)}
 
-			{state.status === 'scanning' && <p className="body badge-scan-hint">Houd de QR-code van de kaart in het kader</p>}
-
-			{state.status === 'not-today' && (
+			{hasCountFailed && (
+				<InlineError
+					text="Het scannen is niet geladen."
+					onRetry={() => scanCount.refetch()}
+				/>
+			)}
+			{isNotConDay && (
 				<p className="body badge-scan-hint">Scannen kan alleen op een con-dag, voor de staff van de con.</p>
-			)}
-			{state.status === 'no-camera' && (
-				<p className="body badge-scan-hint">Geen toegang tot de camera. Sta de camera toe in je browser en open deze pagina opnieuw.</p>
 			)}
 
 			{result && (
@@ -314,7 +295,7 @@ const BadgeScanPage = () => {
 						value="Volgende scannen"
 						icon="search"
 						isWide
-						onClick={() => setState({ status: 'scanning' })}
+						onClick={() => setCamera({ status: 'scanning' })}
 					/>
 				</section>
 			)}

@@ -7,7 +7,8 @@ import { Suspense, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { buildEventPageUrl } from '@/lib/loadEvents';
+import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
+import { buildEventPageUrl, countEventList } from '@/lib/loadEvents';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -30,6 +31,7 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
 
+import { useDeleteEvent } from '../_data/useDeleteEvent';
 import DeleteEventDialog from '../_parts/DeleteEventDialog';
 import PublishDialog from '../_parts/PublishDialog';
 
@@ -76,29 +78,23 @@ const EMPTY_DRAFT: EventDraft = {
 const EVENT_KINDS = [
 	{
 		value: 'online',
-		label: 'Online',
+		label: EVENT_KIND_LABELS.online,
 		description: 'In Discord',
 		icon: 'tv' as const,
 	},
 	{
 		value: 'meetup',
-		label: 'Meetup',
+		label: EVENT_KIND_LABELS.meetup,
 		description: 'Ergens in het land',
 		icon: 'users' as const,
 	},
 	{
 		value: 'con',
-		label: 'Con',
+		label: EVENT_KIND_LABELS.con,
 		description: 'Een stand, meer dagen',
 		icon: 'ticket' as const,
 	},
 ];
-
-const KIND_LABELS: Record<EventKind, string> = {
-	online: 'Online',
-	meetup: 'Meetup',
-	con: 'Con',
-};
 
 // "Als het vol is": what happens to a sign-up once every spot is taken.
 const WHEN_FULL_CHOICES = [
@@ -150,7 +146,7 @@ const PlanEventPage = () => {
 	const searchParams = useSearchParams();
 	const editId = Number(searchParams.get('id')) || undefined;
 	const copyId = Number(searchParams.get('kopie')) || undefined;
-	const { modules, ownModule, setMenuPath } = useDashboard();
+	const { modules, ownModule, own, setMenuPath } = useDashboard();
 	const canEdit = hasEditAccess(modules, '/dashboard/evenementen/');
 	const [source, setSource] = useState<EventDraftSource>();
 	const [draft, setDraft] = useState<EventDraft>(EMPTY_DRAFT);
@@ -159,6 +155,7 @@ const PlanEventPage = () => {
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
+	const deleteEvent = useDeleteEvent();
 	const sourceId = editId ?? copyId;
 
 	useEffect(() => {
@@ -166,7 +163,7 @@ const PlanEventPage = () => {
 			return;
 		}
 
-		loadEventDraft(sourceId)
+		loadEventDraft(sourceId, own.id)
 			.then((loadedSource) => {
 				if (!loadedSource) {
 					setLoadState('missing');
@@ -179,7 +176,7 @@ const PlanEventPage = () => {
 				setLoadState('ready');
 			})
 			.catch(() => setLoadState('failed'));
-	}, [sourceId]);
+	}, [sourceId, own.id]);
 
 	const updateDraft = (change: Partial<EventDraft>) => setDraft((current) => ({
 		...current,
@@ -195,7 +192,7 @@ const PlanEventPage = () => {
 		: draft;
 
 	const existing = editId ? source?.loaded : undefined;
-	const listCount = existing ? existing.signedUp + existing.offered + existing.waiting : 0;
+	const listCount = existing ? countEventList(existing) : 0;
 	const missing = findMissingFields(effectiveDraft);
 	const isPublished = existing?.event.status === 'published';
 	// The address of the event's own page, once it is published. Changing a published event is a step under that page.
@@ -284,6 +281,18 @@ const PlanEventPage = () => {
 				type: 'error',
 			});
 		}
+	};
+
+	// The delete dialog opens only for an event that exists; once it is gone, the form goes to "Overzicht".
+	const handleDelete = (message?: string) => {
+		if (!existing) {
+			return;
+		}
+
+		deleteEvent.mutate({
+			loaded: existing,
+			message,
+		}, { onSuccess: () => router.push('/dashboard/evenementen/') });
 	};
 
 	if (!canEdit || loadState === 'missing') {
@@ -406,7 +415,7 @@ const PlanEventPage = () => {
 								/>
 								{existing && (
 									<ListItem
-										title={KIND_LABELS[draft.kind]}
+										title={EVENT_KIND_LABELS[draft.kind]}
 										sub="Ligt vast nadat het evenement gemaakt is. Iets anders nodig? Maak een nieuw evenement."
 										icon="lock"
 									/>
@@ -736,8 +745,9 @@ const PlanEventPage = () => {
 
 			<DeleteEventDialog
 				event={isDeleteOpen ? existing : undefined}
+				isPending={deleteEvent.isPending}
 				onClose={() => setIsDeleteOpen(false)}
-				onDeleted={() => router.push('/dashboard/evenementen/')}
+				onConfirm={handleDelete}
 			/>
 		</>
 	);
