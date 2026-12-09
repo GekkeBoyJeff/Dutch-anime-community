@@ -396,7 +396,7 @@ const PageEditor = () => {
 	const selectedIndex = blocks.findIndex((block) => block.id === selectedId);
 	const selected = blocks[selectedIndex];
 	const isReview = state.status === 'ready' && isWaitingForViewer(state.page);
-	const canEdit = hasEditAccess(modules, '/dashboard/inhoud/');
+	const canEdit = hasEditAccess(modules, 'content');
 	const canArrange = canEdit;
 	// The page's own menu bar and footer as blocks, for their fields and the click on them in the page.
 	const ownParts = [

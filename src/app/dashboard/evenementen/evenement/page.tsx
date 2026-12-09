@@ -8,7 +8,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
+import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
 import { findRosterGaps } from '@/lib/loadConvention';
 import type { LoadedConvention } from '@/lib/loadConvention';
 import { buildEventPageUrl } from '@/lib/loadEvents';
@@ -322,11 +322,11 @@ const EventPage = () => {
 	const publish = usePublishEvent();
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [signUpSheet, setSignUpSheet] = useState<SignUpSheet>();
-	const canEdit = hasEditAccess(modules, '/dashboard/evenementen/');
-	const contentAccess = modules.find((module) => module.url === '/dashboard/inhoud/')?.access ?? 'none';
+	const canEdit = hasEditAccess(modules, 'events');
+	const contentAccess = getModuleAccess(modules, 'content');
 	const canOpenContent = contentAccess !== 'none';
 	const canEditContent = contentAccess === 'edit';
-	const canEditMoney = hasEditAccess(modules, '/dashboard/geld/');
+	const canEditMoney = hasEditAccess(modules, 'money');
 	const pageUrl = buildEventPageUrl(eventId);
 	// The event once it has loaded; undefined while it loads, when it failed, or when there is no such event.
 	const eventDetails = details.data ?? undefined;

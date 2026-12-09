@@ -1,12 +1,12 @@
--- pgTAP tests for Berichten (migration create_messages): anyone can send a form but nobody except the Oyabun reads it;
--- the honeypot and the limits; only the Oyabun reads, answers, marks handled and archives; who writes which columns
--- (the browser never writes mail itself, mail-sync with the secret key does); the topic from the subject; the
--- attachments and their bucket. Everything runs in one transaction that is rolled back at the end; it makes
--- its own people and counts only its own rows.
+-- pgTAP tests for the forms of Berichten (migration create_messages): anyone can send a form but nobody except the
+-- Oyabun reads it; the honeypot and the limits; only the Oyabun answers a form, marks it read or unread and archives it;
+-- the browser never writes mail itself; the topic of a mail from its subject. Who reads and answers mail goes with the
+-- mailboxes (mailboxes_and_conversations.test.sql). Everything runs in one transaction that is rolled back at the end;
+-- it makes its own people and counts only its own rows.
 
 begin;
 
-select plan(43);
+select plan(34);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, created as the database owner so RLS does not get in the way here.
@@ -190,11 +190,11 @@ select is((select count(*) from public.form_messages), 0::bigint, 'the hoofd yak
 select is((select count(*) from public.mail_messages), 0::bigint, 'the hoofd yakuza reads no mail');
 select is((select count(*) from public.mail_attachments), 0::bigint, 'the hoofd yakuza reads no attachments');
 
-update public.form_messages set handled_at = now() where id = pg_temp.form_id('help@pgtap.invalid');
+update public.form_messages set read_at = now(), archived_at = now() where id = pg_temp.form_id('help@pgtap.invalid');
 select pg_temp.sign_out();
 select ok(
-	(select handled_at is null from public.form_messages where email = 'help@pgtap.invalid'),
-	'the hoofd yakuza cannot mark a form handled'
+	(select read_at is null and archived_at is null from public.form_messages where email = 'help@pgtap.invalid'),
+	'the hoofd yakuza cannot mark a form read or archive it'
 );
 
 select pg_temp.sign_in('ms_head_yakuza');
@@ -240,13 +240,23 @@ select results_eq(
 );
 
 select ok(
-	(select handled_at is not null from public.form_messages where id = pg_temp.form_id('help@pgtap.invalid')),
-	'answering marks the form handled'
+	(select read_at is not null from public.form_messages where id = pg_temp.form_id('help@pgtap.invalid')),
+	'answering marks the form read'
 );
 
 select lives_ok(
-	format($$ update public.form_messages set handled_at = null where id = %s $$, pg_temp.form_id('help@pgtap.invalid')),
-	'the Oyabun puts a form back to open'
+	format($$ update public.form_messages set read_at = null where id = %s $$, pg_temp.form_id('help@pgtap.invalid')),
+	'the Oyabun marks a form unread'
+);
+
+select lives_ok(
+	format($$ update public.form_messages set archived_at = now() where id = %s $$, pg_temp.form_id('help@pgtap.invalid')),
+	'the Oyabun puts a form in the archive'
+);
+
+select ok(
+	(select read_at is null and archived_at is not null from public.form_messages where id = pg_temp.form_id('help@pgtap.invalid')),
+	'and both stay as the Oyabun set them'
 );
 
 select throws_ok(
@@ -279,24 +289,19 @@ select is(pg_temp.test_forms(), 1::bigint, 'the Oyabun removes a form');
 -- 4. Mail
 -- ---------------------------------------------------------------------------------------------------
 
--- mail-sync stores new mail with the secret key.
+-- mail-sync stores new mail with the secret key, in the mailbox it came to. Who reads it is tested with the
+-- mailboxes (mailboxes_and_conversations.test.sql).
 set local role service_role;
 
-insert into public.mail_messages (direction, message_id, imap_uid, from_address, from_name, to_address, subject, body)
-values
-	('in', '<pgtap-1@test.invalid>', 900001, 'facturen@pgtap.invalid', 'Jaarbeurs Utrecht', 'contact@dutchanimecommunity.nl', 'Bevestiging standhuur F12', 'De factuur.'),
-	('in', '<pgtap-2@test.invalid>', 900002, 'cons@pgtap.invalid', null, 'contact@dutchanimecommunity.nl', 'Re: [Cons] Jullie aanmelding', 'Welkom terug!');
-
-insert into public.mail_attachments (mail_message_id, file_name, content_type, size_bytes, storage_path)
-select id, 'factuur.pdf', 'application/pdf', 1000, 'pgtap/factuur.pdf'
-from public.mail_messages where message_id = '<pgtap-1@test.invalid>';
-
-select throws_ok(
-	$$ update public.mail_messages set body = 'anders' where message_id = '<pgtap-1@test.invalid>' $$,
-	'42501',
-	null,
-	'mail-sync never changes a mail that came in'
-);
+insert into public.mail_messages (direction, mailbox_id, message_id, imap_uid, from_address, from_name, to_address, subject, body)
+select 'in', mailbox.id, mail.message_id, mail.imap_uid, mail.from_address, mail.from_name, mailbox.address, mail.subject, mail.body
+from public.mailboxes as mailbox
+cross join (
+	values
+		('<pgtap-1@test.invalid>', 900001, 'facturen@pgtap.invalid', 'Jaarbeurs Utrecht', 'Bevestiging standhuur F12', 'De factuur.'),
+		('<pgtap-2@test.invalid>', 900002, 'cons@pgtap.invalid', null, 'Re: [Cons] Jullie aanmelding', 'Welkom terug!')
+) as mail (message_id, imap_uid, from_address, from_name, subject, body)
+where mailbox.address = 'contact@dutchanimecommunity.nl';
 
 reset role;
 
@@ -307,85 +312,10 @@ select results_eq(
 );
 
 select pg_temp.sign_in('ms_oyabun');
-
 select is(
-	(select count(*) from public.mail_attachments where storage_path = 'pgtap/factuur.pdf'),
-	1::bigint,
-	'the Oyabun reads the attachments'
-);
-
-select ok(
-	public.reply_to_message(null, (select id from public.mail_messages where message_id = '<pgtap-2@test.invalid>'), 'Tot dan!') is not null,
-	'the Oyabun answers a mail'
-);
-
-select results_eq(
-	$$ select to_address, subject, in_reply_to from public.mail_messages where in_reply_to = '<pgtap-2@test.invalid>' $$,
-	$$ values ('cons@pgtap.invalid', 'Re: [Cons] Jullie aanmelding', '<pgtap-2@test.invalid>') $$,
-	'the answer goes to the sender, in the same thread, with "Re:" once'
-);
-
-select ok(
-	(select read_at is not null from public.mail_messages where message_id = '<pgtap-2@test.invalid>'),
-	'answering marks the mail read'
-);
-
-update public.mail_messages set archived_at = now() where message_id = '<pgtap-1@test.invalid>';
-select ok(
-	(select archived_at is not null from public.mail_messages where message_id = '<pgtap-1@test.invalid>'),
-	'the Oyabun archives a mail'
-);
-
-select throws_ok(
-	$$ update public.mail_messages set to_address = 'iemand@example.nl' where in_reply_to = '<pgtap-2@test.invalid>' $$,
-	'42501',
-	null,
-	'the Oyabun cannot change where an answer goes'
-);
-
-select throws_ok(
-	$$ delete from public.mail_messages where message_id = '<pgtap-1@test.invalid>' $$,
-	'42501',
-	null,
-	'mail is never removed from the browser'
-);
-
--- The answer waits for SMTP; mail-sync marks it sent.
-select pg_temp.sign_out();
-set local role service_role;
-select lives_ok(
-	$$ update public.mail_messages set sent_at = now(), message_id = '<pgtap-answer@dutchanimecommunity.nl>' where in_reply_to = '<pgtap-2@test.invalid>' $$,
-	'mail-sync marks an answer sent'
-);
-reset role;
-
-
--- ---------------------------------------------------------------------------------------------------
--- 5. The bucket mail
--- ---------------------------------------------------------------------------------------------------
-
-insert into storage.objects (bucket_id, name) values ('mail', 'pgtap/factuur.pdf');
-
-select pg_temp.sign_in('ms_oyabun');
-select is(
-	(select count(*) from storage.objects where bucket_id = 'mail' and name = 'pgtap/factuur.pdf'),
-	1::bigint,
-	'the Oyabun reads the files of the mail'
-);
-
-select pg_temp.sign_in('ms_head_yakuza');
-select is(
-	(select count(*) from storage.objects where bucket_id = 'mail' and name = 'pgtap/factuur.pdf'),
+	(select count(*) from public.mail_messages where direction = 'in'),
 	0::bigint,
-	'the hoofd yakuza does not'
-);
-
-select pg_temp.sign_in('ms_oyabun');
-select throws_ok(
-	$$ insert into storage.objects (bucket_id, name) values ('mail', 'pgtap/eigen.pdf') $$,
-	'42501',
-	null,
-	'nobody uploads into the mail from the browser'
+	'Berichten alone gives the Oyabun no mail: that takes a mailbox'
 );
 
 select pg_temp.sign_out();

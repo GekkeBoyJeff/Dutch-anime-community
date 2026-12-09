@@ -6,7 +6,7 @@
 
 import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
-import { RANK_LABELS } from '@/lib/dashboardModules';
+import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/getStanding';
 import { buildEventPageUrl } from '@/lib/loadEvents';
@@ -57,9 +57,6 @@ const formatLastSeenDay = (moment: string | null): string => {
 
 	return DAY_FORMAT.format(new Date(moment));
 };
-
-// What the viewer may do in a module: its access, or none when it is not in their menu.
-const getModuleAccess = (map: ViewerMap, url: string): string => map.modules.find((module) => module.url === url)?.access ?? 'none';
 
 // How many tickets each of these Discord accounts took part in, for the preview. RLS returns only the tickets the
 // viewer may read, so without that right the count is simply not there.
@@ -200,8 +197,8 @@ export const loadSearchResults = async (typed: string, map: ViewerMap): Promise<
 		return [];
 	}
 
-	const membersAccess = getModuleAccess(map, '/dashboard/leden/');
-	const eventsAccess = getModuleAccess(map, '/dashboard/evenementen/');
+	const membersAccess = getModuleAccess(map.modules, 'members');
+	const eventsAccess = getModuleAccess(map.modules, 'events');
 	const [members, events] = await Promise.all([
 		membersAccess === 'none' ? [] : searchMembers(query, membersAccess === 'edit'),
 		eventsAccess === 'none' ? [] : searchEvents(query),

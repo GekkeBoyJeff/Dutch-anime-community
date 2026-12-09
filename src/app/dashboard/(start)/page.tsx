@@ -11,7 +11,7 @@ import type { OwnMember } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import type { DashboardModule, ModuleKey } from '@/lib/dashboardModules';
-import { OWN_PAGE_URLS, filterModulesByKeys } from '@/lib/dashboardModules';
+import { OWN_PAGE_URLS, filterModulesByKeys, getModuleAccess, isClosedToViewer } from '@/lib/dashboardModules';
 import { getStandingTag } from '@/lib/getStanding';
 import type { ConventionDay, LoadedConvention } from '@/lib/loadConvention';
 import {
@@ -54,6 +54,9 @@ import './start.scss';
 
 // How many coming events the agenda lists; the rest are one click away on "Evenementen".
 const AGENDA_LENGTH = 4;
+
+// "Berichten › Formulieren", the forms of the site.
+const FORMS_URL = '/dashboard/berichten/';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -524,13 +527,13 @@ const StartPage = () => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [state, setState] = useState<LoadState>({ status: 'loading' });
 	// Which blocks show follows the access that my_access() gives per module, never a rank name. Access to "Leden"
-	// makes the yakuza's version; access to "Berichten", which only the Oyabun has, the Oyabun's. The database still
-	// decides what each block may read.
-	const getModuleAccess = (url: string) => modules.find((module) => module.url === url)?.access ?? 'none';
-	const hasMembers = getModuleAccess('/dashboard/leden/') !== 'none';
-	const hasMoney = getModuleAccess('/dashboard/geld/') !== 'none';
-	const hasMessages = getModuleAccess('/dashboard/berichten/') !== 'none';
-	const hasContent = getModuleAccess('/dashboard/inhoud/') !== 'none';
+	// makes the yakuza's version; "Berichten › Formulieren", which only the Oyabun opens, the Oyabun's. That is the
+	// page, not the module: whoever holds a mailbox opens "Berichten" for its mail alone. The database still decides
+	// what each block may read.
+	const hasMembers = getModuleAccess(modules, 'members') !== 'none';
+	const hasMoney = getModuleAccess(modules, 'money') !== 'none';
+	const hasMessages = !isClosedToViewer(map, FORMS_URL);
+	const hasContent = getModuleAccess(modules, 'content') !== 'none';
 
 	const load = useCallback(() => {
 		loadStart(map.own, hasMembers
@@ -575,7 +578,7 @@ const StartPage = () => {
 	const today = DATE_FORMAT.format(now);
 	const firstName = own.name.split(' ')[0];
 	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.
-	const isEventTeam = getModuleAccess(EVENTS_URL) === 'edit';
+	const isEventTeam = getModuleAccess(modules, 'events') === 'edit';
 	// The page wishes luck on a con day, and once the member's own shifts of the day are over, says well done. On other
 	// days it greets by the time of day; a phone keeps it short.
 	let title = isPhone ? `Hoi ${firstName}` : `${getGreeting(now)}, ${firstName}`;

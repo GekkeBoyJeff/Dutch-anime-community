@@ -70,7 +70,7 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 	const [query, setQuery] = useState('');
 	const [isAllPastShown, setIsAllPastShown] = useState(false);
 	const [eventToDelete, setEventToDelete] = useState<LoadedEvent>();
-	const canEdit = hasEditAccess(modules, '/dashboard/evenementen/');
+	const canEdit = hasEditAccess(modules, 'events');
 
 	const handleDelete = (message?: string) => {
 		if (!eventToDelete) {

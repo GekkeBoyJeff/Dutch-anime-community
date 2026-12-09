@@ -230,7 +230,7 @@ const PictionaryPage = () => {
 	const chosenEvent = events.find((event) => event.id === settings.eventId) ?? events.find((event) => event.isToday);
 	const isDrawingOnScreen = settings.drawingPlace === 'screen';
 	// Hiding the library protects nothing; the database refuses a save from anyone without edit access to "Apps".
-	const canEditHints = hasEditAccess(modules, '/dashboard/apps/');
+	const canEditHints = hasEditAccess(modules, 'apps');
 	const resultDayText = result ? STAMP_DAY_FORMAT.format(result.endedAt) : '';
 	// The stamp starts the day with a capital: "Zaterdag 21 november 2026".
 	const resultDay = resultDayText.charAt(0).toUpperCase() + resultDayText.slice(1);

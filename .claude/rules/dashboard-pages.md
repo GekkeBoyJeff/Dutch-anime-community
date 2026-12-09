@@ -24,7 +24,7 @@ page saves and closes it in `mutate`'s `onSuccess`; a part with its own form (a 
 hook itself. A loader that needs only the signed-in member's id or roles takes them from `useDashboard().own` as an
 argument, instead of looking up their row again.
 
-A load that a click starts (who a change of access affects, a signed link to a mail's file) is awaited in the click's
+A load that a click starts (who a change of access affects, a mail's file from its mailbox) is awaited in the click's
 handler, which says in a toast when it fails; the dialog it opens gets what it loaded as a prop, so it does not change
 while open. A save that follows from what is on screen instead of from a click (a mail you open is read) is a save
 hook whose `mutate` a `useEffect` calls, without toasts; a save a `useEffect` calls runs once per opening, keyed on
@@ -91,8 +91,7 @@ shows the saved data without flashing back to the old values. The header's butto
 - A loader never returns `undefined`: TanStack Query takes that for a failure.
 - A page never loads in a `useEffect`, and never keeps its data or a `hasFailed` in `useState`: that is the query's
   job. What a click loaded for a dialog is not the page's data but a snapshot of one question, and is kept in state
-  while the dialog is open. The one exception is a load the address starts once, for a dialog ("Geld › Kosten" with
-  `?bijlage=` opens the cost panel with a mail's invoice): a one-shot `useEffect`, guarded against running twice.
+  while the dialog is open.
 
 Build the screen from `src/materials` (the skill component-docs); a list, row or table built by hand next to a component
 that does it is a second source.

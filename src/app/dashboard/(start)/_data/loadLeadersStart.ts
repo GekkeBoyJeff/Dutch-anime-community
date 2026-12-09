@@ -28,7 +28,7 @@ export type ClaimToPay = {
 	group: string;
 };
 
-// A form from the site that is not handled yet.
+// A form from the site that is not read yet and still in the inbox.
 export type NewForm = {
 	id: number;
 	name: string;
@@ -61,7 +61,7 @@ export type LeadersStartData = {
 	ticketsThisWeek?: number;
 	// "Geld": the declarations approved and waiting to be paid.
 	claimsToPay?: ClaimToPay[];
-	// "Berichten": the forms not handled yet, newest first.
+	// "Berichten": the forms not read yet and not archived, newest first.
 	newForms?: NewForm[];
 	// "Van jou": the member's own declarations and the parts of the programme they host. Every leader gets these.
 	ownThings: OwnThing[];
@@ -128,12 +128,13 @@ const loadClaimsToPay = async (): Promise<ClaimToPay[]> => {
 	}));
 };
 
-// "Berichten": the forms nobody handled yet, newest first.
+// "Berichten": the forms nobody read yet and nobody archived, newest first.
 const loadNewForms = async (): Promise<NewForm[]> => {
 	const { data, error } = await getSupabase()
 		.from('form_messages')
 		.select('id, name, message, topic, created_at')
-		.is('handled_at', null)
+		.is('read_at', null)
+		.is('archived_at', null)
 		.order('created_at', { ascending: false });
 
 	if (error) {

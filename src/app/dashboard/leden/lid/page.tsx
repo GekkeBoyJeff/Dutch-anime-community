@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
+import { hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
@@ -61,7 +61,8 @@ const DossierPage = () => {
 	const memberId = Number(searchParams.get('id'));
 	const contextTicketId = Number(searchParams.get('ticket'));
 	const part: MemberTab = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
-	const { modules, own } = useDashboard();
+	const dashboard = useDashboard();
+	const { modules, own } = dashboard;
 	const dossier = useQuery(dossierQuery(memberId));
 	const giveWarn = useGiveWarn();
 	const banMember = useBanMember();
@@ -72,10 +73,9 @@ const DossierPage = () => {
 	const [banRequest, setBanRequest] = useState<BanRequest>();
 	const [isLinkOpen, setIsLinkOpen] = useState(false);
 	const [warnToRevoke, setWarnToRevoke] = useState<DossierWarn>();
-	const membersModule = modules.find((module) => module.url === '/dashboard/leden/');
-	const canEdit = hasEditAccess(modules, '/dashboard/leden/');
+	const canEdit = hasEditAccess(modules, 'members');
 	// Tickets are for the moderation ranks only; the map leaves the page out for anyone else.
-	const canReadTickets = (membersModule?.pages ?? []).some((page) => page.url === '/dashboard/leden/tickets/');
+	const canReadTickets = !isClosedToViewer(dashboard, '/dashboard/leden/tickets/');
 	const pageUrl = `/dashboard/leden/lid/?id=${memberId}`;
 	const loadedDossier = dossier.data ?? undefined;
 	const member = loadedDossier?.member;

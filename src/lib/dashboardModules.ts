@@ -34,6 +34,8 @@ export type ModulePage = {
 
 // One module of the dashboard (Start, Evenementen, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
 export type DashboardModule = {
+	// The module as the database names it ('money'), to find it by.
+	key: ModuleKey;
 	// The name in the menu ("Geld").
 	label: string;
 	// The icon before the name.
@@ -123,13 +125,12 @@ export const isFullScreenPage = (path: string): boolean => {
 	return MODULES.some((entry) => entry.fullScreenUrls?.includes(pagePath));
 };
 
-// Whether the viewer may change things in the module at `url` ("/dashboard/evenementen/"), to show the buttons that
-// change it. Hiding a button protects nothing; the database refuses the change to anyone without edit access.
-export const hasEditAccess = (modules: DashboardModule[], url: string): boolean => {
-	const dashboardModule = modules.find((candidate) => candidate.url === url);
+// What the viewer may do in the module with this key ('events'): its access, or none when it is not in their map.
+export const getModuleAccess = (modules: DashboardModule[], key: ModuleKey): Access => modules.find((item) => item.key === key)?.access ?? 'none';
 
-	return dashboardModule?.access === 'edit';
-};
+// Whether the viewer may change things in the module with this key ('events'), to show the buttons that change it.
+// Hiding a button protects nothing; the database refuses the change to anyone without edit access.
+export const hasEditAccess = (modules: DashboardModule[], key: ModuleKey): boolean => getModuleAccess(modules, key) === 'edit';
 
 // A module as the database names it ('money' for Geld).
 export type ModuleKey = Database['public']['Enums']['dashboard_module'];
@@ -149,10 +150,14 @@ export const RANK_LABELS: Record<Rank, string> = {
 	oyabun: 'Oyabun',
 };
 
-// Who looks at the dashboard: what they may do per module, and their rank (a few pages depend on the rank).
+// Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank), and what
+// Berichten depends on besides its access: whether they may use a mailbox and whether they are a web developer.
 export type Viewer = {
 	access: Record<ModuleKey, Access>;
 	rank: Rank;
+	// Whether they may use at least one mailbox: one they hold (from yakuza up), or every mailbox as a web developer.
+	canUseMail: boolean;
+	isWebDeveloper: boolean;
 };
 
 // One page in the map. `shows` leaves a page out for some people, on top of the access to its module. `isMenuOnly`
@@ -167,12 +172,14 @@ type PageEntry = {
 	otherUrls?: string[];
 };
 
-// One module in the map.
+// One module in the map. `getAccess` gives a module whose access is more than its cell in the access table; without
+// it, the access is that cell.
 type ModuleEntry = {
 	key: ModuleKey;
 	label: string;
 	icon: IconName;
 	url: string;
+	getAccess?: (viewer: Viewer) => Access;
 	pages: PageEntry[];
 	// Addresses in the module that open full screen, without the menu and the header: a tool for the stand or the
 	// podium. Defaults to none.
@@ -329,16 +336,28 @@ export const MODULES: ModuleEntry[] = [
 		label: 'Berichten',
 		icon: 'mail',
 		url: '/dashboard/berichten/',
+		// The forms are Berichten's own; the mail follows the mailboxes. Whoever may use a mailbox opens Berichten for
+		// "Mail", also without access to Berichten.
+		getAccess: (viewer) => (viewer.canUseMail ? 'edit' : viewer.access.messages),
 		pages: [
 			{
 				label: 'Formulieren',
 				icon: 'chat',
 				url: '/dashboard/berichten/',
+				shows: (viewer) => viewer.access.messages !== 'none',
 			},
 			{
 				label: 'Mail',
 				icon: 'mail',
 				url: '/dashboard/berichten/mail/',
+				shows: (viewer) => viewer.canUseMail,
+			},
+			{
+				label: 'Mailboxen',
+				icon: 'settings',
+				url: '/dashboard/berichten/mailboxen/',
+				// Who holds which mailbox is set by the web developers alone.
+				shows: (viewer) => viewer.isWebDeveloper,
 			},
 		],
 	},
@@ -431,13 +450,10 @@ const HANDBOOK_PAGE: DashboardLink = {
 // panel beside the menu. The page belongs to no module, so everyone may open it.
 export const NOTIFICATIONS_URL = '/dashboard/meldingen/';
 
-// Turns a module of the map into a module of the menu, with the viewer's access and only the pages they see.
-const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: boolean): DashboardModule => ({
-	label: entry.label,
-	icon: entry.icon,
-	url: entry.url,
-	access: viewer.access[entry.key],
-	pages: entry.pages
+// Turns a module of the map into a module of the menu, with the viewer's access and only the pages they see. The
+// module opens on the first of those pages: "Mail" for whoever has Berichten only for the mail.
+const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: boolean): DashboardModule => {
+	const pages = entry.pages
 		.filter((page) => hasAllPages || !page.shows || page.shows(viewer))
 		.map((page) => ({
 			label: page.label,
@@ -445,8 +461,17 @@ const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: bool
 			url: page.url,
 			isMenuOnly: page.isMenuOnly,
 			otherUrls: page.otherUrls,
-		})),
-});
+		}));
+
+	return {
+		key: entry.key,
+		label: entry.label,
+		icon: entry.icon,
+		url: pages[0]?.url ?? entry.url,
+		access: entry.getAccess ? entry.getAccess(viewer) : viewer.access[entry.key],
+		pages,
+	};
+};
 
 // The dashboard as this viewer sees it. The modules keep their access, also 'none', so the header and the
 // no-access check can still find where a path belongs; the menu leaves those out itself.
@@ -460,11 +485,7 @@ export const buildViewerMap = (viewer: Viewer): ViewerMap => ({
 
 // The viewer's modules with these keys (as my_access() and the database name them), in menu order. A key the viewer
 // has no module for is left out.
-export const filterModulesByKeys = (map: ViewerMap, keys: ModuleKey[]): DashboardModule[] => {
-	const urls = MODULES.filter((entry) => keys.includes(entry.key)).map((entry) => entry.url);
-
-	return map.modules.filter((module) => urls.includes(module.url));
-};
+export const filterModulesByKeys = (map: ViewerMap, keys: ModuleKey[]): DashboardModule[] => map.modules.filter((module) => keys.includes(module.key));
 
 // Whether the page at `path` is closed to the viewer. A path in a module without access is closed, and so is a page
 // that the viewer's map leaves out ("Concepten" without edit access). A path outside the modules ("Help",
@@ -484,7 +505,7 @@ export const isClosedToViewer = (map: ViewerMap, path: string): boolean => {
 		return false;
 	}
 
-	const visibleModule = [...map.modules, map.ownModule].find((item) => item.label === module.label);
+	const visibleModule = [...map.modules, map.ownModule].find((item) => item.key === module.key);
 
 	return !visibleModule?.pages.some((item) => item.url === page.url);
 };

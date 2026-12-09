@@ -1,10 +1,10 @@
 // What: the counts beside the pages in the menu and in the tabs of a module, as queries: how much waits there. Events
-// still being planned, declarations not handled yet, this week's tickets, the bans that stand, the forms not handled
-// yet and the mail not read yet. A count that fails is left out.
+// still being planned, declarations not handled yet, this week's tickets, the bans that stand, and in the inbox the
+// forms not read yet and the mail conversations with a mail not read yet. A count that fails is left out.
 // Why: the layout shows them on every page. Each count's key starts with the key of the page it counts for
-// (['money', 'claims', …]), so a save that refreshes that page refreshes its count too: a declaration you handle
-// leaves the count at once. Only pages in the viewer's menu are counted, and each is a count without rows, so RLS
-// still decides what is counted.
+// (['messages', 'mail', …]), so a save that refreshes that page refreshes its count too: a mail you open leaves the
+// count at once. Only pages in the viewer's menu are counted, and each is a count without rows, so RLS still decides
+// what is counted.
 // Use: const counts = useQueries({ queries: menuCountQueries(map), combine: getCountsByUrl });
 
 import { queryOptions } from '@tanstack/react-query';
@@ -63,22 +63,23 @@ const SOURCES: MenuCountSource[] = [
 			head: true,
 		}).is('lifted_at', null),
 	},
+	// Forms still in the inbox (not archived) that are not opened yet.
 	{
 		url: '/dashboard/berichten/',
 		queryKey: ['messages', 'forms'],
 		countRows: () => getSupabase().from('form_messages').select('id', {
 			count: 'exact',
 			head: true,
-		}).is('handled_at', null),
+		}).is('read_at', null).is('archived_at', null),
 	},
-	// Mail that came in, is not opened yet and is still in the inbox (not archived).
+	// Conversations still in the inbox (not archived) with a mail that came in and is not opened yet.
 	{
 		url: '/dashboard/berichten/mail/',
 		queryKey: ['messages', 'mail'],
-		countRows: () => getSupabase().from('mail_messages').select('id', {
+		countRows: () => getSupabase().from('mail_conversations').select('id, mail_messages!inner (id)', {
 			count: 'exact',
 			head: true,
-		}).eq('direction', 'in').is('read_at', null).is('archived_at', null),
+		}).is('archived_at', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null),
 	},
 ];
 

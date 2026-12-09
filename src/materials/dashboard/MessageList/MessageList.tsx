@@ -25,7 +25,7 @@ export type MessageRow = {
 	topic: MessageTopic | null;
 	// The start of the text, after the tag. Empty leaves it out.
 	preview: string;
-	// Waits for the oyabun: a form not handled, a mail not read. Shows a dot and the sender in bold.
+	// Not read yet: a form or a mail conversation nobody opened. Shows a dot and the sender in bold.
 	isNew: boolean;
 };
 

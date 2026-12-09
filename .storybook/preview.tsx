@@ -26,7 +26,8 @@ const COLORSET_NAMES: Record<Colorset, string> = {
 	dark: 'Plum',
 };
 
-// The dashboard a part reads from the layout, as a member with edit access to every module sees it.
+// The dashboard a part reads from the layout, as a member with edit access to every module and a mailbox of their own
+// sees it.
 const STORY_DASHBOARD: DashboardValue = {
 	...buildViewerMap({
 		access: {
@@ -41,6 +42,8 @@ const STORY_DASHBOARD: DashboardValue = {
 			me: 'edit',
 		},
 		rank: 'oyabun',
+		canUseMail: true,
+		isWebDeveloper: false,
 	}),
 	own: {
 		id: 1,

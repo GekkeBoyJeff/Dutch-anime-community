@@ -68,7 +68,7 @@ const loadMedia = async (): Promise<LoadedMedia> => {
 const MediaPage = () => {
 	const pathname = usePathname();
 	const { modules, ownModule } = useDashboard();
-	const canEdit = hasEditAccess(modules, '/dashboard/inhoud/');
+	const canEdit = hasEditAccess(modules, 'content');
 	const [loaded, setLoaded] = useState<LoadedMedia>();
 	const [hasFailed, setHasFailed] = useState(false);
 	const [isUploading, setIsUploading] = useState(false);

@@ -5,6 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import { isClosedToViewer } from '@/lib/dashboardModules';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -53,17 +54,27 @@ const KINDS: KindRow[] = [
 		label: 'Enquêtes',
 		description: 'Als er een is voor jou',
 	},
+	{
+		kind: 'mail',
+		label: 'Mail',
+		description: 'Nieuwe mail in je mailbox',
+	},
 ];
 
+// Where "Berichten › Mail" is: only who may open it hears about new mail.
+const MAIL_URL = '/dashboard/berichten/mail/';
+
 const PushChoicesPage = () => {
-	const { own } = useDashboard();
+	const dashboard = useDashboard();
 	const choices = useQuery(pushChoicesQuery());
 	const savePushChoice = useSavePushChoice();
 	const subscribe = useSubscribeToPush();
+	const canUseMail = !isClosedToViewer(dashboard, MAIL_URL);
+	const visibleKinds = KINDS.filter((item) => item.kind !== 'mail' || canUseMail);
 
 	return (
 		<DashboardPage
-			{...getMeHeader(own)}
+			{...getMeHeader(dashboard.own)}
 			query={choices}
 			failedText="Je meldingen zijn niet geladen."
 		>
@@ -76,7 +87,7 @@ const PushChoicesPage = () => {
 						}}
 					>
 						<Card>
-							{KINDS.map((item) => (
+							{visibleKinds.map((item) => (
 								<Switch
 									key={item.kind}
 									label={item.label}

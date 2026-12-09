@@ -24,6 +24,7 @@ const KIND_ICONS: Record<NotificationKind, IconName> = {
 	expense_claims: 'euro',
 	internal_roles: 'shield',
 	content: 'file',
+	mail: 'mail',
 };
 
 // How many of the newest notifications the list shows.

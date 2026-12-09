@@ -70,7 +70,7 @@ const SurveyPage = () => {
 	const { modules, ownModule } = useDashboard();
 	const surveyId = Number(searchParams.get('id'));
 	const part = RESULTS_PARTS.find((name) => name === searchParams.get('deel')) ?? 'resultaten';
-	const canEdit = hasEditAccess(modules, '/dashboard/inhoud/');
+	const canEdit = hasEditAccess(modules, 'content');
 	const [state, setState] = useState<PageState>({ status: 'loading' });
 
 	const showSurvey = useCallback(() => {

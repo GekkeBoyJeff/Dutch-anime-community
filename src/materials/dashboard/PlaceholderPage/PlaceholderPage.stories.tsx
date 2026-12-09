@@ -28,6 +28,7 @@ type Story = StoryObj<typeof PlaceholderPage>;
 export const Default: Story = {
 	args: {
 		module: {
+			key: 'manage',
 			label: 'Beheer',
 			icon: 'sliders',
 			url: '/dashboard/beheer/',
