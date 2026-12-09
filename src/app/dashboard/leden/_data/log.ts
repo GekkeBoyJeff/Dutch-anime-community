@@ -96,8 +96,8 @@ const loadLog = async () => {
 	});
 };
 
-// The newest steps, each as who did it and a short Dutch sentence of what they did, with the filter it belongs to,
-// under ['members', 'log']; the page only searches and filters what this loads.
+// The newest steps for "Leden › Logboek": who did it, a short Dutch sentence of what, and its filter; the page only
+// searches and filters these.
 export const logQuery = () => queryOptions({
 	queryKey: ['members', 'log'],
 	queryFn: loadLog,

@@ -54,7 +54,7 @@ const loadTickets = async (): Promise<TicketRow[]> => {
 	return data.map(toTicketRow);
 };
 
-// The newest tickets, newest first, under ['members', 'tickets'], like everything "Leden" loads under 'members'.
+// The newest tickets, newest first, for "Leden › Tickets".
 export const ticketsQuery = () => queryOptions({
 	queryKey: ['members', 'tickets'],
 	queryFn: loadTickets,
@@ -214,9 +214,8 @@ const loadTicket = async (ticketId: number): Promise<LoadedTicket | null> => {
 	};
 };
 
-// One ticket with its conversation, for its page and its transcript (&deel=transcript), under ['members', 'tickets',
-// id], inside the tickets' key; a warn or ban in "Leden" loads it again too, because its people's lines say where
-// they stand.
+// One ticket with its conversation, for its page and its transcript (&deel=transcript). A warn or ban in "Leden" loads
+// it again too, because its people's lines say where they stand.
 export const ticketQuery = (ticketId: number) => queryOptions({
 	queryKey: ['members', 'tickets', ticketId],
 	queryFn: () => loadTicket(ticketId),

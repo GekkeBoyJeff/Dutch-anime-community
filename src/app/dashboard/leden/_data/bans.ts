@@ -46,8 +46,7 @@ const loadBans = async () => {
 	});
 };
 
-// Every ban, newest first, with the banned member and who banned them, for "Leden › Bans", under ['members', 'bans'],
-// so a ban given in a dossier loads them again too.
+// Every ban, newest first, with the banned member and who banned them, for "Leden › Bans".
 export const bansQuery = () => queryOptions({
 	queryKey: ['members', 'bans'],
 	queryFn: loadBans,
