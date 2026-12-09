@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this component also run in the browser: it listens for Escape.
-
 import { useEffect } from 'react';
 
 import { classNames } from '@/lib/classNames';

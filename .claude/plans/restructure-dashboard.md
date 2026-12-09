@@ -12,12 +12,15 @@ at this list.
   shape), `src/lib/downloadFile.ts`, `src/lib/formatEuros.ts`, `src/lib/formatDates.ts` (which replaces
   `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
   chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
-- Modules in the new shape: Leden (Phase 3), Beheer, Berichten, Jij, Geld, Start, Apps, the dashboard's own folder
-  and Evenementen (Phase 4); Start's five loaders inside its page and the layout's own loads follow in Phase 5. The header helpers
-  (`getDossierHeader` …) come in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines → 1,938. Berichten: 18
-  files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829 lines → 2,609.
-  Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366. Evenementen: 66 files in 17 folders → 45 in 10,
-  10,499 lines → 9,671; `useSave`'s `success` also reads what the save returned (a sign-up's place on the list).
+- Modules in the new shape: Leden (Phase 3), Beheer, Berichten, Jij, Geld, Start, Apps, the dashboard's own folder,
+  Evenementen and Inhoud (Phase 4); Start's five loaders inside its page and the layout's own loads follow in Phase 5.
+  The header helpers (`getDossierHeader` …) come in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines →
+  1,938. Berichten: 18 files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829
+  lines → 2,609. Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366. Evenementen: 66 files in 17 folders → 45
+  in 10, 10,499 lines → 9,671; `useSave`'s `success` also reads what the save returned (a sign-up's place on the
+  list). Inhoud: 64 files in 17 folders → 53 in 10, 14,748 lines → 14,259; the three survey pages and the page editor
+  still load in an effect (Phase 5), and so does the page editor's `EventField`, and `loadContentViewer` still looks
+  up the member's own row until the page editor's loader takes it from `useDashboard().own` there.
 
 ## 1. Why
 
@@ -396,6 +399,10 @@ Found on the way, for the owner to decide separately:
   choosing blocks, moving a programme part). If `useSave` loaded again in `onSettled` instead of `onSuccess`, they
   would be `useSave` calls; every other save would then also load again after a failure (one request more). A change
   to "The cache" in `dashboard-pages.md`, for the owner.
+- Inhoud: the page editor writes the open steps of a version again beside `OPEN_STATUSES` in `sitePages.ts` (Phase 5
+  can use the one constant); `PostRow` and `PostChange` are names for `Tables<'posts'>` and `TablesUpdate<'posts'>`
+  with three importers; `QuestionList`, `QuestionDialog`, `QuestionBars`, `TypedField` and `ImageField` could carry
+  `Survey` and `Block`; `MediaPicker` uploads by itself, while `placing-code.md` names it as a part that never saves.
 - The search decides whether to offer "Warn geven aan …" by comparing a Dutch button text; it can decide from the
   member's standing and the access instead.
 - The ban and warn dialogs of a dossier draw the same ticket block by hand (`BanDialog`, `WarnDialog`): one part in
@@ -459,13 +466,13 @@ A proposal per module; it is confirmed when the module is converted. File names 
 | | `yearOverview.ts` | `loadYearOverview`, `useSaveStartBalance` |
 | Inhoud | `sitePages.ts` | `loadSitePages`, `useAddSitePage`, `useRemoveSitePage` |
 | | `findPathProblem.ts` | itself |
-| | `media.ts` | `loadMedia`, `loadMediaWithEvents`, `useUploadMedia`, `useSaveMedia`, `useRemoveMedia` |
+| | `media.ts` | `loadMedia`, `loadMediaWithEvents`, `useUploadMedia`, `useSaveMedia`, `useRemoveMedia`; also `getMediaUrl` and what an upload may be |
 | | `siteLinks.ts` | `loadSiteLinks` |
-| | `contentPeople.ts` | `loadContentPeople` |
+| | `contentPeople.ts` | `loadContentPeople`, `loadWebDeveloperName`, `loadContentViewer` |
 | | `eventChoices.ts` | `loadEventChoices` |
 | | `pageBlocks.ts` | itself |
 | | `posts.ts` | `loadPosts`, `loadPost`, `useAddPost`, `useSavePost`, `usePostAutosave`, `usePublishPost` |
-| | `thanks.ts` | `loadThanks` |
+| | `thanks.ts` | `loadThanks`, `loadStaff` |
 | | `surveys.ts` | what the three survey pages and their parts load and save by themselves today (Phase 5) |
 | Jij | `ownEvents.ts` | `loadMyEvents` |
 | | `ownClaims.ts` | `loadOwnClaims`, `loadOwnClaim`, `loadClaimForm`, `useSubmitClaim` |

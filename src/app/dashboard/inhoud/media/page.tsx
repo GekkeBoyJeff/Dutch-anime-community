@@ -1,8 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads and uploads the photos there, with the member's
-// session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -23,14 +20,9 @@ import Field from '@/materials/forms/Field/Field';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { Tables } from '@/types/database.types';
 
-import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, getMediaUrl } from '../_data/loadMedia';
-import type { MediaRow } from '../_data/loadMedia';
-import { useUploadMedia } from '../_data/useUploadMedia';
-
-import { mediaWithEventsQuery } from './_data/loadMediaWithEvents';
-import { useRemoveMedia } from './_data/useRemoveMedia';
-import { useSaveMedia } from './_data/useSaveMedia';
+import { getMediaUrl, MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaWithEventsQuery, useRemoveMedia, useSaveMedia, useUploadMedia } from '../_data/media';
 
 import './content-media.scss';
 
@@ -48,7 +40,7 @@ const MediaPage = () => {
 	const removeMedia = useRemoveMedia();
 	const [uploadEventId, setUploadEventId] = useState('');
 	// The photo open in the drawer, with what is typed into it.
-	const [opened, setOpened] = useState<MediaRow>();
+	const [opened, setOpened] = useState<Tables<'media'>>();
 
 	const handleFiles = (files: File[]) => upload.mutate({
 		files,

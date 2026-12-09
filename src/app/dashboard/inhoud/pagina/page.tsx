@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads and saves the page there, with the member's session.
-
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -33,32 +31,31 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
-import type { Database } from '@/types/database.types';
+import type { Tables } from '@/types/database.types';
 
-import { loadContentPeople, loadContentViewer } from '../_data/loadContentPeople';
-import type { ContentPerson, ContentViewer } from '../_data/loadContentPeople';
-import { loadSiteLinks } from '../_data/loadSiteLinks';
-import { sitePagesQuery } from '../_data/loadSitePages';
+import { loadContentPeople, loadContentViewer } from '../_data/contentPeople';
+import type { ContentPerson, ContentViewer } from '../_data/contentPeople';
+import type { PageChange, PageContent, PageProblem, PartId } from '../_data/pageBlocks';
+import { BLOCKS, findDeadSiteLinks, findLinkToMovedPage, findProblems, findVersionChanges, getBlockDefinition, getBlocksWithOwnParts, groupChanges, toPartBlock } from '../_data/pageBlocks';
+import { loadSiteLinks } from '../_data/siteLinks';
+import { sitePagesQuery } from '../_data/sitePages';
+import AddBlockDialog from '../_parts/AddBlockDialog';
+import BlockContextMenu from '../_parts/BlockContextMenu';
+import BlockFields from '../_parts/BlockFields';
+import type { BlockDrop, BlockListPart } from '../_parts/BlockList';
+import BlockList from '../_parts/BlockList';
+import { findClickedField } from '../_parts/findClickedField';
 import { getSiteHost } from '../_parts/getSiteHost';
-import type { ClickedContent, PressedKey, PreviewDevice } from '../_parts/SitePreview';
+import PageDiff from '../_parts/PageDiff';
+import PageEditorBar from '../_parts/PageEditorBar';
+import PageSettingsPanel from '../_parts/PageSettingsPanel';
+import type { LiveVersion } from '../_parts/PageVersionList';
+import PageVersionList from '../_parts/PageVersionList';
+import SendPageDialog from '../_parts/SendPageDialog';
 import SitePreview from '../_parts/SitePreview';
-
-import type { PageChange, PageContent, PageProblem, PartId } from './_data/pageBlocks';
-import { BLOCKS, findDeadSiteLinks, findLinkToMovedPage, findProblems, findVersionChanges, getBlockDefinition, getBlocksWithOwnParts, groupChanges, toPartBlock } from './_data/pageBlocks';
-import AddBlockDialog from './_parts/AddBlockDialog';
-import BlockContextMenu from './_parts/BlockContextMenu';
-import BlockFields from './_parts/BlockFields';
-import type { BlockDrop, BlockListPart } from './_parts/BlockList';
-import BlockList from './_parts/BlockList';
-import EditorBar from './_parts/EditorBar';
-import { findClickedField } from './_parts/findClickedField';
-import PageDiff from './_parts/PageDiff';
-import PageSettingsPanel from './_parts/PageSettingsPanel';
-import SendDialog from './_parts/SendDialog';
-import { moveItem } from './_parts/useDragOrder';
-import { useEditHistory } from './_parts/useEditHistory';
-import type { LiveVersion } from './_parts/VersionList';
-import VersionList from './_parts/VersionList';
+import type { ClickedContent, PressedKey, PreviewDevice } from '../_parts/SitePreview';
+import { moveItem } from '../_parts/useDragOrder';
+import { useEditHistory } from '../_parts/useEditHistory';
 
 import '../content.scss';
 import './page-editor.scss';
@@ -67,13 +64,10 @@ import './page-editor.scss';
 // in the middle as it will be on the site, and the fields of the chosen block on the right. Every change is saved as a
 // draft, which goes live only after the web developer approves it.
 
-type PageRow = Database['public']['Tables']['pages']['Row'];
-type VersionRow = Database['public']['Tables']['page_versions']['Row'];
-
 // The page as it is live, its open version (a draft, waiting, or sent back), the versions that were live, and the
 // people and other pages the editor needs.
 type LoadedPage = {
-	row: PageRow;
+	row: Tables<'pages'>;
 	liveBlocks: PageBlock[];
 	// The page's own menu bar and footer as they are live; none: it follows Home.
 	liveNavigation?: PartProps;
@@ -82,14 +76,14 @@ type LoadedPage = {
 	homeNavigation: PartProps;
 	homeFooter: PartProps;
 	liveVersions: LiveVersion[];
-	open?: VersionRow;
+	open?: Tables<'page_versions'>;
 	people: Map<number, ContentPerson>;
 	viewer: ContentViewer;
 	// The addresses of the other records, which this page cannot take.
 	takenPaths: string[];
 	// The addresses of the pages that are on the site (visible and approved), for the links of the menu and footer.
 	sitePaths: string[];
-	// The addresses the menu bar and the footer link to as they are live (loadSiteLinks.ts).
+	// The addresses the menu bar and the footer link to as they are live.
 	siteLinks: string[];
 };
 
@@ -147,7 +141,7 @@ const EMPTY_DRAFT: PageDraft = {
 };
 
 // The settings of a page or a version, as the editor keeps them.
-const getPageSettings = (row: PageRow | VersionRow): PageSettings => ({
+const getPageSettings = (row: Tables<'pages'> | Tables<'page_versions'>): PageSettings => ({
 	title: row.title,
 	path: row.path,
 	description: row.description ?? '',
@@ -157,7 +151,7 @@ const getPageSettings = (row: PageRow | VersionRow): PageSettings => ({
 });
 
 // The menu bar or footer stored on a version: the props of Navigation or Footer (JSON), or none when it follows Home.
-const toPartProps = (stored: Database['public']['Tables']['page_versions']['Row']['navigation'] | undefined): PartProps | undefined => (
+const toPartProps = (stored: Tables<'page_versions'>['navigation'] | undefined): PartProps | undefined => (
 	stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : undefined
 );
 
@@ -1113,7 +1107,7 @@ const PageEditorPage = () => {
 						onClick={() => setIsSheetOpen(false)}
 					/>
 				)}
-				<EditorBar
+				<PageEditorBar
 					title={settings.title || page.row.title}
 					status={status}
 					statusTone={statusTone}
@@ -1243,7 +1237,7 @@ const PageEditorPage = () => {
 							/>
 						)}
 						{panel === 'versions' && (
-							<VersionList
+							<PageVersionList
 								items={page.liveVersions}
 								changes={changes}
 								draftAuthor={hasChanges ? getFirstName(editor) : undefined}
@@ -1357,7 +1351,7 @@ const PageEditorPage = () => {
 					/>
 				)}
 
-				<SendDialog
+				<SendPageDialog
 					open={isSendOpen}
 					problems={problems}
 					changes={changes}

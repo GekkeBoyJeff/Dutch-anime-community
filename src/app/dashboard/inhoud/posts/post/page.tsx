@@ -1,9 +1,7 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads and saves the post there, with the member's session.
-
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -30,21 +28,18 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { getMediaUrl } from '../../_data/loadMedia';
+import type { ContentPerson } from '../../_data/contentPeople';
+import { getMediaUrl } from '../../_data/media';
+import { postQuery, usePostAutosave, usePublishPost } from '../../_data/posts';
+import type { LoadedPost, PostDraft } from '../../_data/posts';
+import { loadThanks } from '../../_data/thanks';
+import type { ThanksFigure } from '../../_data/thanks';
 import { getSiteHost } from '../../_parts/getSiteHost';
 import MediaPicker from '../../_parts/MediaPicker';
+import PostBodyEditor from '../../_parts/PostBodyEditor';
+import type { PartnershipDraft, PostChange, PostRow } from '../../_parts/PostSettings';
+import PostSettings from '../../_parts/PostSettings';
 import PreviewScreen from '../../_parts/PreviewScreen';
-
-import { postQuery } from './_data/loadPost';
-import type { LoadedPost } from './_data/loadPost';
-import { loadThanks } from './_data/loadThanks';
-import type { StaffMember, ThanksFigure } from './_data/loadThanks';
-import { usePostAutosave } from './_data/usePostAutosave';
-import { usePublishPost } from './_data/usePublishPost';
-import type { PostDraft } from './_data/useSavePost';
-import PostBodyEditor from './_parts/PostBodyEditor';
-import type { PartnershipDraft, PostChange, PostRow } from './_parts/PostSettings';
-import PostSettings from './_parts/PostSettings';
 
 import '../../content.scss';
 import './post.scss';
@@ -108,6 +103,7 @@ const PostPage = () => {
 	const canEdit = hasEditAccess(modules, 'content');
 	const loadedPost = useQuery(postQuery(postId, own.id));
 	const { hasSaveFailed, scheduleSave, flushSave } = usePostAutosave(postId, own.id);
+	const router = useRouter();
 	const publish = usePublishPost();
 	// What the member typed, over the loaded post and its partnership: undefined until they change it. Two drafts,
 	// because "Van DAC" (PostSettings) changes the post and the partnership in one click through two handlers: with one
@@ -115,7 +111,7 @@ const PostPage = () => {
 	const [postDraft, setPostDraft] = useState<PostRow>();
 	const [partnershipDraft, setPartnershipDraft] = useState<PartnershipDraft | null>();
 	// The staff of an event chosen on this visit, instead of the staff the post was loaded with.
-	const [chosenStaff, setChosenStaff] = useState<StaffMember[]>();
+	const [chosenStaff, setChosenStaff] = useState<ContentPerson[]>();
 	// Which photo Media is open for: the large photo at the top, or one more for the photos of a thank-you post.
 	const [pickingPhotoFor, setPickingPhotoFor] = useState<'cover' | 'thanks'>();
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -238,6 +234,8 @@ const PostPage = () => {
 		publish.mutate({
 			postId,
 			slug,
+		}, {
+			onSuccess: () => router.push('/dashboard/inhoud/posts/'),
 		});
 	};
 

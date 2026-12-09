@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the answers there, with the member's session.
-
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -15,10 +13,10 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { Database } from '@/types/database.types';
+import type { Tables } from '@/types/database.types';
 
-import type { SurveyNumbers } from '../_parts/ExportDialog';
-import ExportDialog from '../_parts/ExportDialog';
+import type { SurveyNumbers } from '../../../_parts/SurveyExportDialog';
+import SurveyExportDialog from '../../../_parts/SurveyExportDialog';
 
 import '../../../content.scss';
 import './open-answers.scss';
@@ -26,12 +24,9 @@ import './open-answers.scss';
 // Every answer to one open question of a survey, at /dashboard/inhoud/enquetes/enquete/antwoorden/?id=…&vraag=…, where
 // "Alle 88" under its first answers leads: eight at a time, with a search and the filter "Met een idee".
 
-type Survey = Database['public']['Tables']['surveys']['Row'];
-type SurveyQuestion = Database['public']['Tables']['survey_questions']['Row'];
-
 type SurveyAnswersData = {
-	survey: Survey;
-	questions: SurveyQuestion[];
+	survey: Tables<'surveys'>;
+	questions: Tables<'survey_questions'>[];
 	numbers: SurveyNumbers;
 	// How many answers to the question are more than a plain no ("Met een idee").
 	ideaCount: number;
@@ -265,7 +260,7 @@ const OpenAnswersPage = () => {
 			)}
 
 			{loaded && (
-				<ExportDialog
+				<SurveyExportDialog
 					survey={loaded.survey}
 					questions={loaded.questions}
 					numbers={loaded.numbers}
