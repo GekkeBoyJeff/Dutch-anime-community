@@ -2,6 +2,7 @@
 
 // 'use client' makes this page also run in the browser: it loads and saves the page there, with the member's session.
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
@@ -10,8 +11,6 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import type { ContentPerson, ContentViewer } from '@/lib/loadContent';
-import { formatTime, getSiteHost, loadContentPeople, loadContentViewer } from '@/lib/loadContent';
 import type { PageBlock, PageSettings } from '@/lib/pageVersion';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
@@ -35,7 +34,11 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
 import type { Database } from '@/types/database.types';
 
+import { loadContentPeople, loadContentViewer } from '../_data/loadContentPeople';
+import type { ContentPerson, ContentViewer } from '../_data/loadContentPeople';
 import { loadSiteLinks } from '../_data/loadSiteLinks';
+import { sitePagesQuery } from '../_data/loadSitePages';
+import { getSiteHost } from '../_parts/getSiteHost';
 import type { ClickedContent, PressedKey, PreviewDevice } from '../_parts/SitePreview';
 import SitePreview from '../_parts/SitePreview';
 
@@ -147,6 +150,13 @@ const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	month: 'long',
 });
 
+// The time of day a draft was saved last, for "Concept · opgeslagen 14:02".
+const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
+	hour: '2-digit',
+	minute: '2-digit',
+	timeZone: 'Europe/Amsterdam',
+});
+
 // The settings of a page or a version, as the editor keeps them.
 const getPageSettings = (row: PageRow | VersionRow): PageSettings => ({
 	title: row.title,
@@ -240,6 +250,7 @@ const loadPage = async (pageId: number): Promise<LoadedPage | undefined> => {
 const PageEditor = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	const { modules } = useDashboard();
 	const pageId = Number(searchParams.get('id'));
 	const [state, setState] = useState<PageState>({ status: 'loading' });
@@ -366,8 +377,10 @@ const PageEditor = () => {
 			savedAtRef.current = result.data.edited_at;
 			setIsDraftMine(true);
 			setHasSaveFailed(false);
+			// "Inhoud › Pagina's" shows the step, the time and who changed a page last.
+			queryClient.invalidateQueries({ queryKey: sitePagesQuery().queryKey });
 		});
-	}, [pageId]);
+	}, [pageId, queryClient]);
 
 	// Saves a moment after the last change, and only what differs from what is saved (undo back to it saves again). It
 	// waits for the draft only: a render for anything else (the pointer over a block) does not push the save back.
@@ -954,7 +967,7 @@ const PageEditor = () => {
 		status = 'Teruggestuurd';
 		statusTone = 'red';
 	} else if (openVersionId !== undefined) {
-		status = savedAt ? `Concept · opgeslagen ${formatTime(savedAt)}` : 'Concept';
+		status = savedAt ? `Concept · opgeslagen ${TIME_FORMAT.format(new Date(savedAt))}` : 'Concept';
 		statusTone = undefined;
 	}
 
@@ -1012,6 +1025,8 @@ const PageEditor = () => {
 		}
 
 		notify({ title: done });
+		// "Inhoud › Pagina's" shows the step of the page, and its title and address once it is live.
+		queryClient.invalidateQueries({ queryKey: sitePagesQuery().queryKey });
 
 		if (isLeaving) {
 			router.push('/dashboard/inhoud/');

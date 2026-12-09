@@ -1,6 +1,7 @@
 // What: when something happened, as the dashboard writes it in its lists: "Vandaag 20:41", "Gisteren 18:02" or
 // "17 nov" (with the year when it was not this year).
-// Why: Leden (tickets, its log, a dossier) and Beheer (its log, internal roles) use it, so they read the same.
+// Why: Leden (tickets, its log, a dossier), Beheer (its log, internal roles) and Inhoud (when a page, post or photo
+// was last changed) use it, so they read the same.
 // Use: formatWhen(ticket.created_at) → "Gisteren 18:02"; formatWhen(ticket.created_at, false) → "Gisteren".
 
 const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {

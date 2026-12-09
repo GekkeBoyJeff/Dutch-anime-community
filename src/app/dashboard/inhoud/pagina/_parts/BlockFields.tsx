@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { BlockField, BlockList } from '@/lib/blockEditor';
 import { classNames } from '@/lib/classNames';
-import { getMediaUrl } from '@/lib/loadContent';
 import type { PageBlock } from '@/lib/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon, { ICON_NAMES } from '@/materials/basics/Icon/Icon';
@@ -24,6 +23,7 @@ import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
+import { getMediaUrl } from '../../_data/loadMedia';
 import {
 	COLORSET_NAMES,
 	SAFE_LINK,

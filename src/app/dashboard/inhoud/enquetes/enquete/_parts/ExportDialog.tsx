@@ -5,8 +5,8 @@
 import { useState } from 'react';
 
 import { formatCsvCell } from '@/lib/formatCsvCell';
-import { makeAddressPart } from '@/lib/loadContent';
 import { loadInPages } from '@/lib/loadInPages';
+import { makeAddressPart } from '@/lib/makeAddressPart';
 import { getSupabase } from '@/lib/supabase';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
