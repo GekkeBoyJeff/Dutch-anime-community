@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this card also run in the browser: it keeps the chosen filter in state.
-
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -14,17 +10,18 @@ import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
-import { LINK_KIND_LABELS } from '../../_parts/linkKinds';
-import { buildTicketUrl } from '../../_parts/TicketRows';
-import type { Dossier, DossierNote, DossierWarn } from '../_data/loadDossier';
+import type { Dossier, DossierNote, DossierWarn } from '../_data/dossier';
+import { LINK_KIND_LABELS } from '../_data/links';
+
+import { buildTicketUrl } from './TicketRows';
 
 // The card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest first, with a
 // filter for "Alles", "Warns" and "Notities". The tab "Notities" shows the same card with only the notes.
 
 // What happened to a member, newest first: warns, bans, notes, links, tickets and when they joined.
-export type HistoryKind = 'yellow' | 'red' | 'ban' | 'note' | 'link' | 'ticket' | 'joined';
+type HistoryKind = 'yellow' | 'red' | 'ban' | 'note' | 'link' | 'ticket' | 'joined';
 
-export type HistoryEntry = {
+type HistoryEntry = {
 	key: string;
 	kind: HistoryKind;
 	// When it happened, for the order.
@@ -48,7 +45,7 @@ export type HistoryEntry = {
 
 type HistoryFilter = 'all' | 'warns' | 'notes';
 
-type HistoryProps = {
+type MemberHistoryProps = {
 	// The entries, newest first.
 	items: HistoryEntry[];
 	// The title of the card. Defaults to "Geschiedenis".
@@ -210,11 +207,11 @@ const isShown = (entry: HistoryEntry, filter: HistoryFilter): boolean => {
 };
 
 // A warn that counts gets "Intrekken", and a note "Verwijderen", for those who may edit Leden.
-const History = ({
+const MemberHistory = ({
 	items,
 	title = 'Geschiedenis',
 	hasFilter = true,
-}: HistoryProps) => {
+}: MemberHistoryProps) => {
 	const [filter, setFilter] = useState<HistoryFilter>('all');
 	const visibleItems = items.filter((entry) => isShown(entry, filter));
 
@@ -287,4 +284,4 @@ const History = ({
 	);
 };
 
-export default History;
+export default MemberHistory;

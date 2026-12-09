@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it reads ?id= from the address and loads the dossier there.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -12,24 +10,22 @@ import { formatDate } from '@/lib/formatDates';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
+import { useBanMember } from '../_data/bans';
+import type { NewBan } from '../_data/bans';
+import { dossierQuery } from '../_data/dossier';
+import type { DossierTicket, DossierWarn } from '../_data/dossier';
+import { useAddLink } from '../_data/links';
+import type { NewLink } from '../_data/links';
+import type { NewWarn } from '../_data/warns';
+import { useGiveWarn, useRevokeWarn } from '../_data/warns';
+import BanDialog from '../_parts/BanDialog';
+import LinkDialog from '../_parts/LinkDialog';
+import LinksTab from '../_parts/LinksTab';
+import MemberOverviewTab from '../_parts/MemberOverviewTab';
+import NotesTab from '../_parts/NotesTab';
+import RevokeWarnDialog from '../_parts/RevokeWarnDialog';
 import TicketRows from '../_parts/TicketRows';
-
-import { dossierQuery } from './_data/loadDossier';
-import type { DossierTicket, DossierWarn } from './_data/loadDossier';
-import { useAddLink } from './_data/useAddLink';
-import type { NewLink } from './_data/useAddLink';
-import { useBanMember } from './_data/useBanMember';
-import type { NewBan } from './_data/useBanMember';
-import { useGiveWarn } from './_data/useGiveWarn';
-import type { NewWarn } from './_data/useGiveWarn';
-import { useRevokeWarn } from './_data/useRevokeWarn';
-import BanDialog from './_parts/BanDialog';
-import LinkDialog from './_parts/LinkDialog';
-import LinksTab from './_parts/LinksTab';
-import NotesTab from './_parts/NotesTab';
-import OverviewTab from './_parts/OverviewTab';
-import RevokeDialog from './_parts/RevokeDialog';
-import WarnDialog from './_parts/WarnDialog';
+import WarnDialog from '../_parts/WarnDialog';
 
 import '../members.scss';
 import './dossier.scss';
@@ -190,7 +186,7 @@ const DossierPage = () => {
 				{(loaded) => (
 					<>
 						{part === 'overzicht' && (
-							<OverviewTab
+							<MemberOverviewTab
 								dossier={loaded}
 								onRevoke={canRevoke ? setWarnToRevoke : undefined}
 							/>
@@ -257,7 +253,7 @@ const DossierPage = () => {
 						)}
 
 						{warnToRevoke && (
-							<RevokeDialog
+							<RevokeWarnDialog
 								warn={warnToRevoke}
 								isPending={revokeWarn.isPending}
 								onClose={() => setWarnToRevoke(undefined)}

@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this tab also run in the browser: removing a link happens there, with the member's session.
-
 import { formatDate } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
@@ -12,22 +8,19 @@ import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-import type { LinkKind } from '../../_parts/linkKinds';
-import { LINK_KIND_LABELS } from '../../_parts/linkKinds';
-import type { DossierLink } from '../_data/loadDossier';
-import { useRemoveLink } from '../_data/useRemoveLink';
+import type { DossierLink } from '../_data/dossier';
+import type { LinkKind } from '../_data/links';
+import { LINK_KIND_LABELS, useRemoveLink } from '../_data/links';
 
 // The tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added it, and beside
 // it what links are for. The same link shows at the other member.
 
 type LinksTabProps = {
-	// The name of the member of the dossier.
 	name: string;
 	// Their links, newest first.
 	items: DossierLink[];
 	// Shows "Koppeling toevoegen" and the ⋯ menu; only with edit access to Leden.
 	canEdit: boolean;
-	// Called by "Koppeling toevoegen", to open its dialog.
 	onAdd: () => void;
 };
 

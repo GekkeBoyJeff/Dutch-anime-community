@@ -1,8 +1,3 @@
-'use client';
-
-// 'use client' makes this list also run in the browser: it loads the members there, with the signed-in member's
-// session.
-
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { cleanSearch } from '@/lib/cleanSearch';
@@ -14,8 +9,8 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 
-import { membersQuery } from '../_data/loadMembers';
-import type { MemberFilter } from '../_data/loadMembers';
+import { membersQuery } from '../_data/members';
+import type { MemberFilter } from '../_data/members';
 
 // The members on "Leden › Iedereen" for one filter and search, 50 at a time, with "Meer laden" for the next 50. It
 // loads them itself, under the filter bar of the page, so the search box stays put while a new search loads.

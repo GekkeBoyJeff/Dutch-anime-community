@@ -10,12 +10,11 @@ import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
-import type { Dossier, DossierWarn } from '../_data/loadDossier';
+import type { Dossier, DossierWarn } from '../_data/dossier';
 
-import History, { buildHistory } from './History';
+import MemberHistory, { buildHistory } from './MemberHistory';
 
-type OverviewTabProps = {
-	// The member's dossier.
+type MemberOverviewTabProps = {
 	dossier: Dossier;
 	// Opens "Intrekken" for a warn that counts; only with edit access, and never on your own dossier. Defaults to none.
 	onRevoke?: (warn: DossierWarn) => void;
@@ -24,10 +23,10 @@ type OverviewTabProps = {
 // A Discord ID in groups of four digits, so it is easier to read and compare: "4127 0981 3346".
 const groupDigits = (discordId: string): string => discordId.replace(/(\d{4})(?=\d)/g, '$1 ');
 
-const OverviewTab = ({
+const MemberOverviewTab = ({
 	dossier,
 	onRevoke,
-}: OverviewTabProps) => {
+}: MemberOverviewTabProps) => {
 	const { member, standing, standingBan } = dossier;
 	const status = getStandingTag(standing);
 	const linkedNames = dossier.links.map((link) => link.other.handle).join(', ');
@@ -95,11 +94,11 @@ const OverviewTab = ({
 						desktop: 7,
 					}}
 				>
-					<History items={buildHistory(dossier, onRevoke)} />
+					<MemberHistory items={buildHistory(dossier, onRevoke)} />
 				</Column>
 			</Columns>
 		</div>
 	);
 };
 
-export default OverviewTab;
+export default MemberOverviewTab;

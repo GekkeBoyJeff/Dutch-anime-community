@@ -1,8 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the members there, with the signed-in member's
-// session, and searches as you type.
-
 import { usePrefetchInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -12,8 +9,8 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { memberCountsQuery, membersQuery } from './_data/loadMembers';
-import type { MemberFilter } from './_data/loadMembers';
+import { memberCountsQuery, membersQuery } from './_data/members';
+import type { MemberFilter } from './_data/members';
 import MemberList from './_parts/MemberList';
 
 import './members.scss';

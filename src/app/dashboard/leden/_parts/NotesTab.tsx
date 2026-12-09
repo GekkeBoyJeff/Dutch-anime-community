@@ -1,8 +1,3 @@
-'use client';
-
-// 'use client' makes this tab also run in the browser: it keeps the note being typed in state and saves and removes
-// notes there.
-
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -12,17 +7,15 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-import type { DossierNote } from '../_data/loadDossier';
-import { useAddNote } from '../_data/useAddNote';
-import { useRemoveNote } from '../_data/useRemoveNote';
+import type { DossierNote } from '../_data/dossier';
+import { useAddNote, useRemoveNote } from '../_data/notes';
 
-import History, { buildNoteEntry } from './History';
+import MemberHistory, { buildNoteEntry } from './MemberHistory';
 
 // The tab "Notities" of a dossier: a new note on top, then every note, newest first, each with "Verwijderen". For a
 // head yakuza, the oyabun and a web developer the notes others removed follow under "Gearchiveerd".
 
 type NotesTabProps = {
-	// The member of the dossier.
 	memberId: number;
 	// Their notes, newest first.
 	items: DossierNote[];
@@ -32,9 +25,6 @@ type NotesTabProps = {
 	canEdit: boolean;
 };
 
-// A note goes in under the name of whoever writes it (the database fills that in) and lands in the log. Removing one
-// goes through remove_member_note(), which decides whether it archives or deletes; this tab only shows the matching
-// buttons and words.
 const NotesTab = ({
 	memberId,
 	items,
@@ -106,13 +96,13 @@ const NotesTab = ({
 					/>
 				</Card>
 			)}
-			<History
+			<MemberHistory
 				title="Notities"
 				items={items.map(buildEntry)}
 				hasFilter={false}
 			/>
 			{archivedItems.length > 0 && (
-				<History
+				<MemberHistory
 					title="Gearchiveerd"
 					items={archivedItems.map(buildEntry)}
 					hasFilter={false}

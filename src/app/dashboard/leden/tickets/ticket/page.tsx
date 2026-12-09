@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it reads ?id= from the address and loads the ticket there.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -19,10 +17,9 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
+import { ticketQuery } from '../../_data/tickets';
+import type { LoadedTicket, TicketMessage, TicketPerson } from '../../_data/tickets';
 import { buildTicketUrl } from '../../_parts/TicketRows';
-
-import { ticketQuery } from './_data/loadTicket';
-import type { LoadedTicket, TicketMessage, TicketPerson } from './_data/loadTicket';
 
 import '../../members.scss';
 import './ticket.scss';

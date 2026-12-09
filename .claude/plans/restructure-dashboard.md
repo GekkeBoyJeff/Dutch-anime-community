@@ -12,7 +12,8 @@ at this list.
   shape), `src/lib/downloadFile.ts`, `src/lib/formatEuros.ts`, `src/lib/formatDates.ts` (which replaces
   `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
   chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
-- Modules in the new shape: none yet.
+- Modules in the new shape: Leden (Phase 3), except its header helper (`getDossierHeader`), which comes with the
+  other header helpers in Phase 5.
 
 ## 1. Why
 
@@ -333,6 +334,10 @@ loaders; one stays. The copy of `toArticle` in the preview goes.
 
 Estimates, except the column "today".
 
+**Measured in Phase 3, Leden:** 34 files → 27 and 13 folders → 8 (the estimate of D1), 4,213 lines → 3,781 (−10.3%); its
+data files 1,281 → 990 lines (−23%), its parts 1,533 → 1,436. That is in line with the estimate for the whole
+dashboard after Phase 4 (about −9%), so the estimate for the other modules stays as it is.
+
 | | Today | After Phase 4 | After Phase 8 | With the formatter |
 | --- | --- | --- | --- | --- |
 | Folders in the dashboard | 109 | 68 | 68 | 68 |
@@ -375,6 +380,8 @@ Found on the way, for the owner to decide separately:
 - Every dashboard page has the same `<title>`. Next announces a navigation to a screen reader only when the title
   changes, so navigation is never announced.
 - Every story repeats its component's meaning sentence as a description (141 of 141): the same sentence in two places.
+- The ban and warn dialogs of a dossier draw the same ticket block by hand (`BanDialog`, `WarnDialog`): one part in
+  Leden's `_parts/` for both, with D5.
 - Calendar sums that still use the device's clock (`getFullYear`, `getDay`, `new Date(y, m, d)`): "this year" in Geld
   and Jij, the start of the week for the tickets count, the start of the month on Start, Pictionary, the site's weekly
   evenings (`WeeklyEventTabs`), `EventTimeline` and the weekly repeat in `loadEvents.ts` (which runs in the build, on a
@@ -448,10 +455,10 @@ A proposal per module; it is confirmed when the module is converted. File names 
 | | `push.ts` | `loadPushChoices`, `useSavePushChoice`, `useSubscribeToPush` |
 | Leden | `members.ts` | `loadMembers`, `searchMembers` |
 | | `tickets.ts` | `loadTickets`, `loadTicket` |
-| | `bans.ts` | `loadBans` |
+| | `bans.ts` | `loadBans`, `useBanMember` |
 | | `dossier.ts` | `loadDossier` |
 | | `notes.ts` | `useAddNote`, `useRemoveNote` |
 | | `links.ts` | `useAddLink`, `useRemoveLink`, and `linkKinds` from `_parts/` |
-| | `warns.ts` | `useGiveWarn`, `useRevokeWarn`, `useBanMember` |
+| | `warns.ts` | `useGiveWarn`, `useRevokeWarn` (`useBanMember` went into `bans.ts`, beside the list it changes) |
 | | `log.ts` | `loadLog` |
 | Pictionary | 14 files | unchanged: calculations without saves, each named after what it does |

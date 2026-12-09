@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog also run in the browser: it keeps the colour, reason and topic being chosen in state.
-
 import { useState } from 'react';
 
 import { formatDate, formatWhen } from '@/lib/formatDates';
@@ -13,15 +9,15 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { Enums } from '@/types/database.types';
 
-import type { DossierMember, DossierTicket, WarnColour } from '../_data/loadDossier';
-import type { NewWarn } from '../_data/useGiveWarn';
+import type { DossierMember, DossierTicket } from '../_data/dossier';
+import type { NewWarn } from '../_data/warns';
 
 // The dialog "Warn geven", from a dossier: yellow or red, the reason, and what it is about (one of this member's
 // tickets or a pasted Discord link).
 
 type WarnDialogProps = {
-	// The member who gets the warn.
 	member: DossierMember;
 	// Where they stand now, for the line about what this warn adds up to.
 	standing: Standing;
@@ -29,11 +25,8 @@ type WarnDialogProps = {
 	tickets: DossierTicket[];
 	// The ticket the dossier was opened from: then the warn is about that one, without a choice. Defaults to none.
 	fixedTicket?: DossierTicket;
-	// Whether the warn is being given: the button in the dialog is off then.
 	isPending: boolean;
-	// Called when the dialog closes without a warn.
 	onClose: () => void;
-	// Called with the warn once it is confirmed; the page gives it (useGiveWarn).
 	onConfirm: (warn: NewWarn) => void;
 };
 
@@ -43,8 +36,7 @@ const TICKET_COUNT = 3;
 // A link to one message in Discord, as "Copy Message Link" gives it. The database checks the same.
 const DISCORD_LINK = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/channels\//;
 
-// It says ahead when two yellows will become a red. give_warn() does the rest in the database: the count, the push for
-// the member, the DM for Amelia.
+// It says ahead when two yellows will become a red.
 const WarnDialog = ({
 	member,
 	standing,
@@ -54,7 +46,7 @@ const WarnDialog = ({
 	onClose,
 	onConfirm,
 }: WarnDialogProps) => {
-	const [colour, setColour] = useState<WarnColour>('yellow');
+	const [colour, setColour] = useState<Enums<'warn_colour'>>('yellow');
 	const [reason, setReason] = useState('');
 	const [topic, setTopic] = useState(tickets[0] ? String(tickets[0].id) : 'link');
 	const [link, setLink] = useState('');

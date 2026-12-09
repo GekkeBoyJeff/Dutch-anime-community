@@ -1,8 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the tickets there, with the signed-in member's
-// session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -13,7 +10,7 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { ticketsQuery } from '../_data/loadTickets';
+import { ticketsQuery } from '../_data/tickets';
 import TicketRows from '../_parts/TicketRows';
 
 import '../members.scss';
