@@ -59,10 +59,11 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `supabase/migrations/` | the database, one change per file, in date order |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
 | `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push) |
-| `.claude/` | the working rules: rules, skills, the reviewer agent and the hooks (see "Rules" below) |
+| `.claude/` | the working rules: rules, skills, the reviewer agent, the hooks and the plans (see "Rules" below) |
 
-Every route folder in `src/app` has the same shape: `page.tsx` and its stylesheet, `_parts/` for the parts of its screen
-and `_data/` for loading and saving (`.claude/rules/placing-code.md`).
+Every module folder in `src/app` has the same shape: its pages, each in a route folder with `page.tsx` and its
+stylesheet, one `_parts/` for the parts of its screens and one `_data/` for loading and saving
+(`.claude/rules/placing-code.md`).
 
 Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A content
 block also has `<Name>.editor.ts`: the fields the page editor shows for it.
@@ -92,9 +93,10 @@ One folder in `src/materials/contentBlocks/` and one line in `contentBlocks.ts`,
    name; the page inside it has an English name.
 2. An entry in `MODULES` in `src/lib/dashboardModules.ts`. That puts it in the menu, the header and the search (⌘K).
    `shows` hides it from whoever has no use for it.
-3. Its data comes from a loader with a query beside it (TanStack Query, which keeps what a page loaded so coming back
-   shows it at once), and the page sits in the frame `DashboardPage`, which draws the header and, when loading fails,
-   the same message with a retry on every page: `.claude/rules/dashboard-pages.md`, step by step in the skill
+3. Its data comes from a loader with a query after it (TanStack Query, which keeps what a page loaded so coming back
+   shows it at once), in the module's `_data/`, in the file of its subject; a save is a `useSave` in that same file.
+   The page sits in the frame `DashboardPage`, which draws the header and, when loading fails, the same message with a
+   retry on every page: `.claude/rules/dashboard-pages.md`, step by step in the skill
    `.claude/skills/new-dashboard-page/`. Notifications (`src/app/dashboard/meldingen/`) is the example.
 4. Styles of its own go in a stylesheet next to `page.tsx`, under the page's main class: `.claude/rules/scss.md`,
    rules 2 and 3.
@@ -199,6 +201,10 @@ checks that the message comes from a file and has a title, then "What:", "How:" 
 co-author is named. After every file Claude writes or edits, the names check (`npm run names`, see above) runs and
 shows Claude what it found. Commits and edits you make yourself are not checked by a hook; `npm run check` and the
 checks on a pull request still catch the names.
+
+**Plans** (`.claude/plans/`): the record of a large change: what is changed, why, in which phases, and how far it is.
+`restructure-dashboard.md` is the plan for the dashboard's new shape; the rules already describe that shape, and the
+plan's "Status" says which modules have it.
 
 ## Checks and deploy
 

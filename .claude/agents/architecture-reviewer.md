@@ -28,10 +28,11 @@ framework works without a source.
 
 ## The questions, in order
 
-1. **Does it fit the framework?** A route folder holds its page and its page-local parts; shared logic is in `src/lib`,
-   hooks in `src/hooks`, UI in `src/materials`. The site is a static export: no server code, every read and write goes
-   from the browser to Supabase, guarded by RLS. `'use client'` only where there is browser state. Stylesheets are
-   listed once in `globalStyles.ts`. Would a newcomer find every new file in one guess? Is there a file, folder, library,
+1. **Does it fit the framework?** A route folder holds its page and that page's stylesheet; a module's parts and its
+   loading and saving sit in the module's `_parts/` and `_data/`; shared logic is in `src/lib`, hooks in `src/hooks`,
+   UI in `src/materials`. The site is a static export: no server code, every read and write goes from the browser to
+   Supabase, guarded by RLS. `'use client'` at the top of a dashboard page, and of a component in `src/materials` with
+   browser state; never in a dashboard part or data file. Stylesheets are listed once in `globalStyles.ts`. Would a newcomer find every new file in one guess? Is there a file, folder, library,
    config entry or experimental flag that the framework or an existing file already covers?
 2. **Is it the simplest version?** Count the code against the size of what it does: "a lot of code for something
    small" is a finding. No machinery for one case, no option or fallback nobody asked for, no logic added on the side

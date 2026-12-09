@@ -7,7 +7,8 @@ description: Adds a page to the dashboard step by step — its route folder, its
 
 How a dashboard page is built (the loader, the query, the frame, the cache) is in `.claude/rules/dashboard-pages.md`;
 where each file goes is in `.claude/rules/placing-code.md`. This skill is the order of work. Notifications
-(`src/app/dashboard/meldingen/page.tsx` with `src/app/dashboard/_data/loadNotifications.ts`) is the example to copy.
+(`src/app/dashboard/meldingen/page.tsx`) is the example for the page and the frame; its data files
+(`src/app/dashboard/_data/loadNotifications.ts`) still have the old shape.
 
 1. **The address and the names.** The route folder is the address, in Dutch (`src/app/dashboard/leden/bans/`);
    everything inside it is English (`BansPage`): `readable-code.md` ("Language") and `scss.md` (rule 2). A detail of
@@ -17,9 +18,10 @@ where each file goes is in `.claude/rules/placing-code.md`. This skill is the or
    module sees it. A detail is not in the menu; an address that belongs under a page of the menu (the plan form under
    "Concepten") goes in that page's `otherUrls`. The database decides who may read the data (RLS); the menu only
    decides what is offered.
-3. **The loader, its query and the page**, as `dashboard-pages.md` says. Reuse a query another page already has for
-   the same data: the cache then shares it.
-4. **The saves**, one hook each, as `dashboard-pages.md` says.
+3. **The loader and its query**, in the module's `_data/`, in the file of their subject (a new file only for a new
+   subject), **and the page**, as `dashboard-pages.md` says. Reuse a query another page already has for the same data:
+   the cache then shares it.
+4. **The saves**, each a `useSave` in the file of its subject, as `dashboard-pages.md` says.
 5. **The stylesheet**, only when the page has styles of its own: `scss.md`, on a wrapper as `dashboard-pages.md` says.
 6. **Check.** `npm run check`, then open the page in the dev server: as a member who may edit, one who may only read,
    and one without access (the layout then says the page does not exist). Then the skill review-changes.
