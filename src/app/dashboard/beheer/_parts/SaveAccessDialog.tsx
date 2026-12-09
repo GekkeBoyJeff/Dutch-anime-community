@@ -5,8 +5,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
 
-import type { AccessCell } from '../_data/loadAccessCells';
-import type { AffectedMembers } from '../_data/loadAffectedMembers';
+import type { AccessCell, AffectedMembers } from '../_data/access';
 
 // The dialog before "Opslaan" on "Beheer › Rollen": every change of the access table, with who it affects (how many,
 // and the first few faces). The page loads who each change affects before it opens the dialog, and saves the changes
@@ -23,11 +22,8 @@ export type AccessChange = {
 type SaveAccessDialogProps = {
 	// The changes waiting to be saved; none while the dialog is closed.
 	items?: AccessChange[];
-	// Whether the changes are being saved: the button in the dialog is off then.
 	isPending: boolean;
-	// Called when the dialog closes without saving.
 	onClose: () => void;
-	// Called when the changes are confirmed; the page saves them.
 	onConfirm: () => void;
 };
 

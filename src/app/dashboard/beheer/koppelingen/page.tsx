@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it reads the signed-in member's menu from useDashboard().
-
 import { useDashboard } from '@/hooks/useDashboard';
 import { filterModulesByKeys } from '@/lib/dashboardModules';
 import PlaceholderPage from '@/materials/dashboard/PlaceholderPage/PlaceholderPage';

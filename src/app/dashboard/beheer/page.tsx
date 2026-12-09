@@ -1,8 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the access table there and keeps the changes being
-// made in state.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -22,10 +19,8 @@ import { notify } from '@/materials/components/Notification/Notification';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-import { accessCellsQuery } from './_data/loadAccessCells';
-import type { AccessCell } from './_data/loadAccessCells';
-import { loadAffectedMembers } from './_data/loadAffectedMembers';
-import { useSaveAccess } from './_data/useSaveAccess';
+import type { AccessCell } from './_data/access';
+import { accessCellsQuery, loadAffectedMembers, useSaveAccess } from './_data/access';
 import SaveAccessDialog from './_parts/SaveAccessDialog';
 import type { AccessChange } from './_parts/SaveAccessDialog';
 
@@ -33,8 +28,8 @@ import './manage.scss';
 import './roles.scss';
 
 // "Beheer › Rollen", at /dashboard/beheer/: the access table. Per module (rows) and per rank or internal role (columns)
-// one cell says "Bewerken", "Lezen" or nothing. It is the one source for RLS, the menu and the buttons, so a saved
-// change works at once: the database asks this table on every request, and the menu reads it on the next load.
+// one cell says "Bewerken", "Lezen" or nothing. A saved change works at once: the database asks this table on every
+// request, and the menu reads it on the next load.
 
 // One column: a rank from Discord or an internal role.
 type AccessColumn = {
@@ -68,7 +63,7 @@ const ACCESS_ICONS: Record<Access, IconName | undefined> = {
 // The choices of a cell, top to bottom.
 const ACCESS_CHOICES: Access[] = ['edit', 'read', 'none'];
 
-const findColumn = (cell: AccessCell): AccessColumn | undefined => COLUMNS.find((column) => column.key === (cell.rank ?? cell.internalRole));
+const findColumn = (cell: AccessCell): AccessColumn | undefined => COLUMNS.find((column) => column.key === (cell.rank ?? cell.internal_role));
 
 const getModuleLabel = (key: ModuleKey): string => MODULES.find((module) => module.key === key)?.label ?? key;
 
@@ -111,7 +106,7 @@ const RolesPage = () => {
 	const cells = accessCells.data ?? [];
 	const getCellAccess = (cell: AccessCell): Access => draft[cell.id] ?? cell.access;
 	const isOwnCell = (cell: AccessCell): boolean => cell.rank === own.rank
-		|| (cell.internalRole !== null && own.roles.includes(cell.internalRole));
+		|| (cell.internal_role !== null && own.roles.includes(cell.internal_role));
 	// The Beheer cells that give the viewer edit access now: the last one of them stays.
 	const ownManageCells = cells.filter((cell) => cell.module === 'manage' && isOwnCell(cell) && getCellAccess(cell) === 'edit');
 
@@ -131,7 +126,7 @@ const RolesPage = () => {
 		}
 
 		// Only the Oyabun gives the web-developer role, so only the Oyabun changes what it opens.
-		if (cell.internalRole === 'web_developer' && own.rank !== 'oyabun') {
+		if (cell.internal_role === 'web_developer' && own.rank !== 'oyabun') {
 			return 'Alleen de Oyabun past Web-developer aan.';
 		}
 
@@ -286,7 +281,7 @@ const RolesPage = () => {
 													</th>
 													{COLUMNS.map((column) => {
 														const cell = loadedCells.find((item) => item.module === module.key
-															&& (item.rank ?? item.internalRole) === column.key);
+															&& (item.rank ?? item.internal_role) === column.key);
 
 														if (!cell) {
 															return (

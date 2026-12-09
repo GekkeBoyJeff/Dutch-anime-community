@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the log there, with the signed-in member's session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -13,8 +11,8 @@ import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { auditLogQuery } from './_data/loadAuditLog';
-import type { AuditLogGroup } from './_data/loadAuditLog';
+import { auditLogQuery } from '../_data/auditLog';
+import type { AuditLogGroup } from '../_data/auditLog';
 
 import './audit-log.scss';
 
