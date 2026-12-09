@@ -4,10 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import type { Crumb } from '@/materials/basics/Breadcrumb/Breadcrumb';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 import type { QuestionAnswers } from '../../../_data/surveys';
 import { questionAnswersQuery } from '../../../_data/surveys';
@@ -23,14 +21,6 @@ import './open-answers.scss';
 // A count with a dot per thousand: "1.204".
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
-// The header of the question's page, as DashboardPage takes it.
-type OpenAnswersHeaderProps = {
-	title: string;
-	parent?: Crumb;
-	facts: MetaItem[];
-	actions: HeaderAction[];
-};
-
 // How many answered the question, from the survey's numbers.
 const countAnswered = (loaded: QuestionAnswers, questionId: number): number => loaded.numbers.questions.find((each) => each.id === questionId)?.answered ?? 0;
 
@@ -41,7 +31,7 @@ const getOpenAnswersHeader = (
 	questionId: number,
 	loaded: QuestionAnswers | undefined,
 	onExport: () => void,
-): OpenAnswersHeaderProps => ({
+): DashboardPageHeader => ({
 	title: loaded?.questions.find((each) => each.id === questionId)?.title ?? 'Antwoorden',
 	parent: loaded
 		? {

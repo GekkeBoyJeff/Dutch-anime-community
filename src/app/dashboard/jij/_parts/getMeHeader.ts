@@ -5,17 +5,9 @@
 // Use: <DashboardPage {...getMeHeader(own)} actions={…} query={…} failedText="…">
 
 import type { OwnMember } from '@/hooks/useDashboard';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 
-// The props of the header that every page of "Jij" shares.
-type MeHeaderProps = {
-	title: string;
-	avatar: AvatarProps;
-	facts: MetaItem[];
-};
-
-export const getMeHeader = (own: OwnMember): MeHeaderProps => ({
+export const getMeHeader = (own: OwnMember): DashboardPageHeader => ({
 	title: own.name,
 	avatar: { src: own.avatarUrl },
 	facts: [

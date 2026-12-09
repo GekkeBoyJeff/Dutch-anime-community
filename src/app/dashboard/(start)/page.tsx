@@ -24,12 +24,12 @@ import type { OwnCard } from '@/lib/loadOwnCard';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
 import type { Tables } from '@/types/database.types';
 
@@ -53,12 +53,6 @@ const AGENDA_LENGTH = 4;
 const FORMS_URL = '/dashboard/berichten/';
 
 const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
-
-// The header of Start, as DashboardPage takes it.
-type StartHeaderProps = {
-	title: string;
-	facts: MetaItem[];
-};
 
 // The member's first shift still to come over all their cons, or undefined without one.
 const findFirstShift = (conventions: LoadedConvention[], now: Date): UpcomingShift | undefined => {
@@ -96,7 +90,7 @@ const getGreeting = (now: Date): string => {
 // The header: a greeting by the time of day, kept short on a phone, with today's date. On a con day, once Start has
 // loaded, the page wishes luck, and once the member's own shifts of the day are over, says well done. The name comes
 // from the member's card once it has loaded, which follows a new name at once; the layout's only after reloading.
-const getStartHeader = (own: OwnMember, data: StartData | undefined, isEventTeam: boolean, isPhone: boolean, now: Date): StartHeaderProps => {
+const getStartHeader = (own: OwnMember, data: StartData | undefined, isEventTeam: boolean, isPhone: boolean, now: Date): DashboardPageHeader => {
 	const today = formatDate(now, 'weekdayShortDay');
 	const firstName = (data?.own.name ?? own.name).split(' ')[0];
 	const conToday = data?.conToday;

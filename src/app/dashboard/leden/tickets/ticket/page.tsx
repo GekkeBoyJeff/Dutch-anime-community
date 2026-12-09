@@ -10,11 +10,10 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Link from '@/materials/basics/Link/Link';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import { ticketQuery } from '../../_data/tickets';
@@ -28,19 +27,12 @@ import './ticket.scss';
 // the start of the conversation, who was in it and what Discord says about it. A warn is never given from here: the
 // link "Dossier" leads to the member, where the warn dialog then offers this ticket.
 
-// The header of the ticket or its transcript, as DashboardPage takes it.
-type TicketHeaderProps = {
-	title: string;
-	facts?: MetaItem[];
-	actions?: HeaderAction[];
-};
-
 // How many messages the ticket shows before "En nog … berichten in het transcript".
 const PREVIEW_COUNT = 4;
 
 // The header: "Ticket" until the ticket has loaded (or when it does not exist), then the ticket's number with what it
 // was about and when, or for the transcript the number of messages and a link to the log message in Discord.
-const getTicketHeader = (loaded: LoadedTicket | undefined, isTranscript: boolean): TicketHeaderProps => {
+const getTicketHeader = (loaded: LoadedTicket | undefined, isTranscript: boolean): DashboardPageHeader => {
 	if (!loaded) {
 		return { title: 'Ticket' };
 	}

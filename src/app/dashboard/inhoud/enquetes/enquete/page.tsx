@@ -9,12 +9,11 @@ import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { getSurveyStatusTag, isSurveyOpen } from '@/lib/surveyStatus';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
-import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
 import type { Tables } from '@/types/database.types';
 
@@ -41,18 +40,6 @@ const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 // The dialogs the buttons in the header open.
 type SurveyDialog = 'preview' | 'send' | 'export' | 'close';
 
-// The header of a survey, as DashboardPage takes it.
-type SurveyHeaderProps = {
-	// Only for a sent survey, so the header marks the tab in ?deel=.
-	currentPath?: string;
-	title: string;
-	crumb?: string;
-	tag?: TagProps;
-	facts?: MetaItem[];
-	actions?: HeaderAction[];
-	tabs?: HeaderTab[];
-};
-
 // What the header's buttons do.
 type SurveyHeaderHandlers = {
 	onOpenDialog: (dialog: SurveyDialog) => void;
@@ -68,7 +55,7 @@ const getSurveyHeader = (
 	part: ResultsPart,
 	hasNumbers: boolean,
 	{ onOpenDialog, onOpenSend }: SurveyHeaderHandlers,
-): SurveyHeaderProps => {
+): DashboardPageHeader => {
 	const pageUrl = `/dashboard/inhoud/enquetes/enquete/?id=${surveyId}`;
 
 	if (!survey) {
