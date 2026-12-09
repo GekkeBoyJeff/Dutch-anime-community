@@ -12,6 +12,7 @@ import { notify } from '@/materials/components/Notification/Notification';
 
 import { useSave } from '../../_data/useSave';
 
+// The block, who goes in it, and its day, for the toast.
 type BlockAssignment = {
 	block: ConventionBlock;
 	person: ConventionStaff;
@@ -38,6 +39,7 @@ export const useAssignToBlock = () => useSave({
 	refresh: [['events']],
 });
 
+// The con, and until when its staff signs up again.
 type RosterReopening = {
 	eventId: number;
 	until: Date;
@@ -59,6 +61,7 @@ export const useReopenRoster = () => useSave({
 	refresh: [['events']],
 });
 
+// What the viewer chose for one day.
 type BlockChoice = {
 	day: ConventionDay;
 	canCome: boolean;
@@ -117,6 +120,7 @@ export const useChooseBlocks = () => {
 	});
 };
 
+// Which blocks to get out of, and why.
 type WithdrawalRequest = {
 	blockIds: number[];
 	// Why, in the viewer's own words. Defaults to none.
@@ -140,6 +144,7 @@ export const useRequestWithdrawal = () => useSave({
 	refresh: [['events']],
 });
 
+// The request, what was decided, and who asked, for the toast.
 type WithdrawalDecision = {
 	request: ConventionWithdrawal;
 	// True to take the person out of the roster, false to leave them in.

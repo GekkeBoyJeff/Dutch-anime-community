@@ -28,6 +28,7 @@ export const useSignUp = () => useSave({
 	refresh: [['events']],
 });
 
+// Takes the member off the list; answers the name of who is offered the spot, or nothing when nobody waits.
 const cancelSignup = async (loadedEvent: LoadedEvent): Promise<string> => {
 	const { data } = await getSupabase().rpc('cancel_signup', { target_event: loadedEvent.event.id }).throwOnError();
 
