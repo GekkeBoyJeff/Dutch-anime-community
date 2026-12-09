@@ -14,10 +14,15 @@ skill new-dashboard-page.
 
 | Part | What it does | Where it lives (`placing-code.md`) |
 | --- | --- | --- |
-| the loader, `loadX` | loads what the page shows and returns it in the shape the component that shows it takes (typed with that component's props type); throws when the database answers with an error | in `_data/` of the page's or the module's folder, or in `src/lib`, by who uses it |
+| the loader, `loadX` | loads what the page shows and returns it in the shape the component that shows it takes (typed with that component's props type); throws when the database answers with an error (`.throwOnError()`) | in the module's `_data/`, in the file of its subject (below), or in `src/lib`, by who uses it |
 | the query, `xQuery()` | `queryOptions({ queryKey: ['<domain>', …], queryFn })`, after the loader in its file | with its loader |
 | the page, `page.tsx` | `useQuery(xQuery(…))`, and the screen built from components in `src/materials` inside `DashboardPage` | its route folder |
-| a save, `useX()` | a hook around `useMutation`: it saves and throws on an error, `onSuccess` says in a toast what happened (when the screen says so) and refreshes the queries it changed, `onError` says in a toast what did not happen | in `_data/` beside its loader, or where its users are |
+| a save, `useX()` | `useSave({ save, success, failure, refresh })` (below): it saves, says in a toast what happened (when the screen says so) or what did not, and loads again the queries in `refresh` | in the file of its subject, after the loader and its query |
+
+`'use client'` stands at the top of every dashboard `page.tsx`, and of the layout: it makes the page also run in the
+browser, where it loads with the member's session. Nothing a page imports from the dashboard has it, because a part or
+a data file runs in the browser with its page. A component in `src/materials` keeps its own: the site's pages, which
+the build draws, use it too.
 
 The save is called where the state it ends lives: a dialog the page opens gets `onConfirm` and `isPending`, and the
 page saves and closes it in `mutate`'s `onSuccess`; a part with its own form (a dossier's "Notities") calls its save
@@ -29,6 +34,36 @@ handler, which says in a toast when it fails; the dialog it opens gets what it l
 while open. A save that follows from what is on screen instead of from a click (a mail you open is read) is a save
 hook whose `mutate` a `useEffect` calls, without toasts; a save a `useEffect` calls runs once per opening, keyed on
 what opened.
+
+## The files in `_data/`
+
+A module's `_data/` (`placing-code.md`) has one file per subject, named after the noun its exports share: `notes.ts`
+holds `useAddNote` and `useRemoveNote`. A list and one item of it share a file: `tickets.ts` holds `ticketsQuery()` and
+`ticketQuery()`. A loader, its query and the saves on what it loads sit together, so everything about a subject is one
+file. A check or calculation about what is stored keeps a file named after what it does (`findPathProblem.ts`,
+`getCostGroup.ts`).
+
+**One helper for every save**, `useSave` (`src/app/dashboard/_data/useSave.ts`), so saving, the toast and loading again
+are written once:
+
+```ts
+export const useRemoveNote = () => useSave({
+	save: (noteId: number) => getSupabase().rpc('remove_member_note', { target_note: noteId }).throwOnError(),
+	success: 'Notitie verwijderd.',
+	failure: 'Verwijderen lukte niet. Probeer het opnieuw.',
+	refresh: [['members']],
+});
+```
+
+`success` and `failure` are a text, or a function of what was saved or of the error; without one there is no toast.
+`refresh` lists the query keys that load again, and the save stays pending until they have. A save that does more than
+this is written with `useMutation` itself, in the same file: which ones is under "The cache".
+
+**Types come from the database.** A row is `Tables<'incomes'>` and an enum `Enums<'income_kind'>`
+(`src/types/database.types.ts`), written where it is used; a name of its own only for a type with one owner and many
+importers. What a `select` with joined tables returns is `QueryData<typeof query>`. A type is written by hand only for
+a shape the database does not have: what a loader hands to a component, named and exported. No private type that only
+restates a function's own `return`.
 
 ## The frame: DashboardPage
 
@@ -54,6 +89,9 @@ path, except as below.
 - **The same header on every page of a module** comes from one helper in the module folder, spread into the frame
   beside the page's own `actions`: `<DashboardPage {...getMeHeader(own)} actions={…}>` on every page in the menu of
   "Jij" (a detail such as one claim has its own title).
+- **A header that depends on the loaded data** (a detail's title, its tag, its buttons) comes from one
+  `get…Header(data)`, spread into the frame the same way, instead of a ternary on the data per prop. It sits in the
+  page's own file (`getTicketHeader`), or in the module's `_parts/` when several pages use it.
 - **A full-screen tool for the stand** (`fullScreenUrls`) draws its own bar instead of DashboardPage: it reads its
   query itself and shows its own `InlineError` with a retry.
 
@@ -69,8 +107,7 @@ const profile = draft ?? details.profile;
 setDraft({ ...profile, ...change });
 ```
 
-Its save is a hook as above, whose `onSuccess` returns the `invalidateQueries(…)`, so the save stays pending until the
-new data has loaded. The page saves with `save.mutate(draft, { onSuccess: () => setDraft(undefined) })`: the form then
+Its save is a `useSave` as above, which stays pending until the queries in `refresh` have loaded. The page saves with `save.mutate(draft, { onSuccess: () => setDraft(undefined) })`: the form then
 shows the saved data without flashing back to the old values. The header's button is off while `save.isPending`. No
 `useEffect` copies loaded data into state.
 
@@ -83,18 +120,20 @@ shows the saved data without flashing back to the old values. The header's butto
 - **A query's key starts with the English word for its domain** (`['notifications']`, `['events', eventId]`; what only
   "Jij" has under `me`: `['me', 'claims']`, but the member's own events are the events list `['events', 'list']`
   narrowed with `select`), so one word refreshes everything about a domain:
-  `invalidateQueries({ queryKey: notificationsQuery().queryKey })`, never state set by hand. A save that two screens
-  share is one hook (`useMarkNotificationsRead`). One exception is a switch that saves by itself: its hook puts the new
-  value in the cache in `onMutate`, puts it back in `onError`, and loads the query again after the last save
-  (`useSavePushChoice`), so the switch moves at once. A save whose answer is the new value puts it in the cache with
-  `setQueryData` in `onSuccess` (a scan's count, `useScanCard`).
+  `refresh: [notificationsQuery().queryKey]`, never state set by hand. A save that two screens share is one hook
+  (`useMarkNotificationsRead`).
+- **A save written with `useMutation` itself** is one that does more than `useSave`. A switch that saves by itself
+  puts the new value in the cache in `onMutate`, puts it back in `onError`, and loads the query again after the last
+  save (`useSavePushChoice`), so the switch moves at once. A save whose answer is the new value puts it in the cache
+  with `setQueryData` in `onSuccess` (a scan's count, `useScanCard`). A save that must load again after a failure too
+  does so in its own `onError` (`useTakeOfferedSpot`).
 - A loader never returns `undefined`: TanStack Query takes that for a failure.
 - A page never loads in a `useEffect`, and never keeps its data or a `hasFailed` in `useState`: that is the query's
   job. What a click loaded for a dialog is not the page's data but a snapshot of one question, and is kept in state
   while the dialog is open.
 
-Build the screen from `src/materials` (the skill component-docs); a list, row or table built by hand next to a component
-that does it is a second source.
+Build the screen from `src/materials` (the skill component-docs); what a part may still draw itself is in
+`placing-code.md`, "A part places, a component draws".
 
 A page that still loads in a `useEffect` follows this when it is changed, as a whole and in a change of its own: a
 rebuilt page must look the same (the skill compare-before-after). The same holds for the layout's own loads (the

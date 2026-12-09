@@ -157,8 +157,9 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
   own components in `src/materials/dashboard/dashboardStyles.ts`), in its tier, after the components it uses. One list
   makes one stylesheet and a cascade that does not change with how the bundler splits files.
 - These are global stylesheets, so the root class is the component's name.
-- A page's own parts are styled in the page's stylesheet, under its main class, or after it for a part that renders
-  in `<body>` (rule 3). Only the page (or the layout) imports a stylesheet, as its last import.
+- A part is styled in the stylesheet of the page that shows it, under that page's main class, or after it for a part
+  that renders in `<body>` (rule 3); a part that several pages of a module show is styled in the module's stylesheet
+  (rule 2). Only the page (or the layout) imports a stylesheet, as its last import.
 
 ## Type, layout and colour
 

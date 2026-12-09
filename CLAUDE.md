@@ -76,13 +76,17 @@ steps, what `npm run check` does, deploy and secrets, and an overview of the rul
 
 Each line holds everywhere; the rule after it works it out and loads by itself when you read or edit its files.
 
-- **Where code lives** (`placing-code.md`): who uses it decides. One page: its folder; one module: the module folder;
-  there, parts in `_parts/` and loading and saving in `_data/`. Several modules: `src/lib`, `src/hooks` or
-  `src/materials`. Never import `@/app/…`; imports flow `src/app` → `src/materials` → `src/hooks` / `src/lib`.
+- **Where code lives** (`placing-code.md`): who uses it decides. One module: the module's folder, with its parts in
+  one `_parts/` and its loading and saving in one `_data/`; a route folder below it holds only its page and
+  stylesheet. Several modules: `src/lib`, `src/hooks` or `src/materials`. A part places components; what a screen of
+  another module also draws is a component in `src/materials`. A call whose options must be the same everywhere (a date, an
+  amount) is one function in `src/lib`. Never import `@/app/…`; imports flow `src/app` → `src/materials` →
+  `src/hooks` / `src/lib`.
 - **Names and comments** (`readable-code.md`): a name says what a thing does (`getStanding`, `EventDraft`, `isOpen`,
   `handleSave`, `url`), and the same thing has the same prop name everywhere (`items`, `media`, `url`, `heading`,
-  `value`, `text`, `icon`). Every file starts with what it is and why; a helper with What, Why and Use. Never point at
-  what a reader cannot see (a board, a decision code, a date).
+  `value`, `text`, `icon`). Every file starts with what it is and why; a helper with What, Why and Use; a subject file
+  in `_data/` with its subject, then a few sentences per export. Never point at what a reader cannot see (a board, a
+  decision code, a date).
 - **Language** (`readable-code.md`): everything in the code is English (names, files, classes, keys, comments); only
   what a visitor or editor reads is Dutch. A route folder keeps its Dutch name because it is the address, but nothing
   takes its name from it: the page in `leden/` is `MembersPage` with the class `.members`; the glossary gives the
@@ -96,8 +100,10 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
   `src/materials` gets stories ("every component" in AGENTS.md means those); a part in `src/app` never does.
 - **Content blocks** (`content-blocks.md`): named after their form, not their one use; one folder plus one line in
   `contentBlocks.ts`; every value a visitor sees can be reached in the editor.
-- **Dashboard pages** (`dashboard-pages.md`): a query beside each loader (`xQuery()`, its key starting with the English
-  domain word), the page inside `DashboardPage`, and every save refreshes what it changed; no loading in a `useEffect`.
+- **Dashboard pages** (`dashboard-pages.md`): a module's loading and saving in one file per subject; a query after each
+  loader (`xQuery()`, its key starting with the English domain word); every save through `useSave`, which loads again
+  what it changed; types from the database; the page inside `DashboardPage`; `'use client'` only in a page and the
+  layout; no loading in a `useEffect`.
 - **Styling** (`scss.md`): SCSS nested as deep as the markup; one main class per component, and a component placed in
   it only through its own root class nested under that (no class of its own) and the custom properties it reads; a
   modifier that changes at one width inside the element's `bp()`; `spacing()`, `type()` and the colour roles from the

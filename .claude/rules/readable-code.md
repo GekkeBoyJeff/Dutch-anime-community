@@ -83,7 +83,8 @@ Ambiguous words stay out of the table but follow it too: "concept" is `draft`, "
 ## Names
 
 - **A file is named after the one thing it exports or does** (`LoginButton.tsx`, `getStanding.ts`); the banned names are
-  in `placing-code.md`.
+  in `placing-code.md`. A data file of a dashboard module is named after its subject (`notes.ts`), as
+  `dashboard-pages.md` says.
 - **Functions are verb + thing:** `getStanding`, `findRosterGaps`, `loadShifts`. Never an `xOf` name for a function that
   does something (`standingOf`, `gapsOf`): it hides what happens.
 - **Types carry their domain word:** `EventDraft`, `MemberTab`, `LoadedEventCosts`, never `Draft`, `Part`, `Loaded`,
@@ -126,18 +127,23 @@ block stores also renames it in the stored pages (`content-blocks.md`).
 
 Comments matter most where something is not obvious; there, a short what and why makes it clear. Where the code
 already says it, leave the comment out.
-- **A helper, loader, hook or script** (`src/lib`, `src/hooks`, every `load…`/`save…` file, a script) starts with a
+- **A helper, hook or script** (`src/lib`, `src/hooks`, a script, a file in `_data/` with one export) starts with a
   header that says what it is, why it exists and how you use it:
   ```ts
   // What: counts the yellow and red warns that still count for a member, and whether they are banned.
   // Why: Leden, Jij and Start all show a member's standing, and must count the way give_warn() does in the database.
   // Use: const standing = getStanding(member.warns, member.isBanned);
   ```
+- **A subject file in `_data/`** (`dashboard-pages.md`) starts with one header: which subject it holds and why it
+  exists (who may read or change it). Each export then gets one to three sentences: where on screen it is used, what
+  the database does beyond the call, and what it returns. No `Use:` line per save: every save is used the same way.
 - **Every other file starts with one to three sentences**: what it is and why it exists, at the very top. For a
   component, that is its meaning sentence.
-- **One comment line per prop**: what it does, and its default.
+- **One comment line per prop** of a component in `src/materials`: what it does, and its default (`components.md`).
+  A prop of a part in `src/app` gets a comment only where its name and type do not say it.
 - **Inside the code**, comment only the why of what is not obvious: a security choice, an accessibility rule, a browser
-  quirk, a framework rule. Explain a framework concept the first time a file relies on it.
+  quirk, a framework rule. Explain a framework concept the first time a file relies on it. A dashboard file does not
+  explain `'use client'`: `dashboard-pages.md` says once what it is and where it stands.
 - **No comment where there is no logic.** A prop value, a layout choice, a class or a piece of markup reads for itself:
   `mode="fit"` needs no line saying that a wide logo then fits. The JSX a component returns holds no `{/* … */}`
   comment; the rare why the code cannot show (an accessibility rule, a security choice, a browser quirk) is one `//`
