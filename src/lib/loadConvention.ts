@@ -4,7 +4,9 @@
 // Why: a con's tabs, Mijn blokken, Meenemen, the scanner and Start all read a con this way, so they always agree. What
 // comes back is decided by the database: the staff, the roster and the packing list only for the event team and the
 // con's own staff (RLS); for anyone else those lists are empty.
-// Use: const convention = await loadConvention(eventId);
+// Use: const convention = useQuery(conventionQuery(eventId, own.id)); or await loadConvention(eventId, own.id).
+
+import { queryOptions } from '@tanstack/react-query';
 
 import { loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
@@ -281,11 +283,12 @@ export const countOwnPacking = (convention: LoadedConvention) => {
 	};
 };
 
-// Loads one con, or undefined when it does not exist, is not a con, or the viewer may not see it.
-export const loadConvention = async (eventId: number): Promise<LoadedConvention | undefined> => {
+// Loads one con, or undefined when it does not exist, is not a con, or the viewer may not see it. `ownMemberId` is the
+// viewer's member id, from useDashboard().own.
+export const loadConvention = async (eventId: number, ownMemberId: number): Promise<LoadedConvention | undefined> => {
 	const supabase = getSupabase();
 	const [events, settingsResult, daysResult, staffResult, staffDaysResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
-		loadEvents(eventId),
+		loadEvents(ownMemberId, eventId),
 		supabase.from('conventions').select('*').eq('event_id', eventId).maybeSingle(),
 		supabase.from('convention_days').select('*, blocks (*)').eq('event_id', eventId).order('day'),
 		supabase.rpc('con_staff', { target_event: eventId }),
@@ -360,6 +363,13 @@ export const loadConvention = async (eventId: number): Promise<LoadedConvention 
 		ownStaffId: staff.find((person) => person.isMe)?.id,
 	};
 };
+
+// One con under the key ['events', eventId, 'convention'], so every save about events loads it again; null when there
+// is no such con, because a query may not answer undefined. Its pages narrow it with `select` (who may see it).
+export const conventionQuery = (eventId: number, ownMemberId: number) => queryOptions({
+	queryKey: ['events', eventId, 'convention'],
+	queryFn: async () => (await loadConvention(eventId, ownMemberId)) ?? null,
+});
 
 // The addresses of a con's own pages. Each is one static page that reads ?id=, because the site is a static export.
 export const buildMyBlocksUrl = (eventId: number): string => `/dashboard/evenementen/mijn-blokken/?id=${eventId}`;

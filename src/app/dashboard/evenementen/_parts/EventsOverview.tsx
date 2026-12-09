@@ -2,23 +2,24 @@
 
 // 'use client' makes this list also run in the browser: it loads the events there, with the member's session.
 
-import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { loadEvents, toEventListItem } from '@/lib/loadEvents';
+import { eventsQuery, toEventListItem } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
 import type { EventKind } from '@/materials/dashboard/EventList/EventList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+
+import { useDeleteEvent } from '../_data/useDeleteEvent';
 
 import DeleteEventDialog from './DeleteEventDialog';
 
@@ -62,34 +63,24 @@ const PAST_PREVIEW_COUNT = 3;
 const PLAN_URL = '/dashboard/evenementen/plannen/';
 
 const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
-	const [events, setEvents] = useState<LoadedEvent[]>();
-	const [hasFailed, setHasFailed] = useState(false);
+	const { modules, own } = useDashboard();
+	const events = useQuery(eventsQuery(own.id));
+	const deleteEvent = useDeleteEvent();
 	const [filter, setFilter] = useState<KindFilter>('all');
 	const [query, setQuery] = useState('');
 	const [isAllPastShown, setIsAllPastShown] = useState(false);
 	const [eventToDelete, setEventToDelete] = useState<LoadedEvent>();
 	const canEdit = hasEditAccess(modules, '/dashboard/evenementen/');
 
-	const showEvents = useCallback(() => {
-		loadEvents()
-			.then(setEvents)
-			.catch(() => setHasFailed(true));
-	}, []);
+	const handleDelete = (message?: string) => {
+		if (!eventToDelete) {
+			return;
+		}
 
-	useEffect(() => {
-		showEvents();
-	}, [showEvents]);
-
-	const handleRetry = () => {
-		setHasFailed(false);
-		showEvents();
-	};
-
-	const handleDeleted = () => {
-		setEventToDelete(undefined);
-		showEvents();
+		deleteEvent.mutate({
+			loaded: eventToDelete,
+			message,
+		}, { onSuccess: () => setEventToDelete(undefined) });
 	};
 
 	// The ⋯ menu of one event. "Dupliceren" opens the form as a new draft, filled in from this event.
@@ -118,112 +109,108 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 		];
 	};
 
-	const all = events ?? [];
-	const search = query.trim().toLowerCase();
-	const coming = all.filter((loaded) => !loaded.isPast && (!isDraftsOnly || loaded.event.status === 'concept'));
-	const matching = coming.filter((loaded) => (filter === 'all' || loaded.event.kind === filter)
-		&& loaded.event.name.toLowerCase().includes(search));
-	const thisYear = new Date().getFullYear();
-	const pastThisYear = all
-		.filter((loaded) => loaded.isPast && loaded.event.status === 'published' && loaded.startsAt.getFullYear() === thisYear)
-		.toReversed();
-	const pastShown = isAllPastShown ? pastThisYear : pastThisYear.slice(0, PAST_PREVIEW_COUNT);
-
 	return (
-		<>
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-				title={isDraftsOnly ? undefined : 'Evenementen'}
-				isOwn
-				actions={canEdit
-					? [
-						{
-							value: 'Nieuw evenement',
-							icon: 'plus',
-							url: PLAN_URL,
-						},
-					]
-					: []}
-			/>
+		<DashboardPage
+			title={isDraftsOnly ? undefined : 'Evenementen'}
+			isOwn
+			actions={canEdit
+				? [
+					{
+						value: 'Nieuw evenement',
+						icon: 'plus',
+						url: PLAN_URL,
+					},
+				]
+				: []}
+			query={events}
+			failedText="De evenementen zijn niet geladen."
+		>
+			{(loadedEvents) => {
+				const search = query.trim().toLowerCase();
+				const coming = loadedEvents.filter((loaded) => !loaded.isPast && (!isDraftsOnly || loaded.event.status === 'concept'));
+				const matching = coming.filter((loaded) => (filter === 'all' || loaded.event.kind === filter)
+					&& loaded.event.name.toLowerCase().includes(search));
+				const thisYear = new Date().getFullYear();
+				const pastThisYear = loadedEvents
+					.filter((loaded) => loaded.isPast && loaded.event.status === 'published' && loaded.startsAt.getFullYear() === thisYear)
+					.toReversed();
+				const pastShown = isAllPastShown ? pastThisYear : pastThisYear.slice(0, PAST_PREVIEW_COUNT);
 
-			{hasFailed && (
-				<InlineError
-					text="De evenementen zijn niet geladen."
-					onRetry={handleRetry}
-				/>
-			)}
+				return (
+					<>
+						{!isDraftsOnly && (
+							<div className="events-overview-filters">
+								<SegmentedControl
+									items={FILTERS.map((option) => ({
+										...option,
+										count: option.value === 'all'
+											? coming.length
+											: coming.filter((loaded) => loaded.event.kind === option.value).length,
+									}))}
+									value={filter}
+									ariaLabel="Soort evenement"
+									onValueChange={setFilter}
+								/>
+								<TextInput
+									type="search"
+									size="small"
+									icon="search"
+									placeholder="Zoek een evenement"
+									aria-label="Zoek een evenement"
+									value={query}
+									onChange={(change) => setQuery(change.target.value)}
+								/>
+							</div>
+						)}
 
-			{events && !isDraftsOnly && (
-				<div className="events-overview-filters">
-					<SegmentedControl
-						items={FILTERS.map((option) => ({
-							...option,
-							count: option.value === 'all'
-								? coming.length
-								: coming.filter((loaded) => loaded.event.kind === option.value).length,
-						}))}
-						value={filter}
-						ariaLabel="Soort evenement"
-						onValueChange={setFilter}
-					/>
-					<TextInput
-						type="search"
-						size="small"
-						icon="search"
-						placeholder="Zoek een evenement"
-						aria-label="Zoek een evenement"
-						value={query}
-						onChange={(change) => setQuery(change.target.value)}
-					/>
-				</div>
-			)}
+						{matching.length > 0 && (
+							<EventList items={matching.map((loaded) => toEventListItem(loaded, false, buildEventActions(loaded)))} />
+						)}
 
-			{matching.length > 0 && (
-				<EventList items={matching.map((loaded) => toEventListItem(loaded, false, buildEventActions(loaded)))} />
-			)}
-
-			{events && matching.length === 0 && (
-				<EmptyState
-					amelia="peeking"
-					text={isDraftsOnly
-						? 'Geen concepten. Een evenement dat je als concept bewaart, staat hier.'
-						: 'Er staat nu niets in de agenda.'}
-				/>
-			)}
-
-			{!isDraftsOnly && pastThisYear.length > 0 && (
-				<section className="events-past">
-					<div className="events-past-head">
-						<Title
-							value="Geweest"
-							size={4}
-							element="h2"
-						/>
-						{pastThisYear.length > PAST_PREVIEW_COUNT && !isAllPastShown && (
-							<Button
-								variant="outline"
-								size="small"
-								value={`Alles uit ${thisYear}`}
-								icon="arrow-right"
-								onClick={() => setIsAllPastShown(true)}
+						{matching.length === 0 && (
+							<EmptyState
+								amelia="peeking"
+								text={isDraftsOnly
+									? 'Geen concepten. Een evenement dat je als concept bewaart, staat hier.'
+									: 'Er staat nu niets in de agenda.'}
 							/>
 						)}
-					</div>
-					<EventList
-						layout="rows"
-						items={pastShown.map((loaded) => toEventListItem(loaded, false))}
-					/>
-				</section>
-			)}
 
-			<DeleteEventDialog
-				event={eventToDelete}
-				onClose={() => setEventToDelete(undefined)}
-				onDeleted={handleDeleted}
-			/>
-		</>
+						{!isDraftsOnly && pastThisYear.length > 0 && (
+							<section className="events-past">
+								<div className="events-past-head">
+									<Title
+										value="Geweest"
+										size={4}
+										element="h2"
+									/>
+									{pastThisYear.length > PAST_PREVIEW_COUNT && !isAllPastShown && (
+										<Button
+											variant="outline"
+											size="small"
+											value={`Alles uit ${thisYear}`}
+											icon="arrow-right"
+											onClick={() => setIsAllPastShown(true)}
+										/>
+									)}
+								</div>
+								<EventList
+									layout="rows"
+									items={pastShown.map((loaded) => toEventListItem(loaded, false))}
+								/>
+							</section>
+						)}
+
+						<DeleteEventDialog
+							event={eventToDelete}
+							isPending={deleteEvent.isPending}
+							onClose={() => setEventToDelete(undefined)}
+							onConfirm={handleDelete}
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

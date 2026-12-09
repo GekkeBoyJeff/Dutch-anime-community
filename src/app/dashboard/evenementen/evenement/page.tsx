@@ -102,15 +102,15 @@ const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 // Loads the event, its programme, the people on it (through event_people, because a member may not read the members
 // table) and the address. The address comes back only for those with a spot and the event team (RLS); for anyone
 // else the answer is empty.
-const loadEventDetails = async (eventId: number): Promise<EventDetails | undefined> => {
+const loadEventDetails = async (eventId: number, ownMemberId: number): Promise<EventDetails | undefined> => {
 	const supabase = getSupabase();
 	const [events, programmeResult, peopleResult, signupsResult, addressResult, convention] = await Promise.all([
-		loadEvents(eventId),
+		loadEvents(ownMemberId, eventId),
 		supabase.from('programme_items').select('*').eq('event_id', eventId).order('starts_at').order('id'),
 		supabase.rpc('event_people', { target_event: eventId }),
 		supabase.from('signups').select('member_id, status, created_at').eq('event_id', eventId).order('created_at').order('id'),
 		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle(),
-		loadConvention(eventId),
+		loadConvention(eventId, ownMemberId),
 	]);
 	const loaded = events[0];
 
@@ -222,7 +222,7 @@ const EventPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
 	const part: EventTab = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
-	const { modules, ownModule } = useDashboard();
+	const { modules, ownModule, own } = useDashboard();
 	const [state, setState] = useState<PageState>({ status: 'loading' });
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [signUpSheet, setSignUpSheet] = useState<SignUpSheet>();
@@ -233,13 +233,13 @@ const EventPage = () => {
 	const canEditMoney = hasEditAccess(modules, '/dashboard/geld/');
 
 	const showEvent = useCallback(() => {
-		loadEventDetails(eventId)
+		loadEventDetails(eventId, own.id)
 			.then((details) => setState(details ? {
 				status: 'ready',
 				details,
 			} : { status: 'missing' }))
 			.catch(() => setState({ status: 'failed' }));
-	}, [eventId]);
+	}, [eventId, own.id]);
 
 	useEffect(() => {
 		showEvent();

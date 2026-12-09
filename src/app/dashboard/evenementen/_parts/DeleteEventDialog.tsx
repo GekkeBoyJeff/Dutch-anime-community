@@ -1,29 +1,30 @@
 'use client';
 
-// 'use client' makes this dialog also run in the browser: it keeps the typed message in state and deletes from there.
+// 'use client' makes this dialog also run in the browser: it keeps the typed message in state.
 
 import { useState } from 'react';
 
-import { getImagePaths } from '@/lib/imageWidths.mjs';
+import { countEventList } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
-import { getSupabase } from '@/lib/supabase';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
 // The dialog that deletes an event, from its ⋯ menu on "Overzicht" and "Concepten" and from the bottom of its form.
 // Everyone on its list (with a spot or waiting) gets a notification that it does not go ahead, with an optional
-// message.
+// message. This dialog only asks; the page deletes the event (useDeleteEvent).
 
 type DeleteEventDialogProps = {
 	// The event to delete; the dialog is open while there is one. Defaults to none: closed.
 	event?: LoadedEvent;
+	// Whether the event is being deleted: the button in the dialog is off then.
+	isPending: boolean;
 	// Called when the dialog closes without deleting.
 	onClose: () => void;
-	// Called after the event is gone.
-	onDeleted: () => void;
+	// Called with the message for the list (none when it was left empty) once it is confirmed; the page deletes the
+	// event.
+	onConfirm: (message?: string) => void;
 };
 
 const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
@@ -34,50 +35,26 @@ const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 
 const DeleteEventDialog = ({
 	event,
+	isPending,
 	onClose,
-	onDeleted,
+	onConfirm,
 }: DeleteEventDialogProps) => {
 	const [message, setMessage] = useState('');
-	const listCount = event ? event.signedUp + event.offered + event.waiting : 0;
+	const eventId = event?.event.id;
+	const [messageEventId, setMessageEventId] = useState(eventId);
+	const listCount = event ? countEventList(event) : 0;
+
+	// The message belongs to one event: another event, or none once the dialog closes, starts empty. Setting state
+	// during the render, when the event changed, is React's way to follow a new value without an extra effect.
+	if (eventId !== messageEventId) {
+		setMessageEventId(eventId);
+		setMessage('');
+	}
 
 	const handleOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
-			setMessage('');
 			onClose();
 		}
-	};
-
-	// The database tells the list and deletes the event in one step (delete_event), so nobody is told about an event
-	// that stays. The photo is removed from Storage after that.
-	const handleConfirm = async () => {
-		if (!event) {
-			return;
-		}
-
-		const supabase = getSupabase();
-		const { error } = await supabase.rpc('delete_event', {
-			target_event: event.event.id,
-			message: message.trim() || undefined,
-		});
-
-		if (error) {
-			notify({
-				title: 'Verwijderen lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		if (event.event.photo_path) {
-			// The photo goes with its widths.
-			await supabase.storage.from('event-photos').remove(getImagePaths(event.event.photo_path));
-		}
-
-		const told = listCount === 1 ? 'De aanmelding kreeg een melding.' : `De ${listCount} aanmeldingen kregen een melding.`;
-
-		notify({ title: listCount > 0 ? `${event.event.name} is verwijderd. ${told}` : `${event.event.name} is verwijderd.` });
-		setMessage('');
-		onDeleted();
 	};
 
 	const facts = event ? [DATE_FORMAT.format(event.startsAt), event.event.place].filter(Boolean).join(' · ') : '';
@@ -93,7 +70,8 @@ const DeleteEventDialog = ({
 			text={facts.charAt(0).toUpperCase() + facts.slice(1)}
 			variant="danger"
 			confirmLabel="Verwijderen"
-			onConfirm={handleConfirm}
+			isConfirmDisabled={isPending}
+			onConfirm={() => onConfirm(message.trim() || undefined)}
 		>
 			<Alert
 				variant="error"

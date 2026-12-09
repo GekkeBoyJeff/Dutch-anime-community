@@ -2,16 +2,13 @@
 
 // 'use client' makes this page also run in the browser: it loads your sign-ups there, with your session.
 
-import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { loadEvents, toEventListItem } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
+import { eventsQuery, toEventListItem } from '@/lib/loadEvents';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
 import '../events.scss';
@@ -21,92 +18,74 @@ import './signups.scss';
 // for, per month, then the ones you went to.
 
 const SignupsPage = () => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
-	const [events, setEvents] = useState<LoadedEvent[]>();
-	const [hasFailed, setHasFailed] = useState(false);
-
-	const showEvents = useCallback(() => {
-		loadEvents()
-			.then((loaded) => setEvents(loaded.filter((event) => event.ownStatus !== undefined)))
-			.catch(() => setHasFailed(true));
-	}, []);
-
-	useEffect(() => {
-		showEvents();
-	}, [showEvents]);
-
-	const handleRetry = () => {
-		setHasFailed(false);
-		showEvents();
-	};
-
-	const coming = (events ?? []).filter((loaded) => !loaded.isPast);
-	const past = (events ?? []).filter((loaded) => loaded.isPast && loaded.ownStatus === 'signed_up').toReversed();
+	const { own } = useDashboard();
+	const events = useQuery(eventsQuery(own.id));
 
 	return (
 		<div className="signups">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
+			<DashboardPage
 				isOwn
-			/>
+				query={events}
+				failedText="Je aanmeldingen zijn niet geladen."
+			>
+				{(loadedEvents) => {
+					const ownEvents = loadedEvents.filter((loaded) => loaded.ownStatus !== undefined);
+					const coming = ownEvents.filter((loaded) => !loaded.isPast);
+					const past = ownEvents.filter((loaded) => loaded.isPast && loaded.ownStatus === 'signed_up').toReversed();
 
-			{hasFailed && (
-				<InlineError
-					text="Je aanmeldingen zijn niet geladen."
-					onRetry={handleRetry}
-				/>
-			)}
+					return (
+						<>
+							{coming.length > 0 && (
+								<section className="signups-coming">
+									<Title
+										value="Komend"
+										size={4}
+										element="h2"
+									/>
+									<EventList
+										items={coming.map((loaded) => toEventListItem(loaded, true))}
+										className="signups-timeline"
+									/>
+									<EventList
+										layout="rows"
+										items={coming.map((loaded) => toEventListItem(loaded, true))}
+										className="signups-rows"
+									/>
+								</section>
+							)}
 
-			{coming.length > 0 && (
-				<section className="signups-coming">
-					<Title
-						value="Komend"
-						size={4}
-						element="h2"
-					/>
-					<EventList
-						items={coming.map((loaded) => toEventListItem(loaded, true))}
-						className="signups-timeline"
-					/>
-					<EventList
-						layout="rows"
-						items={coming.map((loaded) => toEventListItem(loaded, true))}
-						className="signups-rows"
-					/>
-				</section>
-			)}
+							{ownEvents.length === 0 && (
+								<EmptyState
+									amelia="waving"
+									title="Nog nergens aangemeld"
+									text="Kijk in het overzicht wat er komt."
+									action={{
+										value: 'Naar het overzicht',
+										url: '/dashboard/evenementen/',
+										variant: 'outline',
+									}}
+								/>
+							)}
 
-			{events && events.length === 0 && (
-				<EmptyState
-					amelia="waving"
-					title="Nog nergens aangemeld"
-					text="Kijk in het overzicht wat er komt."
-					action={{
-						value: 'Naar het overzicht',
-						url: '/dashboard/evenementen/',
-						variant: 'outline',
-					}}
-				/>
-			)}
-
-			{past.length > 0 && (
-				<section className="events-past">
-					<div className="events-past-head">
-						<Title
-							value="Geweest"
-							size={4}
-							element="h2"
-						/>
-					</div>
-					<EventList
-						layout="rows"
-						items={past.map((loaded) => toEventListItem(loaded, true))}
-					/>
-				</section>
-			)}
+							{past.length > 0 && (
+								<section className="events-past">
+									<div className="events-past-head">
+										<Title
+											value="Geweest"
+											size={4}
+											element="h2"
+										/>
+									</div>
+									<EventList
+										layout="rows"
+										items={past.map((loaded) => toEventListItem(loaded, true))}
+									/>
+								</section>
+							)}
+						</>
+					);
+				}}
+			</DashboardPage>
 		</div>
 	);
 };

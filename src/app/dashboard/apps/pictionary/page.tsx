@@ -96,13 +96,14 @@ const getPictionaryEvents = (events: LoadedEvent[], now: Date): PictionaryEvent[
 
 // The cons the settings offer. Without them the game still runs; the stamp then shows only DAC and the day.
 const usePictionaryEvents = (): PictionaryEvent[] => {
+	const { own } = useDashboard();
 	const [events, setEvents] = useState<PictionaryEvent[]>([]);
 
 	useEffect(() => {
-		loadEvents()
+		loadEvents(own.id)
 			.then((loaded) => setEvents(getPictionaryEvents(loaded, new Date())))
 			.catch(() => undefined);
-	}, []);
+	}, [own.id]);
 
 	return events;
 };

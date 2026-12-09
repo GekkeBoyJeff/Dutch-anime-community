@@ -54,6 +54,8 @@ path, except as below.
 - **The same header on every page of a module** comes from one helper in the module folder, spread into the frame
   beside the page's own `actions`: `<DashboardPage {...getMeHeader(own)} actions={…}>` on every page in the menu of
   "Jij" (a detail such as one claim has its own title).
+- **A full-screen tool for the stand** (`fullScreenUrls`) draws its own bar instead of DashboardPage: it reads its
+  query itself and shows its own `InlineError` with a retry.
 
 ## A form
 
@@ -78,12 +80,14 @@ shows the saved data without flashing back to the old values. The header's butto
   coming back to a page within that time shows what it loaded without loading again; later it shows it and loads it
   again behind it. Data no page shows is forgotten after 5 minutes. A failed load is not tried again by itself: the
   page shows its retry. Without a network a page waits, and loads once the network is back.
-- **A query's key starts with the English word for its domain** (`['notifications']`, `['events', eventId]`; what
-  only "Jij" has under `me`: `['me', 'claims']`, but the member's own events under `['events', 'mine']`), so one word
-  refreshes everything about a domain: `invalidateQueries({ queryKey: notificationsQuery().queryKey })`, never state
-  set by hand. A save that two screens share is one hook (`useMarkNotificationsRead`). The one exception is a switch
-  that saves by itself: its hook puts the new value in the cache in `onMutate`, puts it back in `onError`, and loads
-  the query again after the last save (`useSavePushChoice`), so the switch moves at once.
+- **A query's key starts with the English word for its domain** (`['notifications']`, `['events', eventId]`; what only
+  "Jij" has under `me`: `['me', 'claims']`, but the member's own events are the events list `['events', 'list']`
+  narrowed with `select`), so one word refreshes everything about a domain:
+  `invalidateQueries({ queryKey: notificationsQuery().queryKey })`, never state set by hand. A save that two screens
+  share is one hook (`useMarkNotificationsRead`). One exception is a switch that saves by itself: its hook puts the new
+  value in the cache in `onMutate`, puts it back in `onError`, and loads the query again after the last save
+  (`useSavePushChoice`), so the switch moves at once. A save whose answer is the new value puts it in the cache with
+  `setQueryData` in `onSuccess` (a scan's count, `useScanCard`).
 - A loader never returns `undefined`: TanStack Query takes that for a failure.
 - A page never loads in a `useEffect`, and never keeps its data or a `hasFailed` in `useState`: that is the query's
   job. What a click loaded for a dialog is not the page's data but a snapshot of one question, and is kept in state

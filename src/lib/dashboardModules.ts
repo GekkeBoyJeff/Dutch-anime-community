@@ -229,6 +229,7 @@ export const MODULES: ModuleEntry[] = [
 				otherUrls: ['/dashboard/evenementen/plannen/'],
 			},
 		],
+		fullScreenUrls: ['/dashboard/evenementen/scannen/'],
 	},
 	{
 		key: 'apps',

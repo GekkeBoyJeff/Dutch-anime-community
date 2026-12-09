@@ -4,6 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { useDashboard } from '@/hooks/useDashboard';
 import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import EventList from '@/materials/dashboard/EventList/EventList';
@@ -15,7 +16,8 @@ import { myEventsQuery } from '../_data/loadMyEvents';
 // in the card while they load.
 
 const MyEvents = () => {
-	const events = useQuery(myEventsQuery());
+	const { own } = useDashboard();
+	const events = useQuery(myEventsQuery(own.id));
 	const items = events.data;
 
 	return (

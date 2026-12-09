@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
+import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
 import { getDutchDay } from '@/lib/loadConvention';
 import type { CostRow, MoneyEvent } from '@/lib/loadMoney';
 import { LONG_DAY, toClaimRow, toCostRow } from '@/lib/loadMoney';
@@ -22,12 +23,6 @@ import { moneyEventCostsQuery } from './_data/loadMoneyEventCosts';
 // "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a meetup), with the
 // total, opened from its bar on "Kosten". A claim for the event shows from the moment it is submitted, but counts in
 // "Samen" only once it is paid: then it is a cost.
-
-const KIND_LABELS: Record<MoneyEvent['kind'], string> = {
-	online: 'Online',
-	meetup: 'Meetup',
-	con: 'Con',
-};
 
 // "21", the day of the month on its own, for the first day of "21 en 22 november".
 const DAY_OF_MONTH = new Intl.DateTimeFormat('nl-NL', {
@@ -86,7 +81,7 @@ const EventCostsPage = () => {
 				: []}
 			tag={loaded
 				? {
-					value: KIND_LABELS[loaded.event.kind],
+					value: EVENT_KIND_LABELS[loaded.event.kind],
 					tone: 'purple',
 				}
 				: undefined}
