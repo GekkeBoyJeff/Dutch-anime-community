@@ -12,8 +12,8 @@ import type { Enums, Tables } from '@/types/database.types';
 import { useSave } from '../../_data/useSave';
 import type { LiveVersion } from '../_parts/PageVersionList';
 
-import { loadContentPeople, loadContentViewer, loadWebDeveloperName } from './contentPeople';
-import type { ContentPerson, ContentViewer } from './contentPeople';
+import { loadContentPeople, loadWebDeveloperName } from './contentPeople';
+import type { ContentPerson } from './contentPeople';
 import { loadSiteLinks } from './siteLinks';
 
 // One page as the list shows it.
@@ -129,7 +129,8 @@ export type LoadedPage = {
 	liveVersions: LiveVersion[];
 	open?: Tables<'page_versions'>;
 	people: Map<number, ContentPerson>;
-	viewer: ContentViewer;
+	// The web developer's first name, for the texts that say who checks a change.
+	webDeveloperName: string;
 	// The addresses of the other records, which this page cannot take.
 	takenPaths: string[];
 	// The addresses of the pages that are on the site (visible and approved), for the links of the menu and footer.
@@ -156,30 +157,23 @@ export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | unde
 // The first name of a person, for "Concept van Sem", "Wat Sem veranderde".
 export const getFirstName = (person?: ContentPerson): string => person?.name.split(' ')[0] ?? 'iemand';
 
-// Loads one page, every version of it, the people on them, the other pages and the links of the menu and footer.
-export const loadPage = async (pageId: number): Promise<LoadedPage | undefined> => {
+const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 	const supabase = getSupabase();
-	const [pageResult, versionsResult, pagesResult, homeResult, viewer, siteLinks] = await Promise.all([
-		supabase.from('pages').select('*').eq('id', pageId).maybeSingle(),
-		supabase.from('page_versions').select('*').eq('page_id', pageId).order('id', { ascending: false }),
-		supabase.from('pages').select('id, path, is_visible, live_version_id'),
-		supabase.from('pages').select('live_version:page_versions!pages_live_version_id_fkey (navigation, footer)').eq('path', '/').single(),
-		loadContentViewer(),
+	const [pageResult, versionsResult, pagesResult, homeResult, webDeveloperName, siteLinks] = await Promise.all([
+		supabase.from('pages').select('*').eq('id', pageId).maybeSingle().throwOnError(),
+		supabase.from('page_versions').select('*').eq('page_id', pageId).order('id', { ascending: false }).throwOnError(),
+		supabase.from('pages').select('id, path, is_visible, live_version_id').throwOnError(),
+		supabase.from('pages').select('live_version:page_versions!pages_live_version_id_fkey (navigation, footer)').eq('path', '/').single().throwOnError(),
+		loadWebDeveloperName(),
 		loadSiteLinks(),
 	]);
 
-	for (const result of [pageResult, versionsResult, pagesResult, homeResult]) {
-		if (result.error) {
-			throw result.error;
-		}
-	}
-
 	if (!pageResult.data) {
-		return undefined;
+		return null;
 	}
 
-	const versions = versionsResult.data ?? [];
-	const open = versions.find((version) => ['draft', 'waiting', 'returned'].includes(version.status));
+	const versions = versionsResult.data;
+	const open = versions.find((version) => OPEN_STATUSES.includes(version.status));
 	const wereLive = versions.filter((version) => version.status === 'live' || version.status === 'replaced');
 	const people = await loadContentPeople([
 		open?.edited_by ?? null,
@@ -199,8 +193,8 @@ export const loadPage = async (pageId: number): Promise<LoadedPage | undefined> 
 			footer: toPartProps(version.footer),
 		}));
 	const live = versions.find((version) => version.id === pageResult.data?.live_version_id);
-	const otherRecords = (pagesResult.data ?? []).filter((other) => other.id !== pageId);
-	const pagesOnSite = (pagesResult.data ?? []).filter((other) => other.is_visible && other.live_version_id !== null);
+	const otherRecords = pagesResult.data.filter((other) => other.id !== pageId);
+	const pagesOnSite = pagesResult.data.filter((other) => other.is_visible && other.live_version_id !== null);
 
 	return {
 		row: pageResult.data,
@@ -208,14 +202,25 @@ export const loadPage = async (pageId: number): Promise<LoadedPage | undefined> 
 		liveNavigation: toPartProps(live?.navigation),
 		liveFooter: toPartProps(live?.footer),
 		// The database keeps both on Home's every version, so they are there as soon as Home is live.
-		homeNavigation: toPartProps(homeResult.data?.live_version?.navigation) ?? {},
-		homeFooter: toPartProps(homeResult.data?.live_version?.footer) ?? {},
+		homeNavigation: toPartProps(homeResult.data.live_version?.navigation) ?? {},
+		homeFooter: toPartProps(homeResult.data.live_version?.footer) ?? {},
 		liveVersions,
 		open,
 		people,
-		viewer,
+		webDeveloperName,
 		takenPaths: otherRecords.map((other) => other.path),
 		sitePaths: pagesOnSite.map((other) => other.path),
 		siteLinks,
 	};
 };
+
+// One page as its editor opens it: the page as it is live, its open version, the versions that were live, the people
+// on them, the other pages and the links of the menu and footer; null when it does not exist. The editor makes its draft
+// from it, so it loads once per opening and again only when the editor asks after a step (staleTime 'static': never by
+// itself, on focus or through a refresh), and is forgotten as soon as the editor closes (gcTime 0).
+export const sitePageQuery = (pageId: number) => queryOptions({
+	queryKey: ['content', 'pages', pageId],
+	queryFn: () => loadSitePage(pageId),
+	staleTime: 'static',
+	gcTime: 0,
+});

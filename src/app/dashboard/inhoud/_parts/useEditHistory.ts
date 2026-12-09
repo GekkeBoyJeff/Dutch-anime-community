@@ -2,7 +2,7 @@
 // Typing in one field is one step, not one per letter: a change with the same group as the step before, within a
 // second, replaces that step.
 // Why: the editor keeps the whole page draft as one value, so one history covers every block, field and setting.
-// Use: const history = useEditHistory<PageDraft>(EMPTY_DRAFT);
+// Use: const history = useEditHistory<PageDraft>(getOpenedDraft(page));
 // history.change((draft) => ({ ...draft, blocks: update(draft.blocks) }), group); then history.undo().
 
 import { useCallback, useState } from 'react';

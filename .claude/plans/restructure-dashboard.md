@@ -18,9 +18,7 @@ at this list.
   1,938. Berichten: 18 files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829
   lines → 2,609. Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366. Evenementen: 66 files in 17 folders → 45
   in 10, 10,499 lines → 9,671; `useSave`'s `success` also reads what the save returned (a sign-up's place on the
-  list). Inhoud: 64 files in 17 folders → 53 in 10, 14,748 lines → 14,259; the page editor still loads in an effect
-  (Phase 5), and so does its `EventField`, and `loadContentViewer` still looks up the member's own row until the page
-  editor's loader takes it from `useDashboard().own` there.
+  list). Inhoud: 64 files in 17 folders → 53 in 10, 14,748 lines → 14,259.
 - Phase 5, one page per branch. Start: its five loaders left the page for `(start)/_data/start.ts`, and it loads
   through `startQuery` inside `DashboardPage`. Start loads again every time it opens (`refetchOnMount: 'always'`),
   because the saves of the other modules refresh only their own data, as it did before. "Mee naar huis" on a con day
@@ -29,6 +27,12 @@ at this list.
   page stands in `DashboardPage`. The survey page holds the header and the dialogs its buttons open ("Voorbeeld",
   "Versturen", "Exporteren", "Sluiten"); `SurveyEditor` and `SurveyResults` draw the rest, the results with their own
   query. The answers to one question are `OpenAnswerList`, with an infinite query for "Meer laden".
+  The page editor: `sitePageQuery` in `inhoud/_data/sitePages.ts` loads the page with the one `OPEN_STATUSES`; the
+  editor reads the member from `useDashboard().own`, so `loadContentViewer` is gone. The editor keeps its own bar, pale
+  shape and error outside `DashboardPage`, and starts its draft from the loaded page, again after every step. The query
+  loads once per opening (`staleTime: 'static'`) and is forgotten when the editor closes (`gcTime: 0`), so a draft
+  never starts from an older load. `EventField` reads `eventChoicesQuery`, which now also holds each event's slug and
+  status. The editor's autosave and its four steps still call Supabase in the page (section 8).
 
 ## 1. Why
 
@@ -382,8 +386,11 @@ Phase 8 adds about as many files to the dashboard as Phases 6 and 7 remove.
 ## 8. Not in this plan
 
 - Removing components that nothing uses. They stay; two of them are put to use (`Moment`, `ChatMessage`).
-- The inside of the page editor: shared field fragments in the `.editor.ts` files, one validation rule per field. It
-  needs a plan of its own.
+- The inside of the page editor: shared field fragments in the `.editor.ts` files, one validation rule per field; and
+  its autosave and four steps (send, publish, approve, send back), which still call Supabase in `pagina/page.tsx`. Once
+  those are saves in `sitePages.ts` that put the saved version into the cache (as `useSavePost` does), the editor's
+  draft can be a draft over the query, and its copy of the loaded page, `applyLoadedPage`, `staleTime: 'static'` and
+  `gcTime: 0` go. It needs a plan of its own.
 - Pictionary's inside.
 - Other packages: Tiptap for the post text, the search on Base UI, the receipt photo through the phone's camera.
 - Removing features.
@@ -415,10 +422,15 @@ Found on the way, for the owner to decide separately:
   `node_modules/@tanstack/query-core/src/queryClient.ts`). New code uses `client.query`; eight loaders still call
   `fetchQuery` (`eventCosts.ts`, `scan.ts`, `event.ts`, `posts.ts`, `media.ts` twice, `incomes.ts`, `costsOfYear.ts`),
   and so does the `Use:` line of `src/lib/loadMoney.ts`: a one-word change each, in a change of its own.
-- Inhoud: the page editor writes the open steps of a version again beside `OPEN_STATUSES` in `sitePages.ts` (Phase 5
-  can use the one constant); `PostRow` and `PostChange` are names for `Tables<'posts'>` and `TablesUpdate<'posts'>`
+- Inhoud: `PostRow` and `PostChange` are names for `Tables<'posts'>` and `TablesUpdate<'posts'>`
   with three importers; `QuestionList`, `QuestionDialog`, `QuestionBars`, `TypedField` and `ImageField` could carry
   `Survey` and `Block`; `MediaPicker` uploads by itself, while `placing-code.md` names it as a part that never saves.
+- For Phase 6: `getFirstName` in `inhoud/_data/sitePages.ts` does the job of `getFirstName` in `src/lib/loadMoney.ts`;
+  `PartProps` and `toPartProps` (`sitePages.ts`) describe the menu bar and footer, whose `PartId`, `toPartBlock` and
+  `PageContent` live in `inhoud/_data/pageBlocks.ts`.
+- The page editor covers the frame (`position: fixed`) and draws its own bar, loading and error, but is not in
+  `fullScreenUrls`, the exception `dashboard-pages.md` names: list it there (the layout then drops the search and the
+  offline line behind it), or widen that sentence to the page editor.
 - The search decides whether to offer "Warn geven aan …" by comparing a Dutch button text; it can decide from the
   member's standing and the access instead.
 - The ban and warn dialogs of a dossier draw the same ticket block by hand (`BanDialog`, `WarnDialog`): one part in
@@ -484,7 +496,7 @@ A proposal per module; it is confirmed when the module is converted. File names 
 | | `findPathProblem.ts` | itself |
 | | `media.ts` | `loadMedia`, `loadMediaWithEvents`, `useUploadMedia`, `useSaveMedia`, `useRemoveMedia`; also `getMediaUrl` and what an upload may be |
 | | `siteLinks.ts` | `loadSiteLinks` |
-| | `contentPeople.ts` | `loadContentPeople`, `loadWebDeveloperName`, `loadContentViewer` |
+| | `contentPeople.ts` | `loadContentPeople`, `loadWebDeveloperName` |
 | | `eventChoices.ts` | `loadEventChoices` |
 | | `pageBlocks.ts` | itself |
 | | `posts.ts` | `loadPosts`, `loadPost`, `useAddPost`, `useSavePost`, `usePostAutosave`, `usePublishPost` |

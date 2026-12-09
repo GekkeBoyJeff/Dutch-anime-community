@@ -1,4 +1,4 @@
-// The people "Inhoud" names: who edited a page or wrote a post, the web developer, and who looks at the page editor.
+// The people "Inhoud" names: who edited a page or wrote a post, and the web developer.
 // "Inhoud" may not read the members table (only "Leden" may), so names come through content_people() and
 // web_developer_name(). Only the web developer adds, removes and approves pages, so the texts that say who checks a
 // change name them.
@@ -36,34 +36,4 @@ export const loadWebDeveloperName = async (): Promise<string> => {
 
 	// Without a web developer the texts still read: "de web-developer krijgt een melding".
 	return data ?? 'de web-developer';
-};
-
-// Who looks at the page editor: their own member id, whether they are the web developer, and the web developer's first
-// name for the texts that say who checks a change.
-export type ContentViewer = {
-	memberId: number;
-	isWebDeveloper: boolean;
-	webDeveloperName: string;
-};
-
-export const loadContentViewer = async (): Promise<ContentViewer> => {
-	const supabase = getSupabase();
-	const { data: { session } } = await supabase.auth.getSession();
-	const { data: member } = await supabase
-		.from('members')
-		.select('id')
-		.eq('auth_user_id', session?.user.id ?? '')
-		.single()
-		.throwOnError();
-
-	const [rolesResult, webDeveloperName] = await Promise.all([
-		supabase.from('member_internal_roles').select('internal_role').eq('member_id', member.id).throwOnError(),
-		loadWebDeveloperName(),
-	]);
-
-	return {
-		memberId: member.id,
-		isWebDeveloper: rolesResult.data.some((role) => role.internal_role === 'web_developer'),
-		webDeveloperName,
-	};
 };
