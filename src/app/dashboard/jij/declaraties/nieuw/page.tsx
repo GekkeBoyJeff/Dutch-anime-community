@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it opens the camera and sends the claim from there.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
@@ -20,10 +18,9 @@ import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { GENERAL, claimFormQuery } from './_data/loadClaimForm';
-import type { ClaimDraft } from './_data/loadClaimForm';
-import { useSubmitClaim } from './_data/useSubmitClaim';
-import ReceiptCamera from './_parts/ReceiptCamera';
+import { claimFormQuery, GENERAL, useSubmitClaim } from '../../_data/ownClaims';
+import type { ClaimDraft } from '../../_data/ownClaims';
+import ReceiptCamera from '../../_parts/ReceiptCamera';
 
 import './new-claim.scss';
 
@@ -46,7 +43,7 @@ const SIZE = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
 
 // On a phone the camera opens over the page; the upload of a photo or pdf is always there too. "Nieuwe foto en
 // opnieuw indienen" on a rejected claim opens this form filled in from it (?opnieuw=…), as a new claim with a new
-// photo. The treasurer gets a notification from a trigger in the database.
+// photo.
 const NewClaimPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();

@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this component also run in the browser: it loads your events there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -9,7 +5,7 @@ import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
-import { myEventsQuery } from '../_data/loadMyEvents';
+import { ownEventsQuery } from '../_data/ownEvents';
 
 // "Je evenementen" on "Jij › Overzicht": the coming events you signed up for or wait for, as short rows, with a link
 // to the agenda ("Evenementen › Overzicht"). It loads them itself, beside the card the page loads, and shows nothing
@@ -17,7 +13,7 @@ import { myEventsQuery } from '../_data/loadMyEvents';
 
 const MyEvents = () => {
 	const { own } = useDashboard();
-	const events = useQuery(myEventsQuery(own.id));
+	const events = useQuery(ownEventsQuery(own.id));
 	const items = events.data;
 
 	return (

@@ -25,11 +25,9 @@ const PREVIEW_SIZE = 640;
 type BannerFieldProps = {
 	// The banner in the form now. Defaults to none: then only the drop area shows.
 	banner?: CardBanner;
-	// Whether your team card shows it.
 	isShown: boolean;
 	// Called with the banner just picked, or with undefined by "Weghalen".
 	onBannerChange: (banner?: CardBanner) => void;
-	// Called when the switch changes.
 	onShownChange: (isShown: boolean) => void;
 };
 

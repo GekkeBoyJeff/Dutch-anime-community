@@ -1,0 +1,22 @@
+// The coming events the signed-in member signed up for or waits for, for "Je evenementen" on "Jij › Overzicht". They
+// are a part of the events list the pages of "Evenementen" load, under its own key, so the lines read the same
+// ("Je bent aangemeld", "Wachtlijst · plek 3"), the list loads once, and a save about events loads them again too.
+
+import { queryOptions } from '@tanstack/react-query';
+
+import { eventsQuery, toEventListItem } from '@/lib/loadEvents';
+import type { LoadedEvent } from '@/lib/loadEvents';
+import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
+
+// The member's own coming events, out of every event.
+const selectOwnEvents = (events: LoadedEvent[]): EventListItem[] => {
+	const myEvents = events.filter((event) => event.ownStatus !== undefined && !event.isPast);
+
+	return myEvents.map((event) => toEventListItem(event, true));
+};
+
+// The events list narrowed with `select` to the member's own coming events, as rows for EventList.
+export const ownEventsQuery = (ownMemberId: number) => queryOptions({
+	...eventsQuery(ownMemberId),
+	select: selectOwnEvents,
+});

@@ -1,0 +1,205 @@
+// Push notifications for the signed-in member on "Jij › Meldingen": a switch per kind of notification, and turning
+// push on for this device. RLS lets a member read and change only their own choices and subscriptions, so no select
+// filters on the member. The Edge Function send-push sends to every stored subscription; the service worker (src/sw.ts)
+// shows the pushes.
+
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { getSupabase } from '@/lib/supabase';
+import { notify } from '@/materials/components/Notification/Notification';
+import type { NotificationItem } from '@/materials/components/Notification/Notification';
+import type { Enums } from '@/types/database.types';
+
+const loadPushChoices = async () => {
+	const { data } = await getSupabase().from('notification_preferences').select('kind, push').throwOnError();
+
+	const choices: Record<Enums<'notification_kind'>, boolean> = {
+		events: true,
+		reminders: true,
+		waitlist: true,
+		surveys: true,
+		mail: true,
+		// Your own expense claims (rejected, paid) have no switch here: they answer something you did yourself.
+		expense_claims: true,
+		// A warn has no switch either: it is something the member must hear about.
+		moderation: true,
+		// Nor a new internal role from "Beheer": it changes what you may do in the dashboard.
+		internal_roles: true,
+		// Nor a page sent for approval, approved or sent back: it answers something you sent or must decide.
+		content: true,
+	};
+
+	for (const preference of data) {
+		choices[preference.kind] = preference.push;
+	}
+
+	return choices;
+};
+
+// A switch per kind of notification on "Jij › Meldingen"; a kind without a row is on.
+export const pushChoicesQuery = () => queryOptions({
+	queryKey: ['me', 'push-choices'],
+	queryFn: loadPushChoices,
+});
+
+// One choice: whether a kind of notification comes as a push.
+type PushChoice = {
+	kind: Enums<'notification_kind'>;
+	push: boolean;
+};
+
+// The saves of all switches share this key, so the hook can tell whether another one is still on its way.
+const SAVE_KEY = ['me', 'push-choices', 'save'];
+
+// Stores one choice. There is no upsert: a member may only update the `push` column, and an upsert would also write
+// `kind`. So the row is updated, and added when it was not there yet.
+const savePushChoice = async ({ kind, push }: PushChoice) => {
+	const supabase = getSupabase();
+	const { data } = await supabase
+		.from('notification_preferences')
+		.update({ push })
+		.eq('kind', kind)
+		.select('kind')
+		.throwOnError();
+
+	if (data.length > 0) {
+		return;
+	}
+
+	await supabase
+		.from('notification_preferences')
+		.insert({
+			kind,
+			push,
+		})
+		.throwOnError();
+};
+
+// Saves one switch by itself, without an "Opslaan": the switch moves at once, goes back with a toast when saving
+// fails, and the choices load again after the last of several quick switches.
+export const useSavePushChoice = () => {
+	const queryClient = useQueryClient();
+	const { queryKey } = pushChoicesQuery();
+
+	// Puts one choice in the loaded choices, over the ones there now, so two switches flipped quickly do not undo each
+	// other.
+	const showPush = (kind: Enums<'notification_kind'>, push: boolean) => queryClient.setQueryData(queryKey, (choices) => choices && {
+		...choices,
+		[kind]: push,
+	});
+
+	return useMutation({
+		mutationKey: SAVE_KEY,
+		mutationFn: savePushChoice,
+		// A load still on its way is stopped first, so it cannot put the old choice back.
+		onMutate: async ({ kind, push }) => {
+			await queryClient.cancelQueries({ queryKey });
+			showPush(kind, push);
+		},
+		onError: (_error, { kind, push }) => {
+			showPush(kind, !push);
+			notify({
+				type: 'error',
+				title: 'Je keuze is niet opgeslagen. Probeer het nog eens.',
+			});
+		},
+		// The choices load again once the last of several quick switches is saved, so one answer cannot undo another.
+		onSettled: async () => {
+			if (queryClient.isMutating({ mutationKey: SAVE_KEY }) === 1) {
+				await queryClient.invalidateQueries({ queryKey });
+			}
+		},
+	});
+};
+
+// How subscribing ended:
+//   subscribed      the subscription is stored; pushes for the signed-in member arrive here
+//   denied          the member said no (or blocked notifications for the site before)
+//   unsupported     this browser has no Web Push; on an iPhone, only the app on the home screen has it
+//   not_configured  NEXT_PUBLIC_VAPID_PUBLIC_KEY is not set (see .env.example)
+type PushSubscribeResult = 'subscribed' | 'denied' | 'unsupported' | 'not_configured';
+
+// What the toast says after trying to turn push on for this device.
+const PUSH_RESULTS: Record<PushSubscribeResult, NotificationItem> = {
+	subscribed: { title: 'Meldingen staan aan op dit apparaat.' },
+	denied: {
+		type: 'error',
+		title: 'Je browser houdt meldingen tegen. Zet ze aan in de instellingen van je browser.',
+	},
+	unsupported: {
+		type: 'error',
+		title: 'Dit apparaat krijgt geen meldingen. Zet het dashboard eerst als app op je telefoon.',
+	},
+	not_configured: {
+		type: 'error',
+		title: 'Meldingen zijn nog niet ingesteld voor het dashboard.',
+	},
+};
+
+// The VAPID public key is base64url text; the push manager wants the bytes.
+const decodeKey = (base64Url: string): Uint8Array<ArrayBuffer> => {
+	const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+	const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+
+	return Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
+};
+
+// RLS lets a member add only their own subscription. Throws when the database refuses.
+const subscribeToPush = async (): Promise<PushSubscribeResult> => {
+	if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+		return 'unsupported';
+	}
+
+	const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+
+	if (!publicKey) {
+		return 'not_configured';
+	}
+
+	if ((await Notification.requestPermission()) !== 'granted') {
+		return 'denied';
+	}
+
+	const registration = await navigator.serviceWorker.ready;
+	const subscription =
+		(await registration.pushManager.getSubscription()) ??
+		(await registration.pushManager.subscribe({
+			userVisibleOnly: true,
+			applicationServerKey: decodeKey(publicKey),
+		}));
+
+	const { endpoint, keys } = subscription.toJSON();
+
+	if (!endpoint || !keys?.p256dh || !keys.auth) {
+		return 'unsupported';
+	}
+
+	// The same browser subscribing again keeps its endpoint; the row is already there, so that is not an error.
+	await getSupabase()
+		.from('push_subscriptions')
+		.upsert(
+			{
+				endpoint,
+				p256dh_key: keys.p256dh,
+				auth_secret: keys.auth,
+			},
+			{
+				onConflict: 'endpoint',
+				ignoreDuplicates: true,
+			},
+		)
+		.throwOnError();
+
+	return 'subscribed';
+};
+
+// Turns push on for this browser or phone: "Meldingen aanzetten". Call it from a click: browsers only ask for
+// permission after the user did something. Its toast depends on how it ended, so it is written with useMutation itself.
+export const useSubscribeToPush = () => useMutation({
+	mutationFn: subscribeToPush,
+	onSuccess: (result) => notify(PUSH_RESULTS[result]),
+	onError: () => notify({
+		type: 'error',
+		title: 'Meldingen aanzetten is niet gelukt. Probeer het nog eens.',
+	}),
+});
