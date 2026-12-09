@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads and saves your choices there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -13,13 +11,10 @@ import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Switch from '@/materials/forms/Switch/Switch';
+import type { Enums } from '@/types/database.types';
 
+import { pushChoicesQuery, useSavePushChoice, useSubscribeToPush } from '../_data/push';
 import { getMeHeader } from '../_parts/getMeHeader';
-
-import { pushChoicesQuery } from './_data/loadPushChoices';
-import type { NotificationKind } from './_data/loadPushChoices';
-import { useSavePushChoice } from './_data/useSavePushChoice';
-import { useSubscribeToPush } from './_data/useSubscribeToPush';
 
 // "Jij › Meldingen", at /dashboard/jij/meldingen/: which kinds of notification you get as a push, each on or off, and
 // turning push on for the phone or browser you are using. A push only reaches someone who put the dashboard on their
@@ -27,7 +22,7 @@ import { useSubscribeToPush } from './_data/useSubscribeToPush';
 
 // One kind of notification in the list, with what it is about.
 type KindRow = {
-	kind: NotificationKind;
+	kind: Enums<'notification_kind'>;
 	label: string;
 	description: string;
 };

@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads your claim there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 
@@ -13,7 +11,7 @@ import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import { ownClaimQuery } from './_data/loadOwnClaim';
+import { ownClaimQuery } from '../../_data/ownClaims';
 
 import './own-claim.scss';
 

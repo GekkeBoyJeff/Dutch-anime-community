@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this component also run in the browser: it keeps the open dialog and the typed word in state.
-
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
@@ -32,7 +28,6 @@ const WHAT_STAYS = [
 type DeleteAccountProps = {
 	// Whether the account is being deleted, or is gone: the button in the dialog is off then.
 	isDeleting: boolean;
-	// Called when the member confirms, with the word typed; the page deletes the account.
 	onConfirm: () => void;
 };
 

@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads your claims there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -16,9 +14,8 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 
+import { ownClaimsQuery } from '../_data/ownClaims';
 import { getMeHeader } from '../_parts/getMeHeader';
-
-import { ownClaimsQuery } from './_data/loadOwnClaims';
 
 import './own-claims.scss';
 

@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this component also run in the browser: it opens the phone's camera there.
-
 import { useEffect, useRef } from 'react';
 import type { ChangeEvent } from 'react';
 

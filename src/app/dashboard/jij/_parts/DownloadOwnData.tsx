@@ -5,11 +5,8 @@ import Modal from '@/materials/components/Modal/Modal';
 // before the page makes the file and puts it in your downloads (useDownloadOwnData).
 
 type DownloadOwnDataProps = {
-	// Whether the dialog is open. The page keeps track of it, and closes it once the file is made.
 	open: boolean;
-	// Called with the new state when the row opens the dialog, or when it closes without a file.
 	onOpenChange: (open: boolean) => void;
-	// Called by "Downloaden"; the page makes the file.
 	onConfirm: () => void;
 };
 

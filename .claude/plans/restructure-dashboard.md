@@ -12,9 +12,9 @@ at this list.
   shape), `src/lib/downloadFile.ts`, `src/lib/formatEuros.ts`, `src/lib/formatDates.ts` (which replaces
   `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
   chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
-- Modules in the new shape: Leden (Phase 3), Beheer and Berichten (Phase 4). The header helpers (`getDossierHeader` …)
-  come in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines → 1,938. Berichten: 18 files in 7 folders → 12
-  in 5, 1,772 lines → 1,549.
+- Modules in the new shape: Leden (Phase 3), Beheer, Berichten and Jij (Phase 4). The header helpers
+  (`getDossierHeader` …) come in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines → 1,938. Berichten: 18
+  files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829 lines → 2,609.
 
 ## 1. Why
 

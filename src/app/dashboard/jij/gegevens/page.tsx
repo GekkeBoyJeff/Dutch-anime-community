@@ -1,8 +1,7 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads and saves your own row there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
@@ -10,6 +9,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
+import { notify } from '@/materials/components/Notification/Notification';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
@@ -19,18 +19,16 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { Enums } from '@/types/database.types';
 
+import { downloadOwnData, useDeleteAccount } from '../_data/account';
+import { ownDetailsQuery, useSaveOwnDetails } from '../_data/ownDetails';
+import type { OwnDetails, OwnProfile } from '../_data/ownDetails';
+import type { CardBanner } from '../_parts/BannerField';
+import BannerField from '../_parts/BannerField';
+import DeleteAccount from '../_parts/DeleteAccount';
+import DownloadOwnData from '../_parts/DownloadOwnData';
 import { getMeHeader } from '../_parts/getMeHeader';
-
-import { ownDetailsQuery } from './_data/loadOwnDetails';
-import type { CardPhoto, OwnDetails, OwnProfile } from './_data/loadOwnDetails';
-import { useDeleteAccount } from './_data/useDeleteAccount';
-import { useDownloadOwnData } from './_data/useDownloadOwnData';
-import { useSaveOwnDetails } from './_data/useSaveOwnDetails';
-import type { CardBanner } from './_parts/BannerField';
-import BannerField from './_parts/BannerField';
-import DeleteAccount from './_parts/DeleteAccount';
-import DownloadOwnData from './_parts/DownloadOwnData';
 
 import './own-details.scss';
 
@@ -47,8 +45,8 @@ const OwnDetailsPage = () => {
 	const { own } = useDashboard();
 	const details = useQuery(ownDetailsQuery(own.id));
 	const save = useSaveOwnDetails();
+	const router = useRouter();
 	const deleteAccount = useDeleteAccount();
-	const download = useDownloadOwnData();
 	// What the member typed, over the loaded details: undefined until they change something.
 	const [draft, setDraft] = useState<OwnProfile>();
 	const [isDownloadOpen, setIsDownloadOpen] = useState(false);
@@ -74,8 +72,20 @@ const OwnDetailsPage = () => {
 		});
 	};
 
-	const handleDownload = () => download.mutate(own.id, {
-		onSuccess: () => setIsDownloadOpen(false),
+	const handleDownload = async () => {
+		try {
+			await downloadOwnData(own.id);
+			setIsDownloadOpen(false);
+		} catch {
+			notify({
+				type: 'error',
+				title: 'Het bestand is niet gemaakt. Probeer het nog eens.',
+			});
+		}
+	};
+
+	const handleDeleteAccount = () => deleteAccount.mutate(own.id, {
+		onSuccess: () => router.replace('/account-verwijderd/'),
 	});
 
 	return (
@@ -104,7 +114,7 @@ const OwnDetailsPage = () => {
 
 					const handleDisplayNameChange = (event: ChangeEvent<HTMLInputElement>) => updateProfile({ displayName: event.target.value });
 					const handleFavouriteAnimeChange = (event: ChangeEvent<HTMLInputElement>) => updateProfile({ favouriteAnime: event.target.value });
-					const handleCardPhotoChange = (value: string) => updateProfile({ cardPhoto: value as CardPhoto });
+					const handleCardPhotoChange = (value: string) => updateProfile({ cardPhoto: value as Enums<'card_photo'> });
 					const handleThankYouWallChange = (checked: boolean) => updateProfile({ isOnThankYouWall: checked });
 					const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => updateProfile({ about: event.target.value });
 					// A banner just picked shows at once (picking one is choosing to show it); without one there is nothing to show.
@@ -212,7 +222,7 @@ const OwnDetailsPage = () => {
 									/>
 									<DeleteAccount
 										isDeleting={isDeleting}
-										onConfirm={() => deleteAccount.mutate(own.id)}
+										onConfirm={handleDeleteAccount}
 									/>
 								</Card>
 							</Column>
