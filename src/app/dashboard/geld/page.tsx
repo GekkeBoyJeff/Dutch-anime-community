@@ -3,16 +3,18 @@
 // 'use client' makes this page also run in the browser: it loads the events and the year's costs there, with your
 // session.
 
-import { useQuery, usePrefetchQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, usePrefetchQuery } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import type { CostRow } from '@/lib/loadMoney';
 import { moneyEventsQuery } from '@/lib/loadMoney';
-import { removeCost, saveCost } from '@/lib/saveCost';
 import { notify } from '@/materials/components/Notification/Notification';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+
+import { useRemoveCost } from '../_data/useRemoveCost';
+import { useSaveCost } from '../_data/useSaveCost';
 
 import { costsOfYearQuery } from './_data/loadCostsOfYear';
 import { loadMailAttachment } from './_data/loadMailAttachment';
@@ -30,8 +32,9 @@ import './costs.scss';
 const CostsPage = () => {
 	const pathname = usePathname();
 	const router = useRouter();
-	const queryClient = useQueryClient();
 	const events = useQuery(moneyEventsQuery());
+	const saveCost = useSaveCost();
+	const removeCost = useRemoveCost();
 	// Starts loading this year together with the events, so CostsOfYear finds it in the cache instead of waiting for
 	// them.
 	usePrefetchQuery(costsOfYearQuery(new Date().getFullYear()));
@@ -65,11 +68,9 @@ const CostsPage = () => {
 			.finally(() => setCostInPanel(null));
 	}, [router, pathname]);
 
-	// The panel saves the cost itself (saveCost) and says so in a toast; the page closes it and loads Geld again.
-	const handleSaved = () => {
+	const handleClosePanel = () => {
 		setCostInPanel(undefined);
 		setMailInvoice(undefined);
-		queryClient.invalidateQueries({ queryKey: ['money'] });
 	};
 
 	return (
@@ -100,13 +101,10 @@ const CostsPage = () => {
 								cost={costInPanel ?? undefined}
 								events={moneyEvents}
 								file={costInPanel === null ? mailInvoice : undefined}
-								onSave={saveCost}
-								onRemove={removeCost}
-								onClose={() => {
-									setCostInPanel(undefined);
-									setMailInvoice(undefined);
-								}}
-								onSaved={handleSaved}
+								isPending={saveCost.isPending || removeCost.isPending}
+								onClose={handleClosePanel}
+								onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: handleClosePanel })}
+								onRemove={(cost) => removeCost.mutate(cost, { onSuccess: handleClosePanel })}
 							/>
 						)}
 					</>

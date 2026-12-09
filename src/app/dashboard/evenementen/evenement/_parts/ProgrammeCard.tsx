@@ -1,20 +1,26 @@
 'use client';
 
-// 'use client' makes this component also run in the browser: it keeps the part being written in state and saves it
-// there.
+// 'use client' makes this component also run in the browser: it keeps the part being written in state, searches hosts
+// as you type and saves the programme there.
 
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { getSupabase } from '@/lib/supabase';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Database } from '@/types/database.types';
+
+import { hostSearchQuery } from '../../_data/searchHosts';
+import { useMoveProgrammeItem } from '../_data/useMoveProgrammeItem';
+import { useRemoveProgrammeItem } from '../_data/useRemoveProgrammeItem';
+import { useSaveProgrammeItem } from '../_data/useSaveProgrammeItem';
 
 // The programme of an event: per part its time, what happens, a line under it and who hosts it. Members read it on the
 // event's page; the event team adds parts with a host from the community, changes, moves and removes them.
@@ -47,8 +53,6 @@ type ProgrammeCardProps = {
 	hostNames: Map<number, string>;
 	// Shows "Onderdeel toevoegen" and the ⋯ menu on each part. Defaults to false: the programme as visitors read it.
 	isEditable?: boolean;
-	// Called after a change, so the page loads the programme again. Defaults to none.
-	onChange?: () => void;
 };
 
 const DURATIONS = [
@@ -90,21 +94,19 @@ const ProgrammeCard = ({
 	items,
 	hostNames,
 	isEditable = false,
-	onChange,
 }: ProgrammeCardProps) => {
 	const [draft, setDraft] = useState<ProgrammeDraft>();
-	const [hostSearch, setHostSearch] = useState('');
-	const [hostResults, setHostResults] = useState<Host[]>([]);
-	const supabase = getSupabase();
-
-	const showError = () => notify({
-		title: 'Dat lukte niet. Probeer het opnieuw.',
-		type: 'error',
-	});
+	const [hostQuery, setHostQuery] = useState('');
+	// What was typed as the host, once typing pauses: the search the hosts are loaded for.
+	const hostSearch = useDebouncedValue(hostQuery, 250);
+	const hosts = useQuery(hostSearchQuery(hostSearch));
+	const hostResults = hosts.data ?? [];
+	const saveItem = useSaveProgrammeItem();
+	const moveItem = useMoveProgrammeItem();
+	const removeItem = useRemoveProgrammeItem();
 
 	const handleOpenDraft = (item?: ProgrammeItem) => {
-		setHostSearch('');
-		setHostResults([]);
+		setHostQuery('');
 
 		if (!item) {
 			setDraft(EMPTY_DRAFT);
@@ -128,58 +130,26 @@ const ProgrammeCard = ({
 		});
 	};
 
-	// Looks up hosts by name while typing. search_hosts only answers the event team.
-	const handleHostSearch = async (search: string) => {
-		setHostSearch(search);
-
-		if (search.trim().length < 2) {
-			setHostResults([]);
-			return;
-		}
-
-		const { data, error } = await supabase.rpc('search_hosts', { search });
-
-		if (error) {
-			return;
-		}
-
-		setHostResults(data.map((member) => ({
-			id: member.member_id,
-			name: member.name,
-		})));
-	};
-
-	const handleSave = async () => {
+	const handleSave = () => {
 		if (!draft || !draft.time || !draft.title.trim()) {
 			return;
 		}
 
-		const values = {
-			starts_at: draft.time,
-			duration_minutes: draft.duration ? Number(draft.duration) : null,
-			title: draft.title.trim(),
-			note: draft.note.trim() || null,
-			host_member_id: draft.host?.id ?? null,
-		};
-		const { error } = draft.id
-			? await supabase.from('programme_items').update(values).eq('id', draft.id)
-			: await supabase.from('programme_items').insert({
-				...values,
-				event_id: eventId,
-			});
-
-		if (error) {
-			showError();
-			return;
-		}
-
-		notify({ title: draft.id ? 'Het onderdeel is aangepast.' : 'Het onderdeel staat in het programma.' });
-		setDraft(undefined);
-		onChange?.();
+		saveItem.mutate({
+			id: draft.id,
+			eventId,
+			fields: {
+				starts_at: draft.time,
+				duration_minutes: draft.duration ? Number(draft.duration) : null,
+				title: draft.title.trim(),
+				note: draft.note.trim() || null,
+				host_member_id: draft.host?.id ?? null,
+			},
+		}, { onSuccess: () => setDraft(undefined) });
 	};
 
 	// Swaps the time of a part with its neighbour, so it moves one place up or down and the times stay in order.
-	const handleMove = async (index: number, step: -1 | 1) => {
+	const handleMove = (index: number, step: -1 | 1) => {
 		const item = items[index];
 		const other = items[index + step];
 
@@ -187,26 +157,10 @@ const ProgrammeCard = ({
 			return;
 		}
 
-		const first = await supabase.from('programme_items').update({ starts_at: other.starts_at }).eq('id', item.id);
-		const second = await supabase.from('programme_items').update({ starts_at: item.starts_at }).eq('id', other.id);
-
-		if (first.error || second.error) {
-			showError();
-		}
-
-		onChange?.();
-	};
-
-	const handleRemove = async (item: ProgrammeItem) => {
-		const { error } = await supabase.from('programme_items').delete().eq('id', item.id);
-
-		if (error) {
-			showError();
-			return;
-		}
-
-		notify({ title: `${item.title} is uit het programma.` });
-		onChange?.();
+		moveItem.mutate({
+			item,
+			other,
+		});
 	};
 
 	return (
@@ -263,7 +217,7 @@ const ProgrammeCard = ({
 												label: 'Verwijderen',
 												icon: 'trash',
 												isDanger: true,
-												onClick: () => handleRemove(item),
+												onClick: () => removeItem.mutate(item),
 											},
 										]}
 									/>
@@ -280,6 +234,7 @@ const ProgrammeCard = ({
 				title={draft?.id ? 'Onderdeel aanpassen' : 'Onderdeel toevoegen'}
 				text="Het staat op de pagina van het evenement, op volgorde van tijd."
 				confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}
+				isConfirmDisabled={saveItem.isPending}
 				onConfirm={handleSave}
 			>
 				{draft && (
@@ -341,26 +296,35 @@ const ProgrammeCard = ({
 								size="small"
 								icon="search"
 								placeholder="Zoek op naam"
-								value={draft.host ? draft.host.name : hostSearch}
+								value={draft.host ? draft.host.name : hostQuery}
 								onChange={(change) => {
 									setDraft({
 										...draft,
 										host: undefined,
 									});
-									handleHostSearch(change.target.value);
+									setHostQuery(change.target.value);
 								}}
 							/>
 						</Field>
-						{!draft.host && hostResults.length > 0 && (
+						{!draft.host && hosts.isError && (
+							<InlineError
+								text="De leden zijn niet geladen."
+								onRetry={() => hosts.refetch()}
+							/>
+						)}
+						{!draft.host && hostQuery.trim().length >= 2 && hostResults.length > 0 && (
 							<ul>
 								{hostResults.map((host) => (
-									<li key={host.id}>
+									<li key={host.memberId}>
 										<ListItem
 											title={host.name}
 											icon="user"
 											onClick={() => setDraft({
 												...draft,
-												host,
+												host: {
+													id: host.memberId,
+													name: host.name,
+												},
 											})}
 										/>
 									</li>

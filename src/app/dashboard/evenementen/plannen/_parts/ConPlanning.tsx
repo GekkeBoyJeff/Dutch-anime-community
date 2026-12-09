@@ -4,7 +4,6 @@
 
 import { useState } from 'react';
 
-import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Divider from '@/materials/basics/Divider/Divider';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -24,7 +23,8 @@ import AddStaffDialog from '../../_parts/AddStaffDialog';
 
 // The parts of the event form that only a con has: the days with their own opening hours, the roster (blocks of 2
 // hours, until when staff sign up, the minimum and maximum per block), the staff, what staff needs to know on the day,
-// and whether visitors need their own con ticket. It also loads and saves them, because only this form writes them.
+// and whether visitors need their own con ticket. The page loads and saves them with the event (loadConDraft,
+// saveConDraft).
 
 // One day as the form holds it: the date and times as the browser's fields give them ("2026-11-21", "10:00").
 type ConDayDraft = {
@@ -114,20 +114,6 @@ const DAY_LABEL_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	month: 'long',
 });
 
-// A moment as a datetime-local field writes it, in the browser's own time zone ("2026-11-18T23:59").
-const toMomentField = (value: string | null): string => {
-	if (!value) {
-		return '';
-	}
-
-	const date = new Date(value);
-
-	return `${date.toLocaleDateString('sv-SE')}T${date.toLocaleTimeString('nl-NL', {
-		hour: '2-digit',
-		minute: '2-digit',
-	})}`;
-};
-
 // How many blocks a day gets: the hours divided into blocks, a shorter one at the end counting as one.
 export const countBlocksInDay = (day: ConDayDraft, blockMinutes: number): number => {
 	if (!day.opensAt || !day.closesAt) {
@@ -163,55 +149,6 @@ const formatSignupCloses = (signupClosesAt: string): string => {
 	return label.charAt(0).toUpperCase() + label.slice(1);
 };
 
-// Loads a con's settings, days and staff into the form.
-export const loadConDraft = async (eventId: number): Promise<ConDraft> => {
-	const supabase = getSupabase();
-	const [settingsResult, daysResult, staffResult] = await Promise.all([
-		supabase.from('conventions').select('*').eq('event_id', eventId).single(),
-		supabase.from('convention_days').select('*').eq('event_id', eventId).order('day'),
-		supabase.rpc('con_staff', { target_event: eventId }),
-	]);
-
-	if (settingsResult.error) {
-		throw settingsResult.error;
-	}
-
-	if (daysResult.error) {
-		throw daysResult.error;
-	}
-
-	if (staffResult.error) {
-		throw staffResult.error;
-	}
-
-	const settings = settingsResult.data;
-
-	return {
-		days: daysResult.data.map((day) => ({
-			id: day.id,
-			day: day.day,
-			opensAt: day.opens_at.slice(0, 5),
-			closesAt: day.closes_at.slice(0, 5),
-		})),
-		// Someone without an account has no member id and no photo (con_staff gives null for both).
-		staff: staffResult.data.map((person) => ({
-			id: person.staff_id,
-			memberId: person.member_id ?? undefined,
-			name: person.name,
-			avatarUrl: person.avatar_url ?? undefined,
-		})),
-		blockMinutes: settings.block_minutes,
-		minPerBlock: settings.min_per_block,
-		maxPerBlock: settings.max_per_block,
-		signupClosesAt: toMomentField(settings.signup_closes_at),
-		setupAt: toMomentField(settings.setup_at),
-		staffEntrance: settings.staff_entrance ?? '',
-		stand: settings.stand ?? '',
-		isConTicketNeeded: settings.needs_con_ticket,
-		ticketUrl: settings.ticket_url ?? '',
-	};
-};
-
 // The first and last day of the con, with the first opening and the last closing time, for the event's own date and
 // time (the agenda and the lists show those).
 export const getConDates = (draft: ConDraft) => {
@@ -225,128 +162,6 @@ export const getConDates = (draft: ConDraft) => {
 		lastDate: last?.day ?? '',
 		endTime: last?.closesAt ?? '',
 	};
-};
-
-// Adds and removes staff as the form says. A member who is added gets a notification (trigger notify_new_staff);
-// someone who is removed also leaves the roster (their entries go with the staff row).
-const saveStaff = async (eventId: number, draft: ConDraft, saved: ConDraft | undefined, isCopy: boolean) => {
-	const supabase = getSupabase();
-	const savedStaff = isCopy ? [] : saved?.staff ?? [];
-	const keptIds = new Set(draft.staff.map((person) => person.id));
-	const removedIds = savedStaff.flatMap((person) => (person.id !== undefined && !keptIds.has(person.id) ? [person.id] : []));
-	const added = draft.staff.filter((person) => isCopy || person.id === undefined);
-
-	if (removedIds.length > 0) {
-		const { error } = await supabase.from('staff').delete().in('id', removedIds);
-
-		if (error) {
-			throw error;
-		}
-	}
-
-	if (added.length === 0) {
-		return;
-	}
-
-	// A staff row holds a member or a name, never both (a check constraint on the staff table).
-	const { error } = await supabase.from('staff').insert(added.map((person) => ({
-		event_id: eventId,
-		member_id: person.memberId ?? null,
-		name: person.memberId === undefined ? person.name : null,
-	})));
-
-	if (error) {
-		throw error;
-	}
-};
-
-// Saves the con's settings, days and staff, and makes the blocks of every day whose hours or block length changed.
-// The database refuses new blocks for a day where people already stand (generate_blocks); that error comes back.
-// `isCopy` is true for a copy ("Dupliceren"): its days and staff are new rows, not the original's.
-export const saveConDraft = async (eventId: number, draft: ConDraft, saved: ConDraft | undefined, isCopy: boolean) => {
-	const supabase = getSupabase();
-	const { error: settingsError } = await supabase
-		.from('conventions')
-		.update({
-			block_minutes: draft.blockMinutes,
-			min_per_block: draft.minPerBlock ?? 1,
-			max_per_block: draft.maxPerBlock ?? draft.minPerBlock ?? 1,
-			signup_closes_at: draft.signupClosesAt ? new Date(draft.signupClosesAt).toISOString() : null,
-			setup_at: draft.setupAt ? new Date(draft.setupAt).toISOString() : null,
-			staff_entrance: draft.staffEntrance.trim() || null,
-			stand: draft.stand.trim() || null,
-			needs_con_ticket: draft.isConTicketNeeded,
-			ticket_url: draft.isConTicketNeeded ? draft.ticketUrl.trim() || null : null,
-		})
-		.eq('event_id', eventId);
-
-	if (settingsError) {
-		throw settingsError;
-	}
-
-	const savedDays = isCopy ? [] : saved?.days ?? [];
-	const keptIds = new Set(draft.days.map((day) => day.id));
-	const removedIds = savedDays.flatMap((day) => (day.id !== undefined && !keptIds.has(day.id) ? [day.id] : []));
-	const isNewLength = saved !== undefined && saved.blockMinutes !== draft.blockMinutes;
-
-	if (removedIds.length > 0) {
-		const { error } = await supabase.from('convention_days').delete().in('id', removedIds);
-
-		if (error) {
-			throw error;
-		}
-	}
-
-	for (const day of draft.days) {
-		if (!day.day || !day.opensAt || !day.closesAt) {
-			continue;
-		}
-
-		const before = savedDays.find((item) => item.id === day.id);
-		let dayId = isCopy ? undefined : day.id;
-
-		if (dayId === undefined) {
-			const { data, error } = await supabase
-				.from('convention_days')
-				.insert({
-					event_id: eventId,
-					day: day.day,
-					opens_at: day.opensAt,
-					closes_at: day.closesAt,
-				})
-				.select('id')
-				.single();
-
-			if (error) {
-				throw error;
-			}
-
-			dayId = data.id;
-		} else if (before && (before.day !== day.day || before.opensAt !== day.opensAt || before.closesAt !== day.closesAt)) {
-			const { error } = await supabase
-				.from('convention_days')
-				.update({
-					day: day.day,
-					opens_at: day.opensAt,
-					closes_at: day.closesAt,
-				})
-				.eq('id', dayId);
-
-			if (error) {
-				throw error;
-			}
-		} else if (!isNewLength) {
-			continue;
-		}
-
-		const { error } = await supabase.rpc('generate_blocks', { target_day: dayId });
-
-		if (error) {
-			throw error;
-		}
-	}
-
-	await saveStaff(eventId, draft, saved, isCopy);
 };
 
 // The roster settings: the block length, until when staff sign up, and the minimum and maximum per block. On a
@@ -694,9 +509,13 @@ const ConPlanning = ({
 
 			<AddStaffDialog
 				open={isAddStaffOpen}
-				onOpenChange={setIsAddStaffOpen}
 				takenMemberIds={value.staff.flatMap((person) => (person.memberId === undefined ? [] : [person.memberId]))}
-				onAdd={(person) => updateDraft({ staff: [...value.staff, person] })}
+				isPending={false}
+				onClose={() => setIsAddStaffOpen(false)}
+				onConfirm={(person) => {
+					updateDraft({ staff: [...value.staff, person] });
+					setIsAddStaffOpen(false);
+				}}
 			/>
 
 			<Divider />

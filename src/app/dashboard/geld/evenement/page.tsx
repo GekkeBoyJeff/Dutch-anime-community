@@ -2,7 +2,7 @@
 
 // 'use client' makes this page also run in the browser: it loads the event's costs there, with your session.
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
@@ -10,13 +10,15 @@ import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
 import { getDutchDay } from '@/lib/loadConvention';
 import type { CostRow, MoneyEvent } from '@/lib/loadMoney';
 import { LONG_DAY, toClaimRow, toCostRow } from '@/lib/loadMoney';
-import { removeCost, saveCost } from '@/lib/saveCost';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
+
+import { useRemoveCost } from '../../_data/useRemoveCost';
+import { useSaveCost } from '../../_data/useSaveCost';
 
 import { moneyEventCostsQuery } from './_data/loadMoneyEventCosts';
 
@@ -53,19 +55,14 @@ const formatEventDays = (event: MoneyEvent): string => {
 const EventCostsPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
-	const queryClient = useQueryClient();
 	const eventCosts = useQuery(moneyEventCostsQuery(eventId));
+	const saveCost = useSaveCost();
+	const removeCost = useRemoveCost();
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
 	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
 	const loaded = eventCosts.data ?? undefined;
 	// An event that does not exist has nothing to add costs to.
 	const isMissing = eventCosts.data === null;
-
-	// The panel saves the cost itself (saveCost) and says so in a toast; the page closes it and loads Geld again.
-	const handleSaved = () => {
-		setCostInPanel(undefined);
-		queryClient.invalidateQueries({ queryKey: ['money'] });
-	};
 
 	return (
 		<DashboardPage
@@ -141,10 +138,10 @@ const EventCostsPage = () => {
 								cost={costInPanel ?? undefined}
 								events={costsData.events}
 								defaultEventId={costsData.event.id}
-								onSave={saveCost}
-								onRemove={removeCost}
+								isPending={saveCost.isPending || removeCost.isPending}
 								onClose={() => setCostInPanel(undefined)}
-								onSaved={handleSaved}
+								onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
+								onRemove={(cost) => removeCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
 							/>
 						)}
 					</>

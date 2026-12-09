@@ -3,15 +3,14 @@
 // 'use client' makes this component also run in the browser: it loads the con's numbers there, with the member's
 // session.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
 import { formatWeekday } from '@/lib/loadConvention';
 import type { LoadedConvention } from '@/lib/loadConvention';
 import { EUROS } from '@/lib/loadMoney';
-import { getSupabase } from '@/lib/supabase';
-import { isSurveyOpen } from '@/lib/surveyStatus';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -27,15 +26,16 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
 import type { Database } from '@/types/database.types';
 
-import type { EventCosts } from '../_data/loadEventCosts';
-import { loadEventCosts } from '../_data/loadEventCosts';
+import { afterConQuery } from '../_data/loadAfterCon';
+import { loadSurveyToSend } from '../_data/loadSurveyToSend';
+import type { SurveyToSend } from '../_data/loadSurveyToSend';
+import { useCreateConSurvey } from '../_data/useCreateConSurvey';
+import { useSendConSurvey } from '../_data/useSendConSurvey';
 
 // The "Na afloop" tab of a con, for the event team: only what can be counted. The cards scanned (compared with the con
 // before), the cards scanned for the first time, what it cost, and per day the scans per hour as a chart, for the
-// roster of the next con. Beside it what is left to do: the survey, the open claims and the photos.
-
-type Survey = Database['public']['Tables']['surveys']['Row'];
-type SurveyAudience = Database['public']['Enums']['survey_audience'];
+// roster of the next con. Beside it what is left to do: the survey, the open claims and the photos. It loads itself,
+// and shows nothing while it loads.
 
 type AfterConProps = {
 	// The con with its days.
@@ -49,22 +49,7 @@ type AfterConProps = {
 	canEditContent: boolean;
 };
 
-// What "Na afloop" counts: the scans of this con and the con before it, its costs, its survey and who handles claims.
-type AfterConNumbers = {
-	scanned: number;
-	firstVisits: number;
-	perHour: { day: string; hour: number; scans: number }[];
-	previous?: {
-		name: string;
-		scanned: number;
-	};
-	costs: EventCosts;
-	survey?: Survey;
-	// Whether the survey takes answers now, as it was when the numbers were loaded.
-	isSurveyOpen: boolean;
-	// The treasurer's first name, for "2 open bij Eva".
-	treasurer?: string;
-};
+type SurveyAudience = Database['public']['Enums']['survey_audience'];
 
 // One row of "Nog te doen": a link, or a button that opens the survey dialog.
 type AfterConTodo = {
@@ -76,12 +61,6 @@ type AfterConTodo = {
 	onClick?: () => void;
 };
 
-// The survey made for the dialog, with the number of its questions.
-type SurveyInDialog = {
-	survey: Survey;
-	questionCount: number;
-};
-
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
 const CLOSING_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
@@ -89,69 +68,6 @@ const CLOSING_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	day: 'numeric',
 	month: 'long',
 });
-
-// Counts the scans of a con, and of the con that came before it to compare with, and loads its costs, its survey and
-// the treasurer. The event team reads every con's scans and the costs of events (RLS); scans_per_hour groups the scans
-// per hour in Dutch time.
-const loadNumbers = async (convention: LoadedConvention): Promise<AfterConNumbers> => {
-	const supabase = getSupabase();
-	const { event } = convention.loaded;
-	const [scansResult, perHourResult, previousResult, surveyResult, treasurerResult, costs] = await Promise.all([
-		supabase.from('scans').select('is_first_visit').eq('event_id', event.id),
-		supabase.rpc('scans_per_hour', { target_event: event.id }),
-		supabase
-			.from('events')
-			.select('id, name')
-			.eq('kind', 'con')
-			.lt('starts_at', event.starts_at)
-			.order('starts_at', { ascending: false })
-			.limit(1)
-			.maybeSingle(),
-		supabase.from('surveys').select('*').eq('event_id', event.id).maybeSingle(),
-		supabase.rpc('treasurer_name'),
-		loadEventCosts(event.id),
-	]);
-
-	for (const result of [scansResult, perHourResult, previousResult, surveyResult, treasurerResult]) {
-		if (result.error) {
-			throw result.error;
-		}
-	}
-
-	let previous: AfterConNumbers['previous'];
-
-	if (previousResult.data) {
-		const { count, error } = await supabase
-			.from('scans')
-			.select('id', {
-				count: 'exact',
-				head: true,
-			})
-			.eq('event_id', previousResult.data.id);
-
-		if (error) {
-			throw error;
-		}
-
-		previous = {
-			name: previousResult.data.name,
-			scanned: count ?? 0,
-		};
-	}
-
-	const scans = scansResult.data ?? [];
-
-	return {
-		scanned: scans.length,
-		firstVisits: scans.filter((scan) => scan.is_first_visit).length,
-		perHour: perHourResult.data ?? [],
-		previous,
-		costs,
-		survey: surveyResult.data ?? undefined,
-		isSurveyOpen: surveyResult.data ? isSurveyOpen(surveyResult.data) : false,
-		treasurer: treasurerResult.data ?? undefined,
-	};
-};
 
 // The numbers on the axis of the chart: 0 and a few round steps up to at least the busiest hour, such as 0, 20, 40,
 // 60, 80. A step is 1, 2 or 5 times a power of ten, and at least 1 (a card is scanned or not), so the lines fall on
@@ -189,82 +105,45 @@ const AfterCon = ({
 	const { days, staff } = convention;
 	// Only those with an account can get a push, so the staff count for the survey leaves out names without one.
 	const staffWithAccount = staff.filter((person) => person.memberId !== undefined).length;
-	const [numbers, setNumbers] = useState<AfterConNumbers>();
-	const [hasFailed, setHasFailed] = useState(false);
+	const afterCon = useQuery(afterConQuery(convention.loaded.event));
+	const createSurvey = useCreateConSurvey();
+	const sendSurvey = useSendConSurvey();
 	const [dayIndex, setDayIndex] = useState(0);
-	const [surveyInDialog, setSurveyInDialog] = useState<SurveyInDialog>();
-
-	const showNumbers = useCallback(() => {
-		loadNumbers(convention)
-			.then(setNumbers)
-			.catch(() => setHasFailed(true));
-	}, [convention]);
-
-	useEffect(() => {
-		showNumbers();
-	}, [showNumbers]);
+	const [surveyInDialog, setSurveyInDialog] = useState<SurveyToSend>();
+	const numbers = afterCon.data;
 
 	// Makes the survey with the fixed questions (or finds the draft made before) and opens the dialog with it.
-	const handleOpenSurvey = async () => {
-		const supabase = getSupabase();
-		const { data: surveyId, error } = await supabase.rpc('create_con_survey', { target_event: convention.loaded.event.id });
+	const handleOpenSurvey = () => createSurvey.mutate(convention.loaded.event.id, {
+		onSuccess: async (surveyId) => {
+			try {
+				setSurveyInDialog(await loadSurveyToSend(surveyId));
+			} catch {
+				notify({
+					type: 'error',
+					title: 'De enquête is niet geladen. Probeer het opnieuw.',
+				});
+			}
+		},
+	});
 
-		if (error) {
-			notify({
-				type: 'error',
-				title: 'De enquête is niet gemaakt. Probeer het opnieuw.',
-			});
-			return;
-		}
-
-		const [surveyResult, questionsResult] = await Promise.all([
-			supabase.from('surveys').select('*').eq('id', surveyId).single(),
-			supabase.from('survey_questions').select('id', {
-				count: 'exact',
-				head: true,
-			}).eq('survey_id', surveyId),
-		]);
-
-		if (surveyResult.error || questionsResult.error) {
-			notify({
-				type: 'error',
-				title: 'De enquête is niet geladen. Probeer het opnieuw.',
-			});
-			return;
-		}
-
-		setSurveyInDialog({
-			survey: surveyResult.data,
-			questionCount: questionsResult.count ?? 0,
-		});
-	};
-
-	const handleSend = async (audience: SurveyAudience) => {
+	const handleSend = (audience: SurveyAudience) => {
 		if (!surveyInDialog) {
 			return;
 		}
 
-		const { error } = await getSupabase().rpc('send_survey', {
-			target_survey: surveyInDialog.survey.id,
+		sendSurvey.mutate({
+			surveyId: surveyInDialog.survey.id,
 			audience,
-		});
-
-		setSurveyInDialog(undefined);
-
-		if (error) {
-			notify({
-				type: 'error',
-				title: 'Versturen lukte niet. Probeer het opnieuw.',
-			});
-			return;
-		}
-
-		notify({ title: 'Verstuurd. Wie het dashboard als app heeft, krijgt een push.' });
-		showNumbers();
+		}, { onSuccess: () => setSurveyInDialog(undefined) });
 	};
 
-	if (hasFailed) {
-		return <InlineError text="De cijfers zijn niet geladen. Laad de pagina opnieuw." />;
+	if (!numbers && afterCon.isError) {
+		return (
+			<InlineError
+				text="De cijfers zijn niet geladen."
+				onRetry={() => afterCon.refetch()}
+			/>
+		);
 	}
 
 	if (!numbers) {
@@ -543,6 +422,7 @@ const AfterCon = ({
 					fillModes={surveyInDialog.survey.fill_modes}
 					closingDay={CLOSING_DAY_FORMAT.format(new Date(`${surveyInDialog.survey.closes_on}T12:00:00`))}
 					open
+					isPending={sendSurvey.isPending}
 					onOpenChange={(isOpen) => {
 						if (!isOpen) {
 							setSurveyInDialog(undefined);

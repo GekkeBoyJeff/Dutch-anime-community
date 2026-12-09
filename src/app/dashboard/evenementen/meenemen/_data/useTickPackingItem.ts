@@ -59,10 +59,11 @@ export const useTickPackingItem = (eventId: number, ownMemberId: number) => {
 				type: 'error',
 			});
 		},
-		// The con loads again once the last of several quick ticks is saved, so one answer cannot undo another.
+		// The con loads again once the last of several quick ticks is saved, so one answer cannot undo another. Everything
+		// about the event loads again with it: the event's page counts what is packed too.
 		onSettled: async () => {
 			if (queryClient.isMutating({ mutationKey }) === 1) {
-				await queryClient.invalidateQueries({ queryKey });
+				await queryClient.invalidateQueries({ queryKey: ['events', eventId] });
 			}
 		},
 	});

@@ -27,6 +27,12 @@ type DeleteEventDialogProps = {
 	onConfirm: (message?: string) => void;
 };
 
+// "De 3 aanmeldingen krijgen een melding": who on the event's list hears that it is deleted, in this dialog and in the
+// form's "Evenement verwijderen".
+export const formatWhoIsTold = (listCount: number): string => (listCount === 1
+	? 'De aanmelding krijgt een melding'
+	: `De ${listCount} aanmeldingen krijgen een melding`);
+
 const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
 	weekday: 'long',
 	day: 'numeric',
@@ -58,9 +64,7 @@ const DeleteEventDialog = ({
 	};
 
 	const facts = event ? [DATE_FORMAT.format(event.startsAt), event.event.place].filter(Boolean).join(' · ') : '';
-	const whoIsTold = listCount === 1
-		? 'De aanmelding krijgt een melding dat het niet doorgaat.'
-		: `De ${listCount} aanmeldingen krijgen een melding dat het niet doorgaat.`;
+	const whoIsTold = `${formatWhoIsTold(listCount)} dat het niet doorgaat.`;
 
 	return (
 		<Modal

@@ -1,16 +1,16 @@
-.event-places {
+.count-bar {
 	display: flex;
 	flex-direction: column;
 	gap: spacing(s);
 
-	.event-places-count {
+	.count-bar-count {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
 		color: $color-secondary;
 		@include type(small);
 
-		strong {
+		.count-bar-value {
 			color: $color;
 			font-weight: $weight-medium;
 		}

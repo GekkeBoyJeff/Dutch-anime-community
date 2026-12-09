@@ -11,7 +11,7 @@ const meta: Meta<typeof CostDrawer> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'Kosten toevoegen or aanpassen: a panel from the right with the amount, what it was, the event or Algemeen, the category, the date, how it was paid and the invoice. The page saves it.',
+				component: 'Kosten toevoegen or aanpassen: a panel from the right with the amount, what it was, the event or Algemeen, the category, the date, how it was paid and the invoice. The page saves or removes it; while it does (isPending) the buttons are off.',
 			},
 			// An open drawer covers the page, so the story gets its own frame on the docs page.
 			story: {
@@ -29,6 +29,7 @@ type Story = StoryObj<typeof CostDrawer>;
 export const Default: Story = {
 	args: {
 		open: true,
+		isPending: false,
 		defaultEventId: 1,
 		events: new Map([
 			[

@@ -14,15 +14,18 @@ type PublishDialogProps = {
 	name: string;
 	// Whether the dialog is open.
 	open: boolean;
+	// Whether the event is being published: "Publiceren" is off then.
+	isPending: boolean;
 	// Called when the dialog opens or closes.
 	onOpenChange: (open: boolean) => void;
-	// Called when "Publiceren" is pressed.
+	// Called when "Publiceren" is pressed; the page publishes the event and closes the dialog.
 	onConfirm: () => void;
 };
 
 const PublishDialog = ({
 	name,
 	open,
+	isPending,
 	onOpenChange,
 	onConfirm,
 }: PublishDialogProps) => {
@@ -33,6 +36,7 @@ const PublishDialog = ({
 			title={`${name} publiceren?`}
 			text="Er komt niets vanzelf in Discord. Wil je het daar delen, kopieer dan de link."
 			confirmLabel="Publiceren"
+			isConfirmDisabled={isPending}
 			onConfirm={onConfirm}
 		>
 			<ul>
