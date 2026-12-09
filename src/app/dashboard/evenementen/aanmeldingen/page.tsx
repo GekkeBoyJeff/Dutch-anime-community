@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads your sign-ups there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';

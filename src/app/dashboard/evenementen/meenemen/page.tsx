@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it reads ?id= and loads the con's packing list there.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -23,9 +21,7 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { useAddPackingItem } from './_data/useAddPackingItem';
-import { useRemovePackingItem } from './_data/useRemovePackingItem';
-import { useTickPackingItem } from './_data/useTickPackingItem';
+import { useAddPackingItem, useRemovePackingItem, useTickPackingItem } from '../_data/packing';
 
 import '../events.scss';
 import './packing.scss';

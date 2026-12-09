@@ -1,3 +1,5 @@
+'use client';
+
 import EventsOverview from '../_parts/EventsOverview';
 
 import '../events.scss';

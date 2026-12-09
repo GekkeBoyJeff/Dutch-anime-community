@@ -1,8 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog also run in the browser: it searches members as you type and keeps the picked person
-// in state.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -15,7 +10,7 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { hostSearchQuery } from '../_data/searchHosts';
+import { hostSearchQuery } from '../_data/hosts';
 
 // The dialog "Staff toevoegen" of a con: a member found by name, or someone without an account as just a name. It only
 // picks the person; the form or the "Staff" tab that opens it decides when they are saved.

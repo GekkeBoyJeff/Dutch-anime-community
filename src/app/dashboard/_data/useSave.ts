@@ -14,8 +14,9 @@ import { notify } from '@/materials/components/Notification/Notification';
 type SaveOptions<TSaved, TResult> = {
 	// A Supabase call ends in .throwOnError(), so a database error makes the save fail.
 	save: (saved: TSaved) => PromiseLike<TResult>;
-	// The toast when it worked: a text, or one made from what was saved. Without it, no toast.
-	success?: string | ((saved: TSaved) => string);
+	// The toast when it worked: a text, or one made from what was saved and what the save returned (undefined for none).
+	// Without it, no toast.
+	success?: string | ((saved: TSaved, result: TResult) => string | undefined);
 	// The toast when it failed: a text, or one made from the error and what was saved. Without it, no toast.
 	failure?: string | ((error: Error, saved: TSaved) => string);
 	refresh: QueryKey[];
@@ -32,9 +33,11 @@ export const useSave = <TSaved = void, TResult = unknown>({
 	return useMutation({
 		mutationFn: async (saved: TSaved) => save(saved),
 		// The returned promise keeps the save pending until the queries have loaded again.
-		onSuccess: (_result, saved) => {
-			if (success) {
-				notify({ title: typeof success === 'string' ? success : success(saved) });
+		onSuccess: (result, saved) => {
+			const title = typeof success === 'function' ? success(saved, result) : success;
+
+			if (title) {
+				notify({ title });
 			}
 
 			return Promise.all(refresh.map((queryKey) => queryClient.invalidateQueries({ queryKey })));

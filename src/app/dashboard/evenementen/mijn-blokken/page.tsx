@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it reads ?id= and loads the con there.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -24,8 +22,7 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { useChooseBlocks } from './_data/useChooseBlocks';
-import { useRequestWithdrawal } from './_data/useRequestWithdrawal';
+import { useChooseBlocks, useRequestWithdrawal } from '../_data/roster';
 
 import '../events.scss';
 import './my-blocks.scss';
