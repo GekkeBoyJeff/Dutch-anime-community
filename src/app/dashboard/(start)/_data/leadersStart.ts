@@ -1,8 +1,7 @@
-// What: loads what "Start" shows the yakuza and the Oyabun above the events: the numbers of "Leden", the claims to pay,
-// the new forms, the member's own things ("Van jou") and what members want according to the newest survey.
-// Why: LeadersStart.tsx shows these blocks. Each part is only asked for with access to its module, so nobody waits for
-// a request the database would refuse anyway; RLS still decides what each request returns.
-// Use: const leaders = await loadLeadersStart(leadersAccess, events);
+// What "Start" shows the yakuza and the Oyabun above the events: the numbers of "Leden", the claims to pay, the new
+// forms, the member's own things ("Van jou") and what members want according to the newest survey. Each part is only
+// asked for with access to its module, so nobody waits for a request the database would refuse anyway; RLS still
+// decides what each request returns.
 
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
 import type { LoadedEvent } from '@/lib/loadEvents';
@@ -10,7 +9,6 @@ import { loadMoneyEvents, loadMoneyPeople } from '@/lib/loadMoney';
 import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
 import type { MessageTopic } from '@/lib/messageTopics';
 import { getSupabase } from '@/lib/supabase';
-
 
 // Which modules the member may open, from my_access().
 export type LeadersAccess = {
@@ -69,8 +67,6 @@ export type LeadersStartData = {
 	wish?: MembersWish;
 };
 
-// How many rows the lists on "Start" show; the rest is one click away.
-export const LIST_LENGTH = 3;
 
 // The first of this month, in the browser's time (Dutch time for the members).
 const getStartOfMonth = (now: Date): Date => new Date(now.getFullYear(), now.getMonth(), 1);
@@ -82,20 +78,16 @@ const loadMemberNumbers = async (now: Date) => {
 		supabase.from('members').select('id', {
 			count: 'exact',
 			head: true,
-		}).eq('in_server', true),
+		}).eq('in_server', true).throwOnError(),
 		supabase.from('members').select('id', {
 			count: 'exact',
 			head: true,
-		}).eq('in_server', true).gte('created_at', getStartOfMonth(now).toISOString()),
+		}).eq('in_server', true).gte('created_at', getStartOfMonth(now).toISOString()).throwOnError(),
 		supabase.from('tickets').select('id', {
 			count: 'exact',
 			head: true,
-		}).gte('opened_at', getStartOfWeek(now).toISOString()),
+		}).gte('opened_at', getStartOfWeek(now).toISOString()).throwOnError(),
 	]);
-
-	if (members.error || newMembers.error || tickets.error) {
-		throw members.error ?? newMembers.error ?? tickets.error;
-	}
 
 	return {
 		memberCount: members.count ?? 0,
@@ -106,15 +98,12 @@ const loadMemberNumbers = async (now: Date) => {
 
 // "Geld": every approved declaration that waits to be paid, with its claimant and event.
 const loadClaimsToPay = async (): Promise<ClaimToPay[]> => {
-	const { data, error } = await getSupabase()
+	const { data } = await getSupabase()
 		.from('expense_claims')
 		.select('*')
 		.eq('status', 'approved')
-		.order('submitted_at');
-
-	if (error) {
-		throw error;
-	}
+		.order('submitted_at')
+		.throwOnError();
 
 	const [people, events] = await Promise.all([
 		loadMoneyPeople(data.map((claim) => claim.member_id)),
@@ -130,40 +119,25 @@ const loadClaimsToPay = async (): Promise<ClaimToPay[]> => {
 
 // "Berichten": the forms nobody read yet and nobody archived, newest first.
 const loadNewForms = async (): Promise<NewForm[]> => {
-	const { data, error } = await getSupabase()
+	const { data } = await getSupabase()
 		.from('form_messages')
 		.select('id, name, message, topic, created_at')
 		.is('read_at', null)
 		.is('archived_at', null)
-		.order('created_at', { ascending: false });
-
-	if (error) {
-		throw error;
-	}
+		.order('created_at', { ascending: false })
+		.throwOnError();
 
 	return data;
 };
 
-// How long "Van jou" still shows a declaration after it was paid out: two weeks, as "Te doen" on a member's "Start".
-const PAID_CLAIM_DAYS = 14;
+// How long a paid declaration still shows: two weeks, in "Van jou" here and in "Te doen" on a member's "Start".
+export const PAID_CLAIM_DAYS = 14;
 
 // "Van jou": the member's declarations that are still on their way or were paid out lately, and the coming events where
 // they host a part of the programme. A member reads their own declarations (RLS); the programme of a published event is
 // for everyone.
-const loadOwnThings = async (events: LoadedEvent[]): Promise<OwnThing[]> => {
+const loadOwnThings = async (events: LoadedEvent[], ownMemberId: number): Promise<OwnThing[]> => {
 	const supabase = getSupabase();
-	const { data: { session } } = await supabase.auth.getSession();
-	const own = await supabase.from('members').select('id').eq('auth_user_id', session?.user.id ?? '').maybeSingle();
-
-	if (own.error) {
-		throw own.error;
-	}
-
-	if (!own.data) {
-		return [];
-	}
-
-	const ownMemberId = own.data.id;
 	const paidSince = new Date(Date.now() - PAID_CLAIM_DAYS * 24 * 60 * 60 * 1000).toISOString();
 	const [claims, hosting] = await Promise.all([
 		supabase
@@ -171,13 +145,10 @@ const loadOwnThings = async (events: LoadedEvent[]): Promise<OwnThing[]> => {
 			.select('*')
 			.eq('member_id', ownMemberId)
 			.or(`status.in.(open,approved),paid_at.gte.${paidSince}`)
-			.order('submitted_at'),
-		supabase.from('programme_items').select('event_id, starts_at').eq('host_member_id', ownMemberId).order('starts_at'),
+			.order('submitted_at')
+			.throwOnError(),
+		supabase.from('programme_items').select('event_id, starts_at').eq('host_member_id', ownMemberId).order('starts_at').throwOnError(),
 	]);
-
-	if (claims.error || hosting.error) {
-		throw claims.error ?? hosting.error;
-	}
 
 	const things: OwnThing[] = claims.data.map((claim) => ({
 		kind: 'claim',
@@ -212,22 +183,16 @@ const loadMembersWish = async (): Promise<MembersWish | undefined> => {
 		.select('id, title')
 		.neq('status', 'draft')
 		.order('sent_at', { ascending: false })
-		.limit(RECENT_SURVEYS);
-
-	if (surveys.error) {
-		throw surveys.error;
-	}
+		.limit(RECENT_SURVEYS)
+		.throwOnError();
 
 	const questions = await supabase
 		.from('survey_questions')
 		.select('*')
 		.in('survey_id', surveys.data.map((survey) => survey.id))
 		.order('position')
-		.order('id');
-
-	if (questions.error) {
-		throw questions.error;
-	}
+		.order('id')
+		.throwOnError();
 
 	const isChoice = (kind: string) => kind === 'single' || kind === 'multiple';
 	const survey = surveys.data.find((each) => questions.data.some((question) => question.survey_id === each.id && isChoice(question.kind)));
@@ -238,11 +203,7 @@ const loadMembersWish = async (): Promise<MembersWish | undefined> => {
 		return undefined;
 	}
 
-	const results = await supabase.rpc('survey_results', { target_survey: survey.id });
-
-	if (results.error) {
-		throw results.error;
-	}
+	const results = await supabase.rpc('survey_results', { target_survey: survey.id }).throwOnError();
 
 	const numbers = results.data as {
 		responses: number;
@@ -261,14 +222,14 @@ const loadMembersWish = async (): Promise<MembersWish | undefined> => {
 	};
 };
 
-// Loads the parts side by side; a part without access stays undefined.
-export const loadLeadersStart = async (access: LeadersAccess, events: LoadedEvent[]): Promise<LeadersStartData> => {
+// The parts side by side, for LeadersStart; a part without access stays undefined.
+export const loadLeadersStart = async (access: LeadersAccess, events: LoadedEvent[], ownMemberId: number): Promise<LeadersStartData> => {
 	const now = new Date();
 	const [memberNumbers, claimsToPay, newForms, ownThings, wish] = await Promise.all([
 		access.canOpenMembers ? loadMemberNumbers(now) : undefined,
 		access.canOpenMoney ? loadClaimsToPay() : undefined,
 		access.canOpenMessages ? loadNewForms() : undefined,
-		loadOwnThings(events),
+		loadOwnThings(events, ownMemberId),
 		access.canOpenContent ? loadMembersWish() : undefined,
 	]);
 

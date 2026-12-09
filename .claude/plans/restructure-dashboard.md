@@ -12,7 +12,8 @@ at this list.
   shape), `src/lib/downloadFile.ts`, `src/lib/formatEuros.ts`, `src/lib/formatDates.ts` (which replaces
   `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
   chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
-- Modules in the new shape: Leden (Phase 3), Beheer, Berichten, Jij and Geld (Phase 4). The header helpers
+- Modules in the new shape: Leden (Phase 3), Beheer, Berichten, Jij, Geld, Start, Apps and the dashboard's own folder
+  (Phase 4); Start's five loaders inside its page and the layout's own loads follow in Phase 5. The header helpers
   (`getDossierHeader` …) come in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines → 1,938. Berichten: 18
   files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829 lines → 2,609.
   Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366.
@@ -385,6 +386,13 @@ Found on the way, for the owner to decide separately:
 - Linking a Ko-fi name and the balance on 1 January could each be one `upsert` on their primary key, which would remove
   `hasLink`, `hasStartBalance` and a query of the year overview; the update grants (`member_id`, `start_balance_cents`)
   probably need widening for that, so it is a migration of its own.
+- Apps has no data, so it draws its own `DashboardHeader` (with `modules`) instead of the frame, because
+  `DashboardPage` requires a `query`: one sentence in `dashboard-pages.md`, or `query` made optional.
+- One receipt upload is written twice (`dashboard/_data/costs.ts`, `jij/_data/ownClaims.ts`), the result of
+  `survey_results()` is typed by hand three times, and Start loads the claims to pay its own way beside Geld's
+  `claims.ts`: for Phase 6.
+- The search decides whether to offer "Warn geven aan …" by comparing a Dutch button text; it can decide from the
+  member's standing and the access instead.
 - The ban and warn dialogs of a dossier draw the same ticket block by hand (`BanDialog`, `WarnDialog`): one part in
   Leden's `_parts/` for both, with D5.
 - Calendar sums that still use the device's clock (`getFullYear`, `getDay`, `new Date(y, m, d)`): "this year" in Geld
@@ -413,7 +421,7 @@ A proposal per module; it is confirmed when the module is converted. File names 
 | Module | New file | Holds what is today in |
 | --- | --- | --- |
 | The dashboard | `useSave.ts` | new |
-| | `access.ts` | `loadDashboard` |
+| | `dashboard.ts` | `loadDashboard` (named after what its exports share, not `access.ts`, which Beheer has for the access table) |
 | | `menuCounts.ts` | `loadMenuCounts` |
 | | `notifications.ts` | `loadNotifications`, `useMarkNotificationsRead` |
 | | `searchResults.ts` | `loadSearchResults` |

@@ -19,8 +19,7 @@ import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
 import type { AnswerBar } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 
-import { LIST_LENGTH } from '../_data/loadLeadersStart';
-import type { LeadersStartData, MembersWish, OwnThing } from '../_data/loadLeadersStart';
+import type { LeadersStartData, MembersWish, OwnThing } from '../_data/leadersStart';
 
 import type { UpcomingShift } from './StartCards';
 import { EventsCard, NextShiftCard } from './StartCards';
@@ -37,6 +36,9 @@ const MESSAGES_URL = '/dashboard/berichten/';
 
 // How many days ahead a con makes a week busy.
 const QUIET_WEEK_DAYS = 7;
+
+// How many rows the lists on "Start" show; the rest is one click away.
+const LIST_LENGTH = 3;
 
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 

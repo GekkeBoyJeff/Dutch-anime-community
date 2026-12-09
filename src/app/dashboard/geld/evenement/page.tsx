@@ -15,8 +15,7 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 
-import { useRemoveCost } from '../../_data/useRemoveCost';
-import { useSaveCost } from '../../_data/useSaveCost';
+import { useRemoveCost, useSaveCost } from '../../_data/costs';
 import { moneyEventCostsQuery } from '../_data/costsOfYear';
 
 // "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a meetup), with the

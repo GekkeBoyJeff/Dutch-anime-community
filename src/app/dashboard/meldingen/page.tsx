@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads your notifications there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
