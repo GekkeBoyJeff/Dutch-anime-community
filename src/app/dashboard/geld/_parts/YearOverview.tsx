@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this part also run in the browser: it loads the year there, with the member's session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -21,10 +17,10 @@ import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 
-import { getCostGroup } from '../../_data/getCostGroup';
-import { formatSignedEuros } from '../../_parts/formatSignedEuros';
-import { yearOverviewQuery } from '../_data/loadYearOverview';
-import { useSaveStartBalance } from '../_data/useSaveStartBalance';
+import { getCostGroup } from '../_data/getCostGroup';
+import { useSaveStartBalance, yearOverviewQuery } from '../_data/yearOverview';
+
+import { formatSignedEuros } from './formatSignedEuros';
 
 // One year on "Geld › Jaaroverzicht", under the year switch: costs per con, "Meetups" and "Algemeen", incomes per kind,
 // the result and the balances, with "Saldo op 1 januari aanpassen" and the same on paper for "Printen of pdf". It
@@ -52,7 +48,6 @@ type YearOverviewLine = {
 };
 
 type MoneyLinesProps = {
-	// The lines, in their order.
 	items: YearOverviewLine[];
 	// The last, bold line ("Samen"). Defaults to none.
 	total?: {

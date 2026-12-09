@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog also run in the browser: it searches the members there while you type.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -18,8 +14,8 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { moneyMemberSearchQuery } from '../_data/searchMoneyMembers';
-import type { FoundMoneyMember } from '../_data/searchMoneyMembers';
+import { moneyMemberSearchQuery } from '../_data/incomes';
+import type { FoundMoneyMember } from '../_data/incomes';
 
 // "Geld › Inkomsten › Ko-fi-naam koppelen": says which member a Ko-fi name belongs to. Every donation under that name,
 // earlier and later, then counts for that member's supporter tier, which gives the rim of their member card. This
@@ -28,11 +24,8 @@ import type { FoundMoneyMember } from '../_data/searchMoneyMembers';
 type KofiLinkDialogProps = {
 	// The Ko-fi donation whose name is linked.
 	income: IncomeRow;
-	// Whether the name is being linked: the button in the dialog is off then.
 	isPending: boolean;
-	// Called when the dialog is closed without linking.
 	onClose: () => void;
-	// Called with the chosen member once it is confirmed; the page links the name.
 	onConfirm: (member: FoundMoneyMember) => void;
 };
 

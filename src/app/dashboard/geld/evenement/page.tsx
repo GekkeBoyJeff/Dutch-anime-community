@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the event's costs there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -19,8 +17,7 @@ import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 
 import { useRemoveCost } from '../../_data/useRemoveCost';
 import { useSaveCost } from '../../_data/useSaveCost';
-
-import { moneyEventCostsQuery } from './_data/loadMoneyEventCosts';
+import { moneyEventCostsQuery } from '../_data/costsOfYear';
 
 // "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a meetup), with the
 // total, opened from its bar on "Kosten". A claim for the event shows from the moment it is submitted, but counts in

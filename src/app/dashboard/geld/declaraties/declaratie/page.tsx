@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the claim there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -23,14 +21,10 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import { useApproveClaim } from '../_data/useApproveClaim';
-import { usePayClaims } from '../_data/usePayClaims';
-import { useRejectClaim } from '../_data/useRejectClaim';
-import type { ClaimRejection } from '../_data/useRejectClaim';
-import RejectDialog from '../_parts/RejectDialog';
-
-import { claimQuery } from './_data/loadClaim';
-import ReceiptCard from './_parts/ReceiptCard';
+import { claimQuery, useApproveClaim, usePayClaims, useRejectClaim } from '../../_data/claims';
+import type { ClaimRejection } from '../../_data/claims';
+import ReceiptCard from '../../_parts/ReceiptCard';
+import RejectDialog from '../../_parts/RejectDialog';
 
 import '../../money.scss';
 import './claim.scss';

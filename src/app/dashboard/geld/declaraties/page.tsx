@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the claims there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
@@ -28,16 +26,11 @@ import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
-import { claimsQuery } from './_data/loadClaims';
-import type { MoneyClaim } from './_data/loadClaims';
-import { loadReceiptUrl } from './_data/loadReceiptUrl';
-import { useApproveClaim } from './_data/useApproveClaim';
-import { usePayClaims } from './_data/usePayClaims';
-import { useRejectClaim } from './_data/useRejectClaim';
-import type { ClaimRejection } from './_data/useRejectClaim';
-import ClaimPanel from './_parts/ClaimPanel';
-import ClaimsPrint from './_parts/ClaimsPrint';
-import RejectDialog from './_parts/RejectDialog';
+import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims, useRejectClaim } from '../_data/claims';
+import type { ClaimRejection, MoneyClaim } from '../_data/claims';
+import ClaimPanel from '../_parts/ClaimPanel';
+import ClaimsPrint from '../_parts/ClaimsPrint';
+import RejectDialog from '../_parts/RejectDialog';
 
 import '../money.scss';
 import './claims.scss';

@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the events and the year there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
@@ -9,8 +7,8 @@ import { moneyEventsQuery } from '@/lib/loadMoney';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
-import { yearOverviewQuery } from './_data/loadYearOverview';
-import YearOverview from './_parts/YearOverview';
+import { yearOverviewQuery } from '../_data/yearOverview';
+import YearOverview from '../_parts/YearOverview';
 
 import '../money.scss';
 import './year-overview.scss';
