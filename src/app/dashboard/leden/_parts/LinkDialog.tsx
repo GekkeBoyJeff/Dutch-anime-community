@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog also run in the browser: it searches members as you type and keeps the form in state.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -16,26 +12,20 @@ import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { DossierMember, DossierTicket } from '../lid/_data/loadDossier';
-import { memberSearchQuery } from '../lid/_data/searchMembers';
-import type { NewLink } from '../lid/_data/useAddLink';
-
-import { LINK_KIND_LABELS } from './linkKinds';
-import type { LinkKind } from './linkKinds';
+import type { DossierMember, DossierTicket } from '../_data/dossier';
+import { LINK_KIND_LABELS } from '../_data/links';
+import type { LinkKind, NewLink } from '../_data/links';
+import { memberSearchQuery } from '../_data/members';
 
 // The dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by name), what kind, a
-// note, and optionally a ticket. It is one row in the database that both members' dossiers show.
+// note, and optionally a ticket.
 
 type LinkDialogProps = {
-	// The member whose dossier it is added from.
 	member: DossierMember;
 	// The tickets this member was in, to pick one the link is about. Picking one is optional.
 	tickets: DossierTicket[];
-	// Whether the link is being added: the button in the dialog is off then.
 	isPending: boolean;
-	// Called when the dialog closes without adding.
 	onClose: () => void;
-	// Called with the link once it is confirmed; the page adds it (useAddLink).
 	onConfirm: (link: NewLink) => void;
 };
 

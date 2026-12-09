@@ -1,9 +1,8 @@
-// What: loads one closed Discord ticket with its conversation and its people, and for those who are members their rank
-// and where they stand, as a query; null when there is no such ticket.
-// Why: the ticket's page and its transcript (&deel=transcript) show the same ticket. RLS gives tickets to the
-// moderation ranks only, so for anyone else it does not exist.
-// Use: const ticket = useQuery(ticketQuery(ticketId));
+// The closed Discord tickets, as "Leden › Tickets" lists them, a member's dossier shows the ones they were in, and a
+// ticket's page shows one with its conversation. RLS gives tickets to the moderation ranks only, so for anyone else
+// there are none.
 
+import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import { RANK_LABELS } from '@/lib/dashboardModules';
@@ -13,21 +12,53 @@ import type { StandingTag } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
 import type { Json } from '@/types/database.types';
 
-// The ticket itself, as its page shows it (the list's TicketRow is the shorter shape a row shows).
-type TicketDetail = {
-	id: number;
-	number: string;
-	subject: string;
-	// When it was opened. Defaults to none, when Discord did not say.
-	openedAt?: string;
-	closedAt: string;
-	openedByName?: string;
-	closedByName?: string;
-	// The ticket's message in #ticket-logs, for "Openen in Discord". Defaults to none.
-	logMessageUrl?: string;
-	// The transcript file, for "Downloaden". Defaults to none.
-	transcriptUrl?: string;
+import type { TicketRow } from '../_parts/TicketRows';
+
+// The columns a ticket row needs: the ticket, and who was in it. The dossier selects them too.
+export const TICKET_ROW_COLUMNS = 'id, number, subject, closed_at, closed_by_name, closed_by_discord_id, ticket_participants(discord_id, name, avatar_url)';
+
+const selectTicketRows = () => getSupabase().from('tickets').select(TICKET_ROW_COLUMNS);
+
+// A ticket as the database gives it with TICKET_ROW_COLUMNS, in the list and inside the dossier's select.
+type TicketWithPeople = QueryData<ReturnType<typeof selectTicketRows>>[number];
+
+// The newest tickets the list loads. Searching and the filters work on these in the browser; that is about a year of
+// tickets.
+const TICKET_LIMIT = 500;
+
+// One ticket as a row of TicketRows, with the face of who closed it, when that person was in it. The list and a
+// dossier shape their tickets with it.
+export const toTicketRow = (ticket: TicketWithPeople): TicketRow => {
+	const closer = ticket.ticket_participants.find((person) => person.discord_id === ticket.closed_by_discord_id);
+
+	return {
+		id: ticket.id,
+		number: ticket.number,
+		subject: ticket.subject,
+		closedAt: ticket.closed_at,
+		closedByName: ticket.closed_by_name ?? undefined,
+		closedByAvatarUrl: closer?.avatar_url ?? undefined,
+		people: ticket.ticket_participants.map((person) => ({
+			name: person.name,
+			avatarUrl: person.avatar_url ?? undefined,
+		})),
+	};
 };
+
+const loadTickets = async (): Promise<TicketRow[]> => {
+	const { data } = await selectTicketRows()
+		.order('closed_at', { ascending: false })
+		.limit(TICKET_LIMIT)
+		.throwOnError();
+
+	return data.map(toTicketRow);
+};
+
+// The newest tickets, newest first, under ['members', 'tickets'], like everything "Leden" loads under 'members'.
+export const ticketsQuery = () => queryOptions({
+	queryKey: ['members', 'tickets'],
+	queryFn: loadTickets,
+});
 
 // One message of the conversation, as Amelia stored it.
 export type TicketMessage = {
@@ -49,7 +80,21 @@ export type TicketPerson = {
 };
 
 export type LoadedTicket = {
-	ticket: TicketDetail;
+	// The ticket itself, as its page shows it (TicketRow is the shorter shape a row shows).
+	ticket: {
+		id: number;
+		number: string;
+		subject: string;
+		// When it was opened; missing when Discord did not say.
+		openedAt?: string;
+		closedAt: string;
+		openedByName?: string;
+		closedByName?: string;
+		// The ticket's message in #ticket-logs, for "Openen in Discord", when there is one.
+		logMessageUrl?: string;
+		// The transcript file, for "Downloaden", when there is one.
+		transcriptUrl?: string;
+	};
 	messages: TicketMessage[];
 	people: TicketPerson[];
 };
@@ -107,33 +152,28 @@ const formatPersonLine = (
 	return parts.join(' · ');
 };
 
-// Loads the ticket, its people and, for those who are members, their rank and status.
+// Loads the ticket, its people and, for those who are members, their rank and status; null when there is no such
+// ticket.
 const loadTicket = async (ticketId: number): Promise<LoadedTicket | null> => {
 	const supabase = getSupabase();
-	const { data: ticket, error } = await supabase
+	const { data: ticket } = await supabase
 		.from('tickets')
 		.select('id, number, subject, opened_at, closed_at, opened_by_name, closed_by_name, closed_by_discord_id, log_message_url, transcript_url, messages, ticket_participants(discord_id, name, avatar_url, message_count)')
 		.eq('id', ticketId)
-		.maybeSingle();
-
-	if (error) {
-		throw error;
-	}
+		.maybeSingle()
+		.throwOnError();
 
 	if (!ticket) {
 		return null;
 	}
 
 	const { ticket_participants: participants, ...row } = ticket;
-	const { data: members, error: membersError } = await supabase
+	const { data: members } = await supabase
 		.from('members')
 		.select(`id, discord_id, rank, in_server, ${STANDING_COLUMNS}`)
 		.in('discord_id', participants.map((person) => person.discord_id))
-		.is('bans.lifted_at', null);
-
-	if (membersError) {
-		throw membersError;
-	}
+		.is('bans.lifted_at', null)
+		.throwOnError();
 
 	const membersByDiscordId = new Map(members.map((member) => [member.discord_id, member]));
 	// The one who closed it first, then the others in the order they wrote most.
@@ -174,8 +214,9 @@ const loadTicket = async (ticketId: number): Promise<LoadedTicket | null> => {
 	};
 };
 
-// One ticket under the key ['members', 'tickets', id], inside the tickets' key; a warn or ban in "Leden" loads it
-// again too, because its people's lines say where they stand.
+// One ticket with its conversation, for its page and its transcript (&deel=transcript), under ['members', 'tickets',
+// id], inside the tickets' key; a warn or ban in "Leden" loads it again too, because its people's lines say where
+// they stand.
 export const ticketQuery = (ticketId: number) => queryOptions({
 	queryKey: ['members', 'tickets', ticketId],
 	queryFn: () => loadTicket(ticketId),

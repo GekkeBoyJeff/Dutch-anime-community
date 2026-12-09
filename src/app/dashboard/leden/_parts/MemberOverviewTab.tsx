@@ -10,12 +10,11 @@ import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
-import type { Dossier, DossierWarn } from '../lid/_data/loadDossier';
+import type { Dossier, DossierWarn } from '../_data/dossier';
 
 import MemberHistory, { buildHistory } from './MemberHistory';
 
 type MemberOverviewTabProps = {
-	// The member's dossier.
 	dossier: Dossier;
 	// Opens "Intrekken" for a warn that counts; only with edit access, and never on your own dossier. Defaults to none.
 	onRevoke?: (warn: DossierWarn) => void;

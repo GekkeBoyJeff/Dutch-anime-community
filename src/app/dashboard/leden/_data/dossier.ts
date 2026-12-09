@@ -1,23 +1,21 @@
-// What: loads everything a member's dossier shows: who they are, their warns, bans, notes, links and the tickets
-// they were in, shaped for the dossier's tabs, as a query; null when there is no such member.
-// Why: the dossier page and its tabs all show the same member; one load keeps them in step. Every read is a plain
-// select; RLS gives it only to those with access to Leden (tickets: the moderation ranks; archived notes: see
-// Dossier.archivedNotes), so for anyone else the answers are empty.
-// Use: const dossier = useQuery(dossierQuery(memberId));
+// A member's dossier: who they are, their warns, bans, notes, links and the tickets they were in, shaped for the
+// dossier's tabs. The dossier page and its tabs all show the same member, so one load keeps them in step. Every read
+// is a plain select; RLS gives it only to those with access to "Leden" (tickets: the moderation ranks; archived notes:
+// see Dossier.archivedNotes), so for anyone else the answers are empty.
 
+import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import type { Rank } from '@/lib/dashboardModules';
 import { getStanding, isCounting } from '@/lib/getStanding';
 import type { Standing } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
-import type { Database } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
 
-import { TICKET_ROW_COLUMNS, toTicketRow } from '../../_data/loadTickets';
-import type { LinkKind } from '../../_parts/linkKinds';
-import type { TicketRow } from '../../_parts/TicketRows';
+import type { TicketRow } from '../_parts/TicketRows';
 
-export type WarnColour = Database['public']['Enums']['warn_colour'];
+import type { LinkKind } from './links';
+import { TICKET_ROW_COLUMNS, toTicketRow } from './tickets';
 
 // A member as a name: the name they chose in the dashboard, or else their Discord name.
 type NamedRow = {
@@ -40,7 +38,7 @@ export type DossierMember = {
 
 export type DossierWarn = {
 	id: number;
-	colour: WarnColour;
+	colour: Enums<'warn_colour'>;
 	reason: string;
 	createdAt: string;
 	countsUntil: string;
@@ -56,7 +54,7 @@ export type DossierWarn = {
 	ticketNumber?: string;
 };
 
-export type DossierBan = {
+type DossierBan = {
 	id: number;
 	reason: string;
 	createdAt: string;
@@ -119,20 +117,18 @@ export type Dossier = {
 	tickets: DossierTicket[];
 };
 
-// A member as LINKED_MEMBER_COLUMNS selects them.
-type LinkedMemberRow = NamedRow & {
-	id: number;
-	discord_handle: string;
-	discord_avatar_url: string | null;
-	in_server: boolean;
-};
-
 const getDisplayName = (row: NamedRow | null): string | undefined => (row ? row.display_name ?? row.discord_name : undefined);
 
 // The columns of the other member of a link, as a dossier shows them and "Met wie" finds them.
-export const LINKED_MEMBER_COLUMNS = 'id, display_name, discord_name, discord_handle, discord_avatar_url, in_server';
+const LINKED_MEMBER_COLUMNS = 'id, display_name, discord_name, discord_handle, discord_avatar_url, in_server';
 
-// A member selected with LINKED_MEMBER_COLUMNS, as the other member of a link.
+// The members as the other member of a link; "Met wie" narrows it to what was typed.
+export const selectLinkedMembers = () => getSupabase().from('members').select(LINKED_MEMBER_COLUMNS);
+
+// A member selected with LINKED_MEMBER_COLUMNS, here or inside the dossier's select of its links.
+type LinkedMemberRow = QueryData<ReturnType<typeof selectLinkedMembers>>[number];
+
+// One such member, shaped as the other member of a link.
 export const toLinkedMember = (row: LinkedMemberRow): LinkedMember => ({
 	id: row.id,
 	name: row.display_name ?? row.discord_name,
@@ -144,15 +140,12 @@ export const toLinkedMember = (row: LinkedMemberRow): LinkedMember => ({
 // Loads the dossier of one member, or null when there is no such member (or the viewer may not see them).
 const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 	const supabase = getSupabase();
-	const { data: row, error: memberError } = await supabase
+	const { data: row } = await supabase
 		.from('members')
 		.select('id, discord_id, display_name, discord_name, discord_handle, discord_avatar_url, rank, in_server, joined_at, created_at, last_seen_at')
 		.eq('id', memberId)
-		.maybeSingle();
-
-	if (memberError) {
-		throw memberError;
-	}
+		.maybeSingle()
+		.throwOnError();
 
 	if (!row) {
 		return null;
@@ -163,36 +156,35 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 			.from('warns')
 			.select('id, colour, reason, created_at, counts_until, is_combined, merged_into, revoked_at, revoke_reason, giver:members!warns_given_by_fkey(display_name, discord_name), ticket:tickets(number)')
 			.eq('member_id', memberId)
-			.order('created_at', { ascending: false }),
+			.order('created_at', { ascending: false })
+			.throwOnError(),
 		supabase
 			.from('bans')
 			.select('id, reason, created_at, lifted_at, also_in_discord, banner:members!bans_banned_by_fkey(display_name, discord_name), ticket:tickets(number)')
 			.eq('member_id', memberId)
-			.order('created_at', { ascending: false }),
+			.order('created_at', { ascending: false })
+			.throwOnError(),
 		supabase
 			.from('member_notes')
 			.select('id, body, created_at, written_by, archived_at, writer:members!member_notes_written_by_fkey(display_name, discord_name), archiver:members!member_notes_archived_by_fkey(display_name, discord_name)')
 			.eq('member_id', memberId)
-			.order('created_at', { ascending: false }),
+			.order('created_at', { ascending: false })
+			.throwOnError(),
 		supabase
 			.from('member_links')
 			.select(`id, kind, note, created_at, member_id, first:members!member_links_member_id_fkey(${LINKED_MEMBER_COLUMNS}), second:members!member_links_other_member_id_fkey(${LINKED_MEMBER_COLUMNS}), adder:members!member_links_added_by_fkey(display_name, discord_name), ticket:tickets(number)`)
 			// A link stands at both members, so it is found from either side.
 			.or(`member_id.eq.${memberId},other_member_id.eq.${memberId}`)
-			.order('created_at', { ascending: false }),
+			.order('created_at', { ascending: false })
+			.throwOnError(),
 		supabase
 			.from('ticket_participants')
 			.select(`ticket:tickets(${TICKET_ROW_COLUMNS}, message_count)`)
-			.eq('discord_id', row.discord_id),
+			.eq('discord_id', row.discord_id)
+			.throwOnError(),
 	]);
 
-	for (const result of [warnsResult, bansResult, notesResult, linksResult, ticketsResult]) {
-		if (result.error) {
-			throw result.error;
-		}
-	}
-
-	const allNotes: DossierNote[] = (notesResult.data ?? []).map((note) => ({
+	const allNotes: DossierNote[] = notesResult.data.map((note) => ({
 		id: note.id,
 		body: note.body,
 		createdAt: note.created_at,
@@ -204,7 +196,7 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 
 	const links: DossierLink[] = [];
 
-	for (const link of linksResult.data ?? []) {
+	for (const link of linksResult.data) {
 		const other = link.member_id === memberId ? link.second : link.first;
 
 		if (!other) {
@@ -224,7 +216,7 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 
 	const tickets: DossierTicket[] = [];
 
-	for (const participation of ticketsResult.data ?? []) {
+	for (const participation of ticketsResult.data) {
 		const { ticket } = participation;
 
 		if (!ticket) {
@@ -237,8 +229,8 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 		});
 	}
 
-	const warnRows = warnsResult.data ?? [];
-	const bans: DossierBan[] = (bansResult.data ?? []).map((ban) => ({
+	const warnRows = warnsResult.data;
+	const bans: DossierBan[] = bansResult.data.map((ban) => ({
 		id: ban.id,
 		reason: ban.reason,
 		createdAt: ban.created_at,
@@ -285,8 +277,8 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 	};
 };
 
-// One member's dossier under the key ['members', id], so every save in "Leden" loads it again; a link loads both
-// members' dossiers again, because it stands at both.
+// One member's dossier, or null when there is no such member, under ['members', id], so every save in "Leden" loads
+// it again; a link loads both members' dossiers again, because it stands at both.
 export const dossierQuery = (memberId: number) => queryOptions({
 	queryKey: ['members', memberId],
 	queryFn: () => loadDossier(memberId),

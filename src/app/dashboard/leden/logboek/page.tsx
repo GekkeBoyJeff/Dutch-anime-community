@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the log there, with the signed-in member's session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -13,14 +11,13 @@ import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { logQuery } from './_data/loadLog';
-import type { MemberLogFilter } from './_data/loadLog';
+import { logQuery } from '../_data/log';
+import type { MemberLogFilter } from '../_data/log';
 
 import '../members.scss';
 
 // "Leden › Logboek", at /dashboard/leden/logboek/: every moderation step (warns, bans, notes, links) with who
-// did it and when. The rows come from the audit log, which the database writes itself and nobody can change; RLS gives
-// Leden only these steps ("Beheer › Logboek" has the rest).
+// did it and when.
 
 const FILTERS: { value: MemberLogFilter; label: string }[] = [
 	{

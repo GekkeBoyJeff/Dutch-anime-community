@@ -1,7 +1,6 @@
-// What: loads the newest moderation steps of the audit log (warns, bans, notes, links), each as who did it and a short
-// Dutch sentence of what they did, with the filter it belongs to, as a query.
-// Why: "Leden › Logboek" lists them; the page only searches and filters what this loads.
-// Use: const log = useQuery(logQuery());
+// The moderation steps of the audit log (warns, bans, notes, links), as "Leden › Logboek" lists them. The database
+// writes the log itself and nobody can change it; RLS gives "Leden" only these steps ("Beheer › Logboek" has the rest).
+// Every save in "Leden" writes a step, so it loads the log again.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -10,21 +9,11 @@ import { AMELIA, getLogPerson, loadLogPeople } from '@/lib/loadLogPeople';
 import type { LogPerson } from '@/lib/loadLogPeople';
 import { getSupabase } from '@/lib/supabase';
 
-import type { LinkKind } from '../../_parts/linkKinds';
-import { LINK_KIND_LABELS } from '../../_parts/linkKinds';
+import { LINK_KIND_LABELS } from './links';
+import type { LinkKind } from './links';
 
 // The filters of the log; a note belongs to none of them but "Alles".
 export type MemberLogFilter = 'all' | 'warns' | 'bans' | 'links';
-
-// One step as the log shows it.
-type MemberLogRow = {
-	id: number;
-	createdAt: string;
-	who: string;
-	whoAvatarUrl?: string;
-	what: string;
-	group: MemberLogFilter;
-};
 
 // The newest steps the page loads; the search and filters work on these.
 const LOG_LIMIT = 300;
@@ -81,19 +70,15 @@ const buildLogSentence = (action: string, subject: string, details: unknown, peo
 };
 
 // Loads the steps and the names and photos of everyone they mention.
-const loadLog = async (): Promise<MemberLogRow[]> => {
-	const supabase = getSupabase();
-	const { data: steps, error } = await supabase
+const loadLog = async () => {
+	const { data: steps } = await getSupabase()
 		.from('audit_log')
 		.select('id, created_at, action, actor_member_id, subject_member_id, details')
 		.in('action', ['warn_given', 'warn_revoked', 'ban_given', 'ban_lifted', 'note_added', 'note_removed', 'link_added', 'link_removed'])
 		.order('created_at', { ascending: false })
 		.order('id', { ascending: false })
-		.limit(LOG_LIMIT);
-
-	if (error) {
-		throw error;
-	}
+		.limit(LOG_LIMIT)
+		.throwOnError();
 
 	const people = await loadLogPeople(steps);
 
@@ -111,8 +96,8 @@ const loadLog = async (): Promise<MemberLogRow[]> => {
 	});
 };
 
-// The log under the key ['members', 'log'], so every save in "Leden" (a warn, a ban, a note, a link) loads it again
-// too.
+// The newest steps, each as who did it and a short Dutch sentence of what they did, with the filter it belongs to,
+// under ['members', 'log']; the page only searches and filters what this loads.
 export const logQuery = () => queryOptions({
 	queryKey: ['members', 'log'],
 	queryFn: loadLog,
