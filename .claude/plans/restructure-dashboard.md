@@ -12,8 +12,9 @@ at this list.
   shape), `src/lib/downloadFile.ts`, `src/lib/formatEuros.ts`, `src/lib/formatDates.ts` (which replaces
   `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
   chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
-- Modules in the new shape: Leden (Phase 3), Beheer (Phase 4). The header helpers (`getDossierHeader` …) come in
-  Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines → 1,938.
+- Modules in the new shape: Leden (Phase 3), Beheer and Berichten (Phase 4). The header helpers (`getDossierHeader` …)
+  come in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines → 1,938. Berichten: 18 files in 7 folders → 12
+  in 5, 1,772 lines → 1,549.
 
 ## 1. Why
 
@@ -418,7 +419,8 @@ A proposal per module; it is confirmed when the module is converted. File names 
 | Beheer | `access.ts` | `loadAccessCells`, `loadAffectedMembers`, `useSaveAccess` |
 | | `internalRoles.ts` | `loadInternalRoles`, `searchMembersWithAccount`, `useGiveRole`, `useRemoveRole` |
 | | `auditLog.ts` | `loadAuditLog` |
-| Berichten | `forms.ts` | `loadForms`, `toAnswerItem`, `useChangeMessage`, `useDeleteForm`, `useMarkFormRead`, `useSendReply` |
+| Berichten | `forms.ts` | `loadForms`, `useDeleteForm`, `useMarkFormRead` |
+| | `messages.ts` | `toAnswerItem`, `useChangeMessage`, `useSendReply`: what a form and a mail conversation share (built so in Phase 4) |
 | | `mail.ts` | `loadMail`, `useMarkMailRead` |
 | | `mailboxes.ts` | `loadMailboxes`, `useAssignMailbox` |
 | | `openAttachment.ts` | itself; its `downloadFile` moves to `src/lib` in Phase 2 |

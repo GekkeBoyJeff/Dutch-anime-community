@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this part also run in the browser: it keeps the answer being typed in state and sends it.
-
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -21,19 +17,13 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
+import type { MessageChange, MessageTarget } from '../_data/messages';
+import { useSendReply } from '../_data/messages';
 import { openAttachment } from '../_data/openAttachment';
-import type { MessageChange } from '../_data/useChangeMessage';
-import { useSendReply } from '../_data/useSendReply';
 
 // An open conversation in "Berichten", as a chat: on top what it is and where it came in, its subject and who it is
 // with, and a ⋯ menu; what they sent on the left and the answers of DAC on the right, with how far sending got; and the
 // field to answer, always at the bottom. "Formulieren" and "Mail" both show their conversations with it.
-
-// What an answer, unread or the archive is for: a form, or a mail conversation.
-export type MessageTarget = {
-	kind: 'form' | 'conversation';
-	id: number;
-};
 
 // A file that came with a mail. It stays in the mailbox until it is opened (openAttachment).
 export type ConversationAttachment = {
@@ -80,7 +70,6 @@ type ConversationProps = {
 	contactAddress: string;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
-	// What the ⋯ menu holds.
 	menuItems: MenuItem[];
 	// The bubbles, oldest first.
 	items: ConversationItem[];
@@ -89,7 +78,6 @@ type ConversationProps = {
 };
 
 type AnswerFieldProps = {
-	// What the answer goes to.
 	target: MessageTarget;
 	// The address it goes to, for a screen reader.
 	contactAddress: string;
@@ -182,7 +170,6 @@ const AnswerField = ({
 	);
 };
 
-// The page stores an answer (reply_to_message); the Edge Function mail-sync then sends it over SMTP.
 const Conversation = ({
 	tag,
 	topic,

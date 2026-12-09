@@ -41,19 +41,15 @@ type InboxProps = {
 	mailboxChoice?: MailboxChoice;
 	// The views above the list, each with how many messages it holds.
 	filters: SegmentedControlItem<InboxFilter>[];
-	// The view that is chosen.
 	filter: InboxFilter;
 	// What the views choose, for a screen reader ("Welke mail").
 	filterLabel: string;
-	// Called with the view that was chosen.
 	onFilterChange: (filter: InboxFilter) => void;
-	// What is typed in the search box.
 	search: string;
 	// The text in the empty search box ("Zoek in de mail").
 	searchPlaceholder: string;
 	// What the search box searches, for a screen reader.
 	searchLabel: string;
-	// Called with what is typed in the search box.
 	onSearchChange: (search: string) => void;
 	// What the inbox says when no message is in the view or matches the search.
 	emptyText: string;
@@ -67,7 +63,6 @@ type InboxProps = {
 	pageUrl: string;
 	// The button back to the list on a phone and a tablet ("Formulieren").
 	backLabel: string;
-	// The open conversation.
 	children: ReactNode;
 };
 

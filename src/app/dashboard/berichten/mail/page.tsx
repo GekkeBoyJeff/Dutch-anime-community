@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the mail there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -9,15 +7,13 @@ import { useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
-import { useChangeMessage } from '../_data/useChangeMessage';
+import { mailQuery, useMarkMailRead } from '../_data/mail';
+import type { MailConversation } from '../_data/mail';
+import { useChangeMessage } from '../_data/messages';
 import Conversation, { buildChangeItems } from '../_parts/Conversation';
 import Inbox, { sortIntoViews } from '../_parts/Inbox';
 import type { InboxFilter } from '../_parts/Inbox';
 import { useMarkReadOnOpen } from '../_parts/useMarkReadOnOpen';
-
-import { mailQuery } from './_data/loadMail';
-import type { MailConversation } from './_data/loadMail';
-import { useMarkMailRead } from './_data/useMarkMailRead';
 
 import '../messages.scss';
 

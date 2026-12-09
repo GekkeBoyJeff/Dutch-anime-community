@@ -1,8 +1,5 @@
-// What: loads the newest forms visitors sent through the contact form of the site, each as the bubbles of its
-// conversation: the form with its fields, then the answers already written to it, as a query.
-// Why: "Berichten › Formulieren" shows them, for the Oyabun only (RLS gives the forms to nobody else). The page's views
-// and search work on these in the browser. The signed-in member's id tells which answers are "Jij".
-// Use: const forms = useQuery(formsQuery(own.id));
+// The forms visitors sent through the contact form of the site, for "Berichten › Formulieren": loading them, marking
+// one read, removing one. RLS gives the forms to the Oyabun alone.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -10,9 +7,10 @@ import type { MessageTopic } from '@/lib/messageTopics';
 import { getSupabase } from '@/lib/supabase';
 import type { Fact } from '@/materials/components/FactList/FactList';
 
+import { useSave } from '../../_data/useSave';
 import type { ConversationItem } from '../_parts/Conversation';
 
-import { toAnswerItem } from './toAnswerItem';
+import { ANSWER_COLUMNS, toAnswerItem } from './messages';
 
 // A form as the page shows it.
 export type FormMessage = {
@@ -35,15 +33,12 @@ export type FormMessage = {
 const FORM_LIMIT = 500;
 
 const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
-	const { data, error } = await getSupabase()
+	const { data } = await getSupabase()
 		.from('form_messages')
-		.select('id, created_at, topic, page, name, email, subject, message, fields, read_at, archived_at, answers:mail_messages (id, body, created_at, sent_at, send_error, sent_by)')
+		.select(`id, created_at, topic, page, name, email, subject, message, fields, read_at, archived_at, answers:mail_messages (${ANSWER_COLUMNS})`)
 		.order('created_at', { ascending: false })
-		.limit(FORM_LIMIT);
-
-	if (error) {
-		throw error;
-	}
+		.limit(FORM_LIMIT)
+		.throwOnError();
 
 	return data.map(({ message, fields, answers, ...form }) => {
 		const sortedAnswers = answers.toSorted((first, second) => first.created_at.localeCompare(second.created_at));
@@ -67,8 +62,28 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 	});
 };
 
-// The forms under ['messages', 'forms'], so an answer, a form read, archived or removed loads them again.
+// The newest forms, each as the bubbles of its conversation: the form with its fields, then the answers already
+// written to it. The signed-in member's id tells which answers are "Jij".
 export const formsQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'forms'],
 	queryFn: () => loadForms(ownMemberId),
+});
+
+// Marks a form read when it opens, so its dot and the count beside "Formulieren" go.
+export const useMarkFormRead = () => useSave({
+	save: (formId: number) => getSupabase()
+		.from('form_messages')
+		.update({ read_at: new Date().toISOString() })
+		.eq('id', formId)
+		.is('read_at', null)
+		.throwOnError(),
+	refresh: [['messages', 'forms']],
+});
+
+// Removes a form for good: "Verwijderen" in the ⋯ menu of an open form, for spam or for someone who asks.
+export const useDeleteForm = () => useSave({
+	save: (form: FormMessage) => getSupabase().from('form_messages').delete().eq('id', form.id).throwOnError(),
+	success: (form) => `Het bericht van ${form.name} is verwijderd.`,
+	failure: 'Verwijderen lukte niet. Probeer het opnieuw.',
+	refresh: [['messages', 'forms']],
 });

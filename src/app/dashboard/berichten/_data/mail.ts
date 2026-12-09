@@ -1,24 +1,16 @@
-// What: loads the mailboxes the signed-in member may use and their newest conversations, each as its bubbles: the
-// mails that came in with their files, and the answers of DAC, oldest first, as a query.
-// Why: "Berichten › Mail" shows them as chats, for whoever holds a mailbox and for the web developers: RLS gives each
-// only the mailboxes they may use. The Edge Function mail-sync copies new mail in every minute, and the database puts
-// each mail in its conversation. The page's choice of mailbox, its views and its search work on these in the browser.
-// The signed-in member's id tells which answers are "Jij".
-// Use: const mail = useQuery(mailQuery(own.id));
+// The mail of "Berichten › Mail": the mailboxes the signed-in member may use, their conversations as chats, and
+// marking one read. RLS gives whoever holds a mailbox and the web developers only the mailboxes they may use. The Edge
+// Function mail-sync copies new mail in every minute, and the database puts each mail in its conversation.
 
 import { queryOptions } from '@tanstack/react-query';
 
 import type { MessageTopic } from '@/lib/messageTopics';
 import { getSupabase } from '@/lib/supabase';
 
-import { toAnswerItem } from '../../_data/toAnswerItem';
-import type { ConversationItem } from '../../_parts/Conversation';
+import { useSave } from '../../_data/useSave';
+import type { ConversationItem } from '../_parts/Conversation';
 
-// A mailbox the member may use, for the choice above the list.
-type MailMailbox = {
-	id: number;
-	address: string;
-};
+import { ANSWER_COLUMNS, toAnswerItem } from './messages';
 
 // A conversation as the page shows it.
 export type MailConversation = {
@@ -39,35 +31,23 @@ export type MailConversation = {
 	items: ConversationItem[];
 };
 
-export type LoadedMail = {
-	mailboxes: MailMailbox[];
-	conversations: MailConversation[];
-};
-
 // The newest conversations the page loads; the views and the search work on these in the browser.
 const CONVERSATION_LIMIT = 300;
 
-const loadMail = async (ownMemberId: number): Promise<LoadedMail> => {
+const loadMail = async (ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [mailboxResult, conversationResult] = await Promise.all([
-		supabase.from('mailboxes').select('id, address').order('address'),
+		supabase.from('mailboxes').select('id, address').order('address').throwOnError(),
 		supabase
 			.from('mail_conversations')
-			.select('id, mailbox_id, subject, contact_address, contact_name, last_message_at, archived_at, messages:mail_messages (id, direction, topic, from_address, from_name, body, sent_or_received_at, created_at, read_at, sent_at, send_error, sent_by, attachments:mail_attachments (id, file_name, content_type, size_bytes))')
+			.select(`id, mailbox_id, subject, contact_address, contact_name, last_message_at, archived_at, messages:mail_messages (${ANSWER_COLUMNS}, direction, topic, from_address, from_name, sent_or_received_at, read_at, attachments:mail_attachments (id, file_name, content_type, size_bytes))`)
 			.order('last_message_at', { ascending: false })
-			.limit(CONVERSATION_LIMIT),
+			.limit(CONVERSATION_LIMIT)
+			.throwOnError(),
 	]);
 
-	if (mailboxResult.error) {
-		throw mailboxResult.error;
-	}
-
-	if (conversationResult.error) {
-		throw conversationResult.error;
-	}
-
 	const addresses = new Map(mailboxResult.data.map((mailbox) => [mailbox.id, mailbox.address]));
-	const conversations = conversationResult.data.flatMap(({ messages, ...conversation }) => {
+	const conversations: MailConversation[] = conversationResult.data.flatMap(({ messages, ...conversation }) => {
 		const sortedMessages = messages.toSorted((first, second) => first.sent_or_received_at.localeCompare(second.sent_or_received_at));
 		const address = addresses.get(conversation.mailbox_id);
 
@@ -105,8 +85,22 @@ const loadMail = async (ownMemberId: number): Promise<LoadedMail> => {
 	};
 };
 
-// The mail under ['messages', 'mail'], so an answer, a conversation read, archived or back in the inbox loads it again.
+// The mailboxes and their newest conversations, each as its bubbles: the mails that came in with their files, and the
+// answers of DAC, oldest first. The page's choice of mailbox, its views and its search work on these in the browser;
+// the signed-in member's id tells which answers are "Jij".
 export const mailQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'mail'],
 	queryFn: () => loadMail(ownMemberId),
+});
+
+// Marks the mail that came in to a conversation read when it opens, so its dot and the count beside "Mail" go.
+export const useMarkMailRead = () => useSave({
+	save: (conversationId: number) => getSupabase()
+		.from('mail_messages')
+		.update({ read_at: new Date().toISOString() })
+		.eq('conversation_id', conversationId)
+		.eq('direction', 'in')
+		.is('read_at', null)
+		.throwOnError(),
+	refresh: [['messages', 'mail']],
 });

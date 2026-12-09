@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the forms there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -11,11 +9,9 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
-import { formsQuery } from './_data/loadForms';
-import type { FormMessage } from './_data/loadForms';
-import { useChangeMessage } from './_data/useChangeMessage';
-import { useDeleteForm } from './_data/useDeleteForm';
-import { useMarkFormRead } from './_data/useMarkFormRead';
+import { formsQuery, useDeleteForm, useMarkFormRead } from './_data/forms';
+import type { FormMessage } from './_data/forms';
+import { useChangeMessage } from './_data/messages';
 import Conversation, { buildChangeItems } from './_parts/Conversation';
 import Inbox, { sortIntoViews } from './_parts/Inbox';
 import type { InboxFilter } from './_parts/Inbox';
