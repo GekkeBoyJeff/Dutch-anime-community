@@ -4,8 +4,6 @@
 // unread again stays unread while it stays open.
 // Use: useMarkReadOnOpen(openedFromUrl?.id, isOpenedUnread, markFormRead);
 
-'use client';
-
 import { useEffect, useRef } from 'react';
 
 export const useMarkReadOnOpen = (openedId: number | undefined, isUnread: boolean, markRead: (id: number) => void) => {
