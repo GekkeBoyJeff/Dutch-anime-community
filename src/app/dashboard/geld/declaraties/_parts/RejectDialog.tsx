@@ -4,7 +4,8 @@
 
 import { useState } from 'react';
 
-import { EUROS, getFirstName } from '@/lib/loadMoney';
+import { formatEuros } from '@/lib/formatEuros';
+import { getFirstName } from '@/lib/loadMoney';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
@@ -62,7 +63,7 @@ const RejectDialog = ({
 				}
 			}}
 			title="Declaratie afkeuren"
-			text={`${claim.description} · ${EUROS.format(claim.amount_cents / 100)} · ${claim.claimantName} · ${claim.eventName}`}
+			text={`${claim.description} · ${formatEuros(claim.amount_cents)} · ${claim.claimantName} · ${claim.eventName}`}
 			confirmLabel="Afkeuren"
 			isConfirmDisabled={isPending}
 			onConfirm={handleConfirm}

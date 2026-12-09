@@ -6,6 +6,7 @@
 
 import { useState } from 'react';
 
+import { getDutchDay } from '@/lib/formatDates';
 import { getFileName } from '@/lib/getFileName';
 import { COST_CATEGORIES } from '@/lib/loadMoney';
 import type { CostCategory, CostRow, MoneyEvent } from '@/lib/loadMoney';
@@ -81,8 +82,8 @@ type CostDraft = {
 // Invoices and receipts as pictures or a pdf, at most 10 MB, as the receipts bucket allows.
 const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 
-// Today as "2026-11-25", the format of a date field: the Swedish locale writes dates that way.
-const getToday = (): string => new Date().toLocaleDateString('sv-SE');
+// Today in the Netherlands as "2026-11-25", the format of a date field.
+const getToday = (): string => getDutchDay(new Date());
 
 // The form filled with the cost to change, or empty for a new one.
 const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | undefined): CostDraft => ({

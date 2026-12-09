@@ -4,13 +4,14 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
 import type { PageBlock, PageSettings } from '@/lib/pageVersion';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
@@ -145,18 +146,6 @@ const EMPTY_DRAFT: PageDraft = {
 	},
 };
 
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-});
-
-// The time of day a draft was saved last, for "Concept · opgeslagen 14:02".
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-	timeZone: 'Europe/Amsterdam',
-});
-
 // The settings of a page or a version, as the editor keeps them.
 const getPageSettings = (row: PageRow | VersionRow): PageSettings => ({
 	title: row.title,
@@ -247,7 +236,7 @@ const loadPage = async (pageId: number): Promise<LoadedPage | undefined> => {
 // list and the fields open in a sheet. Every change is saved as a draft (page_versions) while the page on the site stays
 // as it was; the editors send it for approval and can keep editing while it waits. The web developer opens it in the same
 // editor, reads what changed under "Wijzigingen", can still change it, and approves it or sends it back with a word.
-const PageEditor = () => {
+const PageEditorPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -784,72 +773,76 @@ const PageEditor = () => {
 	// so nothing jumps when they arrive. A load that fails shows the error below with "Opnieuw".
 	if (state.status === 'loading') {
 		return (
-			<div
-				className="page-editor-screen is-loading"
-				data-colorset="secondary"
-				aria-busy="true"
-			>
-				<VisuallyHidden value="De pagina wordt geladen." />
-				<div className="editor-bar">
-					<Skeleton />
-				</div>
-				<Columns>
-					<Column
-						span={{
-							default: 12,
-							tablet: 4,
-							desktop: 3,
-						}}
-						className="page-editor-left"
-					>
-						{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-							<Skeleton key={index} />
-						))}
-					</Column>
-					<Column
-						span={{
-							default: 12,
-							tablet: 8,
-							desktop: 6,
-						}}
-						className="page-editor-middle"
-					>
+			<div className="page-editor">
+				<div
+					className="page-editor-screen is-loading"
+					data-colorset="secondary"
+					aria-busy="true"
+				>
+					<VisuallyHidden value="De pagina wordt geladen." />
+					<div className="editor-bar">
 						<Skeleton />
-					</Column>
-					<Column
-						span={{
-							default: 12,
-							desktop: 3,
-						}}
-						className="page-editor-right"
-					>
-						{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-							<Skeleton key={index} />
-						))}
-					</Column>
-				</Columns>
+					</div>
+					<Columns>
+						<Column
+							span={{
+								default: 12,
+								tablet: 4,
+								desktop: 3,
+							}}
+							className="page-editor-left"
+						>
+							{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+								<Skeleton key={index} />
+							))}
+						</Column>
+						<Column
+							span={{
+								default: 12,
+								tablet: 8,
+								desktop: 6,
+							}}
+							className="page-editor-middle"
+						>
+							<Skeleton />
+						</Column>
+						<Column
+							span={{
+								default: 12,
+								desktop: 3,
+							}}
+							className="page-editor-right"
+						>
+							{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+								<Skeleton key={index} />
+							))}
+						</Column>
+					</Columns>
+				</div>
 			</div>
 		);
 	}
 
 	if (state.status !== 'ready') {
 		return (
-			<div
-				className="page-editor-screen is-empty"
-				data-colorset="secondary"
-			>
-				{state.status === 'failed' && (
-					<InlineError
-						text="De pagina is niet geladen."
-						onRetry={showPage}
-					/>
-				)}
-				{state.status === 'missing' && (
-					<EmptyState
-						amelia="peeking"
-						text="Deze pagina bestaat niet (meer)."
-					/>
-				)}
+			<div className="page-editor">
+				<div
+					className="page-editor-screen is-empty"
+					data-colorset="secondary"
+				>
+					{state.status === 'failed' && (
+						<InlineError
+							text="De pagina is niet geladen."
+							onRetry={showPage}
+						/>
+					)}
+					{state.status === 'missing' && (
+						<EmptyState
+							amelia="peeking"
+							text="Deze pagina bestaat niet (meer)."
+						/>
+					)}
+				</div>
 			</div>
 		);
 	}
@@ -906,7 +899,7 @@ const PageEditor = () => {
 	}
 	const hasChanges = openVersionId !== undefined && changes.length > 0;
 	const [latestLive] = page.liveVersions;
-	const liveSince = latestLive ? `Live sinds ${DATE_FORMAT.format(new Date(latestLive.decidedAt))}` : undefined;
+	const liveSince = latestLive ? `Live sinds ${formatDate(latestLive.decidedAt, 'day')}` : undefined;
 	// The rows in the left column that open a panel of the page itself. On a computer the gear opens "Pagina" and
 	// "Versies", so only "Wijzigingen" shows there (page-editor.scss).
 	const moreRows: { panel: Panel; icon: IconName; value: string; text: string }[] = [
@@ -967,7 +960,7 @@ const PageEditor = () => {
 		status = 'Teruggestuurd';
 		statusTone = 'red';
 	} else if (openVersionId !== undefined) {
-		status = savedAt ? `Concept · opgeslagen ${TIME_FORMAT.format(new Date(savedAt))}` : 'Concept';
+		status = savedAt ? `Concept · opgeslagen ${formatDate(savedAt, 'time')}` : 'Concept';
 		statusTone = undefined;
 	}
 
@@ -984,7 +977,7 @@ const PageEditor = () => {
 		}));
 		setSelectedId(version.blocks[0]?.id);
 		notify({
-			title: `De versie van ${DATE_FORMAT.format(new Date(version.decidedAt))} is teruggezet.`,
+			title: `De versie van ${formatDate(version.decidedAt, 'day')} is teruggezet.`,
 			onUndo: () => history.change(() => before),
 		});
 	};
@@ -1108,307 +1101,297 @@ const PageEditor = () => {
 	}
 
 	return (
-		<div
-			className={classNames('page-editor-screen', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
-			data-colorset="secondary"
-		>
-			{isSheetOpen && (
-				<div
-					className="page-editor-backdrop"
-					aria-hidden="true"
-					onClick={() => setIsSheetOpen(false)}
-				/>
-			)}
-			<EditorBar
-				title={settings.title || page.row.title}
-				status={status}
-				statusTone={statusTone}
-				device={device}
-				onDeviceChange={setDevice}
-				canUndo={history.canUndo}
-				canRedo={history.canRedo}
-				onUndo={canEdit ? handleUndo : undefined}
-				onRedo={canEdit ? handleRedo : undefined}
-				isSettingsOpen={panel === 'page'}
-				onSettings={canEdit ? () => setPanel(panel === 'page' ? 'block' : 'page') : undefined}
-				isPageOnly={isPageOnly}
-				onPageOnlyChange={setIsPageOnly}
-				actions={actions}
-			/>
-
-			<Columns>
-				<Column
-					span={{
-						default: 12,
-						tablet: 4,
-						desktop: 3,
-					}}
-					className="page-editor-left"
-				>
-					{openStatus === 'returned' && page.open?.return_message && (
-						<Hint
-							icon="info"
-							text={`${getFirstName(page.open.decided_by ? page.people.get(page.open.decided_by) : undefined)} stuurde het terug: “${page.open.return_message}”`}
-						/>
-					)}
-					{hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
-					<BlockList
-						items={blocks}
-						selectedId={panel === 'block' ? selectedId : undefined}
-						hoveredId={hoveredId}
-						canArrange={canArrange}
-						navigation={navigationPart}
-						footer={footerPart}
-						onSelect={handleChooseBlock}
-						onHover={setHoveredId}
-						onMove={handleMoveBlock}
-						getMenuItems={buildBlockMenuItems}
-						onMenu={handleOpenContextMenu}
-						onAdd={handleOpenAddUnderChosen}
-						onInsert={(at, placeLabel) => openAdd({
-							at,
-							label: placeLabel,
-						})}
-						onDropChange={setDrop}
-					/>
-					<nav
-						className="page-editor-more"
-						aria-label="De pagina zelf"
-					>
-						{moreRows.map((row) => (
-							<Interactive
-								key={row.panel}
-								onClick={() => {
-									setPanel(row.panel);
-									setIsSheetOpen(true);
-								}}
-								className={`page-editor-more-row is-${row.panel}`}
-							>
-								<span className="block-icon is-light-grey">
-									<Icon name={row.icon} />
-								</span>
-								<span className="editor-panel-title">
-									<span className="body">{row.value}</span>
-									<span className="body is-small">{row.text}</span>
-								</span>
-								<Icon name="chevron-right" />
-							</Interactive>
-						))}
-					</nav>
-				</Column>
-
-				<Column
-					span={{
-						default: 12,
-						tablet: 8,
-						desktop: 6,
-					}}
-					className="page-editor-middle"
-				>
-					<SitePreview
-						src={previewSrc}
-						blocks={blockPreview ? [blockPreview] : blocks}
-						frame={blockPreview ? undefined : previewFrame}
-						selectedId={panel === 'block' ? selectedId : undefined}
-						selectedLabel={marked ? getBlockDefinition(marked).label : undefined}
-						hoveredId={hoveredId}
-						hoveredLabel={hovered ? getBlockDefinition(hovered).label : undefined}
-						dropIndex={drop?.gap}
-						dropLabel={drop?.label}
-						device={previewDevice}
-						title={`Voorbeeld van ${settings.title}`}
-						isInert={!isPageOnly}
-						onBlockHover={setHoveredId}
-						onBlockClick={blockPreview ? () => setIsSheetOpen(false) : handleBlockClick}
-						onDeselect={blockPreview ? () => setIsSheetOpen(false) : deselectBlock}
-						onBlockMenu={canArrange ? handleBlockMenu : undefined}
-						onBlockMove={canArrange ? handleBlockMove : undefined}
-						onKey={handleKey}
-					/>
-				</Column>
-
-				<Column
-					span={{
-						default: 12,
-						desktop: 3,
-					}}
-					className="page-editor-right"
-				>
-					{panel === 'page' && (
-						<PageSettingsPanel
-							settings={settings}
-							canEdit={canEdit}
-							takenPaths={takenPaths}
-							navItems={navItems}
-							liveSince={liveSince}
-							onChange={(next, field) => history.change((draft) => ({
-								...draft,
-								settings: next,
-							}), `page:${field}`)}
-							onOpenVersions={() => setPanel('versions')}
-						/>
-					)}
-					{panel === 'versions' && (
-						<VersionList
-							items={page.liveVersions}
-							changes={changes}
-							draftAuthor={hasChanges ? getFirstName(editor) : undefined}
-							developerName={devName}
-							canEdit={canEdit}
-							onRestore={handleRestore}
-						/>
-					)}
-					{panel === 'changes' && (
-						<section
-							className="page-changes"
-							aria-label="Wijzigingen"
-							data-colorset="white"
-						>
-							<header className="editor-panel-head">
-								<span className="block-icon is-light-grey">
-									<Icon name="edit" />
-								</span>
-								<span className="editor-panel-title">
-									<span className="body editor-panel-name">{isReview ? `Wat ${senderName} veranderde` : 'Wijzigingen'}</span>
-									<span className="body is-small">Tegenover de pagina die nu live staat</span>
-								</span>
-							</header>
-							<div className="editor-panel-body">
-								{isReview && page.open?.message && (
-									<p className="body is-small page-changes-message">{`“${page.open.message}”`}</p>
-								)}
-								<PageDiff
-									items={changes}
-									onGoTo={selectBlock}
-								/>
-							</div>
-						</section>
-					)}
-					{panel === 'block' && selected && (
-						<BlockFields
-							key={selected.id}
-							block={selected}
-							canEdit={canEdit}
-							menuItems={canArrange ? buildBlockMenuItems(selectedIndex) : []}
-							focusRequest={focusRequest}
-							onChange={(props, fieldPath) => changeBlocks((current) => current.map((block) => (block.id === selected.id
-								? {
-									...block,
-									props,
-								}
-								: block)), `${selected.id}:${fieldPath}`)}
-						/>
-					)}
-					{panel === 'block' && selectedPartId && selectedPart && !selectedPart.isFollowingHome && (
-						<BlockFields
-							key={selectedPartId}
-							block={selectedPart.block}
-							canEdit={canEdit}
-							// Home's are the ones every page follows, so only another page can let go of its own.
-							menuItems={canEdit && !isHome
-								? [{
-									label: 'Weer Home volgen',
-									icon: 'home',
-									onClick: () => changePart(selectedPartId, undefined),
-								}]
-								: []}
-							focusRequest={focusRequest}
-							onChange={(props, fieldPath) => changePart(selectedPartId, props, `${selectedPartId}:${fieldPath}`)}
-						/>
-					)}
-					{panel === 'block' && selectedPartId && selectedPart?.isFollowingHome && (
-						<EmptyState
-							icon="home"
-							title={`${selectedPartLabel} van Home`}
-							text={`Deze pagina volgt de ${selectedPartLabel.toLowerCase()} van Home. Verander je die op Home, dan verandert hij hier mee.`}
-							action={canEdit
-								? {
-									value: `Eigen ${selectedPartLabel.toLowerCase()} voor deze pagina`,
-									variant: 'outline',
-									// A copy of Home's to change for this page alone.
-									onClick: () => changePart(selectedPartId, structuredClone(selectedPart.block.props)),
-								}
-								: undefined}
-						/>
-					)}
-					{panel === 'block' && !selected && !selectedPart && (
-						<EmptyState
-							icon="layers"
-							text={blocks.length > 0 ? 'Kies een blok in de lijst of op de pagina.' : 'Nog geen blokken. Voeg er een toe.'}
-						/>
-					)}
-					<div className="page-editor-sheet-done">
-						<Button
-							value="Klaar"
-							isWide
-							onClick={() => setIsSheetOpen(false)}
-						/>
-					</div>
-				</Column>
-			</Columns>
-
-			<AddBlockDialog
-				open={isAddOpen}
-				placeLabel={addPlace.label}
-				onAdd={handleAdd}
-				onOpenChange={setIsAddOpen}
-			/>
-
-			{contextMenu && (
-				<BlockContextMenu
-					x={contextMenu.x}
-					y={contextMenu.y}
-					items={buildContextMenuItems(contextMenu.index)}
-					onClose={() => setContextMenu(undefined)}
-				/>
-			)}
-
-			<SendDialog
-				open={isSendOpen}
-				problems={problems}
-				changes={changes}
-				developerName={devName}
-				isPublish={viewer.isWebDeveloper}
-				pageTitle={settings.title}
-				pageAddress={`${getSiteHost()}${settings.path}`}
-				message={message}
-				onMessageChange={setMessage}
-				onGoTo={handleGoTo}
-				onSend={viewer.isWebDeveloper ? handlePublish : handleSend}
-				onOpenChange={setIsSendOpen}
-			/>
-
-			<Modal
-				open={isReturnOpen}
-				onOpenChange={setIsReturnOpen}
-				title={`Terugsturen naar ${senderName}`}
-				text={`${senderName} krijgt een melding. De pagina blijft zoals hij was.`}
-				confirmLabel="Terugsturen"
-				isConfirmDisabled={!message.trim()}
-				onConfirm={handleReturn}
-			>
-				<Field label={`Bericht aan ${senderName}`}>
-					<TextArea
-						size="small"
-						rows={3}
-						maxLength={1000}
-						value={message}
-						onChange={(change) => setMessage(change.target.value)}
-					/>
-				</Field>
-			</Modal>
-		</div>
-	);
-};
-
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// only in the browser.
-const PageEditorPage = () => {
-	return (
 		<div className="page-editor">
-			<Suspense>
-				<PageEditor />
-			</Suspense>
+			<div
+				className={classNames('page-editor-screen', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
+				data-colorset="secondary"
+			>
+				{isSheetOpen && (
+					<div
+						className="page-editor-backdrop"
+						aria-hidden="true"
+						onClick={() => setIsSheetOpen(false)}
+					/>
+				)}
+				<EditorBar
+					title={settings.title || page.row.title}
+					status={status}
+					statusTone={statusTone}
+					device={device}
+					onDeviceChange={setDevice}
+					canUndo={history.canUndo}
+					canRedo={history.canRedo}
+					onUndo={canEdit ? handleUndo : undefined}
+					onRedo={canEdit ? handleRedo : undefined}
+					isSettingsOpen={panel === 'page'}
+					onSettings={canEdit ? () => setPanel(panel === 'page' ? 'block' : 'page') : undefined}
+					isPageOnly={isPageOnly}
+					onPageOnlyChange={setIsPageOnly}
+					actions={actions}
+				/>
+
+				<Columns>
+					<Column
+						span={{
+							default: 12,
+							tablet: 4,
+							desktop: 3,
+						}}
+						className="page-editor-left"
+					>
+						{openStatus === 'returned' && page.open?.return_message && (
+							<Hint
+								icon="info"
+								text={`${getFirstName(page.open.decided_by ? page.people.get(page.open.decided_by) : undefined)} stuurde het terug: “${page.open.return_message}”`}
+							/>
+						)}
+						{hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
+						<BlockList
+							items={blocks}
+							selectedId={panel === 'block' ? selectedId : undefined}
+							hoveredId={hoveredId}
+							canArrange={canArrange}
+							navigation={navigationPart}
+							footer={footerPart}
+							onSelect={handleChooseBlock}
+							onHover={setHoveredId}
+							onMove={handleMoveBlock}
+							getMenuItems={buildBlockMenuItems}
+							onMenu={handleOpenContextMenu}
+							onAdd={handleOpenAddUnderChosen}
+							onInsert={(at, placeLabel) => openAdd({
+								at,
+								label: placeLabel,
+							})}
+							onDropChange={setDrop}
+						/>
+						<nav
+							className="page-editor-more"
+							aria-label="De pagina zelf"
+						>
+							{moreRows.map((row) => (
+								<Interactive
+									key={row.panel}
+									onClick={() => {
+										setPanel(row.panel);
+										setIsSheetOpen(true);
+									}}
+									className={`page-editor-more-row is-${row.panel}`}
+								>
+									<span className="block-icon is-light-grey">
+										<Icon name={row.icon} />
+									</span>
+									<span className="editor-panel-title">
+										<span className="body">{row.value}</span>
+										<span className="body is-small">{row.text}</span>
+									</span>
+									<Icon name="chevron-right" />
+								</Interactive>
+							))}
+						</nav>
+					</Column>
+
+					<Column
+						span={{
+							default: 12,
+							tablet: 8,
+							desktop: 6,
+						}}
+						className="page-editor-middle"
+					>
+						<SitePreview
+							src={previewSrc}
+							blocks={blockPreview ? [blockPreview] : blocks}
+							frame={blockPreview ? undefined : previewFrame}
+							selectedId={panel === 'block' ? selectedId : undefined}
+							selectedLabel={marked ? getBlockDefinition(marked).label : undefined}
+							hoveredId={hoveredId}
+							hoveredLabel={hovered ? getBlockDefinition(hovered).label : undefined}
+							dropIndex={drop?.gap}
+							dropLabel={drop?.label}
+							device={previewDevice}
+							title={`Voorbeeld van ${settings.title}`}
+							isInert={!isPageOnly}
+							onBlockHover={setHoveredId}
+							onBlockClick={blockPreview ? () => setIsSheetOpen(false) : handleBlockClick}
+							onDeselect={blockPreview ? () => setIsSheetOpen(false) : deselectBlock}
+							onBlockMenu={canArrange ? handleBlockMenu : undefined}
+							onBlockMove={canArrange ? handleBlockMove : undefined}
+							onKey={handleKey}
+						/>
+					</Column>
+
+					<Column
+						span={{
+							default: 12,
+							desktop: 3,
+						}}
+						className="page-editor-right"
+					>
+						{panel === 'page' && (
+							<PageSettingsPanel
+								settings={settings}
+								canEdit={canEdit}
+								takenPaths={takenPaths}
+								navItems={navItems}
+								liveSince={liveSince}
+								onChange={(next, field) => history.change((draft) => ({
+									...draft,
+									settings: next,
+								}), `page:${field}`)}
+								onOpenVersions={() => setPanel('versions')}
+							/>
+						)}
+						{panel === 'versions' && (
+							<VersionList
+								items={page.liveVersions}
+								changes={changes}
+								draftAuthor={hasChanges ? getFirstName(editor) : undefined}
+								developerName={devName}
+								canEdit={canEdit}
+								onRestore={handleRestore}
+							/>
+						)}
+						{panel === 'changes' && (
+							<section
+								className="page-changes"
+								aria-label="Wijzigingen"
+								data-colorset="white"
+							>
+								<header className="editor-panel-head">
+									<span className="block-icon is-light-grey">
+										<Icon name="edit" />
+									</span>
+									<span className="editor-panel-title">
+										<span className="body editor-panel-name">{isReview ? `Wat ${senderName} veranderde` : 'Wijzigingen'}</span>
+										<span className="body is-small">Tegenover de pagina die nu live staat</span>
+									</span>
+								</header>
+								<div className="editor-panel-body">
+									{isReview && page.open?.message && (
+										<p className="body is-small page-changes-message">{`“${page.open.message}”`}</p>
+									)}
+									<PageDiff
+										items={changes}
+										onGoTo={selectBlock}
+									/>
+								</div>
+							</section>
+						)}
+						{panel === 'block' && selected && (
+							<BlockFields
+								key={selected.id}
+								block={selected}
+								canEdit={canEdit}
+								menuItems={canArrange ? buildBlockMenuItems(selectedIndex) : []}
+								focusRequest={focusRequest}
+								onChange={(props, fieldPath) => changeBlocks((current) => current.map((block) => (block.id === selected.id
+									? {
+										...block,
+										props,
+									}
+									: block)), `${selected.id}:${fieldPath}`)}
+							/>
+						)}
+						{panel === 'block' && selectedPartId && selectedPart && !selectedPart.isFollowingHome && (
+							<BlockFields
+								key={selectedPartId}
+								block={selectedPart.block}
+								canEdit={canEdit}
+								// Home's are the ones every page follows, so only another page can let go of its own.
+								menuItems={canEdit && !isHome
+									? [{
+										label: 'Weer Home volgen',
+										icon: 'home',
+										onClick: () => changePart(selectedPartId, undefined),
+									}]
+									: []}
+								focusRequest={focusRequest}
+								onChange={(props, fieldPath) => changePart(selectedPartId, props, `${selectedPartId}:${fieldPath}`)}
+							/>
+						)}
+						{panel === 'block' && selectedPartId && selectedPart?.isFollowingHome && (
+							<EmptyState
+								icon="home"
+								title={`${selectedPartLabel} van Home`}
+								text={`Deze pagina volgt de ${selectedPartLabel.toLowerCase()} van Home. Verander je die op Home, dan verandert hij hier mee.`}
+								action={canEdit
+									? {
+										value: `Eigen ${selectedPartLabel.toLowerCase()} voor deze pagina`,
+										variant: 'outline',
+										// A copy of Home's to change for this page alone.
+										onClick: () => changePart(selectedPartId, structuredClone(selectedPart.block.props)),
+									}
+									: undefined}
+							/>
+						)}
+						{panel === 'block' && !selected && !selectedPart && (
+							<EmptyState
+								icon="layers"
+								text={blocks.length > 0 ? 'Kies een blok in de lijst of op de pagina.' : 'Nog geen blokken. Voeg er een toe.'}
+							/>
+						)}
+						<div className="page-editor-sheet-done">
+							<Button
+								value="Klaar"
+								isWide
+								onClick={() => setIsSheetOpen(false)}
+							/>
+						</div>
+					</Column>
+				</Columns>
+
+				<AddBlockDialog
+					open={isAddOpen}
+					placeLabel={addPlace.label}
+					onAdd={handleAdd}
+					onOpenChange={setIsAddOpen}
+				/>
+
+				{contextMenu && (
+					<BlockContextMenu
+						x={contextMenu.x}
+						y={contextMenu.y}
+						items={buildContextMenuItems(contextMenu.index)}
+						onClose={() => setContextMenu(undefined)}
+					/>
+				)}
+
+				<SendDialog
+					open={isSendOpen}
+					problems={problems}
+					changes={changes}
+					developerName={devName}
+					isPublish={viewer.isWebDeveloper}
+					pageTitle={settings.title}
+					pageAddress={`${getSiteHost()}${settings.path}`}
+					message={message}
+					onMessageChange={setMessage}
+					onGoTo={handleGoTo}
+					onSend={viewer.isWebDeveloper ? handlePublish : handleSend}
+					onOpenChange={setIsSendOpen}
+				/>
+
+				<Modal
+					open={isReturnOpen}
+					onOpenChange={setIsReturnOpen}
+					title={`Terugsturen naar ${senderName}`}
+					text={`${senderName} krijgt een melding. De pagina blijft zoals hij was.`}
+					confirmLabel="Terugsturen"
+					isConfirmDisabled={!message.trim()}
+					onConfirm={handleReturn}
+				>
+					<Field label={`Bericht aan ${senderName}`}>
+						<TextArea
+							size="small"
+							rows={3}
+							maxLength={1000}
+							value={message}
+							onChange={(change) => setMessage(change.target.value)}
+						/>
+					</Field>
+				</Modal>
+			</div>
 		</div>
 	);
 };

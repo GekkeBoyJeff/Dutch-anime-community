@@ -1,7 +1,8 @@
 // The side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the account, its steps,
 // and "Afkeuren" or "Goedkeuren", so the treasurer checks it without leaving the list.
 
-import { CLAIM_STATUSES, EUROS, buildClaimSteps, maskIban } from '@/lib/loadMoney';
+import { formatEuros } from '@/lib/formatEuros';
+import { CLAIM_STATUSES, buildClaimSteps, maskIban } from '@/lib/loadMoney';
 import type { MoneyPerson } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -48,7 +49,7 @@ const ClaimPanel = ({
 			<div className="claim-panel-head">
 				<div>
 					<Title
-						value={EUROS.format(claim.amount_cents / 100)}
+						value={formatEuros(claim.amount_cents)}
 						size={3}
 						element="p"
 					/>

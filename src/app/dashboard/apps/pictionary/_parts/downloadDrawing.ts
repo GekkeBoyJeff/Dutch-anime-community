@@ -6,6 +6,7 @@
 // Use: await downloadDrawing(drawing, answer, pageElement); answer is how the round ended (RoundAnswer), and
 // pageElement is an element inside the page's colours, such as the game's sheet.
 
+import { downloadFile } from '@/lib/downloadFile';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import type { Colorset } from '@/materials/basics/Section/Section';
 
@@ -373,11 +374,5 @@ export const downloadDrawing = async (drawing: PictionaryDrawing, answer: RoundA
 		return;
 	}
 
-	const url = URL.createObjectURL(blob);
-	const link = document.createElement('a');
-
-	link.href = url;
-	link.download = `anime-pictionary-${makeAddressPart(answer.title)}.png`;
-	link.click();
-	URL.revokeObjectURL(url);
+	downloadFile(blob, `anime-pictionary-${makeAddressPart(answer.title)}.png`);
 };

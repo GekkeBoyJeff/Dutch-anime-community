@@ -38,9 +38,8 @@ import NotificationList from '@/materials/dashboard/NotificationList/Notificatio
 import { loadDashboard } from './_data/loadDashboard';
 import type { LoadedDashboard } from './_data/loadDashboard';
 import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from './_data/loadMenuCounts';
-import { notificationsQuery } from './_data/loadNotifications';
 import { loadSearchResults } from './_data/loadSearchResults';
-import { useMarkNotificationsRead } from './_data/useMarkNotificationsRead';
+import { notificationsQuery, useMarkNotificationsRead } from './_data/notifications';
 
 import './layout.scss';
 

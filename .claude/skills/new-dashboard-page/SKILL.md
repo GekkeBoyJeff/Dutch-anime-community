@@ -6,9 +6,9 @@ description: Adds a page to the dashboard step by step — its route folder, its
 # A new dashboard page
 
 How a dashboard page is built (the loader, the query, the frame, the cache) is in `.claude/rules/dashboard-pages.md`;
-where each file goes is in `.claude/rules/placing-code.md`. This skill is the order of work. Notifications
-(`src/app/dashboard/meldingen/page.tsx`) is the example for the page and the frame; its data files
-(`src/app/dashboard/_data/loadNotifications.ts`) still have the old shape.
+where each file goes is in `.claude/rules/placing-code.md`. This skill is the order of work. Notifications is the
+example: `src/app/dashboard/meldingen/page.tsx` for the page and the frame, `src/app/dashboard/_data/notifications.ts`
+for the loader, its query and a save on `useSave`.
 
 1. **The address and the names.** The route folder is the address, in Dutch (`src/app/dashboard/leden/bans/`);
    everything inside it is English (`BansPage`): `readable-code.md` ("Language") and `scss.md` (rule 2). A detail of

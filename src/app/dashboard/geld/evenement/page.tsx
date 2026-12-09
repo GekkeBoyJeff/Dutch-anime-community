@@ -4,12 +4,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 
 import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
-import { getDutchDay } from '@/lib/loadConvention';
+import { formatDate, getDutchDay } from '@/lib/formatDates';
 import type { CostRow, MoneyEvent } from '@/lib/loadMoney';
-import { LONG_DAY, toClaimRow, toCostRow } from '@/lib/loadMoney';
+import { toClaimRow, toCostRow } from '@/lib/loadMoney';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
@@ -26,12 +26,6 @@ import { moneyEventCostsQuery } from './_data/loadMoneyEventCosts';
 // total, opened from its bar on "Kosten". A claim for the event shows from the moment it is submitted, but counts in
 // "Samen" only once it is paid: then it is a cost.
 
-// "21", the day of the month on its own, for the first day of "21 en 22 november".
-const DAY_OF_MONTH = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	timeZone: 'Europe/Amsterdam',
-});
-
 // The days of an event: "21 november", or "21 en 22 november" for a con over two days, and "30 november en
 // 1 december" when it crosses a month. A longer event reads "21 tot en met 23 november".
 const formatEventDays = (event: MoneyEvent): string => {
@@ -39,15 +33,15 @@ const formatEventDays = (event: MoneyEvent): string => {
 	const last = event.endsAt ?? event.startsAt;
 
 	if (getDutchDay(first) === getDutchDay(last)) {
-		return LONG_DAY.format(first);
+		return formatDate(first, 'day');
 	}
 
 	const dayAfterFirst = new Date(first.getTime() + 24 * 60 * 60 * 1000);
 	const joiner = getDutchDay(dayAfterFirst) === getDutchDay(last) ? 'en' : 'tot en met';
 	const isSameMonth = getDutchDay(first).slice(0, 7) === getDutchDay(last).slice(0, 7);
-	const firstText = isSameMonth ? DAY_OF_MONTH.format(first) : LONG_DAY.format(first);
+	const firstText = isSameMonth ? formatDate(first, 'dayNumber') : formatDate(first, 'day');
 
-	return `${firstText} ${joiner} ${LONG_DAY.format(last)}`;
+	return `${firstText} ${joiner} ${formatDate(last, 'day')}`;
 };
 
 // The site is a static export, so there is one built page for every event: the event comes from ?id= in the address
@@ -151,12 +145,4 @@ const EventCostsPage = () => {
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// in the browser.
-const EventCostsPageWithSearchParams = () => (
-	<Suspense>
-		<EventCostsPage />
-	</Suspense>
-);
-
-export default EventCostsPageWithSearchParams;
+export default EventCostsPage;

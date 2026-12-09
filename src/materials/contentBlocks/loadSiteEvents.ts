@@ -10,6 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
 import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
+import { formatDate, getDutchDay } from '@/lib/formatDates';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
 import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
@@ -67,23 +68,6 @@ type EventTimes = {
 	endTime?: string;
 };
 
-// Every date and time on the site is Dutch time, also when the build runs on a server elsewhere.
-const TIME_ZONE = 'Europe/Amsterdam';
-
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, day: 'numeric' });
-const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, month: 'long' });
-const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, month: 'short' });
-const YEAR_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, year: 'numeric' });
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, weekday: 'long' });
-const SHORT_WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, weekday: 'short' });
-// The whole date, to tell whether two moments fall on the same day.
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', { timeZone: TIME_ZONE, dateStyle: 'short' });
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	timeZone: TIME_ZONE,
-	hour: '2-digit',
-	minute: '2-digit',
-});
-
 // Elke week counts the days from Monday (1) to Sunday (7).
 const WEEKDAYS = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
@@ -110,10 +94,10 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 // "dec." becomes "dec", as the DateTile writes it.
-const formatShortMonth = (date: Date): string => SHORT_MONTH_FORMAT.format(date).replace('.', '');
+const formatShortMonth = (date: Date): string => formatDate(date, 'shortMonth');
 
 // "Za", as the agenda writes a day.
-const formatShortWeekday = (date: Date): string => capitalize(SHORT_WEEKDAY_FORMAT.format(date));
+const formatShortWeekday = (date: Date): string => capitalize(formatDate(date, 'shortWeekday'));
 
 // Two days are joined with "en", three or more with "t/m": "Za en zo", "Vr t/m zo".
 const getDayJoiner = (times: EventTimes): string => {
@@ -124,14 +108,14 @@ const getDayJoiner = (times: EventTimes): string => {
 
 // "Zaterdag 21 en zondag 22 november", or "Zaterdag 31 januari en zondag 1 februari" across two months.
 const formatDateRange = (startsAt: Date, endsAt: Date, joiner: string): string => {
-	const firstDay = `${capitalize(WEEKDAY_FORMAT.format(startsAt))} ${DAY_FORMAT.format(startsAt)}`;
-	const lastDay = `${WEEKDAY_FORMAT.format(endsAt)} ${DAY_FORMAT.format(endsAt)} ${MONTH_FORMAT.format(endsAt)}`;
+	const firstDay = `${capitalize(formatDate(startsAt, 'weekday'))} ${formatDate(startsAt, 'dayNumber')}`;
+	const lastDay = `${formatDate(endsAt, 'weekday')} ${formatDate(endsAt, 'dayNumber')} ${formatDate(endsAt, 'month')}`;
 
-	if (MONTH_FORMAT.format(startsAt) === MONTH_FORMAT.format(endsAt)) {
+	if (formatDate(startsAt, 'month') === formatDate(endsAt, 'month')) {
 		return `${firstDay} ${joiner} ${lastDay}`;
 	}
 
-	return `${firstDay} ${MONTH_FORMAT.format(startsAt)} ${joiner} ${lastDay}`;
+	return `${firstDay} ${formatDate(startsAt, 'month')} ${joiner} ${lastDay}`;
 };
 
 // The date and the time on the event's page: "Zaterdag 17 januari" and "13:00 tot 18:00", "Elke vrijdag" for a weekly
@@ -148,8 +132,8 @@ const buildDateLabels = (event: EventRow, times: EventTimes) => {
 
 	return {
 		dateLabel: event.is_weekly
-			? `Elke ${WEEKDAY_FORMAT.format(startsAt)}`
-			: capitalize(`${WEEKDAY_FORMAT.format(startsAt)} ${DAY_FORMAT.format(startsAt)} ${MONTH_FORMAT.format(startsAt)}`),
+			? `Elke ${formatDate(startsAt, 'weekday')}`
+			: capitalize(`${formatDate(startsAt, 'weekday')} ${formatDate(startsAt, 'dayNumber')} ${formatDate(startsAt, 'month')}`),
 		timeLabel: endTime ? `${startTime} tot ${endTime}` : startTime,
 	};
 };
@@ -282,7 +266,7 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 		kind: EVENT_KIND_LABELS[event.kind],
 		price: event.contribution ?? 'Gratis',
 		title: event.name,
-		day: DAY_FORMAT.format(startsAt),
+		day: formatDate(startsAt, 'dayNumber'),
 		month: formatShortMonth(startsAt),
 		dateLabel,
 		timeLabel,
@@ -299,7 +283,7 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 		...buildEventFacts(event, programme),
 		phoneBar: {
 			title: event.name,
-			line: event.is_weekly ? dateLabel : `${formatShortWeekday(startsAt)} ${DAY_FORMAT.format(startsAt)} ${formatShortMonth(startsAt)}`,
+			line: event.is_weekly ? dateLabel : `${formatShortWeekday(startsAt)} ${formatDate(startsAt, 'dayNumber')} ${formatShortMonth(startsAt)}`,
 		},
 	};
 };
@@ -309,12 +293,12 @@ const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow 
 	const { startsAt, endsAt, isMoreDays, startTime } = times;
 	const url = `/events/${event.slug}`;
 	const cost = event.contribution ?? 'Gratis';
-	const days = endsAt ? `${formatShortWeekday(startsAt)} ${getDayJoiner(times)} ${SHORT_WEEKDAY_FORMAT.format(endsAt)}` : '';
+	const days = endsAt ? `${formatShortWeekday(startsAt)} ${getDayJoiner(times)} ${formatDate(endsAt, 'shortWeekday')}` : '';
 
 	const card: EventCardProps = {
 		title: event.name,
-		dateLabel: `${DAY_FORMAT.format(startsAt)} ${MONTH_FORMAT.format(startsAt)}`,
-		weekdayLabel: WEEKDAY_FORMAT.format(startsAt),
+		dateLabel: `${formatDate(startsAt, 'dayNumber')} ${formatDate(startsAt, 'month')}`,
+		weekdayLabel: formatDate(startsAt, 'weekday'),
 		text: event.short_description ?? undefined,
 		timeLabel: isMoreDays ? `${days}, hele dag` : startTime,
 		placeLabel: event.place ?? undefined,
@@ -329,11 +313,11 @@ const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow 
 
 	const agendaItem: EventRowsItem = {
 		kind: event.kind,
-		day: DAY_FORMAT.format(startsAt),
-		weekday: isMoreDays && endsAt ? `${formatShortWeekday(startsAt)}–${SHORT_WEEKDAY_FORMAT.format(endsAt)}` : formatShortWeekday(startsAt),
-		month: capitalize(MONTH_FORMAT.format(startsAt)),
+		day: formatDate(startsAt, 'dayNumber'),
+		weekday: isMoreDays && endsAt ? `${formatShortWeekday(startsAt)}–${formatDate(endsAt, 'shortWeekday')}` : formatShortWeekday(startsAt),
+		month: capitalize(formatDate(startsAt, 'month')),
 		shortMonth: formatShortMonth(startsAt),
-		year: YEAR_FORMAT.format(startsAt),
+		year: formatDate(startsAt, 'year'),
 		time: isMoreDays ? 'hele dag' : startTime,
 		title: event.name,
 		place: event.place ?? '',
@@ -351,7 +335,7 @@ const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow 
 
 // A weekly event in Elke week: the weekday and the time of its next evening.
 const buildWeeklyEvening = (event: EventRow, times: EventTimes): WeeklyEvening => {
-	const weekday = WEEKDAY_FORMAT.format(times.startsAt);
+	const weekday = formatDate(times.startsAt, 'weekday');
 
 	return {
 		weekday: WEEKDAYS.indexOf(weekday) + 1,
@@ -376,9 +360,9 @@ const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow |
 	const times: EventTimes = {
 		startsAt,
 		endsAt,
-		isMoreDays: endsAt !== undefined && DATE_FORMAT.format(startsAt) !== DATE_FORMAT.format(endsAt),
-		startTime: TIME_FORMAT.format(new Date(event.starts_at)),
-		endTime: event.ends_at ? TIME_FORMAT.format(new Date(event.ends_at)) : undefined,
+		isMoreDays: endsAt !== undefined && getDutchDay(startsAt) !== getDutchDay(endsAt),
+		startTime: formatDate(event.starts_at, 'time'),
+		endTime: event.ends_at ? formatDate(event.ends_at, 'time') : undefined,
 	};
 	const page = buildEventPage(event, programme, host, times, photo);
 

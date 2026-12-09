@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { MODULES, RANK_LABELS, hasEditAccess } from '@/lib/dashboardModules';
 import type { Access, ModuleKey } from '@/lib/dashboardModules';
-import { formatWhen } from '@/lib/formatWhen';
+import { formatWhen } from '@/lib/formatDates';
 import type { InternalRole } from '@/lib/internalRoles';
 import { INTERNAL_ROLES, getRoleLabel } from '@/lib/internalRoles';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -340,7 +340,7 @@ const InternalRolesPage = () => {
 															/>
 															<span className="internal-roles-text">
 																<span className="internal-roles-name">{holder.name}</span>
-																<span className="body is-small manage-quiet internal-roles-sub">{`Sinds ${formatWhen(holder.grantedAt, false).toLowerCase()}`}</span>
+																<span className="body is-small manage-quiet internal-roles-sub">{`Sinds ${formatWhen(holder.grantedAt, 'day').toLowerCase()}`}</span>
 															</span>
 														</li>
 													))}

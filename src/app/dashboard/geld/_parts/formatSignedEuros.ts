@@ -3,6 +3,6 @@
 // write it the same way.
 // Use: formatSignedEuros(receivedCents - paidCents);
 
-import { EUROS } from '@/lib/loadMoney';
+import { formatEuros } from '@/lib/formatEuros';
 
-export const formatSignedEuros = (cents: number): string => `${cents >= 0 ? '+' : '−'} ${EUROS.format(Math.abs(cents) / 100)}`;
+export const formatSignedEuros = (cents: number): string => `${cents >= 0 ? '+' : '−'} ${formatEuros(Math.abs(cents))}`;

@@ -3,6 +3,7 @@
 // 'use client' makes this component also run in the browser, as part of the event page that loads the con there.
 
 import { classNames } from '@/lib/classNames';
+import { formatDate } from '@/lib/formatDates';
 import { findRosterGaps, buildPackingUrl, buildRosterUrl, countShortBy, buildStaffDay, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
 import type { LoadedConvention } from '@/lib/loadConvention';
 import Column from '@/materials/basics/Column/Column';
@@ -46,16 +47,9 @@ type ToDo = {
 // How many staff show on the card; the rest are under the "Staff" tab.
 const STAFF_PREVIEW = 3;
 
-const SETUP_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'short',
-	hour: 'numeric',
-	minute: '2-digit',
-	timeZone: 'Europe/Amsterdam',
-});
-
 // "Za 8:30": the weekday with a capital, without the dot Dutch puts after a short weekday.
 const formatSetupLabel = (date: Date): string => {
-	const text = SETUP_FORMAT.format(date).replace('.', '');
+	const text = formatDate(date, 'shortWeekdayTime');
 
 	return text.charAt(0).toUpperCase() + text.slice(1);
 };

@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 
-import { formatWhen } from '@/lib/formatWhen';
+import { formatDate, formatWhen } from '@/lib/formatDates';
 import type { Standing } from '@/lib/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -42,11 +42,6 @@ const TICKET_COUNT = 3;
 
 // A link to one message in Discord, as "Copy Message Link" gives it. The database checks the same.
 const DISCORD_LINK = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/channels\//;
-
-const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	month: 'long',
-	year: 'numeric',
-});
 
 // It says ahead when two yellows will become a red. give_warn() does the rest in the database: the count, the push for
 // the member, the DM for Amelia.
@@ -106,7 +101,7 @@ const WarnDialog = ({
 					</span>
 					<span className="dossier-dialog-ticket-text">
 						<span className="dossier-dialog-ticket-name">{`Bij ${fixedTicket.number}`}</span>
-						<span className="dossier-dialog-ticket-sub">{`${fixedTicket.subject} · ${formatWhen(fixedTicket.closedAt, false).toLowerCase()}`}</span>
+						<span className="dossier-dialog-ticket-sub">{`${fixedTicket.subject} · ${formatWhen(fixedTicket.closedAt, 'day').toLowerCase()}`}</span>
 					</span>
 				</div>
 			)}
@@ -154,7 +149,7 @@ const WarnDialog = ({
 							...tickets.slice(0, TICKET_COUNT).map((ticket) => ({
 								value: String(ticket.id),
 								label: ticket.number,
-								description: `${ticket.subject} · ${formatWhen(ticket.closedAt, false)} · ${member.name} zat erin`,
+								description: `${ticket.subject} · ${formatWhen(ticket.closedAt, 'day')} · ${member.name} zat erin`,
 							})),
 							{
 								value: 'link',
@@ -185,7 +180,7 @@ const WarnDialog = ({
 			{isBecomingRed && (
 				<Alert
 					variant="warning"
-					value={`${member.name} heeft al een gele warn. Samen worden ze één rode, die telt tot ${MONTH_FORMAT.format(twoYearsAhead)}.`}
+					value={`${member.name} heeft al een gele warn. Samen worden ze één rode, die telt tot ${formatDate(twoYearsAhead, 'monthWithYear')}.`}
 				/>
 			)}
 

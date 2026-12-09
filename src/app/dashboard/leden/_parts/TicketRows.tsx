@@ -1,4 +1,4 @@
-import { formatWhen } from '@/lib/formatWhen';
+import { formatWhen } from '@/lib/formatDates';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 
@@ -57,7 +57,7 @@ const TicketRows = ({ items }: TicketRowsProps) => (
 					value: ticket.number,
 					url: buildTicketUrl(ticket.id),
 					sub: ticket.subject,
-					summary: `${ticket.subject} · ${formatWhen(ticket.closedAt)}`,
+					summary: `${ticket.subject} · ${formatWhen(ticket.closedAt, 'dayTime')}`,
 					icon: 'file',
 				},
 				{
@@ -69,7 +69,7 @@ const TicketRows = ({ items }: TicketRowsProps) => (
 				},
 				{
 					kind: 'text',
-					value: formatWhen(ticket.closedAt),
+					value: formatWhen(ticket.closedAt, 'dayTime'),
 				},
 				ticket.closedByName
 					? {

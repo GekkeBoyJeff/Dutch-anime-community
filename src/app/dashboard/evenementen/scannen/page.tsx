@@ -4,10 +4,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
 import { buildRosterUrl } from '@/lib/loadConvention';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
@@ -81,11 +82,6 @@ const CARD_CODE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 
 // How often a frame is read, in milliseconds: fast enough to feel instant, slow enough for an old phone.
 const SCAN_INTERVAL = 300;
-
-const BANNED_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-});
 
 // The database decides what a scan counts (scan_member_card); the page only reads the QR code, with makeQrReader().
 const BadgeScanPage = () => {
@@ -202,115 +198,107 @@ const BadgeScanPage = () => {
 	const result = camera.status === 'result' ? camera.result : undefined;
 
 	return (
-		<div
-			className="badge-scan-screen"
-			data-colorset="dark"
-		>
-			<div className="badge-scan-top">
-				<Button
-					variant="outline-on-photo"
-					size="small"
-					icon="close"
-					ariaLabel="Sluiten"
-					onClick={handleClose}
-				/>
-				<Title
-					value="Kaart scannen"
-					size={4}
-					element="p"
-				/>
-				<span className="badge-scan-top-space" />
-			</div>
-			{isConDay && (
-				<>
-					<Tag
-						value={`${scanCount.data} gescand vandaag`}
-						tone="glass"
-						isPill
-					/>
-
-					{camera.status !== 'no-camera' && (
-						<div className="badge-scan-frame">
-							<video
-								ref={videoRef}
-								muted
-								playsInline
-								className="badge-scan-video"
-							/>
-						</div>
-					)}
-
-					{camera.status === 'scanning' && <p className="body badge-scan-hint">Houd de QR-code van de kaart in het kader</p>}
-
-					{camera.status === 'no-camera' && (
-						<p className="body badge-scan-hint">Geen toegang tot de camera. Sta de camera toe in je browser en open deze pagina opnieuw.</p>
-					)}
-				</>
-			)}
-
-			{hasCountFailed && (
-				<InlineError
-					text="Het scannen is niet geladen."
-					onRetry={() => scanCount.refetch()}
-				/>
-			)}
-			{isNotConDay && (
-				<p className="body badge-scan-hint">Scannen kan alleen op een con-dag, voor de staff van de con.</p>
-			)}
-
-			{result && (
-				<section
-					className="badge-scan-sheet"
-					data-colorset="white"
-					aria-live="polite"
-				>
-					<Title
-						value={result.is_counted ? '+1 bezoek' : 'Vandaag al gescand'}
-						size={3}
-						element="h2"
-					/>
-					<MemberCard
-						rank={result.rank.replace('_', '-') as MemberCardRank}
-						rankLabel={RANK_LABELS[result.rank]}
-						name={result.name}
-						handle={result.handle ? `@${result.handle}` : ''}
-						favoriteAnime={result.favourite_anime ?? ''}
-						visits={result.visits}
-						photoUrl={result.photo_url ?? undefined}
-						size="m"
-					/>
-					<p className="body is-small">
-						{result.is_counted
-							? `Nu ${result.visits} keer bij de stand. Het staat meteen op de kaart.`
-							: 'Deze kaart telt vandaag al mee: één bezoek per dag.'}
-					</p>
-					{result.is_banned && (
-						<Alert
-							variant="error"
-							title={`${result.name} is gebannen`}
-							value={`${result.banned_since ? `Gebannen sinds ${BANNED_FORMAT.format(new Date(result.banned_since))}. ` : ''}Het bezoek telt gewoon mee; je hoeft niets te doen.`}
-						/>
-					)}
+		<div className="badge-scan">
+			<div
+				className="badge-scan-screen"
+				data-colorset="dark"
+			>
+				<div className="badge-scan-top">
 					<Button
-						value="Volgende scannen"
-						icon="search"
-						isWide
-						onClick={() => setCamera({ status: 'scanning' })}
+						variant="outline-on-photo"
+						size="small"
+						icon="close"
+						ariaLabel="Sluiten"
+						onClick={handleClose}
 					/>
-				</section>
-			)}
+					<Title
+						value="Kaart scannen"
+						size={4}
+						element="p"
+					/>
+					<span className="badge-scan-top-space" />
+				</div>
+				{isConDay && (
+					<>
+						<Tag
+							value={`${scanCount.data} gescand vandaag`}
+							tone="glass"
+							isPill
+						/>
+
+						{camera.status !== 'no-camera' && (
+							<div className="badge-scan-frame">
+								<video
+									ref={videoRef}
+									muted
+									playsInline
+									className="badge-scan-video"
+								/>
+							</div>
+						)}
+
+						{camera.status === 'scanning' && <p className="body badge-scan-hint">Houd de QR-code van de kaart in het kader</p>}
+
+						{camera.status === 'no-camera' && (
+							<p className="body badge-scan-hint">Geen toegang tot de camera. Sta de camera toe in je browser en open deze pagina opnieuw.</p>
+						)}
+					</>
+				)}
+
+				{hasCountFailed && (
+					<InlineError
+						text="Het scannen is niet geladen."
+						onRetry={() => scanCount.refetch()}
+					/>
+				)}
+				{isNotConDay && (
+					<p className="body badge-scan-hint">Scannen kan alleen op een con-dag, voor de staff van de con.</p>
+				)}
+
+				{result && (
+					<section
+						className="badge-scan-sheet"
+						data-colorset="white"
+						aria-live="polite"
+					>
+						<Title
+							value={result.is_counted ? '+1 bezoek' : 'Vandaag al gescand'}
+							size={3}
+							element="h2"
+						/>
+						<MemberCard
+							rank={result.rank.replace('_', '-') as MemberCardRank}
+							rankLabel={RANK_LABELS[result.rank]}
+							name={result.name}
+							handle={result.handle ? `@${result.handle}` : ''}
+							favoriteAnime={result.favourite_anime ?? ''}
+							visits={result.visits}
+							photoUrl={result.photo_url ?? undefined}
+							size="m"
+						/>
+						<p className="body is-small">
+							{result.is_counted
+								? `Nu ${result.visits} keer bij de stand. Het staat meteen op de kaart.`
+								: 'Deze kaart telt vandaag al mee: één bezoek per dag.'}
+						</p>
+						{result.is_banned && (
+							<Alert
+								variant="error"
+								title={`${result.name} is gebannen`}
+								value={`${result.banned_since ? `Gebannen sinds ${formatDate(result.banned_since, 'day')}. ` : ''}Het bezoek telt gewoon mee; je hoeft niets te doen.`}
+							/>
+						)}
+						<Button
+							value="Volgende scannen"
+							icon="search"
+							isWide
+							onClick={() => setCamera({ status: 'scanning' })}
+						/>
+					</section>
+				)}
+			</div>
 		</div>
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// in the browser.
-const BadgeScanPageWithSearchParams = () => (
-	<div className="badge-scan">
-		<Suspense>
-			<BadgeScanPage />
-		</Suspense>
-	</div>
-);
-
-export default BadgeScanPageWithSearchParams;
+export default BadgeScanPage;

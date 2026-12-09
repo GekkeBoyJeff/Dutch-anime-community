@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 
+import { getDutchDay } from '@/lib/formatDates';
 import { INCOME_KINDS } from '@/lib/loadMoney';
 import type { IncomeKind, IncomeRow, MoneyEvent } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
@@ -55,7 +56,7 @@ const IncomeDialog = ({
 	const [source, setSource] = useState(income?.source ?? '');
 	const [euros, setEuros] = useState<number | null>(income ? income.amount_cents / 100 : null);
 	const [description, setDescription] = useState(income?.description ?? '');
-	const [date, setDate] = useState(income?.received_on ?? new Date().toLocaleDateString('sv-SE'));
+	const [date, setDate] = useState(income?.received_on ?? getDutchDay(new Date()));
 	const [eventId, setEventId] = useState(income?.event_id ? String(income.event_id) : GENERAL);
 
 	const handleConfirm = () => {

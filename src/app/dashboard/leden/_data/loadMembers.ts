@@ -10,6 +10,7 @@ import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/
 import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/getStanding';
 import type { StandingTag } from '@/lib/getStanding';
 import { getSupabase } from '@/lib/supabase';
@@ -38,11 +39,6 @@ const MEMBER_COLUMNS = `id, discord_name, display_name, discord_handle, discord_
 // The same for "Met warn", with the warns of STANDING_COLUMNS as an inner join (!inner), so only members with a warn
 // that counts come back.
 const WARNED_MEMBER_COLUMNS = 'id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at, warns!warns_member_id_fkey!inner(colour, counts_until, merged_into, revoked_at), bans!bans_member_id_fkey(lifted_at)';
-
-const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	month: 'short',
-	year: 'numeric',
-});
 
 // A query for the list or, with `isCount`, only how many there are, with the filter and the search applied.
 const buildMembersQuery = (filter: MemberFilter, search: string, isCount: boolean) => {
@@ -98,7 +94,7 @@ const loadMembers = async (filter: MemberFilter, search: string, offset: number)
 			handle: `@${member.discord_handle}`,
 			avatarUrl: member.discord_avatar_url ?? undefined,
 			rank: member.rank,
-			memberSince: MONTH_FORMAT.format(new Date(member.joined_at ?? member.created_at)).replace('.', ''),
+			memberSince: formatDate(member.joined_at ?? member.created_at, 'shortMonthWithYear'),
 			lastSeenAt: member.last_seen_at,
 			status: getStandingTag(standing),
 		};

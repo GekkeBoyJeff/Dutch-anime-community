@@ -7,7 +7,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { cleanSearch } from '@/lib/cleanSearch';
 import { RANK_LABELS } from '@/lib/dashboardModules';
-import { countDaysAgo } from '@/lib/formatWhen';
+import { countDaysAgo, formatDate } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -27,18 +27,13 @@ type MemberListProps = {
 	search: string;
 };
 
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-});
-
 // "Vandaag", "Gisteren", "3 dagen", "1 week", or the day ("8 nov") when it is longer ago.
 const formatLastSeenAgo = (value: string | null): string => {
 	if (!value) {
 		return '';
 	}
 
-	const days = countDaysAgo(new Date(value));
+	const days = countDaysAgo(value);
 
 	if (days <= 0) {
 		return 'Vandaag';
@@ -56,7 +51,7 @@ const formatLastSeenAgo = (value: string | null): string => {
 		return '1 week';
 	}
 
-	return DAY_FORMAT.format(new Date(value)).replace('.', '');
+	return formatDate(value, 'shortDay');
 };
 
 // One error for every load that fails: the first page, a new search or filter, or "Meer laden"; its retry tries that

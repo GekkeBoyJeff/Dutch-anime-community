@@ -1,7 +1,7 @@
 // The tab "Overzicht" of a dossier: the ban first when there is one, where the member stands (their yellow and red
 // warns, a ban), their details from Discord, and their whole history.
 
-import { formatWhen } from '@/lib/formatWhen';
+import { formatDate, formatWhen } from '@/lib/formatDates';
 import { getStandingTag } from '@/lib/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
@@ -21,12 +21,6 @@ type OverviewTabProps = {
 	onRevoke?: (warn: DossierWarn) => void;
 };
 
-const LONG_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-	year: 'numeric',
-});
-
 // A Discord ID in groups of four digits, so it is easier to read and compare: "4127 0981 3346".
 const groupDigits = (discordId: string): string => discordId.replace(/(\d{4})(?=\d)/g, '$1 ');
 
@@ -43,7 +37,7 @@ const OverviewTab = ({
 			{standingBan && (
 				<Alert
 					variant="error"
-					title={`Gebannen sinds ${LONG_DATE_FORMAT.format(new Date(standingBan.createdAt))}`}
+					title={`Gebannen sinds ${formatDate(standingBan.createdAt, 'dayWithYear')}`}
 					value={[
 						standingBan.isAlsoInDiscord ? 'In Discord' : 'Alleen in het dashboard',
 						standingBan.bannedBy && `door ${standingBan.bannedBy}`,
@@ -83,7 +77,7 @@ const OverviewTab = ({
 								},
 								{
 									label: 'Laatst gezien',
-									value: member.lastSeenAt ? formatWhen(member.lastSeenAt, false) : 'Onbekend',
+									value: member.lastSeenAt ? formatWhen(member.lastSeenAt, 'day') : 'Onbekend',
 								},
 								...(linkedNames
 									? [{

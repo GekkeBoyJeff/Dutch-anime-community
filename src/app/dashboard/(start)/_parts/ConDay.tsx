@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import { countDaysAgo, formatDate, getDutchDay } from '@/lib/formatDates';
 import {
-	getDutchDay,
 	findRosterGaps,
 	findNextOwnShift,
 	buildPackingUrl,
@@ -45,36 +45,6 @@ export type TodayScans = {
 	scannedByMe: number;
 	firstTimeByMe: number;
 };
-
-// Every date and time of a con is Dutch time, wherever the browser is.
-const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	month: 'short',
-	timeZone: 'Europe/Amsterdam',
-});
-
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	timeZone: 'Europe/Amsterdam',
-});
-
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-	timeZone: 'Europe/Amsterdam',
-});
-
-// "8:30", as the day plan writes the time of setting up.
-const SHORT_TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: 'numeric',
-	minute: '2-digit',
-	timeZone: 'Europe/Amsterdam',
-});
-
-const ASKED_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-	timeZone: 'Europe/Amsterdam',
-});
 
 const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
 
@@ -130,25 +100,22 @@ const formatBackAgain = (convention: LoadedConvention, today: ConventionDay, now
 	const days = Math.round((Date.parse(shift.day.day) - Date.parse(today.day)) / DAY);
 	const when = days === 1 ? 'morgen' : formatWeekday(shift.day).toLowerCase();
 
-	return `${when} weer om ${TIME_FORMAT.format(shift.startsAt)}`;
+	return `${when} weer om ${formatDate(shift.startsAt, 'time')}`;
 };
 
 // When someone asked to get out of the roster: "vandaag", "gisteren" or "op 18 november".
-const formatAskedWhen = (createdAt: string, today: ConventionDay): string => {
-	const asked = new Date(createdAt);
-	const yesterday = new Date(`${today.day}T12:00:00`);
+const formatAskedWhen = (createdAt: string): string => {
+	const days = countDaysAgo(createdAt);
 
-	yesterday.setDate(yesterday.getDate() - 1);
-
-	if (getDutchDay(asked) === today.day) {
+	if (days === 0) {
 		return 'vandaag';
 	}
 
-	if (getDutchDay(asked) === getDutchDay(yesterday)) {
+	if (days === 1) {
 		return 'gisteren';
 	}
 
-	return `op ${ASKED_FORMAT.format(asked)}`;
+	return `op ${formatDate(createdAt, 'day')}`;
 };
 
 // The line under the con's name, and how far the day is: before the doors open, while open, or after closing. The
@@ -234,8 +201,8 @@ const ConHero = ({
 				<div className="con-day-hero-top">
 					<div className="con-day-hero-when">
 						<DateTile
-							day={String(today.date.getDate())}
-							month={SHORT_MONTH_FORMAT.format(today.date).replace('.', '')}
+							day={formatDate(today.date, 'dayNumber')}
+							month={formatDate(today.date, 'shortMonth')}
 							weekday={formatWeekday(today, true)}
 						/>
 						<p className="body is-small con-day-hero-when-text">
@@ -351,7 +318,7 @@ const OwnShiftCard = ({
 					{[settings.stand && `Stand ${settings.stand}`, settings.staff_entrance && `ingang staff ${settings.staff_entrance}`].filter(Boolean).join(' · ')}
 				</p>
 				<Tag
-					value={isOn ? 'Nu bezig' : `Begint om ${TIME_FORMAT.format(shift.startsAt)}`}
+					value={isOn ? 'Nu bezig' : `Begint om ${formatDate(shift.startsAt, 'time')}`}
 					tone={isOn ? 'good' : 'default'}
 					isPill
 				/>
@@ -472,8 +439,8 @@ const buildTasks = (convention: LoadedConvention, today: ConventionDay, isPhone:
 
 		tasks.push({
 			key: `request-${request.id}`,
-			title: `${person?.name ?? 'Iemand'} kan ${WEEKDAY_FORMAT.format(startsAt)} toch niet`,
-			sub: isPhone ? timeSpan : `${timeSpan} · gevraagd ${formatAskedWhen(request.created_at, today)}`,
+			title: `${person?.name ?? 'Iemand'} kan ${formatDate(startsAt, 'weekday')} toch niet`,
+			sub: isPhone ? timeSpan : `${timeSpan} · gevraagd ${formatAskedWhen(request.created_at)}`,
 			icon: 'rotate',
 			tone: 'purple',
 			url: buildRosterUrl(eventId),
@@ -586,7 +553,7 @@ const buildDayPlan = (convention: LoadedConvention, today: ConventionDay, now: D
 
 	if (setupAt && getDutchDay(setupAt) === today.day) {
 		const step: TimelineStep = {
-			title: `${SHORT_TIME_FORMAT.format(setupAt)} · Opbouw`,
+			title: `${formatDate(setupAt, 'time')} · Opbouw`,
 			sub: formatStaffNames(convention, today.blocks[0]),
 			state: 'next',
 			icon: 'clock',

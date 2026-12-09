@@ -4,7 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
@@ -87,226 +87,218 @@ const PackingPage = () => {
 	};
 
 	return (
-		<DashboardPage
-			title="Meenemen"
-			parent={eventName
-				? {
-					value: eventName,
-					url: buildEventPageUrl(eventId),
-				}
-				: undefined}
-			facts={eventName ? [{ text: `${eventName} · ${packedCount} van ${allItems.length} ingepakt` }] : []}
-			isOwn
-			query={packing}
-			failedText="Meenemen is niet geladen."
-			missing={{
-				title: 'Deze pagina bestaat niet',
-				text: 'Meenemen is voor de staff van een con.',
-				action: {
-					value: 'Naar het overzicht',
-					url: '/dashboard/evenementen/',
-				},
-			}}
-		>
-			{(convention) => {
-				const { packing: items, staff } = convention;
-				const findBringer = (staffId: number): ConventionStaff | undefined => staff.find((person) => person.id === staffId);
-				const ownItems = items.filter((item) => item.staff_id === convention.ownStaffId);
-				const others = items.filter((item) => item.staff_id !== convention.ownStaffId);
+		<div className="packing">
+			<DashboardPage
+				title="Meenemen"
+				parent={eventName
+					? {
+						value: eventName,
+						url: buildEventPageUrl(eventId),
+					}
+					: undefined}
+				facts={eventName ? [{ text: `${eventName} · ${packedCount} van ${allItems.length} ingepakt` }] : []}
+				isOwn
+				query={packing}
+				failedText="Meenemen is niet geladen."
+				missing={{
+					title: 'Deze pagina bestaat niet',
+					text: 'Meenemen is voor de staff van een con.',
+					action: {
+						value: 'Naar het overzicht',
+						url: '/dashboard/evenementen/',
+					},
+				}}
+			>
+				{(convention) => {
+					const { packing: items, staff } = convention;
+					const findBringer = (staffId: number): ConventionStaff | undefined => staff.find((person) => person.id === staffId);
+					const ownItems = items.filter((item) => item.staff_id === convention.ownStaffId);
+					const others = items.filter((item) => item.staff_id !== convention.ownStaffId);
 
-				return (
-					<div className="packing-list">
-						{items.length === 0 && <p className="body is-small">Er staat nog niets op de lijst.</p>}
+					return (
+						<div className="packing-list">
+							{items.length === 0 && <p className="body is-small">Er staat nog niets op de lijst.</p>}
 
-						{items.length > 0 && (
-							<table className="packing-table">
-								<thead>
-									<tr>
-										<th
-											className="packing-table-heading"
-											scope="col"
-										>
-											Wat
-										</th>
-										<th
-											className="packing-table-heading"
-											scope="col"
-										>
-											Wie neemt het mee
-										</th>
-										<th
-											className="packing-table-heading"
-											scope="col"
-										>
-											Status
-										</th>
-										{canEdit && (
+							{items.length > 0 && (
+								<table className="packing-table">
+									<thead>
+										<tr>
 											<th
 												className="packing-table-heading"
 												scope="col"
 											>
-												<VisuallyHidden value="Weghalen" />
+												Wat
 											</th>
-										)}
-									</tr>
-								</thead>
-								<tbody>
-									{items.map((item) => {
-										const bringer = findBringer(item.staff_id);
-										const isMine = item.staff_id === convention.ownStaffId;
-
-										return (
-											<tr key={item.id}>
-												<td className="packing-table-cell">
-													<span className="packing-table-label">
-														<Checkbox
-															checked={item.is_packed}
-															isLocked={!isMine}
-															ariaLabel={`${item.name} ingepakt`}
-															onCheckedChange={isMine ? (checked) => handleTick(item.id, checked) : undefined}
-														/>
-														{item.name}
-													</span>
-												</td>
-												<td className="packing-table-cell">
-													<span className="packing-table-label">
-														<Avatar
-															src={bringer?.avatarUrl}
-															size={24}
-														/>
-														{isMine ? 'Jij' : bringer?.name}
-													</span>
-												</td>
-												<td className="packing-table-cell">
-													<PackingStatusTag isPacked={item.is_packed} />
-												</td>
-												{canEdit && (
-													<td className="packing-table-cell">
-														<Button
-															variant="outline"
-															size="small"
-															icon="trash"
-															ariaLabel={`${item.name} weghalen`}
-															onClick={() => removeItem.mutate(item.id)}
-														/>
-													</td>
-												)}
-											</tr>
-										);
-									})}
-								</tbody>
-							</table>
-						)}
-
-						{convention.ownStaffId !== undefined && (
-							<Card
-								variant="outline"
-								title={`Bij jou · ${ownItems.filter((item) => item.is_packed).length} van ${ownItems.length}`}
-								className="packing-cards"
-							>
-								{ownItems.length === 0 && <p className="body is-small">Jij hoeft niets mee te nemen.</p>}
-								{ownItems.map((item) => (
-									<Checkbox
-										key={item.id}
-										variant="row"
-										label={item.name}
-										description="Bij jou"
-										checked={item.is_packed}
-										onCheckedChange={(checked) => handleTick(item.id, checked)}
-									/>
-								))}
-							</Card>
-						)}
-
-						{others.length > 0 && (
-							<Card
-								variant="outline"
-								title="Bij de anderen"
-								className="packing-cards"
-							>
-								<ul className="events-people">
-									{others.map((item) => {
-										const bringer = findBringer(item.staff_id);
-
-										return (
-											<li
-												key={item.id}
-												className="events-people-item"
+											<th
+												className="packing-table-heading"
+												scope="col"
 											>
-												<Avatar
-													src={bringer?.avatarUrl}
-													size={32}
-												/>
-												<span className="events-people-name">
-													<span className="body is-small">{item.name}</span>
-													<span className="body is-caption events-people-sub">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
-												</span>
-												<PackingStatusTag isPacked={item.is_packed} />
-											</li>
-										);
-									})}
-								</ul>
-							</Card>
-						)}
+												Wie neemt het mee
+											</th>
+											<th
+												className="packing-table-heading"
+												scope="col"
+											>
+												Status
+											</th>
+											{canEdit && (
+												<th
+													className="packing-table-heading"
+													scope="col"
+												>
+													<VisuallyHidden value="Weghalen" />
+												</th>
+											)}
+										</tr>
+									</thead>
+									<tbody>
+										{items.map((item) => {
+											const bringer = findBringer(item.staff_id);
+											const isMine = item.staff_id === convention.ownStaffId;
 
-						<Hint
-							icon="lock"
-							text="Je vinkt alleen je eigen spullen af. De rest zie je, met een slot: dat doet wie het meeneemt."
-						/>
+											return (
+												<tr key={item.id}>
+													<td className="packing-table-cell">
+														<span className="packing-table-label">
+															<Checkbox
+																checked={item.is_packed}
+																isLocked={!isMine}
+																ariaLabel={`${item.name} ingepakt`}
+																onCheckedChange={isMine ? (checked) => handleTick(item.id, checked) : undefined}
+															/>
+															{item.name}
+														</span>
+													</td>
+													<td className="packing-table-cell">
+														<span className="packing-table-label">
+															<Avatar
+																src={bringer?.avatarUrl}
+																size={24}
+															/>
+															{isMine ? 'Jij' : bringer?.name}
+														</span>
+													</td>
+													<td className="packing-table-cell">
+														<PackingStatusTag isPacked={item.is_packed} />
+													</td>
+													{canEdit && (
+														<td className="packing-table-cell">
+															<Button
+																variant="outline"
+																size="small"
+																icon="trash"
+																ariaLabel={`${item.name} weghalen`}
+																onClick={() => removeItem.mutate(item.id)}
+															/>
+														</td>
+													)}
+												</tr>
+											);
+										})}
+									</tbody>
+								</table>
+							)}
 
-						{canEdit && (
-							<Card
-								variant="outline"
-								title="Iets toevoegen"
-							>
-								<div className="events-form-pair">
-									<Field label="Wat">
-										<TextInput
-											size="small"
-											maxLength={100}
-											placeholder="Tafelkleed"
-											value={newName}
-											onChange={(change) => setNewName(change.target.value)}
-										/>
-									</Field>
-									<Field label="Wie neemt het mee">
-										<Select
-											size="small"
-											placeholder="Kies iemand uit de staff"
-											value={newBringer}
-											onValueChange={setNewBringer}
-											items={staff.map((person) => ({
-												value: String(person.id),
-												label: person.name,
-											}))}
-										/>
-									</Field>
-								</div>
-								<Button
+							{convention.ownStaffId !== undefined && (
+								<Card
 									variant="outline"
-									size="small"
-									value="Toevoegen"
-									icon="plus"
-									disabled={!newName.trim() || !newBringer || addItem.isPending}
-									onClick={handleAdd}
-								/>
-							</Card>
-						)}
-					</div>
-				);
-			}}
-		</DashboardPage>
+									title={`Bij jou · ${ownItems.filter((item) => item.is_packed).length} van ${ownItems.length}`}
+									className="packing-cards"
+								>
+									{ownItems.length === 0 && <p className="body is-small">Jij hoeft niets mee te nemen.</p>}
+									{ownItems.map((item) => (
+										<Checkbox
+											key={item.id}
+											variant="row"
+											label={item.name}
+											description="Bij jou"
+											checked={item.is_packed}
+											onCheckedChange={(checked) => handleTick(item.id, checked)}
+										/>
+									))}
+								</Card>
+							)}
+
+							{others.length > 0 && (
+								<Card
+									variant="outline"
+									title="Bij de anderen"
+									className="packing-cards"
+								>
+									<ul className="events-people">
+										{others.map((item) => {
+											const bringer = findBringer(item.staff_id);
+
+											return (
+												<li
+													key={item.id}
+													className="events-people-item"
+												>
+													<Avatar
+														src={bringer?.avatarUrl}
+														size={32}
+													/>
+													<span className="events-people-name">
+														<span className="body is-small">{item.name}</span>
+														<span className="body is-caption events-people-sub">{`Bij ${bringer?.name ?? 'iemand'}`}</span>
+													</span>
+													<PackingStatusTag isPacked={item.is_packed} />
+												</li>
+											);
+										})}
+									</ul>
+								</Card>
+							)}
+
+							<Hint
+								icon="lock"
+								text="Je vinkt alleen je eigen spullen af. De rest zie je, met een slot: dat doet wie het meeneemt."
+							/>
+
+							{canEdit && (
+								<Card
+									variant="outline"
+									title="Iets toevoegen"
+								>
+									<div className="events-form-pair">
+										<Field label="Wat">
+											<TextInput
+												size="small"
+												maxLength={100}
+												placeholder="Tafelkleed"
+												value={newName}
+												onChange={(change) => setNewName(change.target.value)}
+											/>
+										</Field>
+										<Field label="Wie neemt het mee">
+											<Select
+												size="small"
+												placeholder="Kies iemand uit de staff"
+												value={newBringer}
+												onValueChange={setNewBringer}
+												items={staff.map((person) => ({
+													value: String(person.id),
+													label: person.name,
+												}))}
+											/>
+										</Field>
+									</div>
+									<Button
+										variant="outline"
+										size="small"
+										value="Toevoegen"
+										icon="plus"
+										disabled={!newName.trim() || !newBringer || addItem.isPending}
+										onClick={handleAdd}
+									/>
+								</Card>
+							)}
+						</div>
+					);
+				}}
+			</DashboardPage>
+		</div>
 	);
 };
 
-// useSearchParams needs a Suspense boundary in a static export: the page is built without an address, and reads ?id=
-// in the browser.
-const PackingPageWithSearchParams = () => (
-	<div className="packing">
-		<Suspense>
-			<PackingPage />
-		</Suspense>
-	</div>
-);
-
-export default PackingPageWithSearchParams;
+export default PackingPage;

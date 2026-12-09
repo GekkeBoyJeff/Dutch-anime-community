@@ -8,12 +8,12 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, Rank } from '@/lib/dashboardModules';
+import { formatEuros } from '@/lib/formatEuros';
 import { getDetailText } from '@/lib/getDetailText';
 import type { InternalRole } from '@/lib/internalRoles';
 import { ACCESS_LABELS, getRoleLabel } from '@/lib/internalRoles';
 import { AMELIA, getLogPerson, loadLogPeople } from '@/lib/loadLogPeople';
 import type { LogPerson } from '@/lib/loadLogPeople';
-import { EUROS } from '@/lib/loadMoney';
 import { getSupabase } from '@/lib/supabase';
 
 // The module a step belongs to, which is also its filter.
@@ -112,7 +112,7 @@ const buildLogSentence = (action: string, subject: string, details: unknown, peo
 			};
 		case 'expense_claim_paid':
 			return {
-				what: `Declaratie van ${subject} uitbetaald · ${EUROS.format(Number(getDetailText(details, 'amount_cents')) / 100)}`,
+				what: `Declaratie van ${subject} uitbetaald · ${formatEuros(Number(getDetailText(details, 'amount_cents')))}`,
 				group: 'money',
 			};
 		case 'event_published':

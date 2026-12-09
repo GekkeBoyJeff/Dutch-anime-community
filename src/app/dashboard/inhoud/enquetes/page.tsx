@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
 import { getSupabase } from '@/lib/supabase';
 import { getSurveyStatusTag } from '@/lib/surveyStatus';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -25,29 +26,22 @@ import '../content.scss';
 
 type Survey = Database['public']['Tables']['surveys']['Row'];
 
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-});
-
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { weekday: 'long' });
-
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // The closing day as the list writes it: the weekday when it is within the coming week ("Zondag"), else the date
 // ("30 nov").
 const formatClosingDay = (closesOn: string): string => {
-	// Noon, so the day stays the same day in any time zone.
-	const day = new Date(`${closesOn}T12:00:00`);
+	// Noon in the Netherlands, so the closing day counts as "within the coming week" until halfway through it.
+	const day = parseDutchDateTime(`${closesOn}T12:00`);
 	const daysAway = (day.getTime() - Date.now()) / MILLISECONDS_PER_DAY;
 
 	if (daysAway >= 0 && daysAway < 6) {
-		const weekday = WEEKDAY_FORMAT.format(day);
+		const weekday = formatDate(day, 'weekday');
 
 		return weekday.charAt(0).toUpperCase() + weekday.slice(1);
 	}
 
-	return DAY_FORMAT.format(day).replace('.', '');
+	return formatDate(day, 'shortDay');
 };
 
 // The surveys after a con are listed here too; they start from the con's "Na afloop" tab.

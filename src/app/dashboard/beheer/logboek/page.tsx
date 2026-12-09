@@ -5,7 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { formatWhen } from '@/lib/formatWhen';
+import { formatWhen } from '@/lib/formatDates';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
@@ -126,7 +126,7 @@ const AuditLogPage = () => {
 										cells: [
 											{
 												kind: 'text',
-												value: formatWhen(row.createdAt),
+												value: formatWhen(row.createdAt, 'dayTime'),
 											},
 											{
 												kind: 'person',

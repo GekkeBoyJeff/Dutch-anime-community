@@ -1,0 +1,185 @@
+// What: how a date or a time reads, on the site and in the dashboard: in Dutch, in Dutch time, in one of the shapes
+// below, and "Vandaag 09:07" / "Gisteren" / "5 mrt" for when something happened.
+// Why: every event is in the Netherlands, so a time must mean the same on a phone abroad and in a build on a server
+// elsewhere; written once, the same moment reads the same on every page.
+// Use: formatDate(event.starts_at, 'weekdayDay') → "donderdag 5 maart"; formatWhen(ticket.created_at, 'dayTime') →
+// "Gisteren 18:02".
+
+const TIME_ZONE = 'Europe/Amsterdam';
+
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// Every shape a date takes, with how 5 March 2026 at 09:07 reads in it.
+const DATE_SHAPES = {
+	// "09:07"
+	time: {
+		hour: '2-digit',
+		minute: '2-digit',
+	},
+	// "5"
+	dayNumber: { day: 'numeric' },
+	// "mrt"
+	shortMonth: { month: 'short' },
+	// "maart"
+	month: { month: 'long' },
+	// "2026"
+	year: { year: 'numeric' },
+	// "do"
+	shortWeekday: { weekday: 'short' },
+	// "donderdag"
+	weekday: { weekday: 'long' },
+	// "5 mrt"
+	shortDay: {
+		day: 'numeric',
+		month: 'short',
+	},
+	// "5 maart"
+	day: {
+		day: 'numeric',
+		month: 'long',
+	},
+	// "5 mrt 2026"
+	shortDayWithYear: {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+	},
+	// "5 maart 2026"
+	dayWithYear: {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+	},
+	// "5-3-2026"
+	numericDay: {
+		day: 'numeric',
+		month: 'numeric',
+		year: 'numeric',
+	},
+	// "mrt 2026"
+	shortMonthWithYear: {
+		month: 'short',
+		year: 'numeric',
+	},
+	// "maart 2026"
+	monthWithYear: {
+		month: 'long',
+		year: 'numeric',
+	},
+	// "do 5 mrt"
+	shortWeekdayShortDay: {
+		weekday: 'short',
+		day: 'numeric',
+		month: 'short',
+	},
+	// "donderdag 5 mrt"
+	weekdayShortDay: {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'short',
+	},
+	// "donderdag 5 maart 2026"
+	weekdayDayWithYear: {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+	},
+	// "do 09:07"
+	shortWeekdayTime: {
+		weekday: 'short',
+		hour: '2-digit',
+		minute: '2-digit',
+	},
+	// "5 mrt, 09:07"
+	shortDayTime: {
+		day: 'numeric',
+		month: 'short',
+		hour: '2-digit',
+		minute: '2-digit',
+	},
+	// "donderdag 5 maart om 09:07"
+	weekdayDayTime: {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		hour: '2-digit',
+		minute: '2-digit',
+	},
+} satisfies Record<string, Intl.DateTimeFormatOptions>;
+
+export type DateShape = keyof typeof DATE_SHAPES;
+
+// Built once per shape: building an Intl format is slow, and a list formats a date per row.
+const FORMATS = Object.fromEntries(Object.entries(DATE_SHAPES).map(([shape, options]) => [
+	shape,
+	new Intl.DateTimeFormat('nl-NL', {
+		...options,
+		timeZone: TIME_ZONE,
+	}),
+])) as Record<DateShape, Intl.DateTimeFormat>;
+
+// A date or time in one of the shapes above. Some browsers write a short month or weekday with a dot ("mrt."); the site
+// writes it without.
+export const formatDate = (value: Date | string, shape: DateShape): string => (
+	FORMATS[shape].format(new Date(value)).replaceAll('.', '')
+);
+
+// The day in the Netherlands as the database writes a date ("2026-03-05"), to compare days: the Swedish locale writes
+// dates that way.
+export const getDutchDay = (value: Date | string): string => new Date(value).toLocaleDateString('sv-SE', { timeZone: TIME_ZONE });
+
+// The moment a date and time on a Dutch clock stand for ("2026-03-05T09:07", or "2026-03-05" for its midnight),
+// wherever the browser is: what a date or time field in a form means, because every event is on Dutch time.
+export const parseDutchDateTime = (field: string): Date => {
+	const clock = Date.parse(`${field.slice(0, 10)}T${field.slice(11, 16) || '00:00'}:00Z`);
+	// How far the Dutch clock is ahead of UTC at a moment: one hour in winter, two in summer.
+	const getDutchOffset = (moment: number): number => {
+		const dutchClock = Date.parse(`${getDutchDay(new Date(moment))}T${formatDate(new Date(moment), 'time')}:00Z`);
+
+		return dutchClock - moment;
+	};
+	// The offset is read twice: the first guess can fall on the other side of a change to or from summer time.
+	const guess = clock - getDutchOffset(clock);
+
+	return new Date(clock - getDutchOffset(guess));
+};
+
+// How many days in the Netherlands a moment was before now: 0 today, 1 yesterday.
+export const countDaysAgo = (value: Date | string, now = new Date()): number => {
+	// Both days read as midnight UTC, so their difference is a whole number of days, also across a change to summer time.
+	const today = Date.parse(getDutchDay(now));
+	const thatDay = Date.parse(getDutchDay(value));
+
+	return Math.round((today - thatDay) / MILLISECONDS_PER_DAY);
+};
+
+// How formatWhen writes today and yesterday: "Vandaag 09:07" and "Gisteren 18:02" ('dayTime'), "Vandaag" and
+// "Gisteren" ('day'), or "09:07" and "Gisteren" ('time', for a list of messages).
+type WhenLook = 'dayTime' | 'day' | 'time';
+
+// When something happened, as the lists write it: today and yesterday in the look asked for, before that "5 mrt" or,
+// in another year, "5 mrt 2025".
+export const formatWhen = (value: Date | string, look: WhenLook): string => {
+	const days = countDaysAgo(value);
+
+	if (days === 0 && look === 'time') {
+		return formatDate(value, 'time');
+	}
+
+	const time = look === 'dayTime' ? ` ${formatDate(value, 'time')}` : '';
+
+	if (days === 0) {
+		return `Vandaag${time}`;
+	}
+
+	if (days === 1) {
+		return `Gisteren${time}`;
+	}
+
+	if (formatDate(value, 'year') === formatDate(new Date(), 'year')) {
+		return formatDate(value, 'shortDay');
+	}
+
+	return formatDate(value, 'shortDayWithYear');
+};

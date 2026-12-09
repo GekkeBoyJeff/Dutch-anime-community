@@ -57,7 +57,7 @@ export type RosterBlock = {
 
 // One day of the con, as a column of blocks.
 export type RosterDay = {
-	// The day in full above its column ("Zaterdag 21 november"). Empty for no heading, when the page already says
+	// The day above its column ("Zaterdag 21 nov"). Empty for no heading, when the page already says
 	// which day it is.
 	title: string;
 	// The day's opening hours and number of blocks ("10:00 – 18:00 · 4 blokken").

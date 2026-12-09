@@ -3,7 +3,7 @@
 // 'use client' makes this page also run in the browser: it loads the answers there, with the member's session.
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSupabase } from '@/lib/supabase';
@@ -98,7 +98,7 @@ const loadSurvey = async (surveyId: number, questionId: number): Promise<SurveyA
 };
 
 // The answers show without names, also those given with one ("· anoniem"); who answered is on the "Wie" tab.
-const OpenAnswers = () => {
+const OpenAnswersPage = () => {
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
 	const { modules, ownModule } = useDashboard();
@@ -163,7 +163,7 @@ const OpenAnswers = () => {
 	const answered = loaded?.numbers.questions.find((each) => each.id === questionId)?.answered ?? 0;
 
 	return (
-		<>
+		<div className="open-answers">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
@@ -273,18 +273,6 @@ const OpenAnswers = () => {
 					onOpenChange={setIsExporting}
 				/>
 			)}
-		</>
-	);
-};
-
-// useSearchParams needs a <Suspense> boundary in a static export: the page is built without an address, and reads ?id=
-// and ?vraag= only in the browser.
-const OpenAnswersPage = () => {
-	return (
-		<div className="open-answers">
-			<Suspense>
-				<OpenAnswers />
-			</Suspense>
 		</div>
 	);
 };

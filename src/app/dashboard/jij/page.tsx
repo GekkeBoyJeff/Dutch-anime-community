@@ -5,6 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import { formatDate } from '@/lib/formatDates';
 import { getStandingTag } from '@/lib/getStanding';
 import { ownCardQuery } from '@/lib/loadOwnCard';
 import Column from '@/materials/basics/Column/Column';
@@ -25,17 +26,6 @@ import './own-overview.scss';
 // "Jij › Overzicht", at /dashboard/jij/: your own member card in a CardPanel (its CardStage lets you tilt and turn it
 // to the QR code that is scanned at the DAC stand), and your status: in order, or your warns and ban with why. The
 // card comes from loadOwnCard(), which "Start" uses too.
-
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-	year: 'numeric',
-});
-
-const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	month: 'long',
-	year: 'numeric',
-});
 
 const OwnOverviewPage = () => {
 	const { own } = useDashboard();
@@ -109,7 +99,7 @@ const OwnOverviewPage = () => {
 												...(ownCard.ban
 													? [{
 														kind: 'ban' as const,
-														date: DAY_FORMAT.format(new Date(ownCard.ban.since)),
+														date: formatDate(ownCard.ban.since, 'shortDayWithYear'),
 														tag: 'Ban',
 														title: ownCard.ban.reason,
 														meta: 'Wil je terug? Vraag het aan op de unban-server.',
@@ -117,11 +107,11 @@ const OwnOverviewPage = () => {
 													: []),
 												...ownCard.countingWarns.map((warn) => ({
 													kind: warn.colour,
-													date: DAY_FORMAT.format(new Date(warn.createdAt)),
+													date: formatDate(warn.createdAt, 'shortDayWithYear'),
 													tag: warn.colour === 'yellow' ? 'Geel' : 'Rood',
 													title: warn.reason,
 													reason: warn.isCombined ? 'Je tweede gele warn; samen werden ze één rode.' : undefined,
-													meta: `Telt tot ${MONTH_FORMAT.format(new Date(warn.countsUntil))}`,
+													meta: `Telt tot ${formatDate(warn.countsUntil, 'monthWithYear')}`,
 												})),
 											]}
 										/>

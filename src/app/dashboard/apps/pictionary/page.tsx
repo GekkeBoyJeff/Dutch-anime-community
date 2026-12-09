@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
 import { loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Modal from '@/materials/components/Modal/Modal';
@@ -60,18 +61,6 @@ type PictionaryResult = {
 	endedAt: Date;
 };
 
-const EVENT_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'short',
-	day: 'numeric',
-	month: 'long',
-});
-const STAMP_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-	year: 'numeric',
-});
-
 // The anime the stack shows with these filters.
 const getFilteredPool = (pool: CatalogAnime[], filters: AnimeFilters): CatalogAnime[] => pool.filter((anime) => matchesAnimeFilters(anime, filters));
 
@@ -88,7 +77,7 @@ const getPictionaryEvents = (events: LoadedEvent[], now: Date): PictionaryEvent[
 		return {
 			id: loaded.event.id,
 			name: loaded.event.name,
-			label: `${loaded.event.name} · ${EVENT_DAY_FORMAT.format(loaded.startsAt)}`,
+			label: `${loaded.event.name} · ${formatDate(loaded.startsAt, 'shortWeekdayShortDay')}`,
 			isToday: loaded.startsAt < endOfToday && endsAt >= startOfToday,
 		};
 	});
@@ -231,7 +220,7 @@ const PictionaryPage = () => {
 	const isDrawingOnScreen = settings.drawingPlace === 'screen';
 	// Hiding the library protects nothing; the database refuses a save from anyone without edit access to "Apps".
 	const canEditHints = hasEditAccess(modules, 'apps');
-	const resultDayText = result ? STAMP_DAY_FORMAT.format(result.endedAt) : '';
+	const resultDayText = result ? formatDate(result.endedAt, 'weekdayDayWithYear') : '';
 	// The stamp starts the day with a capital: "Zaterdag 21 november 2026".
 	const resultDay = resultDayText.charAt(0).toUpperCase() + resultDayText.slice(1);
 

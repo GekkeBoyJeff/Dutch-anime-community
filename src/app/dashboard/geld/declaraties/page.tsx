@@ -6,14 +6,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import { formatDate, formatWhen } from '@/lib/formatDates';
+import { formatEuros } from '@/lib/formatEuros';
 import type { ClaimStatus, MoneyPerson } from '@/lib/loadMoney';
 import {
 	buildClaimUrl,
-	EUROS,
-	SHORT_DAY,
 	getFirstName,
 	maskIban,
-	formatMoneyWhen,
 } from '@/lib/loadMoney';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -202,8 +201,8 @@ const ClaimsPage = () => {
 													<span className="body">{claim.claimantName}</span>
 												</span>
 												<span className="claims-what body is-small">{claim.description}</span>
-												<span className="claims-amount body is-small">{EUROS.format(claim.amount_cents / 100)}</span>
-												<span className="claims-when body is-small">{formatMoneyWhen(claim.submitted_at, false)}</span>
+												<span className="claims-amount body is-small">{formatEuros(claim.amount_cents)}</span>
+												<span className="claims-when body is-small">{formatWhen(claim.submitted_at, 'day')}</span>
 											</Interactive>
 										))}
 									</div>
@@ -273,10 +272,10 @@ const ClaimsPage = () => {
 										<span className="claims-what body is-small">{claim.description}</span>
 										<span className="claims-for body is-small">{claim.eventName}</span>
 										<span className="claims-account body is-small">
-											{tab === 'paid' && claim.paid_at && SHORT_DAY.format(new Date(claim.paid_at))}
+											{tab === 'paid' && claim.paid_at && formatDate(claim.paid_at, 'shortDay')}
 											{tab === 'approved' && (claim.iban ? maskIban(claim.iban) : 'Niet opgegeven')}
 										</span>
-										<span className="claims-amount body">{EUROS.format(claim.amount_cents / 100)}</span>
+										<span className="claims-amount body">{formatEuros(claim.amount_cents)}</span>
 										<Interactive
 											icon="chevron-right"
 											ariaLabel={`${claim.description} van ${claim.claimantName} openen`}
@@ -297,7 +296,7 @@ const ClaimsPage = () => {
 						{tab === 'approved' && ticked.length > 0 && (
 							<div className="claims-selection">
 								<span className="body is-small is-hidden">
-									{`${ticked.length} geselecteerd · ${EUROS.format(tickedCents / 100)}`}
+									{`${ticked.length} geselecteerd · ${formatEuros(tickedCents)}`}
 								</span>
 								<Button
 									variant="secondary"
@@ -350,7 +349,7 @@ const ClaimsPage = () => {
 										<span className="claims-pay-list-text">
 											<span className="body">{claim.claimantName}</span>
 											<span className="claims-pay-list-sub body is-caption">
-												{`${claim.description} · ${EUROS.format(claim.amount_cents / 100)}${claim.iban ? '' : ' · contant'}`}
+												{`${claim.description} · ${formatEuros(claim.amount_cents)}${claim.iban ? '' : ' · contant'}`}
 											</span>
 										</span>
 									</li>

@@ -8,9 +8,10 @@ import { useState } from 'react';
 
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
+import { formatDate } from '@/lib/formatDates';
+import { formatEuros } from '@/lib/formatEuros';
 import { formatWeekday } from '@/lib/loadConvention';
 import type { LoadedConvention } from '@/lib/loadConvention';
-import { EUROS } from '@/lib/loadMoney';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -62,12 +63,6 @@ type AfterConTodo = {
 };
 
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
-const CLOSING_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-});
 
 // The numbers on the axis of the chart: 0 and a few round steps up to at least the busiest hour, such as 0, 20, 40,
 // 60, 80. A step is 1, 2 or 5 times a power of ten, and at least 1 (a card is scanned or not), so the lines fall on
@@ -200,13 +195,11 @@ const AfterCon = ({
 	if (survey && survey.status !== 'draft' && canOpenContent) {
 		const answersWord = survey.response_count === 1 ? 'antwoord' : 'antwoorden';
 
-		// A date alone would be read as midnight UTC, which is the day before west of UTC; noon in the browser's own time
-		// keeps the closing day right everywhere.
 		remaining.push({
 			icon: 'list',
 			title: 'Enquête',
 			sub: numbers.isSurveyOpen
-				? `Loopt tot ${CLOSING_DAY_FORMAT.format(new Date(`${survey.closes_on}T12:00:00`))}`
+				? `Loopt tot ${formatDate(survey.closes_on, 'weekdayShortDay')}`
 				: `Gesloten · ${survey.response_count} ${answersWord}`,
 			url: `${conUrl}&deel=enquete`,
 		});
@@ -273,7 +266,7 @@ const AfterCon = ({
 			>
 				<NumberTile
 					label="Kosten"
-					value={EUROS.format(costs.totalCents / 100)}
+					value={formatEuros(costs.totalCents)}
 					context={costsContext}
 				/>
 			</Column>
@@ -420,7 +413,7 @@ const AfterCon = ({
 					]}
 					url={buildSiteUrl(`/e/?id=${surveyInDialog.survey.id}`)}
 					fillModes={surveyInDialog.survey.fill_modes}
-					closingDay={CLOSING_DAY_FORMAT.format(new Date(`${surveyInDialog.survey.closes_on}T12:00:00`))}
+					closingDay={formatDate(surveyInDialog.survey.closes_on, 'weekdayShortDay')}
 					open
 					isPending={sendSurvey.isPending}
 					onOpenChange={(isOpen) => {

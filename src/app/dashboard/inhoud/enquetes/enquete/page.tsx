@@ -3,7 +3,7 @@
 // 'use client' makes this page also run in the browser: it loads the survey there, with the member's session.
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
@@ -94,7 +94,7 @@ const SurveyPage = () => {
 
 	if (state.status !== 'ready') {
 		return (
-			<>
+			<div className="survey">
 				<DashboardHeader
 					modules={modules}
 					ownModule={ownModule}
@@ -113,42 +113,34 @@ const SurveyPage = () => {
 						text="Deze enquête bestaat niet (meer)."
 					/>
 				)}
-			</>
+			</div>
 		);
 	}
 
 	if (state.survey.status === 'draft') {
 		return (
-			<SurveyEditor
-				survey={state.survey}
-				questions={state.questions}
-				canEdit={canEdit}
-				onChange={showSurvey}
-			/>
+			<div className="survey">
+				<SurveyEditor
+					survey={state.survey}
+					questions={state.questions}
+					canEdit={canEdit}
+					onChange={showSurvey}
+				/>
+			</div>
 		);
 	}
 
 	return (
-		<SurveyResults
-			survey={state.survey}
-			questions={state.questions}
-			part={part}
-			canEdit={canEdit}
-			onChange={showSurvey}
-		/>
-	);
-};
-
-// useSearchParams needs a <Suspense> boundary in a static export: the page is built without an address, and reads ?id=
-// only in the browser.
-const SurveyPageWithSearchParams = () => {
-	return (
 		<div className="survey">
-			<Suspense>
-				<SurveyPage />
-			</Suspense>
+			<SurveyResults
+				survey={state.survey}
+				questions={state.questions}
+				part={part}
+				canEdit={canEdit}
+				onChange={showSurvey}
+			/>
 		</div>
 	);
 };
 
-export default SurveyPageWithSearchParams;
+export default SurveyPage;

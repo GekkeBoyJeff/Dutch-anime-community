@@ -5,7 +5,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { formatWhen } from '@/lib/formatWhen';
+import { formatDate, formatWhen } from '@/lib/formatDates';
 import { getSupabase } from '@/lib/supabase';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 
@@ -17,12 +17,6 @@ type PostListRow = {
 	status: TagProps;
 	date: string;
 };
-
-// The day a partnership post goes offline, for "Live tot 12 dec".
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-});
 
 const loadPosts = async (): Promise<PostListRow[]> => {
 	const { data, error } = await getSupabase()
@@ -52,7 +46,7 @@ const loadPosts = async (): Promise<PostListRow[]> => {
 
 		if (post.status === 'published') {
 			status = {
-				value: partnership ? `Live tot ${DAY_FORMAT.format(new Date(partnership.live_until)).replace('.', '')}` : 'Live',
+				value: partnership ? `Live tot ${formatDate(partnership.live_until, 'shortDay')}` : 'Live',
 				tone: 'good',
 			};
 		} else if (post.status === 'ended') {
@@ -67,7 +61,7 @@ const loadPosts = async (): Promise<PostListRow[]> => {
 			title: post.title || 'Zonder titel',
 			kind,
 			status,
-			date: formatWhen(post.published_at ?? post.updated_at),
+			date: formatWhen(post.published_at ?? post.updated_at, 'dayTime'),
 		};
 	});
 };

@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
+import { formatDate } from '@/lib/formatDates';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -42,12 +43,6 @@ type SurveyEditorProps = {
 	// Called after every change, so the page loads the survey again (after "Versturen" it shows the results).
 	onChange: () => void;
 };
-
-// The closing day, "30 november". It is read at noon (T12:00:00), so it stays the same day in any time zone.
-const CLOSING_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-});
 
 // What "Vraag toevoegen" starts with: a required question with one choice.
 const EMPTY_QUESTION: QuestionDraft = {
@@ -357,7 +352,7 @@ const SurveyEditor = ({
 							</div>
 							<div className="survey-settings-row">
 								<dt className="survey-settings-label">Sluit</dt>
-								<dd className="survey-settings-value">{CLOSING_DAY_FORMAT.format(new Date(`${survey.closes_on}T12:00:00`))}</dd>
+								<dd className="survey-settings-value">{formatDate(survey.closes_on, 'day')}</dd>
 							</div>
 							<div className="survey-settings-row">
 								<dt className="survey-settings-label">Resultaten</dt>
@@ -407,7 +402,7 @@ const SurveyEditor = ({
 				]}
 				url={buildSiteUrl(`/e/?id=${survey.id}`)}
 				fillModes={survey.fill_modes}
-				closingDay={CLOSING_DAY_FORMAT.format(new Date(`${survey.closes_on}T12:00:00`))}
+				closingDay={formatDate(survey.closes_on, 'day')}
 				open={isSendOpen}
 				onOpenChange={setIsSendOpen}
 				onSend={handleSend}

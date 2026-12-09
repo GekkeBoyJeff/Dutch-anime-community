@@ -115,7 +115,8 @@ change looks again.
   `groupBy.ts`, `plural.ts` or `capitalize.ts`.
 - **A call whose options must be the same wherever it shows is written once, as a function in `src/lib`:** how a date
   reads and in which time zone (`formatDates.ts`), how an amount reads (`formatEuros.ts`), how a file is downloaded
-  (`downloadFile.ts`). Nothing else in `src` builds an `Intl.DateTimeFormat` or an `Intl.NumberFormat`.
+  (`downloadFile.ts`). Nothing else in `src` builds an `Intl.DateTimeFormat` or a currency format; a count
+  (`new Intl.NumberFormat('nl-NL')`) and the number in an amount field are written where they stand.
 
 ## Before you create or move a file
 

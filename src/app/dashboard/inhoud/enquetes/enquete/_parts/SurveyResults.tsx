@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import { formatDate } from '@/lib/formatDates';
 import { getSupabase } from '@/lib/supabase';
 import { isSurveyOpen, getSurveyStatusTag } from '@/lib/surveyStatus';
 import Column from '@/materials/basics/Column/Column';
@@ -50,12 +51,6 @@ type SurveyResultsProps = {
 	// Called after "Sluiten", so the page loads the survey again.
 	onChange: () => void;
 };
-
-// The closing day, "30 november". It is read at noon (T12:00:00), so it stays the same day in any time zone.
-const CLOSING_DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-});
 
 // A count with a dot per thousand: "1.204".
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
@@ -242,7 +237,7 @@ const SurveyResults = ({
 				facts={isOpen
 					? [
 						{
-							text: `Sluit ${CLOSING_DAY_FORMAT.format(new Date(`${survey.closes_on}T12:00:00`))}`,
+							text: `Sluit ${formatDate(survey.closes_on, 'day')}`,
 							icon: 'clock',
 						},
 					]

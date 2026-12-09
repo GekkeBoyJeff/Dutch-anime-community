@@ -4,6 +4,7 @@
 
 import { classNames } from '@/lib/classNames';
 import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
+import { formatDate, getDutchDay } from '@/lib/formatDates';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -93,26 +94,12 @@ type EventMonth = {
 	days: EventDay[];
 };
 
-// All dates and times are written in Dutch, in the browser's own time zone (DAC's members are in the Netherlands).
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: '2-digit',
-	minute: '2-digit',
-});
-const MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	month: 'long',
-	year: 'numeric',
-});
-const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat('nl-NL', { month: 'short' });
-const SHORT_WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat('nl-NL', { weekday: 'long' });
-
 // "nov." becomes "nov": the dot of the Dutch short month does not belong in a DateTile.
-const formatShortMonth = (date: Date): string => SHORT_MONTH_FORMAT.format(date).replace('.', '');
+const formatShortMonth = (date: Date): string => formatDate(date, 'shortMonth');
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 // The day as a key, so events on the same day share one date in the timeline ("2026-11-21").
-const makeDayKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 
 // When it is, as the first line of a row: the time ("20:00"), the hours ("13:00 – 18:00"), or the days of a con
 // ("za en zo", "vr t/m zo").
@@ -120,19 +107,19 @@ const formatRowWhen = (item: EventListItem): string => {
 	const start = new Date(item.startsAt);
 
 	if (!item.endsAt) {
-		return TIME_FORMAT.format(start);
+		return formatDate(start, 'time');
 	}
 
 	const end = new Date(item.endsAt);
 
-	if (makeDayKey(start) === makeDayKey(end)) {
-		return `${TIME_FORMAT.format(start)} – ${TIME_FORMAT.format(end)}`;
+	if (getDutchDay(start) === getDutchDay(end)) {
+		return `${formatDate(start, 'time')} – ${formatDate(end, 'time')}`;
 	}
 
 	const dayCount = Math.round((end.getTime() - start.getTime()) / (24 * 60 * 60 * 1000));
 	const joiner = dayCount > 1 ? 't/m' : 'en';
 
-	return `${SHORT_WEEKDAY_FORMAT.format(start)} ${joiner} ${SHORT_WEEKDAY_FORMAT.format(end)}`;
+	return `${formatDate(start, 'shortWeekday')} ${joiner} ${formatDate(end, 'shortWeekday')}`;
 };
 
 // Where it is: an online event is always "Online", followed by its channel.
@@ -150,14 +137,14 @@ const groupByMonth = (items: EventListItem[]): EventMonth[] => {
 
 	for (const item of items) {
 		const start = new Date(item.startsAt);
-		const monthKey = `${start.getFullYear()}-${start.getMonth()}`;
-		const dayKey = makeDayKey(start);
+		const monthKey = getDutchDay(start).slice(0, 7);
+		const dayKey = getDutchDay(start);
 		let month = months.at(-1);
 
 		if (month?.key !== monthKey) {
 			month = {
 				key: monthKey,
-				label: capitalize(MONTH_FORMAT.format(start)),
+				label: capitalize(formatDate(start, 'monthWithYear')),
 				days: [],
 			};
 			months.push(month);
@@ -192,7 +179,7 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 	const start = new Date(item.startsAt);
 	const when = formatRowWhen(item);
 	const place = formatRowPlace(item);
-	const weekly = item.isWeekly ? `Elke ${WEEKDAY_FORMAT.format(start)}` : undefined;
+	const weekly = item.isWeekly ? `Elke ${formatDate(start, 'weekday')}` : undefined;
 	// The short line starts with the kind ("Online"), so the place then leaves its own "Online" out; a weekly event
 	// starts with "Elke donderdag" instead and keeps it.
 	const shortPlace = weekly ? place : item.place;
@@ -203,9 +190,9 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 	return (
 		<article className="event-list-row">
 			<DateTile
-				day={String(start.getDate())}
+				day={formatDate(start, 'dayNumber')}
 				month={formatShortMonth(start)}
-				weekday={SHORT_WEEKDAY_FORMAT.format(start)}
+				weekday={formatDate(start, 'shortWeekday')}
 			/>
 
 			<div className="event-list-text">
@@ -316,8 +303,8 @@ const EventList = ({
 							className="event-list-day"
 						>
 							<p className="event-list-date">
-								<span className="event-list-date-day">{`${day.date.getDate()} ${formatShortMonth(day.date)}`}</span>
-								<span className="event-list-date-weekday">{capitalize(WEEKDAY_FORMAT.format(day.date))}</span>
+								<span className="event-list-date-day">{`${formatDate(day.date, 'dayNumber')} ${formatShortMonth(day.date)}`}</span>
+								<span className="event-list-date-weekday">{capitalize(formatDate(day.date, 'weekday'))}</span>
 							</p>
 							<ul className="event-list-items">
 								{day.items.map((item) => (

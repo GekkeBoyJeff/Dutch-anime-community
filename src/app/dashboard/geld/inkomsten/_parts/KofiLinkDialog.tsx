@@ -7,7 +7,9 @@ import { useState } from 'react';
 
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { RANK_LABELS } from '@/lib/dashboardModules';
-import { EUROS, LONG_DAY, getFirstName } from '@/lib/loadMoney';
+import { formatDate } from '@/lib/formatDates';
+import { formatEuros } from '@/lib/formatEuros';
+import { getFirstName } from '@/lib/loadMoney';
 import type { IncomeRow } from '@/lib/loadMoney';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
@@ -66,7 +68,7 @@ const KofiLinkDialog = ({
 				}
 			}}
 			title="Ko-fi-naam koppelen"
-			text={`${income.source} · ${EUROS.format(income.amount_cents / 100)} · ${LONG_DAY.format(new Date(income.received_on))} · Ko-fi`}
+			text={`${income.source} · ${formatEuros(income.amount_cents)} · ${formatDate(income.received_on, 'day')} · Ko-fi`}
 			confirmLabel="Koppelen"
 			isConfirmDisabled={!chosen || isPending}
 			onConfirm={handleConfirm}

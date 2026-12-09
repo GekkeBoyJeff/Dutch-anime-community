@@ -2,6 +2,7 @@
 
 // 'use client' makes this tab also run in the browser: removing a link happens there, with the member's session.
 
+import { formatDate } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -37,11 +38,6 @@ const KIND_TONES: Record<LinkKind, 'default' | 'yellow' | 'red'> = {
 	same_person: 'default',
 	other: 'default',
 };
-
-const DAY_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'long',
-});
 
 // On a phone only the list shows, with one line under it; "Koppeling toevoegen" is then the round button at the bottom
 // of the screen (the dossier passes it to the header).
@@ -97,7 +93,7 @@ const LinksTab = ({
 									</p>
 									<p className="body is-small">{link.note}</p>
 									<p className="body is-small members-quiet">
-										{[link.addedBy, DAY_FORMAT.format(new Date(link.createdAt)), link.ticketNumber].filter(Boolean).join(' · ')}
+										{[link.addedBy, formatDate(link.createdAt, 'day'), link.ticketNumber].filter(Boolean).join(' · ')}
 									</p>
 								</div>
 								{canEdit && (

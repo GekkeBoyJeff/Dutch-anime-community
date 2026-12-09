@@ -6,7 +6,8 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { formatDayTitle, buildMyBlocksUrl, buildPackingUrl, buildRosterDays, buildScannerUrl, countShortBy, buildStaffDay, formatMoment, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/loadConvention';
+import { formatDate, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDayTitle, buildMyBlocksUrl, buildPackingUrl, buildRosterDays, buildScannerUrl, countShortBy, buildStaffDay, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
 import type { ConventionBlock, ConventionDay, ConventionWithdrawal, LoadedConvention } from '@/lib/loadConvention';
 import Alert from '@/materials/basics/Alert/Alert';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -46,27 +47,12 @@ type RosterTabProps = {
 // What the panel beside the roster shows: a request, or a gap being filled.
 type RosterSelection = { kind: 'request'; id: number } | { kind: 'gap'; blockId: number };
 
-const LONG_DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-	timeZone: 'Europe/Amsterdam',
-});
-
-const ASKED_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	day: 'numeric',
-	month: 'short',
-	hour: '2-digit',
-	minute: '2-digit',
-	timeZone: 'Europe/Amsterdam',
-});
-
-// The day after the closing date, from when the roster is fixed ("woensdag 19 november").
+// The day after the closing date, from when the roster is fixed ("woensdag 19 nov").
 const formatFixedSince = (closesAt: string): string => {
 	const next = new Date(closesAt);
 
 	next.setMinutes(next.getMinutes() + 1);
-	return LONG_DATE_FORMAT.format(next);
+	return formatDate(next, 'weekdayShortDay');
 };
 
 // The day a block is on.
@@ -125,7 +111,7 @@ const RequestPanel = ({
 						size={3}
 						element="h2"
 					/>
-					<p className="body is-caption con-roster-panel-sub">{`${span} · ${ASKED_FORMAT.format(new Date(request.created_at))}`}</p>
+					<p className="body is-caption con-roster-panel-sub">{`${span} · ${formatDate(request.created_at, 'shortDayTime')}`}</p>
 				</div>
 				<Tag
 					value="Vraag"
@@ -343,7 +329,7 @@ const RosterTab = ({
 
 		reopenRoster.mutate({
 			eventId,
-			until: new Date(reopenUntil),
+			until: parseDutchDateTime(reopenUntil),
 		}, { onSuccess: () => setIsReopenOpen(false) });
 	};
 
@@ -353,7 +339,7 @@ const RosterTab = ({
 
 	if (phase === 'open' && settings.signup_closes_at) {
 		staffNotice = {
-			title: `Inschrijven kan tot ${formatMoment(new Date(settings.signup_closes_at))}`,
+			title: `Inschrijven kan tot ${formatDate(settings.signup_closes_at, 'weekdayDayTime')}`,
 			value: 'Kies blokken van 2 uur. Tot dan wijzig je ze zelf; daarna staat het rooster vast.',
 		};
 	} else if (isOnTheDay) {
@@ -376,7 +362,7 @@ const RosterTab = ({
 							/>
 							<p className="body is-small con-roster-phase-text">
 								{settings.signup_closes_at
-									? `Inschrijven kan tot ${formatMoment(new Date(settings.signup_closes_at))}. De staff kiest en wijzigt zelf.`
+									? `Inschrijven kan tot ${formatDate(settings.signup_closes_at, 'weekdayDayTime')}. De staff kiest en wijzigt zelf.`
 									: 'De staff kiest en wijzigt zelf, tot de con begint.'}
 							</p>
 						</>
@@ -510,7 +496,7 @@ const RosterTab = ({
 				title="Weer openzetten"
 				text="De staff kiest en wijzigt de blokken weer zelf, tot het moment dat je kiest. Daarna staat het rooster weer vast."
 				confirmLabel="Openzetten"
-				isConfirmDisabled={reopenRoster.isPending || !reopenUntil || new Date(reopenUntil) <= new Date()}
+				isConfirmDisabled={reopenRoster.isPending || !reopenUntil || parseDutchDateTime(reopenUntil) <= new Date()}
 				onConfirm={handleReopen}
 			>
 				<Field label="Inschrijven kan tot">

@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 
+import { formatDate } from '@/lib/formatDates';
 import { countEventList } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -33,12 +34,6 @@ export const formatWhoIsTold = (listCount: number): string => (listCount === 1
 	? 'De aanmelding krijgt een melding'
 	: `De ${listCount} aanmeldingen krijgen een melding`);
 
-const DATE_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	weekday: 'long',
-	day: 'numeric',
-	month: 'long',
-});
-
 const DeleteEventDialog = ({
 	event,
 	isPending,
@@ -63,7 +58,7 @@ const DeleteEventDialog = ({
 		}
 	};
 
-	const facts = event ? [DATE_FORMAT.format(event.startsAt), event.event.place].filter(Boolean).join(' · ') : '';
+	const facts = event ? [formatDate(event.startsAt, 'weekdayShortDay'), event.event.place].filter(Boolean).join(' · ') : '';
 	const whoIsTold = `${formatWhoIsTold(listCount)} dat het niet doorgaat.`;
 
 	return (

@@ -5,7 +5,7 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { formatWhen } from '@/lib/formatWhen';
+import { formatDate, formatWhen } from '@/lib/formatDates';
 import type { MessageTopic } from '@/lib/messageTopics';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -103,12 +103,6 @@ const STATE_LABELS: Record<ConversationItemState, string> = {
 	failed: 'Niet verstuurd',
 };
 
-// "3:26", as the list writes it.
-const TIME_FORMAT = new Intl.DateTimeFormat('nl-NL', {
-	hour: 'numeric',
-	minute: '2-digit',
-});
-
 const SIZE_FORMAT = new Intl.NumberFormat('nl-NL', {
 	style: 'unit',
 	unit: 'kilobyte',
@@ -147,7 +141,7 @@ export const buildChangeItems = (isArchived: boolean, onChange: (change: Message
 
 // The line under a bubble: who wrote it and when, and for an answer how far sending got.
 const formatItemMeta = (item: ConversationItem): string => {
-	const parts = [item.author, TIME_FORMAT.format(new Date(item.at)), STATE_LABELS[item.state]];
+	const parts = [item.author, formatDate(item.at, 'time'), STATE_LABELS[item.state]];
 
 	return parts.filter(Boolean).join(' · ');
 };
@@ -202,7 +196,7 @@ const Conversation = ({
 	target,
 }: ConversationProps) => {
 	// The day of each bubble: a line with it shows above the first bubble of every day.
-	const days = items.map((item) => formatWhen(item.at, false));
+	const days = items.map((item) => formatWhen(item.at, 'day'));
 
 	return (
 		<Card
