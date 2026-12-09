@@ -1,8 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the events and the year's costs there, with your
-// session.
-
 import { useQuery, usePrefetchQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -14,7 +11,7 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { useRemoveCost } from '../_data/useRemoveCost';
 import { useSaveCost } from '../_data/useSaveCost';
 
-import { costsOfYearQuery } from './_data/loadCostsOfYear';
+import { costsOfYearQuery } from './_data/costsOfYear';
 import CostsOfYear from './_parts/CostsOfYear';
 
 import './money.scss';

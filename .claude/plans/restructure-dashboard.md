@@ -12,9 +12,10 @@ at this list.
   shape), `src/lib/downloadFile.ts`, `src/lib/formatEuros.ts`, `src/lib/formatDates.ts` (which replaces
   `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
   chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
-- Modules in the new shape: Leden (Phase 3), Beheer, Berichten and Jij (Phase 4). The header helpers
+- Modules in the new shape: Leden (Phase 3), Beheer, Berichten, Jij and Geld (Phase 4). The header helpers
   (`getDossierHeader` …) come in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines → 1,938. Berichten: 18
   files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829 lines → 2,609.
+  Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366.
 
 ## 1. Why
 
@@ -261,7 +262,7 @@ module. This adds a few files and is worth it.
 | `evenementen/evenement/_parts/RosterTab.tsx` (529) | Three components for two audiences behind one `canEdit`. |
 | `evenementen/evenement/_parts/SignUpCard.tsx` (397) | A calendar-file builder, the card and five dialogs. |
 | `evenementen/evenement/_parts/AfterCon.tsx` (438) | Numbers, a hand-drawn chart and the survey flow. |
-| `geld/jaaroverzicht/_parts/YearOverview.tsx` (312) | Loading, the screen, a dialog that saves, and a print copy. |
+| `geld/_parts/YearOverview.tsx` (312) | Loading, the screen, a dialog that saves, and a print copy. |
 | `(start)/_parts/ConDay.tsx` (800), `LeadersStart.tsx` (612), `(start)/page.tsx` (703) | Five cards, three builders and formatters; two start pages in one file; five loaders inside the page. |
 | `src/lib/loadMoney.ts` (447) | Two loaders among 20 exports. |
 
@@ -381,6 +382,9 @@ Found on the way, for the owner to decide separately:
 - Every dashboard page has the same `<title>`. Next announces a navigation to a screen reader only when the title
   changes, so navigation is never announced.
 - Every story repeats its component's meaning sentence as a description (141 of 141): the same sentence in two places.
+- Linking a Ko-fi name and the balance on 1 January could each be one `upsert` on their primary key, which would remove
+  `hasLink`, `hasStartBalance` and a query of the year overview; the update grants (`member_id`, `start_balance_cents`)
+  probably need widening for that, so it is a migration of its own.
 - The ban and warn dialogs of a dossier draw the same ticket block by hand (`BanDialog`, `WarnDialog`): one part in
   Leden's `_parts/` for both, with D5.
 - Calendar sums that still use the device's clock (`getFullYear`, `getDay`, `new Date(y, m, d)`): "this year" in Geld

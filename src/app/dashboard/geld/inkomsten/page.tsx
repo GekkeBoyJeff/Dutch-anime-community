@@ -1,7 +1,5 @@
 'use client';
 
-// 'use client' makes this page also run in the browser: it loads the incomes there, with your session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -20,14 +18,10 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { incomesQuery } from './_data/loadIncomes';
-import { useLinkKofiName } from './_data/useLinkKofiName';
-import type { KofiLink } from './_data/useLinkKofiName';
-import { useRemoveIncome } from './_data/useRemoveIncome';
-import { useSaveIncome } from './_data/useSaveIncome';
-import type { IncomeFields } from './_data/useSaveIncome';
-import IncomeDialog from './_parts/IncomeDialog';
-import KofiLinkDialog from './_parts/KofiLinkDialog';
+import { incomesQuery, useLinkKofiName, useRemoveIncome, useSaveIncome } from '../_data/incomes';
+import type { IncomeFields, KofiLink } from '../_data/incomes';
+import IncomeDialog from '../_parts/IncomeDialog';
+import KofiLinkDialog from '../_parts/KofiLinkDialog';
 
 import '../money.scss';
 import './incomes.scss';

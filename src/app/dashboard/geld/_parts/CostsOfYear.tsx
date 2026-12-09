@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this part also run in the browser: it loads the year's costs there, with the member's session.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -22,9 +18,9 @@ import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
+import { costsOfYearQuery } from '../_data/costsOfYear';
 import { getCostGroup } from '../_data/getCostGroup';
 import type { CostGroupKey } from '../_data/getCostGroup';
-import { costsOfYearQuery } from '../_data/loadCostsOfYear';
 
 import { formatSignedEuros } from './formatSignedEuros';
 

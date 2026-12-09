@@ -11,22 +11,18 @@ import Card from '@/materials/components/Card/Card';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import type { MoneyClaim } from '../_data/loadClaims';
+import type { MoneyClaim } from '../_data/claims';
 
 import Receipt from './Receipt';
 
 type ClaimPanelProps = {
-	// The open claim to check.
 	claim: MoneyClaim;
 	// The people the claim points at, for its steps.
 	people: Map<number, MoneyPerson>;
 	// The members row of whoever looks, to stop them deciding on their own claim.
 	viewerMemberId: number;
-	// Whether the claim is being approved: "Goedkeuren" is off then.
 	isPending: boolean;
-	// Called when "Goedkeuren" is pressed.
 	onApprove: () => void;
-	// Called when "Afkeuren" is pressed.
 	onReject: () => void;
 };
 

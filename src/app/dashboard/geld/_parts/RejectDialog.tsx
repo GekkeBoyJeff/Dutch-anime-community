@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog also run in the browser: it keeps the chosen reason and the message in state.
-
 import { useState } from 'react';
 
 import { formatEuros } from '@/lib/formatEuros';
@@ -11,20 +7,15 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-import type { MoneyClaim } from '../_data/loadClaims';
-import type { ClaimRejection } from '../_data/useRejectClaim';
+import type { ClaimRejection, MoneyClaim } from '../_data/claims';
 
 // "Declaratie afkeuren": why, and a word to the member, who gets both as a push. This dialog only asks; the page
 // rejects the claim (useRejectClaim), and the database refuses a claim of your own.
 
 type RejectDialogProps = {
-	// The claim to reject.
 	claim: MoneyClaim;
-	// Whether the claim is being rejected: the button in the dialog is off then.
 	isPending: boolean;
-	// Called when the dialog is closed without rejecting.
 	onClose: () => void;
-	// Called with the reason and the word to the member once it is confirmed; the page rejects the claim.
 	onConfirm: (rejection: ClaimRejection) => void;
 };
 

@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this component also run in the browser: the page mounts it there to print, with today's date.
-
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFileName } from '@/lib/getFileName';
@@ -10,7 +6,7 @@ import type { ClaimRow } from '@/lib/loadMoney';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 
-import type { MoneyClaim } from '../_data/loadClaims';
+import type { MoneyClaim } from '../_data/claims';
 
 // The pdf of the claims to pay: one A4 with who gets what on which account (in full, to type into the bank app), the
 // total, and after it a page per receipt. The site never moves money itself; the treasurer pays from this list.
