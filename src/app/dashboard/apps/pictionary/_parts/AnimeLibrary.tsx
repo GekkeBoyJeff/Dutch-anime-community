@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this panel run in the browser: it keeps what was typed and how far the list is shown.
-
 import { useMemo, useState } from 'react';
 
 import Button from '@/materials/basics/Button/Button';

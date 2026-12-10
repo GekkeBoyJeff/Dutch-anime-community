@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import Preview from './_parts/Preview';
+import Preview from '../_parts/Preview';
 
 import './Preview.scss';
 

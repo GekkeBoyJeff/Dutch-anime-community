@@ -24,29 +24,23 @@ export type SitePage = {
 // The addresses of the pages that are on the site, for the catch-all page to build. The site reads only pages with a
 // live version (RLS), so a page that was never approved has no address yet.
 export const loadPagePaths = async (): Promise<string[]> => {
-	const { data, error } = await getBuildSupabase()
+	const { data } = await getBuildSupabase()
 		.from('pages')
 		.select('path')
-		.eq('is_visible', true);
-
-	if (error) {
-		throw error;
-	}
+		.eq('is_visible', true)
+		.throwOnError();
 
 	return data.map((page) => page.path);
 };
 
 // The page at an address with the blocks of its live version, as stored.
 const loadPageFromDatabase = async (pagePath: string): Promise<SitePage> => {
-	const { data, error } = await getBuildSupabase()
+	const { data } = await getBuildSupabase()
 		.from('pages')
 		.select('title, path, description, share_image_path, is_visible, active_menu_url, live_version:page_versions!pages_live_version_id_fkey (blocks)')
 		.eq('path', pagePath)
-		.maybeSingle();
-
-	if (error) {
-		throw error;
-	}
+		.maybeSingle()
+		.throwOnError();
 
 	if (!data?.live_version) {
 		throw new Error(`There is no live page at ${pagePath} in the database.`);

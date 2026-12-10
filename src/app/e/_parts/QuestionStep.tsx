@@ -1,14 +1,10 @@
-'use client';
-
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextArea from '@/materials/forms/TextArea/TextArea';
-import type { Database } from '@/types/database.types';
+import type { Tables } from '@/types/database.types';
 
 // The field for one question of a survey being filled in: round buttons for one choice, boxes for several, the scores
 // 1 to 5, or a text box. The page around it shows the question itself and "Vorige" and "Volgende".
-
-type SurveyQuestion = Database['public']['Tables']['survey_questions']['Row'];
 
 // An answer as the page keeps it: a choice's place (one choice) or a score, the places of the choices (several
 // choices), or the text (open). submit_survey_response() takes the same shapes.
@@ -16,7 +12,7 @@ export type QuestionAnswer = number | number[] | string;
 
 type QuestionStepProps = {
 	// The question on screen.
-	question: SurveyQuestion;
+	question: Tables<'survey_questions'>;
 	// The answer so far; undefined before anything is picked or typed.
 	answer?: QuestionAnswer;
 	// Called with the new answer on every change.

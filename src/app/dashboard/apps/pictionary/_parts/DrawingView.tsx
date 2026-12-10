@@ -1,5 +1,3 @@
-'use client';
-
 import { useRef } from 'react';
 
 import type { PictionaryDrawing } from './renderDrawing';

@@ -9,8 +9,7 @@ import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import { getBuildSupabase } from '../../_data/getBuildSupabase';
 import { loadPageFrame } from '../../_data/loadPage';
-
-import ConnectedEvent from './_parts/ConnectedEvent';
+import ConnectedEvent from '../../_parts/ConnectedEvent';
 
 // One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up. Then the
 // questions of someone who comes for the first time, and three other events from the agenda. The site is a static

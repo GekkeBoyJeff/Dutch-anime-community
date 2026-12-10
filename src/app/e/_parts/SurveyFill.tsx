@@ -1,5 +1,3 @@
-'use client';
-
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -16,7 +14,10 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { Database } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
+
+import { loadFill } from '../_data/loadSurveyFill';
+import type { SurveyFillData } from '../_data/loadSurveyFill';
 
 import type { QuestionAnswer } from './QuestionStep';
 import QuestionStep, { isAnswered } from './QuestionStep';
@@ -24,35 +25,6 @@ import QuestionStep, { isAnswered } from './QuestionStep';
 // The page a survey is filled in on, at /e/?id=: the link the editors share and the push both lead here. Anyone can
 // fill it in, also without an account: first how (fully anonymous, with a typed Discord name, or logged in), then one
 // question at a time. Logged in, a member can come back to change or remove their answers.
-
-type SurveyQuestion = Database['public']['Tables']['survey_questions']['Row'];
-type FillMode = Database['public']['Enums']['survey_fill_mode'];
-
-// The columns a visitor may read of a survey: the fill-in page needs no more.
-type PublicSurvey = {
-	id: number;
-	title: string;
-	status: Database['public']['Enums']['survey_status'];
-	fill_modes: FillMode[];
-	closes_on: string;
-};
-
-// The signed-in member, when there is one: who they are and the Discord name to start the field with.
-type SignedInMember = {
-	id: number;
-	discordHandle: string | null;
-	name: string;
-};
-
-type SurveyFillData = {
-	survey: PublicSurvey;
-	questions: SurveyQuestion[];
-	member?: SignedInMember;
-	// Whether this member already took part, whichever way.
-	hasAnswered: boolean;
-	// The member's own linked answers (account mode), to change or remove; empty when there are none.
-	ownAnswers: Map<number, QuestionAnswer>;
-};
 
 // Where the page is: loading, a reason it cannot be filled in, choosing how, a question, or done.
 type SurveyStep =
@@ -66,7 +38,7 @@ type SurveyStep =
 	| { name: 'done' };
 
 const FILL_MODES: {
-	mode: FillMode;
+	mode: Enums<'survey_fill_mode'>;
 	label: string;
 	description: string;
 }[] = [
@@ -94,95 +66,6 @@ const formatSurveyLength = (questionCount: number): string => {
 	return `${questionCount === 1 ? '1 vraag' : `${questionCount} vragen`} · ${minutes === 1 ? '1 minuut' : `${minutes} minuten`}`;
 };
 
-// A stored answer back in the shape the page keeps (see QuestionAnswer).
-const buildAnswer = (question: SurveyQuestion, stored: Database['public']['Tables']['survey_answers']['Row']): QuestionAnswer => {
-	if (stored.choices) {
-		return question.kind === 'single' ? stored.choices[0] ?? 0 : stored.choices;
-	}
-
-	return stored.rating ?? stored.text_answer ?? '';
-};
-
-// Everything the page needs: the survey and its questions, and for a signed-in member whether they answered and their
-// own linked answers. RLS gives a visitor only a sent survey; the editor of a draft also sees it, as a preview.
-const loadFill = async (surveyId: number): Promise<SurveyFillData | undefined> => {
-	const supabase = getSupabase();
-	const [survey, questions, session] = await Promise.all([
-		supabase.from('surveys').select('id, title, status, fill_modes, closes_on').eq('id', surveyId).maybeSingle(),
-		supabase.from('survey_questions').select('*').eq('survey_id', surveyId).order('position').order('id'),
-		supabase.auth.getSession(),
-	]);
-
-	if (survey.error || questions.error) {
-		throw survey.error ?? questions.error;
-	}
-
-	if (!survey.data) {
-		return undefined;
-	}
-
-	const loaded: SurveyFillData = {
-		survey: survey.data,
-		questions: questions.data,
-		hasAnswered: false,
-		ownAnswers: new Map(),
-	};
-	const userId = session.data.session?.user.id;
-
-	if (!userId) {
-		return loaded;
-	}
-
-	const member = await supabase
-		.from('members')
-		.select('id, discord_handle, discord_name')
-		.eq('auth_user_id', userId)
-		.maybeSingle();
-
-	if (member.error) {
-		throw member.error;
-	}
-
-	if (!member.data) {
-		return loaded;
-	}
-
-	loaded.member = {
-		id: member.data.id,
-		discordHandle: member.data.discord_handle,
-		name: member.data.discord_name,
-	};
-
-	const [participation, ownResponse] = await Promise.all([
-		supabase.from('survey_participants').select('survey_id').eq('survey_id', surveyId).maybeSingle(),
-		supabase.from('survey_responses').select('id').eq('survey_id', surveyId).eq('member_id', member.data.id).maybeSingle(),
-	]);
-
-	if (participation.error || ownResponse.error) {
-		throw participation.error ?? ownResponse.error;
-	}
-
-	loaded.hasAnswered = participation.data !== null;
-
-	if (ownResponse.data) {
-		const stored = await supabase.from('survey_answers').select('*').eq('response_id', ownResponse.data.id);
-
-		if (stored.error) {
-			throw stored.error;
-		}
-
-		for (const answer of stored.data) {
-			const question = questions.data.find((each) => each.id === answer.question_id);
-
-			if (question) {
-				loaded.ownAnswers.set(question.id, buildAnswer(question, answer));
-			}
-		}
-	}
-
-	return loaded;
-};
-
 // The database decides what counts: it refuses a closed survey, a second answer from a member, and too many answers
 // from one internet address. This page only words its refusal.
 const SurveyFill = () => {
@@ -190,7 +73,7 @@ const SurveyFill = () => {
 	const surveyId = Number(searchParams.get('id'));
 	const [loaded, setLoaded] = useState<SurveyFillData>();
 	const [step, setStep] = useState<SurveyStep>({ name: 'loading' });
-	const [mode, setMode] = useState<FillMode>();
+	const [mode, setMode] = useState<Enums<'survey_fill_mode'>>();
 	const [discordName, setDiscordName] = useState('');
 	const [answers, setAnswers] = useState<Map<number, QuestionAnswer>>(new Map());
 	const [sendError, setSendError] = useState<string>();
@@ -397,7 +280,7 @@ const SurveyFill = () => {
 										aria-labelledby="survey-fill-how"
 										variant="card"
 										value={mode ?? ''}
-										onValueChange={(value) => setMode(value as FillMode)}
+										onValueChange={(value) => setMode(value as Enums<'survey_fill_mode'>)}
 										items={offeredModes.map((fillMode) => ({
 											value: fillMode.mode,
 											label: fillMode.label,
