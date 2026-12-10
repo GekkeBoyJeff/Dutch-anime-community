@@ -247,6 +247,9 @@ moved") points at this list.
   (only under `costs/`; a claim's receipt stays), and a file a failed save had just uploaded goes again (the library,
   the card banner, the event photo, an invoice): `removeImage`, `removeReceipt` in `data/uploadImage.ts`. A claim's
   receipt and Pictionary's pictures cannot be removed from the browser (their bucket policies), put to the owner.
+- Phase 7, "A con's to-do list": `lib/events/findConTasks` (Start's detailed wording, the owner's choice) builds the
+  rows of Start on a con day and of a con's "Overzicht": a withdrawal with its weekday (and when it was asked, except on
+  a phone), one row per roster gap with how many are short, the name of the one thing not packed.
 
 ## 0. How to work with this plan (read this first)
 
