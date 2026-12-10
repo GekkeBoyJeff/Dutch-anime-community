@@ -1,6 +1,7 @@
 // The side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the account, its steps,
 // and "Afkeuren" or "Goedkeuren", so the treasurer checks it without leaving the list.
 
+import type { MoneyClaim } from '@/data/money/claims';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { formatEuros } from '@/lib/formatEuros';
 import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
@@ -11,11 +12,9 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Hint from '@/materials/dashboard/Hint/Hint';
+import Receipt from '@/materials/dashboard/money/Receipt/Receipt';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-import type { MoneyClaim } from '../_data/claims';
-
-import Receipt from './Receipt';
 
 type ClaimPanelProps = {
 	claim: MoneyClaim;

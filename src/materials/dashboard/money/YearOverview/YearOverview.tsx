@@ -2,9 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import type { MoneyEvent } from '@/data/money/moneyEvents';
+import { useSaveStartBalance, yearOverviewQuery } from '@/data/money/yearOverview';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate } from '@/lib/formatDates';
-import { formatEuros } from '@/lib/formatEuros';
+import { formatEuros, formatSignedEuros } from '@/lib/formatEuros';
+import { getCostGroup } from '@/lib/money/getCostGroup';
 import { INCOME_KINDS } from '@/lib/money/incomeKinds';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -17,10 +19,6 @@ import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 
-import { getCostGroup } from '../_data/getCostGroup';
-import { useSaveStartBalance, yearOverviewQuery } from '../_data/yearOverview';
-
-import { formatSignedEuros } from './formatSignedEuros';
 
 // One year on "Geld › Jaaroverzicht", under the year switch: costs per con, "Meetups" and "Algemeen", incomes per kind,
 // the result and the balances, with "Saldo op 1 januari aanpassen" and the same on paper for "Printen of pdf". It

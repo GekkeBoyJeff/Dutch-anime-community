@@ -1,12 +1,10 @@
-import type { ClaimRow } from '@/data/money/claims';
+import type { ClaimRow, MoneyClaim } from '@/data/money/claims';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFileName } from '@/lib/getFileName';
 import { isPicture } from '@/lib/isPicture';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
-
-import type { MoneyClaim } from '../_data/claims';
 
 // The pdf of the claims to pay: one A4 with who gets what on which account (in full, to type into the bank app), the
 // total, and after it a page per receipt. The site never moves money itself; the treasurer pays from this list.

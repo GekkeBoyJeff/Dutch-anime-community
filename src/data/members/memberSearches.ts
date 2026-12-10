@@ -1,6 +1,7 @@
-// The member searches another subject's screens offer. Each is its own query, because each reads members through that
-// subject's RLS policy: "Wie" on "Beheer › Interne rollen" finds members with an account through "Beheer reads every
-// member".
+// The member searches another subject's screens offer. Each is its own query, because each reaches members the way its
+// subject may: "Wie" on "Beheer › Interne rollen" through the policy "Beheer reads every member", and "Welk lid" on
+// "Geld › Inkomsten" through search_money_members(), which only Geld with edit access may call, because Geld may not
+// read the members table.
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
@@ -50,6 +51,43 @@ export const memberWithAccountSearchQuery = (query: string) => {
 	return queryOptions({
 		queryKey: ['members', 'with-account', search],
 		queryFn: () => searchMembersWithAccount(search),
+		placeholderData: keepPreviousData,
+	});
+};
+
+// A member "Welk lid" found, with their Discord handle.
+export type FoundMoneyMember = {
+	id: number;
+	name: string;
+	handle: string;
+	rank: Rank;
+};
+
+// Up to eight members with an account whose name or Discord handle holds what was typed, with their handle and rank;
+// a search of fewer than two letters finds nobody.
+const searchMoneyMembers = async (search: string): Promise<FoundMoneyMember[]> => {
+	if (search.length < 2) {
+		return [];
+	}
+
+	const { data } = await getSupabase().rpc('search_money_members', { search }).throwOnError();
+
+	return data.map((person) => ({
+		id: person.member_id,
+		name: person.name,
+		handle: person.handle,
+		rank: person.rank,
+	}));
+};
+
+// The members found for "Welk lid" in the dialog "Ko-fi-naam koppelen". What was typed is cleaned before it goes into
+// the key; while the next search loads, the dialog keeps the members it showed, so the choices do not flicker away.
+export const moneyMemberSearchQuery = (query: string) => {
+	const search = cleanSearch(query);
+
+	return queryOptions({
+		queryKey: ['members', 'money', search],
+		queryFn: () => searchMoneyMembers(search),
 		placeholderData: keepPreviousData,
 	});
 };

@@ -4,10 +4,13 @@ import { useState } from 'react';
 import { toClaimRow } from '@/data/money/claims';
 import type { CostRow } from '@/data/money/costs';
 import { toCostRow } from '@/data/money/costs';
+import { costsOfYearQuery } from '@/data/money/costsOfYear';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { classNames } from '@/lib/classNames';
-import { formatEuros } from '@/lib/formatEuros';
+import { formatEuros, formatSignedEuros } from '@/lib/formatEuros';
+import { getCostGroup } from '@/lib/money/getCostGroup';
+import type { CostGroupKey } from '@/lib/money/getCostGroup';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -20,12 +23,6 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-import { costsOfYearQuery } from '../_data/costsOfYear';
-import { getCostGroup } from '../_data/getCostGroup';
-import type { CostGroupKey } from '../_data/getCostGroup';
-
-import { formatSignedEuros } from './formatSignedEuros';
 
 // One year on "Geld › Kosten": the year switch with the year's total and its bars per con, "Meetups" and "Algemeen",
 // the year in four numbers beside it, then every cost in a list. It loads the year itself, so a year that fails to

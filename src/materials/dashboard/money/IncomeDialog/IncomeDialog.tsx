@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { IncomeRow } from '@/data/money/incomes';
+import type { IncomeFields, IncomeRow } from '@/data/money/incomes';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { getDutchDay } from '@/lib/formatDates';
 import { INCOME_KINDS } from '@/lib/money/incomeKinds';
@@ -13,8 +13,6 @@ import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-import type { IncomeFields } from '../_data/incomes';
 
 // "Inkomsten toevoegen" under "Geld › Inkomsten": a sponsor, sales at the stand, a contribution at the door. The same
 // dialog changes or removes one. It only asks; the page saves (useSaveIncome) or removes (useRemoveIncome).
