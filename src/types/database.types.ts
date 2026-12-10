@@ -16,7 +16,7 @@ export type Database = {
           created_at: string
           details: Json
           id: number
-          module: Database["public"]["Enums"]["dashboard_module"] | null
+          module: Database["public"]["Enums"]["dashboard_module"]
           subject_member_id: number | null
         }
         Insert: {
@@ -25,7 +25,7 @@ export type Database = {
           created_at?: string
           details?: Json
           id?: never
-          module?: Database["public"]["Enums"]["dashboard_module"] | null
+          module?: Database["public"]["Enums"]["dashboard_module"]
           subject_member_id?: number | null
         }
         Update: {
@@ -34,7 +34,7 @@ export type Database = {
           created_at?: string
           details?: Json
           id?: never
-          module?: Database["public"]["Enums"]["dashboard_module"] | null
+          module?: Database["public"]["Enums"]["dashboard_module"]
           subject_member_id?: number | null
         }
         Relationships: []

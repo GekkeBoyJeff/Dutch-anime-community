@@ -239,9 +239,10 @@ moved") points at this list.
   in `.storybook/public` (`msw.workerDirectory`); Storybook's Supabase address is made up and every unanswered request
   to it is refused with a 500; `dashboard: true` adds a query cache per story. `MemberList` has the first stories built
   this way (loaded, empty, failed). The rules, the skills write-stories and new-dashboard-page, and 2.8 say so.
-- The log's module in the database (the owner, 10 December): `audit_log.module`, filled by a trigger from
-  `private.module_of_audit_action()`, the one list of which kind of step belongs to which module; Leden's policy reads
-  `module = 'members'`, `loadLogSteps(module?)` filters on it, and the sentence builder no longer names a module.
+- The log's module in the database (the owner, 10 December): `audit_log.module`, a stored column generated from the
+  step's action by `private.audit_action_module()`, the one list of which kind of step belongs to which module, and
+  not null, so a kind of step without its line cannot be written; Leden's policy reads `module = 'members'`,
+  `loadLogSteps(module?)` filters on it, and the sentence builder no longer names a module.
 
 ## 0. How to work with this plan (read this first)
 

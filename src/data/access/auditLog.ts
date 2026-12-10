@@ -19,11 +19,11 @@ import { formatEuros } from '@/lib/formatEuros';
 import type { AuditLogItem } from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
 import type { Tables } from '@/types/database.types';
 
-// A step as AuditLogTable shows it, with the action it records and the module it belongs to (none for an action the
-// log does not describe yet), which the filters of the log pages read.
+// A step as AuditLogTable shows it, with the action it records and the module the database names for it, which the
+// filters of the log pages read.
 type LogStep = AuditLogItem & {
 	action: string;
-	moduleKey?: ModuleKey;
+	moduleKey: ModuleKey;
 };
 
 // The newest steps a log loads; the search and filters work on these.
@@ -56,7 +56,7 @@ const describeLogStep = (step: Tables<'audit_log'>, people: Map<number, LogPerso
 	const colour = getDetailText(details, 'colour') === 'red' ? 'Rode' : 'Gele';
 	const ticket = getDetailText(details, 'ticket');
 	const role = getRoleLabel(getDetailText(details, 'internal_role') as InternalRole);
-	const kind = LINK_KIND_LABELS[getDetailText(details, 'kind') as LinkKind] ?? '';
+	const kind = LINK_KIND_LABELS[getDetailText(details, 'kind') as LinkKind];
 
 	switch (action) {
 		case 'module_access_changed':
@@ -78,7 +78,7 @@ const describeLogStep = (step: Tables<'audit_log'>, people: Map<number, LogPerso
 		case 'note_removed':
 			return `Notitie bij ${subject} verwijderd`;
 		case 'link_added':
-			return [`Koppeling ${subject} en ${other}`, kind.toLowerCase()].filter(Boolean).join(' · ');
+			return `Koppeling ${subject} en ${other} · ${kind.toLowerCase()}`;
 		case 'link_removed':
 			return `Koppeling ${subject} en ${other} weggehaald`;
 		case 'expense_claim_paid':
@@ -127,18 +127,18 @@ export const loadLogSteps = async (module?: ModuleKey): Promise<LogStep[]> => {
 			whoAvatarUrl: actor.avatarUrl,
 			action: step.action,
 			what: describeLogStep(step, people),
-			moduleKey: step.module ?? undefined,
+			moduleKey: step.module,
 		};
 	});
 };
 
-// Every step, with its module's name for the column "Module": "Overig" for an action the log does not describe yet.
+// Every step, with its module's name for the column "Module".
 const loadAuditLog = async () => {
 	const steps = await loadLogSteps();
 
 	return steps.map((step) => ({
 		...step,
-		module: step.moduleKey ? getModuleLabel(step.moduleKey) : 'Overig',
+		module: getModuleLabel(step.moduleKey),
 	}));
 };
 

@@ -10,14 +10,12 @@ import { loadLogSteps } from '@/data/access/auditLog';
 // The filters of the log; a note belongs to none of them but "Alles".
 export type MemberLogFilter = 'all' | 'warns' | 'bans' | 'links';
 
-// The filter each moderation step shows under. A note, or a step this list does not name, shows only under "Alles".
+// The filter each moderation step shows under. A note belongs to none of them and shows only under "Alles".
 const MODERATION_FILTERS: Record<string, MemberLogFilter> = {
 	warn_given: 'warns',
 	warn_revoked: 'warns',
 	ban_given: 'bans',
 	ban_lifted: 'bans',
-	note_added: 'all',
-	note_removed: 'all',
 	link_added: 'links',
 	link_removed: 'links',
 };
