@@ -21,9 +21,8 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // One year on "Geld › Kosten": the year switch with the year's total and its bars per con, "Meetups" and "Algemeen",
 // the year in four numbers beside it, then every cost in a list. It loads the year itself, so a year that fails to
@@ -135,17 +134,17 @@ const CostsOfYear = ({
 					variant="outline"
 					title={`Kosten ${loadedYear}`}
 				>
-					<div className="money-filters">
-						<SegmentedControl
-							items={[thisYear, thisYear - 1].map((option) => ({
+					<FilterBar
+						filters={{
+							items: [thisYear, thisYear - 1].map((option) => ({
 								value: String(option),
 								label: String(option),
-							}))}
-							value={String(year)}
-							ariaLabel="Jaar"
-							onValueChange={(option) => setYear(Number(option))}
-						/>
-					</div>
+							})),
+							value: String(year),
+							ariaLabel: 'Jaar',
+							onValueChange: (option) => setYear(Number(option)),
+						}}
+					/>
 					{!loaded && (
 						<InlineError
 							text="De kosten zijn niet geladen."
@@ -231,9 +230,9 @@ const CostsOfYear = ({
 						variant="outline"
 						title="Alle kosten"
 					>
-						<div className="money-filters">
-							<SegmentedControl<CostGroupFilter>
-								items={[
+						<FilterBar
+							filters={{
+								items: [
 									{
 										value: 'all',
 										label: 'Alles',
@@ -242,21 +241,18 @@ const CostsOfYear = ({
 										value: bar.key,
 										label: bar.label,
 									})),
-								]}
-								value={group}
-								ariaLabel="Waarvoor"
-								onValueChange={setGroup}
-							/>
-							<TextInput
-								type="search"
-								size="small"
-								icon="search"
-								placeholder="Zoek een kost"
-								aria-label="Zoek een kost"
-								value={query}
-								onChange={(change) => setQuery(change.target.value)}
-							/>
-						</div>
+								],
+								value: group,
+								ariaLabel: 'Waarvoor',
+								onValueChange: setGroup,
+							}}
+							search={{
+								value: query,
+								placeholder: 'Zoek een kost',
+								ariaLabel: 'Zoek een kost',
+								onValueChange: setQuery,
+							}}
+						/>
 						{rows.length > 0 && (
 							<MoneyList
 								key={`${loadedYear}-${group}-${query.trim().toLowerCase()}`}

@@ -14,8 +14,7 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
 import type { EventKind } from '@/materials/dashboard/EventList/EventList';
 import DeleteEventDialog from '@/materials/dashboard/events/DeleteEventDialog/DeleteEventDialog';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 
 // "Evenementen › Overzicht" and "Concepten": what is coming per month as a timeline, then what has been. Everyone reads
 // it; with edit access each event gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw
@@ -132,28 +131,25 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 				return (
 					<>
 						{!isDraftsOnly && (
-							<div className="events-overview-filters">
-								<SegmentedControl
-									items={FILTERS.map((option) => ({
+							<FilterBar
+								filters={{
+									items: FILTERS.map((option) => ({
 										...option,
 										count: option.value === 'all'
 											? coming.length
 											: coming.filter((loaded) => loaded.event.kind === option.value).length,
-									}))}
-									value={filter}
-									ariaLabel="Soort evenement"
-									onValueChange={setFilter}
-								/>
-								<TextInput
-									type="search"
-									size="small"
-									icon="search"
-									placeholder="Zoek een evenement"
-									aria-label="Zoek een evenement"
-									value={query}
-									onChange={(change) => setQuery(change.target.value)}
-								/>
-							</div>
+									})),
+									value: filter,
+									ariaLabel: 'Soort evenement',
+									onValueChange: setFilter,
+								}}
+								search={{
+									value: query,
+									placeholder: 'Zoek een evenement',
+									ariaLabel: 'Zoek een evenement',
+									onValueChange: setQuery,
+								}}
+							/>
 						)}
 
 						{matching.length > 0 && (

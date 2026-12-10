@@ -18,8 +18,8 @@ import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -138,9 +138,9 @@ const SitePagesPage = () => {
 
 				return (
 					<>
-						<div className="content-filters">
-							<SegmentedControl
-								items={[
+						<FilterBar
+							filters={{
+								items: [
 									{
 										value: 'all',
 										label: 'Alles',
@@ -151,21 +151,18 @@ const SitePagesPage = () => {
 										label: 'Ter goedkeuring',
 										count: waitingCount,
 									},
-								]}
-								value={filter}
-								ariaLabel="Welke pagina's"
-								onValueChange={setFilter}
-							/>
-							<TextInput
-								type="search"
-								size="small"
-								icon="search"
-								placeholder="Zoek een pagina"
-								aria-label="Zoek een pagina"
-								value={query}
-								onChange={(change) => setQuery(change.target.value)}
-							/>
-						</div>
+								],
+								value: filter,
+								ariaLabel: 'Welke pagina\'s',
+								onValueChange: setFilter,
+							}}
+							search={{
+								value: query,
+								placeholder: 'Zoek een pagina',
+								ariaLabel: 'Zoek een pagina',
+								onValueChange: setQuery,
+							}}
+						/>
 
 						{matching.length === 0 && (
 							<EmptyState

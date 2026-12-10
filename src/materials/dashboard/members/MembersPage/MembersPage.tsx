@@ -8,9 +8,8 @@ import type { MemberFilter } from '@/data/members/members';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cleanSearch } from '@/lib/cleanSearch';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import MemberList from '@/materials/dashboard/members/MemberList/MemberList';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import '@/materials/dashboard/members/members.scss';
 
@@ -53,27 +52,24 @@ const MembersPage = () => {
 			>
 				{(memberCounts) => (
 					<>
-						<div className="members-filters">
-							<TextInput
-								type="search"
-								size="small"
-								icon="search"
-								placeholder="Naam of Discord-naam"
-								aria-label="Zoek een lid op naam of Discord-naam"
-								value={query}
-								onChange={(change) => setQuery(change.target.value)}
-							/>
-							<SegmentedControl
-								items={FILTERS.map((option) => ({
+						<FilterBar
+							filters={{
+								items: FILTERS.map((option) => ({
 									value: option.value,
 									label: option.label,
 									count: memberCounts[option.value],
-								}))}
-								value={filter}
-								ariaLabel="Welke leden"
-								onValueChange={setFilter}
-							/>
-						</div>
+								})),
+								value: filter,
+								ariaLabel: 'Welke leden',
+								onValueChange: setFilter,
+							}}
+							search={{
+								value: query,
+								placeholder: 'Naam of Discord-naam',
+								ariaLabel: 'Zoek een lid op naam of Discord-naam',
+								onValueChange: setQuery,
+							}}
+						/>
 
 						<MemberList
 							filter={filter}

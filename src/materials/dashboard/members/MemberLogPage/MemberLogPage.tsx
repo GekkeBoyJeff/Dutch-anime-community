@@ -11,10 +11,8 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 
-import '@/materials/dashboard/members/members.scss';
 
 // "Leden › Logboek", at /dashboard/leden/logboek/: every moderation step (warns, bans, notes, links) with who
 // did it and when.
@@ -54,23 +52,20 @@ const MemberLogPage = () => {
 
 				return (
 					<>
-						<div className="members-filters">
-							<TextInput
-								type="search"
-								size="small"
-								icon="search"
-								placeholder="Zoek in het logboek"
-								aria-label="Zoek in het logboek"
-								value={query}
-								onChange={(change) => setQuery(change.target.value)}
-							/>
-							<SegmentedControl
-								items={FILTERS}
-								value={filter}
-								ariaLabel="Welke stappen"
-								onValueChange={setFilter}
-							/>
-						</div>
+						<FilterBar
+							filters={{
+								items: FILTERS,
+								value: filter,
+								ariaLabel: 'Welke stappen',
+								onValueChange: setFilter,
+							}}
+							search={{
+								value: query,
+								placeholder: 'Zoek in het logboek',
+								ariaLabel: 'Zoek in het logboek',
+								onValueChange: setQuery,
+							}}
+						/>
 
 						{visibleRows.length === 0 && (
 							<EmptyState

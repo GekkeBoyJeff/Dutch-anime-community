@@ -180,6 +180,13 @@ moved") points at this list.
   zo". Left as they are: the content timeline counts in the visitor's own calendar on purpose, the other day sums add
   days or compare moments rather than count, and only one list is joined with "en", so there is no `formatList`. "Keys
   on the window" and "The address of a detail" are put to the owner (VOORTGANG).
+- Phase 7, "Filter bar": `materials/dashboard/FilterBar` (a choice, the filters with their counts, a search, one button)
+  draws the 15 bars of 14 files ("Geld › Kosten" has two), and the seven SCSS copies are gone, with the audit log's
+  wrapper and SegmentedControl's `--segmented-control-count-display`. One behaviour everywhere, as the owner chose: on a
+  phone the search comes first at full width and the counts show; from a tablet up the filters stand left and the
+  search right. So Geld, Inhoud, Berichten, Evenementen and a con's Staff tab changed on a phone, and Inhoud's lists sit
+  16 px closer under the bar. Pictionary's chooser keeps its own bar: hidden on a phone, two choices after the filters,
+  a smaller gap; one consumer, so FilterBar does not grow for it.
 
 ## 0. How to work with this plan (read this first)
 

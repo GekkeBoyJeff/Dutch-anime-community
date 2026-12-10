@@ -1,0 +1,26 @@
+.filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(l);
+
+	> .text-input {
+		order: -1;
+
+		@include bp(tablet) {
+			order: 1;
+			inline-size: 20rem;
+			margin-inline-start: auto;
+		}
+	}
+
+	> .button {
+		@include bp(tablet, true) {
+			inline-size: 100%;
+		}
+
+		@include bp(tablet) {
+			order: 2;
+		}
+	}
+}

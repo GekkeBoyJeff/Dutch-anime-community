@@ -22,12 +22,12 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import ClaimPanel from '@/materials/dashboard/money/ClaimPanel/ClaimPanel';
 import ClaimsPrint from '@/materials/dashboard/money/ClaimsPrint/ClaimsPrint';
 import RejectDialog from '@/materials/dashboard/money/RejectDialog/RejectDialog';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
 import '@/materials/dashboard/money/money.scss';
@@ -143,18 +143,18 @@ const ClaimsPage = () => {
 			>
 				{() => (
 					<>
-						<div className="money-filters">
-							<SegmentedControl
-								items={TABS.map((option) => ({
+						<FilterBar
+							filters={{
+								items: TABS.map((option) => ({
 									value: option.value,
 									label: option.label,
 									count: claims.filter((claim) => claim.status === option.value).length,
-								}))}
-								value={tab}
-								ariaLabel="Declaraties"
-								onValueChange={setTab}
-							/>
-						</div>
+								})),
+								value: tab,
+								ariaLabel: 'Declaraties',
+								onValueChange: setTab,
+							}}
+						/>
 
 						{inTab.length === 0 && (
 							<EmptyState

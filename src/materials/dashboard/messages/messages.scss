@@ -4,7 +4,7 @@
 	gap: $group-gap;
 
 	@include bp(desktop, true) {
-		&.has-open .messages-inbox-filters,
+		&.has-open .filter-bar,
 		&.has-open .messages-inbox-list,
 		&:not(.has-open) .messages-inbox-open {
 			display: none;
@@ -12,23 +12,6 @@
 
 		&:not(.has-open) {
 			--message-list-selected-background: none;
-		}
-	}
-
-	.messages-inbox-filters {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: spacing(l);
-
-		> .text-input {
-			inline-size: 100%;
-
-			@include bp(tablet) {
-				inline-size: auto;
-				min-inline-size: panel-width(menu);
-			}
 		}
 	}
 
