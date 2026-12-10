@@ -6,6 +6,7 @@ import { classNames } from '@/lib/classNames';
 import { BLOCK_GROUPS } from '@/lib/content/blockEditor';
 import { BLOCKS, SITE_PARTS } from '@/lib/content/pageBlocks';
 import type { PageBlock } from '@/lib/content/pageVersion';
+import { matchesSearch } from '@/lib/matchesSearch';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -48,10 +49,9 @@ const AddBlockDialog = ({
 }: AddBlockDialogProps) => {
 	const [search, setSearch] = useState('');
 	const [picked, setPicked] = useState<string | null>(null);
-	const query = search.trim().toLowerCase();
 	// The menu bar and the footer are parts of every page, changed on their own record, never added to a page.
 	const addable = Object.entries(BLOCKS).filter(([name]) => !(name in SITE_PARTS));
-	const matching = addable.filter(([, definition]) => !query || definition.label.toLowerCase().includes(query));
+	const matching = addable.filter(([, definition]) => matchesSearch([definition.label], search));
 	const pickedDefinition = picked ? BLOCKS[picked] : undefined;
 	// The chosen block as it would be added, for the frame.
 	const previewBlocks: PageBlock[] = picked

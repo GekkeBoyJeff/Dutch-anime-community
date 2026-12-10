@@ -9,6 +9,7 @@ import type { FormMessage } from '@/data/messages/forms';
 import { useChangeMessage } from '@/data/messages/messages';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
+import { matchesSearch } from '@/lib/matchesSearch';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -43,13 +44,11 @@ const FormsPage = () => {
 
 	const all = forms.data ?? [];
 	const views = sortIntoViews(all, filter);
-	const search = query.trim().toLowerCase();
 	const visibleForms = views.chosen.filter((form) => {
 		const texts = form.items.map((item) => item.text).join(' ');
 		const fieldValues = form.items.flatMap((item) => item.facts ?? []).map((fact) => fact.value).join(' ');
-		const text = `${form.name} ${form.email} ${form.subject} ${texts} ${fieldValues}`;
 
-		return !search || text.toLowerCase().includes(search);
+		return matchesSearch([form.name, form.email, form.subject, texts, fieldValues], query);
 	});
 	const openedFromUrl = all.find((form) => form.id === idInUrl);
 	// On a computer a form is always open beside the list: the one in the address, else the first in the list.
@@ -104,7 +103,7 @@ const FormsPage = () => {
 						searchPlaceholder="Zoek in berichten"
 						searchLabel="Zoek in de formulieren op naam, e-mail, onderwerp of tekst"
 						onSearchChange={setQuery}
-						emptyText={search ? `Geen bericht gevonden voor "${query.trim()}".` : 'Hier staat nog geen formulier.'}
+						emptyText={query.trim() ? `Geen bericht gevonden voor "${query.trim()}".` : 'Hier staat nog geen formulier.'}
 						items={visibleForms.map((form) => ({
 							id: form.id,
 							sender: form.name,

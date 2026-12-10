@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ticketQuery } from '@/data/members/tickets';
 import type { LoadedTicket, TicketMessage, TicketPerson } from '@/data/members/tickets';
 import { formatDate, formatWhen } from '@/lib/formatDates';
+import { matchesSearch } from '@/lib/matchesSearch';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -184,8 +185,7 @@ const TicketPage = () => {
 					const transcriptUrl = `${buildTicketUrl(details.id)}&deel=transcript`;
 
 					if (isTranscript) {
-						const search = query.trim().toLowerCase();
-						const found = messages.filter((message) => !search || `${message.name} ${message.text}`.toLowerCase().includes(search));
+						const found = messages.filter((message) => matchesSearch([message.name, message.text], query));
 
 						return (
 							<Columns>

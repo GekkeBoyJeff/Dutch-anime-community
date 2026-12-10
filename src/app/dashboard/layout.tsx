@@ -21,6 +21,7 @@ import {
 	getSearchablePages,
 } from '@/lib/dashboardModules';
 import type { DashboardModule, ViewerMap } from '@/lib/dashboardModules';
+import { matchesSearch } from '@/lib/matchesSearch';
 import Alert from '@/materials/basics/Alert/Alert';
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -91,10 +92,9 @@ const SearchDialog = ({
 		...searchResultsQuery(search, map),
 		enabled: open,
 	});
-	const pageSearch = query.trim().toLowerCase();
-	const matchingPages = getSearchablePages(map).filter((page) => page.label.toLowerCase().includes(pageSearch));
+	const matchingPages = getSearchablePages(map).filter((page) => matchesSearch([page.label], query));
 	const searchResults: SearchResult[] = [
-		...(pageSearch ? found.data ?? [] : []),
+		...(query.trim() ? found.data ?? [] : []),
 		...matchingPages.map((page) => ({
 			id: page.url,
 			kind: 'page' as const,

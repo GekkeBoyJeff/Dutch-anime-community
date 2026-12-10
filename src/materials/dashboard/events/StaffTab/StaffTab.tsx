@@ -7,6 +7,7 @@ import { RANK_LABELS } from '@/lib/dashboardModules';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
+import { matchesSearch } from '@/lib/matchesSearch';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -90,7 +91,7 @@ const StaffTab = ({ convention }: StaffTabProps) => {
 		noAccount: rows.filter((row) => row.person.memberId === undefined).length,
 	};
 	const filtered = rows.filter((row) => {
-		if (search.trim() && !row.person.name.toLowerCase().includes(search.trim().toLowerCase())) {
+		if (!matchesSearch([row.person.name], search)) {
 			return false;
 		}
 

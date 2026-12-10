@@ -5,6 +5,7 @@ import { eventsQuery, toEventListItem, useDeleteEvent } from '@/data/events/even
 import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { matchesSearch } from '@/lib/matchesSearch';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -119,10 +120,9 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 			failedText="De evenementen zijn niet geladen."
 		>
 			{(loadedEvents) => {
-				const search = query.trim().toLowerCase();
 				const coming = loadedEvents.filter((loaded) => !loaded.isPast && (!isDraftsOnly || loaded.event.status === 'concept'));
 				const matching = coming.filter((loaded) => (filter === 'all' || loaded.event.kind === filter)
-					&& loaded.event.name.toLowerCase().includes(search));
+					&& matchesSearch([loaded.event.name], query));
 				const thisYear = new Date().getFullYear();
 				const pastThisYear = loadedEvents
 					.filter((loaded) => loaded.isPast && loaded.event.status === 'published' && loaded.startsAt.getFullYear() === thisYear)
