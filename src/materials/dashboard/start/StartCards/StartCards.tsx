@@ -3,7 +3,7 @@ import { toEventListItem } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { buildMyBlocksUrl, buildRosterUrl } from '@/lib/events/buildEventUrls';
 import type { OwnShift } from '@/lib/events/calculateRoster';
-import { formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
+import { countDaysBetween, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -12,8 +12,6 @@ import EventList from '@/materials/dashboard/EventList/EventList';
 // The cards every version of "Start" can show (the member's, the yakuza's and the Oyabun's): "Je volgende shift" and
 // the coming events. Start itself (StartPage) and the blocks for the yakuza and the Oyabun
 // (LeadersStart.tsx) both use them.
-
-const DAY = 24 * 60 * 60 * 1000;
 
 // Where the coming events continue.
 export const EVENTS_URL = '/dashboard/evenementen/';
@@ -24,10 +22,9 @@ export type UpcomingShift = {
 	shift: OwnShift;
 };
 
-// How far a con day is from today: "vandaag", "morgen" or "over 2 dagen". Both dates are written "2026-11-21", which
-// Date reads as midnight, so the difference is a whole number of days.
+// How far a con day is from today: "vandaag", "morgen" or "over 2 dagen".
 const formatDaysUntil = (day: ConventionDay, now: Date): string => {
-	const days = Math.round((Date.parse(day.day) - Date.parse(getDutchDay(now))) / DAY);
+	const days = countDaysBetween(now, day.day);
 
 	if (days <= 0) {
 		return 'vandaag';

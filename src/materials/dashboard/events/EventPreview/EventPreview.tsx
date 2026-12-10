@@ -1,4 +1,4 @@
-import { formatDate } from '@/lib/formatDates';
+import { formatDate, formatDaySpan } from '@/lib/formatDates';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -58,14 +58,6 @@ type EventPreviewProps = {
 	photoName?: string;
 };
 
-// "za en zo" for two days, "vr t/m zo" for more, as the lists write the days of a con.
-const formatConDays = (startsAt: Date, endsAt: Date): string => {
-	const dayCount = Math.round((endsAt.getTime() - startsAt.getTime()) / (24 * 60 * 60 * 1000));
-	const joiner = dayCount > 1 ? 't/m' : 'en';
-
-	return `${formatDate(startsAt, 'shortWeekday')} ${joiner} ${formatDate(endsAt, 'shortWeekday')}`;
-};
-
 const EventPreview = ({
 	kind,
 	name,
@@ -92,7 +84,7 @@ const EventPreview = ({
 	const isConOverDays = isCon && startsAt && endsAt && startsAt.toDateString() !== endsAt.toDateString();
 	const whenAndWhere = [
 		place,
-		isConOverDays ? formatConDays(startsAt, endsAt) : startTime,
+		isConOverDays ? formatDaySpan(startsAt, endsAt) : startTime,
 		limit !== null && !isCon ? `${limit} plekken` : '',
 	].filter(Boolean).join(' · ');
 	// The lines under "Goed om te weten": what to bring, the age, what it costs.

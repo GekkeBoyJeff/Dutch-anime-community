@@ -147,14 +147,14 @@ export const parseDutchDateTime = (field: string): Date => {
 	return new Date(clock - getDutchOffset(guess));
 };
 
-// How many days in the Netherlands a moment was before now: 0 today, 1 yesterday.
-export const countDaysAgo = (value: Date | string, now = new Date()): number => {
+// How many days in the Netherlands lie from one moment to another: 0 on the same day, 1 the next, -1 the day before.
+export const countDaysBetween = (from: Date | string, to: Date | string): number => {
 	// Both days read as midnight UTC, so their difference is a whole number of days, also across a change to summer time.
-	const today = Date.parse(getDutchDay(now));
-	const thatDay = Date.parse(getDutchDay(value));
-
-	return Math.round((today - thatDay) / MILLISECONDS_PER_DAY);
+	return Math.round((Date.parse(getDutchDay(to)) - Date.parse(getDutchDay(from))) / MILLISECONDS_PER_DAY);
 };
+
+// How many days in the Netherlands a moment was before now: 0 today, 1 yesterday.
+export const countDaysAgo = (value: Date | string, now = new Date()): number => countDaysBetween(value, now);
 
 // How formatWhen writes today and yesterday: "Vandaag 09:07" and "Gisteren 18:02" ('dayTime'), "Vandaag" and
 // "Gisteren" ('day'), or "09:07" and "Gisteren" ('time', for a list of messages).
@@ -188,6 +188,13 @@ export const formatWhen = (value: Date | string, look: WhenLook): string => {
 
 // "Zaterdag" from "zaterdag": the start of a line or a label.
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+// "za en zo" for two days, "vr t/m zo" for more, as the lists write the days of a con.
+export const formatDaySpan = (startsAt: Date, endsAt: Date): string => {
+	const joiner = countDaysBetween(startsAt, endsAt) > 1 ? 't/m' : 'en';
+
+	return `${formatDate(startsAt, 'shortWeekday')} ${joiner} ${formatDate(endsAt, 'shortWeekday')}`;
+};
 
 // "10:00 – 12:00".
 export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${formatDate(startsAt, 'time')} – ${formatDate(endsAt, 'time')}`;
