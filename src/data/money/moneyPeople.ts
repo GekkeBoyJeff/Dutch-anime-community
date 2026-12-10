@@ -24,11 +24,7 @@ export const loadMoneyPeople = async (memberIds: (number | null)[]): Promise<Map
 		return new Map();
 	}
 
-	const { data, error } = await getSupabase().rpc('money_people', { member_ids: ids });
-
-	if (error) {
-		throw error;
-	}
+	const { data } = await getSupabase().rpc('money_people', { member_ids: ids }).throwOnError();
 
 	return new Map(data.map((person) => [
 		person.member_id,

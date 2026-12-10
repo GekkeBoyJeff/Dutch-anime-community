@@ -10,11 +10,7 @@ import type { BlockLoader } from '@/lib/content/pageVersion';
 import type { SupporterPerson } from '@/materials/contentBlocks/SupporterList/SupporterList';
 
 export const loadSupporters: BlockLoader = async (supabase) => {
-	const { data, error } = await supabase.rpc('thank_you_wall');
-
-	if (error) {
-		throw error;
-	}
+	const { data } = await supabase.rpc('thank_you_wall').throwOnError();
 
 	const people: SupporterPerson[] = [];
 	let anonymousCount = 0;
