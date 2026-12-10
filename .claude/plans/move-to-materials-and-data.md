@@ -134,6 +134,9 @@ moved") points at this list.
   needs a file without React hooks, because the build's server code imports `siteEvents.ts`; and `con_staff` loads in
   `convention.ts` and in `eventDraft.ts`, which could read the con's own query, but that changes the form's loading (the
   owner decides).
+- Phase 6, `surveys`: `SURVEYS_KEY` is `['surveys']` (was `['content', 'surveys']`) and a con's survey `['surveys',
+  'con', eventId]` (was `['events', eventId, 'survey']`); every save about a survey refreshes all of it. Its calls
+  already ended in `.throwOnError()`.
 
 ## 0. How to work with this plan (read this first)
 
