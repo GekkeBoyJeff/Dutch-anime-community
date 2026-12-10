@@ -13,8 +13,8 @@ import { notify } from '@/lib/notify';
 import type { SurveyNumbers } from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 
-// Every save about a survey loads the surveys again: the list, the survey and its numbers.
-const SURVEYS_KEY = ['content', 'surveys'];
+// Every save about a survey loads the surveys again: the list, the survey, its numbers and a con's survey.
+const SURVEYS_KEY = ['surveys'];
 
 // The toast for a change the database did not take.
 const FAILURE = 'Dat lukte niet. Probeer het opnieuw.';

@@ -67,9 +67,9 @@ const loadConSurvey = async (eventId: number) => {
 // The survey after a con, for its own "Enquête" page: whether it takes answers as it was when this loaded, its
 // questions, how many picked each choice, the first open answers and how many different members were scanned (who the
 // survey was for); null while no survey about the con was sent. Sending it from "Na afloop" loads it again under
-// 'events'.
+// 'surveys'.
 export const conSurveyQuery = (eventId: number) => queryOptions({
-	queryKey: ['events', eventId, 'survey'],
+	queryKey: ['surveys', 'con', eventId],
 	queryFn: () => loadConSurvey(eventId),
 });
 
@@ -108,7 +108,7 @@ const createConSurvey = async (eventId: number): Promise<number> => {
 export const useCreateConSurvey = () => useSave({
 	save: createConSurvey,
 	failure: 'De enquête is niet gemaakt. Probeer het opnieuw.',
-	refresh: [['content', 'surveys']],
+	refresh: [['surveys']],
 });
 
 // The survey, and who gets a push about it.
@@ -130,5 +130,5 @@ export const useSendConSurvey = () => useSave({
 	success: 'Verstuurd. Wie het dashboard als app heeft, krijgt een push.',
 	failure: 'Versturen lukte niet. Probeer het opnieuw.',
 	// The survey shows as sent in "Inhoud › Enquêtes" too.
-	refresh: [['events'], ['content', 'surveys']],
+	refresh: [['events'], ['surveys']],
 });
