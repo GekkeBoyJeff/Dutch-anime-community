@@ -35,8 +35,8 @@ export type SettingsDialogProps = {
 	onSettingsChange: (settings: PictionarySettings) => void;
 	// Opens the "Publieksscherm", the second window for the audience.
 	onScreenOpen: () => void;
-	// Called when it opens or closes.
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes.
+	onClose: () => void;
 };
 
 const DRAWING_PLACE_ITEMS: RadioGroupOption[] = [
@@ -64,7 +64,7 @@ const SettingsDialog = ({
 	eventId,
 	onSettingsChange,
 	onScreenOpen,
-	onOpenChange,
+	onClose,
 }: SettingsDialogProps) => {
 	// An emptied field keeps the last time: a round always has one.
 	const handleRoundSecondsChange = (roundSeconds: number | null) => {
@@ -86,8 +86,8 @@ const SettingsDialog = ({
 			confirmLabel="Klaar"
 			cancelLabel=""
 			className="settings-dialog"
-			onConfirm={() => onOpenChange(false)}
-			onOpenChange={onOpenChange}
+			onConfirm={onClose}
+			onClose={onClose}
 		>
 			<Field
 				label="Tijd per ronde in seconden, voor iedereen"

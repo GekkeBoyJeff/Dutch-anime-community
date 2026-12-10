@@ -58,11 +58,7 @@ const GiveRoleDialog = ({
 	return (
 		<Modal
 			open
-			onOpenChange={(isOpen) => {
-				if (!isOpen) {
-					onClose();
-				}
-			}}
+			onClose={onClose}
 			title="Interne rol geven"
 			text="Je geeft een rol hier, niet in Discord. Het gaat meteen in."
 			confirmLabel="Rol geven"

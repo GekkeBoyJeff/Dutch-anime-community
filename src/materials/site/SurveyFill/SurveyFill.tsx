@@ -396,7 +396,7 @@ const SurveyFill = () => {
 
 			<Modal
 				open={isRemoving}
-				onOpenChange={setIsRemoving}
+				onClose={() => setIsRemoving(false)}
 				variant="danger"
 				title="Je antwoorden weghalen?"
 				text="Ze verdwijnen uit de resultaten. Zolang de enquête loopt, kun je hem opnieuw invullen."

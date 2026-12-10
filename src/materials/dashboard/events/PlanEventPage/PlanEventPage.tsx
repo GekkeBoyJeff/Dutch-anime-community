@@ -681,7 +681,7 @@ const PlanEventPage = () => {
 							name={draft.name || 'Het evenement'}
 							open={isPublishOpen}
 							isPending={save.isPending}
-							onOpenChange={setIsPublishOpen}
+							onClose={() => setIsPublishOpen(false)}
 							onConfirm={() => handleSave('published')}
 						/>
 

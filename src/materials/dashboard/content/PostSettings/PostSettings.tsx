@@ -171,7 +171,7 @@ const PostSettings = ({
 							</Field>
 							<MediaPicker
 								open={isPickingLogo}
-								onOpenChange={setIsPickingLogo}
+								onClose={() => setIsPickingLogo(false)}
 								onPick={(media) => onChange({ partner_logo_path: media.path })}
 							/>
 							<Field label="Eén regel over hen">

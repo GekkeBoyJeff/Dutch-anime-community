@@ -23,7 +23,7 @@ type SurveySettingsDialogProps = {
 	onDraftChange: (draft: SettingsDraft) => void;
 	// Called by "Opslaan".
 	onSave: () => void;
-	// Called by "Annuleren", the cross and Escape.
+	// Called when it closes.
 	onClose: () => void;
 };
 
@@ -91,7 +91,7 @@ const SurveySettingsDialog = ({
 		<Modal
 			open={draft !== undefined}
 			className="survey-settings-dialog"
-			onOpenChange={(isOpen) => !isOpen && onClose()}
+			onClose={onClose}
 			title="Instellingen"
 			text="Tot je hem verstuurt, kun je alles nog aanpassen."
 			confirmLabel="Opslaan"

@@ -47,11 +47,7 @@ const RejectDialog = ({
 	return (
 		<Modal
 			open
-			onOpenChange={(isOpen) => {
-				if (!isOpen) {
-					onClose();
-				}
-			}}
+			onClose={onClose}
 			title="Declaratie afkeuren"
 			text={`${claim.description} · ${formatEuros(claim.amount_cents)} · ${claim.claimantName} · ${claim.eventName}`}
 			confirmLabel="Afkeuren"

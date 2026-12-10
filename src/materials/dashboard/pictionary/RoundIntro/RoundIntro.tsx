@@ -335,7 +335,7 @@ const RoundIntro = ({
 				confirmLabel="Klaar"
 				cancelLabel=""
 				onConfirm={() => setIsHintsSheetOpen(false)}
-				onOpenChange={setIsHintsSheetOpen}
+				onClose={() => setIsHintsSheetOpen(false)}
 			>
 				<HintChoices
 					hints={hints}

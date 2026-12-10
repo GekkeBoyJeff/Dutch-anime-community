@@ -1,12 +1,16 @@
 // Storybook stories for CostDrawer: the "Kosten toevoegen" panel, open, for a new cost on an event.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import CostDrawer from './CostDrawer';
 
 const meta: Meta<typeof CostDrawer> = {
 	title: 'Dashboard/CostDrawer',
 	component: CostDrawer,
+	args: {
+		onClose: fn(),
+	},
 	parameters: {
 		layout: 'fullscreen',
 		docs: {

@@ -41,8 +41,8 @@ export type HintEditorProps = {
 	// Saves the three hints, the wiki's host (or null without a wiki), and the pictures picked on this device by the
 	// preview address a hint holds until they are uploaded.
 	onSave: (entries: AnimeHintEntry[], wikiHost: string | null, pickedPictures: Map<string, File>) => void;
-	// Called when it opens or closes.
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes.
+	onClose: () => void;
 };
 
 // What the drawer sees with a hint: a picture (from the wiki or uploaded), or a character's portrait.
@@ -335,7 +335,7 @@ const HintEditor = ({
 	imageBase,
 	isSaving,
 	onSave,
-	onOpenChange,
+	onClose,
 }: HintEditorProps) => {
 	const [drafts, setDrafts] = useState<HintDraft[]>(() => Array.from({ length: HINT_COUNT }, (_, index) => toDraft(entries?.[index])));
 	const [chosenIndex, setChosenIndex] = useState(0);
@@ -381,7 +381,7 @@ const HintEditor = ({
 			isConfirmDisabled={!canSave}
 			className="hint-editor"
 			onConfirm={() => onSave(drafts.map(toEntry), wikiHost || null, pickedPictures)}
-			onOpenChange={onOpenChange}
+			onClose={onClose}
 		>
 			<Field
 				label="Fandom-wiki"

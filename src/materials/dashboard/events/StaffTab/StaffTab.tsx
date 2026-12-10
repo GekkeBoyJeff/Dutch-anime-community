@@ -271,7 +271,7 @@ const StaffTab = ({ convention }: StaffTabProps) => {
 
 			<Modal
 				open={leaving !== undefined}
-				onOpenChange={(open) => !open && setLeaving(undefined)}
+				onClose={() => setLeaving(undefined)}
 				variant="danger"
 				title={`${leaving?.name ?? ''} uit de staff halen?`}
 				text="Die gaat ook uit het rooster en uit Meenemen."

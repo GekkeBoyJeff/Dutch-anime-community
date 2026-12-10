@@ -262,7 +262,7 @@ const AnimeChooser = ({
 					seasons={seasons}
 					genres={genres}
 					onFiltersChange={onFiltersChange}
-					onOpenChange={setIsFilterSheetOpen}
+					onClose={() => setIsFilterSheetOpen(false)}
 				/>
 			)}
 		</div>

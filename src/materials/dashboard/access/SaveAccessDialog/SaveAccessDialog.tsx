@@ -43,11 +43,7 @@ const SaveAccessDialog = ({
 }: SaveAccessDialogProps) => (
 	<Modal
 		open={items !== undefined}
-		onOpenChange={(isOpen) => {
-			if (!isOpen) {
-				onClose();
-			}
-		}}
+		onClose={onClose}
 		title="Toegang aanpassen?"
 		text="Het gaat meteen in. Niemand hoeft opnieuw in te loggen."
 		confirmLabel="Opslaan"

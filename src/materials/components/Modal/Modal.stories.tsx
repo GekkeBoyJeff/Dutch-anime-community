@@ -1,6 +1,7 @@
 // Storybook stories for Modal: a dialog, a red one that removes something, a wide one and a drawer from the right.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
@@ -10,6 +11,9 @@ import Modal from './Modal';
 const meta: Meta<typeof Modal> = {
 	title: 'Components/Modal',
 	component: Modal,
+	args: {
+		onClose: fn(),
+	},
 	parameters: {
 		layout: 'fullscreen',
 		docs: {

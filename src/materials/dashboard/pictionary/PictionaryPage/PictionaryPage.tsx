@@ -511,7 +511,7 @@ const PictionaryPage = () => {
 				eventId={chosenEvent?.id ?? null}
 				onSettingsChange={handleSettingsChange}
 				onScreenOpen={openPublicScreen}
-				onOpenChange={setIsSettingsOpen}
+				onClose={() => setIsSettingsOpen(false)}
 			/>
 			{canEditHints && catalog && hintList && (
 				<AnimeLibrary
@@ -520,7 +520,7 @@ const PictionaryPage = () => {
 					animeById={animeById}
 					hintList={hintList}
 					onChoose={setEditedAnime}
-					onOpenChange={setIsLibraryOpen}
+					onClose={() => setIsLibraryOpen(false)}
 				/>
 			)}
 			{editedAnime && hintList && charactersFile && (
@@ -534,7 +534,7 @@ const PictionaryPage = () => {
 					imageBase={charactersFile.image_base}
 					isSaving={isSavingHints}
 					onSave={handleHintsSave}
-					onOpenChange={() => setEditedAnime(null)}
+					onClose={() => setEditedAnime(null)}
 				/>
 			)}
 			<Modal
@@ -544,7 +544,7 @@ const PictionaryPage = () => {
 				confirmLabel="Stoppen"
 				cancelLabel="Doorgaan"
 				onConfirm={handleStop}
-				onOpenChange={setIsStopOpen}
+				onClose={() => setIsStopOpen(false)}
 			/>
 		</div>
 	);

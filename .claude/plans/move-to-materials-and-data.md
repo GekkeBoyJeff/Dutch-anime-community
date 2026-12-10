@@ -187,6 +187,12 @@ moved") points at this list.
   search right. So Geld, Inhoud, Berichten, Evenementen and a con's Staff tab changed on a phone, and Inhoud's lists sit
   16 px closer under the bar. Pictionary's chooser keeps its own bar: hidden on a phone, two choices after the filters,
   a smaller gap; one consumer, so FilterBar does not grow for it.
+- Phase 7, "Dialog that saves and closes": Modal takes `onClose` instead of `onOpenChange` (it has no trigger, so Base UI
+  only ever reports a close) and turns that report into it once; every dialog built on it takes `onClose` too, so the
+  24 hand-written "not open, so close" handlers and the second name are gone. DownloadOwnData keeps `open` +
+  `onOpenChange`, because it draws the button that opens it; rule 6 in `components.md` says so. `useItemDialog` is not
+  built: it would only rename `useState<X>()` and `setX(undefined)`, and closing after a save stays
+  `{ onSuccess: () => setX(undefined) }`. The owner left both choices to the builder.
 
 ## 0. How to work with this plan (read this first)
 

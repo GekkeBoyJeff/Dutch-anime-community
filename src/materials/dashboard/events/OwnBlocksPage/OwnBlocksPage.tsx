@@ -367,7 +367,7 @@ const OwnBlocksPage = () => {
 
 							<Modal
 								open={isAskOpen}
-								onOpenChange={setIsAskOpen}
+								onClose={() => setIsAskOpen(false)}
 								title="Toch niet kunnen?"
 								text={`${contactName} krijgt het te zien. Tot het geregeld is, sta je erop.`}
 								confirmLabel="Versturen"

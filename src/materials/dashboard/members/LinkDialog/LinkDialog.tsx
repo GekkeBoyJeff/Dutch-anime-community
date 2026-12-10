@@ -53,12 +53,6 @@ const LinkDialog = ({
 	const [ticketId, setTicketId] = useState(NO_TICKET);
 	const other = results.find((result) => String(result.id) === otherId);
 
-	const handleOpenChange = (isOpen: boolean) => {
-		if (!isOpen) {
-			onClose();
-		}
-	};
-
 	const handleConfirm = () => {
 		if (!other) {
 			return;
@@ -76,7 +70,7 @@ const LinkDialog = ({
 	return (
 		<Modal
 			open
-			onOpenChange={handleOpenChange}
+			onClose={onClose}
 			title="Koppeling toevoegen"
 			text={`Context tussen ${member.name} en een ander lid.`}
 			confirmLabel="Toevoegen"

@@ -2,12 +2,16 @@
 // (AfterACon).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import SendSurveyDialog from './SendSurveyDialog';
 
 const meta: Meta<typeof SendSurveyDialog> = {
 	title: 'Dashboard/SendSurveyDialog',
 	component: SendSurveyDialog,
+	args: {
+		onClose: fn(),
+	},
 	parameters: {
 		layout: 'fullscreen',
 		docs: {

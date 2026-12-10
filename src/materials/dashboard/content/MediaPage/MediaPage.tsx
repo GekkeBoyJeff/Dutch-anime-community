@@ -155,11 +155,7 @@ const MediaPage = () => {
 							<Modal
 								isDrawer
 								open={opened !== undefined}
-								onOpenChange={(open) => {
-									if (!open) {
-										setOpened(undefined);
-									}
-								}}
+								onClose={() => setOpened(undefined)}
 								title={opened?.file_name ?? ''}
 								confirmLabel={canEdit ? 'Opslaan' : 'Sluiten'}
 								isConfirmDisabled={saveMedia.isPending}

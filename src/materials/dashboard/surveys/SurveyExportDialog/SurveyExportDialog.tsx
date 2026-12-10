@@ -45,8 +45,8 @@ type SurveyExportDialogProps = {
 	numbers: SurveyNumbers;
 	// Whether the dialog is open.
 	open: boolean;
-	// Called with the new state when it opens or closes.
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes.
+	onClose: () => void;
 };
 
 // How the csv's "Ingevuld" column names each way of filling in.
@@ -79,7 +79,7 @@ const SurveyExportDialog = ({
 	questions,
 	numbers,
 	open,
-	onOpenChange,
+	onClose,
 }: SurveyExportDialogProps) => {
 	const [format, setFormat] = useState<'pdf' | 'csv'>('pdf');
 	const [openAnswers, setOpenAnswers] = useState<Map<number, string[]>>();
@@ -127,7 +127,7 @@ const SurveyExportDialog = ({
 				await printPdf();
 			}
 
-			onOpenChange(false);
+			onClose();
 		} catch {
 			notify({
 				title: 'Exporteren lukte niet. Probeer het opnieuw.',
@@ -140,7 +140,7 @@ const SurveyExportDialog = ({
 		<>
 			<Modal
 				open={open}
-				onOpenChange={onOpenChange}
+				onClose={onClose}
 				title="Enquête exporteren"
 				text="Een pdf om te lezen, een csv voor een spreadsheet."
 				confirmLabel="Exporteren"

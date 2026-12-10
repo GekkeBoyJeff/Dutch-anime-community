@@ -27,8 +27,8 @@ export type AnimeLibraryProps = {
 	hintList: AnimeHintList;
 	// Opens an anime to write its hints.
 	onChoose: (anime: CatalogAnime) => void;
-	// Called when it opens or closes.
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes.
+	onClose: () => void;
 };
 
 // How many anime without a hint picture show at first, and how many more each "Meer laden" adds.
@@ -46,7 +46,7 @@ const AnimeLibrary = ({
 	animeById,
 	hintList,
 	onChoose,
-	onOpenChange,
+	onClose,
 }: AnimeLibraryProps) => {
 	const [text, setText] = useState('');
 	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -68,8 +68,8 @@ const AnimeLibrary = ({
 			confirmLabel="Klaar"
 			cancelLabel=""
 			className="anime-library"
-			onConfirm={() => onOpenChange(false)}
-			onOpenChange={onOpenChange}
+			onConfirm={onClose}
+			onClose={onClose}
 		>
 			<TextInput
 				type="search"

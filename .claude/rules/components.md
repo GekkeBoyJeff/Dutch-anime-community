@@ -29,7 +29,10 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    `src/data` (`placing-code.md`), never Supabase itself; its story fills the cache (below).
 6. **Controlled only:** `open` + `onOpenChange`, `value` + `onValueChange`. No second, uncontrolled way
    (`defaultOpen`), and no `ref` unless a consumer passes one. A menu that opens only from its own trigger may leave
-   `open` out, because Base UI keeps it; a page that opens or closes it itself passes both.
+   `open` out, because Base UI keeps it; a page that opens or closes it itself passes both. Modal has no trigger of its
+   own: the page opens it by setting `open`, so it reports only a close, as `onClose`, and so does every dialog built
+   on it. A dialog that also draws the button that opens it follows the menu: `open` + `onOpenChange` when the page
+   closes it too (DownloadOwnData), neither when it keeps them itself (DeleteAccount).
 7. **Fixed Dutch words live in the code**, not in props. A label prop with a default nobody overrides (`closeLabel`,
    `translations`) serves a need that does not exist.
 8. **Content comes in as data, never as markup.** A text is a string (`title`, `text`, `value`), a link

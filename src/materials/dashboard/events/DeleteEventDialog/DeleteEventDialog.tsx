@@ -48,19 +48,13 @@ const DeleteEventDialog = ({
 		setMessage('');
 	}
 
-	const handleOpenChange = (isOpen: boolean) => {
-		if (!isOpen) {
-			onClose();
-		}
-	};
-
 	const facts = event ? [formatDate(event.startsAt, 'weekdayShortDay'), event.event.place].filter(Boolean).join(' · ') : '';
 	const whoIsTold = `${formatWhoIsTold(listCount)} dat het niet doorgaat.`;
 
 	return (
 		<Modal
 			open={event !== undefined}
-			onOpenChange={handleOpenChange}
+			onClose={onClose}
 			title={`${event?.event.name ?? ''} verwijderen?`}
 			text={facts.charAt(0).toUpperCase() + facts.slice(1)}
 			variant="danger"

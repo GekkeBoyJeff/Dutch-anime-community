@@ -1133,7 +1133,7 @@ const PageEditor = ({
 					open={isAddOpen}
 					placeLabel={addPlace.label}
 					onAdd={handleAdd}
-					onOpenChange={setIsAddOpen}
+					onClose={() => setIsAddOpen(false)}
 				/>
 
 				{contextMenu && (
@@ -1157,12 +1157,12 @@ const PageEditor = ({
 					onMessageChange={setMessage}
 					onGoTo={handleGoTo}
 					onSend={isWebDeveloper ? handlePublish : handleSend}
-					onOpenChange={setIsSendOpen}
+					onClose={() => setIsSendOpen(false)}
 				/>
 
 				<Modal
 					open={isReturnOpen}
-					onOpenChange={setIsReturnOpen}
+					onClose={() => setIsReturnOpen(false)}
 					title={`Terugsturen naar ${senderName}`}
 					text={`${senderName} krijgt een melding. De pagina blijft zoals hij was.`}
 					confirmLabel="Terugsturen"

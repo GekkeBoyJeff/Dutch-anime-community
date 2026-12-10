@@ -57,12 +57,6 @@ const WarnDialog = ({
 
 	twoYearsAhead.setFullYear(twoYearsAhead.getFullYear() + 2);
 
-	const handleOpenChange = (isOpen: boolean) => {
-		if (!isOpen) {
-			onClose();
-		}
-	};
-
 	const handleConfirm = () => onConfirm({
 		member,
 		colour,
@@ -74,7 +68,7 @@ const WarnDialog = ({
 	return (
 		<Modal
 			open
-			onOpenChange={handleOpenChange}
+			onClose={onClose}
 			title={`Warn geven aan ${member.name}`}
 			text={`De warn telt meteen. ${member.name} krijgt een push en ziet de warn onder Jij.`}
 			confirmLabel={colour === 'yellow' ? 'Gele warn geven' : 'Rode warn geven'}

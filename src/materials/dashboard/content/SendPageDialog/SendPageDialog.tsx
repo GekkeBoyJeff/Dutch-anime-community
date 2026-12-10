@@ -33,8 +33,8 @@ type SendPageDialogProps = {
 	onGoTo: (problem: PageProblem) => void;
 	// Called by "Versturen" or "Publiceren".
 	onSend: () => void;
-	// Called when the dialog opens or closes.
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes.
+	onClose: () => void;
 };
 
 // When something red is left (a field that is too long, two sections of one colour next to each other) it lists what to
@@ -51,7 +51,7 @@ const SendPageDialog = ({
 	onMessageChange,
 	onGoTo,
 	onSend,
-	onOpenChange,
+	onClose,
 }: SendPageDialogProps) => {
 	const blocking = problems.filter((problem) => problem.isBlocking);
 
@@ -63,12 +63,12 @@ const SendPageDialog = ({
 		return (
 			<Modal
 				open={open}
-				onOpenChange={onOpenChange}
+				onClose={onClose}
 				title="Nog niet klaar om te versturen"
 				text={`${fixText}, dan kun je hem ${isPublish ? 'publiceren' : `naar ${developerName} sturen`}.${noteText}`}
 				confirmLabel="Terug naar bewerken"
 				cancelLabel=""
-				onConfirm={() => onOpenChange(false)}
+				onConfirm={onClose}
 				className="send-dialog"
 			>
 				<ul className="send-dialog-rows">
@@ -99,7 +99,7 @@ const SendPageDialog = ({
 		return (
 			<Modal
 				open={open}
-				onOpenChange={onOpenChange}
+				onClose={onClose}
 				title={`${pageTitle} publiceren?`}
 				text={`Daarna staat het live op ${pageAddress}.`}
 				confirmLabel="Publiceren"
@@ -114,7 +114,7 @@ const SendPageDialog = ({
 	return (
 		<Modal
 			open={open}
-			onOpenChange={onOpenChange}
+			onClose={onClose}
 			title={`Naar ${developerName} sturen?`}
 			text={`Tot ${developerName} het goedkeurt, blijft de pagina op de site zoals hij nu is.`}
 			confirmLabel="Versturen"

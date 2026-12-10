@@ -118,11 +118,7 @@ const SignUpCard = ({
 		? `${formatDate(loadedEvent.startsAt, 'time')} – ${formatDate(loadedEvent.endsAt, 'time')}`
 		: formatDate(loadedEvent.startsAt, 'time');
 
-	const handleOpenChange = (isOpen: boolean) => {
-		if (!isOpen) {
-			onSheetChange(undefined);
-		}
-	};
+	const handleClose = () => onSheetChange(undefined);
 
 	// A spot opens "Je staat erop!"; the waiting list says so in a toast.
 	const handleSignUp = () => signUp.mutate(event.id, {
@@ -132,11 +128,11 @@ const SignUpCard = ({
 	// When taking the spot fails, the offer may have run out, so the sheet that offers it closes.
 	const handleTakeSpot = () => takeSpot.mutate(event.id, {
 		onSuccess: () => onSheetChange('signed-up'),
-		onError: () => onSheetChange(undefined),
+		onError: handleClose,
 	});
 
 	const handleCancel = () => cancelSignup.mutate(loadedEvent, {
-		onSuccess: () => onSheetChange(undefined),
+		onSuccess: handleClose,
 	});
 
 	// The question before cancelling: a spot, a place on the waiting list, or a spot offered to you.
@@ -163,7 +159,7 @@ const SignUpCard = ({
 	// "Je staat erop!" opens once the event has loaded again after signing up, so the address is there by then.
 	const handleAddToCalendar = () => {
 		downloadCalendarFile(loadedEvent, address, programme);
-		onSheetChange(undefined);
+		handleClose();
 	};
 
 	return (
@@ -283,7 +279,7 @@ const SignUpCard = ({
 			<Modal
 				open={sheet === 'sign-up'}
 				className="sign-up-sheet"
-				onOpenChange={handleOpenChange}
+				onClose={handleClose}
 				title={`Aanmelden voor ${event.name}`}
 				text={event.kind === 'meetup'
 					? 'Je staat er dan meteen op. Het adres zie je daarna op de pagina.'
@@ -312,7 +308,7 @@ const SignUpCard = ({
 
 			<Modal
 				open={sheet === 'full'}
-				onOpenChange={handleOpenChange}
+				onClose={handleClose}
 				title={`${event.name} is vol`}
 				text={`Er zijn ${event.signup_limit} plekken en ze zijn bezet. Komt er een plek vrij, dan krijg je een melding en 24 uur om hem te nemen.`}
 				confirmLabel="Op de wachtlijst"
@@ -323,7 +319,7 @@ const SignUpCard = ({
 			<Modal
 				open={sheet === 'take'}
 				className="sign-up-sheet"
-				onOpenChange={handleOpenChange}
+				onClose={handleClose}
 				title={`Plek nemen voor ${event.name}`}
 				text={`Er is een plek vrijgekomen. Je hebt nog ${offerHoursLeft} uur om hem te nemen.`}
 				confirmLabel="Plek nemen"
@@ -341,7 +337,7 @@ const SignUpCard = ({
 			<Modal
 				open={sheet === 'signed-up'}
 				className="sign-up-sheet"
-				onOpenChange={handleOpenChange}
+				onClose={handleClose}
 				title="Je staat erop!"
 				text="Het adres staat nu op de pagina. De dag ervoor krijg je een herinnering."
 				cancelLabel="Klaar"
@@ -359,7 +355,7 @@ const SignUpCard = ({
 
 			<Modal
 				open={sheet === 'cancel'}
-				onOpenChange={handleOpenChange}
+				onClose={handleClose}
 				title={cancelSheet.title}
 				text={cancelSheet.description}
 				cancelLabel="Toch blijven"

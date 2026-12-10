@@ -61,7 +61,7 @@ export type CostDrawerProps = {
 	isForEventsOnly?: boolean;
 	// Whether the cost is being saved or removed: "Toevoegen", "Opslaan" and "Kosten weghalen" are off then.
 	isPending: boolean;
-	// Called when the panel wants to close.
+	// Called when it closes.
 	onClose: () => void;
 	// Called with the cost once the form is complete and confirmed; the page saves it (useSaveCost).
 	onConfirm: (cost: CostSave) => void;
@@ -153,11 +153,7 @@ const CostDrawer = ({
 		<Modal
 			isDrawer
 			open={open}
-			onOpenChange={(isOpen) => {
-				if (!isOpen) {
-					onClose();
-				}
-			}}
+			onClose={onClose}
 			title={cost ? 'Kosten aanpassen' : 'Kosten toevoegen'}
 			text="Geld › Kosten"
 			confirmLabel={cost ? 'Opslaan' : 'Toevoegen'}

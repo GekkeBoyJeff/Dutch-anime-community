@@ -52,8 +52,8 @@ export type ModalProps = {
 	cancelLabel?: string;
 	// Called when the main button is pressed. The dialog stays open until the parent closes it.
 	onConfirm?: () => void;
-	// Called with the new state every time it opens or closes (the close button, Escape, a click beside it).
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes: the cross, the cancel button, Escape, a click beside it or, on a phone, a swipe down.
+	onClose: () => void;
 	// Extra class names on the dialog, for the consumer's own styling.
 	className?: string;
 };
@@ -126,7 +126,7 @@ const Modal = (props: ModalProps) => {
 		open,
 		size = 'default',
 		isDrawer = false,
-		onOpenChange,
+		onClose,
 		className,
 	} = props;
 	const isSheet = useMediaQuery(PHONE_QUERY) && !isDrawer;
@@ -138,11 +138,18 @@ const Modal = (props: ModalProps) => {
 		className,
 	);
 
+	// Base UI reports every change of `open`; with no button of its own that opens it, only a close ever comes in.
+	const handleOpenChange = (isOpen: boolean) => {
+		if (!isOpen) {
+			onClose();
+		}
+	};
+
 	if (isSheet) {
 		return (
 			<Drawer.Root
 				open={open}
-				onOpenChange={onOpenChange}
+				onOpenChange={handleOpenChange}
 			>
 				<Drawer.VirtualKeyboardProvider>
 					<Drawer.Portal>
@@ -165,7 +172,7 @@ const Modal = (props: ModalProps) => {
 	return (
 		<Dialog.Root
 			open={open}
-			onOpenChange={onOpenChange}
+			onOpenChange={handleOpenChange}
 		>
 			<Dialog.Portal>
 				<Dialog.Backdrop className="modal-backdrop" />

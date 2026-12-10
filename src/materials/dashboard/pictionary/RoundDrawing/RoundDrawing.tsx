@@ -272,11 +272,7 @@ const TimeUpDialog = ({
 		cancelLabel=""
 		className="time-up"
 		onConfirm={onDrawMore}
-		onOpenChange={(isOpen) => {
-			if (!isOpen) {
-				onDrawMore();
-			}
-		}}
+		onClose={onDrawMore}
 	>
 		<Field label="Extra tijd">
 			<SegmentedControl<ExtraTime>

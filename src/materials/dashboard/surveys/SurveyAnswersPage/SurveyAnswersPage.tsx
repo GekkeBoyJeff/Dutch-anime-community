@@ -81,7 +81,7 @@ const SurveyAnswersPage = () => {
 							questions={answers.questions}
 							numbers={answers.numbers}
 							open={isExporting}
-							onOpenChange={setIsExporting}
+							onClose={() => setIsExporting(false)}
 						/>
 					</>
 				)}

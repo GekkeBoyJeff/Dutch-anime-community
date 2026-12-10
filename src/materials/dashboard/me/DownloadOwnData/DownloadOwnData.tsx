@@ -33,7 +33,7 @@ const DownloadOwnData = ({
 				confirmLabel="Downloaden"
 				confirmIcon="download"
 				onConfirm={onConfirm}
-				onOpenChange={onOpenChange}
+				onClose={() => onOpenChange(false)}
 			/>
 		</>
 	);

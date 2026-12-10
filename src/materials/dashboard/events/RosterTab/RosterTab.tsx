@@ -485,7 +485,7 @@ const RosterTab = ({
 
 			<Modal
 				open={isReopenOpen}
-				onOpenChange={setIsReopenOpen}
+				onClose={() => setIsReopenOpen(false)}
 				title="Weer openzetten"
 				text="De staff kiest en wijzigt de blokken weer zelf, tot het moment dat je kiest. Daarna staat het rooster weer vast."
 				confirmLabel="Openzetten"

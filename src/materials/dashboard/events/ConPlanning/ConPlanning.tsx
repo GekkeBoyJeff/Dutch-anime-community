@@ -357,7 +357,7 @@ const ConPlanning = ({
 
 			<Modal
 				open={editing !== undefined}
-				onOpenChange={(open) => !open && setEditingIndex(undefined)}
+				onClose={() => setEditingIndex(undefined)}
 				title={editing ? formatDayLabel(editing.day) : 'Dag'}
 				text="De staff kiest blokken binnen de openingstijden van deze dag."
 				confirmLabel="Klaar"
@@ -450,7 +450,7 @@ const ConPlanning = ({
 
 			<Modal
 				open={isRosterOpen}
-				onOpenChange={setIsRosterOpen}
+				onClose={() => setIsRosterOpen(false)}
 				title="Rooster"
 				text="De staff kiest zelf blokken; daarna staat het rooster vast."
 				confirmLabel="Klaar"

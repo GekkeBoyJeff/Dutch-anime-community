@@ -15,8 +15,8 @@ import type { Tables } from '@/types/database.types';
 type MediaPickerProps = {
 	// Whether the dialog is open.
 	open: boolean;
-	// Called when the dialog opens or closes.
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes.
+	onClose: () => void;
 	// Called with the chosen photo by "Kiezen".
 	onPick: (media: Tables<'media'>) => void;
 	// The event a new upload belongs to, such as the con of a thank-you post. Defaults to none.
@@ -26,7 +26,7 @@ type MediaPickerProps = {
 // It loads the library itself, once it opens, and shows nothing in the grid while it loads.
 const MediaPicker = ({
 	open,
-	onOpenChange,
+	onClose,
 	onPick,
 	eventId,
 }: MediaPickerProps) => {
@@ -55,7 +55,7 @@ const MediaPicker = ({
 	return (
 		<Modal
 			open={open}
-			onOpenChange={onOpenChange}
+			onClose={onClose}
 			title="Kies een foto"
 			text="Uit Media, of upload een nieuwe."
 			confirmLabel="Kiezen"
@@ -63,7 +63,7 @@ const MediaPicker = ({
 			onConfirm={() => {
 				if (chosen) {
 					onPick(chosen);
-					onOpenChange(false);
+					onClose();
 				}
 			}}
 			className="media-picker"
