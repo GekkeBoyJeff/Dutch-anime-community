@@ -1,20 +1,17 @@
-// The internal roles (penningmeester, redacteur, web developer …): who holds which, finding a member to give one to,
-// giving one and taking one away. The database checks who may give or take which role (RLS on member_internal_roles),
-// logs every step and sends the member a notification.
+// The internal roles (penningmeester, redacteur, web developer …): who holds which, giving one and taking one away. The
+// database checks who may give or take which role (RLS on member_internal_roles), logs every step and sends the member
+// a notification.
 
-import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
 
-import { buildMemberNameFilter } from '@/data/members/buildMemberNameFilter';
+import { loadAccessCells } from '@/data/access/access';
+import type { AccessCell } from '@/data/access/access';
+import type { FoundMember } from '@/data/members/memberSearches';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { InternalRole } from '@/lib/access/internalRoles';
 import { getRoleLabel } from '@/lib/access/internalRoles';
-import { cleanSearch } from '@/lib/cleanSearch';
+import type { InternalRole } from '@/lib/access/internalRoles';
 import type { Rank } from '@/lib/dashboardModules';
-
-
-import { loadAccessCells } from './access';
-import type { AccessCell } from './access';
 
 // One role held by one member.
 export type RoleHolder = {
@@ -24,13 +21,6 @@ export type RoleHolder = {
 	rank: Rank;
 	role: InternalRole;
 	grantedAt: string;
-};
-
-// A member the search found.
-type FoundMember = {
-	id: number;
-	name: string;
-	rank: Rank;
 };
 
 // A role to give: to whom, as the dialog found them, and which role.
@@ -44,9 +34,6 @@ export type LoadedInternalRoles = {
 	holders: RoleHolder[];
 	cells: AccessCell[];
 };
-
-// How many people the search shows.
-const FOUND_LIMIT = 5;
 
 const loadInternalRoles = async (): Promise<LoadedInternalRoles> => {
 	const [holders, cells] = await Promise.all([
@@ -77,41 +64,6 @@ export const internalRolesQuery = () => queryOptions({
 	queryKey: ['manage', 'internal-roles'],
 	queryFn: loadInternalRoles,
 });
-
-// Up to five members with an account whose name, Discord name or handle holds what was typed: only a member with an
-// account can sign in to use a role. A search of fewer than two letters finds nobody.
-const searchMembersWithAccount = async (search: string): Promise<FoundMember[]> => {
-	if (search.length < 2) {
-		return [];
-	}
-
-	const { data } = await getSupabase()
-		.from('members')
-		.select('id, display_name, discord_name, rank')
-		.not('auth_user_id', 'is', null)
-		.or(buildMemberNameFilter(search))
-		.order('discord_name')
-		.limit(FOUND_LIMIT)
-		.throwOnError();
-
-	return data.map((member) => ({
-		id: member.id,
-		name: member.display_name ?? member.discord_name,
-		rank: member.rank,
-	}));
-};
-
-// The members found for "Wie" in the dialog "Interne rol geven". What was typed is cleaned before it goes into the
-// key; while the next search loads, the dialog keeps the members it showed, so the choices do not flicker away.
-export const memberWithAccountSearchQuery = (query: string) => {
-	const search = cleanSearch(query);
-
-	return queryOptions({
-		queryKey: ['members', 'with-account', search],
-		queryFn: () => searchMembersWithAccount(search),
-		placeholderData: keepPreviousData,
-	});
-};
 
 // Gives a member an internal role: "Rol geven" in the dialog on "Beheer › Interne rollen". The toast says so when they
 // already have it.
