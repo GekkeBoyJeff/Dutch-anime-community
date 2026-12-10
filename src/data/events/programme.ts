@@ -1,11 +1,8 @@
 // The programme of an event: adding or changing a part, moving it up or down, and removing it. The event team changes
 // it (RLS).
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { notify } from '@/lib/notify';
 import type { Tables } from '@/types/database.types';
 
 // The columns of a part that the dialog fills in.
@@ -59,18 +56,12 @@ const moveProgrammeItem = async ({ item, other }: ProgrammeMove): Promise<void> 
 // Moves a part one place up or down by swapping its time with its neighbour's, so the times stay in order: "Eerder" and
 // "Later" in the ⋯ menu of a part. The two parts are saved one after the other, so after a failure of the second the
 // event loads again too: the first has moved.
-export const useMoveProgrammeItem = () => {
-	const queryClient = useQueryClient();
-
-	return useMutation({
-		mutationFn: moveProgrammeItem,
-		onError: () => notify({
-			title: 'Dat lukte niet. Probeer het opnieuw.',
-			type: 'error',
-		}),
-		onSettled: () => queryClient.invalidateQueries({ queryKey: ['events'] }),
-	});
-};
+export const useMoveProgrammeItem = () => useSave({
+	save: moveProgrammeItem,
+	failure: 'Dat lukte niet. Probeer het opnieuw.',
+	refresh: [['events']],
+	refreshAfterFailure: true,
+});
 
 const removeProgrammeItem = async (item: Tables<'programme_items'>): Promise<void> => {
 	await getSupabase().from('programme_items').delete().eq('id', item.id).throwOnError();

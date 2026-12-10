@@ -3,13 +3,12 @@
 // without names (RLS, survey_results()); edit access changes a draft and sees who answered with a name, and
 // send_survey() and close_survey() check it all again.
 
-import { infiniteQueryOptions, keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { notify } from '@/lib/notify';
 import type { SurveyNumbers } from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 
@@ -281,18 +280,12 @@ const swapQuestions = async ({ question, other }: QuestionSwap): Promise<void> =
 
 // Moves a question one place up ("Eerder") or down ("Later") by swapping it with its neighbour. Two changes, so the
 // survey loads again after a failure too: one of them may have been saved.
-export const useMoveQuestion = () => {
-	const queryClient = useQueryClient();
-
-	return useMutation({
-		mutationFn: swapQuestions,
-		onError: () => notify({
-			title: FAILURE,
-			type: 'error',
-		}),
-		onSettled: () => queryClient.invalidateQueries({ queryKey: SURVEYS_KEY }),
-	});
-};
+export const useMoveQuestion = () => useSave({
+	save: swapQuestions,
+	failure: FAILURE,
+	refresh: [SURVEYS_KEY],
+	refreshAfterFailure: true,
+});
 
 // The question to copy, and the questions of its survey.
 type QuestionCopy = {
@@ -322,19 +315,13 @@ const copyQuestion = async ({ question, questions }: QuestionCopy): Promise<void
 
 // Copies a question under itself: "Dupliceren" in its ⋯ menu. Several changes, so the survey loads again after a
 // failure too.
-export const useCopyQuestion = () => {
-	const queryClient = useQueryClient();
-
-	return useMutation({
-		mutationFn: copyQuestion,
-		onSuccess: () => notify({ title: 'De kopie staat eronder.' }),
-		onError: () => notify({
-			title: FAILURE,
-			type: 'error',
-		}),
-		onSettled: () => queryClient.invalidateQueries({ queryKey: SURVEYS_KEY }),
-	});
-};
+export const useCopyQuestion = () => useSave({
+	save: copyQuestion,
+	success: 'De kopie staat eronder.',
+	failure: FAILURE,
+	refresh: [SURVEYS_KEY],
+	refreshAfterFailure: true,
+});
 
 // Which survey, and its new settings.
 type SurveySettingsChange = {

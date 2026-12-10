@@ -20,6 +20,10 @@ type SaveOptions<TSaved, TResult> = {
 	// The toast when it failed: a text, or one made from the error and what was saved. Without it, no toast.
 	failure?: string | ((error: Error, saved: TSaved) => string);
 	refresh: QueryKey[];
+	// Loads the queries in refresh again after a failure too: for a save of several steps, some of which may have saved
+	// (copying a question, uploading photos one by one), or one the database may refuse because the data changed under
+	// it (a block that filled up). Defaults to false.
+	refreshAfterFailure?: boolean;
 };
 
 export const useSave = <TSaved = void, TResult = unknown>({
@@ -27,8 +31,10 @@ export const useSave = <TSaved = void, TResult = unknown>({
 	success,
 	failure,
 	refresh,
+	refreshAfterFailure = false,
 }: SaveOptions<TSaved, TResult>) => {
 	const queryClient = useQueryClient();
+	const loadAgain = () => Promise.all(refresh.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 
 	return useMutation({
 		mutationFn: async (saved: TSaved) => save(saved),
@@ -40,17 +46,18 @@ export const useSave = <TSaved = void, TResult = unknown>({
 				notify({ title });
 			}
 
-			return Promise.all(refresh.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+			return loadAgain();
 		},
+		// With refreshAfterFailure, the returned promise keeps a failed save pending until the queries have loaded again.
 		onError: (error, saved) => {
-			if (!failure) {
-				return;
+			if (failure) {
+				notify({
+					type: 'error',
+					title: typeof failure === 'string' ? failure : failure(error, saved),
+				});
 			}
 
-			notify({
-				type: 'error',
-				title: typeof failure === 'string' ? failure : failure(error, saved),
-			});
+			return refreshAfterFailure ? loadAgain() : undefined;
 		},
 	});
 };

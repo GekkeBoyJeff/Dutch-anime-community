@@ -2,13 +2,10 @@
 // the event team's answer. The database functions (assign_to_block, choose_blocks, request_withdrawal,
 // decide_withdrawal) check who may do it and whether a block is full or begun.
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-
 import type { ConventionBlock, ConventionDay, ConventionStaff, ConventionWithdrawal } from '@/data/events/convention';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
-import { notify } from '@/lib/notify';
 
 // The block, who goes in it, and its day, for the toast.
 type BlockAssignment = {
@@ -96,27 +93,13 @@ const buildSavedTitle = ({ day, canCome, blockIds, contactName }: BlockChoice): 
 // Saves whether the member can come on one day of a con and which blocks they take: "Opslaan" on "Mijn blokken".
 // choose_blocks() checks every choice again (a block that just filled up, a roster that is fixed), so after a refusal
 // the events load again too, and the page shows the roster as it is now.
-export const useChooseBlocks = () => {
-	const queryClient = useQueryClient();
-
-	return useMutation({
-		mutationFn: chooseBlocks,
-		// The toast shows as soon as the choice is saved; the save stays pending until the events have loaded again.
-		onSuccess: (_data, choice) => {
-			notify({ title: buildSavedTitle(choice) });
-
-			return queryClient.invalidateQueries({ queryKey: ['events'] });
-		},
-		onError: () => {
-			notify({
-				title: 'Opslaan lukte niet. Misschien is een blok net vol of staat het rooster vast.',
-				type: 'error',
-			});
-
-			return queryClient.invalidateQueries({ queryKey: ['events'] });
-		},
-	});
-};
+export const useChooseBlocks = () => useSave({
+	save: chooseBlocks,
+	success: (choice) => buildSavedTitle(choice),
+	failure: 'Opslaan lukte niet. Misschien is een blok net vol of staat het rooster vast.',
+	refresh: [['events']],
+	refreshAfterFailure: true,
+});
 
 // Which blocks to get out of, and why.
 type WithdrawalRequest = {

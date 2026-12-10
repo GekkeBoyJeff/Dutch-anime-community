@@ -158,6 +158,10 @@ moved") points at this list.
   global `fetch` (`no-restricted-globals`). Tried on sample files in every layer.
 - Phase 7, "First name": there is one `getFirstName` (`src/lib/members/getFirstName.ts`); the page editor's helper is
   `getFirstNameOrSomeone` in `src/data/content/sitePages.ts`, which uses it and gives "iemand" when nobody is known.
+- Phase 7, "A save that reloads after a failure too": `useSave` takes `refreshAfterFailure`, and the six hand-written
+  `useMutation`s that loaded again after a failure (uploading media, moving and copying a survey question, taking an
+  offered spot, choosing blocks, moving a programme part) are `useSave` calls; their toasts and their pending time are
+  the same.
 
 ## 0. How to work with this plan (read this first)
 
@@ -1295,8 +1299,10 @@ Things that went wrong once, and what to do instead:
   (`npx serve@latest out --listen 3001`) without signing in.
 - **A signed-in test script refuses every write, and also `/auth/v1/logout`:** letting `/auth/v1/` through for the
   session would let "Uitloggen" end every session of the test account on the test project (`signOut()` defaults to
-  scope `'global'`). Never click "Uitloggen" in a test; test that the dashboard follows a sign-out from another tab of
-  a copied profile (`cp -R`).
+  scope `'global'`). Never click "Uitloggen" in a test.
+- **Never use a copy of a signed-in profile beside the original.** Supabase rotates the refresh token: the copy renews
+  the session, the original then holds a used token, and Supabase ends the whole session (10 December 2026: the oyabun
+  test profile was signed out this way). A sign-out test needs a profile signed in for that test alone; ask the owner.
 - **A check on lazy pictures** must scroll every scroller first (the site scrolls inside its frame, not the window).
 - **Proving a move changed no style:** the test site runs `develop` from before the branch, so it is the "before". A
   script (`tools/route-css.py` in the scratchpad) collects every CSS rule a built page can load, from its HTML and the
