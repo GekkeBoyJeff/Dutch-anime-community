@@ -9,9 +9,9 @@ import { getSupabase } from '@/data/supabase';
 import { uploadImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getImagePaths } from '@/lib/imageWidths.mjs';
+import type { CardBanner } from '@/materials/dashboard/me/BannerField/BannerField';
 import type { Enums } from '@/types/database.types';
 
-import type { CardBanner } from '../_parts/BannerField';
 
 // The fields a member may change, as the form holds them.
 export type OwnProfile = {

@@ -1,0 +1,94 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
+
+import { ownClaimQuery } from '@/data/me/ownClaims';
+import { useDashboard } from '@/hooks/useDashboard';
+import { formatEuros } from '@/lib/formatEuros';
+import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
+import Button from '@/materials/basics/Button/Button';
+import Card from '@/materials/components/Card/Card';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
+import Timeline from '@/materials/dashboard/Timeline/Timeline';
+import type { Tables } from '@/types/database.types';
+
+
+import './OwnClaimPage.scss';
+
+// "Jij › Declaraties" › one claim, at /dashboard/jij/declaraties/declaratie/?id=…: what you claimed and where it
+// stands, from "Ingediend" through the treasurer's decision to "Betaald". A rejected claim shows why, with one button
+// to send it again with a new photo.
+
+// The header: "Declaratie" until the claim has loaded, or when it is not the member's own; then its amount, what it was
+// for and for which event.
+const getOwnClaimHeader = (ownClaim: { claim: Tables<'expense_claims'>; eventName: string } | null | undefined): DashboardPageHeader => {
+	if (!ownClaim) {
+		return { title: 'Declaratie' };
+	}
+
+	return {
+		title: formatEuros(ownClaim.claim.amount_cents),
+		crumb: ownClaim.claim.description,
+		facts: [{ text: `${ownClaim.claim.description} · ${ownClaim.eventName}` }],
+	};
+};
+
+// The site is a static export, so there is one built page for every claim: the claim comes from ?id= and is read in
+// the browser.
+const OwnClaimPage = () => {
+	const searchParams = useSearchParams();
+	const claimId = Number(searchParams.get('id'));
+	const { own } = useDashboard();
+	const claim = useQuery(ownClaimQuery(claimId, own.id));
+
+	return (
+		<div className="own-claim">
+			<DashboardPage
+				{...getOwnClaimHeader(claim.data)}
+				query={claim}
+				failedText="Je declaratie is niet geladen."
+				missing={{
+					title: 'Deze declaratie bestaat niet',
+					text: 'Je ziet hier alleen je eigen declaraties.',
+					action: {
+						value: 'Naar je declaraties',
+						url: '/dashboard/jij/declaraties/',
+					},
+					size: 'page',
+				}}
+			>
+				{(loaded) => (
+					<>
+						<Card
+							variant="outline"
+							title="Status"
+							className="own-claim-status"
+						>
+							<Timeline
+								items={buildClaimSteps(loaded.claim, loaded.people, {
+									kind: 'own',
+									treasurerName: loaded.treasurerName,
+								})}
+							/>
+						</Card>
+
+						{loaded.claim.status === 'rejected' && (
+							<div className="own-claim-again">
+								<Button
+									value="Nieuwe foto en opnieuw indienen"
+									icon="camera"
+									iconPosition="end"
+									url={`/dashboard/jij/declaraties/nieuw/?opnieuw=${loaded.claim.id}`}
+								/>
+							</div>
+						)}
+					</>
+				)}
+			</DashboardPage>
+		</div>
+	);
+};
+
+export default OwnClaimPage;

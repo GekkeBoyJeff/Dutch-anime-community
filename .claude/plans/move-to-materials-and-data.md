@@ -50,6 +50,10 @@ moved") points at this list.
   for `src/materials/dashboard/notifications/NotificationsPanel/`, unchanged but for its comment becoming the file's
   header, with a sentence on who holds it; "Meldingen" is `NotificationsPage` there, its route one line. The panel keeps its classes in `layout.scss`
   until Phase 8 gives it its own. CSS of the dashboard pages equal to the test site.
+- Phase 5, `jij`: its data in `src/data/me/`, `getMeHeader` in `src/lib/me/`, its parts and its pages `OwnOverviewPage`,
+  `OwnDetailsPage`, `NotificationSettingsPage` (was `PushChoicesPage`), `OwnClaimsPage`, `OwnClaimPage` and
+  `NewClaimPage` in `src/materials/dashboard/me/`, each page's own stylesheet in its folder; each route one line. CSS per
+  page equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 

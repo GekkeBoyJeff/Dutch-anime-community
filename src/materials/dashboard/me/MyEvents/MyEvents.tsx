@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { ownEventsQuery } from '@/data/me/ownEvents';
 import { useDashboard } from '@/hooks/useDashboard';
 import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
-import { ownEventsQuery } from '../_data/ownEvents';
 
 // "Je evenementen" on "Jij › Overzicht": the coming events you signed up for or wait for, as short rows, with a link
 // to the agenda ("Evenementen › Overzicht"). It loads them itself, beside the card the page loads, and shows nothing
