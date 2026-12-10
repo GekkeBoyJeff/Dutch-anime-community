@@ -2,15 +2,16 @@ import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/data/ev
 import { useTickTakeHomeItem } from '@/data/start/start';
 import { classNames } from '@/lib/classNames';
 import { buildPackingUrl, buildRosterUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
-import { buildRosterDays, buildStaffDay, countShortBy, findNextOwnShift, findRosterGaps } from '@/lib/events/calculateRoster';
+import { buildRosterDays, buildStaffDay, findNextOwnShift } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
-import { countDaysAgo, formatDate, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
+import { findConTasks } from '@/lib/events/findConTasks';
+import type { ConTask } from '@/lib/events/findConTasks';
+import { formatDate, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
@@ -89,21 +90,6 @@ const formatBackAgain = (convention: LoadedConvention, today: ConventionDay, now
 	const when = days === 1 ? 'morgen' : formatWeekday(shift.day).toLowerCase();
 
 	return `${when} weer om ${formatDate(shift.startsAt, 'time')}`;
-};
-
-// When someone asked to get out of the roster: "vandaag", "gisteren" or "op 18 november".
-const formatAskedWhen = (createdAt: string): string => {
-	const days = countDaysAgo(createdAt);
-
-	if (days === 0) {
-		return 'vandaag';
-	}
-
-	if (days === 1) {
-		return 'gisteren';
-	}
-
-	return `op ${formatDate(createdAt, 'day')}`;
 };
 
 // The line under the con's name, and how far the day is: before the doors open, while open, or after closing. The
@@ -380,87 +366,9 @@ const OwnDayCard = ({
 	</Card>
 );
 
-// One thing the event team should arrange, as a row of "Te regelen vandaag".
-type ConDayTask = {
-	key: string;
-	title: string;
-	sub: string;
-	icon: IconName;
-	// The colour of the square behind the icon: a request purple, a gap red, the packing plain.
-	tone: 'purple' | 'red' | 'plain';
-	url: string;
-	// How many it is about, in a badge: people asking or short. Left out when the row names its one thing.
-	count?: number;
-};
-
-// What the event team should arrange: requests "Ik kan toch niet", gaps in the roster and things not packed yet. On a
-// phone a request leaves out when it was asked, so the row stays short.
-const buildTasks = (convention: LoadedConvention, today: ConventionDay, isPhone: boolean): ConDayTask[] => {
-	const eventId = convention.loaded.event.id;
-	const tasks: ConDayTask[] = [];
-
-	for (const request of convention.withdrawals) {
-		const person = convention.staff.find((item) => item.id === request.staff_id);
-		const startsAt = new Date(request.starts_at);
-		const timeSpan = formatTimeSpan(startsAt, new Date(request.ends_at));
-
-		tasks.push({
-			key: `request-${request.id}`,
-			title: `${person?.name ?? 'Iemand'} kan ${formatDate(startsAt, 'weekday')} toch niet`,
-			sub: isPhone ? timeSpan : `${timeSpan} · gevraagd ${formatAskedWhen(request.created_at)}`,
-			icon: 'rotate',
-			tone: 'purple',
-			url: buildRosterUrl(eventId),
-			count: 1,
-		});
-	}
-
-	for (const block of findRosterGaps(convention)) {
-		const day = convention.days.find((item) => item.id === block.dayId);
-		const shortBy = countShortBy(block, convention.settings);
-
-		tasks.push({
-			key: `gap-${block.id}`,
-			title: 'Gat in het rooster',
-			sub: `${day ? formatWeekday(day) : ''} ${formatTimeSpan(block.startsAt, block.endsAt)} · ${shortBy} tekort`,
-			icon: 'users',
-			tone: 'red',
-			url: buildRosterUrl(eventId),
-			count: shortBy,
-		});
-	}
-
-	const unpacked = convention.packing.filter((item) => !item.is_packed);
-
-	if (unpacked.length === 1) {
-		tasks.push({
-			key: 'packing',
-			title: 'Meenemen',
-			sub: `${unpacked[0]?.name} nog niet ingepakt`,
-			icon: 'list',
-			tone: 'plain',
-			url: buildPackingUrl(eventId),
-		});
-	}
-
-	if (unpacked.length > 1) {
-		tasks.push({
-			key: 'packing',
-			title: 'Meenemen',
-			sub: `${unpacked.length} dingen nog niet ingepakt`,
-			icon: 'list',
-			tone: 'plain',
-			url: buildPackingUrl(eventId),
-			count: unpacked.length,
-		});
-	}
-
-	return tasks;
-};
-
 type TasksCardProps = {
 	// What to arrange, in the order it shows.
-	items: ConDayTask[];
+	items: ConTask[];
 };
 
 // "Te regelen vandaag": each thing to arrange as a row that leads to where it is arranged, with how many it is about.
@@ -705,7 +613,7 @@ const ConDay = ({
 					}}
 					className="is-first"
 				>
-					<TasksCard items={buildTasks(convention, today, isPhone)} />
+					<TasksCard items={findConTasks(convention, isPhone)} />
 				</Column>
 			)}
 

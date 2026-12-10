@@ -1,12 +1,13 @@
 import type { LoadedConvention } from '@/data/events/convention';
-import { classNames } from '@/lib/classNames';
-import { buildPackingUrl, buildRosterUrl } from '@/lib/events/buildEventUrls';
-import { buildStaffDay, countShortBy, findRosterGaps } from '@/lib/events/calculateRoster';
-import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { buildRosterUrl } from '@/lib/events/buildEventUrls';
+import { buildStaffDay } from '@/lib/events/calculateRoster';
+import { findConTasks } from '@/lib/events/findConTasks';
+import { formatDate, formatWeekday } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
@@ -28,18 +29,6 @@ type ConOverviewProps = {
 	staffUrl: string;
 };
 
-// One thing to arrange: a gap, a request, things not packed.
-type ToDo = {
-	icon: IconName;
-	// The colour of the square behind the icon: a request purple, a gap red. Defaults to plain, as for the packing.
-	tone?: 'red' | 'purple';
-	title: string;
-	sub: string;
-	url: string;
-	// The number in the tag at the end of the row; without it there is no tag.
-	count?: number;
-};
-
 // How many staff show on the card; the rest are under the "Staff" tab.
 const STAFF_PREVIEW = 3;
 
@@ -55,7 +44,8 @@ const ConOverview = ({
 	contactName,
 	staffUrl,
 }: ConOverviewProps) => {
-	const { loaded, settings, days, staff, withdrawals, packing } = convention;
+	const { loaded, settings, days, staff, packing } = convention;
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const eventId = loaded.event.id;
 	const blocks = days.flatMap((day) => day.blocks);
 	let enoughBlocks = 0;
@@ -67,48 +57,7 @@ const ConOverview = ({
 	}
 
 	const packedCount = packing.filter((item) => item.is_packed).length;
-	const notPacked = packing.length - packedCount;
-	const gaps = findRosterGaps(convention);
-	const toDos: ToDo[] = [];
-
-	for (const request of withdrawals) {
-		const person = staff.find((member) => member.id === request.staff_id);
-
-		toDos.push({
-			icon: 'rotate',
-			tone: 'purple',
-			title: `${person?.name ?? 'Iemand'} kan toch niet`,
-			sub: formatTimeSpan(new Date(request.starts_at), new Date(request.ends_at)),
-			url: buildRosterUrl(eventId),
-			count: 1,
-		});
-	}
-
-	const first = gaps[0];
-
-	if (first) {
-		const day = days.find((item) => item.id === first.dayId);
-
-		toDos.push({
-			icon: 'users',
-			tone: 'red',
-			title: 'Gat in het rooster',
-			sub: `${day ? formatWeekday(day) : ''} ${formatTimeSpan(first.startsAt, first.endsAt)} · ${countShortBy(first, settings)} tekort`,
-			url: buildRosterUrl(eventId),
-			count: gaps.length,
-		});
-	}
-
-	if (notPacked > 0) {
-		toDos.push({
-			icon: 'layers',
-			title: 'Meenemen',
-			sub: notPacked === 1 ? '1 ding nog niet ingepakt' : `${notPacked} dingen nog niet ingepakt`,
-			url: buildPackingUrl(eventId),
-			count: notPacked,
-		});
-	}
-
+	const tasks = findConTasks(convention, isPhone);
 	const onTheDay: Fact[] = [];
 
 	if (settings.setup_at) {
@@ -208,25 +157,25 @@ const ConOverview = ({
 					variant="outline"
 					title="Te regelen"
 				>
-					{toDos.length === 0 && <p className="body is-small">Niets te regelen: elk blok heeft genoeg mensen en alles is ingepakt.</p>}
-					{toDos.length > 0 && (
+					{tasks.length === 0 && <p className="body is-small">Niets te regelen: elk blok heeft genoeg mensen en alles is ingepakt.</p>}
+					{tasks.length > 0 && (
 						<ul className="con-todo">
-							{toDos.map((toDo) => (
+							{tasks.map((task) => (
 								<li
-									key={toDo.title}
+									key={task.key}
 									className="con-todo-item"
 								>
-									<Interactive url={toDo.url}>
-										<span className={classNames('con-todo-icon', toDo.tone && `is-${toDo.tone}`)}>
-											<Icon name={toDo.icon} />
+									<Interactive url={task.url}>
+										<span className={`con-todo-icon is-${task.tone}`}>
+											<Icon name={task.icon} />
 										</span>
 										<span className="con-todo-text">
-											<span className="body is-small con-todo-title">{toDo.title}</span>
-											<span className="body is-caption con-todo-sub">{toDo.sub}</span>
+											<span className="body is-small con-todo-title">{task.title}</span>
+											<span className="body is-caption con-todo-sub">{task.sub}</span>
 										</span>
-										{toDo.count !== undefined && (
+										{task.count !== undefined && (
 											<Tag
-												value={String(toDo.count)}
+												value={String(task.count)}
 												tone="count"
 											/>
 										)}
