@@ -18,20 +18,18 @@ import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { EventFacts, EventHost, EventDetailProps, EventTicket } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import type { WeeklyEvening } from '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs';
-import type { Database } from '@/types/database.types';
+import type { Database, Enums, Tables } from '@/types/database.types';
 
 // The columns the build may read (the grant for anon leaves out who made it), so a Pick of the generated row.
 type EventRow = Pick<
-	Database['public']['Tables']['events']['Row'],
+	Tables<'events'>,
 	'id' | 'slug' | 'kind' | 'photo_path' | 'name' | 'short_description' | 'description' | 'starts_at' | 'ends_at'
 	| 'place' | 'is_weekly' | 'signup_limit' | 'contribution' | 'bring_along' | 'age_note'
 >;
 
-type ProgrammeRow = Pick<Database['public']['Tables']['programme_items']['Row'], 'event_id' | 'starts_at' | 'title' | 'note'>;
+type ProgrammeRow = Pick<Tables<'programme_items'>, 'event_id' | 'starts_at' | 'title' | 'note'>;
 
 type HostRow = Database['public']['Functions']['event_hosts']['Returns'][number];
-
-type EventKind = Database['public']['Enums']['event_kind'];
 
 // One published event, in every shape the site shows it.
 export type SiteEvent = {
@@ -40,7 +38,7 @@ export type SiteEvent = {
 	// The last part of the address: /events/<slug>.
 	slug: string;
 	// Online, meetup or con.
-	kind: EventKind;
+	kind: Enums<'event_kind'>;
 	// When it starts; for a weekly event the next time.
 	startsAt: Date;
 	// One sentence for search engines and link previews.
@@ -390,22 +388,11 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, contribution, bring_along, age_note')
 			// RLS gives the build (anon) only published events. The preview runs signed in, as someone who may also see
 			// drafts, so the site's rule is written out here as well.
-			.eq('status', 'published'),
-		supabase.from('programme_items').select('event_id, starts_at, title, note').order('starts_at'),
-		supabase.rpc('event_hosts'),
+			.eq('status', 'published')
+			.throwOnError(),
+		supabase.from('programme_items').select('event_id, starts_at, title, note').order('starts_at').throwOnError(),
+		supabase.rpc('event_hosts').throwOnError(),
 	]);
-
-	if (eventsResult.error) {
-		throw eventsResult.error;
-	}
-
-	if (programmeResult.error) {
-		throw programmeResult.error;
-	}
-
-	if (hostsResult.error) {
-		throw hostsResult.error;
-	}
 
 	const now = new Date();
 	const events: SiteEvent[] = [];

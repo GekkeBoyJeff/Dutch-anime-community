@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { useDeleteEvent } from '@/data/events/event';
-import { eventsQuery, toEventListItem } from '@/data/events/events';
+import { eventsQuery, toEventListItem, useDeleteEvent } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';

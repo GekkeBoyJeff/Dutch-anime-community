@@ -5,9 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import type { LoadedConvention } from '@/data/events/convention';
-import { eventDetailsQuery, usePublishEvent } from '@/data/events/event';
-import type { EventDetails } from '@/data/events/event';
-import type { LoadedEvent } from '@/data/events/events';
+import { eventDetailsQuery, usePublishEvent } from '@/data/events/events';
+import type { EventDetails, LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';

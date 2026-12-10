@@ -84,7 +84,7 @@ export const loadPreviousEvent = async (event: EventRow) => {
 const loadEventCostsTab = async (event: EventRow, client: QueryClient) => {
 	const [costs, events, previousEvent] = await Promise.all([
 		loadEventCosts(event.id),
-		client.fetchQuery(moneyEventsQuery()),
+		client.query(moneyEventsQuery()),
 		loadPreviousEvent(event),
 	]);
 
