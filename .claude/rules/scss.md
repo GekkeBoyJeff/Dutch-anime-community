@@ -28,8 +28,8 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    same way (`CostsPage` → `.costs`). The stylesheet sits in the page component's folder, named after the component
    like every component's (`PackingPage/PackingPage.scss`, which holds `.packing`). Until a module has moved
    (`placing-code.md`, "While the code is being moved"), its page's stylesheet is named after its class and stands
-   beside `page.tsx` (`.post` in `post.scss`), and what several of its pages share sits in the module's stylesheet,
-   named after the module's English key from `dashboardModules.ts` (`.content-filters` in `content.scss`).
+   beside `page.tsx` (as `costs.scss` held `.costs`), and what several of its pages share sits in the module's
+   stylesheet, named after the module's English key from `dashboardModules.ts` (as `money.scss` held `.money-filters`).
    A component you place in it, Section, Columns and Column included, gets no class of its own: it is styled
    through its own root class (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own
    element it sits in (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or
