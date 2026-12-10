@@ -4,11 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+import { conventionQuery } from '@/data/events/convention';
+import type { ConventionStaff } from '@/data/events/convention';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { conventionQuery } from '@/lib/loadConvention';
-import type { ConventionStaff } from '@/lib/loadConvention';
-import { buildEventPageUrl } from '@/lib/loadEvents';
+import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';

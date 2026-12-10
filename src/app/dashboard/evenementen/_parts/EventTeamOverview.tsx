@@ -1,6 +1,6 @@
+import type { LoadedEvent } from '@/data/events/events';
+import { buildEventSiteUrl } from '@/lib/events/buildEventUrls';
 import { formatDate } from '@/lib/formatDates';
-import { buildEventSiteUrl } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';

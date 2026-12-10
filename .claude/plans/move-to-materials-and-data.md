@@ -28,6 +28,13 @@ moved") points at this list.
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`
   and `sitePosts`, and the ESLint rows.
+- Phase 4b: `src/lib/loadMoney.ts`, `loadEvents.ts` and `loadConvention.ts` split by export (data to
+  `src/data/money|events/`, functions and labels to `src/lib/money|events/` and `formatDates.ts`); the event and post
+  block loaders merged into `src/data/events/eventBlocks.ts` and `src/data/content/postBlocks.ts`; `loadWhoGoes` into
+  `src/data/events/whoGoes.ts` with the hook beside it in `useWhoGoes.ts`; the site's event and news routes read through
+  `loadPublishedEvents` and `loadPublishedPosts`. ESLint: `src/lib`, `src/hooks` and the tiers import `src/data` only as
+  types. `useWhoGoes` lost its `'use client'` (a hook never has it) and imports `loadWhoGoes` beside it; the Supabase
+  client stays a dynamic import. Copied local aliases became `Tables<>`/`Enums<>` from the generated types.
 
 ## 0. How to work with this plan (read this first)
 
@@ -68,7 +75,6 @@ moved") points at this list.
 ## 1. Why
 
 **What the owner asked for:**
-
 - Move the modules out of `src/app` into `src/materials/dashboard`, so that hooks and helpers can be made and shared.
 - Put all communication with the outside world in a folder of its own.
 - Give every piece of code one fixed place that does not change when a second screen starts to use it: "not `_data/`
@@ -193,9 +199,8 @@ fits:
 - **The 26 existing components in `src/materials/dashboard`** are shapes and stay there, also the ones with a subject
   in their name (`CostDrawer`, `MoneyList`, `EventList`, `Roster`, `MessageList`, `NotificationList`, `WarnStatus`,
   `SendSurveyDialog`, `AnswerBars`).
-  - Today `CostDrawer` imports the types `CostRow` and `MoneyEvent` from `src/lib/loadMoney.ts`. When those types
-    leave `lib` (Phase 4), they move into `CostDrawer` (or the component that shows them), and `src/data/money`
-    imports them from there.
+  - `CostDrawer` names the types `CostRow` (a stored row, in `src/data/money/costs.ts`) and `MoneyEvent`
+    (`src/data/money/moneyEvents.ts`) with `import type`, which the tiers may do (2.4): a type never runs.
 
 ### 2.3 The subjects
 
@@ -237,7 +242,7 @@ src/app  →  src/materials  →  src/data  →  src/lib
 | Importer | May import | Never |
 | --- | --- | --- |
 | `src/app` | `materials`, `data`, `hooks`, `lib` | another route |
-| the tiers: `materials/{basics,components,forms,structures,contentBlocks}`, `materials/dashboard/<Name>` | the tiers, `hooks`, `lib` (also `lib/<subject>`) | `@/data/**`, `@/materials/dashboard/<subject>/**`, `materials/site`, `app`. The exception is `contentBlocks`: each block's `load` and `ContactForm`'s lazy submit come from `data` |
+| the tiers: `materials/{basics,components,forms,structures,contentBlocks}`, `materials/dashboard/<Name>` | the tiers, `hooks`, `lib` (also `lib/<subject>`), `import type` from `data` | `@/data/**` at run time, `@/materials/dashboard/<subject>/**`, `materials/site`, `app`. The exception is `contentBlocks`: each block's `load`, `ContactForm`'s lazy submit and `useWhoGoes` come from `data` |
 | `materials/dashboard/<subject>`, `materials/site` | `data`, `hooks`, `lib`, any `materials` (also another subject's component) | a `…Page` component (only route files import pages; `DashboardPage` and `PlaceholderPage` are frames, not pages), `app` |
 | `src/data` | `data`, `lib`, `types`, `import type` from `materials` and `hooks`. The exception is `data/content` and `data/events`, which may import the block list `@/materials/contentBlocks/contentBlocks` and `*.editor` at run time: it is the one list every block is read from (`content-blocks.md`) | anything else from `materials` at run time, `app` |
 | `src/hooks` | `hooks`, `lib`, `types`, `import type` from `data` and `materials` | `data`, `materials` and `app` at run time |
@@ -568,8 +573,7 @@ All files outside the module folders go to their place (appendix A, "Shared file
 
 Only moves and splits.
 
-At the end, switch on the `lib`, `hooks` and tiers rows of 2.4 (ESLint step 6). The types `CostDrawer` needs move into
-it (2.2).
+At the end, switch on the `lib`, `hooks` and tiers rows of 2.4 (ESLint step 6).
 
 ### Phase 5. Each module folder, one branch each (`feature/move-<folder>-files-module`)
 
@@ -719,7 +723,7 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | `lib/buildMemberNameFilter.ts` | `data/members/buildMemberNameFilter.ts` (it builds a Supabase filter) | 4 |
 | `lib/getCardBannerUrl.ts` | `data/members/cardBanners.ts` | 4 |
 | `materials/contentBlocks/TeamGrid/loadTeam.ts` | `data/members/team.ts` | 4 |
-| `lib/loadWhoGoes.ts`, `hooks/useWhoGoes.ts` | `data/events/whoGoes.ts` | 4 |
+| `lib/loadWhoGoes.ts`, `hooks/useWhoGoes.ts` | `data/events/whoGoes.ts`, and the hook in `data/events/useWhoGoes.ts` (the build refuses React's hooks in a file its server code imports) | 4 (done) |
 | `lib/loadEvents.ts`: `EventRow`, `LoadedEvent`, `countEventList`, `loadEvents`, `eventsQuery`, `toEventListItem`, `getEventPhotoUrl` | `data/events/events.ts` | 4 |
 | `lib/loadEvents.ts`: `buildEventPageUrl`, `buildEventSiteUrl` | `lib/events/buildEventUrls.ts` | 4 |
 | `lib/loadConvention.ts`: the types, `loadConvention`, `conventionQuery` | `data/events/convention.ts` | 4 |
@@ -825,7 +829,7 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | Now | Goes to |
 | --- | --- |
 | `geld/_data/{claims,costsOfYear,yearOverview}.ts` | `data/money/` (`claims.ts` joins the file Phase 4 started) |
-| `geld/_data/incomes.ts` | `data/money/incomes.ts`; its member search (`searchMoneyMembers` and its query) → `data/members/memberSearches.ts` |
+| `geld/_data/incomes.ts` | `data/money/incomes.ts` (it joins the file Phase 4 started); its member search (`searchMoneyMembers` and its query) → `data/members/memberSearches.ts` |
 | `geld/_data/getCostGroup.ts` | `lib/money/getCostGroup.ts` |
 | `geld/_parts/formatSignedEuros.ts` | a second export of `lib/formatEuros.ts` |
 | `geld/_parts/{ClaimPanel,ClaimsPrint,CostsOfYear,IncomeDialog,KofiLinkDialog,YearOverview}.tsx` | `materials/dashboard/money/` |
@@ -1056,6 +1060,12 @@ Things that went wrong once, and what to do instead:
   works, never read `.env.local`. Public pages of the built site can be served on another port
   (`npx serve@latest out --listen 3001`) without signing in.
 - **A check on lazy pictures** must scroll every scroller first (the site scrolls inside its frame, not the window).
+- **A hook that loads** stays in a file of its own when a loader beside it is imported by the build's server code: the
+  build refuses a module that uses `useEffect` or `useState` in that graph (`src/data/events/useWhoGoes.ts` beside
+  `whoGoes.ts`).
+- **The split tool** (`tools/split.py` in the scratchpad: a plan of target file → exported names; private helpers follow
+  their only user, private types are copied) moves declarations with the comments right above them and rewrites every
+  import; a file header is not carried, so put a line above each declaration first, and read the result.
 
 ## 10. Not in this plan
 

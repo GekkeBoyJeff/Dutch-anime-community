@@ -5,10 +5,12 @@
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
+import type { ClaimRow } from '@/data/money/claims';
+import { loadMoneyPeople } from '@/data/money/moneyPeople';
+import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { getFirstName, loadMoneyPeople } from '@/lib/loadMoney';
-import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
+import { getFirstName } from '@/lib/members/getFirstName';
 
 
 // A claim as Geld shows it: the row, with what it was for ("Dutch Comic Con winter", "Algemeen") and who claimed it.

@@ -6,10 +6,12 @@
 
 import { useState } from 'react';
 
+import type { CostRow } from '@/data/money/costs';
+import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { getDutchDay } from '@/lib/formatDates';
 import { getFileName } from '@/lib/getFileName';
-import { COST_CATEGORIES } from '@/lib/loadMoney';
-import type { CostCategory, CostRow, MoneyEvent } from '@/lib/loadMoney';
+import { COST_CATEGORIES } from '@/lib/money/costCategories';
+import type { CostCategory } from '@/lib/money/costCategories';
 import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
 import Pill from '@/materials/basics/Pill/Pill';

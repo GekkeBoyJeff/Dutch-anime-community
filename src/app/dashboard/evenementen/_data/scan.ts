@@ -4,9 +4,9 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { conventionQuery } from '@/data/events/convention';
 import { getSupabase } from '@/data/supabase';
 import { getDutchDay } from '@/lib/formatDates';
-import { conventionQuery } from '@/lib/loadConvention';
 import { notify } from '@/lib/notify';
 import type { Database } from '@/types/database.types';
 

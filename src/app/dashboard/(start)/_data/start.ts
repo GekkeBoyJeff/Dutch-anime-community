@@ -5,16 +5,16 @@
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 
+import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
+import { loadConvention } from '@/data/events/convention';
+import type { LoadedEvent } from '@/data/events/events';
+import { loadEvents } from '@/data/events/events';
 import type { OwnCard } from '@/data/me/ownCard';
 import { loadOwnCard } from '@/data/me/ownCard';
 import { getSupabase } from '@/data/supabase';
 import type { OwnMember } from '@/hooks/useDashboard';
 import type { ModuleKey } from '@/lib/dashboardModules';
 import { getDutchDay } from '@/lib/formatDates';
-import type { ConventionDay, LoadedConvention } from '@/lib/loadConvention';
-import { loadConvention } from '@/lib/loadConvention';
-import type { LoadedEvent } from '@/lib/loadEvents';
-import { loadEvents } from '@/lib/loadEvents';
 import { notify } from '@/lib/notify';
 import type { Tables } from '@/types/database.types';
 

@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { LoadedConvention } from '@/data/events/convention';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
-import { formatDate } from '@/lib/formatDates';
+import { formatDate, formatWeekday } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { formatWeekday } from '@/lib/loadConvention';
-import type { LoadedConvention } from '@/lib/loadConvention';
 import { notify } from '@/lib/notify';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

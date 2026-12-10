@@ -53,8 +53,8 @@ const config = [
 			],
 		},
 	},
-	// placing-code.md, "Who may import whom": src/lib and src/hooks never use a component, only its props type
-	// (`import type`).
+	// placing-code.md, "Who may import whom": src/lib and src/hooks never use a component or src/data at run time, only
+	// their types (`import type`): a plain function and a hook without data stay free of both.
 	{
 		files: ['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'],
 		rules: {
@@ -67,16 +67,24 @@ const config = [
 							allowTypeImports: true,
 							message: 'src/lib and src/hooks import only the props type of a component (import type).',
 						},
+						{
+							group: ['@/data/**'],
+							allowTypeImports: true,
+							message: 'src/lib and src/hooks import only types from src/data; loading belongs in src/data (placing-code.md).',
+						},
 					],
 				},
 			],
 		},
 	},
-	// components.md rule 5: only src/data calls Supabase; a component reads a query or calls a save from there. A content
-	// block's loader that has not moved to src/data yet is the exception, as content-blocks.md says.
+	// components.md rule 5: only src/data calls Supabase. A content block, a subject's page or part and a site screen may
+	// read src/data, but never the client itself: a block's loader and every query live in src/data.
 	{
-		files: ['src/materials/**/*.{ts,tsx}'],
-		ignores: ['src/materials/contentBlocks/**'],
+		files: [
+			'src/materials/contentBlocks/**/*.{ts,tsx}',
+			'src/materials/dashboard/[a-z]*/**/*.{ts,tsx}',
+			'src/materials/site/**/*.{ts,tsx}',
+		],
 		rules: {
 			'@typescript-eslint/no-restricted-imports': [
 				'error',
@@ -85,6 +93,34 @@ const config = [
 						{
 							name: '@/data/supabase',
 							message: 'Only src/data calls Supabase: read a query or call a save from there (placing-code.md).',
+						},
+					],
+				},
+			],
+		},
+	},
+	// placing-code.md, "Who may import whom": a shape for any screen (the tiers, and a component folder directly in
+	// src/materials/dashboard) reads no data; it takes it as props, and may name a type from src/data. The content blocks
+	// are left out: a block's loader and the site's live numbers (useWhoGoes) come from src/data.
+	{
+		files: [
+			'src/materials/{basics,components,forms,structures}/**/*.{ts,tsx}',
+			'src/materials/dashboard/[A-Z]*/**/*.{ts,tsx}',
+		],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							group: ['@/data/**'],
+							allowTypeImports: true,
+							message: 'A component for any screen takes its data as props; only a subject\'s page or part reads src/data (placing-code.md).',
+						},
+						{
+							regex: '^@/materials/(dashboard/[a-z]|site/)',
+							caseSensitive: true,
+							message: 'A component for any screen never uses a subject\'s page or part or a site screen (placing-code.md).',
 						},
 					],
 				},

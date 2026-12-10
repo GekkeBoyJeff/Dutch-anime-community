@@ -3,15 +3,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
+import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import type { ClaimStatus, MoneyPerson } from '@/lib/loadMoney';
-import {
-	buildClaimUrl,
-	getFirstName,
-	maskIban,
-} from '@/lib/loadMoney';
+import { getFirstName } from '@/lib/members/getFirstName';
+import { buildClaimUrl } from '@/lib/money/buildClaimUrl';
+import type { ClaimStatus } from '@/lib/money/claimStatuses';
+import { maskIban } from '@/lib/money/maskIban';
 import { notify } from '@/lib/notify';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';

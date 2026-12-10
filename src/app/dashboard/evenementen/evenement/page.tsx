@@ -4,13 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+import type { LoadedConvention } from '@/data/events/convention';
+import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
+import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { findRosterGaps } from '@/lib/events/calculateRoster';
 import { formatDate } from '@/lib/formatDates';
-import { findRosterGaps } from '@/lib/loadConvention';
-import type { LoadedConvention } from '@/lib/loadConvention';
-import { buildEventPageUrl } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Media from '@/materials/basics/Media/Media';

@@ -5,10 +5,11 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import type { EventRow } from '@/data/events/events';
+import type { ClaimSummary } from '@/data/money/claims';
+import type { CostRow } from '@/data/money/costs';
+import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import { getSupabase } from '@/data/supabase';
-import type { EventRow } from '@/lib/loadEvents';
-import type { ClaimSummary, CostRow } from '@/lib/loadMoney';
-import { moneyEventsQuery } from '@/lib/loadMoney';
 
 export type EventCosts = {
 	costs: CostRow[];

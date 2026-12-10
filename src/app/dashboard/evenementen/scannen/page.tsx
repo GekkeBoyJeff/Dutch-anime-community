@@ -6,8 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
+import { buildRosterUrl } from '@/lib/events/buildEventUrls';
 import { formatDate } from '@/lib/formatDates';
-import { buildRosterUrl } from '@/lib/loadConvention';
 import { notify } from '@/lib/notify';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';

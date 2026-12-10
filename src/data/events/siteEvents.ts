@@ -9,6 +9,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
+import { getBuildSupabase } from '@/data/supabase';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
 import type { MediaProps } from '@/materials/basics/Media/Media';
@@ -418,3 +419,6 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 
 	return events.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime());
 });
+
+// The published events as the build reads them, signed out: what the event pages of the site are made from.
+export const loadPublishedEvents = () => loadSiteEvents(getBuildSupabase());

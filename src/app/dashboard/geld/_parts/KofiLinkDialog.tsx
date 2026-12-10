@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { IncomeRow } from '@/data/money/incomes';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { getFirstName } from '@/lib/loadMoney';
-import type { IncomeRow } from '@/lib/loadMoney';
+import { getFirstName } from '@/lib/members/getFirstName';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';

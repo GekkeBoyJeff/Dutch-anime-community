@@ -6,12 +6,14 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import type { IncomeRow } from '@/data/money/incomes';
+import { moneyEventsQuery } from '@/data/money/moneyEvents';
+import { loadMoneyPeople } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { cleanSearch } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
-import { loadMoneyPeople, moneyEventsQuery } from '@/lib/loadMoney';
-import type { IncomeKind, IncomeRow } from '@/lib/loadMoney';
+import type { IncomeKind } from '@/lib/money/incomeKinds';
 
 
 // A member found by the search.

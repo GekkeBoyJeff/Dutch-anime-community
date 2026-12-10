@@ -1,9 +1,10 @@
 import { useState } from 'react';
 
+import type { ConventionBlock, ConventionDay, ConventionWithdrawal, LoadedConvention } from '@/data/events/convention';
 import { classNames } from '@/lib/classNames';
-import { formatDate, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
-import { formatDayTitle, buildMyBlocksUrl, buildPackingUrl, buildRosterDays, buildScannerUrl, countShortBy, buildStaffDay, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
-import type { ConventionBlock, ConventionDay, ConventionWithdrawal, LoadedConvention } from '@/lib/loadConvention';
+import { buildMyBlocksUrl, buildPackingUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
+import { buildRosterDays, buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
+import { formatDate, formatDayTitle, formatTimeSpan, formatWeekday, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';

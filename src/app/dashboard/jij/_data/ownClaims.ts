@@ -6,10 +6,12 @@
 import { StorageApiError } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
+import { loadMoneyEvents } from '@/data/money/moneyEvents';
+import { loadMoneyPeople } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { getDutchDay } from '@/lib/formatDates';
-import { CLAIM_STATUSES, loadMoneyEvents, loadMoneyPeople } from '@/lib/loadMoney';
+import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import { resizeImage } from '@/lib/resizeImage';
 
 

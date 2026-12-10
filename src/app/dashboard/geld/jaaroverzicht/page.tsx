@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
-import { moneyEventsQuery } from '@/lib/loadMoney';
+import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 

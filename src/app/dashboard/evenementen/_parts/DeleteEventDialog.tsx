@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
+import { countEventList } from '@/data/events/events';
+import type { LoadedEvent } from '@/data/events/events';
 import { formatDate } from '@/lib/formatDates';
-import { countEventList } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';

@@ -5,6 +5,8 @@
 // Use: formatDate(event.starts_at, 'weekdayDay') → "donderdag 5 maart"; formatWhen(ticket.created_at, 'dayTime') →
 // "Gisteren 18:02".
 
+import type { ConventionDay } from '@/data/events/convention';
+
 const TIME_ZONE = 'Europe/Amsterdam';
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -182,4 +184,20 @@ export const formatWhen = (value: Date | string, look: WhenLook): string => {
 	}
 
 	return formatDate(value, 'shortDayWithYear');
+};
+
+// "Zaterdag" from "zaterdag": the start of a line or a label.
+const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+// "10:00 – 12:00".
+export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${formatDate(startsAt, 'time')} – ${formatDate(endsAt, 'time')}`;
+
+// "Zaterdag 21 nov".
+export const formatDayTitle = (day: ConventionDay): string => capitalize(formatDate(day.date, 'weekdayShortDay'));
+
+// "Zaterdag" or, with isShort, "za".
+export const formatWeekday = (day: ConventionDay, isShort = false): string => {
+	const weekday = formatDate(day.date, 'weekday');
+
+	return isShort ? weekday.slice(0, 2) : capitalize(weekday);
 };

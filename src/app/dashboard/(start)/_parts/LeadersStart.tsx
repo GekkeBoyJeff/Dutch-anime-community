@@ -1,9 +1,9 @@
+import type { LoadedEvent } from '@/data/events/events';
+import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { buildEventPageUrl } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
-import { CLAIM_STATUSES } from '@/lib/loadMoney';
 import { TOPICS } from '@/lib/messages/messageTopics';
+import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';

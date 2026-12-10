@@ -30,9 +30,8 @@ src/materials/contentBlocks/<Name>/
 ```
 
 A block that shows data from Supabase has a loader, in the topic file of its subject in `src/data`
-(`src/data/events/eventBlocks.ts`, `src/data/content/postBlocks.ts`), and `contentBlocks.ts` imports it as the
-block's `load`. A block that has not moved yet keeps its `load<Thing>.ts` in its folder (`placing-code.md`, "While the
-code is being moved").
+(`src/data/events/eventBlocks.ts`, `src/data/content/postBlocks.ts`), and `contentBlocks.ts` imports it as the block's
+`load`.
 
 Plus one entry in `src/materials/contentBlocks/contentBlocks.ts`, in alphabetical order, and its stylesheet in
 `src/design-system/globalStyles.ts`. The site, the preview and the editor all read that one list. There is no generator,

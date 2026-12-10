@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
+import type { LoadedEvent } from '@/data/events/events';
 import { classNames } from '@/lib/classNames';
 import { downloadFile } from '@/lib/downloadFile';
+import { buildEventSiteUrl } from '@/lib/events/buildEventUrls';
 import { formatDate } from '@/lib/formatDates';
-import { buildEventSiteUrl } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
 import Button from '@/materials/basics/Button/Button';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';

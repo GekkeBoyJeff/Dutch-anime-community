@@ -7,12 +7,10 @@ import { useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import {
-	CLAIM_STATUSES,
-	buildClaimSteps,
-	getFirstName,
-	maskIban,
-} from '@/lib/loadMoney';
+import { getFirstName } from '@/lib/members/getFirstName';
+import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
+import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
+import { maskIban } from '@/lib/money/maskIban';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';

@@ -4,11 +4,10 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import type { ConventionBlock, ConventionDay, ConventionStaff, ConventionWithdrawal } from '@/data/events/convention';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { formatDate } from '@/lib/formatDates';
-import { formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
-import type { ConventionBlock, ConventionDay, ConventionStaff, ConventionWithdrawal } from '@/lib/loadConvention';
+import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 
 // The block, who goes in it, and its day, for the toast.

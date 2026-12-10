@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
+import type { ConventionStaff, LoadedConvention } from '@/data/events/convention';
 import { classNames } from '@/lib/classNames';
 import { RANK_LABELS } from '@/lib/dashboardModules';
-import { formatDate } from '@/lib/formatDates';
-import { formatBlockCount, buildStaffDay, formatWeekday } from '@/lib/loadConvention';
-import type { ConventionStaff, LoadedConvention } from '@/lib/loadConvention';
+import { buildStaffDay } from '@/lib/events/calculateRoster';
+import { formatBlockCount } from '@/lib/events/formatBlockCount';
+import { formatDate, formatWeekday } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';

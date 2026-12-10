@@ -1,8 +1,9 @@
-import { getDutchDay } from '@/lib/formatDates';
-import { buildMyBlocksUrl, buildRosterUrl, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
-import type { ConventionDay, LoadedConvention, OwnShift } from '@/lib/loadConvention';
-import { toEventListItem } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
+import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
+import { toEventListItem } from '@/data/events/events';
+import type { LoadedEvent } from '@/data/events/events';
+import { buildMyBlocksUrl, buildRosterUrl } from '@/lib/events/buildEventUrls';
+import type { OwnShift } from '@/lib/events/calculateRoster';
+import { formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';

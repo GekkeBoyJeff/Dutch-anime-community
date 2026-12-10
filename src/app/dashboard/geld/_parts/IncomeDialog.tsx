@@ -1,8 +1,10 @@
 import { useState } from 'react';
 
+import type { IncomeRow } from '@/data/money/incomes';
+import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { getDutchDay } from '@/lib/formatDates';
-import { INCOME_KINDS } from '@/lib/loadMoney';
-import type { IncomeKind, IncomeRow, MoneyEvent } from '@/lib/loadMoney';
+import { INCOME_KINDS } from '@/lib/money/incomeKinds';
+import type { IncomeKind } from '@/lib/money/incomeKinds';
 import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
 import Pill from '@/materials/basics/Pill/Pill';

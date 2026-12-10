@@ -12,15 +12,14 @@ rule, a newcomer finds any file in one guess, and a file never moves because a s
 
 These rules describe the shape the code is moving to. "Status" at the top of
 `.claude/plans/move-to-materials-and-data.md` lists what has its new place; a module folder counts as moved once its
-branch of Phase 5 has a line there. Until then, a change in it keeps the folder's present shape: a new part goes in
-its module's `_parts/`, a new load or save in its `_data/`, written like the files beside it, and nothing is moved in
-passing. Moving a folder is a change of its own. A new file that no module folder owns goes to its new place at once,
-so nothing moves twice. The loaders still in `src/lib` and `src/hooks` import `@/data/supabase` until Phase 4 moves
-them. Until a subject's components have become components with a story (Phase 8), they may lack a story, a stylesheet
-of their own and a comment per prop, and its page components import the stylesheets they imported as pages. What the
-plan builds later (the loading and movement of DashboardPage, Media, Avatar and Link in Phase 3; the `queries`
-decorator for stories in Phase 8; `src/data/pageQueries.ts` in Phase 9) is described here as it will be, and exists
-once "Status" lists it. Where the old shape and these rules differ, the old shape is described in
+branch of Phase 5 has a line there. Until then, a change in it keeps the folder's present shape: a new part goes in its
+module's `_parts/`, a new load or save in its `_data/`, written like the files beside it, and nothing is moved in
+passing. Moving a folder is a change of its own. A new file that no module folder owns goes to its new place at once, so
+nothing moves twice. Until a subject's components have become components with a story (Phase 8), they may lack a story,
+a stylesheet of their own and a comment per prop, and its page components import the stylesheets they imported as pages.
+What the plan builds later (the loading and movement of DashboardPage, Media, Avatar and Link in Phase 3; the `queries`
+decorator for stories in Phase 8; `src/data/pageQueries.ts` in Phase 9) is described here as it will be, and exists once
+"Status" lists it. Where the old shape and these rules differ, the old shape is described in
 `.claude/plans/restructure-dashboard.md`.
 
 ## Where a file goes
@@ -89,7 +88,7 @@ src/app  →  src/materials  →  src/data  →  src/lib
 | Importer | May import | Never |
 | --- | --- | --- |
 | `src/app` | `materials`, `data`, `hooks`, `lib` | another route |
-| the tiers (`basics`, `components`, `forms`, `structures`, `contentBlocks`, `dashboard/<Name>`) | the tiers, `hooks`, `lib` | `data`, a subject folder, `site`, `app`; a content block's `load` and `ContactForm`'s lazy submit are the exception |
+| the tiers (`basics`, `components`, `forms`, `structures`, `contentBlocks`, `dashboard/<Name>`) | the tiers, `hooks`, `lib`, `import type` from `data` | `data` at run time, a subject folder, `site`, `app`; the content blocks are the exception: a block's `load`, `ContactForm`'s lazy submit and the live numbers of the site (`useWhoGoes`) |
 | `materials/dashboard/<subject>`, `materials/site` | `data`, `hooks`, `lib`, any `materials`, also another subject's component | a `…Page` component (only route files import pages; `DashboardPage` and `PlaceholderPage` are frames), `app` |
 | `src/data` | `data`, `lib`, `types`, `import type` from `materials` and `hooks`; `data/content` and `data/events` also the block list (`contentBlocks.ts`, `*.editor.ts`) | anything else from `materials` at run time, `app` |
 | `src/hooks` | `hooks`, `lib`, `types`, `import type` from `data` and `materials` | `data`, `materials`, `app` at run time |

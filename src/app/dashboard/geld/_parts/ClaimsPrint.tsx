@@ -1,8 +1,8 @@
+import type { ClaimRow } from '@/data/money/claims';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFileName } from '@/lib/getFileName';
-import { isPicture } from '@/lib/loadMoney';
-import type { ClaimRow } from '@/lib/loadMoney';
+import { isPicture } from '@/lib/isPicture';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 

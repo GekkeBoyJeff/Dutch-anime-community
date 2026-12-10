@@ -5,13 +5,13 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { conventionQuery } from '@/data/events/convention';
+import type { LoadedConvention } from '@/data/events/convention';
+import { countEventList, loadEvents } from '@/data/events/events';
+import type { LoadedEvent } from '@/data/events/events';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { getImagePaths } from '@/lib/imageWidths.mjs';
-import { conventionQuery } from '@/lib/loadConvention';
-import type { LoadedConvention } from '@/lib/loadConvention';
-import { countEventList, loadEvents } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
 import type { Tables } from '@/types/database.types';
 
 import type { SignupPerson } from '../_parts/SignupList';

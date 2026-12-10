@@ -3,9 +3,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { IncomeRow } from '@/data/money/incomes';
+import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { formatEuros } from '@/lib/formatEuros';
-import type { IncomeKind, IncomeRow, MoneyPerson } from '@/lib/loadMoney';
-import { INCOME_KINDS } from '@/lib/loadMoney';
+import type { IncomeKind } from '@/lib/money/incomeKinds';
+import { INCOME_KINDS } from '@/lib/money/incomeKinds';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
