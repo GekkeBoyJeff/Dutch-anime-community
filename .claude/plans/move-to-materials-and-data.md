@@ -17,6 +17,9 @@ moved") points at this list.
 - Phase 2: the survey page is `/enquete/` (`src/app/enquete/`); `send_survey()` writes `/enquete/?id=` into its
   notifications (`20261210110000_change_survey_address.sql`, its pgTAP checks with it); `public/.htaccess` sends an old
   `/e/?id=` on to `/enquete/` (301).
+- Phase 3, part 1: a picture fades in once it has loaded (`Media`, `data-loading`); one that is already complete shows at
+  once, and nothing is hidden before the page wakes up. A face (`Avatar`) loads and decodes at once (`isInstant`), so it
+  never blinks on another page.
 
 ## 0. How to work with this plan (read this first)
 

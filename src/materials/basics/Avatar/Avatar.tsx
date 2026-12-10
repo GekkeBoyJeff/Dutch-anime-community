@@ -74,6 +74,7 @@ const Avatar = ({
 					alt={alt}
 					size={size}
 					ratio="1by1"
+					isInstant
 				/>
 			)}
 		</span>
