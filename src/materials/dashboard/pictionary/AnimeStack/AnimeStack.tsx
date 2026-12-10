@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import type { CSSProperties } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
+import { useHotkey } from '@/hooks/useHotkey';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import type { SwipeDirection } from '@/hooks/useSwipeGesture';
 import { classNames } from '@/lib/classNames';
@@ -39,6 +40,9 @@ const THROW_MS = 300;
 const THROW_STYLE = { '--anime-stack-throw-duration': `${THROW_MS}ms` } as CSSProperties;
 // How far a dragged card turns per pixel it moves, in degrees.
 const DRAG_TURN = 1 / 18;
+
+// The keys of the stack: the arrows and a presentation clicker's PageDown and PageUp go on and back, Enter chooses.
+const STACK_KEYS = ['arrowright', 'pagedown', 'arrowleft', 'pageup', 'enter'];
 
 const AnimeStack = ({
 	items,
@@ -97,35 +101,33 @@ const AnimeStack = ({
 		return () => window.clearTimeout(timer);
 	}, [thrownDirection]);
 
-	// An effect event reads the latest stack without adding the listener again on every render.
-	const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+	// → and PageDown throw the top card away, ← and PageUp bring the last one back, and Enter picks the top card. Not when
+	// the key belongs to something else (isKeyTaken.ts), and not Enter without a card.
+	useHotkey(STACK_KEYS, (event) => {
 		if (isKeyTaken(event)) {
-			return;
+			return false;
 		}
 
 		if (event.key === 'ArrowRight' || event.key === 'PageDown') {
-			event.preventDefault();
 			handleThrow('left');
+
+			return true;
 		}
 
 		if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
-			event.preventDefault();
 			handleBack();
+
+			return true;
 		}
 
-		if (event.key === 'Enter' && top) {
-			event.preventDefault();
-			onChoose(top);
+		if (!top) {
+			return false;
 		}
+
+		onChoose(top);
+
+		return true;
 	});
-
-	useEffect(() => {
-		const listener = (event: KeyboardEvent) => handleKeyDown(event);
-
-		window.addEventListener('keydown', listener);
-
-		return () => window.removeEventListener('keydown', listener);
-	}, []);
 
 	if (!top) {
 		return null;
