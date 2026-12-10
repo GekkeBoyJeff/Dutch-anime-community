@@ -101,8 +101,8 @@ One folder in `src/materials/contentBlocks/` and one line in `contentBlocks.ts`,
    shows it at once), in `src/data/<subject>/`, in the file of its topic; a save is a `useSave` in that same file.
    The page sits in the frame `DashboardPage`, which draws the header and, when loading fails, the same message with a
    retry on every page: `.claude/rules/dashboard-pages.md`, step by step in the skill
-   `.claude/skills/new-dashboard-page/`. Until it moves, Notifications (`src/app/dashboard/meldingen/`) shows the
-   present shape.
+   `.claude/skills/new-dashboard-page/`. Notifications (`src/materials/dashboard/notifications/NotificationsPage/`)
+   is the smallest page in this shape.
 4. Styles of its own go in `<Name>Page.scss` in the page component's folder, listed in `dashboardStyles.ts`, under the
    page's main class: `.claude/rules/scss.md`, rules 2 and 3.
 5. Hiding a page in the menu protects nothing. What someone may read or change is decided in the database (next step).

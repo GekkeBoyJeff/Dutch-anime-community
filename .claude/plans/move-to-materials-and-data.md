@@ -46,6 +46,10 @@ moved") points at this list.
 - Phase 5, `berichten`: its data in `src/data/messages/`, `useMarkReadOnOpen` in `src/hooks/` (it takes the save as an
   argument), `Conversation`, `Inbox` and the pages `FormsPage`, `MailPage` and `MailboxesPage` in
   `src/materials/dashboard/messages/`, each route one line. CSS per page equal to the test site.
+- Phase 5, branches 1 and 5 together (one subject, `notifications`): the bell's `NotificationsPanel` left `layout.tsx`
+  for `src/materials/dashboard/notifications/NotificationsPanel/`, unchanged but for its comment becoming the file's
+  header, with a sentence on who holds it; "Meldingen" is `NotificationsPage` there, its route one line. The panel keeps its classes in `layout.scss`
+  until Phase 8 gives it its own. CSS of the dashboard pages equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 
