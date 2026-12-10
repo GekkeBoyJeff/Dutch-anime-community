@@ -1,4 +1,5 @@
 import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/data/events/convention';
+import { useTickTakeHomeItem } from '@/data/start/start';
 import { classNames } from '@/lib/classNames';
 import { buildPackingUrl, buildRosterUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterDays, buildStaffDay, countShortBy, findNextOwnShift, findRosterGaps } from '@/lib/events/calculateRoster';
@@ -20,8 +21,6 @@ import Roster from '@/materials/dashboard/Roster/Roster';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 import type { TimelineStep } from '@/materials/dashboard/Timeline/Timeline';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-
-import { useTickTakeHomeItem } from '../_data/start';
 
 // "Start" on a con day, for someone on the con's staff: the shift is the page. On top the con and how far the day is;
 // under it the viewer's shift and today's roster, or for the event team what to arrange and the plan of the day.

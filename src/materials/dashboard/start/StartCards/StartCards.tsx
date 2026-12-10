@@ -10,7 +10,7 @@ import Card from '@/materials/components/Card/Card';
 import EventList from '@/materials/dashboard/EventList/EventList';
 
 // The cards every version of "Start" can show (the member's, the yakuza's and the Oyabun's): "Je volgende shift" and
-// the coming events. Start itself (page.tsx) and the blocks for the yakuza and the Oyabun
+// the coming events. Start itself (StartPage) and the blocks for the yakuza and the Oyabun
 // (LeadersStart.tsx) both use them.
 
 const DAY = 24 * 60 * 60 * 1000;

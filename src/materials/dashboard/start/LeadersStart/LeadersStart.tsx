@@ -1,4 +1,5 @@
 import type { LoadedEvent } from '@/data/events/events';
+import type { LeadersStartData, MembersWish, OwnThing } from '@/data/start/leadersStart';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
@@ -18,14 +19,11 @@ import Card from '@/materials/components/Card/Card';
 import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
 import type { AnswerBar } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-
-import type { LeadersStartData, MembersWish, OwnThing } from '../_data/leadersStart';
-
-import type { UpcomingShift } from './StartCards';
-import { EventsCard, NextShiftCard } from './StartCards';
+import type { UpcomingShift } from '@/materials/dashboard/start/StartCards/StartCards';
+import { EventsCard, NextShiftCard } from '@/materials/dashboard/start/StartCards/StartCards';
 
 // "Start" for the yakuza and the Oyabun: on top of what the event team sees, what they can arrange. Which version
-// shows follows the access per module (page.tsx), never a rank name.
+// shows follows the access per module (StartPage), never a rank name.
 
 const PLAN_EVENT_URL = '/dashboard/evenementen/plannen/';
 const MEMBERS_URL = '/dashboard/leden/';
@@ -46,7 +44,7 @@ const capitalize = (text: string): string => `${text.charAt(0).toUpperCase()}${t
 
 type QuickLinksProps = {
 	// 'tiles' puts the links side by side as squares (a normal day); 'rows' as compact rows with the count on the right
-	// (a quiet week, beside the coming events). A square too narrow for its words becomes a row as well (start.scss).
+	// (a quiet week, beside the coming events). A square too narrow for its words becomes a row as well (StartPage.scss).
 	layout: 'tiles' | 'rows';
 	// The number of tickets opened this week.
 	ticketsThisWeek: number;
@@ -307,7 +305,7 @@ type LeadersStartProps = {
 // in a week without a con or a shift a nudge to organise something, with what members want according to the newest
 // survey. The Oyabun sees four numbers first, then the coming events, the declarations to pay and the new messages.
 // The Oyabun's Start shows no shift: their shift is on the con day itself and under "Evenementen". On a phone the cards
-// stand one under the other (start.scss): for the yakuza the shift first, then "Snel naar", then the rest; for the
+// stand one under the other (StartPage.scss): for the yakuza the shift first, then "Snel naar", then the rest; for the
 // Oyabun the four numbers, then "Komend", "Declaraties" and "Berichten".
 const LeadersStart = ({
 	data,

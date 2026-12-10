@@ -11,17 +11,16 @@ import type { LoadedEvent } from '@/data/events/events';
 import { loadEvents } from '@/data/events/events';
 import type { OwnCard } from '@/data/me/ownCard';
 import { loadOwnCard } from '@/data/me/ownCard';
+import type { LeadersAccess, LeadersStartData } from '@/data/start/leadersStart';
+import { PAID_CLAIM_DAYS, loadLeadersStart } from '@/data/start/leadersStart';
 import { getSupabase } from '@/data/supabase';
 import type { OwnMember } from '@/hooks/useDashboard';
 import type { ModuleKey } from '@/lib/dashboardModules';
 import { getDutchDay } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
+import type { TodayScans } from '@/materials/dashboard/start/ConDay/ConDay';
 import type { Tables } from '@/types/database.types';
 
-import type { TodayScans } from '../_parts/ConDay';
-
-import type { LeadersAccess, LeadersStartData } from './leadersStart';
-import { PAID_CLAIM_DAYS, loadLeadersStart } from './leadersStart';
 
 const DAY = 24 * 60 * 60 * 1000;
 
