@@ -2,7 +2,7 @@
 // the library and "Kies een foto" (MediaPicker) chooses from it, so it loads once for both. Everyone with access to
 // "Inhoud" reads and changes it (RLS); the bucket is public, so the site shows a photo without signing in.
 
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { eventChoicesQuery } from '@/data/events/eventChoices';
@@ -98,14 +98,11 @@ const uploadMedia = async ({ files, eventId }: MediaUpload) => {
 // Uploads photos one after the other, each in its widths, under the name it had on the uploader's computer, and returns
 // the new rows. "Inhoud › Media" says it in a toast and "Kies een foto" in the dialog, so the toasts are at their calls.
 // The library loads again after a failure too, because the photos before the one that failed are in.
-export const useUploadMedia = () => {
-	const queryClient = useQueryClient();
-
-	return useMutation({
-		mutationFn: uploadMedia,
-		onSettled: () => queryClient.invalidateQueries({ queryKey: mediaQuery().queryKey }),
-	});
-};
+export const useUploadMedia = () => useSave({
+	save: uploadMedia,
+	refresh: [mediaQuery().queryKey],
+	refreshAfterFailure: true,
+});
 
 // An empty text is stored as nothing, so the photo has no alt text instead of an empty one.
 const saveMedia = async (media: Tables<'media'>): Promise<void> => {
