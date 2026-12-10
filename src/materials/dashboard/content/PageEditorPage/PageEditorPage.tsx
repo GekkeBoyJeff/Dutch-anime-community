@@ -21,6 +21,7 @@ import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mj
 import { useDashboard } from '@/hooks/useDashboard';
 import { moveItem } from '@/hooks/useDragOrder';
 import { useEditHistory } from '@/hooks/useEditHistory';
+import { useHotkey } from '@/hooks/useHotkey';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
@@ -102,6 +103,22 @@ const OTHER_SHORTCUTS = {
 	down: 'Alt+↓',
 	remove: 'Del',
 };
+
+// The keys the editor listens for (useHotkey); handleKey says what each one does. ⌘ or Ctrl with Delete or Backspace
+// removes a block too, as it removes a file in a Mac's Finder.
+const EDITOR_SHORTCUTS = [
+	'escape',
+	'mod+y',
+	'mod+shift+z',
+	'mod+z',
+	'mod+d',
+	'delete',
+	'backspace',
+	'mod+delete',
+	'mod+backspace',
+	'alt+arrowup',
+	'alt+arrowdown',
+];
 
 // What the editor starts from: the open version holds what the page has now, also when it follows Home (null); without
 // one, the live page.
@@ -618,33 +635,35 @@ const PageEditor = ({
 
 	// The keys while the focus is in the editor, except in a field (there Backspace takes a letter away and ⌘Z takes back
 	// typing) and in a dialog or a menu, which have keys of their own. A key that something else already handled (Escape
-	// that stops a drag) is left alone. Subscribed again after every render, so it acts on the blocks as they are now.
-	useEffect(() => {
-		const handleKeyDown = (event: KeyboardEvent) => {
-			const target = event.target instanceof Element ? event.target : null;
-			const isInField = Boolean(target?.matches('input, textarea, select, [contenteditable="true"]'));
-			const isInPopup = Boolean(target?.closest('[role="dialog"], [role="menu"]'));
+	// that stops a drag) is left alone. False leaves the key to the browser.
+	useHotkey(EDITOR_SHORTCUTS, (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		const isInField = Boolean(target?.matches('input, textarea, select, [contenteditable="true"]'));
+		const isInPopup = Boolean(target?.closest('[role="dialog"], [role="menu"]'));
 
-			if (event.defaultPrevented || isInField || isInPopup) {
-				return;
-			}
+		if (event.defaultPrevented || isInField || isInPopup) {
+			return false;
+		}
 
-			const isHandled = handleKey({
-				key: event.key,
-				isMod: event.metaKey || event.ctrlKey,
-				altKey: event.altKey,
-				shiftKey: event.shiftKey,
-			});
-
-			if (isHandled) {
-				event.preventDefault();
-			}
-		};
-
-		window.addEventListener('keydown', handleKeyDown);
-
-		return () => window.removeEventListener('keydown', handleKeyDown);
+		return handleKey({
+			key: event.key,
+			isMod: event.metaKey || event.ctrlKey,
+			altKey: event.altKey,
+			shiftKey: event.shiftKey,
+		});
 	});
+
+	// A key pressed while the frame had the focus is pressed again on this window, so the shortcuts above handle it as if
+	// it was pressed here. Its target is the window, so it never counts as a key in a field.
+	const replayFrameKey = (pressed: PressedKey) => {
+		window.dispatchEvent(new KeyboardEvent('keydown', {
+			key: pressed.key,
+			metaKey: pressed.isMod,
+			altKey: pressed.altKey,
+			shiftKey: pressed.shiftKey,
+			cancelable: true,
+		}));
+	};
 
 	const openStatus = page.open?.status;
 	const isWaiting = openStatus === 'waiting';
@@ -1005,7 +1024,7 @@ const PageEditor = ({
 							onDeselect={blockPreview ? () => setIsSheetOpen(false) : deselectBlock}
 							onBlockMenu={canArrange ? handleBlockMenu : undefined}
 							onBlockMove={canArrange ? handleBlockMove : undefined}
-							onKey={handleKey}
+							onKey={replayFrameKey}
 						/>
 					</Column>
 

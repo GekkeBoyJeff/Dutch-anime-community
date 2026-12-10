@@ -1,8 +1,9 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { useWikiPictures } from '@/data/pictionary/useWikiPictures';
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
+import { useHotkey } from '@/hooks/useHotkey';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { isKeyTaken } from '@/lib/isKeyTaken';
@@ -63,7 +64,7 @@ const ADD_SECONDS = 30;
 
 // The keys that press "Geraden!": Enter on a keyboard, and the "next" button of a presentation clicker, which sends
 // PageDown or the right arrow.
-const GUESSED_KEYS = ['Enter', 'PageDown', 'ArrowRight'];
+const GUESSED_KEYS = ['enter', 'pagedown', 'arrowright'];
 
 // The extra time the host can give when the time is up; 'none' takes the limit off.
 type ExtraTime = '15' | '30' | '60' | 'none';
@@ -507,22 +508,13 @@ const RoundDrawing = ({
 
 	// The host ends the round without reaching for the screen. Not while the time-up dialog asks how it ended, and not
 	// when the key belongs to something else (isKeyTaken.ts): a field, a dialog such as the settings, a focused button.
-	const handleGuessedKey = useEffectEvent((event: KeyboardEvent) => {
-		if (isTimeUp || !GUESSED_KEYS.includes(event.key) || isKeyTaken(event)) {
-			return;
+	useHotkey(GUESSED_KEYS, (event) => {
+		if (isTimeUp || isKeyTaken(event)) {
+			return false;
 		}
 
-		event.preventDefault();
 		handleGuessed();
 	});
-
-	useEffect(() => {
-		const handleKeyDown = (event: KeyboardEvent) => handleGuessedKey(event);
-
-		window.addEventListener('keydown', handleKeyDown);
-
-		return () => window.removeEventListener('keydown', handleKeyDown);
-	}, []);
 
 	const handleDrawMore = () => {
 		if (extraTime === 'none') {

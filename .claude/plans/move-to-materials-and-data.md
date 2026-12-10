@@ -250,6 +250,11 @@ moved") points at this list.
 - Phase 7, "A con's to-do list": `lib/events/findConTasks` (Start's detailed wording, the owner's choice) builds the
   rows of Start on a con day and of a con's "Overzicht": a withdrawal with its weekday (and when it was asked, except on
   a phone), one row per roster gap with how many are short, the name of the one thing not packed.
+- Phase 7, "Keys on the window" (the owner chose to merge them): `useHotkey` keeps a stack of handlers per key, newest
+  first; a handler that returns `false` ("not mine") passes the key on unblocked, and `override: true` sets older
+  handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
+  editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
+  extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
 
 ## 0. How to work with this plan (read this first)
 
