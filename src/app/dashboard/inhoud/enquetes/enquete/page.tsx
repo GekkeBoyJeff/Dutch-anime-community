@@ -9,7 +9,7 @@ import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
-import { getSurveyStatusTag, isSurveyOpen } from '@/lib/surveyStatus';
+import { getSurveyStatusTag, isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Modal from '@/materials/components/Modal/Modal';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';

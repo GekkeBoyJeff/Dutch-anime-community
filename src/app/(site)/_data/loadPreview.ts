@@ -3,8 +3,8 @@
 // draft only to "Inhoud"; anyone else sees what is live.
 
 import { getSupabase } from '@/data/supabase';
+import type { PageBlock } from '@/lib/content/pageVersion';
 import { formatDate } from '@/lib/formatDates';
-import type { PageBlock } from '@/lib/pageVersion';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
 

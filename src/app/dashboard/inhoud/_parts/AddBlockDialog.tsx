@@ -2,9 +2,9 @@ import { Radio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { useState } from 'react';
 
-import { BLOCK_GROUPS } from '@/lib/blockEditor';
 import { classNames } from '@/lib/classNames';
-import type { PageBlock } from '@/lib/pageVersion';
+import { BLOCK_GROUPS } from '@/lib/content/blockEditor';
+import type { PageBlock } from '@/lib/content/pageVersion';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Interactive from '@/materials/basics/Interactive/Interactive';

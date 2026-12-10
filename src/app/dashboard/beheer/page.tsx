@@ -4,11 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import type { InternalRole } from '@/lib/access/internalRoles';
+import { ACCESS_LABELS, INTERNAL_ROLES } from '@/lib/access/internalRoles';
 import { classNames } from '@/lib/classNames';
 import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
-import type { InternalRole } from '@/lib/internalRoles';
-import { ACCESS_LABELS, INTERNAL_ROLES } from '@/lib/internalRoles';
 import { notify } from '@/lib/notify';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';

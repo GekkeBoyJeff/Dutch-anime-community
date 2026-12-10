@@ -24,6 +24,10 @@ moved") points at this list.
   a page (`Skeleton`) when the first load takes longer than 0.3 s, and what comes under its header enters softly (0.2 s,
   `opacity` and a 4 px `translate`, nothing left once it has played). The one page rule on a child of a page wrapper
   (`members.scss`, "Meer laden") follows the new root.
+- Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
+  file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
+  (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`
+  and `sitePosts`, and the ESLint rows.
 
 ## 0. How to work with this plan (read this first)
 
@@ -575,7 +579,7 @@ splits appendix A lists.
 
 Branch order (each depends only on Phase 4 and on itself, because no module folder imports another one):
 
-1. the dashboard's own folder (the rest of `dashboard/_data`, the layout's `NotificationsPanel`)
+1. the dashboard's own folder (only the layout's `NotificationsPanel`: its `_data/` moved in Phase 4)
 2. `leden`
 3. `beheer`
 4. `berichten`

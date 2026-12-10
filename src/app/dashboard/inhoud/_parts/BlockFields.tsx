@@ -1,9 +1,9 @@
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import type { BlockField, BlockList } from '@/lib/blockEditor';
 import { classNames } from '@/lib/classNames';
-import type { PageBlock } from '@/lib/pageVersion';
+import type { BlockField, BlockList } from '@/lib/content/blockEditor';
+import type { PageBlock } from '@/lib/content/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon, { ICON_NAMES } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';

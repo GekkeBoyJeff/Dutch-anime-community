@@ -3,7 +3,7 @@
 // who comes (it knows the viewer and the sign-ups); this list only lays it out.
 
 import { classNames } from '@/lib/classNames';
-import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
+import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';

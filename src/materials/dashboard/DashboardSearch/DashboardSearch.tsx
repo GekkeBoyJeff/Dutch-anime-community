@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
+import { useHotkey } from '@/hooks/useHotkey';
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -25,7 +26,6 @@ import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
-import { useHotkey } from './useHotkey';
 
 // What a result is: a member, an event, a page of the dashboard, or something to do ("Warn geven aan …").
 export type SearchKind = 'member' | 'event' | 'page' | 'action';

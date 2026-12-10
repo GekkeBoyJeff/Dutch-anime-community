@@ -6,9 +6,9 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import type { QueryClient } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import { uploadImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getImagePaths } from '@/lib/imageWidths.mjs';
-import { uploadImage } from '@/lib/uploadImage';
 import type { Tables } from '@/types/database.types';
 
 import { eventChoicesQuery } from './eventChoices';

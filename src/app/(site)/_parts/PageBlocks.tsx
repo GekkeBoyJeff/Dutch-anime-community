@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 
-import type { PageBlock } from '@/lib/pageVersion';
+import type { PageBlock } from '@/lib/content/pageVersion';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 
 // A page drawn from its stored blocks: each block becomes its content block with its props. Every page of the site and

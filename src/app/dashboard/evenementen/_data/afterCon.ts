@@ -7,7 +7,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { EventRow } from '@/lib/loadEvents';
-import { isSurveyOpen } from '@/lib/surveyStatus';
+import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import type { Enums, Tables } from '@/types/database.types';
 
 import { loadEventCosts, loadPreviousEvent } from './eventCosts';

@@ -4,11 +4,11 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { CARD_BANNER_BUCKET, getCardBannerUrl } from '@/data/members/cardBanners';
 import { getSupabase } from '@/data/supabase';
+import { uploadImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
-import { CARD_BANNER_BUCKET, getCardBannerUrl } from '@/lib/getCardBannerUrl';
 import { getImagePaths } from '@/lib/imageWidths.mjs';
-import { uploadImage } from '@/lib/uploadImage';
 import type { Enums } from '@/types/database.types';
 
 import type { CardBanner } from '../_parts/BannerField';

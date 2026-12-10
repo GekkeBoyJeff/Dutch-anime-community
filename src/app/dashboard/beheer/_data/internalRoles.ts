@@ -4,13 +4,13 @@
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
+import { buildMemberNameFilter } from '@/data/members/buildMemberNameFilter';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
+import type { InternalRole } from '@/lib/access/internalRoles';
+import { getRoleLabel } from '@/lib/access/internalRoles';
 import { cleanSearch } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
-import type { InternalRole } from '@/lib/internalRoles';
-import { getRoleLabel } from '@/lib/internalRoles';
 
 
 import { loadAccessCells } from './access';

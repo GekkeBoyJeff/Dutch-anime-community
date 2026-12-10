@@ -9,10 +9,10 @@ import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mj
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
+import type { PageBlock } from '@/lib/content/pageVersion';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
-import type { PageBlock } from '@/lib/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';

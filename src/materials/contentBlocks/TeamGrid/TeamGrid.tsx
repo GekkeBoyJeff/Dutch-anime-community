@@ -9,8 +9,8 @@
 
 import { useState } from 'react';
 
-import { TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
-import type { TeamGroup } from '@/lib/getTeamGroup';
+import { TEAM_GROUP_TITLES } from '@/lib/members/getTeamGroup';
+import type { TeamGroup } from '@/lib/members/getTeamGroup';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';

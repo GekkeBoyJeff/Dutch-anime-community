@@ -5,10 +5,10 @@
 // Use: `load: loadEventList` in contentBlocks.ts. Once per page, the site and the preview run
 // `const fill = await loadEventList(supabase);`, then `fill(block.props)` for each EventListBlock block.
 
-import type { BlockLoader } from '@/lib/pageVersion';
+import { loadSiteEvents } from '@/data/events/siteEvents';
+import type { BlockLoader } from '@/lib/content/pageVersion';
 import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
 
-import { loadSiteEvents } from '../loadSiteEvents';
 
 // How many coming events the block shows.
 const EVENT_COUNT = 3;

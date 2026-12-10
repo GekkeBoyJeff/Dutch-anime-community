@@ -1,7 +1,7 @@
 // The fields of a block's head (SectionHead) in the page editor: the word above the title, the title, the intro and a
 // link under it. Every block whose head is a SectionHead shows these four in its group "Kop".
 
-import type { BlockField } from '@/lib/blockEditor';
+import type { BlockField } from '@/lib/content/blockEditor';
 
 export const HEADING_FIELDS: BlockField[] = [
 	{

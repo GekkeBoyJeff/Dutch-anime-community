@@ -3,12 +3,12 @@
 import { useQuery, usePrefetchQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { useRemoveCost, useSaveCost } from '@/data/money/costs';
 import type { CostRow } from '@/lib/loadMoney';
 import { moneyEventsQuery } from '@/lib/loadMoney';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
-import { useRemoveCost, useSaveCost } from '../_data/costs';
 
 import { costsOfYearQuery } from './_data/costsOfYear';
 import CostsOfYear from './_parts/CostsOfYear';

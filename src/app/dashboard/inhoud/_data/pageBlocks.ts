@@ -7,9 +7,9 @@
 // edited with the same fields. The list, the fields, the preview and the dialogs of the editor all read the blocks through here.
 // Use: const definition = getBlockDefinition(block); const problems = findProblems(blocks, settings, takenPaths);
 
-import type { BlockEditor, BlockField, BlockList, FieldSection, LinkField, NumberField, OnlyFor } from '@/lib/blockEditor';
+import type { BlockEditor, BlockField, BlockList, FieldSection, LinkField, NumberField, OnlyFor } from '@/lib/content/blockEditor';
+import type { PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import { getFileName } from '@/lib/getFileName';
-import type { PageBlock, PageSettings } from '@/lib/pageVersion';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import { footerEditor } from '@/materials/structures/Footer/Footer.editor';

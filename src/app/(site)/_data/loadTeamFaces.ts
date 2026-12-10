@@ -6,8 +6,8 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { loadTeamPeople } from '@/data/members/team';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import { loadTeamPeople } from '@/materials/contentBlocks/TeamGrid/loadTeam';
 import type { Database } from '@/types/database.types';
 
 // The card has room for one row of five faces; the whole team is one click away, on Het team.

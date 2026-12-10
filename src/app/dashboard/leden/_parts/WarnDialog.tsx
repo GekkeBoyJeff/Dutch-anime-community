@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { formatDate, formatWhen } from '@/lib/formatDates';
-import type { Standing } from '@/lib/getStanding';
+import type { Standing } from '@/lib/members/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
 import Icon from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';

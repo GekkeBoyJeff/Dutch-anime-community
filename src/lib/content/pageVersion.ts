@@ -2,7 +2,7 @@
 // with data from Supabase.
 // Why: the site's build, the preview and the page editor all read and write the same stored page (table page_versions),
 // and every content block's loader has the same shape, so they share these types.
-// Use: import type { PageBlock, PageSettings } from '@/lib/pageVersion'; a loader is
+// Use: import type { PageBlock, PageSettings } from '@/lib/content/pageVersion'; a loader is
 // `const loadX: BlockLoader = async (supabase) => { …; return (props) => ({ … }); };`
 
 import type { SupabaseClient } from '@supabase/supabase-js';

@@ -3,7 +3,7 @@ import { formatEuros } from '@/lib/formatEuros';
 import { buildEventPageUrl } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import { CLAIM_STATUSES } from '@/lib/loadMoney';
-import { TOPICS } from '@/lib/messageTopics';
+import { TOPICS } from '@/lib/messages/messageTopics';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';

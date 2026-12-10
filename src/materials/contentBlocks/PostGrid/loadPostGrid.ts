@@ -4,9 +4,9 @@
 // Use: `load: loadPostGrid` in contentBlocks.ts. Once per page, the site and the preview run
 // `const fill = await loadPostGrid(supabase);`, then `fill(block.props)` for each PostGrid block.
 
-import type { BlockLoader } from '@/lib/pageVersion';
+import { loadSitePosts } from '@/data/content/sitePosts';
+import type { BlockLoader } from '@/lib/content/pageVersion';
 
-import { loadSitePosts } from '../loadSitePosts';
 
 // How many posts the block shows.
 const POST_COUNT = 3;

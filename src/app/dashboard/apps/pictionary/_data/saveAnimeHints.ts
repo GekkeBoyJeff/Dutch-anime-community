@@ -6,7 +6,7 @@
 // await saveAnimeHints(malId, savedEntries, wikiHost); // each throws when it fails
 
 import { getSupabase } from '@/data/supabase';
-import { uploadImage } from '@/lib/uploadImage';
+import { uploadImage } from '@/data/uploadImage';
 
 import type { AnimeHintEntry } from './loadAnimeHints';
 

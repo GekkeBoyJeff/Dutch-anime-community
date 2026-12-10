@@ -1,10 +1,10 @@
 // The signed-in member's account on "Jij › Gegevens": downloading everything kept about them, and deleting it. A member
 // can only reach their own: RLS gives them only their own rows, and delete_my_account() only deletes the caller.
 
+import { CARD_BANNER_BUCKET } from '@/data/members/cardBanners';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { downloadFile } from '@/lib/downloadFile';
-import { CARD_BANNER_BUCKET } from '@/lib/getCardBannerUrl';
 
 
 // First every file in the member's own folder of card-banners (each banner with its widths, also one a save failed to

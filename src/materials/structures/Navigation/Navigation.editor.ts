@@ -3,7 +3,7 @@
 // in "Blok toevoegen" and has no colour of its own. The whole menu is here: its items in order, the links under an item
 // and the card beside them. Which item is current is a setting of each page ("Actief in het menu").
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/lib/content/blockEditor';
 
 export const navigationEditor: BlockEditor = {
 	label: 'Menubalk',

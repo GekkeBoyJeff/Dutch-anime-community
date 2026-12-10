@@ -4,10 +4,10 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { AMELIA, getLogPerson, loadLogPeople } from '@/data/members/logPeople';
+import type { LogPerson } from '@/data/members/logPeople';
 import { getSupabase } from '@/data/supabase';
-import { getDetailText } from '@/lib/getDetailText';
-import { AMELIA, getLogPerson, loadLogPeople } from '@/lib/loadLogPeople';
-import type { LogPerson } from '@/lib/loadLogPeople';
+import { getDetailText } from '@/lib/access/getDetailText';
 
 import { LINK_KIND_LABELS } from './links';
 import type { LinkKind } from './links';

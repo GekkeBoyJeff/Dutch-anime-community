@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import type { PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import { formatDate } from '@/lib/formatDates';
-import type { PageBlock, PageSettings } from '@/lib/pageVersion';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 

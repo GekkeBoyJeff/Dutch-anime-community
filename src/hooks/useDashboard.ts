@@ -8,9 +8,9 @@
 
 import { createContext, useContext } from 'react';
 
+import type { InternalRole } from '@/lib/access/internalRoles';
 import type { Rank, ViewerMap } from '@/lib/dashboardModules';
-import type { TeamGroup } from '@/lib/getTeamGroup';
-import type { InternalRole } from '@/lib/internalRoles';
+import type { TeamGroup } from '@/lib/members/getTeamGroup';
 
 // The signed-in member: as the header of "Jij" shows them, and their member id, rank, roles and team group, which every
 // page that loads the member's own things or decides what they may do takes from here instead of looking them up

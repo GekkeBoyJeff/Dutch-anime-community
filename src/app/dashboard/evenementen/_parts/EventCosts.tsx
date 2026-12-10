@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { useRemoveCost, useSaveCost } from '@/data/money/costs';
 import { formatEuros } from '@/lib/formatEuros';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import type { CostRow } from '@/lib/loadMoney';
@@ -16,7 +17,6 @@ import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 
-import { useRemoveCost, useSaveCost } from '../../_data/costs';
 import { eventCostsTabQuery } from '../_data/eventCosts';
 
 // The "Kosten" tab of an event: what it cost, the claims still open and what the event before it cost, then every cost
