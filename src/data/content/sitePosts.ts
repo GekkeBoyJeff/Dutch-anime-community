@@ -47,7 +47,7 @@ const getPhotoUrl = (path: string, supabase: SupabaseClient<Database>): string =
 
 // The published posts with what each one links to: its partnership (a paid post has a row there) and its event.
 const loadPostRows = async (supabase: SupabaseClient<Database>) => {
-	const { data, error } = await supabase
+	const { data } = await supabase
 		.from('posts')
 		.select(`
 			id, kind, slug, title, intro, body, photo_path, published_at,
@@ -59,11 +59,8 @@ const loadPostRows = async (supabase: SupabaseClient<Database>) => {
 		// RLS gives the build (anon) only published posts. The preview runs signed in, as an editor who also sees drafts,
 		// so the site's rule is written out here as well.
 		.eq('status', 'published')
-		.order('published_at', { ascending: false });
-
-	if (error) {
-		throw error;
-	}
+		.order('published_at', { ascending: false })
+		.throwOnError();
 
 	return data;
 };
@@ -162,11 +159,7 @@ const toArticle = (post: PostRow, slug: string, publishedAt: string, authorName:
 // because anon may not read the members table. A deleted account shows "Verwijderd lid", as the database names it.
 // cache() (from React) keeps the result for one render, so generateMetadata and the page share a single load.
 export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): Promise<SitePost[]> => {
-	const [rows, authorsResult] = await Promise.all([loadPostRows(supabase), supabase.rpc('post_authors')]);
-
-	if (authorsResult.error) {
-		throw authorsResult.error;
-	}
+	const [rows, authorsResult] = await Promise.all([loadPostRows(supabase), supabase.rpc('post_authors').throwOnError()]);
 
 	const posts: SitePost[] = [];
 

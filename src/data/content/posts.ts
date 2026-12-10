@@ -116,7 +116,7 @@ const loadPost = async (postId: number, ownMemberId: number, client: QueryClient
 	const [postResult, partnershipResult, events] = await Promise.all([
 		supabase.from('posts').select('*').eq('id', postId).maybeSingle().throwOnError(),
 		supabase.from('post_partnerships').select('amount_cents, live_until').eq('post_id', postId).maybeSingle().throwOnError(),
-		client.fetchQuery(eventChoicesQuery()),
+		client.query(eventChoicesQuery()),
 	]);
 
 	const post = postResult.data;
