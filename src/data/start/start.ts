@@ -3,7 +3,7 @@
 // yakuza and the Oyabun also what leadersStart.ts loads. RLS decides what each request returns. On a con day the member
 // ticks off what goes home with them.
 
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQueryClient } from '@tanstack/react-query';
 
 import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
 import { loadConvention } from '@/data/events/convention';
@@ -15,9 +15,9 @@ import type { OwnMember } from '@/data/me/viewer';
 import type { LeadersAccess, LeadersStartData } from '@/data/start/leadersStart';
 import { PAID_CLAIM_DAYS, loadLeadersStart } from '@/data/start/leadersStart';
 import { getSupabase } from '@/data/supabase';
+import { useSaveSwitch } from '@/data/useSave';
 import type { ModuleKey } from '@/lib/dashboardModules';
 import { getDutchDay } from '@/lib/formatDates';
-import { notify } from '@/lib/notify';
 import type { TodayScans } from '@/materials/dashboard/start/ConDay/ConDay';
 import type { Tables } from '@/types/database.types';
 
@@ -185,11 +185,8 @@ const tickTakeHomeItem = async ({ itemId, isTakenHome }: TakeHomeTick): Promise<
 // once and goes back with a toast when saving fails. Only who brings a thing may tick it (RLS on packing_list).
 export const useTickTakeHomeItem = () => {
 	const queryClient = useQueryClient();
-	// The ticks share this key, so the hook can tell whether another one is still on its way.
-	const mutationKey = [...START_KEY, 'take-home'];
 
-	// Puts one tick in the loaded con of today, over the ones there now, so two things ticked quickly do not undo each
-	// other.
+	// Puts one tick in the loaded con of today.
 	const showTick = (itemId: number, isTakenHome: boolean) => queryClient.setQueryData<StartData>(START_KEY, (data) => data?.conToday && {
 		...data,
 		conToday: {
@@ -206,26 +203,12 @@ export const useTickTakeHomeItem = () => {
 		},
 	});
 
-	return useMutation({
-		mutationKey,
-		mutationFn: tickTakeHomeItem,
-		// A load still on its way is stopped first, so it cannot put the old tick back.
-		onMutate: async ({ itemId, isTakenHome }) => {
-			await queryClient.cancelQueries({ queryKey: START_KEY });
-			showTick(itemId, isTakenHome);
-		},
-		onError: (_error, { itemId, isTakenHome }) => {
-			showTick(itemId, !isTakenHome);
-			notify({
-				title: 'Afvinken lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-		},
-		// Start loads again once the last of several quick ticks is saved, so one answer cannot undo another.
-		onSettled: async () => {
-			if (queryClient.isMutating({ mutationKey }) === 1) {
-				await queryClient.invalidateQueries({ queryKey: START_KEY });
-			}
-		},
+	return useSaveSwitch({
+		queryKey: START_KEY,
+		mutationKey: [...START_KEY, 'take-home'],
+		save: tickTakeHomeItem,
+		show: ({ itemId, isTakenHome }: TakeHomeTick, isBack) => showTick(itemId, isBack ? !isTakenHome : isTakenHome),
+		failure: 'Afvinken lukte niet. Probeer het opnieuw.',
+		refresh: START_KEY,
 	});
 };

@@ -1,6 +1,6 @@
-// What: the one way a dashboard save is written: it runs the save, says in a toast what happened or that it failed, and
-// loads again the queries in `refresh`. The save stays pending until they have loaded, so a form shows the saved data
-// without flashing back to the old values.
+// What: the one way a dashboard save is written. useSave runs the save, says in a toast what happened or that it failed,
+// and loads again the queries in `refresh`; the save stays pending until they have loaded, so a form shows the saved
+// data without flashing back to the old values. useSaveSwitch (below) saves a switch or tick at once, without "Opslaan".
 // Why: every module saves, tells and refreshes the same way, so a save is a few lines in its subject file instead of a
 // file of its own.
 // Use: export const useRemoveNote = () => useSave({ save: (noteId: number) => getSupabase().rpc(…).throwOnError(),
@@ -61,3 +61,55 @@ export const useSave = <TSaved = void, TResult = unknown>({
 		},
 	});
 };
+
+type SwitchOptions<TSwitch> = {
+	// The query that shows the switch: a load of it still on its way is stopped first, so it cannot put the old value
+	// back.
+	queryKey: QueryKey;
+	// The key the switches of one list share, so the hook can tell whether another one is still on its way.
+	mutationKey: QueryKey;
+	// A Supabase call ends in .throwOnError(), so a database error makes the switch go back.
+	save: (change: TSwitch) => PromiseLike<unknown>;
+	// Puts the switch in the loaded data, over what is there now, so two switches flipped quickly do not undo each
+	// other; with isBack, puts the old value back after a failure.
+	show: (change: TSwitch, isBack: boolean) => void;
+	// The toast when saving failed.
+	failure: string;
+	// What loads again once the last of several quick switches is saved, so one answer cannot undo another.
+	refresh: QueryKey;
+};
+
+// A switch or tick that saves by itself (the push choices, the packing list, "Mee naar huis" on Start): it moves at once,
+// goes back with a toast when saving fails, and its data loads again after the last of several quick switches.
+export const useSaveSwitch = <TSwitch,>({
+	queryKey,
+	mutationKey,
+	save,
+	show,
+	failure,
+	refresh,
+}: SwitchOptions<TSwitch>) => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationKey,
+		mutationFn: async (change: TSwitch) => save(change),
+		onMutate: async (change) => {
+			await queryClient.cancelQueries({ queryKey });
+			show(change, false);
+		},
+		onError: (_error, change) => {
+			show(change, true);
+			notify({
+				type: 'error',
+				title: failure,
+			});
+		},
+		onSettled: async () => {
+			if (queryClient.isMutating({ mutationKey }) === 1) {
+				await queryClient.invalidateQueries({ queryKey: refresh });
+			}
+		},
+	});
+};
+
