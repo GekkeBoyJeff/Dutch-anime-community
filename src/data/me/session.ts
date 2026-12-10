@@ -1,13 +1,14 @@
-// The signed-in member's session: reading it, following it, signing in with Discord or with a test account, and
-// copying the rank from Discord after signing in. The session is kept in the browser, so the static site and the
-// dashboard read it without asking a server; Supabase Auth checks every sign-in.
+// The signed-in member's session: reading it, following it, signing in with Discord or with a test account, copying
+// the rank from Discord after signing in, and signing out on this device. The session is kept in the browser, so the
+// static site and the dashboard read it there; Supabase Auth checks every sign-in and renews an expired session.
 
 import type { Session } from '@supabase/supabase-js';
 
 import { getSupabase } from '@/data/supabase';
 
-// The session as the browser keeps it; asks no server. "Ik ga" on an event's page uses it to choose between the
-// sign-up and "Inloggen", and "Inloggen" to continue at once when someone is signed in already.
+// The session as the browser keeps it; only an expired one is renewed through Supabase Auth first. "Ik ga" on an
+// event's page uses it to choose between the sign-up and "Inloggen", and "Inloggen" to continue at once when someone
+// is signed in already.
 export const getSession = () => getSupabase().auth.getSession();
 
 // Calls back with the session every time it changes, such as right after coming back from Discord. Gives the listener,
@@ -34,3 +35,9 @@ export const signInWithPassword = (email: string, password: string) => getSupaba
 // Copies the member's rank from Discord (the Edge Function discord-sync). invoke() sends the session token along, so
 // the function knows who is asking.
 export const syncDiscordRank = () => getSupabase().functions.invoke('discord-sync');
+
+// Signs out in this browser only, on "Je account is verwijderd", where the account and its Auth user are gone already.
+// With 'local' supabase-js removes the session from the browser first and then asks Supabase Auth to end it, so the
+// browser is cleared whatever Auth answers (the default 'global' asks first and keeps the session when that fails);
+// Auth's "unknown user" counts as signed out.
+export const signOutOnThisDevice = () => getSupabase().auth.signOut({ scope: 'local' });

@@ -98,6 +98,11 @@ moved") points at this list.
   `submitSurveyResponse` and `removeOwnSurveyResponse` (the same calls, because a site screen may not call Supabase);
   `SurveyFill` (its stylesheet beside it, imported by the route) and `SurveyQuestionStep` (was `QuestionStep`) in
   `src/materials/site/`; the route keeps its body. CSS equal to the test site.
+- Phase 5, `account-verwijderd`: the page is `src/materials/site/AccountDeletedPage/` with its stylesheet beside it; the
+  route imports the stylesheet and re-exports the page; its sign-out is `signOutOnThisDevice` in
+  `src/data/me/session.ts` (the same call). CSS, text and pictures equal to the test site. Every file of Phase 5 has its
+  place; the ESLint rows that end Phase 5 (2.4, step 6: the `data`, subject and site rows and the ban on importing a
+  `…Page`) wait for the owner, because ESLint changes only when the owner asks.
 
 ## 0. How to work with this plan (read this first)
 
@@ -686,8 +691,8 @@ Order: `members`, `access`, `messages`, `notifications`, `me`, `money`, `events`
    plain functions in `data/content/sitePages.ts` that become saves here), `SignIn` and `ConnectedEvent` (since Phase 5
    functions in `data/me/session.ts`), `Preview` (`loadPageFills`, `loadPreviewFrame` in `data/content/preview.ts`),
    `SurveyFill` (`submitSurveyResponse`, `removeOwnSurveyResponse` in `data/surveys/surveyFill.ts`),
-   `AccountDeletedPage`, `useWhoGoes` and the layout's `auth` calls (find the rest again with the grep of section 9,
-   step 1). The screen must
+   `AccountDeletedPage` (`signOutOnThisDevice` in `data/me/session.ts`), `useWhoGoes` and the layout's `auth` calls
+   (find the rest again with the grep of section 9, step 1). The screen must
    behave the same; check it on screen.
 2. **The subject's data:**
    - every call ends in `.throwOnError()`;
@@ -998,7 +1003,7 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | `enquete/_data/loadSurveyFill.ts` | `data/surveys/surveyFill.ts` |
 | `enquete/_parts/SurveyFill.tsx`, `QuestionStep.tsx`, `enquete/survey-fill.scss` | `materials/site/SurveyFill` (stylesheet imported by `enquete/page.tsx`), `materials/site/SurveyQuestionStep` |
 | `enquete/page.tsx` | stays the route; it renders `SurveyFill` |
-| `account-verwijderd/page.tsx`, `account-deleted.scss` | `materials/site/AccountDeletedPage` (`'use client'`, re-exported by the route; stylesheet imported by the route); its `signOut` → `data/me/session.ts` in Phase 6 |
+| `account-verwijderd/page.tsx`, `account-deleted.scss` | `materials/site/AccountDeletedPage` (`'use client'`, re-exported by the route; stylesheet imported by the route); its `signOut` is `signOutOnThisDevice` in `data/me/session.ts` (Phase 5) |
 | `app/layout.tsx`, `(site)/layout.tsx`, `not-found.tsx`, `not-found.scss`, `manifest.ts` | stay (Next.js special files) |
 
 ## 8. Appendix B: the rule texts

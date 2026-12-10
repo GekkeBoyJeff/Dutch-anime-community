@@ -54,7 +54,7 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamGrid …), each named after its form, and `contentBlocks.ts`, the list of them |
 | `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer, Article |
 | `src/materials/dashboard/` | pieces only the dashboard uses: DashboardMenu, DashboardHeader, EventList …; and per subject (`members/`, `events/` …) the dashboard's pages and the parts written for them |
-| `src/materials/site/` | the public site's screens outside the blocks: signing in, filling in a survey, the preview |
+| `src/materials/site/` | the public site's screens outside the blocks: signing in, filling in a survey, the preview, the page after deleting an account |
 | `src/lib/` | plain functions, constants and settings, a folder per subject for what is about one: dates, amounts, `dashboardModules.ts` (the dashboard's map), `notify` (a toast) |
 | `src/hooks/` | React hooks without markup and without data |
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, and `globalStyles.ts`: every stylesheet every page shares, in one fixed order |
