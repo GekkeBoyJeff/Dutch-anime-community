@@ -1,20 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-
 import { moneyMemberSearchQuery } from '@/data/members/memberSearches';
 import type { FoundMoneyMember } from '@/data/members/memberSearches';
 import type { IncomeRow } from '@/data/money/incomes';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFirstName } from '@/lib/members/getFirstName';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import Field from '@/materials/forms/Field/Field';
-import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import TextInput from '@/materials/forms/TextInput/TextInput';
+import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
 
 // "Geld › Inkomsten › Ko-fi-naam koppelen": says which member a Ko-fi name belongs to. Every donation under that name,
 // earlier and later, then counts for that member's supporter tier, which gives the rim of their member card. This
@@ -34,21 +28,19 @@ const KofiLinkDialog = ({
 	onClose,
 	onConfirm,
 }: KofiLinkDialogProps) => {
-	const [query, setQuery] = useState('');
-	// Waits a moment after the last key, so typing a name is one search, not one per letter.
-	const search = useDebouncedValue(query, 250);
-	const found = useQuery(moneyMemberSearchQuery(search));
-	const results = found.data ?? [];
-	const [chosenId, setChosenId] = useState<string>();
-	const chosen = results.find((person) => String(person.id) === chosenId);
-	const firstName = chosen ? getFirstName(chosen.name) : undefined;
+	const search = useMemberSearch(moneyMemberSearchQuery, (person) => ({
+		value: String(person.id),
+		label: person.name,
+		description: `@${person.handle} · ${RANK_LABELS[person.rank]}`,
+	}));
+	const firstName = search.chosen ? getFirstName(search.chosen.name) : undefined;
 
 	const handleConfirm = () => {
-		if (!chosen) {
+		if (!search.chosen) {
 			return;
 		}
 
-		onConfirm(chosen);
+		onConfirm(search.chosen);
 	};
 
 	return (
@@ -58,39 +50,21 @@ const KofiLinkDialog = ({
 			title="Ko-fi-naam koppelen"
 			text={`${income.source} · ${formatEuros(income.amount_cents)} · ${formatDate(income.received_on, 'day')} · Ko-fi`}
 			confirmLabel="Koppelen"
-			isConfirmDisabled={!chosen || isPending}
+			isConfirmDisabled={!search.chosen || isPending}
 			onConfirm={handleConfirm}
 		>
-			<Field label="Welk lid">
-				<TextInput
-					type="search"
-					size="small"
-					icon="search"
-					placeholder="Zoek op naam of Discord-naam"
-					value={query}
-					onChange={(change) => setQuery(change.target.value)}
-				/>
-			</Field>
-			{found.isError && (
-				<InlineError
-					text="De leden zijn niet geladen."
-					onRetry={() => found.refetch()}
-				/>
-			)}
-			{results.length > 0 && (
-				<RadioGroup
-					variant="card"
-					ariaLabel="Welk lid"
-					items={results.map((person) => ({
-						value: String(person.id),
-						label: person.name,
-						description: `@${person.handle} · ${RANK_LABELS[person.rank]}`,
-					}))}
-					value={chosenId ?? ''}
-					onValueChange={setChosenId}
-				/>
-			)}
-			{chosen && (
+			<MemberSearch
+				label="Welk lid"
+				placeholder="Zoek op naam of Discord-naam"
+				query={search.query}
+				items={search.items}
+				value={search.chosenId}
+				status={search.status}
+				onQueryChange={search.changeQuery}
+				onValueChange={search.choose}
+				onRetry={search.retry}
+			/>
+			{search.chosen && (
 				<Hint
 					icon="id-card"
 					text={`${firstName} krijgt de supportersrand op de kaart, en staat op de bedankpagina als ${firstName} dat aanzet. Alle donaties onder deze naam tellen mee.`}

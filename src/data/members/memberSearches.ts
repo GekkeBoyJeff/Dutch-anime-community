@@ -1,5 +1,6 @@
-// The member searches another subject's screens offer. Each is its own query, because each reaches members the way its
-// subject may: "Wie" on "Beheer › Interne rollen" through the policy "Beheer reads every member"; "Welk lid" on
+// The member searches of the dashboard's dialogs. Each is its own query, because each reaches members the way its
+// subject may: "Met wie" in a dossier's "Koppeling toevoegen" through Leden's own read of every member, also those
+// without an account; "Wie" on "Beheer › Interne rollen" through the policy "Beheer reads every member"; "Welk lid" on
 // "Geld › Inkomsten" through search_money_members(), which only Geld with edit access may call; and "Staff toevoegen"
 // and the host of a programme part through search_hosts(), which answers only the event team. Neither Geld nor the
 // event team may read the members table.
@@ -7,8 +8,9 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { buildMemberNameFilter } from '@/data/members/buildMemberNameFilter';
+import { selectLinkedMembers, toLinkedMember } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
-import { cleanSearch } from '@/lib/cleanSearch';
+import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
 
 // A member a search found.
@@ -24,7 +26,7 @@ const FOUND_LIMIT = 5;
 // Up to five members with an account whose name, Discord name or handle holds what was typed: only a member with an
 // account can sign in to use a role. A search of fewer than two letters finds nobody.
 const searchMembersWithAccount = async (search: string): Promise<FoundMember[]> => {
-	if (search.length < 2) {
+	if (search.length < MIN_SEARCH_LENGTH) {
 		return [];
 	}
 
@@ -67,7 +69,7 @@ export type FoundMoneyMember = {
 // Up to eight members with an account whose name or Discord handle holds what was typed, with their handle and rank;
 // a search of fewer than two letters finds nobody.
 const searchMoneyMembers = async (search: string): Promise<FoundMoneyMember[]> => {
-	if (search.length < 2) {
+	if (search.length < MIN_SEARCH_LENGTH) {
 		return [];
 	}
 
@@ -95,7 +97,7 @@ export const moneyMemberSearchQuery = (query: string) => {
 
 // Members to put in the staff or to host a part of the programme; a search of fewer than two letters finds nobody.
 const searchHosts = async (search: string) => {
-	if (search.length < 2) {
+	if (search.length < MIN_SEARCH_LENGTH) {
 		return [];
 	}
 
@@ -116,6 +118,36 @@ export const hostSearchQuery = (query: string) => {
 	return queryOptions({
 		queryKey: ['members', 'hosts', search],
 		queryFn: () => searchHosts(search),
+		placeholderData: keepPreviousData,
+	});
+};
+
+// Up to five members whose name or Discord name holds what was typed, leaving out one member: "Met wie" in the dialog
+// "Koppeling toevoegen" leaves out the member of the dossier itself. A search of fewer than two letters finds nobody.
+const searchMembers = async (search: string, exceptId: number) => {
+	if (search.length < MIN_SEARCH_LENGTH) {
+		return [];
+	}
+
+	const { data } = await selectLinkedMembers()
+		.or(buildMemberNameFilter(search))
+		.neq('id', exceptId)
+		.order('discord_name')
+		.limit(FOUND_LIMIT)
+		.throwOnError();
+
+	return data.map(toLinkedMember);
+};
+
+// The members found, shaped as a dossier shows the other member of a link. What was typed is cleaned before it goes
+// into the key; while the next search loads, the dialog keeps the members it showed, so the choices do not flicker
+// away.
+export const linkedMemberSearchQuery = (query: string, exceptId: number) => {
+	const search = cleanSearch(query);
+
+	return queryOptions({
+		queryKey: ['members', 'search', search, exceptId],
+		queryFn: () => searchMembers(search, exceptId),
 		placeholderData: keepPreviousData,
 	});
 };

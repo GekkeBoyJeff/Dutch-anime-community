@@ -193,6 +193,15 @@ moved") points at this list.
   `onOpenChange`, because it draws the button that opens it; rule 6 in `components.md` says so. `useItemDialog` is not
   built: it would only rename `useState<X>()` and `setX(undefined)`, and closing after a save stays
   `{ onSuccess: () => setX(undefined) }`. The owner left both choices to the builder.
+- Phase 7, "Member search with a pick list": `materials/dashboard/MemberSearch` (the field, the found members as
+  choice cards, "Niemand gevonden." or an error with a retry) and `hooks/members/useMemberSearch` (what was typed, the
+  debounce, the query, the pick; each dialog hands it its query and how a row becomes a choice) in "Koppeling
+  toevoegen", "Welk lid" (Ko-fi), "Rol geven" and "Staff toevoegen". All four now
+  start at two letters (`MIN_SEARCH_LENGTH` in `lib/cleanSearch.ts`), say "Niemand gevonden.", and drop the pick when
+  the search changes; "Staff toevoegen" got the search field's clear button. The four queries are one file,
+  `data/members/memberSearches.ts`; the dossier's is `linkedMemberSearchQuery`. The host of a programme part keeps its
+  own search, with the same minimum: it is an optional field whose picked name fills the field, not a choice in a
+  dialog.
 
 ## 0. How to work with this plan (read this first)
 
@@ -807,7 +816,7 @@ must stay the same, use compare-before-after. Ordered by how much it removes:
 | --- | --- | --- |
 | Filter bar | `materials/dashboard/FilterBar` | 16 filter bars and their 7 SCSS copies |
 | Dialog that saves and closes | `hooks/useItemDialog`, and `onClose` on `Modal` (`components.md`, "Before adding a prop") | 29 close-on-success handlers, 24 `if (!open) onClose()` |
-| Member search with a pick list | `hooks/useSearchChoice` + `materials/dashboard/MemberSearch`, a shape the caller gives its results; the four searches in `data/members/memberSearches.ts` become one file with four queries (four RLS paths) | `MemberLinkDialog`, `KofiLinkDialog`, `GiveRoleDialog`, `AddStaffDialog`, the host search in `ProgrammeCard` |
+| Member search with a pick list | `hooks/members/useMemberSearch` + `materials/dashboard/MemberSearch`, a shape the caller gives its results; the four searches in `data/members/memberSearches.ts` become one file with four queries (four RLS paths) | `MemberLinkDialog`, `KofiLinkDialog`, `GiveRoleDialog`, `AddStaffDialog`, the host search in `ProgrammeCard` |
 | A part with its own query | `materials/dashboard/QueryContent` (the lower half of `DashboardPage`: an error with a retry; while loading, the same as 2.10) | 8 to 13 parts |
 | Survey results | one loader and type in `data/surveys`, `materials/dashboard/surveys/SurveyResultCard`, one `useSendSurvey`, one survey URL builder | Evenementen, Inhoud and Start |
 | The preview's copies | `Preview` calls the site's loaders | its copies of `loadSitePosts` and of the fill step in `livePage` |
