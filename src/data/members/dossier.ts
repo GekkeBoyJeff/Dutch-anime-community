@@ -6,16 +6,15 @@
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
+import type { LinkKind } from '@/data/members/links';
+import { TICKET_ROW_COLUMNS, toTicketRow } from '@/data/members/tickets';
 import { getSupabase } from '@/data/supabase';
 import type { Rank } from '@/lib/dashboardModules';
 import { getStanding, isCounting } from '@/lib/members/getStanding';
 import type { Standing } from '@/lib/members/getStanding';
+import type { TicketRow } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import type { Enums } from '@/types/database.types';
 
-import type { TicketRow } from '../_parts/TicketRows';
-
-import type { LinkKind } from './links';
-import { TICKET_ROW_COLUMNS, toTicketRow } from './tickets';
 
 // A member as a name: the name they chose in the dashboard, or else their Discord name.
 type NamedRow = {

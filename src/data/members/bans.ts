@@ -3,10 +3,10 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import type { DossierMember, DossierTicket } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 
-import type { DossierMember, DossierTicket } from './dossier';
 
 // A ban as the dialog sends it.
 export type NewBan = {

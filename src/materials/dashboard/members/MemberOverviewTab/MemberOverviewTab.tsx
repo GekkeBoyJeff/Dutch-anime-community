@@ -1,6 +1,7 @@
 // The tab "Overzicht" of a dossier: the ban first when there is one, where the member stands (their yellow and red
 // warns, a ban), their details from Discord, and their whole history.
 
+import type { Dossier, DossierWarn } from '@/data/members/dossier';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { getStandingTag } from '@/lib/members/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -8,11 +9,10 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
+import MemberHistory, { buildHistory } from '@/materials/dashboard/members/MemberHistory/MemberHistory';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
-import type { Dossier, DossierWarn } from '../_data/dossier';
 
-import MemberHistory, { buildHistory } from './MemberHistory';
 
 type MemberOverviewTabProps = {
 	dossier: Dossier;

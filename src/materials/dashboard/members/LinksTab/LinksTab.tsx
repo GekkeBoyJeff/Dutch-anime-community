@@ -1,3 +1,6 @@
+import type { DossierLink } from '@/data/members/dossier';
+import type { LinkKind } from '@/data/members/links';
+import { LINK_KIND_LABELS, useRemoveLink } from '@/data/members/links';
 import { formatDate } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
@@ -8,9 +11,6 @@ import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-import type { DossierLink } from '../_data/dossier';
-import type { LinkKind } from '../_data/links';
-import { LINK_KIND_LABELS, useRemoveLink } from '../_data/links';
 
 // The tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added it, and beside
 // it what links are for. The same link shows at the other member.

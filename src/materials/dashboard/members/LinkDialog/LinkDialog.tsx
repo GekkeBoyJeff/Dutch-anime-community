@@ -1,6 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { DossierMember, DossierTicket } from '@/data/members/dossier';
+import { LINK_KIND_LABELS } from '@/data/members/links';
+import type { LinkKind, NewLink } from '@/data/members/links';
+import { memberSearchQuery } from '@/data/members/members';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import Pill from '@/materials/basics/Pill/Pill';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -12,10 +16,6 @@ import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { DossierMember, DossierTicket } from '../_data/dossier';
-import { LINK_KIND_LABELS } from '../_data/links';
-import type { LinkKind, NewLink } from '../_data/links';
-import { memberSearchQuery } from '../_data/members';
 
 // The dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by name), what kind, a
 // note, and optionally a ticket.
