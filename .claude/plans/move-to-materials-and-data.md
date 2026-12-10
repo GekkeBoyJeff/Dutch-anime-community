@@ -17,9 +17,9 @@ moved") points at this list.
 - Phase 2: the survey page is `/enquete/` (`src/app/enquete/`); `send_survey()` writes `/enquete/?id=` into its
   notifications (`20261210110000_change_survey_address.sql`, its pgTAP checks with it); `public/.htaccess` sends an old
   `/e/?id=` on to `/enquete/` (301).
-- Phase 3, part 1: a picture fades in once it has loaded (`Media`, `data-loading`); one that is already complete shows at
-  once, and nothing is hidden before the page wakes up. A face (`Avatar`) loads and decodes at once (`isInstant`), so it
-  never blinks on another page.
+- Phase 3, part 1: a picture fades in once it has loaded (`Media`, `data-loading`); one that is already complete shows
+  at once, and nothing is hidden before the page wakes up. A face (`Avatar`) loads and decodes at once (`isInstant`), so
+  it never blinks on another page.
 - Phase 3, part 2: `DashboardPage` has a root of its own (`.dashboard-page`, `display: contents`); it shows the shape of
   a page (`Skeleton`) when the first load takes longer than 0.3 s, and what comes under its header enters softly (0.2 s,
   `opacity` and a 4 px `translate`, nothing left once it has played). The one page rule on a child of a page wrapper
@@ -36,9 +36,9 @@ moved") points at this list.
   types. `useWhoGoes` lost its `'use client'` (a hook never has it) and imports `loadWhoGoes` beside it; the Supabase
   client stays a dynamic import. Copied local aliases became `Tables<>`/`Enums<>` from the generated types.
 - Phase 5, `leden`: its data in `src/data/members/`, its parts in `src/materials/dashboard/members/<Name>/`, its six
-  pages as `MembersPage`, `BansPage`, `DossierPage`, `MemberLogPage` (was `LogPage`), `TicketsPage`, `TicketPage`
-  there, each route one line; `members.scss` in the subject folder, the dossier's and the ticket's stylesheets in their
-  page folders. Every Leden page loads the same CSS rules as before (compared rule by rule with the test site).
+  pages as `MembersPage`, `BansPage`, `DossierPage`, `MemberLogPage` (was `LogPage`), `TicketsPage`, `TicketPage` there,
+  each route one line; `members.scss` in the subject folder, the dossier's and the ticket's stylesheets in their page
+  folders. Every Leden page loads the same CSS rules as before (compared rule by rule with the test site).
 - Phase 5, `beheer`: its data in `src/data/access/`, the member search of "Rol geven" split off into
   `src/data/members/memberSearches.ts`; its parts and its pages `RolesPage` (the plan said `AccessPage`; the page is
   "Rollen"), `InternalRolesPage` and `AuditLogPage` in `src/materials/dashboard/access/`, each route one line;
@@ -48,25 +48,24 @@ moved") points at this list.
   `src/materials/dashboard/messages/`, each route one line. CSS per page equal to the test site.
 - Phase 5, branches 1 and 5 together (one subject, `notifications`): the bell's `NotificationsPanel` left `layout.tsx`
   for `src/materials/dashboard/notifications/NotificationsPanel/`, unchanged but for its comment becoming the file's
-  header, with a sentence on who holds it; "Meldingen" is `NotificationsPage` there, its route one line. The panel keeps its classes in `layout.scss`
-  until Phase 8 gives it its own. CSS of the dashboard pages equal to the test site.
+  header, with a sentence on who holds it; "Meldingen" is `NotificationsPage` there, its route one line. The panel keeps
+  its classes in `layout.scss` until Phase 8 gives it its own. CSS of the dashboard pages equal to the test site.
 - Phase 5, `jij`: its data in `src/data/me/`, `getMeHeader` in `src/lib/me/`, its parts and its pages `OwnOverviewPage`,
   `OwnDetailsPage`, `NotificationSettingsPage` (was `PushChoicesPage`), `OwnClaimsPage`, `OwnClaimPage` and
-  `NewClaimPage` in `src/materials/dashboard/me/`, each page's own stylesheet in its folder; each route one line. CSS per
-  page equal to the test site.
+  `NewClaimPage` in `src/materials/dashboard/me/`, each page's own stylesheet in its folder; each route one line. CSS
+  per page equal to the test site.
 - Phase 5, `geld`: its claims and incomes joined `src/data/money/claims.ts` and `incomes.ts` (their headers carry both
   sources' facts), its member search (`moneyMemberSearchQuery`) went to `src/data/members/memberSearches.ts`,
   `costsOfYear` and `yearOverview` to `src/data/money/`, `getCostGroup` to `src/lib/money/`, `formatSignedEuros` is the
   second export of `src/lib/formatEuros.ts`; its parts and its pages `CostsPage`, `ClaimsPage`, `ClaimPage`,
   `EventMoneyPage` (was `EventCostsPage`), `IncomesPage` and `YearOverviewPage` in `src/materials/dashboard/money/`,
   each page's own stylesheet in its folder; each route one line. CSS per page equal to the test site.
-- Phase 5, `evenementen`: its data in `src/data/events/` (`event.ts` still beside `events.ts`, to merge in Phase 6);
-  "Na afloop" split into `src/data/events/afterCon.ts` and the con's survey `src/data/surveys/conSurvey.ts`; the staff
-  and host search to `src/data/members/memberSearches.ts`; `ConSurvey` to `src/materials/dashboard/surveys/`; its
-  parts and its pages `EventsPage`, `OwnSignupsPage` (was `SignupsPage`), `DraftEventsPage`, `EventPage`,
-  `PackingPage`, `OwnBlocksPage` (was `MyBlocksPage`), `PlanEventPage` and `BadgeScanPage` in
-  `src/materials/dashboard/events/`, each page's own stylesheet in its folder; each route one line. CSS per page equal
-  to the test site.
+- Phase 5, `evenementen`: its data in `src/data/events/` (`event.ts` still beside `events.ts`, to merge in Phase 6); "Na
+  afloop" split into `src/data/events/afterCon.ts` and the con's survey `src/data/surveys/conSurvey.ts`; the staff and
+  host search to `src/data/members/memberSearches.ts`; `ConSurvey` to `src/materials/dashboard/surveys/`; its parts and
+  its pages `EventsPage`, `OwnSignupsPage` (was `SignupsPage`), `DraftEventsPage`, `EventPage`, `PackingPage`,
+  `OwnBlocksPage` (was `MyBlocksPage`), `PlanEventPage` and `BadgeScanPage` in `src/materials/dashboard/events/`, each
+  page's own stylesheet in its folder; each route one line. CSS per page equal to the test site.
 - Phase 5, `inhoud`: its data in `src/data/content/`, `eventChoices` in `src/data/events/`, the surveys in
   `src/data/surveys/`; `siteLinks` split into `loadSiteLinks` (`src/data/content/siteLinks.ts`) and `findSiteLinks`
   (`src/lib/content/`); `pageBlocks`, `findPathProblem` and `findClickedField` in `src/lib/content/`, which ESLint now
@@ -74,10 +73,19 @@ moved") points at this list.
   `useEditHistory` in `src/hooks/`; its parts and its pages `SitePagesPage`, `PageEditorPage`, `PostsPage`, `PostPage`
   and `MediaPage` in `src/materials/dashboard/content/`, the survey parts and `SurveysPage`, `SurveyPage` and
   `SurveyAnswersPage` (was `OpenAnswersPage`) in `src/materials/dashboard/surveys/`; each route one line. The page
-  editor's draft save and its three step functions are plain functions in `src/data/content/sitePages.ts` (the same requests;
-  Phase 6 makes them saves), because a subject's page may not call Supabase. CSS per page equal to the test site.
+  editor's draft save and its three step functions are plain functions in `src/data/content/sitePages.ts` (the same
+  requests; Phase 6 makes them saves), because a subject's page may not call Supabase. CSS per page equal to the test
+  site.
 - Phase 5, `(start)`: its data in `src/data/start/`, `ConDay`, `LeadersStart`, `StartCards` and `StartPage` (its
   stylesheet beside it) in `src/materials/dashboard/start/`; the route one line. CSS equal to the test site.
+- Phase 5, `apps`: the catalog and the hints split by what each part is (`src/data/pictionary/animeCatalog.ts` and
+  `animeHints.ts`; `src/lib/pictionary/readAnimeCatalog.ts` and `findAnimeHints.ts`); the other loaders in
+  `src/data/pictionary/`, the game's plain functions in `src/lib/pictionary/`, `isKeyTaken` in `src/lib/`, its hooks in
+  `src/hooks/pictionary/` and `useSwipeGesture` in `src/hooks/`; `AppCard` and `AppsPage` in
+  `src/materials/dashboard/apps/`, the game's parts and `PictionaryPage` and `PictionaryScreenPage` (was
+  `PublicScreenPage`) in `src/materials/dashboard/pictionary/`, `pictionary.scss` (both pages import it) in the subject
+  folder and the screen page's own stylesheet beside it; each route one line; `scripts/buildPictionaryCatalog.mjs`
+  imports `drawableTags.ts` by its relative path, as plain Node needs. CSS per page equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 
@@ -946,7 +954,7 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | Now | Goes to |
 | --- | --- |
 | `apps/pictionary/_data/loadAnimeCatalog.ts` | `loadAnimeCatalog`, `loadAnimeCharacters` → `data/pictionary/animeCatalog.ts`; `getDisplayTitle`, `TYPE_NAMES`, `getAnimeFacts`, `getCharacters` → `lib/pictionary/readAnimeCatalog.ts` |
-| `apps/pictionary/_data/loadAnimeHints.ts` | `loadAnimeHints` → `data/pictionary/animeHints.ts`; `keepHintListOnDevice`, `addSavedHints`, `findAnimeHints`, `findAnimeWiki`, `hasHintPicture` → `lib/pictionary/findAnimeHints.ts` |
+| `apps/pictionary/_data/loadAnimeHints.ts` | `loadAnimeHints` and `keepHintListOnDevice` → `data/pictionary/animeHints.ts` (the copy on the device is read and written under one key there); `addSavedHints`, `findAnimeHints`, `findAnimeWiki`, `hasHintPicture` → `lib/pictionary/findAnimeHints.ts` |
 | `apps/pictionary/_data/{loadAnimeDescription,loadWikiPictures,saveAnimeHints,useWikiPictures}.ts` | `data/pictionary/` (the loads become queries in Phase 9) |
 | `apps/pictionary/_data/{animeDeck,animeFilters,buildHints,drawableTags,getImageSearchUrl,searchAnime,savedRound,pictionarySettings}.ts` | `lib/pictionary/` |
 | `apps/pictionary/_parts/{downloadDrawing,renderDrawing,publicScreen}.ts` | `lib/pictionary/` |
@@ -956,7 +964,7 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | `apps/pictionary/_parts/{AnimeCard,AnimeChooser,AnimeLibrary,AnimeResults,AnimeRow,AnimeStack,CatalogLoading,CompactHints,DrawingCanvas,DrawingView,FilterSheet,HintEditor,HintPictures,HintTile,HintsHead,PictionaryBar,RoundDrawing,RoundIntro,RoundResult,SettingsDialog}.tsx` (20) | `materials/dashboard/pictionary/`; 8: `SettingsDialog` → `PictionarySettingsDialog` |
 | `apps/_parts/AppCard.tsx` | `materials/dashboard/apps/AppCard` |
 | `apps/page.tsx`, `apps.scss` | `apps/AppsPage` |
-| `apps/pictionary/page.tsx`, `pictionary.scss` | `pictionary/PictionaryPage` |
+| `apps/pictionary/page.tsx`, `pictionary.scss` | `pictionary/PictionaryPage`; `pictionary.scss`, which the screen page imports too, in `materials/dashboard/pictionary/` (split in Phase 8) |
 | `apps/pictionary/scherm/page.tsx`, `public-screen.scss` | `pictionary/PictionaryScreenPage` |
 
 ### `(site)`, `enquete`, `account-verwijderd` and the other routes
