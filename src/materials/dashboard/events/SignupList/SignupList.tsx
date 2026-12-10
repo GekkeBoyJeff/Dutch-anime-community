@@ -1,7 +1,6 @@
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
-import { downloadFile } from '@/lib/downloadFile';
-import { formatCsvCell } from '@/lib/formatCsvCell';
+import { downloadCsv } from '@/lib/downloadCsv';
 import { formatDate } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
@@ -43,7 +42,7 @@ const STATUS_LABELS: Record<Enums<'signup_status'>, string> = {
 };
 
 // Downloads the list as a csv file, made in the browser: name, rank, since and whether they have a spot or wait.
-const downloadCsv = (eventName: string, people: SignupPerson[]) => {
+const downloadSignupList = (eventName: string, people: SignupPerson[]) => {
 	const rows = [['Naam', 'Rang', 'Sinds', 'Status']];
 
 	for (const person of people) {
@@ -55,9 +54,7 @@ const downloadCsv = (eventName: string, people: SignupPerson[]) => {
 		]);
 	}
 
-	const text = rows.map((row) => row.map(formatCsvCell).join(',')).join('\r\n');
-
-	downloadFile(new Blob([text], { type: 'text/csv' }), `aanmeldingen ${eventName}.csv`);
+	downloadCsv(rows, `aanmeldingen ${eventName}.csv`);
 };
 
 // A free spot is offered to the first who waits, who gets 24 hours to take it; while it is offered they stand at the
@@ -87,7 +84,7 @@ const SignupList = ({
 						value: 'Exporteren',
 						icon: 'download',
 						disabled: items.length === 0,
-						onClick: () => downloadCsv(eventName, items),
+						onClick: () => downloadSignupList(eventName, items),
 					}}
 				>
 					{signedUp.length === 0 && <p className="body is-small">Nog niemand aangemeld.</p>}
