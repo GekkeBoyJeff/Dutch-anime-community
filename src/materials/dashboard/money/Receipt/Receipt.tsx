@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { receiptUrlQuery } from '@/data/money/claims';
 import { getFileName } from '@/lib/getFileName';
 import { isPicture } from '@/lib/isPicture';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import InlineError from '@/materials/components/InlineError/InlineError';
-
-import { receiptUrlQuery } from '../_data/claims';
 
 // The photo of a receipt (or a file icon with a pdf's name), which opens full size in a new tab. Used on the claim
 // panel of "Geld › Declaraties" and on a claim's own page.

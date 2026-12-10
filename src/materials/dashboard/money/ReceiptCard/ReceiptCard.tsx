@@ -1,10 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { receiptUrlQuery } from '@/data/money/claims';
 import Card from '@/materials/components/Card/Card';
-
-import { receiptUrlQuery } from '../_data/claims';
-
-import Receipt from './Receipt';
+import Receipt from '@/materials/dashboard/money/Receipt/Receipt';
 
 // The "Bon" card of a claim's own page in "Geld › Declaraties": the receipt, with "Openen" to see it full size in a new
 // tab once its link has loaded. The receipt loads the same link (one query) and says so itself when it fails.

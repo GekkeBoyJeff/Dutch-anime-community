@@ -54,6 +54,12 @@ moved") points at this list.
   `OwnDetailsPage`, `NotificationSettingsPage` (was `PushChoicesPage`), `OwnClaimsPage`, `OwnClaimPage` and
   `NewClaimPage` in `src/materials/dashboard/me/`, each page's own stylesheet in its folder; each route one line. CSS per
   page equal to the test site.
+- Phase 5, `geld`: its claims and incomes joined `src/data/money/claims.ts` and `incomes.ts` (their headers carry both
+  sources' facts), its member search (`moneyMemberSearchQuery`) went to `src/data/members/memberSearches.ts`,
+  `costsOfYear` and `yearOverview` to `src/data/money/`, `getCostGroup` to `src/lib/money/`, `formatSignedEuros` is the
+  second export of `src/lib/formatEuros.ts`; its parts and its pages `CostsPage`, `ClaimsPage`, `ClaimPage`,
+  `EventMoneyPage` (was `EventCostsPage`), `IncomesPage` and `YearOverviewPage` in `src/materials/dashboard/money/`,
+  each page's own stylesheet in its folder; each route one line. CSS per page equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 

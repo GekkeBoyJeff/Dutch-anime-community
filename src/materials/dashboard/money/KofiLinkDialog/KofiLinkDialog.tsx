@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { moneyMemberSearchQuery } from '@/data/members/memberSearches';
+import type { FoundMoneyMember } from '@/data/members/memberSearches';
 import type { IncomeRow } from '@/data/money/incomes';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { RANK_LABELS } from '@/lib/dashboardModules';
@@ -13,9 +15,6 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-import { moneyMemberSearchQuery } from '../_data/incomes';
-import type { FoundMoneyMember } from '../_data/incomes';
 
 // "Geld › Inkomsten › Ko-fi-naam koppelen": says which member a Ko-fi name belongs to. Every donation under that name,
 // earlier and later, then counts for that member's supporter tier, which gives the rim of their member card. This

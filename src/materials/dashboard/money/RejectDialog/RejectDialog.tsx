@@ -1,13 +1,12 @@
 import { useState } from 'react';
 
+import type { ClaimRejection, MoneyClaim } from '@/data/money/claims';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
-
-import type { ClaimRejection, MoneyClaim } from '../_data/claims';
 
 // "Declaratie afkeuren": why, and a word to the member, who gets both as a push. This dialog only asks; the page
 // rejects the claim (useRejectClaim), and the database refuses a claim of your own.
