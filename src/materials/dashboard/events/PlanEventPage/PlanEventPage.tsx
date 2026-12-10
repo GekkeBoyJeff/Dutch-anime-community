@@ -4,10 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { useDeleteEvent } from '@/data/events/event';
 import { EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '@/data/events/eventDraft';
 import type { EventDraft } from '@/data/events/eventDraft';
-import { countEventList } from '@/data/events/events';
+import { countEventList, useDeleteEvent } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';

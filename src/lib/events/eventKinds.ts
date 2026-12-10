@@ -3,11 +3,9 @@
 // list keeps the words the same everywhere.
 // Use: EVENT_KIND_LABELS[event.kind] → "Meetup".
 
-import type { Database } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
 
-type EventKind = Database['public']['Enums']['event_kind'];
-
-export const EVENT_KIND_LABELS: Record<EventKind, string> = {
+export const EVENT_KIND_LABELS: Record<Enums<'event_kind'>, string> = {
 	online: 'Online',
 	meetup: 'Meetup',
 	con: 'Con',

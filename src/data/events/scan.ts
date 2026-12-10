@@ -11,7 +11,7 @@ import { notify } from '@/lib/notify';
 import type { Database } from '@/types/database.types';
 
 const loadScanCount = async (eventId: number, ownMemberId: number, client: QueryClient): Promise<number | null> => {
-	const convention = await client.fetchQuery(conventionQuery(eventId, ownMemberId));
+	const convention = await client.query(conventionQuery(eventId, ownMemberId));
 	const today = getDutchDay(new Date());
 	const day = convention?.days.find((item) => item.day === today);
 

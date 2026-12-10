@@ -9,16 +9,12 @@ import { loadEvents } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { getSupabase } from '@/data/supabase';
 import { parseDutchDateTime } from '@/lib/formatDates';
-import type { Database, Tables } from '@/types/database.types';
-
-type Rank = Database['public']['Enums']['member_rank'];
+import type { Enums, Tables } from '@/types/database.types';
 
 export type ConventionSettings = Tables<'conventions'>;
 
 // A request of someone on the staff to be taken out of the roster ("Ik kan toch niet"), as stored.
-export type ConventionWithdrawal = Database['public']['Tables']['roster_withdrawals']['Row'];
-
-type PackingItem = Database['public']['Tables']['packing_list']['Row'];
+export type ConventionWithdrawal = Tables<'roster_withdrawals'>;
 
 // The phase of the roster, as roster_phase() in the database says it: open (staff choose), fixed (only a gap can be
 // filled) or on the day (what started is fixed for everyone).
@@ -31,7 +27,7 @@ export type ConventionStaff = {
 	name: string;
 	handle?: string;
 	avatarUrl?: string;
-	rank?: Rank;
+	rank?: Enums<'member_rank'>;
 	// Whether this is the signed-in member.
 	isMe: boolean;
 };
@@ -72,7 +68,7 @@ export type LoadedConvention = {
 	canCome: Map<string, boolean>;
 	// The requests the viewer may see: their own, or all for the event team. Only the open ones.
 	withdrawals: ConventionWithdrawal[];
-	packing: PackingItem[];
+	packing: Tables<'packing_list'>[];
 	phase: RosterPhase;
 	// The viewer's own place on the staff, when they are on it.
 	ownStaffId?: number;
@@ -84,22 +80,31 @@ export const loadConvention = async (eventId: number, ownMemberId: number): Prom
 	const supabase = getSupabase();
 	const [events, settingsResult, daysResult, staffResult, staffDaysResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
 		loadEvents(ownMemberId, eventId),
-		supabase.from('conventions').select('*').eq('event_id', eventId).maybeSingle(),
-		supabase.from('convention_days').select('*, blocks (*)').eq('event_id', eventId).order('day'),
-		supabase.rpc('con_staff', { target_event: eventId }),
-		supabase.from('staff_days').select('staff_id, day_id, can_come, staff!inner (event_id)').eq('staff.event_id', eventId),
-		supabase.from('roster_entries').select('block_id, staff_id, created_at, staff!inner (event_id)').eq('staff.event_id', eventId).order('created_at'),
-		supabase.from('roster_withdrawals').select('*, staff!inner (event_id)').eq('staff.event_id', eventId).eq('status', 'open').order('created_at'),
-		supabase.from('packing_list').select('*').eq('event_id', eventId).order('id'),
-		supabase.rpc('roster_phase', { target_event: eventId }),
+		supabase.from('conventions').select('*').eq('event_id', eventId).maybeSingle().throwOnError(),
+		supabase.from('convention_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
+		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
+		supabase
+			.from('staff_days')
+			.select('staff_id, day_id, can_come, staff!inner (event_id)')
+			.eq('staff.event_id', eventId)
+			.throwOnError(),
+		supabase
+			.from('roster_entries')
+			.select('block_id, staff_id, created_at, staff!inner (event_id)')
+			.eq('staff.event_id', eventId)
+			.order('created_at')
+			.throwOnError(),
+		supabase
+			.from('roster_withdrawals')
+			.select('*, staff!inner (event_id)')
+			.eq('staff.event_id', eventId)
+			.eq('status', 'open')
+			.order('created_at')
+			.throwOnError(),
+		supabase.from('packing_list').select('*').eq('event_id', eventId).order('id').throwOnError(),
+		supabase.rpc('roster_phase', { target_event: eventId }).throwOnError(),
 	]);
 	const loaded = events[0];
-
-	for (const result of [settingsResult, daysResult, staffResult, staffDaysResult, entriesResult, withdrawalsResult, packingResult, phaseResult]) {
-		if (result.error) {
-			throw result.error;
-		}
-	}
 
 	if (!loaded || loaded.event.kind !== 'con' || !settingsResult.data) {
 		return undefined;
@@ -108,11 +113,11 @@ export const loadConvention = async (eventId: number, ownMemberId: number): Prom
 	const now = new Date();
 	const staffByBlock = new Map<number, number[]>();
 
-	for (const entry of entriesResult.data ?? []) {
+	for (const entry of entriesResult.data) {
 		staffByBlock.set(entry.block_id, [...(staffByBlock.get(entry.block_id) ?? []), entry.staff_id]);
 	}
 
-	const days: ConventionDay[] = (daysResult.data ?? []).map((day) => ({
+	const days: ConventionDay[] = daysResult.data.map((day) => ({
 		id: day.id,
 		day: day.day,
 		date: parseDutchDateTime(`${day.day}T12:00`),
@@ -136,7 +141,7 @@ export const loadConvention = async (eventId: number, ownMemberId: number): Prom
 			.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime()),
 	}));
 
-	const staff: ConventionStaff[] = (staffResult.data ?? []).map((person) => ({
+	const staff: ConventionStaff[] = staffResult.data.map((person) => ({
 		id: person.staff_id,
 		memberId: person.member_id ?? undefined,
 		name: person.name ?? 'Verwijderd lid',
@@ -151,9 +156,9 @@ export const loadConvention = async (eventId: number, ownMemberId: number): Prom
 		settings: settingsResult.data,
 		days,
 		staff,
-		canCome: new Map((staffDaysResult.data ?? []).map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),
-		withdrawals: withdrawalsResult.data ?? [],
-		packing: packingResult.data ?? [],
+		canCome: new Map(staffDaysResult.data.map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),
+		withdrawals: withdrawalsResult.data,
+		packing: packingResult.data,
 		phase: (phaseResult.data ?? 'open') as RosterPhase,
 		ownStaffId: staff.find((person) => person.isMe)?.id,
 	};

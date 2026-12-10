@@ -1,18 +1,25 @@
 // The events as the dashboard shows them: every event the signed-in member may see, with their own place on its list
-// and, for a con, how many staff it has and how many blocks are short, as an item of EventList. Which events come back is decided by RLS
-// on events (a draft only for the event team); every save about events loads everything under 'events' again.
+// and, for a con, how many staff it has and how many blocks are short, as an item of EventList; and one event as its
+// page shows it, publishing it and deleting it. Which events come back is decided by RLS on events (a draft only for
+// the event team); the people on an event's list come through event_people(), because a member may not read the members
+// table, and the exact address only for those with a spot and the event team (RLS). The event team publishes and
+// deletes; every save about events loads everything under 'events' again.
 
 import { queryOptions } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 
+import { conventionQuery } from '@/data/events/convention';
+import type { LoadedConvention } from '@/data/events/convention';
 import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { getImagePaths } from '@/lib/imageWidths.mjs';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
-import type { Database } from '@/types/database.types';
+import type { SignupPerson } from '@/materials/dashboard/events/SignupList/SignupList';
+import type { Enums, Tables } from '@/types/database.types';
 
-export type EventRow = Database['public']['Tables']['events']['Row'];
-
-type SignupStatus = Database['public']['Enums']['signup_status'];
+export type EventRow = Tables<'events'>;
 
 // One event as the pages use it.
 export type LoadedEvent = {
@@ -33,7 +40,7 @@ export type LoadedEvent = {
 	// without a limit.
 	isFull: boolean;
 	// The viewer's own place: a spot, an offer of one, or the waiting list with their number on it.
-	ownStatus?: SignupStatus;
+	ownStatus?: Enums<'signup_status'>;
 	ownPlace?: number;
 	// Until when the viewer can take the spot they were offered ("Er is een plek voor je · nog 23 uur").
 	ownOfferExpiresAt?: Date;
@@ -65,26 +72,21 @@ const HOUR_IN_MS = 60 * 60 * 1000;
 const loadConCounts = async (eventIds: number[]): Promise<Map<number, ConCounts>> => {
 	const supabase = getSupabase();
 	const [staffResult, settingsResult, blocksResult] = await Promise.all([
-		supabase.from('staff').select('event_id').in('event_id', eventIds),
-		supabase.from('conventions').select('event_id, min_per_block').in('event_id', eventIds),
+		supabase.from('staff').select('event_id').in('event_id', eventIds).throwOnError(),
+		supabase.from('conventions').select('event_id, min_per_block').in('event_id', eventIds).throwOnError(),
 		supabase
 			.from('blocks')
 			.select('starts_at, convention_days!inner (event_id), roster_entries (count)')
-			.in('convention_days.event_id', eventIds),
+			.in('convention_days.event_id', eventIds)
+			.throwOnError(),
 	]);
-
-	for (const result of [staffResult, settingsResult, blocksResult]) {
-		if (result.error) {
-			throw result.error;
-		}
-	}
 
 	const now = new Date();
 	const counts = new Map<number, ConCounts>();
 
 	for (const eventId of eventIds) {
-		const staff = (staffResult.data ?? []).filter((row) => row.event_id === eventId).length;
-		const minimum = (settingsResult.data ?? []).find((row) => row.event_id === eventId)?.min_per_block ?? 1;
+		const staff = staffResult.data.filter((row) => row.event_id === eventId).length;
+		const minimum = settingsResult.data.find((row) => row.event_id === eventId)?.min_per_block ?? 1;
 		let blocksToCome = 0;
 		let gaps = 0;
 
@@ -92,7 +94,7 @@ const loadConCounts = async (eventIds: number[]): Promise<Map<number, ConCounts>
 			continue;
 		}
 
-		for (const block of blocksResult.data ?? []) {
+		for (const block of blocksResult.data) {
 			const standing = block.roster_entries[0]?.count ?? 0;
 
 			if (block.convention_days.event_id !== eventId || new Date(block.starts_at) <= now) {
@@ -135,15 +137,7 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 		signupsRequest = signupsRequest.eq('event_id', eventId);
 	}
 
-	const [eventsResult, signupsResult] = await Promise.all([eventsRequest, signupsRequest]);
-
-	if (eventsResult.error) {
-		throw eventsResult.error;
-	}
-
-	if (signupsResult.error) {
-		throw signupsResult.error;
-	}
+	const [eventsResult, signupsResult] = await Promise.all([eventsRequest.throwOnError(), signupsRequest.throwOnError()]);
 
 	const cons = eventsResult.data.filter((event) => event.kind === 'con');
 	const now = new Date();
@@ -151,12 +145,9 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 	// stand_visits gives every member the number of visits only; the scans themselves stay with the event team.
 	const [conCounts, visitsResult] = await Promise.all([
 		cons.length > 0 ? loadConCounts(cons.map((con) => con.id)) : new Map<number, ConCounts>(),
-		pastConIds.length > 0 ? supabase.rpc('stand_visits', { event_ids: pastConIds }) : undefined,
+		pastConIds.length > 0 ? supabase.rpc('stand_visits', { event_ids: pastConIds }).throwOnError() : undefined,
 	]);
 
-	if (visitsResult?.error) {
-		throw visitsResult.error;
-	}
 	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 	const loaded: LoadedEvent[] = [];
 
@@ -194,7 +185,7 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 			ownOfferExpiresAt: own?.offer_expires_at ? new Date(own.offer_expires_at) : undefined,
 			ownMemberId,
 			conCounts: conCounts.get(event.id),
-			visits: visitsResult?.data?.find((row) => row.event_id === event.id)?.visits,
+			visits: visitsResult?.data.find((row) => row.event_id === event.id)?.visits,
 		});
 	}
 
@@ -354,3 +345,120 @@ export const toEventListItem = (loaded: LoadedEvent, isOwnList: boolean, actions
 		...buildEventStatus(loaded, isOwnList),
 	};
 };
+
+// Everything the page shows about one event.
+export type EventDetails = {
+	loaded: LoadedEvent;
+	programme: Tables<'programme_items'>[];
+	people: SignupPerson[];
+	// The names of the people on the event (hosts, the maker, who signed up), by member id.
+	names: Map<number, string>;
+	// The exact address, only for those with a spot and the event team.
+	address?: string;
+	// For a con: its days, staff, roster and packing list. Null for any other event.
+	convention: LoadedConvention | null;
+};
+
+// The event's kind comes first: a con is loaded with its con (which holds the event), any other event on its own, so
+// the event is read once.
+const loadEventDetails = async (eventId: number, ownMemberId: number, client: QueryClient): Promise<EventDetails | null> => {
+	const supabase = getSupabase();
+	const [kindResult, programmeResult, peopleResult, signupsResult, addressResult] = await Promise.all([
+		supabase.from('events').select('kind').eq('id', eventId).maybeSingle().throwOnError(),
+		supabase.from('programme_items').select('*').eq('event_id', eventId).order('starts_at').order('id').throwOnError(),
+		supabase.rpc('event_people', { target_event: eventId }).throwOnError(),
+		supabase.from('signups').select('member_id, status, created_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
+		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
+	]);
+
+	if (!kindResult.data) {
+		return null;
+	}
+
+	const convention = kindResult.data.kind === 'con' ? await client.query(conventionQuery(eventId, ownMemberId)) : null;
+	const loaded = convention ? convention.loaded : (await loadEvents(ownMemberId, eventId))[0];
+
+	if (!loaded) {
+		return null;
+	}
+
+	const peopleById = new Map(peopleResult.data.map((person) => [person.member_id, person]));
+	const people: SignupPerson[] = signupsResult.data.map((signup) => {
+		const person = peopleById.get(signup.member_id);
+
+		return {
+			memberId: signup.member_id,
+			name: person?.name ?? 'Verwijderd lid',
+			avatarUrl: person?.avatar_url ?? undefined,
+			rank: person?.rank,
+			status: signup.status,
+			since: signup.created_at,
+		};
+	});
+
+	return {
+		loaded,
+		programme: programmeResult.data,
+		people,
+		names: new Map(peopleResult.data.map((person) => [person.member_id, person.name])),
+		address: addressResult.data?.address,
+		convention,
+	};
+};
+
+// One event as its page shows it, for a member the event and the sign-up and for the event team its tabs; null when
+// there is no such event or the viewer may not see it. A con comes from conventionQuery, which "Meenemen", "Mijn
+// blokken" and the scanner share, so every save about events loads both again.
+export const eventDetailsQuery = (eventId: number, ownMemberId: number) => queryOptions({
+	queryKey: ['events', eventId, 'details'],
+	queryFn: ({ client }) => loadEventDetails(eventId, ownMemberId, client),
+});
+
+const publishEvent = async (eventId: number): Promise<void> => {
+	await getSupabase().from('events').update({ status: 'published' }).eq('id', eventId).throwOnError();
+};
+
+// Publishes a draft: "Publiceren" on its page. It then shows on the site and in the agenda.
+export const usePublishEvent = () => useSave({
+	save: publishEvent,
+	success: 'Gepubliceerd. Het staat op de site en in de agenda.',
+	failure: 'Publiceren lukte niet. Probeer het opnieuw.',
+	refresh: [['events']],
+});
+
+// The event to delete, and a word to everyone on its list.
+type EventDeletion = {
+	loaded: LoadedEvent;
+	// What everyone on its list reads with the notification. Defaults to none.
+	message?: string;
+};
+
+// The database tells the list and deletes the event in one step (delete_event), so nobody is told about an event that
+// stays. The photo is removed from Storage after that.
+const deleteEvent = async ({ loaded, message }: EventDeletion): Promise<void> => {
+	const supabase = getSupabase();
+	await supabase.rpc('delete_event', {
+		target_event: loaded.event.id,
+		message,
+	}).throwOnError();
+
+	if (loaded.event.photo_path) {
+		// The photo goes with its widths. Its error is not checked: the event is gone, and a photo left in Storage is
+		// shown nowhere, so saying the delete failed would be wrong.
+		await supabase.storage.from('event-photos').remove(getImagePaths(loaded.event.photo_path));
+	}
+};
+
+// Deletes an event through delete_event(), with a word to everyone on its list: "Verwijderen" from its ⋯ menu. Its
+// costs are gone from Geld too, so 'money' loads again with 'events'.
+export const useDeleteEvent = () => useSave({
+	save: deleteEvent,
+	success: ({ loaded }) => {
+		const listCount = countEventList(loaded);
+		const told = listCount === 1 ? 'De aanmelding kreeg een melding.' : `De ${listCount} aanmeldingen kregen een melding.`;
+
+		return listCount > 0 ? `${loaded.event.name} is verwijderd. ${told}` : `${loaded.event.name} is verwijderd.`;
+	},
+	failure: 'Verwijderen lukte niet. Probeer het opnieuw.',
+	refresh: [['events'], ['money']],
+});

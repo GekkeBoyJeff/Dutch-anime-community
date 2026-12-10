@@ -30,11 +30,7 @@ export const loadWhoGoes = async (supabase: SupabaseClient<Database>, slugs: str
 		return bySlug;
 	}
 
-	const { data, error } = await supabase.rpc('who_goes', { target_slugs: slugs });
-
-	if (error) {
-		throw error;
-	}
+	const { data } = await supabase.rpc('who_goes', { target_slugs: slugs }).throwOnError();
 
 	for (const row of data) {
 		bySlug.set(row.slug, {

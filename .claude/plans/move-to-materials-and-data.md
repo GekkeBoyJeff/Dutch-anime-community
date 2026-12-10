@@ -125,6 +125,15 @@ moved") points at this list.
 - Phase 6, `money`: the three hand-written error checks (`moneyEvents.ts`, `moneyPeople.ts`, `supporters.ts`) end in
   `.throwOnError()`, and the two loaders that took the events with the deprecated `client.fetchQuery` use
   `client.query`, which reads and fetches the same way. `['receipts', path]` stays outside `'money'` (Phase 6 step 3).
+- Phase 6, `events`: every hand-written error check (`events.ts`, `convention.ts`, `siteEvents.ts`, `whoGoes.ts`) is
+  `.throwOnError()` on its call; `eventDraft.ts` keeps reading code 23505, which it handles; the three
+  `client.fetchQuery` are `client.query`; the long `Database['public']…` row and enum types are `Tables<>` and
+  `Enums<>`, and four private aliases of them are written where they are used; `event.ts` joined `events.ts` (a list and
+  one item of it share a file). The survey's key moves with `surveys`. Two items of step 2 stay open: the event photo
+  has two URL builders (`getEventPhotoUrl` in `events.ts`, one inline in `siteEvents.ts`), and one builder for both
+  needs a file without React hooks, because the build's server code imports `siteEvents.ts`; and `con_staff` loads in
+  `convention.ts` and in `eventDraft.ts`, which could read the con's own query, but that changes the form's loading (the
+  owner decides).
 
 ## 0. How to work with this plan (read this first)
 
@@ -941,7 +950,7 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 
 | Now | Goes to |
 | --- | --- |
-| `evenementen/_data/{event,eventCosts,eventDraft,packing,programme,roster,scan,signups,staff}.ts` | `data/events/` (`event.ts` merges into `events.ts` in Phase 6) |
+| `evenementen/_data/{event,eventCosts,eventDraft,packing,programme,roster,scan,signups,staff}.ts` | `data/events/` (`event.ts` merged into `events.ts` in Phase 6) |
 | `evenementen/_data/hosts.ts` | `data/members/memberSearches.ts` |
 | `evenementen/_data/afterCon.ts`: `afterConQuery` and its loader | `data/events/afterCon.ts` |
 | `evenementen/_data/afterCon.ts`: `conSurveyQuery`, `SurveyToSend`, `loadSurveyToSend`, `useCreateConSurvey`, `useSendConSurvey` | `data/surveys/conSurvey.ts` |
