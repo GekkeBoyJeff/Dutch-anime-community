@@ -4,6 +4,10 @@ import { SCSS_LOAD_PATHS, SCSS_PRELUDE } from '../styles.config.mjs';
 
 const srcDir = fileURLToPath(new URL('../src', import.meta.url));
 
+// The address the Supabase client gets in Storybook: a reserved name that never exists (.invalid), so only Mock Service
+// Worker answers.
+const STORY_SUPABASE_URL = 'https://supabase.invalid';
+
 // Storybook shows every component in src/materials on its own, with the stories next to it
 // (<Name>.stories.tsx). It builds with Vite instead of Next.js, so the `@/` import alias and the Sass
 // prelude are repeated here to make components compile exactly as they do in the app.
@@ -39,16 +43,17 @@ const config = {
 		publicDir: false,
 		plugins: [
 			...(viteConfig.plugins ?? []),
-			// A story shows plain data, so Storybook has no Supabase: without its address, a block that loads live data in
-			// the browser (EventTimeline's who goes) shows what its props say, and a form never reaches the test project.
-			// The Next.js plugin reads .env.local and writes the addresses in itself, so this one runs after it ('post').
+			// Storybook never reaches a real Supabase: the client gets an address that does not exist, and Mock Service
+			// Worker (.storybook/preview.tsx) answers what a story asks for, or refuses it. So a story shows the data it
+			// lists, and a form or a save never reaches the test project. The Next.js plugin reads .env.local and writes
+			// the real addresses in itself, so this one runs after it ('post').
 			{
 				name: 'storybook-without-supabase',
 				enforce: 'post',
 				config: () => ({
 					define: {
-						'process.env.NEXT_PUBLIC_SUPABASE_URL': '""',
-						'process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY': '""',
+						'process.env.NEXT_PUBLIC_SUPABASE_URL': JSON.stringify(STORY_SUPABASE_URL),
+						'process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY': '"storybook"',
 					},
 				}),
 			},

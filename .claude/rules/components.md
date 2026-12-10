@@ -26,7 +26,7 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    `contentBlocks`, `dashboard/<Name>`) gets the thing it shows as one prop (`event`, `cost`), a few choices, and `onX`
    for what the page saves. It never takes an id to load data, and never calls Supabase, so its story works with plain
    data. A page or part of one subject (`dashboard/<subject>/`, `site/`) may read a query and call a save from
-   `src/data` (`placing-code.md`), never Supabase itself; its story fills the cache (below).
+   `src/data` (`placing-code.md`), never Supabase itself; its story answers its requests with Mock Service Worker (below).
 6. **Controlled only:** `open` + `onOpenChange`, `value` + `onValueChange`. No second, uncontrolled way
    (`defaultOpen`), and no `ref` unless a consumer passes one. A menu that opens only from its own trigger may leave
    `open` out, because Base UI keeps it; a page that opens or closes it itself passes both. Modal has no trigger of its
@@ -117,11 +117,15 @@ A story shows what the component *is*; everything that changes through props is 
 - No theme stories (`Dark`, `Light`, `OnDark`, `isDarkTheme`, a `colorset` arg): Storybook has its own colorset switch.
 - No state stories (`Hover`, `Active`, `Focus`, `Disabled`, `Empty`, `Loading`, `Error`, `Open`, `ReadOnly`). You see
   hover and active by using it; the rest is a prop in the controls.
-- **A component that reads a query of its own** (a page, a part such as `MemberList`) gets its data through the
-  parameter `queries`, pairs of a query and its data that a decorator puts in the cache before the story renders:
-  `parameters: { dashboard: true, queries: [[dossierQuery(12), DOSSIER]] }`. It has one story per state its page draws
-  (loaded, empty, missing, failed), the one exception to "no state stories": a query left out fails, because Storybook
-  has no Supabase, and that is the failed state. A story never clicks a save: it would fail the same way.
+- **A component that reads a query of its own** (a page, a part such as `MemberList`) gets its data from Mock Service
+  Worker: the story lists the requests its part makes and answers them with rows in the shape the table or function
+  gives them, `parameters: { dashboard: true, msw: [http.get('*/rest/v1/members', () => HttpResponse.json(MEMBERS))] }`
+  (`http` and `HttpResponse` from `msw/http`; `dashboard: true` gives it the dashboard and a query cache). It has one
+  story per state its page draws (loaded, empty, missing, failed), the one exception to "no state stories": a request
+  the story does not answer is refused, and that is the failed state. A story that clicks a save answers that request
+  too; Storybook's Supabase address does not exist, so nothing reaches the test project. Its meta also sets
+  `docs: { story: { inline: false, height: '…' } }`: on the Docs page each story then runs in a frame of its own, with
+  its own answers, instead of every story showing the last one's.
 
 ## Loading and movement
 

@@ -17,8 +17,8 @@ module's `_parts/`, a new load or save in its `_data/`, written like the files b
 passing. Moving a folder is a change of its own. A new file that no module folder owns goes to its new place at once, so
 nothing moves twice. Until a subject's components have become components with a story (Phase 8), they may lack a story,
 a stylesheet of their own and a comment per prop, and its page components import the stylesheets they imported as pages.
-What the plan builds later (the loading and movement of DashboardPage, Media, Avatar and Link in Phase 3; the `queries`
-decorator for stories in Phase 8; `src/data/pageQueries.ts` in Phase 9) is described here as it will be, and exists once
+What the plan builds later (the loading and movement of DashboardPage, Media, Avatar and Link in Phase 3; Mock Service
+Worker for stories in Phase 8; `src/data/pageQueries.ts` in Phase 9) is described here as it will be, and exists once
 "Status" lists it. Where the old shape and these rules differ, the old shape is described in
 `.claude/plans/restructure-dashboard.md`.
 

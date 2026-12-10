@@ -235,6 +235,10 @@ moved") points at this list.
   file or keep the stored path), `removeImage` (an image with its widths, its error not checked, the reason written
   once) and `uploadReceipt` (a claim's receipt or a cost's invoice into the private receipts bucket). The event photo
   keeps its own copy for "Dupliceren"; deleting an account keeps its own removal of the member's folder.
+- Phase 8 setup, story data (3.2 #3, the owner chose MSW): `msw` and `msw-storybook-addon` (dev); the worker script
+  in `.storybook/public` (`msw.workerDirectory`); Storybook's Supabase address is made up and every unanswered request
+  to it is refused with a 500; `dashboard: true` adds a query cache per story. `MemberList` has the first stories built
+  this way (loaded, empty, failed). The rules, the skills write-stories and new-dashboard-page, and 2.8 say so.
 
 ## 0. How to work with this plan (read this first)
 
@@ -539,41 +543,33 @@ component of one expression: `events/DraftEventsPage` renders `<EventsOverview i
 **A component gets its data in one of two ways:**
 
 1. **As props,** like most parts today, and like `DashboardPage`'s `query`. Its story is args only.
-2. **Through a query of its own from `src/data`:** pages, and parts such as `MemberList`. Its story fills the TanStack
-   Query cache before it renders, through a decorator in `.storybook/preview.tsx`, the same way `dashboard: true` gives
-   the context today:
+2. **Through a query of its own from `src/data`:** pages, and parts such as `MemberList`. Its story answers the
+   requests the part makes with Mock Service Worker (the owner chose it on 10 December, 3.2 #3), in the shape the table
+   or function gives them:
 
 ```ts
 parameters: {
 	dashboard: true,
 	nextjs: { navigation: { pathname: '/dashboard/leden/lid/', query: { id: '12' } } },
-	queries: [[dossierQuery(12), DOSSIER]],
+	msw: [http.get('*/rest/v1/members', () => HttpResponse.json(DOSSIER_ROWS))],
 },
 ```
 
-**What the decorator does:**
+**What the setup does** (`.storybook/main.js` and `.storybook/preview.tsx`):
 
-- It wraps every story with `dashboard: true` or `queries` in a `QueryClientProvider`. A component that only calls a
-  save needs the provider too (`useSave` calls `useQueryClient`).
-- It makes the client with `useMemo` from `storybook/preview-api`, keyed on `context.id`, so changing a control does
-  not lose it.
-- The client uses `staleTime: Infinity` and `retry: false`.
-- It puts each `[options, data]` in the cache with `setQueryData(options.queryKey, data)`; an infinite query goes in
-  as `{ pages, pageParams }`.
-
-**What follows from it:**
-
-- A filled query finds its data and runs nothing.
-- An unfilled query runs and fails at once, because Storybook sets the Supabase address to `""` and `getSupabase`
-  throws. That is how a story shows the "niet geladen" state.
-- A click that saves fails the same way. Until the owner chooses MSW (section 3.2), a `play` function does not click
-  a save.
-- `startQuery` has `refetchOnMount: 'always'`, which refetches whatever the `staleTime`. Start's story fails until
-  Phase 9, item 7 has changed that.
-
-**States are the exception to `components.md`.** A component that reads its own query gets one story per state its
-page draws: loaded, empty, missing (a detail that does not exist), failed. Today's rule against state stories holds
-for every other component (appendix B).
+- The Supabase client gets an address that does not exist (`https://supabase.invalid`, a reserved name), so nothing reaches the test
+  project. Mock Service Worker answers what a story lists in `parameters.msw`; anything else sent there is refused with
+  a 500 at once (the client would try a 503 three more times). That refusal is a story's failed state.
+- The addon is loaded with `mswLoader` from `msw-storybook-addon/csf3`, which reads `parameters.msw`: a story lists its
+  answers as data, and a story's list replaces its meta's. It gets a start function of its own, because the refusal is
+  an initial handler, the only kind that survives the reset between stories, and because msw 3 renamed the option the
+  addon's default start passes (`onUnhandledFrame`).
+- A story with answers sets `docs: { story: { inline: false } }` in its meta: inline on one Docs page, every story
+  shares one worker, and the last story's answers would show in all of them.
+- `dashboard: true` wraps the story in the dashboard (useDashboard) and a new `QueryClient` per story, with
+  `staleTime: Infinity` and `retry: false`. A component that only calls a save needs it too (`useSave` calls
+  `useQueryClient`).
+- A story may click a save when it answers that request, so a page's flow can be shown with a `play` function.
 
 ### 2.9 Styles
 
@@ -625,7 +621,7 @@ itself.
 | --- | --- | --- | --- |
 | 1 | Where the toast lives: `notify` moves to `src/lib/notify.ts`, or saves move to `mutationOptions` with one global `MutationCache` that reads `meta` | `notify` to `lib`: one file and no new pattern. The `MutationCache` way needs `interface Register`, which ESLint forbids, and functions in `meta`, which TanStack means for fixed values | Phase 1 |
 | 2 | Query keys whose first word is not their subject, all renamed in the code only: `['dashboard']` → `['me', 'viewer']`, `['manage', …]` → `['access', …]`, `['content', 'surveys', …]` and `['events', id, 'survey']` → `['surveys', …]`, `['receipts', …]` → `['money', 'receipts', …]` | Yes to all four. The viewer keeps `staleTime: 'static'`, so a save that refreshes `['me']` still does not load it again | Phase 6, the subject concerned |
-| 3 | How stories get data: the cache decorator of 2.8; MSW (`msw` + `msw-storybook-addon`, two dev packages, so `play` functions can click through saves); or both | The decorator; MSW later, if stories must save | Phase 8 |
+| 3 | How stories get data: the cache decorator of 2.8; MSW (`msw` + `msw-storybook-addon`, two dev packages, so `play` functions can click through saves); or both | The decorator; MSW later, if stories must save. **The owner chose MSW (10 December)** | Phase 8 |
 | 4 | A data migration that rewrites the `/e/` links already stored in `notifications` | No: the redirect keeps them working (Phase 2) | Phase 2 |
 | 5 to 10 | The items of section 4 | per item there | Phase 9 |
 
@@ -667,16 +663,16 @@ exists.
 | --- | --- |
 | `.claude/rules/placing-code.md` | The table of 2.2 with its bullets, the subjects of 2.3, the imports of 2.4, the names of 2.5, and "While the code is being moved". "Move out only on real reuse" and "A part places, a component draws" are replaced (appendix B). `paths:` unchanged (`src/**`) |
 | `.claude/rules/dashboard-pages.md` | Data in `src/data/<subject>/`, `useSave` in `src/data/useSave.ts`, the page in `materials/dashboard/<subject>/<Name>Page`, `'use client'` as in 2.4, the `get…Header` helper in the page component's file or in `lib/<subject>/` when several pages use it, and `keepPreviousData` for a list with a search. `paths:` gains `src/data/**` and `src/materials/dashboard/**` |
-| `.claude/rules/components.md` | A component in a subject folder or in `materials/site` may read a query and call a save from `src/data`. Its story fills the cache (2.8). State stories are the exception of 2.8. 2.10 is the only place a component handles loading and movement |
+| `.claude/rules/components.md` | A component in a subject folder or in `materials/site` may read a query and call a save from `src/data`. Its story answers its requests with Mock Service Worker (2.8). State stories are the exception of 2.8. 2.10 is the only place a component handles loading and movement |
 | `.claude/rules/content-blocks.md` | A block's loader lives in `src/data/<subject>/`, and `contentBlocks.ts` imports it. The exception of 2.4 for the block list. `paths:` gains `src/lib/content/**`, `src/data/content/**`, `src/materials/dashboard/content/**` and `src/materials/site/**` |
 | `.claude/rules/readable-code.md` | "Names": a component's name carries its subject word (2.5) |
 | `.claude/rules/scss.md` | A component's stylesheet is `<Name>.scss` in its folder, listed in `dashboardStyles.ts` (dashboard) or imported by its route (site screens). The lines about a part styled in its page's stylesheet, and a module stylesheet named after the module key, go (appendix B) |
 | `.claude/rules/database.md` | Its pointer to `placing-code.md` for the error check stays; "Edge Functions are called from `src/data`" |
 | `.claude/agents/architecture-reviewer.md` | Its first question follows 2.2 and 2.4 |
 | `.claude/skills/new-dashboard-page/SKILL.md` | Its steps: the subject, a route file of one line, a page component with a story, the data file, the address in `pageQueries.ts` |
-| `.claude/skills/write-stories/SKILL.md` | One line: a component that reads a query gets its data through `parameters.queries` (`components.md`) |
+| `.claude/skills/write-stories/SKILL.md` | One line: a component that reads a query gets its data from Mock Service Worker (`parameters.msw`, `components.md`) |
 | `eslint.config.mjs` | 2.4 |
-| `.storybook/preview.tsx`, `.storybook/main.js` | The cache decorator (2.8). `Site/` joins `FRAMED_GROUPS` and `PAGE_LEVEL_GROUPS` (`Dashboard/` is in `FRAMED_GROUPS` already), and both join `storySorts` |
+| `.storybook/preview.tsx`, `.storybook/main.js` | Mock Service Worker and `withDashboard` (2.8). `Site/` joins `FRAMED_GROUPS` and `PAGE_LEVEL_GROUPS` (`Dashboard/` is in `FRAMED_GROUPS` already), and both join `storySorts` |
 | `CLAUDE.md` | Section 2: "Where code lives", "Components" and "Dashboard pages", a line each |
 | `README.md` | "Where things are", "How do I add a page to the dashboard" |
 | `.claude/plans/restructure-dashboard.md` | A line under "Status": D1, D5 and phases 6 to 8 continue in this plan; D2, D3, D4 and D6 hold |
@@ -867,7 +863,7 @@ must stay the same, use compare-before-after. Ordered by how much it removes:
 
 ### Phase 8. Every screen a real component, one subject per branch (`feature/change-<subject>-components`)
 
-Ask 3.2 #3 before the first branch. The first branch (`members`) also adds the decorator of 2.8 and the Storybook
+3.2 #3 is answered (MSW), and its setup is in place (2.8, Status). The first branch (`members`) adds the Storybook
 groups of section 5. Run `/component-docs` and `/write-stories` first (`AGENTS.md`).
 
 Per subject:
@@ -1286,7 +1282,7 @@ sentences are the writer's.
 **components.md**
 
 - A component in `materials/dashboard/<subject>/` or `materials/site/` may read a query and call a save from
-  `src/data`. Its story fills the cache (`parameters.queries`). It gets one story per state its page draws (loaded,
+  `src/data`. Its story answers its requests with Mock Service Worker (`parameters.msw`). It gets one story per state its page draws (loaded,
   empty, missing, failed), as the exception to "No state stories". A tier component never does either.
 - Loading, fading in and fetching ahead are done by `DashboardPage`, `Media`, `Avatar` and `Link` (2.10). No other
   component handles them itself.
