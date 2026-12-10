@@ -23,6 +23,7 @@ import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlace
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 import { eventDetailsQuery, usePublishEvent } from '../_data/event';
 import type { EventDetails } from '../_data/event';
@@ -209,7 +210,7 @@ const buildTabs = ({ loaded, convention }: EventDetails, canEdit: boolean): Head
 	];
 };
 
-// What the header's buttons need besides the event.
+// What the header needs besides the event.
 type EventActionsContext = {
 	part: EventTab;
 	canEdit: boolean;
@@ -290,6 +291,46 @@ const buildActions = ({ loaded, convention }: EventDetails, {
 	return actions;
 };
 
+// The header: "Evenement" until the event has loaded, or when it does not exist; then its name (under "Concepten" for a
+// draft), its status, when and where, its buttons and its tabs.
+const getEventHeader = (details: EventDetails | undefined, context: EventActionsContext): DashboardPageHeader => {
+	if (!details) {
+		return { title: 'Evenement' };
+	}
+
+	const { loaded, address, convention } = details;
+	const pageUrl = buildEventPageUrl(loaded.event.id);
+	const currentPath = context.part === 'overzicht' ? pageUrl : `${pageUrl}&deel=${context.part}`;
+
+	return {
+		currentPath,
+		title: loaded.event.name,
+		parent: loaded.event.status === 'concept'
+			? {
+				value: 'Concepten',
+				url: '/dashboard/evenementen/concepten/',
+			}
+			: undefined,
+		// The event team sees the photo small beside the title; a member sees it large on the page.
+		media: context.canEdit && loaded.photoUrl ? { src: loaded.photoUrl } : undefined,
+		tag: buildStatusTag(details, context.canEdit),
+		facts: [
+			{
+				text: formatDateLine(loaded, convention, context.canEdit),
+				icon: 'calendar',
+			},
+			{
+				text: formatPlaceLine(loaded, address),
+				icon: 'map-pin',
+			},
+		],
+		actions: buildActions(details, context),
+		tabs: buildTabs(details, context.canEdit),
+		// A member only reads "Evenementen", but signs up here: their own part of the page, so no "Alleen lezen".
+		isOwn: !context.canEdit,
+	};
+};
+
 // A member sees the photo, what it is, the programme, who comes and "Goed om te weten". The event team gets its own
 // "Overzicht" (how full, the day, where it is shared, or what a draft still needs), the tabs "Programma",
 // "Aanmeldingen" and "Kosten", the button "Aanpassen", and "Publiceren" for a draft.
@@ -310,7 +351,6 @@ const EventPage = () => {
 	const pageUrl = buildEventPageUrl(eventId);
 	// The event once it has loaded; undefined while it loads, when it failed, or when there is no such event.
 	const eventDetails = details.data ?? undefined;
-	const loadedEvent = eventDetails?.loaded;
 
 	// The con's survey is a page of its own inside the con, with its own header.
 	if (part === 'enquete' && eventDetails?.convention && canOpenContent) {
@@ -328,36 +368,12 @@ const EventPage = () => {
 	return (
 		<div className="event">
 			<DashboardPage
-				currentPath={part === 'overzicht' ? pageUrl : `${pageUrl}&deel=${part}`}
-				title={loadedEvent ? loadedEvent.event.name : 'Evenement'}
-				parent={loadedEvent?.event.status === 'concept'
-					? {
-						value: 'Concepten',
-						url: '/dashboard/evenementen/concepten/',
-					}
-					: undefined}
-				// The event team sees the photo small beside the title; a member sees it large on the page.
-				media={canEdit && loadedEvent?.photoUrl ? { src: loadedEvent.photoUrl } : undefined}
-				tag={eventDetails && buildStatusTag(eventDetails, canEdit)}
-				facts={eventDetails && [
-					{
-						text: formatDateLine(eventDetails.loaded, eventDetails.convention, canEdit),
-						icon: 'calendar',
-					},
-					{
-						text: formatPlaceLine(eventDetails.loaded, eventDetails.address),
-						icon: 'map-pin',
-					},
-				]}
-				actions={eventDetails && buildActions(eventDetails, {
+				{...getEventHeader(eventDetails, {
 					part,
 					canEdit,
 					onSignUpSheetChange: setSignUpSheet,
 					onPublishOpen: () => setIsPublishOpen(true),
 				})}
-				tabs={eventDetails && buildTabs(eventDetails, canEdit)}
-				// A member only reads "Evenementen", but signs up here: their own part of the page, so no "Alleen lezen".
-				isOwn={eventDetails !== undefined && !canEdit}
 				query={details}
 				failedText="Het evenement is niet geladen."
 				missing={{

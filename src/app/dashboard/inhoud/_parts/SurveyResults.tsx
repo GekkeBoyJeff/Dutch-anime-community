@@ -1,32 +1,26 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
-import { useDashboard } from '@/hooks/useDashboard';
-import { formatDate } from '@/lib/formatDates';
-import { getSupabase } from '@/lib/supabase';
-import { isSurveyOpen, getSurveyStatusTag } from '@/lib/surveyStatus';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import type { Tables } from '@/types/database.types';
 
+import { surveyResultsQuery } from '../_data/surveys';
+
 import QuestionBars from './QuestionBars';
 import QuestionList from './QuestionList';
 import type { SurveyNumbers } from './SurveyExportDialog';
-import SurveyExportDialog from './SurveyExportDialog';
 
 // A sent survey, in three tabs: "Resultaten" with the numbers and per question its bars or first open answers, "Vragen"
-// with what was asked, and "Wie" with who answered with a name. "Exporteren" makes a pdf or a csv; "Sluiten" stops
-// the answers while they keep standing.
+// with what was asked, and "Wie" with who answered with a name. Its page holds the header with "Exporteren" and
+// "Sluiten".
 
 // The three parts of a sent survey, as ?deel= in the address ("resultaten" has none).
 export type ResultsPart = 'resultaten' | 'vragen' | 'wie';
@@ -39,17 +33,12 @@ type SurveyResultsProps = {
 	// The tab that is open.
 	part: ResultsPart;
 	// Edit access to "Inhoud": also the "Wie" tab (who answered with a name). With read access the numbers and the
-	// answers without names show, and the header hides "Exporteren" and "Sluiten".
+	// answers without names show.
 	canEdit: boolean;
-	// Called after "Sluiten", so the page loads the survey again.
-	onChange: () => void;
 };
 
 // A count with a dot per thousand: "1.204".
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
-// How many open answers a card shows before "Alle 88".
-const OPEN_ANSWERS_SHOWN = 3;
 
 // How many "Meest gekozen" NumberTiles there are: one for each of the first two choice questions.
 const MOST_CHOSEN_TILES = 2;
@@ -134,38 +123,6 @@ const ResultCard = ({
 	);
 };
 
-// Loads the numbers of a survey and the first answers to each open question. Anyone with access to "Inhoud" reads
-// them; the names of who answered with one come only with edit access (survey_results leaves them out otherwise).
-const loadNumbers = async (surveyId: number, questions: Tables<'survey_questions'>[]) => {
-	const supabase = getSupabase();
-	const { data, error } = await supabase.rpc('survey_results', { target_survey: surveyId });
-
-	if (error) {
-		throw error;
-	}
-
-	const firstAnswers = new Map<number, string[]>();
-
-	for (const question of questions.filter((each) => each.kind === 'open')) {
-		const answers = await supabase
-			.from('survey_answers')
-			.select('text_answer')
-			.eq('question_id', question.id)
-			.limit(OPEN_ANSWERS_SHOWN);
-
-		if (answers.error) {
-			throw answers.error;
-		}
-
-		firstAnswers.set(question.id, answers.data.map((answer) => answer.text_answer ?? ''));
-	}
-
-	return {
-		numbers: data as SurveyNumbers,
-		firstAnswers,
-	};
-};
-
 // "Resultaten" starts with the numbers: how many answered, and the most picked choice of the first two choice
 // questions. "Wie" names who answered with a Discord name or logged in, and counts the anonymous answers.
 const SurveyResults = ({
@@ -173,46 +130,9 @@ const SurveyResults = ({
 	questions,
 	part,
 	canEdit,
-	onChange,
 }: SurveyResultsProps) => {
-	const { modules, ownModule } = useDashboard();
-	const [numbers, setNumbers] = useState<SurveyNumbers>();
-	const [openAnswers, setOpenAnswers] = useState<Map<number, string[]>>(new Map());
-	const [hasFailed, setHasFailed] = useState(false);
-	const [isClosing, setIsClosing] = useState(false);
-	const [isExporting, setIsExporting] = useState(false);
-	const pageUrl = `/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`;
-	const isOpen = isSurveyOpen(survey);
-	const status = getSurveyStatusTag(survey);
-
-	const showNumbers = useCallback(() => {
-		loadNumbers(survey.id, questions)
-			.then((loaded) => {
-				setNumbers(loaded.numbers);
-				setOpenAnswers(loaded.firstAnswers);
-			})
-			.catch(() => setHasFailed(true));
-	}, [survey.id, questions]);
-
-	useEffect(() => {
-		showNumbers();
-	}, [showNumbers]);
-
-	const handleClose = async () => {
-		const { error } = await getSupabase().rpc('close_survey', { target_survey: survey.id });
-
-		if (error) {
-			notify({
-				title: 'Dat lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		setIsClosing(false);
-		notify({ title: 'De enquête is gesloten.' });
-		onChange();
-	};
+	const results = useQuery(surveyResultsQuery(survey.id));
+	const numbers = results.data?.numbers;
 
 	// The first two choice questions with their numbers, for the "Meest gekozen" NumberTiles.
 	const choiceQuestions = questions.filter((question) => question.kind !== 'open');
@@ -221,57 +141,6 @@ const SurveyResults = ({
 
 	return (
 		<>
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={part === 'resultaten' ? pageUrl : `${pageUrl}&deel=${part}`}
-				title={survey.title}
-				tag={status}
-				facts={isOpen
-					? [
-						{
-							text: `Sluit ${formatDate(survey.closes_on, 'day')}`,
-							icon: 'clock',
-						},
-					]
-					: []}
-				actions={[
-					{
-						value: 'Exporteren',
-						variant: 'outline',
-						icon: 'download',
-						iconPosition: 'end',
-						disabled: !numbers,
-						onClick: () => setIsExporting(true),
-					},
-					...(isOpen
-						? [
-							{
-								value: 'Sluiten',
-								variant: 'outline' as const,
-								// On a phone the round button holds only "Exporteren".
-								phonePlace: 'hidden' as const,
-								onClick: () => setIsClosing(true),
-							},
-						]
-						: []),
-				]}
-				tabs={[
-					{
-						label: 'Resultaten',
-						url: pageUrl,
-					},
-					{
-						label: 'Vragen',
-						url: `${pageUrl}&deel=vragen`,
-					},
-					{
-						label: 'Wie',
-						url: `${pageUrl}&deel=wie`,
-					},
-				]}
-			/>
-
 			{part === 'vragen' && (
 				<Card variant="outline">
 					<QuestionList items={questions} />
@@ -285,13 +154,10 @@ const SurveyResults = ({
 				/>
 			)}
 
-			{part !== 'vragen' && hasFailed && (
+			{part !== 'vragen' && !numbers && results.isError && (
 				<InlineError
 					text="De resultaten zijn niet geladen."
-					onRetry={() => {
-						setHasFailed(false);
-						showNumbers();
-					}}
+					onRetry={() => results.refetch()}
 				/>
 			)}
 
@@ -363,7 +229,7 @@ const SurveyResults = ({
 									surveyId={survey.id}
 									question={question}
 									counts={findQuestionCounts(numbers, question)}
-									firstAnswers={openAnswers.get(question.id)}
+									firstAnswers={results.data?.firstAnswers.get(question.id)}
 								/>
 							))}
 						</Column>
@@ -402,25 +268,6 @@ const SurveyResults = ({
 						/>
 					)}
 				</>
-			)}
-
-			<Modal
-				open={isClosing}
-				onOpenChange={setIsClosing}
-				title="Enquête sluiten?"
-				text={`Er komen geen antwoorden meer bij. De ${NUMBER_FORMAT.format(survey.response_count)} antwoorden blijven staan.`}
-				confirmLabel="Sluiten"
-				onConfirm={handleClose}
-			/>
-
-			{numbers && (
-				<SurveyExportDialog
-					survey={survey}
-					questions={questions}
-					numbers={numbers}
-					open={isExporting}
-					onOpenChange={setIsExporting}
-				/>
 			)}
 		</>
 	);

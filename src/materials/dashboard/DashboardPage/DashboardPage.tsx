@@ -24,13 +24,14 @@ export type DashboardPageQuery<T> = {
 	refetch: () => unknown;
 };
 
-// The header's own props, without the modules, the "Jij" module and the path, which the frame takes from the layout
-// and the address.
-type DashboardPageHeader = Omit<DashboardHeaderProps, 'modules' | 'ownModule' | 'currentPath'>;
-
-export type DashboardPageProps<T> = DashboardPageHeader & {
+// The header as a page gives it, and as a get…Header(data) returns it: the header's own props, without the modules and
+// the "Jij" module, which the frame takes from the layout.
+export type DashboardPageHeader = Omit<DashboardHeaderProps, 'modules' | 'ownModule' | 'currentPath'> & {
 	// The address with its query, so the header marks a tab that is in it (&deel=). Defaults to the path.
 	currentPath?: string;
+};
+
+export type DashboardPageProps<T> = DashboardPageHeader & {
 	// The page's data, from the query beside its loader (notificationsQuery() in notifications.ts).
 	query: DashboardPageQuery<T>;
 	// What did not load, said under the header with a retry ("Je meldingen zijn niet geladen.").

@@ -94,8 +94,9 @@ path, except as below.
 - **A header that depends on the loaded data** (a detail's title, its tag, its buttons) comes from one
   `get…Header(data)`, spread into the frame the same way, instead of a ternary on the data per prop. It sits in the
   page's own file (`getTicketHeader`), or in the module's `_parts/` when several pages use it.
-- **A full-screen tool for the stand** (`fullScreenUrls`) draws its own bar instead of DashboardPage: it reads its
-  query itself and shows its own `InlineError` with a retry.
+- **A full-screen tool for the stand** (`fullScreenUrls`) and **the page editor**, which covers the whole panel, draw
+  their own bar instead of DashboardPage: each reads its query itself and shows its own loading and its own
+  `InlineError` with a retry.
 
 ## A form
 
@@ -124,6 +125,10 @@ shows the saved data without flashing back to the old values. The header's butto
   narrowed with `select`), so one word refreshes everything about a domain:
   `refresh: [notificationsQuery().queryKey]`, never state set by hand. A save that two screens share is one hook
   (`useMarkNotificationsRead`).
+- **A query that does not fit those defaults says so in its options, with a line why.** One that gathers several
+  domains and that no save refreshes loads again on every opening (Start: `refetchOnMount: 'always'`; the search:
+  `staleTime: 0`). One that must not change under an open screen loads once (the layout's own load of who you are,
+  the page editor: `staleTime: 'static'`).
 - **A save written with `useMutation` itself** is one that does more than `useSave`. A switch that saves by itself
   puts the new value in the cache in `onMutate`, puts it back in `onError`, and loads the query again after the last
   save (`useSavePushChoice`), so the switch moves at once. A save whose answer is the new value puts it in the cache
@@ -137,6 +142,5 @@ shows the saved data without flashing back to the old values. The header's butto
 Build the screen from `src/materials` (the skill component-docs); what a part may still draw itself is in
 `placing-code.md`, "A part places, a component draws".
 
-A page that still loads in a `useEffect` follows this when it is changed, as a whole and in a change of its own: a
-rebuilt page must look the same (the skill compare-before-after). The same holds for the layout's own loads (the
-access, the menu counts, the search).
+Pictionary still loads in effects (its events, an anime's description, its catalog, the wiki's pictures). It follows
+this when it is changed, as a whole and in a change of its own.

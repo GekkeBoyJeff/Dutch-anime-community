@@ -13,16 +13,17 @@ import {
 	getFirstName,
 	maskIban,
 } from '@/lib/loadMoney';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
+import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
 import { claimQuery, useApproveClaim, usePayClaims, useRejectClaim } from '../../_data/claims';
-import type { ClaimRejection } from '../../_data/claims';
+import type { ClaimRejection, MoneyClaim } from '../../_data/claims';
 import ReceiptCard from '../../_parts/ReceiptCard';
 import RejectDialog from '../../_parts/RejectDialog';
 
@@ -32,6 +33,24 @@ import './claim.scss';
 // "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its details and its
 // steps, with "Afkeuren", "Goedkeuren" or "Op betaald zetten" depending on where it stands. Without an account number
 // it says to agree on cash.
+
+// The header: "Declaratie" until the claim has loaded, or when it does not exist; then its amount, what it was for and
+// who claimed it, and its step.
+const getClaimHeader = (claim: MoneyClaim | undefined): DashboardPageHeader => {
+	if (!claim) {
+		return { title: 'Declaratie' };
+	}
+
+	return {
+		title: formatEuros(claim.amount_cents),
+		crumb: claim.description,
+		facts: [{ text: `${claim.description} · ${claim.claimantName}` }],
+		tag: {
+			value: CLAIM_STATUSES[claim.status].label,
+			tone: CLAIM_STATUSES[claim.status].tone,
+		},
+	};
+};
 
 // The site is a static export, so there is one built page for every claim: the claim comes from ?id= and is read in
 // the browser.
@@ -65,7 +84,7 @@ const ClaimPage = () => {
 	});
 
 	// The buttons for where the claim stands: open is approved or rejected, approved is paid or still rejected.
-	const actions: ButtonProps[] = [];
+	const actions: HeaderAction[] = [];
 
 	if (claim && !isOwn && (claim.status === 'open' || claim.status === 'approved')) {
 		actions.push({
@@ -98,15 +117,7 @@ const ClaimPage = () => {
 	return (
 		<div className="claim">
 			<DashboardPage
-				title={claim ? formatEuros(claim.amount_cents) : 'Declaratie'}
-				crumb={claim?.description}
-				facts={claim ? [{ text: `${claim.description} · ${claimant}` }] : []}
-				tag={claim
-					? {
-						value: CLAIM_STATUSES[claim.status].label,
-						tone: CLAIM_STATUSES[claim.status].tone,
-					}
-					: undefined}
+				{...getClaimHeader(claim)}
 				actions={actions}
 				query={loadedClaim}
 				failedText="Deze declaratie is niet geladen."

@@ -163,11 +163,11 @@ const createConSurvey = async (eventId: number): Promise<number> => {
 };
 
 // Makes the survey of a con from its template: "Een enquête?" on "Na afloop". It returns the new survey's id; the page
-// then loads it into the send dialog, so nothing loads again here.
+// then loads it into the send dialog. The new draft also shows in "Inhoud › Enquêtes", so that list loads again.
 export const useCreateConSurvey = () => useSave({
 	save: createConSurvey,
 	failure: 'De enquête is niet gemaakt. Probeer het opnieuw.',
-	refresh: [],
+	refresh: [['content', 'surveys']],
 });
 
 // The survey, and who gets a push about it.
@@ -188,5 +188,6 @@ export const useSendConSurvey = () => useSave({
 	save: sendConSurvey,
 	success: 'Verstuurd. Wie het dashboard als app heeft, krijgt een push.',
 	failure: 'Versturen lukte niet. Probeer het opnieuw.',
-	refresh: [['events']],
+	// The survey shows as sent in "Inhoud › Enquêtes" too.
+	refresh: [['events'], ['content', 'surveys']],
 });

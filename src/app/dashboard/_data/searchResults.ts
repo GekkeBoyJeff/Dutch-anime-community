@@ -3,6 +3,8 @@
 // only searches the modules in the viewer's menu, and RLS decides which rows come back, so the search never shows more
 // than the viewer may open.
 
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+
 import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
@@ -150,11 +152,9 @@ const searchEvents = async (query: string): Promise<SearchResult[]> => {
 	}));
 };
 
-// The members and events that match, and under "Doen" what the viewer can do with them. A query needs two letters or
-// more.
-export const loadSearchResults = async (typed: string, map: ViewerMap): Promise<SearchResult[]> => {
-	const query = cleanSearch(typed);
-
+// The members and events that match the cleaned search, and under "Doen" what the viewer can do with them. A search
+// needs two letters or more.
+const loadSearchResults = async (query: string, map: ViewerMap): Promise<SearchResult[]> => {
 	if (query.length < 2) {
 		return [];
 	}
@@ -193,4 +193,19 @@ export const loadSearchResults = async (typed: string, map: ViewerMap): Promise<
 	}
 
 	return [...members, ...events, ...actions];
+};
+
+// What matches what was typed, under that text, so the answer to an older search never shows over a newer one. While a
+// new search loads, the results of the last one stay.
+export const searchResultsQuery = (typed: string, map: ViewerMap) => {
+	const search = cleanSearch(typed);
+
+	return queryOptions({
+		queryKey: ['search', search],
+		queryFn: () => loadSearchResults(search, map),
+		// A save elsewhere (a warn, a ban) changes what a result shows, and no save refreshes the search: the same text
+		// shows its last results at once and loads them again behind them.
+		staleTime: 0,
+		placeholderData: keepPreviousData,
+	});
 };

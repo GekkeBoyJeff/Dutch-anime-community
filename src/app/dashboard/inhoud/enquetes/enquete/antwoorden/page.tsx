@@ -1,21 +1,15 @@
 'use client';
 
-import { usePathname, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 
-import { useDashboard } from '@/hooks/useDashboard';
-import { getSupabase } from '@/lib/supabase';
-import Button from '@/materials/basics/Button/Button';
-import Card from '@/materials/components/Card/Card';
-import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import Quote from '@/materials/dashboard/Quote/Quote';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { Tables } from '@/types/database.types';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 
-import type { SurveyNumbers } from '../../../_parts/SurveyExportDialog';
+import type { QuestionAnswers } from '../../../_data/surveys';
+import { questionAnswersQuery } from '../../../_data/surveys';
+import OpenAnswerList from '../../../_parts/OpenAnswerList';
 import SurveyExportDialog from '../../../_parts/SurveyExportDialog';
 
 import '../../../content.scss';
@@ -24,250 +18,75 @@ import './open-answers.scss';
 // Every answer to one open question of a survey, at /dashboard/inhoud/enquetes/enquete/antwoorden/?id=…&vraag=…, where
 // "Alle 88" under its first answers leads: eight at a time, with a search and the filter "Met een idee".
 
-type SurveyAnswersData = {
-	survey: Tables<'surveys'>;
-	questions: Tables<'survey_questions'>[];
-	numbers: SurveyNumbers;
-	// How many answers to the question are more than a plain no ("Met een idee").
-	ideaCount: number;
-};
-
-// "Alles" shows every answer; "Met een idee" leaves out the answers that only say no.
-type AnswerFilter = 'all' | 'idea';
-
-// How many answers show at a time; "Meer laden" adds as many.
-const ANSWERS_PER_PAGE = 8;
-
-// How long after the last keystroke the search runs.
-const SEARCH_DELAY = 300;
-
 // A count with a dot per thousand: "1.204".
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
-// An answer that says no more than "nee", "geen idee" or "-", in any case and with any punctuation around it. It is a
-// regular expression because the database does the filtering (PostgREST's imatch), so "Meer laden" and the count
-// agree.
-const NO_IDEA = '^[^[:alnum:]]*(nee|nope|geen( idee)?|niks|niets|nvt|n\\.v\\.t|weet (ik )?niet)?[^[:alnum:]]*$';
+// How many answered the question, from the survey's numbers.
+const countAnswered = (loaded: QuestionAnswers, questionId: number): number => loaded.numbers.questions.find((each) => each.id === questionId)?.answered ?? 0;
 
-// Loads the survey with its questions and numbers, and how many answers to the question have an idea; survey_results
-// refuses whoever may not read the answers.
-const loadSurvey = async (surveyId: number, questionId: number): Promise<SurveyAnswersData> => {
-	const supabase = getSupabase();
-	const [survey, questions, numbers, ideas] = await Promise.all([
-		supabase.from('surveys').select('*').eq('id', surveyId).single(),
-		supabase.from('survey_questions').select('*').eq('survey_id', surveyId).order('position').order('id'),
-		supabase.rpc('survey_results', { target_survey: surveyId }),
-		supabase
-			.from('survey_answers')
-			.select('question_id', {
-				count: 'exact',
-				head: true,
-			})
-			.eq('question_id', questionId)
-			.not('text_answer', 'is', null)
-			.not('text_answer', 'imatch', NO_IDEA),
-	]);
-
-	if (survey.error) {
-		throw survey.error;
-	}
-
-	if (questions.error) {
-		throw questions.error;
-	}
-
-	if (numbers.error) {
-		throw numbers.error;
-	}
-
-	if (ideas.error) {
-		throw ideas.error;
-	}
-
-	return {
-		survey: survey.data,
-		questions: questions.data,
-		numbers: numbers.data as SurveyNumbers,
-		ideaCount: ideas.count ?? 0,
-	};
-};
+// The header: "Antwoorden" until the question has loaded, then the question under its survey with how many answered;
+// "Exporteren" once it has loaded.
+const getOpenAnswersHeader = (
+	surveyId: number,
+	questionId: number,
+	loaded: QuestionAnswers | null | undefined,
+	onExport: () => void,
+): DashboardPageHeader => ({
+	title: loaded?.questions.find((each) => each.id === questionId)?.title ?? 'Antwoorden',
+	parent: loaded
+		? {
+			value: loaded.survey.title,
+			url: `/dashboard/inhoud/enquetes/enquete/?id=${surveyId}`,
+		}
+		: undefined,
+	facts: loaded ? [{ text: `${NUMBER_FORMAT.format(countAnswered(loaded, questionId))} antwoorden · anoniem` }] : [],
+	actions: [
+		{
+			value: 'Exporteren',
+			variant: 'outline',
+			icon: 'download',
+			iconPosition: 'end',
+			disabled: !loaded,
+			onClick: onExport,
+		},
+	],
+});
 
 // The answers show without names, also those given with one ("· anoniem"); who answered is on the "Wie" tab.
 const OpenAnswersPage = () => {
-	const pathname = usePathname();
 	const searchParams = useSearchParams();
-	const { modules, ownModule } = useDashboard();
 	const surveyId = Number(searchParams.get('id'));
 	const questionId = Number(searchParams.get('vraag'));
-	const [loaded, setLoaded] = useState<SurveyAnswersData>();
-	const [answers, setAnswers] = useState<string[]>([]);
-	const [matchCount, setMatchCount] = useState(0);
-	const [search, setSearch] = useState('');
-	const [filter, setFilter] = useState<AnswerFilter>('all');
-	const [hasFailed, setHasFailed] = useState(false);
+	const loaded = useQuery(questionAnswersQuery(surveyId, questionId));
 	const [isExporting, setIsExporting] = useState(false);
-
-	useEffect(() => {
-		loadSurvey(surveyId, questionId)
-			.then(setLoaded)
-			.catch(() => setHasFailed(true));
-	}, [surveyId, questionId]);
-
-	// Loads one page of answers from `from` on, matching the filter and the search; the count says how many match in
-	// total. useCallback keeps it the same function between renders, so the effect below runs again only when the
-	// question, the search or the filter changes.
-	const loadAnswers = useCallback(async (from: number, searchText: string, answerFilter: AnswerFilter) => {
-		let query = getSupabase()
-			.from('survey_answers')
-			.select('text_answer', { count: 'exact' })
-			.eq('question_id', questionId)
-			.not('text_answer', 'is', null);
-
-		if (answerFilter === 'idea') {
-			query = query.not('text_answer', 'imatch', NO_IDEA);
-		}
-
-		if (searchText.trim() !== '') {
-			// % and _ are wildcards in ilike; escaped, a typed % searches for a percent sign.
-			query = query.ilike('text_answer', `%${searchText.trim().replace(/[\\%_]/g, '\\$&')}%`);
-		}
-
-		const { data, count, error } = await query
-			.order('response_id')
-			.range(from, from + ANSWERS_PER_PAGE - 1);
-
-		if (error) {
-			setHasFailed(true);
-			return;
-		}
-
-		const texts = data.map((answer) => answer.text_answer ?? '');
-
-		setAnswers((previous) => (from === 0 ? texts : [...previous, ...texts]));
-		setMatchCount(count ?? 0);
-	}, [questionId]);
-
-	// A new search or filter starts again at the first page, a moment after the last keystroke.
-	useEffect(() => {
-		const timer = setTimeout(() => loadAnswers(0, search, filter), SEARCH_DELAY);
-
-		return () => clearTimeout(timer);
-	}, [loadAnswers, search, filter]);
-
-	const question = loaded?.questions.find((each) => each.id === questionId);
-	const answered = loaded?.numbers.questions.find((each) => each.id === questionId)?.answered ?? 0;
 
 	return (
 		<div className="open-answers">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={`${pathname}?id=${surveyId}&vraag=${questionId}`}
-				title={question?.title ?? 'Antwoorden'}
-				parent={loaded
-					? {
-						value: loaded.survey.title,
-						url: `/dashboard/inhoud/enquetes/enquete/?id=${surveyId}`,
-					}
-					: undefined}
-				facts={loaded ? [{ text: `${NUMBER_FORMAT.format(answered)} antwoorden · anoniem` }] : []}
-				actions={[
-					{
-						value: 'Exporteren',
-						variant: 'outline',
-						icon: 'download',
-						iconPosition: 'end',
-						disabled: !loaded,
-						onClick: () => setIsExporting(true),
-					},
-				]}
-			/>
-
-			{hasFailed && (
-				<InlineError
-					text="De antwoorden zijn niet geladen."
-					onRetry={() => {
-						setHasFailed(false);
-						loadAnswers(0, search, filter);
-					}}
-				/>
-			)}
-
-			{!hasFailed && (
-				<>
-					<div className="content-filters">
-						<SegmentedControl
-							items={[
-								{
-									value: 'all',
-									label: 'Alles',
-									count: loaded ? answered : undefined,
-								},
-								{
-									value: 'idea',
-									label: 'Met een idee',
-									count: loaded?.ideaCount,
-								},
-							]}
-							value={filter}
-							ariaLabel="Welke antwoorden"
-							onValueChange={setFilter}
+			<DashboardPage
+				{...getOpenAnswersHeader(surveyId, questionId, loaded.data, () => setIsExporting(true))}
+				query={loaded}
+				failedText="De antwoorden zijn niet geladen."
+				missing={{ text: 'Deze enquête bestaat niet (meer).' }}
+			>
+				{(answers) => (
+					<>
+						<OpenAnswerList
+							surveyId={surveyId}
+							questionId={questionId}
+							answered={countAnswered(answers, questionId)}
+							ideaCount={answers.ideaCount}
 						/>
-						<TextInput
-							size="small"
-							icon="search"
-							placeholder="Zoek in de antwoorden"
-							aria-label="Zoek in de antwoorden"
-							value={search}
-							onChange={(change) => setSearch(change.target.value)}
+
+						<SurveyExportDialog
+							survey={answers.survey}
+							questions={answers.questions}
+							numbers={answers.numbers}
+							open={isExporting}
+							onOpenChange={setIsExporting}
 						/>
-					</div>
-
-					{answers.length === 0 && (
-						<EmptyState
-							icon="search"
-							text={search.trim() === '' ? 'Nog geen antwoorden.' : 'Geen antwoord met deze woorden.'}
-						/>
-					)}
-
-					{answers.length > 0 && (
-						<Card
-							variant="outline"
-							className="open-answers-list"
-						>
-							<div className="content-quotes">
-								{answers.map((text, place) => (
-									<Quote
-										key={place}
-										text={text}
-									/>
-								))}
-							</div>
-							<div className="open-answers-list-foot">
-								<span className="body is-small">{`${answers.length} van ${NUMBER_FORMAT.format(matchCount)}`}</span>
-								{answers.length < matchCount && (
-									<Button
-										variant="outline"
-										size="small"
-										value="Meer laden"
-										onClick={() => loadAnswers(answers.length, search, filter)}
-									/>
-								)}
-							</div>
-						</Card>
-					)}
-				</>
-			)}
-
-			{loaded && (
-				<SurveyExportDialog
-					survey={loaded.survey}
-					questions={loaded.questions}
-					numbers={loaded.numbers}
-					open={isExporting}
-					onOpenChange={setIsExporting}
-				/>
-			)}
+					</>
+				)}
+			</DashboardPage>
 		</div>
 	);
 };

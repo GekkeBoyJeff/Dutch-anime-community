@@ -1,6 +1,6 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -10,7 +10,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
-import type { PageBlock, PageSettings } from '@/lib/pageVersion';
+import type { PageBlock } from '@/lib/pageVersion';
 import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -33,12 +33,10 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
 import type { Tables } from '@/types/database.types';
 
-import { loadContentPeople, loadContentViewer } from '../_data/contentPeople';
-import type { ContentPerson, ContentViewer } from '../_data/contentPeople';
 import type { PageChange, PageContent, PageProblem, PartId } from '../_data/pageBlocks';
 import { BLOCKS, findDeadSiteLinks, findLinkToMovedPage, findProblems, findVersionChanges, getBlockDefinition, getBlocksWithOwnParts, groupChanges, toPartBlock } from '../_data/pageBlocks';
-import { loadSiteLinks } from '../_data/siteLinks';
-import { sitePagesQuery } from '../_data/sitePages';
+import type { LoadedPage, PartProps } from '../_data/sitePages';
+import { getFirstName, getPageSettings, sitePageQuery, sitePagesQuery, toPartProps } from '../_data/sitePages';
 import AddBlockDialog from '../_parts/AddBlockDialog';
 import BlockContextMenu from '../_parts/BlockContextMenu';
 import BlockFields from '../_parts/BlockFields';
@@ -64,41 +62,9 @@ import './page-editor.scss';
 // in the middle as it will be on the site, and the fields of the chosen block on the right. Every change is saved as a
 // draft, which goes live only after the web developer approves it.
 
-// The page as it is live, its open version (a draft, waiting, or sent back), the versions that were live, and the
-// people and other pages the editor needs.
-type LoadedPage = {
-	row: Tables<'pages'>;
-	liveBlocks: PageBlock[];
-	// The page's own menu bar and footer as they are live; none: it follows Home.
-	liveNavigation?: PartProps;
-	liveFooter?: PartProps;
-	// Home's menu bar and footer as they are live: what a page without its own shows, and what "Eigen menubalk" copies.
-	homeNavigation: PartProps;
-	homeFooter: PartProps;
-	liveVersions: LiveVersion[];
-	open?: Tables<'page_versions'>;
-	people: Map<number, ContentPerson>;
-	viewer: ContentViewer;
-	// The addresses of the other records, which this page cannot take.
-	takenPaths: string[];
-	// The addresses of the pages that are on the site (visible and approved), for the links of the menu and footer.
-	sitePaths: string[];
-	// The addresses the menu bar and the footer link to as they are live.
-	siteLinks: string[];
-};
-
 // Whether the loaded page waits for the one who opened it: a version sent to the web developer, opened by them. They read
 // what changed, can still change it, and approve it.
-const isWaitingForViewer = (page: LoadedPage): boolean => page.open?.status === 'waiting' && page.viewer.isWebDeveloper;
-
-type PageState =
-	| { status: 'loading' }
-	| { status: 'missing' }
-	| { status: 'failed' }
-	| { status: 'ready'; page: LoadedPage };
-
-// The props of a menu bar or a footer, as stored on a version (navigation, footer).
-type PartProps = PageBlock['props'];
+const isWaitingForViewer = (page: LoadedPage, isWebDeveloper: boolean): boolean => page.open?.status === 'waiting' && isWebDeveloper;
 
 // What the editor changes: the blocks, the settings, and the page's own menu bar and footer (none: it follows Home). One
 // value, so undo takes them all back.
@@ -128,120 +94,45 @@ const OTHER_SHORTCUTS = {
 	remove: 'Del',
 };
 
-const EMPTY_DRAFT: PageDraft = {
-	blocks: [],
-	settings: {
-		title: '',
-		path: '/',
-		description: '',
-		shareImagePath: '',
-		isVisible: true,
-		activeMenuUrl: '',
-	},
-};
-
-// The settings of a page or a version, as the editor keeps them.
-const getPageSettings = (row: Tables<'pages'> | Tables<'page_versions'>): PageSettings => ({
-	title: row.title,
-	path: row.path,
-	description: row.description ?? '',
-	shareImagePath: row.share_image_path ?? '',
-	isVisible: row.is_visible,
-	activeMenuUrl: row.active_menu_url ?? '',
+// What the editor starts from: the open version holds what the page has now, also when it follows Home (null); without
+// one, the live page.
+const getOpenedDraft = (page: LoadedPage): PageDraft => ({
+	blocks: (page.open?.blocks ?? page.liveBlocks) as PageBlock[],
+	settings: getPageSettings(page.open ?? page.row),
+	navigation: page.open ? toPartProps(page.open.navigation) : page.liveNavigation,
+	footer: page.open ? toPartProps(page.open.footer) : page.liveFooter,
 });
-
-// The menu bar or footer stored on a version: the props of Navigation or Footer (JSON), or none when it follows Home.
-const toPartProps = (stored: Tables<'page_versions'>['navigation'] | undefined): PartProps | undefined => (
-	stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : undefined
-);
 
 // Whether an id is that of the menu bar or the footer rather than of a block.
 const isPartId = (id?: string): id is PartId => id === 'navigation' || id === 'footer';
 
-// The first name of a person, for "Concept van Sem", "Wat Sem veranderde".
-const getFirstName = (person?: ContentPerson): string => person?.name.split(' ')[0] ?? 'iemand';
-
-// Loads one page, every version of it, the people on them, the other pages and the links of the menu and footer.
-const loadPage = async (pageId: number): Promise<LoadedPage | undefined> => {
-	const supabase = getSupabase();
-	const [pageResult, versionsResult, pagesResult, homeResult, viewer, siteLinks] = await Promise.all([
-		supabase.from('pages').select('*').eq('id', pageId).maybeSingle(),
-		supabase.from('page_versions').select('*').eq('page_id', pageId).order('id', { ascending: false }),
-		supabase.from('pages').select('id, path, is_visible, live_version_id'),
-		supabase.from('pages').select('live_version:page_versions!pages_live_version_id_fkey (navigation, footer)').eq('path', '/').single(),
-		loadContentViewer(),
-		loadSiteLinks(),
-	]);
-
-	for (const result of [pageResult, versionsResult, pagesResult, homeResult]) {
-		if (result.error) {
-			throw result.error;
-		}
-	}
-
-	if (!pageResult.data) {
-		return undefined;
-	}
-
-	const versions = versionsResult.data ?? [];
-	const open = versions.find((version) => ['draft', 'waiting', 'returned'].includes(version.status));
-	const wereLive = versions.filter((version) => version.status === 'live' || version.status === 'replaced');
-	const people = await loadContentPeople([
-		open?.edited_by ?? null,
-		open?.sent_by ?? null,
-		open?.decided_by ?? null,
-		...wereLive.map((version) => version.decided_by),
-	]);
-	const liveVersions = wereLive
-		.toSorted((first, second) => (second.decided_at ?? '').localeCompare(first.decided_at ?? ''))
-		.map((version) => ({
-			id: version.id,
-			blocks: version.blocks as PageBlock[],
-			decidedAt: version.decided_at ?? version.edited_at,
-			approverName: getFirstName(version.decided_by ? people.get(version.decided_by) : undefined),
-			settings: getPageSettings(version),
-			navigation: toPartProps(version.navigation),
-			footer: toPartProps(version.footer),
-		}));
-	const live = versions.find((version) => version.id === pageResult.data?.live_version_id);
-	const otherRecords = (pagesResult.data ?? []).filter((other) => other.id !== pageId);
-	const pagesOnSite = (pagesResult.data ?? []).filter((other) => other.is_visible && other.live_version_id !== null);
-
-	return {
-		row: pageResult.data,
-		liveBlocks: (live?.blocks ?? []) as PageBlock[],
-		liveNavigation: toPartProps(live?.navigation),
-		liveFooter: toPartProps(live?.footer),
-		// The database keeps both on Home's every version, so they are there as soon as Home is live.
-		homeNavigation: toPartProps(homeResult.data?.live_version?.navigation) ?? {},
-		homeFooter: toPartProps(homeResult.data?.live_version?.footer) ?? {},
-		liveVersions,
-		open,
-		people,
-		viewer,
-		takenPaths: otherRecords.map((other) => other.path),
-		sitePaths: pagesOnSite.map((other) => other.path),
-		siteLinks,
-	};
+type PageEditorProps = {
+	// The page as it loaded when the editor opened, or as it loaded again after a step.
+	page: LoadedPage;
+	// Loads the page again, after a step (sending, publishing, approving, sending back).
+	onReload: () => Promise<{ data?: LoadedPage | null; isSuccess: boolean }>;
 };
 
 // The editors drag, add, hide and remove blocks on the left; the middle shows the page on a computer, a tablet or a
 // phone; the right holds the fields of the chosen block, the page itself or its versions. On a phone the blocks are a
-// list and the fields open in a sheet. Every change is saved as a draft (page_versions) while the page on the site stays
-// as it was; the editors send it for approval and can keep editing while it waits. The web developer opens it in the same
-// editor, reads what changed under "Wijzigingen", can still change it, and approves it or sends it back with a word.
-const PageEditorPage = () => {
-	const searchParams = useSearchParams();
+// list and the fields open in a sheet. Every change is saved as a draft (page_versions) while the page on the site
+// stays as it was; the editors send it for approval and can keep editing while it waits. The web developer opens it in
+// the same editor, reads what changed under "Wijzigingen", can still change it, and approves it or sends it back with a
+// word. The editor starts from the page as it loaded, and starts over from it after every step; in between, what the
+// member types is the draft with its undo history.
+const PageEditor = ({
+	page,
+	onReload,
+}: PageEditorProps) => {
 	const router = useRouter();
 	const queryClient = useQueryClient();
-	const { modules } = useDashboard();
-	const pageId = Number(searchParams.get('id'));
-	const [state, setState] = useState<PageState>({ status: 'loading' });
-	const history = useEditHistory<PageDraft>(EMPTY_DRAFT);
-	const resetHistory = history.reset;
+	const { modules, own } = useDashboard();
+	const isWebDeveloper = own.roles.includes('web_developer');
+	const history = useEditHistory<PageDraft>(getOpenedDraft(page));
 	const { blocks, settings, navigation, footer } = history.value;
-	const [selectedId, setSelectedId] = useState<string>();
-	const [panel, setPanel] = useState<Panel>('block');
+	const [selectedId, setSelectedId] = useState(blocks[0]?.id);
+	// A version that waits for the web developer opens for them on what it changes.
+	const [panel, setPanel] = useState<Panel>(isWaitingForViewer(page, isWebDeveloper) ? 'changes' : 'block');
 	const [device, setDevice] = useState<PreviewDevice>('computer');
 	// On a phone the fields of a block open in a sheet over the list.
 	const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -266,62 +157,48 @@ const PageEditorPage = () => {
 	// On a phone the fields of a block cover the page, so the space above them shows that block alone.
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [message, setMessage] = useState('');
-	const [openVersionId, setOpenVersionId] = useState<number>();
-	const [savedAt, setSavedAt] = useState<string>();
+	const [openVersionId, setOpenVersionId] = useState(page.open?.id);
+	const [savedAt, setSavedAt] = useState(page.open?.edited_at);
 	const [hasSaveFailed, setHasSaveFailed] = useState(false);
 	// Whether the viewer changed the open version last: the web developer publishes only a change of their own without
 	// sending it (someone else's draft is theirs to send).
-	const [isDraftMine, setIsDraftMine] = useState(false);
+	const [isDraftMine, setIsDraftMine] = useState(page.open?.edited_by === own.id);
 	// The draft as it is in the database, to save only what changed since.
-	const savedDraft = useRef(JSON.stringify(EMPTY_DRAFT));
+	const savedDraft = useRef(JSON.stringify(history.value));
 	// Saves run one after the other, so a second save never inserts a second draft while the first is on its way.
 	const saving = useRef<Promise<void>>(Promise.resolve());
 	// The id of the open version, in a ref: a save that is already waiting in line reads the id the save before it made.
-	const openIdRef = useRef<number>(undefined);
+	const openIdRef = useRef(page.open?.id);
 	// When the open version was last saved, in a ref: approving right after a save of the web developer's own sends that
 	// moment as what they looked at.
-	const savedAtRef = useRef<string>(undefined);
+	const savedAtRef = useRef(page.open?.edited_at);
 
-	const showPage = useCallback(() => {
-		loadPage(pageId)
-			.then((page) => {
-				if (!page) {
-					setState({ status: 'missing' });
+	// After a step the page has loaded again: the editor starts over from it, as when it opened, and keeps the chosen
+	// block.
+	const applyLoadedPage = (loaded: LoadedPage) => {
+		const openedDraft = getOpenedDraft(loaded);
 
-					return;
-				}
+		savedDraft.current = JSON.stringify(openedDraft);
+		openIdRef.current = loaded.open?.id;
+		history.reset(openedDraft);
+		setOpenVersionId(loaded.open?.id);
+		setSelectedId((current) => current ?? openedDraft.blocks[0]?.id);
+		setSavedAt(loaded.open?.edited_at);
+		savedAtRef.current = loaded.open?.edited_at;
+		setIsDraftMine(loaded.open?.edited_by === own.id);
 
-				// An open version holds what the page has now, also when it follows Home (null); without one, the live page.
-				const openedDraft: PageDraft = {
-					blocks: (page.open?.blocks ?? page.liveBlocks) as PageBlock[],
-					settings: getPageSettings(page.open ?? page.row),
-					navigation: page.open ? toPartProps(page.open.navigation) : page.liveNavigation,
-					footer: page.open ? toPartProps(page.open.footer) : page.liveFooter,
-				};
+		if (isWaitingForViewer(loaded, isWebDeveloper)) {
+			setPanel('changes');
+		}
+	};
 
-				savedDraft.current = JSON.stringify(openedDraft);
-				openIdRef.current = page.open?.id;
-				resetHistory(openedDraft);
-				setOpenVersionId(page.open?.id);
-				setSelectedId((current) => current ?? openedDraft.blocks[0]?.id);
-				setSavedAt(page.open?.edited_at);
-				savedAtRef.current = page.open?.edited_at;
-				setIsDraftMine(page.open?.edited_by === page.viewer.memberId);
-				// A version that waits for the web developer opens for them on what it changes.
-				if (isWaitingForViewer(page)) {
-					setPanel('changes');
-				}
-				setState({
-					status: 'ready',
-					page,
-				});
-			})
-				.catch(() => setState({ status: 'failed' }));
-	}, [pageId, resetHistory]);
+	const reloadPage = async () => {
+		const { data, isSuccess } = await onReload();
 
-	useEffect(() => {
-		showPage();
-	}, [showPage]);
+		if (isSuccess && data) {
+			applyLoadedPage(data);
+		}
+	};
 
 	// Saves the draft: a new version the first time, then that version. useCallback keeps it the same function between
 	// renders, so the effect below runs again only when the draft changed.
@@ -342,7 +219,7 @@ const PageEditorPage = () => {
 			};
 			const result = versionId === undefined
 				? await supabase.from('page_versions').insert({
-					page_id: pageId,
+					page_id: page.row.id,
 					...row,
 				}).select('id, edited_at').single()
 				: await supabase.from('page_versions').update(row).eq('id', versionId).select('id, edited_at').single();
@@ -363,12 +240,12 @@ const PageEditorPage = () => {
 			// "Inhoud › Pagina's" shows the step, the time and who changed a page last.
 			queryClient.invalidateQueries({ queryKey: sitePagesQuery().queryKey });
 		});
-	}, [pageId, queryClient]);
+	}, [page.row.id, queryClient]);
 
 	// Saves a moment after the last change, and only what differs from what is saved (undo back to it saves again). It
 	// waits for the draft only: a render for anything else (the pointer over a block) does not push the save back.
 	useEffect(() => {
-		if (state.status !== 'ready' || JSON.stringify(history.value) === savedDraft.current) {
+		if (JSON.stringify(history.value) === savedDraft.current) {
 			return undefined;
 		}
 
@@ -376,7 +253,7 @@ const PageEditorPage = () => {
 		const timer = setTimeout(() => saveDraft(toSave), SAVE_DELAY);
 
 		return () => clearTimeout(timer);
-	}, [history.value, state.status, saveDraft]);
+	}, [history.value, saveDraft]);
 
 	// Saves a change that is still waiting for its timer, and waits until every save is done.
 	const flushSave = async () => {
@@ -387,11 +264,9 @@ const PageEditorPage = () => {
 		await saving.current;
 	};
 
-	// The actions on the blocks come before the returns for loading and errors below: the effect of the keys uses them,
-	// and React needs every hook (such as that effect) to run on every render, so nothing may return before it.
 	const selectedIndex = blocks.findIndex((block) => block.id === selectedId);
 	const selected = blocks[selectedIndex];
-	const isReview = state.status === 'ready' && isWaitingForViewer(state.page);
+	const isReview = isWaitingForViewer(page, isWebDeveloper);
 	const canEdit = hasEditAccess(modules, 'content');
 	const canArrange = canEdit;
 	// The page's own menu bar and footer as blocks, for their fields and the click on them in the page.
@@ -763,86 +638,6 @@ const PageEditorPage = () => {
 		return () => window.removeEventListener('keydown', handleKeyDown);
 	});
 
-	// While the page loads, the editor shows its own shape (the bar, the blocks, the page and the fields) in pale blocks,
-	// so nothing jumps when they arrive. A load that fails shows the error below with "Opnieuw".
-	if (state.status === 'loading') {
-		return (
-			<div className="page-editor">
-				<div
-					className="page-editor-screen is-loading"
-					data-colorset="secondary"
-					aria-busy="true"
-				>
-					<VisuallyHidden value="De pagina wordt geladen." />
-					<div className="editor-bar">
-						<Skeleton />
-					</div>
-					<Columns>
-						<Column
-							span={{
-								default: 12,
-								tablet: 4,
-								desktop: 3,
-							}}
-							className="page-editor-left"
-						>
-							{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-								<Skeleton key={index} />
-							))}
-						</Column>
-						<Column
-							span={{
-								default: 12,
-								tablet: 8,
-								desktop: 6,
-							}}
-							className="page-editor-middle"
-						>
-							<Skeleton />
-						</Column>
-						<Column
-							span={{
-								default: 12,
-								desktop: 3,
-							}}
-							className="page-editor-right"
-						>
-							{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-								<Skeleton key={index} />
-							))}
-						</Column>
-					</Columns>
-				</div>
-			</div>
-		);
-	}
-
-	if (state.status !== 'ready') {
-		return (
-			<div className="page-editor">
-				<div
-					className="page-editor-screen is-empty"
-					data-colorset="secondary"
-				>
-					{state.status === 'failed' && (
-						<InlineError
-							text="De pagina is niet geladen."
-							onRetry={showPage}
-						/>
-					)}
-					{state.status === 'missing' && (
-						<EmptyState
-							amelia="peeking"
-							text="Deze pagina bestaat niet (meer)."
-						/>
-					)}
-				</div>
-			</div>
-		);
-	}
-
-	const { page } = state;
-	const { viewer } = page;
 	const openStatus = page.open?.status;
 	const isWaiting = openStatus === 'waiting';
 	const liveSettings = getPageSettings(page.row);
@@ -935,7 +730,7 @@ const PageEditorPage = () => {
 		activeMenuUrl: settings.activeMenuUrl || undefined,
 	};
 	const previewSrc = `/voorbeeld/?pagina=${page.row.id}`;
-	const devName = viewer.webDeveloperName;
+	const devName = page.webDeveloperName;
 	const senderId = page.open?.sent_by ?? page.open?.edited_by;
 	const senderName = getFirstName(senderId ? page.people.get(senderId) : undefined);
 	// Who last edited the version that is open, shown in "Versies" while it has changes.
@@ -948,7 +743,7 @@ const PageEditorPage = () => {
 		status = 'Niet opgeslagen';
 		statusTone = 'red';
 	} else if (isWaiting) {
-		status = viewer.isWebDeveloper ? 'Wacht op jou' : `Wacht op ${devName}`;
+		status = isWebDeveloper ? 'Wacht op jou' : `Wacht op ${devName}`;
 		statusTone = 'yellow';
 	} else if (openStatus === 'returned') {
 		status = 'Teruggestuurd';
@@ -1006,7 +801,7 @@ const PageEditorPage = () => {
 					: 'Dat ging niet. Probeer het nog eens.',
 				type: 'error',
 			});
-			showPage();
+			reloadPage();
 
 			return;
 		}
@@ -1022,7 +817,7 @@ const PageEditorPage = () => {
 		}
 
 		setMessage('');
-		showPage();
+		reloadPage();
 	};
 
 	const handleSend = () => runStep(
@@ -1084,7 +879,7 @@ const PageEditorPage = () => {
 				onClick: handleApprove,
 			},
 		];
-	} else if (viewer.isWebDeveloper) {
+	} else if (isWebDeveloper) {
 		actions = [
 			{
 				value: 'Publiceren',
@@ -1356,13 +1151,13 @@ const PageEditorPage = () => {
 					problems={problems}
 					changes={changes}
 					developerName={devName}
-					isPublish={viewer.isWebDeveloper}
+					isPublish={isWebDeveloper}
 					pageTitle={settings.title}
 					pageAddress={`${getSiteHost()}${settings.path}`}
 					message={message}
 					onMessageChange={setMessage}
 					onGoTo={handleGoTo}
-					onSend={viewer.isWebDeveloper ? handlePublish : handleSend}
+					onSend={isWebDeveloper ? handlePublish : handleSend}
 					onOpenChange={setIsSendOpen}
 				/>
 
@@ -1385,6 +1180,99 @@ const PageEditorPage = () => {
 						/>
 					</Field>
 				</Modal>
+			</div>
+		</div>
+	);
+};
+
+// Loads the page each time the editor opens. While it loads, the editor shows its own shape (the bar, the blocks, the
+// page and the fields) in pale blocks, so nothing jumps when they arrive; a load that fails shows the error with
+// "Opnieuw proberen", also when loading again after a step fails. The editor draws its own bar, so it stands outside
+// DashboardPage.
+const PageEditorPage = () => {
+	const searchParams = useSearchParams();
+	const pageId = Number(searchParams.get('id'));
+	const loaded = useQuery(sitePageQuery(pageId));
+
+	if (loaded.isSuccess && loaded.data) {
+		return (
+			<PageEditor
+				page={loaded.data}
+				onReload={() => loaded.refetch()}
+			/>
+		);
+	}
+
+	if (loaded.isPending) {
+		return (
+			<div className="page-editor">
+				<div
+					className="page-editor-screen is-loading"
+					data-colorset="secondary"
+					aria-busy="true"
+				>
+					<VisuallyHidden value="De pagina wordt geladen." />
+					<div className="editor-bar">
+						<Skeleton />
+					</div>
+					<Columns>
+						<Column
+							span={{
+								default: 12,
+								tablet: 4,
+								desktop: 3,
+							}}
+							className="page-editor-left"
+						>
+							{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+								<Skeleton key={index} />
+							))}
+						</Column>
+						<Column
+							span={{
+								default: 12,
+								tablet: 8,
+								desktop: 6,
+							}}
+							className="page-editor-middle"
+						>
+							<Skeleton />
+						</Column>
+						<Column
+							span={{
+								default: 12,
+								desktop: 3,
+							}}
+							className="page-editor-right"
+						>
+							{Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+								<Skeleton key={index} />
+							))}
+						</Column>
+					</Columns>
+				</div>
+			</div>
+		);
+	}
+
+	return (
+		<div className="page-editor">
+			<div
+				className="page-editor-screen is-empty"
+				data-colorset="secondary"
+			>
+				{loaded.isError && (
+					<InlineError
+						text="De pagina is niet geladen."
+						onRetry={() => loaded.refetch()}
+					/>
+				)}
+				{loaded.isSuccess && (
+					<EmptyState
+						amelia="peeking"
+						text="Deze pagina bestaat niet (meer)."
+					/>
+				)}
 			</div>
 		</div>
 	);

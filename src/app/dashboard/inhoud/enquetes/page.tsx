@@ -1,20 +1,16 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 
-import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
-import { getSupabase } from '@/lib/supabase';
 import { getSurveyStatusTag } from '@/lib/surveyStatus';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
-import { notify } from '@/materials/components/Notification/Notification';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import type { Tables } from '@/types/database.types';
+
+import { surveysQuery, useCreateSurvey } from '../_data/surveys';
 
 import '../content.scss';
 
@@ -42,136 +38,86 @@ const formatClosingDay = (closesOn: string): string => {
 
 // The surveys after a con are listed here too; they start from the con's "Na afloop" tab.
 const SurveysPage = () => {
-	const pathname = usePathname();
 	const router = useRouter();
-	const { modules, ownModule } = useDashboard();
-	const [surveys, setSurveys] = useState<Tables<'surveys'>[]>();
-	const [hasFailed, setHasFailed] = useState(false);
-	// Who may only read Inhoud sees the surveys but not "Nieuwe enquête"; the database refuses the insert anyway.
-	const canEdit = hasEditAccess(modules, 'content');
+	const surveys = useQuery(surveysQuery());
+	const create = useCreateSurvey();
 
-	const showSurveys = useCallback(() => {
-		getSupabase()
-			.from('surveys')
-			.select('*')
-			.order('created_at', { ascending: false })
-			.then(({ data, error }) => {
-				if (error) {
-					setHasFailed(true);
-					return;
-				}
-
-				setSurveys(data);
-			});
-	}, []);
-
-	useEffect(() => {
-		showSurveys();
-	}, [showSurveys]);
-
-	const handleCreate = async () => {
-		const { data, error } = await getSupabase()
-			.from('surveys')
-			.insert({ title: 'Nieuwe enquête' })
-			.select('id')
-			.single();
-
-		if (error) {
-			notify({
-				title: 'Dat lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		router.push(`/dashboard/inhoud/enquetes/enquete/?id=${data.id}`);
-	};
+	const handleCreate = () => create.mutate(undefined, { onSuccess: (surveyId) => router.push(`/dashboard/inhoud/enquetes/enquete/?id=${surveyId}`) });
 
 	return (
-		<>
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-				actions={canEdit
-					? [
-						{
-							value: 'Nieuwe enquête',
-							icon: 'plus',
-							iconPosition: 'end',
-							onClick: handleCreate,
-						},
-					]
-					: []}
-			/>
+		<DashboardPage
+			actions={[
+				{
+					value: 'Nieuwe enquête',
+					icon: 'plus',
+					iconPosition: 'end',
+					onClick: handleCreate,
+				},
+			]}
+			query={surveys}
+			failedText="De enquêtes zijn niet geladen."
+		>
+			{(items) => (
+				<>
+					{items.length === 0 && (
+						<EmptyState
+							amelia="peeking"
+							text="Nog geen enquêtes."
+						/>
+					)}
 
-			{hasFailed && (
-				<InlineError
-					text="De enquêtes zijn niet geladen."
-					onRetry={() => {
-						setHasFailed(false);
-						showSurveys();
-					}}
-				/>
+					{items.length > 0 && (
+						<DataTable
+							columns={[
+								{
+									heading: 'Enquête',
+								},
+								{
+									heading: 'Status',
+								},
+								{
+									heading: 'Antwoorden',
+									isDetail: true,
+								},
+								{
+									heading: 'Sluit',
+									isDetail: true,
+								},
+							]}
+							items={items.map((survey): DataTableItem => {
+								const status = getSurveyStatusTag(survey);
+								const closingDay = formatClosingDay(survey.closes_on);
+
+								return {
+									id: survey.id,
+									cells: [
+										{
+											kind: 'title',
+											value: survey.title,
+											url: `/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`,
+											summary: `${survey.response_count} antwoorden · ${closingDay}`,
+										},
+										{
+											kind: 'tag',
+											value: status.value,
+											tone: status.tone,
+										},
+										{
+											kind: 'text',
+											value: String(survey.response_count),
+										},
+										{
+											kind: 'text',
+											value: closingDay,
+										},
+									],
+								};
+							})}
+						/>
+					)}
+				</>
 			)}
-
-			{surveys && surveys.length === 0 && (
-				<EmptyState
-					amelia="peeking"
-					text="Nog geen enquêtes."
-				/>
-			)}
-
-			{surveys && surveys.length > 0 && (
-				<DataTable
-					columns={[
-						{
-							heading: 'Enquête',
-						},
-						{
-							heading: 'Status',
-						},
-						{
-							heading: 'Antwoorden',
-							isDetail: true,
-						},
-						{
-							heading: 'Sluit',
-							isDetail: true,
-						},
-					]}
-					items={surveys.map((survey): DataTableItem => {
-						const status = getSurveyStatusTag(survey);
-						const closingDay = formatClosingDay(survey.closes_on);
-
-						return {
-							id: survey.id,
-							cells: [
-								{
-									kind: 'title',
-									value: survey.title,
-									url: `/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`,
-									summary: `${survey.response_count} antwoorden · ${closingDay}`,
-								},
-								{
-									kind: 'tag',
-									value: status.value,
-									tone: status.tone,
-								},
-								{
-									kind: 'text',
-									value: String(survey.response_count),
-								},
-								{
-									kind: 'text',
-									value: closingDay,
-								},
-							],
-						};
-					})}
-				/>
-			)}
-		</>
+		</DashboardPage>
 	);
 };
 

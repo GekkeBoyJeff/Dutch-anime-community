@@ -9,6 +9,7 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
 import { buildEventPageUrl, countEventList } from '@/lib/loadEvents';
+import type { LoadedEvent } from '@/lib/loadEvents';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -20,6 +21,7 @@ import Card from '@/materials/components/Card/Card';
 import { notify } from '@/materials/components/Notification/Notification';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
@@ -109,6 +111,37 @@ const findMissingFields = (draft: EventDraft) => ({
 	whenAndWhere: !draft.name.trim() || !draft.date || !draft.startTime || !draft.place.trim(),
 	photo: draft.kind !== 'online' && !draft.photo,
 });
+
+// The header: "Nieuw evenement", or the event's name with its step. Changing a published event is a step under its page,
+// so the header shows "Aanpassen" under it.
+const getPlanHeader = (existing: LoadedEvent | undefined): DashboardPageHeader => {
+	if (!existing) {
+		return { title: 'Nieuw evenement' };
+	}
+
+	if (existing.event.status !== 'published') {
+		return {
+			title: existing.event.name,
+			tag: { value: 'Concept' },
+		};
+	}
+
+	const eventUrl = buildEventPageUrl(existing.event.id);
+
+	return {
+		currentPath: eventUrl,
+		title: existing.event.name,
+		parent: {
+			value: existing.event.name,
+			url: eventUrl,
+		},
+		crumb: 'Aanpassen',
+		tag: {
+			value: 'Live',
+			tone: 'good',
+		},
+	};
+};
 
 const PlanEventPage = () => {
 	const router = useRouter();
@@ -251,17 +284,6 @@ const PlanEventPage = () => {
 
 	// A new event is saved "als concept"; a draft that exists already is simply saved.
 	const draftSaveLabel = existing ? 'Opslaan' : 'Opslaan als concept';
-	let statusTag: { value: string; tone?: 'good' } | undefined;
-
-	if (existing) {
-		statusTag = isPublished
-			? {
-				value: 'Live',
-				tone: 'good',
-			}
-			: { value: 'Concept' };
-	}
-
 	const actions: HeaderAction[] = isPublished
 		? [
 			{
@@ -296,16 +318,7 @@ const PlanEventPage = () => {
 	return (
 		<div className="plan-event">
 			<DashboardPage
-				currentPath={publishedUrl}
-				title={existing ? existing.event.name : 'Nieuw evenement'}
-				parent={existing && publishedUrl
-					? {
-						value: existing.event.name,
-						url: publishedUrl,
-					}
-					: undefined}
-				crumb={publishedUrl ? 'Aanpassen' : undefined}
-				tag={statusTag}
+				{...getPlanHeader(existing)}
 				actions={start && actions}
 				query={plan}
 				failedText="Het evenement is niet geladen."

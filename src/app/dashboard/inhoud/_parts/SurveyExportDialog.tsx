@@ -2,9 +2,7 @@ import { useState } from 'react';
 
 import { downloadFile } from '@/lib/downloadFile';
 import { formatCsvCell } from '@/lib/formatCsvCell';
-import { loadInPages } from '@/lib/loadInPages';
 import { makeAddressPart } from '@/lib/makeAddressPart';
-import { getSupabase } from '@/lib/supabase';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import { notify } from '@/materials/components/Notification/Notification';
@@ -12,16 +10,12 @@ import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Enums, Tables } from '@/types/database.types';
 
+import { loadAllAnswers, loadResponses } from '../_data/surveys';
+
 import QuestionBars from './QuestionBars';
 
 // "Enquête exporteren": a pdf of the results with the bars, to read or share, or a csv with every answer, one row per
 // response, for Excel or Sheets.
-
-// A response as the csv reads it: which one, and how it was filled in.
-type SurveyResponse = {
-	id: string;
-	mode: Enums<'survey_fill_mode'>;
-};
 
 // What survey_results() gives back: the numbers of a survey, per question in order.
 export type SurveyNumbers = {
@@ -93,25 +87,11 @@ const SurveyExportDialog = ({
 }: SurveyExportDialogProps) => {
 	const [format, setFormat] = useState<'pdf' | 'csv'>('pdf');
 	const [openAnswers, setOpenAnswers] = useState<Map<number, string[]>>();
-	const supabase = getSupabase();
 	const questionIds = questions.map((question) => question.id);
 
-	const loadAnswers = () => loadInPages<Tables<'survey_answers'>>((from, to) => supabase
-		.from('survey_answers')
-		.select('*')
-		.in('question_id', questionIds)
-		.order('response_id')
-		.order('question_id')
-		.range(from, to));
-
 	const downloadCsv = async () => {
-		const responses = await loadInPages<SurveyResponse>((from, to) => supabase
-			.from('survey_responses')
-			.select('id, mode')
-			.eq('survey_id', survey.id)
-			.order('id')
-			.range(from, to));
-		const answers = await loadAnswers();
+		const responses = await loadResponses(survey.id);
+		const answers = await loadAllAnswers(questionIds);
 		const names = new Map(numbers.people.map((person) => [person.response, person.name]));
 		const lines = [['Ingevuld', 'Naam', ...questions.map((question) => question.title)].map(formatCsvCell).join(';')];
 
@@ -134,7 +114,7 @@ const SurveyExportDialog = ({
 
 	// The pdf shows every open answer, so those are read first; mounting the PrintSheet then opens the print dialog.
 	const printPdf = async () => {
-		const answers = await loadAnswers();
+		const answers = await loadAllAnswers(questionIds);
 		const byQuestion = new Map<number, string[]>();
 
 		for (const answer of answers) {

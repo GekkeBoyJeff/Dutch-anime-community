@@ -1,38 +1,38 @@
-import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
-import { useDashboard } from '@/hooks/useDashboard';
-import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { formatDate } from '@/lib/formatDates';
-import { getSupabase } from '@/lib/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
-import { notify } from '@/materials/components/Notification/Notification';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
-import type { Enums, Tables } from '@/types/database.types';
+import type { Tables } from '@/types/database.types';
 
-import PreviewScreen from './PreviewScreen';
+import {
+	useAddQuestion,
+	useChangeQuestion,
+	useCopyQuestion,
+	useMoveQuestion,
+	useRemoveQuestion,
+	useSaveSurveySettings,
+} from '../_data/surveys';
+
 import type { QuestionDraft } from './QuestionDialog';
 import QuestionDialog, { splitLines } from './QuestionDialog';
 import QuestionList from './QuestionList';
 import type { SettingsDraft } from './SurveySettingsDialog';
 import SurveySettingsDialog, { describeFillModes } from './SurveySettingsDialog';
 
-// The editor of a survey draft: the questions on the left, each with a ⋯ menu, and its settings on the right.
-// "Voorbeeld" shows the fill-in page as a member gets it; "Versturen" opens the dialog that sends it.
+// The editor of a survey draft: the questions on the left, each with a ⋯ menu, and its settings on the right. Its
+// page holds the header with "Voorbeeld" and "Versturen".
 
 type SurveyEditorProps = {
 	// The draft.
 	survey: Tables<'surveys'>;
 	// Its questions, in order.
 	questions: Tables<'survey_questions'>[];
-	// Shows the buttons, the ⋯ menus and "Vraag toevoegen". Without edit access to "Inhoud" the draft is only read.
+	// Shows the ⋯ menus, "Vraag toevoegen" and the settings' edit button. Without edit access to "Inhoud" the draft is
+	// only read.
 	canEdit: boolean;
-	// Called after every change, so the page loads the survey again (after "Versturen" it shows the results).
-	onChange: () => void;
 };
 
 // What "Vraag toevoegen" starts with: a required question with one choice.
@@ -43,29 +43,23 @@ const EMPTY_QUESTION: QuestionDraft = {
 	isRequired: true,
 };
 
-// The toast for a change the database did not take.
-const showError = () => notify({
-	title: 'Dat lukte niet. Probeer het opnieuw.',
-	type: 'error',
-});
-
 // A draft only changes here; once sent, the database keeps it as it is.
 const SurveyEditor = ({
 	survey,
 	questions,
 	canEdit,
-	onChange,
 }: SurveyEditorProps) => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
 	const [questionDraft, setQuestionDraft] = useState<QuestionDraft>();
 	const [settingsDraft, setSettingsDraft] = useState<SettingsDraft>();
-	const [isSendOpen, setIsSendOpen] = useState(false);
-	const [staffCount, setStaffCount] = useState<number>();
-	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-	const supabase = getSupabase();
+	const addQuestion = useAddQuestion();
+	const changeQuestion = useChangeQuestion();
+	const moveQuestion = useMoveQuestion();
+	const copyQuestion = useCopyQuestion();
+	const removeQuestion = useRemoveQuestion();
+	const saveSettings = useSaveSurveySettings();
 	// A new question goes at the end: one place after the last.
 	const nextPosition = questions.length > 0 ? Math.max(...questions.map((question) => question.position)) + 1 : 1;
+	const closeQuestionDialog = { onSuccess: () => setQuestionDraft(undefined) };
 
 	const handleEditQuestion = (question: Tables<'survey_questions'>) => setQuestionDraft({
 		id: question.id,
@@ -75,7 +69,7 @@ const SurveyEditor = ({
 		isRequired: question.is_required,
 	});
 
-	const handleSaveQuestion = async () => {
+	const handleSaveQuestion = () => {
 		if (!questionDraft) {
 			return;
 		}
@@ -88,25 +82,24 @@ const SurveyEditor = ({
 			items: isChoice ? splitLines(questionDraft.itemLines) : [],
 			is_required: questionDraft.isRequired,
 		};
-		const { error } = questionDraft.id
-			? await supabase.from('survey_questions').update(values).eq('id', questionDraft.id)
-			: await supabase.from('survey_questions').insert({
-				...values,
-				survey_id: survey.id,
-				position: nextPosition,
-			});
 
-		if (error) {
-			showError();
+		if (questionDraft.id) {
+			changeQuestion.mutate({
+				questionId: questionDraft.id,
+				change: values,
+			}, closeQuestionDialog);
 			return;
 		}
 
-		setQuestionDraft(undefined);
-		onChange();
+		addQuestion.mutate({
+			...values,
+			survey_id: survey.id,
+			position: nextPosition,
+		}, closeQuestionDialog);
 	};
 
 	// Swaps the place of a question with its neighbour, so it moves one up ("Eerder") or down ("Later").
-	const handleMove = async (index: number, step: -1 | 1) => {
+	const handleMove = (index: number, step: -1 | 1) => {
 		const question = questions[index];
 		const other = questions[index + step];
 
@@ -114,149 +107,29 @@ const SurveyEditor = ({
 			return;
 		}
 
-		const first = await supabase.from('survey_questions').update({ position: other.position }).eq('id', question.id);
-		const second = await supabase.from('survey_questions').update({ position: question.position }).eq('id', other.id);
-
-		if (first.error || second.error) {
-			showError();
-		}
-
-		onChange();
-	};
-
-	// The copy goes right under the original: every question after it moves one place down first.
-	const handleDuplicate = async (question: Tables<'survey_questions'>) => {
-		const later = questions.filter((other) => other.position > question.position);
-		const moves = await Promise.all(later.map((other) => supabase
-			.from('survey_questions')
-			.update({ position: other.position + 1 })
-			.eq('id', other.id)));
-
-		if (moves.some((move) => move.error)) {
-			showError();
-			onChange();
-			return;
-		}
-
-		const { error } = await supabase.from('survey_questions').insert({
-			survey_id: survey.id,
-			position: question.position + 1,
-			kind: question.kind,
-			title: question.title,
-			items: question.items,
-			is_required: question.is_required,
+		moveQuestion.mutate({
+			question,
+			other,
 		});
-
-		if (error) {
-			showError();
-			onChange();
-			return;
-		}
-
-		notify({ title: 'De kopie staat eronder.' });
-		onChange();
 	};
 
-	const handleRemove = async (question: Tables<'survey_questions'>) => {
-		const { error } = await supabase.from('survey_questions').delete().eq('id', question.id);
-
-		if (error) {
-			showError();
-			return;
-		}
-
-		notify({ title: `${question.title} is uit de enquête.` });
-		onChange();
-	};
-
-	const handleSaveSettings = async () => {
+	const handleSaveSettings = () => {
 		if (!settingsDraft) {
 			return;
 		}
 
-		const { error } = await supabase
-			.from('surveys')
-			.update({
+		saveSettings.mutate({
+			surveyId: survey.id,
+			change: {
 				title: settingsDraft.title.trim(),
 				fill_modes: settingsDraft.fillModes,
 				closes_on: settingsDraft.closesOn,
-			})
-			.eq('id', survey.id);
-
-		if (error) {
-			showError();
-			return;
-		}
-
-		setSettingsDraft(undefined);
-		onChange();
-	};
-
-	const handleOpenSend = async () => {
-		if (questions.length === 0) {
-			notify({
-				title: 'Voeg eerst een vraag toe.',
-				type: 'error',
-			});
-			return;
-		}
-
-		setIsPreviewOpen(false);
-		setIsSendOpen(true);
-
-		// The size of the staff, for the third choice. Only the number: the editors may not read the members themselves.
-		const { data, error } = await supabase.rpc('count_staff');
-
-		if (!error) {
-			setStaffCount(data);
-		}
-	};
-
-	// send_survey checks it all again: a draft, at least one question, the closing day not over.
-	const handleSend = async (audience: Enums<'survey_audience'>) => {
-		const { error } = await supabase.rpc('send_survey', {
-			target_survey: survey.id,
-			audience,
-		});
-
-		if (error) {
-			notify({
-				title: 'Niet verstuurd. Staat de sluitdatum nog in de toekomst?',
-				type: 'error',
-			});
-			return;
-		}
-
-		setIsSendOpen(false);
-		notify({ title: 'Verstuurd. Deel de link ook zelf.' });
-		onChange();
+			},
+		}, { onSuccess: () => setSettingsDraft(undefined) });
 	};
 
 	return (
 		<>
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-				title={survey.title}
-				crumb="Nieuw"
-				tag={{ value: 'Concept' }}
-				actions={[
-					{
-						value: 'Voorbeeld',
-						variant: 'outline',
-						icon: 'eye',
-						iconPosition: 'end',
-						onClick: () => setIsPreviewOpen(true),
-					},
-					{
-						value: 'Versturen',
-						icon: 'send',
-						onClick: handleOpenSend,
-					},
-				]}
-			/>
-
 			<Columns>
 				<Column
 					span={{
@@ -291,13 +164,16 @@ const SurveyEditor = ({
 									{
 										label: 'Dupliceren',
 										icon: 'copy',
-										onClick: () => handleDuplicate(question),
+										onClick: () => copyQuestion.mutate({
+											question,
+											questions,
+										}),
 									},
 									{
 										label: 'Verwijderen',
 										icon: 'trash',
 										isDanger: true,
-										onClick: () => handleRemove(question),
+										onClick: () => removeQuestion.mutate(question),
 									},
 								]
 								: undefined}
@@ -367,52 +243,6 @@ const SurveyEditor = ({
 				onSave={handleSaveSettings}
 				onClose={() => setSettingsDraft(undefined)}
 			/>
-
-			<SendSurveyDialog
-				title={survey.title}
-				questionCount={questions.length}
-				items={[
-					{
-						value: 'everyone',
-						label: 'Alle leden',
-						description: 'Iedereen',
-						icon: 'users',
-					},
-					{
-						value: 'meetup_visitors',
-						label: 'Wie naar een meetup kwam',
-						description: 'Dit jaar',
-						icon: 'calendar',
-					},
-					{
-						value: 'staff',
-						label: 'De staff',
-						description: staffCount === undefined ? 'Stand-staff en hoger' : `${staffCount} mensen`,
-						icon: 'users',
-					},
-				]}
-				url={buildSiteUrl(`/e/?id=${survey.id}`)}
-				fillModes={survey.fill_modes}
-				closingDay={formatDate(survey.closes_on, 'day')}
-				open={isSendOpen}
-				onOpenChange={setIsSendOpen}
-				onSend={handleSend}
-			/>
-
-			{isPreviewOpen && (
-				<PreviewScreen
-					src={`/e/?id=${survey.id}`}
-					title={survey.title}
-					action={canEdit
-						? {
-							value: 'Versturen',
-							variant: 'secondary',
-							onClick: handleOpenSend,
-						}
-						: undefined}
-					onClose={() => setIsPreviewOpen(false)}
-				/>
-			)}
 		</>
 	);
 };
