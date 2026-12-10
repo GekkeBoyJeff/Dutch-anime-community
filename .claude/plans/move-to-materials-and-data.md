@@ -211,6 +211,12 @@ moved") points at this list.
   `Loaded…` type their data file writes out. Receipt and EventField show
   something while they load, MemberList and OpenAnswerList load page by page, and CostsOfYear keeps its year switch
   when loading fails: they draw those states themselves, as `dashboard-pages.md` now says.
+- Phase 7, "Survey results": a survey's addresses are built by `lib/surveys/buildSurveyUrls.ts`; `survey_results()`
+  is called and typed once (`loadSurveyNumbers`, `SurveyNumbers` in `data/surveys/surveys.ts`), for "Inhoud ›
+  Enquêtes", a con's survey and Start; `loadQuestionResults` shapes each question's result for
+  `materials/dashboard/surveys/SurveyResultCard`, which shows it on "Inhoud" and on a con's "Enquête" page; one
+  `useSendSurvey` sends a survey from both, with one pair of toasts. "Wat leden willen" on Start keeps its
+  own card: it shows the three most picked choices of one question under its own title.
 
 ## 0. How to work with this plan (read this first)
 

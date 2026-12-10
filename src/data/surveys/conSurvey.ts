@@ -1,14 +1,15 @@
-// The survey after a con: making and sending it from "Na afloop", and its numbers on the con's "Enquête" page. Making
-// and sending need edit access to "Inhoud" (create_con_survey() and send_survey()); the numbers come for anyone with
-// access to "Inhoud" (survey_results() and RLS on survey_answers), and the page shows them without names.
+// The survey after a con: making it from "Na afloop" and loading it into the dialog that sends it (with useSendSurvey,
+// as every survey is sent), and its numbers on the con's "Enquête" page. Making needs edit access to "Inhoud"
+// (create_con_survey()); the numbers come for anyone with access to "Inhoud" (survey_results() and RLS on
+// survey_answers), and the page shows them without names.
 
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import { loadFirstAnswers, loadSurveyNumbers, selectQuestions } from '@/data/surveys/surveys';
+import { loadQuestionResults, loadSurveyNumbers, selectQuestions } from '@/data/surveys/surveys';
 import { useSave } from '@/data/useSave';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
-import type { Enums, Tables } from '@/types/database.types';
+import type { Tables } from '@/types/database.types';
 
 // A survey that is still a draft was not sent, so it counts as no survey.
 const loadConSurvey = async (eventId: number) => {
@@ -29,22 +30,19 @@ const loadConSurvey = async (eventId: number) => {
 		loadSurveyNumbers(survey.id),
 	]);
 
-	const firstAnswers = await loadFirstAnswers(questionsResult.data);
-
 	return {
 		survey,
 		isOpen: isSurveyOpen(survey),
-		questions: questionsResult.data,
+		results: await loadQuestionResults(questionsResult.data, numbers),
 		numbers,
-		firstAnswers,
 		scannedPeople: new Set(scansResult.data.map((scan) => scan.member_id)).size,
 	};
 };
 
-// The survey after a con, for its own "Enquête" page: whether it takes answers as it was when this loaded, its
-// questions, how many picked each choice, the first open answers and how many different members were scanned (who the
-// survey was for); null while no survey about the con was sent. Sending it from "Na afloop" loads it again under
-// 'surveys'.
+// The survey after a con, for its own "Enquête" page: whether it takes answers as it was when this loaded, how many
+// answered, every question with how many picked each choice or its first answers, and how many different members were
+// scanned (who the survey was for); null while no survey about the con was sent. Sending it from "Na afloop" loads it
+// again under 'surveys'.
 export const conSurveyQuery = (eventId: number) => queryOptions({
 	queryKey: ['surveys', 'con', eventId],
 	queryFn: () => loadConSurvey(eventId),
@@ -86,26 +84,4 @@ export const useCreateConSurvey = () => useSave({
 	save: createConSurvey,
 	failure: 'De enquête is niet gemaakt. Probeer het opnieuw.',
 	refresh: [['surveys']],
-});
-
-// The survey, and who gets a push about it.
-type SurveySending = {
-	surveyId: number;
-	audience: Enums<'survey_audience'>;
-};
-
-const sendConSurvey = async ({ surveyId, audience }: SurveySending): Promise<void> => {
-	await getSupabase().rpc('send_survey', {
-		target_survey: surveyId,
-		audience,
-	}).throwOnError();
-};
-
-// Sends the survey to who was there: "Versturen" in its dialog. Whoever has the dashboard as an app gets a push.
-export const useSendConSurvey = () => useSave({
-	save: sendConSurvey,
-	success: 'Verstuurd. Wie het dashboard als app heeft, krijgt een push.',
-	failure: 'Versturen lukte niet. Probeer het opnieuw.',
-	// The survey shows as sent in "Inhoud › Enquêtes" too.
-	refresh: [['events'], ['surveys']],
 });

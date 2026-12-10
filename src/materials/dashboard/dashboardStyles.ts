@@ -30,3 +30,4 @@ import '@/materials/dashboard/Roster/Roster.scss';
 import '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog.scss';
 import '@/materials/dashboard/Timeline/Timeline.scss';
 import '@/materials/dashboard/WarnStatus/WarnStatus.scss';
+import '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard.scss';

@@ -1,7 +1,8 @@
 // The surveys of "Inhoud › Enquêtes": the list, one survey with its questions, its numbers and its open answers, and
-// making, changing, sending and closing a survey. A con's "Enquête" page and "Start" load a survey's numbers here too.
-// Whoever has access to "Inhoud" reads every survey and its answers without names (RLS, survey_results()); edit access
-// changes a draft and sees who answered with a name, and send_survey() and close_survey() check it all again.
+// making, changing, sending and closing a survey. A con's "Enquête" page loads its numbers and the results per question
+// here too, and "Start" the numbers. Whoever has access to "Inhoud" reads every survey and its answers without names
+// (RLS, survey_results()); edit access changes a draft and sees who answered with a name, and send_survey() and
+// close_survey() check it all again.
 
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -9,6 +10,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 
 // Every save about a survey loads the surveys again: the list, the survey, its numbers and a con's survey.
@@ -131,40 +133,53 @@ export const loadSurveyNumbers = async (surveyId: number): Promise<SurveyNumbers
 	return data as SurveyNumbers;
 };
 
-// The first answers to each open question of a survey, for the cards of its results and of a con's "Enquête" page. Keyed
-// by question id; a question without answers has an empty list.
-export const loadFirstAnswers = async (questions: Tables<'survey_questions'>[]) => {
-	const firstAnswers = new Map<number, string[]>();
-	const openQuestions = questions.filter((question) => question.kind === 'open');
+// The first answers to one open question, for its card.
+const loadFirstAnswers = async (questionId: number) => {
+	const { data } = await getSupabase()
+		.from('survey_answers')
+		.select('text_answer')
+		.eq('question_id', questionId)
+		.limit(OPEN_ANSWERS_SHOWN)
+		.throwOnError();
 
-	for (const question of openQuestions) {
-		const answers = await getSupabase()
-			.from('survey_answers')
-			.select('text_answer')
-			.eq('question_id', question.id)
-			.limit(OPEN_ANSWERS_SHOWN)
-			.throwOnError();
-
-		firstAnswers.set(question.id, answers.data.map((answer) => answer.text_answer ?? ''));
-	}
-
-	return firstAnswers;
+	return data.map((answer) => answer.text_answer ?? '');
 };
 
-// The numbers of a survey and the first answers to each of its open questions. The questions come from the survey's own
-// query, which its page has loaded already.
+// Every question of a survey with its numbers and, for an open question, its first answers: the cards of its results
+// and of a con's "Enquête" page. survey_results() has an entry for every question; one without counts as unanswered.
+export const loadQuestionResults = async (questions: Tables<'survey_questions'>[], numbers: SurveyNumbers): Promise<SurveyQuestionResult[]> => {
+	const numbersById = new Map(numbers.questions.map((entry) => [entry.id, entry]));
+	const results: SurveyQuestionResult[] = [];
+
+	for (const question of questions) {
+		const questionNumbers = numbersById.get(question.id);
+
+		results.push({
+			question,
+			answered: questionNumbers?.answered ?? 0,
+			counts: questionNumbers?.counts ?? [],
+			firstAnswers: question.kind === 'open' ? await loadFirstAnswers(question.id) : [],
+		});
+	}
+
+	return results;
+};
+
+// The numbers of a survey and every question with its own. The questions come from the survey's own query, which its
+// page has loaded already.
 const loadSurveyResults = async (surveyId: number, client: QueryClient) => {
-	const loaded = await client.query(surveyQuery(surveyId));
-	const numbers = await loadSurveyNumbers(surveyId);
-	const firstAnswers = await loadFirstAnswers(loaded?.questions ?? []);
+	const [loaded, numbers] = await Promise.all([
+		client.query(surveyQuery(surveyId)),
+		loadSurveyNumbers(surveyId),
+	]);
 
 	return {
 		numbers,
-		firstAnswers,
+		results: await loadQuestionResults(loaded?.questions ?? [], numbers),
 	};
 };
 
-// The results of a sent survey: how many answered, per question its numbers, and the first open answers.
+// The results of a sent survey: how many answered and who, and per question its numbers and the first open answers.
 export const surveyResultsQuery = (surveyId: number) => queryOptions({
 	queryKey: [...SURVEYS_KEY, surveyId, 'results'],
 	queryFn: ({ client }) => loadSurveyResults(surveyId, client),
@@ -380,8 +395,8 @@ type SurveySending = {
 	audience: Enums<'survey_audience'>;
 };
 
-// Sends a draft: "Versturen". send_survey checks it all again: a draft, at least one question, the closing day not over.
-// The survey then shows its results.
+// Sends a draft: "Versturen" on its page, and in the dialog of a con's "Na afloop". send_survey checks it all again: a
+// draft, at least one question, the closing day not over. The survey then shows its results.
 export const useSendSurvey = () => useSave({
 	save: ({ surveyId, audience }: SurveySending) => getSupabase().rpc('send_survey', {
 		target_survey: surveyId,

@@ -4,8 +4,9 @@ import { useState } from 'react';
 import type { LoadedAfterCon } from '@/data/events/afterCon';
 import { afterConQuery } from '@/data/events/afterCon';
 import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
-import { loadSurveyToSend, useCreateConSurvey, useSendConSurvey } from '@/data/surveys/conSurvey';
+import { loadSurveyToSend, useCreateConSurvey } from '@/data/surveys/conSurvey';
 import type { SurveyToSend } from '@/data/surveys/conSurvey';
+import { useSendSurvey } from '@/data/surveys/surveys';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
@@ -361,7 +362,7 @@ const AfterCon = ({
 	const staffWithAccount = staff.filter((person) => person.memberId !== undefined).length;
 	const afterCon = useQuery(afterConQuery(convention.loaded.event));
 	const createSurvey = useCreateConSurvey();
-	const sendSurvey = useSendConSurvey();
+	const sendSurvey = useSendSurvey();
 	const [surveyInDialog, setSurveyInDialog] = useState<SurveyToSend>();
 
 	// Makes the survey with the fixed questions (or finds the draft made before) and opens the dialog with it.

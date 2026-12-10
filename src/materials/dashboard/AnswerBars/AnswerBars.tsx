@@ -1,6 +1,7 @@
 // AnswerBars is the answers to one survey question as bars against 100%: the only chart the dashboard shows besides the
 // busiest hours. Each bar is the share of the people who answered that picked it, so with several choices allowed they
-// add up to more than 100%. A survey's results, its pdf and "Wat leden willen" on Start show it.
+// add up to more than 100%. A survey's results and a con's "Enquête" page (through QuestionBars), its pdf and "Wat
+// leden willen" on Start show it.
 
 import { classNames } from '@/lib/classNames';
 import Progress from '@/materials/basics/Progress/Progress';
