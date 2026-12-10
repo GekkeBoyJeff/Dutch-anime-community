@@ -5,104 +5,156 @@ paths:
 
 # Placing code
 
-Who uses a piece of code decides where it lives. With one rule set, a newcomer finds any file in one guess; without
-it, shared loaders and parts end up "randomly" inside route folders, and the site imports from the dashboard editor.
+What a piece of code is, and what it is about, decide where it lives; how many screens use it never does. With one
+rule, a newcomer finds any file in one guess, and a file never moves because a second screen starts to use it.
+
+## While the code is being moved
+
+These rules describe the shape the code is moving to. "Status" at the top of
+`.claude/plans/move-to-materials-and-data.md` lists what has its new place; a module folder counts as moved once its
+branch of Phase 5 has a line there. Until then, a change in it keeps the folder's present shape: a new part goes in
+its module's `_parts/`, a new load or save in its `_data/`, written like the files beside it, and nothing is moved in
+passing. Moving a folder is a change of its own. A new file that no module folder owns goes to its new place at once,
+so nothing moves twice. The loaders still in `src/lib` and `src/hooks` import `@/data/supabase` until Phase 4 moves
+them. Until a subject's components have become components with a story (Phase 8), they may lack a story, a stylesheet
+of their own and a comment per prop, and its page components import the stylesheets they imported as pages. What the
+plan builds later (the loading and movement of DashboardPage, Media, Avatar and Link in Phase 3; the `queries`
+decorator for stories in Phase 8; `src/data/pageQueries.ts` in Phase 9) is described here as it will be, and exists
+once "Status" lists it. Where the old shape and these rules differ, the old shape is described in
+`.claude/plans/restructure-dashboard.md`.
 
 ## Where a file goes
 
-Ask who uses it, then take the first row that fits:
+Take the first row that fits:
 
-| Used by | It lives in | Imported as |
+| What it is | Where it lives | Example |
 | --- | --- | --- |
-| one module: one page of it or several (`(site)` is one module, and so is each app under Apps) | that module's folder: a part of a screen in `_parts/`, loading and saving in `_data/` (below) | a relative path: `./_parts/Name` from the module's first page, `../_parts/Name` from a page one folder down; a part reaches its data as `../_data/notes` |
-| several modules, or the site and the dashboard, and it is logic (load, save, calculate, format) | `src/lib/<verbThing>.ts` | `@/lib/…` |
-| several modules, and it is a hook | `src/hooks/use<Thing>.ts`; a save of several dashboard modules in the dashboard's own `_data/` (`costs.ts`), because `src/hooks` may not import `notify` | `@/hooks/…`, `../_data/costs` |
-| several modules, and it is UI | `src/materials/dashboard/<Name>/`, or `src/materials/components/` when the site uses it too, with a story | `@/materials/…` |
+| It talks to anything outside the browser or the build (a Supabase table, RPC, storage, auth, an Edge Function, `fetch`); or it is a query (`xQuery()`), a save (`useX`), or a function that turns a stored row into what a component shows (`toX`) | `src/data/<subject>/<topic>.ts` | `src/data/members/notes.ts` |
+| The same, generic for the whole layer: the clients, `useSave`, image upload, paging, the menu counts, the search, the map of address to query | `src/data/<name>.ts` | `src/data/useSave.ts` |
+| A page, or a part written for one subject's screens: a section, tab, dialog or card | `src/materials/dashboard/<subject>/<Name>/` | `src/materials/dashboard/members/BanDialog/` |
+| A screen of the public site, outside the content blocks, that reads data or signs in | `src/materials/site/<Name>/` | `src/materials/site/SignIn/` |
+| A shape for any screen: it takes props and reads no data | `src/materials/<tier>/<Name>/` (`basics`, `components`, `forms`, `structures`, `contentBlocks`, `dashboard`) | `src/materials/dashboard/DataTable/` |
+| A React hook without markup and without data | `src/hooks/use<Thing>.ts`, or `src/hooks/<subject>/` when it is about one subject | `src/hooks/useDebouncedValue.ts` |
+| A plain function, a constant, settings, or a type that is not a stored row and not a component's props | `src/lib/<verbThing>.ts`, or `src/lib/<subject>/` when it is about one subject | `src/lib/formatDates.ts`, `src/lib/members/getStanding.ts` |
+| An address | `src/app/…/page.tsx`: one line that re-exports its page component | `src/app/dashboard/leden/bans/page.tsx` |
 
-A part in `src/app` (the first row) has no story; only a component in `src/materials` has one.
+- **A file never moves because a second screen uses it.** Something another subject needs is imported where it is.
+- **Generic, or about one subject,** is decided by what the file is about, not by who uses it: `useDragOrder` orders
+  any list (generic), `useDrawingCanvas` draws a Pictionary drawing (`pictionary`).
+- **A component's folder** holds its `.tsx`, `.scss` and `.stories.tsx`, and for a content block its `.editor.ts`.
+  Anything else in it is a hook (`src/hooks`), a function (`src/lib`) or a loader (`src/data`). The components a
+  structure is built from (`structures/Article/`) and the `.editor.ts` of what the page editor edits outside the blocks
+  (`Section`, `SectionHead`, `Actions`, `Navigation`, `Footer`) stay where they are.
+- **A helper that only one file uses** and that is not worth a name of its own stays inside that file. Once it is a
+  file of its own, it goes where the table says.
+- **Types follow what they describe.** What a component shows (its props, an item of its `items`) is a type the
+  component exports; a loader returns its data in that shape (`import type` from `materials`). A stored row is
+  `Tables<>` or `QueryData<>` in its data file (`dashboard-pages.md`).
+- **The app's own pages stay route files** where Next.js needs them to: the site's build routes keep
+  `generateStaticParams`, metadata and their build-time loads; the layouts hold the providers and the session check.
 
-**A module folder has one shape, and a route folder below it is only an address.**
-- The module folder (`src/app/dashboard/geld/`) holds its first page with that page's stylesheet (`costs.scss`), the
-  stylesheet its pages share (`money.scss`), and two private folders:
-  - `_parts/`: what the module's screens are made of: their parts (`.tsx`), and the hooks and helpers about a screen
-    (`useDragOrder`, `useEditHistory`, `getMeHeader`). One flat list.
-  - `_data/`: what the module loads and saves, and the rules about what is stored (`pageBlocks`, `findPathProblem`).
-    One flat list; which files the `_data/` of a dashboard module holds is in `dashboard-pages.md`.
-- Every route folder below it holds `page.tsx` and, when the page has styles of its own, its stylesheet
-  (`claims.scss`). Nothing else.
+## The subjects
 
-The first folder of the address is the module, so a file is found without knowing which page uses it, and it does not
-move when a second page starts to use it. Which page shows a part is read from the page's imports. A name carries its
-domain word, because `_parts/` holds the parts of every page of the module: `SurveySettingsDialog`, never
-`SettingsDialog`.
+A subject is one English word: the folder name in `src/data`, `src/materials/dashboard`, `src/lib` and `src/hooks`,
+and in `src/data` the first word of every query key, the subject of the rows that file loads. So `refresh:
+[['money']]` refreshes everything about money and nothing else. Every member search lives in `src/data/members/`, also
+when another subject's screen uses it, because it loads members; `me` holds what only the signed-in member loads about
+themselves.
 
-A folder starting with `_` is never an address (Next.js private folders), and `_parts/` or `_data/` only exists when
-something is in it. The dashboard's own folder has the same shape: the layout, and `_data/` for what the whole
-dashboard shares (`notifications.ts`, `useSave.ts`); Start, the page at `/dashboard/`, sits in the route group
-`(start)/`, which adds nothing to the address, so it does not mix with the layout.
+| Subject | What belongs to it | Menu module |
+| --- | --- | --- |
+| `access` | who may open and change what, internal roles, the audit log | Beheer |
+| `apps` | the Apps overview | Apps |
+| `content` | site pages and their versions, the page editor, posts, media, thanks, site links, the site's frame and navigation | Inhoud |
+| `events` | events, conventions, days, blocks, roster, programme, packing, sign-ups, staff, scans, an event's costs, who goes | Evenementen |
+| `me` | the signed-in member: the viewer, own details, own claims, own events, own card, the account, push, the session | Jij, the layout, sign-in |
+| `members` | members and every member search, the dossier, bans, warns, notes, links, tickets, the team, card banners | Leden |
+| `messages` | forms, mail, mailboxes, conversations, attachments, the contact form | Berichten |
+| `money` | claims, costs, incomes, the year overview, receipts, supporters | Geld |
+| `notifications` | the notifications and marking them read | Meldingen |
+| `pictionary` | Anime Pictionary: catalog, hints, wiki pictures, rounds, settings | Apps › Pictionary |
+| `start` | what Start shows that no other subject holds | Start |
+| `surveys` | surveys, questions, answers, results, filling one in | Inhoud › Enquêtes, the survey page, a con's survey |
 
-- **Two modules that share something cannot import each other**, so it goes to `src/lib` (or `hooks`, `materials`),
-  even when only two places use it.
-- **Move out only on real reuse.** Nothing goes to `lib` "because it might be reused". A file whose only users are in
-  one module moves into that module's `_parts/` or `_data/`, also out of `src/lib` or `src/hooks`.
+A new subject is added to this table first. In `src/materials/dashboard/`, a subject folder is written in lower case
+(`members/`) and a component folder in PascalCase (`MoneyList/`), so the two never mix up.
 
-## A part places, a component draws
+## Who may import whom
 
-A part in `_parts/` is one section of one screen: it picks components from `src/materials`, gives them their data, and
-holds that screen's state and handlers. Its styles place those components (a grid, a gap, an order). When a part needs
-markup and style rules of its own to draw something (a row with a face and a tag, a list of labels and values, a bar
-with a search field), take the first that fits:
+```
+src/app  →  src/materials  →  src/data  →  src/lib
+                   ↘  src/hooks  →  src/lib
+```
 
-1. A component draws it: use it (the skill component-docs lists them).
+| Importer | May import | Never |
+| --- | --- | --- |
+| `src/app` | `materials`, `data`, `hooks`, `lib` | another route |
+| the tiers (`basics`, `components`, `forms`, `structures`, `contentBlocks`, `dashboard/<Name>`) | the tiers, `hooks`, `lib` | `data`, a subject folder, `site`, `app`; a content block's `load` and `ContactForm`'s lazy submit are the exception |
+| `materials/dashboard/<subject>`, `materials/site` | `data`, `hooks`, `lib`, any `materials`, also another subject's component | a `…Page` component (only route files import pages; `DashboardPage` and `PlaceholderPage` are frames), `app` |
+| `src/data` | `data`, `lib`, `types`, `import type` from `materials` and `hooks`; `data/content` and `data/events` also the block list (`contentBlocks.ts`, `*.editor.ts`) | anything else from `materials` at run time, `app` |
+| `src/hooks` | `hooks`, `lib`, `types`, `import type` from `data` and `materials` | `data`, `materials`, `app` at run time |
+| `src/lib` | `lib`, `types`, `import type` from `data` and `materials`; `lib/content` also the block list | anything else at run time |
+
+- The table is about the folders of `src`; packages are free, except Supabase (`@supabase/supabase-js`) outside
+  `src/data`.
+- **Never import `@/app/…`.** `npm run check` fails on it. A relative path that climbs into another folder of
+  `src/app` is the same mistake in disguise; the rule cannot see it, so check it by eye.
+- **`'use client'`** stands on every `…Page` component, on a site screen a server route renders, and on a tier
+  component that holds browser state, as today (the site's build draws the tiers). Never on a hook, a data file, a file
+  in `lib`, or a subject component that is not a page: they run in the browser with the page that imports them. `src/data/supabase.ts` has none, because the
+  build's server code calls `getBuildSupabase()` and through a `'use client'` file would get a client reference instead
+  of the function.
+- **No barrel files** (`index.ts` that re-exports): import the file that defines the thing.
+- **`import/order`**: packages first, then `@/…`, then `./…`, each group alphabetical, and a stylesheet last.
+- ESLint holds the rows above once each layer has its new place (the plan says when); a dynamic `import()` is not
+  checked by ESLint, so the grep of "Before you create or move a file" stays the check for it.
+
+## A shape, or a subject's part
+
+Before drawing something by hand (a row with a face and a tag, a list of labels and values, a bar with a search
+field), look for a component that draws it (the skill component-docs), in the tiers and in every subject folder:
+
+1. A component draws it: use it.
 2. A component nearly draws it, and a second place needs the same: add it to the component (`components.md`, "Before
    adding a prop"). With one place, go on.
-3. Something else already draws it by hand. A page or part of another module: make it one component in
-   `src/materials`, with a story, and use it in both. A part of this module: one part in `_parts/`, used by both.
-4. Nothing like it exists: it stays in the part. A one-off (the roles matrix, the busiest-hours chart) is not a
-   component, and neither is a shared part that only fills a component with data (`TicketRows` fills DataTable).
+3. Something else already draws it by hand in another place: make it one tier component, with a story, and use it in
+   both.
+4. Nothing like it exists: draw it in the subject's component. A one-off (the roles matrix, the busiest-hours chart) is
+   not a tier component, and neither is a part that only fills a component with data (`TicketRows` fills DataTable).
 
-No tool checks step 3: look through the module's `_parts/` and the stylesheets before drawing, and the review of a
-change looks again.
-
-## Imports
-
-- **Never import `@/app/…`.** A page never imports another page; a component never imports a page. `npm run check`
-  fails on it (ESLint `no-restricted-imports` on `@/app/**`, with a message that says what to do). A relative path that
-  climbs into another module (`../dashboard/…` from `(site)`) is the same mistake in disguise; the rule cannot see it,
-  so check it by eye.
-- **Imports flow one way:** `src/app` → `src/materials` → `src/hooks` / `src/lib`. `src/lib` never imports a component
-  or a function from `src/materials`; it may import a component's props type (`import type`, which never runs in the
-  browser), so a loader can return its data in the shape that component shows.
-- **No barrel files** (`index.ts` that re-exports): import the file that defines the thing.
-- **`import/order`**: packages first, then `@/…`, then `./…`, each group alphabetical, and a page's own stylesheet last.
+A shape any screen can fill with props is a tier component. What is written for one subject's screens lives in that
+subject's folder, and another subject imports it there. No tool checks step 3: look before drawing, and the review of
+a change looks again.
 
 ## The page loads, the component shows
 
-- A module loads and saves with `getSupabase()`, in its `_data/`. A query or RPC ends in `.throwOnError()`: a database
+- Loading and saving happen in `src/data`, with `getSupabase()`. A query or RPC ends in `.throwOnError()`: a database
   error is thrown where it happens, so `data` is `null` only where the query asks for a row that may not exist
-  (`.maybeSingle()`): `const { data } = await getSupabase().from('incomes').select('*').throwOnError();`. No
-  `if (error) throw error` by hand; only a call the client gives no `.throwOnError()` for checks its `error` where it
-  calls.
-- A page passes plain data to components and handles their `onX` callbacks to save.
-- A UI part never saves by itself: a picker (MediaPicker) gets `onPick`, a dialog or panel that asks (CostDrawer)
-  `onConfirm` and `isPending`, as `dashboard-pages.md` says, and the page saves with a save from its module's
-  `_data/`; when several modules share it, from the dashboard's own `_data/` (`costs.ts`), because `src/hooks` may not
-  import `notify`.
-- **One place loads and shapes the data.** A loader in `src/lib` may return rows already shaped for the component that
-  shows them (`EventListItem`, `RosterDay`), typed with that component's props type. Splitting loading and shaping over
-  two files only adds a place to look.
+  (`.maybeSingle()`). No `if (error) throw error` by hand; only a call the client gives no `.throwOnError()` for checks
+  its `error` where it calls.
+- A page reads its queries and passes plain data to the components it places, and handles their `onX` callbacks to
+  save. A subject's component may read a query of its own or call a save from `src/data` (`dashboard-pages.md`); a tier
+  component never does: it gets `onConfirm` and `isPending`, and the page saves.
+- **One place loads and shapes the data.** A loader returns rows already shaped for the component that shows them
+  (`EventListItem`, `RosterDay`), typed with that component's props type. Splitting loading and shaping over two files
+  only adds a place to look.
 - **Logic a component and a loader share goes down to `src/lib`**: `findPlace` (which dashboard page an address belongs
   to) is data logic over the module list, so it lives in `src/lib/dashboardModules.ts` and DashboardMenu imports it.
+- Any code shows a toast with `notify()` from `src/lib/notify.ts`.
 
 ## Names of files
 
-- A file is named after the one thing it exports or does: `loadEvents.ts`, `getStanding.ts`, `MoneyList.tsx`. A file
-  in a dashboard module's `_data/` is named after its subject (`notes.ts`), because it holds that subject's loader,
-  query and saves (`dashboard-pages.md`).
+- A file is named after the one thing it exports or does: `getStanding.ts`, `MoneyList.tsx`, `useSave.ts`. A file in
+  `src/data/<subject>/` is named after its topic (`notes.ts`), because it holds that topic's loader, query and saves; a
+  list and one item of it share a file. A small family of functions about one thing may share a file named after what
+  they do together (`calculateRoster.ts`).
+- A component's name carries its subject word, because another subject may import it: `MemberLinkDialog`, not
+  `LinkDialog`. A page component ends in `Page` and is named in English after what it shows, never after the Dutch
+  folder of its address (`DossierPage` for `leden/lid/`).
 - Never `utils`, `helpers`, `common`, `misc`, `view`, `data`, `queries`, `mutations`, `api`, `manager`, `service`, or
   a bare noun that says nothing about what is inside: `navigation.ts` held the module list, so it is
-  `dashboardModules.ts`. A subject in `_data/` is not such a noun: the folder says it loads and saves, the name says
-  what.
+  `dashboardModules.ts`. A topic in `src/data/<subject>/` is not such a noun: the folder says it loads and saves, the
+  name says what. The layer's own folder, `src/data`, is the one exception.
 - **A call that works the same wherever it stands is written inline:** `toSorted`, `filter`, a plural, a capital. No
   `groupBy.ts`, `plural.ts` or `capitalize.ts`.
 - **A call whose options must be the same wherever it shows is written once, as a function in `src/lib`:** how a date
@@ -112,10 +164,11 @@ change looks again.
 
 ## Before you create or move a file
 
-1. Does it exist already? For UI, look in `src/materials` (the skill component-docs) and in the module's `_parts/`;
-   for loading or saving, in the module's `_data/` file of that subject; for logic, in `src/lib`.
-2. Who imports it? `grep -rn "<Name>'" src`.
-3. Take the row above. If the answer is "one module", it does not go to `lib`, `hooks` or `materials`.
-4. Moving is separate from rewriting: move first (TypeScript checks every import), change logic in another step
+1. Does it exist already? For UI, look in `src/materials` (the skill component-docs); for loading or saving, in the
+   topic file of its subject in `src/data`; for logic, in `src/lib`.
+2. Take the row of "Where a file goes": what it is, and what it is about.
+3. Moving is separate from rewriting: move first (TypeScript checks every import), change logic in another step
    (the skill compare-before-after).
-5. Afterwards `grep -rn "from '@/app/" src` finds nothing, and `npm run check` is clean.
+4. Afterwards `grep -rn "from '@/app/" src` finds nothing,
+   `grep -rnE "getSupabase|getBuildSupabase|supabase-js|[^a-zA-Z.]fetch\(" src` finds only what has not moved yet
+   outside `src/data`, and `npm run check` is clean.

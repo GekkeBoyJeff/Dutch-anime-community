@@ -6,13 +6,13 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { cleanSearch } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
 import { loadMoneyPeople, moneyEventsQuery } from '@/lib/loadMoney';
 import type { IncomeKind, IncomeRow } from '@/lib/loadMoney';
-import { getSupabase } from '@/lib/supabase';
 
-import { useSave } from '../../_data/useSave';
 
 // A member found by the search.
 export type FoundMoneyMember = {

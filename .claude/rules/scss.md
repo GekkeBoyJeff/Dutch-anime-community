@@ -25,9 +25,11 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    "Page": `PackingPage` → `.packing`, never the Dutch folder `meenemen`), on its own outermost element; in the
    dashboard that is a wrapper with `display: contents`, because the layout's panel lays out the page. When that name
    is already another class, the module's name goes in front (`.content-media`). A module's root page is named the
-   same way (`CostsPage` → `.costs`). The stylesheet is named after that class (`packing.scss`); what several pages of a
-   module share sits in the module's stylesheet, named after the module's English key from `dashboardModules.ts`
-   (`money.scss` with `.money-filters`), so a shared part never reads as a child of one page.
+   same way (`CostsPage` → `.costs`). The stylesheet sits in the page component's folder, named after the component
+   like every component's (`PackingPage/PackingPage.scss`, which holds `.packing`). Until a module has moved
+   (`placing-code.md`, "While the code is being moved"), its page's stylesheet is named after its class and stands
+   beside `page.tsx` (`packing.scss`), and what several of its pages share sits in the module's stylesheet, named after
+   the module's English key from `dashboardModules.ts` (`money.scss` with `.money-filters`).
    A component you place in it, Section, Columns and Column included, gets no class of its own: it is styled
    through its own root class (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own
    element it sits in (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or
@@ -154,12 +156,20 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
 ## Where a stylesheet is loaded
 
 - A component does not import its stylesheet. It is listed in `src/design-system/globalStyles.ts` (the dashboard's
-  own components in `src/materials/dashboard/dashboardStyles.ts`), in its tier, after the components it uses. One list
-  makes one stylesheet and a cascade that does not change with how the bundler splits files.
-- These are global stylesheets, so the root class is the component's name.
-- A part is styled in the stylesheet of the page that shows it, under that page's main class, or after it for a part
+  components, the pages and parts of `src/materials/dashboard/<subject>/` included, in
+  `src/materials/dashboard/dashboardStyles.ts`), in its tier, after the components it uses. One list makes one
+  stylesheet and a cascade that does not change with how the bundler splits files.
+- A screen of the public site (`src/materials/site/<Name>/`) is the exception: the route that shows it imports its
+  stylesheet, as `not-found.tsx` imports its own, so the public pages keep their CSS per page.
+- These are global stylesheets, so the root class is the component's name (a page's: its name without "Page", rule 2),
+  and the file is `<Name>.scss` in the component's folder.
+- Until a subject's components have stylesheets of their own (`placing-code.md`, "While the code is being moved"), a
+  part is styled in the stylesheet of the page that shows it, under that page's main class, or after it for a part
   that renders in `<body>` (rule 3); a part that several pages of a module show is styled in the module's stylesheet
-  (rule 2). Only the page (or the layout) imports a stylesheet, as its last import.
+  (rule 2); and only the page (or the layout) imports a stylesheet, as its last import. A new page in such a subject
+  does what the pages beside it do.
+- Movement for loading and entering lives only in `DashboardPage.scss` and `Media.scss` (`components.md`, "Loading and
+  movement").
 
 ## Type, layout and colour
 

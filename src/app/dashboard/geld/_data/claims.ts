@@ -5,11 +5,11 @@
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { getFirstName, loadMoneyPeople } from '@/lib/loadMoney';
 import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
-import { getSupabase } from '@/lib/supabase';
 
-import { useSave } from '../../_data/useSave';
 
 // A claim as Geld shows it: the row, with what it was for ("Dutch Comic Con winter", "Algemeen") and who claimed it.
 export type MoneyClaim = ClaimRow & {

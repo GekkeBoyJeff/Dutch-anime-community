@@ -2,7 +2,7 @@
 // goes nowhere when the page behind it moves, goes off the site or is removed; the editor warns about that, and so does
 // "Verwijderen" in the list of pages.
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
 
 // Every address on this site that the props link to (every `url` in them), without its #part or ?part and without a
 // slash at the end, once each. A web address (https://…) is not on the site and stays out.

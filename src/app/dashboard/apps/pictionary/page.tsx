@@ -7,8 +7,8 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
+import { notify } from '@/lib/notify';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 
 import { advanceDeck, buildDeckPool, createDeckState, getStackIds, rewindDeck } from './_data/animeDeck';
 import type { DeckState } from './_data/animeDeck';

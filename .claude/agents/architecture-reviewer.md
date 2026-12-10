@@ -28,12 +28,16 @@ framework works without a source.
 
 ## The questions, in order
 
-1. **Does it fit the framework?** A route folder holds its page and that page's stylesheet; a module's parts and its
-   loading and saving sit in the module's `_parts/` and `_data/`; shared logic is in `src/lib`, hooks in `src/hooks`,
-   UI in `src/materials`. The site is a static export: no server code, every read and write goes from the browser to
-   Supabase, guarded by RLS. `'use client'` at the top of a dashboard page, and of a component in `src/materials` with
-   browser state; never in a dashboard part or data file. Stylesheets are listed once in `globalStyles.ts`. Would a newcomer find every new file in one guess? Is there a file, folder, library,
-   config entry or experimental flag that the framework or an existing file already covers?
+1. **Does it fit the framework?** A file's place follows from what it is and what it is about, never from how many
+   screens use it (`placing-code.md`): everything that talks to the outside world in `src/data/<subject>/`, every page
+   and part of a subject in `src/materials/dashboard/<subject>/` with a story, shapes any screen can fill in the tiers
+   of `src/materials`, hooks in `src/hooks`, plain functions in `src/lib`, and a route file of one line in `src/app`. A
+   folder that has not moved yet keeps its present shape ("While the code is being moved"). The site is a static
+   export: no server code, every read and write goes from the browser to Supabase, guarded by RLS. `'use client'` at
+   the top of a page component and of a tier component with browser state; never in a subject's part, a hook or a data
+   file. Stylesheets are listed once in `globalStyles.ts` or `dashboardStyles.ts`. Would a newcomer find every new file
+   in one guess? Is there a file, folder, library, config entry or experimental flag that the framework or an existing
+   file already covers?
 2. **Is it the simplest version?** Count the code against the size of what it does: "a lot of code for something
    small" is a finding. No machinery for one case, no option or fallback nobody asked for, no logic added on the side
    (fixed Dutch text stays fixed text, not a formatter). Fewer files per component. Nothing built only for local use. A

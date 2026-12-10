@@ -8,9 +8,9 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { getEventPhotoUrl } from '@/lib/loadEvents';
-import { getSupabase } from '@/lib/supabase';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
 import type { MemberCardTier } from '@/materials/components/MemberCard/MemberCard';
 import type { CategoryColor } from '@/materials/dashboard/Category/Category';

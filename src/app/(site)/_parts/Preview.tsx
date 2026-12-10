@@ -3,8 +3,8 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
+import { getSupabase } from '@/data/supabase';
 import type { FillBlock, PageBlock } from '@/lib/pageVersion';
-import { getSupabase } from '@/lib/supabase';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';

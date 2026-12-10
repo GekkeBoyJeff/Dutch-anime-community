@@ -5,8 +5,9 @@ import type { ReactNode } from 'react';
 // footer, and a layout cannot know which page it holds.
 
 // Every page of the site is built once, ahead of time (a static export). The build reads its data with fetches that
-// skip Next.js's data cache (getBuildSupabase.ts), so each build shows what is live now instead of what an earlier
-// build read; force-static keeps such a fetch from turning a page into one that is rendered on every request.
+// skip Next.js's data cache (getBuildSupabase in src/data/supabase.ts), so each build shows what is live now instead
+// of what an earlier build read; force-static keeps such a fetch from turning a page into one that is rendered on every
+// request.
 export const dynamic = 'force-static';
 
 type SiteLayoutProps = {

@@ -3,7 +3,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
 
 const loadEventChoices = async () => {
 	const { data } = await getSupabase()

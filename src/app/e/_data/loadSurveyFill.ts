@@ -1,7 +1,7 @@
 // What the survey page loads: the survey and its questions, and for a signed-in member whether they answered and their
 // own linked answers. RLS gives a visitor only a sent survey; the editor of a draft also sees it, as a preview.
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
 import type { Enums, Tables } from '@/types/database.types';
 
 import type { QuestionAnswer } from '../_parts/QuestionStep';

@@ -3,9 +3,8 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { getSupabase } from '@/lib/supabase';
-
-import { useSave } from '../../_data/useSave';
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 
 import type { DossierMember, DossierTicket } from './dossier';
 

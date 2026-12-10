@@ -5,11 +5,11 @@
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/getStanding';
 import type { StandingTag } from '@/lib/getStanding';
-import { getSupabase } from '@/lib/supabase';
 import type { Json } from '@/types/database.types';
 
 import type { TicketRow } from '../_parts/TicketRows';

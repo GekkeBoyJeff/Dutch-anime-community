@@ -4,12 +4,12 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import type { PageBlock, PageSettings } from '@/lib/pageVersion';
-import { getSupabase } from '@/lib/supabase';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Enums, Tables } from '@/types/database.types';
 
-import { useSave } from '../../_data/useSave';
 import type { LiveVersion } from '../_parts/PageVersionList';
 
 import { loadContentPeople, loadWebDeveloperName } from './contentPeople';

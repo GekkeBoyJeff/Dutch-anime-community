@@ -3,7 +3,7 @@
 // web_developer_name(). Only the web developer adds, removes and approves pages, so the texts that say who checks a
 // change name them.
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
 
 // A person as Inhoud shows them.
 export type ContentPerson = {

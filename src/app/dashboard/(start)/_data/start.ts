@@ -5,6 +5,7 @@
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import type { OwnMember } from '@/hooks/useDashboard';
 import type { ModuleKey } from '@/lib/dashboardModules';
 import { getDutchDay } from '@/lib/formatDates';
@@ -14,8 +15,7 @@ import type { LoadedEvent } from '@/lib/loadEvents';
 import { loadEvents } from '@/lib/loadEvents';
 import type { OwnCard } from '@/lib/loadOwnCard';
 import { loadOwnCard } from '@/lib/loadOwnCard';
-import { getSupabase } from '@/lib/supabase';
-import { notify } from '@/materials/components/Notification/Notification';
+import { notify } from '@/lib/notify';
 import type { Tables } from '@/types/database.types';
 
 import type { TodayScans } from '../_parts/ConDay';

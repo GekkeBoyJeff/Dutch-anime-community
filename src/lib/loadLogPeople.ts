@@ -7,8 +7,8 @@
 // what the log can still show of them.
 // Use: const people = await loadLogPeople(steps); const subject = getLogPerson(people, step.subject_member_id).name;
 
+import { getSupabase } from '@/data/supabase';
 import { getDetailText } from '@/lib/getDetailText';
-import { getSupabase } from '@/lib/supabase';
 
 // A step of the audit log, as far as it names members.
 type LogStepMembers = {

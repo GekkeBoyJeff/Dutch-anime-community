@@ -4,10 +4,10 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messageTopics';
-import { getSupabase } from '@/lib/supabase';
 
-import { useSave } from '../../_data/useSave';
 import type { ConversationItem } from '../_parts/Conversation';
 
 import { ANSWER_COLUMNS, toAnswerItem } from './messages';

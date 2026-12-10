@@ -3,12 +3,11 @@
 // bucket): Geld, and the event team for an event's costs. Only Geld opens a cost it can remove. A cost counts in Geld
 // and on its event's "Kosten" and "Na afloop", so every save loads everything under 'money' and 'events' again.
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import type { CostRow } from '@/lib/loadMoney';
 import { resizeImage } from '@/lib/resizeImage';
-import { getSupabase } from '@/lib/supabase';
 import type { CostSave } from '@/materials/dashboard/CostDrawer/CostDrawer';
-
-import { useSave } from './useSave';
 
 // Uploads a new invoice into the costs/ folder of the receipts bucket and returns where it is. A photo of the invoice
 // is made smaller first; a PDF goes up as it is.

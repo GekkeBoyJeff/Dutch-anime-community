@@ -235,7 +235,7 @@ const ContactForm = ({
 			// Imported when someone sends, not at the top of the file: every page of the site is one route, and Next.js
 			// gives all its client components one set of scripts, so a static import would make every page load the whole
 			// Supabase client before it is ready.
-			const { getSupabase } = await import('@/lib/supabase');
+			const { getSupabase } = await import('@/data/supabase');
 			const { error } = await getSupabase().rpc('submit_form_message', {
 				topic: String(values.topic ?? 'contact') as MessageTopic,
 				name: String(values.name ?? ''),

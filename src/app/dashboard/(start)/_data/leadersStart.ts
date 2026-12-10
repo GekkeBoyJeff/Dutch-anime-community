@@ -3,12 +3,12 @@
 // asked for with access to its module, so nobody waits for a request the database would refuse anyway; RLS still
 // decides what each request returns.
 
+import { getSupabase } from '@/data/supabase';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import { loadMoneyEvents, loadMoneyPeople } from '@/lib/loadMoney';
 import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
 import type { MessageTopic } from '@/lib/messageTopics';
-import { getSupabase } from '@/lib/supabase';
 
 // Which modules the member may open, from my_access().
 export type LeadersAccess = {

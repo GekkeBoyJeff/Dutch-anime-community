@@ -1,7 +1,8 @@
 ---
 paths:
   - src/app/dashboard/**
-  - src/materials/dashboard/DashboardPage/**
+  - src/materials/dashboard/**
+  - src/data/**
 ---
 
 # Dashboard pages
@@ -14,16 +15,18 @@ skill new-dashboard-page.
 
 | Part | What it does | Where it lives (`placing-code.md`) |
 | --- | --- | --- |
-| the loader, `loadX` | loads what the page shows and returns it in the shape the component that shows it takes (typed with that component's props type); throws when the database answers with an error (`.throwOnError()`) | in the module's `_data/`, in the file of its subject (below), or in `src/lib`, by who uses it |
-| the query, `xQuery()` | `queryOptions({ queryKey: ['<domain>', …], queryFn })`, after the loader in its file | with its loader |
-| the page, `page.tsx` | `useQuery(xQuery(…))`, and the screen built from components in `src/materials` inside `DashboardPage` | its route folder |
-| a save, `useX()` | `useSave({ save, success, failure, refresh })` (below): it saves, says in a toast what happened (when the screen says so) or what did not, and loads again the queries in `refresh` | in the file of its subject, after the loader and its query |
+| the loader, `loadX` | loads what the page shows and returns it in the shape the component that shows it takes (typed with that component's props type); throws when the database answers with an error (`.throwOnError()`) | `src/data/<subject>/<topic>.ts` (below) |
+| the query, `xQuery()` | `queryOptions({ queryKey: ['<subject>', …], queryFn })`, after the loader in its file | with its loader |
+| the page, `<Name>Page` | `useQuery(xQuery(…))`, and the screen built from components in `src/materials` inside `DashboardPage` | `src/materials/dashboard/<subject>/<Name>Page/`; its route file `page.tsx` is one line: `export { default } from '@/materials/dashboard/<subject>/<Name>Page/<Name>Page';` |
+| a save, `useX()` | `useSave({ save, success, failure, refresh })` (below): it saves, says in a toast what happened (when the screen says so) or what did not, and loads again the queries in `refresh` | in the topic file, after the loader and its query |
 
-`'use client'` stands at the top of every dashboard `page.tsx`, and of the layout: it makes the page also run in the
-browser, where it loads with the member's session. Nothing a page imports from the dashboard has it, because a part or
-a data file runs in the browser with its page. A component in `src/materials` keeps its own: the site's pages, which
-the build draws, use it too. A page that reads its address (`useSearchParams`) needs no `<Suspense>` around it: the
-layout draws a page only in the browser, once it knows who is signed in, so the build never reaches it.
+`'use client'` stands at the top of every page component, and of the layout: it makes the page also run in the
+browser, where it loads with the member's session. Nothing else of the dashboard has it (a subject's component, a hook,
+a data file), because it runs in the browser with the page that imports it; the tiers of `src/materials` keep their
+own, because the site's pages, which the build draws, use them too. A page that reads its address
+(`useSearchParams`) needs no `<Suspense>` around it: the layout draws a page only in the browser, once it knows who is
+signed in, so the build never reaches it. A module that has not moved yet keeps its pages in `page.tsx`, its parts in
+`_parts/` and its data in `_data/` (`placing-code.md`, "While the code is being moved").
 
 The save is called where the state it ends lives: a dialog the page opens gets `onConfirm` and `isPending`, and the
 page saves and closes it in `mutate`'s `onSuccess`; a part with its own form (a dossier's "Notities") calls its save
@@ -36,16 +39,16 @@ while open. A save that follows from what is on screen instead of from a click (
 hook whose `mutate` a `useEffect` calls, without toasts; a save a `useEffect` calls runs once per opening, keyed on
 what opened.
 
-## The files in `_data/`
+## The files in `src/data`
 
-A module's `_data/` (`placing-code.md`) has one file per subject, named after the noun its exports share: `notes.ts`
-holds `useAddNote` and `useRemoveNote`. A list and one item of it share a file: `tickets.ts` holds `ticketsQuery()` and
-`ticketQuery()`. A loader, its query and the saves on what it loads sit together, so everything about a subject is one
-file. A check or calculation about what is stored keeps a file named after what it does (`findPathProblem.ts`,
-`getCostGroup.ts`).
+`src/data/<subject>/` (`placing-code.md`, "The subjects") has one file per topic, named after the noun its exports
+share: `notes.ts` holds `useAddNote` and `useRemoveNote`. A list and one item of it share a file: `tickets.ts` holds
+`ticketsQuery()` and `ticketQuery()`. A loader, its query and the saves on what it loads sit together, so everything
+about a topic is one file. A check or calculation about what is stored is a plain function in `src/lib/<subject>/`,
+named after what it does (`findPathProblem.ts`, `getCostGroup.ts`).
 
-**One helper for every save**, `useSave` (`src/app/dashboard/_data/useSave.ts`), so saving, the toast and loading again
-are written once:
+**One helper for every save**, `useSave` (`src/data/useSave.ts`), so saving, the toast and loading again are written
+once:
 
 ```ts
 export const useRemoveNote = () => useSave({
@@ -88,12 +91,12 @@ path, except as below.
 - **A page with styles of its own** keeps its main class on a wrapper around the frame, with `display: contents`
   (`scss.md`, rule 2): `<div className="own-overview"><DashboardPage …>…</DashboardPage></div>`. DashboardPage takes
   no `className`.
-- **The same header on every page of a module** comes from one helper in the module folder, spread into the frame
+- **The same header on every page of a module** comes from one helper in `src/lib/<subject>/`, spread into the frame
   beside the page's own `actions`: `<DashboardPage {...getMeHeader(own)} actions={…}>` on every page in the menu of
   "Jij" (a detail such as one claim has its own title).
 - **A header that depends on the loaded data** (a detail's title, its tag, its buttons) comes from one
   `get…Header(data)`, spread into the frame the same way, instead of a ternary on the data per prop. It sits in the
-  page's own file (`getTicketHeader`), or in the module's `_parts/` when several pages use it.
+  page component's own file (`getTicketHeader`), or in `src/lib/<subject>/` when several pages use it.
 - **A full-screen tool for the stand** (`fullScreenUrls`) and **the page editor**, which covers the whole panel, draw
   their own bar instead of DashboardPage: each reads its query itself and shows its own loading and its own
   `InlineError` with a retry.
@@ -120,11 +123,12 @@ shows the saved data without flashing back to the old values. The header's butto
   coming back to a page within that time shows what it loaded without loading again; later it shows it and loads it
   again behind it. Data no page shows is forgotten after 5 minutes. A failed load is not tried again by itself: the
   page shows its retry. Without a network a page waits, and loads once the network is back.
-- **A query's key starts with the English word for its domain** (`['notifications']`, `['events', eventId]`; what only
-  "Jij" has under `me`: `['me', 'claims']`, but the member's own events are the events list `['events', 'list']`
-  narrowed with `select`), so one word refreshes everything about a domain:
+- **A query's key starts with its subject** (`placing-code.md`, "The subjects": `['notifications']`,
+  `['events', eventId]`; what only "Jij" has under `me`: `['me', 'claims']`, but the member's own events are the events
+  list `['events', 'list']` narrowed with `select`), so one word refreshes everything about a subject:
   `refresh: [notificationsQuery().queryKey]`, never state set by hand. A save that two screens share is one hook
-  (`useMarkNotificationsRead`).
+  (`useMarkNotificationsRead`). A list whose key holds what was searched or filtered keeps its last result on screen
+  while the next one loads (`placeholderData: keepPreviousData`), so it never empties in between.
 - **A query that does not fit those defaults says so in its options, with a line why.** One that gathers several
   domains and that no save refreshes loads again on every opening (Start: `refetchOnMount: 'always'`; the search:
   `staleTime: 0`). One that must not change under an open screen loads once (the layout's own load of who you are,
@@ -140,7 +144,7 @@ shows the saved data without flashing back to the old values. The header's butto
   while the dialog is open.
 
 Build the screen from `src/materials` (the skill component-docs); what a part may still draw itself is in
-`placing-code.md`, "A part places, a component draws".
+`placing-code.md`, "A shape, or a subject's part".
 
 Pictionary still loads in effects (its events, an anime's description, its catalog, the wiki's pictures). It follows
 this when it is changed, as a whole and in a change of its own.

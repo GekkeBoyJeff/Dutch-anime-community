@@ -43,27 +43,30 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 
 | Folder | What is in it |
 | --- | --- |
-| `src/app/(site)/` | the public site. `[[...slug]]/page.tsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`) |
-| `src/app/(site)/voorbeeld/` | the preview the page editor shows while you edit |
-| `src/app/dashboard/` | the dashboard. One folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …); Start, at `/dashboard/`, in `(start)/` |
+| `src/app/` | the addresses: a route file per page, of one line where its page is a component in `src/materials`; the layouts; the site's build routes |
+| `src/app/(site)/` | the public site. `[[...slug]]/page.tsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`); `voorbeeld/` is the preview the page editor shows |
+| `src/app/dashboard/` | the dashboard's addresses, one folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …); Start, at `/dashboard/`, in `(start)/` |
 | `src/app/e/` | a survey that anyone with the link fills in, also without an account |
+| `src/data/` | everything that talks to the outside world (Supabase, storage, Edge Functions, AniList), one folder per subject (`members`, `events`, `money` …): loaders, queries and saves; and the two Supabase clients, `useSave` |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs, MemberCard … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
 | `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamGrid …), each named after its form, and `contentBlocks.ts`, the list of them |
 | `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer, Article |
-| `src/materials/dashboard/` | pieces only the dashboard uses: DashboardMenu, DashboardHeader, EventList … |
-| `src/lib/` | plain helpers used in several places: the Supabase client, loaders, `dashboardModules.ts` (the dashboard's map) |
-| `src/hooks/` | React hooks used in several places |
+| `src/materials/dashboard/` | pieces only the dashboard uses: DashboardMenu, DashboardHeader, EventList …; and per subject (`members/`, `events/` …) the dashboard's pages and the parts written for them |
+| `src/materials/site/` | the public site's screens outside the blocks: signing in, filling in a survey, the preview |
+| `src/lib/` | plain functions, constants and settings, a folder per subject for what is about one: dates, amounts, `dashboardModules.ts` (the dashboard's map), `notify` (a toast) |
+| `src/hooks/` | React hooks without markup and without data |
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, and `globalStyles.ts`: every stylesheet every page shares, in one fixed order |
 | `supabase/migrations/` | the database, one change per file, in date order |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
 | `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push) |
 | `.claude/` | the working rules: rules, skills, the reviewer agent, the hooks and the plans (see "Rules" below) |
 
-Every module folder in `src/app` has the same shape: its pages, each in a route folder with `page.tsx` and its
-stylesheet, one `_parts/` for the parts of its screens and one `_data/` for loading and saving
-(`.claude/rules/placing-code.md`).
+Where a file goes follows from what it is and what it is about, never from how many screens use it
+(`.claude/rules/placing-code.md`). The code is being moved into this shape (`.claude/plans/move-to-materials-and-data.md`);
+a module that has not moved yet still has its pages in `page.tsx`, one `_parts/` for the parts of its screens and one
+`_data/` for loading and saving.
 
 Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A content
 block also has `<Name>.editor.ts`: the fields the page editor shows for it.
@@ -89,17 +92,19 @@ One folder in `src/materials/contentBlocks/` and one line in `contentBlocks.ts`,
 
 ### …add a page to the dashboard?
 
-1. A folder in its module: `src/app/dashboard/<module>/<page>/page.tsx`. The folder is the address and keeps its Dutch
-   name; the page inside it has an English name.
+1. A route file in its module: `src/app/dashboard/<module>/<page>/page.tsx`, one line that re-exports the page
+   component `src/materials/dashboard/<subject>/<Name>Page/`. The folder is the address and keeps its Dutch name; the
+   page has an English name.
 2. An entry in `MODULES` in `src/lib/dashboardModules.ts`. That puts it in the menu, the header and the search (⌘K).
    `shows` hides it from whoever has no use for it.
 3. Its data comes from a loader with a query after it (TanStack Query, which keeps what a page loaded so coming back
-   shows it at once), in the module's `_data/`, in the file of its subject; a save is a `useSave` in that same file.
+   shows it at once), in `src/data/<subject>/`, in the file of its topic; a save is a `useSave` in that same file.
    The page sits in the frame `DashboardPage`, which draws the header and, when loading fails, the same message with a
    retry on every page: `.claude/rules/dashboard-pages.md`, step by step in the skill
-   `.claude/skills/new-dashboard-page/`. Notifications (`src/app/dashboard/meldingen/`) is the example.
-4. Styles of its own go in a stylesheet next to `page.tsx`, under the page's main class: `.claude/rules/scss.md`,
-   rules 2 and 3.
+   `.claude/skills/new-dashboard-page/`. Until it moves, Notifications (`src/app/dashboard/meldingen/`) shows the
+   present shape.
+4. Styles of its own go in `<Name>Page.scss` in the page component's folder, listed in `dashboardStyles.ts`, under the
+   page's main class: `.claude/rules/scss.md`, rules 2 and 3.
 5. Hiding a page in the menu protects nothing. What someone may read or change is decided in the database (next step).
 
 ### …add a table?
@@ -170,7 +175,7 @@ The rules that ESLint guards here:
   instead: `.claude/rules/placing-code.md`.
 - **`import/order`**: imports sorted by where they come from (packages first, then `@/…`, then `./…`), with a page's
   own stylesheet last. Moving the line fixes it.
-- **`@typescript-eslint/no-restricted-imports`**: a component in `src/materials` never imports `@/lib/supabase` (the page
+- **`@typescript-eslint/no-restricted-imports`**: a component in `src/materials` never imports `@/data/supabase` (the page
   loads, the component shows; a content block's own loader is the exception), and `src/lib` and `src/hooks` import only
   the props type of a component (`import type`).
 - **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`) and

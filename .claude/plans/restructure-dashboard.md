@@ -6,6 +6,9 @@ Written on 9 December 2026. This file is the record of what is changed and why. 
 **Status.** Each phase adds a line here when it is merged. Until Phase 4 was done, `placing-code.md` pointed at this
 list ("While the code is being moved"); that section is gone now that every module has the shape.
 
+- **Continued in `.claude/plans/move-to-materials-and-data.md`** (from 10 December 2026): every file gets one fixed
+  place by what it is and what it is about, instead of by who uses it. D1 (the module as the unit in `src/app`), D5 and
+  phases 6 to 8 continue there; D2, D3, D4 and D6 hold.
 - The rules were changed on 9 December 2026 (section 4, column "now").
 - Phase 1: measured, and not chosen by the owner (D7). Nothing was installed; one key and one prop per line stay.
 - Phase 2: `src/app/dashboard/_data/useSave.ts`, `src/app/dashboard/_data/notifications.ts` (the example in the new

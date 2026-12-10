@@ -4,11 +4,11 @@
 
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
 import { formatDate } from '@/lib/formatDates';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/getStanding';
-import { getSupabase } from '@/lib/supabase';
 
 import { selectLinkedMembers, toLinkedMember } from './dossier';
 

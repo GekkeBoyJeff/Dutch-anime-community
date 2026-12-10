@@ -4,12 +4,11 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import type { LoadedEvent } from '@/lib/loadEvents';
-import { getSupabase } from '@/lib/supabase';
-import { notify } from '@/materials/components/Notification/Notification';
+import { notify } from '@/lib/notify';
 import type { Enums } from '@/types/database.types';
-
-import { useSave } from '../../_data/useSave';
 
 const signUp = async (eventId: number): Promise<Enums<'signup_status'>> => {
 	const { data } = await getSupabase().rpc('sign_up', { target_event: eventId }).throwOnError();

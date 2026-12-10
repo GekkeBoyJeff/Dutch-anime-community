@@ -8,10 +8,10 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
 import { loadEvents } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';
-import { getSupabase } from '@/lib/supabase';
 import type { PersonChipVariant } from '@/materials/dashboard/PersonChip/PersonChip';
 import type { RosterDay } from '@/materials/dashboard/Roster/Roster';
 import type { Database } from '@/types/database.types';

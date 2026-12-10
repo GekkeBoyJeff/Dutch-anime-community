@@ -4,11 +4,11 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { Tables } from '@/types/database.types';
 
-import { useSave } from '../../_data/useSave';
 import type { AccessChange } from '../_parts/SaveAccessDialog';
 
 // One cell of the access table: a rank's or an internal role's access to one module.

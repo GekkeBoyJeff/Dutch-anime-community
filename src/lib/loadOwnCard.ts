@@ -7,13 +7,13 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import type { OwnMember } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { isCounting, getStanding } from '@/lib/getStanding';
 import type { Standing } from '@/lib/getStanding';
 import { TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
-import { getSupabase } from '@/lib/supabase';
 import type { MemberCardProps, MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 
 // One of the member's own warns that counts now, for "Waarom" under Jij.

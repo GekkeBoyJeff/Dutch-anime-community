@@ -2,9 +2,8 @@
 // dossier. RLS gives them to everyone with access to "Leden"; adding (always under your own name, which the database
 // fills in) and removing need edit access. Every save lands in the log.
 
-import { getSupabase } from '@/lib/supabase';
-
-import { useSave } from '../../_data/useSave';
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 
 // A note as the tab sends it: about which member, and what it says.
 type NewNote = {

@@ -2,9 +2,9 @@
 // frame, or a post in the shape of the site's article. It runs in the browser with the editor's session, so RLS gives a
 // draft only to "Inhoud"; anyone else sees what is live.
 
+import { getSupabase } from '@/data/supabase';
 import { formatDate } from '@/lib/formatDates';
 import type { PageBlock } from '@/lib/pageVersion';
-import { getSupabase } from '@/lib/supabase';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
 

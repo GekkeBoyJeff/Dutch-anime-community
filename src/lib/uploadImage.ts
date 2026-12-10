@@ -9,9 +9,9 @@
 //      const path = await uploadImage('card-banners', file, { folder: '12/' }); // '12/3f2a….webp', member 12's folder
 //      const path = await uploadImage('pictionary-pictures', file, { longestSide: 800 }); // at most 800 pixels large
 
+import { getSupabase } from '@/data/supabase';
 import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import { resizeImage } from '@/lib/resizeImage';
-import { getSupabase } from '@/lib/supabase';
 
 // Large enough for an image across a large screen at twice its sharpness.
 const LONGEST_SIDE = 2000;

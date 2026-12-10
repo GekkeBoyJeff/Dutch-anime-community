@@ -3,6 +3,11 @@ paths:
   - src/materials/contentBlocks/**
   - src/**/*.editor.ts
   - src/lib/blockEditor.ts
+  - src/lib/content/**
+  - src/data/content/**
+  - src/data/events/**
+  - src/materials/dashboard/content/**
+  - src/materials/site/**
   - src/app/dashboard/inhoud/pagina/**
   - src/app/[(]site[)]/**
 ---
@@ -21,8 +26,12 @@ src/materials/contentBlocks/<Name>/
   <Name>.scss
   <Name>.stories.tsx  Default args = the editor's startProps (one source for "a new block starts like this")
   <Name>.editor.ts    Dutch label, group, startProps, and the fields editors may change
-  load<Thing>.ts      only for a block that shows data from Supabase
 ```
+
+A block that shows data from Supabase has a loader, in the topic file of its subject in `src/data`
+(`src/data/events/eventBlocks.ts`, `src/data/content/postBlocks.ts`), and `contentBlocks.ts` imports it as the
+block's `load`. A block that has not moved yet keeps its `load<Thing>.ts` in its folder (`placing-code.md`, "While the
+code is being moved").
 
 Plus one entry in `src/materials/contentBlocks/contentBlocks.ts`, in alphabetical order, and its stylesheet in
 `src/design-system/globalStyles.ts`. The site, the preview and the editor all read that one list. There is no generator,
@@ -49,10 +58,12 @@ approval by the web developer, the shape of a block, safe links, and no raw HTML
 2. **No switch nobody sets.** Before adding a `has*` or `is*` prop, name the page that needs the other value. A switch
    no page sets, or one that is always on, is not a switch.
 3. **Fixed Dutch text lives in the code.** The empty line, button words and the "1 person" sentence are not props.
-4. **Data comes from the loader, not from the block.** A block never calls Supabase. Its loader, in its folder, reads
+4. **Data comes from the loader, not from the block.** A block never calls Supabase. Its loader, in `src/data`, reads
    at build time with the anon client and in the preview with the signed-in client, and returns a function that fills
    the stored props. Numbers that change all the time (who goes, places left) are laid over the built block by a small
-   connected wrapper in `src/app/(site)`, like `ConnectedEvent`.
+   connected wrapper in `src/materials/site`, like `ConnectedEvent`. `src/data/content` and `src/data/events` may import
+   the block list (`contentBlocks.ts`, `*.editor.ts`) at run time, and so may `src/lib/content`: it is the one list
+   every block is read from.
 5. **Layout with Columns/Column**, also for full width. Type with Title for headings and `body` classes for text. SCSS
    with the tokens and without comments (`scss.md`).
 6. **Every block has `colorset`**: the editor's "Vlak" picker, one rule for all blocks. Stored objects are passed by
@@ -89,7 +100,7 @@ and their comments: read it when you write or change an editor file. Shared part
 1. **Meaning and form:** write the meaning sentence and describe the block in frames. If `contentBlocks.ts` already has a
    block of that form, extend it with data or a layout prop instead.
 2. **The folder:** component (Columns/Column, `level`, `colorset`), stylesheet, editor file (label, group, `startProps`,
-   a field for every value a visitor sees), story (`Default` = `startProps`), and a loader only for data.
+   a field for every value a visitor sees), story (`Default` = `startProps`), and a loader in `src/data` only for data.
 3. **Register it:** one entry in `contentBlocks.ts` (alphabetical, with `load` for a loader) and its stylesheet in
    `globalStyles.ts`, in the content-block tier.
 4. **Check:** `npm run check`, then look at it in Storybook, in the page editor ("Blok toevoegen", its fields, the

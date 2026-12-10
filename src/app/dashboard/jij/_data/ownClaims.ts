@@ -6,12 +6,12 @@
 import { StorageApiError } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { getDutchDay } from '@/lib/formatDates';
 import { CLAIM_STATUSES, loadMoneyEvents, loadMoneyPeople } from '@/lib/loadMoney';
 import { resizeImage } from '@/lib/resizeImage';
-import { getSupabase } from '@/lib/supabase';
 
-import { useSave } from '../../_data/useSave';
 
 // The form, as it is typed.
 export type ClaimDraft = {

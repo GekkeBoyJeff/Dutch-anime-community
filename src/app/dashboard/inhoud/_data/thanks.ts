@@ -2,7 +2,7 @@
 // into the post, because the site may not read scans or the media library; the staff come through con_staff(),
 // because only "Leden" may read the members table.
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
 
 import type { ContentPerson } from './contentPeople';
 

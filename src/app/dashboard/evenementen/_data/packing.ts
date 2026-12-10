@@ -3,11 +3,10 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { conventionQuery } from '@/lib/loadConvention';
-import { getSupabase } from '@/lib/supabase';
-import { notify } from '@/materials/components/Notification/Notification';
-
-import { useSave } from '../../_data/useSave';
+import { notify } from '@/lib/notify';
 
 // The thing to add: on which con's list, what it is, and who on the staff brings it.
 type NewPackingItem = {
