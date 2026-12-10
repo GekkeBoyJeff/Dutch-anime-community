@@ -35,6 +35,10 @@ moved") points at this list.
   `loadPublishedEvents` and `loadPublishedPosts`. ESLint: `src/lib`, `src/hooks` and the tiers import `src/data` only as
   types. `useWhoGoes` lost its `'use client'` (a hook never has it) and imports `loadWhoGoes` beside it; the Supabase
   client stays a dynamic import. Copied local aliases became `Tables<>`/`Enums<>` from the generated types.
+- Phase 5, `leden`: its data in `src/data/members/`, its parts in `src/materials/dashboard/members/<Name>/`, its six
+  pages as `MembersPage`, `BansPage`, `DossierPage`, `MemberLogPage` (was `LogPage`), `TicketsPage`, `TicketPage`
+  there, each route one line; `members.scss` in the subject folder, the dossier's and the ticket's stylesheets in their
+  page folders. Every Leden page loads the same CSS rules as before (compared rule by rule with the test site).
 
 ## 0. How to work with this plan (read this first)
 
@@ -1060,6 +1064,11 @@ Things that went wrong once, and what to do instead:
   works, never read `.env.local`. Public pages of the built site can be served on another port
   (`npx serve@latest out --listen 3001`) without signing in.
 - **A check on lazy pictures** must scroll every scroller first (the site scrolls inside its frame, not the window).
+- **Proving a move changed no style:** the test site runs `develop` from before the branch, so it is the "before". A
+  script (`tools/route-css.py` in the scratchpad) collects every CSS rule a built page can load, from its HTML and the
+  scripts it names, once from `https://test.dutchanimecommunity.nl` and once from the new `out/`, and the two sorted
+  sets must be equal per page. The HTML alone links only the shared stylesheets; a page's own come through its
+  scripts.
 - **A hook that loads** stays in a file of its own when a loader beside it is imported by the build's server code: the
   build refuses a module that uses `useEffect` or `useState` in that graph (`src/data/events/useWhoGoes.ts` beside
   `whoGoes.ts`).

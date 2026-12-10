@@ -2,12 +2,11 @@
 // give_warn() and revoke_warn() let only those with edit access to "Leden" do it, never on themselves, and do the rest
 // in the database: the count, two yellows becoming a red, the push for the member, the DM for Amelia, the log.
 
+import type { DossierMember, DossierTicket } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { Enums } from '@/types/database.types';
 
-
-import type { DossierMember, DossierTicket } from './dossier';
 
 // A warn as the dialog sends it: about one of the member's tickets, or about a message in Discord.
 export type NewWarn = {

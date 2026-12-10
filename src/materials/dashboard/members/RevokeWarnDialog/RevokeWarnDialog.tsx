@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
+import type { DossierWarn } from '@/data/members/dossier';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-import type { DossierWarn } from '../_data/dossier';
 
 // The dialog that revokes a warn that was wrong, from the history of a dossier ("Intrekken").
 

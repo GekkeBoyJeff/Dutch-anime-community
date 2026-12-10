@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import type { NewBan } from '@/data/members/bans';
+import type { DossierMember, DossierTicket } from '@/data/members/dossier';
 import { formatWhen } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -8,8 +10,6 @@ import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import type { NewBan } from '../_data/bans';
-import type { DossierMember, DossierTicket } from '../_data/dossier';
 
 // The dialog that bans a member, from their dossier: from the button "Ban", or by itself, filled in, after a second
 // red warn.

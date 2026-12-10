@@ -1,16 +1,15 @@
 import { useState } from 'react';
 
+import type { DossierNote } from '@/data/members/dossier';
+import { useAddNote, useRemoveNote } from '@/data/members/notes';
 import { useDashboard } from '@/hooks/useDashboard';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
+import MemberHistory, { buildNoteEntry } from '@/materials/dashboard/members/MemberHistory/MemberHistory';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-import type { DossierNote } from '../_data/dossier';
-import { useAddNote, useRemoveNote } from '../_data/notes';
-
-import MemberHistory, { buildNoteEntry } from './MemberHistory';
 
 // The tab "Notities" of a dossier: a new note on top, then every note, newest first, each with "Verwijderen". For a
 // head yakuza, the oyabun and a web developer the notes others removed follow under "Gearchiveerd".

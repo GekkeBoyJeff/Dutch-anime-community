@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import type { Dossier, DossierNote, DossierWarn } from '@/data/members/dossier';
+import { LINK_KIND_LABELS } from '@/data/members/links';
 import { classNames } from '@/lib/classNames';
 import { countDaysAgo, formatDate } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
@@ -8,12 +10,9 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
+import { buildTicketUrl } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
-import type { Dossier, DossierNote, DossierWarn } from '../_data/dossier';
-import { LINK_KIND_LABELS } from '../_data/links';
-
-import { buildTicketUrl } from './TicketRows';
 
 // The card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest first, with a
 // filter for "Alles", "Warns" and "Notities". The tab "Notities" shows the same card with only the notes.

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import type { DossierMember, DossierTicket } from '@/data/members/dossier';
+import type { NewWarn } from '@/data/members/warns';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import type { Standing } from '@/lib/members/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -11,8 +13,6 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
-import type { DossierMember, DossierTicket } from '../_data/dossier';
-import type { NewWarn } from '../_data/warns';
 
 // The dialog "Warn geven", from a dossier: yellow or red, the reason, and what it is about (one of this member's
 // tickets or a pasted Discord link).

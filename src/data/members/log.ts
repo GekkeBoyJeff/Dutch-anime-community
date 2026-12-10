@@ -4,13 +4,13 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { LINK_KIND_LABELS } from '@/data/members/links';
+import type { LinkKind } from '@/data/members/links';
 import { AMELIA, getLogPerson, loadLogPeople } from '@/data/members/logPeople';
 import type { LogPerson } from '@/data/members/logPeople';
 import { getSupabase } from '@/data/supabase';
 import { getDetailText } from '@/lib/access/getDetailText';
 
-import { LINK_KIND_LABELS } from './links';
-import type { LinkKind } from './links';
 
 // The filters of the log; a note belongs to none of them but "Alles".
 export type MemberLogFilter = 'all' | 'warns' | 'bans' | 'links';
