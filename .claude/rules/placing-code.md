@@ -94,8 +94,8 @@ src/app  →  src/materials  →  src/data  →  src/lib
 | `src/hooks` | `hooks`, `lib`, `types`, `import type` from `data` and `materials` | `data`, `materials`, `app` at run time |
 | `src/lib` | `lib`, `types`, `import type` from `data` and `materials`; `lib/content` also the block list | anything else at run time |
 
-- The table is about the folders of `src`; packages are free, except Supabase (`@supabase/supabase-js`) outside
-  `src/data`.
+- The table is about the folders of `src`; packages are free. Only `src/data` talks to Supabase or the network:
+  elsewhere `@supabase/supabase-js` only as a type (`import type`), never the client `@/data/supabase`, and no `fetch`.
 - **Never import `@/app/…`.** `npm run check` fails on it. A relative path that climbs into another folder of
   `src/app` is the same mistake in disguise; the rule cannot see it, so check it by eye.
 - **`'use client'`** stands on every `…Page` component, on a site screen a server route renders, and on a tier

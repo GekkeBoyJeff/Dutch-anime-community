@@ -2,6 +2,19 @@ import next from 'eslint-config-next/core-web-vitals';
 import storybook from 'eslint-plugin-storybook';
 
 // v16 ships a native flat config — spread it directly, no FlatCompat (that's what crashes on ESLint 9).
+// placing-code.md, "Who may import whom": only src/data talks to Supabase. A rule set twice for one file replaces
+// instead of adding up, so every import object outside src/data below takes these two bans into its own lists.
+const supabasePackageBan = {
+	group: ['@supabase/supabase-js'],
+	allowTypeImports: true,
+	message: 'Only src/data talks to Supabase; elsewhere only its types (import type, placing-code.md).',
+};
+
+const supabaseClientBan = {
+	name: '@/data/supabase',
+	message: 'Only src/data calls Supabase: read a query or call a save from there (placing-code.md).',
+};
+
 const config = [
 	...next,
 	{
@@ -64,6 +77,7 @@ const config = [
 				'error',
 				{
 					patterns: [
+						supabasePackageBan,
 						{
 							group: ['@/materials/**'],
 							allowTypeImports: true,
@@ -88,6 +102,7 @@ const config = [
 				'error',
 				{
 					patterns: [
+						supabasePackageBan,
 						{
 							regex: '^@/materials/(?!contentBlocks/contentBlocks$|.+\\.editor$)',
 							caseSensitive: true,
@@ -118,12 +133,10 @@ const config = [
 				'error',
 				{
 					paths: [
-						{
-							name: '@/data/supabase',
-							message: 'Only src/data calls Supabase: read a query or call a save from there (placing-code.md).',
-						},
+						supabaseClientBan,
 					],
 					patterns: [
+						supabasePackageBan,
 						{
 							regex: '^@/materials/(?:[^/]+/)*(?!(?:Dashboard|Placeholder)Page/)[A-Z][A-Za-z]*Page/[A-Z][A-Za-z]*Page$',
 							caseSensitive: true,
@@ -192,6 +205,7 @@ const config = [
 				'error',
 				{
 					patterns: [
+						supabasePackageBan,
 						{
 							group: ['@/data/**'],
 							allowTypeImports: true,
@@ -203,6 +217,45 @@ const config = [
 							message: 'A component for any screen never uses a subject\'s page or part or a site screen (placing-code.md).',
 						},
 					],
+				},
+			],
+		},
+	},
+	// placing-code.md, "Who may import whom": what lies outside src/data, src/lib, src/hooks and src/materials (the routes
+	// in src/app, the types, the design system, the service worker) never calls Supabase either.
+	{
+		files: ['src/**/*.{ts,tsx}'],
+		ignores: ['src/data/**', 'src/lib/**', 'src/hooks/**', 'src/materials/**'],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						supabaseClientBan,
+					],
+					patterns: [
+						supabasePackageBan,
+					],
+				},
+			],
+		},
+	},
+	// Only src/data talks to the network: a request to an outside service is a loader in src/data (placing-code.md).
+	{
+		files: ['src/**/*.{ts,tsx}'],
+		ignores: ['src/data/**'],
+		rules: {
+			'no-restricted-globals': [
+				'error',
+				{
+					globals: [
+						{
+							name: 'fetch',
+							message: 'Only src/data talks to the network: put the request in a loader there (placing-code.md).',
+						},
+					],
+					// Also window.fetch, self.fetch and globalThis.fetch.
+					checkGlobalObject: true,
 				},
 			],
 		},

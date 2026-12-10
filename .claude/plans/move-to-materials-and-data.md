@@ -152,6 +152,10 @@ moved") points at this list.
   which imports the Supabase client only when someone sends, as `useWhoGoes` does; it returns `{ data, error }` like the
   site's other sends (`surveyFill.ts`). The grep of step 4 finds Supabase outside `src/data` only in a comment and a
   type import (`src/lib/content/pageVersion.ts`). ESLint rule 4 (2.4): the owner approved it on 10 December 2026.
+- Phase 6 ends with ESLint rule 4 of 2.4, which the owner approved: outside `src/data`, `@supabase/supabase-js` only as
+  a type and never `@/data/supabase` (the ban joins each layer's object, so no two objects for the rule match one file,
+  and one object holds what has no layer object: `src/app`, `src/types`, the design system, the service worker), and no
+  global `fetch` (`no-restricted-globals`). Tried on sample files in every layer.
 
 ## 0. How to work with this plan (read this first)
 
