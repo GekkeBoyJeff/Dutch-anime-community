@@ -11,7 +11,7 @@ import type { NavBrand, NavFeatured, NavigationProps, NavItem, NavLink, NavMenuL
 
 // The card beside a menu as stored: what Navigation shows (see NavFeatured), and whether it gets the team's faces.
 type SiteNavFeatured = NavFeatured & {
-	// Shows the first faces of Het team on the card (loadTeamFaces.ts). Defaults to no faces.
+	// Shows the first faces of Het team on the card (loadTeamFaces in src/data/members/team.ts). Defaults to no faces.
 	hasTeamFaces?: boolean;
 };
 

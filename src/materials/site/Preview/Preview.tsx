@@ -3,23 +3,17 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { getSupabase } from '@/data/supabase';
+import { buildPageFrame, type FramePage, type PageFrame } from '@/data/content/pageFrame';
+import { loadPageFills, loadPageVersion, loadPost, loadPreviewFrame } from '@/data/content/preview';
+import type { LoadedPreviewFrame, PreviewContent } from '@/data/content/preview';
 import type { FillBlock, PageBlock } from '@/lib/content/pageVersion';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
+import PageBlocks from '@/materials/site/PageBlocks/PageBlocks';
+import PreviewDragLabel from '@/materials/site/PreviewDragLabel/PreviewDragLabel';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
-
-import { buildPageFrame, loadFramePages, type FramePage, type PageFrame } from '../_data/buildPageFrame';
-import { loadPageVersion, loadPost } from '../_data/loadPreview';
-import type { PreviewContent } from '../_data/loadPreview';
-import { loadTeamFaces } from '../_data/loadTeamFaces';
-
-import PageBlocks from './PageBlocks';
-import PreviewDragLabel from './PreviewDragLabel';
-
 
 // The preview of a page or a post as the site will show it, for the editors in the dashboard. It loads the version that
 // is not live yet; inside the page editor's frame it follows the blocks the editor sends while someone types, marks the
@@ -556,22 +550,6 @@ const useBlockDrag = (
 // changes in the editor lead to one read.
 const DATA_DELAY_MS = 300;
 
-// Reads, for each kind of block among these names that has a loader (its `load` in contentBlocks.ts), what it shows,
-// with the signed-in client, and gives how to fill each block of that kind.
-const loadPageFills = async (blockNames: string[]): Promise<Record<string, FillBlock>> => {
-	const fills: Record<string, FillBlock> = {};
-
-	await Promise.all(blockNames.map(async (kind) => {
-		const load = CONTENT_BLOCKS[kind]?.load;
-
-		if (load) {
-			fills[kind] = await load(getSupabase());
-		}
-	}));
-
-	return fills;
-};
-
 // What the blocks show from other modules (events, posts, the team, the supporters), read as the site's build reads it,
 // so the preview shows what the site will show. It is read once for the kinds of block on the page, and again only when
 // a kind is added or removed: typing changes the blocks' own props, which are filled at once with what is already read.
@@ -609,7 +587,7 @@ const usePageFills = (blocks: PageBlock[]): Record<string, FillBlock> | undefine
 };
 
 // The blocks with what was read laid over their stored props. A block whose fill gives nothing keeps what is stored,
-// so an EventDetail block without a chosen event still asks to choose one; the built site (loadPage.ts) leaves such a
+// so an EventDetail block without a chosen event still asks to choose one; the built site (livePage.ts) leaves such a
 // block out instead.
 const fillPreviewBlocks = (blocks: PageBlock[], pageFills: Record<string, FillBlock>): PageBlock[] => blocks.map((block) => {
 	const data = pageFills[block.block]?.(block.props);
@@ -641,7 +619,7 @@ const Preview = () => {
 	const [content, setContent] = useState<PreviewContent>({ kind: 'loading' });
 	// What every page on the site holds for the frame, and the team's faces, read once: the frame of a page (its own menu
 	// bar and footer, or Home's) is drawn from these the way the build draws it (buildPageFrame).
-	const [frameData, setFrameData] = useState<{ pages: FramePage[]; teamFaces: AvatarProps[] }>();
+	const [frameData, setFrameData] = useState<LoadedPreviewFrame>();
 	// Whether the editor sent the blocks: then they are newer than what the database had, and the load must not replace
 	// them when it finishes later.
 	const isFollowingEditor = useRef(false);
@@ -684,14 +662,8 @@ const Preview = () => {
 			return;
 		}
 
-		Promise.all([
-			loadFramePages(getSupabase()),
-			loadTeamFaces(getSupabase()),
-		])
-			.then(([pages, teamFaces]) => setFrameData({
-				pages,
-				teamFaces,
-			}))
+		loadPreviewFrame()
+			.then(setFrameData)
 			// Without them the page shows without its menu bar and footer.
 			.catch(() => setFrameData(undefined));
 	}, [isBlockOnly]);

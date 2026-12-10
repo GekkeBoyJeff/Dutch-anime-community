@@ -86,6 +86,14 @@ moved") points at this list.
   `PublicScreenPage`) in `src/materials/dashboard/pictionary/`, `pictionary.scss` (both pages import it) in the subject
   folder and the screen page's own stylesheet beside it; each route one line; `scripts/buildPictionaryCatalog.mjs`
   imports `drawableTags.ts` by its relative path, as plain Node needs. CSS per page equal to the test site.
+- Phase 5, `(site)`: `loadPage` is `src/data/content/livePage.ts`, `buildPageFrame` `src/data/content/pageFrame.ts`,
+  `loadPreview` `src/data/content/preview.ts`, `buildNavigation` `src/lib/content/buildNavigation.ts`, `loadTeamFaces`
+  joined `src/data/members/team.ts`; `PageBlocks`, `ConnectedEvent`, `SignIn` (with `SignIn.scss`), `Preview` (with
+  `Preview.scss`) and `PreviewDragLabel` in `src/materials/site/`, their stylesheets imported by the routes `login` and
+  `voorbeeld`; the routes keep their bodies. The site's screens called Supabase themselves, which `src/materials/site`
+  may not: the session calls are plain functions in the new `src/data/me/session.ts`, and the preview's loads
+  (`loadPageFills`, `loadPreviewFrame`) are in `preview.ts`, making the same requests; Phase 6 turns them into queries
+  and saves. CSS per page, and the text and pictures of the built pages, equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 

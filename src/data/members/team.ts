@@ -1,23 +1,25 @@
 // What: reads the team for the TeamGrid block from the roles: one card per person, with the role under it and the group
 // it stands in, and keeps what the editor wrote under each card ("Waar ze voor zijn"). loadTeamPeople gives the same
-// people on their own, for the faces on the card of Over DAC in the menu bar.
+// people on their own, and loadTeamFaces the first five faces for a card in the menu bar that asks for them
+// (hasTeamFaces), the same people Het team shows.
 // Why: the site is built ahead of time, so the team shows who has which rank at the build; the page editor's preview
 // reads the same in the browser. team_members() gives the cards, because the build (anon) may not read the members
 // table.
 // Use: `load: loadTeam` in contentBlocks.ts. Once per page, the site and the preview run
 // `const fill = await loadTeam(supabase);`, then `fill(block.props)` for each TeamGrid block.
-// `const team = await loadTeamPeople(supabase);` for the people alone.
+// `const team = await loadTeamPeople(supabase);` for the people alone;
+// `const teamFaces = await loadTeamFaces(supabase);` with the menu bar, at the build and in the preview.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { getCardBannerUrl } from '@/data/members/cardBanners';
 import type { BlockLoader } from '@/lib/content/pageVersion';
 import { getTeamGroup } from '@/lib/members/getTeamGroup';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { MemberCardProps, MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import type { TeamPerson, TeamGridProps } from '@/materials/contentBlocks/TeamGrid/TeamGrid';
 import type { Database } from '@/types/database.types';
-
 
 type Rank = Database['public']['Enums']['member_rank'];
 
@@ -143,4 +145,17 @@ export const loadTeam: BlockLoader = async (supabase) => {
 
 		return { items: addResponsibilities(team, items) };
 	};
+};
+
+// The card has room for one row of five faces; the whole team is one click away, on Het team.
+const MOST_FACES = 5;
+
+// Each person's photo from their member card, or Amelia for whoever has none or keeps theirs hidden (Avatar shows her).
+export const loadTeamFaces = async (supabase: SupabaseClient<Database>): Promise<AvatarProps[]> => {
+	const team = await loadTeamPeople(supabase);
+	const shown = team.slice(0, MOST_FACES);
+
+	return shown.map((person) => ({
+		src: person.card.photoUrl,
+	}));
 };

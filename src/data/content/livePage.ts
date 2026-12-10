@@ -2,18 +2,17 @@
 // is published: events, posts, the team), and the menu bar and footer around an address.
 // Why: every content page is a page in Supabase, made in the page editor; the build reads its live version from the
 // project LOCAL_DEV picks in .env.local (the test project or live). The menu bar and the footer are Home's, or a page's
-// own (buildPageFrame.ts).
+// own (pageFrame.ts).
 // Use: const { blocks } = await loadPage('/agenda'); const frame = await loadPageFrame('/agenda');
 
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { buildPageFrame, loadFramePages, type PageFrame } from '@/data/content/pageFrame';
+import { loadTeamFaces } from '@/data/members/team';
 import { getBuildSupabase } from '@/data/supabase';
 import type { FillBlock, PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
-
-import { buildPageFrame, loadFramePages, type PageFrame } from './buildPageFrame';
-import { loadTeamFaces } from './loadTeamFaces';
 
 // A page as the site builds it: its settings and its blocks, without the hidden ones.
 export type SitePage = {
