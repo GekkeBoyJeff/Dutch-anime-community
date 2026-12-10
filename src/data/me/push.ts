@@ -6,6 +6,7 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import { useSaveSwitch } from '@/data/useSave';
 import { notify } from '@/lib/notify';
 import type { NotificationItem } from '@/lib/notify';
 import type { Enums } from '@/types/database.types';
@@ -81,34 +82,19 @@ export const useSavePushChoice = () => {
 	const queryClient = useQueryClient();
 	const { queryKey } = pushChoicesQuery();
 
-	// Puts one choice in the loaded choices, over the ones there now, so two switches flipped quickly do not undo each
-	// other.
+	// Puts one choice in the loaded choices.
 	const showPush = (kind: Enums<'notification_kind'>, push: boolean) => queryClient.setQueryData(queryKey, (choices) => choices && {
 		...choices,
 		[kind]: push,
 	});
 
-	return useMutation({
+	return useSaveSwitch({
+		queryKey,
 		mutationKey: SAVE_KEY,
-		mutationFn: savePushChoice,
-		// A load still on its way is stopped first, so it cannot put the old choice back.
-		onMutate: async ({ kind, push }) => {
-			await queryClient.cancelQueries({ queryKey });
-			showPush(kind, push);
-		},
-		onError: (_error, { kind, push }) => {
-			showPush(kind, !push);
-			notify({
-				type: 'error',
-				title: 'Je keuze is niet opgeslagen. Probeer het nog eens.',
-			});
-		},
-		// The choices load again once the last of several quick switches is saved, so one answer cannot undo another.
-		onSettled: async () => {
-			if (queryClient.isMutating({ mutationKey: SAVE_KEY }) === 1) {
-				await queryClient.invalidateQueries({ queryKey });
-			}
-		},
+		save: savePushChoice,
+		show: ({ kind, push }: PushChoice, isBack) => showPush(kind, isBack ? !push : push),
+		failure: 'Je keuze is niet opgeslagen. Probeer het nog eens.',
+		refresh: queryKey,
 	});
 };
 

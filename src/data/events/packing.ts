@@ -1,12 +1,11 @@
 // The packing list of a con on "Meenemen": adding what to bring, removing it, and ticking it off. The staff of the con
 // changes it, and everyone ticks only their own things: only who brings a thing knows it is packed (RLS).
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { conventionQuery } from '@/data/events/convention';
 import { getSupabase } from '@/data/supabase';
-import { useSave } from '@/data/useSave';
-import { notify } from '@/lib/notify';
+import { useSave, useSaveSwitch } from '@/data/useSave';
 
 // The thing to add: on which con's list, what it is, and who on the staff brings it.
 type NewPackingItem = {
@@ -56,10 +55,8 @@ const tickPackingItem = async ({ itemId, isPacked }: PackingTick): Promise<void>
 export const useTickPackingItem = (eventId: number, ownMemberId: number) => {
 	const queryClient = useQueryClient();
 	const { queryKey } = conventionQuery(eventId, ownMemberId);
-	// The ticks on this con's list share this key, so the hook can tell whether another one is still on its way.
-	const mutationKey = [...queryKey, 'tick'];
 
-	// Puts one tick in the loaded con, over the ones there now, so two things ticked quickly do not undo each other.
+	// Puts one tick in the loaded con.
 	const showTick = (itemId: number, isPacked: boolean) => queryClient.setQueryData(queryKey, (convention) => convention && {
 		...convention,
 		packing: convention.packing.map((item) => (item.id === itemId
@@ -70,27 +67,13 @@ export const useTickPackingItem = (eventId: number, ownMemberId: number) => {
 			: item)),
 	});
 
-	return useMutation({
-		mutationKey,
-		mutationFn: tickPackingItem,
-		// A load still on its way is stopped first, so it cannot put the old tick back.
-		onMutate: async ({ itemId, isPacked }) => {
-			await queryClient.cancelQueries({ queryKey });
-			showTick(itemId, isPacked);
-		},
-		onError: (_error, { itemId, isPacked }) => {
-			showTick(itemId, !isPacked);
-			notify({
-				title: 'Afvinken lukte niet. Probeer het opnieuw.',
-				type: 'error',
-			});
-		},
-		// The con loads again once the last of several quick ticks is saved, so one answer cannot undo another. Everything
-		// about the event loads again with it: the event's page counts what is packed too.
-		onSettled: async () => {
-			if (queryClient.isMutating({ mutationKey }) === 1) {
-				await queryClient.invalidateQueries({ queryKey: ['events', eventId] });
-			}
-		},
+	return useSaveSwitch({
+		queryKey,
+		mutationKey: [...queryKey, 'tick'],
+		save: tickPackingItem,
+		show: ({ itemId, isPacked }: PackingTick, isBack) => showTick(itemId, isBack ? !isPacked : isPacked),
+		failure: 'Afvinken lukte niet. Probeer het opnieuw.',
+		// Everything about the event loads again: the event's page counts what is packed too.
+		refresh: ['events', eventId],
 	});
 };

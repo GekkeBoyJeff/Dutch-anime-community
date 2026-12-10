@@ -162,6 +162,9 @@ moved") points at this list.
   `useMutation`s that loaded again after a failure (uploading media, moving and copying a survey question, taking an
   offered spot, choosing blocks, moving a programme part) are `useSave` calls; their toasts and their pending time are
   the same.
+- Phase 7, "A switch that saves at once": `useSaveSwitch` in `src/data/useSave.ts` (stop the load on its way, show the
+  switch, put it back with a toast after a failure, load again after the last quick switch), used by the push choices,
+  the packing list and "Mee naar huis" on Start, each with its own `show`.
 
 ## 0. How to work with this plan (read this first)
 
