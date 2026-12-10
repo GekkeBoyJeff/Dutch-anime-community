@@ -7,9 +7,9 @@ import { queryOptions } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
+import type { AccessChange } from '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog';
 import type { Tables } from '@/types/database.types';
 
-import type { AccessChange } from '../_parts/SaveAccessDialog';
 
 // One cell of the access table: a rank's or an internal role's access to one module.
 export type AccessCell = Tables<'module_access'>;

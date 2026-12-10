@@ -1,3 +1,4 @@
+import type { AccessCell, AffectedMembers } from '@/data/access/access';
 import { ACCESS_LABELS } from '@/lib/access/internalRoles';
 import type { Access } from '@/lib/dashboardModules';
 import { MODULES } from '@/lib/dashboardModules';
@@ -5,7 +6,6 @@ import Icon from '@/materials/basics/Icon/Icon';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
 
-import type { AccessCell, AffectedMembers } from '../_data/access';
 
 // The dialog before "Opslaan" on "Beheer › Rollen": every change of the access table, with who it affects (how many,
 // and the first few faces). The page loads who each change affects before it opens the dialog, and saves the changes

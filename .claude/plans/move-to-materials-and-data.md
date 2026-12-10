@@ -39,6 +39,10 @@ moved") points at this list.
   pages as `MembersPage`, `BansPage`, `DossierPage`, `MemberLogPage` (was `LogPage`), `TicketsPage`, `TicketPage`
   there, each route one line; `members.scss` in the subject folder, the dossier's and the ticket's stylesheets in their
   page folders. Every Leden page loads the same CSS rules as before (compared rule by rule with the test site).
+- Phase 5, `beheer`: its data in `src/data/access/`, the member search of "Rol geven" split off into
+  `src/data/members/memberSearches.ts`; its parts and its pages `RolesPage` (the plan said `AccessPage`; the page is
+  "Rollen"), `InternalRolesPage` and `AuditLogPage` in `src/materials/dashboard/access/`, each route one line;
+  "Koppelingen" stays a route that renders `PlaceholderPage`. CSS per page equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 
@@ -795,7 +799,7 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | `beheer/_data/access.ts`, `auditLog.ts` | `data/access/` |
 | `beheer/_data/internalRoles.ts` | `data/access/internalRoles.ts`; its member search (`searchMembersWithAccount` and its query) → `data/members/memberSearches.ts` |
 | `beheer/_parts/{GiveRoleDialog,SaveAccessDialog}.tsx` | `materials/dashboard/access/` |
-| `beheer/page.tsx`, `roles.scss` | `access/AccessPage` |
+| `beheer/page.tsx`, `roles.scss` | `access/RolesPage` (the page is "Rollen") |
 | `beheer/interne-rollen/page.tsx`, `internal-roles.scss` | `access/InternalRolesPage` |
 | `beheer/logboek/page.tsx`, `audit-log.scss` | `access/AuditLogPage` |
 | `beheer/koppelingen/page.tsx` | stays: it renders `PlaceholderPage` |
@@ -1073,8 +1077,10 @@ Things that went wrong once, and what to do instead:
   build refuses a module that uses `useEffect` or `useState` in that graph (`src/data/events/useWhoGoes.ts` beside
   `whoGoes.ts`).
 - **The split tool** (`tools/split.py` in the scratchpad: a plan of target file → exported names; private helpers follow
-  their only user, private types are copied) moves declarations with the comments right above them and rewrites every
-  import; a file header is not carried, so put a line above each declaration first, and read the result.
+  their only user; a private type another target needs too is exported where it stands and imported there, never
+  copied) moves declarations with the comments right above them and rewrites every import. A file header is not
+  carried: write each new header from the source's own header, keeping its facts, and check every name it mentions
+  exists (`grep`); then read the result.
 
 ## 10. Not in this plan
 

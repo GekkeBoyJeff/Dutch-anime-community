@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { RoleGrant } from '@/data/access/internalRoles';
+import { memberWithAccountSearchQuery } from '@/data/members/memberSearches';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { INTERNAL_ROLES } from '@/lib/access/internalRoles';
@@ -12,8 +14,6 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import { memberWithAccountSearchQuery } from '../_data/internalRoles';
-import type { RoleGrant } from '../_data/internalRoles';
 
 // "Beheer › Interne rollen › Rol geven": find a member by name and give them "Redacteur", "Penningmeester" or (for the
 // Oyabun) "Web-developer". The database checks the same rules (RLS on member_internal_roles), logs the step and sends
