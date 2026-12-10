@@ -7,6 +7,6 @@
 
 export const cleanSearch = (query: string): string => query.replace(/[,()*%\\:"]/g, ' ').trim();
 
-// A member search starts at two letters: one letter matches nearly everyone, and the database functions behind the
-// searches of Geld and Evenementen refuse less.
+// A search starts at two letters, the dashboard's search and the member searches of its dialogs alike: one letter matches
+// nearly everyone, and the database functions behind the searches of Geld and Evenementen refuse less.
 export const MIN_SEARCH_LENGTH = 2;
