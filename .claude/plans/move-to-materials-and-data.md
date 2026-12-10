@@ -43,6 +43,9 @@ moved") points at this list.
   `src/data/members/memberSearches.ts`; its parts and its pages `RolesPage` (the plan said `AccessPage`; the page is
   "Rollen"), `InternalRolesPage` and `AuditLogPage` in `src/materials/dashboard/access/`, each route one line;
   "Koppelingen" stays a route that renders `PlaceholderPage`. CSS per page equal to the test site.
+- Phase 5, `berichten`: its data in `src/data/messages/`, `useMarkReadOnOpen` in `src/hooks/` (it takes the save as an
+  argument), `Conversation`, `Inbox` and the pages `FormsPage`, `MailPage` and `MailboxesPage` in
+  `src/materials/dashboard/messages/`, each route one line. CSS per page equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 

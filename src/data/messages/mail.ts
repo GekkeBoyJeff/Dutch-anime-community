@@ -4,13 +4,12 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { ANSWER_COLUMNS, toAnswerItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
+import type { ConversationItem } from '@/materials/dashboard/messages/Conversation/Conversation';
 
-import type { ConversationItem } from '../_parts/Conversation';
-
-import { ANSWER_COLUMNS, toAnswerItem } from './messages';
 
 // A conversation as the page shows it.
 export type MailConversation = {

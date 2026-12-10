@@ -1,5 +1,8 @@
 import { useState } from 'react';
 
+import type { MessageChange, MessageTarget } from '@/data/messages/messages';
+import { useSendReply } from '@/data/messages/messages';
+import { openAttachment } from '@/data/messages/openAttachment';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
@@ -17,9 +20,6 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-import type { MessageChange, MessageTarget } from '../_data/messages';
-import { useSendReply } from '../_data/messages';
-import { openAttachment } from '../_data/openAttachment';
 
 // An open conversation in "Berichten", as a chat: on top what it is and where it came in, its subject and who it is
 // with, and a ⋯ menu; what they sent on the left and the answers of DAC on the right, with how far sending got; and the
