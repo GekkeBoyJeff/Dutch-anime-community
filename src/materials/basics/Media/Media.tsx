@@ -71,6 +71,9 @@ export type MediaProps = {
 	// Loads at once and ahead of other pictures, instead of when scrolled into view; only for the first picture on a
 	// page. Defaults to false.
 	isEager?: boolean;
+	// Loads with the page and draws in the same frame as it, without fading in: for a small picture that is usually in
+	// the browser's cache already, such as a face, so it never blinks when you go to another page. Defaults to false.
+	isInstant?: boolean;
 	// Extra classes on the figure, for the consumer's own placement. Defaults to none.
 	className?: string;
 };
@@ -130,6 +133,24 @@ const buildSizes = (size: MediaSize, ratio: Responsive<MediaRatio>, isFramed: bo
 	].join(', ');
 };
 
+// A picture fades in once it has loaded (Media.scss reads data-loading). One that is complete when it mounts, from the
+// browser's cache or loaded before the page woke up in the browser, gets no load event any more, so it shows at once;
+// before the page wakes up nothing is hidden, so a picture never waits for the JavaScript. The attribute is set on the
+// element itself, outside React, so a render never brings it back.
+const fadeInWhenLoaded = (image: HTMLImageElement | null) => {
+	if (!image || image.complete) {
+		return;
+	}
+
+	image.dataset.loading = '';
+	const show = () => {
+		delete image.dataset.loading;
+	};
+
+	image.addEventListener('load', show, { once: true });
+	image.addEventListener('error', show, { once: true });
+};
+
 // Until the play button is pressed only the poster loads, so no video file is downloaded before someone asks for it.
 const Media = ({
 	type = 'image',
@@ -144,6 +165,7 @@ const Media = ({
 	autoplay = false,
 	caption,
 	isEager = false,
+	isInstant = false,
 	className,
 }: MediaProps) => {
 	const [isPlaying, setIsPlaying] = useState(false);
@@ -159,7 +181,9 @@ const Media = ({
 	}
 
 	const isPlain = variant === 'plain' && type === 'image';
-	const loading = isEager ? 'eager' : 'lazy';
+	const loading = isEager || isInstant ? 'eager' : 'lazy';
+	const decoding = isInstant ? 'sync' : undefined;
+	const imageRef = isInstant ? undefined : fadeInWhenLoaded;
 	// The first picture on a page is usually the largest thing a visitor sees first. Without a hint the browser fetches
 	// it at low priority until it has laid out the page; 'high' fetches it before the other pictures.
 	const fetchPriority = isEager ? 'high' : undefined;
@@ -193,7 +217,9 @@ const Media = ({
 						sizes={buildSizes(size, ratio, false)}
 						unoptimized={!hasImageWidths(src)}
 						loading={loading}
+						decoding={decoding}
 						fetchPriority={fetchPriority}
+						ref={imageRef}
 					/>
 				) : (
 					// eslint-disable-next-line @next/next/no-img-element -- no width and height for next/image, see above.
@@ -202,7 +228,9 @@ const Media = ({
 						alt={alt}
 						className="media-asset"
 						loading={loading}
+						decoding={decoding}
 						fetchPriority={fetchPriority}
+						ref={imageRef}
 					/>
 				)}
 				{caption && (
@@ -225,7 +253,9 @@ const Media = ({
 						unoptimized={!framedSizes || !hasImageWidths(src)}
 						style={cropStyle}
 						loading={loading}
+						decoding={decoding}
 						fetchPriority={fetchPriority}
+						ref={imageRef}
 					/>
 				)}
 
@@ -240,7 +270,9 @@ const Media = ({
 							unoptimized={!framedSizes || !hasImageWidths(poster)}
 							style={cropStyle}
 							loading={loading}
+							decoding={decoding}
 							fetchPriority={fetchPriority}
+							ref={imageRef}
 						/>
 						<Interactive
 							icon="play"

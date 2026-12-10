@@ -20,6 +20,11 @@
 			inline-size: 100%;
 			block-size: 100%;
 			object-position: var(--media-crop);
+			transition: opacity $speed-fast $ease;
+
+			&[data-loading] {
+				opacity: 0;
+			}
 
 			@include bp(tablet) {
 				object-position: var(--media-crop-tablet);
@@ -67,6 +72,11 @@
 			block-size: 100%;
 			border-radius: var(--media-radius, 0);
 			background-color: var(--media-background, transparent);
+			transition: opacity $speed-fast $ease;
+
+			&[data-loading] {
+				opacity: 0;
+			}
 		}
 	}
 
