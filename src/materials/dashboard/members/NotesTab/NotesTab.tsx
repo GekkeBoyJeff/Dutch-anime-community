@@ -108,7 +108,7 @@ const NotesTab = ({
 			)}
 			<Modal
 				open={noteToRemove !== undefined}
-				onOpenChange={(isOpen) => !isOpen && setNoteToRemove(undefined)}
+				onClose={() => setNoteToRemove(undefined)}
 				variant="danger"
 				title="Notitie verwijderen?"
 				text={canDeleteForGood ? 'De notitie gaat voorgoed weg. Dit kan niet ongedaan worden gemaakt.' : 'De notitie verdwijnt uit het dossier.'}

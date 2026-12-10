@@ -36,12 +36,6 @@ const BanDialog = ({
 	const [reason, setReason] = useState(startReason);
 	const [isAlsoInDiscord, setIsAlsoInDiscord] = useState(true);
 
-	const handleOpenChange = (isOpen: boolean) => {
-		if (!isOpen) {
-			onClose();
-		}
-	};
-
 	const handleConfirm = () => onConfirm({
 		member,
 		reason: reason.trim(),
@@ -52,7 +46,7 @@ const BanDialog = ({
 	return (
 		<Modal
 			open
-			onOpenChange={handleOpenChange}
+			onClose={onClose}
 			title={`${member.name} bannen`}
 			text="De ban geldt meteen."
 			variant="danger"

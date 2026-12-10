@@ -76,7 +76,7 @@ const ImageField = ({
 			</span>
 			<MediaPicker
 				open={isPicking}
-				onOpenChange={setIsPicking}
+				onClose={() => setIsPicking(false)}
 				onPick={(media) => onChange(media.path)}
 			/>
 		</Field>

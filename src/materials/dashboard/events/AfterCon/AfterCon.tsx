@@ -405,11 +405,7 @@ const AfterCon = ({
 					closingDay={formatDate(surveyInDialog.survey.closes_on, 'weekdayShortDay')}
 					open
 					isPending={sendSurvey.isPending}
-					onOpenChange={(isOpen) => {
-						if (!isOpen) {
-							setSurveyInDialog(undefined);
-						}
-					}}
+					onClose={() => setSurveyInDialog(undefined)}
 					onSend={handleSend}
 				/>
 			)}

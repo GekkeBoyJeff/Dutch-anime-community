@@ -54,11 +54,7 @@ const KofiLinkDialog = ({
 	return (
 		<Modal
 			open
-			onOpenChange={(isOpen) => {
-				if (!isOpen) {
-					onClose();
-				}
-			}}
+			onClose={onClose}
 			title="Ko-fi-naam koppelen"
 			text={`${income.source} · ${formatEuros(income.amount_cents)} · ${formatDate(income.received_on, 'day')} · Ko-fi`}
 			confirmLabel="Koppelen"

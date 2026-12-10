@@ -141,11 +141,7 @@ const FormsPage = () => {
 
 			<Modal
 				open={formToDelete !== undefined}
-				onOpenChange={(isOpen) => {
-					if (!isOpen) {
-						setFormToDelete(undefined);
-					}
-				}}
+				onClose={() => setFormToDelete(undefined)}
 				title="Bericht verwijderen?"
 				text={`Het bericht van ${formToDelete?.name ?? ''} verdwijnt uit Berichten. Dit kan niet terug.`}
 				variant="danger"

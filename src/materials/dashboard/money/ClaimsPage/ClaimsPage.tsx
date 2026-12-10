@@ -320,7 +320,7 @@ const ClaimsPage = () => {
 
 						<Modal
 							open={isPayDialogOpen}
-							onOpenChange={setIsPayDialogOpen}
+							onClose={() => setIsPayDialogOpen(false)}
 							title={`${ticked.length} ${ticked.length === 1 ? 'declaratie' : 'declaraties'} op betaald zetten?`}
 							text={`${NAMES.format(tickedNames)} ${tickedNames.length === 1 ? 'krijgt' : 'krijgen'} een melding. ${ticked.length === 1 ? 'Het bedrag komt' : 'De bedragen komen'} bij de kosten van ${tickedEvents}.`}
 							confirmLabel="Op betaald zetten"

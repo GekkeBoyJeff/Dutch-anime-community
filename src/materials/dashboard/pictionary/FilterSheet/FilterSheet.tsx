@@ -34,8 +34,8 @@ export type FilterSheetProps = {
 	genres: string[];
 	// Called with the chosen filters when "Toon" is pressed.
 	onFiltersChange: (filters: AnimeFilters) => void;
-	// Called when it opens or closes.
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes.
+	onClose: () => void;
 };
 
 // The sheet keeps its own choice until "Toon"; the parent mounts it again with each opening, so it starts from the
@@ -47,7 +47,7 @@ const FilterSheet = ({
 	seasons,
 	genres,
 	onFiltersChange,
-	onOpenChange,
+	onClose,
 }: FilterSheetProps) => {
 	const [draft, setDraft] = useState(filters);
 	const matchCount = pool.filter((anime) => matchesAnimeFilters(anime, draft)).length;
@@ -64,7 +64,7 @@ const FilterSheet = ({
 
 	const handleConfirm = () => {
 		onFiltersChange(draft);
-		onOpenChange(false);
+		onClose();
 	};
 
 	return (
@@ -76,7 +76,7 @@ const FilterSheet = ({
 			cancelLabel=""
 			className="filter-sheet"
 			onConfirm={handleConfirm}
-			onOpenChange={onOpenChange}
+			onClose={onClose}
 		>
 			<Button
 				variant="text"

@@ -27,8 +27,8 @@ type AddBlockDialogProps = {
 	placeLabel?: string;
 	// Called with the name of the chosen kind of block ("History").
 	onAdd: (blockName: string) => void;
-	// Called when the dialog opens or closes.
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes.
+	onClose: () => void;
 };
 
 // The groups of "Blok toevoegen" in their order, and last "Overig" for a block that has no group yet: every block the
@@ -45,7 +45,7 @@ const AddBlockDialog = ({
 	open,
 	placeLabel,
 	onAdd,
-	onOpenChange,
+	onClose,
 }: AddBlockDialogProps) => {
 	const [search, setSearch] = useState('');
 	const [picked, setPicked] = useState<string | null>(null);
@@ -62,26 +62,23 @@ const AddBlockDialog = ({
 		}]
 		: [];
 
-	const handleOpenChange = (isOpen: boolean) => {
-		if (!isOpen) {
-			setSearch('');
-			setPicked(null);
-		}
-
-		onOpenChange(isOpen);
+	const handleClose = () => {
+		setSearch('');
+		setPicked(null);
+		onClose();
 	};
 
 	const handleAdd = () => {
 		if (picked) {
 			onAdd(picked);
-			handleOpenChange(false);
+			handleClose();
 		}
 	};
 
 	return (
 		<Modal
 			open={open}
-			onOpenChange={handleOpenChange}
+			onClose={handleClose}
 			size="wide"
 			title="Blok toevoegen"
 			text={placeLabel
@@ -139,7 +136,7 @@ const AddBlockDialog = ({
 														<Interactive
 															onDoubleClick={() => {
 																onAdd(name);
-																handleOpenChange(false);
+																handleClose();
 															}}
 														/>
 													)}

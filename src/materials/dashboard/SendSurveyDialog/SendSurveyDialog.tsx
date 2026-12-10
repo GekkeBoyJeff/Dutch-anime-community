@@ -48,8 +48,8 @@ export type SendSurveyDialogProps = {
 	open: boolean;
 	// Whether the survey is being sent: "Versturen" is off then. Defaults to false.
 	isPending?: boolean;
-	// Called with the new state when it opens or closes.
-	onOpenChange: (open: boolean) => void;
+	// Called when it closes.
+	onClose: () => void;
 	// Called with who gets the push, when "Versturen" is pressed.
 	onSend?: (audience: SurveyAudience) => void;
 };
@@ -92,7 +92,7 @@ const SendSurveyDialog = ({
 	closingDay,
 	open,
 	isPending = false,
-	onOpenChange,
+	onClose,
 	onSend,
 }: SendSurveyDialogProps) => {
 	const [audience, setAudience] = useState(items[0]?.value);
@@ -107,7 +107,7 @@ const SendSurveyDialog = ({
 	return (
 		<Modal
 			open={open}
-			onOpenChange={onOpenChange}
+			onClose={onClose}
 			title="Enquête versturen"
 			text="Daarna kan hij niet meer veranderen: iedereen beantwoordt dezelfde vragen."
 			confirmLabel="Versturen"

@@ -31,7 +31,7 @@ type AddStaffDialogProps = {
 	takenMemberIds: number[];
 	// Whether the person is being saved: "Toevoegen" is off then.
 	isPending: boolean;
-	// Called when the dialog wants to close.
+	// Called when it closes.
 	onClose: () => void;
 	// Called with the person picked under "Toevoegen"; whoever opened the dialog adds them and closes it.
 	onConfirm: (person: PickedStaff) => void;
@@ -67,12 +67,6 @@ const AddStaffDialog = ({
 		}
 	}
 
-	const handleOpenChange = (isOpen: boolean) => {
-		if (!isOpen) {
-			onClose();
-		}
-	};
-
 	const handleSearch = (text: string) => {
 		setQuery(text);
 		setChosenId(undefined);
@@ -91,7 +85,7 @@ const AddStaffDialog = ({
 	return (
 		<Modal
 			open={open}
-			onOpenChange={handleOpenChange}
+			onClose={onClose}
 			title="Staff toevoegen"
 			text={mode === 'member'
 				? 'Een lid krijgt een melding en kiest daarna zelf blokken.'

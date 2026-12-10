@@ -615,7 +615,7 @@ const EventPage = () => {
 								name={event.name}
 								open={isPublishOpen}
 								isPending={publish.isPending}
-								onOpenChange={setIsPublishOpen}
+								onClose={() => setIsPublishOpen(false)}
 								onConfirm={() => publish.mutate(event.id, { onSuccess: () => setIsPublishOpen(false) })}
 							/>
 						</>

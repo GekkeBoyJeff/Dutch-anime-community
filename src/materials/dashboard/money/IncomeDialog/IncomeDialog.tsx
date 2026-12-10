@@ -75,11 +75,7 @@ const IncomeDialog = ({
 	return (
 		<Modal
 			open
-			onOpenChange={(isOpen) => {
-				if (!isOpen) {
-					onClose();
-				}
-			}}
+			onClose={onClose}
 			title={income ? 'Inkomsten aanpassen' : 'Inkomsten toevoegen'}
 			text="Donaties via Ko-fi komen vanzelf binnen, met de Ko-fi-naam. Dit is voor de rest."
 			confirmLabel={income ? 'Opslaan' : 'Toevoegen'}

@@ -592,7 +592,7 @@ const PostPage = () => {
 							<Modal
 								isDrawer
 								open={isSettingsOpen}
-								onOpenChange={setIsSettingsOpen}
+								onClose={() => setIsSettingsOpen(false)}
 								title="Instellingen"
 								confirmLabel="Klaar"
 								onConfirm={() => setIsSettingsOpen(false)}
@@ -610,7 +610,7 @@ const PostPage = () => {
 
 							<MediaPicker
 								open={pickingPhotoFor !== undefined}
-								onOpenChange={(open) => setPickingPhotoFor(open ? pickingPhotoFor : undefined)}
+								onClose={() => setPickingPhotoFor(undefined)}
 								eventId={post.event_id ?? undefined}
 								onPick={(media) => {
 									if (pickingPhotoFor === 'cover') {
@@ -642,7 +642,7 @@ const PostPage = () => {
 
 							<Modal
 								open={isPublishOpen}
-								onOpenChange={setIsPublishOpen}
+								onClose={() => setIsPublishOpen(false)}
 								title={`${post.title} publiceren?`}
 								text={publishText}
 								confirmLabel="Publiceren"

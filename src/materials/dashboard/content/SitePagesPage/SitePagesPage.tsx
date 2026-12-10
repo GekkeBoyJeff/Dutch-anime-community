@@ -247,7 +247,7 @@ const SitePagesPage = () => {
 
 						<Modal
 							open={isNewOpen}
-							onOpenChange={setIsNewOpen}
+							onClose={() => setIsNewOpen(false)}
 							title="Nieuwe pagina"
 							text="Een titel en een adres. De blokken zet je er daarna in."
 							confirmLabel="Maken"
@@ -293,11 +293,7 @@ const SitePagesPage = () => {
 
 						<Modal
 							open={pageToDelete !== undefined}
-							onOpenChange={(open) => {
-								if (!open) {
-									setPageToDelete(undefined);
-								}
-							}}
+							onClose={() => setPageToDelete(undefined)}
 							variant="danger"
 							title={`${pageToDelete?.title ?? ''} verwijderen?`}
 							text={`${siteHost}${pageToDelete?.path ?? ''} gaat offline. Links ernaar gaan naar Home.${isLinkedPageToDelete ? ' Een menubalk of footer linkt ernaar: haal die link daar weg.' : ''}`}

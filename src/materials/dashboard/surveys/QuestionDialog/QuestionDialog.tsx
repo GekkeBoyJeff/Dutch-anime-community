@@ -28,7 +28,7 @@ type QuestionDialogProps = {
 	onDraftChange: (draft: QuestionDraft) => void;
 	// Called by "Toevoegen" or "Opslaan".
 	onSave: () => void;
-	// Called by "Annuleren", the cross and Escape.
+	// Called when it closes.
 	onClose: () => void;
 };
 
@@ -91,7 +91,7 @@ const QuestionDialog = ({
 	return (
 		<Modal
 			open={draft !== undefined}
-			onOpenChange={(isOpen) => !isOpen && onClose()}
+			onClose={onClose}
 			title={draft?.id ? 'Vraag aanpassen' : 'Vraag toevoegen'}
 			text="Leden krijgen de vragen één voor één, in deze volgorde."
 			confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}

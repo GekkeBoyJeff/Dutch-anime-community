@@ -367,11 +367,7 @@ const InternalRolesPage = () => {
 
 							<Modal
 								open={removing !== undefined}
-								onOpenChange={(isOpen) => {
-									if (!isOpen) {
-										setRemoving(undefined);
-									}
-								}}
+								onClose={() => setRemoving(undefined)}
 								variant="danger"
 								title={removing ? `${getRoleLabel(removing.role)} afhalen bij ${removing.name.split(' ')[0]}?` : ''}
 								text={removing ? describeRemoval(removing, loaded) : ''}

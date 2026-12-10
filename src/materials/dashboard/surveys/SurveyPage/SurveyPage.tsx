@@ -191,7 +191,7 @@ const SurveyDraftScreen = ({
 				closingDay={formatDate(survey.closes_on, 'day')}
 				open={dialog === 'send'}
 				isPending={send.isPending}
-				onOpenChange={(open) => onDialogChange(open ? 'send' : undefined)}
+				onClose={() => onDialogChange(undefined)}
 				onSend={(audience) => send.mutate({
 					surveyId: survey.id,
 					audience,
@@ -251,7 +251,7 @@ const SentSurveyScreen = ({
 
 			<Modal
 				open={dialog === 'close'}
-				onOpenChange={(open) => onDialogChange(open ? 'close' : undefined)}
+				onClose={() => onDialogChange(undefined)}
 				title="Enquête sluiten?"
 				text={`Er komen geen antwoorden meer bij. De ${NUMBER_FORMAT.format(survey.response_count)} antwoorden blijven staan.`}
 				confirmLabel="Sluiten"
@@ -265,7 +265,7 @@ const SentSurveyScreen = ({
 					questions={questions}
 					numbers={numbers}
 					open={dialog === 'export'}
-					onOpenChange={(open) => onDialogChange(open ? 'export' : undefined)}
+					onClose={() => onDialogChange(undefined)}
 				/>
 			)}
 		</>

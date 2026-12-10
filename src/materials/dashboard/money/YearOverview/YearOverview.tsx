@@ -219,11 +219,7 @@ const YearOverview = ({
 
 			<Modal
 				open={startEuros !== undefined}
-				onOpenChange={(isOpen) => {
-					if (!isOpen) {
-						setStartEuros(undefined);
-					}
-				}}
+				onClose={() => setStartEuros(undefined)}
 				title="Saldo op 1 januari"
 				text={`Wat er op 1 januari ${overview.year} op de DAC-rekening en in de kas stond. Saldo + ontvangen − betaald = saldo nu.`}
 				confirmLabel="Opslaan"

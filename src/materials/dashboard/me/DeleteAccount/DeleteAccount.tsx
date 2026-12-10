@@ -64,7 +64,7 @@ const DeleteAccount = ({
 				confirmLabel="Account verwijderen"
 				isConfirmDisabled={typed !== CONFIRM_WORD || isDeleting}
 				onConfirm={onConfirm}
-				onOpenChange={setIsOpen}
+				onClose={() => setIsOpen(false)}
 				className="delete-account"
 			>
 				<p className="delete-account-heading">Dit gaat weg</p>

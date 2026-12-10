@@ -220,7 +220,7 @@ const ProgrammeCard = ({
 
 			<Modal
 				open={draft !== undefined}
-				onOpenChange={(isOpen) => !isOpen && setDraft(undefined)}
+				onClose={() => setDraft(undefined)}
 				title={draft?.id ? 'Onderdeel aanpassen' : 'Onderdeel toevoegen'}
 				text="Het staat op de pagina van het evenement, op volgorde van tijd."
 				confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}

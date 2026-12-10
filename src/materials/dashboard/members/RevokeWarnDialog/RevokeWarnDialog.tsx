@@ -23,16 +23,10 @@ const RevokeWarnDialog = ({
 }: RevokeWarnDialogProps) => {
 	const [reason, setReason] = useState('');
 
-	const handleOpenChange = (isOpen: boolean) => {
-		if (!isOpen) {
-			onClose();
-		}
-	};
-
 	return (
 		<Modal
 			open
-			onOpenChange={handleOpenChange}
+			onClose={onClose}
 			title="Warn intrekken?"
 			text={`${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${warn.reason}. Deze warn telt dan niet meer mee.`}
 			variant="danger"
