@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(27);
+select plan(28);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, made as the database owner.
@@ -91,7 +91,8 @@ select throws_ok($$ insert into public.pages (path, title) values ('/dashboard',
 select throws_ok($$ insert into public.pages (path, title) values ('/dashboard/x', 'X') $$, '23514', null, 'not under the dashboard');
 select throws_ok($$ insert into public.pages (path, title) values ('/login', 'X') $$, '23514', null, 'not sign-in');
 select throws_ok($$ insert into public.pages (path, title) values ('/voorbeeld', 'X') $$, '23514', null, 'not the preview of the editor');
-select throws_ok($$ insert into public.pages (path, title) values ('/e', 'X') $$, '23514', null, 'not a survey');
+select throws_ok($$ insert into public.pages (path, title) values ('/enquete', 'X') $$, '23514', null, 'not the survey page');
+select throws_ok($$ insert into public.pages (path, title) values ('/e', 'X') $$, '23514', null, 'not the old survey address');
 select throws_ok($$ insert into public.pages (path, title) values ('/account-verwijderd', 'X') $$, '23514', null, 'not the page after deleting an account');
 select throws_ok($$ insert into public.pages (path, title) values ('/media/x', 'X') $$, '23514', null, 'not the media folder');
 select throws_ok($$ insert into public.pages (path, title) values ('/downloads', 'X') $$, '23514', null, 'not the downloads folder');

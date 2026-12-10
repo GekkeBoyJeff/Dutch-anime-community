@@ -5,7 +5,7 @@
 // event's page, a survey, a page's address) must lead to the site that holds the same data: test events and surveys
 // exist only on the test site. It checks for the address only when a link is made, so a build without it (the checks,
 // Storybook) still runs.
-// Use: buildSiteUrl('/e/?id=12') → 'https://dutchanimecommunity.nl/e/?id=12' on the live site
+// Use: buildSiteUrl('/enquete/?id=12') → 'https://dutchanimecommunity.nl/enquete/?id=12' on the live site
 
 export const buildSiteUrl = (path: string): string => {
 	const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;

@@ -216,17 +216,17 @@ select throws_ok(
 reset role;
 select is(
 	(select count(*)::int from public.notifications
-	where href = '/e/?id=' || pg_temp.survey_id() and member_id in (pg_temp.member_id('sv_yakuza'), pg_temp.member_id('sv_editor'))),
+	where href = '/enquete/?id=' || pg_temp.survey_id() and member_id in (pg_temp.member_id('sv_yakuza'), pg_temp.member_id('sv_editor'))),
 	2, 'the staff gets a notification that leads to the fill-in page'
 );
 select is(
 	(select count(*)::int from public.notifications
-	where href = '/e/?id=' || pg_temp.survey_id() and member_id = pg_temp.member_id('sv_member')),
+	where href = '/enquete/?id=' || pg_temp.survey_id() and member_id = pg_temp.member_id('sv_member')),
 	0, 'a member outside the audience gets none'
 );
 select is(
 	(select body from public.notifications
-	where href = '/e/?id=' || pg_temp.survey_id() and member_id = pg_temp.member_id('sv_editor')),
+	where href = '/enquete/?id=' || pg_temp.survey_id() and member_id = pg_temp.member_id('sv_editor')),
 	'3 vragen, 2 minuten. Tik om mee te doen.', 'the push says how long it takes'
 );
 select is(

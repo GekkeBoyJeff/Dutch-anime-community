@@ -401,7 +401,7 @@ const AfterCon = ({
 							icon: 'users',
 						},
 					]}
-					url={buildSiteUrl(`/e/?id=${surveyInDialog.survey.id}`)}
+					url={buildSiteUrl(`/enquete/?id=${surveyInDialog.survey.id}`)}
 					fillModes={surveyInDialog.survey.fill_modes}
 					closingDay={formatDate(surveyInDialog.survey.closes_on, 'weekdayShortDay')}
 					open

@@ -14,6 +14,9 @@ moved") points at this list.
 - Phase 1: the rules, skills and documents of section 5 in the target shape; `notify` in `src/lib/notify.ts`; `useSave`
   in `src/data/useSave.ts`; both Supabase clients in `src/data/supabase.ts` (no `'use client'`); the materials ban on
   Supabase points at `@/data/supabase`.
+- Phase 2: the survey page is `/enquete/` (`src/app/enquete/`); `send_survey()` writes `/enquete/?id=` into its
+  notifications (`20261210110000_change_survey_address.sql`, its pgTAP checks with it); `public/.htaccess` sends an old
+  `/e/?id=` on to `/enquete/` (301).
 
 ## 0. How to work with this plan (read this first)
 

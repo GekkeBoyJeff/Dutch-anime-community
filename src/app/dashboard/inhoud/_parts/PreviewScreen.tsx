@@ -13,7 +13,7 @@ import SitePreview, { DEVICE_SIZES } from './SitePreview';
 // to the editor or on to the next step. A narrow window has no room for three, and shows the phone only.
 
 type PreviewScreenProps = {
-	// The preview page of the site: /voorbeeld/?post=<id> for a post, /e/?id=<id> for a survey.
+	// The preview page of the site: /voorbeeld/?post=<id> for a post, /enquete/?id=<id> for a survey.
 	src: string;
 	// The name of the post or survey, for the frames' titles.
 	title: string;
