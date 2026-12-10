@@ -22,7 +22,7 @@ import { conSurveyQuery } from '../_data/afterCon';
 type ConSurveyProps = {
 	// The con the survey is about.
 	eventId: number;
-	// The con's name, the step back in the breadcrumb. Defaults to none: no step back.
+	// The con's name, the step back in the breadcrumb.
 	eventName: string;
 	// The address of the con's page, where the breadcrumb leads.
 	conUrl: string;

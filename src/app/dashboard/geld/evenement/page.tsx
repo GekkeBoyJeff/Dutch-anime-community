@@ -42,10 +42,10 @@ const formatEventDays = (event: MoneyEvent): string => {
 	return `${firstText} ${joiner} ${formatDate(last, 'day')}`;
 };
 
-// The header: "Kosten" until the event has loaded, then its name, photo, days and kind. "Kosten toevoegen" shows unless
-// the event does not exist.
-const getEventCostsHeader = (event: MoneyEvent | undefined, isMissing: boolean, onAddCost: () => void): DashboardPageHeader => {
-	if (isMissing) {
+// The header: "Kosten" until the event has loaded (undefined), then its name, photo, days and kind. "Kosten toevoegen"
+// shows unless the event does not exist (null).
+const getEventCostsHeader = (loaded: { event: MoneyEvent } | null | undefined, onAddCost: () => void): DashboardPageHeader => {
+	if (loaded === null) {
 		return { title: 'Kosten' };
 	}
 
@@ -56,12 +56,14 @@ const getEventCostsHeader = (event: MoneyEvent | undefined, isMissing: boolean, 
 		onClick: onAddCost,
 	};
 
-	if (!event) {
+	if (!loaded) {
 		return {
 			title: 'Kosten',
 			actions: [addCost],
 		};
 	}
+
+	const { event } = loaded;
 
 	return {
 		title: event.name,
@@ -90,13 +92,10 @@ const EventCostsPage = () => {
 	const removeCost = useRemoveCost();
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
 	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
-	const loaded = eventCosts.data ?? undefined;
-	// An event that does not exist has nothing to add costs to.
-	const isMissing = eventCosts.data === null;
 
 	return (
 		<DashboardPage
-			{...getEventCostsHeader(loaded?.event, isMissing, () => setCostInPanel(null))}
+			{...getEventCostsHeader(eventCosts.data, () => setCostInPanel(null))}
 			query={eventCosts}
 			failedText="De kosten van dit evenement zijn niet geladen."
 			missing={{

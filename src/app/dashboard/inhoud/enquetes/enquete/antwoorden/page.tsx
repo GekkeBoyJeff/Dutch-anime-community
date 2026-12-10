@@ -29,7 +29,7 @@ const countAnswered = (loaded: QuestionAnswers, questionId: number): number => l
 const getOpenAnswersHeader = (
 	surveyId: number,
 	questionId: number,
-	loaded: QuestionAnswers | undefined,
+	loaded: QuestionAnswers | null | undefined,
 	onExport: () => void,
 ): DashboardPageHeader => ({
 	title: loaded?.questions.find((each) => each.id === questionId)?.title ?? 'Antwoorden',
@@ -66,6 +66,7 @@ const OpenAnswersPage = () => {
 				{...getOpenAnswersHeader(surveyId, questionId, loaded.data, () => setIsExporting(true))}
 				query={loaded}
 				failedText="De antwoorden zijn niet geladen."
+				missing={{ text: 'Deze enquête bestaat niet (meer).' }}
 			>
 				{(answers) => (
 					<>

@@ -203,6 +203,9 @@ export const searchResultsQuery = (typed: string, map: ViewerMap) => {
 	return queryOptions({
 		queryKey: ['search', search],
 		queryFn: () => loadSearchResults(search, map),
+		// A save elsewhere (a warn, a ban) changes what a result shows, and no save refreshes the search: the same text
+		// shows its last results at once and loads them again behind them.
+		staleTime: 0,
 		placeholderData: keepPreviousData,
 	});
 };

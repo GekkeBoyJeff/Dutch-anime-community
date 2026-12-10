@@ -133,12 +133,11 @@ export const surveyResultsQuery = (surveyId: number) => queryOptions({
 	queryFn: ({ client }) => loadSurveyResults(surveyId, client),
 });
 
-// survey_results() refuses whoever may not read the answers. A survey that does not exist makes single() fail.
-const loadQuestionAnswers = async (surveyId: number, questionId: number): Promise<QuestionAnswers> => {
+// survey_results() refuses whoever may not read the answers. A survey that does not exist is null, as on its own page.
+const loadQuestionAnswers = async (surveyId: number, questionId: number): Promise<QuestionAnswers | null> => {
 	const supabase = getSupabase();
-	const [survey, questions, numbers, ideas] = await Promise.all([
-		supabase.from('surveys').select('*').eq('id', surveyId).single().throwOnError(),
-		selectQuestions(surveyId),
+	const [loaded, numbers, ideas] = await Promise.all([
+		loadSurvey(surveyId),
 		supabase.rpc('survey_results', { target_survey: surveyId }).throwOnError(),
 		supabase
 			.from('survey_answers')
@@ -152,16 +151,19 @@ const loadQuestionAnswers = async (surveyId: number, questionId: number): Promis
 			.throwOnError(),
 	]);
 
+	if (!loaded) {
+		return null;
+	}
+
 	return {
-		survey: survey.data,
-		questions: questions.data,
+		...loaded,
 		numbers: numbers.data as SurveyNumbers,
 		ideaCount: ideas.count ?? 0,
 	};
 };
 
 // The page of one open question ("Alle 88"): the survey with its questions and numbers, and how many answers have an
-// idea.
+// idea; null when the survey does not exist.
 export const questionAnswersQuery = (surveyId: number, questionId: number) => queryOptions({
 	queryKey: [...SURVEYS_KEY, surveyId, 'answers', questionId],
 	queryFn: () => loadQuestionAnswers(surveyId, questionId),
@@ -363,7 +365,8 @@ export const useSendSurvey = () => useSave({
 	}).throwOnError(),
 	success: 'Verstuurd. Deel de link ook zelf.',
 	failure: 'Niet verstuurd. Staat de sluitdatum nog in de toekomst?',
-	refresh: [SURVEYS_KEY],
+	// A con's survey also shows on its event ("Na afloop").
+	refresh: [SURVEYS_KEY, ['events']],
 });
 
 // Closes a sent survey before its closing day: "Sluiten". No answers come in after it; the ones given stay.
@@ -371,5 +374,5 @@ export const useCloseSurvey = () => useSave({
 	save: (surveyId: number) => getSupabase().rpc('close_survey', { target_survey: surveyId }).throwOnError(),
 	success: 'De enquête is gesloten.',
 	failure: FAILURE,
-	refresh: [SURVEYS_KEY],
+	refresh: [SURVEYS_KEY, ['events']],
 });

@@ -107,7 +107,12 @@ const EventField = ({
 					}}
 				/>
 			)}
-			{hasFailed && <InlineError text="De evenementen zijn niet geladen. Probeer het later opnieuw." />}
+			{hasFailed && (
+				<InlineError
+					text="De evenementen zijn niet geladen."
+					onRetry={() => choices.refetch()}
+				/>
+			)}
 		</Field>
 	);
 };
