@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LoadedPage, PartProps } from '@/data/content/sitePages';
 import {
 	approvePageVersion,
-	getFirstName,
+	getFirstNameOrSomeone,
 	getPageSettings,
 	insertPageDraft,
 	returnPageVersion,
@@ -740,7 +740,7 @@ const PageEditor = ({
 	const previewSrc = `/voorbeeld/?pagina=${page.row.id}`;
 	const devName = page.webDeveloperName;
 	const senderId = page.open?.sent_by ?? page.open?.edited_by;
-	const senderName = getFirstName(senderId ? page.people.get(senderId) : undefined);
+	const senderName = getFirstNameOrSomeone(senderId ? page.people.get(senderId) : undefined);
 	// Who last edited the version that is open, shown in "Versies" while it has changes.
 	const editorId = page.open?.edited_by;
 	const editor = editorId ? page.people.get(editorId) : undefined;
@@ -930,7 +930,7 @@ const PageEditor = ({
 						{openStatus === 'returned' && page.open?.return_message && (
 							<Hint
 								icon="info"
-								text={`${getFirstName(page.open.decided_by ? page.people.get(page.open.decided_by) : undefined)} stuurde het terug: “${page.open.return_message}”`}
+								text={`${getFirstNameOrSomeone(page.open.decided_by ? page.people.get(page.open.decided_by) : undefined)} stuurde het terug: “${page.open.return_message}”`}
 							/>
 						)}
 						{hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
@@ -1034,7 +1034,7 @@ const PageEditor = ({
 							<PageVersionList
 								items={page.liveVersions}
 								changes={changes}
-								draftAuthor={hasChanges ? getFirstName(editor) : undefined}
+								draftAuthor={hasChanges ? getFirstNameOrSomeone(editor) : undefined}
 								developerName={devName}
 								canEdit={canEdit}
 								onRestore={handleRestore}

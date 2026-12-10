@@ -156,6 +156,8 @@ moved") points at this list.
   a type and never `@/data/supabase` (the ban joins each layer's object, so no two objects for the rule match one file,
   and one object holds what has no layer object: `src/app`, `src/types`, the design system, the service worker), and no
   global `fetch` (`no-restricted-globals`). Tried on sample files in every layer.
+- Phase 7, "First name": there is one `getFirstName` (`src/lib/members/getFirstName.ts`); the page editor's helper is
+  `getFirstNameOrSomeone` in `src/data/content/sitePages.ts`, which uses it and gives "iemand" when nobody is known.
 
 ## 0. How to work with this plan (read this first)
 

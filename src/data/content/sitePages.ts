@@ -12,6 +12,7 @@ import { loadSiteLinks } from '@/data/content/siteLinks';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { PageBlock, PageSettings } from '@/lib/content/pageVersion';
+import { getFirstName } from '@/lib/members/getFirstName';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { LiveVersion } from '@/materials/dashboard/content/PageVersionList/PageVersionList';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
@@ -153,8 +154,8 @@ export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | unde
 	stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : undefined
 );
 
-// The first name of a person, for "Concept van Sem", "Wat Sem veranderde".
-export const getFirstName = (person?: ContentPerson): string => person?.name.split(' ')[0] ?? 'iemand';
+// The first name of a person, for "Concept van Sem", "Wat Sem veranderde", or "iemand" when they are not known.
+export const getFirstNameOrSomeone = (person?: ContentPerson): string => (person ? getFirstName(person.name) : 'iemand');
 
 const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 	const supabase = getSupabase();
@@ -186,7 +187,7 @@ const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 			id: version.id,
 			blocks: version.blocks as PageBlock[],
 			decidedAt: version.decided_at ?? version.edited_at,
-			approverName: getFirstName(version.decided_by ? people.get(version.decided_by) : undefined),
+			approverName: getFirstNameOrSomeone(version.decided_by ? people.get(version.decided_by) : undefined),
 			settings: getPageSettings(version),
 			navigation: toPartProps(version.navigation),
 			footer: toPartProps(version.footer),
