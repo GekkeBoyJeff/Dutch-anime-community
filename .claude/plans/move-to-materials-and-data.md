@@ -217,6 +217,12 @@ moved") points at this list.
   `materials/dashboard/surveys/SurveyResultCard`, which shows it on "Inhoud" and on a con's "Enquête" page; one
   `useSendSurvey` sends a survey from both, with one pair of toasts. "Wat leden willen" on Start keeps its
   own card: it shows the three most picked choices of one question under its own title.
+- Phase 7, "The preview's copies": the preview's `loadPost` reads `SITE_POST_COLUMNS` plus who wrote it and hands the
+  post to `toArticle` (`data/content/sitePosts.ts`) with what a draft lacks (an address, today's date, the author through
+  `loadContentPeople`); `loadBlockFills` (`data/content/livePage.ts`) reads what each kind of block shows with the
+  client it is given, and `fillBlock` (`lib/content/pageVersion.ts`) lays it over one block: the site leaves out a
+  block that gets nothing, the preview keeps it. `loadPageFills` stays a one-line wrapper, because a site screen may
+  not call the Supabase client. `getPhotoUrl` in sitePosts.ts is the Phase 6 item "media and event-photo URL builders".
 
 ## 0. How to work with this plan (read this first)
 

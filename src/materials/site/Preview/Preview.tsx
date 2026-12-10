@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { buildPageFrame, type FramePage, type PageFrame } from '@/data/content/pageFrame';
 import { loadPageFills, loadPageVersion, loadPost, loadPreviewFrame } from '@/data/content/preview';
 import type { LoadedPreviewFrame, PreviewContent } from '@/data/content/preview';
+import { fillBlock } from '@/lib/content/pageVersion';
 import type { FillBlock, PageBlock } from '@/lib/content/pageVersion';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
@@ -589,22 +590,7 @@ const usePageFills = (blocks: PageBlock[]): Record<string, FillBlock> | undefine
 // The blocks with what was read laid over their stored props. A block whose fill gives nothing keeps what is stored,
 // so an EventDetail block without a chosen event still asks to choose one; the built site (livePage.ts) leaves such a
 // block out instead.
-const fillPreviewBlocks = (blocks: PageBlock[], pageFills: Record<string, FillBlock>): PageBlock[] => blocks.map((block) => {
-	const data = pageFills[block.block]?.(block.props);
-
-	if (!data) {
-		return block;
-	}
-
-	return {
-		...block,
-		// The stored props are JSON; what a loader gives is the block's own props, which are JSON as well.
-		props: {
-			...block.props,
-			...data,
-		} as PageBlock['props'],
-	};
-});
+const fillPreviewBlocks = (blocks: PageBlock[], pageFills: Record<string, FillBlock>): PageBlock[] => blocks.map((block) => fillBlock(block, pageFills[block.block]) ?? block);
 
 // The preview itself. It loads the row named in the address, then follows the editor: while someone types in the
 // dashboard, the editor sends the blocks as they are through postMessage, so the frame changes at once, before the

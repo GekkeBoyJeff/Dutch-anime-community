@@ -1,9 +1,10 @@
 // What: loads the published posts from "Inhoud › Posts", each as its article at /nieuws/<slug> and as a news card for
-// the lists (Home, the news overview, "Meer nieuws").
-// Why: the news pages and the PostGrid and PostOverview blocks read one list, shaped in one place. RLS gives anon (the
-// build) the published posts only: never a draft, and never a paid partnership after its last day (end_expired_posts()
-// ends it).
+// the lists (Home, the news overview, "Meer nieuws"), and shapes one post as its article.
+// Why: the news pages and the PostGrid and PostOverview blocks read one list, shaped in one place, and the editors'
+// preview shapes a post the same way. RLS gives anon (the build) the published posts only: never a draft, and never a
+// paid partnership after its last day (end_expired_posts() ends it).
 // Use: const posts = await loadSitePosts(supabase); (the build's client, or the signed-in client in the preview)
+// const article = toArticle(post, slug, publishedAt, authorName, supabase); (one post the caller loaded itself)
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
@@ -45,17 +46,21 @@ const getPhotoUrl = (path: string, supabase: SupabaseClient<Database>): string =
 	return supabase.storage.from('media').getPublicUrl(path).data.publicUrl;
 };
 
-// The published posts with what each one links to: its partnership (a paid post has a row there) and its event.
+// The columns of a post that its article and its card show, with what it links to: its partnership (a paid post has a
+// row there) and its event. The editors' preview reads the same, plus who wrote it.
+export const SITE_POST_COLUMNS = `
+	id, kind, slug, title, intro, body, photo_path, published_at,
+	is_with_partner, partner_name, partner_line, partner_button, partner_url, partner_logo_path,
+	show_figures, show_photos, show_thanks, figures, photo_paths, thanks_names,
+	post_partnerships (post_id),
+	events (name, slug, starts_at, place)
+`;
+
+// The published posts with what each one links to.
 const loadPostRows = async (supabase: SupabaseClient<Database>) => {
 	const { data } = await supabase
 		.from('posts')
-		.select(`
-			id, kind, slug, title, intro, body, photo_path, published_at,
-			is_with_partner, partner_name, partner_line, partner_button, partner_url, partner_logo_path,
-			show_figures, show_photos, show_thanks, figures, photo_paths, thanks_names,
-			post_partnerships (post_id),
-			events (name, slug, starts_at, place)
-		`)
+		.select(SITE_POST_COLUMNS)
 		// RLS gives the build (anon) only published posts. The preview runs signed in, as an editor who also sees drafts,
 		// so the site's rule is written out here as well.
 		.eq('status', 'published')
@@ -65,10 +70,10 @@ const loadPostRows = async (supabase: SupabaseClient<Database>) => {
 	return data;
 };
 
-type PostRow = Awaited<ReturnType<typeof loadPostRows>>[number];
+type SitePostRow = Awaited<ReturnType<typeof loadPostRows>>[number];
 
 // Beside the text: the partner of news with a partner, otherwise the event the post is about.
-const buildPostAside = (post: PostRow, supabase: SupabaseClient<Database>): PostAsideProps | undefined => {
+const buildPostAside = (post: SitePostRow, supabase: SupabaseClient<Database>): PostAsideProps | undefined => {
 	const event = post.events;
 
 	if (post.is_with_partner && post.partner_name) {
@@ -109,8 +114,9 @@ const buildPostAside = (post: PostRow, supabase: SupabaseClient<Database>): Post
 	};
 };
 
-// A post as its article. Only a thank-you post has figures, photos and staff, each only when the editor left it on.
-const toArticle = (post: PostRow, slug: string, publishedAt: string, authorName: string, supabase: SupabaseClient<Database>): ArticlePost => {
+// A post as its article, for its page on the site and for the editors' preview. The caller gives its address, when it
+// was published and who wrote it, which a draft in the preview does not have yet.
+export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, authorName: string, supabase: SupabaseClient<Database>): ArticlePost => {
 	const isThankYou = post.kind === 'thank_you';
 	const isPaid = post.post_partnerships !== null;
 	let kind: ArticlePost['kind'] = 'news';
