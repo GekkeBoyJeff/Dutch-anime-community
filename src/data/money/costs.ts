@@ -1,13 +1,14 @@
 // The costs that "Geld › Kosten", one event's costs in Geld and an event's "Kosten" tab all change through the same
 // panel (CostDrawer), which only asks; the page saves. The database decides who may (RLS on costs and on the receipts
-// bucket): Geld, and the event team for an event's costs. Only Geld opens a cost it can remove. A cost counts in Geld
-// and on its event's "Kosten" and "Na afloop", so every save loads everything under 'money' and 'events' again.
+// bucket): Geld, and the event team for an event's costs. Only Geld opens a cost it can remove. An invoice in costs/
+// that no cost points at any more goes from the bucket; a claim's receipt stays. A cost counts in Geld and on its
+// event's "Kosten" and "Na afloop", so every save loads everything under 'money' and 'events' again.
 // A cost as the database gives it (CostRow, with the claim it came from) becomes a row of MoneyList through toCostRow.
 
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import type { PeopleNames } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
-import { uploadReceipt } from '@/data/uploadImage';
+import { removeReceipt, uploadReceipt } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getFirstName } from '@/lib/members/getFirstName';
 import { buildClaimUrl } from '@/lib/money/buildClaimUrl';
@@ -78,19 +79,35 @@ export const toCostRow = (
 };
 
 // Adds a cost (without an id) or changes the cost with this id. A new invoice is uploaded first, into the costs/ folder
-// of the receipts bucket.
+// of the receipts bucket. When the row is not saved, that new invoice goes again; once the row points at it, the
+// invoice the cost had before goes.
 const saveCost = async ({ id, fields, file }: CostSave) => {
+	const newPath = file ? await uploadReceipt('costs/', file) : undefined;
 	const row = {
 		...fields,
-		receipt_path: file ? await uploadReceipt('costs/', file) : fields.receipt_path,
+		receipt_path: newPath ?? fields.receipt_path,
 	};
 
-	if (id === undefined) {
-		await getSupabase().from('costs').insert(row).throwOnError();
-		return;
+	try {
+		if (id === undefined) {
+			await getSupabase().from('costs').insert(row).throwOnError();
+		} else {
+			await getSupabase().from('costs').update(row).eq('id', id).throwOnError();
+		}
+	} catch (error) {
+		// No cost points at the invoice just uploaded, and a receipt can hold personal data.
+		if (newPath) {
+			await removeReceipt(newPath);
+		}
+
+		throw error;
 	}
 
-	await getSupabase().from('costs').update(row).eq('id', id).throwOnError();
+	// Only an invoice in costs/ goes: a cost from a claim points at the claim's receipt in the member's folder, and what
+	// was approved stays what was submitted. The event team may not delete invoices, so for them the old one stays.
+	if (newPath && fields.receipt_path?.startsWith('costs/')) {
+		await removeReceipt(fields.receipt_path);
+	}
 };
 
 // Saves a cost from the panel, a new one or a change, with its invoice. A new cost says where it went: under its
@@ -102,9 +119,18 @@ export const useSaveCost = () => useSave({
 	refresh: [['money'], ['events']],
 });
 
-// Removes a cost: "Kosten weghalen" in the panel.
+const removeCost = async (cost: CostRow): Promise<void> => {
+	await getSupabase().from('costs').delete().eq('id', cost.id).throwOnError();
+
+	// Only an invoice in costs/ goes with it: a claim's receipt in the member's folder stays with the claim.
+	if (cost.receipt_path?.startsWith('costs/')) {
+		await removeReceipt(cost.receipt_path);
+	}
+};
+
+// Removes a cost: "Kosten weghalen" in the panel. Its invoice goes with it, after the row.
 export const useRemoveCost = () => useSave({
-	save: (cost: CostRow) => getSupabase().from('costs').delete().eq('id', cost.id).throwOnError(),
+	save: removeCost,
 	success: (cost) => `${cost.description} is weggehaald.`,
 	failure: 'Niet weggehaald. Probeer het opnieuw.',
 	refresh: [['money'], ['events']],

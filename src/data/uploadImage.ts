@@ -3,17 +3,19 @@
 // asked, together with the image in each width of IMAGE_WIDTHS, under a random name, in a folder when the bucket keeps
 // one per member, and returns the path of the image itself. storePickedImage gives the path for what an image field
 // holds (PickedImage), uploading a file just picked. removeImage removes an image with its widths. uploadReceipt
-// uploads a receipt or an invoice into the private bucket receipts.
+// uploads a receipt or an invoice into the private bucket receipts, and removeReceipt removes one.
 // Why: the site shows each image in the width that fits the space it takes (next/image, getImageUrl.ts), so every
 // width must exist. The site has no server that could make them later, so the browser makes them before the upload.
 // A random name means an image nobody has used yet cannot be guessed. Every form that stores or replaces an image does
-// it the same way.
+// it the same way, and a file nothing points at any more is removed: it is shown nowhere, and a receipt can hold
+// personal data.
 // Use: const path = await uploadImage('media', file); // '3f2a….webp', with '3f2a…-640.webp' and the others beside it
 //      const path = await uploadImage('card-banners', file, { folder: '12/' }); // '12/3f2a….webp', member 12's folder
 //      const path = await uploadImage('pictionary-pictures', file, { longestSide: 800 }); // at most 800 pixels large
 //      const path = await storePickedImage('event-photos', draft.photo); // the new path, the kept one, or null
 //      await removeImage('event-photos', oldPath); // once no row points at it
 //      const path = await uploadReceipt(`${memberId}/`, file); // '12/3f2a….jpg' in the bucket receipts
+//      await removeReceipt(oldPath); // once no cost points at it
 
 import { getSupabase } from '@/data/supabase';
 import { getImagePaths, getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
@@ -89,9 +91,9 @@ export const storePickedImage = async (bucket: ImageBucket, picked: PickedImage 
 	return picked?.path ?? null;
 };
 
-// Removes an image with its widths, once no row points at it any more. Its error is not checked: the row no longer
-// points at the file, and a file left in Storage is shown nowhere, so saying the save or the removal failed would be
-// wrong.
+// Removes an image with its widths, once no row points at it: the one a save replaced, or the one a failed save had
+// just uploaded. Its error is not checked: no row points at the file, and a file left in Storage is shown nowhere, so
+// saying the save or the removal failed would be wrong.
 export const removeImage = async (bucket: ImageBucket, path: string): Promise<void> => {
 	await getSupabase().storage.from(bucket).remove(getImagePaths(path));
 };
@@ -107,4 +109,10 @@ export const uploadReceipt = async (folder: string, file: File): Promise<string>
 	await getSupabase().storage.from('receipts').throwOnError().upload(path, receipt, { contentType: receipt.type });
 
 	return path;
+};
+
+// Removes one receipt or invoice from the private bucket receipts, once no row points at it. It has no widths, and its
+// error is not checked, for the reason removeImage gives.
+export const removeReceipt = async (path: string): Promise<void> => {
+	await getSupabase().storage.from('receipts').remove([path]);
 };

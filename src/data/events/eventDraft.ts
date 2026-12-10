@@ -436,14 +436,24 @@ const saveEventDraft = async ({
 	};
 	let eventId = editId;
 
-	if (eventId) {
-		await getSupabase().from('events').update(values).eq('id', eventId).throwOnError();
-	} else {
-		eventId = await insertEvent({
-			...values,
-			kind: draft.kind,
-			slug: '',
-		});
+	try {
+		if (eventId) {
+			await getSupabase().from('events').update(values).eq('id', eventId).throwOnError();
+		} else {
+			eventId = await insertEvent({
+				...values,
+				kind: draft.kind,
+				slug: '',
+			});
+		}
+	} catch (error) {
+		// No event points at a photo this save uploaded or copied, so nothing would ever show or remove it. A later step
+		// that fails leaves it: the event points at it by then.
+		if (photoPath && photoPath !== draft.photo?.path) {
+			await removeImage('event-photos', photoPath);
+		}
+
+		throw error;
 	}
 
 	await saveAddress(eventId, draft, editId !== undefined && source?.address !== undefined);

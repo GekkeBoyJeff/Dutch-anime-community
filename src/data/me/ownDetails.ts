@@ -83,24 +83,35 @@ type OwnDetailsSave = {
 };
 
 // Saves the form to the member's own row. A banner just picked goes up first, in its widths, inside the member's own
-// folder (the only one the upload policy allows); the banner it replaced goes afterwards.
+// folder (the only one the upload policy allows). When the row is not saved, that new banner goes again; once it is,
+// the banner it replaced goes.
 const saveOwnDetails = async ({ memberId, profile, savedBannerPath }: OwnDetailsSave): Promise<void> => {
 	const bannerPath = await storePickedImage(CARD_BANNER_BUCKET, profile.banner, { folder: `${memberId}/` });
-	// An empty field is stored as nothing (null): the card then shows the Discord name, and the database refuses an empty
-	// text.
-	await getSupabase()
-		.from('members')
-		.update({
-			display_name: profile.displayName.trim() || null,
-			favourite_anime: profile.favouriteAnime.trim() || null,
-			card_photo: profile.cardPhoto,
-			show_on_thank_you_wall: profile.isOnThankYouWall,
-			about: profile.about.trim() || null,
-			card_banner_path: bannerPath,
-			shows_card_banner: profile.isBannerShown,
-		})
-		.eq('id', memberId)
-		.throwOnError();
+
+	try {
+		// An empty field is stored as nothing (null): the card then shows the Discord name, and the database refuses an
+		// empty text.
+		await getSupabase()
+			.from('members')
+			.update({
+				display_name: profile.displayName.trim() || null,
+				favourite_anime: profile.favouriteAnime.trim() || null,
+				card_photo: profile.cardPhoto,
+				show_on_thank_you_wall: profile.isOnThankYouWall,
+				about: profile.about.trim() || null,
+				card_banner_path: bannerPath,
+				shows_card_banner: profile.isBannerShown,
+			})
+			.eq('id', memberId)
+			.throwOnError();
+	} catch (error) {
+		// The row does not point at the banner just uploaded, so nothing would ever show or remove it.
+		if (bannerPath && profile.banner?.file) {
+			await removeImage(CARD_BANNER_BUCKET, bannerPath);
+		}
+
+		throw error;
+	}
 
 	// The banner that was replaced or taken away goes once the row no longer points at it. When that fails, its files
 	// stay in the member's own folder, where nobody sees them, until the account goes.
