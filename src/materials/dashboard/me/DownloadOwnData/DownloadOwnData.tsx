@@ -2,7 +2,7 @@ import ListItem from '@/materials/basics/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 
 // "Download wat we van je hebben" under "Jij › Gegevens": the row that opens the dialog, and the dialog that asks
-// before the page makes the file and puts it in your downloads (useDownloadOwnData).
+// before the page makes the file and puts it in your downloads (downloadOwnData).
 
 type DownloadOwnDataProps = {
 	open: boolean;
