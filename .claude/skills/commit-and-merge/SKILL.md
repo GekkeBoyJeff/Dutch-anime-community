@@ -77,7 +77,7 @@ How:
 can find them.>
 
 Why:
-<The problem or the wish behind it.>
+<The problem or the goal behind it.>
 ```
 
 The words:
@@ -88,6 +88,9 @@ The words:
   database") or is replaced by what it does. Never say that the text is written simply or for whom.
 - Screens in quotes ("Inhoud › Pagina's"); a file by its name (`migrate-live.yml`) where someone needs to find it.
 - No internal codes, ticket numbers or design-board names, no "as discussed", and no story of how the work went.
+- **Why gives the reason itself, never who wanted it.** Not "The owner found /e/ unclear" or "as the owner chose", but
+  what was wrong or missing: "Nobody could guess from /e/ that it is the page where you fill in a survey." The same
+  holds for a pull request.
 - Lines of at most 72 characters. Nothing after Why: no sign-off and no trailer of any kind.
 
 An example:
