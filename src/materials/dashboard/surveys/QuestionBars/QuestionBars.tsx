@@ -2,7 +2,7 @@ import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
 import type { Tables } from '@/types/database.types';
 
 // One question of a survey as AnswerBars: its choices in their own order, or the scores 1 to 5, with how many picked
-// each. The results page and the pdf both show it.
+// each. A survey's results, a con's "Enquête" page (both through SurveyResultCard) and the pdf show it.
 
 type QuestionBarsProps = {
 	// A choice question or a score.

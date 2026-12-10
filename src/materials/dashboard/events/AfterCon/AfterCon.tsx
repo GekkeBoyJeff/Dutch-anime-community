@@ -4,13 +4,15 @@ import { useState } from 'react';
 import type { LoadedAfterCon } from '@/data/events/afterCon';
 import { afterConQuery } from '@/data/events/afterCon';
 import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
-import { loadSurveyToSend, useCreateConSurvey, useSendConSurvey } from '@/data/surveys/conSurvey';
+import { loadSurveyToSend, useCreateConSurvey } from '@/data/surveys/conSurvey';
 import type { SurveyToSend } from '@/data/surveys/conSurvey';
+import { useSendSurvey } from '@/data/surveys/surveys';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { notify } from '@/lib/notify';
+import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -360,7 +362,7 @@ const AfterCon = ({
 	const staffWithAccount = staff.filter((person) => person.memberId !== undefined).length;
 	const afterCon = useQuery(afterConQuery(convention.loaded.event));
 	const createSurvey = useCreateConSurvey();
-	const sendSurvey = useSendConSurvey();
+	const sendSurvey = useSendSurvey();
 	const [surveyInDialog, setSurveyInDialog] = useState<SurveyToSend>();
 
 	// Makes the survey with the fixed questions (or finds the draft made before) and opens the dialog with it.
@@ -431,7 +433,7 @@ const AfterCon = ({
 							icon: 'users',
 						},
 					]}
-					url={buildSiteUrl(`/enquete/?id=${surveyInDialog.survey.id}`)}
+					url={buildSiteUrl(buildSurveyFillUrl(surveyInDialog.survey.id))}
 					fillModes={surveyInDialog.survey.fill_modes}
 					closingDay={formatDate(surveyInDialog.survey.closes_on, 'weekdayShortDay')}
 					open

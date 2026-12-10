@@ -5,6 +5,7 @@ import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { TOPICS } from '@/lib/messages/messageTopics';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
+import { buildSurveyAnswersUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -200,7 +201,7 @@ const MembersWishCard = ({ wish }: MembersWishCardProps) => {
 			title="Wat leden willen"
 			link={{
 				value: 'Resultaten',
-				url: `/dashboard/inhoud/enquetes/enquete/?id=${wish.surveyId}`,
+				url: buildSurveyPageUrl(wish.surveyId),
 			}}
 		>
 			<AnswerBars
@@ -230,9 +231,9 @@ const QuietWeek = ({
 	let ideasUrl: string | undefined;
 
 	if (wish?.openQuestionId) {
-		ideasUrl = `/dashboard/inhoud/enquetes/enquete/antwoorden/?id=${wish.surveyId}&vraag=${wish.openQuestionId}`;
+		ideasUrl = buildSurveyAnswersUrl(wish.surveyId, wish.openQuestionId);
 	} else if (wish) {
-		ideasUrl = `/dashboard/inhoud/enquetes/enquete/?id=${wish.surveyId}`;
+		ideasUrl = buildSurveyPageUrl(wish.surveyId);
 	}
 
 	return (

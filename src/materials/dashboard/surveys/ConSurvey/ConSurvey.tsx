@@ -5,12 +5,11 @@ import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
-import Card from '@/materials/components/Card/Card';
-import AnswerBars, { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
+import { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-import Quote from '@/materials/dashboard/Quote/Quote';
+import SurveyResultCard from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { Tables } from '@/types/database.types';
 
 // The survey after a con, on the con's own "Enquête" page: first the numbers (how many answered of who was scanned, and
@@ -98,10 +97,9 @@ const ConSurvey = ({
 				},
 			}}
 		>
-			{({ survey, questions, results, firstAnswers, scannedPeople }) => {
-				const findQuestionCounts = (question: Tables<'survey_questions'>) => results.questions.find((each) => each.id === question.id);
-				const tileQuestions = questions.filter((question) => question.kind === 'single').slice(0, CHOICE_TILES);
-				const cardQuestions = questions.filter((question) => !tileQuestions.includes(question));
+			{({ results, numbers, scannedPeople }) => {
+				const tileResults = results.filter((result) => result.question.kind === 'single').slice(0, CHOICE_TILES);
+				const cardResults = results.filter((result) => !tileResults.includes(result));
 
 				return (
 					<Columns>
@@ -113,13 +111,11 @@ const ConSurvey = ({
 						>
 							<NumberTile
 								label="Antwoorden"
-								value={NUMBER_FORMAT.format(results.responses)}
+								value={NUMBER_FORMAT.format(numbers.responses)}
 								context={`van ${NUMBER_FORMAT.format(scannedPeople)} die gescand werden`}
 							/>
 						</Column>
-						{tileQuestions.map((question) => {
-							const counts = findQuestionCounts(question);
-							const answered = counts?.answered ?? 0;
+						{tileResults.map(({ question, answered, counts }) => {
 							const second = question.items[1];
 
 							return (
@@ -132,56 +128,24 @@ const ConSurvey = ({
 								>
 									<NumberTile
 										label={question.title}
-										value={calculatePercent(counts?.counts[0] ?? 0, answered)}
-										context={second ? `${calculatePercent(counts?.counts[1] ?? 0, answered)} ${second.toLowerCase()}` : undefined}
+										value={calculatePercent(counts[0] ?? 0, answered)}
+										context={second ? `${calculatePercent(counts[1] ?? 0, answered)} ${second.toLowerCase()}` : undefined}
 									/>
 								</Column>
 							);
 						})}
 
-						{cardQuestions.map((question) => {
-							const counts = findQuestionCounts(question);
-							const answers = firstAnswers.get(question.id) ?? [];
-							const answersLink = question.kind === 'open' && counts && counts.answered > 0
-								? {
-									value: `Alle ${NUMBER_FORMAT.format(counts.answered)}`,
-									url: `/dashboard/inhoud/enquetes/enquete/antwoorden/?id=${survey.id}&vraag=${question.id}`,
-								}
-								: undefined;
-
-							return (
-								<Column
-									key={question.id}
-									span={{
-										default: 12,
-										desktop: question.kind === 'open' ? 5 : 7,
-									}}
-								>
-									<Card
-										variant="outline"
-										title={question.title}
-										link={answersLink}
-									>
-										{question.kind === 'open' && answers.length === 0 && <p className="body is-small">Nog geen antwoorden.</p>}
-										{question.kind === 'open' && answers.map((text, place) => (
-											<Quote
-												key={place}
-												text={text}
-											/>
-										))}
-										{question.kind !== 'open' && (
-											<AnswerBars
-												total={counts?.answered ?? 0}
-												items={(question.kind === 'rating' ? ['1', '2', '3', '4', '5'] : question.items).map((label, place) => ({
-													label,
-													count: counts?.counts[place] ?? 0,
-												}))}
-											/>
-										)}
-									</Card>
-								</Column>
-							);
-						})}
+						{cardResults.map((result) => (
+							<Column
+								key={result.question.id}
+								span={{
+									default: 12,
+									desktop: result.question.kind === 'open' ? 5 : 7,
+								}}
+							>
+								<SurveyResultCard result={result} />
+							</Column>
+						))}
 					</Columns>
 				);
 			}}

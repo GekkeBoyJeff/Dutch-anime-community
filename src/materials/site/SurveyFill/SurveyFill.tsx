@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { loadFill, removeOwnSurveyResponse, submitSurveyResponse } from '@/data/surveys/surveyFill';
 import type { SurveyFillData } from '@/data/surveys/surveyFill';
+import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -322,7 +323,7 @@ const SurveyFill = () => {
 							{!hasOwnAnswers && isSignInNeeded && (
 								<Button
 									value="Inloggen"
-									url={`/login/?terug=${encodeURIComponent(`/enquete/?id=${survey.id}`)}`}
+									url={`/login/?terug=${encodeURIComponent(buildSurveyFillUrl(survey.id))}`}
 								/>
 							)}
 							{!hasOwnAnswers && !isSignInNeeded && (

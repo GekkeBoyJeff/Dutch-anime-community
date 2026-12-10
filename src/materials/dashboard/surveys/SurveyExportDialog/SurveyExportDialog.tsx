@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { loadAllAnswers, loadResponses } from '@/data/surveys/surveys';
+import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
@@ -13,28 +14,6 @@ import type { Enums, Tables } from '@/types/database.types';
 
 // "Enquête exporteren": a pdf of the results with the bars, to read or share, or a csv with every answer, one row per
 // response, for Excel or Sheets.
-
-// What survey_results() gives back: the numbers of a survey, per question in order.
-export type SurveyNumbers = {
-	// How many filled it in.
-	responses: number;
-	// How many members there are, for "van 4.512 leden".
-	members: number;
-	// How many of the responses are anonymous.
-	anonymous: number;
-	// The other responses: their id, the name they carry and how they were filled in.
-	people: {
-		response: string;
-		name: string;
-		mode: Enums<'survey_fill_mode'>;
-	}[];
-	// Per question: how many answered it, and per choice (or score 1 to 5) how many picked it.
-	questions: {
-		id: number;
-		answered: number;
-		counts: number[];
-	}[];
-};
 
 type SurveyExportDialogProps = {
 	// The survey to export.
