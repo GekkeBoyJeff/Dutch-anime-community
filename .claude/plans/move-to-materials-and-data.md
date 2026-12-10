@@ -822,6 +822,112 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 4. `npm run unused` is clean.
 5. Run the skill review-changes over the whole of `src`.
 
+### Phase 11. After the move: documentation, legal pages, the maker's credit, structured data
+
+The owner added these five on 10 December 2026, to come after Phase 10. Each is a branch of its own (or a few), in this
+order, because each later one is explained in the documentation of the first. Every visible change goes through the
+skill compare-before-after and ends with a note to the owner about `/ui-review`.
+
+**11.1 Storybook explains the framework (`feature/add-framework-docs-storybook`).**
+
+The model is the owner's other project, `GekkeBoyJeff/NEXT_TS_SETUP` (read it with `gh api`): MDX pages beside the
+stories, under "Start here", "For developers/1. …" to "7. …", and "Look & feel/…". This project gets the same, written
+so a junior can add a block, a page or a component without asking, plus a part for designers:
+
+- **Start here** (`src/stories/StartHere.mdx` or the place the project's Storybook config reads): what the site and the
+  dashboard are, the stack with versions (from `package.json`), the layers (`src/app` → `materials` → `data` → `lib`),
+  and where each part of this Storybook goes on.
+- **For designers:** the colour roles (Wit, Papier, Crème, Boter, Plum, with their tokens), type (`type()`), spacing
+  (`spacing()`), breakpoints, the components to build with (how to read a story and its controls), how a page is built
+  from content blocks in the page editor, and how to ask for a change (what a design board must say).
+- **For developers:** 1. Architecture (the layers, where a file goes, what Next.js builds: a static export), 2.
+  Conventions (names, comments, code shape, SCSS), 3. Adding things (recipes: a basic or component, a content block, a
+  dashboard page, a data file with its query and save, a migration with its RLS test), 4. Data and the cache (queries,
+  keys by subject, `useSave`, `refresh`), 5. Checks and deploy, 6. SEO and structured data (after 11.5).
+- **One place, one source.** The binding rules stay in `.claude/rules/` and `CLAUDE.md`; each MDX page explains with an
+  example and links to its rule file instead of copying it. Decide with the owner at the start whether the README's "How
+  do I…" moves into these pages (then the README links here) or stays.
+- Every example uses the stories' fake data ("Name Surname"): the hosted Storybook is public, like the repository.
+- Check: `npm run build-storybook`, every MDX page opens and every link in it works; the skill test-stories.
+
+**11.2 The README anew (`feature/change-readme-docs`).**
+
+A README as a framework like this describes itself, at length and with pictures:
+
+- What it is (the community site and its dashboard, in two sentences), a screenshot of the site, of the dashboard and of
+  Storybook.
+- Features, the stack with versions, and the architecture in one picture (the layers and the data flow, made as an image
+  or a diagram in the repository, not a board link).
+- Getting started: Node 26 (`.nvmrc`), `npm ci`, `.env.example` and `LOCAL_DEV`, Colima and the local database for the
+  tests, `npm run dev`; the scripts; the folder map; how to work (branches, pull request, checks, deploy to test and
+  live); where to read further (Storybook, `.claude/`); license.
+- **Privacy (AVG):** screenshots come from the test project with the seed accounts ("Name Surname", `@test_…`), never
+  from live, and show no e-mail address, IBAN, real photo, Discord name or address of a real person; crop or blur what
+  remains. No real member, ticket, claim or message in any picture or example. The pictures live in the repository (for
+  example `.github/readme/`), because `docs/` is not in git.
+- `CLAUDE.md` names README sections ("Where things are", "Checks and deploy"): keep those headings or update the
+  references in the same branch.
+
+**11.3 Which pages make the site as legal as it can be (research first, `docs/context/` for the result).**
+
+Research, then a proposal to the owner, then the pages as content in the page editor. The research answers, with
+sources (the Autoriteit Persoonsgegevens, the ACM, the KvK, wetten.overheid.nl, read at the time of the phase):
+
+- **Privacyverklaring** (the site has `/privacy/`): check it against what the AVG asks (who is responsible and how to
+  reach them; per processing its purpose and legal ground: Discord sign-in, the member card and scans, sign-ups,
+  surveys, the contact form, Ko-fi, claims with an IBAN, push notifications, mail; how long each is kept; who receives
+  data, such as Supabase, Discord, Ko-fi, the hosting, the mail provider, and whether any of it leaves the EEA; the
+  rights of the person and the complaint to the AP; members under 16; security).
+- **Cookieverklaring:** what the site and the dashboard store on a device (the Supabase session in `localStorage`, the
+  `?terug=` address in `sessionStorage`, Pictionary's hint copy, the service worker's cache). Functional storage needs
+  no consent, but must be told; anything that tracks (analytics, embeds such as YouTube or a Discord widget) needs
+  consent first. Find every such embed in the blocks.
+- **Disclaimer:** liability for the content, external links, and the rights to anime images and fan art on the site.
+- **Voorwaarden for events and sign-ups**, beside the house rules (`/regels/`): cancelling, the waiting list, photos at
+  events (portretrecht), and what happens with a ban.
+- **Colofon / contact details:** what an organisation must show depends on its legal form; ask the owner whether DAC is
+  a registered vereniging or stichting (KvK number, address) or not.
+- Also look at: `security.txt` and a responsible-disclosure line, whether the AVG's register of processing applies, and
+  the agreements with processors (internal, not pages).
+- Claude drafts, the owner decides: the proposal says per page whether the law asks for it or it is good practice, and
+  that the final texts need the owner's (or a lawyer's) review. The footer's small links ("Cookies", "Privacy") point at
+  the pages once they exist.
+
+**11.4 "Website gemaakt door Jeffrey Ullers" at the bottom of the site, linking to https://www.jeffreyullers.nl.**
+
+- `readable-code.md` keeps real names out of code, with one exception (the copyright line in `LICENSE`). Ask the owner
+  first, with the recommendation: a fixed line in the footer's bottom row in code (editors cannot remove it, and it
+  shows on every page, also on pages with a footer of their own), and a second exception in `readable-code.md` for this
+  credit. The alternative is a field in the footer's editor (the name stays out of the repository, but each footer must
+  hold it and an editor can clear it).
+- The link opens the maker's site; its story shows the line; check it on the site at every width.
+
+**11.5 Structured data (JSON-LD) for the content blocks.**
+
+What Next.js recommends (`node_modules/next/dist/docs/01-app/02-guides/json-ld.md`): a
+`<script type="application/ld+json">` in the page, with `<` escaped (`.replace(/</g, '\\u003c')`) because
+`JSON.stringify` does not sanitise. The owner's other project (`NEXT_TS_SETUP`, `src/stories/developers/Seo.mdx`)
+shows the shape: one `JsonLd` basic that writes the script, an `Organization` node from the layout with a stable `@id`,
+and a builder per block whose output joins one `@graph` for the page.
+
+- **Filled in by itself:** each block that describes something schema.org knows gets a builder from its own props and
+  the data its loader filled: an event (`Event`, with dates, place, image, the sign-up as `offers` when it has one), a
+  list of events (`ItemList` of `Event`), a post (`NewsArticle` or `BlogPosting`), questions and answers (`FAQPage`),
+  the site (`Organization`, `WebSite`), the page's place (`BreadcrumbList` from its address and menu). A block without a
+  builder adds nothing.
+- **Changed in the editor:** the page editor shows what the builder made and lets an editor change the fields that
+  matter (name, description, image, dates), stored as an optional part of the block's props, and offers a page-level
+  field for extra JSON-LD for an edge case, checked to be valid JSON with a schema.org `@context` before it saves.
+  `content-blocks.md` ("Changing a prop") applies: new optional props need no data migration.
+- **Where it lives:** decide with the reviewer before building, by `placing-code.md`: the builders are plain functions
+  (`src/lib/content/`), registered once next to each block's entry in `contentBlocks.ts` (one list of blocks, not a
+  second map); the page's `@graph` is assembled where the page is built (`src/data/content/livePage.ts`) and in the
+  preview.
+- **Privacy:** a builder uses only what the page already shows; no member data beyond it (the team block does not become
+  `Person` nodes unless the owner says so).
+- **Check:** the built pages' JSON-LD through the Schema.org validator and Google's Rich Results Test, one test for the
+  escaping and for each builder with branches, and Storybook's "SEO and structured data" page (11.1) explains it.
+
 ## 7. Appendix A: every file and where it goes
 
 **How to read it:**
