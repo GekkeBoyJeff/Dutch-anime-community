@@ -10,7 +10,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { buildMemberNameFilter } from '@/data/members/buildMemberNameFilter';
 import { selectLinkedMembers, toLinkedMember } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
-import { cleanSearch } from '@/lib/cleanSearch';
+import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
 
 // A member a search found.
@@ -26,7 +26,7 @@ const FOUND_LIMIT = 5;
 // Up to five members with an account whose name, Discord name or handle holds what was typed: only a member with an
 // account can sign in to use a role. A search of fewer than two letters finds nobody.
 const searchMembersWithAccount = async (search: string): Promise<FoundMember[]> => {
-	if (search.length < 2) {
+	if (search.length < MIN_SEARCH_LENGTH) {
 		return [];
 	}
 
@@ -69,7 +69,7 @@ export type FoundMoneyMember = {
 // Up to eight members with an account whose name or Discord handle holds what was typed, with their handle and rank;
 // a search of fewer than two letters finds nobody.
 const searchMoneyMembers = async (search: string): Promise<FoundMoneyMember[]> => {
-	if (search.length < 2) {
+	if (search.length < MIN_SEARCH_LENGTH) {
 		return [];
 	}
 
@@ -97,7 +97,7 @@ export const moneyMemberSearchQuery = (query: string) => {
 
 // Members to put in the staff or to host a part of the programme; a search of fewer than two letters finds nobody.
 const searchHosts = async (search: string) => {
-	if (search.length < 2) {
+	if (search.length < MIN_SEARCH_LENGTH) {
 		return [];
 	}
 
@@ -123,9 +123,9 @@ export const hostSearchQuery = (query: string) => {
 };
 
 // Up to five members whose name or Discord name holds what was typed, leaving out one member: "Met wie" in the dialog
-// "Koppeling toevoegen" leaves out the member of the dossier itself. An empty search finds nobody.
+// "Koppeling toevoegen" leaves out the member of the dossier itself. A search of fewer than two letters finds nobody.
 const searchMembers = async (search: string, exceptId: number) => {
-	if (!search) {
+	if (search.length < MIN_SEARCH_LENGTH) {
 		return [];
 	}
 
@@ -142,7 +142,7 @@ const searchMembers = async (search: string, exceptId: number) => {
 // The members found, shaped as a dossier shows the other member of a link. What was typed is cleaned before it goes
 // into the key; while the next search loads, the dialog keeps the members it showed, so the choices do not flicker
 // away.
-export const memberSearchQuery = (query: string, exceptId: number) => {
+export const linkedMemberSearchQuery = (query: string, exceptId: number) => {
 	const search = cleanSearch(query);
 
 	return queryOptions({

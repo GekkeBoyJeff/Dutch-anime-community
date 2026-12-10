@@ -1,14 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { hostSearchQuery } from '@/data/members/memberSearches';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import InlineError from '@/materials/components/InlineError/InlineError';
+import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
+import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
-import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // The dialog "Staff toevoegen" of a con: a member found by name, or someone without an account as just a name. It only
@@ -45,15 +43,14 @@ const AddStaffDialog = ({
 	onConfirm,
 }: AddStaffDialogProps) => {
 	const [mode, setMode] = useState<'member' | 'name'>('member');
-	const [query, setQuery] = useState('');
-	// What was typed, once typing pauses: the search the choices are loaded for.
-	const search = useDebouncedValue(query, 250);
-	const found = useQuery(hostSearchQuery(search));
-	const results = found.data ?? [];
-	const [chosenId, setChosenId] = useState<string>();
+	const search = useMemberSearch(hostSearchQuery, (person) => ({
+		value: String(person.memberId),
+		label: person.name,
+		description: takenMemberIds.includes(person.memberId) ? 'Staat al in de staff' : undefined,
+		disabled: takenMemberIds.includes(person.memberId),
+	}));
 	const [newName, setNewName] = useState('');
 	const [wasOpen, setWasOpen] = useState(open);
-	const chosen = results.find((person) => String(person.memberId) === chosenId);
 
 	// Once the dialog closes, the search, the choice and the name start empty for the next time. Setting state during
 	// the render, when `open` changed, is React's way to follow a new value without an extra effect.
@@ -61,20 +58,14 @@ const AddStaffDialog = ({
 		setWasOpen(open);
 
 		if (!open) {
-			setQuery('');
-			setChosenId(undefined);
+			search.changeQuery('');
 			setNewName('');
 		}
 	}
 
-	const handleSearch = (text: string) => {
-		setQuery(text);
-		setChosenId(undefined);
-	};
-
 	const handleConfirm = () => {
-		if (mode === 'member' && chosen) {
-			onConfirm(chosen);
+		if (mode === 'member' && search.chosen) {
+			onConfirm(search.chosen);
 		}
 
 		if (mode === 'name' && newName.trim()) {
@@ -91,7 +82,7 @@ const AddStaffDialog = ({
 				? 'Een lid krijgt een melding en kiest daarna zelf blokken.'
 				: 'Iemand zonder account staat als naam in de staff.'}
 			confirmLabel="Toevoegen"
-			isConfirmDisabled={isPending || (mode === 'member' ? !chosen : !newName.trim())}
+			isConfirmDisabled={isPending || (mode === 'member' ? !search.chosen : !newName.trim())}
 			onConfirm={handleConfirm}
 		>
 			<SegmentedControl
@@ -110,38 +101,17 @@ const AddStaffDialog = ({
 				onValueChange={setMode}
 			/>
 			{mode === 'member' && (
-				<>
-					<Field label="Wie">
-						<TextInput
-							size="small"
-							icon="search"
-							placeholder="Zoek op naam"
-							value={query}
-							onChange={(change) => handleSearch(change.target.value)}
-						/>
-					</Field>
-					{found.isError && (
-						<InlineError
-							text="De leden zijn niet geladen."
-							onRetry={() => found.refetch()}
-						/>
-					)}
-					{query.trim().length >= 2 && results.length > 0 && (
-						<RadioGroup
-							variant="card"
-							ariaLabel="Gevonden leden"
-							value={chosenId ?? ''}
-							onValueChange={setChosenId}
-							items={results.map((person) => ({
-								value: String(person.memberId),
-								label: person.name,
-								description: takenMemberIds.includes(person.memberId) ? 'Staat al in de staff' : undefined,
-								disabled: takenMemberIds.includes(person.memberId),
-							}))}
-						/>
-					)}
-					{found.isSuccess && search.trim().length >= 2 && results.length === 0 && <p className="body is-small">Niemand gevonden.</p>}
-				</>
+				<MemberSearch
+					label="Wie"
+					placeholder="Zoek op naam"
+					query={search.query}
+					items={search.items}
+					value={search.chosenId}
+					status={search.status}
+					onQueryChange={search.changeQuery}
+					onValueChange={search.choose}
+					onRetry={search.retry}
+				/>
 			)}
 			{mode === 'name' && (
 				<>

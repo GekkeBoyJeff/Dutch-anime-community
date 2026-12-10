@@ -1,11 +1,9 @@
-// The members of the server as "Leden" lists and finds them: the list of "Leden › Iedereen" with its counts, and the
-// search for the other member of a link. RLS gives members to everyone with access to "Leden"; the database filters
-// and searches, because the server has thousands of members.
+// The members of the server as "Leden" lists them: the list of "Leden › Iedereen" with its counts. RLS gives members
+// to everyone with access to "Leden"; the database filters and searches, because the server has thousands of members.
 
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { buildMemberNameFilter } from '@/data/members/buildMemberNameFilter';
-import { selectLinkedMembers, toLinkedMember } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
 import { cleanSearch } from '@/lib/cleanSearch';
 import { formatDate } from '@/lib/formatDates';
@@ -14,8 +12,6 @@ import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/members/get
 export type MemberFilter = 'all' | 'staff' | 'warned';
 
 const PAGE_SIZE = 50;
-
-// How many members the search for a link shows.
 
 // The columns of a member that every list of members reads: name, handle, photo, rank, and when they joined and were
 // last seen. The global search adds to them.
@@ -118,4 +114,3 @@ export const memberCountsQuery = () => queryOptions({
 	queryKey: ['members', 'counts'],
 	queryFn: loadMemberCounts,
 });
-

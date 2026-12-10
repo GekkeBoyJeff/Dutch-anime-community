@@ -1,20 +1,17 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import type { DossierMember, DossierTicket } from '@/data/members/dossier';
 import { LINK_KIND_LABELS } from '@/data/members/links';
 import type { LinkKind, NewLink } from '@/data/members/links';
-import { memberSearchQuery } from '@/data/members/memberSearches';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { linkedMemberSearchQuery } from '@/data/members/memberSearches';
+import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import Pill from '@/materials/basics/Pill/Pill';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
+import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
 import Field from '@/materials/forms/Field/Field';
-import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // The dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by name), what kind, a
 // note, and optionally a ticket.
@@ -41,17 +38,15 @@ const LinkDialog = ({
 	onClose,
 	onConfirm,
 }: LinkDialogProps) => {
-	const [query, setQuery] = useState('');
-	// What was typed, once typing pauses: the search the choices are loaded for.
-	const search = useDebouncedValue(query, 250);
-	const found = useQuery(memberSearchQuery(search, member.id));
-	// Without a search, or when it did not load, there is nothing to choose.
-	const results = found.data ?? [];
-	const [otherId, setOtherId] = useState<string>();
+	const search = useMemberSearch((text) => linkedMemberSearchQuery(text, member.id), (result) => ({
+		value: String(result.id),
+		label: result.name,
+		description: result.isInServer ? result.handle : `${result.handle} · niet meer in de server`,
+	}));
 	const [kind, setKind] = useState<LinkKind>('fight');
 	const [note, setNote] = useState('');
 	const [ticketId, setTicketId] = useState(NO_TICKET);
-	const other = results.find((result) => String(result.id) === otherId);
+	const other = search.chosen;
 
 	const handleConfirm = () => {
 		if (!other) {
@@ -78,37 +73,17 @@ const LinkDialog = ({
 			onConfirm={handleConfirm}
 			className="dossier-dialog"
 		>
-			<Field label="Met wie">
-				<TextInput
-					type="search"
-					size="small"
-					icon="search"
-					placeholder="Naam of Discord-naam"
-					value={query}
-					onChange={(change) => setQuery(change.target.value)}
-				/>
-			</Field>
-
-			{found.isError && (
-				<InlineError
-					text="De leden zijn niet geladen."
-					onRetry={() => found.refetch()}
-				/>
-			)}
-
-			{results.length > 0 && (
-				<RadioGroup
-					variant="card"
-					ariaLabel="Met wie"
-					value={otherId ?? ''}
-					onValueChange={setOtherId}
-					items={results.map((result) => ({
-						value: String(result.id),
-						label: result.name,
-						description: result.isInServer ? result.handle : `${result.handle} · niet meer in de server`,
-					}))}
-				/>
-			)}
+			<MemberSearch
+				label="Met wie"
+				placeholder="Naam of Discord-naam"
+				query={search.query}
+				items={search.items}
+				value={search.chosenId}
+				status={search.status}
+				onQueryChange={search.changeQuery}
+				onValueChange={search.choose}
+				onRetry={search.retry}
+			/>
 
 			<Field label="Wat voor koppeling">
 				<div

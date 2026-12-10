@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMoveProgrammeItem, useRemoveProgrammeItem, useSaveProgrammeItem } from '@/data/events/programme';
 import { hostSearchQuery } from '@/data/members/memberSearches';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -302,7 +303,7 @@ const ProgrammeCard = ({
 								onRetry={() => hosts.refetch()}
 							/>
 						)}
-						{!draft.host && hostQuery.trim().length >= 2 && hostResults.length > 0 && (
+						{!draft.host && cleanSearch(hostQuery).length >= MIN_SEARCH_LENGTH && hostResults.length > 0 && (
 							<ul>
 								{hostResults.map((host) => (
 									<li key={host.memberId}>

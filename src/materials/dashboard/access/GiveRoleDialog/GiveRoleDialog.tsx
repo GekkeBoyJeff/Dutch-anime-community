@@ -1,25 +1,22 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import type { RoleGrant } from '@/data/access/internalRoles';
 import { memberWithAccountSearchQuery } from '@/data/members/memberSearches';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { INTERNAL_ROLES } from '@/lib/access/internalRoles';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import Alert from '@/materials/basics/Alert/Alert';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
-import Field from '@/materials/forms/Field/Field';
+import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // "Beheer › Interne rollen › Rol geven": find a member by name and give them "Redacteur", "Penningmeester" or (for the
 // Oyabun) "Web-developer". The database checks the same rules (RLS on member_internal_roles), logs the step and sends
 // the member a notification; this dialog only asks, and the page gives the role (useGiveRole).
 
 type GiveRoleDialogProps = {
-	// The role chosen when the dialog opens, from a role's own panel. Defaults to none.
+	// The role search.chosen when the dialog opens, from a role's own panel. Defaults to none.
 	initialRole?: InternalRole;
 	// Whether the viewer is the Oyabun: only the Oyabun gives "Web-developer".
 	isOyabun: boolean;
@@ -35,22 +32,20 @@ const GiveRoleDialog = ({
 	onClose,
 	onConfirm,
 }: GiveRoleDialogProps) => {
-	const [query, setQuery] = useState('');
-	// Waits a moment after the last key, so typing a name is one search, not one per letter.
-	const search = useDebouncedValue(query, 250);
-	const found = useQuery(memberWithAccountSearchQuery(search));
-	const results = found.data ?? [];
-	const [chosenId, setChosenId] = useState<string>();
+	const search = useMemberSearch(memberWithAccountSearchQuery, (person) => ({
+		value: String(person.id),
+		label: person.name,
+		description: RANK_LABELS[person.rank],
+	}));
 	const [role, setRole] = useState<InternalRole | undefined>(initialRole);
-	const chosen = results.find((person) => String(person.id) === chosenId);
 
 	const handleConfirm = () => {
-		if (!chosen || !role) {
+		if (!search.chosen || !role) {
 			return;
 		}
 
 		onConfirm({
-			member: chosen,
+			member: search.chosen,
 			role,
 		});
 	};
@@ -62,38 +57,20 @@ const GiveRoleDialog = ({
 			title="Interne rol geven"
 			text="Je geeft een rol hier, niet in Discord. Het gaat meteen in."
 			confirmLabel="Rol geven"
-			isConfirmDisabled={!chosen || !role || isPending}
+			isConfirmDisabled={!search.chosen || !role || isPending}
 			onConfirm={handleConfirm}
 		>
-			<Field label="Wie">
-				<TextInput
-					type="search"
-					size="small"
-					icon="search"
-					placeholder="Zoek op naam of Discord-naam"
-					value={query}
-					onChange={(change) => setQuery(change.target.value)}
-				/>
-			</Field>
-			{found.isError && (
-				<InlineError
-					text="De leden zijn niet geladen."
-					onRetry={() => found.refetch()}
-				/>
-			)}
-			{results.length > 0 && (
-				<RadioGroup
-					variant="card"
-					ariaLabel="Wie"
-					items={results.map((person) => ({
-						value: String(person.id),
-						label: person.name,
-						description: RANK_LABELS[person.rank],
-					}))}
-					value={chosenId ?? ''}
-					onValueChange={setChosenId}
-				/>
-			)}
+			<MemberSearch
+				label="Wie"
+				placeholder="Zoek op naam of Discord-naam"
+				query={search.query}
+				items={search.items}
+				value={search.chosenId}
+				status={search.status}
+				onQueryChange={search.changeQuery}
+				onValueChange={search.choose}
+				onRetry={search.retry}
+			/>
 			<RadioGroup
 				variant="card"
 				columns={3}
