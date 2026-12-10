@@ -4,8 +4,6 @@
 // bar) and a screen opened later must catch up at once.
 // Use: const isConnected = usePublicScreen(state, live, settings.drawingPlace === 'screen');
 
-'use client';
-
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { HEARTBEAT_MS, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from './publicScreen';

@@ -3,8 +3,8 @@
 Written on 9 December 2026. This file is the record of what is changed and why. It lives in the repository as
 `.claude/plans/restructure-dashboard.md`.
 
-**Status.** Each phase adds a line here when it is merged; `placing-code.md` ("While the code is being moved") points
-at this list.
+**Status.** Each phase adds a line here when it is merged. Until Phase 4 was done, `placing-code.md` pointed at this
+list ("While the code is being moved"); that section is gone now that every module has the shape.
 
 - The rules were changed on 9 December 2026 (section 4, column "now").
 - Phase 1: measured, and not chosen by the owner (D7). Nothing was installed; one key and one prop per line stay.
@@ -13,11 +13,15 @@ at this list.
   `src/lib/formatWhen.ts` and the date formats of `loadMoney.ts`); the 17 `<Suspense>` wrappers are gone. The owner
   chose Dutch time for every date, one time format ("09:07") and one "Vandaag / Gisteren" (D4).
 - Modules in the new shape: Leden (Phase 3), Beheer, Berichten, Jij, Geld, Start, Apps, the dashboard's own folder,
-  Evenementen and Inhoud (Phase 4); the layout's own loads followed in Phase 5. Beheer: 18 files in 9 folders → 13 in 6,
-  2,108 lines → 1,938. Berichten: 18 files in 7 folders → 12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23
-  in 8, 2,829 lines → 2,609. Geld: 38 files in 17 folders → 27 in 8, 3,819 lines → 3,366. Evenementen: 66 files in 17
-  folders → 45 in 10, 10,499 lines → 9,671; `useSave`'s `success` also reads what the save returned (a sign-up's place
-  on the list). Inhoud: 64 files in 17 folders → 53 in 10, 14,748 lines → 14,259.
+  Evenementen, Inhoud, the site (`(site)`), the survey page (`e`) and Pictionary (Phase 4, done); the layout's own loads
+  followed in Phase 5. Beheer: 18 files in 9 folders → 13 in 6, 2,108 lines → 1,938. Berichten: 18 files in 7 folders →
+  12 in 5, 1,772 lines → 1,549. Jij: 30 files in 15 folders → 23 in 8, 2,829 lines → 2,609. Geld: 38 files in 17 folders
+  → 27 in 8, 3,819 lines → 3,366. Evenementen: 66 files in 17 folders → 45 in 10, 10,499 lines → 9,671; `useSave`'s
+  `success` also reads what the save returned (a sign-up's place on the list). Inhoud: 64 files in 17 folders → 53 in
+  10, 14,748 lines → 14,259. The site's four parts moved into `(site)/_parts/` (`DragLabel` as `PreviewDragLabel`), the
+  preview's loaders into `(site)/_data/loadPreview.ts` and the survey page's into `e/_data/loadSurveyFill.ts`; the
+  site's parts keep `'use client'`, because the site's pages are drawn by the build; the parts of `e` and Pictionary
+  lost theirs.
 - Phase 5, one page per branch. Start: its five loaders left the page for `(start)/_data/start.ts`, and it loads
   through `startQuery` inside `DashboardPage`. Start loads again every time it opens (`refetchOnMount: 'always'`),
   because the saves of the other modules refresh only their own data, as it did before. "Mee naar huis" on a con day
@@ -299,9 +303,9 @@ module. This adds a few files and is worth it.
 ## 4. What changes in the rules
 
 The rules that are decided were changed first, on the owner's instruction, so every later session builds to them. They
-run ahead of the code until Phase 4 is done. `placing-code.md` says so under "While the code is being moved": until a
-module is listed under "Status" above, a change in it keeps the module's own shape, and converting it is a change of
-its own. That section goes when the last module is converted. What is not yet decided or proven changes with its phase.
+ran ahead of the code until Phase 4 was done. `placing-code.md` said so under "While the code is being moved": until a
+module was listed under "Status" above, a change in it kept the module's own shape, and converting it was a change of
+its own. That section went when the last module was converted. What is not yet decided or proven changes with its phase.
 
 | File | Changed now | Changes later, with its phase |
 | --- | --- | --- |
@@ -447,6 +451,14 @@ Found on the way, for the owner to decide separately:
 - Pictionary still loads in effects (the events, an anime's description from AniList, its catalog, the pictures of
   `useWikiPictures`), while `dashboard-pages.md` now says no page does; its inside is outside this plan (section 8).
   Convert it, or name it as the exception in the rule.
+- The site: the preview fills its blocks with a copy of the loop in `fillPageBlocks` (`loadPage.ts`), one place for
+  Phase 6; and the preview's `content_people` lookup has no error check, so a failure shows "Verwijderd lid" instead
+  of a retry (Phase 6, with `toArticle`). `FrameMessage` and `EditorMessage` are written on both sides of the frame
+  (`SitePreview.tsx` and `Preview.tsx`); shared, they would go to `src/lib`. `voorbeeld/Preview.scss` is named after a
+  part, not its class.
+- Two rule sentences the code already follows but no rule says: where `'use client'` stands outside the dashboard (in
+  `(site)`, on the part a server page shows that runs in the browser), and that a save outside `useSave` that turns
+  its error into text on screen checks `error` itself (the survey page, `ConDay`). For the owner.
 - The search decides whether to offer "Warn geven aan …" by comparing a Dutch button text; it can decide from the
   member's standing and the access instead.
 - The ban and warn dialogs of a dossier draw the same ticket block by hand (`BanDialog`, `WarnDialog`): one part in

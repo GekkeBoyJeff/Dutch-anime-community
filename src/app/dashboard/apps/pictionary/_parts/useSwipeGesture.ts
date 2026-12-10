@@ -10,8 +10,6 @@
 // - A vertical move is left to the browser (touch-action: pan-y on the card), so the page still scrolls on a phone.
 // - After a real drag the click that follows the release is swallowed, or letting go above the button would press it.
 
-'use client';
-
 import { useRef, useState } from 'react';
 import type { MouseEvent, PointerEvent } from 'react';
 

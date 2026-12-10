@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this dialog run in the browser: it keeps the hints being written in React state.
-
 import { useState } from 'react';
 
 import Actions from '@/materials/basics/Actions/Actions';

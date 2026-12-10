@@ -8,14 +8,6 @@ paths:
 Who uses a piece of code decides where it lives. With one rule set, a newcomer finds any file in one guess; without
 it, shared loaders and parts end up "randomly" inside route folders, and the site imports from the dashboard editor.
 
-## While the code is being moved
-
-The rules describe the shape the code is moving to; most of it does not have that shape yet. "Status" at the top of
-`.claude/plans/restructure-dashboard.md` lists the modules that have it and the shared files that exist (`useSave.ts`,
-`formatDates.ts`, `formatEuros.ts`, `downloadFile.ts`). Until a module is listed, a change in it keeps the module's
-own shape: a new part or save goes beside the others and is written like them, and nothing is moved or rewritten in
-passing. Converting a module is a change of its own, of the whole module.
-
 ## Where a file goes
 
 Ask who uses it, then take the first row that fits:

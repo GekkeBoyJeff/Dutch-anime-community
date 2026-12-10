@@ -85,7 +85,7 @@ type SitePreviewProps = {
 	onKey?: (key: PressedKey) => void;
 };
 
-// What the frame tells this side: see src/app/(site)/voorbeeld/_parts/Preview.tsx, which sends these messages.
+// What the frame tells this side: see src/app/(site)/_parts/Preview.tsx, which sends these messages.
 type FrameMessage =
 	| { kind: 'dac-preview-ready' }
 	| { kind: 'dac-preview-hover'; blockId?: string }

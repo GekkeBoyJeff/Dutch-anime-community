@@ -3,7 +3,7 @@
 
 import { createPortal } from 'react-dom';
 
-type DragLabelProps = {
+type PreviewDragLabelProps = {
 	// The name of the dragged block ("Vragen").
 	value: string;
 	// Where the pointer is, in pixels from the left of the window.
@@ -12,11 +12,11 @@ type DragLabelProps = {
 	y: number;
 };
 
-const DragLabel = ({
+const PreviewDragLabel = ({
 	value,
 	x,
 	y,
-}: DragLabelProps) => createPortal((
+}: PreviewDragLabelProps) => createPortal((
 	<div
 		className="drag-label"
 		// It follows the pointer; no class can know where that is.
@@ -29,4 +29,4 @@ const DragLabel = ({
 	</div>
 ), document.body);
 
-export default DragLabel;
+export default PreviewDragLabel;

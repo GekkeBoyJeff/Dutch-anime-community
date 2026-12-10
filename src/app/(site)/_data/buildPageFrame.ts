@@ -35,15 +35,12 @@ export type PageFrame = {
 // What every page that is on the site holds for the frame, as it is live. The site (signed out) reads only live pages
 // (RLS); a page that is off the site gives no frame to the pages under it.
 export const loadFramePages = async (supabase: SupabaseClient<Database>): Promise<FramePage[]> => {
-	const { data, error } = await supabase
+	const { data } = await supabase
 		.from('pages')
 		.select('path, active_menu_url, live_version:page_versions!pages_live_version_id_fkey (navigation, footer)')
 		.eq('is_visible', true)
-		.not('live_version_id', 'is', null);
-
-	if (error) {
-		throw error;
-	}
+		.not('live_version_id', 'is', null)
+		.throwOnError();
 
 	return data.map((page) => ({
 		path: page.path,
