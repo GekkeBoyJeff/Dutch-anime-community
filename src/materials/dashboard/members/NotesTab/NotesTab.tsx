@@ -10,7 +10,6 @@ import MemberHistory, { buildNoteEntry } from '@/materials/dashboard/members/Mem
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-
 // The tab "Notities" of a dossier: a new note on top, then every note, newest first, each with "Verwijderen". For a
 // head yakuza, the oyabun and a web developer the notes others removed follow under "Gearchiveerd".
 

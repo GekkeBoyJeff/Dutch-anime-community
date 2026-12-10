@@ -11,7 +11,6 @@ import { cleanSearch } from '@/lib/cleanSearch';
 import { formatDate } from '@/lib/formatDates';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/members/getStanding';
 
-
 export type MemberFilter = 'all' | 'staff' | 'warned';
 
 const PAGE_SIZE = 50;

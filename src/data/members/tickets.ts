@@ -13,7 +13,6 @@ import type { StandingTag } from '@/lib/members/getStanding';
 import type { TicketRow } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import type { Json } from '@/types/database.types';
 
-
 // The columns a ticket row needs: the ticket, and who was in it. The dossier selects them too.
 export const TICKET_ROW_COLUMNS = 'id, number, subject, closed_at, closed_by_name, closed_by_discord_id, ticket_participants(discord_id, name, avatar_url)';
 

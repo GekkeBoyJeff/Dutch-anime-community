@@ -7,7 +7,6 @@ import PageDiff from '@/materials/dashboard/content/PageDiff/PageDiff';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-
 // What "Ter goedkeuring" opens: first what must be fixed before the page can be sent, otherwise what changes and a word
 // for the web developer, who approves it. The web developer publishes their own change the same way.
 

@@ -14,7 +14,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 
-
 // "Berichten › Mailboxen", at /dashboard/berichten/mailboxen/, for the web developers alone: who holds each mailbox of
 // DAC, when the Edge Function mail-sync last fetched it, and whether signing in to it fails. The holder reads and
 // answers its mail in "Berichten › Mail" and hears about new mail; without a holder, the web developers do.

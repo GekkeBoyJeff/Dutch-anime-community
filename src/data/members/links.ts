@@ -8,7 +8,6 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { Enums } from '@/types/database.types';
 
-
 export type LinkKind = Enums<'link_kind'>;
 
 // The word "Leden" shows for each kind: on a dossier's links and history, in the dialog that adds a link, and in the

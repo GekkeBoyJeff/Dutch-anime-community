@@ -15,7 +15,6 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Switch from '@/materials/forms/Switch/Switch';
 import type { Enums } from '@/types/database.types';
 
-
 // "Jij › Meldingen", at /dashboard/jij/meldingen/: which kinds of notification you get as a push, each on or off, and
 // turning push on for the phone or browser you are using. A push only reaches someone who put the dashboard on their
 // phone as an app (a PWA).

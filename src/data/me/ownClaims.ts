@@ -14,7 +14,6 @@ import { getDutchDay } from '@/lib/formatDates';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import { resizeImage } from '@/lib/resizeImage';
 
-
 // The form, as it is typed.
 export type ClaimDraft = {
 	euros: number | null;

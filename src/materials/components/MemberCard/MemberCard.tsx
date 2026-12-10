@@ -22,7 +22,6 @@ import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import type { Colorset } from '@/materials/basics/Section/Section';
 
-
 // The ranks of DAC, which decide the card's colour, pattern and frame (the rank colours in theme.scss). Members
 // are light beige; the event team (stand staff, event manager) has its own colours; a trial yakuza, a moderator in
 // training, is light purple; the moderators (yakuza) are dark purple with a silver frame, and the two leads (hoofd

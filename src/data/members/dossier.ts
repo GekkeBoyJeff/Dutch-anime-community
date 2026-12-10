@@ -15,7 +15,6 @@ import type { Standing } from '@/lib/members/getStanding';
 import type { TicketRow } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import type { Enums } from '@/types/database.types';
 
-
 // A member as a name: the name they chose in the dashboard, or else their Discord name.
 type NamedRow = {
 	display_name: string | null;

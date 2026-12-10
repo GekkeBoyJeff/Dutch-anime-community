@@ -16,7 +16,6 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { LiveVersion } from '@/materials/dashboard/content/PageVersionList/PageVersionList';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 
-
 // One page as the list shows it.
 export type PageListRow = {
 	id: number;
@@ -111,7 +110,6 @@ export const useRemoveSitePage = () => useSave({
 	failure: 'De pagina is niet verwijderd.',
 	refresh: [sitePagesQuery().queryKey],
 });
-
 
 // The props of a menu bar or a footer, as stored on a version (navigation, footer).
 export type PartProps = PageBlock['props'];

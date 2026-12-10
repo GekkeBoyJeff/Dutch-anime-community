@@ -12,7 +12,6 @@ import QuestionBars from '@/materials/dashboard/surveys/QuestionBars/QuestionBar
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Enums, Tables } from '@/types/database.types';
 
-
 // "Enquête exporteren": a pdf of the results with the bars, to read or share, or a csv with every answer, one row per
 // response, for Excel or Sheets.
 

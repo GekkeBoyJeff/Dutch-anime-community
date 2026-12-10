@@ -21,7 +21,6 @@ import { notify } from '@/lib/notify';
 import type { TodayScans } from '@/materials/dashboard/start/ConDay/ConDay';
 import type { Tables } from '@/types/database.types';
 
-
 const DAY = 24 * 60 * 60 * 1000;
 
 // How long "Nieuw voor jou" shows the modules a new internal role opened: two weeks after the role was given.

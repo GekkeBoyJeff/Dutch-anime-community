@@ -15,7 +15,6 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Receipt from '@/materials/dashboard/money/Receipt/Receipt';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-
 type ClaimPanelProps = {
 	claim: MoneyClaim;
 	// The people the claim points at, for its steps.

@@ -11,7 +11,6 @@ import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-
 // The tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added it, and beside
 // it what links are for. The same link shows at the other member.
 

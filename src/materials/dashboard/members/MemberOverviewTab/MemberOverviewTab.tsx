@@ -12,8 +12,6 @@ import FactList from '@/materials/components/FactList/FactList';
 import MemberHistory, { buildHistory } from '@/materials/dashboard/members/MemberHistory/MemberHistory';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
-
-
 type MemberOverviewTabProps = {
 	dossier: Dossier;
 	// Opens "Intrekken" for a warn that counts; only with edit access, and never on your own dossier. Defaults to none.

@@ -16,7 +16,6 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { EventOption, PartnershipDraft, PostChange, PostRow } from '@/materials/dashboard/content/PostSettings/PostSettings';
 import type { Enums } from '@/types/database.types';
 
-
 const loadPosts = async () => {
 	const { data } = await getSupabase()
 		.from('posts')
