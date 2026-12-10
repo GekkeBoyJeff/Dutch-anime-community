@@ -2,19 +2,12 @@
 // "Weghalen", the drop area for a new one, and the switch that shows it on Het team instead of the gold lines of your
 // rank. The page saves the banner; this part only picks it.
 
+import type { PickedImage } from '@/data/uploadImage';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import Switch from '@/materials/forms/Switch/Switch';
-
-// The banner in the form: one already in the bucket card-banners (its path), or a file just picked (with a preview
-// made in the browser).
-export type CardBanner = {
-	path?: string;
-	file?: File;
-	previewUrl: string;
-};
 
 // The largest banner the bucket card-banners takes: 5 MB.
 const MAX_BANNER_BYTES = 5 * 1024 * 1024;
@@ -24,10 +17,10 @@ const PREVIEW_SIZE = 640;
 
 type BannerFieldProps = {
 	// The banner in the form now. Defaults to none: then only the drop area shows.
-	banner?: CardBanner;
+	banner?: PickedImage;
 	isShown: boolean;
 	// Called with the banner just picked, or with undefined by "Weghalen".
-	onBannerChange: (banner?: CardBanner) => void;
+	onBannerChange: (banner?: PickedImage) => void;
 	onShownChange: (isShown: boolean) => void;
 };
 

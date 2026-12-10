@@ -230,6 +230,11 @@ moved") points at this list.
   column when the rows carry a module. A step's module is a `ModuleKey` and its label comes from `getModuleLabel` in
   `lib/dashboardModules.ts`, so the log keeps no list of modules of its own. `link_added` shows its kind on both pages
   and `survey_sent` reads "Verstuurde de enquête …" under Inhoud.
+- Phase 7, "A photo picked, stored and the old one removed; a receipt upload": `data/uploadImage.ts` also holds
+  `PickedImage` (the value of the event's photo field and the card banner's field), `storePickedImage` (upload a picked
+  file or keep the stored path), `removeImage` (an image with its widths, its error not checked, the reason written
+  once) and `uploadReceipt` (a claim's receipt or a cost's invoice into the private receipts bucket). The event photo
+  keeps its own copy for "Dupliceren"; deleting an account keeps its own removal of the member's folder.
 
 ## 0. How to work with this plan (read this first)
 

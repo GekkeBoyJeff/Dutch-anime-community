@@ -9,10 +9,10 @@ import { queryOptions } from '@tanstack/react-query';
 import { loadMoneyEvents } from '@/data/money/moneyEvents';
 import { loadMoneyPeople } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
+import { uploadReceipt } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getDutchDay } from '@/lib/formatDates';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
-import { resizeImage } from '@/lib/resizeImage';
 
 // The form, as it is typed.
 export type ClaimDraft = {
@@ -181,14 +181,9 @@ export const claimFormQuery = (againId: number | undefined, memberId: number) =>
 // claim did not go.
 export const useSubmitClaim = () => useSave({
 	save: async (claim: NewClaim) => {
-		const supabase = getSupabase();
-		// A photo of the receipt is made smaller first; a PDF goes up as it is.
-		const receipt = await resizeImage(claim.receipt, 2000, 2000);
-		const extension = receipt.name.split('.').pop()?.toLowerCase() ?? 'jpg';
-		const path = `${claim.memberId}/${crypto.randomUUID()}.${extension}`;
-		await supabase.storage.from('receipts').throwOnError().upload(path, receipt, { contentType: receipt.type });
+		const path = await uploadReceipt(`${claim.memberId}/`, claim.receipt);
 
-		const { data } = await supabase
+		const { data } = await getSupabase()
 			.from('expense_claims')
 			.insert({
 				event_id: claim.eventId,

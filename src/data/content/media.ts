@@ -7,9 +7,8 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { eventChoicesQuery } from '@/data/events/eventChoices';
 import { getSupabase } from '@/data/supabase';
-import { uploadImage } from '@/data/uploadImage';
+import { removeImage, uploadImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
-import { getImagePaths } from '@/lib/imageWidths.mjs';
 import type { Tables } from '@/types/database.types';
 
 // The public bucket that holds the photos of the media library.
@@ -124,14 +123,10 @@ export const useSaveMedia = () => useSave({
 });
 
 const removeMedia = async (media: Tables<'media'>): Promise<void> => {
-	const supabase = getSupabase();
-
-	await supabase.from('media').delete().eq('id', media.id).throwOnError();
+	await getSupabase().from('media').delete().eq('id', media.id).throwOnError();
 
 	if (!media.path.startsWith('/')) {
-		// Its error is not checked: the photo is out of the library, and a file left in the bucket is shown nowhere, so
-		// saying the removal failed would be wrong.
-		await supabase.storage.from(MEDIA_BUCKET).remove(getImagePaths(media.path));
+		await removeImage(MEDIA_BUCKET, media.path);
 	}
 };
 

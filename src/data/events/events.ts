@@ -11,9 +11,9 @@ import type { QueryClient } from '@tanstack/react-query';
 import { conventionQuery } from '@/data/events/convention';
 import type { LoadedConvention } from '@/data/events/convention';
 import { getSupabase } from '@/data/supabase';
+import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
-import { getImagePaths } from '@/lib/imageWidths.mjs';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
 import type { SignupPerson } from '@/materials/dashboard/events/SignupList/SignupList';
@@ -436,16 +436,13 @@ type EventDeletion = {
 // The database tells the list and deletes the event in one step (delete_event), so nobody is told about an event that
 // stays. The photo is removed from Storage after that.
 const deleteEvent = async ({ loaded, message }: EventDeletion): Promise<void> => {
-	const supabase = getSupabase();
-	await supabase.rpc('delete_event', {
+	await getSupabase().rpc('delete_event', {
 		target_event: loaded.event.id,
 		message,
 	}).throwOnError();
 
 	if (loaded.event.photo_path) {
-		// The photo goes with its widths. Its error is not checked: the event is gone, and a photo left in Storage is
-		// shown nowhere, so saying the delete failed would be wrong.
-		await supabase.storage.from('event-photos').remove(getImagePaths(loaded.event.photo_path));
+		await removeImage('event-photos', loaded.event.photo_path);
 	}
 };
 

@@ -7,11 +7,11 @@
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import type { PeopleNames } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
+import { uploadReceipt } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getFirstName } from '@/lib/members/getFirstName';
 import { buildClaimUrl } from '@/lib/money/buildClaimUrl';
 import { COST_CATEGORIES } from '@/lib/money/costCategories';
-import { resizeImage } from '@/lib/resizeImage';
 import type { CostSave } from '@/materials/dashboard/CostDrawer/CostDrawer';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import type { Tables } from '@/types/database.types';
@@ -77,23 +77,12 @@ export const toCostRow = (
 	};
 };
 
-// Uploads a new invoice into the costs/ folder of the receipts bucket and returns where it is. A photo of the invoice
-// is made smaller first; a PDF goes up as it is.
-const uploadInvoice = async (file: File): Promise<string> => {
-	const invoice = await resizeImage(file, 2000, 2000);
-	const extension = invoice.name.split('.').pop()?.toLowerCase() ?? 'pdf';
-	const path = `costs/${crypto.randomUUID()}.${extension}`;
-
-	await getSupabase().storage.from('receipts').throwOnError().upload(path, invoice, { contentType: invoice.type });
-
-	return path;
-};
-
-// Adds a cost (without an id) or changes the cost with this id. A new invoice is uploaded first.
+// Adds a cost (without an id) or changes the cost with this id. A new invoice is uploaded first, into the costs/ folder
+// of the receipts bucket.
 const saveCost = async ({ id, fields, file }: CostSave) => {
 	const row = {
 		...fields,
-		receipt_path: file ? await uploadInvoice(file) : fields.receipt_path,
+		receipt_path: file ? await uploadReceipt('costs/', file) : fields.receipt_path,
 	};
 
 	if (id === undefined) {

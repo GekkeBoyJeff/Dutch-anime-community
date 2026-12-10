@@ -6,10 +6,9 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { CARD_BANNER_BUCKET, getCardBannerUrl } from '@/data/members/cardBanners';
 import { getSupabase } from '@/data/supabase';
-import { uploadImage } from '@/data/uploadImage';
+import { removeImage, storePickedImage } from '@/data/uploadImage';
+import type { PickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
-import { getImagePaths } from '@/lib/imageWidths.mjs';
-import type { CardBanner } from '@/materials/dashboard/me/BannerField/BannerField';
 import type { Enums } from '@/types/database.types';
 
 // The fields a member may change, as the form holds them.
@@ -20,7 +19,7 @@ export type OwnProfile = {
 	isOnThankYouWall: boolean;
 	about: string;
 	// The banner of their team card: the one in card-banners, or a file just picked. Defaults to none.
-	banner?: CardBanner;
+	banner?: PickedImage;
 	// Whether their team card shows the banner.
 	isBannerShown: boolean;
 };
@@ -34,7 +33,7 @@ export type OwnDetails = {
 };
 
 // The banner of a path in the public bucket card-banners, as the form shows it; none without a path.
-const toCardBanner = (path: string | null): CardBanner | undefined => {
+const toCardBanner = (path: string | null): PickedImage | undefined => {
 	if (!path) {
 		return undefined;
 	}
@@ -83,19 +82,10 @@ type OwnDetailsSave = {
 	savedBannerPath: string | null;
 };
 
-// Puts a banner just picked in storage, in its widths, inside the member's own folder (the only one the upload policy
-// allows), and returns the path the row points at: the new one, the one already there, or null without a banner.
-const storeBanner = async (banner: CardBanner | undefined, memberId: number): Promise<string | null> => {
-	if (banner?.file) {
-		return uploadImage(CARD_BANNER_BUCKET, banner.file, { folder: `${memberId}/` });
-	}
-
-	return banner?.path ?? null;
-};
-
-// Saves the form to the member's own row. A banner just picked goes up first; the banner it replaced goes afterwards.
+// Saves the form to the member's own row. A banner just picked goes up first, in its widths, inside the member's own
+// folder (the only one the upload policy allows); the banner it replaced goes afterwards.
 const saveOwnDetails = async ({ memberId, profile, savedBannerPath }: OwnDetailsSave): Promise<void> => {
-	const bannerPath = await storeBanner(profile.banner, memberId);
+	const bannerPath = await storePickedImage(CARD_BANNER_BUCKET, profile.banner, { folder: `${memberId}/` });
 	// An empty field is stored as nothing (null): the card then shows the Discord name, and the database refuses an empty
 	// text.
 	await getSupabase()
@@ -112,10 +102,10 @@ const saveOwnDetails = async ({ memberId, profile, savedBannerPath }: OwnDetails
 		.eq('id', memberId)
 		.throwOnError();
 
-	// The banner that was replaced or taken away goes, with its widths, once the row no longer points at it. When that
-	// fails, its files stay in the member's own folder, where nobody sees them, until the account goes.
+	// The banner that was replaced or taken away goes once the row no longer points at it. When that fails, its files
+	// stay in the member's own folder, where nobody sees them, until the account goes.
 	if (savedBannerPath && savedBannerPath !== bannerPath) {
-		await getSupabase().storage.from(CARD_BANNER_BUCKET).remove(getImagePaths(savedBannerPath));
+		await removeImage(CARD_BANNER_BUCKET, savedBannerPath);
 	}
 };
 

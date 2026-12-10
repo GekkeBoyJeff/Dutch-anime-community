@@ -8,6 +8,7 @@ import type { ChangeEvent } from 'react';
 import { downloadOwnData, useDeleteAccount } from '@/data/me/account';
 import { ownDetailsQuery, useSaveOwnDetails } from '@/data/me/ownDetails';
 import type { OwnDetails, OwnProfile } from '@/data/me/ownDetails';
+import type { PickedImage } from '@/data/uploadImage';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getMeHeader } from '@/lib/me/getMeHeader';
 import { notify } from '@/lib/notify';
@@ -16,7 +17,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import type { CardBanner } from '@/materials/dashboard/me/BannerField/BannerField';
 import BannerField from '@/materials/dashboard/me/BannerField/BannerField';
 import DeleteAccount from '@/materials/dashboard/me/DeleteAccount/DeleteAccount';
 import DownloadOwnData from '@/materials/dashboard/me/DownloadOwnData/DownloadOwnData';
@@ -117,7 +117,7 @@ const OwnDetailsPage = () => {
 					const handleThankYouWallChange = (checked: boolean) => updateProfile({ isOnThankYouWall: checked });
 					const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => updateProfile({ about: event.target.value });
 					// A banner just picked shows at once (picking one is choosing to show it); without one there is nothing to show.
-					const handleBannerChange = (banner?: CardBanner) => updateProfile({
+					const handleBannerChange = (banner?: PickedImage) => updateProfile({
 						banner,
 						isBannerShown: banner !== undefined,
 					});

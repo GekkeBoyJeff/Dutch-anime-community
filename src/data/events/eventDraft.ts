@@ -7,12 +7,12 @@ import { getEventPhotoUrl, loadEvents } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { toStaffRow } from '@/data/events/staff';
 import { getSupabase } from '@/data/supabase';
-import { uploadImage } from '@/data/uploadImage';
+import { removeImage, storePickedImage } from '@/data/uploadImage';
+import type { PickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { formatDate, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
-import { getImagePaths, getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
+import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
-import type { Photo } from '@/materials/dashboard/events/PhotoField/PhotoField';
 import type { Enums, Tables, TablesInsert } from '@/types/database.types';
 
 // What the form holds. Dates and times are as the browser's date and time fields give them ("2026-12-06", "14:30").
@@ -37,7 +37,7 @@ export type EventDraft = {
 	contribution: string;
 	bringAlong: string;
 	ageNote: string;
-	photo?: Photo;
+	photo?: PickedImage;
 };
 
 // The saved event the form starts from, for a copy ("Dupliceren") or a change ("Aanpassen").
@@ -205,16 +205,11 @@ const makeSlug = (name: string): string => name
 	.replace(/^-+|-+$/g, '')
 	.slice(0, 60) || 'evenement';
 
-// Puts the photo in Storage and returns its path: a file just picked is uploaded in its widths (uploadImage); a photo
-// taken over from the event that is copied ("Dupliceren") is copied with its widths under a new name, so each event
-// owns its own files and deleting one never removes the other's photo. Returns the path unchanged when nothing needs
-// doing.
-const storePhoto = async (photo: Photo | undefined, isCopy: boolean): Promise<string | null> => {
-	if (photo?.file) {
-		return uploadImage('event-photos', photo.file);
-	}
-
-	if (photo?.path && isCopy) {
+// Puts the photo in Storage and returns its path. A photo taken over from the event that is copied ("Dupliceren") is
+// copied with its widths under a new name, so each event owns its own files and deleting one never removes the other's
+// photo. Anything else goes through storePickedImage: a file just picked is uploaded, a stored photo keeps its path.
+const storePhoto = async (photo: PickedImage | undefined, isCopy: boolean): Promise<string | null> => {
+	if (isCopy && photo?.path && !photo.file) {
 		const bucket = getSupabase().storage.from('event-photos').throwOnError();
 		const sourcePath = photo.path;
 		const path = `${crypto.randomUUID()}.${sourcePath.split('.').pop()}`;
@@ -237,7 +232,7 @@ const storePhoto = async (photo: Photo | undefined, isCopy: boolean): Promise<st
 		return path;
 	}
 
-	return photo?.path ?? null;
+	return storePickedImage('event-photos', photo);
 };
 
 // Adds a new event under the first free address: "samen-naar-de-bios", else "-2", "-3" … A taken address is refused
@@ -465,9 +460,7 @@ const saveEventDraft = async ({
 	const oldPath = existing?.event.photo_path;
 
 	if (oldPath && oldPath !== photoPath) {
-		// Its error is not checked: the event is saved, and a photo left in Storage is shown nowhere, so saying the save
-		// failed would be wrong.
-		await getSupabase().storage.from('event-photos').remove(getImagePaths(oldPath));
+		await removeImage('event-photos', oldPath);
 	}
 
 	return eventId;
