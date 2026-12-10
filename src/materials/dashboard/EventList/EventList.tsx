@@ -4,7 +4,7 @@
 
 import { classNames } from '@/lib/classNames';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
-import { formatDate, getDutchDay } from '@/lib/formatDates';
+import { formatDate, formatDaySpan, getDutchDay } from '@/lib/formatDates';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -116,10 +116,7 @@ const formatRowWhen = (item: EventListItem): string => {
 		return `${formatDate(start, 'time')} – ${formatDate(end, 'time')}`;
 	}
 
-	const dayCount = Math.round((end.getTime() - start.getTime()) / (24 * 60 * 60 * 1000));
-	const joiner = dayCount > 1 ? 't/m' : 'en';
-
-	return `${formatDate(start, 'shortWeekday')} ${joiner} ${formatDate(end, 'shortWeekday')}`;
+	return formatDaySpan(start, end);
 };
 
 // Where it is: an online event is always "Online", followed by its channel.

@@ -174,6 +174,12 @@ moved") points at this list.
   mark, as the owner chose on 10 December 2026 (Excel with Dutch settings reads them right); `formatCsvCell` moved into
   it, because nothing else uses it. The sign-up list (it used `,` without the mark) and a survey's answers export
   through it.
+- Phase 7, "Dates and lists": `countDaysBetween` (Dutch calendar days; `countDaysAgo` and Start's "over 2 dagen" use it)
+  and `formatDaySpan` ("za en zo", "vr t/m zo"; the event list and the planning preview use it) in `formatDates.ts`. The
+  day span counts calendar days instead of rounding hours, so a con that ends late on its second evening reads "za en
+  zo". Left as they are: the content timeline counts in the visitor's own calendar on purpose, the other day sums add
+  days or compare moments rather than count, and only one list is joined with "en", so there is no `formatList`. "Keys
+  on the window" and "The address of a detail" are put to the owner (VOORTGANG).
 
 ## 0. How to work with this plan (read this first)
 
