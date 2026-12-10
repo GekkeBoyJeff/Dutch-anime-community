@@ -1,7 +1,7 @@
 // The audit log: every step of every module as "Beheer › Logboek" lists it, and the one loader both log pages read
-// ("Leden › Logboek" passes its moderation steps to loadLogSteps). The database writes the log itself (triggers) and
-// nobody can change it; RLS shows the whole log to anyone with access to "Beheer", and only the moderation steps to
-// "Leden".
+// ("Leden › Logboek" asks loadLogSteps for its own module). The database writes the log itself (triggers), names each
+// step's module, and nobody can change it; RLS shows the whole log to anyone with access to "Beheer", and the steps of
+// its own module to "Leden".
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -48,8 +48,8 @@ const describeCellChange = (details: unknown): string => {
 };
 
 // One step as a short Dutch sentence ("Gaf Kiwi de interne rol Redacteur"), naming the member it is about and the
-// other member of a link, and the module it belongs to.
-const describeLogStep = (step: Tables<'audit_log'>, people: Map<number, LogPerson>): { what: string; moduleKey?: ModuleKey } => {
+// other member of a link.
+const describeLogStep = (step: Tables<'audit_log'>, people: Map<number, LogPerson>): string => {
 	const { action, details } = step;
 	const subject = getLogPerson(people, step.subject_member_id).name;
 	const other = getLogPerson(people, Number(getDetailText(details, 'other_member_id'))).name;
@@ -60,100 +60,52 @@ const describeLogStep = (step: Tables<'audit_log'>, people: Map<number, LogPerso
 
 	switch (action) {
 		case 'module_access_changed':
-			return {
-				what: describeCellChange(details),
-				moduleKey: 'manage',
-			};
+			return describeCellChange(details);
 		case 'internal_role_granted':
-			return {
-				what: `Gaf ${subject} de interne rol ${role}`,
-				moduleKey: 'manage',
-			};
+			return `Gaf ${subject} de interne rol ${role}`;
 		case 'internal_role_revoked':
-			return {
-				what: `Haalde de interne rol ${role} af bij ${subject}`,
-				moduleKey: 'manage',
-			};
+			return `Haalde de interne rol ${role} af bij ${subject}`;
 		case 'warn_given':
-			return {
-				what: [`${colour} warn voor ${subject}`, ticket].filter(Boolean).join(' · '),
-				moduleKey: 'members',
-			};
+			return [`${colour} warn voor ${subject}`, ticket].filter(Boolean).join(' · ');
 		case 'warn_revoked':
-			return {
-				what: `${colour} warn van ${subject} ingetrokken`,
-				moduleKey: 'members',
-			};
+			return `${colour} warn van ${subject} ingetrokken`;
 		case 'ban_given':
-			return {
-				what: [`Ban voor ${subject}`, ticket].filter(Boolean).join(' · '),
-				moduleKey: 'members',
-			};
+			return [`Ban voor ${subject}`, ticket].filter(Boolean).join(' · ');
 		case 'ban_lifted':
-			return {
-				what: `Ban van ${subject} opgeheven`,
-				moduleKey: 'members',
-			};
+			return `Ban van ${subject} opgeheven`;
 		case 'note_added':
-			return {
-				what: `Notitie bij ${subject}`,
-				moduleKey: 'members',
-			};
+			return `Notitie bij ${subject}`;
 		case 'note_removed':
-			return {
-				what: `Notitie bij ${subject} verwijderd`,
-				moduleKey: 'members',
-			};
+			return `Notitie bij ${subject} verwijderd`;
 		case 'link_added':
-			return {
-				what: `Koppeling ${subject} en ${other} · ${kind.toLowerCase()}`,
-				moduleKey: 'members',
-			};
+			return [`Koppeling ${subject} en ${other}`, kind.toLowerCase()].filter(Boolean).join(' · ');
 		case 'link_removed':
-			return {
-				what: `Koppeling ${subject} en ${other} weggehaald`,
-				moduleKey: 'members',
-			};
+			return `Koppeling ${subject} en ${other} weggehaald`;
 		case 'expense_claim_paid':
-			return {
-				what: `Declaratie van ${subject} uitbetaald · ${formatEuros(Number(getDetailText(details, 'amount_cents')))}`,
-				moduleKey: 'money',
-			};
+			return `Declaratie van ${subject} uitbetaald · ${formatEuros(Number(getDetailText(details, 'amount_cents')))}`;
 		case 'event_published':
-			return {
-				what: `Publiceerde ${getDetailText(details, 'name')}`,
-				moduleKey: 'events',
-			};
+			return `Publiceerde ${getDetailText(details, 'name')}`;
 		case 'post_published':
-			return {
-				what: `Publiceerde ${getDetailText(details, 'title')}`,
-				moduleKey: 'content',
-			};
+			return `Publiceerde ${getDetailText(details, 'title')}`;
 		case 'page_version_approved':
-			return {
-				what: `Keurde ${getDetailText(details, 'title')} goed`,
-				moduleKey: 'content',
-			};
+			return `Keurde ${getDetailText(details, 'title')} goed`;
 		case 'survey_sent':
-			return {
-				what: `Verstuurde de enquête ${getDetailText(details, 'title')}`,
-				moduleKey: 'content',
-			};
+			return `Verstuurde de enquête ${getDetailText(details, 'title')}`;
 		default:
-			return { what: action };
+			return action;
 	}
 };
 
-// The newest steps of the log, or only those of these actions, each with who did it, a short Dutch sentence of what and
-// its module. "Beheer › Logboek" reads every step; "Leden › Logboek" passes its moderation steps, the ones its RLS
-// policy gives it.
-export const loadLogSteps = async (actions?: string[]): Promise<LogStep[]> => {
+// The newest steps of the log, or only those of one module, each with who did it, a short Dutch sentence of what and
+// the module the database names for it. "Beheer › Logboek" reads every step; "Leden › Logboek" asks for its own
+// module, the steps its RLS policy gives it.
+export const loadLogSteps = async (module?: ModuleKey): Promise<LogStep[]> => {
 	let query = getSupabase()
 		.from('audit_log')
-		.select('id, created_at, action, actor_member_id, subject_member_id, details');
+		.select('id, created_at, action, module, actor_member_id, subject_member_id, details');
 
-	if (actions) {
-		query = query.in('action', actions);
+	if (module) {
+		query = query.eq('module', module);
 	}
 
 	const { data: steps } = await query
@@ -174,7 +126,8 @@ export const loadLogSteps = async (actions?: string[]): Promise<LogStep[]> => {
 			who: actor.name,
 			whoAvatarUrl: actor.avatarUrl,
 			action: step.action,
-			...describeLogStep(step, people),
+			what: describeLogStep(step, people),
+			moduleKey: step.module ?? undefined,
 		};
 	});
 };
