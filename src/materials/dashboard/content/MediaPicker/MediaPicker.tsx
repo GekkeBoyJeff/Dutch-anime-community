@@ -6,6 +6,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
+import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import type { Tables } from '@/types/database.types';
 
@@ -23,7 +24,7 @@ type MediaPickerProps = {
 	eventId?: number;
 };
 
-// It loads the library itself, once it opens, and shows nothing in the grid while it loads.
+// It loads the library itself, once it opens, and shows no grid while it loads.
 const MediaPicker = ({
 	open,
 	onClose,
@@ -76,33 +77,34 @@ const MediaPicker = ({
 				description="JPG, PNG, WebP of SVG, tot 10 MB"
 				onFiles={handleFiles}
 			/>
-			{media.data === undefined && media.isError && (
-				<InlineError
-					text="Dat ging niet. Probeer het nog eens."
-					onRetry={() => media.refetch()}
-				/>
-			)}
 			{upload.isError && <InlineError text="Dat ging niet. Probeer het nog eens." />}
-			<ul className="media-picker-grid">
-				{(media.data ?? []).map((item) => (
-					<li
-						key={item.id}
-						className="media-picker-item"
-					>
-						<Interactive
-							ariaPressed={chosen?.id === item.id}
-							onClick={() => setChosen(item)}
-						>
-							<Media
-								src={getMediaUrl(item.path)}
-								alt={item.alt ?? ''}
-								ratio="1by1"
-							/>
-							<span className="body is-caption media-picker-name">{item.file_name}</span>
-						</Interactive>
-					</li>
-				))}
-			</ul>
+			<QueryContent
+				query={media}
+				failedText="Dat ging niet. Probeer het nog eens."
+			>
+				{(items) => (
+					<ul className="media-picker-grid">
+						{items.map((item) => (
+							<li
+								key={item.id}
+								className="media-picker-item"
+							>
+								<Interactive
+									ariaPressed={chosen?.id === item.id}
+									onClick={() => setChosen(item)}
+								>
+									<Media
+										src={getMediaUrl(item.path)}
+										alt={item.alt ?? ''}
+										ratio="1by1"
+									/>
+									<span className="body is-caption media-picker-name">{item.file_name}</span>
+								</Interactive>
+							</li>
+						))}
+					</ul>
+				)}
+			</QueryContent>
 		</Modal>
 	);
 };

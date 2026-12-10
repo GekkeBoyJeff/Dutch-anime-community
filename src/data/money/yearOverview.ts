@@ -5,6 +5,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import type { Enums } from '@/types/database.types';
 
 // The balance to save: for which year, in cents, and whether that year has one already.
 type StartBalance = {
@@ -13,7 +14,26 @@ type StartBalance = {
 	hasStartBalance: boolean;
 };
 
-const loadYearOverview = async (year: number) => {
+// A year's overview once it has loaded, as "Geld › Jaaroverzicht" draws it.
+export type LoadedYearOverview = {
+	year: number;
+	costs: {
+		event_id: number | null;
+		amount_cents: number;
+	}[];
+	incomes: {
+		kind: Enums<'income_kind'>;
+		amount_cents: number;
+	}[];
+	paidCents: number;
+	receivedCents: number;
+	startBalanceCents: number;
+	hasStartBalance: boolean;
+	endBalanceCents: number;
+	claimsToPayCents: number;
+};
+
+const loadYearOverview = async (year: number): Promise<LoadedYearOverview> => {
 	const supabase = getSupabase();
 	const [costs, incomes, overview, start] = await Promise.all([
 		supabase.from('costs').select('event_id, amount_cents').gte('spent_on', `${year}-01-01`).lte('spent_on', `${year}-12-31`).throwOnError(),

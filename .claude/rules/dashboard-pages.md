@@ -80,8 +80,10 @@ path, except as below.
 
 - **One query per frame**: the page's main query, the data it cannot show without. A page that needs two things at
   once loads them in one loader. A part that shows data of its own ("Je evenementen" on "Jij › Overzicht") reads its
-  own query with `useQuery(xQuery())` in its own file, shows its own `InlineError` with a retry when that fails, and
-  nothing while it loads.
+  own query with `useQuery(xQuery())` in its own file and draws it inside `QueryContent`, DashboardPage's lower half:
+  nothing while it loads, an `InlineError` with a retry when that fails. A part that shows something in the meantime
+  (a receipt's file name), keeps its filters on screen when loading fails, or loads page by page ("Meer laden") draws
+  those states itself.
 - **Controls that change a query's key stay outside the frame of that query**: "Leden › Iedereen" frames the counts
   beside its filters, and its list, which changes with every search, is a part with its own query (`MemberList`).
 - **A detail that may not exist** (`?id=`): its loader returns `null` when nothing is found, and the page passes

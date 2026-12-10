@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { LoadedEventCostsTab } from '@/data/events/eventCosts';
 import { eventCostsTabQuery } from '@/data/events/eventCosts';
 import type { LoadedEvent } from '@/data/events/events';
 import { toClaimRow } from '@/data/money/claims';
@@ -12,11 +13,11 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
+import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 
 // The "Kosten" tab of an event: what it cost, the claims still open and what the event before it cost, then every cost
 // and claim, newest first. Everyone on the event team sees it and adds costs here, also without access to "Geld";
@@ -30,32 +31,23 @@ type EventCostsProps = {
 	canEditMoney: boolean;
 };
 
-// A claim counts as a cost once it is paid, so the open ones show in the list but in no total.
-const EventCosts = ({
-	loadedEvent,
+
+type EventCostOverviewProps = {
+	eventCosts: LoadedEventCostsTab;
+	// Edit access to "Geld": the rows then open.
+	canEditMoney: boolean;
+	onAddCost: () => void;
+	onSelectCost: (cost: CostRow) => void;
+};
+
+// The loaded "Kosten" tab: the three numbers, "Kosten toevoegen" and every cost and claim, newest first.
+const EventCostOverview = ({
+	eventCosts,
 	canEditMoney,
-}: EventCostsProps) => {
-	const costsTab = useQuery(eventCostsTabQuery(loadedEvent.event));
-	const saveCost = useSaveCost();
-	const removeCost = useRemoveCost();
-	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
-	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
-	const tab = costsTab.data;
-
-	if (!tab && costsTab.isError) {
-		return (
-			<InlineError
-				text="De kosten van dit evenement zijn niet geladen."
-				onRetry={() => costsTab.refetch()}
-			/>
-		);
-	}
-
-	if (!tab) {
-		return null;
-	}
-
-	const { costs, previous } = tab;
+	onAddCost,
+	onSelectCost,
+}: EventCostOverviewProps) => {
+	const { costs, previous } = eventCosts;
 	const costCount = costs.costs.length === 1 ? '1 kost' : `${costs.costs.length} kosten`;
 	let openCents = 0;
 
@@ -69,8 +61,9 @@ const EventCosts = ({
 		url: undefined,
 		onSelect: undefined,
 	});
-	const costRows = costs.costs.map((cost) => limitRow(toCostRow(cost, tab.events, costs.people, false, () => setCostInPanel(cost))));
-	const claimRows = costs.openClaims.map((claim) => limitRow(toClaimRow(claim, tab.events, costs.people, false)));
+	const costRows = costs.costs.map((cost) => limitRow(toCostRow(cost, eventCosts.events, costs.people, false, () => onSelectCost(cost))));
+	// A claim counts as a cost once it is paid, so the open ones show in the list but in no total.
+	const claimRows = costs.openClaims.map((claim) => limitRow(toClaimRow(claim, eventCosts.events, costs.people, false)));
 	// Newest first, the costs and the claims together.
 	const rows = [...costRows, ...claimRows].toSorted((first, second) => second.date.getTime() - first.date.getTime());
 
@@ -124,7 +117,7 @@ const EventCosts = ({
 					value="Kosten toevoegen"
 					icon="plus"
 					iconPosition="end"
-					onClick={() => setCostInPanel(null)}
+					onClick={onAddCost}
 				/>
 			</Column>
 
@@ -144,22 +137,51 @@ const EventCosts = ({
 					)}
 				</Card>
 			</Column>
-
-			{costInPanel !== undefined && (
-				<CostDrawer
-					key={costInPanel?.id ?? 'new'}
-					open
-					cost={costInPanel ?? undefined}
-					events={tab.events}
-					defaultEventId={loadedEvent.event.id}
-					isForEventsOnly={!canEditMoney}
-					isPending={saveCost.isPending || removeCost.isPending}
-					onClose={() => setCostInPanel(undefined)}
-					onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
-					onRemove={(cost) => removeCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
-				/>
-			)}
 		</Columns>
+	);
+};
+
+const EventCosts = ({
+	loadedEvent,
+	canEditMoney,
+}: EventCostsProps) => {
+	const costsTab = useQuery(eventCostsTabQuery(loadedEvent.event));
+	const saveCost = useSaveCost();
+	const removeCost = useRemoveCost();
+	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
+	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
+
+	return (
+		<QueryContent
+			query={costsTab}
+			failedText="De kosten van dit evenement zijn niet geladen."
+		>
+			{(eventCosts) => (
+				<>
+					<EventCostOverview
+						eventCosts={eventCosts}
+						canEditMoney={canEditMoney}
+						onAddCost={() => setCostInPanel(null)}
+						onSelectCost={setCostInPanel}
+					/>
+
+					{costInPanel !== undefined && (
+						<CostDrawer
+							key={costInPanel?.id ?? 'new'}
+							open
+							cost={costInPanel ?? undefined}
+							events={eventCosts.events}
+							defaultEventId={loadedEvent.event.id}
+							isForEventsOnly={!canEditMoney}
+							isPending={saveCost.isPending || removeCost.isPending}
+							onClose={() => setCostInPanel(undefined)}
+							onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
+							onRemove={(cost) => removeCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
+						/>
+					)}
+				</>
+			)}
+		</QueryContent>
 	);
 };
 

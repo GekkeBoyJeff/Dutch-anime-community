@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import type { MoneyEvent } from '@/data/money/moneyEvents';
+import type { LoadedYearOverview } from '@/data/money/yearOverview';
 import { useSaveStartBalance, yearOverviewQuery } from '@/data/money/yearOverview';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate } from '@/lib/formatDates';
@@ -13,9 +14,9 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
+import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 
@@ -95,33 +96,26 @@ const MoneyLines = ({
 	</dl>
 );
 
-const YearOverview = ({
-	year,
+
+type YearFiguresProps = {
+	overview: LoadedYearOverview;
+	// The events a cost can be for, to put the costs per con, "Meetups" and "Algemeen".
+	events: Map<number, MoneyEvent>;
+	// Whether the print sheet is open.
+	isPrinting: boolean;
+	onPrinted: () => void;
+	onEditStartBalance: () => void;
+};
+
+// The figures of one loaded year: costs, incomes, the result and the balances, on screen and on paper.
+const YearFigures = ({
+	overview,
 	events,
 	isPrinting,
 	onPrinted,
-}: YearOverviewProps) => {
+	onEditStartBalance,
+}: YearFiguresProps) => {
 	const { own } = useDashboard();
-	const yearOverview = useQuery(yearOverviewQuery(year));
-	const saveStartBalance = useSaveStartBalance();
-	// The balance being typed in "Saldo op 1 januari", or undefined while that dialog is closed.
-	const [startEuros, setStartEuros] = useState<number | null>();
-	const overview = yearOverview.data;
-
-	if (!overview && yearOverview.isError) {
-		return (
-			<InlineError
-				text="Het jaaroverzicht is niet geladen."
-				onRetry={() => yearOverview.refetch()}
-			/>
-		);
-	}
-
-	// Nothing while the first year loads.
-	if (!overview) {
-		return null;
-	}
-
 	const costLines = groupAmountsByKey(overview.costs.map((cost) => ({
 		...getCostGroup(cost.event_id, events),
 		cents: cost.amount_cents,
@@ -132,14 +126,6 @@ const YearOverview = ({
 		cents: income.amount_cents,
 	})));
 	const resultCents = overview.receivedCents - overview.paidCents;
-
-	const handleSaveStart = () => saveStartBalance.mutate({
-		year: overview.year,
-		cents: Math.round((startEuros ?? 0) * 100),
-		hasStartBalance: overview.hasStartBalance,
-	}, {
-		onSuccess: () => setStartEuros(undefined),
-	});
 
 	return (
 		<>
@@ -210,30 +196,12 @@ const YearOverview = ({
 								variant="outline"
 								size="small"
 								value="Saldo op 1 januari aanpassen"
-								onClick={() => setStartEuros(overview.startBalanceCents / 100)}
+								onClick={onEditStartBalance}
 							/>
 						</div>
 					</Card>
 				</Column>
 			</Columns>
-
-			<Modal
-				open={startEuros !== undefined}
-				onClose={() => setStartEuros(undefined)}
-				title="Saldo op 1 januari"
-				text={`Wat er op 1 januari ${overview.year} op de DAC-rekening en in de kas stond. Saldo + ontvangen − betaald = saldo nu.`}
-				confirmLabel="Opslaan"
-				isConfirmDisabled={saveStartBalance.isPending}
-				onConfirm={handleSaveStart}
-			>
-				<Field label="Saldo">
-					<NumberField
-						isMoney
-						value={startEuros ?? null}
-						onValueChange={setStartEuros}
-					/>
-				</Field>
-			</Modal>
 
 			{isPrinting && (
 				<PrintSheet
@@ -289,6 +257,63 @@ const YearOverview = ({
 				</PrintSheet>
 			)}
 		</>
+	);
+};
+
+const YearOverview = ({
+	year,
+	events,
+	isPrinting,
+	onPrinted,
+}: YearOverviewProps) => {
+	const yearOverview = useQuery(yearOverviewQuery(year));
+	const saveStartBalance = useSaveStartBalance();
+	// The balance being typed in "Saldo op 1 januari", or undefined while that dialog is closed.
+	const [startEuros, setStartEuros] = useState<number | null>();
+
+	const handleSaveStart = (overview: LoadedYearOverview) => saveStartBalance.mutate({
+		year: overview.year,
+		cents: Math.round((startEuros ?? 0) * 100),
+		hasStartBalance: overview.hasStartBalance,
+	}, {
+		onSuccess: () => setStartEuros(undefined),
+	});
+
+	return (
+		<QueryContent
+			query={yearOverview}
+			failedText="Het jaaroverzicht is niet geladen."
+		>
+			{(overview) => (
+				<>
+					<YearFigures
+						overview={overview}
+						events={events}
+						isPrinting={isPrinting}
+						onPrinted={onPrinted}
+						onEditStartBalance={() => setStartEuros(overview.startBalanceCents / 100)}
+					/>
+
+					<Modal
+						open={startEuros !== undefined}
+						onClose={() => setStartEuros(undefined)}
+						title="Saldo op 1 januari"
+						text={`Wat er op 1 januari ${overview.year} op de DAC-rekening en in de kas stond. Saldo + ontvangen − betaald = saldo nu.`}
+						confirmLabel="Opslaan"
+						isConfirmDisabled={saveStartBalance.isPending}
+						onConfirm={() => handleSaveStart(overview)}
+					>
+						<Field label="Saldo">
+							<NumberField
+								isMoney
+								value={startEuros ?? null}
+								onValueChange={setStartEuros}
+							/>
+						</Field>
+					</Modal>
+				</>
+			)}
+		</QueryContent>
 	);
 };
 

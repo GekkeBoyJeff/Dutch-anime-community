@@ -5,11 +5,11 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
+import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import QuestionBars from '@/materials/dashboard/surveys/QuestionBars/QuestionBars';
 import QuestionList from '@/materials/dashboard/surveys/QuestionList/QuestionList';
@@ -130,7 +130,6 @@ const SurveyResults = ({
 	canEdit,
 }: SurveyResultsProps) => {
 	const results = useQuery(surveyResultsQuery(survey.id));
-	const numbers = results.data?.numbers;
 
 	// The first two choice questions with their numbers, for the "Meest gekozen" NumberTiles.
 	const choiceQuestions = questions.filter((question) => question.kind !== 'open');
@@ -152,120 +151,124 @@ const SurveyResults = ({
 				/>
 			)}
 
-			{part !== 'vragen' && !numbers && results.isError && (
-				<InlineError
-					text="De resultaten zijn niet geladen."
-					onRetry={() => results.refetch()}
-				/>
-			)}
+			{part !== 'vragen' && (
+				<QueryContent
+					query={results}
+					failedText="De resultaten zijn niet geladen."
+				>
+					{({ numbers, firstAnswers }) => (
+						<>
+							{part === 'resultaten' && (
+								<Columns className="survey-results">
+									<Column
+										span={{
+											default: 6,
+											desktop: 4,
+										}}
+									>
+										<NumberTile
+											label="Antwoorden"
+											value={NUMBER_FORMAT.format(numbers.responses)}
+											context={`van ${NUMBER_FORMAT.format(numbers.members)} leden`}
+										/>
+									</Column>
+									{tileQuestions.map((question, index) => {
+										const counts = findQuestionCounts(numbers, question);
+										const mostChosen = counts && findMostChosen(question, counts);
 
-			{part === 'resultaten' && numbers && (
-				<Columns className="survey-results">
-					<Column
-						span={{
-							default: 6,
-							desktop: 4,
-						}}
-					>
-						<NumberTile
-							label="Antwoorden"
-							value={NUMBER_FORMAT.format(numbers.responses)}
-							context={`van ${NUMBER_FORMAT.format(numbers.members)} leden`}
-						/>
-					</Column>
-					{tileQuestions.map((question, index) => {
-						const counts = findQuestionCounts(numbers, question);
-						const mostChosen = counts && findMostChosen(question, counts);
+										return (
+											<Column
+												key={question.id}
+												span={{
+													default: 6,
+													desktop: 4,
+												}}
+												className={index > 0 ? 'survey-results-extra-tile' : undefined}
+											>
+												<NumberTile
+													label="Meest gekozen"
+													value={mostChosen?.choice ?? '–'}
+													context={mostChosen ? `${mostChosen.share} · ${question.title}` : question.title}
+												/>
+											</Column>
+										);
+									})}
 
-						return (
-							<Column
-								key={question.id}
-								span={{
-									default: 6,
-									desktop: 4,
-								}}
-								className={index > 0 ? 'survey-results-extra-tile' : undefined}
-							>
-								<NumberTile
-									label="Meest gekozen"
-									value={mostChosen?.choice ?? '–'}
-									context={mostChosen ? `${mostChosen.share} · ${question.title}` : question.title}
-								/>
-							</Column>
-						);
-					})}
+									{choiceQuestions.length > 0 && (
+										<Column
+											span={{
+												default: 12,
+												desktop: openQuestions.length > 0 ? 7 : 12,
+											}}
+											className="survey-results-stack"
+										>
+											{choiceQuestions.map((question) => (
+												<ResultCard
+													key={question.id}
+													surveyId={survey.id}
+													question={question}
+													counts={findQuestionCounts(numbers, question)}
+												/>
+											))}
+										</Column>
+									)}
+									{openQuestions.length > 0 && (
+										<Column
+											span={{
+												default: 12,
+												desktop: choiceQuestions.length > 0 ? 5 : 12,
+											}}
+											className="survey-results-stack"
+										>
+											{openQuestions.map((question) => (
+												<ResultCard
+													key={question.id}
+													surveyId={survey.id}
+													question={question}
+													counts={findQuestionCounts(numbers, question)}
+													firstAnswers={firstAnswers.get(question.id)}
+												/>
+											))}
+										</Column>
+									)}
+								</Columns>
+							)}
 
-					{choiceQuestions.length > 0 && (
-						<Column
-							span={{
-								default: 12,
-								desktop: openQuestions.length > 0 ? 7 : 12,
-							}}
-							className="survey-results-stack"
-						>
-							{choiceQuestions.map((question) => (
-								<ResultCard
-									key={question.id}
-									surveyId={survey.id}
-									question={question}
-									counts={findQuestionCounts(numbers, question)}
-								/>
-							))}
-						</Column>
+							{part === 'wie' && canEdit && (
+								<>
+									<p className="body">
+										{numbers.anonymous === 1 ? '1 persoon vulde hem anoniem in.' : `${NUMBER_FORMAT.format(numbers.anonymous)} mensen vulden hem anoniem in.`}
+									</p>
+									{numbers.people.length > 0 && (
+										<DataTable
+											columns={[
+												{
+													heading: 'Naam',
+												},
+												{
+													heading: 'Ingevuld',
+												},
+											]}
+											items={numbers.people.map((person): DataTableItem => ({
+												id: person.response,
+												cells: [
+													{
+														kind: 'text',
+														value: person.name,
+													},
+													{
+														kind: 'text',
+														value: person.mode === 'account' ? 'Ingelogd' : 'Met Discord-naam',
+													},
+												],
+											}))}
+										/>
+									)}
+								</>
+							)}
+						</>
 					)}
-					{openQuestions.length > 0 && (
-						<Column
-							span={{
-								default: 12,
-								desktop: choiceQuestions.length > 0 ? 5 : 12,
-							}}
-							className="survey-results-stack"
-						>
-							{openQuestions.map((question) => (
-								<ResultCard
-									key={question.id}
-									surveyId={survey.id}
-									question={question}
-									counts={findQuestionCounts(numbers, question)}
-									firstAnswers={results.data?.firstAnswers.get(question.id)}
-								/>
-							))}
-						</Column>
-					)}
-				</Columns>
-			)}
-
-			{part === 'wie' && canEdit && numbers && (
-				<>
-					<p className="body">
-						{numbers.anonymous === 1 ? '1 persoon vulde hem anoniem in.' : `${NUMBER_FORMAT.format(numbers.anonymous)} mensen vulden hem anoniem in.`}
-					</p>
-					{numbers.people.length > 0 && (
-						<DataTable
-							columns={[
-								{
-									heading: 'Naam',
-								},
-								{
-									heading: 'Ingevuld',
-								},
-							]}
-							items={numbers.people.map((person): DataTableItem => ({
-								id: person.response,
-								cells: [
-									{
-										kind: 'text',
-										value: person.name,
-									},
-									{
-										kind: 'text',
-										value: person.mode === 'account' ? 'Ingelogd' : 'Met Discord-naam',
-									},
-								],
-							}))}
-						/>
-					)}
-				</>
+				</QueryContent>
 			)}
 		</>
 	);

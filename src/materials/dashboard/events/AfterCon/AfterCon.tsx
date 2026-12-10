@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { LoadedAfterCon } from '@/data/events/afterCon';
 import { afterConQuery } from '@/data/events/afterCon';
-import type { LoadedConvention } from '@/data/events/convention';
+import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
 import { loadSurveyToSend, useCreateConSurvey, useSendConSurvey } from '@/data/surveys/conSurvey';
 import type { SurveyToSend } from '@/data/surveys/conSurvey';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
@@ -18,8 +19,8 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
+import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
 import type { Enums } from '@/types/database.types';
@@ -78,62 +79,30 @@ const calculateAxisSteps = (top: number): number[] => {
 	return ticks;
 };
 
-// The survey and the photos are only for who has access to "Inhoud"; the open claims are for the whole event team, as
-// "Kosten" is.
-const AfterCon = ({
-	convention,
+
+type AfterConReportProps = {
+	numbers: LoadedAfterCon;
+	// The con's days, for the day switch of the chart.
+	days: ConventionDay[];
+	// The address of the con's page, for the rows that lead to its "Kosten" and its "Enquête".
+	conUrl: string;
+	// Whether the viewer may open "Inhoud": the rows "Enquête" and "Foto's".
+	canOpenContent: boolean;
+	// Whether the viewer may make a survey: the row "Een enquête?".
+	canEditContent: boolean;
+	onOpenSurvey: () => void;
+};
+
+// The loaded numbers of a con: the three counts, the busiest hours per day and "Nog te doen".
+const AfterConReport = ({
+	numbers,
+	days,
 	conUrl,
 	canOpenContent,
 	canEditContent,
-}: AfterConProps) => {
-	const { days, staff } = convention;
-	// Only those with an account can get a push, so the staff count for the survey leaves out names without one.
-	const staffWithAccount = staff.filter((person) => person.memberId !== undefined).length;
-	const afterCon = useQuery(afterConQuery(convention.loaded.event));
-	const createSurvey = useCreateConSurvey();
-	const sendSurvey = useSendConSurvey();
+	onOpenSurvey,
+}: AfterConReportProps) => {
 	const [dayIndex, setDayIndex] = useState(0);
-	const [surveyInDialog, setSurveyInDialog] = useState<SurveyToSend>();
-	const numbers = afterCon.data;
-
-	// Makes the survey with the fixed questions (or finds the draft made before) and opens the dialog with it.
-	const handleOpenSurvey = () => createSurvey.mutate(convention.loaded.event.id, {
-		onSuccess: async (surveyId) => {
-			try {
-				setSurveyInDialog(await loadSurveyToSend(surveyId));
-			} catch {
-				notify({
-					type: 'error',
-					title: 'De enquête is niet geladen. Probeer het opnieuw.',
-				});
-			}
-		},
-	});
-
-	const handleSend = (audience: Enums<'survey_audience'>) => {
-		if (!surveyInDialog) {
-			return;
-		}
-
-		sendSurvey.mutate({
-			surveyId: surveyInDialog.survey.id,
-			audience,
-		}, { onSuccess: () => setSurveyInDialog(undefined) });
-	};
-
-	if (!numbers && afterCon.isError) {
-		return (
-			<InlineError
-				text="De cijfers zijn niet geladen."
-				onRetry={() => afterCon.refetch()}
-			/>
-		);
-	}
-
-	if (!numbers) {
-		return null;
-	}
-
 	const day = days[dayIndex];
 	const hours: { hour: number; scans: number }[] = [];
 
@@ -181,6 +150,8 @@ const AfterCon = ({
 	].filter(Boolean).join(', ');
 	const remaining: AfterConTodo[] = [];
 
+	// The survey and the photos are only for who has access to "Inhoud"; the open claims are for the whole event team, as
+	// "Kosten" is.
 	if (survey && survey.status !== 'draft' && canOpenContent) {
 		const answersWord = survey.response_count === 1 ? 'antwoord' : 'antwoorden';
 
@@ -197,7 +168,7 @@ const AfterCon = ({
 			icon: 'list',
 			title: 'Een enquête?',
 			sub: 'Niet verplicht · de vaste vragen na een con',
-			onClick: handleOpenSurvey,
+			onClick: onOpenSurvey,
 		});
 	}
 
@@ -374,6 +345,66 @@ const AfterCon = ({
 					</ul>
 				</Card>
 			</Column>
+		</Columns>
+	);
+};
+
+const AfterCon = ({
+	convention,
+	conUrl,
+	canOpenContent,
+	canEditContent,
+}: AfterConProps) => {
+	const { days, staff } = convention;
+	// Only those with an account can get a push, so the staff count for the survey leaves out names without one.
+	const staffWithAccount = staff.filter((person) => person.memberId !== undefined).length;
+	const afterCon = useQuery(afterConQuery(convention.loaded.event));
+	const createSurvey = useCreateConSurvey();
+	const sendSurvey = useSendConSurvey();
+	const [surveyInDialog, setSurveyInDialog] = useState<SurveyToSend>();
+
+	// Makes the survey with the fixed questions (or finds the draft made before) and opens the dialog with it.
+	const handleOpenSurvey = () => createSurvey.mutate(convention.loaded.event.id, {
+		onSuccess: async (surveyId) => {
+			try {
+				setSurveyInDialog(await loadSurveyToSend(surveyId));
+			} catch {
+				notify({
+					type: 'error',
+					title: 'De enquête is niet geladen. Probeer het opnieuw.',
+				});
+			}
+		},
+	});
+
+	const handleSend = (audience: Enums<'survey_audience'>) => {
+		if (!surveyInDialog) {
+			return;
+		}
+
+		sendSurvey.mutate({
+			surveyId: surveyInDialog.survey.id,
+			audience,
+		}, { onSuccess: () => setSurveyInDialog(undefined) });
+	};
+
+	return (
+		<>
+			<QueryContent
+				query={afterCon}
+				failedText="De cijfers zijn niet geladen."
+			>
+				{(numbers) => (
+					<AfterConReport
+						numbers={numbers}
+						days={days}
+						conUrl={conUrl}
+						canOpenContent={canOpenContent}
+						canEditContent={canEditContent}
+						onOpenSurvey={handleOpenSurvey}
+					/>
+				)}
+			</QueryContent>
 
 			{surveyInDialog && (
 				<SendSurveyDialog
@@ -409,7 +440,7 @@ const AfterCon = ({
 					onSend={handleSend}
 				/>
 			)}
-		</Columns>
+		</>
 	);
 };
 

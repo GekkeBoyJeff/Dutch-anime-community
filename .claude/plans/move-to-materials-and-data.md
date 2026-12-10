@@ -202,6 +202,15 @@ moved") points at this list.
   `data/members/memberSearches.ts`; the dossier's is `linkedMemberSearchQuery`. The host of a programme part keeps its
   own search, with the same minimum: it is an optional field whose picked name fills the field, not a choice in a
   dialog.
+- Phase 7, "A part with its own query": `materials/dashboard/QueryContent` (DashboardPage's lower half, which
+  DashboardPage itself now draws through it: nothing while it first loads, instead of the skeletons the table row named,
+  because only DashboardPage shows a wait of its own (`components.md`, "Loading and movement"); an `InlineError` with a
+  retry when that failed; `children(data)` once there is data) in MyEvents,
+  NotificationsPanel, MediaPicker, SurveyResults, YearOverview, EventCosts and AfterCon; the last three draw their
+  loaded data in a component of their own (`YearFigures`, `EventCostOverview`, `AfterConReport`), typed with the
+  `Loaded…` type their data file writes out. Receipt and EventField show
+  something while they load, MemberList and OpenAnswerList load page by page, and CostsOfYear keeps its year switch
+  when loading fails: they draw those states themselves, as `dashboard-pages.md` now says.
 
 ## 0. How to work with this plan (read this first)
 
