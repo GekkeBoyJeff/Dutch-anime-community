@@ -1,8 +1,7 @@
 import { useState } from 'react';
 
 import { loadAllAnswers, loadResponses } from '@/data/surveys/surveys';
-import { downloadFile } from '@/lib/downloadFile';
-import { formatCsvCell } from '@/lib/formatCsvCell';
+import { downloadCsv } from '@/lib/downloadCsv';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
 import Title from '@/materials/basics/Title/Title';
@@ -74,8 +73,7 @@ const formatAnswer = (question: Tables<'survey_questions'>, answer: Tables<'surv
 	return answer.text_answer ?? '';
 };
 
-// Both files are made in the browser: the pdf through the print dialog ("Opslaan als pdf"), the csv as a download. The
-// csv uses semicolons, which a Dutch Excel reads as columns.
+// Both files are made in the browser: the pdf through the print dialog ("Opslaan als pdf"), the csv as a download.
 const SurveyExportDialog = ({
 	survey,
 	questions,
@@ -87,11 +85,11 @@ const SurveyExportDialog = ({
 	const [openAnswers, setOpenAnswers] = useState<Map<number, string[]>>();
 	const questionIds = questions.map((question) => question.id);
 
-	const downloadCsv = async () => {
+	const downloadAnswers = async () => {
 		const responses = await loadResponses(survey.id);
 		const answers = await loadAllAnswers(questionIds);
 		const names = new Map(numbers.people.map((person) => [person.response, person.name]));
-		const lines = [['Ingevuld', 'Naam', ...questions.map((question) => question.title)].map(formatCsvCell).join(';')];
+		const rows = [['Ingevuld', 'Naam', ...questions.map((question) => question.title)]];
 
 		for (const response of responses) {
 			const ownAnswers = answers.filter((answer) => answer.response_id === response.id);
@@ -101,13 +99,10 @@ const SurveyExportDialog = ({
 				cells.push(formatAnswer(question, ownAnswers.find((answer) => answer.question_id === question.id)));
 			}
 
-			lines.push(cells.map(formatCsvCell).join(';'));
+			rows.push(cells);
 		}
 
-		// The byte order mark tells Excel the file is UTF-8, so "ê" in Enquête stays "ê".
-		const file = new Blob([`﻿${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
-
-		downloadFile(file, `${makeAddressPart(survey.title)}.csv`);
+		downloadCsv(rows, `${makeAddressPart(survey.title)}.csv`);
 	};
 
 	// The pdf shows every open answer, so those are read first; mounting the PrintSheet then opens the print dialog.
@@ -127,7 +122,7 @@ const SurveyExportDialog = ({
 	const handleExport = async () => {
 		try {
 			if (format === 'csv') {
-				await downloadCsv();
+				await downloadAnswers();
 			} else {
 				await printPdf();
 			}

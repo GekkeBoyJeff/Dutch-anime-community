@@ -170,6 +170,10 @@ moved") points at this list.
   React allows no hook, and filtering keeps no state. The fourteen searches (forms, mail, bans, tickets and one ticket,
   both logs, incomes, costs, pages, events, staff, the blocks to add, the menu's pages) use it; their empty texts and
   list keys read the same as before.
+- Phase 7, "CSV": `downloadCsv` in `src/lib/downloadCsv.ts` saves rows with `;`, every cell in quotes and a byte order
+  mark, as the owner chose on 10 December 2026 (Excel with Dutch settings reads them right); `formatCsvCell` moved into
+  it, because nothing else uses it. The sign-up list (it used `,` without the mark) and a survey's answers export
+  through it.
 
 ## 0. How to work with this plan (read this first)
 
@@ -797,7 +801,7 @@ must stay the same, use compare-before-after. Ordered by how much it removes:
 | Dates and lists | `countDaysBetween`, the time span, the day span and a sentence-start shape in `formatDates`; `formatList` in `lib` | ~40 places |
 | The address of a detail | `hooks/useDetailAddress` (reads `?id=` and `&deel=`, builds the tab addresses) | 16 pages, ~20 tab addresses built by hand |
 | Keys on the window | `useHotkey` takes the extra uses (it already runs one listener for every shortcut), with `lib/isKeyTaken` | the page editor's, Pictionary's and the preview's own listeners |
-| CSV | `lib/downloadCsv` with one separator | two exports that differ today (`,` and `;`): the owner picks one |
+| CSV | `lib/downloadCsv`: `;` with a byte order mark, as the owner chose | the two exports, which used `,` and `;` |
 | First name | one `lib/members/getFirstName` | two different functions with that name |
 
 ### Phase 8. Every screen a real component, one subject per branch (`feature/change-<subject>-components`)
@@ -1000,7 +1004,7 @@ and a builder per block whose output joins one `@graph` for the page.
 | the `submit_form_message` call in `materials/contentBlocks/ContactForm/ContactForm.tsx` | `data/messages/contactForm.ts`, which imports the Supabase client only when someone sends, as `useWhoGoes` does | 6 |
 | `materials/dashboard/DashboardSearch/useHotkey.ts` | `hooks/useHotkey.ts` | 4 |
 | `materials/components/MemberCard/createCardScene.ts` | `lib/members/createCardScene.ts` | 4 |
-| `lib/{dashboardModules,classNames,cleanSearch,buildSiteUrl,downloadFile,formatCsvCell,formatDates,formatEuros,getFileName,getImageUrl,getStartOfWeek,makeAddressPart,resizeImage,responsive}.ts`, `lib/imageWidths.mjs` | stay (generic) | |
+| `lib/{dashboardModules,classNames,cleanSearch,buildSiteUrl,downloadFile,formatDates,formatEuros,getFileName,getImageUrl,getStartOfWeek,makeAddressPart,resizeImage,responsive}.ts`, `lib/imageWidths.mjs` | stay (generic) | |
 | `hooks/{useDashboard,useDebouncedValue,useHaptics,useMediaQuery,useOverlay}.ts` | stay | |
 | the 26 components in `materials/dashboard/` | stay (shapes, 2.2) | |
 | `materials/dashboard/dashboardStyles.ts`, `materials/contentBlocks/contentBlocks.ts` | stay | |
