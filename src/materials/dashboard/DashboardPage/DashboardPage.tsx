@@ -1,13 +1,18 @@
 'use client';
 
 // DashboardPage is the frame of a dashboard page: its header, and under it the page itself once its data has loaded,
-// or the same "niet geladen" with a retry when loading failed, or what a detail that does not exist shows. It runs in
+// or the same "niet geladen" with a retry when loading failed, or what a detail that does not exist shows. While the
+// first load runs, the shape of a page shows after a moment; what comes under the header then enters softly
+// (DashboardPage.scss), so every page waits and appears the same way. Its root lays out nothing (display: contents):
+// the layout's panel lays out the header and the page. It runs in
 // the browser ('use client'): it reads the dashboard from the layout and the address there.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import Skeleton from '@/materials/basics/Skeleton/Skeleton';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -57,13 +62,25 @@ const DashboardPage = <T,>({
 	const { data } = query;
 
 	return (
-		<>
+		<div className="dashboard-page">
 			<DashboardHeader
 				modules={modules}
 				ownModule={ownModule}
 				currentPath={currentPath ?? pathname}
 				{...header}
 			/>
+
+			{data === undefined && query.status === 'pending' && (
+				<div
+					className="dashboard-page-loading"
+					role="status"
+				>
+					<VisuallyHidden value="De pagina laadt." />
+					<Skeleton />
+					<Skeleton />
+					<Skeleton />
+				</div>
+			)}
 
 			{data === undefined && query.status === 'error' && (
 				<InlineError
@@ -80,7 +97,7 @@ const DashboardPage = <T,>({
 			)}
 
 			{data !== undefined && data !== null && children(data)}
-		</>
+		</div>
 	);
 };
 

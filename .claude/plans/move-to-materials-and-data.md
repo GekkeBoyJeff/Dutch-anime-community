@@ -20,6 +20,10 @@ moved") points at this list.
 - Phase 3, part 1: a picture fades in once it has loaded (`Media`, `data-loading`); one that is already complete shows at
   once, and nothing is hidden before the page wakes up. A face (`Avatar`) loads and decodes at once (`isInstant`), so it
   never blinks on another page.
+- Phase 3, part 2: `DashboardPage` has a root of its own (`.dashboard-page`, `display: contents`); it shows the shape of
+  a page (`Skeleton`) when the first load takes longer than 0.3 s, and what comes under its header enters softly (0.2 s,
+  `opacity` and a 4 px `translate`, nothing left once it has played). The one page rule on a child of a page wrapper
+  (`members.scss`, "Meer laden") follows the new root.
 
 ## 0. How to work with this plan (read this first)
 
@@ -379,8 +383,8 @@ itself.
 | Where | What | Why it is central |
 | --- | --- | --- |
 | `Avatar` | Its picture loads eagerly and decodes synchronously: a new `decoding` choice on `Media`, and only `Avatar` passes it | Every face goes through `Avatar`; a face that is already in the cache then draws in the same frame as the page |
-| `Media` | A picture fades in once it has loaded (`opacity`, ~150 ms). A picture that was already complete before the page woke up (`img.complete` when it mounts) shows at once: it gets no `load` event after hydration | Every picture goes through `Media` (`components.md`) |
-| `DashboardPage` | While a page's first load runs: nothing for the first 300 ms, then a skeleton of a page body (`Skeleton`). When the data is there, the body enters with `opacity` 0→1 and `translateY(4px)`→0 over ~150 ms. Under `prefers-reduced-motion` nothing moves | Every dashboard page is drawn in this frame |
+| `Media` | A picture fades in once it has loaded (`opacity`, 0.2 s). A picture that was already complete before the page woke up (`img.complete` when it mounts) shows at once: it gets no `load` event after hydration | Every picture goes through `Media` (`components.md`) |
+| `DashboardPage` | While a page's first load runs: nothing for the first 300 ms, then a skeleton of a page body (`Skeleton`). When the data is there, the body enters with `opacity` 0→1 and a 4 px `translate` over 0.2 s. Under `prefers-reduced-motion` nothing moves | Every dashboard page is drawn in this frame |
 | `src/data/pageQueries.ts` + a prefetch context in `src/hooks` + `Link` / `Interactive` | When the pointer rests on a dashboard link or it gets focus, the page's query is fetched ahead (`queryClient.prefetchQuery`). The layout provides the context; the map of address to query lives in `src/data`; a link only asks "get ready for this address", once per address | Every link goes through `Link` or `Interactive`; most pages then open with their data, and the skeleton rarely shows |
 | list queries | `keepPreviousData` (2.6) | A search or filter never empties the list in between |
 | the viewer | the signed-in member's face, name and flags come from `own` everywhere (Phase 9, item 5) | One load per visit, one source |
