@@ -6,9 +6,9 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { Query, UseQueryResult } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
-import { getSupabase } from '@/lib/supabase';
 
 // The count beside one page.
 type MenuCount = {

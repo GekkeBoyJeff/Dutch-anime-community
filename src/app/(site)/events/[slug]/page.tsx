@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { getBuildSupabase } from '@/data/supabase';
 import { buildEventPageUrl } from '@/lib/loadEvents';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
 import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
 import { loadSiteEvents } from '@/materials/contentBlocks/loadSiteEvents';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
-import { getBuildSupabase } from '../../_data/getBuildSupabase';
 import { loadPageFrame } from '../../_data/loadPage';
 import ConnectedEvent from '../../_parts/ConnectedEvent';
 

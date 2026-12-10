@@ -1,7 +1,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
 import { isSurveyOpen } from '@/lib/surveyStatus';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';

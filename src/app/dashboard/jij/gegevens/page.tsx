@@ -6,10 +6,10 @@ import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import { notify } from '@/lib/notify';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
-import { notify } from '@/materials/components/Notification/Notification';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';

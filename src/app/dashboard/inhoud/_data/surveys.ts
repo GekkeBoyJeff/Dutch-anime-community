@@ -6,12 +6,12 @@
 import { infiniteQueryOptions, keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { loadInPages } from '@/lib/loadInPages';
-import { getSupabase } from '@/lib/supabase';
-import { notify } from '@/materials/components/Notification/Notification';
+import { notify } from '@/lib/notify';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 
-import { useSave } from '../../_data/useSave';
 import type { SurveyNumbers } from '../_parts/SurveyExportDialog';
 
 // Every save about a survey loads the surveys again: the list, the survey and its numbers.

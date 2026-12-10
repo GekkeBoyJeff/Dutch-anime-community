@@ -5,9 +5,9 @@
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { getSupabase } from '@/lib/supabase';
-import { notify } from '@/materials/components/Notification/Notification';
-import type { NotificationItem } from '@/materials/components/Notification/Notification';
+import { getSupabase } from '@/data/supabase';
+import { notify } from '@/lib/notify';
+import type { NotificationItem } from '@/lib/notify';
 import type { Enums } from '@/types/database.types';
 
 const loadPushChoices = async () => {

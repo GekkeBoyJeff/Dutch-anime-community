@@ -26,7 +26,7 @@ export const useWhoGoes = (slugs: string[]): Map<string, WhoGoes> => {
 		// The Supabase client and the loader are imported here, after the page has drawn, instead of at the top of the
 		// file: every page of the site is one route, and Next.js gives all its client components one set of scripts, so
 		// a static import would make every page load the whole client (sign-in included) before it is ready.
-		Promise.all([import('@/lib/supabase'), import('@/lib/loadWhoGoes')])
+		Promise.all([import('@/data/supabase'), import('@/lib/loadWhoGoes')])
 			.then(([{ getSupabase }, { loadWhoGoes }]) => loadWhoGoes(getSupabase(), slugList.split(',')))
 			.then((next) => {
 				if (isCurrent) {

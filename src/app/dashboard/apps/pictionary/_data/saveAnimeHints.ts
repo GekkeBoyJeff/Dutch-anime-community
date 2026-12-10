@@ -5,7 +5,7 @@
 // Use: const savedEntries = await uploadPickedPictures(entries, pickedPictures);
 // await saveAnimeHints(malId, savedEntries, wikiHost); // each throws when it fails
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
 import { uploadImage } from '@/lib/uploadImage';
 
 import type { AnimeHintEntry } from './loadAnimeHints';

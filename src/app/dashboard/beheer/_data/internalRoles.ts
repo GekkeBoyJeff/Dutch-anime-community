@@ -4,14 +4,14 @@
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
 import type { InternalRole } from '@/lib/internalRoles';
 import { getRoleLabel } from '@/lib/internalRoles';
-import { getSupabase } from '@/lib/supabase';
 
-import { useSave } from '../../_data/useSave';
 
 import { loadAccessCells } from './access';
 import type { AccessCell } from './access';

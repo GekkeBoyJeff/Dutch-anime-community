@@ -12,6 +12,7 @@ import {
 	getFirstName,
 	maskIban,
 } from '@/lib/loadMoney';
+import { notify } from '@/lib/notify';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -19,7 +20,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
-import { notify } from '@/materials/components/Notification/Notification';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';

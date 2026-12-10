@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { getBuildSupabase } from '@/data/supabase';
 import { loadSitePosts } from '@/materials/contentBlocks/loadSitePosts';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
-import { getBuildSupabase } from '../../_data/getBuildSupabase';
 import { loadPageFrame } from '../../_data/loadPage';
 
 // One post, at /nieuws/<slug>: news from DAC, news with a partner, a paid partnership or a thank-you post, all as the

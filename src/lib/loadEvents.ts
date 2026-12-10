@@ -8,8 +8,8 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
-import { getSupabase } from '@/lib/supabase';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
 import type { Database } from '@/types/database.types';

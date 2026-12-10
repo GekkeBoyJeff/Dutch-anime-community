@@ -3,9 +3,8 @@
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
-import { getSupabase } from '@/lib/supabase';
-
-import { useSave } from '../../_data/useSave';
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 
 // The balance to save: for which year, in cents, and whether that year has one already.
 type StartBalance = {

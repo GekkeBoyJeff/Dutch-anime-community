@@ -3,11 +3,11 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { getSupabase } from '@/lib/supabase';
-import { notify } from '@/materials/components/Notification/Notification';
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
+import { notify } from '@/lib/notify';
 import type { Tables } from '@/types/database.types';
 
-import { useSave } from '../../_data/useSave';
 
 // The columns of a part that the dialog fills in.
 type ProgrammeItemFields = {

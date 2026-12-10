@@ -6,10 +6,10 @@ import { useCallback, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Card from '@/materials/components/Card/Card';
-import { notify } from '@/materials/components/Notification/Notification';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';

@@ -3,10 +3,10 @@
 // your own name) and removing need edit access. A link is one row that both members' dossiers show, so every save
 // loads both again.
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import type { Enums } from '@/types/database.types';
 
-import { useSave } from '../../_data/useSave';
 
 import type { DossierLink, DossierMember, DossierTicket, LinkedMember } from './dossier';
 

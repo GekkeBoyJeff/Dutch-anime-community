@@ -4,9 +4,9 @@
 
 import type { QueryData } from '@supabase/supabase-js';
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 
-import { useSave } from '../../_data/useSave';
 import type { ConversationItem, ConversationItemState } from '../_parts/Conversation';
 
 // What a menu item does.

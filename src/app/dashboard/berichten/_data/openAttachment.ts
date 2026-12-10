@@ -6,9 +6,9 @@
 
 import { FunctionsHttpError } from '@supabase/supabase-js';
 
+import { getSupabase } from '@/data/supabase';
 import { downloadFile } from '@/lib/downloadFile';
-import { getSupabase } from '@/lib/supabase';
-import { notify } from '@/materials/components/Notification/Notification';
+import { notify } from '@/lib/notify';
 
 import type { ConversationAttachment } from '../_parts/Conversation';
 

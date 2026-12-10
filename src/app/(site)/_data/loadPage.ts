@@ -8,11 +8,11 @@
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { getBuildSupabase } from '@/data/supabase';
 import type { FillBlock, PageBlock, PageSettings } from '@/lib/pageVersion';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 
 import { buildPageFrame, loadFramePages, type PageFrame } from './buildPageFrame';
-import { getBuildSupabase } from './getBuildSupabase';
 import { loadTeamFaces } from './loadTeamFaces';
 
 // A page as the site builds it: its settings and its blocks, without the hidden ones.

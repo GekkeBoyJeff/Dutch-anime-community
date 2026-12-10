@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase } from '@/data/supabase';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';

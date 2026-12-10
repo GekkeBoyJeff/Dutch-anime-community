@@ -9,7 +9,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryKey } from '@tanstack/react-query';
 
-import { notify } from '@/materials/components/Notification/Notification';
+import { notify } from '@/lib/notify';
 
 type SaveOptions<TSaved, TResult> = {
 	// A Supabase call ends in .throwOnError(), so a database error makes the save fail.

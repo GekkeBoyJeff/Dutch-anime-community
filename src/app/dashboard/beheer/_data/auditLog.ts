@@ -3,6 +3,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, Rank } from '@/lib/dashboardModules';
 import { formatEuros } from '@/lib/formatEuros';
@@ -11,7 +12,6 @@ import type { InternalRole } from '@/lib/internalRoles';
 import { ACCESS_LABELS, getRoleLabel } from '@/lib/internalRoles';
 import { AMELIA, getLogPerson, loadLogPeople } from '@/lib/loadLogPeople';
 import type { LogPerson } from '@/lib/loadLogPeople';
-import { getSupabase } from '@/lib/supabase';
 
 // The module a step belongs to, which is also its filter.
 export type AuditLogGroup = 'manage' | 'members' | 'money' | 'events' | 'content' | 'other';

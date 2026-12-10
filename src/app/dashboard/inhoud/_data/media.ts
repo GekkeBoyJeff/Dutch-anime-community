@@ -5,12 +5,11 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { getImagePaths } from '@/lib/imageWidths.mjs';
-import { getSupabase } from '@/lib/supabase';
 import { uploadImage } from '@/lib/uploadImage';
 import type { Tables } from '@/types/database.types';
-
-import { useSave } from '../../_data/useSave';
 
 import { eventChoicesQuery } from './eventChoices';
 

@@ -35,8 +35,8 @@ const config = [
 			'@typescript-eslint/consistent-type-definitions': ['error', 'type'],
 		},
 	},
-	// Nothing imports from src/app through @/app: a page imports what is beside it with a relative path, and what several
-	// modules share lives in src/lib, src/hooks or src/materials (.claude/rules/placing-code.md).
+	// Nothing imports from src/app through @/app: src/app holds the addresses, and everything else has a place of its own
+	// by what it is (.claude/rules/placing-code.md, "Where a file goes").
 	{
 		files: ['src/**/*.{ts,tsx}'],
 		rules: {
@@ -53,7 +53,8 @@ const config = [
 			],
 		},
 	},
-	// placing-code.md, "Imports": src/lib and src/hooks never use a component, only its props type (`import type`).
+	// placing-code.md, "Who may import whom": src/lib and src/hooks never use a component, only its props type
+	// (`import type`).
 	{
 		files: ['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'],
 		rules: {
@@ -71,8 +72,8 @@ const config = [
 			],
 		},
 	},
-	// components.md rule 5: the page loads, the component shows. A component never calls Supabase; a content block's
-	// own loader is the exception, as content-blocks.md says.
+	// components.md rule 5: only src/data calls Supabase; a component reads a query or calls a save from there. A content
+	// block's loader that has not moved to src/data yet is the exception, as content-blocks.md says.
 	{
 		files: ['src/materials/**/*.{ts,tsx}'],
 		ignores: ['src/materials/contentBlocks/**'],
@@ -82,8 +83,8 @@ const config = [
 				{
 					paths: [
 						{
-							name: '@/lib/supabase',
-							message: 'A component never calls Supabase: the page loads the data and passes it as props.',
+							name: '@/data/supabase',
+							message: 'Only src/data calls Supabase: read a query or call a save from there (placing-code.md).',
 						},
 					],
 				},

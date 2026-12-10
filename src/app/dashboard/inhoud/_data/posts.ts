@@ -5,12 +5,12 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import type { QueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { formatDate, formatWhen, getDutchDay } from '@/lib/formatDates';
-import { getSupabase } from '@/lib/supabase';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { Enums } from '@/types/database.types';
 
-import { useSave } from '../../_data/useSave';
 import type { EventOption, PartnershipDraft, PostChange, PostRow } from '../_parts/PostSettings';
 
 import { loadContentPeople } from './contentPeople';

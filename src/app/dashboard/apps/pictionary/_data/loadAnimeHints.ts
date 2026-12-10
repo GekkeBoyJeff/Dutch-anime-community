@@ -10,8 +10,8 @@
 // const entries = findAnimeHints(hintList, anime, animeById); const wiki = findAnimeWiki(hintList, anime, animeById);
 // const hasPicture = hasHintPicture(hintList, anime, animeById);
 
+import { getSupabase } from '@/data/supabase';
 import { loadInPages } from '@/lib/loadInPages';
-import { getSupabase } from '@/lib/supabase';
 
 import type { CatalogAnime } from './loadAnimeCatalog';
 

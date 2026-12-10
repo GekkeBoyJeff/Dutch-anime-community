@@ -5,12 +5,12 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import type { OwnMember } from '@/hooks/useDashboard';
 import { RANK_LABELS, buildViewerMap } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, ViewerMap } from '@/lib/dashboardModules';
 import { getTeamGroup } from '@/lib/getTeamGroup';
 import { getRoleLabel } from '@/lib/internalRoles';
-import { getSupabase } from '@/lib/supabase';
 import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 
 // The signed-in member, as the menu and the pages show them, and the modules they may open.

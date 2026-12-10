@@ -2,9 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 
+import { getSupabase } from '@/data/supabase';
 import { useWhoGoes } from '@/hooks/useWhoGoes';
 import type { WhoGoes } from '@/lib/loadWhoGoes';
-import { getSupabase } from '@/lib/supabase';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
 

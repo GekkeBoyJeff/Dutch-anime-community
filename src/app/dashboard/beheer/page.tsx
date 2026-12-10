@@ -9,13 +9,13 @@ import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
 import type { InternalRole } from '@/lib/internalRoles';
 import { ACCESS_LABELS, INTERNAL_ROLES } from '@/lib/internalRoles';
+import { notify } from '@/lib/notify';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
-import { notify } from '@/materials/components/Notification/Notification';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 

@@ -3,8 +3,8 @@
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import { cleanSearch } from '@/lib/cleanSearch';
-import { getSupabase } from '@/lib/supabase';
 
 const searchHosts = async (search: string) => {
 	if (search.length < 2) {

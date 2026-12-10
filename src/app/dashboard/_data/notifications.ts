@@ -4,13 +4,12 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { countDaysAgo, formatWhen } from '@/lib/formatDates';
-import { getSupabase } from '@/lib/supabase';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
 import type { Enums } from '@/types/database.types';
-
-import { useSave } from './useSave';
 
 // The icon before a notification, after what it is about.
 const KIND_ICONS: Record<Enums<'notification_kind'>, IconName> = {

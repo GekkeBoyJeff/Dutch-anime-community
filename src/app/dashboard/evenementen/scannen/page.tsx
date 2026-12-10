@@ -8,6 +8,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { buildRosterUrl } from '@/lib/loadConvention';
+import { notify } from '@/lib/notify';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -15,7 +16,6 @@ import Title from '@/materials/basics/Title/Title';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
-import { notify } from '@/materials/components/Notification/Notification';
 
 import { scanCountQuery, useScanCard } from '../_data/scan';
 import type { ScanResult } from '../_data/scan';

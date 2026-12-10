@@ -4,10 +4,10 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import { getDutchDay } from '@/lib/formatDates';
 import { conventionQuery } from '@/lib/loadConvention';
-import { getSupabase } from '@/lib/supabase';
-import { notify } from '@/materials/components/Notification/Notification';
+import { notify } from '@/lib/notify';
 import type { Database } from '@/types/database.types';
 
 const loadScanCount = async (eventId: number, ownMemberId: number, client: QueryClient): Promise<number | null> => {

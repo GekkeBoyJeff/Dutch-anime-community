@@ -5,6 +5,7 @@
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
+import { getSupabase } from '@/data/supabase';
 import { buildMemberNameFilter } from '@/lib/buildMemberNameFilter';
 import { cleanSearch } from '@/lib/cleanSearch';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
@@ -12,7 +13,6 @@ import type { ViewerMap } from '@/lib/dashboardModules';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/getStanding';
 import { buildEventPageUrl } from '@/lib/loadEvents';
-import { getSupabase } from '@/lib/supabase';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { Enums } from '@/types/database.types';
