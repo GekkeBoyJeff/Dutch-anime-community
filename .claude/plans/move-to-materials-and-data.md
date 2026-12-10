@@ -137,6 +137,12 @@ moved") points at this list.
 - Phase 6, `surveys`: `SURVEYS_KEY` is `['surveys']` (was `['content', 'surveys']`) and a con's survey `['surveys',
   'con', eventId]` (was `['events', eventId, 'survey']`); every save about a survey refreshes all of it. Its calls
   already ended in `.throwOnError()`.
+- Phase 6, `content`: the site's posts end their two calls in `.throwOnError()`, and media and posts read other queries
+  with `client.query`. The page editor's five functions in `sitePages.ts` stay plain functions that return `{ data,
+  error }`: the editor handles each failure itself (a line under its bar, a message per step), and a `useSave` would
+  rewrite that flow, which section 10 keeps out of this plan. The same holds for the site's calls in `session.ts`,
+  `preview.ts` and `surveyFill.ts`: the public site has no QueryClient, so they stay functions until Phase 9 makes the
+  loads queries.
 
 ## 0. How to work with this plan (read this first)
 

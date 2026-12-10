@@ -46,8 +46,8 @@ export const mediaQuery = () => queryOptions({
 
 const loadMediaWithEvents = async (client: QueryClient) => {
 	const [media, events] = await Promise.all([
-		client.fetchQuery(mediaQuery()),
-		client.fetchQuery(eventChoicesQuery()),
+		client.query(mediaQuery()),
+		client.query(eventChoicesQuery()),
 	]);
 
 	return {
