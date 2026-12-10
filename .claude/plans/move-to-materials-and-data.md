@@ -239,6 +239,10 @@ moved") points at this list.
   in `.storybook/public` (`msw.workerDirectory`); Storybook's Supabase address is made up and every unanswered request
   to it is refused with a 500; `dashboard: true` adds a query cache per story. `MemberList` has the first stories built
   this way (loaded, empty, failed). The rules, the skills write-stories and new-dashboard-page, and 2.8 say so.
+- The log's module in the database (the owner, 10 December): `audit_log.module`, a stored column generated from the
+  step's action by `private.audit_action_module()`, the one list of which kind of step belongs to which module, and
+  not null, so a kind of step without its line cannot be written; Leden's policy reads `module = 'members'`,
+  `loadLogSteps(module?)` filters on it, and the sentence builder no longer names a module.
 
 ## 0. How to work with this plan (read this first)
 
@@ -854,10 +858,10 @@ must stay the same, use compare-before-after. Ordered by how much it removes:
 | A save that reloads after a failure too | `useSave({ refreshAfterFailure })` | 6 hand-written `useMutation`s |
 | Filtering a loaded list | `lib/matchesSearch` (a plain function: most filters run in a render callback, where no hook may run) | 14 searches with `trim().toLowerCase()` |
 | A photo picked, stored and the old one removed; a receipt upload | `src/data/uploadImage.ts` | 2 forms, 4 removes, 2 receipt uploads |
-| A con's to-do list | `lib/events/findConTasks` | `ConOverview` and `ConDay`, which count differently today: the owner picks the wording |
+| A con's to-do list | `lib/events/findConTasks` | `ConOverview` and `ConDay`, which count differently today. **The owner chose the detailed wording (10 December):** ConDay's, a row per gap with how many are short, the day of a withdrawal, the name of the one thing not packed |
 | Dates and lists | `countDaysBetween`, the time span, the day span and a sentence-start shape in `formatDates`; `formatList` in `lib` | ~40 places |
-| The address of a detail | `hooks/useDetailAddress` (reads `?id=` and `&deel=`, builds the tab addresses) | 16 pages, ~20 tab addresses built by hand |
-| Keys on the window | `useHotkey` takes the extra uses (it already runs one listener for every shortcut), with `lib/isKeyTaken` | the page editor's, Pictionary's and the preview's own listeners |
+| The address of a detail | `hooks/useDetailAddress` (reads `?id=` and `&deel=`, builds the tab addresses) | 16 pages, ~20 tab addresses built by hand. **Not built (the owner, 10 December):** reading `?id=` is one line that works the same everywhere, and the tab addresses live in header functions, where no hook may run |
+| Keys on the window | `useHotkey` takes the extra uses (it already runs one listener for every shortcut), with `lib/isKeyTaken` | the page editor's, Pictionary's and the preview's own listeners. **The owner chose to merge them (10 December):** `useHotkey` learns several handlers per key, blocking the key per handler, and an override that sets earlier handlers for that key aside; each screen is tested key by key |
 | CSV | `lib/downloadCsv`: `;` with a byte order mark, as the owner chose | the two exports, which used `,` and `;` |
 | First name | one `lib/members/getFirstName` | two different functions with that name |
 
