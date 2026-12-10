@@ -61,7 +61,7 @@ const loadInternalRoles = async (): Promise<LoadedInternalRoles> => {
 // Who holds which role, and the access table to say what each role gives and what taking one away does, for
 // "Beheer › Interne rollen".
 export const internalRolesQuery = () => queryOptions({
-	queryKey: ['manage', 'internal-roles'],
+	queryKey: ['access', 'internal-roles'],
 	queryFn: loadInternalRoles,
 });
 
@@ -77,7 +77,7 @@ export const useGiveRole = () => useSave({
 	failure: (error, grant) => ('code' in error && error.code === '23505'
 		? `${grant.member.name} is al ${getRoleLabel(grant.role).toLowerCase()}.`
 		: 'Niet gegeven. Probeer het opnieuw.'),
-	refresh: [['manage']],
+	refresh: [['access']],
 });
 
 // Takes an internal role away: "Afhalen" on "Beheer › Interne rollen". The toast says so when it is the viewer's own
@@ -102,5 +102,5 @@ export const useRemoveRole = () => useSave({
 	failure: (error) => ('code' in error && error.code === '23514'
 		? 'Dit is je eigen toegang tot Beheer. Die haal je niet weg.'
 		: 'Niet afgehaald. Probeer het opnieuw.'),
-	refresh: [['manage']],
+	refresh: [['access']],
 });

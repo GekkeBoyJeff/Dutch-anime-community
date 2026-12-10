@@ -155,6 +155,6 @@ const loadAuditLog = async () => {
 // The newest steps for "Beheer › Logboek": who did it, a short Dutch sentence of what, and its module; the page only
 // searches and filters these.
 export const auditLogQuery = () => queryOptions({
-	queryKey: ['manage', 'log'],
+	queryKey: ['access', 'log'],
 	queryFn: loadAuditLog,
 });

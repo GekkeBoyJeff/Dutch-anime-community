@@ -110,6 +110,9 @@ moved") points at this list.
   `.throwOnError()`; the nine columns every list of members reads are `MEMBER_ROW_COLUMNS` in `members.ts`, which the
   list, "Met warn" and the global search build on; `team.ts` names the rank as `Enums<'member_rank'>`. Its keys already
   start with `members`, its searches keep their last result, and none of its screens calls Supabase.
+- Phase 6, `access`: its keys start with their subject (`['access', 'cells']`, `['access', 'internal-roles']`,
+  `['access', 'log']`, were under `'manage'`), and its three saves refresh `['access']`, the same three queries as
+  before. Its calls already ended in `.throwOnError()`.
 
 ## 0. How to work with this plan (read this first)
 
