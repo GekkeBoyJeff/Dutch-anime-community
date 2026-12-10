@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { countStaff, surveyQuery, surveyResultsQuery, useCloseSurvey, useSendSurvey } from '@/data/surveys/surveys';
+import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { hasEditAccess } from '@/lib/dashboardModules';
@@ -19,7 +20,6 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
 import SurveyEditor from '@/materials/dashboard/surveys/SurveyEditor/SurveyEditor';
-import type { SurveyNumbers } from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
 import SurveyExportDialog from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
 import type { ResultsPart } from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 import SurveyResults from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';

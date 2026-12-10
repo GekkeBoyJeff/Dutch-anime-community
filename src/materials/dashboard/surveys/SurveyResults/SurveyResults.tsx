@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { surveyResultsQuery } from '@/data/surveys/surveys';
+import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { buildSurveyAnswersUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -14,7 +15,6 @@ import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import QuestionBars from '@/materials/dashboard/surveys/QuestionBars/QuestionBars';
 import QuestionList from '@/materials/dashboard/surveys/QuestionList/QuestionList';
-import type { SurveyNumbers } from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
 import type { Tables } from '@/types/database.types';
 
 // A sent survey, in three tabs: "Resultaten" with the numbers and per question its bars or first open answers, "Vragen"

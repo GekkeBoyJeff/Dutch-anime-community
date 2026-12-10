@@ -99,8 +99,8 @@ const ConSurvey = ({
 				},
 			}}
 		>
-			{({ survey, questions, results, firstAnswers, scannedPeople }) => {
-				const findQuestionCounts = (question: Tables<'survey_questions'>) => results.questions.find((each) => each.id === question.id);
+			{({ survey, questions, numbers, firstAnswers, scannedPeople }) => {
+				const findQuestionCounts = (question: Tables<'survey_questions'>) => numbers.questions.find((each) => each.id === question.id);
 				const tileQuestions = questions.filter((question) => question.kind === 'single').slice(0, CHOICE_TILES);
 				const cardQuestions = questions.filter((question) => !tileQuestions.includes(question));
 
@@ -114,7 +114,7 @@ const ConSurvey = ({
 						>
 							<NumberTile
 								label="Antwoorden"
-								value={NUMBER_FORMAT.format(results.responses)}
+								value={NUMBER_FORMAT.format(numbers.responses)}
 								context={`van ${NUMBER_FORMAT.format(scannedPeople)} die gescand werden`}
 							/>
 						</Column>

@@ -9,6 +9,7 @@ import { loadMoneyEvents } from '@/data/money/moneyEvents';
 import { loadMoneyPeople } from '@/data/money/moneyPeople';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
+import { loadSurveyNumbers } from '@/data/surveys/surveys';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 
@@ -204,12 +205,7 @@ const loadMembersWish = async (): Promise<MembersWish | undefined> => {
 		return undefined;
 	}
 
-	const results = await supabase.rpc('survey_results', { target_survey: survey.id }).throwOnError();
-
-	const numbers = results.data as {
-		responses: number;
-		questions: { id: number; answered: number; counts: number[] }[];
-	};
+	const numbers = await loadSurveyNumbers(survey.id);
 	const choiceNumbers = numbers.questions.find((question) => question.id === choiceQuestion.id);
 
 	return {

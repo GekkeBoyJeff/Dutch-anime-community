@@ -1,7 +1,7 @@
 // The surveys of "Inhoud › Enquêtes": the list, one survey with its questions, its numbers and its open answers, and
-// making, changing, sending and closing a survey. Whoever has access to "Inhoud" reads every survey and its answers
-// without names (RLS, survey_results()); edit access changes a draft and sees who answered with a name, and
-// send_survey() and close_survey() check it all again.
+// making, changing, sending and closing a survey. A con's "Enquête" page and "Start" load a survey's numbers here too.
+// Whoever has access to "Inhoud" reads every survey and its answers without names (RLS, survey_results()); edit access
+// changes a draft and sees who answered with a name, and send_survey() and close_survey() check it all again.
 
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -9,7 +9,6 @@ import type { QueryClient } from '@tanstack/react-query';
 import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { SurveyNumbers } from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 
 // Every save about a survey loads the surveys again: the list, the survey, its numbers and a con's survey.
@@ -18,7 +17,7 @@ const SURVEYS_KEY = ['surveys'];
 // The toast for a change the database did not take.
 const FAILURE = 'Dat lukte niet. Probeer het opnieuw.';
 
-// How many open answers a card of the results shows before "Alle 88".
+// How many open answers a card of the results shows before "Alle 88", here and on a con's "Enquête" page.
 const OPEN_ANSWERS_SHOWN = 3;
 
 // How many open answers the page of one question shows at a time; "Meer laden" adds as many.
@@ -31,6 +30,28 @@ const NO_IDEA = '^[^[:alnum:]]*(nee|nope|geen( idee)?|niks|niets|nvt|n\\.v\\.t|w
 
 // "Alles" shows every answer to an open question; "Met een idee" leaves out the answers that only say no.
 export type AnswerFilter = 'all' | 'idea';
+
+// What survey_results() gives back: the numbers of a survey, per question in order.
+export type SurveyNumbers = {
+	// How many filled it in.
+	responses: number;
+	// How many members there are, for "van 4.512 leden".
+	members: number;
+	// How many of the responses are anonymous.
+	anonymous: number;
+	// The other responses: their id, the name they carry and how they were filled in.
+	people: {
+		response: string;
+		name: string;
+		mode: Enums<'survey_fill_mode'>;
+	}[];
+	// Per question: how many answered it, and per choice (or score 1 to 5) how many picked it.
+	questions: {
+		id: number;
+		answered: number;
+		counts: number[];
+	}[];
+};
 
 // The page of one open question: its survey with the questions and the numbers.
 export type QuestionAnswers = {
@@ -66,8 +87,9 @@ export const useCreateSurvey = () => useSave({
 	refresh: [SURVEYS_KEY],
 });
 
-// A survey's questions in their order: the order of its results, of the editor and of the columns of its export.
-const selectQuestions = (surveyId: number) => getSupabase()
+// A survey's questions in their order: the order of its results, of the editor and of the columns of its export. A con's
+// "Enquête" page loads them the same way.
+export const selectQuestions = (surveyId: number) => getSupabase()
 	.from('survey_questions')
 	.select('*')
 	.eq('survey_id', surveyId)
@@ -99,17 +121,24 @@ export const surveyQuery = (surveyId: number) => queryOptions({
 	queryFn: () => loadSurvey(surveyId),
 });
 
-// The numbers of a survey and the first answers to each of its open questions. The questions come from the survey's own
-// query, which its page has loaded already.
-const loadSurveyResults = async (surveyId: number, client: QueryClient) => {
-	const supabase = getSupabase();
-	const loaded = await client.query(surveyQuery(surveyId));
-	const { data } = await supabase.rpc('survey_results', { target_survey: surveyId }).throwOnError();
+// The numbers of a survey, for its results, the page of one open question, a con's "Enquête" page and "Wat leden
+// willen" on "Start". survey_results() refuses whoever has no access to "Inhoud", and gives the names of who answered
+// only to edit access.
+export const loadSurveyNumbers = async (surveyId: number): Promise<SurveyNumbers> => {
+	const { data } = await getSupabase().rpc('survey_results', { target_survey: surveyId }).throwOnError();
+
+	// survey_results() returns jsonb, which the generated types only know as Json.
+	return data as SurveyNumbers;
+};
+
+// The first answers to each open question of a survey, for the cards of its results and of a con's "Enquête" page. Keyed
+// by question id; a question without answers has an empty list.
+export const loadFirstAnswers = async (questions: Tables<'survey_questions'>[]) => {
 	const firstAnswers = new Map<number, string[]>();
-	const openQuestions = loaded?.questions.filter((question) => question.kind === 'open') ?? [];
+	const openQuestions = questions.filter((question) => question.kind === 'open');
 
 	for (const question of openQuestions) {
-		const answers = await supabase
+		const answers = await getSupabase()
 			.from('survey_answers')
 			.select('text_answer')
 			.eq('question_id', question.id)
@@ -119,8 +148,18 @@ const loadSurveyResults = async (surveyId: number, client: QueryClient) => {
 		firstAnswers.set(question.id, answers.data.map((answer) => answer.text_answer ?? ''));
 	}
 
+	return firstAnswers;
+};
+
+// The numbers of a survey and the first answers to each of its open questions. The questions come from the survey's own
+// query, which its page has loaded already.
+const loadSurveyResults = async (surveyId: number, client: QueryClient) => {
+	const loaded = await client.query(surveyQuery(surveyId));
+	const numbers = await loadSurveyNumbers(surveyId);
+	const firstAnswers = await loadFirstAnswers(loaded?.questions ?? []);
+
 	return {
-		numbers: data as SurveyNumbers,
+		numbers,
 		firstAnswers,
 	};
 };
@@ -133,11 +172,10 @@ export const surveyResultsQuery = (surveyId: number) => queryOptions({
 
 // survey_results() refuses whoever may not read the answers. A survey that does not exist is null, as on its own page.
 const loadQuestionAnswers = async (surveyId: number, questionId: number): Promise<QuestionAnswers | null> => {
-	const supabase = getSupabase();
 	const [loaded, numbers, ideas] = await Promise.all([
 		loadSurvey(surveyId),
-		supabase.rpc('survey_results', { target_survey: surveyId }).throwOnError(),
-		supabase
+		loadSurveyNumbers(surveyId),
+		getSupabase()
 			.from('survey_answers')
 			.select('question_id', {
 				count: 'exact',
@@ -155,7 +193,7 @@ const loadQuestionAnswers = async (surveyId: number, questionId: number): Promis
 
 	return {
 		...loaded,
-		numbers: numbers.data as SurveyNumbers,
+		numbers,
 		ideaCount: ideas.count ?? 0,
 	};
 };

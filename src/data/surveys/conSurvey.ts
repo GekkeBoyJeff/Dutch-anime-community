@@ -5,22 +5,10 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import { loadFirstAnswers, loadSurveyNumbers, selectQuestions } from '@/data/surveys/surveys';
 import { useSave } from '@/data/useSave';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import type { Enums, Tables } from '@/types/database.types';
-
-// The numbers survey_results() gives: how many answered, and per question how many answered it and picked each choice.
-type SurveyResults = {
-	responses: number;
-	questions: {
-		id: number;
-		answered: number;
-		counts: number[];
-	}[];
-};
-
-// How many open answers a card shows before "Alle 34".
-const OPEN_ANSWERS_SHOWN = 3;
 
 // A survey that is still a draft was not sent, so it counts as no survey.
 const loadConSurvey = async (eventId: number) => {
@@ -36,29 +24,18 @@ const loadConSurvey = async (eventId: number) => {
 		return null;
 	}
 
-	const [questionsResult, resultsResult] = await Promise.all([
-		supabase.from('survey_questions').select('*').eq('survey_id', survey.id).order('position').order('id').throwOnError(),
-		supabase.rpc('survey_results', { target_survey: survey.id }).throwOnError(),
+	const [questionsResult, numbers] = await Promise.all([
+		selectQuestions(survey.id),
+		loadSurveyNumbers(survey.id),
 	]);
 
-	const firstAnswers = new Map<number, string[]>();
-
-	for (const question of questionsResult.data.filter((each) => each.kind === 'open')) {
-		const answers = await supabase
-			.from('survey_answers')
-			.select('text_answer')
-			.eq('question_id', question.id)
-			.limit(OPEN_ANSWERS_SHOWN)
-			.throwOnError();
-
-		firstAnswers.set(question.id, answers.data.map((answer) => answer.text_answer ?? ''));
-	}
+	const firstAnswers = await loadFirstAnswers(questionsResult.data);
 
 	return {
 		survey,
 		isOpen: isSurveyOpen(survey),
 		questions: questionsResult.data,
-		results: resultsResult.data as SurveyResults,
+		numbers,
 		firstAnswers,
 		scannedPeople: new Set(scansResult.data.map((scan) => scan.member_id)).size,
 	};
