@@ -21,7 +21,7 @@ compares, comments and commits. Only what a visitor or an editor reads is Dutch:
 notifications, and the addresses an editor gives a page. A route folder keeps its name, because the folder is the
 address in the browser (`src/app/dashboard/leden/`), and so does a search parameter in an address, its name and its
 values (`?deel=kosten`, `?terug=`); everything inside the folder is English, and nothing takes its name from the
-folder: the page in `leden/` is `MembersPage`, its stylesheet `members.scss`, its main class `.members`. What the
+folder: the page in `leden/` is `MembersPage`, its stylesheet `MembersPage.scss`, its main class `.members`. What the
 database stores keeps its name too: tables, columns, enum values (`'concept'`) and a block's props; renaming one is the
 owner's call ("Never rename", below). For each Dutch word in a folder or the domain, the table gives the English word;
 `npm run check` and a hook after every edit hold the stylesheets and file names in `src/` to it
@@ -83,8 +83,9 @@ Ambiguous words stay out of the table but follow it too: "concept" is `draft`, "
 ## Names
 
 - **A file is named after the one thing it exports or does** (`LoginButton.tsx`, `getStanding.ts`); the banned names are
-  in `placing-code.md`. A data file of a dashboard module is named after its subject (`notes.ts`), as
-  `dashboard-pages.md` says.
+  in `placing-code.md`. A file in `src/data/<subject>/` is named after its topic (`notes.ts`), as
+  `dashboard-pages.md` says. A component carries its subject word in its name, because another subject may import it:
+  `MemberLinkDialog`, `RejectClaimDialog`, never `LinkDialog` or `RejectDialog`.
 - **Functions are verb + thing:** `getStanding`, `findRosterGaps`, `loadShifts`. Never an `xOf` name for a function that
   does something (`standingOf`, `gapsOf`): it hides what happens.
 - **Types carry their domain word:** `EventDraft`, `MemberTab`, `LoadedEventCosts`, never `Draft`, `Part`, `Loaded`,
@@ -127,20 +128,21 @@ block stores also renames it in the stored pages (`content-blocks.md`).
 
 Comments matter most where something is not obvious; there, a short what and why makes it clear. Where the code
 already says it, leave the comment out.
-- **A helper, hook or script** (`src/lib`, `src/hooks`, a script, a file in `_data/` with one export) starts with a
+- **A helper, hook or script** (`src/lib`, `src/hooks`, a script, a file in `src/data` with one export) starts with a
   header that says what it is, why it exists and how you use it:
   ```ts
   // What: counts the yellow and red warns that still count for a member, and whether they are banned.
   // Why: Leden, Jij and Start all show a member's standing, and must count the way give_warn() does in the database.
   // Use: const standing = getStanding(member.warns, member.isBanned);
   ```
-- **A subject file in `_data/`** (`dashboard-pages.md`) starts with one header: which subject it holds and why it
+- **A topic file in `src/data`** (`dashboard-pages.md`) starts with one header: which topic it holds and why it
   exists (who may read or change it). Each export then gets one to three sentences: where on screen it is used, what
   the database does beyond the call, and what it returns. No `Use:` line per save: every save is used the same way.
 - **Every other file starts with one to three sentences**: what it is and why it exists, at the very top. For a
   component, that is its meaning sentence.
 - **One comment line per prop** of a component in `src/materials`: what it does, and its default (`components.md`).
-  A prop of a part in `src/app` gets a comment only where its name and type do not say it.
+  A prop of a part that is not a component with a story yet (`placing-code.md`, "While the code is being moved") gets a
+  comment only where its name and type do not say it.
 - **Inside the code**, comment only the why of what is not obvious: a security choice, an accessibility rule, a browser
   quirk, a framework rule. Explain a framework concept the first time a file relies on it. A dashboard file does not
   explain `'use client'`: `dashboard-pages.md` says once what it is and where it stands.

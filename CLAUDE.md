@@ -76,16 +76,17 @@ steps, what `npm run check` does, deploy and secrets, and an overview of the rul
 
 Each line holds everywhere; the rule after it works it out and loads by itself when you read or edit its files.
 
-- **Where code lives** (`placing-code.md`): who uses it decides. One module: the module's folder, with its parts in
-  one `_parts/` and its loading and saving in one `_data/`; a route folder below it holds only its page and
-  stylesheet. Several modules: `src/lib`, `src/hooks` or `src/materials`. A part places components; what a screen of
-  another module also draws is a component in `src/materials`. A call whose options must be the same everywhere (a date, an
-  amount) is one function in `src/lib`. Never import `@/app/…`; imports flow `src/app` → `src/materials` →
-  `src/hooks` / `src/lib`.
+- **Where code lives** (`placing-code.md`): what a file is and what subject it is about decide, never how many screens
+  use it, so nothing moves when a second screen needs it. Everything that talks to the outside world in
+  `src/data/<subject>/`; a subject's pages and parts in `src/materials/dashboard/<subject>/`; shapes any screen fills
+  in the tiers of `src/materials`; hooks in `src/hooks`, plain functions in `src/lib` (with a subject folder when they
+  are about one); a route file in `src/app` is one line. A call whose options must be the same everywhere (a date, an
+  amount) is one function in `src/lib`. Never import `@/app/…`; imports flow `src/app` → `src/materials` → `src/data`
+  → `src/lib`. Code that has not moved yet keeps its present shape ("While the code is being moved").
 - **Names and comments** (`readable-code.md`): a name says what a thing does (`getStanding`, `EventDraft`, `isOpen`,
   `handleSave`, `url`), and the same thing has the same prop name everywhere (`items`, `media`, `url`, `heading`,
-  `value`, `text`, `icon`). Every file starts with what it is and why; a helper with What, Why and Use; a subject file
-  in `_data/` with its subject, then a few sentences per export. Never point at what a reader cannot see (a board, a
+  `value`, `text`, `icon`). Every file starts with what it is and why; a helper with What, Why and Use; a topic file
+  in `src/data` with its topic, then a few sentences per export. Never point at what a reader cannot see (a board, a
   decision code, a date).
 - **Language** (`readable-code.md`): everything in the code is English (names, files, classes, keys, comments); only
   what a visitor or editor reads is Dutch. A route folder keeps its Dutch name because it is the address, but nothing
@@ -96,14 +97,16 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
 - **Components** (`components.md`): one job, with its meaning sentence as the header comment. Props describe data
   (`icon="arrow-right"`, never `hasArrow`; `title="Te doen"`, never markup in a prop: only a component that holds
   others takes it, as `children`); no prop nobody passes; every picture through Media, every link or button through
-  Button, Link or Interactive (also in a page), every heading through Title; a story is data. Only a component in
-  `src/materials` gets stories ("every component" in AGENTS.md means those); a part in `src/app` never does.
+  Button, Link or Interactive (also in a page), every heading through Title; a story is data. Every component in
+  `src/materials` gets stories, a subject's pages and parts too, with their data through `parameters.queries`, once
+  they are components with a story ("While the code is being moved" in `placing-code.md`). Loading and movement are built once, in DashboardPage, Media,
+  Avatar and Link, never per page.
 - **Content blocks** (`content-blocks.md`): named after their form, not their one use; one folder plus one line in
   `contentBlocks.ts`; every value a visitor sees can be reached in the editor.
-- **Dashboard pages** (`dashboard-pages.md`): a module's loading and saving in one file per subject; a query after each
-  loader (`xQuery()`, its key starting with the English domain word); every save through `useSave`, which loads again
-  what it changed; types from the database; the page inside `DashboardPage`; `'use client'` only in a page and the
-  layout; no loading in a `useEffect`.
+- **Dashboard pages** (`dashboard-pages.md`): loading and saving in `src/data/<subject>/`, one file per topic; a query
+  after each loader (`xQuery()`, its key starting with its subject); every save through `useSave`, which loads again
+  what it changed; types from the database; the page inside `DashboardPage`; `'use client'` only in a page component
+  and the layout; no loading in a `useEffect`.
 - **Styling** (`scss.md`): SCSS nested as deep as the markup; one main class per component, and a component placed in
   it only through its own root class nested under that (no class of its own) and the custom properties it reads; a
   modifier that changes at one width inside the element's `bp()`; `spacing()`, `type()` and the colour roles from the

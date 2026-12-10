@@ -22,9 +22,11 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    event card or its loader and passed as a plain `src`.
 4. **No domain knowledge in basics**: DAC, Amelia, events, ranks, Dutch copy, Supabase. A component that *is* a domain
    thing may carry it (MemberCard, Roster, WarnStatus, DashboardMenu).
-5. **The page loads, the component shows.** A component gets the thing it shows as one prop (`event`, `cost`), a few
-   choices, and `onX` for what the page saves. It never takes an id to load data, and never calls Supabase, so its
-   story works with plain data.
+5. **The page loads, the component shows.** A component in a tier (`basics`, `components`, `forms`, `structures`,
+   `contentBlocks`, `dashboard/<Name>`) gets the thing it shows as one prop (`event`, `cost`), a few choices, and `onX`
+   for what the page saves. It never takes an id to load data, and never calls Supabase, so its story works with plain
+   data. A page or part of one subject (`dashboard/<subject>/`, `site/`) may read a query and call a save from
+   `src/data` (`placing-code.md`), never Supabase itself; its story fills the cache (below).
 6. **Controlled only:** `open` + `onOpenChange`, `value` + `onValueChange`. No second, uncontrolled way
    (`defaultOpen`), and no `ref` unless a consumer passes one. A menu that opens only from its own trigger may leave
    `open` out, because Base UI keeps it; a page that opens or closes it itself passes both.
@@ -89,8 +91,11 @@ knip finds unused files and exports, not an unused prop.
 
 ## Files and props type
 
-- One folder per component in `src/materials/<tier>/<Name>/`: `<Name>.tsx`, `<Name>.scss`, `<Name>.stories.tsx`. Every
-  component has a story. The component does not import its stylesheet (`scss.md`, "Where a stylesheet is loaded").
+- One folder per component in `src/materials/<tier>/<Name>/`, or `src/materials/dashboard/<subject>/<Name>/` and
+  `src/materials/site/<Name>/` for a subject's pages and parts: `<Name>.tsx`, `<Name>.scss`, `<Name>.stories.tsx`.
+  Every component has a story. The component does not import its stylesheet (`scss.md`, "Where a stylesheet is
+  loaded"). A subject's part that has not become a component with a story yet is the exception (`placing-code.md`,
+  "While the code is being moved").
 - `export type <Name>Props` in `<Name>.tsx`, a plain `type`, one comment line per prop: what it does, and its default.
 - General words, and the same name for the same thing in every component (`readable-code.md`).
 - A shape another component reuses (`IconName`, `MediaProps`, `Colorset`), or a small rule about it (`hasOwnName` in
@@ -108,6 +113,19 @@ A story shows what the component *is*; everything that changes through props is 
 - No theme stories (`Dark`, `Light`, `OnDark`, `isDarkTheme`, a `colorset` arg): Storybook has its own colorset switch.
 - No state stories (`Hover`, `Active`, `Focus`, `Disabled`, `Empty`, `Loading`, `Error`, `Open`, `ReadOnly`). You see
   hover and active by using it; the rest is a prop in the controls.
+- **A component that reads a query of its own** (a page, a part such as `MemberList`) gets its data through the
+  parameter `queries`, pairs of a query and its data that a decorator puts in the cache before the story renders:
+  `parameters: { dashboard: true, queries: [[dossierQuery(12), DOSSIER]] }`. It has one story per state its page draws
+  (loaded, empty, missing, failed), the one exception to "no state stories": a query left out fails, because Storybook
+  has no Supabase, and that is the failed state. A story never clicks a save: it would fail the same way.
+
+## Loading and movement
+
+How a screen waits and moves is built once, where every page or picture already passes through: `DashboardPage` (the
+wait before a page's data is there, and the page entering), `Media` (a picture fading in once it has loaded), `Avatar`
+(a face drawn at once from the cache) and `Link`/`Interactive` (fetching a page's data ahead when the pointer rests on
+it). No other component shows its own spinner, skeleton or entering movement for these. Movement uses only `opacity`
+and `transform`, never a property that moves other content, and stops under `prefers-reduced-motion`.
 
 ## Done when
 

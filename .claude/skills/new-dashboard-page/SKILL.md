@@ -6,22 +6,27 @@ description: Adds a page to the dashboard step by step — its route folder, its
 # A new dashboard page
 
 How a dashboard page is built (the loader, the query, the frame, the cache) is in `.claude/rules/dashboard-pages.md`;
-where each file goes is in `.claude/rules/placing-code.md`. This skill is the order of work. Notifications is the
-example: `src/app/dashboard/meldingen/page.tsx` for the page and the frame, `src/app/dashboard/_data/notifications.ts`
-for the loader, its query and a save on `useSave`.
+where each file goes is in `.claude/rules/placing-code.md`. This skill is the order of work. While the code is being
+moved (`placing-code.md`), a page in a module that has not moved yet follows that module's present shape instead:
+`page.tsx`, `_parts/` and `_data/` beside the pages it already has.
 
-1. **The address and the names.** The route folder is the address, in Dutch (`src/app/dashboard/leden/bans/`);
-   everything inside it is English (`BansPage`): `readable-code.md` ("Language") and `scss.md` (rule 2). A detail of
-   one thing is a page with `?id=` (`leden/lid/?id=15`), because the site is a static export.
+1. **The subject, the address and the names.** The subject is one word of "The subjects" in `placing-code.md`
+   (`members`); the route folder is the address, in Dutch (`src/app/dashboard/leden/bans/`); everything else is
+   English (`BansPage`): `readable-code.md` ("Language") and `scss.md` (rule 2). A detail of one thing is a page with
+   `?id=` (`leden/lid/?id=15`), because the site is a static export.
 2. **Its place in the menu.** A page of a module goes in that module's `pages` in `MODULES`
    (`src/lib/dashboardModules.ts`): its Dutch label, its icon, its url, and `shows` when not everyone with access to the
    module sees it. A detail is not in the menu; an address that belongs under a page of the menu (the plan form under
    "Concepten") goes in that page's `otherUrls`. The database decides who may read the data (RLS); the menu only
    decides what is offered.
-3. **The loader and its query**, in the module's `_data/`, in the file of their subject (a new file only for a new
-   subject), **and the page**, as `dashboard-pages.md` says. Reuse a query another page already has for the same data:
-   the cache then shares it.
-4. **The saves**, each a `useSave` in the file of its subject, as `dashboard-pages.md` says.
-5. **The stylesheet**, only when the page has styles of its own: `scss.md`, on a wrapper as `dashboard-pages.md` says.
-6. **Check.** `npm run check`, then open the page in the dev server: as a member who may edit, one who may only read,
+3. **The loader and its query**, in `src/data/<subject>/`, in the file of their topic (a new file only for a new
+   topic). Reuse a query another page already has for the same data: the cache then shares it.
+4. **The page**: `src/materials/dashboard/<subject>/<Name>Page/<Name>Page.tsx` with `'use client'`, inside
+   `DashboardPage`, as `dashboard-pages.md` says; its route file `page.tsx` is one line that re-exports it.
+5. **The saves**, each a `useSave` in the file of its topic, as `dashboard-pages.md` says.
+6. **The stylesheet**, only when the page has styles of its own: `<Name>Page.scss` in its folder, listed in
+   `dashboardStyles.ts` (`scss.md`), on a wrapper as `dashboard-pages.md` says.
+7. **The story**: the page with its data through `parameters.queries`, and one story per state it draws
+   (`components.md`, "Stories"). Run `/component-docs` and `/write-stories` first (`AGENTS.md`).
+8. **Check.** `npm run check`, then open the page in the dev server: as a member who may edit, one who may only read,
    and one without access (the layout then says the page does not exist). Then the skill review-changes.
