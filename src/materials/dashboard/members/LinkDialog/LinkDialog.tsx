@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { DossierMember, DossierTicket } from '@/data/members/dossier';
 import { LINK_KIND_LABELS } from '@/data/members/links';
 import type { LinkKind, NewLink } from '@/data/members/links';
-import { memberSearchQuery } from '@/data/members/members';
+import { memberSearchQuery } from '@/data/members/memberSearches';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import Pill from '@/materials/basics/Pill/Pill';
 import InlineError from '@/materials/components/InlineError/InlineError';

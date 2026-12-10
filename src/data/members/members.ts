@@ -16,7 +16,6 @@ export type MemberFilter = 'all' | 'staff' | 'warned';
 const PAGE_SIZE = 50;
 
 // How many members the search for a link shows.
-const SEARCH_RESULT_COUNT = 5;
 
 // The columns of a member that every list of members reads: name, handle, photo, rank, and when they joined and were
 // last seen. The global search adds to them.
@@ -120,32 +119,3 @@ export const memberCountsQuery = () => queryOptions({
 	queryFn: loadMemberCounts,
 });
 
-// Up to five members whose name or Discord name holds what was typed, leaving out one member: "Met wie" in the dialog
-// "Koppeling toevoegen" leaves out the member of the dossier itself. An empty search finds nobody.
-const searchMembers = async (search: string, exceptId: number) => {
-	if (!search) {
-		return [];
-	}
-
-	const { data } = await selectLinkedMembers()
-		.or(buildMemberNameFilter(search))
-		.neq('id', exceptId)
-		.order('discord_name')
-		.limit(SEARCH_RESULT_COUNT)
-		.throwOnError();
-
-	return data.map(toLinkedMember);
-};
-
-// The members found, shaped as a dossier shows the other member of a link. What was typed is cleaned before it goes
-// into the key; while the next search loads, the dialog keeps the members it showed, so the choices do not flicker
-// away.
-export const memberSearchQuery = (query: string, exceptId: number) => {
-	const search = cleanSearch(query);
-
-	return queryOptions({
-		queryKey: ['members', 'search', search, exceptId],
-		queryFn: () => searchMembers(search, exceptId),
-		placeholderData: keepPreviousData,
-	});
-};
