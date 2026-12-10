@@ -1,10 +1,11 @@
-// What the survey page loads: the survey and its questions, and for a signed-in member whether they answered and their
-// own linked answers. RLS gives a visitor only a sent survey; the editor of a draft also sees it, as a preview.
+// Filling in a survey at /enquete/?id=: loading it, sending the answers, and a member changing or removing their own.
+// RLS shows a visitor only a sent survey, and whoever has access to "Inhoud" a draft too, as a preview;
+// submit_survey_response() takes answers from anyone with the link, delete_my_survey_response() only from a signed-in
+// member.
 
 import { getSupabase } from '@/data/supabase';
-import type { Enums, Tables } from '@/types/database.types';
-
-import type { QuestionAnswer } from '../_parts/QuestionStep';
+import type { QuestionAnswer } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
+import type { Enums, Json, Tables } from '@/types/database.types';
 
 // The columns a visitor may read of a survey: the fill-in page needs no more.
 type PublicSurvey = {
@@ -41,8 +42,8 @@ const buildAnswer = (question: Tables<'survey_questions'>, stored: Tables<'surve
 	return stored.rating ?? stored.text_answer ?? '';
 };
 
-// Everything the page needs: the survey and its questions, and for a signed-in member whether they answered and their
-// own linked answers. RLS gives a visitor only a sent survey; the editor of a draft also sees it, as a preview.
+// The survey and its questions, and for a signed-in member whether they took part and their own linked answers;
+// undefined when RLS shows no such survey.
 export const loadFill = async (surveyId: number): Promise<SurveyFillData | undefined> => {
 	const supabase = getSupabase();
 	const [survey, questions, session] = await Promise.all([
@@ -105,3 +106,24 @@ export const loadFill = async (surveyId: number): Promise<SurveyFillData | undef
 
 	return loaded;
 };
+
+// "Versturen", and "Antwoorden aanpassen" in account mode, where the database replaces the member's earlier linked
+// answers. It refuses too many answers from one internet address (PT429) and any other second answer of a member
+// (23505), and returns the error so the page can word it.
+export const submitSurveyResponse = (
+	surveyId: number,
+	mode: Enums<'survey_fill_mode'>,
+	answers: Json,
+	discordName?: string,
+) => getSupabase().rpc('submit_survey_response', {
+	target_survey: surveyId,
+	fill_mode: mode,
+	answers,
+	discord_name: discordName,
+});
+
+// "Weghalen": a signed-in member removes their linked answers (account mode), so they can fill it in again while it is
+// open; delete_my_survey_response() refuses anyone who is not signed in.
+export const removeOwnSurveyResponse = (surveyId: number) => getSupabase().rpc('delete_my_survey_response', {
+	target_survey: surveyId,
+});

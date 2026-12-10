@@ -94,6 +94,10 @@ moved") points at this list.
   may not: the session calls are plain functions in the new `src/data/me/session.ts`, and the preview's loads
   (`loadPageFills`, `loadPreviewFrame`) are in `preview.ts`, making the same requests; Phase 6 turns them into queries
   and saves. CSS per page, and the text and pictures of the built pages, equal to the test site.
+- Phase 5, `enquete`: `loadSurveyFill` is `src/data/surveys/surveyFill.ts`, with the page's two RPCs beside it as
+  `submitSurveyResponse` and `removeOwnSurveyResponse` (the same calls, because a site screen may not call Supabase);
+  `SurveyFill` (its stylesheet beside it, imported by the route) and `SurveyQuestionStep` (was `QuestionStep`) in
+  `src/materials/site/`; the route keeps its body. CSS equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 
@@ -679,9 +683,11 @@ Order: `members`, `access`, `messages`, `notifications`, `me`, `money`, `events`
 
 1. **Calls out of screens.** A Supabase call written in a page or part becomes a loader or save in the subject's data
    file, and the screen calls that. On 10 December 2026 that was the page editor's autosave and steps (since Phase 5
-   plain functions in `data/content/sitePages.ts` that become saves here), `SignIn`,
-   `ConnectedEvent`, `Preview`, `SurveyFill`, `AccountDeletedPage`, `useWhoGoes` and the layout's `auth` calls (find them
-   again with the grep of section 9, step 1). The screen must
+   plain functions in `data/content/sitePages.ts` that become saves here), `SignIn` and `ConnectedEvent` (since Phase 5
+   functions in `data/me/session.ts`), `Preview` (`loadPageFills`, `loadPreviewFrame` in `data/content/preview.ts`),
+   `SurveyFill` (`submitSurveyResponse`, `removeOwnSurveyResponse` in `data/surveys/surveyFill.ts`),
+   `AccountDeletedPage`, `useWhoGoes` and the layout's `auth` calls (find the rest again with the grep of section 9,
+   step 1). The screen must
    behave the same; check it on screen.
 2. **The subject's data:**
    - every call ends in `.throwOnError()`;
