@@ -143,6 +143,11 @@ moved") points at this list.
   rewrite that flow, which section 10 keeps out of this plan. The same holds for the site's calls in `session.ts`,
   `preview.ts` and `surveyFill.ts`: the public site has no QueryClient, so they stay functions until Phase 9 makes the
   loads queries.
+- Phase 6, `start` and `pictionary`: Start's key already starts with its subject and its calls end in `.throwOnError()`;
+  `saveAnimeHints` ends in `.throwOnError()` instead of its own check. What still reads an `error` in `src/data` does so
+  on purpose: `loadInPages` (a generic helper that checks each page it is given), `uploadImage` (the storage API has no
+  `.throwOnError()`), the attachment's Edge Function, the code 23505 that `eventDraft.ts` handles, and the functions the
+  page editor and the site read themselves.
 
 ## 0. How to work with this plan (read this first)
 

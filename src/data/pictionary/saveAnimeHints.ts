@@ -36,13 +36,9 @@ export const uploadPickedPictures = (entries: AnimeHintEntry[], pickedPictures: 
 
 // Writes the anime's row: its three hints and the host of its wiki, or null without one.
 export const saveAnimeHints = async (malId: number, entries: AnimeHintEntry[], wikiHost: string | null): Promise<void> => {
-	const { error } = await getSupabase().from('pictionary_anime').upsert({
+	await getSupabase().from('pictionary_anime').upsert({
 		mal_id: malId,
 		wiki: wikiHost,
 		hints: entries,
-	});
-
-	if (error) {
-		throw error;
-	}
+	}).throwOnError();
 };
