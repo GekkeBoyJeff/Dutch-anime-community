@@ -76,6 +76,8 @@ moved") points at this list.
   `SurveyAnswersPage` (was `OpenAnswersPage`) in `src/materials/dashboard/surveys/`; each route one line. The page
   editor's draft save and its three step functions are plain functions in `src/data/content/sitePages.ts` (the same requests;
   Phase 6 makes them saves), because a subject's page may not call Supabase. CSS per page equal to the test site.
+- Phase 5, `(start)`: its data in `src/data/start/`, `ConDay`, `LeadersStart`, `StartCards` and `StartPage` (its
+  stylesheet beside it) in `src/materials/dashboard/start/`; the route one line. CSS equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 
@@ -936,7 +938,7 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | Now | Goes to |
 | --- | --- |
 | `(start)/_data/{start,leadersStart}.ts` | `data/start/` |
-| `(start)/_parts/{ConDay,LeadersStart,StartCards}.tsx` | `materials/dashboard/start/` |
+| `(start)/_parts/{ConDay,LeadersStart,StartCards}.tsx` | `materials/dashboard/start/`; 8: `StartCards` holds `NextShiftCard` and `EventsCard`, each becomes a component of its own (names with their subject word: the owner's call) |
 | `(start)/page.tsx`, `start.scss` | `start/StartPage` |
 
 ### `apps` → apps and pictionary

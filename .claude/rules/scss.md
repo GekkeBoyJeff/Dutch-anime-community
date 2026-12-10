@@ -17,28 +17,28 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
 2. **One main class; a placed component by its own root class.** A component or block has one main class, its root
    (`.grouped-cards`), on its outermost element, also when that is a Section; its own elements carry classes with that
    prefix. The same holds for a part of a page, its own file or a section inline in `page.tsx`, whose outermost element
-   is a placed component (its Columns, a Card, a Modal it opens): its main class goes there (`.con-overview`,
-   `<Columns className="media-tiles">`), because it has no element of its own. A part's own name says what the part is
-   (`con-day`, `media-tiles`, `person`); a second name for the page itself (`my-blocks`, `start-page`) is not a part:
-   those elements take the page's prefix, in `page.tsx` or a file in `_parts/` (`LeadersStart.tsx`). A page we build in
-   code with styles of its own has one main class, its own English name (the name of its page component without
+   is a placed component (its Columns, a Card, a Modal it opens): its main class goes there (`.con-overview`, `<Columns
+   className="media-tiles">`), because it has no element of its own. A part's own name says what the part is (`con-day`,
+   `media-tiles`, `person`); a second name for the page itself (`my-blocks`, `start-page`) is not a part: those elements
+   take the page's prefix, in the page component or in a part only that page shows (`LeadersStart.tsx`). A page we build
+   in code with styles of its own has one main class, its own English name (the name of its page component without
    "Page": `PackingPage` → `.packing`, never the Dutch folder `meenemen`), on its own outermost element; in the
-   dashboard that is a wrapper with `display: contents`, because the layout's panel lays out the page. When that name
-   is already another class, the module's name goes in front (`.content-media`). A module's root page is named the
-   same way (`CostsPage` → `.costs`). The stylesheet sits in the page component's folder, named after the component
-   like every component's (`PackingPage/PackingPage.scss`, which holds `.packing`). Until a module has moved
-   (`placing-code.md`, "While the code is being moved"), its page's stylesheet is named after its class and stands
-   beside `page.tsx` (as `costs.scss` held `.costs`), and what several of its pages share sits in the module's
-   stylesheet, named after the module's English key from `dashboardModules.ts` (as `money.scss` held `.money-filters`).
-   A component you place in it, Section, Columns and Column included, gets no class of its own: it is styled
-   through its own root class (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own
-   element it sits in (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or
-   other rules from overriding it. Only two of the same component under one parent that need different styles (a text
-   column beside a photo column) get a class to tell them apart. Never target a placed component's inner classes
-   (`.media-asset`, `.media-frame`): what it lets you change inside comes from a custom property it reads, with
-   today's value as its fallback (`--media-radius`, `--media-background`). When it has no handle for a value you
-   need, give it one. A different look rather than a value (a type step, a layout) is a variant of that component
-   once a second consumer needs it; until then, put it to the owner.
+   dashboard that is a wrapper with `display: contents`, because the layout's panel lays out the page. When that name is
+   already another class, the module's name goes in front (`.content-media`). A module's root page is named the same way
+   (`CostsPage` → `.costs`). The stylesheet sits in the page component's folder, named after the component like every
+   component's (`PackingPage/PackingPage.scss`, which holds `.packing`). Until a module has moved (`placing-code.md`,
+   "While the code is being moved"), its page's stylesheet is named after its class and stands beside `page.tsx` (as
+   `costs.scss` held `.costs`), and what several of its pages share sits in the module's stylesheet, named after the
+   module's English key from `dashboardModules.ts` (as `money.scss` held `.money-filters`). A component you place in it,
+   Section, Columns and Column included, gets no class of its own: it is styled through its own root class (`.media`,
+   `.column`, `.icon`, `.button`), nested under the main class or under the own element it sits in (`.grouped-cards …
+   .grouped-cards-poster .media`), which is specific enough and keeps older or other rules from overriding it. Only two
+   of the same component under one parent that need different styles (a text column beside a photo column) get a class
+   to tell them apart. Never target a placed component's inner classes (`.media-asset`, `.media-frame`): what it lets
+   you change inside comes from a custom property it reads, with today's value as its fallback (`--media-radius`,
+   `--media-background`). When it has no handle for a value you need, give it one. A different look rather than a value
+   (a type step, a layout) is a variant of that component once a second consumer needs it; until then, put it to the
+   owner.
 3. **One root per file**: the component's name (`.card-grid`), and everything inside it. A page's stylesheet holds its
    main class and nothing else of its own: what several pages of a module share stays in the module's stylesheet, and
    a part that renders in `<body>` (a Modal, a Menu, a PrintSheet) keeps a root of its own, outside the page's class;
