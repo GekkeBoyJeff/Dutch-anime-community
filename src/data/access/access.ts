@@ -31,7 +31,7 @@ export const loadAccessCells = async () => {
 
 // The table on "Beheer › Rollen".
 export const accessCellsQuery = () => queryOptions({
-	queryKey: ['manage', 'access'],
+	queryKey: ['access', 'cells'],
 	queryFn: loadAccessCells,
 });
 
@@ -77,7 +77,7 @@ export const loadAffectedMembers = async (cell: AccessCell): Promise<AffectedMem
 };
 
 // Saves the changed cells together: "Opslaan" in the dialog on "Beheer › Rollen". The table, what a role gives on
-// "Interne rollen" and the log all change, so everything under 'manage' loads again.
+// "Interne rollen" and the log all change, so everything under 'access' loads again.
 export const useSaveAccess = () => useSave({
 	save: (changes: AccessChange[]) => getSupabase().rpc('save_module_access', {
 		changes: changes.map((change) => ({
@@ -87,5 +87,5 @@ export const useSaveAccess = () => useSave({
 	}).throwOnError(),
 	success: 'Toegang opgeslagen. Het geldt meteen.',
 	failure: 'Niet opgeslagen. Probeer het opnieuw.',
-	refresh: [['manage']],
+	refresh: [['access']],
 });
