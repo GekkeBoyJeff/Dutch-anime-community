@@ -71,24 +71,32 @@ type MediaUpload = {
 	eventId?: number;
 };
 
-// Stops at the first photo that fails; the photos before it are in the library.
+// Stops at the first photo that fails; the photos before it are in the library, and the files of the one that failed
+// do not stay in the bucket.
 const uploadMedia = async ({ files, eventId }: MediaUpload) => {
 	const uploaded: Tables<'media'>[] = [];
 
 	for (const file of files) {
 		const path = await uploadImage(MEDIA_BUCKET, file);
-		const { data } = await getSupabase()
-			.from('media')
-			.insert({
-				path,
-				file_name: file.name.slice(0, 200),
-				event_id: eventId ?? null,
-			})
-			.select()
-			.single()
-			.throwOnError();
 
-		uploaded.push(data);
+		try {
+			const { data } = await getSupabase()
+				.from('media')
+				.insert({
+					path,
+					file_name: file.name.slice(0, 200),
+					event_id: eventId ?? null,
+				})
+				.select()
+				.single()
+				.throwOnError();
+
+			uploaded.push(data);
+		} catch (error) {
+			// Without its row the photo is in no library, so nothing would ever show or remove it.
+			await removeImage(MEDIA_BUCKET, path);
+			throw error;
+		}
 	}
 
 	return uploaded;

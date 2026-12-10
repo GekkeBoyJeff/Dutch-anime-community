@@ -243,6 +243,10 @@ moved") points at this list.
   step's action by `private.audit_action_module()`, the one list of which kind of step belongs to which module, and
   not null, so a kind of step without its line cannot be written; Leden's policy reads `module = 'members'`,
   `loadLogSteps(module?)` filters on it, and the sentence builder no longer names a module.
+- Files nothing points at (the owner, 10 December): a cost's invoice goes when it is replaced or the cost is removed
+  (only under `costs/`; a claim's receipt stays), and a file a failed save had just uploaded goes again (the library,
+  the card banner, the event photo, an invoice): `removeImage`, `removeReceipt` in `data/uploadImage.ts`. A claim's
+  receipt and Pictionary's pictures cannot be removed from the browser (their bucket policies), put to the owner.
 
 ## 0. How to work with this plan (read this first)
 
