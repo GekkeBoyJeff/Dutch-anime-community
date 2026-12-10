@@ -1,6 +1,7 @@
-// The signed-in member's notifications: the bell's panel (layout.tsx) and the phone's "Meldingen" page both show them
-// and mark them read, so they share one query and its cache: what one loaded, the other shows at once. The other
-// modules write notifications from the database; RLS lets a member read only their own, and change only their read_at.
+// The signed-in member's notifications: the bell's panel (NotificationsPanel) and the phone's "Meldingen" page
+// (NotificationsPage) both show them and mark them read, so they share one query and its cache: what one loaded, the
+// other shows at once. The other modules write notifications from the database; RLS lets a member read only their own,
+// and change only their read_at.
 
 import { queryOptions } from '@tanstack/react-query';
 

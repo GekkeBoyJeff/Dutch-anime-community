@@ -3,7 +3,6 @@
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/materials/dashboard/dashboardStyles';
 
-import { Dialog } from '@base-ui/react/dialog';
 import { QueryClient, QueryClientProvider, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -11,31 +10,26 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 
 import { dashboardQuery } from '@/data/me/viewer';
 import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from '@/data/menuCounts';
-import { notificationsQuery, useMarkNotificationsRead } from '@/data/notifications/notifications';
 import { searchResultsQuery } from '@/data/search';
 import { getSupabase } from '@/data/supabase';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import {
-	OWN_PAGE_URLS,
 	isClosedToViewer,
 	isFullScreenPage,
 	getSearchablePages,
 } from '@/lib/dashboardModules';
 import type { DashboardModule, ViewerMap } from '@/lib/dashboardModules';
 import Alert from '@/materials/basics/Alert/Alert';
-import Icon from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
-import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Notification from '@/materials/components/Notification/Notification';
 import DashboardMenu from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
-import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
+import NotificationsPanel from '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel';
 
 
 import './layout.scss';
@@ -76,83 +70,6 @@ const subscribeToNetwork = (onChange: () => void) => {
 const isBrowserOnline = () => navigator.onLine;
 
 const isOnlineWhileBuilding = () => true;
-
-type NotificationsPanelProps = {
-	// Whether the panel is open.
-	open: boolean;
-	// Called with the new state when the panel opens or closes.
-	onOpenChange: (open: boolean) => void;
-};
-
-// The bell's panel beside the menu: the member's notifications, "Alles gelezen" while some are new, and the way to
-// what they get in "Jij › Meldingen". It loads them once it opens; what was loaded before, here or on "Meldingen", shows
-// at once.
-const NotificationsPanel = ({
-	open,
-	onOpenChange,
-}: NotificationsPanelProps) => {
-	const notifications = useQuery({
-		...notificationsQuery(),
-		enabled: open,
-	});
-	const markRead = useMarkNotificationsRead();
-	const items = notifications.data;
-	const hasUnread = items?.some((item) => item.isNew) ?? false;
-
-	// Opening a notification leads away, so the panel closes; it also counts as read.
-	const handleItemOpen = (id: number) => {
-		onOpenChange(false);
-		markRead.mutate(id);
-	};
-
-	return (
-		<Dialog.Root
-			open={open}
-			modal={false}
-			onOpenChange={onOpenChange}
-		>
-			<Dialog.Portal>
-				<Dialog.Popup
-					className="dashboard-shell-notifications"
-					data-colorset="white"
-				>
-					<div className="dashboard-shell-notifications-head">
-						<Title
-							value="Meldingen"
-							size={4}
-							element={Dialog.Title}
-						/>
-						{hasUnread && (
-							<Interactive
-								value="Alles gelezen"
-								onClick={() => markRead.mutate(undefined)}
-							/>
-						)}
-					</div>
-					{items === undefined && notifications.isError && (
-						<InlineError
-							text="Je meldingen zijn niet geladen."
-							onRetry={() => notifications.refetch()}
-						/>
-					)}
-					{items && (
-						<NotificationList
-							items={items}
-							onItemOpen={handleItemOpen}
-						/>
-					)}
-					<Interactive
-						url={OWN_PAGE_URLS.notifications}
-						onClick={() => onOpenChange(false)}
-					>
-						<Icon name="sliders" />
-						Wat je krijgt, in Jij › Meldingen
-					</Interactive>
-				</Dialog.Popup>
-			</Dialog.Portal>
-		</Dialog.Root>
-	);
-};
 
 type SearchDialogProps = {
 	// The viewer's map: which modules the search may look in, and the pages it finds without the database.
