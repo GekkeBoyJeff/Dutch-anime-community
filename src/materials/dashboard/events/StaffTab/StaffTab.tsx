@@ -9,13 +9,11 @@ import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import AddStaffDialog from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 
 // The "Staff" tab of a con, for the event team: who helps and what they do each day, in words (never a bar per hour),
 // with filters and a search. Here the team adds a member (who then picks their own blocks) or someone without an
@@ -129,12 +127,12 @@ const StaffTab = ({ convention }: StaffTabProps) => {
 
 	return (
 		<div className="con-staff">
-			<div className="con-staff-filters">
-				<SegmentedControl
-					ariaLabel="Filter"
-					value={filter}
-					onValueChange={setFilter}
-					items={[
+			<FilterBar
+				filters={{
+					ariaLabel: 'Filter',
+					value: filter,
+					onValueChange: setFilter,
+					items: [
 						{
 							value: 'all',
 							label: 'Iedereen',
@@ -155,26 +153,21 @@ const StaffTab = ({ convention }: StaffTabProps) => {
 							label: 'Zonder account',
 							count: counts.noAccount,
 						},
-					]}
-				/>
-				<div className="con-staff-tools">
-					<TextInput
-						size="small"
-						icon="search"
-						placeholder="Zoek in de staff"
-						aria-label="Zoek in de staff"
-						value={search}
-						onChange={(change) => setSearch(change.target.value)}
-					/>
-					<Button
-						variant="outline"
-						size="small"
-						value="Staff toevoegen"
-						icon="plus"
-						onClick={() => setIsAddOpen(true)}
-					/>
-				</div>
-			</div>
+					],
+				}}
+				search={{
+					value: search,
+					placeholder: 'Zoek in de staff',
+					ariaLabel: 'Zoek in de staff',
+					onValueChange: setSearch,
+				}}
+				action={{
+					variant: 'outline',
+					value: 'Staff toevoegen',
+					icon: 'plus',
+					onClick: () => setIsAddOpen(true),
+				}}
+			/>
 
 			{filtered.length === 0 && <p className="body is-small">Niemand gevonden.</p>}
 

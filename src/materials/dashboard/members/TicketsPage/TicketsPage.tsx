@@ -8,12 +8,10 @@ import { getStartOfWeek } from '@/lib/getStartOfWeek';
 import { matchesSearch } from '@/lib/matchesSearch';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import TicketRows from '@/materials/dashboard/members/TicketRows/TicketRows';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import '@/materials/dashboard/members/members.scss';
 
 // "Leden › Tickets", at /dashboard/leden/tickets/: the closed Discord tickets, for the moderation ranks only (RLS gives
 // them to nobody else). Ticket Tool closes a ticket in Discord, and Amelia reads #ticket-logs and puts it here with
@@ -43,18 +41,9 @@ const TicketsPage = () => {
 
 					return (
 						<>
-							<div className="members-filters">
-								<TextInput
-									type="search"
-									size="small"
-									icon="search"
-									placeholder="Zoek op naam of onderwerp"
-									aria-label="Zoek een ticket op naam of onderwerp"
-									value={query}
-									onChange={(change) => setQuery(change.target.value)}
-								/>
-								<SegmentedControl
-									items={[
+							<FilterBar
+								filters={{
+									items: [
 										{
 											value: 'week',
 											label: 'Deze week',
@@ -65,12 +54,18 @@ const TicketsPage = () => {
 											label: 'Alles',
 											count: all.length,
 										},
-									]}
-									value={filter}
-									ariaLabel="Welke tickets"
-									onValueChange={setFilter}
-								/>
-							</div>
+									],
+									value: filter,
+									ariaLabel: 'Welke tickets',
+									onValueChange: setFilter,
+								}}
+								search={{
+									value: query,
+									placeholder: 'Zoek op naam of onderwerp',
+									ariaLabel: 'Zoek een ticket op naam of onderwerp',
+									onValueChange: setQuery,
+								}}
+							/>
 
 							{visibleTickets.length === 0 && (
 								<EmptyState

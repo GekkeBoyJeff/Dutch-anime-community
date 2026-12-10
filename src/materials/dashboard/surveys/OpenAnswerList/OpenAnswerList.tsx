@@ -8,9 +8,8 @@ import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Quote from '@/materials/dashboard/Quote/Quote';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // The answers to one open question of a survey, without names: the filter "Met een idee", a search, and the answers
 // eight at a time with "Meer laden".
@@ -65,9 +64,9 @@ const OpenAnswerList = ({
 
 	return (
 		<>
-			<div className="content-filters">
-				<SegmentedControl
-					items={[
+			<FilterBar
+				filters={{
+					items: [
 						{
 							value: 'all',
 							label: 'Alles',
@@ -78,20 +77,18 @@ const OpenAnswerList = ({
 							label: 'Met een idee',
 							count: ideaCount,
 						},
-					]}
-					value={filter}
-					ariaLabel="Welke antwoorden"
-					onValueChange={setFilter}
-				/>
-				<TextInput
-					size="small"
-					icon="search"
-					placeholder="Zoek in de antwoorden"
-					aria-label="Zoek in de antwoorden"
-					value={search}
-					onChange={(change) => setSearch(change.target.value)}
-				/>
-			</div>
+					],
+					value: filter,
+					ariaLabel: 'Welke antwoorden',
+					onValueChange: setFilter,
+				}}
+				search={{
+					value: search,
+					placeholder: 'Zoek in de antwoorden',
+					ariaLabel: 'Zoek in de antwoorden',
+					onValueChange: setSearch,
+				}}
+			/>
 
 			{texts && texts.length === 0 && (
 				<EmptyState

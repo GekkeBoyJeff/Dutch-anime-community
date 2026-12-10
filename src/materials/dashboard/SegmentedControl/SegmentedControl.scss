@@ -32,7 +32,6 @@
 		}
 
 		.segmented-control-count {
-			display: var(--segmented-control-count-display, inline);
 			color: $color-tertiary;
 			@include type(caption);
 		}

@@ -7,13 +7,11 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import MessageList from '@/materials/dashboard/MessageList/MessageList';
 import type { MessageRow } from '@/materials/dashboard/MessageList/MessageList';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // The inbox of "Berichten › Formulieren" and "Berichten › Mail": the views (everything in the inbox, the inbox per
 // topic, and the archive) with their counts and a search above the list, and the open conversation beside it. On a
@@ -122,32 +120,26 @@ const Inbox = ({
 	children,
 }: InboxProps) => (
 	<div className={classNames('messages-inbox', hasOpen && 'has-open')}>
-		<div className="messages-inbox-filters">
-			{mailboxChoice && (
-				<Select
-					ariaLabel="Welke mailbox"
-					size="small"
-					items={mailboxChoice.items}
-					value={mailboxChoice.value}
-					onValueChange={mailboxChoice.onValueChange}
-				/>
-			)}
-			<SegmentedControl<InboxFilter>
-				items={filters}
-				value={filter}
-				ariaLabel={filterLabel}
-				onValueChange={onFilterChange}
-			/>
-			<TextInput
-				type="search"
-				size="small"
-				icon="search"
-				placeholder={searchPlaceholder}
-				aria-label={searchLabel}
-				value={search}
-				onChange={(change) => onSearchChange(change.target.value)}
-			/>
-		</div>
+		<FilterBar
+			choice={mailboxChoice && {
+				ariaLabel: 'Welke mailbox',
+				items: mailboxChoice.items,
+				value: mailboxChoice.value,
+				onValueChange: mailboxChoice.onValueChange,
+			}}
+			filters={{
+				items: filters,
+				value: filter,
+				ariaLabel: filterLabel,
+				onValueChange: onFilterChange,
+			}}
+			search={{
+				value: search,
+				placeholder: searchPlaceholder,
+				ariaLabel: searchLabel,
+				onValueChange: onSearchChange,
+			}}
+		/>
 
 		{items.length === 0 && (
 			<EmptyState

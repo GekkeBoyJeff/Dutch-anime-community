@@ -11,10 +11,7 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
-
-import './AuditLogPage.scss';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 
 // "Beheer › Logboek", at /dashboard/beheer/logboek/: every step the audit log holds, from every module, with who did
 // it, when and in which module. The database writes the log itself (triggers) and nobody can change it; RLS shows the
@@ -65,90 +62,85 @@ const AuditLogPage = () => {
 	const [query, setQuery] = useState('');
 
 	return (
-		<div className="audit-log">
-			<DashboardPage
-				query={log}
-				failedText="Het logboek is niet geladen."
-			>
-				{(rows) => {
-					const visibleRows = rows.filter((row) => (filter === 'all' || row.group === filter)
-						&& matchesSearch([row.who, row.what], query));
+		<DashboardPage
+			query={log}
+			failedText="Het logboek is niet geladen."
+		>
+			{(rows) => {
+				const visibleRows = rows.filter((row) => (filter === 'all' || row.group === filter)
+					&& matchesSearch([row.who, row.what], query));
 
-					return (
-						<>
-							<div className="audit-log-filters">
-								<TextInput
-									type="search"
-									size="small"
-									icon="search"
-									placeholder="Zoek in het logboek"
-									aria-label="Zoek in het logboek"
-									value={query}
-									onChange={(change) => setQuery(change.target.value)}
-								/>
-								<SegmentedControl
-									items={FILTERS}
-									value={filter}
-									ariaLabel="Welke module"
-									onValueChange={setFilter}
-								/>
-							</div>
+				return (
+					<>
+						<FilterBar
+							filters={{
+								items: FILTERS,
+								value: filter,
+								ariaLabel: 'Welke module',
+								onValueChange: setFilter,
+							}}
+							search={{
+								value: query,
+								placeholder: 'Zoek in het logboek',
+								ariaLabel: 'Zoek in het logboek',
+								onValueChange: setQuery,
+							}}
+						/>
 
-							{visibleRows.length === 0 && (
-								<EmptyState
-									amelia="peeking"
-									text={query.trim() ? `Niets gevonden voor "${query.trim()}".` : 'Nog geen stappen in het logboek.'}
-								/>
-							)}
+						{visibleRows.length === 0 && (
+							<EmptyState
+								amelia="peeking"
+								text={query.trim() ? `Niets gevonden voor "${query.trim()}".` : 'Nog geen stappen in het logboek.'}
+							/>
+						)}
 
-							{visibleRows.length > 0 && (
-								<DataTable
-									columns={[
+						{visibleRows.length > 0 && (
+							<DataTable
+								columns={[
+									{
+										heading: 'Wanneer',
+										isNowrap: true,
+									},
+									{
+										heading: 'Wie',
+									},
+									{
+										heading: 'Wat',
+									},
+									{
+										heading: 'Module',
+									},
+								]}
+								items={visibleRows.map((row): DataTableItem => ({
+									id: row.id,
+									cells: [
 										{
-											heading: 'Wanneer',
-											isNowrap: true,
+											kind: 'text',
+											value: formatWhen(row.createdAt, 'dayTime'),
 										},
 										{
-											heading: 'Wie',
+											kind: 'person',
+											name: row.who,
+											avatar: {
+												src: row.whoAvatarUrl,
+											},
 										},
 										{
-											heading: 'Wat',
+											kind: 'text',
+											value: row.what,
 										},
 										{
-											heading: 'Module',
+											kind: 'tag',
+											value: GROUP_LABELS[row.group],
 										},
-									]}
-									items={visibleRows.map((row): DataTableItem => ({
-										id: row.id,
-										cells: [
-											{
-												kind: 'text',
-												value: formatWhen(row.createdAt, 'dayTime'),
-											},
-											{
-												kind: 'person',
-												name: row.who,
-												avatar: {
-													src: row.whoAvatarUrl,
-												},
-											},
-											{
-												kind: 'text',
-												value: row.what,
-											},
-											{
-												kind: 'tag',
-												value: GROUP_LABELS[row.group],
-											},
-										],
-									}))}
-								/>
-							)}
-						</>
-					);
-				}}
-			</DashboardPage>
-		</div>
+									],
+								}))}
+							/>
+						)}
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

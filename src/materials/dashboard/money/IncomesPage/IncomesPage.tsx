@@ -15,14 +15,13 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import IncomeDialog from '@/materials/dashboard/money/IncomeDialog/IncomeDialog';
 import KofiLinkDialog from '@/materials/dashboard/money/KofiLinkDialog/KofiLinkDialog';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import '@/materials/dashboard/money/money.scss';
 import './IncomesPage.scss';
@@ -201,9 +200,9 @@ const IncomesPage = () => {
 									variant="outline"
 									title="Alle inkomsten"
 								>
-									<div className="money-filters">
-										<SegmentedControl<KindFilter>
-											items={[
+									<FilterBar
+										filters={{
+											items: [
 												{
 													value: 'all',
 													label: 'Alles',
@@ -212,21 +211,18 @@ const IncomesPage = () => {
 													value: kind,
 													label: INCOME_KINDS[kind].label,
 												})),
-											]}
-											value={filter}
-											ariaLabel="Soort"
-											onValueChange={setFilter}
-										/>
-										<TextInput
-											type="search"
-											size="small"
-											icon="search"
-											placeholder="Zoek een naam of bron"
-											aria-label="Zoek een naam of bron"
-											value={query}
-											onChange={(change) => setQuery(change.target.value)}
-										/>
-									</div>
+											],
+											value: filter,
+											ariaLabel: 'Soort',
+											onValueChange: setFilter,
+										}}
+										search={{
+											value: query,
+											placeholder: 'Zoek een naam of bron',
+											ariaLabel: 'Zoek een naam of bron',
+											onValueChange: setQuery,
+										}}
+									/>
 									{matching.length > 0 && (
 										<MoneyList
 											key={`${filter}-${query.trim().toLowerCase()}`}

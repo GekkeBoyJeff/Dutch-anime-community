@@ -6,8 +6,8 @@ import { useCallback, useState } from 'react';
 import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import { yearOverviewQuery } from '@/data/money/yearOverview';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import YearOverview from '@/materials/dashboard/money/YearOverview/YearOverview';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
 import '@/materials/dashboard/money/money.scss';
 import './YearOverviewPage.scss';
@@ -50,17 +50,17 @@ const YearOverviewPage = () => {
 			>
 				{(moneyEvents) => (
 					<>
-						<div className="money-filters">
-							<SegmentedControl
-								items={[thisYear, thisYear - 1].map((option) => ({
+						<FilterBar
+							filters={{
+								items: [thisYear, thisYear - 1].map((option) => ({
 									value: String(option),
 									label: String(option),
-								}))}
-								value={String(year)}
-								ariaLabel="Jaar"
-								onValueChange={(option) => setYear(Number(option))}
-							/>
-						</div>
+								})),
+								value: String(year),
+								ariaLabel: 'Jaar',
+								onValueChange: (option) => setYear(Number(option)),
+							}}
+						/>
 
 						<YearOverview
 							year={year}

@@ -1,20 +1,3 @@
-.money-filters {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: spacing(l);
-
-	> .text-input {
-		inline-size: 100%;
-
-		@include bp(tablet) {
-			inline-size: auto;
-			min-inline-size: panel-width(menu);
-		}
-	}
-}
-
 .money-receipt {
 	display: flex;
 	flex-direction: column;

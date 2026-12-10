@@ -275,47 +275,6 @@
 		flex-direction: column;
 		gap: spacing(l);
 
-		.con-staff-filters {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			justify-content: space-between;
-			gap: spacing(l);
-
-			.segmented-control {
-				@include bp(tablet, true) {
-					--segmented-control-count-display: none;
-				}
-			}
-
-			.con-staff-tools {
-				display: flex;
-				flex-wrap: wrap;
-				gap: spacing(s);
-				inline-size: 100%;
-
-				@include bp(tablet) {
-					inline-size: auto;
-				}
-
-				.text-input {
-					display: none;
-
-					@include bp(tablet) {
-						display: flex;
-						inline-size: auto;
-						min-inline-size: 20rem;
-					}
-				}
-
-				.button {
-					@include bp(tablet, true) {
-						inline-size: 100%;
-					}
-				}
-			}
-		}
-
 		.con-staff-list {
 			display: flex;
 			flex-direction: column;

@@ -10,11 +10,9 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import '@/materials/dashboard/members/members.scss';
 
 // "Leden › Bans", at /dashboard/leden/bans/: who is banned now, and the bans that were lifted. A ban is given from a
 // dossier and has no end date; an unban goes through the separate unban Discord server, and Amelia then moves it here
@@ -42,18 +40,9 @@ const BansPage = () => {
 
 					return (
 						<>
-							<div className="members-filters">
-								<TextInput
-									type="search"
-									size="small"
-									icon="search"
-									placeholder="Zoek een ban"
-									aria-label="Zoek een ban"
-									value={query}
-									onChange={(change) => setQuery(change.target.value)}
-								/>
-								<SegmentedControl
-									items={[
+							<FilterBar
+								filters={{
+									items: [
 										{
 											value: 'standing',
 											label: 'Gebannen',
@@ -64,12 +53,18 @@ const BansPage = () => {
 											label: 'Opgeheven',
 											count: lifted.length,
 										},
-									]}
-									value={filter}
-									ariaLabel="Welke bans"
-									onValueChange={setFilter}
-								/>
-							</div>
+									],
+									value: filter,
+									ariaLabel: 'Welke bans',
+									onValueChange: setFilter,
+								}}
+								search={{
+									value: query,
+									placeholder: 'Zoek een ban',
+									ariaLabel: 'Zoek een ban',
+									onValueChange: setQuery,
+								}}
+							/>
 
 							{visibleBans.length === 0 && (
 								<EmptyState
