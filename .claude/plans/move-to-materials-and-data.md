@@ -67,6 +67,15 @@ moved") points at this list.
   `PackingPage`, `OwnBlocksPage` (was `MyBlocksPage`), `PlanEventPage` and `BadgeScanPage` in
   `src/materials/dashboard/events/`, each page's own stylesheet in its folder; each route one line. CSS per page equal
   to the test site.
+- Phase 5, `inhoud`: its data in `src/data/content/`, `eventChoices` in `src/data/events/`, the surveys in
+  `src/data/surveys/`; `siteLinks` split into `loadSiteLinks` (`src/data/content/siteLinks.ts`) and `findSiteLinks`
+  (`src/lib/content/`); `pageBlocks`, `findPathProblem` and `findClickedField` in `src/lib/content/`, which ESLint now
+  lets use the block list (2.4); `getSiteHost` is the second export of `src/lib/buildSiteUrl.ts`; `useDragOrder` and
+  `useEditHistory` in `src/hooks/`; its parts and its pages `SitePagesPage`, `PageEditorPage`, `PostsPage`, `PostPage`
+  and `MediaPage` in `src/materials/dashboard/content/`, the survey parts and `SurveysPage`, `SurveyPage` and
+  `SurveyAnswersPage` (was `OpenAnswersPage`) in `src/materials/dashboard/surveys/`; each route one line. The page
+  editor's draft save and its three step functions are plain functions in `src/data/content/sitePages.ts` (the same requests;
+  Phase 6 makes them saves), because a subject's page may not call Supabase. CSS per page equal to the test site.
 
 ## 0. How to work with this plan (read this first)
 
@@ -651,7 +660,8 @@ Order: `members`, `access`, `messages`, `notifications`, `me`, `money`, `events`
 `pictionary`.
 
 1. **Calls out of screens.** A Supabase call written in a page or part becomes a loader or save in the subject's data
-   file, and the screen calls that. On 10 December 2026 that was the page editor's autosave and steps, `SignIn`,
+   file, and the screen calls that. On 10 December 2026 that was the page editor's autosave and steps (since Phase 5
+   plain functions in `data/content/sitePages.ts` that become saves here), `SignIn`,
    `ConnectedEvent`, `Preview`, `SurveyFill`, `AccountDeletedPage`, `useWhoGoes` and the layout's `auth` calls (find them
    again with the grep of section 9, step 1). The screen must
    behave the same; check it on screen.
@@ -912,13 +922,13 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | `inhoud/_parts/{SurveyEditor,SurveyExportDialog,SurveyResults,SurveySettingsDialog}.tsx` | `materials/dashboard/surveys/` |
 | `inhoud/_parts/QuestionBars.tsx`, `QuestionDialog.tsx`, `QuestionList.tsx`, `OpenAnswerList.tsx` | `materials/dashboard/surveys/`; 8: `SurveyQuestionBars`, `SurveyQuestionDialog`, `SurveyQuestionList`, `SurveyOpenAnswerList` |
 | `inhoud/page.tsx`, `site-pages.scss` | `content/SitePagesPage` |
-| `inhoud/pagina/page.tsx`, `page-editor.scss` | `content/PageEditorPage`; its autosave and four step RPCs → saves in `data/content/sitePages.ts` in Phase 6 |
+| `inhoud/pagina/page.tsx`, `page-editor.scss` | `content/PageEditorPage`; its autosave and step RPCs became plain functions in `data/content/sitePages.ts` in Phase 5 (a subject's page may not call Supabase), saves in Phase 6 |
 | `inhoud/posts/page.tsx` | `content/PostsPage` |
 | `inhoud/posts/post/page.tsx`, `post.scss` | `content/PostPage` |
 | `inhoud/media/page.tsx`, `content-media.scss` | `content/MediaPage` |
 | `inhoud/enquetes/page.tsx` | `surveys/SurveysPage` |
 | `inhoud/enquetes/enquete/page.tsx`, `survey.scss` | `surveys/SurveyPage` |
-| `inhoud/enquetes/enquete/antwoorden/page.tsx`, `open-answers.scss` | `surveys/SurveyAnswersPage` |
+| `inhoud/enquetes/enquete/antwoorden/page.tsx`, `open-answers.scss` | `surveys/SurveyAnswersPage`; 8: `getOpenAnswersHeader` → `getSurveyAnswersHeader`, its class `.open-answers` → `.survey-answers` |
 | `inhoud/content.scss` | `materials/dashboard/content/content.scss`; the survey pages import it from there until Phase 8 splits it |
 
 ### `(start)` → start

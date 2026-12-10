@@ -57,6 +57,8 @@ const config = [
 	// their types (`import type`): a plain function and a hook without data stay free of both.
 	{
 		files: ['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'],
+		// src/lib/content has a block of its own below: one rule set twice for one file replaces instead of adding up.
+		ignores: ['src/lib/content/**/*.{ts,tsx}'],
 		rules: {
 			'@typescript-eslint/no-restricted-imports': [
 				'error',
@@ -71,6 +73,30 @@ const config = [
 							group: ['@/data/**'],
 							allowTypeImports: true,
 							message: 'src/lib and src/hooks import only types from src/data; loading belongs in src/data (placing-code.md).',
+						},
+					],
+				},
+			],
+		},
+	},
+	// placing-code.md, "Who may import whom": src/lib/content may also use the block list and the *.editor.ts files at
+	// run time, because the page editor's knowledge of blocks is built from them. Otherwise it is held like src/lib.
+	{
+		files: ['src/lib/content/**/*.{ts,tsx}'],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							regex: '^@/materials/(?!contentBlocks/contentBlocks$|.+\\.editor$)',
+							allowTypeImports: true,
+							message: 'src/lib imports only the props type of a component (import type); src/lib/content also the block list.',
+						},
+						{
+							group: ['@/data/**'],
+							allowTypeImports: true,
+							message: 'src/lib imports only types from src/data; loading belongs in src/data (placing-code.md).',
 						},
 					],
 				},
