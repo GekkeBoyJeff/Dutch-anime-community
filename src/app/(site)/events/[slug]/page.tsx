@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { loadPageFrame } from '@/data/content/livePage';
 import { loadPublishedEvents } from '@/data/events/siteEvents';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
 import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
+import ConnectedEvent from '@/materials/site/ConnectedEvent/ConnectedEvent';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
-
-import { loadPageFrame } from '../../_data/loadPage';
-import ConnectedEvent from '../../_parts/ConnectedEvent';
 
 // One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up. Then the
 // questions of someone who comes for the first time, and three other events from the agenda. The site is a static

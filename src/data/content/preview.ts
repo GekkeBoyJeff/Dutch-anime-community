@@ -1,15 +1,19 @@
 // What the editors' preview of the site loads: the version of a page that is not live yet with what it holds for its
-// frame, or a post in the shape of the site's article. It runs in the browser with the editor's session, so RLS gives a
-// draft only to "Inhoud"; anyone else sees what is live.
+// frame, or a post in the shape of the site's article; and what its blocks, its menu bar and its footer show from other
+// modules. It runs in the browser with the editor's session, so RLS gives a draft only to "Inhoud"; anyone else sees
+// what is live.
 
+import { loadFramePages } from '@/data/content/pageFrame';
+import type { FramePage } from '@/data/content/pageFrame';
+import { loadTeamFaces } from '@/data/members/team';
 import { getSupabase } from '@/data/supabase';
-import type { PageBlock } from '@/lib/content/pageVersion';
+import type { SiteNavigation } from '@/lib/content/buildNavigation';
+import type { FillBlock, PageBlock } from '@/lib/content/pageVersion';
 import { formatDate } from '@/lib/formatDates';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
+import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
-
-import type { SiteNavigation } from './buildNavigation';
-import type { FramePage } from './buildPageFrame';
 
 // What the preview shows: still loading, a page's blocks with what it holds for its frame (its address, its own menu
 // bar and footer, its current item), a post, or nothing (no such row, or not allowed to see it).
@@ -150,5 +154,40 @@ export const loadPost = async (postId: number): Promise<ArticlePost | undefined>
 		text: post.body || undefined,
 		aside,
 		thanks,
+	};
+};
+
+// Reads, for each kind of block among these names that has a loader (its `load` in contentBlocks.ts), what it shows,
+// with the signed-in client, and gives how to fill each block of that kind.
+export const loadPageFills = async (blockNames: string[]): Promise<Record<string, FillBlock>> => {
+	const fills: Record<string, FillBlock> = {};
+
+	await Promise.all(blockNames.map(async (kind) => {
+		const load = CONTENT_BLOCKS[kind]?.load;
+
+		if (load) {
+			fills[kind] = await load(getSupabase());
+		}
+	}));
+
+	return fills;
+};
+
+// What the menu bar and the footer around a previewed page need: what every live page holds for the frame (its address,
+// its own menu bar and footer or none, its current item), and the team's faces for a card that asks for them.
+export type LoadedPreviewFrame = {
+	pages: FramePage[];
+	teamFaces: AvatarProps[];
+};
+
+export const loadPreviewFrame = async (): Promise<LoadedPreviewFrame> => {
+	const [pages, teamFaces] = await Promise.all([
+		loadFramePages(getSupabase()),
+		loadTeamFaces(getSupabase()),
+	]);
+
+	return {
+		pages,
+		teamFaces,
 	};
 };

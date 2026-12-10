@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 
+import { loadPage, loadPageFrame, loadPagePaths } from '@/data/content/livePage';
+import PageBlocks from '@/materials/site/PageBlocks/PageBlocks';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
-import { loadPage, loadPageFrame, loadPagePaths } from '../_data/loadPage';
-import PageBlocks from '../_parts/PageBlocks';
-
 // Every page of the site made in the page editor ("Inhoud › Pagina's"), at its own address: /, /agenda,
-// /over-dac/geschiedenis. Its blocks, title and description come from Supabase (loadPage.ts), and so do its menu bar
+// /over-dac/geschiedenis. Its blocks, title and description come from Supabase (livePage.ts), and so do its menu bar
 // and footer (its own, or Home's), so a new page needs no code. [[...slug]] is an optional catch-all: it takes every
 // address, / included, except where a folder of its own wins (login, voorbeeld, events/<slug>, nieuws/<slug>); the
 // database keeps pages off those addresses.

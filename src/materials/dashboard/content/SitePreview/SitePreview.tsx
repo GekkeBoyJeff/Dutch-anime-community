@@ -12,7 +12,7 @@ export type PreviewDevice = 'computer' | 'tablet' | 'phone';
 
 // What the page in the editor holds for the frame around its blocks: its address, its own menu bar and footer as stored
 // (none: it follows Home), and the address of its current menu item (none: only the address decides). The preview page
-// draws the frame from it the way the site does (src/app/(site)/_data/buildPageFrame.ts).
+// draws the frame from it the way the site does (src/data/content/pageFrame.ts).
 export type PreviewFrame = {
 	path: string;
 	navigation?: PageBlock['props'];
@@ -85,7 +85,7 @@ type SitePreviewProps = {
 	onKey?: (key: PressedKey) => void;
 };
 
-// What the frame tells this side: see src/app/(site)/_parts/Preview.tsx, which sends these messages.
+// What the frame tells this side: see src/materials/site/Preview/Preview.tsx, which sends these messages.
 type FrameMessage =
 	| { kind: 'dac-preview-ready' }
 	| { kind: 'dac-preview-hover'; blockId?: string }

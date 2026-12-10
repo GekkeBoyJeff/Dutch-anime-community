@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { getSupabase } from '@/data/supabase';
+import { getSession, followSession, signInWithDiscord, signInWithPassword, syncDiscordRank } from '@/data/me/session';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -84,10 +84,7 @@ const TestAccountSignIn = () => {
 
 	// The login page's own listener notices the new session and continues from there.
 	const handleSignIn = async (values: FormValues) => {
-		const { error } = await getSupabase().auth.signInWithPassword({
-			email: String(values.email),
-			password: String(values.password),
-		});
+		const { error } = await signInWithPassword(String(values.email), String(values.password));
 
 		setHasFailed(Boolean(error));
 	};
@@ -149,8 +146,6 @@ const SignIn = () => {
 	const hasStartedSync = useRef(false);
 
 	useEffect(() => {
-		const supabase = getSupabase();
-
 		// Copies the rank from Discord, then leaves this page. A failed sync does not stop you: you keep the
 		// rank from your last sync, and the next sign-in tries again.
 		const syncAndContinue = async () => {
@@ -160,8 +155,7 @@ const SignIn = () => {
 			hasStartedSync.current = true;
 			setIsSignedIn(true);
 
-			// invoke() sends the session token along, so the function knows who is asking.
-			await supabase.functions.invoke('discord-sync');
+			await syncDiscordRank();
 
 			const returnPath =
 				new URLSearchParams(window.location.search).get('terug') ??
@@ -171,7 +165,7 @@ const SignIn = () => {
 			router.replace(getSafeDestination(returnPath));
 		};
 
-		supabase.auth.getSession().then(({ data }) => {
+		getSession().then(({ data }) => {
 			if (data.session) {
 				syncAndContinue();
 			}
@@ -181,7 +175,7 @@ const SignIn = () => {
 		});
 
 		// Fires when the session changes, such as right after coming back from Discord.
-		const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+		const { data: listener } = followSession((session) => {
 			if (session) {
 				syncAndContinue();
 			}
@@ -197,12 +191,7 @@ const SignIn = () => {
 			sessionStorage.setItem(DESTINATION_STORAGE_KEY, returnPath);
 		}
 
-		// Supabase sends you back to this address only when it is listed under the project's allowed redirect URLs
-		// (Authentication › URL Configuration, or config.toml locally); any other address falls back to its Site URL.
-		await getSupabase().auth.signInWithOAuth({
-			provider: 'discord',
-			options: { redirectTo: buildSiteUrl('/login/') },
-		});
+		await signInWithDiscord(buildSiteUrl('/login/'));
 	};
 
 	return (

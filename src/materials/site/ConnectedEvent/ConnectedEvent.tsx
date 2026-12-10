@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 
 import { useWhoGoes } from '@/data/events/useWhoGoes';
 import type { WhoGoes } from '@/data/events/whoGoes';
-import { getSupabase } from '@/data/supabase';
+import { getSession } from '@/data/me/session';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
 
@@ -65,7 +65,7 @@ const ConnectedEvent = ({
 
 	// The session is kept in the browser, so this asks no server; without one (or when reading it fails) you log in.
 	const handleSignUp = async () => {
-		const { data, error } = await getSupabase().auth.getSession();
+		const { data, error } = await getSession();
 
 		router.push(!error && data.session ? signUpUrl : `/login/?terug=${encodeURIComponent(path)}`);
 	};

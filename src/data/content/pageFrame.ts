@@ -2,17 +2,16 @@
 // buildPageFrame chooses: the page's own, or Home's when it has none; for an address without a page of its own (an
 // event, a post, sign-in) those of the nearest page above it, with that page's current item.
 // Why: Home holds the menu bar and the footer that every page follows, and a page may hold its own (its editor). The
-// build (loadPage.ts) and the preview of a page (Preview.tsx) both draw the frame through here, so they cannot differ.
+// build (livePage.ts) and the preview of a page (Preview.tsx) both draw the frame through here, so they cannot differ.
 // Use: const frame = buildPageFrame(await loadFramePages(supabase), '/nieuws/kom-langs', teamFaces);
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { buildNavigation, type SiteNavigation } from '@/lib/content/buildNavigation';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
 import type { NavigationProps } from '@/materials/structures/Navigation/Navigation';
 import type { Database } from '@/types/database.types';
-
-import { buildNavigation, type SiteNavigation } from './buildNavigation';
 
 // What a page holds for the frame.
 export type FramePage = {

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import Preview from '../_parts/Preview';
+import Preview from '@/materials/site/Preview/Preview';
 
-import './Preview.scss';
+import '@/materials/site/Preview/Preview.scss';
 
 // /voorbeeld/?pagina=<id> or ?post=<id>: a page or a post of the site as it will be, before it is live. The page editor
 // in the dashboard shows it in a frame beside the fields, and the post editor opens it with "Voorbeeld". It draws the

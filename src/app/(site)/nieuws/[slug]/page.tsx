@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { loadPageFrame } from '@/data/content/livePage';
 import { loadPublishedPosts } from '@/data/content/sitePosts';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
-
-import { loadPageFrame } from '../../_data/loadPage';
 
 // One post, at /nieuws/<slug>: news from DAC, news with a partner, a paid partnership or a thank-you post, all as the
 // same article. The site is a static export, so the build makes one page per published post
