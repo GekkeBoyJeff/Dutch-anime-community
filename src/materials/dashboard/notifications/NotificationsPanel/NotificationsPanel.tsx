@@ -10,8 +10,8 @@ import { OWN_PAGE_URLS } from '@/lib/dashboardModules';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
+import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 
 type NotificationsPanelProps = {
 	// Whether the panel is open.
@@ -29,8 +29,7 @@ const NotificationsPanel = ({
 		enabled: open,
 	});
 	const markRead = useMarkNotificationsRead();
-	const items = notifications.data;
-	const hasUnread = items?.some((item) => item.isNew) ?? false;
+	const hasUnread = notifications.data?.some((item) => item.isNew) ?? false;
 
 	// Opening a notification leads away, so the panel closes; it also counts as read.
 	const handleItemOpen = (id: number) => {
@@ -62,18 +61,17 @@ const NotificationsPanel = ({
 							/>
 						)}
 					</div>
-					{items === undefined && notifications.isError && (
-						<InlineError
-							text="Je meldingen zijn niet geladen."
-							onRetry={() => notifications.refetch()}
-						/>
-					)}
-					{items && (
-						<NotificationList
-							items={items}
-							onItemOpen={handleItemOpen}
-						/>
-					)}
+					<QueryContent
+						query={notifications}
+						failedText="Je meldingen zijn niet geladen."
+					>
+						{(items) => (
+							<NotificationList
+								items={items}
+								onItemOpen={handleItemOpen}
+							/>
+						)}
+					</QueryContent>
 					<Interactive
 						url={OWN_PAGE_URLS.notifications}
 						onClick={() => onOpenChange(false)}

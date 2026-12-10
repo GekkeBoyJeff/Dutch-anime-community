@@ -4,11 +4,29 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { loadEventCosts, loadPreviousEvent } from '@/data/events/eventCosts';
+import type { EventCosts } from '@/data/events/eventCosts';
 import type { EventRow } from '@/data/events/events';
 import { getSupabase } from '@/data/supabase';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
+import type { Database, Tables } from '@/types/database.types';
 
-const loadAfterCon = async (event: EventRow) => {
+// The numbers of a con once they have loaded, as "Na afloop" draws them.
+export type LoadedAfterCon = {
+	scanned: number;
+	firstVisits: number;
+	perHour: Database['public']['Functions']['scans_per_hour']['Returns'];
+	// The con before this one, and how many people were scanned there.
+	previous?: {
+		name: string;
+		scanned: number;
+	};
+	costs: EventCosts;
+	survey?: Tables<'surveys'>;
+	isSurveyOpen: boolean;
+	treasurer?: string;
+};
+
+const loadAfterCon = async (event: EventRow): Promise<LoadedAfterCon> => {
 	const supabase = getSupabase();
 	const [scansResult, perHourResult, previousEvent, surveyResult, treasurerResult, costs] = await Promise.all([
 		supabase.from('scans').select('is_first_visit').eq('event_id', event.id).throwOnError(),
@@ -19,10 +37,7 @@ const loadAfterCon = async (event: EventRow) => {
 		loadEventCosts(event.id),
 	]);
 
-	let previous: {
-		name: string;
-		scanned: number;
-	} | undefined;
+	let previous: LoadedAfterCon['previous'];
 
 	if (previousEvent) {
 		const { count } = await supabase

@@ -15,19 +15,10 @@ import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardHeaderProps } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-
-// The part of a query's result the frame reads: TanStack Query's useQuery gives it as it is.
-export type DashboardPageQuery<T> = {
-	// 'pending' while it loads the first time, 'error' when that failed, 'success' once it has loaded.
-	status: 'pending' | 'error' | 'success';
-	// The page's data, undefined until it has loaded, and null for a detail that does not exist.
-	data: T | null | undefined;
-	// Loads it again, for the retry.
-	refetch: () => unknown;
-};
+import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
+import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 
 // The header as a page gives it, and as a get…Header(data) returns it: the header's own props, without the modules and
 // the "Jij" module, which the frame takes from the layout.
@@ -37,8 +28,9 @@ export type DashboardPageHeader = Omit<DashboardHeaderProps, 'modules' | 'ownMod
 };
 
 export type DashboardPageProps<T> = DashboardPageHeader & {
-	// The page's data, from the query beside its loader (notificationsQuery() in notifications.ts).
-	query: DashboardPageQuery<T>;
+	// The page's data, from the query beside its loader (notificationsQuery() in notifications.ts); null for a detail
+	// that does not exist.
+	query: QueryContentQuery<T | null>;
 	// What did not load, said under the header with a retry ("Je meldingen zijn niet geladen.").
 	failedText: string;
 	// What a detail that does not exist shows under the header, with Amelia peeking. Defaults to none.
@@ -82,21 +74,23 @@ const DashboardPage = <T,>({
 				</div>
 			)}
 
-			{data === undefined && query.status === 'error' && (
-				<InlineError
-					text={failedText}
-					onRetry={() => query.refetch()}
-				/>
-			)}
+			<QueryContent
+				query={query}
+				failedText={failedText}
+			>
+				{(page) => {
+					if (page === null) {
+						return missing && (
+							<EmptyState
+								amelia="peeking"
+								{...missing}
+							/>
+						);
+					}
 
-			{data === null && missing && (
-				<EmptyState
-					amelia="peeking"
-					{...missing}
-				/>
-			)}
-
-			{data !== undefined && data !== null && children(data)}
+					return children(page);
+				}}
+			</QueryContent>
 		</div>
 	);
 };

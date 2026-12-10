@@ -9,6 +9,7 @@ import type { EventRow } from '@/data/events/events';
 import type { ClaimSummary } from '@/data/money/claims';
 import type { CostRow } from '@/data/money/costs';
 import { moneyEventsQuery } from '@/data/money/moneyEvents';
+import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { getSupabase } from '@/data/supabase';
 
 export type EventCosts = {
@@ -81,7 +82,19 @@ export const loadPreviousEvent = async (event: EventRow) => {
 	return data;
 };
 
-const loadEventCostsTab = async (event: EventRow, client: QueryClient) => {
+// An event's "Kosten" tab once it has loaded.
+export type LoadedEventCostsTab = {
+	costs: EventCosts;
+	// The event before this one and what it cost, to compare with.
+	previous?: {
+		name: string;
+		totalCents: number;
+	};
+	// Every event a cost can belong to, for the cost's panel.
+	events: Map<number, MoneyEvent>;
+};
+
+const loadEventCostsTab = async (event: EventRow, client: QueryClient): Promise<LoadedEventCostsTab> => {
 	const [costs, events, previousEvent] = await Promise.all([
 		loadEventCosts(event.id),
 		client.query(moneyEventsQuery()),
