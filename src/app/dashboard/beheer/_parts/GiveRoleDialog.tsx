@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import type { InternalRole } from '@/lib/access/internalRoles';
+import { INTERNAL_ROLES } from '@/lib/access/internalRoles';
 import { RANK_LABELS } from '@/lib/dashboardModules';
-import type { InternalRole } from '@/lib/internalRoles';
-import { INTERNAL_ROLES } from '@/lib/internalRoles';
 import Alert from '@/materials/basics/Alert/Alert';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';

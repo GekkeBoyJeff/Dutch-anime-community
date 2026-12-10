@@ -4,9 +4,9 @@
 // Use: `load: loadEvent` in contentBlocks.ts. Once per page, the site and the preview run
 // `const fill = await loadEvent(supabase);`, then `fill(block.props)` for each EventDetail block.
 
-import type { BlockLoader } from '@/lib/pageVersion';
+import { loadSiteEvents } from '@/data/events/siteEvents';
+import type { BlockLoader } from '@/lib/content/pageVersion';
 
-import { loadSiteEvents } from '../loadSiteEvents';
 
 export const loadEvent: BlockLoader = async (supabase) => {
 	const events = await loadSiteEvents(supabase);

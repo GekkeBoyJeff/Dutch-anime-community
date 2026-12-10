@@ -10,14 +10,14 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { getCardBannerUrl } from '@/lib/getCardBannerUrl';
-import { getTeamGroup } from '@/lib/getTeamGroup';
-import type { BlockLoader } from '@/lib/pageVersion';
+import { getCardBannerUrl } from '@/data/members/cardBanners';
+import type { BlockLoader } from '@/lib/content/pageVersion';
+import { getTeamGroup } from '@/lib/members/getTeamGroup';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { MemberCardProps, MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
+import type { TeamPerson, TeamGridProps } from '@/materials/contentBlocks/TeamGrid/TeamGrid';
 import type { Database } from '@/types/database.types';
 
-import type { TeamPerson, TeamGridProps } from './TeamGrid';
 
 type Rank = Database['public']['Enums']['member_rank'];
 

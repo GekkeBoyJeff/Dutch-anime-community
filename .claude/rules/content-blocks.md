@@ -2,10 +2,11 @@
 paths:
   - src/materials/contentBlocks/**
   - src/**/*.editor.ts
-  - src/lib/blockEditor.ts
   - src/lib/content/**
   - src/data/content/**
   - src/data/events/**
+  - src/data/members/team.ts
+  - src/data/money/supporters.ts
   - src/materials/dashboard/content/**
   - src/materials/site/**
   - src/app/dashboard/inhoud/pagina/**
@@ -49,7 +50,7 @@ approval by the web developer, the shape of a block, safe links, and no raw HTML
        (PhotoCardGrid), `columns` (CardGrid);
      - a block with a really different purpose stays a block of its own, named after its form.
    - Its label in "Blok toevoegen" is the Dutch name of its form ("Tekst met beeld", "Vragen", "Kaarten"), and its group
-     is the group of that form (`BLOCK_GROUPS` in `src/lib/blockEditor.ts`).
+     is the group of that form (`BLOCK_GROUPS` in `src/lib/content/blockEditor.ts`).
    - Content that ties a block to one use (fixed text, Amelia, a fixed link) becomes editor data.
    - Only a data source is a reason for a block of its own: a loader that reads events, posts or the team. It is named
      after its form and what it lists (`EventTimeline`, `PostGrid`).
@@ -91,8 +92,8 @@ approval by the web developer, the shape of a block, safe links, and no raw HTML
 ## The editor file
 
 The kinds of field (`text`, `textarea`, `number`, `link`, `address`, `anchor`, `event`, `image`, `focus`, `choice`,
-`icon`, `lines`, `list` …), their options and what they store are documented in `src/lib/blockEditor.ts`, in its types
-and their comments: read it when you write or change an editor file. Shared parts: `HEADING_FIELDS`
+`icon`, `lines`, `list` …), their options and what they store are documented in `src/lib/content/blockEditor.ts`, in its
+types and their comments: read it when you write or change an editor file. Shared parts: `HEADING_FIELDS`
 (`SectionHead.editor.ts`) for a section head, `ANCHOR_SECTION` (`Section.editor.ts`) for the anchor.
 
 ## Adding a block

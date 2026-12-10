@@ -9,6 +9,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
+import { dashboardQuery } from '@/data/me/viewer';
+import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from '@/data/menuCounts';
+import { notificationsQuery, useMarkNotificationsRead } from '@/data/notifications/notifications';
+import { searchResultsQuery } from '@/data/search';
 import { getSupabase } from '@/data/supabase';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
@@ -33,10 +37,6 @@ import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSear
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 
-import { dashboardQuery } from './_data/dashboard';
-import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from './_data/menuCounts';
-import { notificationsQuery, useMarkNotificationsRead } from './_data/notifications';
-import { searchResultsQuery } from './_data/searchResults';
 
 import './layout.scss';
 

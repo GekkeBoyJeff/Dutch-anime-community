@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import type { PageBlock } from '@/lib/pageVersion';
+import type { PageBlock } from '@/lib/content/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';

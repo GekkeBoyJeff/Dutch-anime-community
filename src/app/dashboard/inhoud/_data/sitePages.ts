@@ -6,7 +6,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { PageBlock, PageSettings } from '@/lib/pageVersion';
+import type { PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Enums, Tables } from '@/types/database.types';
 

@@ -9,7 +9,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
-import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
+import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';

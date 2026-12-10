@@ -138,7 +138,7 @@ A content block passes only the picture (`src`, `alt`): the component decides ho
 picture shows its original file; so do an SVG, a GIF and a picture from elsewhere (a Discord avatar).
 
 Where the widths come from:
-- **a photo uploaded in the dashboard**: the browser makes them before the upload (`src/lib/uploadImage.ts`), at most
+- **a photo uploaded in the dashboard**: the browser makes them before the upload (`src/data/uploadImage.ts`), at most
   2000 pixels, as WebP (JPEG in Safari). Removing or copying a photo takes its widths along (`getImagePaths`);
 - **a photo in `public/media`**: `npm run images` (`scripts/makeImageWidths.mjs`, with sharp) makes them next to it. They
   go into git. A photo that is replaced gets a new file name: browsers keep a picture for a year (`public/.htaccess`).

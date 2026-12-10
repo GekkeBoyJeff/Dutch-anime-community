@@ -8,7 +8,7 @@ import { getStartOfWeek } from '@/lib/getStartOfWeek';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import { loadMoneyEvents, loadMoneyPeople } from '@/lib/loadMoney';
 import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
-import type { MessageTopic } from '@/lib/messageTopics';
+import type { MessageTopic } from '@/lib/messages/messageTopics';
 
 // Which modules the member may open, from my_access().
 export type LeadersAccess = {

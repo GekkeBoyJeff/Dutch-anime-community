@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
+import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
 import { buildEventPageUrl, countEventList } from '@/lib/loadEvents';
 import type { LoadedEvent } from '@/lib/loadEvents';

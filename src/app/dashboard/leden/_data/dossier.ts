@@ -8,8 +8,8 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { Rank } from '@/lib/dashboardModules';
-import { getStanding, isCounting } from '@/lib/getStanding';
-import type { Standing } from '@/lib/getStanding';
+import { getStanding, isCounting } from '@/lib/members/getStanding';
+import type { Standing } from '@/lib/members/getStanding';
 import type { Enums } from '@/types/database.types';
 
 import type { TicketRow } from '../_parts/TicketRows';

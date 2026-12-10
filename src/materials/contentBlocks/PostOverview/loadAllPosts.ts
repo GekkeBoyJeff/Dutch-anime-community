@@ -4,9 +4,9 @@
 // Use: `load: loadAllPosts` in contentBlocks.ts. Once per page, the site and the preview run
 // `const fill = await loadAllPosts(supabase);`, then `fill(block.props)` for each PostOverview block.
 
-import type { BlockLoader } from '@/lib/pageVersion';
+import { loadSitePosts } from '@/data/content/sitePosts';
+import type { BlockLoader } from '@/lib/content/pageVersion';
 
-import { loadSitePosts } from '../loadSitePosts';
 
 export const loadAllPosts: BlockLoader = async (supabase) => {
 	const posts = await loadSitePosts(supabase);

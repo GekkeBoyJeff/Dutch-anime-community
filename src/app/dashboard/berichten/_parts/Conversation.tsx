@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
-import type { MessageTopic } from '@/lib/messageTopics';
+import type { MessageTopic } from '@/lib/messages/messageTopics';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';

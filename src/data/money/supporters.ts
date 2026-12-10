@@ -6,9 +6,8 @@
 // Use: `load: loadSupporters` in contentBlocks.ts. Once per page, the site and the preview run
 // `const fill = await loadSupporters(supabase);`, then `fill(block.props)` for each SupporterList block.
 
-import type { BlockLoader } from '@/lib/pageVersion';
-
-import type { SupporterPerson } from './SupporterList';
+import type { BlockLoader } from '@/lib/content/pageVersion';
+import type { SupporterPerson } from '@/materials/contentBlocks/SupporterList/SupporterList';
 
 export const loadSupporters: BlockLoader = async (supabase) => {
 	const { data, error } = await supabase.rpc('thank_you_wall');

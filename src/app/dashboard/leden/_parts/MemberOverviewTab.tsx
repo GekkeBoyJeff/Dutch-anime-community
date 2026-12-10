@@ -2,7 +2,7 @@
 // warns, a ban), their details from Discord, and their whole history.
 
 import { formatDate, formatWhen } from '@/lib/formatDates';
-import { getStandingTag } from '@/lib/getStanding';
+import { getStandingTag } from '@/lib/members/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

@@ -4,7 +4,7 @@
 // countdown; a later month is written in gold above the day of its first event.
 
 import { classNames } from '@/lib/classNames';
-import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
+import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';

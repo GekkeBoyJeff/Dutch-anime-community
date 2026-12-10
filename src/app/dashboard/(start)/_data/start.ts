@@ -5,6 +5,8 @@
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 
+import type { OwnCard } from '@/data/me/ownCard';
+import { loadOwnCard } from '@/data/me/ownCard';
 import { getSupabase } from '@/data/supabase';
 import type { OwnMember } from '@/hooks/useDashboard';
 import type { ModuleKey } from '@/lib/dashboardModules';
@@ -13,8 +15,6 @@ import type { ConventionDay, LoadedConvention } from '@/lib/loadConvention';
 import { loadConvention } from '@/lib/loadConvention';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import { loadEvents } from '@/lib/loadEvents';
-import type { OwnCard } from '@/lib/loadOwnCard';
-import { loadOwnCard } from '@/lib/loadOwnCard';
 import { notify } from '@/lib/notify';
 import type { Tables } from '@/types/database.types';
 

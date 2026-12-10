@@ -6,7 +6,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { MessageTopic } from '@/lib/messageTopics';
+import type { MessageTopic } from '@/lib/messages/messageTopics';
 
 import type { ConversationItem } from '../_parts/Conversation';
 

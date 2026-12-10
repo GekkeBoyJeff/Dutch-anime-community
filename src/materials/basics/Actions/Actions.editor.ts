@@ -2,7 +2,7 @@
 // all six, and its icon. Every list of buttons ("Knoppen") ends its items with these two, so a button can be changed the
 // same way in every block.
 
-import type { BlockField } from '@/lib/blockEditor';
+import type { BlockField } from '@/lib/content/blockEditor';
 import type { ButtonVariant } from '@/materials/basics/Button/Button';
 
 // The six looks of a button (see ButtonVariant), shown by the names the design system gives them.

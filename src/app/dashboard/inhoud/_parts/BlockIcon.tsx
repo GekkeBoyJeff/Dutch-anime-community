@@ -1,5 +1,5 @@
-import type { BlockEditor, BlockGroup } from '@/lib/blockEditor';
 import { classNames } from '@/lib/classNames';
+import type { BlockEditor, BlockGroup } from '@/lib/content/blockEditor';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { CategoryColor } from '@/materials/dashboard/Category/Category';

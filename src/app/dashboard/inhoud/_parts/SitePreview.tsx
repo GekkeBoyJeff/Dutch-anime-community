@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { PageBlock } from '@/lib/pageVersion';
+import type { PageBlock } from '@/lib/content/pageVersion';
 
 // The site inside the dashboard, as it will be: the real preview page in an iframe, so it has the real menu, footer
 // and styles, and nothing in the dashboard can leak into it. The page editor, "Blok toevoegen" and "Voorbeeld" show it.

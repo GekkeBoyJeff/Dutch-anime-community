@@ -5,7 +5,7 @@
 // must change together.
 // Use: const group = getTeamGroup(member.rank, member.roles); const title = group && TEAM_GROUP_TITLES[group];
 
-import type { InternalRole } from '@/lib/internalRoles';
+import type { InternalRole } from '@/lib/access/internalRoles';
 import type { Database } from '@/types/database.types';
 
 type Rank = Database['public']['Enums']['member_rank'];

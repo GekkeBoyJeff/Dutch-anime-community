@@ -2,10 +2,10 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { ownCardQuery } from '@/data/me/ownCard';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate } from '@/lib/formatDates';
-import { getStandingTag } from '@/lib/getStanding';
-import { ownCardQuery } from '@/lib/loadOwnCard';
+import { getStandingTag } from '@/lib/members/getStanding';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';

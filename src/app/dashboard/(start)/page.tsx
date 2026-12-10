@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import type { OwnCard } from '@/data/me/ownCard';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import type { OwnMember } from '@/hooks/useDashboard';
@@ -10,7 +11,6 @@ import { classNames } from '@/lib/classNames';
 import type { DashboardModule } from '@/lib/dashboardModules';
 import { OWN_PAGE_URLS, filterModulesByKeys, getModuleAccess, isClosedToViewer } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
-import { getStandingTag } from '@/lib/getStanding';
 import type { LoadedConvention } from '@/lib/loadConvention';
 import {
 	findNextOwnShift,
@@ -20,7 +20,7 @@ import {
 } from '@/lib/loadConvention';
 import type { LoadedEvent } from '@/lib/loadEvents';
 import { buildEventPageUrl, toEventListItem } from '@/lib/loadEvents';
-import type { OwnCard } from '@/lib/loadOwnCard';
+import { getStandingTag } from '@/lib/members/getStanding';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';

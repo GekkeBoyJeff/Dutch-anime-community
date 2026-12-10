@@ -10,6 +10,7 @@ import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
 
+
 // The count beside one page.
 type MenuCount = {
 	url: string;

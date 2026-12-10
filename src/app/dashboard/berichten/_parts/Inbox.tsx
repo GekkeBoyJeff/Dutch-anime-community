@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { TOPICS } from '@/lib/messageTopics';
-import type { MessageTopic } from '@/lib/messageTopics';
+import { TOPICS } from '@/lib/messages/messageTopics';
+import type { MessageTopic } from '@/lib/messages/messageTopics';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

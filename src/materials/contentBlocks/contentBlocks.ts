@@ -4,8 +4,10 @@
 
 import type { ComponentType } from 'react';
 
-import type { BlockEditor } from '@/lib/blockEditor';
-import type { BlockLoader } from '@/lib/pageVersion';
+import { loadTeam } from '@/data/members/team';
+import { loadSupporters } from '@/data/money/supporters';
+import type { BlockEditor } from '@/lib/content/blockEditor';
+import type { BlockLoader } from '@/lib/content/pageVersion';
 
 import CardGrid from './CardGrid/CardGrid';
 import { cardGridEditor } from './CardGrid/CardGrid.editor';
@@ -67,10 +69,8 @@ import SlidingRows from './SlidingRows/SlidingRows';
 import { slidingRowsEditor } from './SlidingRows/SlidingRows.editor';
 import StatusTable from './StatusTable/StatusTable';
 import { statusTableEditor } from './StatusTable/StatusTable.editor';
-import { loadSupporters } from './SupporterList/loadSupporters';
 import SupporterList from './SupporterList/SupporterList';
 import { supporterListEditor } from './SupporterList/SupporterList.editor';
-import { loadTeam } from './TeamGrid/loadTeam';
 import TeamGrid from './TeamGrid/TeamGrid';
 import { teamGridEditor } from './TeamGrid/TeamGrid.editor';
 import TextWithContents from './TextWithContents/TextWithContents';

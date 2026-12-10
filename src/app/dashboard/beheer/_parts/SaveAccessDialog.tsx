@@ -1,6 +1,6 @@
+import { ACCESS_LABELS } from '@/lib/access/internalRoles';
 import type { Access } from '@/lib/dashboardModules';
 import { MODULES } from '@/lib/dashboardModules';
-import { ACCESS_LABELS } from '@/lib/internalRoles';
 import Icon from '@/materials/basics/Icon/Icon';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';

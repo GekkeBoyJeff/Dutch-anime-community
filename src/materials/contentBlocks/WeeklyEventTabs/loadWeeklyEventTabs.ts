@@ -4,9 +4,9 @@
 // Use: `load: loadWeeklyEventTabs` in contentBlocks.ts. Once per page, the site and the preview run
 // `const fill = await loadWeeklyEventTabs(supabase);`, then `fill(block.props)` for each WeeklyEventTabs block.
 
-import type { BlockLoader } from '@/lib/pageVersion';
+import { loadSiteEvents } from '@/data/events/siteEvents';
+import type { BlockLoader } from '@/lib/content/pageVersion';
 
-import { loadSiteEvents } from '../loadSiteEvents';
 
 import type { WeeklyEvening } from './WeeklyEventTabs';
 

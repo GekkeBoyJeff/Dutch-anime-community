@@ -6,9 +6,9 @@
 import { infiniteQueryOptions, keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { loadInPages } from '@/lib/loadInPages';
 import { notify } from '@/lib/notify';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 

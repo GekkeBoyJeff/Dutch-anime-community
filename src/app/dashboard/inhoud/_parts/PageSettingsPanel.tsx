@@ -1,4 +1,4 @@
-import type { PageSettings } from '@/lib/pageVersion';
+import type { PageSettings } from '@/lib/content/pageVersion';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Field from '@/materials/forms/Field/Field';

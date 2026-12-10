@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { loadSitePosts } from '@/data/content/sitePosts';
 import { getBuildSupabase } from '@/data/supabase';
-import { loadSitePosts } from '@/materials/contentBlocks/loadSitePosts';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import { loadPageFrame } from '../../_data/loadPage';
 
 // One post, at /nieuws/<slug>: news from DAC, news with a partner, a paid partnership or a thank-you post, all as the
-// same article. The site is a static export, so the build makes one page per published post (loadSitePosts.ts); a
-// newly published post starts a new build. A post ends with who wrote it; the footer follows, without a closing block.
+// same article. The site is a static export, so the build makes one page per published post
+// (src/data/content/sitePosts.ts); a newly published post starts a new build. A post ends with who wrote it; the footer
+// follows, without a closing block.
 
 type PostPageProps = {
 	// The [slug] part of the address. Next.js hands a page its address parts as a promise.

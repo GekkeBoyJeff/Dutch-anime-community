@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { EVENT_KIND_LABELS } from '@/lib/eventKinds';
+import { useRemoveCost, useSaveCost } from '@/data/money/costs';
+import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
 import type { CostRow, MoneyEvent } from '@/lib/loadMoney';
 import { toClaimRow, toCostRow } from '@/lib/loadMoney';
@@ -17,7 +18,6 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import Hint from '@/materials/dashboard/Hint/Hint';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 
-import { useRemoveCost, useSaveCost } from '../../_data/costs';
 import { moneyEventCostsQuery } from '../_data/costsOfYear';
 
 // "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a meetup), with the

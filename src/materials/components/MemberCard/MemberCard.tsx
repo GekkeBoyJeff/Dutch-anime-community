@@ -13,6 +13,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AnimationEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import { canUseWebGL, createCardScene, startCardLoop, VIEW_DISTANCE } from '@/lib/members/createCardScene';
+import type { CardMotion, CardScene } from '@/lib/members/createCardScene';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -20,8 +22,6 @@ import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import type { Colorset } from '@/materials/basics/Section/Section';
 
-import { canUseWebGL, createCardScene, startCardLoop, VIEW_DISTANCE } from './createCardScene';
-import type { CardMotion, CardScene } from './createCardScene';
 
 // The ranks of DAC, which decide the card's colour, pattern and frame (the rank colours in theme.scss). Members
 // are light beige; the event team (stand staff, event manager) has its own colours; a trial yakuza, a moderator in

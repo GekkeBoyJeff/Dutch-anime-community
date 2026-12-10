@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
-import { getSurveyStatusTag } from '@/lib/surveyStatus';
+import { getSurveyStatusTag } from '@/lib/surveys/surveyStatus';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';

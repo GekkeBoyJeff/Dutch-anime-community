@@ -4,8 +4,8 @@
 // show words differently from the field (in capitals, with a line break), so words are compared without those.
 // Use: const path = findClickedField(block, clicked);
 
-import type { BlockField } from '@/lib/blockEditor';
-import type { PageBlock } from '@/lib/pageVersion';
+import type { BlockField } from '@/lib/content/blockEditor';
+import type { PageBlock } from '@/lib/content/pageVersion';
 
 import { getBlockDefinition, getTextValue, getValueAt } from '../_data/pageBlocks';
 

@@ -3,15 +3,15 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { AMELIA, getLogPerson, loadLogPeople } from '@/data/members/logPeople';
+import type { LogPerson } from '@/data/members/logPeople';
 import { getSupabase } from '@/data/supabase';
+import { getDetailText } from '@/lib/access/getDetailText';
+import type { InternalRole } from '@/lib/access/internalRoles';
+import { ACCESS_LABELS, getRoleLabel } from '@/lib/access/internalRoles';
 import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, Rank } from '@/lib/dashboardModules';
 import { formatEuros } from '@/lib/formatEuros';
-import { getDetailText } from '@/lib/getDetailText';
-import type { InternalRole } from '@/lib/internalRoles';
-import { ACCESS_LABELS, getRoleLabel } from '@/lib/internalRoles';
-import { AMELIA, getLogPerson, loadLogPeople } from '@/lib/loadLogPeople';
-import type { LogPerson } from '@/lib/loadLogPeople';
 
 // The module a step belongs to, which is also its filter.
 export type AuditLogGroup = 'manage' | 'members' | 'money' | 'events' | 'content' | 'other';

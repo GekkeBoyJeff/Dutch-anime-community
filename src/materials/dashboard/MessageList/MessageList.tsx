@@ -5,8 +5,8 @@
 
 import { classNames } from '@/lib/classNames';
 import { formatWhen } from '@/lib/formatDates';
-import { TOPICS } from '@/lib/messageTopics';
-import type { MessageTopic } from '@/lib/messageTopics';
+import { TOPICS } from '@/lib/messages/messageTopics';
+import type { MessageTopic } from '@/lib/messages/messageTopics';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
