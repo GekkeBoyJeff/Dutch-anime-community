@@ -8,32 +8,8 @@
 
 import { createContext, useContext } from 'react';
 
-import type { InternalRole } from '@/lib/access/internalRoles';
-import type { Rank, ViewerMap } from '@/lib/dashboardModules';
-import type { TeamGroup } from '@/lib/members/getTeamGroup';
-
-// The signed-in member: as the header of "Jij" shows them, and their member id, rank, roles and team group, which every
-// page that loads the member's own things or decides what they may do takes from here instead of looking them up
-// again.
-export type OwnMember = {
-	// Their member id, the id of their row in members.
-	id: number;
-	// Their name ("Name Surname").
-	name: string;
-	// Their Discord name with an @ ("@name").
-	handle: string;
-	// Their rank ("Yakuza").
-	rankLabel: string;
-	// Their rank as the database names it ('yakuza').
-	rank: Rank;
-	// Their internal roles ('web_developer'); most members have none.
-	roles: InternalRole[];
-	// The group of the team they stand in, from their rank and their roles (getTeamGroup). Defaults to none: not in
-	// the team.
-	teamGroup?: TeamGroup;
-	// Their Discord photo. Without it Amelia shows.
-	avatarUrl?: string;
-};
+import type { OwnMember } from '@/data/me/viewer';
+import type { ViewerMap } from '@/lib/dashboardModules';
 
 // What the layout hands to every page: the signed-in member's map of the dashboard (src/lib/dashboardModules.ts),
 // with the counts beside the pages, a way to open the search, and a way to tell the menu which page to mark.
