@@ -50,7 +50,7 @@ const loadIncomes = async (client: QueryClient) => {
 			.order('id', { ascending: false })
 			.throwOnError(),
 		supabase.from('kofi_names').select('name, member_id').throwOnError(),
-		client.fetchQuery(moneyEventsQuery()),
+		client.query(moneyEventsQuery()),
 	]);
 	// Which member each linked Ko-fi name belongs to.
 	const kofiLinks = new Map(links.data.map((link) => [link.name, link.member_id]));

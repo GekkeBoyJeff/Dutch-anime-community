@@ -122,6 +122,9 @@ moved") points at this list.
   `src/data/me/session.ts`, the same calls. The six hand-written error checks of `ownCard.ts` end in `.throwOnError()`.
   The own row stays four selects for four screens (the viewer, "Gegevens", the card, the account): their columns differ
   and only the viewer stays loaded; Phase 9 item 5 holds the rest.
+- Phase 6, `money`: the three hand-written error checks (`moneyEvents.ts`, `moneyPeople.ts`, `supporters.ts`) end in
+  `.throwOnError()`, and the two loaders that took the events with the deprecated `client.fetchQuery` use
+  `client.query`, which reads and fetches the same way. `['receipts', path]` stays outside `'money'` (Phase 6 step 3).
 
 ## 0. How to work with this plan (read this first)
 
@@ -721,7 +724,9 @@ Order: `members`, `access`, `messages`, `notifications`, `me`, `money`, `events`
    - what the subject loads twice becomes one loader: the own row, `survey_results`, `con_staff`, `treasurer_name`, the
      media and event-photo URL builders, the two `MEMBER_COLUMNS` constants;
    - `event.ts` and `events.ts` become one file ("a list and one item of it share a file").
-3. **The keys of 3.2 #2:** the owner said yes to all four on 10 December 2026.
+3. **The keys of 3.2 #2:** the owner said yes to all four on 10 December 2026, and later that day kept
+   `['receipts', …]` outside `'money'`: ten saves in Geld refresh all of `['money']`, which would load a new signed
+   link and reload the receipt on screen after every approve or pay.
 4. **After the last subject:** switch on 2.4, ESLint step 4. Then
    `grep -rnE "getSupabase|getBuildSupabase|supabase-js|[^a-zA-Z.]fetch\(" src` finds them only in `src/data`.
 

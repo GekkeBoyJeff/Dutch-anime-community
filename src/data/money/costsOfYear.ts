@@ -59,7 +59,7 @@ export const costsOfYearQuery = (year: number) => queryOptions({
 const loadMoneyEventCosts = async (eventId: number, client: QueryClient) => {
 	const supabase = getSupabase();
 	const [events, costs, claims] = await Promise.all([
-		client.fetchQuery(moneyEventsQuery()),
+		client.query(moneyEventsQuery()),
 		supabase
 			.from('costs')
 			.select(COST_COLUMNS)

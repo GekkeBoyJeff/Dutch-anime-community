@@ -22,14 +22,11 @@ export type MoneyEvent = {
 // The events Geld can book money on, newest first. Every signed-in member reads the published ones; the event team
 // also reads drafts.
 export const loadMoneyEvents = async (): Promise<Map<number, MoneyEvent>> => {
-	const { data, error } = await getSupabase()
+	const { data } = await getSupabase()
 		.from('events')
 		.select('id, name, kind, starts_at, ends_at, photo_path')
-		.order('starts_at', { ascending: false });
-
-	if (error) {
-		throw error;
-	}
+		.order('starts_at', { ascending: false })
+		.throwOnError();
 
 	return new Map(data.map((event) => [
 		event.id,
@@ -45,7 +42,7 @@ export const loadMoneyEvents = async (): Promise<Map<number, MoneyEvent>> => {
 };
 
 // The events under the key ['money', 'events'], one list for every page of Geld that needs them all: "Kosten" and
-// "Jaaroverzicht" frame it, and the loaders of "Inkomsten" and one event's costs take it with client.fetchQuery, so
+// "Jaaroverzicht" frame it, and the loaders of "Inkomsten" and one event's costs take it with client.query, so
 // moving between those pages loads it once.
 export const moneyEventsQuery = () => queryOptions({
 	queryKey: ['money', 'events'],
