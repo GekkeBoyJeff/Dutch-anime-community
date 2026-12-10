@@ -1,18 +1,23 @@
 // What: loads the site while it is built: the addresses of its pages, a page's settings and its blocks (filled with what
-// is published: events, posts, the team), and the menu bar and footer around an address.
+// is published: events, posts, the team), and the menu bar and footer around an address. The editors' preview reads
+// what its blocks show with the same loadBlockFills.
 // Why: every content page is a page in Supabase, made in the page editor; the build reads its live version from the
 // project LOCAL_DEV picks in .env.local (the test project or live). The menu bar and the footer are Home's, or a page's
 // own (pageFrame.ts).
 // Use: const { blocks } = await loadPage('/agenda'); const frame = await loadPageFrame('/agenda');
+// const fills = await loadBlockFills(blockNames, supabase);
 
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { buildPageFrame, loadFramePages, type PageFrame } from '@/data/content/pageFrame';
 import { loadTeamFaces } from '@/data/members/team';
 import { getBuildSupabase } from '@/data/supabase';
+import { fillBlock } from '@/lib/content/pageVersion';
 import type { FillBlock, PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
+import type { Database } from '@/types/database.types';
 
 // A page as the site builds it: its settings and its blocks, without the hidden ones.
 export type SitePage = {
@@ -58,16 +63,13 @@ const loadPageFromDatabase = async (pagePath: string): Promise<SitePage> => {
 	};
 };
 
-// The blocks of a page with what they show from other modules (events, posts, the team, the supporters) laid over their
-// stored props. Each kind of block with a loader (its `load` in contentBlocks.ts) reads once, then fills every block of
-// that kind. A block whose fill gives nothing (an EventDetail block without a published event) is left out of the
-// site.
-const fillPageBlocks = async (blocks: PageBlock[]): Promise<PageBlock[]> => {
-	const supabase = getBuildSupabase();
-	const kinds = new Set(blocks.map((block) => block.block));
+// What the blocks of these kinds show from other modules (events, posts, the team, the supporters): each kind with a
+// loader (its `load` in contentBlocks.ts) reads once with the given client, and gives how to fill every block of that
+// kind. The build reads signed out (getBuildSupabase), the editors' preview with the signed-in client.
+export const loadBlockFills = async (blockNames: string[], supabase: SupabaseClient<Database>): Promise<Record<string, FillBlock>> => {
 	const fills: Record<string, FillBlock> = {};
 
-	await Promise.all([...kinds].map(async (kind) => {
+	await Promise.all(blockNames.map(async (kind) => {
 		const load = CONTENT_BLOCKS[kind]?.load;
 
 		if (load) {
@@ -75,27 +77,21 @@ const fillPageBlocks = async (blocks: PageBlock[]): Promise<PageBlock[]> => {
 		}
 	}));
 
+	return fills;
+};
+
+// The blocks of a page with what they show from other modules laid over their stored props. A block whose fill gives
+// nothing (an EventDetail block without a published event) is left out of the site.
+const fillPageBlocks = async (blocks: PageBlock[]): Promise<PageBlock[]> => {
+	const kinds = new Set(blocks.map((block) => block.block));
+	const fills = await loadBlockFills([...kinds], getBuildSupabase());
 	const filledBlocks: PageBlock[] = [];
 
 	for (const block of blocks) {
-		const fill = fills[block.block];
+		const filledBlock = fillBlock(block, fills[block.block]);
 
-		if (!fill) {
-			filledBlocks.push(block);
-			continue;
-		}
-
-		const data = fill(block.props);
-
-		if (data) {
-			filledBlocks.push({
-				...block,
-				// The stored props are JSON; what a loader gives is the block's own props, which are JSON as well.
-				props: {
-					...block.props,
-					...data,
-				} as PageBlock['props'],
-			});
+		if (filledBlock) {
+			filledBlocks.push(filledBlock);
 		}
 	}
 

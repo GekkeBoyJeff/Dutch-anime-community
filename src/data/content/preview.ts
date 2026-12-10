@@ -1,17 +1,18 @@
 // What the editors' preview of the site loads: the version of a page that is not live yet with what it holds for its
-// frame, or a post in the shape of the site's article; and what its blocks, its menu bar and its footer show from other
-// modules. It runs in the browser with the editor's session, so RLS gives a draft only to "Inhoud"; anyone else sees
-// what is live.
+// frame, or a post shaped as the site's article (toArticle); and what its blocks, its menu bar and its footer show from
+// other modules, read by the site's own loaders. It runs in the browser with the editor's session, so RLS gives a draft
+// only to "Inhoud"; anyone else sees what is live.
 
+import { loadContentPeople } from '@/data/content/contentPeople';
+import { loadBlockFills } from '@/data/content/livePage';
 import { loadFramePages } from '@/data/content/pageFrame';
 import type { FramePage } from '@/data/content/pageFrame';
+import { SITE_POST_COLUMNS, toArticle } from '@/data/content/sitePosts';
 import { loadTeamFaces } from '@/data/members/team';
 import { getSupabase } from '@/data/supabase';
 import type { SiteNavigation } from '@/lib/content/buildNavigation';
-import type { FillBlock, PageBlock } from '@/lib/content/pageVersion';
-import { formatDate } from '@/lib/formatDates';
+import type { PageBlock } from '@/lib/content/pageVersion';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
 
@@ -22,11 +23,6 @@ export type PreviewContent =
 	| { kind: 'page'; blocks: PageBlock[]; frame?: FramePage }
 	| { kind: 'post'; post: ArticlePost }
 	| { kind: 'nothing' };
-
-// The address of a photo: a file of the site itself ("/media/…") or a file in the public media bucket.
-const getPhotoUrl = (path: string): string => (path.startsWith('/')
-	? path
-	: getSupabase().storage.from('media').getPublicUrl(path).data.publicUrl);
 
 // The open version of a page (a draft, or waiting for approval) for Inhoud, otherwise the live version, with what it
 // holds for its frame. RLS gives a draft only to Inhoud, so anyone else sees the page as it is live.
@@ -57,12 +53,14 @@ export const loadPageVersion = async (pageId: number): Promise<PreviewContent> =
 	};
 };
 
-// A post with what sits beside it, in the shape of the site's article.
+// A post as the site's article, with what sits beside it. The post is read by id, so RLS shows "Inhoud" a draft, which
+// has no address or publishing moment yet: it shows as published now. loadContentPeople gives the name of who published
+// it, or of who made a draft.
 export const loadPost = async (postId: number): Promise<ArticlePost | undefined> => {
 	const supabase = getSupabase();
 	const { data: post } = await supabase
 		.from('posts')
-		.select('*, post_partnerships (post_id), events (name, slug, starts_at, place)')
+		.select(`${SITE_POST_COLUMNS}, published_by, created_by`)
 		.eq('id', postId)
 		.maybeSingle()
 		.throwOnError();
@@ -72,106 +70,15 @@ export const loadPost = async (postId: number): Promise<ArticlePost | undefined>
 	}
 
 	const authorId = post.published_by ?? post.created_by;
-	const people = authorId === null
-		? { data: [] }
-		: await supabase.rpc('content_people', { member_ids: [authorId] });
-	const author = people.data?.[0];
-	const isPaid = post.post_partnerships !== null;
-	const event = post.events;
-	let aside: ArticlePost['aside'];
+	const people = await loadContentPeople([authorId]);
+	const author = authorId === null ? undefined : people.get(authorId);
 
-	if (post.is_with_partner && post.partner_name) {
-		aside = {
-			label: 'Over de partner',
-			title: post.partner_name,
-			text: post.partner_line ?? undefined,
-			// The partner's letters when there is no logo: the first letter of each word, at most three ("DCC").
-			logoUrl: post.partner_logo_path ? getPhotoUrl(post.partner_logo_path) : undefined,
-			action: post.partner_button && post.partner_url
-				? {
-					value: post.partner_button,
-					url: post.partner_url,
-					target: '_blank',
-					variant: 'outline',
-				}
-				: undefined,
-		};
-	} else if (event) {
-		const startsAt = new Date(event.starts_at);
-
-		aside = {
-			label: 'Over dit evenement',
-			title: event.name,
-			detail: [formatDate(startsAt, 'day'), event.place].filter(Boolean).join(' · '),
-			date: {
-				day: formatDate(startsAt, 'dayNumber'),
-				month: formatDate(startsAt, 'shortMonth'),
-			},
-			link: {
-				value: 'Bekijk in de agenda',
-				url: `/events/${event.slug}`,
-			},
-		};
-	}
-
-	const isThankYou = post.kind === 'thank_you';
-	let kind: ArticlePost['kind'] = 'news';
-
-	if (isThankYou) {
-		kind = 'thankYou';
-	} else if (isPaid) {
-		kind = 'partnership';
-	}
-
-	// A thank-you post's figures, photos and staff, each only when the editor left it on.
-	let thanks: ArticlePost['thanks'];
-
-	if (isThankYou) {
-		thanks = {
-			figures: post.show_figures ? (post.figures as { value: string; label: string }[]) : [],
-			photos: post.show_photos ? post.photo_paths.map((path) => ({ src: getPhotoUrl(path), alt: '' })) : [],
-			staff: post.show_thanks ? post.thanks_names : [],
-		};
-	}
-
-	return {
-		slug: post.slug ?? 'voorbeeld',
-		kind,
-		date: formatDate(post.published_at ?? new Date(), 'day'),
-		title: post.title,
-		intro: post.intro,
-		media: post.photo_path
-			? {
-				src: getPhotoUrl(post.photo_path),
-				alt: '',
-			}
-			: undefined,
-		author: {
-			name: author?.name ?? 'Verwijderd lid',
-			role: 'Redacteur',
-		},
-		paidBy: isPaid ? post.partner_name ?? undefined : undefined,
-		text: post.body || undefined,
-		aside,
-		thanks,
-	};
+	return toArticle(post, post.slug ?? 'voorbeeld', post.published_at ?? new Date().toISOString(), author?.name ?? 'Verwijderd lid', supabase);
 };
 
-// Reads, for each kind of block among these names that has a loader (its `load` in contentBlocks.ts), what it shows,
-// with the signed-in client, and gives how to fill each block of that kind.
-export const loadPageFills = async (blockNames: string[]): Promise<Record<string, FillBlock>> => {
-	const fills: Record<string, FillBlock> = {};
-
-	await Promise.all(blockNames.map(async (kind) => {
-		const load = CONTENT_BLOCKS[kind]?.load;
-
-		if (load) {
-			fills[kind] = await load(getSupabase());
-		}
-	}));
-
-	return fills;
-};
+// What the blocks of the previewed page show from other modules, read as the build reads it (loadBlockFills) but with
+// the signed-in client, which only src/data may hold.
+export const loadPageFills = (blockNames: string[]) => loadBlockFills(blockNames, getSupabase());
 
 // What the menu bar and the footer around a previewed page need: what every live page holds for the frame (its address,
 // its own menu bar and footer or none, its current item), and the team's faces for a card that asks for them.
