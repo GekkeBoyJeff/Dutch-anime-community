@@ -69,7 +69,6 @@ export type LeadersStartData = {
 	wish?: MembersWish;
 };
 
-
 // The first of this month, in the browser's time (Dutch time for the members).
 const getStartOfMonth = (now: Date): Date => new Date(now.getFullYear(), now.getMonth(), 1);
 

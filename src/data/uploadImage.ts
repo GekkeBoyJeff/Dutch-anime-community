@@ -13,7 +13,6 @@ import { getSupabase } from '@/data/supabase';
 import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import { resizeImage } from '@/lib/resizeImage';
 
-
 // Large enough for an image across a large screen at twice its sharpness.
 const LONGEST_SIDE = 2000;
 

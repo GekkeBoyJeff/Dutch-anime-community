@@ -21,7 +21,6 @@ import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-
 import './NewClaimPage.scss';
 
 // "Jij › Declaraties › Nieuw", at /dashboard/jij/declaraties/nieuw/: claiming back money you paid for DAC. First the

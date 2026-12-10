@@ -7,7 +7,6 @@ import type { DossierMember, DossierTicket } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 
-
 // A ban as the dialog sends it.
 export type NewBan = {
 	member: DossierMember;

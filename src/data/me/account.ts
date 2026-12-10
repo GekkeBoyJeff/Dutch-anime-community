@@ -6,7 +6,6 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { downloadFile } from '@/lib/downloadFile';
 
-
 // First every file in the member's own folder of card-banners (each banner with its widths, also one a save failed to
 // remove), through the Storage API, because SQL may not remove files; if that fails, nothing is deleted yet. Then the
 // account through delete_my_account().

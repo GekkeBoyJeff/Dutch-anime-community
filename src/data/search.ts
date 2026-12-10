@@ -17,7 +17,6 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { Enums } from '@/types/database.types';
 
-
 // The columns of a member in the results: name, handle, rank, when they joined and were last seen, and what their
 // standing needs (warns, and a ban that stands).
 const MEMBER_COLUMNS = `id, discord_id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at, ${STANDING_COLUMNS}, links:member_links!member_links_member_id_fkey(kind, other:members!member_links_other_member_id_fkey(discord_handle)), linkedFrom:member_links!member_links_other_member_id_fkey(kind, main:members!member_links_member_id_fkey(display_name, discord_name, discord_handle))` as const;

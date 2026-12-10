@@ -13,7 +13,6 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
-
 // The dialog "Warn geven", from a dossier: yellow or red, the reason, and what it is about (one of this member's
 // tickets or a pasted Discord link).
 

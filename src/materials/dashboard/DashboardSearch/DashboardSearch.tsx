@@ -26,7 +26,6 @@ import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
-
 // What a result is: a member, an event, a page of the dashboard, or something to do ("Warn geven aan …").
 export type SearchKind = 'member' | 'event' | 'page' | 'action';
 

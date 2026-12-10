@@ -4,7 +4,6 @@
 import { getSupabase } from '@/data/supabase';
 import type { MemberCardTier } from '@/materials/components/MemberCard/MemberCard';
 
-
 // Who a row names, by member id: the name is all a row shows of them.
 export type PeopleNames = Map<number, { name: string }>;
 

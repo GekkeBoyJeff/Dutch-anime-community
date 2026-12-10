@@ -31,7 +31,6 @@ import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSear
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import NotificationsPanel from '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel';
 
-
 import './layout.scss';
 
 // The frame around every page of the dashboard, at /dashboard/…: the menu with the modules you may open, the page in a

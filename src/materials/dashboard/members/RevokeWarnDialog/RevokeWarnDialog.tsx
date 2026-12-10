@@ -5,7 +5,6 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-
 // The dialog that revokes a warn that was wrong, from the history of a dossier ("Intrekken").
 
 type RevokeWarnDialogProps = {

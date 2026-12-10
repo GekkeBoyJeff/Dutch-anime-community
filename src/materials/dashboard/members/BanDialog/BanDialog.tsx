@@ -10,7 +10,6 @@ import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-
 // The dialog that bans a member, from their dossier: from the button "Ban", or by itself, filled in, after a second
 // red warn.
 

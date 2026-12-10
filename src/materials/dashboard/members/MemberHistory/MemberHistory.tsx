@@ -13,7 +13,6 @@ import Menu from '@/materials/components/Menu/Menu';
 import { buildTicketUrl } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
-
 // The card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest first, with a
 // filter for "Alles", "Warns" and "Notities". The tab "Notities" shows the same card with only the notes.
 

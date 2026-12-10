@@ -10,7 +10,6 @@ import type { MessageTopic } from '@/lib/messages/messageTopics';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import type { ConversationItem } from '@/materials/dashboard/messages/Conversation/Conversation';
 
-
 // A form as the page shows it.
 export type FormMessage = {
 	id: number;

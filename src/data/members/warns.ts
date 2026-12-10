@@ -7,7 +7,6 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { Enums } from '@/types/database.types';
 
-
 // A warn as the dialog sends it: about one of the member's tickets, or about a message in Discord.
 export type NewWarn = {
 	member: DossierMember;

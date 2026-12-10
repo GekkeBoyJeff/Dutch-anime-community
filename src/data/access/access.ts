@@ -10,7 +10,6 @@ import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { AccessChange } from '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog';
 import type { Tables } from '@/types/database.types';
 
-
 // One cell of the access table: a rank's or an internal role's access to one module.
 export type AccessCell = Tables<'module_access'>;
 

@@ -19,7 +19,6 @@ import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 
-
 // One year on "Geld › Jaaroverzicht", under the year switch: costs per con, "Meetups" and "Algemeen", incomes per kind,
 // the result and the balances, with "Saldo op 1 januari aanpassen" and the same on paper for "Printen of pdf". It
 // loads the year itself, so a year that fails to load leaves the switch on screen, with a retry under it.

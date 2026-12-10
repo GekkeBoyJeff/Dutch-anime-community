@@ -29,7 +29,6 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
-
 import './OwnDetailsPage.scss';
 
 // "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your card, your

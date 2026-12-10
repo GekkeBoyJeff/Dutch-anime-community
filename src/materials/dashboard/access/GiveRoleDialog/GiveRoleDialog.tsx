@@ -14,7 +14,6 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-
 // "Beheer › Interne rollen › Rol geven": find a member by name and give them "Redacteur", "Penningmeester" or (for the
 // Oyabun) "Web-developer". The database checks the same rules (RLS on member_internal_roles), logs the step and sends
 // the member a notification; this dialog only asks, and the page gives the role (useGiveRole).

@@ -10,7 +10,6 @@ import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 import type { ConversationItem } from '@/materials/dashboard/messages/Conversation/Conversation';
 
-
 // A conversation as the page shows it.
 export type MailConversation = {
 	id: number;

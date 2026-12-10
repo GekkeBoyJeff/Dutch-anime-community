@@ -11,7 +11,6 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 
-
 // The members on "Leden › Iedereen" for one filter and search, 50 at a time, with "Meer laden" for the next 50. It
 // loads them itself, under the filter bar of the page, so the search box stays put while a new search loads.
 

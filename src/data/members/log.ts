@@ -11,7 +11,6 @@ import type { LogPerson } from '@/data/members/logPeople';
 import { getSupabase } from '@/data/supabase';
 import { getDetailText } from '@/lib/access/getDetailText';
 
-
 // The filters of the log; a note belongs to none of them but "Alles".
 export type MemberLogFilter = 'all' | 'warns' | 'bans' | 'links';
 

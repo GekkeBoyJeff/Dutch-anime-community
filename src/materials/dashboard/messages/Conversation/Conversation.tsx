@@ -20,7 +20,6 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-
 // An open conversation in "Berichten", as a chat: on top what it is and where it came in, its subject and who it is
 // with, and a ⋯ menu; what they sent on the left and the answers of DAC on the right, with how far sending got; and the
 // field to answer, always at the bottom. "Formulieren" and "Mail" both show their conversations with it.
