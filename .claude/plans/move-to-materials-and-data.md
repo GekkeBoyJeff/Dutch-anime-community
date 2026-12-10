@@ -60,6 +60,13 @@ moved") points at this list.
   second export of `src/lib/formatEuros.ts`; its parts and its pages `CostsPage`, `ClaimsPage`, `ClaimPage`,
   `EventMoneyPage` (was `EventCostsPage`), `IncomesPage` and `YearOverviewPage` in `src/materials/dashboard/money/`,
   each page's own stylesheet in its folder; each route one line. CSS per page equal to the test site.
+- Phase 5, `evenementen`: its data in `src/data/events/` (`event.ts` still beside `events.ts`, to merge in Phase 6);
+  "Na afloop" split into `src/data/events/afterCon.ts` and the con's survey `src/data/surveys/conSurvey.ts`; the staff
+  and host search to `src/data/members/memberSearches.ts`; `ConSurvey` to `src/materials/dashboard/surveys/`; its
+  parts and its pages `EventsPage`, `OwnSignupsPage` (was `SignupsPage`), `DraftEventsPage`, `EventPage`,
+  `PackingPage`, `OwnBlocksPage` (was `MyBlocksPage`), `PlanEventPage` and `BadgeScanPage` in
+  `src/materials/dashboard/events/`, each page's own stylesheet in its folder; each route one line. CSS per page equal
+  to the test site.
 
 ## 0. How to work with this plan (read this first)
 
@@ -879,11 +886,11 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | `evenementen/_parts/Person.tsx`, `PhotoField.tsx`, `PublishChecklist.tsx`, `PublishDialog.tsx` | `materials/dashboard/events/`; 8: `ConStaffPerson`, `EventPhotoField`, `EventPublishChecklist`, `PublishEventDialog` |
 | `evenementen/_parts/ConSurvey.tsx` | `materials/dashboard/surveys/ConSurvey` |
 | `evenementen/page.tsx` | `events/EventsPage` |
-| `evenementen/aanmeldingen/page.tsx`, `signups.scss` | `events/OwnSignupsPage` |
+| `evenementen/aanmeldingen/page.tsx`, `signups.scss` | `events/OwnSignupsPage`; 8: its class `.signups` → `.own-signups` |
 | `evenementen/concepten/page.tsx` | `events/DraftEventsPage` (2.7) |
 | `evenementen/evenement/page.tsx`, `event.scss` | `events/EventPage` |
 | `evenementen/meenemen/page.tsx`, `packing.scss` | `events/PackingPage` |
-| `evenementen/mijn-blokken/page.tsx`, `my-blocks.scss` | `events/OwnBlocksPage` |
+| `evenementen/mijn-blokken/page.tsx`, `my-blocks.scss` | `events/OwnBlocksPage`; 8: its class `.my-blocks` → `.own-blocks`, and the example in `scss.md` rule 2 with it |
 | `evenementen/plannen/page.tsx`, `plan-event.scss` | `events/PlanEventPage` |
 | `evenementen/scannen/page.tsx`, `badge-scan.scss` | `events/BadgeScanPage` |
 | `evenementen/events.scss` | `materials/dashboard/events/events.scss`, split in Phase 8 |

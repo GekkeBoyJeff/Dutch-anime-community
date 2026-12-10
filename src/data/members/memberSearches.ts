@@ -1,7 +1,8 @@
 // The member searches another subject's screens offer. Each is its own query, because each reaches members the way its
-// subject may: "Wie" on "Beheer › Interne rollen" through the policy "Beheer reads every member", and "Welk lid" on
-// "Geld › Inkomsten" through search_money_members(), which only Geld with edit access may call, because Geld may not
-// read the members table.
+// subject may: "Wie" on "Beheer › Interne rollen" through the policy "Beheer reads every member"; "Welk lid" on
+// "Geld › Inkomsten" through search_money_members(), which only Geld with edit access may call; and "Staff toevoegen"
+// and the host of a programme part through search_hosts(), which answers only the event team. Neither Geld nor the
+// event team may read the members table.
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
@@ -88,6 +89,33 @@ export const moneyMemberSearchQuery = (query: string) => {
 	return queryOptions({
 		queryKey: ['members', 'money', search],
 		queryFn: () => searchMoneyMembers(search),
+		placeholderData: keepPreviousData,
+	});
+};
+
+// Members to put in the staff or to host a part of the programme; a search of fewer than two letters finds nobody.
+const searchHosts = async (search: string) => {
+	if (search.length < 2) {
+		return [];
+	}
+
+	const { data } = await getSupabase().rpc('search_hosts', { search }).throwOnError();
+
+	return data.map((member) => ({
+		memberId: member.member_id,
+		name: member.name,
+		avatarUrl: member.avatar_url ?? undefined,
+	}));
+};
+
+// The members found for "Staff toevoegen" and the host of a programme part. While the next search loads, the dialog
+// keeps the members it showed, so the choices do not flicker away while you type.
+export const hostSearchQuery = (query: string) => {
+	const search = cleanSearch(query);
+
+	return queryOptions({
+		queryKey: ['members', 'hosts', search],
+		queryFn: () => searchHosts(search),
 		placeholderData: keepPreviousData,
 	});
 };

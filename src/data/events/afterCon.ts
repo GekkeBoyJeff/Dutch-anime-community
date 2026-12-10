@@ -1,0 +1,64 @@
+// "Na afloop" of a con: its scans, the con before it to compare with, its costs, its survey and the treasurer's name.
+// The event team reads every con's scans and the costs of events (RLS).
+
+import { queryOptions } from '@tanstack/react-query';
+
+import { loadEventCosts, loadPreviousEvent } from '@/data/events/eventCosts';
+import type { EventRow } from '@/data/events/events';
+import { getSupabase } from '@/data/supabase';
+import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
+
+const loadAfterCon = async (event: EventRow) => {
+	const supabase = getSupabase();
+	const [scansResult, perHourResult, previousEvent, surveyResult, treasurerResult, costs] = await Promise.all([
+		supabase.from('scans').select('is_first_visit').eq('event_id', event.id).throwOnError(),
+		supabase.rpc('scans_per_hour', { target_event: event.id }).throwOnError(),
+		loadPreviousEvent(event),
+		supabase.from('surveys').select('*').eq('event_id', event.id).maybeSingle().throwOnError(),
+		supabase.rpc('treasurer_name').throwOnError(),
+		loadEventCosts(event.id),
+	]);
+
+	let previous: {
+		name: string;
+		scanned: number;
+	} | undefined;
+
+	if (previousEvent) {
+		const { count } = await supabase
+			.from('scans')
+			.select('id', {
+				count: 'exact',
+				head: true,
+			})
+			.eq('event_id', previousEvent.id)
+			.throwOnError();
+
+		previous = {
+			name: previousEvent.name,
+			scanned: count ?? 0,
+		};
+	}
+
+	const scans = scansResult.data;
+
+	return {
+		scanned: scans.length,
+		firstVisits: scans.filter((scan) => scan.is_first_visit).length,
+		perHour: perHourResult.data,
+		previous,
+		costs,
+		survey: surveyResult.data ?? undefined,
+		isSurveyOpen: surveyResult.data ? isSurveyOpen(surveyResult.data) : false,
+		treasurer: treasurerResult.data ?? undefined,
+	};
+};
+
+// What "Na afloop" counts: the cards scanned and the con before it to compare with, the first visits, the scans per
+// hour in Dutch time (scans_per_hour()), its costs, its survey with whether it takes answers as it was when this
+// loaded, and the treasurer's first name, for who handles the open claims. The tab loads it beside the con the page
+// loads, so a failure shows a retry in the tab only; a sent survey or a saved cost loads it again under 'events'.
+export const afterConQuery = (event: EventRow) => queryOptions({
+	queryKey: ['events', event.id, 'after-con'],
+	queryFn: () => loadAfterCon(event),
+});

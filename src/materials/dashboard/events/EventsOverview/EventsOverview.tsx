@@ -1,0 +1,211 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+
+import { useDeleteEvent } from '@/data/events/event';
+import { eventsQuery, toEventListItem } from '@/data/events/events';
+import type { LoadedEvent } from '@/data/events/events';
+import { useDashboard } from '@/hooks/useDashboard';
+import { hasEditAccess } from '@/lib/dashboardModules';
+import Button from '@/materials/basics/Button/Button';
+import Title from '@/materials/basics/Title/Title';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import type { MenuItem } from '@/materials/components/Menu/Menu';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import EventList from '@/materials/dashboard/EventList/EventList';
+import type { EventKind } from '@/materials/dashboard/EventList/EventList';
+import DeleteEventDialog from '@/materials/dashboard/events/DeleteEventDialog/DeleteEventDialog';
+import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import TextInput from '@/materials/forms/TextInput/TextInput';
+
+// "Evenementen › Overzicht" and "Concepten": what is coming per month as a timeline, then what has been. Everyone reads
+// it; with edit access each event gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw
+// evenement". Drafts come back from the database only for the event team, and show with a "Concept" tag.
+
+type EventsOverviewProps = {
+	// Shows only the drafts, without filters and without what has been: the page "Concepten". Defaults to false.
+	isDraftsOnly?: boolean;
+};
+
+type KindFilter = 'all' | EventKind;
+
+// The kinds of event to filter on, above the list.
+const FILTERS: {
+	value: KindFilter;
+	label: string;
+}[] = [
+	{
+		value: 'all',
+		label: 'Alles',
+	},
+	{
+		value: 'meetup',
+		label: 'Meetups',
+	},
+	{
+		value: 'online',
+		label: 'Online',
+	},
+	{
+		value: 'con',
+		label: 'Cons',
+	},
+];
+
+// Under "Geweest" only the last few show, until "Alles uit <jaar>" opens the whole year.
+const PAST_PREVIEW_COUNT = 3;
+
+const PLAN_URL = '/dashboard/evenementen/plannen/';
+
+const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
+	const { modules, own } = useDashboard();
+	const events = useQuery(eventsQuery(own.id));
+	const deleteEvent = useDeleteEvent();
+	const [filter, setFilter] = useState<KindFilter>('all');
+	const [query, setQuery] = useState('');
+	const [isAllPastShown, setIsAllPastShown] = useState(false);
+	const [eventToDelete, setEventToDelete] = useState<LoadedEvent>();
+	const canEdit = hasEditAccess(modules, 'events');
+
+	const handleDelete = (message?: string) => {
+		if (!eventToDelete) {
+			return;
+		}
+
+		deleteEvent.mutate({
+			loaded: eventToDelete,
+			message,
+		}, { onSuccess: () => setEventToDelete(undefined) });
+	};
+
+	// The ⋯ menu of one event. "Dupliceren" opens the form as a new draft, filled in from this event.
+	const buildEventActions = (loaded: LoadedEvent): MenuItem[] | undefined => {
+		if (!canEdit) {
+			return undefined;
+		}
+
+		return [
+			{
+				label: 'Aanpassen',
+				icon: 'edit',
+				url: `${PLAN_URL}?id=${loaded.event.id}`,
+			},
+			{
+				label: 'Dupliceren',
+				icon: 'copy',
+				url: `${PLAN_URL}?kopie=${loaded.event.id}`,
+			},
+			{
+				label: 'Verwijderen',
+				icon: 'trash',
+				isDanger: true,
+				onClick: () => setEventToDelete(loaded),
+			},
+		];
+	};
+
+	return (
+		<DashboardPage
+			title={isDraftsOnly ? undefined : 'Evenementen'}
+			isOwn
+			actions={canEdit
+				? [
+					{
+						value: 'Nieuw evenement',
+						icon: 'plus',
+						url: PLAN_URL,
+					},
+				]
+				: []}
+			query={events}
+			failedText="De evenementen zijn niet geladen."
+		>
+			{(loadedEvents) => {
+				const search = query.trim().toLowerCase();
+				const coming = loadedEvents.filter((loaded) => !loaded.isPast && (!isDraftsOnly || loaded.event.status === 'concept'));
+				const matching = coming.filter((loaded) => (filter === 'all' || loaded.event.kind === filter)
+					&& loaded.event.name.toLowerCase().includes(search));
+				const thisYear = new Date().getFullYear();
+				const pastThisYear = loadedEvents
+					.filter((loaded) => loaded.isPast && loaded.event.status === 'published' && loaded.startsAt.getFullYear() === thisYear)
+					.toReversed();
+				const pastShown = isAllPastShown ? pastThisYear : pastThisYear.slice(0, PAST_PREVIEW_COUNT);
+
+				return (
+					<>
+						{!isDraftsOnly && (
+							<div className="events-overview-filters">
+								<SegmentedControl
+									items={FILTERS.map((option) => ({
+										...option,
+										count: option.value === 'all'
+											? coming.length
+											: coming.filter((loaded) => loaded.event.kind === option.value).length,
+									}))}
+									value={filter}
+									ariaLabel="Soort evenement"
+									onValueChange={setFilter}
+								/>
+								<TextInput
+									type="search"
+									size="small"
+									icon="search"
+									placeholder="Zoek een evenement"
+									aria-label="Zoek een evenement"
+									value={query}
+									onChange={(change) => setQuery(change.target.value)}
+								/>
+							</div>
+						)}
+
+						{matching.length > 0 && (
+							<EventList items={matching.map((loaded) => toEventListItem(loaded, false, buildEventActions(loaded)))} />
+						)}
+
+						{matching.length === 0 && (
+							<EmptyState
+								amelia="peeking"
+								text={isDraftsOnly
+									? 'Geen concepten. Een evenement dat je als concept bewaart, staat hier.'
+									: 'Er staat nu niets in de agenda.'}
+							/>
+						)}
+
+						{!isDraftsOnly && pastThisYear.length > 0 && (
+							<section className="events-past">
+								<div className="events-past-head">
+									<Title
+										value="Geweest"
+										size={4}
+										element="h2"
+									/>
+									{pastThisYear.length > PAST_PREVIEW_COUNT && !isAllPastShown && (
+										<Button
+											variant="outline"
+											size="small"
+											value={`Alles uit ${thisYear}`}
+											icon="arrow-right"
+											onClick={() => setIsAllPastShown(true)}
+										/>
+									)}
+								</div>
+								<EventList
+									layout="rows"
+									items={pastShown.map((loaded) => toEventListItem(loaded, false))}
+								/>
+							</section>
+						)}
+
+						<DeleteEventDialog
+							event={eventToDelete}
+							isPending={deleteEvent.isPending}
+							onClose={() => setEventToDelete(undefined)}
+							onConfirm={handleDelete}
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
+	);
+};
+
+export default EventsOverview;
