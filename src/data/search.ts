@@ -8,7 +8,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { buildMemberNameFilter } from '@/data/members/buildMemberNameFilter';
 import { MEMBER_ROW_COLUMNS } from '@/data/members/members';
 import { getSupabase } from '@/data/supabase';
-import { cleanSearch } from '@/lib/cleanSearch';
+import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
@@ -154,9 +154,9 @@ const searchEvents = async (query: string): Promise<SearchResult[]> => {
 };
 
 // The members and events that match the cleaned search, and under "Doen" what the viewer can do with them. A search
-// needs two letters or more.
+// needs MIN_SEARCH_LENGTH letters or more, as every search of the dashboard does.
 const loadSearchResults = async (query: string, map: ViewerMap): Promise<SearchResult[]> => {
-	if (query.length < 2) {
+	if (query.length < MIN_SEARCH_LENGTH) {
 		return [];
 	}
 
