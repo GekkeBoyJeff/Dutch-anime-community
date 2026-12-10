@@ -101,8 +101,11 @@ moved") points at this list.
 - Phase 5, `account-verwijderd`: the page is `src/materials/site/AccountDeletedPage/` with its stylesheet beside it; the
   route imports the stylesheet and re-exports the page; its sign-out is `signOutOnThisDevice` in
   `src/data/me/session.ts` (the same call). CSS, text and pictures equal to the test site. Every file of Phase 5 has its
-  place; the ESLint rows that end Phase 5 (2.4, step 6: the `data`, subject and site rows and the ban on importing a
-  `…Page`) wait for the owner, because ESLint changes only when the owner asks.
+  place.
+- Phase 5 ends with the ESLint rows of 2.4, step 6, which the owner approved on 10 December 2026: `src/data` uses a
+  component or a hook only as a type (`src/data/content` and `src/data/events` also the block list and the `*.editor.ts`
+  files), and a subject's page or part, a content block or a site screen never imports a `…Page` (`DashboardPage` and
+  `PlaceholderPage` are frames). Tried on sample files.
 
 ## 0. How to work with this plan (read this first)
 
@@ -702,7 +705,7 @@ Order: `members`, `access`, `messages`, `notifications`, `me`, `money`, `events`
    - what the subject loads twice becomes one loader: the own row, `survey_results`, `con_staff`, `treasurer_name`, the
      media and event-photo URL builders, the two `MEMBER_COLUMNS` constants;
    - `event.ts` and `events.ts` become one file ("a list and one item of it share a file").
-3. **The keys of 3.2 #2,** when the owner said yes.
+3. **The keys of 3.2 #2:** the owner said yes to all four on 10 December 2026.
 4. **After the last subject:** switch on 2.4, ESLint step 4. Then
    `grep -rnE "getSupabase|getBuildSupabase|supabase-js|[^a-zA-Z.]fetch\(" src` finds them only in `src/data`.
 

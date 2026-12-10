@@ -90,6 +90,7 @@ const config = [
 					patterns: [
 						{
 							regex: '^@/materials/(?!contentBlocks/contentBlocks$|.+\\.editor$)',
+							caseSensitive: true,
 							allowTypeImports: true,
 							message: 'src/lib imports only the props type of a component (import type); src/lib/content also the block list.',
 						},
@@ -104,7 +105,8 @@ const config = [
 		},
 	},
 	// components.md rule 5: only src/data calls Supabase. A content block, a subject's page or part and a site screen may
-	// read src/data, but never the client itself: a block's loader and every query live in src/data.
+	// read src/data, but never the client itself: a block's loader and every query live in src/data. Only a route
+	// imports a page component (placing-code.md, "Who may import whom"); DashboardPage and PlaceholderPage are frames.
 	{
 		files: [
 			'src/materials/contentBlocks/**/*.{ts,tsx}',
@@ -119,6 +121,58 @@ const config = [
 						{
 							name: '@/data/supabase',
 							message: 'Only src/data calls Supabase: read a query or call a save from there (placing-code.md).',
+						},
+					],
+					patterns: [
+						{
+							regex: '^@/materials/(?:[^/]+/)*(?!(?:Dashboard|Placeholder)Page/)[A-Z][A-Za-z]*Page/[A-Z][A-Za-z]*Page$',
+							caseSensitive: true,
+							message: 'Only a route file imports a page component (placing-code.md, "Who may import whom").',
+						},
+					],
+				},
+			],
+		},
+	},
+	// placing-code.md, "Who may import whom": src/data loads and saves; a component or a hook it may name only as a type.
+	{
+		files: ['src/data/**/*.{ts,tsx}'],
+		ignores: ['src/data/content/**/*.{ts,tsx}', 'src/data/events/**/*.{ts,tsx}'],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							group: ['@/materials/**', '@/hooks/**'],
+							allowTypeImports: true,
+							message: 'src/data imports a component or a hook only as a type (import type, placing-code.md).',
+						},
+					],
+				},
+			],
+		},
+	},
+	// placing-code.md, "Who may import whom": src/data/content and src/data/events may also use the block list and the
+	// *.editor.ts files at run time, because the live page and the preview fill their blocks from it. Otherwise they are
+	// held like the rest of src/data.
+	{
+		files: ['src/data/content/**/*.{ts,tsx}', 'src/data/events/**/*.{ts,tsx}'],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							regex: '^@/materials/(?!contentBlocks/contentBlocks$|.+\\.editor$)',
+							caseSensitive: true,
+							allowTypeImports: true,
+							message: 'src/data imports a component only as a type (import type); src/data/content and src/data/events also the block list.',
+						},
+						{
+							group: ['@/hooks/**'],
+							allowTypeImports: true,
+							message: 'src/data imports a hook only as a type (import type, placing-code.md).',
 						},
 					],
 				},
