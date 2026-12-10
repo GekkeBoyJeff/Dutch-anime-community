@@ -9,8 +9,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { getSupabase } from '@/data/supabase';
 import { downloadFile } from '@/lib/downloadFile';
 import { notify } from '@/lib/notify';
-
-import type { ConversationAttachment } from '../_parts/Conversation';
+import type { ConversationAttachment } from '@/materials/dashboard/messages/Conversation/Conversation';
 
 // A blob opens on the dashboard's own origin, so only these types may show in a tab: none of them runs script. Anything
 // else (HTML, SVG, XML …) could read the session there, and is only ever downloaded.
