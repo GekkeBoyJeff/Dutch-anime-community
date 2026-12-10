@@ -148,6 +148,10 @@ moved") points at this list.
   on purpose: `loadInPages` (a generic helper that checks each page it is given), `uploadImage` (the storage API has no
   `.throwOnError()`), the attachment's Edge Function, the code 23505 that `eventDraft.ts` handles, and the functions the
   page editor and the site read themselves.
+- Phase 6, step 1 ends: the contact form's call is `submitFormMessage` in the new `src/data/messages/contactForm.ts`,
+  which imports the Supabase client only when someone sends, as `useWhoGoes` does; it returns `{ data, error }` like the
+  site's other sends (`surveyFill.ts`). The grep of step 4 finds Supabase outside `src/data` only in a comment and a
+  type import (`src/lib/content/pageVersion.ts`). ESLint rule 4 (2.4): the owner approved it on 10 December 2026.
 
 ## 0. How to work with this plan (read this first)
 
@@ -379,8 +383,8 @@ get a client reference instead of the function (`server-and-client-boundary.md`)
    folder is PascalCase.
 4. **Supabase and `fetch` only in `src/data`.** Ban `@supabase/supabase-js` (types allowed) and `@/data/supabase`
    outside `src/data/**`, and ban the global `fetch` there with `no-restricted-globals`.
-5. **What ESLint cannot see.** A dynamic `import()` is not checked by these rules (`ContactForm` and `useWhoGoes` use
-   one), so the grep of section 9, step 1 stays the check for those.
+5. **What ESLint cannot see.** A dynamic `import()` is not checked by these rules (`useWhoGoes` and
+   `contactForm.ts` in `src/data` use one), so the grep of section 9, step 1 stays the check for those.
 6. **Which phase switches each rule on:**
    - Phase 1 retargets the existing materials ban from `@/lib/supabase` to `@/data/supabase`.
    - Phase 4 switches on the `lib`, `hooks` and tiers rows, when those layers are complete.
@@ -869,7 +873,7 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 | `lib/eventKinds.ts` | `lib/events/` | 4 |
 | `lib/surveyStatus.ts` | `lib/surveys/` | 4 |
 | `lib/blockEditor.ts`, `lib/pageVersion.ts` | `lib/content/` | 4 |
-| the `submit_form_message` call in `materials/contentBlocks/ContactForm/ContactForm.tsx` | `data/messages/contactForm.ts`; `ContactForm` still imports it lazily | 6 |
+| the `submit_form_message` call in `materials/contentBlocks/ContactForm/ContactForm.tsx` | `data/messages/contactForm.ts`, which imports the Supabase client only when someone sends, as `useWhoGoes` does | 6 |
 | `materials/dashboard/DashboardSearch/useHotkey.ts` | `hooks/useHotkey.ts` | 4 |
 | `materials/components/MemberCard/createCardScene.ts` | `lib/members/createCardScene.ts` | 4 |
 | `lib/{dashboardModules,classNames,cleanSearch,buildSiteUrl,downloadFile,formatCsvCell,formatDates,formatEuros,getFileName,getImageUrl,getStartOfWeek,makeAddressPart,resizeImage,responsive}.ts`, `lib/imageWidths.mjs` | stay (generic) | |

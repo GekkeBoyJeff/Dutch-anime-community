@@ -7,6 +7,7 @@
 
 import { useRef, useState } from 'react';
 
+import { submitFormMessage } from '@/data/messages/contactForm';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -225,18 +226,11 @@ const ContactForm = ({
 	// The honeypot: a field people never see or reach, which a bot that fills in every field fills too.
 	const trapRef = useRef<HTMLInputElement>(null);
 
-	// The form goes through submit_form_message(), the only way into the database for a visitor without an account; it
-	// checks the lengths and the topic itself. The publishable key may be in the browser, because Row Level Security
-	// keeps every form unreadable for anyone but the Oyabun.
 	const handleSubmit = async (values: FormValues) => {
 		setState('sending');
 
 		try {
-			// Imported when someone sends, not at the top of the file: every page of the site is one route, and Next.js
-			// gives all its client components one set of scripts, so a static import would make every page load the whole
-			// Supabase client before it is ready.
-			const { getSupabase } = await import('@/data/supabase');
-			const { error } = await getSupabase().rpc('submit_form_message', {
+			const { error } = await submitFormMessage({
 				topic: String(values.topic ?? 'contact') as MessageTopic,
 				name: String(values.name ?? ''),
 				email: String(values.email ?? ''),
