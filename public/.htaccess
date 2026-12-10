@@ -37,3 +37,7 @@
 # Custom 404 (Next static export emits /404.html). Routes resolve via DirectoryIndex thanks to
 # trailingSlash — no rewrite rules needed.
 ErrorDocument 404 /404.html
+
+# Old survey links, /e/?id=… (in notifications already sent and links already shared), go on to the survey page at
+# /enquete/ for good; Apache passes the ?id= on.
+RedirectMatch 301 ^/e/?$ /enquete/

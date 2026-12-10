@@ -22,7 +22,7 @@ import type { SurveyFillData } from '../_data/loadSurveyFill';
 import type { QuestionAnswer } from './QuestionStep';
 import QuestionStep, { isAnswered } from './QuestionStep';
 
-// The page a survey is filled in on, at /e/?id=: the link the editors share and the push both lead here. Anyone can
+// The page a survey is filled in on, at /enquete/?id=: the link the editors share and the push both lead here. Anyone can
 // fill it in, also without an account: first how (fully anonymous, with a typed Discord name, or logged in), then one
 // question at a time. Logged in, a member can come back to change or remove their answers.
 
@@ -325,7 +325,7 @@ const SurveyFill = () => {
 							{!hasOwnAnswers && isSignInNeeded && (
 								<Button
 									value="Inloggen"
-									url={`/login/?terug=${encodeURIComponent(`/e/?id=${survey.id}`)}`}
+									url={`/login/?terug=${encodeURIComponent(`/enquete/?id=${survey.id}`)}`}
 								/>
 							)}
 							{!hasOwnAnswers && !isSignInNeeded && (

@@ -187,7 +187,7 @@ const SurveyDraftScreen = ({
 						icon: 'users',
 					},
 				]}
-				url={buildSiteUrl(`/e/?id=${survey.id}`)}
+				url={buildSiteUrl(`/enquete/?id=${survey.id}`)}
 				fillModes={survey.fill_modes}
 				closingDay={formatDate(survey.closes_on, 'day')}
 				open={dialog === 'send'}
@@ -201,7 +201,7 @@ const SurveyDraftScreen = ({
 
 			{dialog === 'preview' && (
 				<PreviewScreen
-					src={`/e/?id=${survey.id}`}
+					src={`/enquete/?id=${survey.id}`}
 					title={survey.title}
 					action={canEdit
 						? {

@@ -1,5 +1,5 @@
 // What: where a survey stands ("Concept", "Loopt", "Gesloten"), and whether it takes answers now.
-// Why: Inhoud › Enquêtes, an event's survey in Evenementen and the survey page itself (/e/) say it the same way. The
+// Why: Inhoud › Enquêtes, an event's survey in Evenementen and the survey page itself (/enquete/) say it the same way. The
 // database decides for real (private.is_survey_open refuses answers to a closed survey); this only words it for the
 // screen.
 // Use: const tag = getSurveyStatusTag(survey); if (isSurveyOpen(survey)) { … }

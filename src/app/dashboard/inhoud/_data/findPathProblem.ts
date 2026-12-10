@@ -1,6 +1,6 @@
 // What: says what is wrong with the address of a page, in words for the editor, or nothing.
-// Why: the database refuses an address that breaks its rule (private.is_page_address, in the migration
-// nested_addresses_and_menu_in_navigation); the editor says why before anything is saved. "Nieuwe pagina" in
+// Why: the database refuses an address that breaks its rule (private.is_page_address, in its latest migration,
+// change_survey_address); the editor says why before anything is saved. "Nieuwe pagina" in
 // "Inhoud › Pagina's" and the settings of a page in the editor both check it.
 // Use: const problem = findPathProblem('/over-dac/geschiedenis', takenPaths);
 
@@ -8,8 +8,19 @@
 const PATH_MAX = 80;
 
 // The first part of an address where the code has a page or a folder of its own: the dashboard, sign-in, the editor's
-// preview, a survey (/e), the page after deleting an account, the files of the site (media, downloads) and the 404 page.
-const RESERVED_FIRST_PARTS = ['dashboard', 'login', 'voorbeeld', 'e', 'account-verwijderd', 'media', 'downloads', '404'];
+// preview, the survey page (/enquete, and /e, its old address, which the server sends on), the page after deleting an
+// account, the files of the site (media, downloads) and the 404 page.
+const RESERVED_FIRST_PARTS = [
+	'dashboard',
+	'login',
+	'voorbeeld',
+	'enquete',
+	'e',
+	'account-verwijderd',
+	'media',
+	'downloads',
+	'404',
+];
 
 // Addresses under which the code makes the pages itself: an event at /events/<slug>, a post at /nieuws/<slug>.
 const RESERVED_PARENTS = ['events', 'nieuws'];

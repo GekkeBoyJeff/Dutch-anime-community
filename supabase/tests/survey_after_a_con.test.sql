@@ -104,7 +104,7 @@ as $$
 	join public.members as member on member.id = notification.member_id
 	where member.discord_handle = handle
 		and notification.kind = 'surveys'
-		and notification.href = '/e/?id=' || pg_temp.survey_of(event_slug);
+		and notification.href = '/enquete/?id=' || pg_temp.survey_of(event_slug);
 $$;
 
 
