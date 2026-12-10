@@ -133,12 +133,13 @@ export const loadSurveyNumbers = async (surveyId: number): Promise<SurveyNumbers
 	return data as SurveyNumbers;
 };
 
-// The first answers to one open question, for its card.
+// The first answers to one open question, for its card: the first ones sent, in the order "Alle N" lists them.
 const loadFirstAnswers = async (questionId: number) => {
 	const { data } = await getSupabase()
 		.from('survey_answers')
 		.select('text_answer')
 		.eq('question_id', questionId)
+		.order('response_id')
 		.limit(OPEN_ANSWERS_SHOWN)
 		.throwOnError();
 
