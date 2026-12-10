@@ -106,6 +106,10 @@ moved") points at this list.
   component or a hook only as a type (`src/data/content` and `src/data/events` also the block list and the `*.editor.ts`
   files), and a subject's page or part, a content block or a site screen never imports a `…Page` (`DashboardPage` and
   `PlaceholderPage` are frames). Tried on sample files.
+- Phase 6, `members`: the two hand-written `if (error) throw error` (`logPeople.ts`, `team.ts`) end in
+  `.throwOnError()`; the nine columns every list of members reads are `MEMBER_ROW_COLUMNS` in `members.ts`, which the
+  list, "Met warn" and the global search build on; `team.ts` names the rank as `Enums<'member_rank'>`. Its keys already
+  start with `members`, its searches keep their last result, and none of its screens calls Supabase.
 
 ## 0. How to work with this plan (read this first)
 

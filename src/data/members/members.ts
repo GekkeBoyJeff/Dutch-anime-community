@@ -18,12 +18,16 @@ const PAGE_SIZE = 50;
 // How many members the search for a link shows.
 const SEARCH_RESULT_COUNT = 5;
 
+// The columns of a member that every list of members reads: name, handle, photo, rank, and when they joined and were
+// last seen. The global search adds to them.
+export const MEMBER_ROW_COLUMNS = 'id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at';
+
 // The columns of a member plus their warns and standing ban.
-const MEMBER_COLUMNS = `id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at, ${STANDING_COLUMNS}` as const;
+const MEMBER_COLUMNS = `${MEMBER_ROW_COLUMNS}, ${STANDING_COLUMNS}` as const;
 
 // The same for "Met warn", with the warns of STANDING_COLUMNS as an inner join (!inner), so only members with a warn
 // that counts come back.
-const WARNED_MEMBER_COLUMNS = 'id, discord_name, display_name, discord_handle, discord_avatar_url, rank, joined_at, created_at, last_seen_at, warns!warns_member_id_fkey!inner(colour, counts_until, merged_into, revoked_at), bans!bans_member_id_fkey(lifted_at)';
+const WARNED_MEMBER_COLUMNS = `${MEMBER_ROW_COLUMNS}, warns!warns_member_id_fkey!inner(colour, counts_until, merged_into, revoked_at), bans!bans_member_id_fkey(lifted_at)`;
 
 // A query for the list or, with `isCount`, only how many there are, with the filter and the search applied.
 const buildMembersQuery = (filter: MemberFilter, search: string, isCount: boolean) => {
