@@ -11,6 +11,7 @@ import { getSiteHost } from '@/lib/buildSiteUrl';
 import { findPathProblem } from '@/lib/content/findPathProblem';
 import { formatWhen } from '@/lib/formatDates';
 import { makeAddressPart } from '@/lib/makeAddressPart';
+import { matchesSearch } from '@/lib/matchesSearch';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
@@ -132,9 +133,8 @@ const SitePagesPage = () => {
 				// "Verwijderen" also says when the menu or the footer links to the page: that link would then lead nowhere.
 				const isLinkedPageToDelete = pageToDelete !== undefined && siteLinks.includes(pageToDelete.path);
 				const waitingCount = pages.filter((page) => page.status === 'waiting').length;
-				const search = query.trim().toLowerCase();
 				const ofFilter = pages.filter((page) => filter === 'all' || page.status === 'waiting');
-				const matching = ofFilter.filter((page) => `${page.title} ${page.path}`.toLowerCase().includes(search));
+				const matching = ofFilter.filter((page) => matchesSearch([page.title, page.path], query));
 
 				return (
 					<>

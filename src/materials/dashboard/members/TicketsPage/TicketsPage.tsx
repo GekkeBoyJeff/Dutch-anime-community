@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { ticketsQuery } from '@/data/members/tickets';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
+import { matchesSearch } from '@/lib/matchesSearch';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
@@ -35,9 +36,10 @@ const TicketsPage = () => {
 				{(all) => {
 					const weekStart = getStartOfWeek(new Date());
 					const thisWeek = all.filter((ticket) => new Date(ticket.closedAt) >= weekStart);
-					const search = query.trim().toLowerCase();
-					const visibleTickets = (filter === 'week' ? thisWeek : all).filter((ticket) => !search
-						|| `${ticket.number} ${ticket.subject} ${ticket.people.map((person) => person.name).join(' ')}`.toLowerCase().includes(search));
+					const visibleTickets = (filter === 'week' ? thisWeek : all).filter((ticket) => matchesSearch(
+						[ticket.number, ticket.subject, ...ticket.people.map((person) => person.name)],
+						query,
+					));
 
 					return (
 						<>
@@ -73,7 +75,7 @@ const TicketsPage = () => {
 							{visibleTickets.length === 0 && (
 								<EmptyState
 									amelia="peeking"
-									text={search ? `Geen ticket gevonden voor "${query.trim()}".` : 'Deze week is er nog geen ticket gesloten.'}
+									text={query.trim() ? `Geen ticket gevonden voor "${query.trim()}".` : 'Deze week is er nog geen ticket gesloten.'}
 								/>
 							)}
 

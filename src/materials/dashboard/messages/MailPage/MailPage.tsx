@@ -5,10 +5,10 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { mailQuery, useMarkMailRead } from '@/data/messages/mail';
-import type { MailConversation } from '@/data/messages/mail';
 import { useChangeMessage } from '@/data/messages/messages';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
+import { matchesSearch } from '@/lib/matchesSearch';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Conversation, { buildChangeItems } from '@/materials/dashboard/messages/Conversation/Conversation';
 import Inbox, { sortIntoViews } from '@/materials/dashboard/messages/Inbox/Inbox';
@@ -30,14 +30,6 @@ const NO_SUBJECT = '(geen onderwerp)';
 
 // The choice of mailbox that shows all of them.
 const ALL_MAILBOXES = 'all';
-
-// What the search looks in: who it is with, the subject and every mail.
-const buildSearchText = (conversation: MailConversation): string => {
-	const texts = conversation.items.map((item) => item.text).join(' ');
-	const text = `${conversation.contact_name ?? ''} ${conversation.contact_address} ${conversation.subject} ${texts}`;
-
-	return text.toLowerCase();
-};
 
 const MailPage = () => {
 	const searchParams = useSearchParams();
@@ -65,8 +57,10 @@ const MailPage = () => {
 	const all = mail.data?.conversations ?? [];
 	const inMailbox = all.filter((conversation) => mailboxId === ALL_MAILBOXES || String(conversation.mailbox_id) === mailboxId);
 	const views = sortIntoViews(inMailbox, filter);
-	const search = query.trim().toLowerCase();
-	const visibleConversations = views.chosen.filter((conversation) => !search || buildSearchText(conversation).includes(search));
+	const visibleConversations = views.chosen.filter((conversation) => matchesSearch(
+		[conversation.contact_name, conversation.contact_address, conversation.subject, ...conversation.items.map((item) => item.text)],
+		query,
+	));
 	const openedFromUrl = all.find((conversation) => conversation.id === idInUrl);
 	// On a computer a conversation is always open beside the list: the one in the address, else the first in the list.
 	const open = openedFromUrl ?? visibleConversations[0];
@@ -101,7 +95,7 @@ const MailPage = () => {
 					searchPlaceholder="Zoek in de mail"
 					searchLabel="Zoek in de mail op afzender, onderwerp of tekst"
 					onSearchChange={setQuery}
-					emptyText={search ? `Geen mail gevonden voor "${query.trim()}".` : 'Hier staat geen mail.'}
+					emptyText={query.trim() ? `Geen mail gevonden voor "${query.trim()}".` : 'Hier staat geen mail.'}
 					items={visibleConversations.map((conversation) => ({
 						id: conversation.id,
 						sender: conversation.contact_name ?? conversation.contact_address,

@@ -7,6 +7,7 @@ import { incomesQuery, useLinkKofiName, useRemoveIncome, useSaveIncome } from '@
 import type { IncomeFields, IncomeRow, KofiLink } from '@/data/money/incomes';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { formatEuros } from '@/lib/formatEuros';
+import { matchesSearch } from '@/lib/matchesSearch';
 import type { IncomeKind } from '@/lib/money/incomeKinds';
 import { INCOME_KINDS } from '@/lib/money/incomeKinds';
 import Column from '@/materials/basics/Column/Column';
@@ -137,9 +138,8 @@ const IncomesPage = () => {
 			}),
 	});
 
-	const search = query.trim().toLowerCase();
 	const ofKind = incomes.filter((income) => filter === 'all' || income.kind === filter);
-	const matching = ofKind.filter((income) => `${income.source} ${formatIncomeSub(income)}`.toLowerCase().includes(search));
+	const matching = ofKind.filter((income) => matchesSearch([income.source, formatIncomeSub(income)], query));
 	const kindsPresent = Object.keys(INCOME_KINDS).filter((kind) => incomes.some((income) => income.kind === kind)) as IncomeKind[];
 
 	return (
@@ -229,7 +229,7 @@ const IncomesPage = () => {
 									</div>
 									{matching.length > 0 && (
 										<MoneyList
-											key={`${filter}-${search}`}
+											key={`${filter}-${query.trim().toLowerCase()}`}
 											items={matching.map(toRow)}
 											isIncome
 											pageSize={PAGE_SIZE}

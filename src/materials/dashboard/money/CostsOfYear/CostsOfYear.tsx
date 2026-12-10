@@ -9,6 +9,7 @@ import type { MoneyEvent } from '@/data/money/moneyEvents';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { classNames } from '@/lib/classNames';
 import { formatEuros, formatSignedEuros } from '@/lib/formatEuros';
+import { matchesSearch } from '@/lib/matchesSearch';
 import { getCostGroup } from '@/lib/money/getCostGroup';
 import type { CostGroupKey } from '@/lib/money/getCostGroup';
 import Button from '@/materials/basics/Button/Button';
@@ -105,12 +106,11 @@ const CostsOfYear = ({
 	}
 
 	const resultCents = (loaded?.receivedCents ?? 0) - paidCents;
-	const search = query.trim().toLowerCase();
 	// A cost or claim is in the list when it is in the chosen group and matches the search.
 	const isShown = (eventId: number | null, description: string): boolean => {
 		const isInGroup = group === 'all' || getCostGroup(eventId, events).key === group;
 
-		return isInGroup && description.toLowerCase().includes(search);
+		return isInGroup && matchesSearch([description], query);
 	};
 	const costRows = costs
 		.filter((cost) => isShown(cost.event_id, cost.description))
@@ -259,7 +259,7 @@ const CostsOfYear = ({
 						</div>
 						{rows.length > 0 && (
 							<MoneyList
-								key={`${loadedYear}-${group}-${search}`}
+								key={`${loadedYear}-${group}-${query.trim().toLowerCase()}`}
 								items={rows}
 								pageSize={PAGE_SIZE}
 							/>

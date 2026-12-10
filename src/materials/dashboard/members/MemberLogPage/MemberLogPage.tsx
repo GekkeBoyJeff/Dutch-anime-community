@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { logQuery } from '@/data/members/log';
 import type { MemberLogFilter } from '@/data/members/log';
 import { formatWhen } from '@/lib/formatDates';
+import { matchesSearch } from '@/lib/matchesSearch';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
@@ -48,9 +49,8 @@ const MemberLogPage = () => {
 			failedText="Het logboek is niet geladen."
 		>
 			{(rows) => {
-				const search = query.trim().toLowerCase();
 				const visibleRows = rows.filter((row) => (filter === 'all' || row.group === filter)
-					&& (!search || `${row.who} ${row.what}`.toLowerCase().includes(search)));
+					&& matchesSearch([row.who, row.what], query));
 
 				return (
 					<>
@@ -75,7 +75,7 @@ const MemberLogPage = () => {
 						{visibleRows.length === 0 && (
 							<EmptyState
 								amelia="peeking"
-								text={search ? `Niets gevonden voor "${query.trim()}".` : 'Nog geen stappen in het logboek.'}
+								text={query.trim() ? `Niets gevonden voor "${query.trim()}".` : 'Nog geen stappen in het logboek.'}
 							/>
 						)}
 

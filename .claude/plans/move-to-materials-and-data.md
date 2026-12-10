@@ -165,6 +165,11 @@ moved") points at this list.
 - Phase 7, "A switch that saves at once": `useSaveSwitch` in `src/data/useSave.ts` (stop the load on its way, show the
   switch, put it back with a toast after a failure, load again after the last quick switch), used by the push choices,
   the packing list and "Mee naar huis" on Start, each with its own `show`.
+- Phase 7, "Filtering a loaded list": a plain function, `matchesSearch` in `src/lib/matchesSearch.ts`, instead of the
+  `hooks/useListFilter` the table named: most of these filters run inside a render callback of `DashboardPage`, where
+  React allows no hook, and filtering keeps no state. The fourteen searches (forms, mail, bans, tickets and one ticket,
+  both logs, incomes, costs, pages, events, staff, the blocks to add, the menu's pages) use it; their empty texts and
+  list keys read the same as before.
 
 ## 0. How to work with this plan (read this first)
 
@@ -287,7 +292,7 @@ src/
     supabase.ts  useSave.ts  uploadImage.ts  loadInPages.ts  menuCounts.ts  search.ts  pageQueries.ts
     <subject>/<topic>.ts        loaders, query options, saves and row shapers of one subject
   hooks/                        React hooks without markup and without data
-    use<Thing>.ts               generic (useListFilter, useDragOrder, useHotkey)
+    use<Thing>.ts               generic (useDebouncedValue, useDragOrder, useHotkey)
     <subject>/use<Thing>.ts     about one subject (pictionary/useDrawingCanvas)
   lib/                          plain functions, constants and settings: no components, no network
     <verbThing>.ts              generic (formatDates, formatEuros, classNames, notify)
@@ -308,7 +313,7 @@ fits:
 | A page, or a part written for one subject's screens: a section, tab, dialog or card | `src/materials/dashboard/<subject>/<Name>/` | `src/materials/dashboard/members/BanDialog/` |
 | A screen of the public site, outside the content blocks, that reads data or signs in | `src/materials/site/<Name>/` | `src/materials/site/SignIn/` |
 | A shape for any screen: it takes props and reads no data | `src/materials/<tier>/<Name>/` | `src/materials/dashboard/FilterBar/` |
-| A React hook without markup and without data | `src/hooks/use<Thing>.ts`, or `src/hooks/<subject>/` when it is about one subject | `src/hooks/useListFilter.ts` |
+| A React hook without markup and without data | `src/hooks/use<Thing>.ts`, or `src/hooks/<subject>/` when it is about one subject | `src/hooks/useDebouncedValue.ts` |
 | A plain function, constant, settings, or a type that is not a stored row and not a component's props | `src/lib/<verbThing>.ts`, or `src/lib/<subject>/` when it is about one subject | `src/lib/members/getStanding.ts` |
 | An address | `src/app/…/page.tsx` | `src/app/dashboard/leden/bans/page.tsx` |
 
@@ -786,7 +791,7 @@ must stay the same, use compare-before-after. Ordered by how much it removes:
 | The log | one `auditLogQuery(filter)` in `data/access`, one `materials/dashboard/access/AuditLogTable`, one sentence builder in `lib/access` | the two log pages and their two loaders |
 | A switch that saves at once | `useSaveSwitch` in `src/data/useSave.ts` | `push.ts`, `packing.ts`, `start.ts` |
 | A save that reloads after a failure too | `useSave({ refreshAfterFailure })` | 6 hand-written `useMutation`s |
-| Filtering a loaded list | `hooks/useListFilter` | 14 searches with `trim().toLowerCase()` |
+| Filtering a loaded list | `lib/matchesSearch` (a plain function: most filters run in a render callback, where no hook may run) | 14 searches with `trim().toLowerCase()` |
 | A photo picked, stored and the old one removed; a receipt upload | `src/data/uploadImage.ts` | 2 forms, 4 removes, 2 receipt uploads |
 | A con's to-do list | `lib/events/findConTasks` | `ConOverview` and `ConDay`, which count differently today: the owner picks the wording |
 | Dates and lists | `countDaysBetween`, the time span, the day span and a sentence-start shape in `formatDates`; `formatList` in `lib` | ~40 places |

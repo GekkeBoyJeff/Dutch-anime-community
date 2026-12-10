@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { bansQuery } from '@/data/members/bans';
 import { formatDate } from '@/lib/formatDates';
+import { matchesSearch } from '@/lib/matchesSearch';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
@@ -36,9 +37,8 @@ const BansPage = () => {
 				{(all) => {
 					const standing = all.filter((ban) => !ban.liftedAt);
 					const lifted = all.filter((ban) => ban.liftedAt);
-					const search = query.trim().toLowerCase();
-					const visibleBans = (filter === 'standing' ? standing : lifted).filter((ban) => !search
-						|| `${ban.name} ${ban.handle} ${ban.reason}`.toLowerCase().includes(search));
+					const visibleBans = (filter === 'standing' ? standing : lifted)
+						.filter((ban) => matchesSearch([ban.name, ban.handle, ban.reason], query));
 
 					return (
 						<>
