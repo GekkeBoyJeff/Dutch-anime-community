@@ -5,12 +5,9 @@ import { useState } from 'react';
 
 import { logQuery } from '@/data/members/log';
 import type { MemberLogFilter } from '@/data/members/log';
-import { formatWhen } from '@/lib/formatDates';
 import { matchesSearch } from '@/lib/matchesSearch';
-import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import AuditLogTable from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 
 
@@ -39,7 +36,7 @@ const FILTERS: { value: MemberLogFilter; label: string }[] = [
 const MemberLogPage = () => {
 	const log = useQuery(logQuery());
 	const [filter, setFilter] = useState<MemberLogFilter>('all');
-	const [query, setQuery] = useState('');
+	const [search, setSearch] = useState('');
 
 	return (
 		<DashboardPage
@@ -47,8 +44,8 @@ const MemberLogPage = () => {
 			failedText="Het logboek is niet geladen."
 		>
 			{(rows) => {
-				const visibleRows = rows.filter((row) => (filter === 'all' || row.group === filter)
-					&& matchesSearch([row.who, row.what], query));
+				const visibleRows = rows.filter((row) => (filter === 'all' || row.filter === filter)
+					&& matchesSearch([row.who, row.what], search));
 
 				return (
 					<>
@@ -60,56 +57,17 @@ const MemberLogPage = () => {
 								onValueChange: setFilter,
 							}}
 							search={{
-								value: query,
+								value: search,
 								placeholder: 'Zoek in het logboek',
 								ariaLabel: 'Zoek in het logboek',
-								onValueChange: setQuery,
+								onValueChange: setSearch,
 							}}
 						/>
 
-						{visibleRows.length === 0 && (
-							<EmptyState
-								amelia="peeking"
-								text={query.trim() ? `Niets gevonden voor "${query.trim()}".` : 'Nog geen stappen in het logboek.'}
-							/>
-						)}
-
-						{visibleRows.length > 0 && (
-							<DataTable
-								columns={[
-									{
-										heading: 'Wanneer',
-										isNowrap: true,
-									},
-									{
-										heading: 'Wie',
-									},
-									{
-										heading: 'Wat',
-									},
-								]}
-								items={visibleRows.map((row): DataTableItem => ({
-									id: row.id,
-									cells: [
-										{
-											kind: 'text',
-											value: formatWhen(row.createdAt, 'dayTime'),
-										},
-										{
-											kind: 'person',
-											name: row.who,
-											avatar: {
-												src: row.whoAvatarUrl,
-											},
-										},
-										{
-											kind: 'text',
-											value: row.what,
-										},
-									],
-								}))}
-							/>
-						)}
+						<AuditLogTable
+							items={visibleRows}
+							search={search}
+						/>
 					</>
 				);
 			}}

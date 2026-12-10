@@ -223,6 +223,13 @@ moved") points at this list.
   client it is given, and `fillBlock` (`lib/content/pageVersion.ts`) lays it over one block: the site leaves out a
   block that gets nothing, the preview keeps it. `loadPageFills` stays a one-line wrapper, because a site screen may
   not call the Supabase client. `getPhotoUrl` in sitePosts.ts is the Phase 6 item "media and event-photo URL builders".
+- Phase 7, "The log": one `loadLogSteps(actions?)` with one sentence builder in `data/access/auditLog.ts` (not in
+  `lib/access` as the table named: it turns a stored row into what is shown and needs values from `src/data`), used by
+  `auditLogQuery()` and by `logQuery()` in `data/members/log.ts`, which keeps its key `['members', 'log']` so saves in
+  Leden reload it; `materials/dashboard/access/AuditLogTable` draws both pages' table and empty state, with a Module
+  column when the rows carry a module. A step's module is a `ModuleKey` and its label comes from `getModuleLabel` in
+  `lib/dashboardModules.ts`, so the log keeps no list of modules of its own. `link_added` shows its kind on both pages
+  and `survey_sent` reads "Verstuurde de enquête …" under Inhoud.
 
 ## 0. How to work with this plan (read this first)
 

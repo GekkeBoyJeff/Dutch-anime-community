@@ -393,6 +393,9 @@ export const MODULES: ModuleEntry[] = [
 	},
 ];
 
+// The name of a module as the menu writes it ('Geld' for money), for a screen that names a module by its key.
+export const getModuleLabel = (key: ModuleKey): string => MODULES.find((entry) => entry.key === key)?.label ?? key;
+
 // The pages of Jij that other screens link to: "Je kaart" on Start, and "Meldingen" from the notifications panel.
 export const OWN_PAGE_URLS = {
 	card: '/dashboard/jij/',
