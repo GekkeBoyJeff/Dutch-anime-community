@@ -1014,6 +1014,41 @@ sentences are the writer's.
 7. **Review:** the skill review-changes. Fix every "must" and "should", or put it to the owner.
 8. **Report:** what was run with its output, what was checked on screen, and which rows of appendix A were done.
 
+**The order of work for every branch**, with what was learned while doing it (10 December 2026):
+
+1. A baseline before the first change: the two structure scans, if this machine has them
+   (`python3 docs/context/controles/ownclass.py src` and `innerscan.py src`, saved to the scratchpad), and for a change
+   that must look the same, the skill compare-before-after.
+2. Build; moves with a script that rewrites the imports (one existed in the scratchpad as `tools/move.mjs`: a map of
+   `old -> new` per line, it moves the files and rewrites every import specifier in `src`, `.storybook` and `scripts`,
+   then lists comments that still name an old path). Then `npx eslint --fix` for the import order.
+3. Section 9, steps 2 to 4; the scans again (a new finding is a fault, `scss.md` rule 2); read every diff against
+   `readable-code.md` ("Reviewing a file") and `scss.md`.
+4. The skill review-changes: brief the `architecture-reviewer` with the intent and the files, check each finding in the
+   code before acting on it, fix every must and should or note it for the owner.
+5. Commit and merge by every step of `.claude/skills/commit-and-merge/SKILL.md`, with this phase's status line added
+   in the same branch. Write the message to a file first and run `git commit -F <file>` in a Bash call of its own: the
+   project's hook checks the file before the call runs, so a file made in the same call does not exist yet. "Why"
+   gives the reason, never who wanted it. Follow both deploys; after a migration, the deploy log must show "Applying
+   migration …" and the test site is checked.
+6. Update `docs/context/VOORTGANG.md` ("Nu bezig") after every merge, and go on with the next sub-phase.
+
+Things that went wrong once, and what to do instead:
+- **A stale branch name.** `git switch -c` fails when an old local branch has the name; pick another name. Deleting
+  branches (local or on GitHub) is refused by the permission check: leave them and tell the owner.
+- **Stale route types.** After moving a route folder, `npm run check` fails on `.next/types` or `.next/dev/types`:
+  run `npx next typegen` and let a dev server start once; never remove `.next` while a dev server runs.
+- **The dev server's server side** may serve an old version of a component that the site's pages draw; check with
+  `npm run build` and the files in `out/`.
+- **The local database** can hold a migration that is in no file (another session's work). Then
+  `supabase migration up --local` refuses: apply the new SQL with `psql` in the database container instead of
+  `supabase db reset`, which would wipe that work, and date the new migration after it.
+- **Signed-in checks:** Next.js refuses a second `next dev`; a built site signs in only on port 3000. A signed-in Chrome
+  profile is copied (`cp -R`, never moved or removed) from an earlier scratchpad; ask the owner to sign in when none
+  works, never read `.env.local`. Public pages of the built site can be served on another port
+  (`npx serve@latest out --listen 3001`) without signing in.
+- **A check on lazy pictures** must scroll every scroller first (the site scrolls inside its frame, not the window).
+
 ## 10. Not in this plan
 
 - Changing what a screen does or says, except where section 4 or Phase 7 names it and the owner agrees.
