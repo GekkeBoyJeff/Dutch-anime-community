@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { toClaimRow } from '@/data/money/claims';
+import type { CostRow } from '@/data/money/costs';
+import { toCostRow } from '@/data/money/costs';
+import type { MoneyEvent } from '@/data/money/moneyEvents';
+import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { classNames } from '@/lib/classNames';
 import { formatEuros } from '@/lib/formatEuros';
-import type { CostRow, MoneyEvent, MoneyPerson } from '@/lib/loadMoney';
-import { toClaimRow, toCostRow } from '@/lib/loadMoney';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

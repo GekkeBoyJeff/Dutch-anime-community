@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { loadEvents } from '@/data/events/events';
+import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
-import { loadEvents } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
 import { notify } from '@/lib/notify';
 import Modal from '@/materials/components/Modal/Modal';
 

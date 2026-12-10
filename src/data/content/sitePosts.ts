@@ -8,6 +8,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
+import { getBuildSupabase } from '@/data/supabase';
 import { formatDate } from '@/lib/formatDates';
 import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
@@ -200,3 +201,6 @@ export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): P
 
 	return posts;
 });
+
+// The published posts as the build reads them, signed out: what the news pages of the site are made from.
+export const loadPublishedPosts = () => loadSitePosts(getBuildSupabase());

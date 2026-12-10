@@ -1,18 +1,9 @@
+import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/data/events/convention';
 import { classNames } from '@/lib/classNames';
-import { countDaysAgo, formatDate, getDutchDay } from '@/lib/formatDates';
-import {
-	findRosterGaps,
-	findNextOwnShift,
-	buildPackingUrl,
-	buildRosterDays,
-	buildRosterUrl,
-	buildScannerUrl,
-	countShortBy,
-	buildStaffDay,
-	formatTimeSpan,
-	formatWeekday,
-} from '@/lib/loadConvention';
-import type { ConventionBlock, ConventionDay, LoadedConvention, OwnShift } from '@/lib/loadConvention';
+import { buildPackingUrl, buildRosterUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
+import { buildRosterDays, buildStaffDay, countShortBy, findNextOwnShift, findRosterGaps } from '@/lib/events/calculateRoster';
+import type { OwnShift } from '@/lib/events/calculateRoster';
+import { countDaysAgo, formatDate, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

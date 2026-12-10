@@ -2,6 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import type { LoadedConvention } from '@/data/events/convention';
+import type { LoadedEvent } from '@/data/events/events';
+import { toEventListItem } from '@/data/events/events';
 import type { OwnCard } from '@/data/me/ownCard';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -10,16 +13,10 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import type { DashboardModule } from '@/lib/dashboardModules';
 import { OWN_PAGE_URLS, filterModulesByKeys, getModuleAccess, isClosedToViewer } from '@/lib/dashboardModules';
-import { formatDate } from '@/lib/formatDates';
-import type { LoadedConvention } from '@/lib/loadConvention';
-import {
-	findNextOwnShift,
-	countOwnPacking,
-	buildPackingUrl,
-	formatWeekday,
-} from '@/lib/loadConvention';
-import type { LoadedEvent } from '@/lib/loadEvents';
-import { buildEventPageUrl, toEventListItem } from '@/lib/loadEvents';
+import { buildEventPageUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
+import { findNextOwnShift } from '@/lib/events/calculateRoster';
+import { countOwnPacking } from '@/lib/events/countOwnPacking';
+import { formatDate, formatWeekday } from '@/lib/formatDates';
 import { getStandingTag } from '@/lib/members/getStanding';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

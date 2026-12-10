@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { formatEuros } from '@/lib/formatEuros';
-import { getFirstName } from '@/lib/loadMoney';
+import { getFirstName } from '@/lib/members/getFirstName';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';

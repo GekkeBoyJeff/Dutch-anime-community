@@ -2,8 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { eventsQuery, toEventListItem } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
-import { eventsQuery, toEventListItem } from '@/lib/loadEvents';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';

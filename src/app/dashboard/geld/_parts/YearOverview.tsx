@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { INCOME_KINDS } from '@/lib/loadMoney';
-import type { MoneyEvent } from '@/lib/loadMoney';
+import { INCOME_KINDS } from '@/lib/money/incomeKinds';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

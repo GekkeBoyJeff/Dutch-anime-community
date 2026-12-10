@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatEuros } from '@/lib/formatEuros';
-import { buildClaimSteps } from '@/lib/loadMoney';
+import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';

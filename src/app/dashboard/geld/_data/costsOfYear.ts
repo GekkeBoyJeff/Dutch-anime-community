@@ -5,8 +5,10 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { COST_COLUMNS } from '@/data/money/costs';
+import { moneyEventsQuery } from '@/data/money/moneyEvents';
+import { loadMoneyPeople } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
-import { COST_COLUMNS, loadMoneyPeople, moneyEventsQuery } from '@/lib/loadMoney';
 
 const loadCostsOfYear = async (year: number) => {
 	const supabase = getSupabase();

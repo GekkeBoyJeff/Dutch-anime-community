@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { getFileName } from '@/lib/getFileName';
-import { isPicture } from '@/lib/loadMoney';
+import { isPicture } from '@/lib/isPicture';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';

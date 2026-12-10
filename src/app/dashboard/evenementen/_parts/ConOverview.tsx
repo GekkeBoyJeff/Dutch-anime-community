@@ -1,7 +1,8 @@
+import type { LoadedConvention } from '@/data/events/convention';
 import { classNames } from '@/lib/classNames';
-import { formatDate } from '@/lib/formatDates';
-import { findRosterGaps, buildPackingUrl, buildRosterUrl, countShortBy, buildStaffDay, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
-import type { LoadedConvention } from '@/lib/loadConvention';
+import { buildPackingUrl, buildRosterUrl } from '@/lib/events/buildEventUrls';
+import { buildStaffDay, countShortBy, findRosterGaps } from '@/lib/events/calculateRoster';
+import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';

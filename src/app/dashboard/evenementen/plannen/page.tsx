@@ -4,12 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { countEventList } from '@/data/events/events';
+import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
-import { buildEventPageUrl, countEventList } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
 import { notify } from '@/lib/notify';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';

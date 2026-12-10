@@ -4,6 +4,8 @@
 
 import type { ComponentType } from 'react';
 
+import { loadAllPosts, loadPostGrid } from '@/data/content/postBlocks';
+import { loadEvent, loadEventGrid, loadEventList, loadEventTimeline, loadWeeklyEventTabs } from '@/data/events/eventBlocks';
 import { loadTeam } from '@/data/members/team';
 import { loadSupporters } from '@/data/money/supporters';
 import type { BlockEditor } from '@/lib/content/blockEditor';
@@ -21,16 +23,12 @@ import DownloadRows from './DownloadRows/DownloadRows';
 import { downloadRowsEditor } from './DownloadRows/DownloadRows.editor';
 import EventDetail from './EventDetail/EventDetail';
 import { eventDetailEditor } from './EventDetail/EventDetail.editor';
-import { loadEvent } from './EventDetail/loadEvent';
 import EventGrid from './EventGrid/EventGrid';
 import { eventGridEditor } from './EventGrid/EventGrid.editor';
-import { loadEventGrid } from './EventGrid/loadEventGrid';
 import EventListBlock from './EventListBlock/EventListBlock';
 import { eventListBlockEditor } from './EventListBlock/EventListBlock.editor';
-import { loadEventList } from './EventListBlock/loadEventList';
 import EventTimeline from './EventTimeline/EventTimeline';
 import { eventTimelineEditor } from './EventTimeline/EventTimeline.editor';
-import { loadEventTimeline } from './EventTimeline/loadEventTimeline';
 import FaqList from './FaqList/FaqList';
 import { faqListEditor } from './FaqList/FaqList.editor';
 import Gallery from './Gallery/Gallery';
@@ -55,10 +53,8 @@ import PhotoTimeline from './PhotoTimeline/PhotoTimeline';
 import { photoTimelineEditor } from './PhotoTimeline/PhotoTimeline.editor';
 import PictureSteps from './PictureSteps/PictureSteps';
 import { pictureStepsEditor } from './PictureSteps/PictureSteps.editor';
-import { loadPostGrid } from './PostGrid/loadPostGrid';
 import PostGrid from './PostGrid/PostGrid';
 import { postGridEditor } from './PostGrid/PostGrid.editor';
-import { loadAllPosts } from './PostOverview/loadAllPosts';
 import PostOverview from './PostOverview/PostOverview';
 import { postOverviewEditor } from './PostOverview/PostOverview.editor';
 import QuestionChat from './QuestionChat/QuestionChat';
@@ -75,7 +71,6 @@ import TeamGrid from './TeamGrid/TeamGrid';
 import { teamGridEditor } from './TeamGrid/TeamGrid.editor';
 import TextWithContents from './TextWithContents/TextWithContents';
 import { textWithContentsEditor } from './TextWithContents/TextWithContents.editor';
-import { loadWeeklyEventTabs } from './WeeklyEventTabs/loadWeeklyEventTabs';
 import WeeklyEventTabs from './WeeklyEventTabs/WeeklyEventTabs';
 import { weeklyEventTabsEditor } from './WeeklyEventTabs/WeeklyEventTabs.editor';
 

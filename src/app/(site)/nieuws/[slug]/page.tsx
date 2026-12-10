@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { loadSitePosts } from '@/data/content/sitePosts';
-import { getBuildSupabase } from '@/data/supabase';
+import { loadPublishedPosts } from '@/data/content/sitePosts';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
@@ -30,7 +29,7 @@ export const dynamicParams = false;
 
 // generateStaticParams tells Next.js which addresses of this [slug] page to build: one per published post.
 export const generateStaticParams = async () => {
-	const posts = await loadSitePosts(getBuildSupabase());
+	const posts = await loadPublishedPosts();
 
 	if (posts.length === 0) {
 		return [{ slug: NO_POSTS_SLUG }];
@@ -44,7 +43,7 @@ export const generateStaticParams = async () => {
 // The <title> and the description for Google: the post's title and intro.
 export const generateMetadata = async ({ params }: PostPageProps): Promise<Metadata> => {
 	const { slug } = await params;
-	const post = (await loadSitePosts(getBuildSupabase())).find((published) => published.slug === slug);
+	const post = (await loadPublishedPosts()).find((published) => published.slug === slug);
 
 	return {
 		title: post?.article.title,
@@ -55,7 +54,7 @@ export const generateMetadata = async ({ params }: PostPageProps): Promise<Metad
 const PostPage = async ({ params }: PostPageProps) => {
 	const { slug } = await params;
 	const [posts, frame] = await Promise.all([
-		loadSitePosts(getBuildSupabase()),
+		loadPublishedPosts(),
 		// No page of the editor is at this address, so it gets the menu bar and footer of the page above it: Nieuws.
 		loadPageFrame(`/nieuws/${slug}`),
 	]);

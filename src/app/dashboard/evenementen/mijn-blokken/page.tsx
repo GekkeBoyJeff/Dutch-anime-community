@@ -4,10 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+import { conventionQuery } from '@/data/events/convention';
+import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/data/events/convention';
 import { useDashboard } from '@/hooks/useDashboard';
-import { formatDate } from '@/lib/formatDates';
-import { buildRosterUrl, conventionQuery, countShortBy, buildStaffDay, formatTimeSpan, formatWeekday } from '@/lib/loadConvention';
-import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/lib/loadConvention';
+import { buildRosterUrl } from '@/lib/events/buildEventUrls';
+import { buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
+import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Card from '@/materials/components/Card/Card';

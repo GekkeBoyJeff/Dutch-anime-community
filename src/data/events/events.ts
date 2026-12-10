@@ -1,15 +1,11 @@
-// What: loads the events of Evenementen with what the pages say about them: how many signed up, how many wait, and
-// whether the viewer is on the list.
-// Why: "Overzicht", "Mijn aanmeldingen", "Concepten", an event's page, "Jij" and "Start" all read events this way, so
-// the numbers agree everywhere. Which events come back is decided by the database: a draft only for the event team
-// (RLS on events). The viewer's member id comes from useDashboard().own, so their own row is not looked up again.
-// Use: const events = useQuery(eventsQuery(own.id)); or await loadEvents(own.id), and for one event
-// loadEvents(own.id, eventId).
+// The events as the dashboard shows them: every event the signed-in member may see, with their own place on its list
+// and, for a con, how many staff it has and how many blocks are short, as an item of EventList. Which events come back is decided by RLS
+// on events (a draft only for the event team); every save about events loads everything under 'events' again.
 
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import { buildSiteUrl } from '@/lib/buildSiteUrl';
+import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
 import type { Database } from '@/types/database.types';
@@ -60,6 +56,7 @@ type ConCounts = {
 };
 
 const WEEK_IN_DAYS = 7;
+
 const HOUR_IN_MS = 60 * 60 * 1000;
 
 // For the cons among the events: the size of the staff and the gaps in the roster (blocks to come with fewer people
@@ -211,18 +208,11 @@ export const eventsQuery = (ownMemberId: number) => queryOptions({
 	queryFn: () => loadEvents(ownMemberId),
 });
 
-// The address of an event's page in the dashboard. It is one static page that reads ?id=, because the site is a
-// static export and the events are made after it is built.
-export const buildEventPageUrl = (id: number): string => `/dashboard/evenementen/evenement/?id=${id}`;
-
 // The line about who comes, and the bar for an event with a limit.
 type EventStatus = {
 	status?: EventListItem['status'];
 	filled?: EventListItem['filled'];
 };
-
-// The address of the event's own page on the public site, to share and to put in a calendar.
-export const buildEventSiteUrl = (slug: string): string => buildSiteUrl(`/events/${slug}/`);
 
 // What the line about who comes says, with its tone and the bar, for one event in a list. `isOwnList` is for Mijn
 // aanmeldingen and Jij, where a past event says "Je was erbij" instead of how many came.

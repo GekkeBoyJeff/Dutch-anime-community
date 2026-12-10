@@ -5,7 +5,7 @@
 // name, so a con with the same name in another year stays the chosen filter on "Kosten" when the year changes.
 // Use: const group = getCostGroup(cost.event_id, events); group.key === 'general';
 
-import type { MoneyEvent } from '@/lib/loadMoney';
+import type { MoneyEvent } from '@/data/money/moneyEvents';
 
 export type CostGroupKey = 'general' | 'meetups' | `con-${string}`;
 

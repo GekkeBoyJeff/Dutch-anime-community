@@ -1,9 +1,9 @@
 // The staff of a con: adding someone and taking them out. A staff row holds a member or a name, never both (a check
 // constraint on the staff table); the event team changes it (RLS).
 
+import type { ConventionStaff } from '@/data/events/convention';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { ConventionStaff } from '@/lib/loadConvention';
 
 import type { PickedStaff } from '../_parts/AddStaffDialog';
 

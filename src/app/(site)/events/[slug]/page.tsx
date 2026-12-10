@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { loadSiteEvents } from '@/data/events/siteEvents';
-import { getBuildSupabase } from '@/data/supabase';
-import { buildEventPageUrl } from '@/lib/loadEvents';
+import { loadPublishedEvents } from '@/data/events/siteEvents';
+import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
 import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
@@ -33,7 +32,7 @@ export const dynamicParams = false;
 
 // generateStaticParams tells Next.js which addresses of this [slug] page to build: one per published event.
 export const generateStaticParams = async () => {
-	const events = await loadSiteEvents(getBuildSupabase());
+	const events = await loadPublishedEvents();
 
 	if (events.length === 0) {
 		return [{ slug: NO_EVENTS_SLUG }];
@@ -47,7 +46,7 @@ export const generateStaticParams = async () => {
 // The <title> and the description for Google: the event's own.
 export const generateMetadata = async ({ params }: EventPageProps): Promise<Metadata> => {
 	const { slug } = await params;
-	const event = (await loadSiteEvents(getBuildSupabase())).find((published) => published.slug === slug);
+	const event = (await loadPublishedEvents()).find((published) => published.slug === slug);
 
 	return {
 		title: event?.page.title,
@@ -58,7 +57,7 @@ export const generateMetadata = async ({ params }: EventPageProps): Promise<Meta
 const EventPage = async ({ params }: EventPageProps) => {
 	const { slug } = await params;
 	const [events, frame] = await Promise.all([
-		loadSiteEvents(getBuildSupabase()),
+		loadPublishedEvents(),
 		// No page of the editor is at this address, so it gets the menu bar and footer of the page above it (buildPageFrame).
 		loadPageFrame(`/events/${slug}`),
 	]);

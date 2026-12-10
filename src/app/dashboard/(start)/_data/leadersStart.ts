@@ -3,11 +3,13 @@
 // asked for with access to its module, so nobody waits for a request the database would refuse anyway; RLS still
 // decides what each request returns.
 
+import type { LoadedEvent } from '@/data/events/events';
+import type { ClaimRow } from '@/data/money/claims';
+import { loadMoneyEvents } from '@/data/money/moneyEvents';
+import { loadMoneyPeople } from '@/data/money/moneyPeople';
+import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
-import type { LoadedEvent } from '@/lib/loadEvents';
-import { loadMoneyEvents, loadMoneyPeople } from '@/lib/loadMoney';
-import type { ClaimRow, MoneyPerson } from '@/lib/loadMoney';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 
 // Which modules the member may open, from my_access().

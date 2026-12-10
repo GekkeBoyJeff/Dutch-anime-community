@@ -4,8 +4,8 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { eventsQuery, toEventListItem } from '@/lib/loadEvents';
-import type { LoadedEvent } from '@/lib/loadEvents';
+import { eventsQuery, toEventListItem } from '@/data/events/events';
+import type { LoadedEvent } from '@/data/events/events';
 import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
 
 // The member's own coming events, out of every event.

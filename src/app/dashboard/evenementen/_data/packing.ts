@@ -3,9 +3,9 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { conventionQuery } from '@/data/events/convention';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { conventionQuery } from '@/lib/loadConvention';
 import { notify } from '@/lib/notify';
 
 // The thing to add: on which con's list, what it is, and who on the staff brings it.

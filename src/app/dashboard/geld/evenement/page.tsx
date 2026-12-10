@@ -4,11 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { useRemoveCost, useSaveCost } from '@/data/money/costs';
+import { toClaimRow } from '@/data/money/claims';
+import type { CostRow } from '@/data/money/costs';
+import { toCostRow, useRemoveCost, useSaveCost } from '@/data/money/costs';
+import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
-import type { CostRow, MoneyEvent } from '@/lib/loadMoney';
-import { toClaimRow, toCostRow } from '@/lib/loadMoney';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';

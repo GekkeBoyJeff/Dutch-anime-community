@@ -7,8 +7,8 @@
 
 import { useState } from 'react';
 
-import { useWhoGoes } from '@/hooks/useWhoGoes';
-import type { WhoGoes } from '@/lib/loadWhoGoes';
+import { useWhoGoes } from '@/data/events/useWhoGoes';
+import type { WhoGoes } from '@/data/events/whoGoes';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

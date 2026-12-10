@@ -4,9 +4,9 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import type { LoadedEvent } from '@/data/events/events';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { LoadedEvent } from '@/lib/loadEvents';
 import { notify } from '@/lib/notify';
 import type { Enums } from '@/types/database.types';
 
