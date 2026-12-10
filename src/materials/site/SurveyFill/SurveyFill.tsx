@@ -1,7 +1,8 @@
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { getSupabase } from '@/data/supabase';
+import { loadFill, removeOwnSurveyResponse, submitSurveyResponse } from '@/data/surveys/surveyFill';
+import type { SurveyFillData } from '@/data/surveys/surveyFill';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -14,13 +15,9 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { QuestionAnswer } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
+import SurveyQuestionStep, { isAnswered } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
 import type { Enums } from '@/types/database.types';
-
-import { loadFill } from '../_data/loadSurveyFill';
-import type { SurveyFillData } from '../_data/loadSurveyFill';
-
-import type { QuestionAnswer } from './QuestionStep';
-import QuestionStep, { isAnswered } from './QuestionStep';
 
 // The page a survey is filled in on, at /enquete/?id=: the link the editors share and the push both lead here. Anyone can
 // fill it in, also without an account: first how (fully anonymous, with a typed Discord name, or logged in), then one
@@ -115,12 +112,12 @@ const SurveyFill = () => {
 
 		setSendError(undefined);
 
-		const { error } = await getSupabase().rpc('submit_survey_response', {
-			target_survey: loaded.survey.id,
-			fill_mode: mode,
-			answers: Object.fromEntries(answers),
-			discord_name: mode === 'discord_name' ? discordName : undefined,
-		});
+		const { error } = await submitSurveyResponse(
+			loaded.survey.id,
+			mode,
+			Object.fromEntries(answers),
+			mode === 'discord_name' ? discordName : undefined,
+		);
 
 		if (!error) {
 			setStep({ name: 'done' });
@@ -138,7 +135,7 @@ const SurveyFill = () => {
 	};
 
 	const handleRemove = async () => {
-		const { error } = await getSupabase().rpc('delete_my_survey_response', { target_survey: surveyId });
+		const { error } = await removeOwnSurveyResponse(surveyId);
 
 		setIsRemoving(false);
 
@@ -363,7 +360,7 @@ const SurveyFill = () => {
 								size={3}
 								element="h1"
 							/>
-							<QuestionStep
+							<SurveyQuestionStep
 								question={question}
 								answer={answers.get(question.id)}
 								onAnswerChange={(answer) => setAnswers(new Map(answers).set(question.id, answer))}

@@ -10,7 +10,7 @@ import type { Tables } from '@/types/database.types';
 // choices), or the text (open). submit_survey_response() takes the same shapes.
 export type QuestionAnswer = number | number[] | string;
 
-type QuestionStepProps = {
+type SurveyQuestionStepProps = {
 	// The question on screen.
 	question: Tables<'survey_questions'>;
 	// The answer so far; undefined before anything is picked or typed.
@@ -40,11 +40,11 @@ export const isAnswered = (answer: QuestionAnswer | undefined): boolean => {
 
 // Every field is named by the question's title on the page around it (id survey-fill-question), so a screen reader
 // reads the question with the field.
-const QuestionStep = ({
+const SurveyQuestionStep = ({
 	question,
 	answer,
 	onAnswerChange,
-}: QuestionStepProps) => {
+}: SurveyQuestionStepProps) => {
 	if (question.kind === 'single') {
 		return (
 			<RadioGroup
@@ -104,4 +104,4 @@ const QuestionStep = ({
 	);
 };
 
-export default QuestionStep;
+export default SurveyQuestionStep;
