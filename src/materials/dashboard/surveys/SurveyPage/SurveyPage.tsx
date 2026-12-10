@@ -10,6 +10,7 @@ import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
+import { buildSurveyFillUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import { getSurveyStatusTag, isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Modal from '@/materials/components/Modal/Modal';
 import PreviewScreen from '@/materials/dashboard/content/PreviewScreen/PreviewScreen';
@@ -55,7 +56,7 @@ const getSurveyHeader = (
 	hasNumbers: boolean,
 	{ onOpenDialog, onOpenSend }: SurveyHeaderHandlers,
 ): DashboardPageHeader => {
-	const pageUrl = `/dashboard/inhoud/enquetes/enquete/?id=${surveyId}`;
+	const pageUrl = buildSurveyPageUrl(surveyId);
 
 	if (!survey) {
 		return { title: 'Enquête' };
@@ -186,7 +187,7 @@ const SurveyDraftScreen = ({
 						icon: 'users',
 					},
 				]}
-				url={buildSiteUrl(`/enquete/?id=${survey.id}`)}
+				url={buildSiteUrl(buildSurveyFillUrl(survey.id))}
 				fillModes={survey.fill_modes}
 				closingDay={formatDate(survey.closes_on, 'day')}
 				open={dialog === 'send'}
@@ -200,7 +201,7 @@ const SurveyDraftScreen = ({
 
 			{dialog === 'preview' && (
 				<PreviewScreen
-					src={`/enquete/?id=${survey.id}`}
+					src={buildSurveyFillUrl(survey.id)}
 					title={survey.title}
 					action={canEdit
 						? {

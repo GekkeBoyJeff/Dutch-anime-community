@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { surveyResultsQuery } from '@/data/surveys/surveys';
+import { buildSurveyAnswersUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -95,7 +96,7 @@ const ResultCard = ({
 			link={isOpenQuestion && answered > 0
 				? {
 					value: `Alle ${NUMBER_FORMAT.format(answered)}`,
-					url: `/dashboard/inhoud/enquetes/enquete/antwoorden/?id=${surveyId}&vraag=${question.id}`,
+					url: buildSurveyAnswersUrl(surveyId, question.id),
 				}
 				: undefined}
 		>

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { conSurveyQuery } from '@/data/surveys/conSurvey';
 import { formatDate } from '@/lib/formatDates';
+import { buildSurveyAnswersUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -145,7 +146,7 @@ const ConSurvey = ({
 							const answersLink = question.kind === 'open' && counts && counts.answered > 0
 								? {
 									value: `Alle ${NUMBER_FORMAT.format(counts.answered)}`,
-									url: `/dashboard/inhoud/enquetes/enquete/antwoorden/?id=${survey.id}&vraag=${question.id}`,
+									url: buildSurveyAnswersUrl(survey.id, question.id),
 								}
 								: undefined;
 

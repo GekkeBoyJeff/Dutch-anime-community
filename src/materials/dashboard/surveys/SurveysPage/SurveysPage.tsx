@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { surveysQuery, useCreateSurvey } from '@/data/surveys/surveys';
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
+import { buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import { getSurveyStatusTag } from '@/lib/surveys/surveyStatus';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -41,7 +42,7 @@ const SurveysPage = () => {
 	const surveys = useQuery(surveysQuery());
 	const create = useCreateSurvey();
 
-	const handleCreate = () => create.mutate(undefined, { onSuccess: (surveyId) => router.push(`/dashboard/inhoud/enquetes/enquete/?id=${surveyId}`) });
+	const handleCreate = () => create.mutate(undefined, { onSuccess: (surveyId) => router.push(buildSurveyPageUrl(surveyId)) });
 
 	return (
 		<DashboardPage
@@ -93,7 +94,7 @@ const SurveysPage = () => {
 										{
 											kind: 'title',
 											value: survey.title,
-											url: `/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`,
+											url: buildSurveyPageUrl(survey.id),
 											summary: `${survey.response_count} antwoorden · ${closingDay}`,
 										},
 										{

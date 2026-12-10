@@ -11,6 +11,7 @@ import { classNames } from '@/lib/classNames';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { notify } from '@/lib/notify';
+import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -431,7 +432,7 @@ const AfterCon = ({
 							icon: 'users',
 						},
 					]}
-					url={buildSiteUrl(`/enquete/?id=${surveyInDialog.survey.id}`)}
+					url={buildSiteUrl(buildSurveyFillUrl(surveyInDialog.survey.id))}
 					fillModes={surveyInDialog.survey.fill_modes}
 					closingDay={formatDate(surveyInDialog.survey.closes_on, 'weekdayShortDay')}
 					open

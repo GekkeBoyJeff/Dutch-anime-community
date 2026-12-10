@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import type { QuestionAnswers } from '@/data/surveys/surveys';
 import { questionAnswersQuery } from '@/data/surveys/surveys';
+import { buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import OpenAnswerList from '@/materials/dashboard/surveys/OpenAnswerList/OpenAnswerList';
@@ -35,7 +36,7 @@ const getOpenAnswersHeader = (
 	parent: loaded
 		? {
 			value: loaded.survey.title,
-			url: `/dashboard/inhoud/enquetes/enquete/?id=${surveyId}`,
+			url: buildSurveyPageUrl(surveyId),
 		}
 		: undefined,
 	facts: loaded ? [{ text: `${NUMBER_FORMAT.format(countAnswered(loaded, questionId))} antwoorden · anoniem` }] : [],
