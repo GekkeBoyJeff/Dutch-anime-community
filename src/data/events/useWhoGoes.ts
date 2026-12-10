@@ -9,15 +9,15 @@ import { useEffect, useState } from 'react';
 import { loadWhoGoes } from '@/data/events/whoGoes';
 import type { WhoGoes } from '@/data/events/whoGoes';
 
-// Who goes to these events and the places left, by slug. Until the answer is in, when it fails, or where there is no
-// Supabase (Storybook), the map is empty and a block shows what its props say.
+// Who goes to these events and the places left, by slug. Until the answer is in, or when it fails (Storybook refuses
+// every request), the map is empty and a block shows what its props say.
 export const useWhoGoes = (slugs: string[]): Map<string, WhoGoes> => {
 	const [bySlug, setBySlug] = useState(() => new Map<string, WhoGoes>());
 	// One string, so a new array with the same slugs on every render does not ask again.
 	const slugList = slugs.join(',');
 
 	useEffect(() => {
-		if (!slugList || !process.env.NEXT_PUBLIC_SUPABASE_URL) {
+		if (!slugList) {
 			return undefined;
 		}
 

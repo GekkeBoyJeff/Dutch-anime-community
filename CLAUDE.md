@@ -98,7 +98,7 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
   (`icon="arrow-right"`, never `hasArrow`; `title="Te doen"`, never markup in a prop: only a component that holds
   others takes it, as `children`); no prop nobody passes; every picture through Media, every link or button through
   Button, Link or Interactive (also in a page), every heading through Title; a story is data. Every component in
-  `src/materials` gets stories, a subject's pages and parts too, with their data through `parameters.queries`, once
+  `src/materials` gets stories, a subject's pages and parts too, their requests answered by Mock Service Worker, once
   they are components with a story ("While the code is being moved" in `placing-code.md`). Loading and movement are built once, in DashboardPage, Media,
   Avatar and Link, never per page.
 - **Content blocks** (`content-blocks.md`): named after their form, not their one use; one folder plus one line in

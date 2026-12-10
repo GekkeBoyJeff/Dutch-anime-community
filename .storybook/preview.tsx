@@ -2,7 +2,11 @@ import '@/design-system/globalStyles';
 import '@/materials/dashboard/dashboardStyles';
 
 import type { Decorator, Preview } from '@storybook/nextjs-vite';
-import { useEffect } from 'storybook/preview-api';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { setupWorker } from 'msw/browser';
+import { http, HttpResponse } from 'msw/http';
+import { mswLoader } from 'msw-storybook-addon/csf3';
+import { useEffect, useMemo } from 'storybook/preview-api';
 
 import { defaultFont } from '@/design-system/fonts';
 import { DashboardContext } from '@/hooks/useDashboard';
@@ -71,22 +75,61 @@ const withSiteStyles: Decorator = (Story, context) => {
 	return <Story />;
 };
 
+// Mock Service Worker answers what a story lists in `parameters.msw` (`http.get('*/rest/v1/members', …)`). Anything
+// else sent to Storybook's made-up Supabase address (.storybook/main.js) is refused at once, so a story without its data
+// shows the part's failed state and nothing reaches a network. The refusal is a 500: the Supabase client tries a 503,
+// a 520 or a network error three more times, which would keep a failed story waiting for seven seconds.
+const startStoryWorker = async () => {
+	// Started here rather than by the addon, so the refusal is the handler every story keeps; requests to anything else
+	// (Storybook's own files) go through untouched.
+	const worker = setupWorker(
+		http.all(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/*`, () => HttpResponse.json({
+			message: 'Storybook answers only what a story lists.',
+		}, { status: 500 })),
+	);
+
+	await worker.start({
+		quiet: true,
+		onUnhandledFrame: 'bypass',
+	});
+
+	return worker;
+};
+
+// `dashboard: true` gives a part what the dashboard's layout hands to every page: the dashboard (useDashboard) and a
+// query cache, a new one per story (Storybook starts its hooks again for every story) so one story's data never shows
+// in the next. What a story loaded stays as it is, and a failed load is not tried again, as in the dashboard.
+const withDashboard: Decorator = (Story, context) => {
+	// eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook's own useMemo, allowed in a decorator
+	const queryClient = useMemo(() => new QueryClient({
+		defaultOptions: {
+			queries: {
+				staleTime: Infinity,
+				retry: false,
+			},
+		},
+	}), []);
+
+	if (!context.parameters.dashboard) {
+		return <Story />;
+	}
+
+	return (
+		<QueryClientProvider client={queryClient}>
+			<DashboardContext.Provider value={STORY_DASHBOARD}>
+				<Story />
+			</DashboardContext.Provider>
+		</QueryClientProvider>
+	);
+};
+
 // A story stays data only: its args are the component's props. When a part only makes sense in a setting,
 // the story asks for that setting with a parameter and this decorator draws it, so no story writes its own
 // wrapper. `onPhoto: true` puts the part on a DAC group photo (for buttons and tags on a photo).
 // `grid: true` puts the story in a 12-column row and tints every Column cell, so spans and offsets show.
 // `column: 4` shows the part as wide as one cell of that many columns on a desktop (6 on a tablet, the full
-// width on a phone), the width a card has on the pages. `dashboard: true` gives the part the dashboard the layout
-// hands to every dashboard page (useDashboard).
+// width on a phone), the width a card has on the pages.
 const withSetting: Decorator = (Story, context) => {
-	if (context.parameters.dashboard) {
-		return (
-			<DashboardContext.Provider value={STORY_DASHBOARD}>
-				<Story />
-			</DashboardContext.Provider>
-		);
-	}
-
 	if (context.parameters.onPhoto) {
 		return (
 			<div className="story-on-photo">
@@ -210,7 +253,8 @@ const preview: Preview = {
 	initialGlobals: {
 		colorset: 'white',
 	},
-	decorators: [withSetting, withSiteFrame, withSiteStyles, withImageSizes],
+	loaders: [mswLoader(startStoryWorker)],
+	decorators: [withDashboard, withSetting, withSiteFrame, withSiteStyles, withImageSizes],
 };
 
 export default preview;

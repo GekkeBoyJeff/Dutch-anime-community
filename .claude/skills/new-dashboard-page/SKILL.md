@@ -26,7 +26,7 @@ moved (`placing-code.md`), a page in a module that has not moved yet follows tha
 5. **The saves**, each a `useSave` in the file of its topic, as `dashboard-pages.md` says.
 6. **The stylesheet**, only when the page has styles of its own: `<Name>Page.scss` in its folder, listed in
    `dashboardStyles.ts` (`scss.md`), on a wrapper as `dashboard-pages.md` says.
-7. **The story**: the page with its data through `parameters.queries`, and one story per state it draws
+7. **The story**: the page with its requests answered through `parameters.msw`, and one story per state it draws
    (`components.md`, "Stories"). Run `/component-docs` and `/write-stories` first (`AGENTS.md`).
 8. **Check.** `npm run check`, then open the page in the dev server: as a member who may edit, one who may only read,
    and one without access (the layout then says the page does not exist). Then the skill review-changes.
