@@ -70,14 +70,11 @@ export const loadLogPeople = async (steps: LogStepMembers[]): Promise<Map<number
 		}
 	}
 
-	const { data: members, error } = await getSupabase()
+	const { data: members } = await getSupabase()
 		.from('members')
 		.select('id, display_name, discord_name, discord_handle, discord_id, discord_avatar_url, deleted_at')
-		.in('id', [...ids]);
-
-	if (error) {
-		throw error;
-	}
+		.in('id', [...ids])
+		.throwOnError();
 
 	return new Map(members.map((member) => [member.id, {
 		name: buildLogName(member),

@@ -19,9 +19,7 @@ import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { MemberCardProps, MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import type { TeamPerson, TeamGridProps } from '@/materials/contentBlocks/TeamGrid/TeamGrid';
-import type { Database } from '@/types/database.types';
-
-type Rank = Database['public']['Enums']['member_rank'];
+import type { Database, Enums } from '@/types/database.types';
 
 type TeamRow = Database['public']['Functions']['team_members']['Returns'][number];
 
@@ -32,7 +30,7 @@ type RankInTeam = {
 	role: string;
 };
 
-const RANKS_IN_TEAM: Record<Rank, RankInTeam> = {
+const RANKS_IN_TEAM: Record<Enums<'member_rank'>, RankInTeam> = {
 	member: {
 		card: 'member',
 		cardLabel: 'Lid',
@@ -120,11 +118,7 @@ const addResponsibilities = (team: TeamPerson[], stored: TeamPerson[]): TeamPers
 
 // The team as their cards show them, the highest rank first.
 export const loadTeamPeople = async (supabase: SupabaseClient<Database>): Promise<TeamPerson[]> => {
-	const { data, error } = await supabase.rpc('team_members');
-
-	if (error) {
-		throw error;
-	}
+	const { data } = await supabase.rpc('team_members').throwOnError();
 
 	return data.map((row) => {
 		// team_members() gives the banner's path only when it is switched on. The bucket card-banners is public.
