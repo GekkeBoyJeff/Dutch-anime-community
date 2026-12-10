@@ -8,10 +8,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
-import { dashboardQuery } from '@/data/me/viewer';
+import { followSignOut, signOutEverywhere } from '@/data/me/session';
+import { viewerQuery } from '@/data/me/viewer';
 import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from '@/data/menuCounts';
 import { searchResultsQuery } from '@/data/search';
-import { getSupabase } from '@/data/supabase';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -121,7 +121,7 @@ const SearchDialog = ({
 const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	const router = useRouter();
 	const pathname = usePathname();
-	const loaded = useQuery(dashboardQuery());
+	const loaded = useQuery(viewerQuery());
 	const [isSearchOpen, setIsSearchOpen] = useState(false);
 	const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 	const isOnline = useSyncExternalStore(subscribeToNetwork, isBrowserOnline, isOnlineWhileBuilding);
@@ -175,11 +175,7 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 
 	// Signing out, here or in another tab, leaves the dashboard.
 	useEffect(() => {
-		const { data: listener } = getSupabase().auth.onAuthStateChange((event) => {
-			if (event === 'SIGNED_OUT') {
-				sendToLogin();
-			}
-		});
+		const { data: listener } = followSignOut(sendToLogin);
 
 		return () => listener.subscription.unsubscribe();
 	}, [sendToLogin]);
@@ -190,7 +186,7 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	}, [queryClient, pathname]);
 
 	const handleOpenNotifications = () => setIsNotificationsOpen(true);
-	const handleSignOut = () => getSupabase().auth.signOut();
+	const handleSignOut = () => signOutEverywhere();
 
 	// While "Opnieuw proberen" loads, the screen stays empty, as on the first load.
 	if (loaded.isError && !loaded.isFetching) {

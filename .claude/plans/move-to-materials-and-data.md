@@ -113,6 +113,15 @@ moved") points at this list.
 - Phase 6, `access`: its keys start with their subject (`['access', 'cells']`, `['access', 'internal-roles']`,
   `['access', 'log']`, were under `'manage'`), and its three saves refresh `['access']`, the same three queries as
   before. Its calls already ended in `.throwOnError()`.
+- Phase 6, `messages` and `notifications`: nothing to change; their keys start with their subject and every call ends in
+  `.throwOnError()` (the attachment's Edge Function reads its own `error`, as `placing-code.md` allows).
+- Phase 6, `me`: the viewer is `viewerQuery()` with `loadViewer`, keyed `['me', 'viewer']` (was `dashboardQuery`,
+  `['dashboard']`); it keeps `staleTime: 'static'`, which `refetchQueries` skips, so "Gegevens" refreshing `['me']`
+  still does not load it again. `OwnMember`, what that loader returns, moved from `src/hooks/useDashboard.ts` to
+  `src/data/me/viewer.ts`. The layout's two auth calls are `followSignOut` and `signOutEverywhere` in
+  `src/data/me/session.ts`, the same calls. The six hand-written error checks of `ownCard.ts` end in `.throwOnError()`.
+  The own row stays four selects for four screens (the viewer, "Gegevens", the card, the account): their columns differ
+  and only the viewer stays loaded; Phase 9 item 5 holds the rest.
 
 ## 0. How to work with this plan (read this first)
 
@@ -1140,6 +1149,10 @@ Things that went wrong once, and what to do instead:
   profile is copied (`cp -R`, never moved or removed) from an earlier scratchpad; ask the owner to sign in when none
   works, never read `.env.local`. Public pages of the built site can be served on another port
   (`npx serve@latest out --listen 3001`) without signing in.
+- **A signed-in test script refuses every write, and also `/auth/v1/logout`:** letting `/auth/v1/` through for the
+  session would let "Uitloggen" end every session of the test account on the test project (`signOut()` defaults to
+  scope `'global'`). Never click "Uitloggen" in a test; test that the dashboard follows a sign-out from another tab of
+  a copied profile (`cp -R`).
 - **A check on lazy pictures** must scroll every scroller first (the site scrolls inside its frame, not the window).
 - **Proving a move changed no style:** the test site runs `develop` from before the branch, so it is the "before". A
   script (`tools/route-css.py` in the scratchpad) collects every CSS rule a built page can load, from its HTML and the

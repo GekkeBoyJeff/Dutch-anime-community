@@ -6,22 +6,46 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import type { OwnMember } from '@/hooks/useDashboard';
 import { getRoleLabel } from '@/lib/access/internalRoles';
+import type { InternalRole } from '@/lib/access/internalRoles';
 import { RANK_LABELS, buildViewerMap } from '@/lib/dashboardModules';
-import type { Access, ModuleKey, ViewerMap } from '@/lib/dashboardModules';
+import type { Access, ModuleKey, Rank, ViewerMap } from '@/lib/dashboardModules';
 import { getTeamGroup } from '@/lib/members/getTeamGroup';
+import type { TeamGroup } from '@/lib/members/getTeamGroup';
 import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 
+// The signed-in member: as the header of "Jij" shows them, and their member id, rank, roles and team group, which every
+// page that loads the member's own things or decides what they may do takes from here instead of looking them up
+// again.
+export type OwnMember = {
+	// Their member id, the id of their row in members.
+	id: number;
+	// Their name ("Name Surname").
+	name: string;
+	// Their Discord name with an @ ("@name").
+	handle: string;
+	// Their rank ("Yakuza").
+	rankLabel: string;
+	// Their rank as the database names it ('yakuza').
+	rank: Rank;
+	// Their internal roles ('web_developer'); most members have none.
+	roles: InternalRole[];
+	// The group of the team they stand in, from their rank and their roles (getTeamGroup). Defaults to none: not in
+	// the team.
+	teamGroup?: TeamGroup;
+	// Their Discord photo. Without it Amelia shows.
+	avatarUrl?: string;
+};
+
 // The signed-in member, as the menu and the pages show them, and the modules they may open.
-export type LoadedDashboard = {
+export type LoadedViewer = {
 	member: DashboardMember;
 	own: OwnMember;
 	map: ViewerMap;
 };
 
 // The signed-in member, their map of modules, and null without a session.
-const loadDashboard = async (): Promise<LoadedDashboard | null> => {
+const loadViewer = async (): Promise<LoadedViewer | null> => {
 	const supabase = getSupabase();
 	const { data: { session } } = await supabase.auth.getSession();
 
@@ -86,9 +110,10 @@ const loadDashboard = async (): Promise<LoadedDashboard | null> => {
 
 // The signed-in member and their map, for the layout; null without a session. It loads once, when the dashboard opens,
 // and never by itself after that (staleTime 'static'): the layout keeps it while you move between pages, and only its
-// "Opnieuw proberen" loads it again.
-export const dashboardQuery = () => queryOptions({
-	queryKey: ['dashboard'],
-	queryFn: loadDashboard,
+// "Opnieuw proberen" loads it again. A save that refreshes ['me'] passes it by too: refetchQueries skips a static
+// query.
+export const viewerQuery = () => queryOptions({
+	queryKey: ['me', 'viewer'],
+	queryFn: loadViewer,
 	staleTime: 'static',
 });

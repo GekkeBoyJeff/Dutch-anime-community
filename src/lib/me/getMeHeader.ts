@@ -4,7 +4,7 @@
 // at once while the page loads its own data.
 // Use: <DashboardPage {...getMeHeader(own)} actions={…} query={…} failedText="…">
 
-import type { OwnMember } from '@/hooks/useDashboard';
+import type { OwnMember } from '@/data/me/viewer';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 export const getMeHeader = (own: OwnMember): DashboardPageHeader => ({

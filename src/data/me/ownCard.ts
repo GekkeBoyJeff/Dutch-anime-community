@@ -7,8 +7,8 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import type { OwnMember } from '@/data/me/viewer';
 import { getSupabase } from '@/data/supabase';
-import type { OwnMember } from '@/hooks/useDashboard';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { isCounting, getStanding } from '@/lib/members/getStanding';
@@ -48,12 +48,13 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 			.select('discord_name, discord_handle, display_name, favourite_anime, card_photo_url, rank, created_at')
 			// Filtered on the member's own id: with access to Leden the same select would return every member.
 			.eq('id', own.id)
-			.single(),
-		supabase.rpc('my_card_token'),
-		supabase.rpc('my_warns'),
-		supabase.rpc('my_ban'),
+			.single()
+			.throwOnError(),
+		supabase.rpc('my_card_token').throwOnError(),
+		supabase.rpc('my_warns').throwOnError(),
+		supabase.rpc('my_ban').throwOnError(),
 		// The supporter tier (Geld): from the total someone ever gave on Ko-fi, which a member may not read themselves.
-		supabase.rpc('my_supporter_tier'),
+		supabase.rpc('my_supporter_tier').throwOnError(),
 		// Every scan is one visit to the stand: a card is scanned at most once per con day. RLS lets a member read their
 		// own scans; head: true only counts them, without loading the rows.
 		supabase
@@ -62,32 +63,9 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 				count: 'exact',
 				head: true,
 			})
-			.eq('member_id', own.id),
+			.eq('member_id', own.id)
+			.throwOnError(),
 	]);
-
-	if (memberResult.error) {
-		throw memberResult.error;
-	}
-
-	if (tokenResult.error) {
-		throw tokenResult.error;
-	}
-
-	if (tierResult.error) {
-		throw tierResult.error;
-	}
-
-	if (warnsResult.error) {
-		throw warnsResult.error;
-	}
-
-	if (banResult.error) {
-		throw banResult.error;
-	}
-
-	if (visitsResult.error) {
-		throw visitsResult.error;
-	}
 
 	const ownBan = banResult.data[0];
 	const countingWarns = warnsResult.data.filter((warn) => isCounting(warn));
