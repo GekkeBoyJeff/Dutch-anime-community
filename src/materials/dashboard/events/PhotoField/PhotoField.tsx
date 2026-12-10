@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 
+import type { PickedImage } from '@/data/uploadImage';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
@@ -8,21 +9,14 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 // photo, and the photo with "Vervangen" and "Weghalen" once there is one. The page saves the photo; this part only
 // picks it.
 
-// The photo in the form: one already in Storage (its path), or a file just picked (with a preview made in the browser).
-export type Photo = {
-	path?: string;
-	file?: File;
-	previewUrl: string;
-};
-
 // The largest photo the bucket event-photos accepts: 5 MB.
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 type PhotoFieldProps = {
 	// The photo in the form now. Defaults to none: then the drop area shows.
-	photo?: Photo;
+	photo?: PickedImage;
 	// Called with the photo just picked, or with undefined by "Weghalen".
-	onChange: (photo?: Photo) => void;
+	onChange: (photo?: PickedImage) => void;
 };
 
 const PhotoField = ({
