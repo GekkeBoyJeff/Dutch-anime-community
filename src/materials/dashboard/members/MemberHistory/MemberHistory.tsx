@@ -29,7 +29,7 @@ export type HistoryEntry = {
 	at: string;
 	// The line itself: "Gele warn · spoilers zonder spoilertag". It links to `url` when there is one.
 	title: string;
-	// Who, when, which ticket: "Name Surname · 10 november 2026 · ticket-0412". Defaults to none.
+	// Who and when, and for a link its ticket: "Name Surname · 10 november 2026 · ticket-0412". Defaults to none.
 	meta?: string;
 	// Whether it still counts: "Telt tot 10 november 2027", or who removed a note and when. Defaults to none.
 	status?: string;
@@ -120,7 +120,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 			kind: warn.colour,
 			at: warn.createdAt,
 			title: `${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${lowerFirst(warn.reason)}`,
-			meta: joinMeta([warn.givenBy, formatDay(warn.createdAt), warn.ticketNumber]),
+			meta: joinMeta([warn.givenBy, formatDay(warn.createdAt)]),
 			status: warn.isCombined ? undefined : formatWarnStatus(warn),
 			quote: warn.isCombined ? `Twee gele samen · telt tot ${formatDate(warn.countsUntil, 'monthWithYear')}` : undefined,
 			isQuiet: !warn.isCounting && warn.mergedInto === null,
@@ -134,7 +134,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 			kind: 'ban',
 			at: ban.createdAt,
 			title: ban.liftedAt ? 'Ban · opgeheven' : 'Ban',
-			meta: joinMeta([ban.bannedBy, formatDay(ban.createdAt), ban.ticketNumber]),
+			meta: joinMeta([ban.bannedBy, formatDay(ban.createdAt)]),
 			status: ban.liftedAt ? `Opgeheven op ${formatDate(ban.liftedAt, 'dayWithYear')}` : undefined,
 			quote: ban.reason,
 			isQuiet: Boolean(ban.liftedAt),

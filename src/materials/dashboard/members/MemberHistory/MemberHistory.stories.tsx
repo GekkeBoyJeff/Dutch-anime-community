@@ -42,7 +42,7 @@ const meta: Meta<typeof MemberHistory> = {
 				kind: 'yellow',
 				at: '2026-11-10T21:45:00Z',
 				title: 'Gele warn · spoilers zonder spoilertag',
-				meta: 'Name Surname · 10 november 2026 · ticket-0412',
+				meta: 'Name Surname · 10 november 2026',
 				status: 'Telt tot 10 november 2027',
 				onRevoke: fn(),
 			},

@@ -3,7 +3,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import type { DossierMember, DossierTicket } from '@/data/members/dossier';
+import type { DossierMember } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 
@@ -11,8 +11,6 @@ import { useSave } from '@/data/useSave';
 export type NewBan = {
 	member: DossierMember;
 	reason: string;
-	// The ticket it is about, when there is one.
-	ticket?: DossierTicket;
 	// Whether Amelia bans them in Discord too.
 	isAlsoInDiscord: boolean;
 };
@@ -57,7 +55,6 @@ export const useBanMember = () => useSave({
 	save: (ban: NewBan) => getSupabase().rpc('ban_member', {
 		target_member: ban.member.id,
 		reason: ban.reason,
-		target_ticket: ban.ticket?.id,
 		also_in_discord: ban.isAlsoInDiscord,
 	}).throwOnError(),
 	success: (ban) => (ban.isAlsoInDiscord

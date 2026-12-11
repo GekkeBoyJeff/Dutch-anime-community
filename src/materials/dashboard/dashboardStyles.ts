@@ -31,7 +31,6 @@ import '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog.scss';
 import '@/materials/dashboard/Timeline/Timeline.scss';
 import '@/materials/dashboard/WarnStatus/WarnStatus.scss';
 import '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard.scss';
-import '@/materials/dashboard/members/TicketReference/TicketReference.scss';
 import '@/materials/dashboard/members/MemberLinkDialog/MemberLinkDialog.scss';
 import '@/materials/dashboard/members/MemberHistory/MemberHistory.scss';
 import '@/materials/dashboard/members/MemberOverviewTab/MemberOverviewTab.scss';

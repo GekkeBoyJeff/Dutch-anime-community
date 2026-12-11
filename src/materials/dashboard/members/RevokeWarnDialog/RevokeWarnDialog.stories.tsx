@@ -34,7 +34,6 @@ const meta: Meta<typeof RevokeWarnDialog> = {
 			revokeReason: null,
 			isCounting: true,
 			givenBy: 'Name Surname',
-			ticketNumber: 'ticket-0412',
 		},
 		isPending: false,
 		onClose: fn(),

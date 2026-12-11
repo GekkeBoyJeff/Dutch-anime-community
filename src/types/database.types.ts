@@ -48,7 +48,6 @@ export type Database = {
           lifted_at: string | null
           member_id: number
           reason: string
-          ticket_id: number | null
         }
         Insert: {
           also_in_discord?: boolean
@@ -58,7 +57,6 @@ export type Database = {
           lifted_at?: string | null
           member_id: number
           reason: string
-          ticket_id?: number | null
         }
         Update: {
           also_in_discord?: boolean
@@ -68,7 +66,6 @@ export type Database = {
           lifted_at?: string | null
           member_id?: number
           reason?: string
-          ticket_id?: number | null
         }
         Relationships: [
           {
@@ -83,13 +80,6 @@ export type Database = {
             columns: ["member_id"]
             isOneToOne: false
             referencedRelation: "members"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "bans_ticket_id_fkey"
-            columns: ["ticket_id"]
-            isOneToOne: false
-            referencedRelation: "tickets"
             referencedColumns: ["id"]
           },
         ]
@@ -2291,7 +2281,6 @@ export type Database = {
           colour: Database["public"]["Enums"]["warn_colour"]
           counts_until: string
           created_at: string
-          discord_link: string | null
           given_by: number | null
           id: number
           is_combined: boolean
@@ -2301,13 +2290,11 @@ export type Database = {
           revoke_reason: string | null
           revoked_at: string | null
           revoked_by: number | null
-          ticket_id: number | null
         }
         Insert: {
           colour: Database["public"]["Enums"]["warn_colour"]
           counts_until: string
           created_at?: string
-          discord_link?: string | null
           given_by?: number | null
           id?: never
           is_combined?: boolean
@@ -2317,13 +2304,11 @@ export type Database = {
           revoke_reason?: string | null
           revoked_at?: string | null
           revoked_by?: number | null
-          ticket_id?: number | null
         }
         Update: {
           colour?: Database["public"]["Enums"]["warn_colour"]
           counts_until?: string
           created_at?: string
-          discord_link?: string | null
           given_by?: number | null
           id?: never
           is_combined?: boolean
@@ -2333,7 +2318,6 @@ export type Database = {
           revoke_reason?: string | null
           revoked_at?: string | null
           revoked_by?: number | null
-          ticket_id?: number | null
         }
         Relationships: [
           {
@@ -2364,13 +2348,6 @@ export type Database = {
             referencedRelation: "members"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "warns_ticket_id_fkey"
-            columns: ["ticket_id"]
-            isOneToOne: false
-            referencedRelation: "tickets"
-            referencedColumns: ["id"]
-          },
         ]
       }
     }
@@ -2395,7 +2372,6 @@ export type Database = {
           also_in_discord?: boolean
           reason: string
           target_member: number
-          target_ticket?: number
         }
         Returns: number
       }
@@ -2473,10 +2449,8 @@ export type Database = {
       generate_blocks: { Args: { target_day: number }; Returns: number }
       give_warn: {
         Args: {
-          discord_link?: string
           reason: string
           target_member: number
-          target_ticket?: number
           warn_colour: Database["public"]["Enums"]["warn_colour"]
         }
         Returns: {

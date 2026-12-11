@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useBanMember } from '@/data/members/bans';
 import type { NewBan } from '@/data/members/bans';
 import { dossierQuery } from '@/data/members/dossier';
-import type { Dossier, DossierTicket, DossierWarn } from '@/data/members/dossier';
+import type { Dossier, DossierWarn } from '@/data/members/dossier';
 import { useAddLink } from '@/data/members/links';
 import type { NewLink } from '@/data/members/links';
 import type { NewWarn } from '@/data/members/warns';
@@ -39,7 +39,6 @@ const PARTS: MemberTab[] = ['notities', 'tickets', 'koppelingen'];
 // The ban dialog, when it is open: from the button "Ban" (empty), or by itself after a second red (filled in).
 type BanRequest = {
 	reason: string;
-	ticket?: DossierTicket;
 };
 
 // What the dossier's header needs besides the dossier.
@@ -134,12 +133,10 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 };
 
 // "Warn geven" and "Ban" open their dialogs. A second red warn is a reason to ban, so after a warn that makes a second
-// red the ban dialog opens by itself, filled in with "Tweede rode warn". Opened from a ticket (&ticket=…), a new warn is
-// about that ticket.
+// red the ban dialog opens by itself, filled in with "Tweede rode warn".
 const DossierPage = () => {
 	const searchParams = useSearchParams();
 	const memberId = Number(searchParams.get('id'));
-	const contextTicketId = Number(searchParams.get('ticket'));
 	const part: MemberTab = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
 	const dashboard = useDashboard();
 	const { modules, own } = dashboard;
@@ -157,7 +154,6 @@ const DossierPage = () => {
 	// Tickets are for the moderation ranks only; the map leaves the page out for anyone else.
 	const canReadTickets = !isClosedToViewer(dashboard, '/dashboard/leden/tickets/');
 	const loadedDossier = dossier.data ?? undefined;
-	const contextTicket = loadedDossier?.tickets.find((ticket) => ticket.id === contextTicketId);
 	// Nobody warns, bans or revokes a warn of themselves (the database refuses it), so their own dossier offers none of
 	// those buttons.
 	const isOwnDossier = memberId === own.id;
@@ -170,10 +166,7 @@ const DossierPage = () => {
 			setIsWarnOpen(false);
 
 			if (isBanSuggested) {
-				setBanRequest({
-					reason: 'Tweede rode warn',
-					ticket: warn.ticket,
-				});
+				setBanRequest({ reason: 'Tweede rode warn' });
 			}
 		},
 	});
@@ -199,10 +192,7 @@ const DossierPage = () => {
 				part,
 				isOwnDossier,
 				canReadTickets,
-				onBan: () => setBanRequest({
-					reason: '',
-					ticket: contextTicket,
-				}),
+				onBan: () => setBanRequest({ reason: '' }),
 				onWarn: () => setIsWarnOpen(true),
 				onAddLink: () => setIsLinkOpen(true),
 			})}
@@ -257,8 +247,6 @@ const DossierPage = () => {
 						<WarnDialog
 							member={loaded.member}
 							standing={loaded.standing}
-							tickets={loaded.tickets}
-							fixedTicket={contextTicket}
 							isPending={giveWarn.isPending}
 							onClose={() => setIsWarnOpen(false)}
 							onConfirm={handleGiveWarn}
@@ -269,7 +257,6 @@ const DossierPage = () => {
 						<BanDialog
 							member={loaded.member}
 							reason={banRequest.reason}
-							ticket={banRequest.ticket}
 							isPending={banMember.isPending}
 							onClose={() => setBanRequest(undefined)}
 							onConfirm={handleBan}

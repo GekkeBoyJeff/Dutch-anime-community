@@ -4,10 +4,9 @@
 import { useState } from 'react';
 
 import type { NewBan } from '@/data/members/bans';
-import type { DossierMember, DossierTicket } from '@/data/members/dossier';
+import type { DossierMember } from '@/data/members/dossier';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
-import TicketReference from '@/materials/dashboard/members/TicketReference/TicketReference';
 import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -18,13 +17,11 @@ export type BanDialogProps = {
 	// The reason it opens with: "Tweede rode warn" when it opens by itself after a second red warn. Defaults to empty,
 	// as from the button "Ban".
 	reason?: string;
-	// The ticket the ban is about, shown at the top: the one the dossier was opened from. Defaults to none.
-	ticket?: DossierTicket;
 	// Turns "Bannen" off while the ban is saved.
 	isPending: boolean;
 	// Closes the dialog without a ban.
 	onClose: () => void;
-	// Bans the member: the reason, the ticket, and whether Amelia bans them in Discord too.
+	// Bans the member: the reason, and whether Amelia bans them in Discord too.
 	onConfirm: (ban: NewBan) => void;
 };
 
@@ -32,7 +29,6 @@ export type BanDialogProps = {
 const BanDialog = ({
 	member,
 	reason: startReason = '',
-	ticket,
 	isPending,
 	onClose,
 	onConfirm,
@@ -43,7 +39,6 @@ const BanDialog = ({
 	const handleConfirm = () => onConfirm({
 		member,
 		reason: reason.trim(),
-		ticket,
 		isAlsoInDiscord,
 	});
 
@@ -58,8 +53,6 @@ const BanDialog = ({
 			isConfirmDisabled={reason.trim() === '' || isPending}
 			onConfirm={handleConfirm}
 		>
-			{ticket && <TicketReference ticket={ticket} />}
-
 			<Field label="Reden">
 				<TextInput
 					size="small"

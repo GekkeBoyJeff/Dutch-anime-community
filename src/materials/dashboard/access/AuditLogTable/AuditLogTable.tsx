@@ -16,7 +16,7 @@ export type AuditLogItem = {
 	who: string;
 	// Their photo. Defaults to none: Amelia shows.
 	whoAvatarUrl?: string;
-	// What was done, as a short sentence: "Rode warn voor Name Surname · ticket-0418".
+	// What was done, as a short sentence: "Rode warn voor Name Surname".
 	what: string;
 	// The module it belongs to, on a tag in the column "Module": "Leden". Defaults to none; when no step has one, the
 	// column is left out.

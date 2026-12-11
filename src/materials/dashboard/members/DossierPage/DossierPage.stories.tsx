@@ -72,7 +72,6 @@ const WARNS = [
 			display_name: null,
 			discord_name: 'Name Surname',
 		},
-		ticket: { number: 'ticket-0412' },
 	},
 	{
 		id: 7,
@@ -88,7 +87,6 @@ const WARNS = [
 			display_name: 'Second',
 			discord_name: 'Second Member',
 		},
-		ticket: null,
 	},
 ];
 
@@ -104,7 +102,6 @@ const BANS = [
 			display_name: null,
 			discord_name: 'Name Surname',
 		},
-		ticket: null,
 	},
 ];
 

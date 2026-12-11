@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(70);
+select plan(67);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, tickets, and helpers
@@ -121,7 +121,7 @@ select is(
 set local role anon;
 select throws_ok('select * from public.warns', '42501', null, 'anon reads no warns');
 select throws_ok('select * from public.tickets', '42501', null, 'anon reads no tickets');
-select throws_ok('select public.give_warn(1, ''yellow'', ''x'', null, ''https://discord.com/channels/1/2/3'')', '42501', null, 'anon gives no warn');
+select throws_ok('select public.give_warn(1, ''yellow'', ''x'')', '42501', null, 'anon gives no warn');
 reset role;
 
 
@@ -132,8 +132,8 @@ reset role;
 select pg_temp.sign_in('md_yakuza');
 
 select results_eq(
-	format('select became_red, suggests_ban from public.give_warn(%s, ''yellow'', ''Spoilers zonder spoilertag'', %s)',
-		pg_temp.member_id('md_member'), pg_temp.ticket_id('pgtap-ticket-1')),
+	format('select became_red, suggests_ban from public.give_warn(%s, ''yellow'', ''Spoilers zonder spoilertag'')',
+		pg_temp.member_id('md_member')),
 	$$values (false, false)$$,
 	'a first yellow stays yellow'
 );
@@ -144,7 +144,7 @@ select is(
 );
 
 select results_eq(
-	format('select became_red, suggests_ban from public.give_warn(%s, ''yellow'', ''Opnieuw spoilers'', null, ''https://discord.com/channels/1/2/3'')',
+	format('select became_red, suggests_ban from public.give_warn(%s, ''yellow'', ''Opnieuw spoilers'')',
 		pg_temp.member_id('md_member')),
 	$$values (true, false)$$,
 	'a second yellow while one counts becomes a red'
@@ -169,19 +169,19 @@ select results_eq(
 select pg_temp.sign_in('md_yakuza');
 
 select results_eq(
-	format('select became_red, suggests_ban from public.give_warn(%s, ''red'', ''Schelden'', null, ''https://discord.com/channels/1/2/4'')', pg_temp.member_id('md_member')),
+	format('select became_red, suggests_ban from public.give_warn(%s, ''red'', ''Schelden'')', pg_temp.member_id('md_member')),
 	$$values (false, true)$$,
 	'a second red that counts suggests a ban'
 );
 
 -- A yellow that is over no longer combines.
 reset role;
-insert into public.warns (member_id, colour, reason, discord_link, counts_until, created_at)
-values (pg_temp.member_id('md_member2'), 'yellow', 'Lang geleden', 'https://discord.com/channels/1/2/5', now() - interval '1 day', now() - interval '1 year 1 day');
+insert into public.warns (member_id, colour, reason, counts_until, created_at)
+values (pg_temp.member_id('md_member2'), 'yellow', 'Lang geleden', now() - interval '1 day', now() - interval '1 year 1 day');
 select pg_temp.sign_in('md_yakuza');
 
 select is(
-	(select became_red from public.give_warn(pg_temp.member_id('md_member2'), 'yellow', 'Ruzie zoeken', pg_temp.ticket_id('pgtap-ticket-2'))),
+	(select became_red from public.give_warn(pg_temp.member_id('md_member2'), 'yellow', 'Ruzie zoeken')),
 	false,
 	'a yellow that is over does not combine with a new one'
 );
@@ -213,8 +213,8 @@ select results_eq(
 
 
 -- A yakuza with a warn of their own cannot take it back.
-insert into public.warns (member_id, colour, reason, discord_link, counts_until)
-values (pg_temp.member_id('md_yakuza'), 'yellow', 'Eigen warn', 'https://discord.com/channels/1/2/7', now() + interval '1 year');
+insert into public.warns (member_id, colour, reason, counts_until)
+values (pg_temp.member_id('md_yakuza'), 'yellow', 'Eigen warn', now() + interval '1 year');
 select pg_temp.sign_in('md_yakuza');
 select throws_ok(
 	format('select public.revoke_warn(%s, ''Vind ik niet terecht'')', (select id from public.warns where reason = 'Eigen warn')),
@@ -231,13 +231,13 @@ reset role;
 
 select pg_temp.sign_in('md_trial');
 select lives_ok(
-	format('select public.give_warn(%s, ''yellow'', ''Spam'', null, ''https://discord.com/channels/1/2/6'')', pg_temp.member_id('md_member2')),
+	format('select public.give_warn(%s, ''yellow'', ''Spam'')', pg_temp.member_id('md_member2')),
 	'a trial yakuza gives a warn, as a yakuza does'
 );
 
 select pg_temp.sign_in('md_member');
 select throws_ok(
-	format('select public.give_warn(%s, ''yellow'', ''x'', null, ''https://discord.com/channels/1/2/3'')', pg_temp.member_id('md_member2')),
+	format('select public.give_warn(%s, ''yellow'', ''x'')', pg_temp.member_id('md_member2')),
 	'42501',
 	null,
 	'a member gives no warn'
@@ -245,7 +245,7 @@ select throws_ok(
 
 select pg_temp.sign_in('md_editor');
 select throws_ok(
-	format('select public.give_warn(%s, ''yellow'', ''x'', null, ''https://discord.com/channels/1/2/3'')', pg_temp.member_id('md_member2')),
+	format('select public.give_warn(%s, ''yellow'', ''x'')', pg_temp.member_id('md_member2')),
 	'42501',
 	null,
 	'an editor (stand-staff) gives no warn'
@@ -253,28 +253,10 @@ select throws_ok(
 
 select pg_temp.sign_in('md_yakuza');
 select throws_ok(
-	format('select public.give_warn(%s, ''yellow'', ''x'', null, ''https://discord.com/channels/1/2/3'')', pg_temp.member_id('md_yakuza')),
+	format('select public.give_warn(%s, ''yellow'', ''x'')', pg_temp.member_id('md_yakuza')),
 	'23514',
 	null,
 	'nobody warns themselves'
-);
-select throws_ok(
-	format('select public.give_warn(%s, ''yellow'', ''x'', %s)', pg_temp.member_id('md_member2'), pg_temp.ticket_id('pgtap-ticket-1')),
-	'23514',
-	null,
-	'a warn with a ticket the member was not in is refused'
-);
-select throws_ok(
-	format('select public.give_warn(%s, ''yellow'', ''x'', %s, ''https://discord.com/channels/1/2/3'')', pg_temp.member_id('md_member'), pg_temp.ticket_id('pgtap-ticket-1')),
-	'23514',
-	null,
-	'a warn has a ticket or a link, not both'
-);
-select throws_ok(
-	format('select public.give_warn(%s, ''yellow'', ''x'', null, ''https://example.com/'')', pg_temp.member_id('md_member')),
-	'23514',
-	null,
-	'a link that is not a Discord message is refused'
 );
 
 
@@ -435,7 +417,7 @@ select throws_ok(
 
 select pg_temp.sign_in('md_trial');
 select lives_ok(
-	format('select public.ban_member(%s, ''Tweede rode warn'', %s)', pg_temp.member_id('md_member'), pg_temp.ticket_id('pgtap-ticket-1')),
+	format('select public.ban_member(%s, ''Tweede rode warn'')', pg_temp.member_id('md_member')),
 	'a trial yakuza bans, as a yakuza does'
 );
 select throws_ok(
