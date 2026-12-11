@@ -1,5 +1,7 @@
-// The events an editor can choose from in "Inhoud": a photo in "Inhoud › Media" and a post can belong to an event, and
-// the block "Evenement in detail" shows a published one. Everyone with access to "Inhoud" reads the events.
+// Every event in a few columns, for the screens that choose one or show it beside something else: a photo in "Inhoud ›
+// Media" and a post can belong to an event, the block "Evenement in detail" shows a published one, Geld books money on
+// events (moneyEvents.ts) and Anime Pictionary stamps a round with a con. Which events come back is decided by RLS on
+// events: the published ones for every signed-in member, drafts too for the event team.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -8,15 +10,15 @@ import { getSupabase } from '@/data/supabase';
 const loadEventChoices = async () => {
 	const { data } = await getSupabase()
 		.from('events')
-		.select('id, slug, name, status, starts_at, ends_at')
+		.select('id, slug, name, kind, status, starts_at, ends_at, photo_path')
 		.order('starts_at', { ascending: false })
 		.throwOnError();
 
 	return data;
 };
 
-// Every event, newest first, for the event choices in "Inhoud › Media", in a post's settings and in the page editor.
-// Its key starts with 'events', so every save about events marks it to load again.
+// Every event, newest first. Each screen narrows it with `select`, so they share one load. Its key starts with
+// 'events', so every save about events marks it to load again.
 export const eventChoicesQuery = () => queryOptions({
 	queryKey: ['events', 'choices'],
 	queryFn: loadEventChoices,

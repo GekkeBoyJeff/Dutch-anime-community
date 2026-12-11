@@ -4,9 +4,9 @@
 // trigger in the database.
 
 import { StorageApiError } from '@supabase/supabase-js';
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, type QueryClient } from '@tanstack/react-query';
 
-import { loadMoneyEvents } from '@/data/money/moneyEvents';
+import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import { loadMoneyPeople } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
 import { removeReceipt, uploadReceipt } from '@/data/uploadImage';
@@ -41,7 +41,7 @@ type NewClaim = {
 	accountHolder: string | null;
 };
 
-const loadOwnClaims = async (memberId: number) => {
+const loadOwnClaims = async (client: QueryClient, memberId: number) => {
 	const [claims, events] = await Promise.all([
 		getSupabase()
 			.from('expense_claims')
@@ -49,7 +49,7 @@ const loadOwnClaims = async (memberId: number) => {
 			.eq('member_id', memberId)
 			.order('submitted_at', { ascending: false })
 			.throwOnError(),
-		loadMoneyEvents(),
+		client.query(moneyEventsQuery()),
 	]);
 	const thisYear = new Date().getFullYear();
 	// What is open or approved, so still to be paid to them, and what was paid out this calendar year, in cents.
@@ -83,7 +83,7 @@ const loadOwnClaims = async (memberId: number) => {
 // year, and each claim with the event it was for and where it stands.
 export const ownClaimsQuery = (memberId: number) => queryOptions({
 	queryKey: ['me', 'claims'],
-	queryFn: () => loadOwnClaims(memberId),
+	queryFn: ({ client }) => loadOwnClaims(client, memberId),
 });
 
 const loadOwnClaim = async (claimId: number, memberId: number) => {
@@ -117,11 +117,11 @@ export const ownClaimQuery = (claimId: number, memberId: number) => queryOptions
 	queryFn: () => loadOwnClaim(claimId, memberId),
 });
 
-const loadClaimForm = async (againId: number | undefined, memberId: number) => {
+const loadClaimForm = async (client: QueryClient, againId: number | undefined, memberId: number) => {
 	const supabase = getSupabase();
 	const [treasurerResult, events] = await Promise.all([
 		supabase.rpc('treasurer_name').throwOnError(),
-		loadMoneyEvents(),
+		client.query(moneyEventsQuery()),
 	]);
 	// An empty form, dated today.
 	const emptyDraft: ClaimDraft = {
@@ -171,7 +171,7 @@ const loadClaimForm = async (againId: number | undefined, memberId: number) => {
 // itself, empty or, for "opnieuw indienen", filled in from the member's rejected claim.
 export const claimFormQuery = (againId: number | undefined, memberId: number) => queryOptions({
 	queryKey: ['me', 'claim-form', againId],
-	queryFn: () => loadClaimForm(againId, memberId),
+	queryFn: ({ client }) => loadClaimForm(client, againId, memberId),
 });
 
 // Sends a new claim: the receipt goes up into the member's own folder of the receipts bucket (the only one its policy

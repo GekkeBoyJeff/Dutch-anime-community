@@ -3,7 +3,7 @@
 // yakuza and the Oyabun also what leadersStart.ts loads. RLS decides what each request returns. On a con day the member
 // ticks off what goes home with them.
 
-import { queryOptions, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
 import { loadConvention } from '@/data/events/convention';
@@ -127,12 +127,12 @@ const loadNewModuleKeys = async (): Promise<ModuleKey[]> => {
 // Loads the own card and the events side by side, then the cons the member helps at and, with access to "Leden", the
 // blocks of the yakuza and the Oyabun. Which events come back is up to the database: a draft only for the event team
 // (RLS on events).
-const loadStart = async (ownMember: OwnMember, leadersAccess?: LeadersAccess): Promise<StartData> => {
+const loadStart = async (client: QueryClient, ownMember: OwnMember, leadersAccess?: LeadersAccess): Promise<StartData> => {
 	const [own, allEvents, newModuleKeys] = await Promise.all([loadOwnCard(ownMember), loadEvents(ownMember.id), loadNewModuleKeys()]);
 	const events = allEvents.filter((loaded) => !loaded.isPast);
 	const [conventions, leaders, paidClaims] = await Promise.all([
 		loadOwnConventions(events, ownMember.id),
-		leadersAccess ? loadLeadersStart(leadersAccess, events, ownMember.id) : undefined,
+		leadersAccess ? loadLeadersStart(client, leadersAccess, events, ownMember.id) : undefined,
 		leadersAccess ? [] : loadPaidClaims(ownMember.id),
 	]);
 	const data: StartData = {
@@ -167,7 +167,7 @@ const loadStart = async (ownMember: OwnMember, leadersAccess?: LeadersAccess): P
 // meanwhile.
 export const startQuery = (ownMember: OwnMember, leadersAccess?: LeadersAccess) => queryOptions({
 	queryKey: START_KEY,
-	queryFn: () => loadStart(ownMember, leadersAccess),
+	queryFn: ({ client }) => loadStart(client, ownMember, leadersAccess),
 	refetchOnMount: 'always',
 });
 

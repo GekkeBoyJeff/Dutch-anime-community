@@ -3,8 +3,8 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { eventChoicesQuery } from '@/data/events/eventChoices';
 import { getEventPhotoUrl } from '@/data/events/events';
-import { getSupabase } from '@/data/supabase';
 import type { Enums } from '@/types/database.types';
 
 // An event as Geld shows it: its name, and its kind to put meetups and online evenings together; its days and photo
@@ -19,16 +19,10 @@ export type MoneyEvent = {
 	photoUrl?: string;
 };
 
-// The events Geld can book money on, newest first. Every signed-in member reads the published ones; the event team
-// also reads drafts.
-export const loadMoneyEvents = async (): Promise<Map<number, MoneyEvent>> => {
-	const { data } = await getSupabase()
-		.from('events')
-		.select('id, name, kind, starts_at, ends_at, photo_path')
-		.order('starts_at', { ascending: false })
-		.throwOnError();
-
-	return new Map(data.map((event) => [
+// The events as Geld shows them, by id, from the list of every event (eventChoicesQuery), newest first.
+export const moneyEventsQuery = () => queryOptions({
+	...eventChoicesQuery(),
+	select: (rows) => new Map(rows.map((event) => [
 		event.id,
 		{
 			id: event.id,
@@ -37,14 +31,6 @@ export const loadMoneyEvents = async (): Promise<Map<number, MoneyEvent>> => {
 			startsAt: new Date(event.starts_at),
 			endsAt: event.ends_at ? new Date(event.ends_at) : undefined,
 			photoUrl: event.photo_path ? getEventPhotoUrl(event.photo_path) : undefined,
-		},
-	]));
-};
-
-// The events under the key ['money', 'events'], one list for every page of Geld that needs them all: "Kosten" and
-// "Jaaroverzicht" frame it, and the loaders of "Inkomsten" and one event's costs take it with client.query, so
-// moving between those pages loads it once.
-export const moneyEventsQuery = () => queryOptions({
-	queryKey: ['money', 'events'],
-	queryFn: loadMoneyEvents,
+		} satisfies MoneyEvent,
+	])),
 });

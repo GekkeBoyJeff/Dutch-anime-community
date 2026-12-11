@@ -1,9 +1,9 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { loadEvents } from '@/data/events/events';
-import type { LoadedEvent } from '@/data/events/events';
+import { eventChoicesQuery } from '@/data/events/eventChoices';
 import { loadAnimeCatalog, loadAnimeCharacters } from '@/data/pictionary/animeCatalog';
 import type { AnimeCatalog, AnimeCharactersFile, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { keepHintListOnDevice, loadAnimeHints } from '@/data/pictionary/animeHints';
@@ -62,37 +62,33 @@ type PictionaryResult = {
 // The anime the stack shows with these filters.
 const getFilteredPool = (pool: CatalogAnime[], filters: AnimeFilters): CatalogAnime[] => pool.filter((anime) => matchesAnimeFilters(anime, filters));
 
-// The cons that are not over, soonest first, as the settings offer them.
-const getPictionaryEvents = (events: LoadedEvent[], now: Date): PictionaryEvent[] => {
-	const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-	const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
-	const cons = events.filter((loaded) => loaded.event.kind === 'con' && !loaded.isPast);
-	const soonestFirst = cons.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime());
-
-	return soonestFirst.map((loaded) => {
-		const endsAt = loaded.endsAt ?? loaded.startsAt;
-
-		return {
-			id: loaded.event.id,
-			name: loaded.event.name,
-			label: `${loaded.event.name} · ${formatDate(loaded.startsAt, 'shortWeekdayShortDay')}`,
-			isToday: loaded.startsAt < endOfToday && endsAt >= startOfToday,
-		};
-	});
-};
-
-// The cons the settings offer. Without them the game still runs; the stamp then shows only DAC and the day.
+// The cons the settings offer: the ones that are not over, soonest first, from the list of every event. Without them
+// the game still runs; the stamp then shows only DAC and the day.
 const usePictionaryEvents = (): PictionaryEvent[] => {
-	const { own } = useDashboard();
-	const [events, setEvents] = useState<PictionaryEvent[]>([]);
+	const cons = useQuery({
+		...eventChoicesQuery(),
+		select: (rows) => {
+			const now = new Date();
+			const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+			const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
+			const upcoming = rows.filter((event) => event.kind === 'con' && new Date(event.ends_at ?? event.starts_at) >= now);
+			const soonestFirst = upcoming.toSorted((first, second) => new Date(first.starts_at).getTime() - new Date(second.starts_at).getTime());
 
-	useEffect(() => {
-		loadEvents(own.id)
-			.then((loaded) => setEvents(getPictionaryEvents(loaded, new Date())))
-			.catch(() => undefined);
-	}, [own.id]);
+			return soonestFirst.map((event) => {
+				const startsAt = new Date(event.starts_at);
+				const endsAt = event.ends_at ? new Date(event.ends_at) : startsAt;
 
-	return events;
+				return {
+					id: event.id,
+					name: event.name,
+					label: `${event.name} · ${formatDate(startsAt, 'shortWeekdayShortDay')}`,
+					isToday: startsAt < endOfToday && endsAt >= startOfToday,
+				};
+			});
+		},
+	});
+
+	return cons.data ?? [];
 };
 
 // The description of an anime, with the anime it belongs to, so that of the anime before never shows.

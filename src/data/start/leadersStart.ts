@@ -3,9 +3,11 @@
 // asked for with access to its module, so nobody waits for a request the database would refuse anyway; RLS still
 // decides what each request returns.
 
+import type { QueryClient } from '@tanstack/react-query';
+
 import type { LoadedEvent } from '@/data/events/events';
 import type { ClaimRow } from '@/data/money/claims';
-import { loadMoneyEvents } from '@/data/money/moneyEvents';
+import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import { loadMoneyPeople } from '@/data/money/moneyPeople';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
@@ -99,7 +101,7 @@ const loadMemberNumbers = async (now: Date) => {
 };
 
 // "Geld": every approved declaration that waits to be paid, with its claimant and event.
-const loadClaimsToPay = async (): Promise<ClaimToPay[]> => {
+const loadClaimsToPay = async (client: QueryClient): Promise<ClaimToPay[]> => {
 	const { data } = await getSupabase()
 		.from('expense_claims')
 		.select('*')
@@ -109,7 +111,7 @@ const loadClaimsToPay = async (): Promise<ClaimToPay[]> => {
 
 	const [people, events] = await Promise.all([
 		loadMoneyPeople(data.map((claim) => claim.member_id)),
-		loadMoneyEvents(),
+		client.query(moneyEventsQuery()),
 	]);
 
 	return data.map((claim) => ({
@@ -220,11 +222,11 @@ const loadMembersWish = async (): Promise<MembersWish | undefined> => {
 };
 
 // The parts side by side, for LeadersStart; a part without access stays undefined.
-export const loadLeadersStart = async (access: LeadersAccess, events: LoadedEvent[], ownMemberId: number): Promise<LeadersStartData> => {
+export const loadLeadersStart = async (client: QueryClient, access: LeadersAccess, events: LoadedEvent[], ownMemberId: number): Promise<LeadersStartData> => {
 	const now = new Date();
 	const [memberNumbers, claimsToPay, newForms, ownThings, wish] = await Promise.all([
 		access.canOpenMembers ? loadMemberNumbers(now) : undefined,
-		access.canOpenMoney ? loadClaimsToPay() : undefined,
+		access.canOpenMoney ? loadClaimsToPay(client) : undefined,
 		access.canOpenMessages ? loadNewForms() : undefined,
 		loadOwnThings(events, ownMemberId),
 		access.canOpenContent ? loadMembersWish() : undefined,
