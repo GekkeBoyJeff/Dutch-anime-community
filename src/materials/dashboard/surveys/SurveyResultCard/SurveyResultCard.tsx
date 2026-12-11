@@ -3,8 +3,8 @@
 
 import { buildSurveyAnswersUrl } from '@/lib/surveys/buildSurveyUrls';
 import Card from '@/materials/components/Card/Card';
-import Quote from '@/materials/dashboard/Quote/Quote';
-import QuestionBars from '@/materials/dashboard/surveys/QuestionBars/QuestionBars';
+import QuoteList from '@/materials/dashboard/QuoteList/QuoteList';
+import SurveyQuestionBars from '@/materials/dashboard/surveys/SurveyQuestionBars/SurveyQuestionBars';
 import type { Tables } from '@/types/database.types';
 
 // One question of a survey with its numbers and, for an open question, its first answers.
@@ -41,21 +41,13 @@ const SurveyResultCard = ({ result }: SurveyResultCardProps) => {
 					url: buildSurveyAnswersUrl(question.survey_id, question.id),
 				}
 				: undefined}
-			className="survey-result-card"
 		>
 			{isOpenQuestion && firstAnswers.length > 0 && (
-				<div className="survey-result-card-quotes">
-					{firstAnswers.map((text, place) => (
-						<Quote
-							key={place}
-							text={text}
-						/>
-					))}
-				</div>
+				<QuoteList items={firstAnswers} />
 			)}
 			{isOpenQuestion && firstAnswers.length === 0 && <p className="body is-small">Nog geen antwoorden.</p>}
 			{!isOpenQuestion && (
-				<QuestionBars
+				<SurveyQuestionBars
 					question={question}
 					counts={counts}
 					answered={answered}

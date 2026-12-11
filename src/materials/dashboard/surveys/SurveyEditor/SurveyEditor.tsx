@@ -1,3 +1,6 @@
+// SurveyEditor is the editor of a survey draft: the questions on the left, each with a ⋯ menu, and its settings on the
+// right. Its page holds the header with "Voorbeeld" and "Versturen".
+
 import { useState } from 'react';
 
 import {
@@ -9,21 +12,22 @@ import {
 	useSaveSurveySettings,
 } from '@/data/surveys/surveys';
 import { formatDate } from '@/lib/formatDates';
+import { splitLines } from '@/lib/splitLines';
+import { describeFillModes } from '@/lib/surveys/fillModes';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
-import type { QuestionDraft } from '@/materials/dashboard/surveys/QuestionDialog/QuestionDialog';
-import QuestionDialog, { splitLines } from '@/materials/dashboard/surveys/QuestionDialog/QuestionDialog';
-import QuestionList from '@/materials/dashboard/surveys/QuestionList/QuestionList';
-import type { SettingsDraft } from '@/materials/dashboard/surveys/SurveySettingsDialog/SurveySettingsDialog';
-import SurveySettingsDialog, { describeFillModes } from '@/materials/dashboard/surveys/SurveySettingsDialog/SurveySettingsDialog';
+import FactList from '@/materials/components/FactList/FactList';
+import type { MenuItem } from '@/materials/components/Menu/Menu';
+import SurveyQuestionDialog from '@/materials/dashboard/surveys/SurveyQuestionDialog/SurveyQuestionDialog';
+import type { SurveyQuestionDraft } from '@/materials/dashboard/surveys/SurveyQuestionDialog/SurveyQuestionDialog';
+import SurveyQuestionList from '@/materials/dashboard/surveys/SurveyQuestionList/SurveyQuestionList';
+import SurveySettingsDialog from '@/materials/dashboard/surveys/SurveySettingsDialog/SurveySettingsDialog';
+import type { SurveySettingsDraft } from '@/materials/dashboard/surveys/SurveySettingsDialog/SurveySettingsDialog';
 import type { Tables } from '@/types/database.types';
 
-// The editor of a survey draft: the questions on the left, each with a ⋯ menu, and its settings on the right. Its
-// page holds the header with "Voorbeeld" and "Versturen".
-
-type SurveyEditorProps = {
+export type SurveyEditorProps = {
 	// The draft.
 	survey: Tables<'surveys'>;
 	// Its questions, in order.
@@ -34,12 +38,58 @@ type SurveyEditorProps = {
 };
 
 // What "Vraag toevoegen" starts with: a required question with one choice.
-const EMPTY_QUESTION: QuestionDraft = {
+const EMPTY_QUESTION: SurveyQuestionDraft = {
 	kind: 'single',
 	title: '',
 	itemLines: '',
 	isRequired: true,
 };
+
+type SurveySettingsCardProps = {
+	// The draft, with its ways to fill it in and its closing day.
+	survey: Tables<'surveys'>;
+	// Shows the pencil that opens "Instellingen".
+	canEdit: boolean;
+	// Opens "Instellingen".
+	onEdit: () => void;
+};
+
+// The card "Instellingen": how the survey is filled in, when it closes and who sees the results.
+const SurveySettingsCard = ({
+	survey,
+	canEdit,
+	onEdit,
+}: SurveySettingsCardProps) => (
+	<Card
+		variant="outline"
+		title="Instellingen"
+		action={canEdit
+			? {
+				icon: 'edit',
+				ariaLabel: 'Instellingen aanpassen',
+				onClick: onEdit,
+			}
+			: undefined}
+	>
+		<FactList
+			variant="end-value"
+			items={[
+				{
+					label: 'Invullen',
+					value: describeFillModes(survey.fill_modes),
+				},
+				{
+					label: 'Sluit',
+					value: formatDate(survey.closes_on, 'day'),
+				},
+				{
+					label: 'Resultaten',
+					value: 'Voor de redactie',
+				},
+			]}
+		/>
+	</Card>
+);
 
 // A draft only changes here; once sent, the database keeps it as it is.
 const SurveyEditor = ({
@@ -47,8 +97,8 @@ const SurveyEditor = ({
 	questions,
 	canEdit,
 }: SurveyEditorProps) => {
-	const [questionDraft, setQuestionDraft] = useState<QuestionDraft>();
-	const [settingsDraft, setSettingsDraft] = useState<SettingsDraft>();
+	const [questionDraft, setQuestionDraft] = useState<SurveyQuestionDraft>();
+	const [settingsDraft, setSettingsDraft] = useState<SurveySettingsDraft>();
 	const addQuestion = useAddQuestion();
 	const changeQuestion = useChangeQuestion();
 	const moveQuestion = useMoveQuestion();
@@ -111,6 +161,39 @@ const SurveyEditor = ({
 		});
 	};
 
+	// The ⋯ menu of a question: change it, move it up or down, copy it or remove it.
+	const buildQuestionMenu = (question: Tables<'survey_questions'>, index: number): MenuItem[] => [
+		{
+			label: 'Aanpassen',
+			icon: 'edit',
+			onClick: () => handleEditQuestion(question),
+		},
+		{
+			label: 'Eerder',
+			icon: 'arrow-up',
+			onClick: () => handleMove(index, -1),
+		},
+		{
+			label: 'Later',
+			icon: 'arrow-down',
+			onClick: () => handleMove(index, 1),
+		},
+		{
+			label: 'Dupliceren',
+			icon: 'copy',
+			onClick: () => copyQuestion.mutate({
+				question,
+				questions,
+			}),
+		},
+		{
+			label: 'Verwijderen',
+			icon: 'trash',
+			isDanger: true,
+			onClick: () => removeQuestion.mutate(question),
+		},
+	];
+
 	const handleSaveSettings = () => {
 		if (!settingsDraft) {
 			return;
@@ -140,41 +223,9 @@ const SurveyEditor = ({
 						title="Vragen"
 					>
 						{questions.length === 0 && <p className="body is-small">Nog geen vragen.</p>}
-						<QuestionList
+						<SurveyQuestionList
 							items={questions}
-							menuFor={canEdit
-								? (question, index) => [
-									{
-										label: 'Aanpassen',
-										icon: 'edit',
-										onClick: () => handleEditQuestion(question),
-									},
-									{
-										label: 'Eerder',
-										icon: 'arrow-up',
-										onClick: () => handleMove(index, -1),
-									},
-									{
-										label: 'Later',
-										icon: 'arrow-down',
-										onClick: () => handleMove(index, 1),
-									},
-									{
-										label: 'Dupliceren',
-										icon: 'copy',
-										onClick: () => copyQuestion.mutate({
-											question,
-											questions,
-										}),
-									},
-									{
-										label: 'Verwijderen',
-										icon: 'trash',
-										isDanger: true,
-										onClick: () => removeQuestion.mutate(question),
-									},
-								]
-								: undefined}
+							menuFor={canEdit ? buildQuestionMenu : undefined}
 						/>
 						{canEdit && (
 							<Button
@@ -195,40 +246,19 @@ const SurveyEditor = ({
 						desktop: 4,
 					}}
 				>
-					<Card
-						variant="outline"
-						title="Instellingen"
-						action={canEdit
-							? {
-								icon: 'edit',
-								ariaLabel: 'Instellingen aanpassen',
-								onClick: () => setSettingsDraft({
-									title: survey.title,
-									fillModes: survey.fill_modes,
-									closesOn: survey.closes_on,
-								}),
-							}
-							: undefined}
-					>
-						<dl className="survey-settings">
-							<div className="survey-settings-row">
-								<dt className="survey-settings-label">Invullen</dt>
-								<dd className="survey-settings-value">{describeFillModes(survey.fill_modes)}</dd>
-							</div>
-							<div className="survey-settings-row">
-								<dt className="survey-settings-label">Sluit</dt>
-								<dd className="survey-settings-value">{formatDate(survey.closes_on, 'day')}</dd>
-							</div>
-							<div className="survey-settings-row">
-								<dt className="survey-settings-label">Resultaten</dt>
-								<dd className="survey-settings-value">Voor de redactie</dd>
-							</div>
-						</dl>
-					</Card>
+					<SurveySettingsCard
+						survey={survey}
+						canEdit={canEdit}
+						onEdit={() => setSettingsDraft({
+							title: survey.title,
+							fillModes: survey.fill_modes,
+							closesOn: survey.closes_on,
+						})}
+					/>
 				</Column>
 			</Columns>
 
-			<QuestionDialog
+			<SurveyQuestionDialog
 				draft={questionDraft}
 				onDraftChange={setQuestionDraft}
 				onSave={handleSaveQuestion}

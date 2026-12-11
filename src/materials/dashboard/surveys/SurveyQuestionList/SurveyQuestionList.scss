@@ -1,0 +1,42 @@
+.survey-question-list {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	.survey-question-list-row {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-field;
+		box-shadow: inset 0 0 0 $line $border;
+
+		.survey-question-list-number {
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			justify-content: center;
+			inline-size: 1.5rem;
+			aspect-ratio: 1;
+			border-radius: $rounded-full;
+			background-color: $tag;
+			@include type(caption);
+		}
+
+		.survey-question-list-text {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.survey-question-list-title {
+				font-weight: $weight-medium;
+			}
+
+			.survey-question-list-sub {
+				color: $color-secondary;
+				@include type(small);
+			}
+		}
+	}
+}

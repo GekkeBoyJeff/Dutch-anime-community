@@ -258,6 +258,11 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `surveys`: `SurveyOpenAnswerList`, `SurveyQuestionBars`, `SurveyQuestionDialog`, `SurveyQuestionList`
+  renamed; the page stylesheets gone (no `.survey-answers` page class: the wrapper went); "Instellingen" is FactList
+  `end-value` (the owner chose Geld's look); one `QuoteList`; the fill modes one list with their words
+  (`lib/surveys/fillModes.ts`); the answer list a real root; stories for every page and part. SurveyPage still imports
+  `content.scss` for PreviewScreen until the content subject.
 - Phase 8, `money`: `ClaimReceipt`, `ClaimReceiptCard`, `RejectClaimDialog` renamed; the label/amount list drawn by hand
   in four components is FactList's new `end-value` variant (each row a label and its value at the end, a total row and a
   value tone as data on `Fact`); one `PrintHead` for both prints; the parts' stylesheets their own (`money.scss`,

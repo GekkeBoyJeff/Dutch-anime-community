@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { loadFill, removeOwnSurveyResponse, submitSurveyResponse } from '@/data/surveys/surveyFill';
 import type { SurveyFillData } from '@/data/surveys/surveyFill';
 import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
+import { FILL_MODES } from '@/lib/surveys/fillModes';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -34,28 +35,6 @@ type SurveyStep =
 	| { name: 'choose' }
 	| { name: 'question'; index: number }
 	| { name: 'done' };
-
-const FILL_MODES: {
-	mode: Enums<'survey_fill_mode'>;
-	label: string;
-	description: string;
-}[] = [
-	{
-		mode: 'anonymous',
-		label: 'Helemaal anoniem',
-		description: 'Niemand ziet wie je bent, ook de redactie niet',
-	},
-	{
-		mode: 'discord_name',
-		label: 'Met je Discord-naam',
-		description: 'Je antwoorden staan op die naam',
-	},
-	{
-		mode: 'account',
-		label: 'Inloggen',
-		description: 'Je kunt je antwoorden later aanpassen of weghalen',
-	},
-];
 
 // "4 vragen · 2 minuten": half a minute per question, at least one, the same rule as the push.
 const formatSurveyLength = (questionCount: number): string => {
@@ -156,7 +135,7 @@ const SurveyFill = () => {
 	const questions = loaded?.questions ?? [];
 	const member = loaded?.member;
 	const isPreview = survey?.status === 'draft';
-	const offeredModes = FILL_MODES.filter((fillMode) => survey?.fill_modes.includes(fillMode.mode));
+	const offeredModes = FILL_MODES.filter((fillMode) => survey?.fill_modes.includes(fillMode.value));
 	const isSignInNeeded = mode === 'account' && !member;
 	const hasOwnAnswers = (loaded?.ownAnswers.size ?? 0) > 0;
 	const question = step.name === 'question' ? questions[step.index] : undefined;
@@ -279,11 +258,7 @@ const SurveyFill = () => {
 										variant="card"
 										value={mode ?? ''}
 										onValueChange={(value) => setMode(value as Enums<'survey_fill_mode'>)}
-										items={offeredModes.map((fillMode) => ({
-											value: fillMode.mode,
-											label: fillMode.label,
-											description: fillMode.description,
-										}))}
+										items={offeredModes}
 									/>
 									{mode === 'discord_name' && (
 										<Field label="Je Discord-naam">

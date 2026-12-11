@@ -3,7 +3,29 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import {
+	CHOICE_QUESTION,
+	FIRST_ANSWERS,
+	NUMBERS,
+	OPEN_QUESTION,
+} from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
+import type { Tables } from '@/types/database.types';
+
 import SurveyResultCard from './SurveyResultCard';
+import type { SurveyQuestionResult } from './SurveyResultCard';
+
+// A question of the survey as its results show it, the way loadQuestionResults builds it: its numbers from
+// survey_results() and, for an open question, its first answers.
+const toResult = (question: Tables<'survey_questions'>): SurveyQuestionResult => {
+	const numbers = NUMBERS.questions.find((entry) => entry.id === question.id);
+
+	return {
+		question,
+		answered: numbers?.answered ?? 0,
+		counts: numbers?.counts ?? [],
+		firstAnswers: question.kind === 'open' ? FIRST_ANSWERS.map((answer) => answer.text_answer) : [],
+	};
+};
 
 const meta: Meta<typeof SurveyResultCard> = {
 	title: 'Dashboard/Surveys/SurveyResultCard',
@@ -25,20 +47,7 @@ type Story = StoryObj<typeof SurveyResultCard>;
 
 export const Default: Story = {
 	args: {
-		result: {
-			question: {
-				id: 31,
-				survey_id: 12,
-				position: 1,
-				kind: 'single',
-				title: 'Wat wil je volgend jaar doen?',
-				items: ['Spelletjesmiddag', 'Samen naar de bios', 'Karaoke', 'Cosplay-fotoshoot', 'Picknick'],
-				is_required: true,
-			},
-			answered: 612,
-			counts: [233, 147, 104, 86, 42],
-			firstAnswers: [],
-		},
+		result: toResult(CHOICE_QUESTION),
 	},
 };
 
@@ -47,23 +56,6 @@ export const OpenQuestion: Story = {
 		column: 5,
 	},
 	args: {
-		result: {
-			question: {
-				id: 34,
-				survey_id: 12,
-				position: 4,
-				kind: 'open',
-				title: 'Wat kunnen we beter doen?',
-				items: [],
-				is_required: false,
-			},
-			answered: 88,
-			counts: [],
-			firstAnswers: [
-				'Meer meetups in het oosten van het land.',
-				'Een karaoke-avond met alleen anime-openings.',
-				'Mijn trein naar huis gaat om 15:30, dus graag eerder beginnen.',
-			],
-		},
+		result: toResult(OPEN_QUESTION),
 	},
 };

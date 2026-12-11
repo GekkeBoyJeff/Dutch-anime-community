@@ -1,3 +1,7 @@
+// SurveySettingsDialog is "Instellingen" of a survey draft in one dialog: its title, the ways it can be filled in (at
+// least one) and the last day answers come in. The "Instellingen" card of the editor opens it.
+
+import { FILL_MODES } from '@/lib/surveys/fillModes';
 import Modal from '@/materials/components/Modal/Modal';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
@@ -5,79 +9,31 @@ import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
-// "Instellingen" of a survey draft in one dialog: its title, the ways it can be filled in (at least one) and the last
-// day answers come in. The "Instellingen" card of the editor opens it.
-
 // What the dialog holds while the settings are changed.
-export type SettingsDraft = {
+export type SurveySettingsDraft = {
+	// The survey's title.
 	title: string;
+	// The ways it can be filled in.
 	fillModes: Enums<'survey_fill_mode'>[];
 	// The closing day as yyyy-mm-dd, as the date field gives it.
 	closesOn: string;
 };
 
-type SurveySettingsDialogProps = {
+export type SurveySettingsDialogProps = {
 	// The settings in the dialog. Defaults to none: the dialog is closed.
-	draft?: SettingsDraft;
+	draft?: SurveySettingsDraft;
 	// Called on every change in the dialog.
-	onDraftChange: (draft: SettingsDraft) => void;
+	onDraftChange: (draft: SurveySettingsDraft) => void;
 	// Called by "Opslaan".
 	onSave: () => void;
 	// Called when it closes.
 	onClose: () => void;
 };
 
-// The ways to fill a survey in, in the order the fill-in page shows them.
-export const FILL_MODES: {
-	mode: Enums<'survey_fill_mode'>;
-	label: string;
-	description: string;
-}[] = [
-	{
-		mode: 'anonymous',
-		label: 'Helemaal anoniem',
-		description: 'Niemand ziet wie je bent, ook de redactie niet',
-	},
-	{
-		mode: 'discord_name',
-		label: 'Met je Discord-naam',
-		description: 'Je antwoorden staan op die naam',
-	},
-	{
-		mode: 'account',
-		label: 'Inloggen',
-		description: 'Je kunt je antwoorden later aanpassen of weghalen',
-	},
-];
-
 // What: whether a ticked value is one of the ways to fill a survey in.
 // Why: CheckboxGroup hands back strings; this keeps the ticked list typed as ways, in the order they were ticked.
 // Use: values.filter(isFillMode).
-const isFillMode = (value: string): value is Enums<'survey_fill_mode'> => FILL_MODES.some((fillMode) => fillMode.mode === value);
-
-// "a, b of c".
-const OR_LIST_FORMAT = new Intl.ListFormat('nl-NL', { type: 'disjunction' });
-
-// The ways as the "Instellingen" card writes them: "Anoniem, Discord-naam of ingelogd".
-export const describeFillModes = (fillModes: Enums<'survey_fill_mode'>[]): string => {
-	const words: string[] = [];
-
-	if (fillModes.includes('anonymous')) {
-		words.push('anoniem');
-	}
-
-	if (fillModes.includes('discord_name')) {
-		words.push('Discord-naam');
-	}
-
-	if (fillModes.includes('account')) {
-		words.push('ingelogd');
-	}
-
-	const sentence = OR_LIST_FORMAT.format(words);
-
-	return sentence.charAt(0).toUpperCase() + sentence.slice(1);
-};
+const isFillMode = (value: string): value is Enums<'survey_fill_mode'> => FILL_MODES.some((fillMode) => fillMode.value === value);
 
 const SurveySettingsDialog = ({
 	draft,
@@ -121,11 +77,7 @@ const SurveySettingsDialog = ({
 								...draft,
 								fillModes: values.filter(isFillMode),
 							})}
-							items={FILL_MODES.map((fillMode) => ({
-								value: fillMode.mode,
-								label: fillMode.label,
-								description: fillMode.description,
-							}))}
+							items={FILL_MODES}
 						/>
 					</FieldSet>
 					<Field

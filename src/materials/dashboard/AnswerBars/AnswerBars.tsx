@@ -1,8 +1,9 @@
 // AnswerBars is the answers to one survey question as bars against 100%: the only chart the dashboard shows besides the
 // busiest hours. Each bar is the share of the people who answered that picked it, so with several choices allowed they
-// add up to more than 100%. A survey's results and a con's "Enquête" page (through QuestionBars), its pdf and "Wat
+// add up to more than 100%. A survey's results and a con's "Enquête" page (through SurveyQuestionBars), its pdf and "Wat
 // leden willen" on Start show it.
 
+import { calculatePercent } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
 import Progress from '@/materials/basics/Progress/Progress';
 
@@ -22,9 +23,6 @@ export type AnswerBarsProps = {
 	// Extra classes on the root element.
 	className?: string;
 };
-
-// The percentage of a count among the answers to a question, rounded ("38%").
-export const calculatePercent = (count: number, total: number): string => `${total === 0 ? 0 : Math.round((count / total) * 100)}%`;
 
 const AnswerBars = ({
 	items,

@@ -15,7 +15,7 @@ export type PrintSheetProps = {
 	children: ReactNode;
 	// Called once the print dialog closes, printed or not, to take the sheet away again.
 	onDone: () => void;
-	// The class of the module's own print styles ('year-overview-print', 'content-print').
+	// The class of the module's own print styles ('year-overview-print', 'survey-export-dialog-print').
 	className?: string;
 };
 

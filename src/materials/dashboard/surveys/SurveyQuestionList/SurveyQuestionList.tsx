@@ -1,11 +1,11 @@
+// SurveyQuestionList is the questions of a survey as numbered rows: the question, what kind it is, and in the editor a
+// ⋯ menu per row. The editor of a draft and the "Vragen" tab of a sent survey both show it.
+
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { Tables } from '@/types/database.types';
 
-// The questions of a survey as numbered rows: the question, what kind it is, and in the editor a ⋯ menu per row. The
-// editor of a draft and the "Vragen" tab of a sent survey both show it.
-
-type QuestionListProps = {
+export type SurveyQuestionListProps = {
 	// The questions, in their order in the survey.
 	items: Tables<'survey_questions'>[];
 	// The items of a question's ⋯ menu ("Aanpassen", "Eerder", "Later" …). Defaults to none: the list without menus, as
@@ -14,7 +14,7 @@ type QuestionListProps = {
 };
 
 // The words under a question in the list, such as "Eén keuze · 5 opties" or "Open vraag · niet verplicht".
-export const describeQuestion = (question: Tables<'survey_questions'>): string => {
+const describeQuestion = (question: Tables<'survey_questions'>): string => {
 	const parts: string[] = [];
 
 	if (question.kind === 'single') {
@@ -34,21 +34,21 @@ export const describeQuestion = (question: Tables<'survey_questions'>): string =
 	return parts.join(' · ');
 };
 
-const QuestionList = ({
+const SurveyQuestionList = ({
 	items,
 	menuFor,
-}: QuestionListProps) => {
+}: SurveyQuestionListProps) => {
 	return (
-		<ol className="survey-questions">
+		<ol className="survey-question-list">
 			{items.map((question, index) => (
 				<li
 					key={question.id}
-					className="survey-questions-row"
+					className="survey-question-list-row"
 				>
-					<span className="survey-questions-number">{index + 1}</span>
-					<span className="survey-questions-text">
-						<span className="survey-questions-title">{question.title}</span>
-						<span className="survey-questions-sub">{describeQuestion(question)}</span>
+					<span className="survey-question-list-number">{index + 1}</span>
+					<span className="survey-question-list-text">
+						<span className="survey-question-list-title">{question.title}</span>
+						<span className="survey-question-list-sub">{describeQuestion(question)}</span>
 					</span>
 					{menuFor && (
 						<Menu
@@ -62,4 +62,4 @@ const QuestionList = ({
 	);
 };
 
-export default QuestionList;
+export default SurveyQuestionList;

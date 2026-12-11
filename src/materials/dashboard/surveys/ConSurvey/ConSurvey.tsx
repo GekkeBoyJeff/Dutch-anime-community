@@ -1,23 +1,24 @@
+// ConSurvey is the survey after a con, on the con's own "Enquête" page: first the numbers (how many answered of who was
+// scanned, and the share of the first answer of the first choice questions, such as "Vond je de stand leuk?"), then
+// the bars and the first open answers. The same survey is under "Inhoud" too, with "Wie" and "Exporteren" for the
+// editors. It is a page of its own inside the con, with the survey's own header, which the event page shows instead of
+// itself.
+
 import { useQuery } from '@tanstack/react-query';
 
 import { conSurveyQuery } from '@/data/surveys/conSurvey';
+import type { LoadedConSurvey } from '@/data/surveys/conSurvey';
+import { calculatePercent } from '@/lib/calculatePercent';
 import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
-import { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import SurveyResultCard from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
-import type { Tables } from '@/types/database.types';
 
-// The survey after a con, on the con's own "Enquête" page: first the numbers (how many answered of who was scanned, and
-// the share of the first answer of the first choice questions, such as "Vond je de stand leuk?"), then the bars and the
-// first open answers. The same survey is under "Inhoud" too, with "Wie" and "Exporteren" for the editors. It is a page
-// of its own inside the con, with the survey's own header, which the event page shows instead of itself.
-
-type ConSurveyProps = {
+export type ConSurveyProps = {
 	// The con the survey is about.
 	eventId: number;
 	// The con's name, the step back in the breadcrumb.
@@ -48,7 +49,7 @@ const buildSurveyTag = (isOpen: boolean): TagProps => {
 
 // The header: "Enquête" under the con until the survey has loaded, then its title, whether it runs, and when it closes.
 const getConSurveyHeader = (
-	loaded: { survey: Tables<'surveys'>; isOpen: boolean } | undefined,
+	loaded: LoadedConSurvey | undefined,
 	eventName: string,
 	conUrl: string,
 ): DashboardPageHeader => {

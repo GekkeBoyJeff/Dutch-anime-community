@@ -1,3 +1,6 @@
+// SurveyExportDialog is "Enquête exporteren": a pdf of the results with the bars, to read or share, or a csv with every
+// answer, one row per response, for Excel or Sheets.
+
 import { useState } from 'react';
 
 import { loadAllAnswers, loadResponses } from '@/data/surveys/surveys';
@@ -5,17 +8,15 @@ import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
+import { FILL_MODES } from '@/lib/surveys/fillModes';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
-import QuestionBars from '@/materials/dashboard/surveys/QuestionBars/QuestionBars';
+import SurveyQuestionBars from '@/materials/dashboard/surveys/SurveyQuestionBars/SurveyQuestionBars';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Enums, Tables } from '@/types/database.types';
 
-// "Enquête exporteren": a pdf of the results with the bars, to read or share, or a csv with every answer, one row per
-// response, for Excel or Sheets.
-
-type SurveyExportDialogProps = {
+export type SurveyExportDialogProps = {
 	// The survey to export.
 	survey: Tables<'surveys'>;
 	// Its questions, in order.
@@ -28,11 +29,11 @@ type SurveyExportDialogProps = {
 	onClose: () => void;
 };
 
-// How the csv's "Ingevuld" column names each way of filling in.
-const MODE_LABELS: Record<Enums<'survey_fill_mode'>, string> = {
-	anonymous: 'Anoniem',
-	discord_name: 'Discord-naam',
-	account: 'Ingelogd',
+// How the csv's "Ingevuld" column names a way of filling in: its word with a capital ("Anoniem", "Discord-naam").
+const formatModeCell = (mode: Enums<'survey_fill_mode'>): string => {
+	const word = FILL_MODES.find((fillMode) => fillMode.value === mode)?.word ?? mode;
+
+	return word.charAt(0).toUpperCase() + word.slice(1);
 };
 
 // One answer as text for the csv and the pdf: the picked choices, the score, or what was written.
@@ -52,6 +53,100 @@ const formatAnswer = (question: Tables<'survey_questions'>, answer: Tables<'surv
 	return answer.text_answer ?? '';
 };
 
+// The csv's rows: a head with the questions, then one row per response with how it was filled in, the name (when it
+// was given) and each answer.
+const buildAnswerRows = (
+	questions: Tables<'survey_questions'>[],
+	responses: { id: string; mode: Enums<'survey_fill_mode'> }[],
+	answers: Tables<'survey_answers'>[],
+	names: Map<string, string>,
+): string[][] => {
+	const rows = [['Ingevuld', 'Naam', ...questions.map((question) => question.title)]];
+
+	for (const response of responses) {
+		const ownAnswers = answers.filter((answer) => answer.response_id === response.id);
+		const cells = [formatModeCell(response.mode), names.get(response.id) ?? ''];
+
+		for (const question of questions) {
+			cells.push(formatAnswer(question, ownAnswers.find((answer) => answer.question_id === question.id)));
+		}
+
+		rows.push(cells);
+	}
+
+	return rows;
+};
+
+type SurveyExportPrintProps = {
+	// The survey to print.
+	survey: Tables<'surveys'>;
+	// Its questions, in order.
+	questions: Tables<'survey_questions'>[];
+	// Its numbers, for the bars.
+	numbers: SurveyNumbers;
+	// Every answer to each open question, by the question's id.
+	openAnswers: Map<number, string[]>;
+	// Called when printing is done or cancelled.
+	onDone: () => void;
+};
+
+// The pdf: the survey's title and how many answered, then per question its bars or every open answer.
+const SurveyExportPrint = ({
+	survey,
+	questions,
+	numbers,
+	openAnswers,
+	onDone,
+}: SurveyExportPrintProps) => (
+	<PrintSheet
+		className="survey-export-dialog-print"
+		onDone={onDone}
+	>
+		<Title
+			value={survey.title}
+			size={2}
+			element="h1"
+		/>
+		<p className="body">{`${numbers.responses} antwoorden van ${numbers.members} leden`}</p>
+		{questions.map((question) => {
+			// By id, not by place: the two lists come from different queries.
+			const counts = numbers.questions.find((item) => item.id === question.id);
+
+			return (
+				<section
+					key={question.id}
+					className="survey-export-dialog-print-question"
+				>
+					<Title
+						value={question.title}
+						size={4}
+						element="h2"
+					/>
+					{question.kind === 'open' && (
+						<ul className="survey-export-dialog-print-answers">
+							{(openAnswers.get(question.id) ?? []).map((text, place) => (
+								<li
+									key={place}
+									className="body is-small"
+								>
+									{`“${text}”`}
+								</li>
+							))}
+						</ul>
+					)}
+					{question.kind !== 'open' && counts && (
+						<SurveyQuestionBars
+							question={question}
+							counts={counts.counts}
+							answered={counts.answered}
+						/>
+					)}
+				</section>
+			);
+		})}
+	</PrintSheet>
+);
+
 // Both files are made in the browser: the pdf through the print dialog ("Opslaan als pdf"), the csv as a download.
 const SurveyExportDialog = ({
 	survey,
@@ -68,20 +163,8 @@ const SurveyExportDialog = ({
 		const responses = await loadResponses(survey.id);
 		const answers = await loadAllAnswers(questionIds);
 		const names = new Map(numbers.people.map((person) => [person.response, person.name]));
-		const rows = [['Ingevuld', 'Naam', ...questions.map((question) => question.title)]];
 
-		for (const response of responses) {
-			const ownAnswers = answers.filter((answer) => answer.response_id === response.id);
-			const cells = [MODE_LABELS[response.mode], names.get(response.id) ?? ''];
-
-			for (const question of questions) {
-				cells.push(formatAnswer(question, ownAnswers.find((answer) => answer.question_id === question.id)));
-			}
-
-			rows.push(cells);
-		}
-
-		downloadCsv(rows, `${makeAddressPart(survey.title)}.csv`);
+		downloadCsv(buildAnswerRows(questions, responses, answers, names), `${makeAddressPart(survey.title)}.csv`);
 	};
 
 	// The pdf shows every open answer, so those are read first; mounting the PrintSheet then opens the print dialog.
@@ -150,53 +233,13 @@ const SurveyExportDialog = ({
 			</Modal>
 
 			{openAnswers && (
-				<PrintSheet
-					className="content-print"
+				<SurveyExportPrint
+					survey={survey}
+					questions={questions}
+					numbers={numbers}
+					openAnswers={openAnswers}
 					onDone={() => setOpenAnswers(undefined)}
-				>
-					<Title
-						value={survey.title}
-						size={2}
-						element="h1"
-					/>
-					<p className="body">{`${numbers.responses} antwoorden van ${numbers.members} leden`}</p>
-					{questions.map((question) => {
-						// By id, not by place: the two lists come from different queries.
-						const counts = numbers.questions.find((item) => item.id === question.id);
-
-						return (
-							<section
-								key={question.id}
-								className="content-print-question"
-							>
-								<Title
-									value={question.title}
-									size={4}
-									element="h2"
-								/>
-								{question.kind === 'open' && (
-									<ul className="content-print-answers">
-										{(openAnswers.get(question.id) ?? []).map((text, place) => (
-											<li
-												key={place}
-												className="body is-small"
-											>
-												{`“${text}”`}
-											</li>
-										))}
-									</ul>
-								)}
-								{question.kind !== 'open' && counts && (
-									<QuestionBars
-										question={question}
-										counts={counts.counts}
-										answered={counts.answered}
-									/>
-								)}
-							</section>
-						);
-					})}
-				</PrintSheet>
+				/>
 			)}
 		</>
 	);
