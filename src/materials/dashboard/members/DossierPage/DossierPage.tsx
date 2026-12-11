@@ -19,16 +19,13 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import BanDialog from '@/materials/dashboard/members/BanDialog/BanDialog';
-import LinkDialog from '@/materials/dashboard/members/LinkDialog/LinkDialog';
-import LinksTab from '@/materials/dashboard/members/LinksTab/LinksTab';
+import MemberLinkDialog from '@/materials/dashboard/members/MemberLinkDialog/MemberLinkDialog';
+import MemberLinksTab from '@/materials/dashboard/members/MemberLinksTab/MemberLinksTab';
+import MemberNotesTab from '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab';
 import MemberOverviewTab from '@/materials/dashboard/members/MemberOverviewTab/MemberOverviewTab';
-import NotesTab from '@/materials/dashboard/members/NotesTab/NotesTab';
 import RevokeWarnDialog from '@/materials/dashboard/members/RevokeWarnDialog/RevokeWarnDialog';
 import TicketRows from '@/materials/dashboard/members/TicketRows/TicketRows';
 import WarnDialog from '@/materials/dashboard/members/WarnDialog/WarnDialog';
-
-import '@/materials/dashboard/members/members.scss';
-import './DossierPage.scss';
 
 // A member's dossier, at /dashboard/leden/lid/?id=…: where they stand (yellow and red warns, a ban), their details and
 // their history, with tabs for the notes, the tickets they were in and the links. It is one static page for
@@ -197,111 +194,109 @@ const DossierPage = () => {
 	});
 
 	return (
-		<div className="dossier">
-			<DashboardPage
-				{...getDossierHeader(loadedDossier, {
-					part,
-					isOwnDossier,
-					canReadTickets,
-					onBan: () => setBanRequest({
-						reason: '',
-						ticket: contextTicket,
-					}),
-					onWarn: () => setIsWarnOpen(true),
-					onAddLink: () => setIsLinkOpen(true),
-				})}
-				query={dossier}
-				failedText="Het dossier is niet geladen."
-				missing={{
-					title: 'Dit lid bestaat niet',
-					text: 'Misschien klopt de link niet.',
-					action: {
-						value: 'Naar Iedereen',
-						url: '/dashboard/leden/',
-					},
-				}}
-			>
-				{(loaded) => (
-					<>
-						{part === 'overzicht' && (
-							<MemberOverviewTab
-								dossier={loaded}
-								onRevoke={canRevoke ? setWarnToRevoke : undefined}
-							/>
-						)}
+		<DashboardPage
+			{...getDossierHeader(loadedDossier, {
+				part,
+				isOwnDossier,
+				canReadTickets,
+				onBan: () => setBanRequest({
+					reason: '',
+					ticket: contextTicket,
+				}),
+				onWarn: () => setIsWarnOpen(true),
+				onAddLink: () => setIsLinkOpen(true),
+			})}
+			query={dossier}
+			failedText="Het dossier is niet geladen."
+			missing={{
+				title: 'Dit lid bestaat niet',
+				text: 'Misschien klopt de link niet.',
+				action: {
+					value: 'Naar Iedereen',
+					url: '/dashboard/leden/',
+				},
+			}}
+		>
+			{(loaded) => (
+				<>
+					{part === 'overzicht' && (
+						<MemberOverviewTab
+							dossier={loaded}
+							onRevoke={canRevoke ? setWarnToRevoke : undefined}
+						/>
+					)}
 
-						{part === 'notities' && (
-							<NotesTab
-								memberId={loaded.member.id}
-								items={loaded.notes}
-								archivedItems={loaded.archivedNotes}
-								canEdit={canEdit}
-							/>
-						)}
+					{part === 'notities' && (
+						<MemberNotesTab
+							memberId={loaded.member.id}
+							items={loaded.notes}
+							archivedItems={loaded.archivedNotes}
+							canEdit={canEdit}
+						/>
+					)}
 
-						{part === 'tickets' && canReadTickets && loaded.tickets.length > 0 && <TicketRows items={loaded.tickets} />}
+					{part === 'tickets' && canReadTickets && loaded.tickets.length > 0 && <TicketRows items={loaded.tickets} />}
 
-						{part === 'tickets' && canReadTickets && loaded.tickets.length === 0 && (
-							<EmptyState
-								amelia="peeking"
-								text={`${loaded.member.name} zat nog in geen enkel ticket.`}
-							/>
-						)}
+					{part === 'tickets' && canReadTickets && loaded.tickets.length === 0 && (
+						<EmptyState
+							amelia="peeking"
+							text={`${loaded.member.name} zat nog in geen enkel ticket.`}
+						/>
+					)}
 
-						{part === 'koppelingen' && (
-							<LinksTab
-								name={loaded.member.name}
-								items={loaded.links}
-								canEdit={canEdit}
-								onAdd={() => setIsLinkOpen(true)}
-							/>
-						)}
+					{part === 'koppelingen' && (
+						<MemberLinksTab
+							name={loaded.member.name}
+							items={loaded.links}
+							canEdit={canEdit}
+							onAdd={() => setIsLinkOpen(true)}
+						/>
+					)}
 
-						{isWarnOpen && !isOwnDossier && (
-							<WarnDialog
-								member={loaded.member}
-								standing={loaded.standing}
-								tickets={loaded.tickets}
-								fixedTicket={contextTicket}
-								isPending={giveWarn.isPending}
-								onClose={() => setIsWarnOpen(false)}
-								onConfirm={handleGiveWarn}
-							/>
-						)}
+					{isWarnOpen && !isOwnDossier && (
+						<WarnDialog
+							member={loaded.member}
+							standing={loaded.standing}
+							tickets={loaded.tickets}
+							fixedTicket={contextTicket}
+							isPending={giveWarn.isPending}
+							onClose={() => setIsWarnOpen(false)}
+							onConfirm={handleGiveWarn}
+						/>
+					)}
 
-						{banRequest && (
-							<BanDialog
-								member={loaded.member}
-								reason={banRequest.reason}
-								ticket={banRequest.ticket}
-								isPending={banMember.isPending}
-								onClose={() => setBanRequest(undefined)}
-								onConfirm={handleBan}
-							/>
-						)}
+					{banRequest && (
+						<BanDialog
+							member={loaded.member}
+							reason={banRequest.reason}
+							ticket={banRequest.ticket}
+							isPending={banMember.isPending}
+							onClose={() => setBanRequest(undefined)}
+							onConfirm={handleBan}
+						/>
+					)}
 
-						{isLinkOpen && (
-							<LinkDialog
-								member={loaded.member}
-								tickets={loaded.tickets}
-								isPending={addLink.isPending}
-								onClose={() => setIsLinkOpen(false)}
-								onConfirm={handleAddLink}
-							/>
-						)}
+					{isLinkOpen && (
+						<MemberLinkDialog
+							member={loaded.member}
+							tickets={loaded.tickets}
+							isPending={addLink.isPending}
+							onClose={() => setIsLinkOpen(false)}
+							onConfirm={handleAddLink}
+						/>
+					)}
 
-						{warnToRevoke && (
-							<RevokeWarnDialog
-								warn={warnToRevoke}
-								isPending={revokeWarn.isPending}
-								onClose={() => setWarnToRevoke(undefined)}
-								onConfirm={(reason) => handleRevoke(warnToRevoke, reason)}
-							/>
-						)}
-					</>
-				)}
-			</DashboardPage>
-		</div>
+					{warnToRevoke && (
+						<RevokeWarnDialog
+							warn={warnToRevoke}
+							isPending={revokeWarn.isPending}
+							onClose={() => setWarnToRevoke(undefined)}
+							onConfirm={(reason) => handleRevoke(warnToRevoke, reason)}
+						/>
+					)}
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 

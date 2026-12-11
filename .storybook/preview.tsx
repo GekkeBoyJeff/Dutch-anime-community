@@ -166,11 +166,11 @@ const withSetting: Decorator = (Story, context) => {
 };
 
 // The groups whose stories stand in the site's frame, without its menu bar and footer, so a part is as wide as on the
-// site and the panel "Beeldmaten" measures what a visitor sees. A content block and a structure stand in it as they do
-// on a page; every other part stands in a section of a page, in the colorset picked in the toolbar. The frame's own
-// story already is the frame.
-const FRAMED_GROUPS = ['Basics/', 'Components/', 'ContentBlocks/', 'Structures/', 'Dashboard/'];
-const PAGE_LEVEL_GROUPS = ['ContentBlocks/', 'Structures/'];
+// site and the panel "Beeldmaten" measures what a visitor sees. A content block, a structure and a screen of the site
+// stand in it as they do on a page; every other part stands in a section of a page, in the colorset picked in the
+// toolbar. The frame's own story already is the frame.
+const FRAMED_GROUPS = ['Basics/', 'Components/', 'ContentBlocks/', 'Structures/', 'Site/', 'Dashboard/'];
+const PAGE_LEVEL_GROUPS = ['ContentBlocks/', 'Structures/', 'Site/'];
 
 // Only on the story's own page: on the Docs page the frame would lock the scrolling of the page.
 const withSiteFrame: Decorator = (Story, context) => {

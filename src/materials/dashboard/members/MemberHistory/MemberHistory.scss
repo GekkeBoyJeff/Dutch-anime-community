@@ -1,0 +1,101 @@
+.member-history {
+	.segmented-control {
+		align-self: flex-start;
+	}
+
+	.member-history-empty {
+		color: $color-secondary;
+	}
+
+	.member-history-list {
+		display: flex;
+		flex-direction: column;
+
+		.member-history-entry {
+			position: relative;
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(l);
+			padding-block-end: spacing(xl);
+
+			&:not(:last-child)::before {
+				content: '';
+				position: absolute;
+				inset-block: spacing(2xl) 0;
+				inset-inline-start: spacing(l);
+				border-inline-start: $line solid $border;
+			}
+
+			&:last-child {
+				padding-block-end: 0;
+			}
+
+			&.is-quiet .member-history-body {
+				opacity: $disabled-opacity;
+			}
+
+			.member-history-icon {
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				padding: spacing(s);
+				border-radius: $rounded-full;
+				background: $tag;
+				color: $color-secondary;
+			}
+
+			&.is-yellow .member-history-icon {
+				background: $status-warning;
+				color: $status-warning-text;
+			}
+
+			&.is-red .member-history-icon,
+			&.is-ban .member-history-icon {
+				background: $status-error;
+				color: $status-error-text;
+			}
+
+			&.is-note .member-history-icon,
+			&.is-link .member-history-icon {
+				background: $tint-purple;
+				color: $tint-purple-text;
+			}
+
+			&.is-joined .member-history-icon {
+				background: $tint-green;
+				color: $tint-green-text;
+			}
+
+			.member-history-body {
+				display: flex;
+				flex-direction: column;
+				flex: 1;
+				align-items: flex-start;
+				gap: spacing(xs);
+				min-inline-size: 0;
+
+				.member-history-title {
+					font-weight: $weight-medium;
+				}
+
+				.member-history-meta,
+				.member-history-status {
+					color: $color-secondary;
+				}
+
+				> .button {
+					margin-block-start: spacing(s);
+				}
+
+				.member-history-quote {
+					align-self: stretch;
+					padding-block: spacing(m);
+					padding-inline: spacing(l);
+					border-radius: $rounded-s;
+					background: $card;
+				}
+			}
+		}
+	}
+}

@@ -11,8 +11,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import MemberList from '@/materials/dashboard/members/MemberList/MemberList';
 
-import '@/materials/dashboard/members/members.scss';
-
 // "Leden › Iedereen", at /dashboard/leden/: every member the dashboard knows from Discord, with their rank and where
 // they stand (a warn, a ban). Searching and filtering happen in the database, because the server has thousands of
 // members: the page loads them in pages of 50.
@@ -45,40 +43,38 @@ const MembersPage = () => {
 	usePrefetchInfiniteQuery(membersQuery(filter, search));
 
 	return (
-		<div className="members">
-			<DashboardPage
-				query={counts}
-				failedText="De leden zijn niet geladen."
-			>
-				{(memberCounts) => (
-					<>
-						<FilterBar
-							filters={{
-								items: FILTERS.map((option) => ({
-									value: option.value,
-									label: option.label,
-									count: memberCounts[option.value],
-								})),
-								value: filter,
-								ariaLabel: 'Welke leden',
-								onValueChange: setFilter,
-							}}
-							search={{
-								value: query,
-								placeholder: 'Naam of Discord-naam',
-								ariaLabel: 'Zoek een lid op naam of Discord-naam',
-								onValueChange: setQuery,
-							}}
-						/>
+		<DashboardPage
+			query={counts}
+			failedText="De leden zijn niet geladen."
+		>
+			{(memberCounts) => (
+				<>
+					<FilterBar
+						filters={{
+							items: FILTERS.map((option) => ({
+								value: option.value,
+								label: option.label,
+								count: memberCounts[option.value],
+							})),
+							value: filter,
+							ariaLabel: 'Welke leden',
+							onValueChange: setFilter,
+						}}
+						search={{
+							value: query,
+							placeholder: 'Naam of Discord-naam',
+							ariaLabel: 'Zoek een lid op naam of Discord-naam',
+							onValueChange: setQuery,
+						}}
+					/>
 
-						<MemberList
-							filter={filter}
-							search={search}
-						/>
-					</>
-				)}
-			</DashboardPage>
-		</div>
+					<MemberList
+						filter={filter}
+						search={search}
+					/>
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 

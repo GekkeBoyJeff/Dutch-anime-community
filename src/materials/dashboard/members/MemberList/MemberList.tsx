@@ -1,3 +1,7 @@
+// MemberList is the list of members on "Leden › Iedereen" for one filter and search, 50 at a time, with "Meer laden"
+// for the next 50. It loads them itself, under the filter bar of the page, so the search box stays put while a new
+// search loads.
+
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { membersQuery } from '@/data/members/members';
@@ -11,10 +15,7 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 
-// The members on "Leden › Iedereen" for one filter and search, 50 at a time, with "Meer laden" for the next 50. It
-// loads them itself, under the filter bar of the page, so the search box stays put while a new search loads.
-
-type MemberListProps = {
+export type MemberListProps = {
 	// Which members: everyone, the staff, or those with a warn that counts.
 	filter: MemberFilter;
 	// What was typed in the search box, once typing pauses.
@@ -66,8 +67,13 @@ const MemberList = ({
 		members.refetch();
 	};
 
+	// Until the first page or an error is there, the list draws nothing, so the page has no empty row under the filters.
+	if (!members.isError && !rows) {
+		return null;
+	}
+
 	return (
-		<>
+		<div className="member-list">
 			{members.isError && (
 				<InlineError
 					text="De leden zijn niet geladen."
@@ -149,7 +155,7 @@ const MemberList = ({
 					onClick={() => members.fetchNextPage()}
 				/>
 			)}
-		</>
+		</div>
 	);
 };
 

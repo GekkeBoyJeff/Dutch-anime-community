@@ -1,3 +1,6 @@
+// MemberNotesTab is the tab "Notities" of a dossier: a new note on top, then every note, newest first, each with
+// "Verwijderen". For a head yakuza, the oyabun and a web developer the notes others removed follow under "Gearchiveerd".
+
 import { useState } from 'react';
 
 import type { DossierNote } from '@/data/members/dossier';
@@ -10,10 +13,8 @@ import MemberHistory, { buildNoteEntry } from '@/materials/dashboard/members/Mem
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-// The tab "Notities" of a dossier: a new note on top, then every note, newest first, each with "Verwijderen". For a
-// head yakuza, the oyabun and a web developer the notes others removed follow under "Gearchiveerd".
-
-type NotesTabProps = {
+export type MemberNotesTabProps = {
+	// The member whose dossier it is: a new note is about them.
 	memberId: number;
 	// Their notes, newest first.
 	items: DossierNote[];
@@ -23,12 +24,12 @@ type NotesTabProps = {
 	canEdit: boolean;
 };
 
-const NotesTab = ({
+const MemberNotesTab = ({
 	memberId,
 	items,
 	archivedItems,
 	canEdit,
-}: NotesTabProps) => {
+}: MemberNotesTabProps) => {
 	const { own } = useDashboard();
 	const addNote = useAddNote();
 	const removeNote = useRemoveNote();
@@ -71,7 +72,7 @@ const NotesTab = ({
 	};
 
 	return (
-		<div className="members-stack">
+		<div className="member-notes-tab">
 			{canEdit && (
 				<Card title="Notitie toevoegen">
 					<Field
@@ -120,4 +121,4 @@ const NotesTab = ({
 	);
 };
 
-export default NotesTab;
+export default MemberNotesTab;

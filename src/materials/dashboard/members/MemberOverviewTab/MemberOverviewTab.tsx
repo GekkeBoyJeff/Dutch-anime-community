@@ -1,5 +1,5 @@
-// The tab "Overzicht" of a dossier: the ban first when there is one, where the member stands (their yellow and red
-// warns, a ban), their details from Discord, and their whole history.
+// MemberOverviewTab is the tab "Overzicht" of a dossier: the ban first when there is one, where the member stands
+// (their yellow and red warns, a ban), their details from Discord, and their whole history.
 
 import type { Dossier, DossierWarn } from '@/data/members/dossier';
 import { formatDate, formatWhen } from '@/lib/formatDates';
@@ -12,7 +12,8 @@ import FactList from '@/materials/components/FactList/FactList';
 import MemberHistory, { buildHistory } from '@/materials/dashboard/members/MemberHistory/MemberHistory';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
-type MemberOverviewTabProps = {
+export type MemberOverviewTabProps = {
+	// The member's whole dossier, as the dossier page loaded it.
 	dossier: Dossier;
 	// Opens "Intrekken" for a warn that counts; only with edit access, and never on your own dossier. Defaults to none.
 	onRevoke?: (warn: DossierWarn) => void;
@@ -30,7 +31,7 @@ const MemberOverviewTab = ({
 	const linkedNames = dossier.links.map((link) => link.other.handle).join(', ');
 
 	return (
-		<div className="members-stack">
+		<div className="member-overview-tab">
 			{standingBan && (
 				<Alert
 					variant="error"
@@ -48,7 +49,7 @@ const MemberOverviewTab = ({
 						default: 12,
 						desktop: 5,
 					}}
-					className="members-stack"
+					className="member-overview-tab-summary"
 				>
 					<Card title="Status">
 						<WarnStatus
@@ -60,7 +61,7 @@ const MemberOverviewTab = ({
 					</Card>
 					<Card
 						title="Gegevens"
-						className="dossier-details"
+						className="is-hidden"
 					>
 						<FactList
 							items={[

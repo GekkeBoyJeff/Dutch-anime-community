@@ -255,6 +255,13 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `members`: `MemberLinkDialog`, `MemberLinksTab` and `MemberNotesTab` renamed; every component its own
+  stylesheet listed in `dashboardStyles.ts` (`members.scss` gone; `MembersPage` and `DossierPage` lost their wrapper,
+  which had no styles left), the ticket block of the ban and warn dialogs one `TicketReference`; every part has the
+  component contract (meaning sentence, exported props type, a comment per prop); `MemberList` a real root, so
+  DashboardPage animates it as one block;
+  stories for every part and page, the pages answered by Mock Service Worker. Storybook: `Site/` framed like a page,
+  `Site` and `Dashboard` in `storySorts`.
 
 ## 0. How to work with this plan (read this first)
 

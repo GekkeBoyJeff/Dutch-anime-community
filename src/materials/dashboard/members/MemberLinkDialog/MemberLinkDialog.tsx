@@ -1,3 +1,6 @@
+// MemberLinkDialog is the dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by
+// name), what kind, a note, and optionally a ticket.
+
 import { useState } from 'react';
 
 import type { DossierMember, DossierTicket } from '@/data/members/dossier';
@@ -13,15 +16,16 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-// The dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by name), what kind, a
-// note, and optionally a ticket.
-
-type LinkDialogProps = {
+export type MemberLinkDialogProps = {
+	// The member whose dossier it opens from; the search leaves them out.
 	member: DossierMember;
 	// The tickets this member was in, to pick one the link is about. Picking one is optional.
 	tickets: DossierTicket[];
+	// Turns "Toevoegen" off while the link is saved.
 	isPending: boolean;
+	// Closes the dialog without a link.
 	onClose: () => void;
+	// Adds the link: the other member, the kind, the note and the ticket.
 	onConfirm: (link: NewLink) => void;
 };
 
@@ -31,13 +35,13 @@ const KINDS = Object.keys(LINK_KIND_LABELS) as LinkKind[];
 // The value of the ticket list for "no ticket".
 const NO_TICKET = 'none';
 
-const LinkDialog = ({
+const MemberLinkDialog = ({
 	member,
 	tickets,
 	isPending,
 	onClose,
 	onConfirm,
-}: LinkDialogProps) => {
+}: MemberLinkDialogProps) => {
 	const search = useMemberSearch((text) => linkedMemberSearchQuery(text, member.id), (result) => ({
 		value: String(result.id),
 		label: result.name,
@@ -71,7 +75,7 @@ const LinkDialog = ({
 			confirmLabel="Toevoegen"
 			isConfirmDisabled={!other || note.trim() === '' || isPending}
 			onConfirm={handleConfirm}
-			className="dossier-dialog"
+			className="member-link-dialog"
 		>
 			<MemberSearch
 				label="Met wie"
@@ -87,7 +91,7 @@ const LinkDialog = ({
 
 			<Field label="Wat voor koppeling">
 				<div
-					className="dossier-dialog-pills"
+					className="member-link-dialog-pills"
 					role="group"
 					aria-label="Wat voor koppeling"
 				>
@@ -140,4 +144,4 @@ const LinkDialog = ({
 	);
 };
 
-export default LinkDialog;
+export default MemberLinkDialog;

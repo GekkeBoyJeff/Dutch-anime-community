@@ -1,0 +1,61 @@
+.member-links-tab {
+	.member-links-tab-main {
+		@include bp(tablet, true) {
+			--card-head-display: none;
+		}
+
+		> .hint {
+			@include bp(tablet) {
+				display: none;
+			}
+		}
+
+		.member-links-tab-empty {
+			color: $color-secondary;
+		}
+
+		.member-links-tab-list {
+			display: flex;
+			flex-direction: column;
+
+			.member-links-tab-row {
+				display: flex;
+				align-items: flex-start;
+				gap: spacing(l);
+				padding-block: spacing(l);
+
+				& + .member-links-tab-row {
+					border-block-start: $line solid $border;
+				}
+
+				.member-links-tab-body {
+					display: flex;
+					flex-direction: column;
+					flex: 1;
+					gap: spacing(xs);
+					min-inline-size: 0;
+
+					.member-links-tab-head {
+						display: flex;
+						flex-wrap: wrap;
+						align-items: center;
+						gap: spacing(s);
+						font-weight: $weight-medium;
+					}
+
+					.member-links-tab-meta {
+						color: $color-secondary;
+					}
+				}
+			}
+		}
+	}
+
+	> .column {
+		@include bp(tablet, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+}

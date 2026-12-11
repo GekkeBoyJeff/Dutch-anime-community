@@ -1,3 +1,6 @@
+// MemberLinksTab is the tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added
+// it, and beside it what links are for. The same link shows at the other member.
+
 import type { DossierLink } from '@/data/members/dossier';
 import type { LinkKind } from '@/data/members/links';
 import { LINK_KIND_LABELS, useRemoveLink } from '@/data/members/links';
@@ -11,15 +14,14 @@ import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-// The tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added it, and beside
-// it what links are for. The same link shows at the other member.
-
-type LinksTabProps = {
+export type MemberLinksTabProps = {
+	// The member's name, in the title of the card: "Gekoppeld aan Name Surname".
 	name: string;
 	// Their links, newest first.
 	items: DossierLink[];
 	// Shows "Koppeling toevoegen" and the ⋯ menu; only with edit access to Leden.
 	canEdit: boolean;
+	// Opens the dialog "Koppeling toevoegen".
 	onAdd: () => void;
 };
 
@@ -33,22 +35,22 @@ const KIND_TONES: Record<LinkKind, 'default' | 'yellow' | 'red'> = {
 
 // On a phone only the list shows, with one line under it; "Koppeling toevoegen" is then the round button at the bottom
 // of the screen (the dossier passes it to the header).
-const LinksTab = ({
+const MemberLinksTab = ({
 	name,
 	items,
 	canEdit,
 	onAdd,
-}: LinksTabProps) => {
+}: MemberLinksTabProps) => {
 	const removeLink = useRemoveLink();
 
 	return (
-		<Columns className="dossier-links">
+		<Columns className="member-links-tab">
 			<Column
 				span={{
 					default: 12,
 					desktop: 8,
 				}}
-				className="dossier-links-main"
+				className="member-links-tab-main"
 			>
 				<Card
 					title={`Gekoppeld aan ${name}`}
@@ -60,19 +62,19 @@ const LinksTab = ({
 						}
 						: undefined}
 				>
-					{items.length === 0 && <p className="body is-small members-quiet">Nog geen koppelingen.</p>}
-					<ul className="dossier-links-list">
+					{items.length === 0 && <p className="body is-small member-links-tab-empty">Nog geen koppelingen.</p>}
+					<ul className="member-links-tab-list">
 						{items.map((link) => (
 							<li
 								key={link.id}
-								className="dossier-links-list-row"
+								className="member-links-tab-row"
 							>
 								<Avatar
 									src={link.other.avatarUrl}
 									size={40}
 								/>
-								<div className="dossier-links-list-body">
-									<p className="dossier-links-list-head">
+								<div className="member-links-tab-body">
+									<p className="member-links-tab-head">
 										<Link
 											url={`/dashboard/leden/lid/?id=${link.other.id}`}
 											value={link.other.name}
@@ -84,7 +86,7 @@ const LinksTab = ({
 										/>
 									</p>
 									<p className="body is-small">{link.note}</p>
-									<p className="body is-small members-quiet">
+									<p className="body is-small member-links-tab-meta">
 										{[link.addedBy, formatDate(link.createdAt, 'day'), link.ticketNumber].filter(Boolean).join(' · ')}
 									</p>
 								</div>
@@ -115,7 +117,7 @@ const LinksTab = ({
 					default: 12,
 					desktop: 4,
 				}}
-				className="dossier-links-about"
+				className="is-hidden"
 			>
 				<Card title="Waar koppelingen voor zijn">
 					<p className="body is-small">
@@ -132,4 +134,4 @@ const LinksTab = ({
 	);
 };
 
-export default LinksTab;
+export default MemberLinksTab;
