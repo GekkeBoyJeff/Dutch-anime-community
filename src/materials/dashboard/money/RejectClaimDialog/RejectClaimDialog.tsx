@@ -1,3 +1,6 @@
+// RejectClaimDialog is "Declaratie afkeuren": why, and a word to the member, who gets both as a push. This dialog only
+// asks; the page rejects the claim (useRejectClaim), and the database refuses a claim of your own.
+
 import { useState } from 'react';
 
 import type { ClaimRejection, MoneyClaim } from '@/data/money/claims';
@@ -8,13 +11,14 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-// "Declaratie afkeuren": why, and a word to the member, who gets both as a push. This dialog only asks; the page
-// rejects the claim (useRejectClaim), and the database refuses a claim of your own.
-
-type RejectDialogProps = {
+export type RejectClaimDialogProps = {
+	// The claim to reject.
 	claim: MoneyClaim;
+	// Turns the confirm button off while the claim is rejected.
 	isPending: boolean;
+	// Closes the dialog and keeps the claim as it is.
 	onClose: () => void;
+	// Rejects the claim, with the reason and the word to the member.
 	onConfirm: (rejection: ClaimRejection) => void;
 };
 
@@ -27,12 +31,12 @@ const REASONS = [
 	'Anders',
 ];
 
-const RejectDialog = ({
+const RejectClaimDialog = ({
 	claim,
 	isPending,
 	onClose,
 	onConfirm,
-}: RejectDialogProps) => {
+}: RejectClaimDialogProps) => {
 	const [reason, setReason] = useState(REASONS[0] ?? 'Anders');
 	const [message, setMessage] = useState('');
 	const firstName = getFirstName(claim.claimantName);
@@ -76,4 +80,4 @@ const RejectDialog = ({
 	);
 };
 
-export default RejectDialog;
+export default RejectClaimDialog;

@@ -1,15 +1,16 @@
+// ClaimsPrint is the pdf of the claims to pay: one A4 with who gets what on which account (in full, to type into the
+// bank app), the total, and after it a page per receipt. The site never moves money itself; the treasurer pays from
+// this list.
+
 import type { ClaimRow, MoneyClaim } from '@/data/money/claims';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFileName } from '@/lib/getFileName';
 import { isPicture } from '@/lib/isPicture';
 import Media from '@/materials/basics/Media/Media';
-import Title from '@/materials/basics/Title/Title';
+import PrintHead from '@/materials/dashboard/PrintHead/PrintHead';
 
-// The pdf of the claims to pay: one A4 with who gets what on which account (in full, to type into the bank app), the
-// total, and after it a page per receipt. The site never moves money itself; the treasurer pays from this list.
-
-type ClaimsPrintProps = {
+export type ClaimsPrintProps = {
 	// The ticked claims, to pay.
 	items: MoneyClaim[];
 	// A signed link per receipt path, for the pictures on the pages after the list.
@@ -39,37 +40,30 @@ const ClaimsPrint = ({
 	}
 
 	return (
-		<>
-			<section className="money-print-page">
-				<header className="money-print-head">
-					<Title
-						value="Dutch Anime Community"
-						size={4}
-						element="p"
-					/>
-					<p className="body is-small">{`Declaraties te betalen · ${formatDate(new Date(), 'dayWithYear')}`}</p>
-				</header>
-				<p className="money-print-label body is-caption">{`${items.length} ${items.length === 1 ? 'declaratie' : 'declaraties'}`}</p>
-				<table className="money-print-table body is-small">
+		<div className="claims-print">
+			<section className="claims-print-page">
+				<PrintHead text={`Declaraties te betalen · ${formatDate(new Date(), 'dayWithYear')}`} />
+				<p className="claims-print-label body is-caption">{`${items.length} ${items.length === 1 ? 'declaratie' : 'declaraties'}`}</p>
+				<table className="claims-print-table body is-small">
 					<tbody>
 						{items.map((claim) => (
 							<tr key={claim.id}>
-								<td className="money-print-cell">{claim.claimantName}</td>
-								<td className="money-print-cell">{claim.description}</td>
-								<td className="money-print-cell">{formatAccount(claim)}</td>
-								<td className="money-print-cell">{formatEuros(claim.amount_cents)}</td>
+								<td className="claims-print-cell">{claim.claimantName}</td>
+								<td className="claims-print-cell">{claim.description}</td>
+								<td className="claims-print-cell">{formatAccount(claim)}</td>
+								<td className="claims-print-cell">{formatEuros(claim.amount_cents)}</td>
 							</tr>
 						))}
 					</tbody>
-					<tfoot className="money-print-total">
+					<tfoot className="claims-print-total">
 						<tr>
 							<td
 								colSpan={3}
-								className="money-print-cell"
+								className="claims-print-cell"
 							>
 								Samen
 							</td>
-							<td className="money-print-cell">{formatEuros(totalCents)}</td>
+							<td className="claims-print-cell">{formatEuros(totalCents)}</td>
 						</tr>
 					</tfoot>
 				</table>
@@ -82,7 +76,7 @@ const ClaimsPrint = ({
 				return (
 					<section
 						key={claim.id}
-						className="money-print-page"
+						className="claims-print-page"
 					>
 						<p className="body is-small">
 							{`${claim.claimantName} · ${claim.description} · ${formatEuros(claim.amount_cents)}`}
@@ -102,7 +96,7 @@ const ClaimsPrint = ({
 					</section>
 				);
 			})}
-		</>
+		</div>
 	);
 };
 

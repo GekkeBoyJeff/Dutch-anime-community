@@ -16,16 +16,14 @@ import { maskIban } from '@/lib/money/maskIban';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
+import FactList from '@/materials/components/FactList/FactList';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import ReceiptCard from '@/materials/dashboard/money/ReceiptCard/ReceiptCard';
-import RejectDialog from '@/materials/dashboard/money/RejectDialog/RejectDialog';
+import ClaimReceiptCard from '@/materials/dashboard/money/ClaimReceiptCard/ClaimReceiptCard';
+import RejectClaimDialog from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
-
-import '@/materials/dashboard/money/money.scss';
-import './ClaimPage.scss';
 
 // "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its details and its
 // steps, with "Afkeuren", "Goedkeuren" or "Op betaald zetten" depending on where it stands. Without an account number
@@ -48,6 +46,111 @@ const getClaimHeader = (claim: MoneyClaim | undefined): DashboardPageHeader => {
 		},
 	};
 };
+
+// Whoever looks, and what the header's buttons do.
+type ClaimActionContext = {
+	// Whether the claim is the viewer's own: nobody decides on their own claim.
+	isOwn: boolean;
+	// Turns "Goedkeuren" off while the claim is approved.
+	isApproving: boolean;
+	// Turns "Op betaald zetten" off while the claim is paid.
+	isPaying: boolean;
+	// Opens "Declaratie afkeuren".
+	onReject: () => void;
+	// Approves the claim ("Goedkeuren").
+	onApprove: () => void;
+	// Marks the claim as paid ("Op betaald zetten").
+	onPay: () => void;
+};
+
+// The header's buttons for where the claim stands: an open claim is approved or rejected, an approved one is paid or
+// still rejected. Paying an approved claim of your own is fine, because someone else approved it.
+const getClaimActions = (claim: MoneyClaim | undefined, context: ClaimActionContext): HeaderAction[] => {
+	const actions: HeaderAction[] = [];
+
+	if (claim && !context.isOwn && (claim.status === 'open' || claim.status === 'approved')) {
+		actions.push({
+			value: 'Afkeuren',
+			variant: 'outline',
+			icon: 'close',
+			onClick: context.onReject,
+		});
+	}
+
+	if (claim?.status === 'open' && !context.isOwn) {
+		actions.push({
+			value: 'Goedkeuren',
+			icon: 'check',
+			disabled: context.isApproving,
+			onClick: context.onApprove,
+		});
+	}
+
+	if (claim?.status === 'approved') {
+		actions.push({
+			value: 'Op betaald zetten',
+			icon: 'check',
+			iconPosition: 'end',
+			disabled: context.isPaying,
+			onClick: context.onPay,
+		});
+	}
+
+	return actions;
+};
+
+type ClaimDetailsCardProps = {
+	// The claim, with who claimed it and the event it is for.
+	claim: MoneyClaim;
+	// Whether it is the viewer's own claim: then an open one says that someone else decides on it.
+	isOwn: boolean;
+};
+
+// The card "Gegevens": who claimed it, what for, the date on the receipt and the account, with a line when there is no
+// account number or when it is the viewer's own claim.
+const ClaimDetailsCard = ({
+	claim,
+	isOwn,
+}: ClaimDetailsCardProps) => (
+	<Card
+		variant="outline"
+		title="Gegevens"
+	>
+		<FactList
+			variant="end-value"
+			items={[
+				{
+					label: 'Wie',
+					value: claim.claimantName,
+				},
+				{
+					label: 'Waarvoor',
+					value: claim.eventName,
+				},
+				{
+					label: 'Datum op de bon',
+					value: formatDate(claim.receipt_date, 'day'),
+				},
+				{
+					label: 'Rekening',
+					value: claim.iban ? maskIban(claim.iban) : 'Niet opgegeven',
+				},
+			]}
+		/>
+		{!claim.iban && claim.status !== 'paid' && (
+			<Hint
+				icon="info"
+				text={`${getFirstName(claim.claimantName)} gaf geen rekeningnummer. Spreek af hoe je betaalt, bijvoorbeeld contant op de stand.`}
+			/>
+		)}
+		{isOwn && claim.status === 'open' && (
+			<Hint
+				icon="lock"
+				text="Dit is je eigen declaratie. Iemand anders van Geld keurt hem goed of af."
+			/>
+		)}
+	</Card>
+);
 
 // The site is a static export, so there is one built page for every claim: the claim comes from ?id= and is read in
 // the browser.
@@ -80,42 +183,18 @@ const ClaimPage = () => {
 		onSuccess: () => setIsRejecting(false),
 	});
 
-	// The buttons for where the claim stands: open is approved or rejected, approved is paid or still rejected.
-	const actions: HeaderAction[] = [];
-
-	if (claim && !isOwn && (claim.status === 'open' || claim.status === 'approved')) {
-		actions.push({
-			value: 'Afkeuren',
-			variant: 'outline',
-			icon: 'close',
-			onClick: () => setIsRejecting(true),
-		});
-	}
-
-	if (claim?.status === 'open' && !isOwn) {
-		actions.push({
-			value: 'Goedkeuren',
-			icon: 'check',
-			disabled: approveClaim.isPending,
-			onClick: handleApprove,
-		});
-	}
-
-	if (claim?.status === 'approved') {
-		actions.push({
-			value: 'Op betaald zetten',
-			icon: 'check',
-			iconPosition: 'end',
-			disabled: payClaims.isPending,
-			onClick: handlePay,
-		});
-	}
-
 	return (
 		<div className="claim">
 			<DashboardPage
 				{...getClaimHeader(claim)}
-				actions={actions}
+				actions={getClaimActions(claim, {
+					isOwn,
+					isApproving: approveClaim.isPending,
+					isPaying: payClaims.isPending,
+					onReject: () => setIsRejecting(true),
+					onApprove: handleApprove,
+					onPay: handlePay,
+				})}
 				query={loadedClaim}
 				failedText="Deze declaratie is niet geladen."
 				missing={{
@@ -137,7 +216,7 @@ const ClaimPage = () => {
 									desktop: 5,
 								}}
 							>
-								<ReceiptCard path={claimData.claim.receipt_path} />
+								<ClaimReceiptCard path={claimData.claim.receipt_path} />
 							</Column>
 							<Column
 								span={{
@@ -146,41 +225,10 @@ const ClaimPage = () => {
 								}}
 							>
 								<div className="claim-stack">
-									<Card
-										variant="outline"
-										title="Gegevens"
-									>
-										<dl className="money-facts">
-											<div className="money-facts-row">
-												<dt className="money-facts-label">Wie</dt>
-												<dd className="money-facts-value">{claimant}</dd>
-											</div>
-											<div className="money-facts-row">
-												<dt className="money-facts-label">Waarvoor</dt>
-												<dd className="money-facts-value">{claimData.claim.eventName}</dd>
-											</div>
-											<div className="money-facts-row">
-												<dt className="money-facts-label">Datum op de bon</dt>
-												<dd className="money-facts-value">{formatDate(claimData.claim.receipt_date, 'day')}</dd>
-											</div>
-											<div className="money-facts-row">
-												<dt className="money-facts-label">Rekening</dt>
-												<dd className="money-facts-value">{claimData.claim.iban ? maskIban(claimData.claim.iban) : 'Niet opgegeven'}</dd>
-											</div>
-										</dl>
-										{!claimData.claim.iban && claimData.claim.status !== 'paid' && (
-											<Hint
-												icon="info"
-												text={`${getFirstName(claimant)} gaf geen rekeningnummer. Spreek af hoe je betaalt, bijvoorbeeld contant op de stand.`}
-											/>
-										)}
-										{isOwn && claimData.claim.status === 'open' && (
-											<Hint
-												icon="lock"
-												text="Dit is je eigen declaratie. Iemand anders van Geld keurt hem goed of af."
-											/>
-										)}
-									</Card>
+									<ClaimDetailsCard
+										claim={claimData.claim}
+										isOwn={isOwn}
+									/>
 									<Card
 										variant="outline"
 										title="Stappen"
@@ -197,7 +245,7 @@ const ClaimPage = () => {
 						</Columns>
 
 						{isRejecting && (
-							<RejectDialog
+							<RejectClaimDialog
 								claim={claimData.claim}
 								isPending={rejectClaim.isPending}
 								onClose={() => setIsRejecting(false)}

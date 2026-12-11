@@ -258,6 +258,11 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `money`: `ClaimReceipt`, `ClaimReceiptCard`, `RejectClaimDialog` renamed; the label/amount list drawn by hand
+  in four components is FactList's new `end-value` variant (each row a label and its value at the end, a total row and a
+  value tone as data on `Fact`); one `PrintHead` for both prints; the parts' stylesheets their own (`money.scss`,
+  `CostsPage.scss`, `YearOverviewPage.scss` gone); the contract; ClaimsPage split in its file; stories for every page and
+  part, the events of a claim written once.
 - Phase 8, `me`: `MyEvents` → `OwnEvents`; the parts' rules out of the pages' stylesheets (StandingHistory,
   BannerField, DeleteAccount, ReceiptCamera); the contract on every part; DeleteAccount and ReceiptCamera split in their
   files (`useBackCamera` with `useEffectEvent`); `StandingEvent` without a label word, its running text `text`; stories

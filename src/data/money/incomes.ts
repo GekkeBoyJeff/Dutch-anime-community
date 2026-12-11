@@ -8,10 +8,14 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import type { FoundMoneyMember } from '@/data/members/memberSearches';
 import { moneyEventsQuery } from '@/data/money/moneyEvents';
+import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { loadMoneyPeople } from '@/data/money/moneyPeople';
+import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { INCOME_KINDS } from '@/lib/money/incomeKinds';
 import type { IncomeKind } from '@/lib/money/incomeKinds';
+import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import type { Tables } from '@/types/database.types';
 
 export type IncomeRow = Tables<'incomes'>;
@@ -40,7 +44,65 @@ type IncomeSave = {
 	fields: IncomeFields;
 };
 
-const loadIncomes = async (client: QueryClient) => {
+// What "Geld › Inkomsten" loads: every income, newest first, the Ko-fi names linked to members, those members, and the
+// events an income can be booked on.
+export type LoadedIncomes = {
+	incomes: IncomeRow[];
+	// Which member each linked Ko-fi name belongs to.
+	kofiLinks: Map<string, number>;
+	// The members behind the linked Ko-fi names.
+	people: Map<number, MoneyPerson>;
+	// The events an income can be booked on, from the list the pages of Geld share.
+	events: Map<number, MoneyEvent>;
+};
+
+// The member behind a Ko-fi donation's name, when the name is linked.
+const findKofiMember = (income: IncomeRow, loaded: LoadedIncomes): MoneyPerson | undefined => {
+	const memberId = loaded.kofiLinks.get(income.source);
+
+	return memberId === undefined ? undefined : loaded.people.get(memberId);
+};
+
+// The line under an income on "Geld › Inkomsten", which its search reads too: who a Ko-fi name belongs to, or what the
+// income was and for which event.
+export const formatIncomeSub = (income: IncomeRow, loaded: LoadedIncomes): string => {
+	if (income.kind === 'kofi') {
+		const member = findKofiMember(income, loaded);
+
+		if (!member) {
+			return 'Nog niet gekoppeld';
+		}
+
+		return member.tier ? `Lid: ${member.name} · supporter` : `Lid: ${member.name}`;
+	}
+
+	const eventName = income.event_id === null ? undefined : loaded.events.get(income.event_id)?.name;
+
+	return [income.description, eventName].filter(Boolean).join(' · ');
+};
+
+// One income as a row of the list on "Geld › Inkomsten". A Ko-fi donation whose name is not linked yet says
+// "Koppelen"; clicking a row calls onSelect.
+export const toIncomeRow = (income: IncomeRow, loaded: LoadedIncomes, onSelect: () => void): MoneyListRow => ({
+	key: `income-${income.id}`,
+	date: new Date(income.received_on),
+	title: income.source,
+	sub: formatIncomeSub(income, loaded),
+	note: income.kind === 'kofi' && !findKofiMember(income, loaded)
+		? {
+			text: 'Koppelen',
+			tone: 'action',
+		}
+		: undefined,
+	category: {
+		value: INCOME_KINDS[income.kind].label,
+		color: INCOME_KINDS[income.kind].color,
+	},
+	amountCents: income.amount_cents,
+	onSelect,
+});
+
+const loadIncomes = async (client: QueryClient): Promise<LoadedIncomes> => {
 	const supabase = getSupabase();
 	const [incomes, links, events] = await Promise.all([
 		supabase
@@ -59,7 +121,6 @@ const loadIncomes = async (client: QueryClient) => {
 		incomes: incomes.data,
 		kofiLinks,
 		people: await loadMoneyPeople([...kofiLinks.values()]),
-		// The events an income can be booked on, from the list the pages of Geld share.
 		events,
 	};
 };

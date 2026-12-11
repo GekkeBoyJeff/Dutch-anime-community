@@ -9,21 +9,3 @@
 		}
 	}
 }
-
-.income-dialog {
-	.income-dialog-pills {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(s);
-	}
-
-	.income-dialog-pair {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(l);
-
-		> .field {
-			flex: 1 1 8rem;
-		}
-	}
-}

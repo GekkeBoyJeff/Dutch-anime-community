@@ -1,26 +1,6 @@
 .claims {
 	display: contents;
 
-	.claim-panel {
-		.claim-panel-head {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			justify-content: space-between;
-			gap: spacing(m);
-		}
-
-		.claim-panel-actions {
-			display: flex;
-			flex-wrap: wrap;
-			gap: spacing(m);
-
-			> .button {
-				flex: 1 1 0;
-			}
-		}
-	}
-
 	.claims-list {
 		--claims-chevron: 1.5rem;
 

@@ -1,3 +1,7 @@
+// CostsOfYear is one year on "Geld › Kosten": the year switch with the year's total and its bars per con, "Meetups" and
+// "Algemeen", the year in four numbers beside it, then every cost in a list. It loads the year itself, so a year that
+// fails to load keeps the switch on screen, with a retry under it. The switch sits in the year's own card.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -7,7 +11,6 @@ import { toCostRow } from '@/data/money/costs';
 import { costsOfYearQuery } from '@/data/money/costsOfYear';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
-import { classNames } from '@/lib/classNames';
 import { formatEuros, formatSignedEuros } from '@/lib/formatEuros';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { getCostGroup } from '@/lib/money/getCostGroup';
@@ -20,15 +23,13 @@ import Progress from '@/materials/basics/Progress/Progress';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import FactList from '@/materials/components/FactList/FactList';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
+import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 
-// One year on "Geld › Kosten": the year switch with the year's total and its bars per con, "Meetups" and "Algemeen",
-// the year in four numbers beside it, then every cost in a list. It loads the year itself, so a year that fails to
-// load keeps the switch on screen, with a retry under it. The switch sits in the year's own card.
-
-type CostsOfYearProps = {
+export type CostsOfYearProps = {
 	// The events a cost can be for, to group the costs and name their event.
 	events: Map<number, MoneyEvent>;
 	// Called with a cost DAC paid itself when its row is clicked; the page opens it to change it.
@@ -42,7 +43,9 @@ type CostGroupFilter = CostGroupKey | 'all';
 type CostBar = {
 	// The group's key (getCostGroup), which the list below filters by.
 	key: CostGroupKey;
+	// The group's name: the con, "Meetups" or "Algemeen".
 	label: string;
+	// What the group cost this year.
 	cents: number;
 	// Where the bar leads: the con's own costs. Without it, the bar filters the list below.
 	url?: string;
@@ -74,6 +77,231 @@ const buildCostBars = (costs: CostRow[], events: Map<number, MoneyEvent>): CostB
 	return [...bars.values()].toSorted((first, second) => second.cents - first.cents);
 };
 
+type CostsYearCardProps = {
+	// The years in the switch, this year first.
+	years: number[];
+	// The year chosen in the switch.
+	year: number;
+	// The year that has loaded, in the title; it lags while the next one loads.
+	loadedYear: number;
+	// Whether the year has loaded; without it the card shows the retry instead of the total.
+	isLoaded: boolean;
+	// What the year's costs add up to, in cents.
+	paidCents: number;
+	// How many costs the year has.
+	costCount: number;
+	// Up to when the total counts: "tot vandaag" or "tot 31 december".
+	lastDay: string;
+	// The bars, the most expensive first.
+	bars: CostBar[];
+	// Chooses another year in the switch.
+	onYearChange: (year: number) => void;
+	// Loads the year again after it failed.
+	onRetry: () => void;
+	// Filters the list below to a bar's group, for a bar without a page of its own.
+	onSelectGroup: (group: CostGroupKey) => void;
+};
+
+// The year's card: the switch, the total with how many costs, and a bar per con, "Meetups" and "Algemeen".
+const CostsYearCard = ({
+	years,
+	year,
+	loadedYear,
+	isLoaded,
+	paidCents,
+	costCount,
+	lastDay,
+	bars,
+	onYearChange,
+	onRetry,
+	onSelectGroup,
+}: CostsYearCardProps) => {
+	const largestBar = bars[0]?.cents ?? 0;
+
+	return (
+		<Card
+			variant="outline"
+			title={`Kosten ${loadedYear}`}
+		>
+			<FilterBar
+				filters={{
+					items: years.map((option) => ({
+						value: String(option),
+						label: String(option),
+					})),
+					value: String(year),
+					ariaLabel: 'Jaar',
+					onValueChange: (option) => onYearChange(Number(option)),
+				}}
+			/>
+			{!isLoaded && (
+				<InlineError
+					text="De kosten zijn niet geladen."
+					onRetry={onRetry}
+				/>
+			)}
+			{isLoaded && (
+				<p className="costs-of-year-total">
+					<Title
+						value={formatEuros(paidCents)}
+						size={1}
+						element="span"
+					/>
+					<span className="costs-of-year-total-note body is-small">{`${costCount} ${costCount === 1 ? 'kost' : 'kosten'} · 1 januari ${lastDay}`}</span>
+				</p>
+			)}
+			{bars.length > 0 && (
+				<ul className="costs-of-year-bars">
+					{bars.map((bar) => (
+						<li key={bar.key}>
+							<Interactive
+								url={bar.url}
+								onClick={bar.url ? undefined : () => onSelectGroup(bar.key)}
+							>
+								<span className="costs-of-year-bars-label body is-small">{bar.label}</span>
+								<Progress
+									value={bar.cents}
+									max={largestBar}
+									ariaLabel={bar.label}
+								/>
+								<span className="costs-of-year-bars-amount body is-small">{formatEuros(bar.cents)}</span>
+							</Interactive>
+						</li>
+					))}
+				</ul>
+			)}
+		</Card>
+	);
+};
+
+type CostsYearFactsProps = {
+	// What the year's costs add up to, in cents.
+	paidCents: number;
+	// What came in this year, in cents.
+	receivedCents: number;
+	// The claims still to pay, in cents.
+	claimsToPayCents: number;
+};
+
+// The card "Dit jaar": the costs, the incomes, the result and the claims still to pay, with the way to the overview.
+const CostsYearFacts = ({
+	paidCents,
+	receivedCents,
+	claimsToPayCents,
+}: CostsYearFactsProps) => {
+	const resultCents = receivedCents - paidCents;
+
+	return (
+		<Card
+			variant="outline"
+			title="Dit jaar"
+		>
+			<FactList
+				variant="end-value"
+				items={[
+					{
+						label: 'Kosten',
+						value: formatEuros(paidCents),
+					},
+					{
+						label: 'Inkomsten',
+						value: formatEuros(receivedCents),
+					},
+					{
+						label: 'Resultaat',
+						value: formatSignedEuros(resultCents),
+						isTotal: true,
+						tone: resultCents >= 0 ? 'positive' : 'negative',
+					},
+					{
+						label: 'Declaraties te betalen',
+						value: formatEuros(claimsToPayCents),
+					},
+				]}
+			/>
+			<Button
+				variant="outline"
+				value="Jaaroverzicht"
+				url={YEAR_OVERVIEW_URL}
+				isWide
+			/>
+		</Card>
+	);
+};
+
+type CostListProps = {
+	// The costs and claims that match the group and the search, newest first.
+	items: MoneyListRow[];
+	// The bars, whose groups are the filters above the list.
+	bars: CostBar[];
+	// The chosen group, or all of them.
+	group: CostGroupFilter;
+	// What is typed in the search box.
+	query: string;
+	// Changes whenever the list starts over: another year, group or search.
+	listKey: string;
+	// What the card says without a row: no costs in the year at all, or none that match.
+	emptyText: string;
+	// Chooses another group.
+	onGroupChange: (group: CostGroupFilter) => void;
+	// Takes what is typed in the search box.
+	onQueryChange: (query: string) => void;
+};
+
+// The card "Alle kosten": the filters per group and a search above every cost and claim of the year.
+const CostList = ({
+	items,
+	bars,
+	group,
+	query,
+	listKey,
+	emptyText,
+	onGroupChange,
+	onQueryChange,
+}: CostListProps) => (
+	<Card
+		variant="outline"
+		title="Alle kosten"
+	>
+		<FilterBar
+			filters={{
+				items: [
+					{
+						value: 'all',
+						label: 'Alles',
+					},
+					...bars.map((bar) => ({
+						value: bar.key,
+						label: bar.label,
+					})),
+				],
+				value: group,
+				ariaLabel: 'Waarvoor',
+				onValueChange: onGroupChange,
+			}}
+			search={{
+				value: query,
+				placeholder: 'Zoek een kost',
+				ariaLabel: 'Zoek een kost',
+				onValueChange: onQueryChange,
+			}}
+		/>
+		{items.length > 0 && (
+			<MoneyList
+				key={listKey}
+				items={items}
+				pageSize={PAGE_SIZE}
+			/>
+		)}
+		{items.length === 0 && (
+			<EmptyState
+				icon="euro"
+				text={emptyText}
+			/>
+		)}
+	</Card>
+);
+
 // A paid claim shows here by itself as a cost. An open or approved claim shows in the list too, so "Geld" sees what is
 // coming, but it counts in no total: a claim becomes a cost only when it is paid.
 const CostsOfYear = ({
@@ -97,14 +325,12 @@ const CostsOfYear = ({
 	const costs = loaded?.costs ?? [];
 	const people = loaded?.people ?? new Map<number, MoneyPerson>();
 	const bars = buildCostBars(costs, events);
-	const largestBar = bars[0]?.cents ?? 0;
 	let paidCents = 0;
 
 	for (const cost of costs) {
 		paidCents += cost.amount_cents;
 	}
 
-	const resultCents = (loaded?.receivedCents ?? 0) - paidCents;
 	// A cost or claim is in the list when it is in the chosen group and matches the search.
 	const isShown = (eventId: number | null, description: string): boolean => {
 		const isInGroup = group === 'all' || getCostGroup(eventId, events).key === group;
@@ -123,65 +349,26 @@ const CostsOfYear = ({
 	const lastDay = loadedYear === thisYear ? 'tot vandaag' : 'tot 31 december';
 
 	return (
-		<Columns>
+		<Columns className="costs-of-year">
 			<Column
 				span={{
 					default: 12,
 					desktop: 8,
 				}}
 			>
-				<Card
-					variant="outline"
-					title={`Kosten ${loadedYear}`}
-				>
-					<FilterBar
-						filters={{
-							items: [thisYear, thisYear - 1].map((option) => ({
-								value: String(option),
-								label: String(option),
-							})),
-							value: String(year),
-							ariaLabel: 'Jaar',
-							onValueChange: (option) => setYear(Number(option)),
-						}}
-					/>
-					{!loaded && (
-						<InlineError
-							text="De kosten zijn niet geladen."
-							onRetry={() => costsOfYear.refetch()}
-						/>
-					)}
-					{loaded && (
-						<p className="costs-total">
-							<Title
-								value={formatEuros(paidCents)}
-								size={1}
-								element="span"
-							/>
-							<span className="costs-total-note body is-small">{`${costs.length} ${costs.length === 1 ? 'kost' : 'kosten'} · 1 januari ${lastDay}`}</span>
-						</p>
-					)}
-					{bars.length > 0 && (
-						<ul className="costs-bars">
-							{bars.map((bar) => (
-								<li key={bar.key}>
-									<Interactive
-										url={bar.url}
-										onClick={bar.url ? undefined : () => setGroup(bar.key)}
-									>
-										<span className="costs-bars-label body is-small">{bar.label}</span>
-										<Progress
-											value={bar.cents}
-											max={largestBar}
-											ariaLabel={bar.label}
-										/>
-										<span className="costs-bars-amount body is-small">{formatEuros(bar.cents)}</span>
-									</Interactive>
-								</li>
-							))}
-						</ul>
-					)}
-				</Card>
+				<CostsYearCard
+					years={[thisYear, thisYear - 1]}
+					year={year}
+					loadedYear={loadedYear}
+					isLoaded={loaded !== undefined}
+					paidCents={paidCents}
+					costCount={costs.length}
+					lastDay={lastDay}
+					bars={bars}
+					onYearChange={setYear}
+					onRetry={() => costsOfYear.refetch()}
+					onSelectGroup={setGroup}
+				/>
 			</Column>
 			{loaded && (
 				<Column
@@ -191,82 +378,25 @@ const CostsOfYear = ({
 					}}
 					className="is-hidden"
 				>
-					<Card
-						variant="outline"
-						title="Dit jaar"
-					>
-						<dl className="money-facts">
-							<div className="money-facts-row">
-								<dt className="money-facts-label">Kosten</dt>
-								<dd className="money-facts-value">{formatEuros(paidCents)}</dd>
-							</div>
-							<div className="money-facts-row">
-								<dt className="money-facts-label">Inkomsten</dt>
-								<dd className="money-facts-value">{formatEuros(loaded.receivedCents)}</dd>
-							</div>
-							<div className="money-facts-row is-strong">
-								<dt className="money-facts-label">Resultaat</dt>
-								<dd className={classNames('money-facts-value', resultCents >= 0 ? 'is-positive' : 'is-negative')}>
-									{formatSignedEuros(resultCents)}
-								</dd>
-							</div>
-							<div className="money-facts-row">
-								<dt className="money-facts-label">Declaraties te betalen</dt>
-								<dd className="money-facts-value">{formatEuros(loaded.claimsToPayCents)}</dd>
-							</div>
-						</dl>
-						<Button
-							variant="outline"
-							value="Jaaroverzicht"
-							url={YEAR_OVERVIEW_URL}
-							isWide
-						/>
-					</Card>
+					<CostsYearFacts
+						paidCents={paidCents}
+						receivedCents={loaded.receivedCents}
+						claimsToPayCents={loaded.claimsToPayCents}
+					/>
 				</Column>
 			)}
 			{loaded && (
 				<Column span={{ default: 12 }}>
-					<Card
-						variant="outline"
-						title="Alle kosten"
-					>
-						<FilterBar
-							filters={{
-								items: [
-									{
-										value: 'all',
-										label: 'Alles',
-									},
-									...bars.map((bar) => ({
-										value: bar.key,
-										label: bar.label,
-									})),
-								],
-								value: group,
-								ariaLabel: 'Waarvoor',
-								onValueChange: setGroup,
-							}}
-							search={{
-								value: query,
-								placeholder: 'Zoek een kost',
-								ariaLabel: 'Zoek een kost',
-								onValueChange: setQuery,
-							}}
-						/>
-						{rows.length > 0 && (
-							<MoneyList
-								key={`${loadedYear}-${group}-${query.trim().toLowerCase()}`}
-								items={rows}
-								pageSize={PAGE_SIZE}
-							/>
-						)}
-						{rows.length === 0 && (
-							<EmptyState
-								icon="euro"
-								text={costs.length === 0 && loaded.pendingClaims.length === 0 ? `Nog geen kosten in ${loadedYear}.` : 'Geen kosten die hierbij passen.'}
-							/>
-						)}
-					</Card>
+					<CostList
+						items={rows}
+						bars={bars}
+						group={group}
+						query={query}
+						listKey={`${loadedYear}-${group}-${query.trim().toLowerCase()}`}
+						emptyText={costs.length === 0 && loaded.pendingClaims.length === 0 ? `Nog geen kosten in ${loadedYear}.` : 'Geen kosten die hierbij passen.'}
+						onGroupChange={setGroup}
+						onQueryChange={setQuery}
+					/>
 				</Column>
 			)}
 		</Columns>

@@ -1,5 +1,5 @@
-// The side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the account, its steps,
-// and "Afkeuren" or "Goedkeuren", so the treasurer checks it without leaving the list.
+// ClaimPanel is the side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the account,
+// its steps, and "Afkeuren" or "Goedkeuren", so the treasurer checks it without leaving the list.
 
 import type { MoneyClaim } from '@/data/money/claims';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
@@ -11,18 +11,23 @@ import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
+import FactList from '@/materials/components/FactList/FactList';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import Receipt from '@/materials/dashboard/money/Receipt/Receipt';
+import ClaimReceipt from '@/materials/dashboard/money/ClaimReceipt/ClaimReceipt';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
-type ClaimPanelProps = {
+export type ClaimPanelProps = {
+	// The open claim chosen in the list.
 	claim: MoneyClaim;
 	// The people the claim points at, for its steps.
 	people: Map<number, MoneyPerson>;
 	// The members row of whoever looks, to stop them deciding on their own claim.
 	viewerMemberId: number;
+	// Turns "Goedkeuren" off while the claim is approved.
 	isPending: boolean;
+	// Approves the claim ("Goedkeuren").
 	onApprove: () => void;
+	// Opens "Declaratie afkeuren".
 	onReject: () => void;
 };
 
@@ -57,17 +62,20 @@ const ClaimPanel = ({
 					isPill
 				/>
 			</div>
-			<Receipt path={claim.receipt_path} />
-			<dl className="money-facts">
-				<div className="money-facts-row">
-					<dt className="money-facts-label">Waarvoor</dt>
-					<dd className="money-facts-value">{claim.eventName}</dd>
-				</div>
-				<div className="money-facts-row">
-					<dt className="money-facts-label">Rekening</dt>
-					<dd className="money-facts-value">{claim.iban ? maskIban(claim.iban) : 'Niet opgegeven'}</dd>
-				</div>
-			</dl>
+			<ClaimReceipt path={claim.receipt_path} />
+			<FactList
+				variant="end-value"
+				items={[
+					{
+						label: 'Waarvoor',
+						value: claim.eventName,
+					},
+					{
+						label: 'Rekening',
+						value: claim.iban ? maskIban(claim.iban) : 'Niet opgegeven',
+					},
+				]}
+			/>
 			<Timeline
 				items={buildClaimSteps(claim, people, {
 					kind: 'money',

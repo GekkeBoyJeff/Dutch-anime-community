@@ -4,11 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { claimFormQuery, GENERAL, useSubmitClaim } from '@/data/me/ownClaims';
+import { claimFormQuery, useSubmitClaim } from '@/data/me/ownClaims';
 import type { ClaimDraft } from '@/data/me/ownClaims';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { GENERAL } from '@/lib/money/getCostGroup';
 import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
