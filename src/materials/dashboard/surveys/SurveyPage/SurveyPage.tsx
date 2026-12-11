@@ -21,18 +21,17 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
 import SurveyEditor from '@/materials/dashboard/surveys/SurveyEditor/SurveyEditor';
 import SurveyExportDialog from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
-import type { ResultsPart } from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
+import type { SurveyResultsPart } from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 import SurveyResults from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 import type { Tables } from '@/types/database.types';
 
 import '@/materials/dashboard/content/content.scss';
-import './SurveyPage.scss';
 
 // One survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: a draft opens in its editor, a
 // sent survey at its results.
 
 // The tabs of a sent survey, as ?deel= names them.
-const RESULTS_PARTS: ResultsPart[] = ['resultaten', 'vragen', 'wie'];
+const RESULTS_PARTS: SurveyResultsPart[] = ['resultaten', 'vragen', 'wie'];
 
 // A count with a dot per thousand: "1.204".
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
@@ -52,7 +51,7 @@ type SurveyHeaderHandlers = {
 const getSurveyHeader = (
 	surveyId: number,
 	survey: Tables<'surveys'> | undefined,
-	part: ResultsPart,
+	part: SurveyResultsPart,
 	hasNumbers: boolean,
 	{ onOpenDialog, onOpenSend }: SurveyHeaderHandlers,
 ): DashboardPageHeader => {
@@ -134,13 +133,19 @@ const getSurveyHeader = (
 };
 
 type SurveyDraftScreenProps = {
+	// The draft.
 	survey: Tables<'surveys'>;
+	// Its questions, in order.
 	questions: Tables<'survey_questions'>[];
+	// Edit access to "Inhoud": the editor's menus and buttons, and "Versturen" in "Voorbeeld".
 	canEdit: boolean;
+	// The dialog that is open. Defaults to none.
 	dialog?: SurveyDialog;
 	// The size of the staff, once it has loaded, for "De staff" in the dialog that sends.
 	staffCount?: number;
+	// Opens or closes a dialog.
 	onDialogChange: (dialog?: SurveyDialog) => void;
+	// Opens the dialog that sends the draft.
 	onOpenSend: () => void;
 };
 
@@ -218,13 +223,19 @@ const SurveyDraftScreen = ({
 };
 
 type SentSurveyScreenProps = {
+	// The sent survey.
 	survey: Tables<'surveys'>;
+	// Its questions, in order.
 	questions: Tables<'survey_questions'>[];
-	part: ResultsPart;
+	// The tab that is open.
+	part: SurveyResultsPart;
+	// Edit access to "Inhoud": the "Wie" tab shows who answered with a name.
 	canEdit: boolean;
+	// The dialog that is open. Defaults to none.
 	dialog?: SurveyDialog;
 	// The survey's numbers, once they have loaded, for the export.
 	numbers?: SurveyNumbers;
+	// Opens or closes a dialog.
 	onDialogChange: (dialog?: SurveyDialog) => void;
 };
 
@@ -310,45 +321,43 @@ const SurveyPage = () => {
 	};
 
 	return (
-		<div className="survey">
-			<DashboardPage
-				{...getSurveyHeader(surveyId, survey, part, results.data !== undefined, {
-					onOpenDialog: setDialog,
-					onOpenSend: handleOpenSend,
-				})}
-				query={loaded}
-				failedText="De enquête is niet geladen."
-				missing={{ text: 'Deze enquête bestaat niet (meer).' }}
-			>
-				{({ survey: loadedSurvey, questions }) => {
-					if (loadedSurvey.status === 'draft') {
-						return (
-							<SurveyDraftScreen
-								survey={loadedSurvey}
-								questions={questions}
-								canEdit={canEdit}
-								dialog={dialog}
-								staffCount={staffCount}
-								onDialogChange={setDialog}
-								onOpenSend={handleOpenSend}
-							/>
-						);
-					}
-
+		<DashboardPage
+			{...getSurveyHeader(surveyId, survey, part, results.data !== undefined, {
+				onOpenDialog: setDialog,
+				onOpenSend: handleOpenSend,
+			})}
+			query={loaded}
+			failedText="De enquête is niet geladen."
+			missing={{ text: 'Deze enquête bestaat niet (meer).' }}
+		>
+			{({ survey: loadedSurvey, questions }) => {
+				if (loadedSurvey.status === 'draft') {
 					return (
-						<SentSurveyScreen
+						<SurveyDraftScreen
 							survey={loadedSurvey}
 							questions={questions}
-							part={part}
 							canEdit={canEdit}
 							dialog={dialog}
-							numbers={results.data?.numbers}
+							staffCount={staffCount}
 							onDialogChange={setDialog}
+							onOpenSend={handleOpenSend}
 						/>
 					);
-				}}
-			</DashboardPage>
-		</div>
+				}
+
+				return (
+					<SentSurveyScreen
+						survey={loadedSurvey}
+						questions={questions}
+						part={part}
+						canEdit={canEdit}
+						dialog={dialog}
+						numbers={results.data?.numbers}
+						onDialogChange={setDialog}
+					/>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

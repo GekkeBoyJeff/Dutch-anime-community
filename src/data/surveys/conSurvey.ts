@@ -7,12 +7,26 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { loadQuestionResults, loadSurveyNumbers, selectQuestions } from '@/data/surveys/surveys';
+import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { useSave } from '@/data/useSave';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
+import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { Tables } from '@/types/database.types';
 
+// What a con's "Enquête" page loads: the sent survey, every question with its numbers, the survey's numbers, and who
+// it was for.
+export type LoadedConSurvey = {
+	survey: Tables<'surveys'>;
+	// Whether it takes answers, as it was when this loaded.
+	isOpen: boolean;
+	results: SurveyQuestionResult[];
+	numbers: SurveyNumbers;
+	// How many different members were scanned at the con: who the survey was for.
+	scannedPeople: number;
+};
+
 // A survey that is still a draft was not sent, so it counts as no survey.
-const loadConSurvey = async (eventId: number) => {
+const loadConSurvey = async (eventId: number): Promise<LoadedConSurvey | null> => {
 	const supabase = getSupabase();
 	const [surveyResult, scansResult] = await Promise.all([
 		supabase.from('surveys').select('*').eq('event_id', eventId).maybeSingle().throwOnError(),

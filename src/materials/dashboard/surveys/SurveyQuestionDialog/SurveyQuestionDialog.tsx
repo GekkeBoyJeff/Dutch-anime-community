@@ -1,3 +1,8 @@
+// SurveyQuestionDialog is "Vraag toevoegen" in a survey: the kind of question first, then the question. A choice
+// question also gets its choices, one per line, and every question can be made "niet verplicht". The same dialog
+// changes a question ("Aanpassen" in its ⋯ menu).
+
+import { splitLines } from '@/lib/splitLines';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
@@ -6,26 +11,25 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
-// "Vraag toevoegen" in a survey: the kind of question first, then the question. A choice question also gets its
-// choices, one per line, and every question can be made "niet verplicht". The same dialog changes a question
-// ("Aanpassen" in its ⋯ menu).
-
 // What the dialog holds while a question is added or changed.
-export type QuestionDraft = {
+export type SurveyQuestionDraft = {
 	// The question being changed; undefined for a new one.
 	id?: number;
+	// The kind of question: one choice, more choices, a score or open.
 	kind: Enums<'survey_question_kind'>;
+	// The question as it is asked.
 	title: string;
 	// The choices of a choice question, one per line, as they are typed.
 	itemLines: string;
+	// Whether the question must be answered.
 	isRequired: boolean;
 };
 
-type QuestionDialogProps = {
+export type SurveyQuestionDialogProps = {
 	// The question in the dialog. Defaults to none: the dialog is closed.
-	draft?: QuestionDraft;
+	draft?: SurveyQuestionDraft;
 	// Called on every change in the dialog.
-	onDraftChange: (draft: QuestionDraft) => void;
+	onDraftChange: (draft: SurveyQuestionDraft) => void;
 	// Called by "Toevoegen" or "Opslaan".
 	onSave: () => void;
 	// Called when it closes.
@@ -60,15 +64,9 @@ const QUESTION_KINDS = [
 	},
 ];
 
-// The typed choices as a list: one per line, without empty lines and spaces around them.
-export const splitLines = (typed: string): string[] => typed
-	.split('\n')
-	.map((line) => line.trim())
-	.filter((line) => line !== '');
-
 // Whether the question can be saved: it has a question, and a choice question has at least two choices (the database
 // refuses fewer).
-const isComplete = (draft: QuestionDraft): boolean => {
+const isComplete = (draft: SurveyQuestionDraft): boolean => {
 	if (draft.title.trim() === '') {
 		return false;
 	}
@@ -80,12 +78,12 @@ const isComplete = (draft: QuestionDraft): boolean => {
 	return true;
 };
 
-const QuestionDialog = ({
+const SurveyQuestionDialog = ({
 	draft,
 	onDraftChange,
 	onSave,
 	onClose,
-}: QuestionDialogProps) => {
+}: SurveyQuestionDialogProps) => {
 	const isChoice = draft?.kind === 'single' || draft?.kind === 'multiple';
 
 	return (
@@ -155,4 +153,4 @@ const QuestionDialog = ({
 	);
 };
 
-export default QuestionDialog;
+export default SurveyQuestionDialog;

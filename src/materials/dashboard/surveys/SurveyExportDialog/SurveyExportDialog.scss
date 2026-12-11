@@ -1,0 +1,15 @@
+.survey-export-dialog-print {
+	.survey-export-dialog-print-question {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+		margin-block-start: spacing(2xl);
+		break-inside: avoid;
+
+		.survey-export-dialog-print-answers {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+		}
+	}
+}

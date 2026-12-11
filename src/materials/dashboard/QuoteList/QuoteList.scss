@@ -1,0 +1,8 @@
+.quote-list {
+	display: flex;
+	flex-direction: column;
+
+	.quote:first-child {
+		padding-block-start: 0;
+	}
+}

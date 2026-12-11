@@ -1,0 +1,13 @@
+.survey-results {
+	.number-tile {
+		min-inline-size: 0;
+	}
+
+	.column {
+		@include bp(tablet, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+}

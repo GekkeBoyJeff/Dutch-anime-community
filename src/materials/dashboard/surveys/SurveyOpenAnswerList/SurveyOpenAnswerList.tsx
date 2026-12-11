@@ -1,3 +1,6 @@
+// SurveyOpenAnswerList is the answers to one open question of a survey, without names: the filter "Met een idee", a
+// search, and the answers eight at a time with "Meer laden".
+
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -9,13 +12,12 @@ import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import Quote from '@/materials/dashboard/Quote/Quote';
+import QuoteList from '@/materials/dashboard/QuoteList/QuoteList';
 
-// The answers to one open question of a survey, without names: the filter "Met een idee", a search, and the answers
-// eight at a time with "Meer laden".
-
-type OpenAnswerListProps = {
+export type SurveyOpenAnswerListProps = {
+	// The survey the question is in.
 	surveyId: number;
+	// The open question whose answers show.
 	questionId: number;
 	// How many answered the question, beside "Alles".
 	answered: number;
@@ -29,14 +31,48 @@ const SEARCH_DELAY = 300;
 // A count with a dot per thousand: "1.204".
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
+type SurveyAnswerCardProps = {
+	// The answers loaded so far, in the order they came in.
+	texts: string[];
+	// How many answers match the filter and the search.
+	matchCount: number;
+	// Whether more answers can load.
+	hasMore: boolean;
+	// Loads the next answers ("Meer laden").
+	onMore: () => void;
+};
+
+// The card with the answers as quotes, how many of how many show, and "Meer laden".
+const SurveyAnswerCard = ({
+	texts,
+	matchCount,
+	hasMore,
+	onMore,
+}: SurveyAnswerCardProps) => (
+	<Card variant="outline">
+		<QuoteList items={texts} />
+		<div className="survey-open-answer-list-foot">
+			<span className="body is-small">{`${texts.length} van ${NUMBER_FORMAT.format(matchCount)}`}</span>
+			{hasMore && (
+				<Button
+					variant="outline"
+					size="small"
+					value="Meer laden"
+					onClick={onMore}
+				/>
+			)}
+		</div>
+	</Card>
+);
+
 // One error for every load that fails: the first page, a new search or filter, or "Meer laden"; its retry tries that
 // load again. While a new search loads, the list keeps the answers it showed.
-const OpenAnswerList = ({
+const SurveyOpenAnswerList = ({
 	surveyId,
 	questionId,
 	answered,
 	ideaCount,
-}: OpenAnswerListProps) => {
+}: SurveyOpenAnswerListProps) => {
 	const [search, setSearch] = useState('');
 	const searchedText = useDebouncedValue(search, SEARCH_DELAY);
 	const [filter, setFilter] = useState<AnswerFilter>('all');
@@ -55,15 +91,17 @@ const OpenAnswerList = ({
 
 	if (answers.isError) {
 		return (
-			<InlineError
-				text="De antwoorden zijn niet geladen."
-				onRetry={handleRetry}
-			/>
+			<div className="survey-open-answer-list">
+				<InlineError
+					text="De antwoorden zijn niet geladen."
+					onRetry={handleRetry}
+				/>
+			</div>
 		);
 	}
 
 	return (
-		<>
+		<div className="survey-open-answer-list">
 			<FilterBar
 				filters={{
 					items: [
@@ -98,33 +136,15 @@ const OpenAnswerList = ({
 			)}
 
 			{texts && texts.length > 0 && (
-				<Card
-					variant="outline"
-					className="open-answers-list"
-				>
-					<div className="content-quotes">
-						{texts.map((text, place) => (
-							<Quote
-								key={place}
-								text={text}
-							/>
-						))}
-					</div>
-					<div className="open-answers-list-foot">
-						<span className="body is-small">{`${texts.length} van ${NUMBER_FORMAT.format(matchCount)}`}</span>
-						{answers.hasNextPage && (
-							<Button
-								variant="outline"
-								size="small"
-								value="Meer laden"
-								onClick={() => answers.fetchNextPage()}
-							/>
-						)}
-					</div>
-				</Card>
+				<SurveyAnswerCard
+					texts={texts}
+					matchCount={matchCount}
+					hasMore={answers.hasNextPage}
+					onMore={() => answers.fetchNextPage()}
+				/>
 			)}
-		</>
+		</div>
 	);
 };
 
-export default OpenAnswerList;
+export default SurveyOpenAnswerList;

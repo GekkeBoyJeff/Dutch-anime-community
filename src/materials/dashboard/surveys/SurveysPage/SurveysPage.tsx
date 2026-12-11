@@ -11,8 +11,7 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-
-import '@/materials/dashboard/content/content.scss';
+import type { Tables } from '@/types/database.types';
 
 // "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/: every survey with its status, how many answered and when it
 // closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" makes a draft
@@ -34,6 +33,38 @@ const formatClosingDay = (closesOn: string): string => {
 	}
 
 	return formatDate(day, 'shortDay');
+};
+
+// One survey as a row of the list: its title (leading to it), its status, how many answered and when it closes; on a
+// phone the last two under the title.
+const toSurveyRow = (survey: Tables<'surveys'>): DataTableItem => {
+	const status = getSurveyStatusTag(survey);
+	const closingDay = formatClosingDay(survey.closes_on);
+
+	return {
+		id: survey.id,
+		cells: [
+			{
+				kind: 'title',
+				value: survey.title,
+				url: buildSurveyPageUrl(survey.id),
+				summary: `${survey.response_count} antwoorden · ${closingDay}`,
+			},
+			{
+				kind: 'tag',
+				value: status.value,
+				tone: status.tone,
+			},
+			{
+				kind: 'text',
+				value: String(survey.response_count),
+			},
+			{
+				kind: 'text',
+				value: closingDay,
+			},
+		],
+	};
 };
 
 // The surveys after a con are listed here too; they start from the con's "Na afloop" tab.
@@ -84,35 +115,7 @@ const SurveysPage = () => {
 									isDetail: true,
 								},
 							]}
-							items={items.map((survey): DataTableItem => {
-								const status = getSurveyStatusTag(survey);
-								const closingDay = formatClosingDay(survey.closes_on);
-
-								return {
-									id: survey.id,
-									cells: [
-										{
-											kind: 'title',
-											value: survey.title,
-											url: buildSurveyPageUrl(survey.id),
-											summary: `${survey.response_count} antwoorden · ${closingDay}`,
-										},
-										{
-											kind: 'tag',
-											value: status.value,
-											tone: status.tone,
-										},
-										{
-											kind: 'text',
-											value: String(survey.response_count),
-										},
-										{
-											kind: 'text',
-											value: closingDay,
-										},
-									],
-								};
-							})}
+							items={items.map(toSurveyRow)}
 						/>
 					)}
 				</>
