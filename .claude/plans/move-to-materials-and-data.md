@@ -42,6 +42,8 @@ moved") points at this list.
   subject's query (`ownCardQuery`, `paidClaimsQuery`, `newModuleKeysQuery`, and for LeadersStart the queries of Leden,
   Geld, Berichten, Inhoud and Evenementen), so Start shares the cache with the other pages and their saves keep it
   current; the claim saves also refresh the member's own claims.
+- Phase 9, item 8 (the owner chose it): the menu's counts no longer load again on every page change; each refreshes
+  with its subject's saves, as before, and every minute while the tab is in view (`refetchInterval`).
 - Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`
