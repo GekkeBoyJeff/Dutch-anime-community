@@ -12,6 +12,7 @@ import type { LoadedMoneyEventCosts } from '@/data/money/costsOfYear';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
+import { COSTS_URL } from '@/lib/money/buildMoneyUrls';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -104,7 +105,7 @@ const EventMoneyPage = () => {
 				text: 'Misschien is het verwijderd. Zijn kosten staan dan onder Algemeen.',
 				action: {
 					value: 'Naar Kosten',
-					url: '/dashboard/geld/',
+					url: COSTS_URL,
 				},
 				size: 'page',
 			}}

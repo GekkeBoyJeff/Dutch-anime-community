@@ -2,9 +2,11 @@
 // it, and beside it what links are for. The same link shows at the other member.
 
 import type { LinkedMember } from '@/data/members/dossier';
-import type { LinkKind } from '@/data/members/links';
-import { LINK_KIND_LABELS, useRemoveLink } from '@/data/members/links';
+import { useRemoveLink } from '@/data/members/links';
 import { formatDate } from '@/lib/formatDates';
+import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
+import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
+import type { LinkKind } from '@/lib/members/linkKinds';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -86,7 +88,7 @@ const MemberLinksTab = ({
 								<div className="member-links-tab-body">
 									<p className="member-links-tab-head">
 										<Link
-											url={`/dashboard/leden/lid/?id=${link.other.id}`}
+											url={buildDossierUrl(link.other.id)}
 											value={link.other.name}
 										/>
 										<Tag

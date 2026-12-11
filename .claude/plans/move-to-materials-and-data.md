@@ -216,7 +216,8 @@ moved") points at this list.
   and `formatDaySpan` ("za en zo", "vr t/m zo"; the event list and the planning preview use it) in `formatDates.ts`. The
   day span counts calendar days instead of rounding hours, so a con that ends late on its second evening reads "za en
   zo". Left as they are: the content timeline counts in the visitor's own calendar on purpose, the other day sums add
-  days or compare moments rather than count, and only one list is joined with "en", so there is no `formatList`. "Keys
+  days or compare moments rather than count, and only one list was then counted as joined with "en", so `formatList`
+  waited for the review of all of `src` (below). "Keys
   on the window" and "The address of a detail" are put to the owner (VOORTGANG).
 - Phase 7, "Filter bar": `materials/dashboard/FilterBar` (a choice, the filters with their counts, a search, one button)
   draws the 15 bars of 14 files ("Geld › Kosten" has two), and the seven SCSS copies are gone, with the audit log's
@@ -367,6 +368,16 @@ moved") points at this list.
   DashboardPage animates it as one block;
   stories for every part and page, the pages answered by Mock Service Worker. Storybook: `Site/` framed like a page,
   `Site` and `Dashboard` in `storySorts`.
+- The review of all of `src`, one list format and the addresses: `lib/formatList.ts` (`'nl-NL'`, "en" or "of")
+  replaces the eight `Intl.ListFormat`s, and `placing-code.md` names it beside `formatDates` and `formatEuros`. Every
+  page address of a subject, and the builders of its details, are in `lib/<subject>/build<Subject>Urls.ts`
+  (`placing-code.md`, "Names of files"): new are `buildMemberUrls` (`buildDossierUrl`, `buildGiveWarnUrl`,
+  `buildTicketUrl` out of `TicketRows`), `buildMoneyUrls` (was `buildClaimUrl.ts`), `me/buildOwnUrls` (instead of
+  `OWN_PAGE_URLS`), `buildMessageUrls`, `access/buildAccessUrls`, `apps/buildAppsUrls` and
+  `notifications/buildNotificationUrls`; `MODULES` and the menu counts import them, and the map keeps only Start
+  (`DASHBOARD_URL`, now exported), Help and the handbook. `buildSurveyPageUrl` takes the tab, the fill-mode phrases
+  of "Enquête versturen" are in `FILL_MODES`, `LINK_KIND_LABELS` is in `lib/members/linkKinds.ts`, and one
+  `findModule` in `dashboardModules.ts` replaces three lookups of `MODULES`.
 
 ## 0. How to work with this plan (read this first)
 

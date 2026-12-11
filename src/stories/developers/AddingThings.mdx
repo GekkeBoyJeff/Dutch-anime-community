@@ -119,9 +119,10 @@ starts that build.
 - **Create** the route file `src/app/dashboard/<module>/<page>/page.tsx` (one line), the page component
   `src/materials/dashboard/<subject>/<Name>Page/<Name>Page.tsx` with its story, and `<Name>Page.scss` only when it has
   styles of its own.
-- **Change** the topic file in `src/data/<subject>/` (its loader, query and saves), `MODULES` in
-  `src/lib/dashboardModules.ts` (its place in the menu), `PAGE_PREFETCHES` in `src/data/pageQueries.ts` (its data
-  fetched ahead), and `src/materials/dashboard/dashboardStyles.ts` for a stylesheet.
+- **Change** the topic file in `src/data/<subject>/` (its loader, query and saves), the subject's url file
+  `src/lib/<subject>/build<Subject>Urls.ts` (its address), `MODULES` in `src/lib/dashboardModules.ts` (its place in the
+  menu, with its url from that file), `PAGE_PREFETCHES` in `src/data/pageQueries.ts` (its data fetched ahead), and
+  `src/materials/dashboard/dashboardStyles.ts` for a stylesheet.
 
 "Meldingen" (`src/materials/dashboard/notifications/NotificationsPage/`) is the smallest page in this shape:
 

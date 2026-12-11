@@ -17,7 +17,9 @@ import { buildEventPageUrl, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { findNextOwnShift } from '@/lib/events/calculateRoster';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
 import { formatDate } from '@/lib/formatDates';
+import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
+import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';
@@ -42,11 +44,6 @@ import TodoCard from '@/materials/dashboard/start/TodoCard/TodoCard';
 // their access: a member's, an event planner's, the yakuza's and the Oyabun's (LeadersStart), and on a con day the
 // shift of someone on the con's staff (ConDay). The frame waits for what decides the page's shape (the coming events
 // and the member's cons); every other block reads the query of its own subject and shows once that has loaded.
-
-// "Berichten › Formulieren", the forms of the site.
-const FORMS_URL = '/dashboard/berichten/';
-
-const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
 
 // The member's first shift still to come over all their cons, or undefined without one.
 const findFirstShift = (conventions: LoadedConvention[], now: Date): UpcomingShift | undefined => {
@@ -110,7 +107,7 @@ const getStartHeader = (name: string, conToday: ConToday | undefined, canEditEve
 // line says so first.
 const formatModulePages = (module: DashboardModule): string => {
 	const pages = module.pages.map((page, index) => (index === 0 ? page.label : page.label.toLowerCase()));
-	const list = LIST_FORMAT.format(pages);
+	const list = formatList(pages);
 
 	return module.access === 'read' ? `Alleen lezen · ${list}` : list;
 };

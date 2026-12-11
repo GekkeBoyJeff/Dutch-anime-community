@@ -12,6 +12,7 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { buildSurveyFillUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
+import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
 import { getSurveyStatusTag, isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Modal from '@/materials/components/Modal/Modal';
 import PreviewScreen from '@/materials/dashboard/content/PreviewScreen/PreviewScreen';
@@ -21,7 +22,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SendSurveyDialog from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
 import SurveyEditor from '@/materials/dashboard/surveys/SurveyEditor/SurveyEditor';
 import SurveyExportDialog from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
-import type { SurveyResultsPart } from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 import SurveyResults from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 import type { Tables } from '@/types/database.types';
 
@@ -53,8 +53,6 @@ const getSurveyHeader = (
 	hasNumbers: boolean,
 	{ onOpenDialog, onOpenSend }: SurveyHeaderHandlers,
 ): DashboardPageHeader => {
-	const pageUrl = buildSurveyPageUrl(surveyId);
-
 	if (!survey) {
 		return { title: 'Enquête' };
 	}
@@ -91,7 +89,7 @@ const getSurveyHeader = (
 	};
 
 	return {
-		currentPath: part === 'resultaten' ? pageUrl : `${pageUrl}&deel=${part}`,
+		currentPath: buildSurveyPageUrl(surveyId, part),
 		title: survey.title,
 		tag: getSurveyStatusTag(survey),
 		facts: isOpen
@@ -116,15 +114,15 @@ const getSurveyHeader = (
 		tabs: [
 			{
 				label: 'Resultaten',
-				url: pageUrl,
+				url: buildSurveyPageUrl(surveyId),
 			},
 			{
 				label: 'Vragen',
-				url: `${pageUrl}&deel=vragen`,
+				url: buildSurveyPageUrl(surveyId, 'vragen'),
 			},
 			{
 				label: 'Wie',
-				url: `${pageUrl}&deel=wie`,
+				url: buildSurveyPageUrl(surveyId, 'wie'),
 			},
 		],
 	};

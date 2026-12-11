@@ -8,6 +8,7 @@ import { ticketQuery } from '@/data/members/tickets';
 import type { LoadedTicket } from '@/data/members/tickets';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { matchesSearch } from '@/lib/matchesSearch';
+import { buildDossierUrl, buildTicketUrl, TICKETS_URL } from '@/lib/members/buildMemberUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -18,12 +19,30 @@ import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
-import { buildTicketUrl } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // One closed Discord ticket, at /dashboard/leden/tickets/ticket/?id=…, and its whole conversation at &deel=transcript:
 // the start of the conversation, who was in it (each member with a link to their dossier) and what Discord says about
 // it.
+
+// One message of the conversation, as Amelia stored it.
+export type TicketMessage = {
+	discordId: string;
+	name: string;
+	sentAt: string;
+	text: string;
+};
+
+// One person in the ticket, with what the dashboard knows about them when they are a member.
+export type TicketPerson = {
+	discordId: string;
+	name: string;
+	avatarUrl?: string;
+	messageCount: number;
+	memberId?: number;
+	// "Lid · 1 gele warn", "Yakuza · sloot het ticket", "4 berichten · niet in de server".
+	line: string;
+};
 
 // How many messages the ticket shows before "En nog … berichten in het transcript".
 const PREVIEW_COUNT = 4;
@@ -70,18 +89,10 @@ const getTicketHeader = (loaded: LoadedTicket | undefined, isTranscript: boolean
 				value: 'Transcript',
 				variant: 'outline',
 				icon: 'file',
-				url: `${buildTicketUrl(ticket.id)}&deel=transcript`,
+				url: buildTicketUrl(ticket.id, 'transcript'),
 			},
 		],
 	};
-};
-
-// One message of the conversation, as Amelia stored it.
-export type TicketMessage = {
-	discordId: string;
-	name: string;
-	sentAt: string;
-	text: string;
 };
 
 type MessagesProps = {
@@ -118,17 +129,6 @@ const Messages = ({
 	</ol>
 );
 
-// One person in the ticket, with what the dashboard knows about them when they are a member.
-export type TicketPerson = {
-	discordId: string;
-	name: string;
-	avatarUrl?: string;
-	messageCount: number;
-	memberId?: number;
-	// "Lid · 1 gele warn", "Yakuza · sloot het ticket", "4 berichten · niet in de server".
-	line: string;
-};
-
 type PeopleCardProps = {
 	// The people in the ticket, the one who closed it first.
 	items: TicketPerson[];
@@ -161,7 +161,7 @@ const PeopleCard = ({
 					</span>
 					{!isTranscript && person.memberId !== undefined && (
 						<Link
-							url={`/dashboard/leden/lid/?id=${person.memberId}`}
+							url={buildDossierUrl(person.memberId)}
 							value="Dossier"
 						/>
 					)}
@@ -189,13 +189,13 @@ const TicketPage = () => {
 					text: 'Misschien klopt de link niet.',
 					action: {
 						value: 'Naar Tickets',
-						url: '/dashboard/leden/tickets/',
+						url: TICKETS_URL,
 					},
 				}}
 			>
 				{({ ticket: details, messages, people }) => {
 					const avatars = new Map(people.map((person) => [person.discordId, person.avatarUrl]));
-					const transcriptUrl = `${buildTicketUrl(details.id)}&deel=transcript`;
+					const transcriptUrl = buildTicketUrl(details.id, 'transcript');
 
 					if (isTranscript) {
 						const found = messages.filter((message) => matchesSearch([message.name, message.text], query));

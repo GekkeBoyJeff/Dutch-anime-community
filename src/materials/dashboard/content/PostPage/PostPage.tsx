@@ -15,6 +15,7 @@ import { buildPostPreviewUrl, buildPostSitePath, POSTS_URL } from '@/lib/content
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
+import { formatList } from '@/lib/formatList';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -48,9 +49,6 @@ import type { Tables, TablesUpdate } from '@/types/database.types';
 
 // The longest short description: what fits on a card (the counter "119 / 160").
 const INTRO_LIMIT = 160;
-
-// Names joined the Dutch way: "<naam> en <naam>".
-const AND_LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
 
 // The header of a post: its title as typed, its step with the time it was saved last, and its kind. Until the post has
 // loaded, or when it does not exist, only "Post".
@@ -139,7 +137,7 @@ const formatThanksNote = (offNames: string[]): string => {
 		return 'de staff van het evenement; wie uit staat, komt niet op de site';
 	}
 
-	return `de staff van het evenement; ${AND_LIST_FORMAT.format(offNames)} ${offNames.length === 1 ? 'staat' : 'staan'} uit`;
+	return `de staff van het evenement; ${formatList(offNames)} ${offNames.length === 1 ? 'staat' : 'staan'} uit`;
 };
 
 type PostCoverPhotoProps = {

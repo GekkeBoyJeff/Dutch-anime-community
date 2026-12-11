@@ -9,6 +9,7 @@ import type { ClaimDraft } from '@/data/me/ownClaims';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { buildOwnClaimUrl } from '@/lib/me/buildOwnUrls';
 import { GENERAL } from '@/lib/money/getCostGroup';
 import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
@@ -295,7 +296,7 @@ const NewClaimPage = () => {
 						}, {
 							onSuccess: (id) => {
 								notify({ title: `Ingediend. ${treasurer} krijgt een melding.` });
-								router.push(`/dashboard/jij/declaraties/declaratie/?id=${id}`);
+								router.push(buildOwnClaimUrl(id));
 							},
 						});
 					};

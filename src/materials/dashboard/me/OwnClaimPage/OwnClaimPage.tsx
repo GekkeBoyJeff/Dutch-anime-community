@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { ownClaimQuery } from '@/data/me/ownClaims';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatEuros } from '@/lib/formatEuros';
+import { buildClaimAgainUrl, OWN_CLAIMS_URL } from '@/lib/me/buildOwnUrls';
 import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
@@ -51,7 +52,7 @@ const OwnClaimPage = () => {
 					text: 'Je ziet hier alleen je eigen declaraties.',
 					action: {
 						value: 'Naar je declaraties',
-						url: '/dashboard/jij/declaraties/',
+						url: OWN_CLAIMS_URL,
 					},
 					size: 'page',
 				}}
@@ -77,7 +78,7 @@ const OwnClaimPage = () => {
 									value="Nieuwe foto en opnieuw indienen"
 									icon="camera"
 									iconPosition="end"
-									url={`/dashboard/jij/declaraties/nieuw/?opnieuw=${loaded.claim.id}`}
+									url={buildClaimAgainUrl(loaded.claim.id)}
 								/>
 							</div>
 						)}

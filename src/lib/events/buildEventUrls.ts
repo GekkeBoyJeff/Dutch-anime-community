@@ -1,12 +1,17 @@
-// What: the addresses of an event and of the pages about one con: its page in the dashboard with each of its parts and
-// on the site, its blocks, its packing list and its scanner.
-// Why: lists, cards and the pages themselves link to the same places, so each address is built once.
+// What: the addresses of "Evenementen", of an event and of the pages about one con: its page in the dashboard with each
+// of its parts and on the site, its blocks, its packing list and its scanner.
+// Why: the menu, lists, cards and the pages themselves link to the same places, so each address is built once. The
+// database writes an event's page into its notifications as well (private.event_page_url(), and the "Rooster" part in
+// request_withdrawal()), and a con's blocks (private.my_blocks_url()), in the same shape.
 // Use: buildEventPageUrl(event.id), buildEventPageUrl(event.id, 'rooster'), buildEditEventUrl(event.id)
 
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 
 // Where the coming events are listed: "Evenementen" in the dashboard.
 export const EVENTS_URL = '/dashboard/evenementen/';
+
+// "Mijn aanmeldingen": the events the member signed up for.
+export const OWN_SIGNUPS_URL = '/dashboard/evenementen/aanmeldingen/';
 
 // "Concepten": the events still being planned.
 export const DRAFT_EVENTS_URL = '/dashboard/evenementen/concepten/';
@@ -32,7 +37,10 @@ export const buildEventPageUrl = (id: number, part: EventPart = 'overzicht'): st
 // The address of the event's own page on the public site, to share and to put in a calendar.
 export const buildEventSiteUrl = (slug: string): string => buildSiteUrl(`/events/${slug}/`);
 
+// "Kaart scannen": the scanner of the members' cards on a con day, which fills the screen.
+export const SCANNER_URL = '/dashboard/evenementen/scannen/';
+
 // The addresses of a con's own pages. Each is one static page that reads ?id=, because the site is a static export.
 export const buildMyBlocksUrl = (eventId: number): string => `/dashboard/evenementen/mijn-blokken/?id=${eventId}`;
 export const buildPackingUrl = (eventId: number): string => `/dashboard/evenementen/meenemen/?id=${eventId}`;
-export const buildScannerUrl = (eventId: number): string => `/dashboard/evenementen/scannen/?id=${eventId}`;
+export const buildScannerUrl = (eventId: number): string => `${SCANNER_URL}?id=${eventId}`;

@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { APPS_URL } from '@/lib/dashboardModules';
+import { APPS_URL } from '@/lib/apps/buildAppsUrls';
 
 import PictionaryBar from './PictionaryBar';
 

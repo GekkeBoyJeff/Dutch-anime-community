@@ -10,6 +10,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { countOwnPacking } from '@/lib/events/countOwnPacking';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
+import { buildOwnClaimUrl } from '@/lib/me/buildOwnUrls';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
@@ -48,7 +49,7 @@ const TodoCard = ({ convention }: TodoCardProps) => {
 							title="Declaratie"
 							sub={`${claim.description} van ${formatDate(claim.receipt_date, 'shortDay')} is uitbetaald`}
 							icon="file"
-							url={`/dashboard/jij/declaraties/declaratie/?id=${claim.id}`}
+							url={buildOwnClaimUrl(claim.id)}
 							trailingIcon="arrow-right"
 						/>
 					))}

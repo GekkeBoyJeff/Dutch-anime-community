@@ -9,6 +9,7 @@ import { useChangeMessage } from '@/data/messages/messages';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { matchesSearch } from '@/lib/matchesSearch';
+import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildChangeItems } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
@@ -20,8 +21,6 @@ import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/Me
 
 // The views sort on the [Topic] in the subject of a conversation's first mail, plus "Archief" for what was put away.
 // Mail is not forwarded from here.
-
-const PAGE_URL = '/dashboard/berichten/mail/';
 
 // What the list, the open conversation and its name for a screen reader show for a conversation without a subject.
 const NO_SUBJECT = '(geen onderwerp)';
@@ -110,7 +109,7 @@ const MailPage = () => {
 					}))}
 					openId={open?.id}
 					hasOpen={openedFromUrl !== undefined}
-					pageUrl={PAGE_URL}
+					pageUrl={MAIL_URL}
 					backLabel="Mail"
 					conversation={open && {
 						tag: {

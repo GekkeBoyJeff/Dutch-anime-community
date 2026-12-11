@@ -11,6 +11,7 @@ import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFirstName } from '@/lib/members/getFirstName';
 import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
+import { CLAIMS_URL } from '@/lib/money/buildMoneyUrls';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import { maskIban } from '@/lib/money/maskIban';
 import Column from '@/materials/basics/Column/Column';
@@ -203,7 +204,7 @@ const ClaimPage = () => {
 					text: 'Of je mag hem niet zien.',
 					action: {
 						value: 'Naar Declaraties',
-						url: '/dashboard/geld/declaraties/',
+						url: CLAIMS_URL,
 					},
 					size: 'page',
 				}}

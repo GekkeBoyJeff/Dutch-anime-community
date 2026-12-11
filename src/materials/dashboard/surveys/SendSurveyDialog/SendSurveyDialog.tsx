@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 
+import { describeFillModes } from '@/lib/surveys/fillModes';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
@@ -49,31 +50,6 @@ export type SendSurveyDialogProps = {
 	onClose: () => void;
 	// Called with who gets the push, when "Versturen" is pressed.
 	onSend?: (audience: SurveyAudience) => void;
-};
-
-// "a, b of c".
-const OR_LIST_FORMAT = new Intl.ListFormat('nl-NL', { type: 'disjunction' });
-
-// The ways a survey can be filled in, as the line under the link says them: "Anoniem, met je Discord-naam of na
-// inloggen."
-const describeWays = (fillModes: SurveyFillMode[]): string => {
-	const ways: string[] = [];
-
-	if (fillModes.includes('anonymous')) {
-		ways.push('anoniem');
-	}
-
-	if (fillModes.includes('discord_name')) {
-		ways.push('met je Discord-naam');
-	}
-
-	if (fillModes.includes('account')) {
-		ways.push('na inloggen');
-	}
-
-	const sentence = OR_LIST_FORMAT.format(ways);
-
-	return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
 };
 
 // After it is sent nobody can change it, so everyone answers the same questions. How many get the push nobody can know
@@ -143,7 +119,7 @@ const SendSurveyDialog = ({
 				<p className="send-survey-dialog-label">De link</p>
 				<CopyLink url={url} />
 				<p className="body is-small">
-					{`${describeWays(fillModes)} Deel hem zelf, bijvoorbeeld in #aankondigingen of op de site.`}
+					{`${describeFillModes(fillModes, 'phrase')}. Deel hem zelf, bijvoorbeeld in #aankondigingen of op de site.`}
 				</p>
 			</div>
 

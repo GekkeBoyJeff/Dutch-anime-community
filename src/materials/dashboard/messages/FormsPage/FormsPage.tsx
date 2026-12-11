@@ -10,6 +10,7 @@ import { useChangeMessage } from '@/data/messages/messages';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { matchesSearch } from '@/lib/matchesSearch';
+import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -24,8 +25,6 @@ import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/Me
 // The views (the inbox, per topic, and the archive) with counts, the list, and the open form beside it as a chat: the
 // form with its fields as the first bubble, the answers beside it, and the field to answer. On a phone and a tablet the
 // list and the open form are each the whole page: ?id= says which form is open.
-
-const PAGE_URL = '/dashboard/berichten/';
 
 const FormsPage = () => {
 	const router = useRouter();
@@ -81,7 +80,7 @@ const FormsPage = () => {
 		deleteForm.mutate(formToDelete, {
 			onSuccess: () => {
 				setFormToDelete(undefined);
-				router.replace(PAGE_URL);
+				router.replace(FORMS_URL);
 			},
 		});
 	};
@@ -118,7 +117,7 @@ const FormsPage = () => {
 						}))}
 						openId={open?.id}
 						hasOpen={openedFromUrl !== undefined}
-						pageUrl={PAGE_URL}
+						pageUrl={FORMS_URL}
 						backLabel="Formulieren"
 						conversation={open && {
 							topic: open.topic,

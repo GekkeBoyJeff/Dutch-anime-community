@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useWhoGoes } from '@/data/events/useWhoGoes';
 import type { WhoGoes } from '@/data/events/whoGoes';
 import { getSession } from '@/data/me/session';
+import { formatList } from '@/lib/formatList';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
 
@@ -23,9 +24,6 @@ export type ConnectedEventProps = {
 	signUpUrl: string;
 };
 
-// "a, b en c".
-const AND_LIST_FORMAT = new Intl.ListFormat('nl-NL', { type: 'conjunction' });
-
 // Who goes: the first two who show their name, then the rest counted ("Noor, Daan en 22 anderen gaan"). Without a
 // name to show, only the number.
 const formatGoingSentence = (live: WhoGoes): string => {
@@ -37,10 +35,10 @@ const formatGoingSentence = (live: WhoGoes): string => {
 	}
 
 	if (others === 0) {
-		return `${AND_LIST_FORMAT.format(names)} ${names.length === 1 ? 'gaat' : 'gaan'}`;
+		return `${formatList(names)} ${names.length === 1 ? 'gaat' : 'gaan'}`;
 	}
 
-	return `${AND_LIST_FORMAT.format([...names, `${others} ${others === 1 ? 'ander' : 'anderen'}`])} gaan`;
+	return `${formatList([...names, `${others} ${others === 1 ? 'ander' : 'anderen'}`])} gaan`;
 };
 
 // "Nog 8 plekken", "Nog 1 plek" or "Vol".

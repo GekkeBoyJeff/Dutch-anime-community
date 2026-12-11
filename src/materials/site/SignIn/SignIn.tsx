@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { getSession, followSession, signInWithDiscord, signInWithPassword, syncDiscordRank } from '@/data/me/session';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
+import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -27,9 +28,6 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 // The DAC server on Discord, for whoever is not a member yet.
 const DISCORD_URL = 'https://discord.gg/dutchanimecommunity';
 
-// Where you go after signing in when no ?terug= is given.
-const DEFAULT_DESTINATION = '/dashboard/';
-
 // Remembers ?terug= while you are away at Discord: Discord sends you back to plain /login/, so the
 // parameter would be lost otherwise. sessionStorage lasts as long as the tab.
 const DESTINATION_STORAGE_KEY = 'dac-login:return-path';
@@ -39,14 +37,14 @@ const DESTINATION_STORAGE_KEY = 'dac-login:return-path';
 // send someone who just signed in to another site (an "open redirect").
 const getSafeDestination = (returnPath: string | null): string => {
 	if (!returnPath) {
-		return DEFAULT_DESTINATION;
+		return DASHBOARD_URL;
 	}
 
 	// Resolving against this site turns "//evil.example" and "https://…" into another origin, which is refused.
 	const url = new URL(returnPath, window.location.origin);
 
 	if (url.origin !== window.location.origin) {
-		return DEFAULT_DESTINATION;
+		return DASHBOARD_URL;
 	}
 
 	const path = `${url.pathname}${url.search}${url.hash}`;
@@ -54,7 +52,7 @@ const getSafeDestination = (returnPath: string | null): string => {
 	// A path such as "/.//evil.example" has this origin but normalises to "//evil.example", which the browser
 	// reads as another site (a protocol-relative address). Only a path with exactly one leading slash is kept.
 	if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) {
-		return DEFAULT_DESTINATION;
+		return DASHBOARD_URL;
 	}
 
 	return path;

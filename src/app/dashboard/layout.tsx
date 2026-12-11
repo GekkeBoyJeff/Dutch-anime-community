@@ -18,6 +18,7 @@ import type { DashboardValue } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { PagePrefetchContext } from '@/hooks/usePagePrefetch';
 import {
+	DASHBOARD_URL,
 	isClosedToViewer,
 	isFullScreenPage,
 	getSearchablePages,
@@ -272,7 +273,7 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 								text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
 								action={{
 									value: 'Naar Start',
-									url: '/dashboard/',
+									url: DASHBOARD_URL,
 								}}
 							/>
 						)}

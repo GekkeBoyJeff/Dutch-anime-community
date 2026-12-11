@@ -10,9 +10,10 @@ import { useDashboard } from '@/hooks/useDashboard';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { INTERNAL_ROLES, getRoleLabel } from '@/lib/access/internalRoles';
 import { classNames } from '@/lib/classNames';
-import { getModuleLabel, MODULES, RANK_LABELS, hasEditAccess } from '@/lib/dashboardModules';
+import { findModule, getModuleLabel, RANK_LABELS, hasEditAccess } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
+import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -33,6 +34,16 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 // "Beheer › Interne rollen", at /dashboard/beheer/interne-rollen/: who is "Redacteur", "Penningmeester" or
 // "Web-developer", and what each role gives. Internal roles are given here, not in Discord; a rank comes from Discord
 // and does not change here.
+
+// One role held by one member.
+export type RoleHolder = {
+	memberId: number;
+	name: string;
+	avatarUrl?: string;
+	rank: Rank;
+	role: InternalRole;
+	grantedAt: string;
+};
 
 // What a module holds, in the panel of a role ("Geeft Bewerken op").
 const MODULE_DESCRIPTIONS: Record<ModuleKey, string> = {
@@ -56,10 +67,6 @@ const TILE_COLOURS: Record<InternalRole, 'yellow' | 'grey' | undefined> = {
 
 // The order of access, to compare two levels.
 const ACCESS_ORDER: Access[] = ['none', 'read', 'edit'];
-
-const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
-
-const findModule = (key: ModuleKey) => MODULES.find((module) => module.key === key);
 
 // What taking a role away does, in words: "Name kan dan Inhoud en Evenementen alleen nog lezen. Wat Name maakte blijft
 // staan." It compares, per module the role gives, the role's access with what the member keeps through their rank and
@@ -99,11 +106,11 @@ const describeRemoval = (holder: RoleHolder, loaded: LoadedInternalRoles): strin
 	const sentences: string[] = [];
 
 	if (onlyRead.length > 0) {
-		sentences.push(`${firstName} kan dan ${LIST_FORMAT.format(onlyRead)} alleen nog lezen.`);
+		sentences.push(`${firstName} kan dan ${formatList(onlyRead)} alleen nog lezen.`);
 	}
 
 	if (gone.length > 0) {
-		sentences.push(`${firstName} ziet ${LIST_FORMAT.format(gone)} dan niet meer.`);
+		sentences.push(`${firstName} ziet ${formatList(gone)} dan niet meer.`);
 	}
 
 	if (sentences.length === 0) {
@@ -113,16 +120,6 @@ const describeRemoval = (holder: RoleHolder, loaded: LoadedInternalRoles): strin
 	sentences.push(`Wat ${firstName} maakte blijft staan.`);
 
 	return sentences.join(' ');
-};
-
-// One role held by one member.
-export type RoleHolder = {
-	memberId: number;
-	name: string;
-	avatarUrl?: string;
-	rank: Rank;
-	role: InternalRole;
-	grantedAt: string;
 };
 
 type RoleHoldersCardProps = {

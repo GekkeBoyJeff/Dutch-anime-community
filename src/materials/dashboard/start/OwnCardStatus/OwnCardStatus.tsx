@@ -8,8 +8,8 @@ import { useQuery } from '@tanstack/react-query';
 import { ownCardQuery } from '@/data/me/ownCard';
 import type { OwnCard } from '@/data/me/ownCard';
 import { useDashboard } from '@/hooks/useDashboard';
-import { OWN_PAGE_URLS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
+import { OWN_CARD_URL } from '@/lib/me/buildOwnUrls';
 import { getStandingTag } from '@/lib/members/getStanding';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
@@ -52,7 +52,7 @@ const OwnCardStatus = () => {
 						title="Je kaart"
 						link={{
 							value: 'Naar je kaart',
-							url: OWN_PAGE_URLS.card,
+							url: OWN_CARD_URL,
 						}}
 					>
 						<CardPanel card={card.card} />

@@ -10,6 +10,9 @@ import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { DRAFT_EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
+import { BANS_URL, TICKETS_URL } from '@/lib/members/buildMemberUrls';
+import { FORMS_URL, MAIL_URL } from '@/lib/messages/buildMessageUrls';
+import { CLAIMS_URL } from '@/lib/money/buildMoneyUrls';
 
 // The count beside one page.
 type MenuCount = {
@@ -41,7 +44,7 @@ const SOURCES: MenuCountSource[] = [
 		}).eq('status', 'concept').gte('starts_at', new Date().toISOString()).throwOnError(),
 	},
 	{
-		url: '/dashboard/geld/declaraties/',
+		url: CLAIMS_URL,
 		queryKey: ['money', 'claims'],
 		countRows: () => getSupabase().from('expense_claims').select('id', {
 			count: 'exact',
@@ -49,7 +52,7 @@ const SOURCES: MenuCountSource[] = [
 		}).eq('status', 'open').throwOnError(),
 	},
 	{
-		url: '/dashboard/leden/tickets/',
+		url: TICKETS_URL,
 		queryKey: ['members', 'tickets'],
 		countRows: () => getSupabase().from('tickets').select('id', {
 			count: 'exact',
@@ -57,7 +60,7 @@ const SOURCES: MenuCountSource[] = [
 		}).gte('closed_at', getStartOfWeek(new Date()).toISOString()).throwOnError(),
 	},
 	{
-		url: '/dashboard/leden/bans/',
+		url: BANS_URL,
 		queryKey: ['members', 'bans'],
 		countRows: () => getSupabase().from('bans').select('id', {
 			count: 'exact',
@@ -66,7 +69,7 @@ const SOURCES: MenuCountSource[] = [
 	},
 	// Forms still in the inbox (not archived) that are not opened yet.
 	{
-		url: '/dashboard/berichten/',
+		url: FORMS_URL,
 		queryKey: ['messages', 'forms'],
 		countRows: () => getSupabase().from('form_messages').select('id', {
 			count: 'exact',
@@ -75,7 +78,7 @@ const SOURCES: MenuCountSource[] = [
 	},
 	// Conversations still in the inbox (not archived) with a mail that came in and is not opened yet.
 	{
-		url: '/dashboard/berichten/mail/',
+		url: MAIL_URL,
 		queryKey: ['messages', 'mail'],
 		countRows: () => getSupabase().from('mail_conversations').select('id, mail_messages!inner (id)', {
 			count: 'exact',
