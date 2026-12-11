@@ -72,6 +72,21 @@ export const EMPTY_EVENT_DRAFT: EventDraft = {
 	ageNote: '',
 };
 
+// The con's part of the form of a new con: blocks of 2 hours, 3 to 6 people per block, and nothing else filled in.
+export const EMPTY_CON_DRAFT: ConDraft = {
+	days: [],
+	staff: [],
+	blockMinutes: 120,
+	minPerBlock: 3,
+	maxPerBlock: 6,
+	signupClosesAt: '',
+	setupAt: '',
+	staffEntrance: '',
+	stand: '',
+	isConTicketNeeded: false,
+	ticketUrl: '',
+};
+
 // The form filled in from an existing event. For a weekly event this is its first time, not its next.
 const buildEventDraft = (source: EventDraftSource): EventDraft => {
 	const { event } = source.loaded;

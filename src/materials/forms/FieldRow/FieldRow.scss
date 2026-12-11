@@ -1,0 +1,10 @@
+.field-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: spacing(l);
+
+	> .field {
+		flex: 1 1 0;
+		min-inline-size: 8rem;
+	}
+}

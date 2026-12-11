@@ -2,9 +2,10 @@
 // camera with a frame to hold the receipt in, a round button that takes the photo, and a button to pick a photo or pdf
 // that is already on the phone.
 
-import { useEffect, useEffectEvent, useRef } from 'react';
-import type { ChangeEvent, RefObject } from 'react';
+import { useRef } from 'react';
+import type { ChangeEvent } from 'react';
 
+import { useBackCamera } from '@/hooks/useBackCamera';
 import { getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -22,54 +23,10 @@ export type ReceiptCameraProps = {
 // How sharp the JPEG of a photo is, from 0 to 1: sharp enough to read a receipt, small enough to upload quickly.
 const JPEG_QUALITY = 0.9;
 
-// The back camera into the video while the viewfinder is open, as large as the phone gives it. It stops when the
-// viewfinder closes. A browser without camera access (an old one, or a page not on https) has no mediaDevices.
-const useBackCamera = (videoRef: RefObject<HTMLVideoElement | null>, onUnavailable: () => void) => {
-	// The latest onUnavailable, without being a reason to start the camera again: a caller passes a new function on
-	// every render.
-	const handleUnavailable = useEffectEvent(onUnavailable);
-
-	useEffect(() => {
-		if (!navigator.mediaDevices?.getUserMedia) {
-			handleUnavailable();
-			return;
-		}
-
-		let stream: MediaStream | undefined;
-		// Set when the viewfinder closes. A camera that answers after that is stopped at once, so it does not stay on.
-		let isStopped = false;
-
-		navigator.mediaDevices
-			.getUserMedia({
-				video: {
-					facingMode: 'environment',
-					width: { ideal: 1920 },
-					height: { ideal: 1440 },
-				},
-				audio: false,
-			})
-			.then((cameraStream) => {
-				stream = cameraStream;
-
-				if (isStopped || !videoRef.current) {
-					cameraStream.getTracks().forEach((track) => track.stop());
-					return;
-				}
-
-				videoRef.current.srcObject = cameraStream;
-				void videoRef.current.play();
-			})
-			.catch(() => {
-				if (!isStopped) {
-					handleUnavailable();
-				}
-			});
-
-		return () => {
-			isStopped = true;
-			stream?.getTracks().forEach((track) => track.stop());
-		};
-	}, [videoRef]);
+// The picture the viewfinder asks the back camera for: as large as a phone gives it, so a receipt stays readable.
+const RECEIPT_CAMERA_SIZE: MediaTrackConstraints = {
+	width: { ideal: 1920 },
+	height: { ideal: 1440 },
 };
 
 type CameraBarProps = {
@@ -162,9 +119,7 @@ const ReceiptCamera = ({
 	onClose,
 	onUnavailable,
 }: ReceiptCameraProps) => {
-	const videoRef = useRef<HTMLVideoElement>(null);
-
-	useBackCamera(videoRef, onUnavailable);
+	const videoRef = useBackCamera(true, RECEIPT_CAMERA_SIZE, onUnavailable);
 
 	// Draws the frame the video shows now onto a canvas at full size and hands it on as a JPEG named after today.
 	const handleTake = () => {

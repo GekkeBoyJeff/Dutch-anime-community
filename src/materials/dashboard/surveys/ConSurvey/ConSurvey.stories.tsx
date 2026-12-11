@@ -16,7 +16,7 @@ import {
 import ConSurvey from './ConSurvey';
 
 // The survey about the con, as the surveys table gives it with .maybeSingle(): a list with one row.
-const CON_SURVEY = [
+export const CON_SURVEY = [
 	{
 		...SURVEY,
 		title: 'Hoe was Animecon?',
@@ -31,9 +31,20 @@ const SCANS = [
 	{ member_id: 2 },
 ];
 
+// What the con's survey page asks: the survey, who was scanned, its questions, its numbers and the first open answers.
+export const CON_SURVEY_ANSWERS = [
+	http.get('*/rest/v1/surveys', () => HttpResponse.json(CON_SURVEY)),
+	http.get('*/rest/v1/scans', () => HttpResponse.json(SCANS)),
+	http.get('*/rest/v1/survey_questions', () => HttpResponse.json(QUESTIONS)),
+	http.post('*/rest/v1/rpc/survey_results', () => HttpResponse.json(NUMBERS)),
+	http.get('*/rest/v1/survey_answers', () => HttpResponse.json(FIRST_ANSWERS)),
+];
+
 const meta: Meta<typeof ConSurvey> = {
 	title: 'Dashboard/Surveys/ConSurvey',
 	component: ConSurvey,
+	// The survey and its answers are shared data, not stories: "Na afloop" and the con's page show the same survey.
+	excludeStories: ['CON_SURVEY', 'CON_SURVEY_ANSWERS'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
@@ -46,13 +57,7 @@ const meta: Meta<typeof ConSurvey> = {
 				},
 			},
 		},
-		msw: [
-			http.get('*/rest/v1/surveys', () => HttpResponse.json(CON_SURVEY)),
-			http.get('*/rest/v1/scans', () => HttpResponse.json(SCANS)),
-			http.get('*/rest/v1/survey_questions', () => HttpResponse.json(QUESTIONS)),
-			http.post('*/rest/v1/rpc/survey_results', () => HttpResponse.json(NUMBERS)),
-			http.get('*/rest/v1/survey_answers', () => HttpResponse.json(FIRST_ANSWERS)),
-		],
+		msw: CON_SURVEY_ANSWERS,
 		docs: {
 			description: {
 				component: 'The survey after a con, on the con\'s own "Enquête" page, with the survey\'s own header: how many answered of who was scanned, the share of the first answer of the first choice questions, then the bars and the first open answers. The same survey is under "Inhoud" too.',
@@ -66,7 +71,6 @@ const meta: Meta<typeof ConSurvey> = {
 	args: {
 		eventId: 3,
 		eventName: 'Animecon',
-		conUrl: '/dashboard/evenementen/evenement/?id=3',
 	},
 };
 

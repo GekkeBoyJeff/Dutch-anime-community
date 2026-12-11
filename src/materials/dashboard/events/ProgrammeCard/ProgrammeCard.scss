@@ -1,0 +1,33 @@
+.programme-card {
+	.programme-card-list {
+		.programme-card-row {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+			padding-block: spacing(m);
+
+			& + .programme-card-row {
+				border-block-start: $line solid $border;
+			}
+
+			.programme-card-time {
+				flex: none;
+				inline-size: 3rem;
+				font-weight: $weight-medium;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.programme-card-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+
+				.programme-card-sub {
+					color: $color-secondary;
+					@include type(small);
+				}
+			}
+		}
+	}
+}

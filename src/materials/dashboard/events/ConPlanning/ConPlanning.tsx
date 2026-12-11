@@ -1,6 +1,12 @@
+// ConPlanning is the part of the event form that only a con has: the days with their own opening hours, the roster
+// (blocks of 2 hours, until when staff sign up, the minimum and maximum per block), the staff, what staff needs to know
+// on the day, and whether visitors need their own con ticket. The page loads and saves them with the event
+// (loadConDraft, saveConDraft).
+
 import { useState } from 'react';
 
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
+import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import Divider from '@/materials/basics/Divider/Divider';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -12,22 +18,21 @@ import type { PickedStaff } from '@/materials/dashboard/events/AddStaffDialog/Ad
 import AddStaffDialog from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import Field from '@/materials/forms/Field/Field';
+import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-// The parts of the event form that only a con has: the days with their own opening hours, the roster (blocks of 2
-// hours, until when staff sign up, the minimum and maximum per block), the staff, what staff needs to know on the day,
-// and whether visitors need their own con ticket. The page loads and saves them with the event (loadConDraft,
-// saveConDraft).
-
 // One day as the form holds it: the date and times as the browser's fields give them ("2026-11-21", "10:00").
-type ConDayDraft = {
+export type ConDayDraft = {
 	// The day's row, once it is saved.
 	id?: number;
+	// The date ("2026-11-21"), or empty while none is picked.
 	day: string;
+	// When the stand opens ("10:00").
 	opensAt: string;
+	// When the stand closes ("17:00").
 	closesAt: string;
 };
 
@@ -39,39 +44,64 @@ type StaffDraft = PickedStaff & {
 
 // The con's part of the form: its days, its staff, the roster settings and what staff needs to know on the day.
 export type ConDraft = {
+	// The days with their opening hours.
 	days: ConDayDraft[];
+	// Who helps at the stand.
 	staff: StaffDraft[];
+	// How long one block is, in minutes.
 	blockMinutes: number;
+	// How many people a block needs; fewer is a gap.
 	minPerBlock: number | null;
+	// How many people fit in a block; then it is full.
 	maxPerBlock: number | null;
 	// "2026-11-18T23:59", or empty for "until the con starts".
 	signupClosesAt: string;
+	// When setting up starts ("2026-11-21T08:30"), or empty.
 	setupAt: string;
+	// The staff entrance ("Hal 7"), or empty.
 	staffEntrance: string;
+	// The stand ("F12, Fan Village"), or empty.
 	stand: string;
+	// Whether visitors need their own con ticket.
 	isConTicketNeeded: boolean;
+	// Where the con tickets are sold, or empty.
 	ticketUrl: string;
 };
 
-type ConPlanningProps = {
+// How many blocks a day of the con gets: its opening hours divided into blocks, a shorter one at the end counting as
+// one. The days of this form show it, and so does the preview beside the form.
+export const countBlocksInDay = (day: ConDayDraft, blockMinutes: number): number => {
+	if (!day.opensAt || !day.closesAt) {
+		return 0;
+	}
+
+	const [openHour = 0, openMinute = 0] = day.opensAt.split(':').map(Number);
+	const [closeHour = 0, closeMinute = 0] = day.closesAt.split(':').map(Number);
+	const minutes = (closeHour * 60 + closeMinute) - (openHour * 60 + openMinute);
+
+	return minutes > 0 ? Math.ceil(minutes / blockMinutes) : 0;
+};
+
+// The first and last day of the con, with the first opening and the last closing time. A con takes its own date and
+// times from its days, which the agenda and the lists show; the form sets them when it saves and the preview shows them.
+export const getConDates = (draft: ConDraft) => {
+	const days = draft.days.filter((day) => day.day).toSorted((first, second) => first.day.localeCompare(second.day));
+	const first = days[0];
+	const last = days.at(-1);
+
+	return {
+		date: first?.day ?? '',
+		startTime: first?.opensAt ?? '',
+		lastDate: last?.day ?? '',
+		endTime: last?.closesAt ?? '',
+	};
+};
+
+export type ConPlanningProps = {
 	// The con's part of the form as it is filled in now.
 	value: ConDraft;
 	// Called with the whole con part after every change.
-	onChange: (value: ConDraft) => void;
-};
-
-export const EMPTY_CON_DRAFT: ConDraft = {
-	days: [],
-	staff: [],
-	blockMinutes: 120,
-	minPerBlock: 3,
-	maxPerBlock: 6,
-	signupClosesAt: '',
-	setupAt: '',
-	staffEntrance: '',
-	stand: '',
-	isConTicketNeeded: false,
-	ticketUrl: '',
+	onValueChange: (value: ConDraft) => void;
 };
 
 const BLOCK_LENGTHS = [
@@ -101,19 +131,6 @@ const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
-// How many blocks a day gets: the hours divided into blocks, a shorter one at the end counting as one.
-export const countBlocksInDay = (day: ConDayDraft, blockMinutes: number): number => {
-	if (!day.opensAt || !day.closesAt) {
-		return 0;
-	}
-
-	const [openHour = 0, openMinute = 0] = day.opensAt.split(':').map(Number);
-	const [closeHour = 0, closeMinute = 0] = day.closesAt.split(':').map(Number);
-	const minutes = (closeHour * 60 + closeMinute) - (openHour * 60 + openMinute);
-
-	return minutes > 0 ? Math.ceil(minutes / blockMinutes) : 0;
-};
-
 // "Zaterdag 21 nov" for a day field.
 const formatDayLabel = (day: string): string => {
 	if (!day) {
@@ -136,19 +153,11 @@ const formatSignupCloses = (signupClosesAt: string): string => {
 	return label.charAt(0).toUpperCase() + label.slice(1);
 };
 
-// The first and last day of the con, with the first opening and the last closing time, for the event's own date and
-// time (the agenda and the lists show those).
-export const getConDates = (draft: ConDraft) => {
-	const days = draft.days.filter((day) => day.day).toSorted((first, second) => first.day.localeCompare(second.day));
-	const first = days[0];
-	const last = days.at(-1);
-
-	return {
-		date: first?.day ?? '',
-		startTime: first?.opensAt ?? '',
-		lastDate: last?.day ?? '',
-		endTime: last?.closesAt ?? '',
-	};
+type ConSectionProps = {
+	// The con's part of the form as it is filled in now.
+	value: ConDraft;
+	// Called with what changed.
+	onChange: (change: Partial<ConDraft>) => void;
 };
 
 // The roster settings: the block length, until when staff sign up, and the minimum and maximum per block. On a
@@ -156,81 +165,140 @@ export const getConDates = (draft: ConDraft) => {
 const RosterFields = ({
 	value,
 	onChange,
-}: ConPlanningProps) => {
-	const updateDraft = (change: Partial<ConDraft>) => onChange({
-		...value,
-		...change,
-	});
+}: ConSectionProps) => (
+	<>
+		<FieldRow>
+			<Field label="Blokken van">
+				<Select
+					size="small"
+					items={BLOCK_LENGTHS}
+					value={String(value.blockMinutes)}
+					onValueChange={(blockMinutes) => onChange({ blockMinutes: Number(blockMinutes ?? 120) })}
+				/>
+			</Field>
+			<Field
+				label="Inschrijven kan tot"
+				description="Daarna staat het rooster vast."
+			>
+				<TextInput
+					type="datetime-local"
+					size="small"
+					value={value.signupClosesAt}
+					onChange={(change) => onChange({ signupClosesAt: change.target.value })}
+				/>
+			</Field>
+		</FieldRow>
+		<FieldRow>
+			<Field
+				label="Minimaal op de stand"
+				description="Per blok. Minder is een gat."
+			>
+				<NumberField
+					min={1}
+					max={50}
+					value={value.minPerBlock}
+					onValueChange={(minPerBlock) => onChange({ minPerBlock })}
+				/>
+			</Field>
+			<Field
+				label="Maximaal op de stand"
+				description="Daarna is een blok vol."
+			>
+				<NumberField
+					min={value.minPerBlock ?? 1}
+					max={50}
+					value={value.maxPerBlock}
+					onValueChange={(maxPerBlock) => onChange({ maxPerBlock })}
+				/>
+			</Field>
+		</FieldRow>
+	</>
+);
 
-	return (
-		<>
-			<div className="events-form-pair">
-				<Field label="Blokken van">
-					<Select
-						size="small"
-						items={BLOCK_LENGTHS}
-						value={String(value.blockMinutes)}
-						onValueChange={(blockMinutes) => updateDraft({ blockMinutes: Number(blockMinutes ?? 120) })}
-					/>
-				</Field>
-				<Field
-					label="Inschrijven kan tot"
-					description="Daarna staat het rooster vast."
-				>
-					<TextInput
-						type="datetime-local"
-						size="small"
-						value={value.signupClosesAt}
-						onChange={(change) => updateDraft({ signupClosesAt: change.target.value })}
-					/>
-				</Field>
-			</div>
-			<div className="events-form-pair">
-				<Field
-					label="Minimaal op de stand"
-					description="Per blok. Minder is een gat."
-				>
-					<NumberField
-						min={1}
-						max={50}
-						value={value.minPerBlock}
-						onValueChange={(minPerBlock) => updateDraft({ minPerBlock })}
-					/>
-				</Field>
-				<Field
-					label="Maximaal op de stand"
-					description="Daarna is een blok vol."
-				>
-					<NumberField
-						min={value.minPerBlock ?? 1}
-						max={50}
-						value={value.maxPerBlock}
-						onValueChange={(maxPerBlock) => updateDraft({ maxPerBlock })}
-					/>
-				</Field>
-			</div>
-		</>
-	);
+type ConDayDialogProps = {
+	// The day being changed; undefined while the dialog is closed.
+	day?: ConDayDraft;
+	// Called with what changed in the day.
+	onChange: (change: Partial<ConDayDraft>) => void;
+	// Called by "Dag weghalen".
+	onRemove: () => void;
+	// Called by "Klaar" and when the dialog closes.
+	onClose: () => void;
 };
 
-// The con's own sections of the form. On a computer each day is a row with its opening hours in fields; on a phone a
-// day is one line ("Vrijdag 12 maart 12:00 – 18:00 ›") that opens a sheet with its date and hours. The date of a day
-// is changed in that sheet on every width.
-const ConPlanning = ({
+// The sheet of one day: its date and opening hours, and "Dag weghalen". The change is in the form at once; "Klaar"
+// only closes.
+const ConDayDialog = ({
+	day,
+	onChange,
+	onRemove,
+	onClose,
+}: ConDayDialogProps) => (
+	<Modal
+		open={day !== undefined}
+		onClose={onClose}
+		title={day ? formatDayLabel(day.day) : 'Dag'}
+		text="De staff kiest blokken binnen de openingstijden van deze dag."
+		confirmLabel="Klaar"
+		cancelLabel=""
+		onConfirm={onClose}
+	>
+		{day && (
+			<>
+				<Field label="Datum">
+					<TextInput
+						type="date"
+						size="small"
+						required
+						value={day.day}
+						onChange={(change) => onChange({ day: change.target.value })}
+					/>
+				</Field>
+				<FieldRow>
+					<Field label="Open om">
+						<TextInput
+							type="time"
+							size="small"
+							icon="clock"
+							value={day.opensAt}
+							onChange={(change) => onChange({ opensAt: change.target.value })}
+						/>
+					</Field>
+					<Field label="Tot">
+						<TextInput
+							type="time"
+							size="small"
+							icon="clock"
+							value={day.closesAt}
+							onChange={(change) => onChange({ closesAt: change.target.value })}
+						/>
+					</Field>
+				</FieldRow>
+				<div>
+					<Button
+						variant="outline"
+						size="small"
+						icon="trash"
+						value="Dag weghalen"
+						onClick={onRemove}
+					/>
+				</div>
+			</>
+		)}
+	</Modal>
+);
+
+// "Dagen en openingstijden". On a computer each day is a row with its opening hours in fields; on a phone a day is one
+// line ("Vrijdag 12 maart 12:00 – 18:00 ›") that opens a sheet with its date and hours. The date of a day is changed in
+// that sheet on every width. A new day is the day after the last one, with the same hours.
+const ConDaysSection = ({
 	value,
 	onChange,
-}: ConPlanningProps) => {
+}: ConSectionProps) => {
 	const [editingIndex, setEditingIndex] = useState<number>();
-	const [isAddStaffOpen, setIsAddStaffOpen] = useState(false);
-	const [isRosterOpen, setIsRosterOpen] = useState(false);
 	const editing = editingIndex === undefined ? undefined : value.days[editingIndex];
 
-	const updateDraft = (change: Partial<ConDraft>) => onChange({
-		...value,
-		...change,
-	});
-
-	const updateDay = (index: number, change: Partial<ConDayDraft>) => updateDraft({
+	const updateDay = (index: number, change: Partial<ConDayDraft>) => onChange({
 		days: value.days.map((day, dayIndex) => (dayIndex === index
 			? {
 				...day,
@@ -241,7 +309,20 @@ const ConPlanning = ({
 
 	const handleRemoveDay = (index: number) => {
 		setEditingIndex(undefined);
-		updateDraft({ days: value.days.filter((_, dayIndex) => dayIndex !== index) });
+		onChange({ days: value.days.filter((_, dayIndex) => dayIndex !== index) });
+	};
+
+	// The day in the sheet, changed and removed by its place in the list.
+	const handleEditingChange = (change: Partial<ConDayDraft>) => {
+		if (editingIndex !== undefined) {
+			updateDay(editingIndex, change);
+		}
+	};
+
+	const handleEditingRemove = () => {
+		if (editingIndex !== undefined) {
+			handleRemoveDay(editingIndex);
+		}
 	};
 
 	// A new day: the day after the last one, with the same hours, or an empty row for the first day.
@@ -254,7 +335,7 @@ const ConPlanning = ({
 			next = new Date(Date.parse(last.day) + MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
 		}
 
-		updateDraft({
+		onChange({
 			days: [
 				...value.days,
 				{
@@ -268,28 +349,7 @@ const ConPlanning = ({
 
 	return (
 		<>
-			<Switch
-				label="Bezoekers hebben een eigen conticket nodig"
-				description="Op de eventpagina staat het, met een link naar de kaartverkoop"
-				checked={value.isConTicketNeeded}
-				onCheckedChange={(isConTicketNeeded) => updateDraft({ isConTicketNeeded })}
-			/>
-			{value.isConTicketNeeded && (
-				<Field label="Kaartverkoop">
-					<TextInput
-						size="small"
-						type="url"
-						maxLength={300}
-						placeholder="https://"
-						value={value.ticketUrl}
-						onChange={(change) => updateDraft({ ticketUrl: change.target.value })}
-					/>
-				</Field>
-			)}
-
-			<Divider />
-
-			<section className="plan-event-section">
+			<section className="con-planning-section">
 				<Title
 					value="Dagen en openingstijden"
 					size={4}
@@ -355,62 +415,26 @@ const ConPlanning = ({
 				</div>
 			</section>
 
-			<Modal
-				open={editing !== undefined}
+			<ConDayDialog
+				day={editing}
+				onChange={handleEditingChange}
+				onRemove={handleEditingRemove}
 				onClose={() => setEditingIndex(undefined)}
-				title={editing ? formatDayLabel(editing.day) : 'Dag'}
-				text="De staff kiest blokken binnen de openingstijden van deze dag."
-				confirmLabel="Klaar"
-				cancelLabel=""
-				onConfirm={() => setEditingIndex(undefined)}
-			>
-				{editing && editingIndex !== undefined && (
-					<>
-						<Field label="Datum">
-							<TextInput
-								type="date"
-								size="small"
-								required
-								value={editing.day}
-								onChange={(change) => updateDay(editingIndex, { day: change.target.value })}
-							/>
-						</Field>
-						<div className="events-form-pair">
-							<Field label="Open om">
-								<TextInput
-									type="time"
-									size="small"
-									icon="clock"
-									value={editing.opensAt}
-									onChange={(change) => updateDay(editingIndex, { opensAt: change.target.value })}
-								/>
-							</Field>
-							<Field label="Tot">
-								<TextInput
-									type="time"
-									size="small"
-									icon="clock"
-									value={editing.closesAt}
-									onChange={(change) => updateDay(editingIndex, { closesAt: change.target.value })}
-								/>
-							</Field>
-						</div>
-						<div>
-							<Button
-								variant="outline"
-								size="small"
-								icon="trash"
-								value="Dag weghalen"
-								onClick={() => handleRemoveDay(editingIndex)}
-							/>
-						</div>
-					</>
-				)}
-			</Modal>
+			/>
+		</>
+	);
+};
 
-			<Divider />
+// "Rooster": the roster settings, as fields on a computer and as three rows that open a sheet on a phone.
+const ConRosterSection = ({
+	value,
+	onChange,
+}: ConSectionProps) => {
+	const [isRosterOpen, setIsRosterOpen] = useState(false);
 
-			<section className="plan-event-section">
+	return (
+		<>
+			<section className="con-planning-section">
 				<Title
 					value="Rooster"
 					size={4}
@@ -445,7 +469,7 @@ const ConPlanning = ({
 						onChange={onChange}
 					/>
 				</div>
-				<p className="body is-caption plan-event-hint">Een dag die niet uitkomt op 2 uur, krijgt aan het eind een korter blok.</p>
+				<p className="body is-caption con-planning-hint">Een dag die niet uitkomt op 2 uur, krijgt aan het eind een korter blok.</p>
 			</section>
 
 			<Modal
@@ -462,10 +486,20 @@ const ConPlanning = ({
 					onChange={onChange}
 				/>
 			</Modal>
+		</>
+	);
+};
 
-			<Divider />
+// "Staff": who helps, as chips with their first name, and "Staff toevoegen". The form saves them with the con.
+const ConStaffSection = ({
+	value,
+	onChange,
+}: ConSectionProps) => {
+	const [isAddStaffOpen, setIsAddStaffOpen] = useState(false);
 
-			<section className="plan-event-section">
+	return (
+		<>
+			<section className="con-planning-section">
 				<Title
 					value="Staff"
 					size={4}
@@ -475,9 +509,9 @@ const ConPlanning = ({
 					{value.staff.map((person, index) => (
 						<PersonChip
 							key={person.id ?? `new-${person.memberId ?? person.name}`}
-							name={person.name.split(' ')[0] ?? person.name}
+							name={getFirstName(person.name)}
 							avatarUrl={person.avatarUrl}
-							onRemove={() => updateDraft({ staff: value.staff.filter((_, staffIndex) => staffIndex !== index) })}
+							onRemove={() => onChange({ staff: value.staff.filter((_, staffIndex) => staffIndex !== index) })}
 						/>
 					))}
 					<Button
@@ -489,7 +523,7 @@ const ConPlanning = ({
 						onClick={() => setIsAddStaffOpen(true)}
 					/>
 				</div>
-				<p className="body is-caption plan-event-hint">Wie zich bij jou heeft aangemeld, of iemand zonder account met alleen een naam. Kan later ook, onder Staff.</p>
+				<p className="body is-caption con-planning-hint">Wie zich bij jou heeft aangemeld, of iemand zonder account met alleen een naam. Kan later ook, onder Staff.</p>
 			</section>
 
 			<AddStaffDialog
@@ -498,49 +532,107 @@ const ConPlanning = ({
 				isPending={false}
 				onClose={() => setIsAddStaffOpen(false)}
 				onConfirm={(person) => {
-					updateDraft({ staff: [...value.staff, person] });
+					onChange({ staff: [...value.staff, person] });
 					setIsAddStaffOpen(false);
 				}}
 			/>
+		</>
+	);
+};
 
-			<Divider />
+// "Op de dag" (not required): when setting up starts, the staff entrance and the stand.
+const ConDayInfoSection = ({
+	value,
+	onChange,
+}: ConSectionProps) => (
+	<section className="con-planning-section">
+		<h2 className="title is-h4">
+			Op de dag
+			<span className="body is-caption con-planning-optional">Niet verplicht</span>
+		</h2>
+		<FieldRow>
+			<Field label="Opbouw">
+				<TextInput
+					type="datetime-local"
+					size="small"
+					value={value.setupAt}
+					onChange={(change) => onChange({ setupAt: change.target.value })}
+				/>
+			</Field>
+			<Field label="Ingang staff">
+				<TextInput
+					size="small"
+					maxLength={100}
+					placeholder="Hal 7"
+					value={value.staffEntrance}
+					onChange={(change) => onChange({ staffEntrance: change.target.value })}
+				/>
+			</Field>
+		</FieldRow>
+		<Field label="Stand">
+			<TextInput
+				size="small"
+				maxLength={100}
+				placeholder="F12, Fan Village"
+				value={value.stand}
+				onChange={(change) => onChange({ stand: change.target.value })}
+			/>
+		</Field>
+		<p className="body is-caption con-planning-hint">Na het publiceren kiest de staff zelf blokken.</p>
+	</section>
+);
 
-			<section className="plan-event-section">
-				<h2 className="title is-h4">
-					Op de dag
-					<span className="body is-caption plan-event-optional">Niet verplicht</span>
-				</h2>
-				<div className="events-form-pair">
-					<Field label="Opbouw">
-						<TextInput
-							type="datetime-local"
-							size="small"
-							value={value.setupAt}
-							onChange={(change) => updateDraft({ setupAt: change.target.value })}
-						/>
-					</Field>
-					<Field label="Ingang staff">
-						<TextInput
-							size="small"
-							maxLength={100}
-							placeholder="Hal 7"
-							value={value.staffEntrance}
-							onChange={(change) => updateDraft({ staffEntrance: change.target.value })}
-						/>
-					</Field>
-				</div>
-				<Field label="Stand">
+const ConPlanning = ({
+	value,
+	onValueChange,
+}: ConPlanningProps) => {
+	const updateDraft = (change: Partial<ConDraft>) => onValueChange({
+		...value,
+		...change,
+	});
+
+	return (
+		<div className="con-planning">
+			<Switch
+				label="Bezoekers hebben een eigen conticket nodig"
+				description="Op de eventpagina staat het, met een link naar de kaartverkoop"
+				checked={value.isConTicketNeeded}
+				onCheckedChange={(isConTicketNeeded) => updateDraft({ isConTicketNeeded })}
+			/>
+			{value.isConTicketNeeded && (
+				<Field label="Kaartverkoop">
 					<TextInput
 						size="small"
-						maxLength={100}
-						placeholder="F12, Fan Village"
-						value={value.stand}
-						onChange={(change) => updateDraft({ stand: change.target.value })}
+						type="url"
+						maxLength={300}
+						placeholder="https://"
+						value={value.ticketUrl}
+						onChange={(change) => updateDraft({ ticketUrl: change.target.value })}
 					/>
 				</Field>
-				<p className="body is-caption plan-event-hint">Na het publiceren kiest de staff zelf blokken.</p>
-			</section>
-		</>
+			)}
+
+			<Divider />
+			<ConDaysSection
+				value={value}
+				onChange={updateDraft}
+			/>
+			<Divider />
+			<ConRosterSection
+				value={value}
+				onChange={updateDraft}
+			/>
+			<Divider />
+			<ConStaffSection
+				value={value}
+				onChange={updateDraft}
+			/>
+			<Divider />
+			<ConDayInfoSection
+				value={value}
+				onChange={updateDraft}
+			/>
+		</div>
 	);
 };
 

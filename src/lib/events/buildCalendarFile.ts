@@ -1,0 +1,59 @@
+// What: an event as the text of a calendar file (.ics): its time, the address, a description (the contribution, the
+// programme, the link) and a reminder the day before; a weekly event repeats every week.
+// Why: "In je agenda" and "Zet in je agenda" after signing up give the same file, and the calendar format has rules of
+// its own (UTC times, escaped text, CR LF) that belong in one place.
+// Use: downloadFile(new Blob([buildCalendarFile(loaded, address, programme)], { type: 'text/calendar' }), 'x.ics');
+
+import type { LoadedEvent } from '@/data/events/events';
+import { buildEventSiteUrl } from '@/lib/events/buildEventUrls';
+import type { Tables } from '@/types/database.types';
+
+// How long an event without an end lasts in the calendar.
+const TWO_HOURS = 2 * 60 * 60 * 1000;
+
+// A calendar file lists times in UTC as 20261129T120000Z.
+const toCalendarTime = (date: Date): string => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+
+// A comma, a semicolon, a backslash and a new line have a meaning of their own in a calendar file, so they are escaped.
+const escapeCalendarText = (text: string): string => text
+	.replace(/\\/g, '\\\\')
+	.replace(/;/g, '\\;')
+	.replace(/,/g, '\\,')
+	.replace(/\n/g, '\\n');
+
+export const buildCalendarFile = (loadedEvent: LoadedEvent, address: string | undefined, programme: Tables<'programme_items'>[]): string => {
+	const { event } = loadedEvent;
+	const endsAt = loadedEvent.endsAt ?? new Date(loadedEvent.startsAt.getTime() + TWO_HOURS);
+	const programmeLine = programme.map((item) => `${item.starts_at.slice(0, 5)} ${item.title}`).join(' · ');
+	const notes = [
+		event.contribution && `Bijdrage ${event.contribution}`,
+		event.bring_along && `Meenemen: ${event.bring_along}`,
+		programmeLine,
+		buildEventSiteUrl(event.slug),
+	].filter(Boolean).join('\n');
+	const lines = [
+		'BEGIN:VCALENDAR',
+		'VERSION:2.0',
+		'PRODID:-//Dutch Anime Community//Dashboard//NL',
+		'BEGIN:VEVENT',
+		`UID:event-${event.id}@dutchanimecommunity.nl`,
+		`DTSTAMP:${toCalendarTime(new Date())}`,
+		`DTSTART:${toCalendarTime(loadedEvent.startsAt)}`,
+		`DTEND:${toCalendarTime(endsAt)}`,
+		event.is_weekly ? 'RRULE:FREQ=WEEKLY' : '',
+		`SUMMARY:${escapeCalendarText(`${event.name} · DAC`)}`,
+		`LOCATION:${escapeCalendarText(address ?? event.place ?? '')}`,
+		`DESCRIPTION:${escapeCalendarText(notes)}`,
+		`URL:${buildEventSiteUrl(event.slug)}`,
+		'BEGIN:VALARM',
+		'TRIGGER:-P1D',
+		'ACTION:DISPLAY',
+		`DESCRIPTION:${escapeCalendarText(event.name)}`,
+		'END:VALARM',
+		'END:VEVENT',
+		'END:VCALENDAR',
+	].filter(Boolean);
+
+	// A calendar file ends every line with CR LF.
+	return `${lines.join('\r\n')}\r\n`;
+};

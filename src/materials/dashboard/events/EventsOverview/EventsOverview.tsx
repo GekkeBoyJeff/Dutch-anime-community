@@ -1,3 +1,8 @@
+// EventsOverview is "Evenementen › Overzicht" and "Concepten": what is coming per month as a timeline, then what has
+// been. Everyone reads it; with edit access each event gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and
+// the header "Nieuw evenement". Drafts come back from the database only for the event team, and show with a "Concept"
+// tag.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -5,33 +10,28 @@ import { eventsQuery, toEventListItem, useDeleteEvent } from '@/data/events/even
 import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { buildCopyEventUrl, buildEditEventUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { matchesSearch } from '@/lib/matchesSearch';
-import Button from '@/materials/basics/Button/Button';
-import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
 import type { EventKind } from '@/materials/dashboard/EventList/EventList';
 import DeleteEventDialog from '@/materials/dashboard/events/DeleteEventDialog/DeleteEventDialog';
+import PastEventList from '@/materials/dashboard/events/PastEventList/PastEventList';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
+import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
-// "Evenementen › Overzicht" and "Concepten": what is coming per month as a timeline, then what has been. Everyone reads
-// it; with edit access each event gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw
-// evenement". Drafts come back from the database only for the event team, and show with a "Concept" tag.
-
-type EventsOverviewProps = {
+export type EventsOverviewProps = {
 	// Shows only the drafts, without filters and without what has been: the page "Concepten". Defaults to false.
 	isDraftsOnly?: boolean;
 };
 
-type KindFilter = 'all' | EventKind;
+// The kind of event the list is filtered on, or every kind.
+type EventKindFilter = 'all' | EventKind;
 
 // The kinds of event to filter on, above the list.
-const FILTERS: {
-	value: KindFilter;
-	label: string;
-}[] = [
+const FILTERS: SegmentedControlItem<EventKindFilter>[] = [
 	{
 		value: 'all',
 		label: 'Alles',
@@ -53,13 +53,41 @@ const FILTERS: {
 // Under "Geweest" only the last few show, until "Alles uit <jaar>" opens the whole year.
 const PAST_PREVIEW_COUNT = 3;
 
-const PLAN_URL = '/dashboard/evenementen/plannen/';
+// The ⋯ menu of one event, for whoever may change events. "Dupliceren" opens the form as a new draft, filled in from
+// this event; "Verwijderen" asks first.
+const buildEventActions = (loaded: LoadedEvent, onDelete: (loaded: LoadedEvent) => void): MenuItem[] => [
+	{
+		label: 'Aanpassen',
+		icon: 'edit',
+		url: buildEditEventUrl(loaded.event.id),
+	},
+	{
+		label: 'Dupliceren',
+		icon: 'copy',
+		url: buildCopyEventUrl(loaded.event.id),
+	},
+	{
+		label: 'Verwijderen',
+		icon: 'trash',
+		isDanger: true,
+		onClick: () => onDelete(loaded),
+	},
+];
+
+// How many of the coming events a filter holds.
+const countByKind = (coming: LoadedEvent[], filter: EventKindFilter): number => {
+	if (filter === 'all') {
+		return coming.length;
+	}
+
+	return coming.filter((loaded) => loaded.event.kind === filter).length;
+};
 
 const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 	const { modules, own } = useDashboard();
 	const events = useQuery(eventsQuery(own.id));
 	const deleteEvent = useDeleteEvent();
-	const [filter, setFilter] = useState<KindFilter>('all');
+	const [filter, setFilter] = useState<EventKindFilter>('all');
 	const [query, setQuery] = useState('');
 	const [isAllPastShown, setIsAllPastShown] = useState(false);
 	const [eventToDelete, setEventToDelete] = useState<LoadedEvent>();
@@ -76,32 +104,6 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 		}, { onSuccess: () => setEventToDelete(undefined) });
 	};
 
-	// The ⋯ menu of one event. "Dupliceren" opens the form as a new draft, filled in from this event.
-	const buildEventActions = (loaded: LoadedEvent): MenuItem[] | undefined => {
-		if (!canEdit) {
-			return undefined;
-		}
-
-		return [
-			{
-				label: 'Aanpassen',
-				icon: 'edit',
-				url: `${PLAN_URL}?id=${loaded.event.id}`,
-			},
-			{
-				label: 'Dupliceren',
-				icon: 'copy',
-				url: `${PLAN_URL}?kopie=${loaded.event.id}`,
-			},
-			{
-				label: 'Verwijderen',
-				icon: 'trash',
-				isDanger: true,
-				onClick: () => setEventToDelete(loaded),
-			},
-		];
-	};
-
 	return (
 		<DashboardPage
 			title={isDraftsOnly ? undefined : 'Evenementen'}
@@ -111,7 +113,7 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 					{
 						value: 'Nieuw evenement',
 						icon: 'plus',
-						url: PLAN_URL,
+						url: PLAN_EVENT_URL,
 					},
 				]
 				: []}
@@ -135,9 +137,7 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 								filters={{
 									items: FILTERS.map((option) => ({
 										...option,
-										count: option.value === 'all'
-											? coming.length
-											: coming.filter((loaded) => loaded.event.kind === option.value).length,
+										count: countByKind(coming, option.value),
 									})),
 									value: filter,
 									ariaLabel: 'Soort evenement',
@@ -153,7 +153,7 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 						)}
 
 						{matching.length > 0 && (
-							<EventList items={matching.map((loaded) => toEventListItem(loaded, false, buildEventActions(loaded)))} />
+							<EventList items={matching.map((loaded) => toEventListItem(loaded, false, canEdit ? buildEventActions(loaded, setEventToDelete) : undefined))} />
 						)}
 
 						{matching.length === 0 && (
@@ -166,28 +166,16 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 						)}
 
 						{!isDraftsOnly && pastThisYear.length > 0 && (
-							<section className="events-past">
-								<div className="events-past-head">
-									<Title
-										value="Geweest"
-										size={4}
-										element="h2"
-									/>
-									{pastThisYear.length > PAST_PREVIEW_COUNT && !isAllPastShown && (
-										<Button
-											variant="outline"
-											size="small"
-											value={`Alles uit ${thisYear}`}
-											icon="arrow-right"
-											onClick={() => setIsAllPastShown(true)}
-										/>
-									)}
-								</div>
-								<EventList
-									layout="rows"
-									items={pastShown.map((loaded) => toEventListItem(loaded, false))}
-								/>
-							</section>
+							<PastEventList
+								items={pastShown.map((loaded) => toEventListItem(loaded, false))}
+								action={pastThisYear.length > PAST_PREVIEW_COUNT && !isAllPastShown
+									? {
+										value: `Alles uit ${thisYear}`,
+										icon: 'arrow-right',
+										onClick: () => setIsAllPastShown(true),
+									}
+									: undefined}
+							/>
 						)}
 
 						<DeleteEventDialog

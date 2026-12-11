@@ -1,0 +1,79 @@
+.event-publish-checklist {
+	&.is-list {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.event-publish-checklist-heading {
+			color: $color-secondary;
+		}
+	}
+
+	&.is-card {
+		.event-publish-checklist-list {
+			.event-publish-checklist-item {
+				&.is-done {
+					.event-publish-checklist-text {
+						.event-publish-checklist-label {
+							color: $color-tertiary;
+							text-decoration: line-through;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	.event-publish-checklist-list {
+		display: flex;
+		flex-direction: column;
+
+		.event-publish-checklist-item {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding-block: spacing(m);
+
+			& + .event-publish-checklist-item {
+				border-block-start: $line solid $border;
+			}
+
+			&.is-done {
+				.event-publish-checklist-box {
+					background-color: $selected;
+					box-shadow: none;
+					color: $on-selected;
+				}
+			}
+
+			.event-publish-checklist-box {
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				padding: spacing(xs);
+				border-radius: $rounded-xs;
+				box-shadow: inset 0 0 0 $line-strong $border-strong;
+
+				&:empty::before {
+					content: '';
+					inline-size: 1em;
+					block-size: 1em;
+				}
+			}
+
+			.event-publish-checklist-text {
+				display: flex;
+				flex-direction: column;
+
+				.event-publish-checklist-sub {
+					color: $color-secondary;
+				}
+
+				.event-publish-checklist-label {
+					font-weight: $weight-medium;
+				}
+			}
+		}
+	}
+}

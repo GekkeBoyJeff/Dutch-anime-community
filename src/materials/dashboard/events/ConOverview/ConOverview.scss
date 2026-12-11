@@ -1,0 +1,9 @@
+.con-overview {
+	> .column {
+		@include bp(desktop, true) {
+			&.is-first {
+				order: -1;
+			}
+		}
+	}
+}

@@ -258,6 +258,12 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `events`: the renames of appendix A; `events.scss` and the page stylesheets split per component; one
+  component for what was drawn by hand several times (`forms/FieldRow`, `EventPeopleList`, `RosterNotice` as a shape,
+  `PastEventList`, `MemberEventOverview`); `hooks/useBackCamera` shared by the receipt camera and the QR scanner
+  (`useQrCamera`); `getSignUpState` decides the sign-up card and the page's round button; every event address through
+  `lib/events/buildEventUrls.ts` (`buildEventPageUrl(id, part)`); RosterTab in a team and a staff part; stories for
+  every part. Still to do: money, me and CostDrawer onto FieldRow (where their fields wrap changes: the owner first).
 - Phase 8, `start`: `StartCards` became `NextShiftCard` and `EventsCard`; the task row of Start, a con's "Overzicht" and
   "Na afloop" is one `events/ConTaskList` (the con overview's look, the owner's choice; `ConTask` lives there);
   LeadersStart and ConDay their own root and stylesheet, split into parts in their files; "Jij vandaag" on FactList

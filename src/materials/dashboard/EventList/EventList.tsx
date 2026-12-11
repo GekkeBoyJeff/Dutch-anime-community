@@ -76,8 +76,6 @@ export type EventListProps = {
 	// short rows with a DateTile, as under "Geweest" and on "Jij". On a phone the timeline also shows short rows, still
 	// per month. Defaults to 'timeline'.
 	layout?: 'timeline' | 'rows';
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // The events of one day, under one date in the timeline.
@@ -98,8 +96,6 @@ type EventMonth = {
 const formatShortMonth = (date: Date): string => formatDate(date, 'shortMonth');
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
-// The day as a key, so events on the same day share one date in the timeline ("2026-11-21").
 
 // When it is, as the first line of a row: the time ("20:00"), the hours ("13:00 – 18:00"), or the days of a con
 // ("za en zo", "vr t/m zo").
@@ -271,11 +267,10 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 const EventList = ({
 	items,
 	layout = 'timeline',
-	className,
 }: EventListProps) => {
 	if (layout === 'rows') {
 		return (
-			<ul className={classNames('event-list is-rows', className)}>
+			<ul className="event-list is-rows">
 				{items.map((item) => (
 					<li key={item.id}>
 						<EventRow item={item} />
@@ -286,7 +281,7 @@ const EventList = ({
 	}
 
 	return (
-		<div className={classNames('event-list is-timeline', className)}>
+		<div className="event-list is-timeline">
 			{groupByMonth(items).map((month) => (
 				<section
 					key={month.key}

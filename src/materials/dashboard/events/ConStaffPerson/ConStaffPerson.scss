@@ -1,0 +1,30 @@
+.con-staff-person {
+	display: flex;
+	align-items: center;
+	gap: spacing(m);
+	padding-block: spacing(s);
+
+	.con-staff-person-avatar {
+		flex-shrink: 0;
+	}
+
+	.con-staff-person-info {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-inline-size: 0;
+
+		.con-staff-person-name {
+			overflow: hidden;
+			@include type-size(body);
+			font-weight: $weight-medium;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+
+		.con-staff-person-role {
+			color: $color-secondary;
+			@include type-size(small);
+		}
+	}
+}

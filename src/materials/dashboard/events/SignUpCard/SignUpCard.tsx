@@ -1,10 +1,13 @@
+// SignUpCard is the card on an event's page where a member signs up, sees that they are on the list or the waiting list,
+// adds the event to their calendar and cancels. Each step asks in a dialog, which on a phone is a sheet that slides up.
+
 import { useState } from 'react';
 
 import type { LoadedEvent } from '@/data/events/events';
 import { useCancelSignup, useSignUp, useTakeOfferedSpot } from '@/data/events/signups';
 import { classNames } from '@/lib/classNames';
 import { downloadFile } from '@/lib/downloadFile';
-import { buildEventSiteUrl } from '@/lib/events/buildEventUrls';
+import { buildCalendarFile } from '@/lib/events/buildCalendarFile';
 import { formatDate } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import DateTile from '@/materials/basics/DateTile/DateTile';
@@ -13,14 +16,36 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Modal from '@/materials/components/Modal/Modal';
 import type { Tables } from '@/types/database.types';
 
-// The card on an event's page where a member signs up, sees that they are on the list or the waiting list, adds the
-// event to their calendar and cancels. Each step asks in a dialog, which on a phone is a sheet that slides up.
-
 // Which sheet is open: the question before signing up, "it is full", taking a spot offered to you, "you are on it",
 // or the question before cancelling.
 export type SignUpSheet = 'sign-up' | 'full' | 'take' | 'signed-up' | 'cancel';
 
-type SignUpCardProps = {
+// Where the viewer stands with an event's sign-up, which decides what the card and the page's round button on a phone
+// show: a draft or a past event takes none, then the viewer's own place on its list, or for someone not on it whether
+// signing up is closed (full without a waiting list) or open (a spot left, or a waiting list to join).
+export type SignUpState = 'draft' | 'past' | 'signed_up' | 'waitlist' | 'offered' | 'closed' | 'open';
+
+export const getSignUpState = (loaded: LoadedEvent): SignUpState => {
+	if (loaded.event.status === 'concept') {
+		return 'draft';
+	}
+
+	if (loaded.isPast) {
+		return 'past';
+	}
+
+	if (loaded.ownStatus) {
+		return loaded.ownStatus;
+	}
+
+	if (loaded.isFull && !loaded.event.has_waitlist) {
+		return 'closed';
+	}
+
+	return 'open';
+};
+
+export type SignUpCardProps = {
 	// The event, with the viewer's own place on its list.
 	loadedEvent: LoadedEvent;
 	// The exact address, when the viewer may read it (a spot, or edit access). Defaults to none: the place shows.
@@ -35,84 +60,83 @@ type SignUpCardProps = {
 };
 
 const HOUR = 60 * 60 * 1000;
-// A calendar file lists times in UTC as 20261129T120000Z.
-const toCalendarTime = (date: Date): string => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-// A comma, a semicolon, a backslash and a new line have a meaning of their own in a calendar file, so they are escaped.
-const escapeCalendarText = (text: string): string => text
-	.replace(/\\/g, '\\\\')
-	.replace(/;/g, '\\;')
-	.replace(/,/g, '\\,')
-	.replace(/\n/g, '\\n');
-
-// Makes the event a calendar file (.ics) and hands it to the browser: on a phone it opens in the calendar app, on a
-// computer it downloads. It holds the time, the address and a description (the contribution, the programme, the
-// link), and a reminder the day before. A weekly event repeats every week.
+// Hands the event to the browser as a calendar file: on a phone it opens in the calendar app, on a computer it
+// downloads.
 const downloadCalendarFile = (loadedEvent: LoadedEvent, address: string | undefined, programme: Tables<'programme_items'>[]) => {
-	const { event } = loadedEvent;
-	const TWO_HOURS = 2 * 60 * 60 * 1000;
-	const endsAt = loadedEvent.endsAt ?? new Date(loadedEvent.startsAt.getTime() + TWO_HOURS);
-	const programmeLine = programme.map((item) => `${item.starts_at.slice(0, 5)} ${item.title}`).join(' · ');
-	const notes = [
-		event.contribution && `Bijdrage ${event.contribution}`,
-		event.bring_along && `Meenemen: ${event.bring_along}`,
-		programmeLine,
-		buildEventSiteUrl(event.slug),
-	].filter(Boolean).join('\n');
-	const lines = [
-		'BEGIN:VCALENDAR',
-		'VERSION:2.0',
-		'PRODID:-//Dutch Anime Community//Dashboard//NL',
-		'BEGIN:VEVENT',
-		`UID:event-${event.id}@dutchanimecommunity.nl`,
-		`DTSTAMP:${toCalendarTime(new Date())}`,
-		`DTSTART:${toCalendarTime(loadedEvent.startsAt)}`,
-		`DTEND:${toCalendarTime(endsAt)}`,
-		event.is_weekly ? 'RRULE:FREQ=WEEKLY' : '',
-		`SUMMARY:${escapeCalendarText(`${event.name} · DAC`)}`,
-		`LOCATION:${escapeCalendarText(address ?? event.place ?? '')}`,
-		`DESCRIPTION:${escapeCalendarText(notes)}`,
-		`URL:${buildEventSiteUrl(event.slug)}`,
-		'BEGIN:VALARM',
-		'TRIGGER:-P1D',
-		'ACTION:DISPLAY',
-		`DESCRIPTION:${escapeCalendarText(event.name)}`,
-		'END:VALARM',
-		'END:VEVENT',
-		'END:VCALENDAR',
-	].filter(Boolean);
-	// A calendar file ends every line with CR LF.
-	const file = new Blob([`${lines.join('\r\n')}\r\n`], { type: 'text/calendar' });
+	const file = new Blob([buildCalendarFile(loadedEvent, address, programme)], { type: 'text/calendar' });
 
-	downloadFile(file, `${event.slug}.ics`);
+	downloadFile(file, `${loadedEvent.event.slug}.ics`);
 };
 
-// Signing up asks no questions, only shows the contribution as a reminder; when it is full, it offers the waiting list.
-// A free spot is offered to the first who waits, who has 24 hours to take it (take_offered_spot) or let it go; until
-// then it counts as taken. When the team chose no waiting list, a full event just says so. On a phone the button to
-// sign up, take the spot or cancel is the page's round button at the bottom instead, so the card leaves it out there,
-// and is not shown at all when that button is all it has.
-const SignUpCard = ({
+// The question before cancelling: a spot, a place on the waiting list, or a spot offered to you.
+const buildCancelSheet = (loadedEvent: LoadedEvent) => {
+	if (loadedEvent.ownStatus === 'waitlist') {
+		return {
+			title: 'Van de wachtlijst af?',
+			description: 'Je staat dan niet meer op de wachtlijst. Wil je later toch, meld je dan gewoon opnieuw aan.',
+			confirmLabel: 'Van de wachtlijst af',
+		};
+	}
+
+	if (loadedEvent.ownStatus === 'offered') {
+		return {
+			title: 'De plek laten gaan?',
+			description: 'De plek gaat dan naar de volgende op de wachtlijst. Wil je later toch, meld je dan gewoon opnieuw aan.',
+			confirmLabel: 'Laat maar',
+		};
+	}
+
+	return {
+		title: `Afmelden voor ${loadedEvent.event.name}?`,
+		description: 'Je bent dan niet meer aangemeld. Wie bovenaan de wachtlijst staat, krijgt 24 uur om je plek te nemen. Wil je later toch, meld je dan gewoon opnieuw aan.',
+		confirmLabel: 'Afmelden',
+	};
+};
+
+type ContributionNoteProps = {
+	// What it costs ("€ 3, aan de deur").
+	contribution: string;
+};
+
+// The contribution as a reminder in a sheet, beside a euro sign.
+const ContributionNote = ({ contribution }: ContributionNoteProps) => (
+	<p className="sign-up-card-sheet-note">
+		<Icon name="euro" />
+		<span className="body is-small">{`Bijdrage ${contribution}.`}</span>
+	</p>
+);
+
+type SignUpSheetsProps = {
+	// The event, with the viewer's own place on its list.
+	loadedEvent: LoadedEvent;
+	// The exact address, for the calendar file. Defaults to none: the place goes in.
+	address?: string;
+	// The programme, for the notes in the calendar.
+	programme: Tables<'programme_items'>[];
+	// The sheet that is open. Defaults to none.
+	sheet?: SignUpSheet;
+	// The hours left to take an offered spot.
+	offerHoursLeft: number;
+	// Called with the sheet to open, or undefined to close it.
+	onSheetChange: (sheet?: SignUpSheet) => void;
+};
+
+// The five sheets: signing up, the waiting list when it is full, taking an offered spot, "Je staat erop!" and the
+// question before cancelling. Each confirm saves here.
+const SignUpSheets = ({
 	loadedEvent,
 	address,
 	programme,
 	sheet,
+	offerHoursLeft,
 	onSheetChange,
-}: SignUpCardProps) => {
+}: SignUpSheetsProps) => {
 	const { event } = loadedEvent;
 	const signUp = useSignUp();
 	const takeSpot = useTakeOfferedSpot();
 	const cancelSignup = useCancelSignup();
-	const { isFull } = loadedEvent;
-	const isOnlyTheButton = event.status === 'published' && !loadedEvent.isPast && !loadedEvent.ownStatus && !isFull;
-	// When the offered spot runs out, as it was when the page loaded: "nog 23 uur", at least 1.
-	const [offerHoursLeft] = useState(() => {
-		if (!loadedEvent.ownOfferExpiresAt) {
-			return 0;
-		}
-
-		return Math.max(Math.ceil((loadedEvent.ownOfferExpiresAt.getTime() - Date.now()) / HOUR), 1);
-	});
+	const cancelSheet = buildCancelSheet(loadedEvent);
 	const day = formatDate(loadedEvent.startsAt, 'weekdayShortDay');
 	const times = loadedEvent.endsAt
 		? `${formatDate(loadedEvent.startsAt, 'time')} – ${formatDate(loadedEvent.endsAt, 'time')}`
@@ -135,27 +159,6 @@ const SignUpCard = ({
 		onSuccess: handleClose,
 	});
 
-	// The question before cancelling: a spot, a place on the waiting list, or a spot offered to you.
-	let cancelSheet = {
-		title: `Afmelden voor ${event.name}?`,
-		description: 'Je bent dan niet meer aangemeld. Wie bovenaan de wachtlijst staat, krijgt 24 uur om je plek te nemen. Wil je later toch, meld je dan gewoon opnieuw aan.',
-		confirmLabel: 'Afmelden',
-	};
-
-	if (loadedEvent.ownStatus === 'waitlist') {
-		cancelSheet = {
-			title: 'Van de wachtlijst af?',
-			description: 'Je staat dan niet meer op de wachtlijst. Wil je later toch, meld je dan gewoon opnieuw aan.',
-			confirmLabel: 'Van de wachtlijst af',
-		};
-	} else if (loadedEvent.ownStatus === 'offered') {
-		cancelSheet = {
-			title: 'De plek laten gaan?',
-			description: 'De plek gaat dan naar de volgende op de wachtlijst. Wil je later toch, meld je dan gewoon opnieuw aan.',
-			confirmLabel: 'Laat maar',
-		};
-	}
-
 	// "Je staat erop!" opens once the event has loaded again after signing up, so the address is there by then.
 	const handleAddToCalendar = () => {
 		downloadCalendarFile(loadedEvent, address, programme);
@@ -163,16 +166,127 @@ const SignUpCard = ({
 	};
 
 	return (
-		<div className={classNames('sign-up-card', isOnlyTheButton && 'is-hidden')}>
-			{event.status === 'concept' && (
+		<>
+			<Modal
+				open={sheet === 'sign-up'}
+				className="sign-up-card-sheet"
+				onClose={handleClose}
+				title={`Aanmelden voor ${event.name}`}
+				text={event.kind === 'meetup'
+					? 'Je staat er dan meteen op. Het adres zie je daarna op de pagina.'
+					: 'Je staat er dan meteen op.'}
+				confirmLabel="Aanmelden"
+				isConfirmDisabled={signUp.isPending}
+				onConfirm={handleSignUp}
+			>
+				<p className="sign-up-card-sheet-when">
+					<DateTile
+						day={formatDate(loadedEvent.startsAt, 'dayNumber')}
+						month={formatDate(loadedEvent.startsAt, 'shortMonth')}
+					/>
+					<span className="sign-up-card-sheet-when-text">
+						<span className="body">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
+						<span className="body is-small sign-up-card-sheet-when-sub">{[event.place, times].filter(Boolean).join(' · ')}</span>
+					</span>
+				</p>
+				{event.contribution && <ContributionNote contribution={event.contribution} />}
+			</Modal>
+
+			<Modal
+				open={sheet === 'full'}
+				onClose={handleClose}
+				title={`${event.name} is vol`}
+				text={`Er zijn ${event.signup_limit} plekken en ze zijn bezet. Komt er een plek vrij, dan krijg je een melding en 24 uur om hem te nemen.`}
+				confirmLabel="Op de wachtlijst"
+				isConfirmDisabled={signUp.isPending}
+				onConfirm={handleSignUp}
+			/>
+
+			<Modal
+				open={sheet === 'take'}
+				className="sign-up-card-sheet"
+				onClose={handleClose}
+				title={`Plek nemen voor ${event.name}`}
+				text={`Er is een plek vrijgekomen. Je hebt nog ${offerHoursLeft} uur om hem te nemen.`}
+				confirmLabel="Plek nemen"
+				isConfirmDisabled={takeSpot.isPending}
+				onConfirm={handleTakeSpot}
+			>
+				{event.contribution && <ContributionNote contribution={event.contribution} />}
+			</Modal>
+
+			<Modal
+				open={sheet === 'signed-up'}
+				className="sign-up-card-sheet"
+				onClose={handleClose}
+				title="Je staat erop!"
+				text="Het adres staat nu op de pagina. De dag ervoor krijg je een herinnering."
+				cancelLabel="Klaar"
+				confirmLabel="Zet in je agenda"
+				confirmIcon="calendar-plus"
+				onConfirm={handleAddToCalendar}
+			>
+				{event.contribution && <ContributionNote contribution={event.contribution} />}
+			</Modal>
+
+			<Modal
+				open={sheet === 'cancel'}
+				onClose={handleClose}
+				title={cancelSheet.title}
+				text={cancelSheet.description}
+				cancelLabel="Toch blijven"
+				confirmLabel={cancelSheet.confirmLabel}
+				isConfirmDisabled={cancelSignup.isPending}
+				onConfirm={handleCancel}
+			/>
+		</>
+	);
+};
+
+// Signing up asks no questions, only shows the contribution as a reminder; when it is full, it offers the waiting list.
+// A free spot is offered to the first who waits, who has 24 hours to take it (take_offered_spot) or let it go; until
+// then it counts as taken. When the team chose no waiting list, a full event just says so. On a phone the button to
+// sign up, take the spot or cancel is the page's round button at the bottom instead, so the card leaves it out there,
+// and is not shown at all when that button is all it has.
+const SignUpCard = ({
+	loadedEvent,
+	address,
+	programme,
+	sheet,
+	onSheetChange,
+}: SignUpCardProps) => {
+	const { event } = loadedEvent;
+	const state = getSignUpState(loadedEvent);
+	// When the offered spot runs out, as it was when the page loaded: "nog 23 uur", at least 1.
+	const [offerHoursLeft] = useState(() => {
+		if (!loadedEvent.ownOfferExpiresAt) {
+			return 0;
+		}
+
+		return Math.max(Math.ceil((loadedEvent.ownOfferExpiresAt.getTime() - Date.now()) / HOUR), 1);
+	});
+
+	if (state === 'draft') {
+		return (
+			<div className="sign-up-card">
 				<p className="body is-small">Aanmelden kan zodra het gepubliceerd is.</p>
-			)}
+			</div>
+		);
+	}
 
-			{event.status === 'published' && loadedEvent.isPast && (
+	if (state === 'past') {
+		return (
+			<div className="sign-up-card">
 				<p className="body is-small">Dit evenement is afgelopen.</p>
-			)}
+			</div>
+		);
+	}
 
-			{event.status === 'published' && !loadedEvent.isPast && loadedEvent.ownStatus === 'signed_up' && (
+	const isOnlyTheButton = state === 'open' && !loadedEvent.isFull;
+
+	return (
+		<div className={classNames('sign-up-card', isOnlyTheButton && 'is-hidden')}>
+			{state === 'signed_up' && (
 				<>
 					<Tag
 						value="Je bent aangemeld"
@@ -202,7 +316,7 @@ const SignUpCard = ({
 				</>
 			)}
 
-			{event.status === 'published' && !loadedEvent.isPast && loadedEvent.ownStatus === 'waitlist' && (
+			{state === 'waitlist' && (
 				<>
 					<Tag
 						value={`Wachtlijst · plek ${loadedEvent.ownPlace}`}
@@ -221,7 +335,7 @@ const SignUpCard = ({
 				</>
 			)}
 
-			{event.status === 'published' && !loadedEvent.isPast && loadedEvent.ownStatus === 'offered' && (
+			{state === 'offered' && (
 				<>
 					<Tag
 						value={`Er is een plek voor je · nog ${offerHoursLeft} uur`}
@@ -246,7 +360,7 @@ const SignUpCard = ({
 				</>
 			)}
 
-			{event.status === 'published' && !loadedEvent.isPast && !loadedEvent.ownStatus && isFull && !event.has_waitlist && (
+			{state === 'closed' && (
 				<>
 					<Tag
 						value="Vol"
@@ -257,9 +371,9 @@ const SignUpCard = ({
 				</>
 			)}
 
-			{event.status === 'published' && !loadedEvent.isPast && !loadedEvent.ownStatus && (!isFull || event.has_waitlist) && (
+			{state === 'open' && (
 				<>
-					{isFull && (
+					{loadedEvent.isFull && (
 						<Tag
 							value={`Vol · ${loadedEvent.waiting} op de wachtlijst`}
 							tone="yellow"
@@ -270,98 +384,19 @@ const SignUpCard = ({
 						size="small"
 						value="Aanmelden"
 						isWide
-						onClick={() => onSheetChange(isFull ? 'full' : 'sign-up')}
+						onClick={() => onSheetChange(loadedEvent.isFull ? 'full' : 'sign-up')}
 						className="is-hidden"
 					/>
 				</>
 			)}
 
-			<Modal
-				open={sheet === 'sign-up'}
-				className="sign-up-sheet"
-				onClose={handleClose}
-				title={`Aanmelden voor ${event.name}`}
-				text={event.kind === 'meetup'
-					? 'Je staat er dan meteen op. Het adres zie je daarna op de pagina.'
-					: 'Je staat er dan meteen op.'}
-				confirmLabel="Aanmelden"
-				isConfirmDisabled={signUp.isPending}
-				onConfirm={handleSignUp}
-			>
-				<p className="sign-up-sheet-when">
-					<DateTile
-						day={formatDate(loadedEvent.startsAt, 'dayNumber')}
-						month={formatDate(loadedEvent.startsAt, 'shortMonth')}
-					/>
-					<span className="sign-up-sheet-when-text">
-						<span className="body">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
-						<span className="body is-small sign-up-sheet-when-sub">{[event.place, times].filter(Boolean).join(' · ')}</span>
-					</span>
-				</p>
-				{event.contribution && (
-					<p className="sign-up-sheet-note">
-						<Icon name="euro" />
-						<span className="body is-small">{`Bijdrage ${event.contribution}.`}</span>
-					</p>
-				)}
-			</Modal>
-
-			<Modal
-				open={sheet === 'full'}
-				onClose={handleClose}
-				title={`${event.name} is vol`}
-				text={`Er zijn ${event.signup_limit} plekken en ze zijn bezet. Komt er een plek vrij, dan krijg je een melding en 24 uur om hem te nemen.`}
-				confirmLabel="Op de wachtlijst"
-				isConfirmDisabled={signUp.isPending}
-				onConfirm={handleSignUp}
-			/>
-
-			<Modal
-				open={sheet === 'take'}
-				className="sign-up-sheet"
-				onClose={handleClose}
-				title={`Plek nemen voor ${event.name}`}
-				text={`Er is een plek vrijgekomen. Je hebt nog ${offerHoursLeft} uur om hem te nemen.`}
-				confirmLabel="Plek nemen"
-				isConfirmDisabled={takeSpot.isPending}
-				onConfirm={handleTakeSpot}
-			>
-				{event.contribution && (
-					<p className="sign-up-sheet-note">
-						<Icon name="euro" />
-						<span className="body is-small">{`Bijdrage ${event.contribution}.`}</span>
-					</p>
-				)}
-			</Modal>
-
-			<Modal
-				open={sheet === 'signed-up'}
-				className="sign-up-sheet"
-				onClose={handleClose}
-				title="Je staat erop!"
-				text="Het adres staat nu op de pagina. De dag ervoor krijg je een herinnering."
-				cancelLabel="Klaar"
-				confirmLabel="Zet in je agenda"
-				confirmIcon="calendar-plus"
-				onConfirm={handleAddToCalendar}
-			>
-				{event.contribution && (
-					<p className="sign-up-sheet-note">
-						<Icon name="euro" />
-						<span className="body is-small">{`Bijdrage ${event.contribution}.`}</span>
-					</p>
-				)}
-			</Modal>
-
-			<Modal
-				open={sheet === 'cancel'}
-				onClose={handleClose}
-				title={cancelSheet.title}
-				text={cancelSheet.description}
-				cancelLabel="Toch blijven"
-				confirmLabel={cancelSheet.confirmLabel}
-				isConfirmDisabled={cancelSignup.isPending}
-				onConfirm={handleCancel}
+			<SignUpSheets
+				loadedEvent={loadedEvent}
+				address={address}
+				programme={programme}
+				sheet={sheet}
+				offerHoursLeft={offerHoursLeft}
+				onSheetChange={onSheetChange}
 			/>
 		</div>
 	);

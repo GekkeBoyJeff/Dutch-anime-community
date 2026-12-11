@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { ownEventsQuery } from '@/data/me/ownEvents';
 import { useDashboard } from '@/hooks/useDashboard';
+import { EVENTS_URL } from '@/lib/events/buildEventUrls';
 import Card from '@/materials/components/Card/Card';
 import EventList from '@/materials/dashboard/EventList/EventList';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
@@ -19,7 +20,7 @@ const OwnEvents = () => {
 			title="Je evenementen"
 			link={{
 				value: 'Agenda',
-				url: '/dashboard/evenementen/',
+				url: EVENTS_URL,
 			}}
 		>
 			<QueryContent

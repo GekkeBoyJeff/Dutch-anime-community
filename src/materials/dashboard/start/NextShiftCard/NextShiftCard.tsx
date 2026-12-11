@@ -2,7 +2,7 @@
 // "Mijn blokken". A member's, the event team's and the yakuza's Start show it; the Oyabun's does not.
 
 import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
-import { buildMyBlocksUrl, buildRosterUrl } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, buildMyBlocksUrl } from '@/lib/events/buildEventUrls';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { countDaysBetween, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
@@ -63,7 +63,7 @@ const NextShiftCard = ({
 					value="Rooster"
 					variant="outline"
 					size="small"
-					url={buildRosterUrl(loaded.event.id)}
+					url={buildEventPageUrl(loaded.event.id, 'rooster')}
 				/>
 				<Button
 					value="Mijn blokken"

@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { conSurveyQuery } from '@/data/surveys/conSurvey';
 import type { LoadedConSurvey } from '@/data/surveys/conSurvey';
 import { calculatePercent } from '@/lib/calculatePercent';
+import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -19,12 +20,10 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import SurveyResultCard from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 
 export type ConSurveyProps = {
-	// The con the survey is about.
+	// The con the survey is about; its page is where the breadcrumb leads.
 	eventId: number;
 	// The con's name, the step back in the breadcrumb.
 	eventName: string;
-	// The address of the con's page, where the breadcrumb leads.
-	conUrl: string;
 };
 
 // How many single-choice questions get a NumberTile, with the share of their first choice.
@@ -50,14 +49,14 @@ const buildSurveyTag = (isOpen: boolean): TagProps => {
 // The header: "Enquête" under the con until the survey has loaded, then its title, whether it runs, and when it closes.
 const getConSurveyHeader = (
 	loaded: LoadedConSurvey | undefined,
+	eventId: number,
 	eventName: string,
-	conUrl: string,
 ): DashboardPageHeader => {
 	const header: DashboardPageHeader = {
 		title: 'Enquête',
 		parent: {
 			value: eventName,
-			url: conUrl,
+			url: buildEventPageUrl(eventId),
 		},
 	};
 
@@ -81,20 +80,19 @@ const getConSurveyHeader = (
 const ConSurvey = ({
 	eventId,
 	eventName,
-	conUrl,
 }: ConSurveyProps) => {
 	const conSurvey = useQuery(conSurveyQuery(eventId));
 
 	return (
 		<DashboardPage
-			{...getConSurveyHeader(conSurvey.data ?? undefined, eventName, conUrl)}
+			{...getConSurveyHeader(conSurvey.data ?? undefined, eventId, eventName)}
 			query={conSurvey}
 			failedText="De enquête is niet geladen."
 			missing={{
 				text: 'Er is nog geen enquête verstuurd over deze con.',
 				action: {
 					value: 'Naar Na afloop',
-					url: `${conUrl}&deel=na-afloop`,
+					url: buildEventPageUrl(eventId, 'na-afloop'),
 				},
 			}}
 		>

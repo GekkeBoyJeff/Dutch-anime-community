@@ -1,7 +1,7 @@
-.signups {
+.own-signups {
 	display: contents;
 
-	.signups-coming {
+	.own-signups-coming {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(m);
@@ -12,17 +12,19 @@
 			}
 		}
 
-		.signups-timeline {
-			display: none;
-
-			@include bp(tablet) {
-				display: block;
-			}
-		}
-
-		.signups-rows {
-			@include bp(tablet) {
+		> .event-list {
+			&.is-timeline {
 				display: none;
+
+				@include bp(tablet) {
+					display: block;
+				}
+			}
+
+			&.is-rows {
+				@include bp(tablet) {
+					display: none;
+				}
 			}
 		}
 	}

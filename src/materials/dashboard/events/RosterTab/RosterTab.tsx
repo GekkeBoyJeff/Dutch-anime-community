@@ -1,8 +1,11 @@
+// RosterTab is the "Rooster" tab of a con. The event team sees the phase in a strip above the roster, can open signing
+// up again, and in a panel beside the roster decides a request "Ik kan toch niet" or fills a gap ("Inplannen"). Someone
+// on the staff sees the same roster with their own blocks in gold, and goes from here to "Mijn blokken" and "Meenemen".
+
 import { useState } from 'react';
 
-import type { ConventionBlock, ConventionDay, ConventionWithdrawal, LoadedConvention } from '@/data/events/convention';
+import type { ConventionBlock, ConventionDay, ConventionSettings, ConventionWithdrawal, LoadedConvention, RosterPhase } from '@/data/events/convention';
 import { useAssignToBlock, useDecideWithdrawal, useReopenRoster } from '@/data/events/roster';
-import { classNames } from '@/lib/classNames';
 import { buildMyBlocksUrl, buildPackingUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterDays, buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
 import { formatDate, formatDayTitle, formatTimeSpan, formatWeekday, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
@@ -11,11 +14,12 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
+import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
+import type { RosterNoticeProps } from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import Roster from '@/materials/dashboard/Roster/Roster';
@@ -23,11 +27,7 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-// The "Rooster" tab of a con. The event team sees the phase in a strip above the roster, can open signing up again, and
-// in a panel beside the roster decides a request "Ik kan toch niet" or fills a gap ("Inplannen"). Someone on the staff
-// sees the same roster with their own blocks in gold, and goes from here to "Mijn blokken" and "Meenemen".
-
-type RosterTabProps = {
+export type RosterTabProps = {
 	// The con with its roster.
 	convention: LoadedConvention;
 	// Whether the viewer is on the event team: then the phase strip, filling gaps and deciding requests.
@@ -51,6 +51,31 @@ const formatFixedSince = (closesAt: string): string => {
 // The day a block is on.
 const findBlockDay = (days: ConventionDay[], block: ConventionBlock): ConventionDay | undefined => days.find((day) => day.id === block.dayId);
 
+// What taking someone out of their blocks leaves: enough people, or how many short, and who would stand alone.
+const buildWithdrawalWarning = (convention: LoadedConvention, request: ConventionWithdrawal, requestBlocks: ConventionBlock[]): string => {
+	const { settings, staff } = convention;
+	let worstShort = 0;
+	let leftAlone: string | undefined;
+
+	for (const block of requestBlocks) {
+		const remaining = block.staffIds.filter((staffId) => staffId !== request.staff_id);
+		const shortBy = settings.min_per_block - remaining.length;
+
+		if (shortBy > worstShort) {
+			worstShort = shortBy;
+			leftAlone = remaining.length === 1 ? staff.find((item) => item.id === remaining[0])?.name : undefined;
+		}
+	}
+
+	if (worstShort === 0) {
+		return 'Haal je hem eruit, dan heeft het blok nog genoeg mensen.';
+	}
+
+	return leftAlone
+		? `Haal je hem eruit, dan staat ${leftAlone} er alleen: ${worstShort} tekort. De staff ziet het gat in de app en kan het vullen.`
+		: `Haal je hem eruit, dan is het ${worstShort} tekort. De staff ziet het gat in de app en kan het vullen.`;
+};
+
 type RequestPanelProps = {
 	// The con, for its staff, its blocks and the minimum per block.
 	convention: LoadedConvention;
@@ -66,7 +91,7 @@ const RequestPanel = ({
 	request,
 	onDecide,
 }: RequestPanelProps) => {
-	const { settings, days, staff } = convention;
+	const { days, staff } = convention;
 	const blocks = days.flatMap((day) => day.blocks);
 	const person = staff.find((item) => item.id === request.staff_id);
 	const startsAt = new Date(request.starts_at);
@@ -74,37 +99,17 @@ const RequestPanel = ({
 	const requestBlocks = blocks.filter((block) => block.staffIds.includes(request.staff_id) && block.startsAt >= startsAt && block.endsAt <= endsAt);
 	const day = requestBlocks[0] ? findBlockDay(days, requestBlocks[0]) : undefined;
 	const span = `${day ? formatWeekday(day) : ''} ${formatTimeSpan(startsAt, endsAt)}`;
-	let worstShort = 0;
-	let leftAlone: string | undefined;
-
-	for (const block of requestBlocks) {
-		const remaining = block.staffIds.filter((staffId) => staffId !== request.staff_id);
-		const shortBy = settings.min_per_block - remaining.length;
-
-		if (shortBy > worstShort) {
-			worstShort = shortBy;
-			leftAlone = remaining.length === 1 ? staff.find((item) => item.id === remaining[0])?.name : undefined;
-		}
-	}
-
-	let warning = 'Haal je hem eruit, dan heeft het blok nog genoeg mensen.';
-
-	if (worstShort > 0) {
-		warning = leftAlone
-			? `Haal je hem eruit, dan staat ${leftAlone} er alleen: ${worstShort} tekort. De staff ziet het gat in de app en kan het vullen.`
-			: `Haal je hem eruit, dan is het ${worstShort} tekort. De staff ziet het gat in de app en kan het vullen.`;
-	}
 
 	return (
 		<>
-			<div className="con-roster-panel-head">
+			<div className="roster-tab-panel-head">
 				<div>
 					<Title
 						text={`${person?.name ?? 'Iemand'} kan toch niet`}
 						size={3}
 						element="h2"
 					/>
-					<p className="body is-caption con-roster-panel-sub">{`${span} · ${formatDate(request.created_at, 'shortDayTime')}`}</p>
+					<p className="body is-caption roster-tab-panel-sub">{`${span} · ${formatDate(request.created_at, 'shortDayTime')}`}</p>
 				</div>
 				<Tag
 					value="Vraag"
@@ -112,22 +117,22 @@ const RequestPanel = ({
 					isPill
 				/>
 			</div>
-			<div className="con-roster-panel-person">
+			<div className="roster-tab-panel-person">
 				<Avatar
 					src={person?.avatarUrl}
 					size={32}
 				/>
-				<span className="con-roster-panel-person-text">
+				<span className="roster-tab-panel-person-text">
 					<span className="body is-small">{person?.name}</span>
-					<span className="body is-caption con-roster-panel-person-sub">{`Staat ${span.toLowerCase()} in het rooster`}</span>
+					<span className="body is-caption roster-tab-panel-person-sub">{`Staat ${span.toLowerCase()} in het rooster`}</span>
 				</span>
 			</div>
 			{request.reason && <Quote text={request.reason} />}
 			<Alert
 				variant="warning"
-				value={warning}
+				value={buildWithdrawalWarning(convention, request, requestBlocks)}
 			/>
-			<div className="con-roster-panel-actions">
+			<div className="roster-tab-panel-actions">
 				<Button
 					variant="outline"
 					size="small"
@@ -142,6 +147,31 @@ const RequestPanel = ({
 			</div>
 		</>
 	);
+};
+
+// Who from the staff could fill a gap, with what they do that day: those standing right before or after it first ("een
+// blok langer"), then those with other blocks that day, then those with none. Only who is not in the block yet and can
+// come that day.
+const findGapCandidates = (convention: LoadedConvention, gapBlock: ConventionBlock, day: ConventionDay | undefined) => {
+	const dayBlocks = day?.blocks ?? [];
+	const candidates = convention.staff.filter((person) => !gapBlock.staffIds.includes(person.id) && convention.canCome.get(`${person.id}:${gapBlock.dayId}`) !== false);
+	const unsortedCandidates = candidates.map((person) => {
+		const own = dayBlocks.filter((block) => block.staffIds.includes(person.id));
+		const isNext = own.some((block) => block.endsAt.getTime() === gapBlock.startsAt.getTime() || block.startsAt.getTime() === gapBlock.endsAt.getTime());
+		let description = `Nog niets op ${day ? formatWeekday(day).toLowerCase() : 'die dag'}`;
+
+		if (day && own.length > 0) {
+			description = `Staat er ${buildStaffDay(convention, person.id, day).text}${isNext ? ' · een blok langer' : ''}`;
+		}
+
+		return {
+			person,
+			description,
+			order: (isNext ? 0 : 1) + (own.length > 0 ? 0 : 2),
+		};
+	});
+
+	return unsortedCandidates.toSorted((first, second) => first.order - second.order);
 };
 
 type GapPanelProps = {
@@ -168,36 +198,18 @@ const GapPanel = ({
 }: GapPanelProps) => {
 	const { settings, staff } = convention;
 	const day = findBlockDay(convention.days, gapBlock);
-	const dayBlocks = day?.blocks ?? [];
-	// The staff not in the block yet who can come that day.
-	const candidates = staff.filter((person) => !gapBlock.staffIds.includes(person.id) && convention.canCome.get(`${person.id}:${gapBlock.dayId}`) !== false);
-	const unsortedCandidates = candidates.map((person) => {
-		const own = dayBlocks.filter((block) => block.staffIds.includes(person.id));
-		const isNext = own.some((block) => block.endsAt.getTime() === gapBlock.startsAt.getTime() || block.startsAt.getTime() === gapBlock.endsAt.getTime());
-		let description = `Nog niets op ${day ? formatWeekday(day).toLowerCase() : 'die dag'}`;
-
-		if (day && own.length > 0) {
-			description = `Staat er ${buildStaffDay(convention, person.id, day).text}${isNext ? ' · een blok langer' : ''}`;
-		}
-
-		return {
-			person,
-			description,
-			order: (isNext ? 0 : 1) + (own.length > 0 ? 0 : 2),
-		};
-	});
-	const sortedCandidates = unsortedCandidates.toSorted((first, second) => first.order - second.order);
+	const sortedCandidates = findGapCandidates(convention, gapBlock, day);
 
 	return (
 		<>
-			<div className="con-roster-panel-head">
+			<div className="roster-tab-panel-head">
 				<div>
 					<Title
 						value={`${day ? formatWeekday(day) : ''} · ${formatTimeSpan(gapBlock.startsAt, gapBlock.endsAt)}`}
 						size={3}
 						element="h2"
 					/>
-					<p className="body is-caption con-roster-panel-sub">{day ? formatDayTitle(day) : ''}</p>
+					<p className="body is-caption roster-tab-panel-sub">{day ? formatDayTitle(day) : ''}</p>
 				</div>
 				<Tag
 					value={`${countShortBy(gapBlock, settings)} tekort`}
@@ -206,7 +218,7 @@ const GapPanel = ({
 				/>
 			</div>
 			<p className="body is-small">Er staan nu</p>
-			<div className="con-roster-panel-chips">
+			<div className="roster-tab-panel-chips">
 				{gapBlock.staffIds.length === 0 && <span className="body is-small">Nog niemand</span>}
 				{gapBlock.staffIds.map((staffId) => {
 					const person = staff.find((item) => item.id === staffId);
@@ -246,13 +258,178 @@ const GapPanel = ({
 	);
 };
 
-const RosterTab = ({
-	convention,
-	canEdit,
-	contactName,
-}: RosterTabProps) => {
+type RosterPhaseStripProps = {
+	// The con's roster settings: until when staff sign up, and the block length and limits.
+	settings: ConventionSettings;
+	// Where the roster stands: open, fixed, or the con day itself.
+	phase: RosterPhase;
+	// Called by "Weer openzetten", which a fixed roster shows.
+	onReopen: () => void;
+};
+
+// The strip above the roster for the event team: the phase as a tag with what it means, the block rules, and for a
+// fixed roster "Weer openzetten".
+const RosterPhaseStrip = ({
+	settings,
+	phase,
+	onReopen,
+}: RosterPhaseStripProps) => (
+	<div className="roster-tab-phase">
+		{phase === 'open' && (
+			<>
+				<Tag
+					value="Open"
+					tone="good"
+					isPill
+				/>
+				<p className="body is-small roster-tab-phase-text">
+					{settings.signup_closes_at
+						? `Inschrijven kan tot ${formatDate(settings.signup_closes_at, 'weekdayDayTime')}. De staff kiest en wijzigt zelf.`
+						: 'De staff kiest en wijzigt zelf, tot de con begint.'}
+				</p>
+			</>
+		)}
+		{phase === 'fixed' && (
+			<>
+				<Tag
+					value="Vast"
+					isPill
+				/>
+				<p className="body is-small roster-tab-phase-text">
+					{`Sinds ${settings.signup_closes_at ? formatFixedSince(settings.signup_closes_at) : ''}. De staff vult alleen nog een gat; eruit gaat via jou.`}
+				</p>
+			</>
+		)}
+		{phase === 'on_the_day' && (
+			<>
+				<Tag
+					value="Con-dag"
+					tone="purple"
+					isPill
+				/>
+				<p className="body is-small roster-tab-phase-text">Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan.</p>
+			</>
+		)}
+		<span className="body is-caption roster-tab-phase-rules">{`Blokken van ${new Intl.NumberFormat('nl-NL').format(settings.block_minutes / 60)} uur · min. ${settings.min_per_block}, max. ${settings.max_per_block}`}</span>
+		{phase === 'fixed' && (
+			<Button
+				variant="outline"
+				size="small"
+				value="Weer openzetten"
+				onClick={onReopen}
+			/>
+		)}
+	</div>
+);
+
+// The notice above the roster for the con's staff: until when they choose their own blocks, that it is the con day, or
+// that the roster is fixed and whom to ask to get out.
+const buildStaffNotice = (settings: ConventionSettings, phase: RosterPhase, contactName: string | undefined): RosterNoticeProps => {
+	const notice: RosterNoticeProps = {
+		icon: phase === 'open' ? 'clock' : 'lock',
+		title: 'Het rooster staat vast',
+		text: `Een gat vullen kan nog. Eruit? Dat vraag je ${contactName ?? 'het event-team'}.`,
+		isOpen: phase === 'open',
+	};
+
+	if (phase === 'open' && settings.signup_closes_at) {
+		notice.title = `Inschrijven kan tot ${formatDate(settings.signup_closes_at, 'weekdayDayTime')}`;
+		notice.text = 'Kies blokken van 2 uur. Tot dan wijzig je ze zelf; daarna staat het rooster vast.';
+	} else if (phase === 'on_the_day') {
+		notice.title = 'Het is con-dag';
+		notice.text = 'Wat begonnen of geweest is, ligt vast.';
+	}
+
+	return notice;
+};
+
+type StaffRosterActionsProps = {
+	// The con.
+	eventId: number;
+	// Whether today is one of the con's days: then "Kaart scannen" comes first.
+	isConToday: boolean;
+};
+
+// The ways on for someone on the staff, under the roster: the scanner on a con day, "Mijn blokken" and "Meenemen".
+const StaffRosterActions = ({
+	eventId,
+	isConToday,
+}: StaffRosterActionsProps) => (
+	<div className="roster-tab-actions">
+		{isConToday && (
+			<Button
+				value="Kaart scannen"
+				icon="search"
+				url={buildScannerUrl(eventId)}
+			/>
+		)}
+		<Button
+			variant="outline"
+			value="Mijn blokken"
+			url={buildMyBlocksUrl(eventId)}
+		/>
+		<Button
+			variant="outline"
+			value="Meenemen"
+			url={buildPackingUrl(eventId)}
+		/>
+	</div>
+);
+
+type ReopenRosterDialogProps = {
+	// Whether the dialog is open.
+	open: boolean;
+	// Whether the roster is being opened: the button is off then.
+	isPending: boolean;
+	// Called when the dialog closes without opening the roster.
+	onClose: () => void;
+	// Called by "Openzetten" with the moment until which staff choose again; the tab saves.
+	onConfirm: (until: Date) => void;
+};
+
+// "Weer openzetten": until when the staff choose and change their own blocks again. The moment must lie ahead.
+const ReopenRosterDialog = ({
+	open,
+	isPending,
+	onClose,
+	onConfirm,
+}: ReopenRosterDialogProps) => {
+	const [until, setUntil] = useState('');
+
+	return (
+		<Modal
+			open={open}
+			onClose={onClose}
+			title="Weer openzetten"
+			text="De staff kiest en wijzigt de blokken weer zelf, tot het moment dat je kiest. Daarna staat het rooster weer vast."
+			confirmLabel="Openzetten"
+			isConfirmDisabled={isPending || !until || parseDutchDateTime(until) <= new Date()}
+			onConfirm={() => onConfirm(parseDutchDateTime(until))}
+		>
+			<Field label="Inschrijven kan tot">
+				<TextInput
+					type="datetime-local"
+					size="small"
+					value={until}
+					onChange={(change) => setUntil(change.target.value)}
+				/>
+			</Field>
+		</Modal>
+	);
+};
+
+// The line under the roster's place while the con has no days yet.
+const NoDaysNote = () => <p className="body is-small">Nog geen dagen. Zet de dagen en openingstijden bij Aanpassen; daarna komen de blokken.</p>;
+
+type TeamRosterProps = {
+	// The con with its roster and the open requests.
+	convention: LoadedConvention;
+};
+
+// The roster as the event team runs it: the phase strip, the first gap, the roster with the panel beside it that
+// decides a request or fills a gap, "Inplannen" for the first gap, and "Weer openzetten". It opens on the first request.
+const TeamRoster = ({ convention }: TeamRosterProps) => {
 	const { loaded, settings, days, staff, withdrawals, phase } = convention;
-	const eventId = loaded.event.id;
 	const decideWithdrawal = useDecideWithdrawal();
 	const assignToBlock = useAssignToBlock();
 	const reopenRoster = useReopenRoster();
@@ -265,15 +442,12 @@ const RosterTab = ({
 	const [chosenStaff, setChosenStaff] = useState<string>();
 	const [newEntries, setNewEntries] = useState<Set<string>>(new Set());
 	const [isReopenOpen, setIsReopenOpen] = useState(false);
-	const [reopenUntil, setReopenUntil] = useState('');
 	const blocks = days.flatMap((day) => day.blocks);
-	const isOnTheDay = phase === 'on_the_day';
-	const isConToday = days.some((day) => day.day === getDutchDay(new Date()));
-	const rules = `Blokken van ${new Intl.NumberFormat('nl-NL').format(settings.block_minutes / 60)} uur · min. ${settings.min_per_block}, max. ${settings.max_per_block}`;
-
 	const request = selection?.kind === 'request' ? withdrawals.find((item) => item.id === selection.id) : undefined;
 	const gapBlock = selection?.kind === 'gap' ? blocks.find((block) => block.id === selection.blockId) : undefined;
-	const hasPanel = canEdit && (request !== undefined || gapBlock !== undefined);
+	const hasPanel = request !== undefined || gapBlock !== undefined;
+	const firstGap = blocks.find((block) => countShortBy(block, settings) > 0);
+	const firstGapDay = firstGap ? findBlockDay(days, firstGap) : undefined;
 
 	const handleAdd = (block: ConventionBlock) => {
 		setSelection({
@@ -315,102 +489,27 @@ const RosterTab = ({
 		});
 	};
 
-	const handleReopen = () => {
-		if (!reopenUntil) {
-			return;
-		}
-
-		reopenRoster.mutate({
-			eventId,
-			until: parseDutchDateTime(reopenUntil),
-		}, { onSuccess: () => setIsReopenOpen(false) });
-	};
-
-	const firstGap = blocks.find((block) => countShortBy(block, settings) > 0);
-	const firstGapDay = firstGap ? findBlockDay(days, firstGap) : undefined;
-	let staffNotice = { title: 'Het rooster staat vast', value: `Een gat vullen kan nog. Eruit? Dat vraag je ${contactName ?? 'het event-team'}.` };
-
-	if (phase === 'open' && settings.signup_closes_at) {
-		staffNotice = {
-			title: `Inschrijven kan tot ${formatDate(settings.signup_closes_at, 'weekdayDayTime')}`,
-			value: 'Kies blokken van 2 uur. Tot dan wijzig je ze zelf; daarna staat het rooster vast.',
-		};
-	} else if (isOnTheDay) {
-		staffNotice = {
-			title: 'Het is con-dag',
-			value: 'Wat begonnen of geweest is, ligt vast.',
-		};
-	}
+	const handleReopen = (until: Date) => reopenRoster.mutate({
+		eventId: loaded.event.id,
+		until,
+	}, { onSuccess: () => setIsReopenOpen(false) });
 
 	return (
-		<div className="con-roster">
-			{canEdit && (
-				<div className="con-roster-phase">
-					{phase === 'open' && (
-						<>
-							<Tag
-								value="Open"
-								tone="good"
-								isPill
-							/>
-							<p className="body is-small con-roster-phase-text">
-								{settings.signup_closes_at
-									? `Inschrijven kan tot ${formatDate(settings.signup_closes_at, 'weekdayDayTime')}. De staff kiest en wijzigt zelf.`
-									: 'De staff kiest en wijzigt zelf, tot de con begint.'}
-							</p>
-						</>
-					)}
-					{phase === 'fixed' && (
-						<>
-							<Tag
-								value="Vast"
-								isPill
-							/>
-							<p className="body is-small con-roster-phase-text">
-								{`Sinds ${settings.signup_closes_at ? formatFixedSince(settings.signup_closes_at) : ''}. De staff vult alleen nog een gat; eruit gaat via jou.`}
-							</p>
-						</>
-					)}
-					{isOnTheDay && (
-						<>
-							<Tag
-								value="Con-dag"
-								tone="purple"
-								isPill
-							/>
-							<p className="body is-small con-roster-phase-text">Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan.</p>
-						</>
-					)}
-					<span className="body is-caption con-roster-phase-rules">{rules}</span>
-					{phase === 'fixed' && (
-						<Button
-							variant="outline"
-							size="small"
-							value="Weer openzetten"
-							onClick={() => setIsReopenOpen(true)}
-						/>
-					)}
-				</div>
-			)}
+		<>
+			<RosterPhaseStrip
+				settings={settings}
+				phase={phase}
+				onReopen={() => setIsReopenOpen(true)}
+			/>
 
-			{!canEdit && (
-				<div className={classNames('con-notice', phase === 'open' && 'is-open')}>
-					<Icon name={phase === 'open' ? 'clock' : 'lock'} />
-					<p className="body is-small con-notice-text">
-						<strong className="con-notice-title">{staffNotice.title}</strong>
-						{staffNotice.value}
-					</p>
-				</div>
-			)}
-
-			{canEdit && firstGap && firstGapDay && (
+			{firstGap && firstGapDay && (
 				<Alert
 					variant="error"
 					value={`${formatWeekday(firstGapDay)} ${formatTimeSpan(firstGap.startsAt, firstGap.endsAt)} heeft ${countShortBy(firstGap, settings) === 1 ? '1 persoon' : `${countShortBy(firstGap, settings)} mensen`} te weinig.`}
 				/>
 			)}
 
-			{days.length === 0 && <p className="body is-small">Nog geen dagen. Zet de dagen en openingstijden bij Aanpassen; daarna komen de blokken.</p>}
+			{days.length === 0 && <NoDaysNote />}
 
 			{days.length > 0 && (
 				<Columns>
@@ -420,7 +519,7 @@ const RosterTab = ({
 							desktop: hasPanel ? 8 : 12,
 						}}
 					>
-						<Roster items={buildRosterDays(convention, gapBlock?.id, newEntries, canEdit ? handleAdd : undefined)} />
+						<Roster items={buildRosterDays(convention, gapBlock?.id, newEntries, handleAdd)} />
 					</Column>
 					{hasPanel && (
 						<Column
@@ -428,7 +527,7 @@ const RosterTab = ({
 								default: 12,
 								desktop: 4,
 							}}
-							className="con-roster-panel"
+							className="roster-tab-panel"
 						>
 							<Card variant="outline">
 								{request && (
@@ -453,7 +552,7 @@ const RosterTab = ({
 				</Columns>
 			)}
 
-			{canEdit && !hasPanel && firstGap && (
+			{!hasPanel && firstGap && (
 				<Button
 					value="Inplannen"
 					isWide
@@ -461,48 +560,70 @@ const RosterTab = ({
 				/>
 			)}
 
-			{!canEdit && convention.ownStaffId !== undefined && (
-				<div className="con-roster-actions">
-					{isConToday && (
-						<Button
-							value="Kaart scannen"
-							icon="search"
-							url={buildScannerUrl(eventId)}
-						/>
-					)}
-					<Button
-						variant="outline"
-						value="Mijn blokken"
-						url={buildMyBlocksUrl(eventId)}
-					/>
-					<Button
-						variant="outline"
-						value="Meenemen"
-						url={buildPackingUrl(eventId)}
-					/>
-				</div>
-			)}
-
-			<Modal
+			<ReopenRosterDialog
 				open={isReopenOpen}
+				isPending={reopenRoster.isPending}
 				onClose={() => setIsReopenOpen(false)}
-				title="Weer openzetten"
-				text="De staff kiest en wijzigt de blokken weer zelf, tot het moment dat je kiest. Daarna staat het rooster weer vast."
-				confirmLabel="Openzetten"
-				isConfirmDisabled={reopenRoster.isPending || !reopenUntil || parseDutchDateTime(reopenUntil) <= new Date()}
 				onConfirm={handleReopen}
-			>
-				<Field label="Inschrijven kan tot">
-					<TextInput
-						type="datetime-local"
-						size="small"
-						value={reopenUntil}
-						onChange={(change) => setReopenUntil(change.target.value)}
-					/>
-				</Field>
-			</Modal>
-		</div>
+			/>
+		</>
 	);
 };
+
+type StaffRosterProps = {
+	// The con with its roster.
+	convention: LoadedConvention;
+	// The name of the con's contact person, whom staff asks to get out of the roster. Defaults to none: "het event-team".
+	contactName?: string;
+};
+
+// The roster as someone on the staff reads it: the notice about the phase, the roster with their own blocks in gold,
+// and the ways on to the scanner, "Mijn blokken" and "Meenemen".
+const StaffRoster = ({
+	convention,
+	contactName,
+}: StaffRosterProps) => {
+	const { loaded, settings, days, phase } = convention;
+	const isConToday = days.some((day) => day.day === getDutchDay(new Date()));
+
+	return (
+		<>
+			<RosterNotice {...buildStaffNotice(settings, phase, contactName)} />
+
+			{days.length === 0 && <NoDaysNote />}
+
+			{days.length > 0 && (
+				<Columns>
+					<Column span={12}>
+						<Roster items={buildRosterDays(convention, undefined, new Set())} />
+					</Column>
+				</Columns>
+			)}
+
+			{convention.ownStaffId !== undefined && (
+				<StaffRosterActions
+					eventId={loaded.event.id}
+					isConToday={isConToday}
+				/>
+			)}
+		</>
+	);
+};
+
+const RosterTab = ({
+	convention,
+	canEdit,
+	contactName,
+}: RosterTabProps) => (
+	<div className="roster-tab">
+		{canEdit && <TeamRoster convention={convention} />}
+		{!canEdit && (
+			<StaffRoster
+				convention={convention}
+				contactName={contactName}
+			/>
+		)}
+	</div>
+);
 
 export default RosterTab;

@@ -6,6 +6,7 @@
 // protects nothing: the database refuses the data to anyone without access.
 // Use: const map = buildViewerMap(viewer); const { module, page } = findPlace(map.allModules, pathname);
 
+import { DRAFT_EVENTS_URL, EVENTS_URL, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Database } from '@/types/database.types';
 
@@ -213,12 +214,12 @@ export const MODULES: ModuleEntry[] = [
 		key: 'events',
 		label: 'Evenementen',
 		icon: 'calendar',
-		url: '/dashboard/evenementen/',
+		url: EVENTS_URL,
 		pages: [
 			{
 				label: 'Overzicht',
 				icon: 'calendar',
-				url: '/dashboard/evenementen/',
+				url: EVENTS_URL,
 			},
 			{
 				label: 'Mijn aanmeldingen',
@@ -228,12 +229,12 @@ export const MODULES: ModuleEntry[] = [
 			{
 				label: 'Concepten',
 				icon: 'edit',
-				url: '/dashboard/evenementen/concepten/',
+				url: DRAFT_EVENTS_URL,
 				// A draft is an event still being planned, so only those who plan events see the drafts.
 				shows: (viewer) => viewer.access.events === 'edit',
 				// The plan form makes a new event or changes a draft, so it belongs under "Concepten"
 				// ("Evenementen › Concepten › Nieuw evenement"), and is closed to whoever does not see "Concepten".
-				otherUrls: ['/dashboard/evenementen/plannen/'],
+				otherUrls: [PLAN_EVENT_URL],
 			},
 		],
 		fullScreenUrls: ['/dashboard/evenementen/scannen/'],

@@ -1,0 +1,26 @@
+.event-people-list {
+	display: flex;
+	flex-direction: column;
+
+	.event-people-list-item {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(m);
+
+		& + .event-people-list-item {
+			border-block-start: $line solid $border;
+		}
+
+		.event-people-list-name {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			font-weight: $weight-medium;
+
+			.event-people-list-sub {
+				color: $color-secondary;
+			}
+		}
+	}
+}

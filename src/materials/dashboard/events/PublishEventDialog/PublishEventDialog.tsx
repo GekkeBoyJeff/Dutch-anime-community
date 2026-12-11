@@ -1,11 +1,11 @@
+// PublishEventDialog is the question before an event goes live, from its page and from its form: where the event will
+// appear (the agenda, and a notification for whoever has those switched on). Nothing is posted in Discord, so it says
+// to share the link yourself.
+
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 
-// The question before an event goes live, from its page and from its form: where the event will appear (the agenda,
-// and a notification for whoever has those switched on). Nothing is posted in Discord, so it says to share the link
-// yourself.
-
-type PublishDialogProps = {
+export type PublishEventDialogProps = {
 	// The name of the event, in the question ("Samen naar de bios publiceren?").
 	name: string;
 	// Whether the dialog is open.
@@ -18,13 +18,13 @@ type PublishDialogProps = {
 	onConfirm: () => void;
 };
 
-const PublishDialog = ({
+const PublishEventDialog = ({
 	name,
 	open,
 	isPending,
 	onClose,
 	onConfirm,
-}: PublishDialogProps) => {
+}: PublishEventDialogProps) => {
 	return (
 		<Modal
 			open={open}
@@ -55,4 +55,4 @@ const PublishDialog = ({
 	);
 };
 
-export default PublishDialog;
+export default PublishEventDialog;

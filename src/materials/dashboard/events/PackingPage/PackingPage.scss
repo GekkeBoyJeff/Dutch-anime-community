@@ -35,9 +35,11 @@
 			}
 		}
 
-		.packing-cards {
+		> .card {
 			@include bp(tablet) {
-				display: none;
+				&.is-hidden {
+					display: none;
+				}
 			}
 		}
 	}

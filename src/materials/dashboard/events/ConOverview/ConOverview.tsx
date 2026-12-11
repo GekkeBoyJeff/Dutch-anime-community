@@ -1,7 +1,11 @@
+// ConOverview is the "Overzicht" tab of a con, for the event team: at a glance how full the roster is and how much is
+// packed, the facts of the day, what still needs arranging (a gap, a request, things not packed) and the first of the
+// staff. On a phone what to arrange comes first.
+
 import type { LoadedConvention } from '@/data/events/convention';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { buildRosterUrl } from '@/lib/events/buildEventUrls';
+import { buildEditEventUrl, buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import { findConTasks } from '@/lib/events/findConTasks';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
@@ -11,20 +15,14 @@ import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
+import ConStaffPerson from '@/materials/dashboard/events/ConStaffPerson/ConStaffPerson';
 import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
-import Person from '@/materials/dashboard/events/Person/Person';
 
-// The "Overzicht" tab of a con, for the event team: at a glance how full the roster is and how much is packed, the
-// facts of the day, what still needs arranging (a gap, a request, things not packed) and the first of the staff. On a
-// phone what to arrange comes first.
-
-type ConOverviewProps = {
+export type ConOverviewProps = {
 	// The con with its roster, staff and packing list.
 	convention: LoadedConvention;
 	// The name of the contact person (who made the con). Defaults to none: no "Contact" line.
 	contactName?: string;
-	// The address of the con's "Staff" tab.
-	staffUrl: string;
 };
 
 // How many staff show on the card; the rest are under the "Staff" tab.
@@ -37,10 +35,65 @@ const formatSetupLabel = (date: Date): string => {
 	return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
+// "Op de dag": when setting up starts, the opening hours per day, the staff entrance, the stand and the contact, as far
+// as they are filled in.
+const buildOnTheDayFacts = (convention: LoadedConvention, contactName: string | undefined): Fact[] => {
+	const { settings, days } = convention;
+	const facts: Fact[] = [];
+
+	if (settings.setup_at) {
+		facts.push({
+			label: 'Opbouw',
+			value: formatSetupLabel(new Date(settings.setup_at)),
+		});
+	}
+
+	if (days.length > 0) {
+		facts.push({
+			label: 'Open',
+			value: days.map((day, index) => `${index === 0 ? formatWeekday(day).slice(0, 2) : formatWeekday(day, true)} ${day.opensAt} – ${day.closesAt}`).join(', '),
+		});
+	}
+
+	if (settings.staff_entrance) {
+		facts.push({
+			label: 'Ingang staff',
+			value: settings.staff_entrance,
+		});
+	}
+
+	if (settings.stand) {
+		facts.push({
+			label: 'Stand',
+			value: settings.stand,
+		});
+	}
+
+	if (contactName) {
+		facts.push({
+			label: 'Contact',
+			value: contactName,
+		});
+	}
+
+	return facts;
+};
+
+// What someone of the staff does each day of the con, under their name: "Za 10:00 – 14:00 · zo Hele dag".
+const formatStaffDays = (convention: LoadedConvention, staffId: number): string => {
+	const dayTexts = convention.days.map((day, index) => {
+		const text = buildStaffDay(convention, staffId, day).text;
+		const weekday = formatWeekday(day, true);
+
+		return `${index === 0 ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : weekday} ${text}`;
+	});
+
+	return dayTexts.join(' · ');
+};
+
 const ConOverview = ({
 	convention,
 	contactName,
-	staffUrl,
 }: ConOverviewProps) => {
 	const { loaded, settings, days, staff, packing } = convention;
 	const isPhone = useMediaQuery(PHONE_QUERY);
@@ -56,42 +109,7 @@ const ConOverview = ({
 
 	const packedCount = packing.filter((item) => item.is_packed).length;
 	const tasks = findConTasks(convention, isPhone);
-	const onTheDay: Fact[] = [];
-
-	if (settings.setup_at) {
-		onTheDay.push({
-			label: 'Opbouw',
-			value: formatSetupLabel(new Date(settings.setup_at)),
-		});
-	}
-
-	if (days.length > 0) {
-		onTheDay.push({
-			label: 'Open',
-			value: days.map((day, index) => `${index === 0 ? formatWeekday(day).slice(0, 2) : formatWeekday(day, true)} ${day.opensAt} – ${day.closesAt}`).join(', '),
-		});
-	}
-
-	if (settings.staff_entrance) {
-		onTheDay.push({
-			label: 'Ingang staff',
-			value: settings.staff_entrance,
-		});
-	}
-
-	if (settings.stand) {
-		onTheDay.push({
-			label: 'Stand',
-			value: settings.stand,
-		});
-	}
-
-	if (contactName) {
-		onTheDay.push({
-			label: 'Contact',
-			value: contactName,
-		});
-	}
+	const onTheDay = buildOnTheDayFacts(convention, contactName);
 
 	return (
 		<Columns className="con-overview">
@@ -106,7 +124,7 @@ const ConOverview = ({
 					title="In één oogopslag"
 					link={{
 						value: 'Rooster',
-						url: buildRosterUrl(eventId),
+						url: buildEventPageUrl(eventId, 'rooster'),
 					}}
 				>
 					<CountBar
@@ -136,7 +154,7 @@ const ConOverview = ({
 					action={{
 						icon: 'edit',
 						ariaLabel: 'Op de dag aanpassen',
-						url: `/dashboard/evenementen/plannen/?id=${eventId}`,
+						url: buildEditEventUrl(eventId),
 					}}
 				>
 					{onTheDay.length > 0 && <FactList items={onTheDay} />}
@@ -149,7 +167,7 @@ const ConOverview = ({
 					default: 12,
 					desktop: 7,
 				}}
-				className="con-overview-todo"
+				className="is-first"
 			>
 				<Card
 					variant="outline"
@@ -173,23 +191,16 @@ const ConOverview = ({
 					title={`Staff · ${staff.length}`}
 					link={{
 						value: 'Staff',
-						url: staffUrl,
+						url: buildEventPageUrl(eventId, 'staff'),
 					}}
 				>
 					{staff.length === 0 && <p className="body is-small">Nog niemand. Voeg staff toe onder Staff.</p>}
 					{staff.slice(0, STAFF_PREVIEW).map((person) => (
-						<Person
+						<ConStaffPerson
 							key={person.id}
 							name={person.name}
 							avatarUrl={person.avatarUrl}
-							role={days
-								.map((day, index) => {
-									const text = buildStaffDay(convention, person.id, day).text;
-									const weekday = formatWeekday(day, true);
-
-									return `${index === 0 ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : weekday} ${text}`;
-								})
-								.join(' · ')}
+							role={formatStaffDays(convention, person.id)}
 						/>
 					))}
 				</Card>

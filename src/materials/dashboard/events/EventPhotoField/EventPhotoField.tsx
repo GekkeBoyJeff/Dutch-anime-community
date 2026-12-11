@@ -1,3 +1,7 @@
+// EventPhotoField is the photo part of the plan form ("Evenementen › Nieuw evenement" and "Aanpassen"): a drop area
+// while there is no photo, and the photo with "Vervangen" and "Weghalen" once there is one. The page saves the photo;
+// this part only picks it.
+
 import { useRef } from 'react';
 
 import type { PickedImage } from '@/data/uploadImage';
@@ -5,24 +9,20 @@ import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 
-// The photo part of the plan form ("Evenementen › Nieuw evenement" and "Aanpassen"): a drop area while there is no
-// photo, and the photo with "Vervangen" and "Weghalen" once there is one. The page saves the photo; this part only
-// picks it.
-
 // The largest photo the bucket event-photos accepts: 5 MB.
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
-type PhotoFieldProps = {
+export type EventPhotoFieldProps = {
 	// The photo in the form now. Defaults to none: then the drop area shows.
 	photo?: PickedImage;
 	// Called with the photo just picked, or with undefined by "Weghalen".
 	onChange: (photo?: PickedImage) => void;
 };
 
-const PhotoField = ({
+const EventPhotoField = ({
 	photo,
 	onChange,
-}: PhotoFieldProps) => {
+}: EventPhotoFieldProps) => {
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const handleFiles = (files: File[]) => {
@@ -50,16 +50,16 @@ const PhotoField = ({
 	}
 
 	return (
-		<div className="photo-field">
+		<div className="event-photo-field">
 			<Media
 				src={photo.previewUrl}
 				alt=""
 				ratio="4by3"
 			/>
-			<div className="photo-field-text">
+			<div className="event-photo-field-text">
 				<p className="body is-small">{photo.file?.name ?? 'De huidige foto'}</p>
-				<p className="body is-caption photo-field-hint">Bovenaan de eventpagina en in de agenda</p>
-				<div className="photo-field-actions">
+				<p className="body is-caption event-photo-field-hint">Bovenaan de eventpagina en in de agenda</p>
+				<div className="event-photo-field-actions">
 					<Button
 						variant="outline"
 						size="small"
@@ -86,4 +86,4 @@ const PhotoField = ({
 	);
 };
 
-export default PhotoField;
+export default EventPhotoField;

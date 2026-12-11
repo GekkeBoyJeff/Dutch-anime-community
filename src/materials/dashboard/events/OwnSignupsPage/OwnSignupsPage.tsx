@@ -4,13 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 
 import { eventsQuery, toEventListItem } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
+import { EVENTS_URL } from '@/lib/events/buildEventUrls';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
-
-import '@/materials/dashboard/events/events.scss';
-import './OwnSignupsPage.scss';
+import PastEventList from '@/materials/dashboard/events/PastEventList/PastEventList';
 
 // "Evenementen › Mijn aanmeldingen", at /dashboard/evenementen/aanmeldingen/: the events you signed up for or wait
 // for, per month, then the ones you went to.
@@ -20,7 +19,7 @@ const OwnSignupsPage = () => {
 	const events = useQuery(eventsQuery(own.id));
 
 	return (
-		<div className="signups">
+		<div className="own-signups">
 			<DashboardPage
 				isOwn
 				query={events}
@@ -34,20 +33,16 @@ const OwnSignupsPage = () => {
 					return (
 						<>
 							{coming.length > 0 && (
-								<section className="signups-coming">
+								<section className="own-signups-coming">
 									<Title
 										value="Komend"
 										size={4}
 										element="h2"
 									/>
-									<EventList
-										items={coming.map((loaded) => toEventListItem(loaded, true))}
-										className="signups-timeline"
-									/>
+									<EventList items={coming.map((loaded) => toEventListItem(loaded, true))} />
 									<EventList
 										layout="rows"
 										items={coming.map((loaded) => toEventListItem(loaded, true))}
-										className="signups-rows"
 									/>
 								</section>
 							)}
@@ -59,27 +54,13 @@ const OwnSignupsPage = () => {
 									text="Kijk in het overzicht wat er komt."
 									action={{
 										value: 'Naar het overzicht',
-										url: '/dashboard/evenementen/',
+										url: EVENTS_URL,
 										variant: 'outline',
 									}}
 								/>
 							)}
 
-							{past.length > 0 && (
-								<section className="events-past">
-									<div className="events-past-head">
-										<Title
-											value="Geweest"
-											size={4}
-											element="h2"
-										/>
-									</div>
-									<EventList
-										layout="rows"
-										items={past.map((loaded) => toEventListItem(loaded, true))}
-									/>
-								</section>
-							)}
+							{past.length > 0 && <PastEventList items={past.map((loaded) => toEventListItem(loaded, true))} />}
 						</>
 					);
 				}}
