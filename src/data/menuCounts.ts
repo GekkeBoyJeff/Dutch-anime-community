@@ -4,7 +4,7 @@
 // count without rows, so RLS still decides what is counted.
 
 import { queryOptions } from '@tanstack/react-query';
-import type { Query, UseQueryResult } from '@tanstack/react-query';
+import type { UseQueryResult } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
@@ -24,8 +24,12 @@ type MenuCountSource = {
 	countRows: () => PromiseLike<{ count: number | null }>;
 };
 
-// The last part of every count's key, so the layout finds them all to load them again on another page.
+// The last part of every count's key, so a count has a key of its own beside the data of the page it counts for.
 const MENU_COUNT = 'menu-count';
+
+// How often the counts load again while the dashboard is open and its tab is in view, so what someone else changed (a
+// new mail, a new declaration) shows within a minute.
+const REFRESH_EVERY = 60 * 1000;
 
 const SOURCES: MenuCountSource[] = [
 	{
@@ -82,13 +86,15 @@ const SOURCES: MenuCountSource[] = [
 
 // One query per page in the viewer's menu that counts something, for the layout's useQueries. Each count's key starts
 // with the key of the page it counts for (['messages', 'mail', …]), so a save that refreshes that page refreshes its
-// count too: a mail you open leaves the count at once. A count that fails is left out.
+// count too: a mail you open leaves the count at once. Besides that it loads again every minute, not while the tab is in
+// the background. A count that fails is left out.
 export const menuCountQueries = (map: ViewerMap) => {
 	const inMenu = new Set(map.modules.flatMap((module) => module.pages).map((page) => page.url));
 	const counted = SOURCES.filter((source) => inMenu.has(source.url));
 
 	return counted.map((source) => queryOptions({
 		queryKey: [...source.queryKey, MENU_COUNT],
+		refetchInterval: REFRESH_EVERY,
 		queryFn: async (): Promise<MenuCount> => {
 			const { count } = await source.countRows();
 
@@ -114,6 +120,3 @@ export const getCountsByUrl = (results: UseQueryResult<MenuCount>[]): Record<str
 
 	return counts;
 };
-
-// Whether a query in the cache is one of these counts.
-export const isMenuCountQuery = (query: Query): boolean => query.queryKey.at(-1) === MENU_COUNT;

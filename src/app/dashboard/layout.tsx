@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 
 import { followSignOut, signOutEverywhere } from '@/data/me/session';
 import { viewerQuery } from '@/data/me/viewer';
-import { getCountsByUrl, isMenuCountQuery, menuCountQueries } from '@/data/menuCounts';
+import { getCountsByUrl, menuCountQueries } from '@/data/menuCounts';
 import { searchResultsQuery } from '@/data/search';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
@@ -129,8 +129,8 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	const readyMap = loaded.data?.map;
 	const readyOwn = loaded.data?.own;
 	const queryClient = useQueryClient();
-	// The counts beside the pages in the menu. A save refreshes the count of its own page at once; every other page
-	// loads them all again (below), so what changed elsewhere, such as a new mail, shows there.
+	// The counts beside the pages in the menu. A save refreshes the count of its own page at once, and every count loads
+	// again each minute (menuCounts.ts), so what changed elsewhere, such as a new mail, shows within a minute.
 	const counts = useQueries({
 		queries: readyMap ? menuCountQueries(readyMap) : [],
 		combine: getCountsByUrl,
@@ -191,11 +191,6 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 
 		return () => listener.subscription.unsubscribe();
 	}, [sendToLogin]);
-
-	// Another page loads the counts again.
-	useEffect(() => {
-		queryClient.invalidateQueries({ predicate: isMenuCountQuery });
-	}, [queryClient, pathname]);
 
 	const handleOpenNotifications = () => setIsNotificationsOpen(true);
 	const handleSignOut = () => signOutEverywhere();
