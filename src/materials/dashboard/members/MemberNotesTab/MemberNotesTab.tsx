@@ -37,7 +37,7 @@ const MemberNotesTab = ({
 	const [body, setBody] = useState('');
 	const [noteToRemove, setNoteToRemove] = useState<DossierNote>();
 	// Whether whoever looks deletes notes for real, exactly as private.can_delete_notes() in the database decides.
-	const canDeleteNotes = own.rank === 'head_yakuza' || own.rank === 'oyabun' || own.roles.includes('web_developer');
+	const canDeleteNotes = own.rank === 'head_yakuza' || own.isOyabun || own.isWebDeveloper;
 	// The three who delete notes delete a note for good only on someone else's dossier: a note about themselves they
 	// archive, as anyone else removes their own notes, and only another of the three deletes it. So on their own dossier
 	// they get the archive wording, and no "Verwijderen" on the archived notes.

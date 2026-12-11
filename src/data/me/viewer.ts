@@ -30,6 +30,10 @@ export type OwnMember = {
 	rank: Rank;
 	// Their internal roles ('web_developer'); most members have none.
 	roles: InternalRole[];
+	// Whether they are the Oyabun, the rank that alone gives and takes the role of web developer.
+	isOyabun: boolean;
+	// Whether they hold the internal role of web developer, who approves the site's pages.
+	isWebDeveloper: boolean;
 	// The group of the team they stand in, from their rank and their roles (getTeamGroup). Defaults to none: not in
 	// the team.
 	teamGroup?: TeamGroup;
@@ -79,6 +83,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 	const rankLabel = RANK_LABELS[row.rank];
 	const avatarUrl = row.discord_avatar_url ?? undefined;
 	const roles = rolesResult.data.map((held) => held.internal_role);
+	const isWebDeveloper = roles.includes('web_developer');
 	// After the rank under the member's name, in lower case: "Yakuza · penningmeester".
 	const roleLabels = roles.map((role) => getRoleLabel(role).toLowerCase());
 	const access = Object.fromEntries(accessResult.data.map((cell) => [cell.module, cell.access])) as Record<ModuleKey, Access>;
@@ -96,6 +101,8 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			rankLabel,
 			rank: row.rank,
 			roles,
+			isOyabun: row.rank === 'oyabun',
+			isWebDeveloper,
 			teamGroup: getTeamGroup(row.rank, roles),
 			avatarUrl,
 		},
@@ -103,7 +110,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			access,
 			rank: row.rank,
 			canUseMail: (mailboxResult.count ?? 0) > 0,
-			isWebDeveloper: roles.includes('web_developer'),
+			isWebDeveloper,
 		}),
 	};
 };

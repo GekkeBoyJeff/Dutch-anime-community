@@ -359,7 +359,7 @@ const RolesPage = () => {
 							{isEditing && (
 								<Hint
 									icon="lock"
-									text={own.rank === 'oyabun'
+									text={own.isOyabun
 										? 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, Berichten alleen de Oyabun, en Beheer houden de Oyabun en jijzelf.'
 										: 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, Berichten alleen de Oyabun, Beheer houden de Oyabun en jijzelf, en Web-developer past alleen de Oyabun aan.'}
 								/>

@@ -28,6 +28,10 @@ moved") points at this list.
   rests on it (0.1 s) or it gets the focus (`Interactive` through `hooks/usePagePrefetch.ts`, provided by the layout);
   `src/data/pageQueries.ts` maps each address to the query the page passes to its frame. Start (it loads again on every
   opening) and the page editor (it forgets its page when it closes) are left out.
+- Phase 9, item 5 (the owner chose it): `own` carries `isOyabun` and `isWebDeveloper`, worked out once by the viewer's
+  loader; Beheer, Inhoud and a dossier's notes read them instead of the rank and the roles. Edit access already had one
+  answer, `hasEditAccess(modules, …)` over `my_access`, so `own` carries no second copy of it; the dashboard's loaders
+  already take the member's id from `own`.
 - Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`
