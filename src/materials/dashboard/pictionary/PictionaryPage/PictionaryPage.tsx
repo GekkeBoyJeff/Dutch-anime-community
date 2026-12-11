@@ -379,7 +379,7 @@ const PictionaryPage = () => {
 		}
 
 		try {
-			await saveAnimeHints(editedAnime.mal_id, savedEntries, wikiHost);
+			await saveAnimeHints(editedAnime.mal_id, savedEntries, wikiHost, hintList.hints[String(editedAnime.mal_id)] ?? []);
 		} catch {
 			setIsSavingHints(false);
 			notify({

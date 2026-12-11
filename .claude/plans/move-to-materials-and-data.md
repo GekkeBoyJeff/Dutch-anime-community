@@ -246,7 +246,10 @@ moved") points at this list.
 - Files nothing points at (the owner, 10 December): a cost's invoice goes when it is replaced or the cost is removed
   (only under `costs/`; a claim's receipt stays), and a file a failed save had just uploaded goes again (the library,
   the card banner, the event photo, an invoice): `removeImage`, `removeReceipt` in `data/uploadImage.ts`. A claim's
-  receipt and Pictionary's pictures cannot be removed from the browser (their bucket policies), put to the owner.
+  receipt and Pictionary's pictures could not be removed from the browser (their bucket policies); the owner chose to
+  allow it (11 December): a member removes their own receipt no claim or cost points at, whoever may change Apps a
+  Pictionary picture no hint shows, so a failed claim or hint save leaves nothing, and a picture a hint stops using
+  goes (`allow_removing_unused_uploads`).
 - Phase 7, "A con's to-do list": `lib/events/findConTasks` (Start's detailed wording, the owner's choice) builds the
   rows of Start on a con day and of a con's "Overzicht": a withdrawal with its weekday (and when it was asked, except on
   a phone), one row per roster gap with how many are short, the name of the one thing not packed.

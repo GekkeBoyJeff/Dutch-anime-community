@@ -1,13 +1,18 @@
 // What: saves the hints of one anime from the library: uploads the pictures picked on this device, made small first,
-// then writes the anime's row in pictionary_anime.
+// then writes the anime's row in pictionary_anime, and removes the uploaded pictures no hint shows any more.
 // Why: the library uploads a picture only when someone presses "Opslaan", so a picture that is never saved is never
-// uploaded. The upload and the save each fail with their own message, so they are two calls.
+// uploaded. The upload and the save each fail with their own message, so they are two calls. A picture this save
+// uploaded goes again when the row is not written, and one the anime showed before goes once it no longer does; the
+// database refuses to remove a picture any hint still shows.
 // Use: const savedEntries = await uploadPickedPictures(entries, pickedPictures);
-// await saveAnimeHints(malId, savedEntries, wikiHost); // each throws when it fails
+// await saveAnimeHints(malId, savedEntries, wikiHost, previousEntries); // each throws when it fails
 
 import type { AnimeHintEntry } from '@/data/pictionary/animeHints';
 import { getSupabase } from '@/data/supabase';
-import { uploadImage } from '@/data/uploadImage';
+import { removeImage, uploadImage } from '@/data/uploadImage';
+
+// The public bucket the library's own pictures go into.
+const PICTURE_BUCKET = 'pictionary-pictures';
 
 // The longest side of a picture uploaded for a hint: about as sharp as the pictures from the wiki, and small to load.
 const PICTURE_LONGEST_SIDE = 800;
@@ -21,11 +26,11 @@ const storePickedPicture = async (entry: AnimeHintEntry, pickedPictures: Map<str
 		return entry;
 	}
 
-	const path = await uploadImage('pictionary-pictures', file, { longestSide: PICTURE_LONGEST_SIDE });
+	const path = await uploadImage(PICTURE_BUCKET, file, { longestSide: PICTURE_LONGEST_SIDE });
 
 	return {
 		...entry,
-		picture: getSupabase().storage.from('pictionary-pictures').getPublicUrl(path).data.publicUrl,
+		picture: getSupabase().storage.from(PICTURE_BUCKET).getPublicUrl(path).data.publicUrl,
 	};
 };
 
@@ -34,11 +39,50 @@ export const uploadPickedPictures = (entries: AnimeHintEntry[], pickedPictures: 
 	return Promise.all(entries.map((entry) => storePickedPicture(entry, pickedPictures)));
 };
 
-// Writes the anime's row: its three hints and the host of its wiki, or null without one.
-export const saveAnimeHints = async (malId: number, entries: AnimeHintEntry[], wikiHost: string | null): Promise<void> => {
-	await getSupabase().from('pictionary_anime').upsert({
-		mal_id: malId,
-		wiki: wikiHost,
-		hints: entries,
-	}).throwOnError();
+// The paths in the bucket of the pictures these hints show that were uploaded in the library; a wiki picture has none.
+const getUploadedPicturePaths = (entries: AnimeHintEntry[]): string[] => {
+	const paths: string[] = [];
+
+	for (const entry of entries) {
+		const path = entry.picture?.split(`/${PICTURE_BUCKET}/`)[1];
+
+		if (path) {
+			paths.push(path);
+		}
+	}
+
+	return paths;
+};
+
+// Removes each picture with its widths; see removeImage for why its error is not checked.
+const removePictures = async (paths: string[]) => {
+	for (const path of paths) {
+		await removeImage(PICTURE_BUCKET, path);
+	}
+};
+
+// Writes the anime's row: its three hints and the host of its wiki, or null without one. Then the uploaded pictures the
+// hints showed before (as the library opened them) and no longer show go; when the row is not written, the pictures this
+// save added go. The database keeps any picture a hint still shows, also when the earlier hints were out of date.
+export const saveAnimeHints = async (
+	malId: number,
+	entries: AnimeHintEntry[],
+	wikiHost: string | null,
+	previousEntries: AnimeHintEntry[],
+): Promise<void> => {
+	const savedPaths = getUploadedPicturePaths(entries);
+	const previousPaths = getUploadedPicturePaths(previousEntries);
+
+	try {
+		await getSupabase().from('pictionary_anime').upsert({
+			mal_id: malId,
+			wiki: wikiHost,
+			hints: entries,
+		}).throwOnError();
+	} catch (error) {
+		await removePictures(savedPaths.filter((path) => !previousPaths.includes(path)));
+		throw error;
+	}
+
+	await removePictures(previousPaths.filter((path) => !savedPaths.includes(path)));
 };

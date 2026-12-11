@@ -193,7 +193,7 @@ select set_eq(
 	$$,
 	array['current_member_id', 'current_rank', 'access_level', 'can_read_tickets', 'is_con_staff', 'can_see_con',
 		'is_web_developer', 'are_survey_items_valid', 'is_page_address', 'can_delete_notes', 'is_in_team',
-		'may_hold_mailbox', 'can_use_mailbox'],
+		'may_hold_mailbox', 'can_use_mailbox', 'is_receipt_used', 'is_pictionary_picture_used'],
 	'authenticated executes only the private helpers that policies and checks call'
 );
 
