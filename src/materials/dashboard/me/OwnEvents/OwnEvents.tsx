@@ -16,7 +16,6 @@ const OwnEvents = () => {
 
 	return (
 		<Card
-			className="own-events"
 			title="Je evenementen"
 			link={{
 				value: 'Agenda',

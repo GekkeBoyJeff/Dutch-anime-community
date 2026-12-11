@@ -52,7 +52,6 @@ import '@/materials/dashboard/me/StandingHistory/StandingHistory.scss';
 import '@/materials/dashboard/me/BannerField/BannerField.scss';
 import '@/materials/dashboard/me/DeleteAccount/DeleteAccount.scss';
 import '@/materials/dashboard/me/ReceiptCamera/ReceiptCamera.scss';
-import '@/materials/dashboard/me/OwnOverviewPage/OwnOverviewPage.scss';
 import '@/materials/dashboard/me/OwnDetailsPage/OwnDetailsPage.scss';
 import '@/materials/dashboard/me/OwnClaimsPage/OwnClaimsPage.scss';
 import '@/materials/dashboard/me/OwnClaimPage/OwnClaimPage.scss';

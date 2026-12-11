@@ -91,7 +91,7 @@ path, except as below.
 - **A detail with tabs in its address** (`&deel=`, a member's dossier) passes `currentPath` with that query, so the
   header marks the tab; every other page leaves it to the frame, which reads the path.
 - **A page with styles of its own** keeps its main class on a wrapper around the frame, with `display: contents`
-  (`scss.md`, rule 2): `<div className="own-overview"><DashboardPage …>…</DashboardPage></div>`. DashboardPage takes
+  (`scss.md`, rule 2): `<div className="own-details"><DashboardPage …>…</DashboardPage></div>`. DashboardPage takes
   no `className`.
 - **The same header on every page of a module** comes from one helper in `src/lib/<subject>/`, spread into the frame
   beside the page's own `actions`: `<DashboardPage {...getMeHeader(own)} actions={…}>` on every page in the menu of
