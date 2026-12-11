@@ -17,6 +17,7 @@ skill new-dashboard-page.
 | --- | --- | --- |
 | the loader, `loadX` | loads what the page shows and returns it in the shape the component that shows it takes (typed with that component's props type); throws when the database answers with an error (`.throwOnError()`) | `src/data/<subject>/<topic>.ts` (below) |
 | the query, `xQuery()` | `queryOptions({ queryKey: ['<subject>', …], queryFn })`, after the loader in its file | with its loader |
+| its address, fetched ahead | the page's address with the query (and arguments) it passes to `DashboardPage`, so a link to it loads its data while the pointer rests on it | `PAGE_PREFETCHES` in `src/data/pageQueries.ts` |
 | the page, `<Name>Page` | `useQuery(xQuery(…))`, and the screen built from components in `src/materials` inside `DashboardPage` | `src/materials/dashboard/<subject>/<Name>Page/`; its route file `page.tsx` is one line: `export { default } from '@/materials/dashboard/<subject>/<Name>Page/<Name>Page';` |
 | a save, `useX()` | `useSave({ save, success, failure, refresh })` (below): it saves, says in a toast what happened (when the screen says so) or what did not, and loads again the queries in `refresh` | in the topic file, after the loader and its query |
 

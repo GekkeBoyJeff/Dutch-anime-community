@@ -1,15 +1,18 @@
 'use client';
 
 // Interactive is the one definition of "something you can click": it picks the right element (<button>, <Link> or <a>)
-// from the url, refuses unsafe links and gives a small vibration on phones that support it. It has no layout of its own:
-// Button, Link, Pill and the rows, tiles and chips built on it give it theirs; only an icon on its own is centred.
+// from the url, refuses unsafe links and gives a small vibration on phones that support it. A link to a page of this
+// site asks for that page's data ahead when the pointer rests on it or it gets the focus (usePagePrefetch). It has no
+// layout of its own: Button, Link, Pill and the rows, tiles and chips built on it give it theirs; only an icon on its
+// own is centred.
 
 // 'use client' makes this component also run in the browser: it handles clicks and vibrates the phone (useHaptics).
 
 import Link from 'next/link';
-import type { HTMLAttributes, MouseEvent, Ref } from 'react';
+import { useRef, type FocusEvent, type HTMLAttributes, type MouseEvent, type PointerEvent, type Ref } from 'react';
 
 import { useHaptics } from '@/hooks/useHaptics';
+import { usePagePrefetch } from '@/hooks/usePagePrefetch';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -54,6 +57,10 @@ export type InteractiveProps = {
 // passes one to find the trigger on the page.
 type InteractiveElementProps = InteractiveProps & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLButtonElement | HTMLAnchorElement> };
 
+// How long the pointer rests on a link before its page's data is fetched ahead: long enough that moving across a list
+// asks nothing.
+const PREFETCH_DELAY_MS = 100;
+
 // Whether an address may become a link: a path on this site, http(s), mailto: or tel:. Anything else
 // (javascript:, data:) could run code when clicked, so it is refused. Browsers ignore spaces and control
 // characters inside a scheme ("java\nscript:" still runs), so those are stripped before checking.
@@ -83,6 +90,8 @@ const Interactive = ({
 	...rest
 }: InteractiveElementProps) => {
 	const { playHaptic } = useHaptics();
+	const prefetchPage = usePagePrefetch();
+	const prefetchTimer = useRef<number>(undefined);
 
 	const handleClick = (event: MouseEvent<HTMLElement>) => {
 		if (disabled) {
@@ -152,6 +161,23 @@ const Interactive = ({
 		);
 	}
 
+	// A link to a page of this site asks for that page's data ahead. Base UI may pass its own handlers for these events
+	// (rest), so they are called too.
+	const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
+		rest.onPointerEnter?.(event);
+		prefetchTimer.current = window.setTimeout(() => prefetchPage(href), PREFETCH_DELAY_MS);
+	};
+
+	const handlePointerLeave = (event: PointerEvent<HTMLElement>) => {
+		rest.onPointerLeave?.(event);
+		window.clearTimeout(prefetchTimer.current);
+	};
+
+	const handleFocus = (event: FocusEvent<HTMLElement>) => {
+		rest.onFocus?.(event);
+		prefetchPage(href);
+	};
+
 	// A path on this site: Next.js <Link> loads the next page in the browser, without reloading the whole site.
 	return (
 		<Link
@@ -168,6 +194,9 @@ const Interactive = ({
 			tabIndex={disabled ? -1 : undefined}
 			onClick={handleClick}
 			{...rest}
+			onPointerEnter={handlePointerEnter}
+			onPointerLeave={handlePointerLeave}
+			onFocus={handleFocus}
 		>
 			{content}
 		</Link>

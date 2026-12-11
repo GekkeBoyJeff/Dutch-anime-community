@@ -24,6 +24,10 @@ moved") points at this list.
   a page (`Skeleton`) when the first load takes longer than 0.3 s, and what comes under its header enters softly (0.2 s,
   `opacity` and a 4 px `translate`, nothing left once it has played). The one page rule on a child of a page wrapper
   (`members.scss`, "Meer laden") follows the new root.
+- Phase 3, part 3 (in Phase 9): fetching ahead. A link to a dashboard page asks for that page's data when the pointer
+  rests on it (0.1 s) or it gets the focus (`Interactive` through `hooks/usePagePrefetch.ts`, provided by the layout);
+  `src/data/pageQueries.ts` maps each address to the query the page passes to its frame. Start (it loads again on every
+  opening) and the page editor (it forgets its page when it closes) are left out.
 - Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`

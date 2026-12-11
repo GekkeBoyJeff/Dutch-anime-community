@@ -15,6 +15,7 @@ import { searchResultsQuery } from '@/data/search';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { PagePrefetchContext } from '@/hooks/usePagePrefetch';
 import {
 	isClosedToViewer,
 	isFullScreenPage,
@@ -159,6 +160,17 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 			setMenuPath,
 		};
 	}, [readyMap, readyOwn, counts, openSearch, setMenuPath]);
+	// Fetches the data of a page ahead when a link to it is pointed at or gets the focus. It depends only on who is signed
+	// in, so it stays the same for the whole visit, and the links that read it do not render again when the counts
+	// change. The map of every page's query (src/data/pageQueries.ts) loads on the first ask, so the dashboard's first
+	// page does not wait for the data files of all the others.
+	const prefetchPage = useCallback((url: string) => {
+		if (!readyMap || !readyOwn) {
+			return;
+		}
+
+		import('@/data/pageQueries').then(({ prefetchPageQuery }) => prefetchPageQuery(queryClient, url, readyMap, readyOwn));
+	}, [queryClient, readyMap, readyOwn]);
 
 	const sendToLogin = useCallback(() => {
 		const returnPath = `${window.location.pathname}${window.location.search}`;
@@ -220,8 +232,10 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	if (isFullScreenPage(pathname) && !isClosed) {
 		return (
 			<DashboardContext.Provider value={dashboard}>
-				{children}
-				<Notification />
+				<PagePrefetchContext.Provider value={prefetchPage}>
+					{children}
+					<Notification />
+				</PagePrefetchContext.Provider>
 			</DashboardContext.Provider>
 		);
 	}
@@ -230,57 +244,59 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	// bottom stay in place.
 	return (
 		<DashboardContext.Provider value={dashboard}>
-			<div className="dashboard-shell">
-				<StatusBarFill />
-				<DashboardMenu
-					modules={dashboard.modules}
-					ownModule={dashboard.ownModule}
-					member={member}
-					currentPath={menuPath}
-					help={dashboard.help}
-					onSignOut={handleSignOut}
-					onOpenSearch={openSearch}
-					onOpenNotifications={handleOpenNotifications}
+			<PagePrefetchContext.Provider value={prefetchPage}>
+				<div className="dashboard-shell">
+					<StatusBarFill />
+					<DashboardMenu
+						modules={dashboard.modules}
+						ownModule={dashboard.ownModule}
+						member={member}
+						currentPath={menuPath}
+						help={dashboard.help}
+						onSignOut={handleSignOut}
+						onOpenSearch={openSearch}
+						onOpenNotifications={handleOpenNotifications}
+					/>
+
+					<main
+						className="dashboard-shell-panel"
+						data-colorset="white"
+					>
+						{!isOnline && (
+							<Alert
+								variant="warning"
+								value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
+							/>
+						)}
+						{isClosed && (
+							<EmptyState
+								size="page"
+								amelia="peeking"
+								title="Deze pagina bestaat niet"
+								text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
+								action={{
+									value: 'Naar Start',
+									url: '/dashboard/',
+								}}
+							/>
+						)}
+						{!isClosed && children}
+					</main>
+				</div>
+
+				<NotificationsPanel
+					open={isNotificationsOpen}
+					onOpenChange={setIsNotificationsOpen}
 				/>
 
-				<main
-					className="dashboard-shell-panel"
-					data-colorset="white"
-				>
-					{!isOnline && (
-						<Alert
-							variant="warning"
-							value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
-						/>
-					)}
-					{isClosed && (
-						<EmptyState
-							size="page"
-							amelia="peeking"
-							title="Deze pagina bestaat niet"
-							text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
-							action={{
-								value: 'Naar Start',
-								url: '/dashboard/',
-							}}
-						/>
-					)}
-					{!isClosed && children}
-				</main>
-			</div>
+				<Notification />
 
-			<NotificationsPanel
-				open={isNotificationsOpen}
-				onOpenChange={setIsNotificationsOpen}
-			/>
-
-			<Notification />
-
-			<SearchDialog
-				map={map}
-				open={isSearchOpen}
-				onOpenChange={setIsSearchOpen}
-			/>
+				<SearchDialog
+					map={map}
+					open={isSearchOpen}
+					onOpenChange={setIsSearchOpen}
+				/>
+			</PagePrefetchContext.Provider>
 		</DashboardContext.Provider>
 	);
 };
