@@ -1,3 +1,8 @@
+// MessageConversation is an open conversation in "Berichten", as a chat: on top what it is and where it came in, its
+// subject and who it is with, and a ⋯ menu; what they sent on the left and the answers of DAC on the right, with how far
+// sending got; and the field to answer, always at the bottom. "Formulieren" and "Mail" both show their conversations
+// with it.
+
 import { useState } from 'react';
 
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
@@ -20,15 +25,15 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-// An open conversation in "Berichten", as a chat: on top what it is and where it came in, its subject and who it is
-// with, and a ⋯ menu; what they sent on the left and the answers of DAC on the right, with how far sending got; and the
-// field to answer, always at the bottom. "Formulieren" and "Mail" both show their conversations with it.
-
 // A file that came with a mail. It stays in the mailbox until it is opened (openAttachment).
 export type ConversationAttachment = {
+	// The file's row, to open it from the mailbox.
 	id: number;
+	// Its name, as the link to open it.
 	file_name: string;
+	// What kind of file it is, as the mail gave it.
 	content_type: string;
+	// How large it is, shown in kilobytes beside its name.
 	size_bytes: number;
 };
 
@@ -54,7 +59,7 @@ export type ConversationItem = {
 	attachments?: ConversationAttachment[];
 };
 
-type ConversationProps = {
+export type MessageConversationProps = {
 	// The tag at the start of the line on top, such as "Mail". Defaults to none.
 	tag?: TagProps;
 	// Its topic, as a tag on that line. Null when it has none.
@@ -69,6 +74,7 @@ type ConversationProps = {
 	contactAddress: string;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
+	// The choices of the ⋯ menu, such as "Archiveren" (buildChangeItems).
 	menuItems: MenuItem[];
 	// The bubbles, oldest first.
 	items: ConversationItem[];
@@ -76,7 +82,8 @@ type ConversationProps = {
 	target: MessageTarget;
 };
 
-type AnswerFieldProps = {
+type ConversationAnswerProps = {
+	// What the answer goes to.
 	target: MessageTarget;
 	// The address it goes to, for a screen reader.
 	contactAddress: string;
@@ -135,10 +142,10 @@ const formatItemMeta = (item: ConversationItem): string => {
 
 // The field at the bottom. "Versturen" is off while the answer is sent or nothing is typed; what is typed goes once the
 // answer is stored, and the page then shows it as a bubble.
-const AnswerField = ({
+const ConversationAnswer = ({
 	target,
 	contactAddress,
-}: AnswerFieldProps) => {
+}: ConversationAnswerProps) => {
 	const sendReply = useSendReply();
 	const [body, setBody] = useState('');
 
@@ -150,7 +157,7 @@ const AnswerField = ({
 	});
 
 	return (
-		<div className="messages-conversation-answer">
+		<div className="message-conversation-answer">
 			<TextArea
 				size="small"
 				rows={2}
@@ -169,7 +176,109 @@ const AnswerField = ({
 	);
 };
 
-const Conversation = ({
+type ConversationHeadProps = {
+	// The tag at the start of the line, such as "Mail". Defaults to none.
+	tag?: TagProps;
+	// Its topic, as a tag on that line. Null when it has none.
+	topic: MessageTopic | null;
+	// Where it came in: the address of the mailbox, or "formulier op /contact".
+	place: string;
+	// What the ⋯ menu is called for a screen reader.
+	menuLabel: string;
+	// The choices of the ⋯ menu.
+	menuItems: MenuItem[];
+};
+
+// The line on top: what the conversation is and where it came in, and the ⋯ menu.
+const ConversationHead = ({
+	tag,
+	topic,
+	place,
+	menuLabel,
+	menuItems,
+}: ConversationHeadProps) => (
+	<div className="message-conversation-head">
+		<p className="body is-small message-conversation-place">
+			{tag && (
+				<Tag
+					value={tag.value}
+					icon={tag.icon}
+					tone={tag.tone}
+				/>
+			)}
+			{topic && <TopicTag topic={topic} />}
+			<span>{place}</span>
+		</p>
+		<Menu
+			triggerLabel={menuLabel}
+			items={menuItems}
+		/>
+	</div>
+);
+
+type ConversationAttachmentsProps = {
+	// The files that came with a mail.
+	items: ConversationAttachment[];
+};
+
+// The attachments of a bubble, each opening from the mailbox, with its size.
+const ConversationAttachments = ({ items }: ConversationAttachmentsProps) => (
+	<ul className="message-conversation-attachments">
+		{items.map((attachment) => (
+			<li
+				key={attachment.id}
+				className="message-conversation-attachment"
+			>
+				<Icon name="file" />
+				<Interactive
+					value={attachment.file_name}
+					onClick={() => openAttachment(attachment)}
+				/>
+				<span className="body is-caption message-conversation-attachment-size">
+					{SIZE_FORMAT.format(attachment.size_bytes / 1000)}
+				</span>
+			</li>
+		))}
+	</ul>
+);
+
+type ConversationBubblesProps = {
+	// The bubbles, oldest first.
+	items: ConversationItem[];
+};
+
+// The bubbles: what they sent on the left, the answers on the right, and the day above the first bubble of every day.
+const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
+	const days = items.map((item) => formatWhen(item.at, 'day'));
+
+	return (
+		<ol className="message-conversation-items">
+			{items.map((item, index) => (
+				<li
+					key={item.key}
+					className={classNames('message-conversation-item', item.state !== 'received' && 'is-answer')}
+				>
+					{days[index] !== days[index - 1] && (
+						<p className="body is-caption message-conversation-day">{days[index]}</p>
+					)}
+					<div className="message-conversation-bubble">
+						{item.facts && item.facts.length > 0 && (
+							<FactList
+								items={item.facts}
+								variant="strong-value"
+							/>
+						)}
+						{item.text && <p className="body message-conversation-text">{item.text}</p>}
+						{item.attachments && item.attachments.length > 0 && <ConversationAttachments items={item.attachments} />}
+					</div>
+					<p className="body is-caption message-conversation-meta">{formatItemMeta(item)}</p>
+				</li>
+			))}
+		</ol>
+	);
+};
+
+const MessageConversation = ({
 	tag,
 	topic,
 	place,
@@ -180,90 +289,35 @@ const Conversation = ({
 	menuItems,
 	items,
 	target,
-}: ConversationProps) => {
-	// The day of each bubble: a line with it shows above the first bubble of every day.
-	const days = items.map((item) => formatWhen(item.at, 'day'));
+}: MessageConversationProps) => (
+	<Card
+		variant="outline"
+		ariaLabel={title}
+		className="message-conversation"
+	>
+		<ConversationHead
+			tag={tag}
+			topic={topic}
+			place={place}
+			menuLabel={menuLabel}
+			menuItems={menuItems}
+		/>
+		<Title
+			text={title}
+			size={3}
+			element="h2"
+		/>
+		<p className="body is-small message-conversation-contact">
+			{contactName ? `Met ${contactName} · ${contactAddress}` : `Met ${contactAddress}`}
+		</p>
 
-	return (
-		<Card
-			variant="outline"
-			ariaLabel={title}
-			className="messages-conversation"
-		>
-			<div className="messages-conversation-head">
-				<p className="body is-small messages-conversation-place">
-					{tag && (
-						<Tag
-							value={tag.value}
-							icon={tag.icon}
-							tone={tag.tone}
-						/>
-					)}
-					{topic && <TopicTag topic={topic} />}
-					<span>{place}</span>
-				</p>
-				<Menu
-					triggerLabel={menuLabel}
-					items={menuItems}
-				/>
-			</div>
-			<Title
-				text={title}
-				size={3}
-				element="h2"
-			/>
-			<p className="body is-small messages-conversation-contact">
-				{contactName ? `Met ${contactName} · ${contactAddress}` : `Met ${contactAddress}`}
-			</p>
+		<ConversationBubbles items={items} />
 
-			<ol className="messages-conversation-items">
-				{items.map((item, index) => (
-					<li
-						key={item.key}
-						className={classNames('messages-conversation-item', item.state !== 'received' && 'is-answer')}
-					>
-						{days[index] !== days[index - 1] && (
-							<p className="body is-caption messages-conversation-day">{days[index]}</p>
-						)}
-						<div className="messages-conversation-bubble">
-							{item.facts && item.facts.length > 0 && (
-								<FactList
-									items={item.facts}
-									variant="strong-value"
-								/>
-							)}
-							{item.text && <p className="body messages-conversation-text">{item.text}</p>}
-							{item.attachments && item.attachments.length > 0 && (
-								<ul className="messages-conversation-files">
-									{item.attachments.map((attachment) => (
-										<li
-											key={attachment.id}
-											className="messages-conversation-file"
-										>
-											<Icon name="file" />
-											<Interactive
-												value={attachment.file_name}
-												onClick={() => openAttachment(attachment)}
-											/>
-											<span className="body is-caption messages-conversation-file-size">
-												{SIZE_FORMAT.format(attachment.size_bytes / 1000)}
-											</span>
-										</li>
-									))}
-								</ul>
-							)}
-						</div>
-						<p className="body is-caption messages-conversation-meta">{formatItemMeta(item)}</p>
-					</li>
-				))}
-			</ol>
+		<ConversationAnswer
+			target={target}
+			contactAddress={contactAddress}
+		/>
+	</Card>
+);
 
-			<AnswerField
-				target={target}
-				contactAddress={contactAddress}
-			/>
-		</Card>
-	);
-};
-
-export default Conversation;
+export default MessageConversation;

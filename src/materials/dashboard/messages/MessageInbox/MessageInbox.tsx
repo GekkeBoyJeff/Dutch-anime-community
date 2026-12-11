@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+// MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": the views (everything in the inbox,
+// the inbox per topic, and the archive) with their counts and a search above the list, and the open conversation beside
+// it. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says
+// which one is open.
 
 import { classNames } from '@/lib/classNames';
 import { TOPICS } from '@/lib/messages/messageTopics';
@@ -8,15 +11,13 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
+import type { FilterBarSearch } from '@/materials/dashboard/FilterBar/FilterBar';
 import MessageList from '@/materials/dashboard/MessageList/MessageList';
 import type { MessageRow } from '@/materials/dashboard/MessageList/MessageList';
-import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import type { SelectOption } from '@/materials/forms/Select/Select';
-
-// The inbox of "Berichten › Formulieren" and "Berichten › Mail": the views (everything in the inbox, the inbox per
-// topic, and the archive) with their counts and a search above the list, and the open conversation beside it. On a
-// phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is
-// open.
+import MessageConversation from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import type { MessageConversationProps } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import type { SegmentedControlItem, SegmentedControlProps } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import type { SelectProps } from '@/materials/forms/Select/Select';
 
 // A view above the list: the inbox, one topic in the inbox, or the archive.
 export type InboxFilter = 'inbox' | 'archive' | MessageTopic;
@@ -27,28 +28,13 @@ type InboxEntry = {
 	archived_at: string | null;
 };
 
-// The choice of mailbox before the views: "Alle mailboxen" and each address.
-type MailboxChoice = {
-	items: SelectOption[];
-	value: string;
-	onValueChange: (value: string | null) => void;
-};
-
-type InboxProps = {
-	// The choice of mailbox, for whoever may use more than one. Defaults to none.
-	mailboxChoice?: MailboxChoice;
-	// The views above the list, each with how many messages it holds.
-	filters: SegmentedControlItem<InboxFilter>[];
-	filter: InboxFilter;
-	// What the views choose, for a screen reader ("Welke mail").
-	filterLabel: string;
-	onFilterChange: (filter: InboxFilter) => void;
-	search: string;
-	// The text in the empty search box ("Zoek in de mail").
-	searchPlaceholder: string;
-	// What the search box searches, for a screen reader.
-	searchLabel: string;
-	onSearchChange: (search: string) => void;
+export type MessageInboxProps = {
+	// A choice before the views, such as the mailbox for whoever may use more than one. Defaults to none.
+	choice?: SelectProps;
+	// The views above the list, each with how many messages it holds, and the chosen one.
+	filters: SegmentedControlProps<InboxFilter>;
+	// The search over the list.
+	search: FilterBarSearch;
 	// What the inbox says when no message is in the view or matches the search.
 	emptyText: string;
 	// The conversations in the view that match the search, newest first.
@@ -61,7 +47,8 @@ type InboxProps = {
 	pageUrl: string;
 	// The button back to the list on a phone and a tablet ("Formulieren").
 	backLabel: string;
-	children: ReactNode;
+	// The conversation open beside the list. Defaults to none.
+	conversation?: MessageConversationProps;
 };
 
 // The views with how many each holds, and the entries of the chosen view, for a page to pass to the inbox.
@@ -101,44 +88,23 @@ export const sortIntoViews = <Entry extends InboxEntry>(entries: Entry[], filter
 	};
 };
 
-const Inbox = ({
-	mailboxChoice,
+const MessageInbox = ({
+	choice,
 	filters,
-	filter,
-	filterLabel,
-	onFilterChange,
 	search,
-	searchPlaceholder,
-	searchLabel,
-	onSearchChange,
 	emptyText,
 	items,
 	openId,
 	hasOpen,
 	pageUrl,
 	backLabel,
-	children,
-}: InboxProps) => (
-	<div className={classNames('messages-inbox', hasOpen && 'has-open')}>
+	conversation,
+}: MessageInboxProps) => (
+	<div className={classNames('message-inbox', hasOpen && 'has-open')}>
 		<FilterBar
-			choice={mailboxChoice && {
-				ariaLabel: 'Welke mailbox',
-				items: mailboxChoice.items,
-				value: mailboxChoice.value,
-				onValueChange: mailboxChoice.onValueChange,
-			}}
-			filters={{
-				items: filters,
-				value: filter,
-				ariaLabel: filterLabel,
-				onValueChange: onFilterChange,
-			}}
-			search={{
-				value: search,
-				placeholder: searchPlaceholder,
-				ariaLabel: searchLabel,
-				onValueChange: onSearchChange,
-			}}
+			choice={choice}
+			filters={filters}
+			search={search}
 		/>
 
 		{items.length === 0 && (
@@ -155,7 +121,7 @@ const Inbox = ({
 						default: 12,
 						desktop: 5,
 					}}
-					className="messages-inbox-list"
+					className="message-inbox-list"
 				>
 					<MessageList
 						pageUrl={pageUrl}
@@ -168,7 +134,7 @@ const Inbox = ({
 						default: 12,
 						desktop: 7,
 					}}
-					className="messages-inbox-open"
+					className="message-inbox-open"
 				>
 					<Button
 						value={backLabel}
@@ -178,11 +144,16 @@ const Inbox = ({
 						size="small"
 						url={pageUrl}
 					/>
-					{children}
+					{conversation && (
+						<MessageConversation
+							key={openId}
+							{...conversation}
+						/>
+					)}
 				</Column>
 			</Columns>
 		)}
 	</div>
 );
 
-export default Inbox;
+export default MessageInbox;

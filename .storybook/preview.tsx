@@ -11,6 +11,7 @@ import { useEffect, useMemo } from 'storybook/preview-api';
 import { defaultFont } from '@/design-system/fonts';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
+import type { InternalRole } from '@/lib/access/internalRoles';
 import { buildViewerMap } from '@/lib/dashboardModules';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -31,8 +32,9 @@ const COLORSET_NAMES: Record<Colorset, string> = {
 };
 
 // The dashboard a part reads from the layout, as a member with edit access to every module and a mailbox of their own
-// sees it.
-const STORY_DASHBOARD: DashboardValue = {
+// sees it, with the internal roles it is given; a web developer also sees the pages only a web developer sees
+// ("Berichten › Mailboxen"), worked out from the roles as the dashboard does for a real member.
+const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 	...buildViewerMap({
 		access: {
 			start: 'edit',
@@ -47,7 +49,7 @@ const STORY_DASHBOARD: DashboardValue = {
 		},
 		rank: 'oyabun',
 		canUseMail: true,
-		isWebDeveloper: false,
+		isWebDeveloper: roles.includes('web_developer'),
 	}),
 	own: {
 		id: 1,
@@ -55,11 +57,14 @@ const STORY_DASHBOARD: DashboardValue = {
 		handle: '@namesurname',
 		rankLabel: 'Oyabun',
 		rank: 'oyabun',
-		roles: [],
+		roles,
 	},
 	openSearch: () => {},
 	setMenuPath: () => {},
-};
+});
+
+const STORY_DASHBOARD = buildStoryDashboard([]);
+const STORY_WEB_DEVELOPER_DASHBOARD = buildStoryDashboard(['web_developer']);
 
 // Puts the site's font and the colour theme picked in the toolbar on the story's page, the same way
 // the root layout of the app does.
@@ -99,6 +104,7 @@ const startStoryWorker = async () => {
 // `dashboard: true` gives a part what the dashboard's layout hands to every page: the dashboard (useDashboard) and a
 // query cache, a new one per story (Storybook starts its hooks again for every story) so one story's data never shows
 // in the next. What a story loaded stays as it is, and a failed load is not tried again, as in the dashboard.
+// `dashboard: 'web-developer'` gives the same as a web developer, for a page only a web developer sees.
 const withDashboard: Decorator = (Story, context) => {
 	// eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook's own useMemo, allowed in a decorator
 	const queryClient = useMemo(() => new QueryClient({
@@ -114,9 +120,11 @@ const withDashboard: Decorator = (Story, context) => {
 		return <Story />;
 	}
 
+	const dashboard = context.parameters.dashboard === 'web-developer' ? STORY_WEB_DEVELOPER_DASHBOARD : STORY_DASHBOARD;
+
 	return (
 		<QueryClientProvider client={queryClient}>
-			<DashboardContext.Provider value={STORY_DASHBOARD}>
+			<DashboardContext.Provider value={dashboard}>
 				<Story />
 			</DashboardContext.Provider>
 		</QueryClientProvider>
@@ -241,7 +249,7 @@ const preview: Preview = {
 			toolbar: {
 				icon: 'paintbrush',
 				title: 'Colorset',
-				// The code names of the colorsets, shown with the design's name for each (DS1-Foundations).
+				// The code names of the colorsets, shown with the design's name for each.
 				items: COLORSETS.map((value) => ({
 					value,
 					title: COLORSET_NAMES[value],

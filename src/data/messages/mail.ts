@@ -8,7 +8,7 @@ import { ANSWER_COLUMNS, toAnswerItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
-import type { ConversationItem } from '@/materials/dashboard/messages/Conversation/Conversation';
+import type { ConversationItem } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // A conversation as the page shows it.
 export type MailConversation = {

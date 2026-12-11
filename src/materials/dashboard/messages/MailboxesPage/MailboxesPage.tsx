@@ -1,10 +1,9 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Fragment } from 'react';
 
 import { mailboxesQuery, useAssignMailbox } from '@/data/messages/mailboxes';
-import type { ManagedMailbox } from '@/data/messages/mailboxes';
+import type { MailboxHolder, ManagedMailbox } from '@/data/messages/mailboxes';
 import { formatWhen } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
@@ -42,6 +41,62 @@ const formatPauseTitle = (mailbox: ManagedMailbox): string => {
 	return `Inloggen lukt niet sinds ${formatWhen(mailbox.last_synced_at, 'dayTime').toLowerCase()}`;
 };
 
+type MailboxFieldProps = {
+	// The mailbox, with who holds it and how mail-sync last did.
+	mailbox: ManagedMailbox;
+	// The members a mailbox can go to.
+	holders: MailboxHolder[];
+	// Locks the choice while a change is saved.
+	isPending: boolean;
+	// Gives the mailbox to a member, or to nobody.
+	onAssign: (holder: MailboxHolder | undefined) => void;
+};
+
+// One mailbox: its address and when mail-sync last fetched it, the choice of who holds it, and a red line when signing in
+// to it fails.
+const MailboxField = ({
+	mailbox,
+	holders,
+	isPending,
+	onAssign,
+}: MailboxFieldProps) => {
+	// A holder who dropped below yakuza is no longer one of the choices: nobody may use the mailbox then.
+	const holder = holders.find((item) => item.id === mailbox.member_id);
+
+	return (
+		<>
+			<Field
+				label={mailbox.address}
+				description={formatSynced(mailbox)}
+			>
+				<Select
+					size="small"
+					items={[
+						{
+							value: NOBODY,
+							label: 'Niemand',
+						},
+						...holders.map((item) => ({
+							value: String(item.id),
+							label: item.name,
+						})),
+					]}
+					value={holder ? String(holder.id) : NOBODY}
+					disabled={isPending}
+					onValueChange={(value) => onAssign(holders.find((item) => String(item.id) === value))}
+				/>
+			</Field>
+			{isPaused(mailbox) && (
+				<Alert
+					variant="error"
+					title={formatPauseTitle(mailbox)}
+					value={mailbox.last_error ?? undefined}
+				/>
+			)}
+		</>
+	);
+};
+
 const MailboxesPage = () => {
 	const mailboxes = useQuery(mailboxesQuery());
 	const assignMailbox = useAssignMailbox();
@@ -60,46 +115,18 @@ const MailboxesPage = () => {
 						}}
 					>
 						<Card>
-							{loaded.mailboxes.map((mailbox) => {
-								// A holder who dropped below yakuza is no longer one of the choices: nobody may use the mailbox then.
-								const holder = loaded.holders.find((item) => item.id === mailbox.member_id);
-
-								return (
-									<Fragment key={mailbox.id}>
-										<Field
-											label={mailbox.address}
-											description={formatSynced(mailbox)}
-										>
-											<Select
-												size="small"
-												items={[
-													{
-														value: NOBODY,
-														label: 'Niemand',
-													},
-													...loaded.holders.map((item) => ({
-														value: String(item.id),
-														label: item.name,
-													})),
-												]}
-												value={holder ? String(holder.id) : NOBODY}
-												disabled={assignMailbox.isPending}
-												onValueChange={(value) => assignMailbox.mutate({
-													mailbox,
-													holder: loaded.holders.find((item) => String(item.id) === value),
-												})}
-											/>
-										</Field>
-										{isPaused(mailbox) && (
-											<Alert
-												variant="error"
-												title={formatPauseTitle(mailbox)}
-												value={mailbox.last_error ?? undefined}
-											/>
-										)}
-									</Fragment>
-								);
-							})}
+							{loaded.mailboxes.map((mailbox) => (
+								<MailboxField
+									key={mailbox.id}
+									mailbox={mailbox}
+									holders={loaded.holders}
+									isPending={assignMailbox.isPending}
+									onAssign={(holder) => assignMailbox.mutate({
+										mailbox,
+										holder,
+									})}
+								/>
+							))}
 						</Card>
 					</Column>
 				</Columns>
