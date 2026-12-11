@@ -45,8 +45,10 @@ const DEFAULT_HREF = '/dashboard/';
 // Where Anime Pictionary's data files are served.
 const PICTIONARY_PATH = '/apps/pictionary/';
 
-// Where the pictures of Anime Pictionary's hints are served: the image server of the Fandom wikis, and the public bucket
-// of the pictures uploaded in the game's library (supabase/migrations/20261207040000_add_pictionary_pictures.sql).
+// Where the pictures of Anime Pictionary's hints are served: the image servers of Danbooru and of the Fandom wikis, and
+// the public bucket of the pictures uploaded in the game's library
+// (supabase/migrations/20261207040000_add_pictionary_pictures.sql).
+const DANBOORU_PICTURES_HOST = 'cdn.donmai.us';
 const WIKI_PICTURES_HOST = 'static.wikia.nocookie.net';
 const UPLOADED_PICTURES_PATH = '/storage/v1/object/public/pictionary-pictures/';
 
@@ -54,7 +56,8 @@ const UPLOADED_PICTURES_PATH = '/storage/v1/object/public/pictionary-pictures/';
 const HINT_PICTURES_MAX = 300;
 
 // Whether a request is for one of those pictures.
-const isHintPicture = (url: URL): boolean => url.hostname === WIKI_PICTURES_HOST
+const isHintPicture = (url: URL): boolean => url.hostname === DANBOORU_PICTURES_HOST
+	|| url.hostname === WIKI_PICTURES_HOST
 	|| (url.hostname.endsWith('.supabase.co') && url.pathname.startsWith(UPLOADED_PICTURES_PATH));
 
 const serwist = new Serwist({
@@ -76,11 +79,11 @@ const serwist = new Serwist({
 			}),
 		},
 		{
-			// The pictures of Anime Pictionary's hints, from the anime's wiki or uploaded in the library: kept the first
-			// time the game shows one, so a failing wifi at the stand still shows a hint seen before; nothing is fetched
-			// ahead. A picture never changes at its address, so the copy answers first. A picture asks without CORS and
-			// its answer cannot be checked, so the worker asks with CORS (both servers allow it) and keeps only a picture
-			// that arrived whole. These are public pictures, never member data.
+			// The pictures of Anime Pictionary's hints, from Danbooru, from the anime's wiki or uploaded in the library:
+			// kept the first time the game shows one, so a failing wifi at the stand still shows a hint seen before;
+			// nothing is fetched ahead. A picture never changes at its address, so the copy answers first. A picture asks
+			// without CORS and its answer cannot be checked, so the worker asks with CORS (all three servers allow it) and
+			// keeps only a picture that arrived whole. These are public pictures, never member data.
 			matcher: ({ request, url }) => isHintPicture(url) && request.destination === 'image',
 			handler: new CacheFirst({
 				cacheName: HINT_PICTURES_CACHE,

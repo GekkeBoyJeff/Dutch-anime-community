@@ -19,7 +19,7 @@ export type PictionaryHint = {
 	text: string;
 	// The same in English, for the image searches: "A volleyball".
 	search: string;
-	// The picture from the wiki or the library, the character's portrait, or the cover, with what it shows as alt.
+	// The picture from Danbooru, the wiki or the library, the character's portrait, or the cover, with what it shows as alt.
 	media: MediaProps;
 };
 

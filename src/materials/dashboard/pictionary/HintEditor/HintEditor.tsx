@@ -1,8 +1,8 @@
 // HintEditor is the dialog in which someone at the stand writes the hints of one anime: the anime's Fandom wiki, if it
 // has one, and per hint the Dutch text the screen shows, the English words the wiki is searched with, and a picture: one
-// the wiki finds, one found elsewhere (Google, AniList, MyAnimeList) and uploaded, or one of the anime's characters. It
-// saves only when all three hints are complete. The parent mounts it again for every anime, so it starts from that
-// anime's hints.
+// of the hint's pictures found on Danbooru, one the wiki finds, one found elsewhere (Google, AniList, MyAnimeList) and
+// uploaded, or one of the anime's characters. It saves only when all three hints are complete. The parent mounts it
+// again for every anime, so it starts from that anime's hints.
 
 import { useState } from 'react';
 
@@ -46,7 +46,7 @@ export type HintEditorProps = {
 	onClose: () => void;
 };
 
-// What the drawer sees with a hint: a picture (from the wiki or uploaded), or a character's portrait.
+// What the drawer sees with a hint: a picture (from Danbooru, from the wiki or uploaded), or a character's portrait.
 type HintPictureKind = 'picture' | 'portrait';
 
 // One hint while it is being written.
@@ -92,27 +92,35 @@ const toDraft = (entry: AnimeHintEntry | undefined): HintDraft => ({
 	portrait: entry?.portrait ?? null,
 });
 
+// The hint's pictures found on Danbooru belong to the words they were found with: they stay while the English words are
+// the saved ones, and are not edited here.
+const getStoredPictures = (draft: HintDraft, savedEntry: AnimeHintEntry | undefined): string[] | undefined => (
+	draft.search.trim() === savedEntry?.search ? savedEntry.pictures : undefined
+);
+
 const isDraftComplete = (draft: HintDraft): boolean => {
 	const hasPicture = draft.kind === 'picture' ? draft.picture !== null : draft.portrait !== null;
 
 	return draft.text.trim() !== '' && draft.search.trim() !== '' && hasPicture;
 };
 
-const toEntry = (draft: HintDraft): AnimeHintEntry => {
-	const words = {
+// A hint drawn from a portrait keeps its pictures found on Danbooru, so "Plaatje" offers them again later.
+const toEntry = (draft: HintDraft, savedEntry: AnimeHintEntry | undefined): AnimeHintEntry => {
+	const entry = {
 		text: draft.text.trim(),
 		search: draft.search.trim(),
+		pictures: getStoredPictures(draft, savedEntry),
 	};
 
 	if (draft.kind === 'portrait' && draft.portrait) {
 		return {
-			...words,
+			...entry,
 			portrait: draft.portrait,
 		};
 	}
 
 	return {
-		...words,
+		...entry,
 		picture: draft.picture ?? undefined,
 	};
 };
@@ -142,13 +150,20 @@ const getPictureStatus = (hasWiki: boolean, hasSearch: boolean, found: string[] 
 	return null;
 };
 
-// The pictures to choose from. The picture saved before and the one chosen stay choices, first, also when the words
-// changed or the wiki no longer finds them. One the wiki finds keeps its place, so nothing moves when it is chosen.
-const getPictureChoices = (savedPicture: string | undefined, chosenPicture: string | null, foundUrls: string[]): string[] => {
+// The pictures to choose from: the hint's pictures found on Danbooru, then the ones the wiki finds. The picture saved
+// before and the one chosen stay choices, first, also when the words changed or the wiki no longer finds them. One from
+// Danbooru or the wiki keeps its place, so nothing moves when it is chosen.
+const getPictureChoices = (
+	savedPicture: string | undefined,
+	chosenPicture: string | null,
+	storedUrls: string[],
+	foundUrls: string[],
+): string[] => {
+	const listedPictures = [...storedUrls, ...foundUrls];
 	const keptPictures = [...new Set([savedPicture, chosenPicture])];
-	const missingPictures = keptPictures.filter((url): url is string => typeof url === 'string' && !foundUrls.includes(url));
+	const missingPictures = keptPictures.filter((url): url is string => typeof url === 'string' && !listedPictures.includes(url));
 
-	return [...missingPictures, ...foundUrls];
+	return [...missingPictures, ...listedPictures];
 };
 
 // The characters to choose a portrait from. A portrait stored before that is not among the anime's characters (taken
@@ -350,6 +365,7 @@ const HintEditor = ({
 	// The pictures picked on this device, by the preview address the hint holds until the save uploads them.
 	const [pickedPictures, setPickedPictures] = useState<Map<string, File>>(() => new Map());
 	const draft = drafts[chosenIndex] ?? toDraft(undefined);
+	const savedEntry = entries?.[chosenIndex];
 	const wikiHost = toWikiHost(wikiText);
 	const isWikiValid = wikiHost === '' || WIKI_HOST.test(wikiHost);
 	const hasWiki = wikiHost !== '' && isWikiValid;
@@ -357,7 +373,7 @@ const HintEditor = ({
 	const pictureSearch = draft.kind === 'picture' && searchWords !== '' ? searchWords : null;
 	const foundPictures = useWikiPictures(hasWiki ? wikiHost : null, pictureSearch);
 	const pictureStatus = getPictureStatus(hasWiki, searchWords !== '', foundPictures);
-	const pictures = getPictureChoices(entries?.[chosenIndex]?.picture, draft.picture, foundPictures ?? []);
+	const pictures = getPictureChoices(savedEntry?.picture, draft.picture, getStoredPictures(draft, savedEntry) ?? [], foundPictures ?? []);
 	const canSave = drafts.every(isDraftComplete) && isWikiValid && !isPending;
 	const portraits = getPortraitChoices(characters, drafts, imageBase);
 
@@ -383,7 +399,7 @@ const HintEditor = ({
 			confirmLabel="Opslaan"
 			isConfirmDisabled={!canSave}
 			className="hint-editor"
-			onConfirm={() => onConfirm(drafts.map(toEntry), wikiHost || null, pickedPictures)}
+			onConfirm={() => onConfirm(drafts.map((item, index) => toEntry(item, entries?.[index])), wikiHost || null, pickedPictures)}
 			onClose={onClose}
 		>
 			<Field
