@@ -2,6 +2,7 @@
 // and what it was about, the faces of who was in it, and when and by whom it was closed. The number links to the ticket.
 
 import { formatWhen } from '@/lib/formatDates';
+import { buildTicketUrl } from '@/lib/members/buildMemberUrls';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 
@@ -33,9 +34,6 @@ export type TicketRowsProps = {
 
 // How many faces show in the column "Mensen".
 const FACE_COUNT = 3;
-
-// The address of one ticket's page.
-export const buildTicketUrl = (id: number): string => `/dashboard/leden/tickets/ticket/?id=${id}`;
 
 // On a phone a ticket is one row with the faces at the end, and when it closed after its subject.
 const TicketRows = ({ items }: TicketRowsProps) => (

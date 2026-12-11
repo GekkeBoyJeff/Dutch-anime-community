@@ -2,7 +2,8 @@
 // preview pages of the site that show a page, a post or one block before they are live, and a post's address on the
 // site.
 // Why: the dashboard's menu, the lists, the editors, a con's "Na afloop", the preview and the site's posts link to the
-// same places, so each address is built once.
+// same places, so each address is built once. The database writes a page's editor into its notifications as well
+// (private.page_editor_url()), in the same shape.
 // Use: buildPageEditorUrl(page.id), buildPostUrl(post.id), buildPagePreviewUrl(page.id), buildPostSitePath(post.slug)
 
 // "Inhoud › Pagina's": every page of the site.

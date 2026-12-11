@@ -12,8 +12,12 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { buildEventPageUrl, EVENTS_URL, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
+import { OWN_CLAIMS_URL } from '@/lib/me/buildOwnUrls';
+import { MEMBERS_URL, TICKETS_URL } from '@/lib/members/buildMemberUrls';
+import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { TOPICS } from '@/lib/messages/messageTopics';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
+import { CLAIMS_URL } from '@/lib/money/buildMoneyUrls';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import { buildSurveyAnswersUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -36,12 +40,6 @@ import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import EventsCard from '@/materials/dashboard/start/EventsCard/EventsCard';
 import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
-
-const MEMBERS_URL = '/dashboard/leden/';
-const TICKETS_URL = '/dashboard/leden/tickets/';
-const CLAIMS_URL = '/dashboard/geld/declaraties/';
-const OWN_CLAIMS_URL = '/dashboard/jij/declaraties/';
-const MESSAGES_URL = '/dashboard/berichten/';
 
 // How many days ahead a con makes a week busy.
 const QUIET_WEEK_DAYS = 7;
@@ -471,7 +469,7 @@ const NewMessagesCard = ({ items }: NewMessagesCardProps) => (
 		title="Berichten"
 		link={{
 			value: 'Berichten',
-			url: MESSAGES_URL,
+			url: FORMS_URL,
 		}}
 	>
 		{items.length === 0 && <p className="body is-small">Geen nieuwe berichten.</p>}
@@ -479,7 +477,7 @@ const NewMessagesCard = ({ items }: NewMessagesCardProps) => (
 			<ul className="leaders-start-rows">
 				{items.slice(0, LIST_LENGTH).map((form) => (
 					<li key={form.id} className="leaders-start-row">
-						<Interactive url={`${MESSAGES_URL}?id=${form.id}`}>
+						<Interactive url={`${FORMS_URL}?id=${form.id}`}>
 							<span className="leaders-start-row-icon">
 								<Icon name="mail" />
 							</span>

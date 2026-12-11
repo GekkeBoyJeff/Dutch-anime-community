@@ -1,24 +1,12 @@
-// The links between two members ("Ruzie", "Zelfde persoon" …): the kinds and their words, adding one and removing
-// one; the links themselves load with the dossier. RLS gives them to everyone with access to "Leden"; adding (under
-// your own name) and removing need edit access. A link is one row that both members' dossiers show, so every save
-// loads both again.
+// The links between two members ("Ruzie", "Zelfde persoon" …): adding one and removing one; the links themselves load
+// with the dossier, and the kinds with their words are in lib/members/linkKinds.ts. RLS gives them to everyone with
+// access to "Leden"; adding (under your own name) and removing need edit access. A link is one row that both members'
+// dossiers show, so every save loads both again.
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { NewLink } from '@/materials/dashboard/members/MemberLinkDialog/MemberLinkDialog';
 import type { DossierLink } from '@/materials/dashboard/members/MemberLinksTab/MemberLinksTab';
-import type { Enums } from '@/types/database.types';
-
-export type LinkKind = Enums<'link_kind'>;
-
-// The word "Leden" shows for each kind: on a dossier's links and history, in the dialog that adds a link, and in the
-// log.
-export const LINK_KIND_LABELS: Record<LinkKind, string> = {
-	fight: 'Ruzie',
-	drove_away: 'Joeg iemand weg',
-	same_person: 'Zelfde persoon',
-	other: 'Anders',
-};
 
 // Adds a link: "Koppeling toevoegen" under "Koppelingen" of a dossier.
 export const useAddLink = () => useSave({

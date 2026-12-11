@@ -5,8 +5,6 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { LINK_KIND_LABELS } from '@/data/members/links';
-import type { LinkKind } from '@/data/members/links';
 import { getLogPerson, loadLogPeople } from '@/data/members/logPeople';
 import type { LogPerson } from '@/data/members/logPeople';
 import { getSupabase } from '@/data/supabase';
@@ -16,6 +14,8 @@ import { ACCESS_LABELS, getRoleLabel } from '@/lib/access/internalRoles';
 import { getModuleLabel, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
 import { formatEuros } from '@/lib/formatEuros';
+import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
+import type { LinkKind } from '@/lib/members/linkKinds';
 import type { AuditLogItem } from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
 import type { Tables } from '@/types/database.types';
 

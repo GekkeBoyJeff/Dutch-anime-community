@@ -13,6 +13,7 @@ import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { buildEventPageUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
+import { buildDossierUrl, buildGiveWarnUrl } from '@/lib/members/buildMemberUrls';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/members/getStanding';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
@@ -67,7 +68,7 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 		const name = member.display_name ?? member.discord_name;
 		const standing = getStanding(member.warns, member.bans.length > 0);
 		const isFine = !standing.isBanned && standing.yellow === 0 && standing.red === 0;
-		const url = `/dashboard/leden/lid/?id=${member.id}`;
+		const url = buildDossierUrl(member.id);
 		// A "same person" link from someone to this member makes it their second account; either way the preview names
 		// the other account.
 		const sameFrom = member.linkedFrom.filter((link) => link.kind === 'same_person');
@@ -124,7 +125,7 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 						? [{
 							value: 'Warn geven',
 							icon: 'flag' as const,
-							url: `${url}&warn=1`,
+							url: buildGiveWarnUrl(member.id),
 						}]
 						: []),
 				],
@@ -168,14 +169,16 @@ const loadSearchResults = async (query: string, map: ViewerMap): Promise<SearchR
 	]);
 	const actions: SearchResult[] = [];
 	const firstMember = members[0];
+	// The first member's own "Warn geven", there only when the viewer may warn them.
+	const warnAction = firstMember?.preview?.actions?.find((action) => action.value === 'Warn geven');
 
-	if (firstMember?.preview?.actions?.some((action) => action.value === 'Warn geven')) {
+	if (firstMember && warnAction?.url) {
 		actions.push({
 			id: `warn-${firstMember.id}`,
 			kind: 'action',
 			title: `Warn geven aan ${firstMember.title.split(' ')[0]}`,
 			detail: `Leden › ${firstMember.title}`,
-			url: `${firstMember.url}&warn=1`,
+			url: warnAction.url,
 			icon: 'flag',
 			shortcut: 'W',
 		});

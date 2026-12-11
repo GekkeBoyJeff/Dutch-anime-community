@@ -6,9 +6,16 @@
 // protects nothing: the database refuses the data to anyone without access.
 // Use: const map = buildViewerMap(viewer); const { module, page } = findPlace(map.allModules, pathname);
 
+import { AUDIT_LOG_URL, INTERNAL_ROLES_URL, LINKS_URL, ROLES_URL } from '@/lib/access/buildAccessUrls';
+import { APPS_URL } from '@/lib/apps/buildAppsUrls';
 import { MEDIA_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
-import { DRAFT_EVENTS_URL, EVENTS_URL, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
+import { DRAFT_EVENTS_URL, EVENTS_URL, OWN_SIGNUPS_URL, PLAN_EVENT_URL, SCANNER_URL } from '@/lib/events/buildEventUrls';
+import { NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/me/buildOwnUrls';
+import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL, TICKETS_URL } from '@/lib/members/buildMemberUrls';
+import { FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/messages/buildMessageUrls';
+import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/money/buildMoneyUrls';
 import { PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
+import { SURVEYS_URL } from '@/lib/surveys/buildSurveyUrls';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Database } from '@/types/database.types';
 
@@ -69,8 +76,9 @@ export type DashboardPlace = {
 	isDetail: boolean;
 };
 
-// Where the dashboard starts, and its Start page: the start of every address in it.
-const DASHBOARD_URL = '/dashboard/';
+// Where the dashboard starts, and its Start page: the start of every address in it. The database leads a notification
+// here when it has no page of its own (private.notify_internal_role_given(), private.send_shift_reminders()).
+export const DASHBOARD_URL = '/dashboard/';
 
 // The part of a path that names the page: everything before its query or anchor.
 export const getPagePath = (url: string): string => url.split(/[?#]/)[0] ?? url;
@@ -201,9 +209,6 @@ export type ViewerMap = {
 // never does through their internal role.
 const MODERATION_RANKS: Rank[] = ['trial_yakuza', 'yakuza', 'head_yakuza', 'oyabun'];
 
-// "Apps": the tools for the stand and the podium, a card each. A tool that fills the screen leads back here.
-export const APPS_URL = '/dashboard/apps/';
-
 // The modules in menu order. Start has no pages. A module opens on its first page, so that page has the module's
 // url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static export.
 // Beheer › Rollen reads it too, for the rows of the access table.
@@ -229,7 +234,7 @@ export const MODULES: ModuleEntry[] = [
 			{
 				label: 'Mijn aanmeldingen',
 				icon: 'ticket',
-				url: '/dashboard/evenementen/aanmeldingen/',
+				url: OWN_SIGNUPS_URL,
 			},
 			{
 				label: 'Concepten',
@@ -242,7 +247,7 @@ export const MODULES: ModuleEntry[] = [
 				otherUrls: [PLAN_EVENT_URL],
 			},
 		],
-		fullScreenUrls: ['/dashboard/evenementen/scannen/'],
+		fullScreenUrls: [SCANNER_URL],
 	},
 	{
 		key: 'apps',
@@ -256,28 +261,28 @@ export const MODULES: ModuleEntry[] = [
 		key: 'members',
 		label: 'Leden',
 		icon: 'users',
-		url: '/dashboard/leden/',
+		url: MEMBERS_URL,
 		pages: [
 			{
 				label: 'Iedereen',
 				icon: 'users',
-				url: '/dashboard/leden/',
+				url: MEMBERS_URL,
 			},
 			{
 				label: 'Tickets',
 				icon: 'chat',
-				url: '/dashboard/leden/tickets/',
+				url: TICKETS_URL,
 				shows: (viewer) => MODERATION_RANKS.includes(viewer.rank),
 			},
 			{
 				label: 'Bans',
 				icon: 'ban',
-				url: '/dashboard/leden/bans/',
+				url: BANS_URL,
 			},
 			{
 				label: 'Logboek',
 				icon: 'history',
-				url: '/dashboard/leden/logboek/',
+				url: MEMBER_LOG_URL,
 			},
 		],
 	},
@@ -285,27 +290,27 @@ export const MODULES: ModuleEntry[] = [
 		key: 'money',
 		label: 'Geld',
 		icon: 'euro',
-		url: '/dashboard/geld/',
+		url: COSTS_URL,
 		pages: [
 			{
 				label: 'Kosten',
 				icon: 'euro',
-				url: '/dashboard/geld/',
+				url: COSTS_URL,
 			},
 			{
 				label: 'Inkomsten',
 				icon: 'arrow-down',
-				url: '/dashboard/geld/inkomsten/',
+				url: INCOMES_URL,
 			},
 			{
 				label: 'Declaraties',
 				icon: 'file',
-				url: '/dashboard/geld/declaraties/',
+				url: CLAIMS_URL,
 			},
 			{
 				label: 'Jaaroverzicht',
 				icon: 'list',
-				url: '/dashboard/geld/jaaroverzicht/',
+				url: YEAR_OVERVIEW_URL,
 			},
 		],
 	},
@@ -333,7 +338,7 @@ export const MODULES: ModuleEntry[] = [
 			{
 				label: 'Enquêtes',
 				icon: 'list',
-				url: '/dashboard/inhoud/enquetes/',
+				url: SURVEYS_URL,
 			},
 		],
 	},
@@ -341,7 +346,7 @@ export const MODULES: ModuleEntry[] = [
 		key: 'messages',
 		label: 'Berichten',
 		icon: 'mail',
-		url: '/dashboard/berichten/',
+		url: FORMS_URL,
 		// The forms are Berichten's own; the mail follows the mailboxes. Whoever may use a mailbox opens Berichten for
 		// "Mail", also without access to Berichten.
 		getAccess: (viewer) => (viewer.canUseMail ? 'edit' : viewer.access.messages),
@@ -349,19 +354,19 @@ export const MODULES: ModuleEntry[] = [
 			{
 				label: 'Formulieren',
 				icon: 'chat',
-				url: '/dashboard/berichten/',
+				url: FORMS_URL,
 				shows: (viewer) => viewer.access.messages !== 'none',
 			},
 			{
 				label: 'Mail',
 				icon: 'mail',
-				url: '/dashboard/berichten/mail/',
+				url: MAIL_URL,
 				shows: (viewer) => viewer.canUseMail,
 			},
 			{
 				label: 'Mailboxen',
 				icon: 'settings',
-				url: '/dashboard/berichten/mailboxen/',
+				url: MAILBOXES_URL,
 				// Who holds which mailbox is set by the web developers alone.
 				shows: (viewer) => viewer.isWebDeveloper,
 			},
@@ -371,27 +376,27 @@ export const MODULES: ModuleEntry[] = [
 		key: 'manage',
 		label: 'Beheer',
 		icon: 'sliders',
-		url: '/dashboard/beheer/',
+		url: ROLES_URL,
 		pages: [
 			{
 				label: 'Rollen',
 				icon: 'shield',
-				url: '/dashboard/beheer/',
+				url: ROLES_URL,
 			},
 			{
 				label: 'Interne rollen',
 				icon: 'id-card',
-				url: '/dashboard/beheer/interne-rollen/',
+				url: INTERNAL_ROLES_URL,
 			},
 			{
 				label: 'Logboek',
 				icon: 'history',
-				url: '/dashboard/beheer/logboek/',
+				url: AUDIT_LOG_URL,
 			},
 			{
 				label: 'Koppelingen',
 				icon: 'link',
-				url: '/dashboard/beheer/koppelingen/',
+				url: LINKS_URL,
 				// It has no screen yet ("Binnenkort"), so it is not one of Beheer's tabs on a tablet and a phone.
 				isMenuOnly: true,
 			},
@@ -399,14 +404,11 @@ export const MODULES: ModuleEntry[] = [
 	},
 ];
 
-// The name of a module as the menu writes it ('Geld' for money), for a screen that names a module by its key.
-export const getModuleLabel = (key: ModuleKey): string => MODULES.find((entry) => entry.key === key)?.label ?? key;
+// The module of the map with this key ('money'), for a screen that names a module or shows its icon by its key.
+export const findModule = (key: ModuleKey): ModuleEntry | undefined => MODULES.find((entry) => entry.key === key);
 
-// The pages of Jij that other screens link to: "Je kaart" on Start, and "Meldingen" from the notifications panel.
-export const OWN_PAGE_URLS = {
-	card: '/dashboard/jij/',
-	notifications: '/dashboard/jij/meldingen/',
-};
+// The name of a module as the menu writes it ('Geld' for money).
+export const getModuleLabel = (key: ModuleKey): string => findModule(key)?.label ?? key;
 
 // Jij, the member's own module. It is not in the list of modules: it opens from the member's name at the foot of
 // the menu.
@@ -414,29 +416,29 @@ const OWN_MODULE: ModuleEntry = {
 	key: 'me',
 	label: 'Jij',
 	icon: 'user',
-	url: OWN_PAGE_URLS.card,
+	url: OWN_CARD_URL,
 	pages: [
 		{
 			label: 'Overzicht',
 			icon: 'id-card',
-			url: OWN_PAGE_URLS.card,
+			url: OWN_CARD_URL,
 		},
 		{
 			label: 'Declaraties',
 			icon: 'file',
-			url: '/dashboard/jij/declaraties/',
+			url: OWN_CLAIMS_URL,
 			// Declarations are expenses paid for DAC, so they are for the staff: everyone above a plain member.
 			shows: (viewer) => viewer.rank !== 'member',
 		},
 		{
 			label: 'Meldingen',
 			icon: 'bell',
-			url: OWN_PAGE_URLS.notifications,
+			url: NOTIFICATION_SETTINGS_URL,
 		},
 		{
 			label: 'Gegevens',
 			icon: 'settings',
-			url: '/dashboard/jij/gegevens/',
+			url: OWN_DETAILS_URL,
 		},
 	],
 };
@@ -454,10 +456,6 @@ const HANDBOOK_PAGE: DashboardLink = {
 	url: '/dashboard/handboek/',
 	icon: 'book',
 };
-
-// The notifications as a page of their own, where the bell on a phone leads; a tablet and a computer open them in a
-// panel beside the menu. The page belongs to no module, so everyone may open it.
-export const NOTIFICATIONS_URL = '/dashboard/meldingen/';
 
 // Turns a module of the map into a module of the menu, with the viewer's access and only the pages they see. The
 // module opens on the first of those pages: "Mail" for whoever has Berichten only for the mail.

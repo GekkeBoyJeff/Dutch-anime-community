@@ -1,0 +1,15 @@
+// What: the addresses of "Berichten": the forms of the site, the mail and the mailboxes. One form or conversation opens
+// on the same page with ?id=.
+// Why: the menu, its counts, Start, the notification settings and the pages themselves link to or check the same
+// places, so each address is written once. The database writes a conversation's address into the notification of new
+// mail as well (private.notify_new_mail(): MAIL_URL with ?id=), in the same shape.
+// Use: <Button url={FORMS_URL} />, isClosedToViewer(dashboard, MAIL_URL), `${FORMS_URL}?id=${form.id}`
+
+// "Berichten › Formulieren": what visitors sent through the contact form of the site. Berichten opens on it.
+export const FORMS_URL = '/dashboard/berichten/';
+
+// "Berichten › Mail": the mailboxes of DAC as chats.
+export const MAIL_URL = '/dashboard/berichten/mail/';
+
+// "Berichten › Mailboxen": who holds each mailbox, for the web developers alone.
+export const MAILBOXES_URL = '/dashboard/berichten/mailboxen/';

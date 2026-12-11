@@ -12,6 +12,8 @@ import { useGiveWarn, useRevokeWarn } from '@/data/members/warns';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
+import { buildDossierUrl, MEMBERS_URL, TICKETS_URL } from '@/lib/members/buildMemberUrls';
+import type { MemberTab } from '@/lib/members/buildMemberUrls';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -31,9 +33,7 @@ import type { NewWarn } from '@/materials/dashboard/members/WarnDialog/WarnDialo
 // their history, with tabs for the notes, the tickets they were in and the links. It is one static page for
 // every member, because the site is a static export.
 
-// The parts of a dossier, as tabs: ?deel= in the address.
-type MemberTab = 'overzicht' | 'notities' | 'tickets' | 'koppelingen';
-
+// The tabs that &deel= can name; without one the dossier shows "Overzicht".
 const PARTS: MemberTab[] = ['notities', 'tickets', 'koppelingen'];
 
 // The ban dialog, when it is open: from the button "Ban" (empty), or by itself after a second red (filled in).
@@ -66,14 +66,12 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 	}
 
 	const { member } = dossier;
-	const pageUrl = `/dashboard/leden/lid/?id=${member.id}`;
-	const currentPath = part === 'overzicht' ? pageUrl : `${pageUrl}&deel=${part}`;
 	// On a phone "Ban" and "Warn geven" stay under the title. Under "Koppelingen" a phone shows neither, but "Koppeling
 	// toevoegen" as the round button at the bottom of the screen; from the tablet up that button is in the card instead.
 	const isLinksPart = part === 'koppelingen';
 
 	return {
-		currentPath,
+		currentPath: buildDossierUrl(member.id, part),
 		title: member.name,
 		avatar: { src: member.avatarUrl },
 		facts: [
@@ -109,23 +107,23 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 		tabs: [
 			{
 				label: 'Overzicht',
-				url: pageUrl,
+				url: buildDossierUrl(member.id),
 			},
 			{
 				label: 'Notities',
-				url: `${pageUrl}&deel=notities`,
+				url: buildDossierUrl(member.id, 'notities'),
 				count: dossier.notes.length || undefined,
 			},
 			...(canReadTickets
 				? [{
 					label: 'Tickets',
-					url: `${pageUrl}&deel=tickets`,
+					url: buildDossierUrl(member.id, 'tickets'),
 					count: dossier.tickets.length || undefined,
 				}]
 				: []),
 			{
 				label: 'Koppelingen',
-				url: `${pageUrl}&deel=koppelingen`,
+				url: buildDossierUrl(member.id, 'koppelingen'),
 				count: dossier.links.length || undefined,
 			},
 		],
@@ -152,7 +150,7 @@ const DossierPage = () => {
 	const [warnToRevoke, setWarnToRevoke] = useState<DossierWarn>();
 	const canEdit = hasEditAccess(modules, 'members');
 	// Tickets are for the moderation ranks only; the map leaves the page out for anyone else.
-	const canReadTickets = !isClosedToViewer(dashboard, '/dashboard/leden/tickets/');
+	const canReadTickets = !isClosedToViewer(dashboard, TICKETS_URL);
 	const loadedDossier = dossier.data ?? undefined;
 	// Nobody warns, bans or revokes a warn of themselves (the database refuses it), so their own dossier offers none of
 	// those buttons.
@@ -203,7 +201,7 @@ const DossierPage = () => {
 				text: 'Misschien klopt de link niet.',
 				action: {
 					value: 'Naar Iedereen',
-					url: '/dashboard/leden/',
+					url: MEMBERS_URL,
 				},
 			}}
 		>

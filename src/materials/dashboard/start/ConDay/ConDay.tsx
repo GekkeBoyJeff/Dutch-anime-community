@@ -10,6 +10,7 @@ import type { OwnShift } from '@/lib/events/calculateRoster';
 import { findConTasks } from '@/lib/events/findConTasks';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
 import { countDaysBetween, formatDate, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
+import { formatList } from '@/lib/formatList';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -46,8 +47,6 @@ export type ConToday = {
 	day: ConventionDay;
 	scans: TodayScans;
 };
-
-const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
 
 const MINUTE = 60 * 1000;
 
@@ -428,7 +427,7 @@ const formatStaffNames = (convention: LoadedConvention, block: ConventionBlock |
 	const sorted = people.toSorted((first, second) => Number(second.isMe) - Number(first.isMe));
 	const names = sorted.map((person) => (person.isMe ? 'Jij' : person.name));
 
-	return names.length > 0 ? LIST_FORMAT.format(names) : undefined;
+	return names.length > 0 ? formatList(names) : undefined;
 };
 
 // The step "Opbouw" on the day of the con's setup time, named after whoever stands in the first block. It is "Nu" from

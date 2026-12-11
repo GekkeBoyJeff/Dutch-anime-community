@@ -4,9 +4,10 @@
 import { useState } from 'react';
 
 import type { Dossier, DossierWarn } from '@/data/members/dossier';
-import { LINK_KIND_LABELS } from '@/data/members/links';
 import { classNames } from '@/lib/classNames';
 import { countDaysAgo, formatDate } from '@/lib/formatDates';
+import { buildTicketUrl } from '@/lib/members/buildMemberUrls';
+import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -14,7 +15,6 @@ import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import type { DossierNote } from '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab';
-import { buildTicketUrl } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
 // What happened to a member, newest first: warns, bans, notes, links, tickets and when they joined.

@@ -1,0 +1,28 @@
+// What: the addresses of "Jij", the signed-in member's own pages: their card, their claims with the form for a new one,
+// one claim and the form filled in from a rejected claim, their details, and which notifications come as a push.
+// Why: the menu, Start, the bell's panel and Jij's own pages link to the same places, so each address is built once. The
+// database writes some of them into notifications as well, in the same shape: the card when a warn is given
+// (give_warn()), and one claim when it is rejected or paid (reject_expense_claim(), mark_expense_claims_paid()).
+// Use: buildOwnClaimUrl(claim.id), buildClaimAgainUrl(claim.id), <Button url={NEW_CLAIM_URL} />
+
+// "Jij › Overzicht": the member's own card. Jij opens on it.
+export const OWN_CARD_URL = '/dashboard/jij/';
+
+// "Jij › Declaraties": the member's own claims.
+export const OWN_CLAIMS_URL = '/dashboard/jij/declaraties/';
+
+// "Nieuwe declaratie": the form for a new claim.
+export const NEW_CLAIM_URL = '/dashboard/jij/declaraties/nieuw/';
+
+// "Jij › Gegevens": what the member can change about themselves.
+export const OWN_DETAILS_URL = '/dashboard/jij/gegevens/';
+
+// "Jij › Meldingen": which kinds of notification come as a push.
+export const NOTIFICATION_SETTINGS_URL = '/dashboard/jij/meldingen/';
+
+// The address of one of the member's own claims. It is one static page that reads ?id=, because the site is a static
+// export and the claims are made after it is built.
+export const buildOwnClaimUrl = (claimId: number): string => `${OWN_CLAIMS_URL}declaratie/?id=${claimId}`;
+
+// "Nieuwe foto en opnieuw indienen": the form for a new claim, filled in from a rejected one (?opnieuw=).
+export const buildClaimAgainUrl = (claimId: number): string => `${NEW_CLAIM_URL}?opnieuw=${claimId}`;

@@ -11,7 +11,7 @@ import { getSupabase } from '@/data/supabase';
 import { removeReceipt, uploadReceipt } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getFirstName } from '@/lib/members/getFirstName';
-import { buildClaimUrl } from '@/lib/money/buildClaimUrl';
+import { buildClaimUrl } from '@/lib/money/buildMoneyUrls';
 import { COST_CATEGORIES } from '@/lib/money/costCategories';
 import type { CostSave } from '@/materials/dashboard/money/CostDrawer/CostDrawer';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';

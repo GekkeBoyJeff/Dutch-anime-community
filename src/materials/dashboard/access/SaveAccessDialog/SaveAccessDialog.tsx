@@ -5,7 +5,7 @@
 import type { AccessCell, AffectedMembers } from '@/data/access/access';
 import { ACCESS_LABELS } from '@/lib/access/internalRoles';
 import type { Access } from '@/lib/dashboardModules';
-import { MODULES } from '@/lib/dashboardModules';
+import { findModule } from '@/lib/dashboardModules';
 import Icon from '@/materials/basics/Icon/Icon';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
@@ -66,7 +66,7 @@ const SaveAccessDialog = ({
 				>
 					<div className="save-access-dialog-change">
 						<span className="save-access-dialog-tile">
-							<Icon name={MODULES.find((module) => module.key === change.cell.module)?.icon ?? 'sliders'} />
+							<Icon name={findModule(change.cell.module)?.icon ?? 'sliders'} />
 						</span>
 						<div>
 							<p className="body">{change.name}</p>

@@ -1,17 +1,27 @@
-// What: the addresses of a survey: its page in the dashboard, the answers to one of its questions, and the page on the
-// site where a member fills it in.
-// Why: "Inhoud › Enquêtes", a con's "Enquête" tab, Start and the site link to the same places, so each address is built
-// once.
-// Use: buildSurveyPageUrl(survey.id), buildSurveyAnswersUrl(survey.id, question.id),
-// buildSiteUrl(buildSurveyFillUrl(survey.id)) for the link to share.
+// What: the addresses of the surveys: their list in the dashboard, one survey's page with each of its tabs, the answers
+// to one of its questions, and the page on the site where a member fills it in.
+// Why: the menu, "Inhoud › Enquêtes", a con's "Enquête" tab, Start and the site link to the same places, so each address
+// is built once.
+// Use: buildSurveyPageUrl(survey.id), buildSurveyPageUrl(survey.id, 'vragen'), buildSurveyAnswersUrl(survey.id,
+// question.id), buildSiteUrl(buildSurveyFillUrl(survey.id)) for the link to share.
 
-// The address of a survey's page in the dashboard; its tabs add &deel=. One static page reads ?id=, because the site is
-// a static export and the surveys are made after it is built.
-export const buildSurveyPageUrl = (surveyId: number): string => `/dashboard/inhoud/enquetes/enquete/?id=${surveyId}`;
+// "Inhoud › Enquêtes": every survey.
+export const SURVEYS_URL = '/dashboard/inhoud/enquetes/';
+
+// The three tabs of a sent survey, as &deel= in its address says them; "resultaten" is the page without one.
+export type SurveyResultsPart = 'resultaten' | 'vragen' | 'wie';
+
+// The address of a survey's page in the dashboard, or of one of its tabs. One static page reads ?id= and &deel=,
+// because the site is a static export and the surveys are made after it is built.
+export const buildSurveyPageUrl = (surveyId: number, part: SurveyResultsPart = 'resultaten'): string => {
+	const url = `${SURVEYS_URL}enquete/?id=${surveyId}`;
+
+	return part === 'resultaten' ? url : `${url}&deel=${part}`;
+};
 
 // The address of every answer to one open question of a survey.
 export const buildSurveyAnswersUrl = (surveyId: number, questionId: number): string => (
-	`/dashboard/inhoud/enquetes/enquete/antwoorden/?id=${surveyId}&vraag=${questionId}`
+	`${SURVEYS_URL}enquete/antwoorden/?id=${surveyId}&vraag=${questionId}`
 );
 
 // The address on the site where a member fills the survey in; the database writes the same one into the notification

@@ -36,7 +36,8 @@ Take the first row that fits:
 - **Types follow what they describe.** What one component shows (its props, one item of its list, what a dialog hands
   back) is a type that component exports; a loader returns its data in that shape (`import type` from `materials`). A
   loader's whole return stays in its data file (`LoadedTicket`), and so does a stored row: `Tables<>` or `QueryData<>`
-  (`dashboard-pages.md`).
+  (`dashboard-pages.md`). A shape several components show (a dossier's member, a warn) stays with the loader that
+  makes it.
 - **The app's own pages stay route files** where Next.js needs them to: the site's build routes keep
   `generateStaticParams`, metadata and their build-time loads; the layouts hold the providers and the session check.
 - **The provider of a layout that is a server component** is a client file beside it, because a server component
@@ -148,9 +149,13 @@ a change looks again.
 - **A call that works the same wherever it stands is written inline:** `toSorted`, `filter`, a plural, a capital. No
   `groupBy.ts`, `plural.ts` or `capitalize.ts`.
 - **A call whose options must be the same wherever it shows is written once, as a function in `src/lib`:** how a date
-  reads and in which time zone (`formatDates.ts`), how an amount reads (`formatEuros.ts`), how a file is downloaded
-  (`downloadFile.ts`). Nothing else in `src` builds an `Intl.DateTimeFormat` or a currency format; a count
-  (`new Intl.NumberFormat('nl-NL')`) and the number in an amount field are written where they stand.
+  reads and in which time zone (`formatDates.ts`), how an amount reads (`formatEuros.ts`), how a list reads in a
+  sentence (`formatList.ts`), how a file is downloaded (`downloadFile.ts`). Nothing else in `src` builds an
+  `Intl.DateTimeFormat`, an `Intl.ListFormat` or a currency format; a count (`new Intl.NumberFormat('nl-NL')`) and the
+  number in an amount field are written where they stand.
+- **A subject's dashboard addresses**, and the builders of its details (`?id=`, `&deel=`), are
+  `src/lib/<subject>/build<Subject>Urls.ts`; `MODULES` imports them. The map itself keeps only what belongs to no
+  subject: Start (`DASHBOARD_URL`), Help and the handbook.
 
 ## Before you create or move a file
 

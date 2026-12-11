@@ -7,7 +7,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useQuery } from '@tanstack/react-query';
 
 import { notificationsQuery, useMarkNotificationsRead } from '@/data/notifications/notifications';
-import { OWN_PAGE_URLS } from '@/lib/dashboardModules';
+import { NOTIFICATION_SETTINGS_URL } from '@/lib/me/buildOwnUrls';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
@@ -74,7 +74,7 @@ const NotificationsPanel = ({
 						)}
 					</QueryContent>
 					<Interactive
-						url={OWN_PAGE_URLS.notifications}
+						url={NOTIFICATION_SETTINGS_URL}
 						onClick={() => onOpenChange(false)}
 					>
 						<Icon name="sliders" />

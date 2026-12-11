@@ -9,8 +9,9 @@ import { useRef } from 'react';
 import type { CSSProperties, MouseEvent, RefObject } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { NOTIFICATIONS_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
+import { DASHBOARD_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
 import type { DashboardLink, DashboardModule, ModulePage, DashboardPlace } from '@/lib/dashboardModules';
+import { NOTIFICATIONS_URL } from '@/lib/notifications/buildNotificationUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -415,7 +416,7 @@ const PhoneBar = ({ onOpenSearch }: PhoneBarProps) => {
 	return (
 		<div className="dashboard-menu-bar">
 			<Interactive
-				url="/dashboard/"
+				url={DASHBOARD_URL}
 				className="dashboard-menu-bar-brand"
 			>
 				<MenuLogo />

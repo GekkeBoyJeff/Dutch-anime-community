@@ -4,10 +4,10 @@
 import { useState } from 'react';
 
 import type { DossierMember, DossierTicket, LinkedMember } from '@/data/members/dossier';
-import { LINK_KIND_LABELS } from '@/data/members/links';
-import type { LinkKind } from '@/data/members/links';
 import { linkedMemberSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
+import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
+import type { LinkKind } from '@/lib/members/linkKinds';
 import Pill from '@/materials/basics/Pill/Pill';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';

@@ -13,6 +13,7 @@ import type { MoneyEvent } from '@/data/money/moneyEvents';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { formatEuros, formatSignedEuros } from '@/lib/formatEuros';
 import { matchesSearch } from '@/lib/matchesSearch';
+import { buildEventMoneyUrl, YEAR_OVERVIEW_URL } from '@/lib/money/buildMoneyUrls';
 import { getCostGroup } from '@/lib/money/getCostGroup';
 import type { CostGroupKey } from '@/lib/money/getCostGroup';
 import Button from '@/materials/basics/Button/Button';
@@ -54,8 +55,6 @@ type CostBar = {
 // The list shows this many costs, and "Meer laden" this many more.
 const PAGE_SIZE = 20;
 
-const YEAR_OVERVIEW_URL = '/dashboard/geld/jaaroverzicht/';
-
 // The bars of "Waar het heen ging": one per con, "Meetups" and "Algemeen", the most expensive first.
 const buildCostBars = (costs: CostRow[], events: Map<number, MoneyEvent>): CostBar[] => {
 	const bars = new Map<CostGroupKey, CostBar>();
@@ -67,7 +66,7 @@ const buildCostBars = (costs: CostRow[], events: Map<number, MoneyEvent>): CostB
 			key: group.key,
 			label: group.label,
 			cents: 0,
-			url: event?.kind === 'con' ? `/dashboard/geld/evenement/?id=${event.id}` : undefined,
+			url: event?.kind === 'con' ? buildEventMoneyUrl(event.id) : undefined,
 		};
 
 		bar.cents += cost.amount_cents;

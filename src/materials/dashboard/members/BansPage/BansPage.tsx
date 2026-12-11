@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { bansQuery } from '@/data/members/bans';
 import { formatDate } from '@/lib/formatDates';
 import { matchesSearch } from '@/lib/matchesSearch';
+import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
@@ -97,7 +98,7 @@ const BansPage = () => {
 											{
 												kind: 'title',
 												value: ban.name,
-												url: `/dashboard/leden/lid/?id=${ban.memberId}`,
+												url: buildDossierUrl(ban.memberId),
 												sub: ban.handle,
 												avatar: {
 													src: ban.avatarUrl,

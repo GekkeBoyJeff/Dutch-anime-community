@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ownClaimsQuery } from '@/data/me/ownClaims';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatEuros } from '@/lib/formatEuros';
+import { buildOwnClaimUrl, NEW_CLAIM_URL } from '@/lib/me/buildOwnUrls';
 import { getMeHeader } from '@/lib/me/getMeHeader';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -19,8 +20,6 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 // "Jij › Declaraties", at /dashboard/jij/declaraties/: the money you paid for DAC and get back, with each claim and
 // where it stands. Everyone from stand-staff up has this page; a plain member does not, because they do not pay for
 // DAC.
-
-const NEW_CLAIM_URL = '/dashboard/jij/declaraties/nieuw/';
 
 // What you still get, what was paid out this year, and each claim; "Nieuwe declaratie" starts with a photo of the
 // receipt.
@@ -82,7 +81,7 @@ const OwnClaimsPage = () => {
 												key={claim.id}
 												className="own-claims-row"
 											>
-												<Interactive url={`/dashboard/jij/declaraties/declaratie/?id=${claim.id}`}>
+												<Interactive url={buildOwnClaimUrl(claim.id)}>
 													<span className="own-claims-icon">
 														<Icon name="file" />
 													</span>

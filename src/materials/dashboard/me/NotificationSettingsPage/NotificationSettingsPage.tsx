@@ -6,6 +6,7 @@ import { pushChoicesQuery, useSavePushChoice, useSubscribeToPush } from '@/data/
 import { useDashboard } from '@/hooks/useDashboard';
 import { isClosedToViewer } from '@/lib/dashboardModules';
 import { getMeHeader } from '@/lib/me/getMeHeader';
+import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -55,14 +56,12 @@ const KINDS: KindRow[] = [
 	},
 ];
 
-// Where "Berichten › Mail" is: only who may open it hears about new mail.
-const MAIL_URL = '/dashboard/berichten/mail/';
-
 const NotificationSettingsPage = () => {
 	const dashboard = useDashboard();
 	const choices = useQuery(pushChoicesQuery());
 	const savePushChoice = useSavePushChoice();
 	const subscribe = useSubscribeToPush();
+	// Only who may open "Berichten › Mail" hears about new mail.
 	const canUseMail = !isClosedToViewer(dashboard, MAIL_URL);
 	const visibleKinds = KINDS.filter((item) => item.kind !== 'mail' || canUseMail);
 

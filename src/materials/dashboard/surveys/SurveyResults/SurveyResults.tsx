@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { surveyResultsQuery } from '@/data/surveys/surveys';
 import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { calculatePercent } from '@/lib/calculatePercent';
+import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Stack from '@/materials/basics/Stack/Stack';
@@ -20,9 +21,6 @@ import SurveyQuestionList from '@/materials/dashboard/surveys/SurveyQuestionList
 import SurveyResultCard from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { Tables } from '@/types/database.types';
-
-// The three parts of a sent survey, as ?deel= in the address ("resultaten" has none).
-export type SurveyResultsPart = 'resultaten' | 'vragen' | 'wie';
 
 export type SurveyResultsProps = {
 	// The sent survey.

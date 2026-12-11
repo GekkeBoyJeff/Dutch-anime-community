@@ -9,6 +9,7 @@ import type { MemberFilter } from '@/data/members/members';
 import { cleanSearch } from '@/lib/cleanSearch';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { countDaysAgo, formatDate } from '@/lib/formatDates';
+import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
 import Button from '@/materials/basics/Button/Button';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -116,7 +117,7 @@ const MemberList = ({
 							{
 								kind: 'title',
 								value: member.name,
-								url: `/dashboard/leden/lid/?id=${member.id}`,
+								url: buildDossierUrl(member.id),
 								sub: member.handle,
 								avatar: {
 									src: member.avatarUrl,

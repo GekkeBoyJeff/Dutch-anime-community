@@ -9,8 +9,9 @@ import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
+import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
-import { buildClaimUrl } from '@/lib/money/buildClaimUrl';
+import { buildClaimUrl } from '@/lib/money/buildMoneyUrls';
 import type { ClaimStatus } from '@/lib/money/claimStatuses';
 import { maskIban } from '@/lib/money/maskIban';
 import { notify } from '@/lib/notify';
@@ -52,12 +53,6 @@ const TABS: { value: ClaimTab; label: string }[] = [
 		label: 'Uitbetaald',
 	},
 ];
-
-// Joins names or events into one Dutch list: "A, B en C".
-const DUTCH_LIST = new Intl.ListFormat('nl-NL', {
-	style: 'long',
-	type: 'conjunction',
-});
 
 type OpenClaimListProps = {
 	// The open claims, newest first.
@@ -260,7 +255,7 @@ const PayClaimsDialog = ({
 	onConfirm,
 }: PayClaimsDialogProps) => {
 	const names = [...new Set(items.map((claim) => getFirstName(claim.claimantName)))];
-	const events = DUTCH_LIST.format([...new Set(items.map((claim) => claim.eventName))]);
+	const events = formatList([...new Set(items.map((claim) => claim.eventName))]);
 	const claimWord = items.length === 1 ? 'declaratie' : 'declaraties';
 	const receiveWord = names.length === 1 ? 'krijgt' : 'krijgen';
 	const amountWords = items.length === 1 ? 'Het bedrag komt' : 'De bedragen komen';
@@ -270,7 +265,7 @@ const PayClaimsDialog = ({
 			open={open}
 			onClose={onClose}
 			title={`${items.length} ${claimWord} op betaald zetten?`}
-			text={`${DUTCH_LIST.format(names)} ${receiveWord} een melding. ${amountWords} bij de kosten van ${events}.`}
+			text={`${formatList(names)} ${receiveWord} een melding. ${amountWords} bij de kosten van ${events}.`}
 			confirmLabel="Op betaald zetten"
 			isConfirmDisabled={isPending}
 			onConfirm={onConfirm}
