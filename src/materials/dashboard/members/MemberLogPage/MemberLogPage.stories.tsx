@@ -38,10 +38,7 @@ const STEPS = [
 		module: 'members',
 		actor_member_id: 1,
 		subject_member_id: 3,
-		details: {
-			colour: 'yellow',
-			ticket: 'ticket-0412',
-		},
+		details: { colour: 'yellow' },
 	},
 	{
 		id: 32,

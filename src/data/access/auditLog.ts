@@ -54,7 +54,6 @@ const describeLogStep = (step: Tables<'audit_log'>, people: Map<number, LogPerso
 	const subject = getLogPerson(people, step.subject_member_id).name;
 	const other = getLogPerson(people, Number(getDetailText(details, 'other_member_id'))).name;
 	const colour = getDetailText(details, 'colour') === 'red' ? 'Rode' : 'Gele';
-	const ticket = getDetailText(details, 'ticket');
 	const role = getRoleLabel(getDetailText(details, 'internal_role') as InternalRole);
 	const kind = LINK_KIND_LABELS[getDetailText(details, 'kind') as LinkKind];
 
@@ -66,11 +65,11 @@ const describeLogStep = (step: Tables<'audit_log'>, people: Map<number, LogPerso
 		case 'internal_role_revoked':
 			return `Haalde de interne rol ${role} af bij ${subject}`;
 		case 'warn_given':
-			return [`${colour} warn voor ${subject}`, ticket].filter(Boolean).join(' · ');
+			return `${colour} warn voor ${subject}`;
 		case 'warn_revoked':
 			return `${colour} warn van ${subject} ingetrokken`;
 		case 'ban_given':
-			return [`Ban voor ${subject}`, ticket].filter(Boolean).join(' · ');
+			return `Ban voor ${subject}`;
 		case 'ban_lifted':
 			return `Ban van ${subject} opgeheven`;
 		case 'note_added':

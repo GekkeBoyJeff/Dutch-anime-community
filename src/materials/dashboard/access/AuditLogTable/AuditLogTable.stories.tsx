@@ -37,7 +37,7 @@ export const Default: Story = {
 				id: 411,
 				createdAt: '2026-12-08T09:40:00Z',
 				who: 'Other Name (@other_name)',
-				what: 'Rode warn voor Third Name (@third_name) · ticket-0418',
+				what: 'Rode warn voor Third Name (@third_name)',
 				module: 'Leden',
 			},
 			{
@@ -73,7 +73,7 @@ export const WithoutModule: Story = {
 				id: 411,
 				createdAt: '2026-12-08T09:40:00Z',
 				who: 'Other Name (@other_name)',
-				what: 'Rode warn voor Third Name (@third_name) · ticket-0418',
+				what: 'Rode warn voor Third Name (@third_name)',
 			},
 			{
 				id: 407,

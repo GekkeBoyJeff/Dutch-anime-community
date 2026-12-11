@@ -49,7 +49,6 @@ export type DossierWarn = {
 	// Whether it counts right now (getStanding's rule): not revoked, not merged, and before its end date.
 	isCounting: boolean;
 	givenBy?: string;
-	ticketNumber?: string;
 };
 
 type DossierBan = {
@@ -60,7 +59,6 @@ type DossierBan = {
 	// Whether Amelia bans them in Discord too, not only in the dashboard.
 	isAlsoInDiscord: boolean;
 	bannedBy?: string;
-	ticketNumber?: string;
 };
 
 export type DossierNote = {
@@ -152,13 +150,13 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 	const [warnsResult, bansResult, notesResult, linksResult, ticketsResult] = await Promise.all([
 		supabase
 			.from('warns')
-			.select('id, colour, reason, created_at, counts_until, is_combined, merged_into, revoked_at, revoke_reason, giver:members!warns_given_by_fkey(display_name, discord_name), ticket:tickets(number)')
+			.select('id, colour, reason, created_at, counts_until, is_combined, merged_into, revoked_at, revoke_reason, giver:members!warns_given_by_fkey(display_name, discord_name)')
 			.eq('member_id', memberId)
 			.order('created_at', { ascending: false })
 			.throwOnError(),
 		supabase
 			.from('bans')
-			.select('id, reason, created_at, lifted_at, also_in_discord, banner:members!bans_banned_by_fkey(display_name, discord_name), ticket:tickets(number)')
+			.select('id, reason, created_at, lifted_at, also_in_discord, banner:members!bans_banned_by_fkey(display_name, discord_name)')
 			.eq('member_id', memberId)
 			.order('created_at', { ascending: false })
 			.throwOnError(),
@@ -235,7 +233,6 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 		liftedAt: ban.lifted_at,
 		isAlsoInDiscord: ban.also_in_discord,
 		bannedBy: getDisplayName(ban.banner),
-		ticketNumber: ban.ticket?.number,
 	}));
 	const standingBan = bans.find((ban) => !ban.liftedAt);
 
@@ -264,7 +261,6 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 			revokeReason: warn.revoke_reason,
 			isCounting: isCounting(warn),
 			givenBy: getDisplayName(warn.giver),
-			ticketNumber: warn.ticket?.number,
 		})),
 		bans,
 		standingBan,

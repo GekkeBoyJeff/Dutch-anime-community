@@ -21,8 +21,8 @@ import { buildTicketUrl } from '@/materials/dashboard/members/TicketRows/TicketR
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // One closed Discord ticket, at /dashboard/leden/tickets/ticket/?id=…, and its whole conversation at &deel=transcript:
-// the start of the conversation, who was in it and what Discord says about it. A warn is never given from here: the
-// link "Dossier" leads to the member, where the warn dialog then offers this ticket.
+// the start of the conversation, who was in it (each member with a link to their dossier) and what Discord says about
+// it.
 
 // How many messages the ticket shows before "En nog … berichten in het transcript".
 const PREVIEW_COUNT = 4;
@@ -112,17 +112,13 @@ const Messages = ({
 type PeopleCardProps = {
 	// The people in the ticket, the one who closed it first.
 	items: TicketPerson[];
-	// The ticket, passed on to the dossier link so its warn dialog can offer this ticket.
-	ticketId: number;
 	// In the transcript only the number of messages shows, without the link to a dossier.
 	isTranscript: boolean;
 };
 
-// The card "Mensen in dit ticket": who was in it, matched on Discord ID, with a link to the dossier of each member
-// (where a warn is given, not here).
+// The card "Mensen in dit ticket": who was in it, matched on Discord ID, with a link to the dossier of each member.
 const PeopleCard = ({
 	items,
-	ticketId,
 	isTranscript,
 }: PeopleCardProps) => (
 	<Card
@@ -145,7 +141,7 @@ const PeopleCard = ({
 					</span>
 					{!isTranscript && person.memberId !== undefined && (
 						<Link
-							url={`/dashboard/leden/lid/?id=${person.memberId}&ticket=${ticketId}`}
+							url={`/dashboard/leden/lid/?id=${person.memberId}`}
 							value="Dossier"
 						/>
 					)}
@@ -218,7 +214,6 @@ const TicketPage = () => {
 								>
 									<PeopleCard
 										items={people}
-										ticketId={details.id}
 										isTranscript
 									/>
 									<Card>
@@ -282,7 +277,6 @@ const TicketPage = () => {
 							>
 								<PeopleCard
 									items={people}
-									ticketId={details.id}
 									isTranscript={false}
 								/>
 								<Card title="Uit Discord">

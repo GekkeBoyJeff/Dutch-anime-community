@@ -38,7 +38,6 @@ const DOSSIER: Dossier = {
 			revokeReason: null,
 			isCounting: true,
 			givenBy: 'Name Surname',
-			ticketNumber: 'ticket-0412',
 		},
 		{
 			id: 7,
@@ -126,7 +125,6 @@ const STANDING_BAN = {
 	liftedAt: null,
 	isAlsoInDiscord: true,
 	bannedBy: 'Name Surname',
-	ticketNumber: 'ticket-0412',
 };
 
 const meta: Meta<typeof MemberOverviewTab> = {
