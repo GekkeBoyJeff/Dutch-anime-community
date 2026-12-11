@@ -258,6 +258,8 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `notifications`: the bell's panel has its own stylesheet (`.notifications-panel`, out of the layout's
+  `layout.scss`), and Storybook now shows it styled; stories for "Meldingen" and the panel.
 - Phase 8, `apps`: AppCard its own stylesheet (it sat under the page's `.apps`), AppsPage without wrapper or
   stylesheet; the chip modifier `is-hint` is `is-bottom-right`; stories for both.
 - Phase 8, `messages`: `MessageConversation` and `MessageInbox` renamed; `messages.scss` gone (each has its own

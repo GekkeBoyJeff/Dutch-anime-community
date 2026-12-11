@@ -1,6 +1,7 @@
-// The bell's panel beside the menu: the member's notifications, "Alles gelezen" while some are new, and the way to
-// what they get in "Jij › Meldingen". It loads them once it opens; what was loaded before, here or on "Meldingen", shows
-// at once. The dashboard's layout holds it, on a tablet and a computer; a phone opens "Meldingen" as a page.
+// NotificationsPanel is the bell's panel beside the menu: the member's notifications, "Alles gelezen" while some are
+// new, and the way to what they get in "Jij › Meldingen". It loads them once it opens; what was loaded before, here or
+// on "Meldingen", shows at once. The dashboard's layout holds it, on a tablet and a computer; a phone opens "Meldingen"
+// as a page.
 
 import { Dialog } from '@base-ui/react/dialog';
 import { useQuery } from '@tanstack/react-query';
@@ -13,7 +14,7 @@ import Title from '@/materials/basics/Title/Title';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 
-type NotificationsPanelProps = {
+export type NotificationsPanelProps = {
 	// Whether the panel is open.
 	open: boolean;
 	// Called with the new state when the panel opens or closes.
@@ -45,10 +46,10 @@ const NotificationsPanel = ({
 		>
 			<Dialog.Portal>
 				<Dialog.Popup
-					className="dashboard-shell-notifications"
+					className="notifications-panel"
 					data-colorset="white"
 				>
-					<div className="dashboard-shell-notifications-head">
+					<div className="notifications-panel-head">
 						<Title
 							value="Meldingen"
 							size={4}
