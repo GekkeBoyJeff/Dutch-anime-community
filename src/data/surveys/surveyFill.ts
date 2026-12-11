@@ -3,6 +3,8 @@
 // submit_survey_response() takes answers from anyone with the link, delete_my_survey_response() only from a signed-in
 // member.
 
+import { queryOptions } from '@tanstack/react-query';
+
 import { getSupabase } from '@/data/supabase';
 import type { QuestionAnswer } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
 import type { Enums, Json, Tables } from '@/types/database.types';
@@ -42,9 +44,9 @@ const buildAnswer = (question: Tables<'survey_questions'>, stored: Tables<'surve
 	return stored.rating ?? stored.text_answer ?? '';
 };
 
-// The survey and its questions, and for a signed-in member whether they took part and their own linked answers;
-// undefined when RLS shows no such survey.
-export const loadFill = async (surveyId: number): Promise<SurveyFillData | undefined> => {
+// The survey and its questions, and for a signed-in member whether they took part and their own linked answers; null
+// when RLS shows no such survey.
+const loadFill = async (surveyId: number): Promise<SurveyFillData | null> => {
 	const supabase = getSupabase();
 	const [survey, questions, session] = await Promise.all([
 		supabase.from('surveys').select('id, title, status, fill_modes, closes_on').eq('id', surveyId).maybeSingle().throwOnError(),
@@ -53,7 +55,7 @@ export const loadFill = async (surveyId: number): Promise<SurveyFillData | undef
 	]);
 
 	if (!survey.data) {
-		return undefined;
+		return null;
 	}
 
 	const loaded: SurveyFillData = {
@@ -106,6 +108,18 @@ export const loadFill = async (surveyId: number): Promise<SurveyFillData | undef
 
 	return loaded;
 };
+
+// What /enquete/?id= shows: the survey with its questions and the signed-in member's part in it (loadFill).
+export const surveyFillQuery = (surveyId: number) => queryOptions({
+	queryKey: ['surveys', 'fill', surveyId],
+	queryFn: () => loadFill(surveyId),
+	// The questions must not change under someone answering them, so it loads once per opening; "Weghalen" and the
+	// retry load it again.
+	staleTime: 'static',
+	// It holds the signed-in member's own answers, and who is signed in can change before the next opening (signing out
+	// in the dashboard), so it is forgotten once the page closes.
+	gcTime: 0,
+});
 
 // "Versturen", and "Antwoorden aanpassen" in account mode, where the database replaces the member's earlier linked
 // answers. It refuses too many answers from one internet address (PT429) and any other second answer of a member

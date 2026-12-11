@@ -104,11 +104,11 @@ const startStoryWorker = async () => {
 	return worker;
 };
 
-// `dashboard: true` gives a part what the dashboard's layout hands to every page: the dashboard (useDashboard) and a
-// query cache, a new one per story (Storybook starts its hooks again for every story) so one story's data never shows
-// in the next. What a story loaded stays as it is, and a failed load is not tried again, as in the dashboard.
-// `dashboard: 'web-developer'` gives the same as a web developer, for a page only a web developer sees.
-const withDashboard: Decorator = (Story, context) => {
+// Every story gets a query cache, as every screen of the app stands inside one (the root layout's, and the dashboard's
+// own): a new one per story (Storybook starts its hooks again for every story), so one story's data never shows in the
+// next. What a story loaded stays as it is, and a failed load is not tried again. Its own defaults rather than the app's
+// (createQueryClient): a story's data never goes stale, so nothing loads again behind it while someone looks.
+const withQueryCache: Decorator = (Story) => {
 	// eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook's own useMemo, allowed in a decorator
 	const queryClient = useMemo(() => new QueryClient({
 		defaultOptions: {
@@ -119,6 +119,16 @@ const withDashboard: Decorator = (Story, context) => {
 		},
 	}), []);
 
+	return (
+		<QueryClientProvider client={queryClient}>
+			<Story />
+		</QueryClientProvider>
+	);
+};
+
+// `dashboard: true` gives a part what the dashboard's layout hands to every page besides its cache: the dashboard
+// (useDashboard). `dashboard: 'web-developer'` gives the same as a web developer, for a page only a web developer sees.
+const withDashboard: Decorator = (Story, context) => {
 	if (!context.parameters.dashboard) {
 		return <Story />;
 	}
@@ -126,11 +136,9 @@ const withDashboard: Decorator = (Story, context) => {
 	const dashboard = context.parameters.dashboard === 'web-developer' ? STORY_WEB_DEVELOPER_DASHBOARD : STORY_DASHBOARD;
 
 	return (
-		<QueryClientProvider client={queryClient}>
-			<DashboardContext.Provider value={dashboard}>
-				<Story />
-			</DashboardContext.Provider>
-		</QueryClientProvider>
+		<DashboardContext.Provider value={dashboard}>
+			<Story />
+		</DashboardContext.Provider>
 	);
 };
 
@@ -279,7 +287,7 @@ const preview: Preview = {
 		colorset: 'white',
 	},
 	loaders: [mswLoader(startStoryWorker)],
-	decorators: [withDashboard, withSetting, withSiteFrame, withSiteStyles, withImageSizes],
+	decorators: [withDashboard, withQueryCache, withSetting, withSiteFrame, withSiteStyles, withImageSizes],
 };
 
 export default preview;

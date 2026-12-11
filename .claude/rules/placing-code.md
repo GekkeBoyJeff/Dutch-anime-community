@@ -51,6 +51,8 @@ Take the first row that fits:
   `Tables<>` or `QueryData<>` in its data file (`dashboard-pages.md`).
 - **The app's own pages stay route files** where Next.js needs them to: the site's build routes keep
   `generateStaticParams`, metadata and their build-time loads; the layouts hold the providers and the session check.
+- **The provider of a layout that is a server component** is a client file beside it, because a server component
+  holds no browser state: the root layout's query cache is `src/app/QueryCacheProvider.tsx`.
 
 ## The subjects
 

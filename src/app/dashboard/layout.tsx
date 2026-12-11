@@ -3,11 +3,12 @@
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/materials/dashboard/dashboardStyles';
 
-import { QueryClient, QueryClientProvider, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { QueryClientProvider, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
+import { createQueryClient } from '@/data/createQueryClient';
 import { followSignOut, signOutEverywhere } from '@/data/me/session';
 import { viewerQuery } from '@/data/me/viewer';
 import { getCountsByUrl, menuCountQueries } from '@/data/menuCounts';
@@ -296,23 +297,12 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	);
 };
 
-// How long loaded data counts as fresh: going back to a page within this time shows it without loading it again. A
-// save loads its own data again at once, so this only delays what someone else changed in the meantime.
-const FRESH_FOR = 30 * 1000;
-
 // One cache (TanStack Query) for the data of every dashboard page, around the frame, so a page you come back to shows
 // what it loaded before at once. It lives as long as the layout: signing out leaves the dashboard, and the cache with it.
+// That is why it is a cache of its own inside the root layout's (QueryCacheProvider), which lasts the whole visit.
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 	// useState keeps the same cache when the layout renders again.
-	const [queryClient] = useState(() => new QueryClient({
-		defaultOptions: {
-			queries: {
-				staleTime: FRESH_FOR,
-				// A page shows "niet geladen" with its own retry at once, instead of trying three more times first.
-				retry: false,
-			},
-		},
-	}));
+	const [queryClient] = useState(createQueryClient);
 
 	return (
 		<QueryClientProvider client={queryClient}>

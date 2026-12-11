@@ -43,7 +43,7 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 
 | Folder | What is in it |
 | --- | --- |
-| `src/app/` | the addresses: a route file per page, of one line where its page is a component in `src/materials`; the layouts; the site's build routes |
+| `src/app/` | the addresses: a route file per page, of one line where its page is a component in `src/materials`; the layouts, with the query cache beside the root layout (`QueryCacheProvider.tsx`); the site's build routes |
 | `src/app/(site)/` | the public site. `[[...slug]]/page.tsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`); `voorbeeld/` is the preview the page editor shows |
 | `src/app/dashboard/` | the dashboard's addresses, one folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …); Start, at `/dashboard/`, in `(start)/` |
 | `src/app/enquete/` | a survey that anyone with the link fills in, also without an account |

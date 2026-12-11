@@ -1,14 +1,16 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { buildPageFrame, type PageFrame } from '@/data/content/pageFrame';
-import { fillPreviewBlocks, loadPageVersion, loadPost, loadPreviewFrame, usePageFills } from '@/data/content/preview';
-import type { LoadedPreviewFrame, PreviewContent } from '@/data/content/preview';
+import { fillPreviewBlocks, pageFillsQuery, previewFrameQuery, previewQuery } from '@/data/content/preview';
+import type { PreviewContent } from '@/data/content/preview';
 import { useBlockDrag } from '@/hooks/content/useBlockDrag';
 import { useEditorEvents } from '@/hooks/content/useEditorEvents';
 import { useEditorMarks, type ScrollRequest } from '@/hooks/content/useEditorMarks';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { buildPostSitePath } from '@/lib/content/buildContentUrls';
 import type { PageBlock } from '@/lib/content/pageVersion';
 import { tellEditor, type EditorMarks, type EditorMessage } from '@/lib/content/previewMessages';
@@ -28,6 +30,10 @@ import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 // A post lives under /nieuws/, so its preview gets the frame of a post: that of the page above it (buildPageFrame).
 const POST_PATH = buildPostSitePath('post');
 
+// How long the preview waits after a kind of block was added or removed before it reads the data again, so a few quick
+// changes in the editor lead to one read.
+const DATA_DELAY_MS = 300;
+
 // The preview itself. It loads the row named in the address, then follows the editor: while someone types in the
 // dashboard, the editor sends the blocks as they are through postMessage, so the frame changes at once, before the
 // draft is saved. Only messages from this same site, from the window around the frame, are read.
@@ -38,63 +44,24 @@ const Preview = () => {
 	// ?blok: one block on its own, without the menu bar and footer around it ("Blok toevoegen" shows the chosen block so).
 	// Its block comes from the editor only.
 	const isBlockOnly = searchParams.has('blok');
-	const [content, setContent] = useState<PreviewContent>({ kind: 'loading' });
-	// What every page on the site holds for the frame, and the team's faces, read once: the frame of a page (its own menu
-	// bar and footer, or Home's) is drawn from these the way the build draws it (buildPageFrame).
-	const [frameData, setFrameData] = useState<LoadedPreviewFrame>();
-	// Whether the editor sent the blocks: then they are newer than what the database had, and the load must not replace
-	// them when it finishes later.
-	const isFollowingEditor = useRef(false);
-
-	useEffect(() => {
-		if (isBlockOnly) {
-			return;
-		}
-
-		const load = async (): Promise<PreviewContent> => {
-			if (pageId) {
-				return loadPageVersion(pageId);
-			}
-
-			if (postId) {
-				const post = await loadPost(postId);
-
-				return post
-					? {
-						kind: 'post',
-						post,
-					}
-					: { kind: 'nothing' };
-			}
-
-			return { kind: 'nothing' };
-		};
-
-		load()
-			.then((loaded) => {
-				if (!isFollowingEditor.current) {
-					setContent(loaded);
-				}
-			})
-			.catch(() => setContent({ kind: 'nothing' }));
-	}, [pageId, postId, isBlockOnly]);
-
-	useEffect(() => {
-		if (isBlockOnly) {
-			return;
-		}
-
-		loadPreviewFrame()
-			.then(setFrameData)
-			// Without them the page shows without its menu bar and footer.
-			.catch(() => setFrameData(undefined));
-	}, [isBlockOnly]);
+	const loaded = useQuery({
+		...previewQuery(pageId, postId),
+		enabled: !isBlockOnly,
+	});
+	// The blocks the editor sent: they are newer than what the database had, so once they arrived they win over the load,
+	// also when it finishes later.
+	const [sentContent, setSentContent] = useState<PreviewContent>();
+	const content = sentContent ?? loaded.data;
+	const frameData = useQuery({
+		...previewFrameQuery(),
+		enabled: !isBlockOnly,
+	}).data;
 
 	const [marks, setMarks] = useState<EditorMarks>({});
 	// The block the editor asked to scroll to with its last message, and how.
 	const [scrollRequest, setScrollRequest] = useState<ScrollRequest>();
 	// Every block of a page in its order; none for a post.
-	const pageBlocks = content.kind === 'page' ? content.blocks : [];
+	const pageBlocks = content?.kind === 'page' ? content.blocks : [];
 	// The blocks that are on the page: not hidden, and known to the site. A hidden block is shown only while it is chosen
 	// to be edited, dimmed, so its fields can still be filled in while it is off the site. Each is one section of <main>,
 	// in this order.
@@ -130,7 +97,12 @@ const Preview = () => {
 		}),
 	);
 
-	const pageFills = usePageFills(pageBlocks);
+	// The kinds of block on the page, sorted, in one string: what the blocks show from other modules is read again only
+	// when a kind is added or removed, a moment after the last change.
+	const blockKinds = new Set(pageBlocks.map((block) => block.block));
+	const blockNames = [...blockKinds].toSorted().join(' ');
+	const fillNames = useDebouncedValue(blockNames, DATA_DELAY_MS);
+	const pageFills = useQuery(pageFillsQuery(fillNames)).data;
 
 	useEffect(() => {
 		const handleMessage = (event: MessageEvent<EditorMessage>) => {
@@ -138,8 +110,7 @@ const Preview = () => {
 				return;
 			}
 
-			isFollowingEditor.current = true;
-			setContent({
+			setSentContent({
 				kind: 'page',
 				blocks: event.data.blocks,
 				frame: event.data.frame,
@@ -177,18 +148,18 @@ const Preview = () => {
 	// the place of its live version, so a change to its own menu bar or footer, or to its current item, shows at once.
 	let frame: PageFrame | undefined;
 
-	if (frameData && content.kind === 'page' && content.frame) {
+	if (frameData && content?.kind === 'page' && content.frame) {
 		const draftFrame = content.frame;
 		const otherPages = frameData.pages.filter((page) => page.path !== draftFrame.path);
 
 		frame = buildPageFrame([...otherPages, draftFrame], draftFrame.path, frameData.teamFaces);
 	}
 
-	if (frameData && content.kind === 'post') {
+	if (frameData && content?.kind === 'post') {
 		frame = buildPageFrame(frameData.pages, POST_PATH, frameData.teamFaces);
 	}
 
-	if (content.kind === 'page') {
+	if (content?.kind === 'page') {
 		return (
 			<SiteFrame
 				navigation={frame?.navigation}
@@ -206,7 +177,7 @@ const Preview = () => {
 		);
 	}
 
-	if (content.kind === 'post') {
+	if (content?.kind === 'post') {
 		return (
 			<SiteFrame
 				navigation={frame?.navigation}
@@ -220,11 +191,14 @@ const Preview = () => {
 		);
 	}
 
+	// Nothing to show yet: still loading, or with ?blok waiting for the editor; a failed load has nothing to show.
+	const isLoading = content === undefined && !loaded.isError;
+
 	return (
 		<SiteFrame>
 			<Section size="s">
 				<Container>
-					<p className="body">{content.kind === 'loading' ? 'Laden…' : 'Hier is niets om te laten zien.'}</p>
+					<p className="body">{isLoading ? 'Laden…' : 'Hier is niets om te laten zien.'}</p>
 				</Container>
 			</Section>
 		</SiteFrame>

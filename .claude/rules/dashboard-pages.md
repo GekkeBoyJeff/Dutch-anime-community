@@ -127,7 +127,11 @@ shows the saved data without flashing back to the old values. The header's butto
 - One TanStack Query cache in the dashboard's layout holds the data of every page. Data counts as fresh for 30 seconds:
   coming back to a page within that time shows what it loaded without loading again; later it shows it and loads it
   again behind it. Data no page shows is forgotten after 5 minutes. A failed load is not tried again by itself: the
-  page shows its retry. Without a network a page waits, and loads once the network is back.
+  page shows its retry. Without a network a page waits, and loads once the network is back. The screens outside the
+  dashboard (the survey page, the preview, the site's live numbers) read the root layout's cache
+  (`src/app/QueryCacheProvider.tsx`); the dashboard keeps a cache of its own inside it, so a member's data leaves with
+  the dashboard when they sign out. Both are made by `createQueryClient()` (`src/data/createQueryClient.ts`), which
+  holds these defaults.
 - **A query's key starts with its subject** (`placing-code.md`, "The subjects": `['notifications']`,
   `['events', eventId]`; what only "Jij" has under `me`: `['me', 'claims']`, but the member's own events are the events
   list `['events', 'list']` narrowed with `select`), so one word refreshes everything about a subject:
