@@ -1,0 +1,109 @@
+// Storybook stories for NotificationsPage: "Meldingen" with two new notifications of today and three older ones that
+// were read (Default), without any notification (Empty), and the page when loading fails (Failed). Mock Service Worker
+// answers the notifications.
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
+
+import NotificationsPage from './NotificationsPage';
+
+const MILLISECONDS_PER_MINUTE = 60 * 1000;
+
+// The notifications, newest first, as the notifications table gives them; the story of the bell's panel answers with
+// them too. A notification of today shows as "10 min" or "2 uur", so the two new ones came a little before the story
+// opens; the older ones have fixed days.
+export const NOTIFICATIONS = [
+	{
+		id: 105,
+		kind: 'expense_claims',
+		title: 'Je declaratie is betaald',
+		body: '€ 24,50 voor de huur van het busje.',
+		href: '/dashboard/jij/declaraties/',
+		created_at: new Date(Date.now() - 10 * MILLISECONDS_PER_MINUTE).toISOString(),
+		read_at: null,
+	},
+	{
+		id: 104,
+		kind: 'events',
+		title: 'Nieuw evenement: Meetup Utrecht',
+		body: 'Meld je aan, er zijn nog 12 plekken.',
+		href: '/dashboard/evenementen/',
+		created_at: new Date(Date.now() - 120 * MILLISECONDS_PER_MINUTE).toISOString(),
+		read_at: null,
+	},
+	{
+		id: 103,
+		kind: 'internal_roles',
+		title: 'Je bent nu redacteur',
+		body: 'Je kunt Inhoud en Evenementen nu bewerken.',
+		href: '/dashboard/inhoud/',
+		created_at: '2026-12-08T09:40:00Z',
+		read_at: '2026-12-08T10:00:00Z',
+	},
+	{
+		id: 102,
+		kind: 'surveys',
+		title: 'Nieuwe enquête: Wat wil je volgend jaar doen?',
+		body: null,
+		href: '/enquete/?id=12',
+		created_at: '2026-12-02T18:00:00Z',
+		read_at: '2026-12-02T20:15:00Z',
+	},
+	{
+		id: 101,
+		kind: 'mail',
+		title: 'Nieuwe mail in contact@example.com',
+		body: 'Vraag over sponsoring',
+		href: '/dashboard/berichten/mail/?id=11',
+		created_at: '2026-11-28T14:00:00Z',
+		read_at: '2026-11-28T16:30:00Z',
+	},
+];
+
+const meta: Meta<typeof NotificationsPage> = {
+	title: 'Dashboard/Notifications/NotificationsPage',
+	component: NotificationsPage,
+	// NOTIFICATIONS is shared data, not a story.
+	excludeStories: ['NOTIFICATIONS'],
+	parameters: {
+		layout: 'padded',
+		dashboard: true,
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/meldingen/',
+			},
+		},
+		msw: [
+			http.get('*/rest/v1/notifications', () => HttpResponse.json(NOTIFICATIONS)),
+		],
+		docs: {
+			description: {
+				component: '"Meldingen": your notifications as a page of their own, where the bell on a phone leads; opening one counts as reading it. A tablet and a computer open them in the bell\'s panel instead.',
+			},
+			story: {
+				inline: false,
+				height: '36rem',
+			},
+		},
+	},
+};
+
+export default meta;
+
+type Story = StoryObj<typeof NotificationsPage>;
+
+export const Default: Story = {};
+
+export const Empty: Story = {
+	parameters: {
+		msw: [
+			http.get('*/rest/v1/notifications', () => HttpResponse.json([])),
+		],
+	},
+};
+
+export const Failed: Story = {
+	parameters: {
+		msw: [],
+	},
+};
