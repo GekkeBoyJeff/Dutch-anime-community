@@ -13,6 +13,7 @@ import { removeReceipt, uploadReceipt } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getDutchDay } from '@/lib/formatDates';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
+import { GENERAL } from '@/lib/money/getCostGroup';
 
 // The form, as it is typed.
 export type ClaimDraft = {
@@ -39,9 +40,6 @@ type NewClaim = {
 	iban: string | null;
 	accountHolder: string | null;
 };
-
-// "Algemeen" in the select: a claim for no event.
-export const GENERAL = 'general';
 
 const loadOwnClaims = async (memberId: number) => {
 	const [claims, events] = await Promise.all([

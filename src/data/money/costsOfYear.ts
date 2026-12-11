@@ -5,9 +5,13 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import type { ClaimRow } from '@/data/money/claims';
 import { COST_COLUMNS } from '@/data/money/costs';
+import type { CostRow } from '@/data/money/costs';
 import { moneyEventsQuery } from '@/data/money/moneyEvents';
+import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { loadMoneyPeople } from '@/data/money/moneyPeople';
+import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
 
 const loadCostsOfYear = async (year: number) => {
@@ -56,7 +60,19 @@ export const costsOfYearQuery = (year: number) => queryOptions({
 	placeholderData: keepPreviousData,
 });
 
-const loadMoneyEventCosts = async (eventId: number, client: QueryClient) => {
+// What the money page of one event loads: the event, the events a cost can be booked on, its costs over every year, its
+// claims not paid yet, and who claimed them.
+export type LoadedMoneyEventCosts = {
+	event: MoneyEvent;
+	// The events a cost can be booked on, for "Kosten toevoegen".
+	events: Map<number, MoneyEvent>;
+	costs: CostRow[];
+	// The claims for the event that are open or approved, not paid yet: in the list, but not in "Samen".
+	pendingClaims: ClaimRow[];
+	people: Map<number, MoneyPerson>;
+};
+
+const loadMoneyEventCosts = async (eventId: number, client: QueryClient): Promise<LoadedMoneyEventCosts | null> => {
 	const supabase = getSupabase();
 	const [events, costs, claims] = await Promise.all([
 		client.query(moneyEventsQuery()),
@@ -82,10 +98,8 @@ const loadMoneyEventCosts = async (eventId: number, client: QueryClient) => {
 
 	return {
 		event,
-		// The events a cost can be booked on, for "Kosten toevoegen".
 		events,
 		costs: costs.data,
-		// The claims for the event that are open or approved, not paid yet: in the list, but not in "Samen".
 		pendingClaims: claims.data,
 		people: await loadMoneyPeople([
 			...costs.data.map((cost) => cost.expense_claims?.member_id ?? null),

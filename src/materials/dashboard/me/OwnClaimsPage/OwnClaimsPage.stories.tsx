@@ -5,6 +5,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { MONEY_EVENTS } from '@/materials/dashboard/money/CostsPage/CostsPage.stories';
+
 import OwnClaimsPage from './OwnClaimsPage';
 
 // "Uitbetaald" counts what was paid out in the current calendar year, so the paid claim is dated in it.
@@ -34,7 +36,7 @@ const CLAIMS = [
 	{
 		id: 33,
 		member_id: 1,
-		event_id: 1,
+		event_id: 3,
 		description: 'Prijzen voor de quiz',
 		amount_cents: 1899,
 		receipt_date: '2026-11-28',
@@ -90,32 +92,9 @@ const CLAIMS = [
 	},
 ];
 
-// The events a claim can be for, newest first, with the columns Geld reads of them; the story of a new claim answers
-// with them too.
-export const MONEY_EVENTS = [
-	{
-		id: 2,
-		name: 'Meetup Utrecht',
-		kind: 'meetup',
-		starts_at: '2026-12-06T13:00:00+01:00',
-		ends_at: '2026-12-06T18:00:00+01:00',
-		photo_path: null,
-	},
-	{
-		id: 1,
-		name: 'Animecon 2026',
-		kind: 'con',
-		starts_at: '2026-11-28T10:00:00+01:00',
-		ends_at: '2026-11-29T18:00:00+01:00',
-		photo_path: null,
-	},
-];
-
 const meta: Meta<typeof OwnClaimsPage> = {
 	title: 'Dashboard/Me/OwnClaimsPage',
 	component: OwnClaimsPage,
-	// MONEY_EVENTS is shared data, not a story.
-	excludeStories: ['MONEY_EVENTS'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

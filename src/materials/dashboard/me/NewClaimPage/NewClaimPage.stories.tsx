@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { MONEY_EVENTS } from '@/materials/dashboard/me/OwnClaimsPage/OwnClaimsPage.stories';
+import { MONEY_EVENTS } from '@/materials/dashboard/money/CostsPage/CostsPage.stories';
 
 import NewClaimPage from './NewClaimPage';
 

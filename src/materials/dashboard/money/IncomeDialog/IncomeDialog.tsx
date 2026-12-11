@@ -1,8 +1,13 @@
+// IncomeDialog is "Inkomsten toevoegen" under "Geld › Inkomsten": a sponsor, sales at the stand, a contribution at the
+// door. The same dialog changes or removes one. It only asks; the page saves (useSaveIncome) or removes
+// (useRemoveIncome).
+
 import { useState } from 'react';
 
 import type { IncomeFields, IncomeRow } from '@/data/money/incomes';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { getDutchDay } from '@/lib/formatDates';
+import { GENERAL } from '@/lib/money/getCostGroup';
 import { INCOME_KINDS } from '@/lib/money/incomeKinds';
 import type { IncomeKind } from '@/lib/money/incomeKinds';
 import { notify } from '@/lib/notify';
@@ -14,25 +19,23 @@ import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-// "Inkomsten toevoegen" under "Geld › Inkomsten": a sponsor, sales at the stand, a contribution at the door. The same
-// dialog changes or removes one. It only asks; the page saves (useSaveIncome) or removes (useRemoveIncome).
-
-type IncomeDialogProps = {
+export type IncomeDialogProps = {
 	// The income to change. Defaults to none: the dialog adds a new one.
 	income?: IncomeRow;
 	// The events an income can belong to, newest first.
 	events: Map<number, MoneyEvent>;
+	// Turns the buttons off while the income is saved or removed.
 	isPending: boolean;
+	// Closes the dialog without saving.
 	onClose: () => void;
+	// Saves the income as filled in.
 	onConfirm: (fields: IncomeFields) => void;
+	// Removes the income ("Inkomsten weghalen"); only when changing one.
 	onRemove: (income: IncomeRow) => void;
 };
 
 // The kinds the treasurer adds by hand. Ko-fi is not among them: donations come in by themselves.
 const MANUAL_KINDS: Exclude<IncomeKind, 'kofi'>[] = ['sale', 'sponsor', 'contribution', 'other'];
-
-// "Algemeen" in the select: an income for no event.
-const GENERAL = 'general';
 
 // Ko-fi donations are not added here: the webhook stores them, and the database refuses a Ko-fi income from the
 // browser. The page mounts the dialog per income, so the form starts fresh each time.

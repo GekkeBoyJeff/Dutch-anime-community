@@ -1,3 +1,7 @@
+// KofiLinkDialog is "Geld › Inkomsten › Ko-fi-naam koppelen": says which member a Ko-fi name belongs to. Every donation
+// under that name, earlier and later, then counts for that member's supporter tier, which gives the rim of their member
+// card. This dialog only asks; the page links the name (useLinkKofiName).
+
 import { moneyMemberSearchQuery } from '@/data/members/memberSearches';
 import type { FoundMoneyMember } from '@/data/members/memberSearches';
 import type { IncomeRow } from '@/data/money/incomes';
@@ -10,15 +14,14 @@ import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
 
-// "Geld › Inkomsten › Ko-fi-naam koppelen": says which member a Ko-fi name belongs to. Every donation under that name,
-// earlier and later, then counts for that member's supporter tier, which gives the rim of their member card. This
-// dialog only asks; the page links the name (useLinkKofiName).
-
-type KofiLinkDialogProps = {
+export type KofiLinkDialogProps = {
 	// The Ko-fi donation whose name is linked.
 	income: IncomeRow;
+	// Turns the confirm button off while the name is linked.
 	isPending: boolean;
+	// Closes the dialog without linking.
 	onClose: () => void;
+	// Links the Ko-fi name to the member found.
 	onConfirm: (member: FoundMoneyMember) => void;
 };
 

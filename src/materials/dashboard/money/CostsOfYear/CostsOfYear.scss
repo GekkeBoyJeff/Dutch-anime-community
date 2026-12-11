@@ -1,6 +1,4 @@
-.costs {
-	display: contents;
-
+.costs-of-year {
 	.column {
 		@include bp(tablet, true) {
 			&.is-hidden {
@@ -9,18 +7,18 @@
 		}
 	}
 
-	.costs-total {
+	.costs-of-year-total {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: spacing(s) spacing(l);
 
-		.costs-total-note {
+		.costs-of-year-total-note {
 			color: $color-secondary;
 		}
 	}
 
-	.costs-bars {
+	.costs-of-year-bars {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(s);
@@ -37,7 +35,7 @@
 				flex-wrap: nowrap;
 			}
 
-			.costs-bars-label {
+			.costs-of-year-bars-label {
 				flex: 1 1 auto;
 
 				@include bp(tablet) {
@@ -45,7 +43,7 @@
 				}
 			}
 
-			.costs-bars-amount {
+			.costs-of-year-bars-amount {
 				font-weight: $weight-medium;
 				text-align: end;
 

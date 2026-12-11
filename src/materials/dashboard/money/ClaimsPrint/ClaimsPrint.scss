@@ -1,0 +1,45 @@
+.claims-print {
+	.claims-print-page {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		& + .claims-print-page {
+			break-before: page;
+		}
+
+		.claims-print-label {
+			color: $color-secondary;
+			text-transform: uppercase;
+		}
+
+		.claims-print-table {
+			inline-size: 100%;
+			border-collapse: collapse;
+
+			.claims-print-cell {
+				padding-block: spacing(s);
+				padding-inline: 0 spacing(s);
+				box-shadow: inset 0 calc(-1 * $line) 0 $border;
+				vertical-align: top;
+
+				&:last-child {
+					padding-inline-end: 0;
+					text-align: end;
+					white-space: nowrap;
+				}
+			}
+
+			.claims-print-total {
+				.claims-print-cell {
+					box-shadow: none;
+					font-weight: $weight-medium;
+				}
+			}
+		}
+
+		> .media {
+			inline-size: 100%;
+		}
+	}
+}

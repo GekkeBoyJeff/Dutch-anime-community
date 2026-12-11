@@ -1,3 +1,6 @@
+// ClaimReceipt is the photo of a claim's receipt (or a file icon with a pdf's name), which opens full size in a new
+// tab. Used on the claim panel of "Geld › Declaraties" and on a claim's own page.
+
 import { useQuery } from '@tanstack/react-query';
 
 import { receiptUrlQuery } from '@/data/money/claims';
@@ -8,17 +11,14 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import InlineError from '@/materials/components/InlineError/InlineError';
 
-// The photo of a receipt (or a file icon with a pdf's name), which opens full size in a new tab. Used on the claim
-// panel of "Geld › Declaraties" and on a claim's own page.
-
-type ReceiptProps = {
+export type ClaimReceiptProps = {
 	// The receipt's path in the private bucket receipts.
 	path: string;
 };
 
 // The bucket is private, so the picture comes through a signed link that works for an hour; until it has loaded only
 // the file's name shows.
-const Receipt = ({ path }: ReceiptProps) => {
+const ClaimReceipt = ({ path }: ClaimReceiptProps) => {
 	const receipt = useQuery(receiptUrlQuery(path));
 	const url = receipt.data;
 	const name = getFileName(path);
@@ -37,7 +37,7 @@ const Receipt = ({ path }: ReceiptProps) => {
 			url={url}
 			target="_blank"
 			disabled={!url}
-			className="money-receipt"
+			className="claim-receipt"
 		>
 			{url && isPicture(path)
 				? (
@@ -48,7 +48,7 @@ const Receipt = ({ path }: ReceiptProps) => {
 					/>
 				)
 				: (
-					<span className="money-receipt-file">
+					<span className="claim-receipt-file">
 						<Icon name="file" />
 					</span>
 				)}
@@ -57,4 +57,4 @@ const Receipt = ({ path }: ReceiptProps) => {
 	);
 };
 
-export default Receipt;
+export default ClaimReceipt;

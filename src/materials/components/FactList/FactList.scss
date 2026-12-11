@@ -55,4 +55,50 @@
 			}
 		}
 	}
+
+
+	&.is-end-value {
+		.fact-list-row {
+			display: flex;
+			justify-content: space-between;
+			align-items: normal;
+			gap: spacing(l);
+			border-block-start: 0;
+
+			& + .fact-list-row {
+				box-shadow: inset 0 $line 0 $border;
+			}
+
+			&:last-child {
+				border-block-end: 0;
+			}
+
+			&.is-total {
+				.fact-list-label {
+					font-weight: $weight-medium;
+					color: $color;
+				}
+			}
+
+			.fact-list-label {
+				@include type(small);
+				color: $color-secondary;
+			}
+
+			.fact-list-value {
+				@include type(small);
+				font-weight: $weight-medium;
+				color: $color;
+				text-align: end;
+
+				&.is-positive {
+					color: $status-success-text;
+				}
+
+				&.is-negative {
+					color: $status-error-text;
+				}
+			}
+		}
+	}
 }

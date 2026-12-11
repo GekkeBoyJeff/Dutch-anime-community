@@ -8,7 +8,7 @@ const meta: Meta<typeof FactList> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'Short facts, each a label with what it says: the programme of an event, what is good to know before you go, or who Amelia is.',
+				component: 'Short facts, each a label with what it says: the programme of an event, what is good to know before you go, or who Amelia is. The variant end-value puts each value at the end of its line, for the sums on Geld.',
 			},
 		},
 	},
@@ -41,5 +41,31 @@ export const StrongValue: Story = {
 	args: {
 		...Default.args,
 		variant: 'strong-value',
+	},
+};
+
+export const EndValue: Story = {
+	args: {
+		variant: 'end-value',
+		items: [
+			{
+				label: 'Kosten',
+				value: '€ 201,30',
+			},
+			{
+				label: 'Inkomsten',
+				value: '€ 315,00',
+			},
+			{
+				label: 'Resultaat',
+				value: '+ € 113,70',
+				isTotal: true,
+				tone: 'positive',
+			},
+			{
+				label: 'Declaraties te betalen',
+				value: '€ 42,50',
+			},
+		],
 	},
 };

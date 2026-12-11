@@ -8,6 +8,7 @@ import { toClaimRow } from '@/data/money/claims';
 import type { CostRow } from '@/data/money/costs';
 import { toCostRow, useRemoveCost, useSaveCost } from '@/data/money/costs';
 import { moneyEventCostsQuery } from '@/data/money/costsOfYear';
+import type { LoadedMoneyEventCosts } from '@/data/money/costsOfYear';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
@@ -44,7 +45,7 @@ const formatEventDays = (event: MoneyEvent): string => {
 
 // The header: "Kosten" until the event has loaded (undefined), then its name, photo, days and kind. "Kosten toevoegen"
 // shows unless the event does not exist (null).
-const getEventCostsHeader = (loaded: { event: MoneyEvent } | null | undefined, onAddCost: () => void): DashboardPageHeader => {
+const getEventCostsHeader = (loaded: LoadedMoneyEventCosts | null | undefined, onAddCost: () => void): DashboardPageHeader => {
 	if (loaded === null) {
 		return { title: 'Kosten' };
 	}

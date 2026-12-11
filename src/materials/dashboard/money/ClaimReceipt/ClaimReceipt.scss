@@ -1,0 +1,24 @@
+.claim-receipt {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: spacing(s);
+	min-block-size: 8rem;
+	padding: spacing(xl);
+	border-radius: $section-radius;
+	background-color: $tag;
+	color: $color-secondary;
+
+	> .media {
+		inline-size: 100%;
+		max-inline-size: 16rem;
+	}
+
+	.claim-receipt-file {
+		display: inline-flex;
+		padding: spacing(xl);
+		border-radius: $rounded-xs;
+		background-color: $card;
+	}
+}

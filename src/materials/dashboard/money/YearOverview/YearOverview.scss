@@ -1,0 +1,22 @@
+.year-overview {
+	.column {
+		@include bp(tablet, true) {
+			&.is-first {
+				order: -1;
+			}
+		}
+	}
+}
+
+.year-overview-print {
+	.year-overview-print-page {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		.year-overview-print-label {
+			color: $color-secondary;
+			text-transform: uppercase;
+		}
+	}
+}

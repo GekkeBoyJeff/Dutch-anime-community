@@ -26,12 +26,9 @@ import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import ClaimPanel from '@/materials/dashboard/money/ClaimPanel/ClaimPanel';
 import ClaimsPrint from '@/materials/dashboard/money/ClaimsPrint/ClaimsPrint';
-import RejectDialog from '@/materials/dashboard/money/RejectDialog/RejectDialog';
+import RejectClaimDialog from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-
-import '@/materials/dashboard/money/money.scss';
-import './ClaimsPage.scss';
 
 // "Geld › Declaraties", at /dashboard/geld/declaraties/: claims from receipt to paid. Open claims are approved or
 // rejected; approved ones are exported as a pdf and marked paid after paying in the bank app or in cash (the site never
@@ -55,10 +52,247 @@ const TABS: { value: ClaimTab; label: string }[] = [
 	},
 ];
 
-const NAMES = new Intl.ListFormat('nl-NL', {
+// Joins names or events into one Dutch list: "A, B en C".
+const DUTCH_LIST = new Intl.ListFormat('nl-NL', {
 	style: 'long',
 	type: 'conjunction',
 });
+
+type OpenClaimListProps = {
+	// The open claims, newest first.
+	items: MoneyClaim[];
+	// The people the claims point at, for their faces.
+	people: Map<number, MoneyPerson>;
+	// The claim open in the side panel. Defaults to none.
+	selectedId?: number;
+	// Opens a claim in the side panel.
+	onSelect: (claim: MoneyClaim) => void;
+};
+
+// The list of "Open": who, what, how much and when, each row opening its claim in the side panel.
+const OpenClaimList = ({
+	items,
+	people,
+	selectedId,
+	onSelect,
+}: OpenClaimListProps) => (
+	<div className="claims-list">
+		<div className="claims-head body is-caption">
+			<span className="claims-who">Wie</span>
+			<span className="claims-what">Wat</span>
+			<span className="claims-amount">Bedrag</span>
+			<span className="claims-when">Ingediend</span>
+		</div>
+		{items.map((claim) => (
+			<Interactive
+				key={claim.id}
+				ariaPressed={claim.id === selectedId}
+				onClick={() => onSelect(claim)}
+			>
+				<span className="claims-who">
+					<Avatar
+						src={people.get(claim.member_id)?.avatarUrl}
+						size={32}
+					/>
+					<span className="body">{claim.claimantName}</span>
+				</span>
+				<span className="claims-what body is-small">{claim.description}</span>
+				<span className="claims-amount body is-small">{formatEuros(claim.amount_cents)}</span>
+				<span className="claims-when body is-small">{formatWhen(claim.submitted_at, 'day')}</span>
+			</Interactive>
+		))}
+	</div>
+);
+
+type PayableClaimListProps = {
+	// The claims of "Te betalen" or "Uitbetaald", newest first.
+	items: MoneyClaim[];
+	// The people the claims point at, for their faces.
+	people: Map<number, MoneyPerson>;
+	// Whether the claims wait to be paid ("Te betalen"): then each has a box to tick, and the account instead of the
+	// day it was paid.
+	isPayable: boolean;
+	// The ticked claims.
+	tickedIds: number[];
+	// Ticks or unticks one claim.
+	onTick: (claim: MoneyClaim, isTicked: boolean) => void;
+	// Ticks or unticks every claim ("Alles aanvinken").
+	onTickAll: (isTicked: boolean) => void;
+};
+
+// The list of "Te betalen" or "Uitbetaald": who, what, for which event, the account or the day it was paid, and the
+// amount, each row leading to its claim.
+const PayableClaimList = ({
+	items,
+	people,
+	isPayable,
+	tickedIds,
+	onTick,
+	onTickAll,
+}: PayableClaimListProps) => {
+	const tickedCount = items.filter((claim) => tickedIds.includes(claim.id)).length;
+
+	return (
+		<div className="claims-list">
+			<div className="claims-head body is-caption">
+				{isPayable && (
+					<Checkbox
+						ariaLabel="Alles aanvinken"
+						checked={tickedCount === items.length}
+						indeterminate={tickedCount > 0 && tickedCount < items.length}
+						onCheckedChange={onTickAll}
+					/>
+				)}
+				<span className="claims-who">Wie</span>
+				<span className="claims-what">Wat</span>
+				<span className="claims-for">Waarvoor</span>
+				<span className="claims-account">{isPayable ? 'Rekening' : 'Betaald'}</span>
+				<span className="claims-amount">Bedrag</span>
+				<span className="claims-chevron" />
+			</div>
+			{items.map((claim) => (
+				<div
+					key={claim.id}
+					className="claims-row"
+				>
+					{isPayable && (
+						<Checkbox
+							ariaLabel={`${claim.claimantName}, ${claim.description}`}
+							checked={tickedIds.includes(claim.id)}
+							onCheckedChange={(isChecked) => onTick(claim, isChecked)}
+						/>
+					)}
+					<span className="claims-who">
+						<Avatar
+							src={people.get(claim.member_id)?.avatarUrl}
+							size={32}
+						/>
+						<span className="claims-text">
+							<span className="body">{claim.claimantName}</span>
+							<span className="claims-sub body is-caption">
+								{`${claim.description} · ${claim.iban ? maskIban(claim.iban) : 'Niet opgegeven'}`}
+							</span>
+						</span>
+					</span>
+					<span className="claims-what body is-small">{claim.description}</span>
+					<span className="claims-for body is-small">{claim.eventName}</span>
+					<span className="claims-account body is-small">
+						{!isPayable && claim.paid_at && formatDate(claim.paid_at, 'shortDay')}
+						{isPayable && (claim.iban ? maskIban(claim.iban) : 'Niet opgegeven')}
+					</span>
+					<span className="claims-amount body">{formatEuros(claim.amount_cents)}</span>
+					<Interactive
+						icon="chevron-right"
+						ariaLabel={`${claim.description} van ${claim.claimantName} openen`}
+						url={buildClaimUrl(claim.id)}
+					/>
+				</div>
+			))}
+		</div>
+	);
+};
+
+type ClaimSelectionBarProps = {
+	// How many claims are ticked.
+	count: number;
+	// What the ticked claims add up to, in cents.
+	totalCents: number;
+	// Exports the ticked claims with their receipts as a pdf.
+	onExport: () => void;
+	// Opens the question before marking them paid.
+	onPay: () => void;
+};
+
+// The bar under the list while claims are ticked: how many and how much, "Exporteren als pdf" and "Op betaald zetten".
+const ClaimSelectionBar = ({
+	count,
+	totalCents,
+	onExport,
+	onPay,
+}: ClaimSelectionBarProps) => (
+	<div className="claims-selection">
+		<span className="body is-small is-hidden">
+			{`${count} geselecteerd · ${formatEuros(totalCents)}`}
+		</span>
+		<Button
+			variant="secondary"
+			size="small"
+			value="Exporteren als pdf"
+			icon="download"
+			iconPosition="end"
+			onClick={onExport}
+			className="is-hidden"
+		/>
+		<Button
+			size="small"
+			value="Op betaald zetten"
+			icon="check"
+			iconPosition="end"
+			onClick={onPay}
+			className="claims-selection-pay"
+		/>
+	</div>
+);
+
+type PayClaimsDialogProps = {
+	// Whether the dialog is open.
+	open: boolean;
+	// The ticked claims to mark paid.
+	items: MoneyClaim[];
+	// The people the claims point at, for their faces.
+	people: Map<number, MoneyPerson>;
+	// Turns the confirm button off while the claims are marked paid.
+	isPending: boolean;
+	// Closes the dialog without marking anything paid.
+	onClose: () => void;
+	// Marks the claims paid.
+	onConfirm: () => void;
+};
+
+// "<n> declaraties op betaald zetten?": who gets a notification, which events the amounts go to, and each claim.
+const PayClaimsDialog = ({
+	open,
+	items,
+	people,
+	isPending,
+	onClose,
+	onConfirm,
+}: PayClaimsDialogProps) => {
+	const names = [...new Set(items.map((claim) => getFirstName(claim.claimantName)))];
+	const events = DUTCH_LIST.format([...new Set(items.map((claim) => claim.eventName))]);
+
+	return (
+		<Modal
+			open={open}
+			onClose={onClose}
+			title={`${items.length} ${items.length === 1 ? 'declaratie' : 'declaraties'} op betaald zetten?`}
+			text={`${DUTCH_LIST.format(names)} ${names.length === 1 ? 'krijgt' : 'krijgen'} een melding. ${items.length === 1 ? 'Het bedrag komt' : 'De bedragen komen'} bij de kosten van ${events}.`}
+			confirmLabel="Op betaald zetten"
+			isConfirmDisabled={isPending}
+			onConfirm={onConfirm}
+		>
+			<ul className="claims-pay-list">
+				{items.map((claim) => (
+					<li
+						key={claim.id}
+						className="claims-pay-list-row"
+					>
+						<Avatar
+							src={people.get(claim.member_id)?.avatarUrl}
+							size={32}
+						/>
+						<span className="claims-pay-list-text">
+							<span className="body">{claim.claimantName}</span>
+							<span className="claims-pay-list-sub body is-caption">
+								{`${claim.description} · ${formatEuros(claim.amount_cents)}${claim.iban ? '' : ' · contant'}`}
+							</span>
+						</span>
+					</li>
+				))}
+			</ul>
+		</Modal>
+	);
+};
 
 // Open claims are checked in the side panel (ClaimPanel); approved ones are ticked, then exported with their receipts
 // (ClaimsPrint) or marked paid.
@@ -132,9 +366,6 @@ const ClaimsPage = () => {
 		},
 	});
 
-	const tickedNames = [...new Set(ticked.map((claim) => getFirstName(claim.claimantName)))];
-	const tickedEvents = NAMES.format([...new Set(ticked.map((claim) => claim.eventName))]);
-
 	return (
 		<div className="claims">
 			<DashboardPage
@@ -171,32 +402,12 @@ const ClaimsPage = () => {
 										desktop: 7,
 									}}
 								>
-									<div className="claims-list">
-										<div className="claims-head body is-caption">
-											<span className="claims-who">Wie</span>
-											<span className="claims-what">Wat</span>
-											<span className="claims-amount">Bedrag</span>
-											<span className="claims-when">Ingediend</span>
-										</div>
-										{inTab.map((claim) => (
-											<Interactive
-												key={claim.id}
-												ariaPressed={claim.id === selected?.id}
-												onClick={() => setSelectedId(claim.id)}
-											>
-												<span className="claims-who">
-													<Avatar
-														src={people.get(claim.member_id)?.avatarUrl}
-														size={32}
-													/>
-													<span className="body">{claim.claimantName}</span>
-												</span>
-												<span className="claims-what body is-small">{claim.description}</span>
-												<span className="claims-amount body is-small">{formatEuros(claim.amount_cents)}</span>
-												<span className="claims-when body is-small">{formatWhen(claim.submitted_at, 'day')}</span>
-											</Interactive>
-										))}
-									</div>
+									<OpenClaimList
+										items={inTab}
+										people={people}
+										selectedId={selected?.id}
+										onSelect={(claim) => setSelectedId(claim.id)}
+									/>
 								</Column>
 								{selected && (
 									<Column
@@ -219,62 +430,14 @@ const ClaimsPage = () => {
 						)}
 
 						{tab !== 'open' && inTab.length > 0 && (
-							<div className="claims-list">
-								<div className="claims-head body is-caption">
-									{tab === 'approved' && (
-										<Checkbox
-											ariaLabel="Alles aanvinken"
-											checked={ticked.length === inTab.length}
-											indeterminate={ticked.length > 0 && ticked.length < inTab.length}
-											onCheckedChange={(isChecked) => setTickedIds(isChecked ? inTab.map((claim) => claim.id) : [])}
-										/>
-									)}
-									<span className="claims-who">Wie</span>
-									<span className="claims-what">Wat</span>
-									<span className="claims-for">Waarvoor</span>
-									<span className="claims-account">{tab === 'approved' ? 'Rekening' : 'Betaald'}</span>
-									<span className="claims-amount">Bedrag</span>
-									<span className="claims-chevron" />
-								</div>
-								{inTab.map((claim) => (
-									<div
-										key={claim.id}
-										className="claims-row"
-									>
-										{tab === 'approved' && (
-											<Checkbox
-												ariaLabel={`${claim.claimantName}, ${claim.description}`}
-												checked={tickedIds.includes(claim.id)}
-												onCheckedChange={(isChecked) => handleTick(claim, isChecked)}
-											/>
-										)}
-										<span className="claims-who">
-											<Avatar
-												src={people.get(claim.member_id)?.avatarUrl}
-												size={32}
-											/>
-											<span className="claims-text">
-												<span className="body">{claim.claimantName}</span>
-												<span className="claims-sub body is-caption">
-													{`${claim.description} · ${claim.iban ? maskIban(claim.iban) : 'Niet opgegeven'}`}
-												</span>
-											</span>
-										</span>
-										<span className="claims-what body is-small">{claim.description}</span>
-										<span className="claims-for body is-small">{claim.eventName}</span>
-										<span className="claims-account body is-small">
-											{tab === 'paid' && claim.paid_at && formatDate(claim.paid_at, 'shortDay')}
-											{tab === 'approved' && (claim.iban ? maskIban(claim.iban) : 'Niet opgegeven')}
-										</span>
-										<span className="claims-amount body">{formatEuros(claim.amount_cents)}</span>
-										<Interactive
-											icon="chevron-right"
-											ariaLabel={`${claim.description} van ${claim.claimantName} openen`}
-											url={buildClaimUrl(claim.id)}
-										/>
-									</div>
-								))}
-							</div>
+							<PayableClaimList
+								items={inTab}
+								people={people}
+								isPayable={tab === 'approved'}
+								tickedIds={tickedIds}
+								onTick={handleTick}
+								onTickAll={(isTicked) => setTickedIds(isTicked ? inTab.map((claim) => claim.id) : [])}
+							/>
 						)}
 
 						{tab === 'approved' && inTab.length > 0 && (
@@ -285,32 +448,16 @@ const ClaimsPage = () => {
 						)}
 
 						{tab === 'approved' && ticked.length > 0 && (
-							<div className="claims-selection">
-								<span className="body is-small is-hidden">
-									{`${ticked.length} geselecteerd · ${formatEuros(tickedCents)}`}
-								</span>
-								<Button
-									variant="secondary"
-									size="small"
-									value="Exporteren als pdf"
-									icon="download"
-									iconPosition="end"
-									onClick={handleExport}
-									className="is-hidden"
-								/>
-								<Button
-									size="small"
-									value="Op betaald zetten"
-									icon="check"
-									iconPosition="end"
-									onClick={() => setIsPayDialogOpen(true)}
-									className="claims-selection-pay"
-								/>
-							</div>
+							<ClaimSelectionBar
+								count={ticked.length}
+								totalCents={tickedCents}
+								onExport={handleExport}
+								onPay={() => setIsPayDialogOpen(true)}
+							/>
 						)}
 
 						{claimToReject && (
-							<RejectDialog
+							<RejectClaimDialog
 								claim={claimToReject}
 								isPending={rejectClaim.isPending}
 								onClose={() => setClaimToReject(undefined)}
@@ -318,41 +465,17 @@ const ClaimsPage = () => {
 							/>
 						)}
 
-						<Modal
+						<PayClaimsDialog
 							open={isPayDialogOpen}
+							items={ticked}
+							people={people}
+							isPending={payClaims.isPending}
 							onClose={() => setIsPayDialogOpen(false)}
-							title={`${ticked.length} ${ticked.length === 1 ? 'declaratie' : 'declaraties'} op betaald zetten?`}
-							text={`${NAMES.format(tickedNames)} ${tickedNames.length === 1 ? 'krijgt' : 'krijgen'} een melding. ${ticked.length === 1 ? 'Het bedrag komt' : 'De bedragen komen'} bij de kosten van ${tickedEvents}.`}
-							confirmLabel="Op betaald zetten"
-							isConfirmDisabled={payClaims.isPending}
 							onConfirm={handlePay}
-						>
-							<ul className="claims-pay-list">
-								{ticked.map((claim) => (
-									<li
-										key={claim.id}
-										className="claims-pay-list-row"
-									>
-										<Avatar
-											src={people.get(claim.member_id)?.avatarUrl}
-											size={32}
-										/>
-										<span className="claims-pay-list-text">
-											<span className="body">{claim.claimantName}</span>
-											<span className="claims-pay-list-sub body is-caption">
-												{`${claim.description} · ${formatEuros(claim.amount_cents)}${claim.iban ? '' : ' · contant'}`}
-											</span>
-										</span>
-									</li>
-								))}
-							</ul>
-						</Modal>
+						/>
 
 						{receiptUrls && (
-							<PrintSheet
-								className="money-print"
-								onDone={handlePrinted}
-							>
+							<PrintSheet onDone={handlePrinted}>
 								<ClaimsPrint
 									items={ticked}
 									receiptUrls={receiptUrls}

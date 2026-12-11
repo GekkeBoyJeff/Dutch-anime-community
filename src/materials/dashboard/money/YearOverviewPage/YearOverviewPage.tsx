@@ -9,9 +9,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import YearOverview from '@/materials/dashboard/money/YearOverview/YearOverview';
 
-import '@/materials/dashboard/money/money.scss';
-import './YearOverviewPage.scss';
-
 // "Geld › Jaaroverzicht", at /dashboard/geld/jaaroverzicht/: the year on one A4. DAC is no foundation yet, so there is
 // no annual account: costs per con, "Meetups" and "Algemeen", incomes per kind, and saldo on 1 January + received −
 // paid = saldo now.
@@ -33,45 +30,43 @@ const YearOverviewPage = () => {
 	const handlePrinted = useCallback(() => setIsPrinting(false), []);
 
 	return (
-		<div className="year-overview">
-			<DashboardPage
-				actions={[
-					{
-						value: 'Printen of pdf',
-						variant: 'outline',
-						icon: 'download',
-						iconPosition: 'end',
-						disabled: yearOverview.data === undefined,
-						onClick: () => setIsPrinting(true),
-					},
-				]}
-				query={events}
-				failedText="Het jaaroverzicht is niet geladen."
-			>
-				{(moneyEvents) => (
-					<>
-						<FilterBar
-							filters={{
-								items: [thisYear, thisYear - 1].map((option) => ({
-									value: String(option),
-									label: String(option),
-								})),
-								value: String(year),
-								ariaLabel: 'Jaar',
-								onValueChange: (option) => setYear(Number(option)),
-							}}
-						/>
+		<DashboardPage
+			actions={[
+				{
+					value: 'Printen of pdf',
+					variant: 'outline',
+					icon: 'download',
+					iconPosition: 'end',
+					disabled: yearOverview.data === undefined,
+					onClick: () => setIsPrinting(true),
+				},
+			]}
+			query={events}
+			failedText="Het jaaroverzicht is niet geladen."
+		>
+			{(moneyEvents) => (
+				<>
+					<FilterBar
+						filters={{
+							items: [thisYear, thisYear - 1].map((option) => ({
+								value: String(option),
+								label: String(option),
+							})),
+							value: String(year),
+							ariaLabel: 'Jaar',
+							onValueChange: (option) => setYear(Number(option)),
+						}}
+					/>
 
-						<YearOverview
-							year={year}
-							events={moneyEvents}
-							isPrinting={isPrinting}
-							onPrinted={handlePrinted}
-						/>
-					</>
-				)}
-			</DashboardPage>
-		</div>
+					<YearOverview
+						year={year}
+						events={moneyEvents}
+						isPrinting={isPrinting}
+						onPrinted={handlePrinted}
+					/>
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 
