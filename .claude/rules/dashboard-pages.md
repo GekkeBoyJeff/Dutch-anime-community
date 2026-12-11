@@ -79,12 +79,14 @@ has loaded, or the same "niet geladen" with a retry when loading failed (`failed
 data. A page never draws its own loading or failure, and never passes `modules` or `ownModule` to a header, nor the
 path, except as below.
 
-- **One query per frame**: the page's main query, the data it cannot show without. A page that needs two things at
-  once loads them in one loader. A part that shows data of its own ("Je evenementen" on "Jij › Overzicht") reads its
-  own query with `useQuery(xQuery())` in its own file and draws it inside `QueryContent`, DashboardPage's lower half:
-  nothing while it loads, an `InlineError` with a retry when that fails. A part that shows something in the meantime
-  (a receipt's file name), keeps its filters on screen when loading fails, or loads page by page ("Meer laden") draws
-  those states itself.
+- **One query per frame**: the page's main query, the data it cannot show without. A page that needs two things at once
+  loads them in one loader; a page whose data is made of queries other pages already hold (Start: the events list, the
+  member's cons, today's scans) reads them in one hook in its data file (`useStartFrame`) and combines them with
+  `combineQueries` (`src/lib/combineQueries.ts`), so it shares their cache instead of loading a bundle of its own. A
+  part that shows data of its own ("Je evenementen" on "Jij › Overzicht") reads its own query with `useQuery(xQuery())`
+  in its own file and draws it inside `QueryContent`, DashboardPage's lower half: nothing while it loads, an
+  `InlineError` with a retry when that fails. A part that shows something in the meantime (a receipt's file name), keeps
+  its filters on screen when loading fails, or loads page by page ("Meer laden") draws those states itself.
 - **Controls that change a query's key stay outside the frame of that query**: "Leden › Iedereen" frames the counts
   beside its filters, and its list, which changes with every search, is a part with its own query (`MemberList`).
 - **A detail that may not exist** (`?id=`): its loader returns `null` when nothing is found, and the page passes
@@ -132,10 +134,9 @@ shows the saved data without flashing back to the old values. The header's butto
   `refresh: [notificationsQuery().queryKey]`, never state set by hand. A save that two screens share is one hook
   (`useMarkNotificationsRead`). A list whose key holds what was searched or filtered keeps its last result on screen
   while the next one loads (`placeholderData: keepPreviousData`), so it never empties in between.
-- **A query that does not fit those defaults says so in its options, with a line why.** One that gathers several
-  domains and that no save refreshes loads again on every opening (Start: `refetchOnMount: 'always'`; the search:
-  `staleTime: 0`). One that must not change under an open screen loads once (the layout's own load of who you are,
-  the page editor: `staleTime: 'static'`).
+- **A query that does not fit those defaults says so in its options, with a line why.** One that no save refreshes
+  loads again on every opening (the search: `staleTime: 0`). One that must not change under an open screen loads once
+  (the layout's own load of who you are, the page editor: `staleTime: 'static'`).
 - **A save written with `useMutation` itself** is one that does more than `useSave`. A switch that saves by itself
   puts the new value in the cache in `onMutate`, puts it back in `onError`, and loads the query again after the last
   save (`useSavePushChoice`), so the switch moves at once. A save whose answer is the new value puts it in the cache

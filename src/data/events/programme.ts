@@ -1,9 +1,29 @@
-// The programme of an event: adding or changing a part, moving it up or down, and removing it. The event team changes
-// it (RLS).
+// The programme of an event: the parts the signed-in member hosts, adding or changing a part, moving it up or down, and
+// removing it. The programme of a published event is for everyone; the event team changes it (RLS).
+
+import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { Tables } from '@/types/database.types';
+
+const loadHostedProgramme = async (ownMemberId: number) => {
+	const { data } = await getSupabase()
+		.from('programme_items')
+		.select('event_id, starts_at')
+		.eq('host_member_id', ownMemberId)
+		.order('starts_at')
+		.throwOnError();
+
+	return data;
+};
+
+// The parts of the programme the member hosts, each with its event and starting time, earliest first, for "Van jou" on
+// the leaders' "Start". Every save about the programme loads it again with everything under 'events'.
+export const hostedProgrammeQuery = (ownMemberId: number) => queryOptions({
+	queryKey: ['events', 'hosted-programme'],
+	queryFn: () => loadHostedProgramme(ownMemberId),
+});
 
 // The columns of a part that the dialog fills in.
 type ProgrammeItemFields = {

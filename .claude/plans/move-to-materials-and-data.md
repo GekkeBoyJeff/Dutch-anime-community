@@ -26,8 +26,8 @@ moved") points at this list.
   (`members.scss`, "Meer laden") follows the new root.
 - Phase 3, part 3 (in Phase 9): fetching ahead. A link to a dashboard page asks for that page's data when the pointer
   rests on it (0.1 s) or it gets the focus (`Interactive` through `hooks/usePagePrefetch.ts`, provided by the layout);
-  `src/data/pageQueries.ts` maps each address to the query the page passes to its frame. Start (it loads again on every
-  opening) and the page editor (it forgets its page when it closes) are left out.
+  `src/data/pageQueries.ts` maps each address to the query the page passes to its frame. The page editor (it forgets
+  its page when it closes) is left out.
 - Phase 9, item 5 (the owner chose it): `own` carries `isOyabun` and `isWebDeveloper`, worked out once by the viewer's
   loader; Beheer, Inhoud and a dossier's notes read them instead of the rank and the roles. Edit access already had one
   answer, `hasEditAccess(modules, …)` over `my_access`, so `own` carries no second copy of it; the dashboard's loaders
@@ -36,6 +36,12 @@ moved") points at this list.
   screen narrows one light list, `eventChoicesQuery` (`['events', 'choices']`, with kind and photo now), with `select`:
   Inhoud's choices, Geld (`moneyEventsQuery`, also through `client.query` in the loaders of Inkomsten, an event's costs,
   own claims and the leaders' Start) and Pictionary's cons, which no longer loads the full list in an effect.
+- Phase 9, item 7 (the owner chose "fully apart"): Start has no bundle of its own any more. Its frame combines the
+  queries that decide its shape (`useStartFrame`: the coming events, the member's cons, today's scans) with
+  `lib/combineQueries.ts`; the card and status, "Te doen", "Nieuw voor jou" and the leaders' block each read their
+  subject's query (`ownCardQuery`, `paidClaimsQuery`, `newModuleKeysQuery`, and for LeadersStart the queries of Leden,
+  Geld, Berichten, Inhoud and Evenementen), so Start shares the cache with the other pages and their saves keep it
+  current; the claim saves also refresh the member's own claims.
 - Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`

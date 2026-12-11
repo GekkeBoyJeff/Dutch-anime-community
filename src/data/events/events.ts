@@ -46,6 +46,8 @@ export type LoadedEvent = {
 	ownOfferExpiresAt?: Date;
 	// The id of the viewer's members row.
 	ownMemberId: number;
+	// Whether the viewer is on the con's staff. Never for an event that is not a con.
+	isOwnStaff: boolean;
 	// For a con the viewer may plan or helps at: how many are on its staff and how many blocks still lack people.
 	conCounts?: ConCounts;
 	// For a con that is over, for everyone: how many visited the stand ("349 standbezoeken").
@@ -67,12 +69,12 @@ const WEEK_IN_DAYS = 7;
 const HOUR_IN_MS = 60 * 60 * 1000;
 
 // For the cons among the events: the size of the staff and the gaps in the roster (blocks to come with fewer people
-// than the minimum). Only the event team and a con's own staff can read the staff and the roster (RLS); for anyone
-// else a con gets no counts.
-const loadConCounts = async (eventIds: number[]): Promise<Map<number, ConCounts>> => {
+// than the minimum), and the cons the viewer is on the staff of. Only the event team and a con's own staff can read the
+// staff and the roster (RLS); for anyone else a con gets no counts.
+const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [staffResult, settingsResult, blocksResult] = await Promise.all([
-		supabase.from('staff').select('event_id').in('event_id', eventIds).throwOnError(),
+		supabase.from('staff').select('event_id, member_id').in('event_id', eventIds).throwOnError(),
 		supabase.from('conventions').select('event_id, min_per_block').in('event_id', eventIds).throwOnError(),
 		supabase
 			.from('blocks')
@@ -83,6 +85,8 @@ const loadConCounts = async (eventIds: number[]): Promise<Map<number, ConCounts>
 
 	const now = new Date();
 	const counts = new Map<number, ConCounts>();
+	const ownStaffRows = staffResult.data.filter((row) => row.member_id === ownMemberId);
+	const ownStaffEventIds = new Set(ownStaffRows.map((row) => row.event_id));
 
 	for (const eventId of eventIds) {
 		const staff = staffResult.data.filter((row) => row.event_id === eventId).length;
@@ -115,7 +119,10 @@ const loadConCounts = async (eventIds: number[]): Promise<Map<number, ConCounts>
 		});
 	}
 
-	return counts;
+	return {
+		counts,
+		ownStaffEventIds,
+	};
 };
 
 // The address of an event photo. The bucket is public, so the address works without signing in.
@@ -143,8 +150,8 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 	const now = new Date();
 	const pastConIds = cons.filter((con) => new Date(con.ends_at ?? con.starts_at) < now).map((con) => con.id);
 	// stand_visits gives every member the number of visits only; the scans themselves stay with the event team.
-	const [conCounts, visitsResult] = await Promise.all([
-		cons.length > 0 ? loadConCounts(cons.map((con) => con.id)) : new Map<number, ConCounts>(),
+	const [conStaffing, visitsResult] = await Promise.all([
+		cons.length > 0 ? loadConStaffing(cons.map((con) => con.id), ownMemberId) : undefined,
 		pastConIds.length > 0 ? supabase.rpc('stand_visits', { event_ids: pastConIds }).throwOnError() : undefined,
 	]);
 
@@ -184,7 +191,8 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 			ownPlace: ownWaitingIndex >= 0 ? ownWaitingIndex + 1 : undefined,
 			ownOfferExpiresAt: own?.offer_expires_at ? new Date(own.offer_expires_at) : undefined,
 			ownMemberId,
-			conCounts: conCounts.get(event.id),
+			isOwnStaff: conStaffing?.ownStaffEventIds.has(event.id) ?? false,
+			conCounts: conStaffing?.counts.get(event.id),
 			visits: visitsResult?.data.find((row) => row.event_id === event.id)?.visits,
 		});
 	}

@@ -49,6 +49,7 @@ export const CON_EVENT: LoadedEvent = {
 	offered: 0,
 	isFull: false,
 	ownMemberId: 1,
+	isOwnStaff: true,
 	conCounts: {
 		staff: 3,
 		gaps: 1,

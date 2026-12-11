@@ -1,7 +1,7 @@
 // The surveys of "Inhoud › Enquêtes": the list, one survey with its questions, its numbers and its open answers, and
 // making, changing, sending and closing a survey. A con's "Enquête" page loads its numbers and the results per question
-// here too, and "Start" the numbers. Whoever has access to "Inhoud" reads every survey and its answers without names
-// (RLS, survey_results()); edit access changes a draft and sees who answered with a name, and send_survey() and
+// here too, and "Start" what members want. Whoever has access to "Inhoud" reads every survey and its answers without
+// names (RLS, survey_results()); edit access changes a draft and sees who answered with a name, and send_survey() and
 // close_survey() check it all again.
 
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
@@ -89,8 +89,8 @@ export const useCreateSurvey = () => useSave({
 	refresh: [SURVEYS_KEY],
 });
 
-// A survey's questions in their order: the order of its results, of the editor and of the columns of its export. A con's
-// "Enquête" page loads them the same way.
+// A survey's questions in their order: the order of its results, of the editor and of the columns of its export. A
+// con's "Enquête" page loads them the same way.
 export const selectQuestions = (surveyId: number) => getSupabase()
 	.from('survey_questions')
 	.select('*')
@@ -132,6 +132,71 @@ export const loadSurveyNumbers = async (surveyId: number): Promise<SurveyNumbers
 	// survey_results() returns jsonb, which the generated types only know as Json.
 	return data as SurveyNumbers;
 };
+
+// What members want: the first choice question of the newest sent survey, with its numbers.
+export type MembersWish = {
+	surveyId: number;
+	surveyTitle: string;
+	responses: number;
+	choices: string[];
+	counts: number[];
+	answered: number;
+	// The survey's first open question, for "Ideeën uit de enquête". Undefined when it has none.
+	openQuestionId?: number;
+};
+
+// How many of the newest sent surveys are looked at for a choice question.
+const RECENT_SURVEYS = 10;
+
+// A survey with only scores and open questions is skipped.
+const loadMembersWish = async (): Promise<MembersWish | null> => {
+	const supabase = getSupabase();
+	const surveys = await supabase
+		.from('surveys')
+		.select('id, title')
+		.neq('status', 'draft')
+		.order('sent_at', { ascending: false })
+		.limit(RECENT_SURVEYS)
+		.throwOnError();
+
+	const questions = await supabase
+		.from('survey_questions')
+		.select('*')
+		.in('survey_id', surveys.data.map((survey) => survey.id))
+		.order('position')
+		.order('id')
+		.throwOnError();
+
+	const isChoice = (kind: string) => kind === 'single' || kind === 'multiple';
+	const survey = surveys.data.find((each) => questions.data.some((question) => question.survey_id === each.id && isChoice(question.kind)));
+	const ownQuestions = questions.data.filter((question) => question.survey_id === survey?.id);
+	const choiceQuestion = ownQuestions.find((question) => isChoice(question.kind));
+
+	if (!survey || !choiceQuestion) {
+		return null;
+	}
+
+	const numbers = await loadSurveyNumbers(survey.id);
+	const choiceNumbers = numbers.questions.find((question) => question.id === choiceQuestion.id);
+
+	return {
+		surveyId: survey.id,
+		surveyTitle: survey.title,
+		responses: numbers.responses,
+		choices: choiceQuestion.items,
+		counts: choiceNumbers?.counts ?? [],
+		answered: choiceNumbers?.answered ?? 0,
+		openQuestionId: ownQuestions.find((question) => question.kind === 'open')?.id,
+	};
+};
+
+// "Wat leden willen" on the leaders' "Start": the first choice question of the newest sent survey that has one, with its
+// numbers (survey_results() gives them to anyone with access to "Inhoud", without names); null when no sent survey has
+// a choice question.
+export const membersWishQuery = () => queryOptions({
+	queryKey: [...SURVEYS_KEY, 'members-wish'],
+	queryFn: loadMembersWish,
+});
 
 // The first answers to one open question, for its card: the first ones sent, in the order "Alle N" lists them.
 const loadFirstAnswers = async (questionId: number) => {

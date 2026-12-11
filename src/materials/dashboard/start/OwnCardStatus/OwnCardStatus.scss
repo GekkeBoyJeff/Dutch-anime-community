@@ -1,0 +1,10 @@
+.own-card-status {
+	display: contents;
+
+	.own-card-status-standing {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(m);
+	}
+}

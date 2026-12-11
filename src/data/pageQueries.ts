@@ -4,10 +4,10 @@
 // Use: prefetchPageQuery(queryClient, '/dashboard/leden/lid/?id=4', map, own);
 //
 // Each entry is the query the page passes to DashboardPage, with the same arguments, taken from the address and the
-// signed-in member. A page that narrows a query with `select` shares its cache entry, so its base query is listed. Not
-// listed: Start, which loads again on every opening, and the page editor, which forgets its page as soon as it closes
-// (gcTime 0), so a page fetched ahead would be gone before it opens; the pages without a query of their own (Apps, the
-// placeholders); and Anime Pictionary, which loads in effects.
+// signed-in member. A page that narrows a query with `select` shares its cache entry, so its base query is listed;
+// Start, whose frame combines several queries, lists the first of them, the events. Not listed: the page editor, which
+// forgets its page as soon as it closes (gcTime 0), so a page fetched ahead would be gone before it opens; the pages
+// without a query of their own (Apps, the placeholders); and Anime Pictionary, which loads in effects.
 
 import type { QueryClient } from '@tanstack/react-query';
 
@@ -50,6 +50,7 @@ type PagePrefetch = (client: QueryClient, params: URLSearchParams, own: OwnMembe
 const getId = (params: URLSearchParams): number => Number(params.get('id'));
 
 const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
+	'/dashboard/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
 	'/dashboard/beheer/': (client) => client.prefetchQuery(accessCellsQuery()),
 	'/dashboard/beheer/interne-rollen/': (client) => client.prefetchQuery(internalRolesQuery()),
 	'/dashboard/beheer/logboek/': (client) => client.prefetchQuery(auditLogQuery()),
