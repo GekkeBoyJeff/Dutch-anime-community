@@ -1,3 +1,7 @@
+// PictionarySettingsDialog is Anime Pictionary's settings, for everyone who plays that day: the time per round, where
+// the player draws (with the "Publieksscherm" to open when it is on this screen, not on a phone), and the event in DAC's
+// stamp at the end of a round. A change holds at once.
+
 import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS } from '@/lib/pictionary/pictionarySettings';
 import type { DrawingPlace, PictionarySettings } from '@/lib/pictionary/pictionarySettings';
 import Button from '@/materials/basics/Button/Button';
@@ -8,13 +12,11 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { RadioGroupOption } from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
 
-// Anime Pictionary's settings, for everyone who plays that day: the time per round, where the player draws (with the
-// "Publieksscherm" to open when it is on this screen, not on a phone), and the event in DAC's stamp at the end of a
-// round. A change holds at once.
-
 // An event the stamp can show: a con from "Evenementen", with its first day.
 export type PictionaryEvent = {
+	// The event's id, which the settings keep.
 	id: number;
+	// Its name, as the stamp shows it.
 	name: string;
 	// "Dutch Comic Con winter · za 21 nov".
 	label: string;
@@ -22,7 +24,7 @@ export type PictionaryEvent = {
 	isToday: boolean;
 };
 
-export type SettingsDialogProps = {
+export type PictionarySettingsDialogProps = {
 	// Whether the dialog is open.
 	open: boolean;
 	// The settings that hold now.
@@ -57,7 +59,7 @@ const DRAWING_PLACE_ITEMS: RadioGroupOption[] = [
 // How far − and + move the time per round, in seconds.
 const ROUND_SECONDS_STEP = 5;
 
-const SettingsDialog = ({
+const PictionarySettingsDialog = ({
 	open,
 	settings,
 	events,
@@ -65,7 +67,7 @@ const SettingsDialog = ({
 	onSettingsChange,
 	onScreenOpen,
 	onClose,
-}: SettingsDialogProps) => {
+}: PictionarySettingsDialogProps) => {
 	// An emptied field keeps the last time: a round always has one.
 	const handleRoundSecondsChange = (roundSeconds: number | null) => {
 		if (roundSeconds === null) {
@@ -85,7 +87,7 @@ const SettingsDialog = ({
 			text="Voor iedereen die vandaag speelt. Ze blijven op dit apparaat."
 			confirmLabel="Klaar"
 			cancelLabel=""
-			className="settings-dialog"
+			className="pictionary-settings-dialog"
 			onConfirm={onClose}
 			onClose={onClose}
 		>
@@ -114,8 +116,8 @@ const SettingsDialog = ({
 				/>
 			</Field>
 			{settings.drawingPlace === 'screen' && (
-				<div className="settings-dialog-screen">
-					<p className="body is-small settings-dialog-screen-text">
+				<div className="pictionary-settings-dialog-screen">
+					<p className="body is-small pictionary-settings-dialog-screen-text">
 						<strong>Publieksscherm</strong>
 						Een tweede venster met alleen de tekening. Sleep het naar de beamer.
 					</p>
@@ -153,4 +155,4 @@ const SettingsDialog = ({
 	);
 };
 
-export default SettingsDialog;
+export default PictionarySettingsDialog;

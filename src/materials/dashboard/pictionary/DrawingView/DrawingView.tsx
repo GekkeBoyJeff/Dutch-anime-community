@@ -1,10 +1,10 @@
+// DrawingView is a drawing of Anime Pictionary, shown as large as fits in the box around it and in its own shape, as it
+// is being made: on the audience's screen and on the last screen.
+
 import { useRef } from 'react';
 
 import { useDrawingCanvas } from '@/hooks/pictionary/useDrawingCanvas';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
-
-// A drawing of Anime Pictionary, shown as large as fits in the box around it and in its own shape, as it is being made:
-// on the audience's screen and on the last screen.
 
 export type DrawingViewProps = {
 	// The drawing to show, also while it is being made.

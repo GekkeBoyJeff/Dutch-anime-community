@@ -1,0 +1,21 @@
+.pictionary-settings-dialog {
+	.pictionary-settings-dialog-screen {
+		display: none;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-s;
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
+
+		@include bp(tablet) {
+			display: flex;
+		}
+
+		.pictionary-settings-dialog-screen-text {
+			display: flex;
+			flex-direction: column;
+		}
+	}
+}

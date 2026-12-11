@@ -5,12 +5,12 @@
 // Use: const channel = new BroadcastChannel(PUBLIC_SCREEN_CHANNEL); channel.postMessage({ type: 'ping' });
 // openPublicScreen() from a button.
 
+import { PICTIONARY_SCREEN_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import type { DrawingStroke, PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import type { RoundAnswer } from '@/lib/pictionary/savedRound';
 
 export const PUBLIC_SCREEN_CHANNEL = 'dac-pictionary-screen';
 
-const PUBLIC_SCREEN_URL = '/dashboard/apps/pictionary/scherm/';
 // The window's name, so a second "Openen" brings the open window to the front instead of opening another.
 const PUBLIC_SCREEN_WINDOW = 'dac-pictionary-screen';
 
@@ -50,5 +50,5 @@ export type PublicScreenMessage =
 	};
 
 export const openPublicScreen = (): void => {
-	window.open(PUBLIC_SCREEN_URL, PUBLIC_SCREEN_WINDOW, 'popup,width=1280,height=720');
+	window.open(PICTIONARY_SCREEN_URL, PUBLIC_SCREEN_WINDOW, 'popup,width=1280,height=720');
 };

@@ -1,0 +1,30 @@
+.hint-pictures {
+	position: relative;
+
+	> .media {
+		--media-block-size: 100%;
+		--media-radius: 0;
+		--media-background: transparent;
+
+		block-size: 100%;
+	}
+
+	.hint-pictures-controls {
+		position: absolute;
+		inset-block-end: spacing(m);
+		inset-inline-start: 50%;
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		padding: spacing(xs);
+		border-radius: $rounded-full;
+		background-color: $glass;
+		transform: translateX(-50%);
+		backdrop-filter: blur($glass-blur);
+
+		.hint-pictures-count {
+			min-inline-size: 3rem;
+			text-align: center;
+		}
+	}
+}

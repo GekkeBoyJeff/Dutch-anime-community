@@ -8,6 +8,7 @@
 
 import { MEDIA_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import { DRAFT_EVENTS_URL, EVENTS_URL, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
+import { PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Database } from '@/types/database.types';
 
@@ -200,6 +201,9 @@ export type ViewerMap = {
 // never does through their internal role.
 const MODERATION_RANKS: Rank[] = ['trial_yakuza', 'yakuza', 'head_yakuza', 'oyabun'];
 
+// "Apps": the tools for the stand and the podium, a card each. A tool that fills the screen leads back here.
+export const APPS_URL = '/dashboard/apps/';
+
 // The modules in menu order. Start has no pages. A module opens on its first page, so that page has the module's
 // url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static export.
 // Beheer › Rollen reads it too, for the rows of the access table.
@@ -244,9 +248,9 @@ export const MODULES: ModuleEntry[] = [
 		key: 'apps',
 		label: 'Apps',
 		icon: 'layout-grid',
-		url: '/dashboard/apps/',
+		url: APPS_URL,
 		pages: [],
-		fullScreenUrls: ['/dashboard/apps/pictionary/', '/dashboard/apps/pictionary/scherm/'],
+		fullScreenUrls: [PICTIONARY_URL, PICTIONARY_SCREEN_URL],
 	},
 	{
 		key: 'members',

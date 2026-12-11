@@ -1,0 +1,54 @@
+.anime-results {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	inline-size: 100%;
+
+	@include bp(desktop) {
+		max-block-size: 100%;
+		overflow-y: auto;
+	}
+
+	.anime-results-other {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-s;
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
+	}
+
+	.anime-results-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		color: $color-secondary;
+	}
+
+	.anime-results-list {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+	}
+
+	&.is-empty {
+		align-items: flex-start;
+		gap: spacing(l);
+		padding-block: spacing(3xl);
+
+		.anime-results-tip {
+			max-inline-size: $measure;
+			color: $color-secondary;
+		}
+
+		.anime-results-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(m);
+		}
+	}
+}

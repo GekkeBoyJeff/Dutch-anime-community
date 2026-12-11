@@ -32,6 +32,15 @@
 	background: linear-gradient(to top, rgb(31 22 32 / 0.55), transparent 60%), url('/media/demo-photo.jpg') center / cover;
 }
 
+/* The setting `fullScreenTool` (preview.tsx): a part of a tool that fills the screen, in a flex column as high as the
+   story's frame less the padding of Storybook's 'padded' layout, so a part that grows into its room or measures it
+   (the stack of anime, the canvas) has a height. */
+.story-full-screen-tool {
+	display: flex;
+	flex-direction: column;
+	block-size: calc(100dvh - 2rem);
+}
+
 /* The setting `grid` (preview.tsx): a 12-column row whose Column cells are tinted, so spans and offsets show.
    A Columns story inside it fills the whole row. */
 .story-grid .column {

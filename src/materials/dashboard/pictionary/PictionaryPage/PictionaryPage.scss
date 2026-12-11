@@ -1,0 +1,47 @@
+.pictionary {
+	--pictionary-margin: #{spacing(s)};
+
+	display: flex;
+	block-size: 100dvh;
+	padding:
+		max(var(--pictionary-margin), env(safe-area-inset-top))
+		max(var(--pictionary-margin), env(safe-area-inset-right))
+		max(var(--pictionary-margin), env(safe-area-inset-bottom))
+		max(var(--pictionary-margin), env(safe-area-inset-left));
+	background-color: $page;
+	user-select: none;
+	-webkit-touch-callout: none;
+
+	@include bp(tablet) {
+		--pictionary-margin: #{spacing(m)};
+	}
+
+	.pictionary-sheet {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-inline-size: 0;
+		padding-inline: $section-padding-inline;
+		overflow-x: clip;
+		overflow-y: auto;
+		border-radius: var(--panel-radius);
+		background-color: $background;
+		color: $color;
+
+		.pictionary-main {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			padding-block-end: spacing(xl);
+
+			@include bp(tablet) {
+				padding-block-end: spacing(2xl);
+			}
+
+			@include bp(desktop) {
+				min-block-size: 0;
+				padding-block-end: spacing(3xl);
+			}
+		}
+	}
+}

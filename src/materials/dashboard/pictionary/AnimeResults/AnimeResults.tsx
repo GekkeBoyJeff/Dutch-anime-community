@@ -1,3 +1,7 @@
+// AnimeResults is the list of anime found for what a player typed, best first, a row each with its cover; Enter opens
+// the first. When the anime they mean is of another kind ("Your Name. is een film"), a line above says so with a button
+// to look there, and when nothing is found it says what to try.
+
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { TYPE_BUCKETS } from '@/lib/pictionary/animeFilters';
 import type { AnimeTypeBucket } from '@/lib/pictionary/animeFilters';
@@ -6,10 +10,6 @@ import { SEARCH_TIP } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import AnimeRow from '@/materials/dashboard/pictionary/AnimeRow/AnimeRow';
-
-// The anime found for what a player typed, best first, a row each with its cover; Enter opens the first. When the
-// anime they mean is of another kind ("Your Name. is een film"), a line above says so with a button to look there, and
-// when nothing is found it says what to try.
 
 export type AnimeResultsProps = {
 	// What was typed.

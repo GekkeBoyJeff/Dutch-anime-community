@@ -1,3 +1,8 @@
+// RoundIntro is the start of a round: the anime the player draws, with its cover and what it is about, its hints, and a
+// tile with things the anime is known for that have no picture. The hints and the tile stay closed until the player
+// opens them, because the audience may see this screen; with the hints open, the player picks one to draw, with them
+// closed they draw something they know themselves.
+
 import { useEffect, useEffectEvent, useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
@@ -5,7 +10,6 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { getGenreLabels } from '@/lib/pictionary/animeFilters';
-import type { PictionaryHint } from '@/lib/pictionary/buildHints';
 import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -21,11 +25,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import HintsHead from '@/materials/dashboard/pictionary/HintsHead/HintsHead';
 import HintTile from '@/materials/dashboard/pictionary/HintTile/HintTile';
-
-// The start of a round: the anime the player draws, with its cover and what it is about, its hints, and a tile with
-// things the anime is known for that have no picture. The hints and the tile stay closed until the player opens them,
-// because the audience may see this screen; with the hints open, the player picks one to draw, with them closed they
-// draw something they know themselves.
+import type { PictionaryHint } from '@/materials/dashboard/pictionary/HintTile/HintTile';
 
 export type RoundIntroProps = {
 	// The anime the player draws.
@@ -67,7 +67,7 @@ const HINT_SPAN: ResponsiveSpan = {
 };
 
 // The hint the count before the time runs is for (null: the player draws something they know themselves).
-type CountdownTarget = {
+type RoundCountdownTarget = {
 	hintIndex: number | null;
 };
 
@@ -182,6 +182,60 @@ const RoundCountdown = ({
 	);
 };
 
+// What the head above the hints says. On a phone the picked hint is in the sheet, not on the screen, so the head says
+// which one it is.
+const getHintsHeadValue = (isChoiceNeeded: boolean, isPhone: boolean, chosenHintIndex: number | null): string => {
+	if (!isChoiceNeeded) {
+		return 'Hints';
+	}
+
+	if (isPhone && chosenHintIndex !== null) {
+		return `Je tekent hint ${chosenHintIndex + 1}`;
+	}
+
+	return CHOOSE_HINT;
+};
+
+type RoundIntroDescriptionProps = {
+	// What the anime is about, in English; null while it loads, empty when there is none.
+	text: string | null;
+};
+
+// What the anime is about, cut to a few lines; a tap shows it whole. Lines of placeholder while it loads.
+const RoundIntroDescription = ({ text }: RoundIntroDescriptionProps) => {
+	const [isTextOpen, setIsTextOpen] = useState(false);
+
+	return (
+		<p
+			className={classNames(
+				'body is-small round-intro-description',
+				text === null && 'is-loading',
+				isTextOpen && 'is-open',
+			)}
+		>
+			{text === null && (
+				<>
+					<Skeleton />
+					<Skeleton width="70%" />
+				</>
+			)}
+			{text && (
+				<Interactive
+					ariaExpanded={isTextOpen}
+					onClick={() => setIsTextOpen(!isTextOpen)}
+				>
+					<span
+						className="round-intro-description-text"
+						lang="en"
+					>
+						{text}
+					</span>
+				</Interactive>
+			)}
+		</p>
+	);
+};
+
 const RoundIntro = ({
 	anime,
 	hints,
@@ -197,8 +251,7 @@ const RoundIntro = ({
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [isShowingHints, setIsShowingHints] = useState(false);
 	const [isHintsSheetOpen, setIsHintsSheetOpen] = useState(false);
-	const [isTextOpen, setIsTextOpen] = useState(false);
-	const [countdown, setCountdown] = useState<CountdownTarget | null>(null);
+	const [countdown, setCountdown] = useState<RoundCountdownTarget | null>(null);
 	const countdownHint = countdown && countdown.hintIndex !== null ? hints[countdown.hintIndex] : undefined;
 	// With the hints open the player draws one of them; an anime whose hints all lack a picture has none to pick.
 	const isChoiceNeeded = isShowingHints && hints.length > 0;
@@ -206,19 +259,6 @@ const RoundIntro = ({
 	const handleHintsToggle = () => {
 		setIsHintsSheetOpen(!isShowingHints);
 		setIsShowingHints(!isShowingHints);
-	};
-
-	// On a phone the picked hint is in the sheet, not on the screen, so the head says which one it is.
-	const getHintsHeadValue = (): string => {
-		if (!isChoiceNeeded) {
-			return 'Hints';
-		}
-
-		if (isPhone && chosenHintIndex !== null) {
-			return `Je tekent hint ${chosenHintIndex + 1}`;
-		}
-
-		return CHOOSE_HINT;
 	};
 
 	return (
@@ -252,33 +292,7 @@ const RoundIntro = ({
 						size={1}
 					/>
 					<p className="body round-intro-facts">{getAnimeFacts(anime)}</p>
-					<p
-						className={classNames(
-							'body is-small round-intro-description',
-							text === null && 'is-loading',
-							isTextOpen && 'is-open',
-						)}
-					>
-						{text === null && (
-							<>
-								<Skeleton />
-								<Skeleton width="70%" />
-							</>
-						)}
-						{text && (
-							<Interactive
-								ariaExpanded={isTextOpen}
-								onClick={() => setIsTextOpen(!isTextOpen)}
-							>
-								<span
-									className="round-intro-description-text"
-									lang="en"
-								>
-									{text}
-								</span>
-							</Interactive>
-						)}
-					</p>
+					<RoundIntroDescription text={text} />
 					<div className="round-intro-genres">
 						{getGenreLabels(anime).map((genre) => (
 							<Tag
@@ -297,7 +311,7 @@ const RoundIntro = ({
 					className="round-intro-hints"
 				>
 					<HintsHead
-						value={getHintsHeadValue()}
+						value={getHintsHeadValue(isChoiceNeeded, isPhone, chosenHintIndex)}
 						isShowingHints={isShowingHints}
 						onHintsToggle={handleHintsToggle}
 					/>

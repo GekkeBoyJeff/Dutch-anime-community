@@ -1,0 +1,155 @@
+.round-result {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 0;
+
+	> .columns {
+		flex: 1;
+		grid-template-rows: minmax(0, 1fr) auto;
+		min-block-size: 0;
+
+		@include bp(desktop) {
+			grid-template-rows: minmax(0, 1fr);
+			align-items: center;
+		}
+	}
+
+	.round-result-cover {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		align-self: stretch;
+		min-block-size: 12rem;
+		container-type: size;
+
+		.round-result-frame {
+			--round-result-ratio: 2 / 3;
+
+			position: relative;
+			inline-size: min(100cqw, 100cqh * var(--round-result-ratio));
+			aspect-ratio: var(--round-result-ratio);
+
+			.round-result-picture {
+				--media-radius: #{$card-radius};
+
+				border-radius: $card-radius;
+				box-shadow: $shadow-large;
+			}
+
+			.round-result-drawing {
+				block-size: 100%;
+				overflow: hidden;
+				border-radius: $card-radius;
+				background-color: $card;
+				box-shadow: $shadow-large, inset 0 0 0 $line $border;
+			}
+
+			.round-result-amelia {
+				position: absolute;
+				inset-block-end: calc(-1 * spacing(s));
+				inset-inline-end: calc(-1 * spacing(2xl));
+				display: none;
+				inline-size: 8rem;
+
+				@include bp(tablet) {
+					display: block;
+				}
+
+				@include bp(desktop) {
+					inline-size: 10rem;
+				}
+			}
+		}
+	}
+
+	.round-result-text {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(m);
+
+		@include bp(desktop) {
+			gap: spacing(l);
+		}
+
+		.round-result-anime {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+
+			.round-result-facts {
+				color: $color-secondary;
+			}
+		}
+
+		.round-result-hints {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+
+			.round-result-hint {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(s);
+				padding: spacing(xs) spacing(m) spacing(xs) spacing(xs);
+				border-radius: $rounded-full;
+				background-color: $tag;
+				@include type(small);
+				font-weight: $weight-medium;
+
+				&.is-drawn {
+					background-color: $tint-green;
+					color: $tint-green-text;
+				}
+
+				.round-result-number {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					inline-size: 1.75rem;
+					block-size: 1.75rem;
+					border-radius: $rounded-full;
+					background-color: $card;
+					@include type(caption);
+				}
+
+				.media {
+					--media-radius: #{$rounded-full};
+
+					flex: none;
+					inline-size: 1.75rem;
+				}
+			}
+		}
+
+		.round-result-actions {
+			display: flex;
+			align-items: center;
+			align-self: stretch;
+			gap: spacing(m);
+
+			.round-result-next {
+				@include bp(tablet, true) {
+					flex: 1;
+				}
+			}
+
+			.round-result-save {
+				@include bp(tablet, true) {
+					&.is-hidden {
+						display: none;
+					}
+				}
+			}
+
+			.round-result-save-icon {
+				@include bp(tablet) {
+					&.is-hidden {
+						display: none;
+					}
+				}
+			}
+		}
+	}
+}

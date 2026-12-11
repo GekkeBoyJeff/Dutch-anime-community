@@ -10,9 +10,9 @@ import { keepHintListOnDevice, loadAnimeHints } from '@/data/pictionary/animeHin
 import type { AnimeHintEntry, AnimeHintList } from '@/data/pictionary/animeHints';
 import { loadAnimeDescription } from '@/data/pictionary/loadAnimeDescription';
 import { saveAnimeHints, uploadPickedPictures } from '@/data/pictionary/saveAnimeHints';
-import { usePublicScreen } from '@/hooks/pictionary/usePublicScreen';
+import { useSendPublicScreen } from '@/hooks/pictionary/useSendPublicScreen';
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
+import { APPS_URL, hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { advanceDeck, buildDeckPool, createDeckState, getStackIds, rewindDeck } from '@/lib/pictionary/animeDeck';
@@ -37,12 +37,11 @@ import AnimeChooser from '@/materials/dashboard/pictionary/AnimeChooser/AnimeCho
 import AnimeLibrary from '@/materials/dashboard/pictionary/AnimeLibrary/AnimeLibrary';
 import HintEditor from '@/materials/dashboard/pictionary/HintEditor/HintEditor';
 import PictionaryBar from '@/materials/dashboard/pictionary/PictionaryBar/PictionaryBar';
+import PictionarySettingsDialog from '@/materials/dashboard/pictionary/PictionarySettingsDialog/PictionarySettingsDialog';
+import type { PictionaryEvent } from '@/materials/dashboard/pictionary/PictionarySettingsDialog/PictionarySettingsDialog';
 import RoundDrawing from '@/materials/dashboard/pictionary/RoundDrawing/RoundDrawing';
 import RoundIntro from '@/materials/dashboard/pictionary/RoundIntro/RoundIntro';
 import RoundResult from '@/materials/dashboard/pictionary/RoundResult/RoundResult';
-import SettingsDialog from '@/materials/dashboard/pictionary/SettingsDialog/SettingsDialog';
-import type { PictionaryEvent } from '@/materials/dashboard/pictionary/SettingsDialog/SettingsDialog';
-import '@/materials/dashboard/pictionary/pictionary.scss';
 
 // "Anime Pictionary", at /dashboard/apps/pictionary/: the stage tool where a player picks an anime from a stack or a
 // search, draws one of its three hints on paper or on this screen, and the audience guesses which anime it is. It fills
@@ -97,7 +96,7 @@ const usePictionaryEvents = (): PictionaryEvent[] => {
 };
 
 // The description of an anime, with the anime it belongs to, so that of the anime before never shows.
-type LoadedDescription = {
+type LoadedAnimeDescription = {
 	malId: number;
 	text: string;
 };
@@ -105,7 +104,7 @@ type LoadedDescription = {
 // The description of the anime chosen for a round, loaded once it is chosen; null while it loads. Without an answer the
 // hint screen shows none: it is extra information, not part of the game.
 const useAnimeDescription = (malId: number | undefined): string | null => {
-	const [loadedDescription, setLoadedDescription] = useState<LoadedDescription | null>(null);
+	const [loadedDescription, setLoadedDescription] = useState<LoadedAnimeDescription | null>(null);
 
 	useEffect(() => {
 		if (malId === undefined) {
@@ -140,6 +139,141 @@ const useAnimeDescription = (malId: number | undefined): string | null => {
 	return loadedDescription && loadedDescription.malId === malId ? loadedDescription.text : null;
 };
 
+// How the round ended, for the last screen, the "Publieksscherm" and the saved picture. The stamp starts the day with a
+// capital: "Zaterdag 21 november 2026".
+const buildRoundAnswer = (result: PictionaryResult, anime: CatalogAnime, eventName: string | null): RoundAnswer => {
+	const dayText = formatDate(result.endedAt, 'weekdayDayWithYear');
+
+	return {
+		title: getDisplayTitle(anime),
+		guessedAfterSeconds: result.guessedAfterSeconds,
+		eventName,
+		day: dayText.charAt(0).toUpperCase() + dayText.slice(1),
+	};
+};
+
+// What the audience sees on the "Publieksscherm": the answer once the round ended, the drawing while the time runs,
+// and otherwise the wait for the next round. It gets the drawing without the line being drawn, which travels apart.
+const buildPublicScreenState = (answer: RoundAnswer | null, round: PictionaryRound | null, finishedDrawing: PictionaryDrawing): PublicScreenState => {
+	if (answer) {
+		return {
+			phase: 'answer',
+			drawing: finishedDrawing,
+			answer,
+		};
+	}
+
+	if (round && round.startedAt !== null) {
+		return {
+			phase: 'drawing',
+			drawing: finishedDrawing,
+		};
+	}
+
+	return { phase: 'waiting' };
+};
+
+type PictionaryLibraryProps = {
+	// Whether the library is open.
+	open: boolean;
+	// Every anime, to list and to search.
+	catalog: AnimeCatalog;
+	// Every anime of the catalog by its MAL id.
+	animeById: Map<number, CatalogAnime>;
+	// The hand-picked hints of every anime.
+	hintList: AnimeHintList;
+	// The characters of every anime, for the portraits; null until they have loaded.
+	charactersFile: AnimeCharactersFile | null;
+	// Called with the hints after a save, so the game shows them at once.
+	onHintListChange: (hintList: AnimeHintList) => void;
+	// Called when the library closes.
+	onClose: () => void;
+};
+
+// The library, and over it the hints of the anime opened in it. It saves those hints, after uploading the pictures
+// picked for them, then hands them to the game and keeps them on the device.
+const PictionaryLibrary = ({
+	open,
+	catalog,
+	animeById,
+	hintList,
+	charactersFile,
+	onHintListChange,
+	onClose,
+}: PictionaryLibraryProps) => {
+	// The anime whose hints are open, and whether they are being saved.
+	const [editedAnime, setEditedAnime] = useState<CatalogAnime | null>(null);
+	const [isSavingHints, setIsSavingHints] = useState(false);
+
+	const handleHintsSave = async (entries: AnimeHintEntry[], wikiHost: string | null, pickedPictures: Map<string, File>) => {
+		if (!editedAnime) {
+			return;
+		}
+
+		setIsSavingHints(true);
+
+		let savedEntries: AnimeHintEntry[];
+
+		try {
+			savedEntries = await uploadPickedPictures(entries, pickedPictures);
+		} catch {
+			setIsSavingHints(false);
+			notify({
+				type: 'error',
+				title: 'Het plaatje is niet geüpload. Controleer de wifi en probeer het opnieuw.',
+			});
+			return;
+		}
+
+		try {
+			await saveAnimeHints(editedAnime.mal_id, savedEntries, wikiHost, hintList.hints[String(editedAnime.mal_id)] ?? []);
+		} catch {
+			setIsSavingHints(false);
+			notify({
+				type: 'error',
+				title: 'De hints zijn niet opgeslagen. Controleer de wifi en probeer het opnieuw.',
+			});
+			return;
+		}
+
+		setIsSavingHints(false);
+
+		const nextHintList = addSavedHints(hintList, editedAnime.mal_id, savedEntries, wikiHost);
+
+		keepHintListOnDevice(nextHintList);
+		onHintListChange(nextHintList);
+		setEditedAnime(null);
+		notify({ title: `De hints van ${getDisplayTitle(editedAnime)} zijn opgeslagen.` });
+	};
+
+	return (
+		<>
+			<AnimeLibrary
+				open={open && !editedAnime}
+				catalog={catalog}
+				animeById={animeById}
+				hintList={hintList}
+				onChoose={setEditedAnime}
+				onClose={onClose}
+			/>
+			{editedAnime && charactersFile && (
+				<HintEditor
+					key={editedAnime.mal_id}
+					open
+					anime={editedAnime}
+					entries={hintList.hints[String(editedAnime.mal_id)] ?? null}
+					wiki={findAnimeWiki(hintList, editedAnime, animeById)}
+					characters={getCharacters(charactersFile, editedAnime.mal_id)}
+					imageBase={charactersFile.image_base}
+					isPending={isSavingHints}
+					onConfirm={handleHintsSave}
+					onClose={() => setEditedAnime(null)}
+				/>
+			)}
+		</>
+	);
+};
+
 const PictionaryPage = () => {
 	const { modules } = useDashboard();
 	const [catalog, setCatalog] = useState<AnimeCatalog | null>(null);
@@ -159,9 +293,6 @@ const PictionaryPage = () => {
 	const [isStopOpen, setIsStopOpen] = useState(false);
 	const [drawing, setDrawing] = useState<PictionaryDrawing>(EMPTY_DRAWING);
 	const [isLibraryOpen, setIsLibraryOpen] = useState(false);
-	// The anime whose hints are open in the library, and whether they are being saved.
-	const [editedAnime, setEditedAnime] = useState<CatalogAnime | null>(null);
-	const [isSavingHints, setIsSavingHints] = useState(false);
 	const description = useAnimeDescription(round?.malId);
 	// The page's own colours, which the saved picture of a drawing takes.
 	const sheetRef = useRef<HTMLDivElement>(null);
@@ -219,52 +350,19 @@ const PictionaryPage = () => {
 	const isDrawingOnScreen = settings.drawingPlace === 'screen';
 	// Hiding the library protects nothing; the database refuses a save from anyone without edit access to "Apps".
 	const canEditHints = hasEditAccess(modules, 'apps');
-	const resultDayText = result ? formatDate(result.endedAt, 'weekdayDayWithYear') : '';
-	// The stamp starts the day with a capital: "Zaterdag 21 november 2026".
-	const resultDay = resultDayText.charAt(0).toUpperCase() + resultDayText.slice(1);
 
-	// How the round ended, for the last screen, the "Publieksscherm" and the saved picture. Kept the same object until
-	// it changes, because the "Publieksscherm" gets a message with every new state.
-	const answer = useMemo((): RoundAnswer | null => {
-		if (!result || !currentAnime) {
-			return null;
-		}
-
-		return {
-			title: getDisplayTitle(currentAnime),
-			guessedAfterSeconds: result.guessedAfterSeconds,
-			eventName: chosenEvent?.name ?? null,
-			day: resultDay,
-		};
-	}, [result, currentAnime, chosenEvent, resultDay]);
-
-	// What the audience sees on the "Publieksscherm"; the line being drawn travels apart, as it changes on every
-	// movement.
-	const publicScreenState = useMemo<PublicScreenState>(() => {
-		const finishedDrawing = {
-			aspect: drawing.aspect,
-			steps: drawing.steps,
-			live: null,
-		};
-
-		if (answer) {
-			return {
-				phase: 'answer',
-				drawing: finishedDrawing,
-				answer,
-			};
-		}
-
-		if (round && round.startedAt !== null) {
-			return {
-				phase: 'drawing',
-				drawing: finishedDrawing,
-			};
-		}
-
-		return { phase: 'waiting' };
-	}, [answer, round, drawing.aspect, drawing.steps]);
-	const isScreenConnected = usePublicScreen(publicScreenState, drawing.live, isDrawingOnScreen);
+	// Both kept the same object until they change, because the "Publieksscherm" gets a message with every new state; the
+	// line being drawn is left out, as it changes on every movement.
+	const answer = useMemo(
+		() => (result && currentAnime ? buildRoundAnswer(result, currentAnime, chosenEvent?.name ?? null) : null),
+		[result, currentAnime, chosenEvent],
+	);
+	const publicScreenState = useMemo(() => buildPublicScreenState(answer, round, {
+		aspect: drawing.aspect,
+		steps: drawing.steps,
+		live: null,
+	}), [answer, round, drawing.aspect, drawing.steps]);
+	const isScreenConnected = useSendPublicScreen(publicScreenState, drawing.live, isDrawingOnScreen);
 
 	const handleRetry = () => {
 		setLoadProgress(0);
@@ -356,49 +454,6 @@ const PictionaryPage = () => {
 		void downloadDrawing(drawing, answer, sheetRef.current);
 	};
 
-	// Saves the hints of the anime open in the library, after uploading the pictures picked for them, then shows them in
-	// the game and keeps them on the device.
-	const handleHintsSave = async (entries: AnimeHintEntry[], wikiHost: string | null, pickedPictures: Map<string, File>) => {
-		if (!editedAnime || !hintList) {
-			return;
-		}
-
-		setIsSavingHints(true);
-
-		let savedEntries: AnimeHintEntry[];
-
-		try {
-			savedEntries = await uploadPickedPictures(entries, pickedPictures);
-		} catch {
-			setIsSavingHints(false);
-			notify({
-				type: 'error',
-				title: 'Het plaatje is niet geüpload. Controleer de wifi en probeer het opnieuw.',
-			});
-			return;
-		}
-
-		try {
-			await saveAnimeHints(editedAnime.mal_id, savedEntries, wikiHost, hintList.hints[String(editedAnime.mal_id)] ?? []);
-		} catch {
-			setIsSavingHints(false);
-			notify({
-				type: 'error',
-				title: 'De hints zijn niet opgeslagen. Controleer de wifi en probeer het opnieuw.',
-			});
-			return;
-		}
-
-		setIsSavingHints(false);
-
-		const nextHintList = addSavedHints(hintList, editedAnime.mal_id, savedEntries, wikiHost);
-
-		keepHintListOnDevice(nextHintList);
-		setHintList(nextHintList);
-		setEditedAnime(null);
-		notify({ title: `De hints van ${getDisplayTitle(editedAnime)} zijn opgeslagen.` });
-	};
-
 	const getBarAction = () => {
 		if (result) {
 			return {
@@ -423,7 +478,7 @@ const PictionaryPage = () => {
 
 		return {
 			ariaLabel: 'Terug naar Apps',
-			url: '/dashboard/apps/',
+			url: APPS_URL,
 		};
 	};
 
@@ -504,7 +559,7 @@ const PictionaryPage = () => {
 					)}
 				</main>
 			</div>
-			<SettingsDialog
+			<PictionarySettingsDialog
 				open={isSettingsOpen}
 				settings={settings}
 				events={events}
@@ -514,27 +569,14 @@ const PictionaryPage = () => {
 				onClose={() => setIsSettingsOpen(false)}
 			/>
 			{canEditHints && catalog && hintList && (
-				<AnimeLibrary
-					open={isLibraryOpen && !editedAnime}
+				<PictionaryLibrary
+					open={isLibraryOpen}
 					catalog={catalog}
 					animeById={animeById}
 					hintList={hintList}
-					onChoose={setEditedAnime}
+					charactersFile={charactersFile}
+					onHintListChange={setHintList}
 					onClose={() => setIsLibraryOpen(false)}
-				/>
-			)}
-			{editedAnime && hintList && charactersFile && (
-				<HintEditor
-					key={editedAnime.mal_id}
-					open
-					anime={editedAnime}
-					entries={hintList.hints[String(editedAnime.mal_id)] ?? null}
-					wiki={findAnimeWiki(hintList, editedAnime, animeById)}
-					characters={getCharacters(charactersFile, editedAnime.mal_id)}
-					imageBase={charactersFile.image_base}
-					isSaving={isSavingHints}
-					onSave={handleHintsSave}
-					onClose={() => setEditedAnime(null)}
 				/>
 			)}
 			<Modal

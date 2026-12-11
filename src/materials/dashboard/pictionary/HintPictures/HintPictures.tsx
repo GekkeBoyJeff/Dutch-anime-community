@@ -1,12 +1,12 @@
+// HintPictures is a hint's pictures shown one at a time: its own picture first, and when there are more (from the
+// anime's wiki), ‹ and › to show another when one is not clear. The parent gives it a key per hint, so it starts at the
+// first picture for every new hint.
+
 import { useState } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
-
-// The pictures of a hint, one at a time: its own picture first, and when there are more (from the anime's wiki), ‹ and
-// › to show another when one is not clear. The parent gives it a key per hint, so it starts at the first picture for
-// every new hint.
 
 export type HintPicturesProps = {
 	// The addresses of the pictures, the hint's own first.

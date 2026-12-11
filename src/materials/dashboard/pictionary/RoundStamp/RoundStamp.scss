@@ -1,0 +1,27 @@
+.round-stamp {
+	display: flex;
+	align-items: center;
+	gap: spacing(m);
+
+	> .media {
+		flex: none;
+		inline-size: 2rem;
+	}
+
+	.round-stamp-event {
+		display: flex;
+		flex-direction: column;
+
+		.round-stamp-day {
+			color: $color-secondary;
+		}
+	}
+
+	&.is-l {
+		gap: spacing(l);
+
+		> .media {
+			inline-size: 5rem;
+		}
+	}
+}

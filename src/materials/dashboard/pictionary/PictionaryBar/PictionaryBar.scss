@@ -1,0 +1,83 @@
+.pictionary-bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: spacing(m);
+	padding-block: spacing(m);
+
+	@include bp(tablet) {
+		padding-block: spacing(l);
+	}
+
+	> .tag {
+		@include bp(tablet, true) {
+			display: none;
+		}
+	}
+
+	> .button {
+		flex: none;
+	}
+
+	.pictionary-bar-screen {
+		@include bp(desktop, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+
+	.pictionary-bar-screen-icon {
+		position: relative;
+		display: none;
+		flex: none;
+
+		@include bp(tablet) {
+			display: inline-flex;
+		}
+
+		@include bp(desktop) {
+			display: none;
+		}
+
+		.pictionary-bar-dot {
+			position: absolute;
+			inset-block-start: spacing(xs);
+			inset-inline-end: spacing(xs);
+			inline-size: 0.5rem;
+			block-size: 0.5rem;
+			border-radius: $rounded-full;
+			background-color: $border-strong;
+			box-shadow: 0 0 0 $line-strong $background;
+
+			&.is-connected {
+				background-color: $status-success-dot;
+			}
+		}
+	}
+
+	.pictionary-bar-name {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		min-inline-size: 0;
+		margin-inline-end: auto;
+		@include type(body);
+		font-weight: $weight-medium;
+		white-space: nowrap;
+
+		.media {
+			flex: none;
+			inline-size: 1.625rem;
+
+			@include bp(tablet) {
+				inline-size: 1.875rem;
+			}
+		}
+
+		.pictionary-bar-title {
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+}

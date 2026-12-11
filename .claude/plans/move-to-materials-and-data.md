@@ -258,6 +258,12 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `pictionary`: `SettingsDialog` → `PictionarySettingsDialog`, `FilterSheet` → `AnimeFilterSheet`;
+  `pictionary.scss` split per component; the audience screen as `useReceivePublicScreen` and the view
+  `PictionaryPublicScreen` (the game's side `useSendPublicScreen`); one `RoundStamp`; `usePinchZoom` a hook;
+  DrawingCanvas's paper a part; `buildPictionaryUrls`; a Storybook setting `fullScreenTool`; stories for every part.
+  The owner chose that the phone's hint sheet looks like the tiles beside the drawing. PictionaryPage's length waits
+  for Phase 9 (noted there).
 - Phase 8, `content`: the renames of appendix A; `content.scss` and the page stylesheets split per component; the
   editor's panels share `PageEditorPanel` and `PageEditorPanelGroup`; BlockIcon takes `icon`; Title has a `caption`
   size; the page editor's draft save is `usePageDraftAutosave` in `data/content/sitePages.ts`, its keys, steps and block
@@ -962,6 +968,12 @@ Per subject:
 ### Phase 9. Loading less, and fetching ahead (one branch per item)
 
 Phase 3 part 3, then the items of section 4. Ask each item first, one at a time, with its recommendation.
+
+- Pictionary, when its catalog becomes a query: the catalog, the filters and the stack (`basePool`, `filteredPool`,
+  `deck`, `handleFiltersChange`, `handleNext`, `handlePrevious`) become one part of `PictionaryPage`, which is still one
+  long function because its load also shuffles the first stack; `usePictionaryEvents` and `useAnimeDescription` give
+  way to an `eventsQuery` with `select` and an `animeDescriptionQuery`. `RoundAnswer`, `formatRoundOutcome` and
+  `getRoundOutcomeTone` move from `lib/pictionary/savedRound.ts` to a file named after them.
 
 ### Phase 10. Finish (`feature/change-placing-code-rule`)
 
