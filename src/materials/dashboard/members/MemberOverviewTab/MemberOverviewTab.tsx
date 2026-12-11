@@ -7,6 +7,7 @@ import { getStandingTag } from '@/lib/members/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import MemberHistory, { buildHistory } from '@/materials/dashboard/members/MemberHistory/MemberHistory';
@@ -31,7 +32,7 @@ const MemberOverviewTab = ({
 	const linkedNames = dossier.links.map((link) => link.other.handle).join(', ');
 
 	return (
-		<div className="member-overview-tab">
+		<Stack className="member-overview-tab">
 			{standingBan && (
 				<Alert
 					variant="error"
@@ -49,43 +50,44 @@ const MemberOverviewTab = ({
 						default: 12,
 						desktop: 5,
 					}}
-					className="member-overview-tab-summary"
 				>
-					<Card title="Status">
-						<WarnStatus
-							status={standingBan ? 'Ban' : status.value}
-							tone={status.tone}
-							yellow={standing.yellow}
-							red={standingBan ? Math.max(standing.red, 2) : standing.red}
-						/>
-					</Card>
-					<Card
-						title="Gegevens"
-						className="is-hidden"
-					>
-						<FactList
-							items={[
-								{
-									label: 'Discord',
-									value: member.isInServer ? member.handle : `${member.handle} · niet meer in de server`,
-								},
-								{
-									label: 'Discord-ID',
-									value: groupDigits(member.discordId),
-								},
-								{
-									label: 'Laatst gezien',
-									value: member.lastSeenAt ? formatWhen(member.lastSeenAt, 'day') : 'Onbekend',
-								},
-								...(linkedNames
-									? [{
-										label: 'Gekoppeld',
-										value: linkedNames,
-									}]
-									: []),
-							]}
-						/>
-					</Card>
+					<Stack>
+						<Card title="Status">
+							<WarnStatus
+								status={standingBan ? 'Ban' : status.value}
+								tone={status.tone}
+								yellow={standing.yellow}
+								red={standingBan ? Math.max(standing.red, 2) : standing.red}
+							/>
+						</Card>
+						<Card
+							title="Gegevens"
+							className="is-hidden"
+						>
+							<FactList
+								items={[
+									{
+										label: 'Discord',
+										value: member.isInServer ? member.handle : `${member.handle} · niet meer in de server`,
+									},
+									{
+										label: 'Discord-ID',
+										value: groupDigits(member.discordId),
+									},
+									{
+										label: 'Laatst gezien',
+										value: member.lastSeenAt ? formatWhen(member.lastSeenAt, 'day') : 'Onbekend',
+									},
+									...(linkedNames
+										? [{
+											label: 'Gekoppeld',
+											value: linkedNames,
+										}]
+										: []),
+								]}
+							/>
+						</Card>
+					</Stack>
 				</Column>
 				<Column
 					span={{
@@ -96,7 +98,7 @@ const MemberOverviewTab = ({
 					<MemberHistory items={buildHistory(dossier, onRevoke)} />
 				</Column>
 			</Columns>
-		</div>
+		</Stack>
 	);
 };
 

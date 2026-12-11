@@ -25,6 +25,7 @@ import '@/materials/basics/Avatar/Avatar.scss';
 import '@/materials/basics/Breadcrumb/Breadcrumb.scss';
 import '@/materials/basics/Column/Column.scss';
 import '@/materials/basics/Columns/Columns.scss';
+import '@/materials/basics/Stack/Stack.scss';
 import '@/materials/basics/Container/Container.scss';
 import '@/materials/basics/DateLine/DateLine.scss';
 import '@/materials/basics/DateTile/DateTile.scss';

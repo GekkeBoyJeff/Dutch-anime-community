@@ -258,6 +258,10 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- A stack of cards (the owner's choice, 11 December): `basics/Stack`, a flex column with the grid's gap, like Columns
+  with `children` and `className`, replaces the seven hand-written stacks (dossier, ticket, Start, the leaders' Start,
+  survey results, an event team's overview). A lone card still fills its Column through it; the leaders' Start unwraps
+  its stack columns below a desktop with `is-unwrapped`. `components.md` and `scss.md` name it beside Columns.
 - Phase 8, `members`: `MemberLinkDialog`, `MemberLinksTab` and `MemberNotesTab` renamed; every component its own
   stylesheet listed in `dashboardStyles.ts` (`members.scss` gone; `MembersPage` and `DossierPage` lost their wrapper,
   which had no styles left), the ticket block of the ban and warn dialogs one `TicketReference`; every part has the

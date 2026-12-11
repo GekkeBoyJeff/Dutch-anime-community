@@ -1,13 +1,5 @@
 .member-overview-tab {
-	display: flex;
-	flex-direction: column;
-	gap: $grid-gap;
-
-	.member-overview-tab-summary {
-		display: flex;
-		flex-direction: column;
-		gap: $grid-gap;
-
+	.stack {
 		> .card {
 			@include bp(tablet, true) {
 				&.is-hidden {
