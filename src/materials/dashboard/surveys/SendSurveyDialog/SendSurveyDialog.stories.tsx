@@ -7,7 +7,7 @@ import { fn } from 'storybook/test';
 import SendSurveyDialog from './SendSurveyDialog';
 
 const meta: Meta<typeof SendSurveyDialog> = {
-	title: 'Dashboard/SendSurveyDialog',
+	title: 'Dashboard/Surveys/SendSurveyDialog',
 	component: SendSurveyDialog,
 	args: {
 		onClose: fn(),

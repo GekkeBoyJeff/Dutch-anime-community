@@ -30,8 +30,8 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileChange } from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
-import type { SendSurveyAudience } from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
+import SendSurveyDialog from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
+import type { SendSurveyAudience } from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
 import type { Enums } from '@/types/database.types';
 
 export type AfterConProps = {

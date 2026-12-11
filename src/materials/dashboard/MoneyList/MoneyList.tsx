@@ -133,8 +133,8 @@ const MoneyListRowText = ({
 	</>
 );
 
-// A row with a url or onSelect opens with a click. "Geld" and "Evenementen" both use it, so it lives in the dashboard folder
-// instead of next to one page.
+// A row with a url or onSelect opens with a click. It shows the rows it is given and loads nothing: a shape of the
+// dashboard tier.
 const MoneyList = ({
 	items,
 	isIncome = false,

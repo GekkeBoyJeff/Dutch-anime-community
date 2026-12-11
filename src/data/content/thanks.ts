@@ -4,12 +4,7 @@
 
 import type { ContentPerson } from '@/data/content/contentPeople';
 import { getSupabase } from '@/data/supabase';
-
-// One figure of a thank-you post: "412" and "kaarten gescand".
-export type ThanksFigure = {
-	value: string;
-	label: string;
-};
+import type { ArticleFigure } from '@/materials/structures/Article/Article';
 
 // Loads the first names and Discord photos of an event's staff, for the chips under "Met dank aan".
 export const loadStaff = async (eventId: number): Promise<ContentPerson[]> => {
@@ -34,7 +29,7 @@ export const loadThanks = async (eventId: number) => {
 
 	const staffNames = staff.map((person) => person.name);
 	const scans = scansResult.data;
-	const figures: ThanksFigure[] = [
+	const figures: ArticleFigure[] = [
 		{
 			value: String(scans.length),
 			label: 'kaarten gescand',

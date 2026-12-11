@@ -3,9 +3,9 @@
 
 import { useState } from 'react';
 
-import type { DossierMember, DossierTicket } from '@/data/members/dossier';
+import type { DossierMember, DossierTicket, LinkedMember } from '@/data/members/dossier';
 import { LINK_KIND_LABELS } from '@/data/members/links';
-import type { LinkKind, NewLink } from '@/data/members/links';
+import type { LinkKind } from '@/data/members/links';
 import { linkedMemberSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import Pill from '@/materials/basics/Pill/Pill';
@@ -15,6 +15,16 @@ import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
+
+// A link as the dialog sends it: from the member of the dossier to the other member.
+export type NewLink = {
+	member: DossierMember;
+	other: LinkedMember;
+	kind: LinkKind;
+	note: string;
+	// The ticket it is about, when there is one.
+	ticket?: DossierTicket;
+};
 
 export type MemberLinkDialogProps = {
 	// The member whose dossier it opens from; the search leaves them out.

@@ -6,7 +6,7 @@ import { fn } from 'storybook/test';
 import CostDrawer from './CostDrawer';
 
 const meta: Meta<typeof CostDrawer> = {
-	title: 'Dashboard/CostDrawer',
+	title: 'Dashboard/Money/CostDrawer',
 	component: CostDrawer,
 	args: {
 		onClose: fn(),

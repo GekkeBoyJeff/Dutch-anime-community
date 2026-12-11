@@ -16,6 +16,7 @@ import { getFirstName } from '@/lib/members/getFirstName';
 import { buildClaimUrl } from '@/lib/money/buildClaimUrl';
 import type { ClaimStatus } from '@/lib/money/claimStatuses';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
+import type { ClaimRejection } from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import type { Tables } from '@/types/database.types';
 
@@ -90,15 +91,6 @@ type ClaimApproval = {
 type ClaimsPayment = {
 	claimIds: number[];
 	successTitle: string;
-};
-
-// A claim to reject: which one, who claimed it (for the toast), why, and the word to the member.
-export type ClaimRejection = {
-	claimId: number;
-	claimantName: string;
-	reason: string;
-	// What the member reads beside the reason, when there is one.
-	message?: string;
 };
 
 // How long a link to a receipt works, in seconds.

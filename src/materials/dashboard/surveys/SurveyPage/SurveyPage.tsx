@@ -18,7 +18,7 @@ import PreviewScreen from '@/materials/dashboard/content/PreviewScreen/PreviewSc
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import SendSurveyDialog from '@/materials/dashboard/SendSurveyDialog/SendSurveyDialog';
+import SendSurveyDialog from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
 import SurveyEditor from '@/materials/dashboard/surveys/SurveyEditor/SurveyEditor';
 import SurveyExportDialog from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
 import type { SurveyResultsPart } from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';

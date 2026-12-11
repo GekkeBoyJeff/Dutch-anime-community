@@ -2,17 +2,9 @@
 // give_warn() and revoke_warn() let only those with edit access to "Leden" do it, never on themselves, and do the rest
 // in the database: the count, two yellows becoming a red, the push for the member, the DM for Amelia, the log.
 
-import type { DossierMember } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { Enums } from '@/types/database.types';
-
-// A warn as the dialog sends it: who gets it, its colour and the reason.
-export type NewWarn = {
-	member: DossierMember;
-	colour: Enums<'warn_colour'>;
-	reason: string;
-};
+import type { NewWarn } from '@/materials/dashboard/members/WarnDialog/WarnDialog';
 
 // Which warn to revoke, and why.
 type WarnRevoke = {

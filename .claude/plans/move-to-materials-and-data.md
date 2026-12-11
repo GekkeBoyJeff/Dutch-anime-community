@@ -528,11 +528,9 @@ fits:
     component. A loader returns its data in that shape, with `import type` from `materials`, as `placing-code.md`
     says today.
   - A stored row is `Tables<>` or `QueryData<>` in the data file.
-- **The 26 existing components in `src/materials/dashboard`** are shapes and stay there, also the ones with a subject
-  in their name (`CostDrawer`, `MoneyList`, `EventList`, `Roster`, `MessageList`, `NotificationList`, `WarnStatus`,
-  `SendSurveyDialog`, `AnswerBars`).
-  - `CostDrawer` names the types `CostRow` (a stored row, in `src/data/money/costs.ts`) and `MoneyEvent`
-    (`src/data/money/moneyEvents.ts`) with `import type`, which the tiers may do (2.4): a type never runs.
+- **The existing components in `src/materials/dashboard`** are shapes and stay there, also the ones with a subject
+  in their name (`MoneyList`, `EventList`, `Roster`, `MessageList`, `NotificationList`, `WarnStatus`, `AnswerBars`).
+  `CostDrawer` and `SendSurveyDialog` are one subject's dialogs, so they live in `money/` and `surveys/`.
 
 ### 2.3 The subjects
 

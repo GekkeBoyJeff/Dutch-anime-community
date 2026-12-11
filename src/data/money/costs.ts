@@ -13,7 +13,7 @@ import { useSave } from '@/data/useSave';
 import { getFirstName } from '@/lib/members/getFirstName';
 import { buildClaimUrl } from '@/lib/money/buildClaimUrl';
 import { COST_CATEGORIES } from '@/lib/money/costCategories';
-import type { CostSave } from '@/materials/dashboard/CostDrawer/CostDrawer';
+import type { CostSave } from '@/materials/dashboard/money/CostDrawer/CostDrawer';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import type { Tables } from '@/types/database.types';
 

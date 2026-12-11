@@ -18,39 +18,9 @@ import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { membersWishQuery } from '@/data/surveys/surveys';
 import type { MembersWish } from '@/data/surveys/surveys';
 import { combineQueries } from '@/lib/combineQueries';
-import type { MessageTopic } from '@/lib/messages/messageTopics';
 import { isPaidLately } from '@/lib/start/isPaidLately';
 import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
-
-// Which modules the member may open, from my_access().
-export type LeadersAccess = {
-	canOpenMembers: boolean;
-	canOpenMoney: boolean;
-	canOpenMessages: boolean;
-	canOpenContent: boolean;
-};
-
-// A declaration waiting to be paid, with who asked for it and where it was for.
-export type ClaimToPay = {
-	claim: ClaimRow;
-	person?: MoneyPerson;
-	// The event it was for ("Dutch Comic Con winter"), or "Algemeen".
-	group: string;
-};
-
-// A form from the site that is not read yet and still in the inbox.
-export type NewForm = {
-	id: number;
-	name: string;
-	message: string;
-	topic: MessageTopic;
-	created_at: string;
-};
-
-// One of the member's own things: a declaration on its way, or a coming event they host a part of.
-export type OwnThing =
-	| { kind: 'claim'; claim: ClaimRow }
-	| { kind: 'host'; event: LoadedEvent; time: string };
+import type { ClaimToPay, LeadersAccess, NewForm, OwnThing } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 
 export type LeadersStartData = {
 	// "Leden": members in the server, how many joined this month, and the tickets opened this week.

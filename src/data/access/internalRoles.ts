@@ -6,28 +6,11 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { loadAccessCells } from '@/data/access/access';
 import type { AccessCell } from '@/data/access/access';
-import type { FoundMember } from '@/data/members/memberSearches';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { getRoleLabel } from '@/lib/access/internalRoles';
-import type { InternalRole } from '@/lib/access/internalRoles';
-import type { Rank } from '@/lib/dashboardModules';
-
-// One role held by one member.
-export type RoleHolder = {
-	memberId: number;
-	name: string;
-	avatarUrl?: string;
-	rank: Rank;
-	role: InternalRole;
-	grantedAt: string;
-};
-
-// A role to give: to whom, as the dialog found them, and which role.
-export type RoleGrant = {
-	member: FoundMember;
-	role: InternalRole;
-};
+import type { RoleGrant } from '@/materials/dashboard/access/GiveRoleDialog/GiveRoleDialog';
+import type { RoleHolder } from '@/materials/dashboard/access/InternalRolesPage/InternalRolesPage';
 
 // Everything "Interne rollen" shows: who holds which role, oldest first, and the access table.
 export type LoadedInternalRoles = {

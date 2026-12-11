@@ -17,7 +17,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
+import CostDrawer from '@/materials/dashboard/money/CostDrawer/CostDrawer';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';

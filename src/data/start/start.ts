@@ -6,7 +6,7 @@
 import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 
 import { conventionQuery } from '@/data/events/convention';
-import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
+import type { LoadedConvention } from '@/data/events/convention';
 import { eventsQuery } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { todayScansQuery } from '@/data/events/scan';
@@ -19,19 +19,12 @@ import type { ModuleKey } from '@/lib/dashboardModules';
 import { getDutchDay } from '@/lib/formatDates';
 import { isPaidLately } from '@/lib/start/isPaidLately';
 import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
-import type { TodayScans } from '@/materials/dashboard/start/ConDay/ConDay';
+import type { ConToday } from '@/materials/dashboard/start/ConDay/ConDay';
 
 const DAY = 24 * 60 * 60 * 1000;
 
 // How long "Nieuw voor jou" shows the modules a new internal role opened: two weeks after the role was given.
 const NEW_ROLE_DAYS = 14;
-
-// A con whose day is today, with that day and what was scanned so far.
-export type ConToday = {
-	convention: LoadedConvention;
-	day: ConventionDay;
-	scans: TodayScans;
-};
 
 // What "Start" needs to choose its shape: the events that are still to come, the cons the member is on the staff of,
 // and the con of today when there is one.

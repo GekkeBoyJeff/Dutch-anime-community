@@ -3,7 +3,6 @@
 import { useState } from 'react';
 
 import type { DossierMember } from '@/data/members/dossier';
-import type { NewWarn } from '@/data/members/warns';
 import { formatDate } from '@/lib/formatDates';
 import type { Standing } from '@/lib/members/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -13,6 +12,13 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
+
+// A warn as the dialog sends it: who gets it, its colour and the reason.
+export type NewWarn = {
+	member: DossierMember;
+	colour: Enums<'warn_colour'>;
+	reason: string;
+};
 
 export type WarnDialogProps = {
 	// The member who gets the warn, by name in the title and the texts.

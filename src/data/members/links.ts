@@ -3,9 +3,10 @@
 // your own name) and removing need edit access. A link is one row that both members' dossiers show, so every save
 // loads both again.
 
-import type { DossierLink, DossierMember, DossierTicket, LinkedMember } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import type { NewLink } from '@/materials/dashboard/members/MemberLinkDialog/MemberLinkDialog';
+import type { DossierLink } from '@/materials/dashboard/members/MemberLinksTab/MemberLinksTab';
 import type { Enums } from '@/types/database.types';
 
 export type LinkKind = Enums<'link_kind'>;
@@ -17,16 +18,6 @@ export const LINK_KIND_LABELS: Record<LinkKind, string> = {
 	drove_away: 'Joeg iemand weg',
 	same_person: 'Zelfde persoon',
 	other: 'Anders',
-};
-
-// A link as the dialog sends it: from the member of the dossier to the other member.
-export type NewLink = {
-	member: DossierMember;
-	other: LinkedMember;
-	kind: LinkKind;
-	note: string;
-	// The ticket it is about, when there is one.
-	ticket?: DossierTicket;
 };
 
 // Adds a link: "Koppeling toevoegen" under "Koppelingen" of a dossier.

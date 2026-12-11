@@ -6,12 +6,13 @@
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
-import type { LinkKind } from '@/data/members/links';
 import { TICKET_ROW_COLUMNS, toTicketRow } from '@/data/members/tickets';
 import { getSupabase } from '@/data/supabase';
 import type { Rank } from '@/lib/dashboardModules';
 import { getStanding, isCounting } from '@/lib/members/getStanding';
 import type { Standing } from '@/lib/members/getStanding';
+import type { DossierLink } from '@/materials/dashboard/members/MemberLinksTab/MemberLinksTab';
+import type { DossierNote } from '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab';
 import type { TicketRow } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import type { Enums } from '@/types/database.types';
 
@@ -61,18 +62,6 @@ type DossierBan = {
 	bannedBy?: string;
 };
 
-export type DossierNote = {
-	id: number;
-	body: string;
-	createdAt: string;
-	writtenBy?: string;
-	// The member who wrote it, to tell a viewer's own notes apart.
-	writerId?: number;
-	// When the note was removed by archiving it, and by whom; only an archived note has them.
-	archivedAt?: string;
-	archivedBy?: string;
-};
-
 // The other member of a link, seen from this dossier.
 export type LinkedMember = {
 	id: number;
@@ -80,16 +69,6 @@ export type LinkedMember = {
 	handle: string;
 	avatarUrl?: string;
 	isInServer: boolean;
-};
-
-export type DossierLink = {
-	id: number;
-	other: LinkedMember;
-	kind: LinkKind;
-	note: string;
-	createdAt: string;
-	addedBy?: string;
-	ticketNumber?: string;
 };
 
 export type DossierTicket = TicketRow & {

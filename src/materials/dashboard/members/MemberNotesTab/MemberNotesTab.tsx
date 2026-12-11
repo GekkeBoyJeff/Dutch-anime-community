@@ -3,7 +3,6 @@
 
 import { useState } from 'react';
 
-import type { DossierNote } from '@/data/members/dossier';
 import { useAddNote, useRemoveNote } from '@/data/members/notes';
 import { useDashboard } from '@/hooks/useDashboard';
 import Button from '@/materials/basics/Button/Button';
@@ -13,6 +12,18 @@ import Modal from '@/materials/components/Modal/Modal';
 import MemberHistory, { buildNoteEntry } from '@/materials/dashboard/members/MemberHistory/MemberHistory';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
+
+export type DossierNote = {
+	id: number;
+	body: string;
+	createdAt: string;
+	writtenBy?: string;
+	// The member who wrote it, to tell a viewer's own notes apart.
+	writerId?: number;
+	// When the note was removed by archiving it, and by whom; only an archived note has them.
+	archivedAt?: string;
+	archivedBy?: string;
+};
 
 export type MemberNotesTabProps = {
 	// The member whose dossier it is: a new note is about them.

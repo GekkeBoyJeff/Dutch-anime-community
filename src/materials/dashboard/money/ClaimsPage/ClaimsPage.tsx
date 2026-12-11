@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
 import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims, useRejectClaim } from '@/data/money/claims';
-import type { ClaimRejection, MoneyClaim } from '@/data/money/claims';
+import type { MoneyClaim } from '@/data/money/claims';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate, formatWhen } from '@/lib/formatDates';
@@ -27,6 +27,7 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import ClaimPanel from '@/materials/dashboard/money/ClaimPanel/ClaimPanel';
 import ClaimsPrint from '@/materials/dashboard/money/ClaimsPrint/ClaimsPrint';
 import RejectClaimDialog from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
+import type { ClaimRejection } from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 

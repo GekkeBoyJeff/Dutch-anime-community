@@ -3,14 +3,17 @@
 // itself, from the queries of their subjects, and shows nothing while they load.
 
 import type { LoadedEvent } from '@/data/events/events';
+import type { ClaimRow } from '@/data/money/claims';
+import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { useLeadersStart } from '@/data/start/leadersStart';
-import type { ClaimToPay, LeadersAccess, LeadersStartData, NewForm, OwnThing } from '@/data/start/leadersStart';
+import type { LeadersStartData } from '@/data/start/leadersStart';
 import type { MembersWish } from '@/data/surveys/surveys';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildEventPageUrl, EVENTS_URL, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { TOPICS } from '@/lib/messages/messageTopics';
+import type { MessageTopic } from '@/lib/messages/messageTopics';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import { buildSurveyAnswersUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -140,6 +143,11 @@ const QuickLinks = ({
 		</Card>
 	);
 };
+
+// One of the member's own things: a declaration on its way, or a coming event they host a part of.
+export type OwnThing =
+	| { kind: 'claim'; claim: ClaimRow }
+	| { kind: 'host'; event: LoadedEvent; time: string };
 
 type OwnThingsCardProps = {
 	// The member's declarations on their way and the events they host a part of.
@@ -442,6 +450,15 @@ const OyabunNumbers = ({
 	);
 };
 
+// A form from the site that is not read yet and still in the inbox.
+export type NewForm = {
+	id: number;
+	name: string;
+	message: string;
+	topic: MessageTopic;
+	created_at: string;
+};
+
 type NewMessagesCardProps = {
 	// The forms not read yet, newest first.
 	items: NewForm[];
@@ -480,6 +497,14 @@ const NewMessagesCard = ({ items }: NewMessagesCardProps) => (
 		)}
 	</Card>
 );
+
+// A declaration waiting to be paid, with who asked for it and where it was for.
+export type ClaimToPay = {
+	claim: ClaimRow;
+	person?: MoneyPerson;
+	// The event it was for ("Dutch Comic Con winter"), or "Algemeen".
+	group: string;
+};
 
 type ClaimsToPayCardProps = {
 	// The declarations approved and waiting to be paid.
@@ -677,6 +702,14 @@ const YakuzaStart = ({
 			</Column>
 		</Columns>
 	);
+};
+
+// Which modules the member may open, from my_access().
+export type LeadersAccess = {
+	canOpenMembers: boolean;
+	canOpenMoney: boolean;
+	canOpenMessages: boolean;
+	canOpenContent: boolean;
 };
 
 export type LeadersStartProps = {
