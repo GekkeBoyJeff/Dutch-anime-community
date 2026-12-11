@@ -6,12 +6,12 @@ const meta: Meta<typeof Title> = {
 	title: 'Basics/Title',
 	component: Title,
 	parameters: {
-		docs: { description: { component: 'A heading. `size` sets how big it looks (display, then 1 to 4) and `element` sets the HTML tag, so an `<h2>` can look like a size-4 title.' } },
+		docs: { description: { component: 'A heading. `size` sets how big it looks (display, then 1 to 4, and caption for the small title over a group of fields) and `element` sets the HTML tag, so an `<h2>` can look like a size-4 title.' } },
 	},
 	argTypes: {
 		size: {
 			control: 'select',
-			options: ['display', 1, 2, 3, 4],
+			options: ['display', 1, 2, 3, 4, 'caption'],
 		},
 		element: {
 			control: 'select',

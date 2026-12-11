@@ -1,16 +1,17 @@
+// SendPageDialog is what "Ter goedkeuring" opens: first what must be fixed before the page can be sent, otherwise what
+// changes and a word for the web developer, who approves it. The web developer publishes their own change the same way.
+
 import { classNames } from '@/lib/classNames';
 import type { PageChange, PageProblem } from '@/lib/content/pageBlocks';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import PageDiff from '@/materials/dashboard/content/PageDiff/PageDiff';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-// What "Ter goedkeuring" opens: first what must be fixed before the page can be sent, otherwise what changes and a word
-// for the web developer, who approves it. The web developer publishes their own change the same way.
-
-type SendPageDialogProps = {
+export type SendPageDialogProps = {
 	// Whether the dialog is open.
 	open: boolean;
 	// What is wrong or worth knowing; a blocking one keeps the version from being sent.
@@ -37,6 +38,51 @@ type SendPageDialogProps = {
 	onClose: () => void;
 };
 
+// The line under "Nog niet klaar om te versturen": how many red things to fix first, and that a grey one is only a note.
+const formatNotReadyText = (blockingCount: number, noteCount: number, isPublish: boolean, developerName: string): string => {
+	const fixText = blockingCount === 1 ? 'Los het rode op' : `Los de ${blockingCount} rode op`;
+	const stepText = isPublish ? 'publiceren' : `naar ${developerName} sturen`;
+	const noteText = noteCount > 0 ? ' Het grijze is een melding.' : '';
+
+	return `${fixText}, dan kun je hem ${stepText}.${noteText}`;
+};
+
+type PageProblemListProps = {
+	// What is wrong (red) or worth knowing (grey).
+	items: PageProblem[];
+	// Called by "Ga erheen" with the problem to go to.
+	onGoTo: (problem: PageProblem) => void;
+};
+
+// One row per problem: a warning or a crossed-out eye, what it is and where, and "Ga erheen".
+const PageProblemList = ({
+	items,
+	onGoTo,
+}: PageProblemListProps) => {
+	return (
+		<ul className="send-page-dialog-rows">
+			{items.map((problem) => (
+				<li
+					key={problem.key}
+					className={classNames('send-page-dialog-row', problem.isBlocking && 'is-blocking')}
+				>
+					<span className="send-page-dialog-icon">
+						<Icon name={problem.isBlocking ? 'warning' : 'eye-off'} />
+					</span>
+					<span className="send-page-dialog-text">
+						<span className="body">{problem.title}</span>
+						<span className="body is-small">{problem.detail}</span>
+					</span>
+					<Interactive onClick={() => onGoTo(problem)}>
+						Ga erheen
+						<Icon name="arrow-right" />
+					</Interactive>
+				</li>
+			))}
+		</ul>
+	);
+};
+
 // When something red is left (a field that is too long, two sections of one colour next to each other) it lists what to
 // fix, each with "Ga erheen", and sends nothing; a grey line (a hidden block) is only a note.
 const SendPageDialog = ({
@@ -56,41 +102,21 @@ const SendPageDialog = ({
 	const blocking = problems.filter((problem) => problem.isBlocking);
 
 	if (blocking.length > 0) {
-		const notes = problems.length - blocking.length;
-		const fixText = blocking.length === 1 ? 'Los het rode op' : `Los de ${blocking.length} rode op`;
-		const noteText = notes > 0 ? ' Het grijze is een melding.' : '';
-
 		return (
 			<Modal
 				open={open}
 				onClose={onClose}
 				title="Nog niet klaar om te versturen"
-				text={`${fixText}, dan kun je hem ${isPublish ? 'publiceren' : `naar ${developerName} sturen`}.${noteText}`}
+				text={formatNotReadyText(blocking.length, problems.length - blocking.length, isPublish, developerName)}
 				confirmLabel="Terug naar bewerken"
 				cancelLabel=""
 				onConfirm={onClose}
-				className="send-dialog"
+				className="send-page-dialog"
 			>
-				<ul className="send-dialog-rows">
-					{problems.map((problem) => (
-						<li
-							key={problem.key}
-							className={classNames('send-dialog-row', problem.isBlocking && 'is-blocking')}
-						>
-							<span className="send-dialog-icon">
-								<Icon name={problem.isBlocking ? 'warning' : 'eye-off'} />
-							</span>
-							<span className="send-dialog-text">
-								<span className="body">{problem.title}</span>
-								<span className="body is-small">{problem.detail}</span>
-							</span>
-							<Interactive onClick={() => onGoTo(problem)}>
-								Ga erheen
-								<Icon name="arrow-right" />
-							</Interactive>
-						</li>
-					))}
-				</ul>
+				<PageProblemList
+					items={problems}
+					onGoTo={onGoTo}
+				/>
 			</Modal>
 		);
 	}
@@ -104,7 +130,7 @@ const SendPageDialog = ({
 				text={`Daarna staat het live op ${pageAddress}.`}
 				confirmLabel="Publiceren"
 				onConfirm={onSend}
-				className="send-dialog"
+				className="send-page-dialog"
 			>
 				<PageDiff items={changes} />
 			</Modal>
@@ -120,9 +146,13 @@ const SendPageDialog = ({
 			confirmLabel="Versturen"
 			confirmIcon="send"
 			onConfirm={onSend}
-			className="send-dialog"
+			className="send-page-dialog"
 		>
-			<h3 className="editor-panel-group-title">Wat er verandert</h3>
+			<Title
+				text="Wat er verandert"
+				size="caption"
+				element="h3"
+			/>
 			<PageDiff items={changes} />
 			<Field label={`Bericht voor ${developerName} · niet verplicht`}>
 				<TextArea

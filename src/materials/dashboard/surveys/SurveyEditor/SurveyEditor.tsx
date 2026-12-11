@@ -225,7 +225,7 @@ const SurveyEditor = ({
 						{questions.length === 0 && <p className="body is-small">Nog geen vragen.</p>}
 						<SurveyQuestionList
 							items={questions}
-							menuFor={canEdit ? buildQuestionMenu : undefined}
+							getMenuItems={canEdit ? buildQuestionMenu : undefined}
 						/>
 						{canEdit && (
 							<Button

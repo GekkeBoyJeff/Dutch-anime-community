@@ -1,26 +1,27 @@
+// PageEditorBar is the bar on top of the page editor: back to the pages and the name of the page, the screen to look at
+// it on, then where the page stands beside the steps that change that (undo and redo, the gear of the page itself, the
+// eye that shows only the page, and the next step).
+
+import { SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagTone } from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import type { PreviewDevice } from '@/materials/dashboard/content/SitePreview/SitePreview';
 
-// The bar on top of the page editor: back to the pages and the name of the page, the screen to look at it on, then where
-// the page stands beside the steps that change that (undo and redo, the gear of the page itself, the eye that shows only
-// the page, and the next step).
-
-type PageEditorBarProps = {
+export type PageEditorBarProps = {
 	// The name of the page ("Over DAC").
 	title: string;
-	// Where the version is: "Concept · opgeslagen 14:02" as quiet text, or a tag ("Wacht op Thijs") when it has a tone.
-	status: string;
-	// The colour of the status as a tag. Defaults to none: the status is quiet text.
-	statusTone?: TagTone;
+	// Where the version is: a tag ("Wacht op <naam>") when it has a tone, quiet text ("Concept · opgeslagen 14:02")
+	// without one.
+	status: TagProps;
 	// The screen the page in the middle is shown on.
 	device: PreviewDevice;
-	// Called with the screen chosen in the switch. Defaults to none, which hides the switch.
-	onDeviceChange?: (device: PreviewDevice) => void;
+	// Called with the screen chosen in the switch. Below the width of a computer the switch is hidden: the page then
+	// shows as it does on the screen it is edited on.
+	onDeviceChange: (device: PreviewDevice) => void;
 	// Whether there is a step to undo. Defaults to false.
 	canUndo?: boolean;
 	// Whether there is a step to redo. Defaults to false.
@@ -65,7 +66,6 @@ const DEVICES: { device: PreviewDevice; icon: IconName; label: string }[] = [
 const PageEditorBar = ({
 	title,
 	status,
-	statusTone,
 	device,
 	onDeviceChange,
 	canUndo = false,
@@ -79,64 +79,62 @@ const PageEditorBar = ({
 	actions,
 }: PageEditorBarProps) => {
 	return (
-		<header className="editor-bar">
-			<div className="editor-bar-page">
+		<header className="page-editor-bar">
+			<div className="page-editor-bar-page">
 				<Button
 					variant="outline"
 					size="small"
 					icon="arrow-left"
-					url="/dashboard/inhoud/"
+					url={SITE_PAGES_URL}
 					ariaLabel="Terug naar de pagina’s"
 				/>
-				<span className="editor-bar-title">
+				<span className="page-editor-bar-title">
 					<Title
 						value={title}
 						size={4}
 						element="span"
 					/>
-					<span className="body is-small editor-bar-phone-status">{status}</span>
+					<span className="body is-small page-editor-bar-title-status">{status.value}</span>
 				</span>
 			</div>
 
-			{onDeviceChange && (
-				<div
-					className="editor-bar-devices"
-					role="group"
-					aria-label="Bekijk op"
-				>
-					{DEVICES.map((option) => (
-						<Button
-							key={option.device}
-							variant="secondary"
-							size="small"
-							icon={option.icon}
-							ariaLabel={option.label}
-							ariaPressed={device === option.device}
-							onClick={() => onDeviceChange(option.device)}
-						/>
-					))}
-				</div>
-			)}
+			<div
+				className="page-editor-bar-devices"
+				role="group"
+				aria-label="Bekijk op"
+			>
+				{DEVICES.map((option) => (
+					<Button
+						key={option.device}
+						variant="secondary"
+						size="small"
+						icon={option.icon}
+						ariaLabel={option.label}
+						ariaPressed={device === option.device}
+						onClick={() => onDeviceChange(option.device)}
+					/>
+				))}
+			</div>
 
-			<div className="editor-bar-steps">
-				{statusTone && (
+			<div className="page-editor-bar-steps">
+				{status.tone && (
 					<Tag
-						key={status}
-						value={status}
-						tone={statusTone}
+						key={status.value}
+						value={status.value}
+						tone={status.tone}
 						isPill
 					/>
 				)}
-				{!statusTone && (
+				{!status.tone && (
 					<span
-						key={status}
-						className="body is-small editor-bar-status"
+						key={status.value}
+						className="body is-small page-editor-bar-status"
 					>
-						{status}
+						{status.value}
 					</span>
 				)}
 				{onUndo && (
-					<span className="editor-bar-history">
+					<span className="page-editor-bar-history">
 						<Button
 							variant="secondary"
 							size="small"
@@ -163,7 +161,7 @@ const PageEditorBar = ({
 						ariaLabel="De pagina zelf: titel, adres, menu en delen"
 						ariaPressed={isSettingsOpen}
 						onClick={onSettings}
-						className="editor-bar-settings"
+						className="is-hidden"
 					/>
 				)}
 				<Button
@@ -174,7 +172,7 @@ const PageEditorBar = ({
 					ariaPressed={isPageOnly}
 					onClick={() => onPageOnlyChange(!isPageOnly)}
 				/>
-				<span className="editor-bar-actions">
+				<span className="page-editor-bar-actions">
 					{actions.map((action) => (
 						<Button
 							key={action.value}

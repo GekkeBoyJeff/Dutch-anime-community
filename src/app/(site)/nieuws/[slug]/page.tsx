@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { loadPageFrame } from '@/data/content/livePage';
 import { loadPublishedPosts } from '@/data/content/sitePosts';
+import { buildPostSitePath } from '@/lib/content/buildContentUrls';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
@@ -55,7 +56,7 @@ const PostPage = async ({ params }: PostPageProps) => {
 	const [posts, frame] = await Promise.all([
 		loadPublishedPosts(),
 		// No page of the editor is at this address, so it gets the menu bar and footer of the page above it: Nieuws.
-		loadPageFrame(`/nieuws/${slug}`),
+		loadPageFrame(buildPostSitePath(slug)),
 	]);
 	const post = posts.find((published) => published.slug === slug);
 

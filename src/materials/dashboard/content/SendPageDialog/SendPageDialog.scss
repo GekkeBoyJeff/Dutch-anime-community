@@ -1,0 +1,66 @@
+.send-page-dialog {
+	.title {
+		color: $color-secondary;
+		text-transform: uppercase;
+	}
+
+	.send-page-dialog-rows {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.send-page-dialog-row {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding: spacing(m);
+			border-radius: $rounded-m;
+			background-color: $tag;
+
+			&.is-blocking {
+				.send-page-dialog-icon {
+					background-color: $status-error;
+					color: $status-error-text;
+				}
+			}
+
+			.send-page-dialog-icon {
+				display: flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				inline-size: spacing(2xl);
+				block-size: spacing(2xl);
+				border-radius: $rounded-xs;
+				background-color: $card;
+				color: $color-secondary;
+			}
+
+			.send-page-dialog-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+
+				.body {
+					font-weight: $weight-medium;
+				}
+
+				.body.is-small {
+					color: $color-secondary;
+					font-weight: $weight-regular;
+				}
+			}
+
+			> .interactive {
+				display: flex;
+				flex: none;
+				align-items: center;
+				gap: spacing(xs);
+				color: $color;
+				@include type(small);
+				font-weight: $weight-medium;
+			}
+		}
+	}
+}

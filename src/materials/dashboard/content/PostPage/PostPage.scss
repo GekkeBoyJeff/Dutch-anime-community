@@ -3,6 +3,12 @@
 
 	.post-editor {
 		> .column {
+			@include bp(desktop, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+
 			> .card {
 				--card-content-gap: #{spacing(xl)};
 
@@ -187,149 +193,6 @@
 				}
 			}
 		}
-
-		.post-editor-side {
-			@include bp(desktop, true) {
-				display: none;
-			}
-		}
-	}
-
-	.post-body {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(l);
-		inline-size: 100%;
-
-		.post-body-bar {
-			position: sticky;
-			inset-block-start: spacing(l);
-			z-index: $z-base;
-			display: flex;
-			align-self: flex-start;
-			gap: spacing(xs);
-			padding: spacing(xs);
-			border-radius: $rounded-s;
-			background-color: $background;
-
-			> .interactive {
-				padding: spacing(s) spacing(m);
-				border-radius: $rounded-xs;
-				color: $color;
-				font-weight: $weight-medium;
-				@include type(small);
-
-				&[aria-pressed='true'] {
-					background-color: $hover;
-				}
-
-				&.is-italic {
-					font-style: italic;
-				}
-			}
-		}
-
-		.post-body-text {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(m);
-			padding-block-start: spacing(l);
-			box-shadow: inset 0 $line 0 $border;
-
-			.post-body-paragraph {
-				position: relative;
-				display: flex;
-				align-items: baseline;
-
-				.post-body-editable {
-					flex: 1 1 auto;
-					min-inline-size: 0;
-					outline: none;
-				}
-
-				&.is-list {
-					.post-body-editable {
-						padding-inline-start: spacing(xl);
-					}
-				}
-
-				&.is-quote {
-					.post-body-editable {
-						padding-inline-start: spacing(l);
-						box-shadow: inset $line-strong 0 0 $border-strong;
-						font-style: italic;
-					}
-				}
-
-				&.is-heading {
-					padding-block-start: spacing(m);
-				}
-
-				.post-body-mark {
-					flex: 0 0 spacing(2xl);
-					color: $color-tertiary;
-					@include type(caption);
-				}
-
-				.post-body-insert {
-					position: absolute;
-					inset-block-start: 100%;
-					inset-inline-start: spacing(2xl);
-					z-index: $z-popover;
-					display: flex;
-					flex-direction: column;
-					min-inline-size: panel-width(s);
-					padding: spacing(s);
-					border-radius: $rounded-s;
-					background-color: $background;
-					box-shadow: $shadow-large;
-
-					.post-body-insert-label {
-						margin: 0;
-						padding: spacing(s) spacing(m);
-						color: $color-secondary;
-					}
-
-					> .interactive {
-						display: flex;
-						align-items: center;
-						gap: spacing(m);
-						padding: spacing(s) spacing(m);
-						border-radius: $rounded-xs;
-						color: $color;
-						text-align: start;
-
-						.post-body-insert-mark {
-							display: inline-flex;
-							justify-content: center;
-							inline-size: spacing(2xl);
-							padding: spacing(xs);
-							border-radius: $rounded-xs;
-							background-color: $tag;
-						}
-
-						.post-body-insert-text {
-							display: flex;
-							flex-direction: column;
-
-							.is-caption {
-								color: $color-secondary;
-							}
-						}
-					}
-				}
-			}
-
-			> .interactive {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				color: $color-tertiary;
-				text-align: start;
-				cursor: text;
-				@include type(body);
-			}
-		}
 	}
 }
 
@@ -345,31 +208,5 @@
 		.body {
 			color: $color-secondary;
 		}
-	}
-}
-
-.post-settings {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(l);
-
-	.post-settings-pills {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(s);
-	}
-
-	.post-settings-logo {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(s);
-	}
-
-	.post-settings-hint {
-		color: $color-secondary;
-	}
-
-	.post-settings-switches {
-		--card-content-gap: 0;
 	}
 }

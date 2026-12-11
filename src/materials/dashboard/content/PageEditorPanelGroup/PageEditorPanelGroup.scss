@@ -1,0 +1,20 @@
+.page-editor-panel-group {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	padding-block: spacing(l);
+
+	& + .page-editor-panel-group {
+		box-shadow: inset 0 $line 0 $border;
+	}
+
+	> .title {
+		color: $color-secondary;
+		text-transform: uppercase;
+	}
+
+	.page-editor-panel-group-text {
+		margin: 0;
+		color: $color-secondary;
+	}
+}

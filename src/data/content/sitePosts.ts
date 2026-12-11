@@ -10,6 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
 import { getBuildSupabase } from '@/data/supabase';
+import { buildPostSitePath } from '@/lib/content/buildContentUrls';
 import { formatDate } from '@/lib/formatDates';
 import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
@@ -193,7 +194,7 @@ export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): P
 					name: article.author.name,
 					role: article.author.role,
 				},
-				url: `/nieuws/${row.slug}`,
+				url: buildPostSitePath(row.slug),
 			},
 		});
 	}

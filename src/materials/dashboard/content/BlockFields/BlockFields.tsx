@@ -1,10 +1,14 @@
+// BlockFields is the fields of the chosen block, on the right of the page editor: its name and what is in it on top,
+// then its fields in groups ("Momenten", "Kop", "Vlak"), each drawn by its kind (a text, an address, a link, a photo,
+// a list …).
+
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { getMediaUrl } from '@/data/content/media';
 import { moveItem, useDragOrder } from '@/hooks/useDragOrder';
 import { classNames } from '@/lib/classNames';
-import type { BlockField, BlockList } from '@/lib/content/blockEditor';
+import type { BlockField, BlockList, FieldSection } from '@/lib/content/blockEditor';
 import {
 	COLORSET_NAMES,
 	SAFE_LINK,
@@ -32,12 +36,12 @@ import Icon, { ICON_NAMES } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
-import BlockIcon from '@/materials/dashboard/content/BlockIcon/BlockIcon';
-import EventField from '@/materials/dashboard/content/EventField/EventField';
-import ImageField from '@/materials/dashboard/content/ImageField/ImageField';
-import TypedField from '@/materials/dashboard/content/TypedField/TypedField';
+import BlockEventField from '@/materials/dashboard/content/BlockEventField/BlockEventField';
+import BlockImageField from '@/materials/dashboard/content/BlockImageField/BlockImageField';
+import BlockTypedField from '@/materials/dashboard/content/BlockTypedField/BlockTypedField';
+import PageEditorPanel from '@/materials/dashboard/content/PageEditorPanel/PageEditorPanel';
+import PageEditorPanelGroup from '@/materials/dashboard/content/PageEditorPanelGroup/PageEditorPanelGroup';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
@@ -46,10 +50,15 @@ import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-// The fields of the chosen block, on the right of the page editor: its name and what is in it on top, then its fields
-// in groups ("Momenten", "Kop", "Vlak"), each drawn by its kind (a text, an address, a link, a photo, a list …).
+// A field asked for by its full path in the block's props: "heading.title", "moments.2.text" for a field of the third
+// item of a list (which opens), "picker.tiers.1.benefits.0" for one line. count goes up with every request, so the
+// same field can be asked for twice in a row. The page editor makes one after a click on a text or a photo in the page.
+export type BlockFieldFocusRequest = {
+	path: string;
+	count: number;
+};
 
-type BlockFieldsProps = {
+export type BlockFieldsProps = {
 	// The chosen block.
 	block: PageBlock;
 	// Whether the fields can be changed (edit access to "Inhoud").
@@ -60,16 +69,8 @@ type BlockFieldsProps = {
 	// step for "Ongedaan maken".
 	onChange: (props: PageBlock['props'], fieldPath: string) => void;
 	// A field to bring into view, focus and mark for a moment, after a click on its text or photo in the preview (see
-	// FocusRequest). Defaults to none.
-	focusRequest?: FocusRequest;
-};
-
-// A field asked for by its full path in the block's props: "heading.title", "moments.2.text" for a field of the third
-// item of a list (which opens), "picker.tiers.1.benefits.0" for one line. count goes up with every request, so the
-// same field can be asked for twice in a row.
-type FocusRequest = {
-	path: string;
-	count: number;
+	// BlockFieldFocusRequest). Defaults to none.
+	focusRequest?: BlockFieldFocusRequest;
 };
 
 // How long a field asked for stays marked, in milliseconds.
@@ -181,8 +182,8 @@ type LinkFieldProps = {
 	value: unknown;
 	// Whether the fields are locked, for someone who may only read.
 	disabled: boolean;
-	// The field being asked for: when it is in this link, the link opens (see FocusRequest). Defaults to none.
-	focusRequest?: FocusRequest;
+	// The field being asked for: when it is in this link, the link opens (see BlockFieldFocusRequest). Defaults to none.
+	focusRequest?: BlockFieldFocusRequest;
 	// The head of the field's group already says its name ("Knop" under "Knop"), so it is only read out. Defaults to
 	// false.
 	isLabelHidden?: boolean;
@@ -206,9 +207,9 @@ const LinkField = ({
 	const wordsKey = getWordsKey(field);
 	const words = getTextValue(getValueAt(value, wordsKey));
 	const address = getTextValue(getValueAt(value, 'url'));
-	// The link is there (as an object) but without its words or its address.
-	const isThere = value !== undefined;
-	const [isOpen, setIsOpen] = useState(isThere && (!words || !address));
+	// The link is there (as an object), maybe without its words or its address.
+	const hasLink = value !== undefined;
+	const [isOpen, setIsOpen] = useState(hasLink && (!words || !address));
 	// The request that last opened it, so each request opens it once and it can then be closed (see ListField).
 	const [openedFor, setOpenedFor] = useState<number>();
 
@@ -254,11 +255,11 @@ const LinkField = ({
 				</div>
 				{isOpen && (
 					<div className="block-fields-disclosure-body">
-						<TypedField
+						<BlockTypedField
 							label="Tekst"
 							max={field.max}
 							hint={field.hint}
-							isRequired={isThere}
+							isRequired={hasLink}
 							requiredMessage={address ? 'Vul ook de tekst in, of maak het adres leeg.' : 'Vul de tekst in.'}
 							value={words}
 							disabled={disabled}
@@ -266,7 +267,7 @@ const LinkField = ({
 						/>
 						<AddressField
 							label="Naar"
-							isRequired={isThere}
+							isRequired={hasLink}
 							requiredMessage={words ? 'Vul ook het adres in, of maak de tekst leeg.' : 'Vul het adres in.'}
 							value={address}
 							disabled={disabled}
@@ -437,6 +438,26 @@ type FocusFieldProps = {
 // How far an arrow key moves the point, in percent.
 const FOCUS_STEP = 5;
 
+// Where each arrow key moves the point: in percent to the right and down.
+const FOCUS_MOVES: Record<string, [number, number]> = {
+	ArrowLeft: [-FOCUS_STEP, 0],
+	ArrowRight: [FOCUS_STEP, 0],
+	ArrowUp: [0, -FOCUS_STEP],
+	ArrowDown: [0, FOCUS_STEP],
+};
+
+// The point of a stored object-position ("50% 30%"), in percent from the left and from the top; the middle when it is
+// empty.
+const parseFocusPoint = (value: string): [number, number] => {
+	const numbers = value.split(' ').map((part) => Number.parseFloat(part));
+	const [x = 50, y = 50] = numbers.filter(Number.isFinite);
+
+	return [x, y];
+};
+
+// A percentage between 0 and 100, rounded.
+const clampPercent = (number: number): number => Math.round(Math.min(100, Math.max(0, number)));
+
 // The point of a photo that stays in view when the site crops it: the photo with a dot on it. Drag or tap the dot to
 // where it must stay, or move it with the arrow keys. It is the photo's object-position on the site.
 const FocusField = ({
@@ -451,8 +472,7 @@ const FocusField = ({
 		return null;
 	}
 
-	const [x = 50, y = 50] = value.split(' ').map((part) => Number.parseFloat(part)).filter(Number.isFinite);
-	const clamp = (number: number) => Math.round(Math.min(100, Math.max(0, number)));
+	const [x, y] = parseFocusPoint(value);
 
 	const handlePointer = (event: PointerEvent<HTMLDivElement>) => {
 		if (disabled || (event.type === 'pointermove' && event.buttons === 0)) {
@@ -461,26 +481,19 @@ const FocusField = ({
 
 		const box = event.currentTarget.getBoundingClientRect();
 
-		onChange(`${clamp(((event.clientX - box.left) / box.width) * 100)}% ${clamp(((event.clientY - box.top) / box.height) * 100)}%`);
+		onChange(`${clampPercent(((event.clientX - box.left) / box.width) * 100)}% ${clampPercent(((event.clientY - box.top) / box.height) * 100)}%`);
 	};
 
 	const handleKey = (event: KeyboardEvent<HTMLButtonElement>) => {
-		const moves: Record<string, [number, number]> = {
-			ArrowLeft: [-FOCUS_STEP, 0],
-			ArrowRight: [FOCUS_STEP, 0],
-			ArrowUp: [0, -FOCUS_STEP],
-			ArrowDown: [0, FOCUS_STEP],
-		};
-		const move = moves[event.key];
+		const move = FOCUS_MOVES[event.key];
 
 		if (!move) {
 			return;
 		}
 
 		event.preventDefault();
-		onChange(`${clamp(x + move[0])}% ${clamp(y + move[1])}%`);
+		onChange(`${clampPercent(x + move[0])}% ${clampPercent(y + move[1])}%`);
 	};
-
 	return (
 		<Field
 			label={label}
@@ -572,13 +585,26 @@ type LinesFieldProps = {
 	value: unknown;
 	// Whether the lines are locked, for someone who may only read.
 	disabled: boolean;
-	// The field being asked for, to mark its line (see FocusRequest). Defaults to none.
-	focusRequest?: FocusRequest;
+	// The field being asked for, to mark its line (see BlockFieldFocusRequest). Defaults to none.
+	focusRequest?: BlockFieldFocusRequest;
 	// The name above the lines is only read out, not shown, because the head of their group already says it ("Feiten"
 	// under "Feiten"). Defaults to false.
 	isLabelHidden?: boolean;
 	// Called with all lines after a line is typed in, added, removed or moved.
 	onChange: (value: string[]) => void;
+};
+
+// What is wrong with one line, or nothing: empty, or longer than the most characters it may hold.
+const findLineProblem = (line: string, max: number | undefined): string | undefined => {
+	if (!line.trim()) {
+		return 'Leeg: vul hem in of haal hem weg.';
+	}
+
+	if (max !== undefined && line.length > max) {
+		return `Te lang: ${line.length} tekens, hooguit ${max}.`;
+	}
+
+	return undefined;
 };
 
 // A few short lines, each typed (what you get with an amount, what a person is responsible for): added, removed and
@@ -599,19 +625,6 @@ const LinesField = ({
 	});
 	const noun = capitalize(field.noun[0]);
 
-	// What is wrong with one line, or nothing.
-	const findLineError = (line: string): string | undefined => {
-		if (!line.trim()) {
-			return 'Leeg: vul hem in of haal hem weg.';
-		}
-
-		if (field.max !== undefined && line.length > field.max) {
-			return `Te lang: ${line.length} tekens, hooguit ${field.max}.`;
-		}
-
-		return undefined;
-	};
-
 	return (
 		<div className="block-fields-lines-field">
 			<FieldSet
@@ -621,51 +634,55 @@ const LinesField = ({
 			>
 				{field.hint && <p className="body is-small block-fields-hint">{field.hint}</p>}
 				<ol className="block-fields-lines">
-					{lines.map((line, index) => (
-						<li
-							// Lines have no id of their own; their place in the list is what the inputs change.
-							key={index}
-							ref={drag.getRowRef(index)}
-							style={drag.getRowStyle(index)}
-							data-field-path={`${fullPath}.${index}`}
-							className={classNames(
-								'block-fields-line',
-								focusRequest?.path === `${fullPath}.${index}` && 'is-flashed',
-								drag.draggedIndex === index && 'is-dragging',
-							)}
-						>
-							{!disabled && (
-								<Interactive
-									className="block-fields-grip"
-									icon="grip"
-									ariaLabel={`${noun} ${index + 1} verplaatsen met de pijltjes`}
-									{...drag.getHandleProps(index, lines.length)}
-								/>
-							)}
-							<span className="block-fields-line-field">
-								<Field
-									error={findLineError(line)}
-									isInvalid={findLineError(line) !== undefined}
-								>
-									<TextInput
-										size="compact"
-										aria-label={`${noun} ${index + 1}`}
-										value={line}
-										disabled={disabled}
-										onChange={(change) => onChange(lines.with(index, change.target.value))}
+					{lines.map((line, index) => {
+						const problem = findLineProblem(line, field.max);
+
+						return (
+							<li
+								// Lines have no id of their own; their place in the list is what the inputs change.
+								key={index}
+								ref={drag.getRowRef(index)}
+								style={drag.getRowStyle(index)}
+								data-field-path={`${fullPath}.${index}`}
+								className={classNames(
+									'block-fields-line',
+									focusRequest?.path === `${fullPath}.${index}` && 'is-flashed',
+									drag.draggedIndex === index && 'is-dragging',
+								)}
+							>
+								{!disabled && (
+									<Interactive
+										className="block-fields-grip"
+										icon="grip"
+										ariaLabel={`${noun} ${index + 1} verplaatsen met de pijltjes`}
+										{...drag.getHandleProps(index, lines.length)}
 									/>
-								</Field>
-							</span>
-							{!disabled && (
-								<Interactive
-									className="block-fields-line-remove"
-									icon="close"
-									ariaLabel={`${noun} ${index + 1} weghalen`}
-									onClick={() => onChange(lines.toSpliced(index, 1))}
-								/>
-							)}
-						</li>
-					))}
+								)}
+								<span className="block-fields-line-field">
+									<Field
+										error={problem}
+										isInvalid={problem !== undefined}
+									>
+										<TextInput
+											size="compact"
+											aria-label={`${noun} ${index + 1}`}
+											value={line}
+											disabled={disabled}
+											onChange={(change) => onChange(lines.with(index, change.target.value))}
+										/>
+									</Field>
+								</span>
+								{!disabled && (
+									<Interactive
+										className="block-fields-line-remove"
+										icon="close"
+										ariaLabel={`${noun} ${index + 1} weghalen`}
+										onClick={() => onChange(lines.toSpliced(index, 1))}
+									/>
+								)}
+							</li>
+						);
+					})}
 				</ol>
 				{!disabled && (
 					<Button
@@ -721,6 +738,143 @@ const createListItem = (fields: BlockField[], last: unknown): unknown => {
 	return item;
 };
 
+type FieldLegendProps = {
+	// The field's name, shown over it. Defaults to none: the field stands on its own.
+	legend?: string;
+	// The field.
+	children: ReactNode;
+};
+
+// A field with its name over it in a FieldSet, when it has a name to show there; otherwise the field on its own.
+const FieldLegend = ({
+	legend,
+	children,
+}: FieldLegendProps) => {
+	if (!legend) {
+		return children;
+	}
+
+	return (
+		<FieldSet
+			legend={legend}
+			size="compact"
+		>
+			{children}
+		</FieldSet>
+	);
+};
+
+// The place of the item a field that is asked for stands in ("moments.2.text" asks for item 2 of "moments"), or none
+// when the path names no item of this list.
+const findRequestedItem = (path: string, fullPath: string, count: number): number | undefined => {
+	const [place = ''] = path.slice(fullPath.length + 1).split('.');
+
+	if (!/^\d+$/.test(place) || Number(place) >= count) {
+		return undefined;
+	}
+
+	return Number(place);
+};
+
+// What the row of a list item shows: a short first field ("4.500+", "2019") in a tag, the line and second line that
+// name the item from its other fields, and in a list of buttons (its items have a "Soort" at variant) the look and the
+// icon of the button as the block gives it on the site.
+const describeListItem = (list: BlockList, item: unknown) => {
+	const [firstField] = list.fields;
+	const isShortFirst = firstField?.kind === 'text' && (firstField.max ?? 99) <= 12;
+	const variantField = list.fields.find((itemField) => itemField.kind === 'choice' && itemField.path === 'variant');
+	// The look of a button that sets none.
+	const defaultVariant = variantField?.kind === 'choice' ? variantField.defaultValue : undefined;
+	// What names the item, and its second line, from the fields after a short first one.
+	const namedBy = isShortFirst
+		? {
+			...list,
+			fields: list.fields.slice(1),
+		}
+		: list;
+
+	return {
+		isButton: variantField !== undefined,
+		tag: isShortFirst ? getTextValue(getValueAt(item, firstField.path)) : '',
+		line: getItemLine(namedBy, item),
+		subline: getItemSubline(namedBy, item),
+		variant: getTextValue(getValueAt(item, 'variant')) || defaultVariant || 'primary',
+		buttonIcon: ICON_NAMES.find((name) => name === getValueAt(item, 'icon')),
+	};
+};
+
+type ListItemBodyProps = {
+	// The list field as the block's editor file describes it: its item fields.
+	list: BlockList;
+	// The open item.
+	item: unknown;
+	// The path of the item in the block's props: "moments.2".
+	itemPath: string;
+	// Whether the fields are locked, for someone who may only read.
+	disabled: boolean;
+	// Whether "Weghalen" shows: the list can be arranged.
+	canRemove: boolean;
+	// The field being asked for, passed on to the item's fields. Defaults to none.
+	focusRequest?: BlockFieldFocusRequest;
+	// Called with the item after one of its fields changed.
+	onChange: (item: unknown) => void;
+	// Called by "Weghalen".
+	onRemove: () => void;
+	// Called by "Inklappen".
+	onClose: () => void;
+};
+
+// The fields of an open list item, each with its name, then "Weghalen" and "Inklappen".
+const ListItemBody = ({
+	list,
+	item,
+	itemPath,
+	disabled,
+	canRemove,
+	focusRequest,
+	onChange,
+	onRemove,
+	onClose,
+}: ListItemBodyProps) => {
+	return (
+		<div className="block-fields-disclosure-body">
+			{list.fields.filter((itemField) => isShown(itemField.onlyFor, item)).map((itemField) => (
+				<FieldSlot
+					key={itemField.path}
+					fullPath={`${itemPath}.${itemField.path}`}
+					focusRequest={focusRequest}
+				>
+					<FieldInput
+						field={itemField}
+						fullPath={`${itemPath}.${itemField.path}`}
+						holder={item}
+						disabled={disabled}
+						isRequired={findRequiredPaths(list.fields, item).includes(itemField.path)}
+						focusRequest={focusRequest}
+						hasLegend
+						onChange={(value) => onChange(copyWithFieldValue(item, itemField, value))}
+					/>
+				</FieldSlot>
+			))}
+			<span className="block-fields-disclosure-actions">
+				{canRemove && (
+					<Button
+						variant="text-danger"
+						value="Weghalen"
+						className="block-fields-remove"
+						onClick={onRemove}
+					/>
+				)}
+				<Button
+					variant="text"
+					value="Inklappen"
+					onClick={onClose}
+				/>
+			</span>
+		</div>
+	);
+};
+
 type ListFieldProps = {
 	// The list field as the block's editor file describes it: its item fields, noun, most items and whether it is fixed.
 	list: BlockList;
@@ -730,8 +884,8 @@ type ListFieldProps = {
 	items: unknown[];
 	// Whether the list is locked, for someone who may only read.
 	disabled: boolean;
-	// The field being asked for: the item it is in opens (see FocusRequest). Defaults to none.
-	focusRequest?: FocusRequest;
+	// The field being asked for: the item it is in opens (see BlockFieldFocusRequest). Defaults to none.
+	focusRequest?: BlockFieldFocusRequest;
 	// Called with all items after an item is changed, added, removed or moved.
 	onChange: (items: unknown[]) => void;
 };
@@ -740,8 +894,8 @@ type ListFieldProps = {
 // row or "Inklappen"; dragged anywhere on that row (on a touch screen by its handle, so the panel still scrolls), taken
 // out with "Weghalen". The handle shows under the pointer and moves the item with the arrow keys. A new item opens
 // at once. The items of a fixed list are only changed. A row names its item; a short first field ("4.500+", "2019")
-// stands in a tag before it. A list of buttons (its items have a "Soort" at variant) shows each one as a small copy of
-// its look and icon on the site, with where it leads beside it.
+// stands in a tag before it. A list of buttons shows each one as a small copy of its look and icon on the site, with
+// where it leads beside it.
 const ListField = ({
 	list,
 	fullPath,
@@ -758,12 +912,12 @@ const ListField = ({
 	// in the same pass and the field is there when BlockFields looks for it. React allows setting state while rendering
 	// when a check stops it from repeating (here openedFor); it then renders again at once.
 	if (focusRequest && focusRequest.count !== openedFor && focusRequest.path.startsWith(`${fullPath}.`)) {
-		const [place = ''] = focusRequest.path.slice(fullPath.length + 1).split('.');
+		const requested = findRequestedItem(focusRequest.path, fullPath, items.length);
 
 		setOpenedFor(focusRequest.count);
 
-		if (/^\d+$/.test(place) && Number(place) < items.length) {
-			setOpenIndex(Number(place));
+		if (requested !== undefined) {
+			setOpenIndex(requested);
 		}
 	}
 	const drag = useDragOrder({
@@ -775,13 +929,6 @@ const ListField = ({
 	const canArrange = !disabled && !list.isFixed;
 	const isFull = list.maxItems !== undefined && items.length >= list.maxItems;
 	const isOverFull = list.maxItems !== undefined && items.length > list.maxItems;
-	const [firstField] = list.fields;
-	// A short first field (a year, "€0") goes in a tag, with what names the item from the other fields beside it.
-	const isShortFirst = firstField?.kind === 'text' && (firstField.max ?? 99) <= 12;
-	const variantField = list.fields.find((itemField) => itemField.kind === 'choice' && itemField.path === 'variant');
-	const isButtonList = variantField !== undefined;
-	// The look of a button that sets none, as its block gives it on the site.
-	const defaultVariant = variantField?.kind === 'choice' ? variantField.defaultValue : undefined;
 	const noun = capitalize(list.noun[0]);
 
 	return (
@@ -789,18 +936,7 @@ const ListField = ({
 			<ol className="block-fields-items">
 				{items.map((item, index) => {
 					const isOpen = index === openIndex;
-					const tag = isShortFirst ? getTextValue(getValueAt(item, firstField.path)) : '';
-					// What names the item, and its second line, from the fields after a short first one.
-					const namedBy = isShortFirst
-						? {
-							...list,
-							fields: list.fields.slice(1),
-						}
-						: list;
-					const line = getItemLine(namedBy, item);
-					const subline = getItemSubline(namedBy, item);
-					const variant = getTextValue(getValueAt(item, 'variant')) || defaultVariant || 'primary';
-					const buttonIcon = ICON_NAMES.find((name) => name === getValueAt(item, 'icon'));
+					const row = describeListItem(list, item);
 
 					return (
 						<li
@@ -833,59 +969,35 @@ const ListField = ({
 									ariaExpanded={isOpen}
 									onClick={() => setOpenIndex(isOpen ? undefined : index)}
 								>
-									{isButtonList && (
-										<span className={classNames('block-fields-item-button', `is-${variant}`)}>
-											{line || 'Nog leeg'}
-											{buttonIcon && <Icon name={buttonIcon} />}
+									{row.isButton && (
+										<span className={classNames('block-fields-item-button', `is-${row.variant}`)}>
+											{row.line || 'Nog leeg'}
+											{row.buttonIcon && <Icon name={row.buttonIcon} />}
 										</span>
 									)}
-									{!isButtonList && tag && <span className="block-fields-item-tag">{tag}</span>}
+									{!row.isButton && row.tag && <span className="block-fields-item-tag">{row.tag}</span>}
 									<span className="block-fields-disclosure-text">
-										{!isButtonList && <span className="block-fields-disclosure-line">{line || 'Nog leeg'}</span>}
-										{subline && <span className="block-fields-disclosure-subline">{subline}</span>}
+										{!row.isButton && <span className="block-fields-disclosure-line">{row.line || 'Nog leeg'}</span>}
+										{row.subline && <span className="block-fields-disclosure-subline">{row.subline}</span>}
 									</span>
 									<Icon name="chevron-down" />
 								</Interactive>
 							</div>
 							{isOpen && (
-								<div className="block-fields-disclosure-body">
-									{list.fields.filter((itemField) => isShown(itemField.onlyFor, item)).map((itemField) => (
-										<FieldSlot
-											key={itemField.path}
-											fullPath={`${fullPath}.${index}.${itemField.path}`}
-											focusRequest={focusRequest}
-										>
-											<FieldInput
-												field={itemField}
-												fullPath={`${fullPath}.${index}.${itemField.path}`}
-												holder={item}
-												disabled={disabled}
-												isRequired={findRequiredPaths(list.fields, item).includes(itemField.path)}
-												focusRequest={focusRequest}
-												isInItem
-												onChange={(value) => onChange(items.with(index, copyWithFieldValue(item, itemField, value)))}
-											/>
-										</FieldSlot>
-									))}
-									<span className="block-fields-disclosure-actions">
-										{canArrange && (
-											<Button
-												variant="text-danger"
-												value="Weghalen"
-												className="block-fields-remove"
-												onClick={() => {
-													onChange(items.toSpliced(index, 1));
-													setOpenIndex(undefined);
-												}}
-											/>
-										)}
-										<Button
-											variant="text"
-											value="Inklappen"
-											onClick={() => setOpenIndex(undefined)}
-										/>
-									</span>
-								</div>
+								<ListItemBody
+									list={list}
+									item={item}
+									itemPath={`${fullPath}.${index}`}
+									disabled={disabled}
+									canRemove={canArrange}
+									focusRequest={focusRequest}
+									onChange={(changed) => onChange(items.with(index, changed))}
+									onRemove={() => {
+										onChange(items.toSpliced(index, 1));
+										setOpenIndex(undefined);
+									}}
+									onClose={() => setOpenIndex(undefined)}
+								/>
 							)}
 						</li>
 					);
@@ -927,11 +1039,11 @@ type FieldInputProps = {
 	disabled: boolean;
 	// It must be filled in now: the description of a photo that is set (findRequiredPaths). Defaults to false.
 	isRequired?: boolean;
-	// The field being asked for, passed on to lists and lines (see FocusRequest). Defaults to none.
-	focusRequest?: FocusRequest;
-	// In an open list item a choice gets its label above it: an item can hold more than one (where a story stands on
-	// the phone, the tablet and the computer). In a group, the group's title names it. Defaults to false.
-	isInItem?: boolean;
+	// The field being asked for, passed on to lists and lines (see BlockFieldFocusRequest). Defaults to none.
+	focusRequest?: BlockFieldFocusRequest;
+	// A choice of buttons or a list draws its name over it, as in an open list item, which can hold more than one
+	// (where a story stands on the phone, the tablet and the computer). Defaults to false: a group's title names it.
+	hasLegend?: boolean;
 	// The head of the field's group already says its name ("Foto" under "Foto"), so a photo, a link or a few lines leave
 	// their own name out. Defaults to false.
 	isLabelHidden?: boolean;
@@ -948,7 +1060,7 @@ const FieldInput = ({
 	disabled,
 	isRequired = false,
 	focusRequest,
-	isInItem = false,
+	hasLegend = false,
 	isLabelHidden = false,
 	onChange,
 }: FieldInputProps) => {
@@ -956,7 +1068,7 @@ const FieldInput = ({
 
 	if (field.kind === 'text' || field.kind === 'textarea') {
 		return (
-			<TypedField
+			<BlockTypedField
 				label={field.label}
 				max={field.max}
 				hint={field.hint}
@@ -1006,7 +1118,7 @@ const FieldInput = ({
 
 	if (field.kind === 'event') {
 		return (
-			<EventField
+			<BlockEventField
 				label={field.label}
 				hint={field.hint}
 				value={getTextValue(value)}
@@ -1046,7 +1158,7 @@ const FieldInput = ({
 		};
 
 		return (
-			<ImageField
+			<BlockImageField
 				label={isLabelHidden ? undefined : field.label}
 				value={getTextValue(value)}
 				disabled={disabled}
@@ -1090,35 +1202,20 @@ const FieldInput = ({
 				value: getTextValue(getValueAt(item, 'value')),
 				label: getTextValue(getValueAt(item, 'label')),
 			}));
-		const choiceField = {
-			...field,
-			items: [...field.items, ...listItems],
-		};
 
-		// A choice as a list that opens carries its own name; side by side, a group or the item names it.
-		if (!isInItem || field.isDropdown) {
-			return (
-				<ChoiceInput
-					field={choiceField}
-					value={value}
-					disabled={disabled}
-					onChange={onChange}
-				/>
-			);
-		}
-
+		// A choice as a list that opens carries its own name.
 		return (
-			<FieldSet
-				legend={field.label}
-				size="compact"
-			>
+			<FieldLegend legend={hasLegend && !field.isDropdown ? field.label : undefined}>
 				<ChoiceInput
-					field={choiceField}
+					field={{
+						...field,
+						items: [...field.items, ...listItems],
+					}}
 					value={value}
 					disabled={disabled}
 					onChange={onChange}
 				/>
-			</FieldSet>
+			</FieldLegend>
 		);
 	}
 
@@ -1161,25 +1258,9 @@ const FieldInput = ({
 		return null;
 	}
 
-	if (!isInItem) {
-		return (
-			<ListField
-				list={field}
-				fullPath={fullPath}
-				items={Array.isArray(value) ? value : []}
-				disabled={disabled}
-				focusRequest={focusRequest}
-				onChange={onChange}
-			/>
-		);
-	}
-
 	// A list inside an item (the cons of a kind of con) gets its name above it, like the other fields of the item.
 	return (
-		<FieldSet
-			legend={field.label}
-			size="compact"
-		>
+		<FieldLegend legend={hasLegend ? field.label : undefined}>
 			<ListField
 				list={field}
 				fullPath={fullPath}
@@ -1188,7 +1269,7 @@ const FieldInput = ({
 				focusRequest={focusRequest}
 				onChange={onChange}
 			/>
-		</FieldSet>
+		</FieldLegend>
 	);
 };
 
@@ -1196,7 +1277,7 @@ type FieldSlotProps = {
 	// The field's full path in the block's props, which names the slot.
 	fullPath: string;
 	// The field being asked for: when it is this one, the slot gets a ring. Defaults to none.
-	focusRequest?: FocusRequest;
+	focusRequest?: BlockFieldFocusRequest;
 	// The field itself.
 	children: ReactNode;
 };
@@ -1218,9 +1299,58 @@ const FieldSlot = ({
 	);
 };
 
+type BlockFieldsSectionProps = {
+	// The group as the block's editor file describes it: its title, a line and its fields.
+	section: FieldSection;
+	// The chosen block, whose props the fields read and change.
+	block: PageBlock;
+	// Whether the fields are locked, for someone who may only read.
+	disabled: boolean;
+	// The field being asked for now (see BlockFieldFocusRequest). Defaults to none.
+	focusRequest?: BlockFieldFocusRequest;
+	// Called with the block's new props and the path of the field they came from.
+	onChange: (props: PageBlock['props'], fieldPath: string) => void;
+};
+
+// One group of the block's fields under its title: each field that does something for this block, in its slot. A
+// photo, a link or a few lines whose name the group's title already says leave their own name out.
+const BlockFieldsSection = ({
+	section,
+	block,
+	disabled,
+	focusRequest,
+	onChange,
+}: BlockFieldsSectionProps) => {
+	return (
+		<PageEditorPanelGroup
+			title={section.title}
+			text={section.text}
+		>
+			{section.fields.filter((blockField) => isShown(blockField.onlyFor, block.props)).map((blockField) => (
+				<FieldSlot
+					key={blockField.path}
+					fullPath={blockField.path}
+					focusRequest={focusRequest}
+				>
+					<FieldInput
+						field={blockField}
+						fullPath={blockField.path}
+						holder={block.props}
+						disabled={disabled}
+						isRequired={findRequiredPaths(section.fields, block.props).includes(blockField.path)}
+						focusRequest={focusRequest}
+						isLabelHidden={'label' in blockField && blockField.label === section.title}
+						onChange={(value) => onChange(copyWithFieldValue(block.props, blockField, value), blockField.path)}
+					/>
+				</FieldSlot>
+			))}
+		</PageEditorPanelGroup>
+	);
+};
+
 // The head has the same ⋯ menu as in the list. Everything is a field of the block: nothing on the page is free-form. A
-// group or field that does nothing for this block (the photo of a header with the house rules) is left out; a group
-// with only a line says where the rest comes from.
+// group or field that does nothing for this block (the photo of a header with the house rules) is left out; a block
+// without fields says where its content comes from.
 const BlockFields = ({
 	block,
 	canEdit,
@@ -1258,68 +1388,27 @@ const BlockFields = ({
 	}, [activeRequest]);
 
 	return (
-		<section
+		<PageEditorPanel
 			ref={panel}
+			tile={{ definition }}
+			title={definition.label}
+			text={formatBlockSummary(block)}
+			ariaLabel={`Velden van ${definition.label}`}
+			menuItems={canEdit ? menuItems : undefined}
+			note={definition.sections.length === 0 ? 'Dit blok haalt zijn inhoud ergens anders vandaan.' : undefined}
 			className="block-fields"
-			aria-label={`Velden van ${definition.label}`}
-			// The white colour set, which the basic form fields are drawn for: on it they have their border (theme.scss).
-			// In the colour set of the editor around it, a white field on this white card would not show.
-			data-colorset="white"
 		>
-			<header className="editor-panel-head">
-				<BlockIcon definition={definition} />
-				<span className="editor-panel-title">
-					<span className="body editor-panel-name">{definition.label}</span>
-					<span className="body is-small">{formatBlockSummary(block)}</span>
-				</span>
-				{canEdit && menuItems.length > 0 && (
-					<Menu items={menuItems}>
-						<Button
-							variant="outline"
-							size="compact"
-							icon="dots"
-							ariaLabel={`Meer voor ${definition.label}`}
-						/>
-					</Menu>
-				)}
-			</header>
-
-			<div className="editor-panel-body">
-				{sections.map((section) => (
-					<section
-						key={section.title}
-						className="editor-panel-group"
-					>
-						<h3 className="editor-panel-group-title">{section.title}</h3>
-						{section.text && <p className="body is-small editor-panel-group-text">{section.text}</p>}
-						<div className="editor-panel-fields">
-							{section.fields.filter((blockField) => isShown(blockField.onlyFor, block.props)).map((blockField) => (
-								<FieldSlot
-									key={blockField.path}
-									fullPath={blockField.path}
-									focusRequest={activeRequest}
-								>
-									<FieldInput
-										field={blockField}
-										fullPath={blockField.path}
-										holder={block.props}
-										disabled={!canEdit}
-										isRequired={findRequiredPaths(section.fields, block.props).includes(blockField.path)}
-										focusRequest={activeRequest}
-										isLabelHidden={'label' in blockField && blockField.label === section.title}
-										onChange={(value) => onChange(copyWithFieldValue(block.props, blockField, value), blockField.path)}
-									/>
-								</FieldSlot>
-							))}
-						</div>
-					</section>
-				))}
-
-				{definition.sections.length === 0 && (
-					<p className="body is-small editor-panel-group-text">Dit blok haalt zijn inhoud ergens anders vandaan.</p>
-				)}
-			</div>
-		</section>
+			{sections.map((section) => (
+				<BlockFieldsSection
+					key={section.title}
+					section={section}
+					block={block}
+					disabled={!canEdit}
+					focusRequest={activeRequest}
+					onChange={onChange}
+				/>
+			))}
+		</PageEditorPanel>
 	);
 };
 

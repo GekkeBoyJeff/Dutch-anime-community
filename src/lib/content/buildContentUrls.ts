@@ -1,0 +1,34 @@
+// What: the addresses of "Inhoud": the list of pages, one page in the page editor, the posts, one post, Media, the
+// preview pages of the site that show a page, a post or one block before they are live, and a post's address on the
+// site.
+// Why: the dashboard's menu, the lists, the editors, a con's "Na afloop", the preview and the site's posts link to the
+// same places, so each address is built once.
+// Use: buildPageEditorUrl(page.id), buildPostUrl(post.id), buildPagePreviewUrl(page.id), buildPostSitePath(post.slug)
+
+// "Inhoud › Pagina's": every page of the site.
+export const SITE_PAGES_URL = '/dashboard/inhoud/';
+
+// "Inhoud › Posts": every post.
+export const POSTS_URL = '/dashboard/inhoud/posts/';
+
+// "Inhoud › Media": the photos of the site.
+export const MEDIA_URL = '/dashboard/inhoud/media/';
+
+// The page editor on one page. It is one static page that reads ?id=, because the site is a static export and the
+// pages are made after it is built.
+export const buildPageEditorUrl = (id: number): string => `${SITE_PAGES_URL}pagina/?id=${id}`;
+
+// The editor of one post, a static page that reads ?id= as well.
+export const buildPostUrl = (id: number): string => `${POSTS_URL}post/?id=${id}`;
+
+// The preview page of the site with a page's open version, as the page editor shows it in the middle.
+export const buildPagePreviewUrl = (id: number): string => `/voorbeeld/?pagina=${id}`;
+
+// The preview page of the site with a post as it is saved, before it is published.
+export const buildPostPreviewUrl = (id: number): string => `/voorbeeld/?post=${id}`;
+
+// The preview page of the site with no page around it, for one block that "Blok toevoegen" shows.
+export const BLOCK_PREVIEW_URL = '/voorbeeld/?blok';
+
+// The address of a published post on the site, from the last part of it.
+export const buildPostSitePath = (slug: string): string => `/nieuws/${slug}`;

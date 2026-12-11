@@ -6,11 +6,13 @@ import { useEffect, useRef, useState } from 'react';
 import { buildPageFrame, type FramePage, type PageFrame } from '@/data/content/pageFrame';
 import { loadPageFills, loadPageVersion, loadPost, loadPreviewFrame } from '@/data/content/preview';
 import type { LoadedPreviewFrame, PreviewContent } from '@/data/content/preview';
+import { buildPostSitePath } from '@/lib/content/buildContentUrls';
 import { fillBlock } from '@/lib/content/pageVersion';
 import type { FillBlock, PageBlock } from '@/lib/content/pageVersion';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
+import type { PressedKey } from '@/materials/dashboard/content/SitePreview/SitePreview';
 import PageBlocks from '@/materials/site/PageBlocks/PageBlocks';
 import PreviewDragLabel from '@/materials/site/PreviewDragLabel/PreviewDragLabel';
 import Article from '@/materials/structures/Article/Article';
@@ -40,10 +42,11 @@ type EditorMarks = {
 	canMove?: boolean;
 };
 
-// What the editor in the dashboard sends while someone edits: the blocks as they are now, what the page holds for its
-// frame (none for one block on its own), its marks, and the block to scroll to: to the top of the frame when another was
-// chosen ('start'), into view when the chosen one moved ('nearest').
-type EditorMessage = {
+// What the editor in the dashboard sends while someone edits (its SitePreview types the message with this): the blocks
+// as they are now, what the page holds for its frame (none for one block on its own), its marks, and the block to
+// scroll to: to the top of the frame when another was chosen ('start'), into view when the chosen one moved
+// ('nearest').
+export type EditorMessage = {
 	kind: 'dac-preview';
 	blocks: PageBlock[];
 	frame?: FramePage;
@@ -56,7 +59,8 @@ type EditorMessage = {
 // them); the pointer was pressed somewhere in the frame; a block was clicked, with the words or the photo that was
 // clicked in it; the page was clicked beside the blocks; a block was right-clicked, at a point in the frame; a block was dragged and let go above another one
 // (or below the last); or one of the editor's keys was pressed while the frame had the focus.
-type FrameMessage =
+// The page editor's SitePreview reads it with this type.
+export type FrameMessage =
 	| { kind: 'dac-preview-ready' }
 	| { kind: 'dac-preview-hover'; blockId?: string }
 	| { kind: 'dac-preview-press' }
@@ -64,7 +68,7 @@ type FrameMessage =
 	| { kind: 'dac-preview-deselect' }
 	| { kind: 'dac-preview-menu'; blockId: string; x: number; y: number }
 	| { kind: 'dac-preview-move'; blockId: string; beforeId?: string }
-	| { kind: 'dac-preview-key'; key: string; isMod: boolean; altKey: boolean; shiftKey: boolean };
+	| ({ kind: 'dac-preview-key' } & PressedKey);
 
 // A block dragged in the page: which, its name, where the pointer is, and the gap among the sections it would land in
 // (0 above the first).
@@ -89,7 +93,7 @@ const FRAME_PARTS = [
 ];
 
 // A post lives under /nieuws/, so its preview gets the frame of a post: that of the page above it (buildPageFrame).
-const POST_PATH = '/nieuws/post';
+const POST_PATH = buildPostSitePath('post');
 
 // The data attributes of the marks, taken off every section before the new marks go on.
 const MARK_ATTRIBUTES = ['data-editor-block', 'data-editor-label', 'data-editor-hidden', 'data-editor-hover', 'data-editor-drop', 'data-editor-drop-label', 'data-editor-moving'];
@@ -265,8 +269,8 @@ const passOnKey = (event: KeyboardEvent) => {
 		kind: 'dac-preview-key',
 		key: event.key,
 		isMod: event.metaKey || event.ctrlKey,
-		altKey: event.altKey,
-		shiftKey: event.shiftKey,
+		isAlt: event.altKey,
+		isShift: event.shiftKey,
 	});
 };
 

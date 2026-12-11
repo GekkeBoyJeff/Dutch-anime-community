@@ -1,3 +1,6 @@
+// PageSettingsPanel is the page itself, behind the gear in the editor's bar: its title, its address, which item of the
+// menu bar is current on it, the text and picture for Google and a shared link, and whether it is on the site.
+
 import { getMediaUrl } from '@/data/content/media';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { findPathProblem } from '@/lib/content/findPathProblem';
@@ -5,18 +8,18 @@ import { PAGE_DESCRIPTION_MAX, PAGE_TITLE_MAX } from '@/lib/content/pageBlocks';
 import type { PageSettings } from '@/lib/content/pageVersion';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import ImageField from '@/materials/dashboard/content/ImageField/ImageField';
-import TypedField from '@/materials/dashboard/content/TypedField/TypedField';
+import BlockIcon from '@/materials/dashboard/content/BlockIcon/BlockIcon';
+import BlockImageField from '@/materials/dashboard/content/BlockImageField/BlockImageField';
+import BlockTypedField from '@/materials/dashboard/content/BlockTypedField/BlockTypedField';
+import PageEditorPanel from '@/materials/dashboard/content/PageEditorPanel/PageEditorPanel';
+import PageEditorPanelGroup from '@/materials/dashboard/content/PageEditorPanelGroup/PageEditorPanelGroup';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
 
-// The page itself, behind the gear in the editor's bar: its title, its address, which item of the menu bar is current on
-// it, the text and picture for Google and a shared link, and whether it is on the site.
-
-type PageSettingsPanelProps = {
+export type PageSettingsPanelProps = {
 	// The settings of the page as they are in the editor now.
 	settings: PageSettings;
 	// Whether the settings can be changed (edit access to "Inhoud").
@@ -58,117 +61,99 @@ const PageSettingsPanel = ({
 	};
 
 	return (
-		<section
-			className="page-settings"
-			aria-label="Pagina"
-			// The white colour set, so the fields get a line around them on the white panel (on the page background they
-			// only get a faint shadow).
-			data-colorset="white"
+		<PageEditorPanel
+			tile={{ icon: 'settings' }}
+			title="Pagina"
+			text="Titel, adres, menu en hoe hij gedeeld wordt"
+			className="page-settings-panel"
 		>
-			<header className="editor-panel-head">
-				<span className="block-icon is-light-grey">
-					<Icon name="settings" />
-				</span>
-				<span className="editor-panel-title">
-					<span className="body editor-panel-name">Pagina</span>
-					<span className="body is-small">Titel, adres, menu en hoe hij gedeeld wordt</span>
-				</span>
-			</header>
-
-			<div className="editor-panel-body">
-				<section className="editor-panel-group">
-					<h3 className="editor-panel-group-title">Pagina</h3>
-					<TypedField
-						label="Titel"
-						max={PAGE_TITLE_MAX}
-						value={settings.title}
-						disabled={!canEdit}
-						onChange={(title) => changeSetting('title', title)}
-					/>
-					<Field
-						label="Adres"
-						description={isHome ? 'Home blijft op dit adres.' : 'Verander je het, dan stuurt het oude adres door.'}
-						error={pathProblem}
-						isInvalid={pathProblem !== undefined}
-					>
-						<TextInput
-							size="compact"
-							prefix={`${getSiteHost()}/`}
-							className="page-settings-address"
-							value={settings.path.slice(1)}
-							disabled={!canEdit || isHome}
-							onChange={(event) => changeSetting('path', `/${event.target.value.trim().toLowerCase()}`)}
-						/>
-					</Field>
-					<Field
-						label="Actief in het menu"
-						description="Dit item licht op in de menubalk. Op het adres van een item of een adres eronder licht het ook vanzelf op."
-					>
-						<Select
-							size="compact"
-							items={[
-								{
-									value: NO_ACTIVE_ITEM,
-									label: 'Geen',
-								},
-								...navItems.map((item) => ({
-									value: item.url,
-									label: `${item.value} · ${item.url}`,
-								})),
-							]}
-							value={settings.activeMenuUrl || NO_ACTIVE_ITEM}
-							disabled={!canEdit}
-							onValueChange={(value) => changeSetting('activeMenuUrl', value && value !== NO_ACTIVE_ITEM ? value : '')}
-						/>
-					</Field>
-				</section>
-
-				<section className="editor-panel-group">
-					<h3 className="editor-panel-group-title">Google en delen</h3>
-					<TypedField
-						label="Beschrijving"
-						max={PAGE_DESCRIPTION_MAX}
-						hint="Wat Google en een gedeelde link laten zien."
-						isMultiline
-						value={settings.description}
-						disabled={!canEdit}
-						onChange={(description) => changeSetting('description', description)}
-					/>
-					<ImageField
-						label="Deelbeeld"
-						hint="Als iemand de pagina deelt · 1200 × 630"
-						value={settings.shareImagePath ? getMediaUrl(settings.shareImagePath) : ''}
-						disabled={!canEdit}
-						onChange={(path) => changeSetting('shareImagePath', path ?? '')}
-					/>
-				</section>
-
-				<section className="editor-panel-group">
-					<h3 className="editor-panel-group-title">Zichtbaar</h3>
-					<Switch
+			<PageEditorPanelGroup title="Pagina">
+				<BlockTypedField
+					label="Titel"
+					max={PAGE_TITLE_MAX}
+					value={settings.title}
+					disabled={!canEdit}
+					onChange={(title) => changeSetting('title', title)}
+				/>
+				<Field
+					label="Adres"
+					description={isHome ? 'Home blijft op dit adres.' : 'Verander je het, dan stuurt het oude adres door.'}
+					error={pathProblem}
+					isInvalid={pathProblem !== undefined}
+				>
+					<TextInput
 						size="compact"
-						label="Op de site"
-						description={isHome ? 'Home staat altijd op de site.' : 'Uit: de pagina is weg en het adres geeft een nette melding.'}
-						checked={settings.isVisible}
+						prefix={`${getSiteHost()}/`}
+						className="page-settings-panel-address"
+						value={settings.path.slice(1)}
 						disabled={!canEdit || isHome}
-						onCheckedChange={(checked) => changeSetting('isVisible', checked)}
+						onChange={(event) => changeSetting('path', `/${event.target.value.trim().toLowerCase()}`)}
 					/>
-				</section>
+				</Field>
+				<Field
+					label="Actief in het menu"
+					description="Dit item licht op in de menubalk. Op het adres van een item of een adres eronder licht het ook vanzelf op."
+				>
+					<Select
+						size="compact"
+						items={[
+							{
+								value: NO_ACTIVE_ITEM,
+								label: 'Geen',
+							},
+							...navItems.map((item) => ({
+								value: item.url,
+								label: `${item.value} · ${item.url}`,
+							})),
+						]}
+						value={settings.activeMenuUrl || NO_ACTIVE_ITEM}
+						disabled={!canEdit}
+						onValueChange={(value) => changeSetting('activeMenuUrl', value && value !== NO_ACTIVE_ITEM ? value : '')}
+					/>
+				</Field>
+			</PageEditorPanelGroup>
 
-				<section className="editor-panel-group">
-					<Interactive onClick={onOpenVersions}>
-						<span className="block-icon is-light-grey">
-							<Icon name="history" />
-						</span>
-						<span className="editor-panel-title">
-							<span className="body">Versies</span>
-							<span className="body is-small">{liveSince ?? 'Nog nooit live'}</span>
-						</span>
-						<Icon name="chevron-right" />
-					</Interactive>
-				</section>
-			</div>
-		</section>
+			<PageEditorPanelGroup title="Google en delen">
+				<BlockTypedField
+					label="Beschrijving"
+					max={PAGE_DESCRIPTION_MAX}
+					hint="Wat Google en een gedeelde link laten zien."
+					isMultiline
+					value={settings.description}
+					disabled={!canEdit}
+					onChange={(description) => changeSetting('description', description)}
+				/>
+				<BlockImageField
+					label="Deelbeeld"
+					hint="Als iemand de pagina deelt · 1200 × 630"
+					value={settings.shareImagePath ? getMediaUrl(settings.shareImagePath) : ''}
+					disabled={!canEdit}
+					onChange={(path) => changeSetting('shareImagePath', path ?? '')}
+				/>
+			</PageEditorPanelGroup>
+
+			<PageEditorPanelGroup title="Zichtbaar">
+				<Switch
+					size="compact"
+					label="Op de site"
+					description={isHome ? 'Home staat altijd op de site.' : 'Uit: de pagina is weg en het adres geeft een nette melding.'}
+					checked={settings.isVisible}
+					disabled={!canEdit || isHome}
+					onCheckedChange={(checked) => changeSetting('isVisible', checked)}
+				/>
+			</PageEditorPanelGroup>
+
+			<PageEditorPanelGroup>
+				<Interactive onClick={onOpenVersions}>
+					<BlockIcon icon="history" />
+					<span className="page-settings-panel-versions">
+						<span className="body">Versies</span>
+						<span className="body is-small">{liveSince ?? 'Nog nooit live'}</span>
+					</span>
+					<Icon name="chevron-right" />
+				</Interactive>
+			</PageEditorPanelGroup>
+		</PageEditorPanel>
 	);
 };
 

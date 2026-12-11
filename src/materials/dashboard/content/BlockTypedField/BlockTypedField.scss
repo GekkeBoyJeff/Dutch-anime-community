@@ -1,0 +1,20 @@
+.block-typed-field {
+	--field-label-padding-end: #{spacing(4xl)};
+
+	position: relative;
+
+	.block-typed-field-count {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: 0;
+		color: $color-tertiary;
+		@include type(caption);
+		font-weight: $weight-regular;
+		font-variant-numeric: tabular-nums;
+
+		&.is-over {
+			color: $status-error-text;
+			font-weight: $weight-medium;
+		}
+	}
+}

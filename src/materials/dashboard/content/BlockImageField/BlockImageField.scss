@@ -1,0 +1,58 @@
+.block-image-field {
+	&.is-empty {
+		.block-image-field-row {
+			.block-image-field-text {
+				.block-image-field-name {
+					color: $color-tertiary;
+				}
+			}
+		}
+	}
+
+	.block-image-field-row {
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+
+		.block-image-field-thumb {
+			display: flex;
+			flex: none;
+			align-items: center;
+			justify-content: center;
+			inline-size: 6rem;
+			aspect-ratio: 4 / 3;
+			overflow: hidden;
+			border-radius: $rounded-xs;
+			background-color: $tag;
+			color: $color-tertiary;
+
+			.media {
+				--media-radius: #{$rounded-xs};
+				inline-size: 100%;
+			}
+		}
+
+		.block-image-field-text {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: spacing(s);
+			min-inline-size: 0;
+
+			.block-image-field-name {
+				max-inline-size: 100%;
+				overflow: hidden;
+				color: $color;
+				font-weight: $weight-medium;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.block-image-field-remove {
+				margin-block: calc(-1 * #{spacing(xs)});
+				margin-inline: calc(-1 * #{spacing(s)}) auto;
+			}
+		}
+	}
+}

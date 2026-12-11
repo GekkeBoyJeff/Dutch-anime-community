@@ -1,0 +1,458 @@
+.block-fields {
+	.block-fields-field {
+		border-radius: $rounded-xs;
+		transition: box-shadow $speed $ease;
+
+		&:empty {
+			display: none;
+		}
+
+		&.is-flashed {
+			box-shadow: 0 0 0 spacing(xs) $tag;
+		}
+
+
+		.block-fields-swatches {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+
+			> .interactive {
+				display: flex;
+				align-items: center;
+				gap: spacing(s);
+				padding: spacing(xs) spacing(m) spacing(xs) spacing(s);
+				border-radius: $rounded-xs;
+				box-shadow: inset 0 0 0 $line $border-strong;
+				color: $color;
+				@include type(small);
+				font-weight: $weight-medium;
+				outline: none;
+
+				@include interactive {
+					background-color: $hover;
+				}
+
+				&[aria-pressed='true'] {
+					background-color: $tag;
+					box-shadow: inset 0 0 0 $line $selected;
+
+					@include interactive {
+						background-color: $tag;
+					}
+				}
+
+				&:disabled {
+					opacity: $disabled-opacity;
+				}
+
+				.block-fields-swatch-color {
+					flex: none;
+					inline-size: spacing(l);
+					aspect-ratio: 1;
+					border-radius: $rounded-full;
+					background-color: $background;
+					box-shadow: inset 0 0 0 $line $border-strong;
+
+					&.is-own {
+						background: none;
+						box-shadow: inset 0 0 0 $line-strong $border-strong;
+					}
+				}
+			}
+		}
+
+		.block-fields-grip {
+			display: flex;
+			flex: none;
+			justify-content: flex-end;
+			inline-size: 0;
+			padding-block: spacing(s);
+			padding-inline: 0;
+			overflow: hidden;
+			border-radius: $rounded-xs;
+			color: $color-tertiary;
+			opacity: 0;
+			cursor: grab;
+			outline: none;
+			touch-action: none;
+			transition:
+				inline-size $speed-fast $ease,
+				opacity $speed-fast $ease,
+				color $speed-fast $ease;
+
+			@media (hover: none) {
+				inline-size: spacing(xl);
+				opacity: 1;
+			}
+
+			@include interactive {
+				color: $color;
+			}
+		}
+
+		.block-fields-link {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+
+			.block-fields-label {
+				color: $color;
+				@include type(caption);
+			}
+		}
+
+		.block-fields-disclosure {
+			overflow: hidden;
+			border: $line solid $border-strong;
+			border-radius: $rounded-xs;
+			background-color: $control;
+			transition:
+				border-color $speed-fast $ease,
+				box-shadow $speed-fast $ease,
+				transform $speed-fast $ease;
+
+			&.is-dragging {
+				z-index: $z-base;
+				box-shadow: $shadow-large;
+
+				> .block-fields-disclosure-head {
+					.block-fields-grip {
+						inline-size: spacing(xl);
+						opacity: 1;
+					}
+
+					.block-fields-grip + .block-fields-disclosure-toggle {
+						padding-inline-start: spacing(s);
+					}
+				}
+			}
+
+			.block-fields-disclosure-head {
+				display: flex;
+				align-items: center;
+				transition: background-color $speed-fast $ease;
+
+				@media (hover: hover) {
+					&:hover {
+						background-color: $hover;
+
+						.block-fields-grip {
+							inline-size: spacing(xl);
+							opacity: 1;
+						}
+
+						.block-fields-grip + .block-fields-disclosure-toggle {
+							padding-inline-start: spacing(s);
+						}
+					}
+				}
+
+				@media (hover: none) {
+					.block-fields-grip + .block-fields-disclosure-toggle {
+						padding-inline-start: spacing(s);
+					}
+				}
+
+				&:has(.block-fields-disclosure-toggle:focus-visible, .block-fields-grip:focus-visible) {
+					background-color: $hover;
+
+					.block-fields-grip {
+						inline-size: spacing(xl);
+						opacity: 1;
+					}
+
+					.block-fields-grip + .block-fields-disclosure-toggle {
+						padding-inline-start: spacing(s);
+					}
+				}
+
+				.block-fields-disclosure-toggle {
+					display: flex;
+					flex: 1;
+					align-items: center;
+					gap: spacing(s);
+					min-inline-size: 0;
+					padding: spacing(s) spacing(m);
+					color: $color;
+					text-align: start;
+					outline: none;
+					transition: padding-inline-start $speed-fast $ease;
+
+					.block-fields-item-button {
+						display: inline-flex;
+						align-items: center;
+						gap: spacing(xs);
+						padding: spacing(xs) spacing(m);
+						border-radius: $rounded-full;
+						box-shadow: inset 0 0 0 $line $color-tertiary;
+						color: $color;
+						@include type(caption);
+						white-space: nowrap;
+
+						&.is-primary {
+							background-color: $action;
+							box-shadow: none;
+							color: $on-action;
+						}
+
+						&.is-secondary {
+							background-color: $control;
+							box-shadow: inset 0 0 0 $line $border-strong, $shadow-small;
+						}
+
+						&.is-outline-on-photo {
+							background-color: $selected;
+							box-shadow: inset 0 0 0 $line $photo-outline;
+							color: $on-photo;
+						}
+
+						&.is-discord {
+							background-color: $discord;
+							box-shadow: none;
+							color: $on-discord;
+						}
+
+						&.is-danger {
+							background-color: $status-error-border;
+							box-shadow: none;
+							color: $on-danger;
+						}
+					}
+
+					.block-fields-item-tag {
+						min-inline-size: spacing(4xl);
+						padding-inline: spacing(s);
+						border-radius: $rounded-xs;
+						background-color: $tag;
+						@include type(caption);
+						font-variant-numeric: tabular-nums;
+						text-align: center;
+						white-space: nowrap;
+					}
+
+					.block-fields-disclosure-text {
+						display: flex;
+						flex: 1;
+						flex-direction: column;
+						min-inline-size: 0;
+
+						.block-fields-disclosure-line,
+						.block-fields-disclosure-subline {
+							overflow: hidden;
+							text-overflow: ellipsis;
+							white-space: nowrap;
+						}
+
+						.block-fields-disclosure-line {
+							@include type(small);
+							font-weight: $weight-medium;
+						}
+
+						.block-fields-disclosure-subline {
+							color: $color-tertiary;
+							@include type(caption);
+							font-weight: $weight-regular;
+						}
+					}
+
+					> .icon {
+						flex: none;
+						color: $color-tertiary;
+						transition:
+							transform $speed-fast $ease,
+							color $speed-fast $ease;
+					}
+				}
+			}
+
+			.block-fields-disclosure-body {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(m);
+				padding: spacing(m);
+				border-block-start: $line solid $border-strong;
+				animation: block-fields-appear $speed-fast $ease;
+
+				.block-fields-disclosure-actions {
+					display: flex;
+					align-items: center;
+					justify-content: flex-end;
+					padding-block-start: spacing(xs);
+
+					> .button {
+						margin: calc(-1 * #{spacing(xs)}) calc(-1 * #{spacing(s)});
+
+						&.block-fields-remove {
+							margin-inline-end: auto;
+						}
+					}
+				}
+			}
+
+			&.is-open {
+				border-color: $selected;
+
+				> .block-fields-disclosure-head {
+					background-color: $tag;
+
+					.block-fields-disclosure-toggle {
+						.block-fields-item-tag {
+							background-color: $control;
+						}
+
+						> .icon {
+							color: $color;
+							transform: rotate(180deg);
+						}
+					}
+				}
+			}
+		}
+
+		.block-fields-lines-field {
+			.block-fields-hint {
+				color: $color-tertiary;
+				@include type(caption);
+			}
+
+			.block-fields-lines {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+
+				.block-fields-line {
+					position: relative;
+					display: flex;
+					align-items: flex-start;
+					gap: spacing(xs);
+					border-radius: $rounded-xs;
+					transition:
+						box-shadow $speed $ease,
+						transform $speed-fast $ease;
+
+					@media (hover: hover) {
+						&:hover {
+							.block-fields-grip {
+								inline-size: spacing(xl);
+								opacity: 1;
+							}
+						}
+					}
+
+					&:has(:focus-visible),
+					&.is-dragging {
+						.block-fields-grip {
+							inline-size: spacing(xl);
+							opacity: 1;
+						}
+					}
+
+					&.is-flashed {
+						box-shadow: 0 0 0 spacing(xs) $tag;
+					}
+
+					&.is-dragging {
+						z-index: $z-base;
+						background-color: $control;
+						box-shadow: $shadow-large;
+					}
+
+					.block-fields-line-remove {
+						display: flex;
+						flex: none;
+						padding: spacing(s);
+						border-radius: $rounded-xs;
+						color: $color-tertiary;
+						outline: none;
+
+						@include interactive {
+							background-color: $status-error;
+							color: $status-error-text;
+						}
+					}
+
+					.block-fields-line-field {
+						flex: 1;
+						min-inline-size: 0;
+					}
+				}
+			}
+		}
+
+		.block-fields-focus {
+			position: relative;
+			overflow: hidden;
+			border-radius: $rounded-xs;
+			cursor: crosshair;
+			touch-action: none;
+
+			.media {
+				--media-radius: 0;
+
+				pointer-events: none;
+			}
+
+			> .interactive {
+				position: absolute;
+				inline-size: spacing(xl);
+				block-size: spacing(xl);
+				margin: calc(-1 * #{spacing(xl)} / 2);
+				border: $line-strong solid $card;
+				border-radius: $rounded-full;
+				background-color: $action;
+				box-shadow: $shadow-medium;
+				cursor: grab;
+			}
+		}
+
+		.block-fields-list {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+
+			.block-fields-items {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+
+				.block-fields-item {
+					position: relative;
+
+					&.is-draggable {
+						> .block-fields-disclosure-head {
+							cursor: grab;
+							user-select: none;
+
+							.block-fields-disclosure-toggle {
+								cursor: inherit;
+							}
+						}
+					}
+
+					&.is-dragging {
+						> .block-fields-disclosure-head {
+							cursor: grabbing;
+						}
+					}
+				}
+			}
+
+			.block-fields-list-note {
+				margin: 0;
+				color: $color-tertiary;
+				@include type(caption);
+
+				&.is-invalid {
+					color: $status-error-text;
+				}
+			}
+		}
+	}
+}
+
+@keyframes block-fields-appear {
+	from {
+		opacity: 0;
+	}
+}

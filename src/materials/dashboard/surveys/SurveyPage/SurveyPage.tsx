@@ -25,8 +25,6 @@ import type { SurveyResultsPart } from '@/materials/dashboard/surveys/SurveyResu
 import SurveyResults from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 import type { Tables } from '@/types/database.types';
 
-import '@/materials/dashboard/content/content.scss';
-
 // One survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: a draft opens in its editor, a
 // sent survey at its results.
 
