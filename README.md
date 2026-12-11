@@ -64,9 +64,7 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `.claude/` | the working rules: rules, skills, the reviewer agent, the hooks and the plans (see "Rules" below) |
 
 Where a file goes follows from what it is and what it is about, never from how many screens use it
-(`.claude/rules/placing-code.md`). The code is being moved into this shape (`.claude/plans/move-to-materials-and-data.md`);
-a module that has not moved yet still has its pages in `page.tsx`, one `_parts/` for the parts of its screens and one
-`_data/` for loading and saving.
+(`.claude/rules/placing-code.md`).
 
 Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A content
 block also has `<Name>.editor.ts`: the fields the page editor shows for it.

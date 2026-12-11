@@ -9,7 +9,6 @@ paths:
   - src/data/money/supporters.ts
   - src/materials/dashboard/content/**
   - src/materials/site/**
-  - src/app/dashboard/inhoud/pagina/**
   - src/app/[(]site[)]/**
 ---
 

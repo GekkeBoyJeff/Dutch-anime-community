@@ -1,6 +1,6 @@
 ---
 paths:
-  - src/app/dashboard/**
+  - src/app/dashboard/layout.tsx
   - src/materials/dashboard/**
   - src/data/**
 ---
@@ -26,8 +26,7 @@ browser, where it loads with the member's session. Nothing else of the dashboard
 a data file), because it runs in the browser with the page that imports it; the tiers of `src/materials` keep their
 own, because the site's pages, which the build draws, use them too. A page that reads its address
 (`useSearchParams`) needs no `<Suspense>` around it: the layout draws a page only in the browser, once it knows who is
-signed in, so the build never reaches it. A module that has not moved yet keeps its pages in `page.tsx`, its parts in
-`_parts/` and its data in `_data/` (`placing-code.md`, "While the code is being moved").
+signed in, so the build never reaches it.
 
 The save is called where the state it ends lives: a dialog the page opens gets `onConfirm` and `isPending`, and the
 page saves and closes it in `mutate`'s `onSuccess`; a part with its own form (a dossier's "Notities") calls its save

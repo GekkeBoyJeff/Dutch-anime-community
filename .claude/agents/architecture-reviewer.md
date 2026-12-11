@@ -31,9 +31,9 @@ framework works without a source.
 1. **Does it fit the framework?** A file's place follows from what it is and what it is about, never from how many
    screens use it (`placing-code.md`): everything that talks to the outside world in `src/data/<subject>/`, every page
    and part of a subject in `src/materials/dashboard/<subject>/` with a story, shapes any screen can fill in the tiers
-   of `src/materials`, hooks in `src/hooks`, plain functions in `src/lib`, and a route file of one line in `src/app`. A
-   folder that has not moved yet keeps its present shape ("While the code is being moved"). The site is a static
-   export: no server code, every read and write goes from the browser to Supabase, guarded by RLS. `'use client'` at
+   of `src/materials`, hooks in `src/hooks`, plain functions in `src/lib`, and a route file of one line in `src/app`.
+   The site is a static export: no server code, every read and write goes from the browser to Supabase, guarded by
+   RLS. `'use client'` at
    the top of a page component and of a tier component with browser state; never in a subject's part, a hook or a data
    file. Stylesheets are listed once in `globalStyles.ts` or `dashboardStyles.ts`. Would a newcomer find every new file
    in one guess? Is there a file, folder, library, config entry or experimental flag that the framework or an existing

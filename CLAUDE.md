@@ -82,7 +82,7 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
   in the tiers of `src/materials`; hooks in `src/hooks`, plain functions in `src/lib` (with a subject folder when they
   are about one); a route file in `src/app` is one line. A call whose options must be the same everywhere (a date, an
   amount) is one function in `src/lib`. Never import `@/app/…`; imports flow `src/app` → `src/materials` → `src/data`
-  → `src/lib`. Code that has not moved yet keeps its present shape ("While the code is being moved").
+  → `src/lib`.
 - **Names and comments** (`readable-code.md`): a name says what a thing does (`getStanding`, `EventDraft`, `isOpen`,
   `handleSave`, `url`), and the same thing has the same prop name everywhere (`items`, `media`, `url`, `heading`,
   `value`, `text`, `icon`). Every file starts with what it is and why; a helper with What, Why and Use; a topic file
@@ -98,9 +98,8 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
   (`icon="arrow-right"`, never `hasArrow`; `title="Te doen"`, never markup in a prop: only a component that holds
   others takes it, as `children`); no prop nobody passes; every picture through Media, every link or button through
   Button, Link or Interactive (also in a page), every heading through Title; a story is data. Every component in
-  `src/materials` gets stories, a subject's pages and parts too, their requests answered by Mock Service Worker, once
-  they are components with a story ("While the code is being moved" in `placing-code.md`). Loading and movement are built once, in DashboardPage, Media,
-  Avatar and Link, never per page.
+  `src/materials` gets stories, a subject's pages and parts too, their requests answered by Mock Service Worker. Loading
+  and movement are built once, in DashboardPage, Media, Avatar and Link, never per page.
 - **Content blocks** (`content-blocks.md`): named after their form, not their one use; one folder plus one line in
   `contentBlocks.ts`; every value a visitor sees can be reached in the editor.
 - **Dashboard pages** (`dashboard-pages.md`): loading and saving in `src/data/<subject>/`, one file per topic; a query
