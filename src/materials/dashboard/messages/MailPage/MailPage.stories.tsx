@@ -1,0 +1,199 @@
+// Storybook stories for MailPage: "Berichten › Mail" with two mailboxes and three conversations, the newest open beside
+// the list (Default), one conversation opened from the address with ?id=, which a phone and a tablet show on its own
+// (OpenedFromAddress), a mailbox without mail (Empty), and the page when loading fails (Failed). Mock Service Worker
+// answers the mailboxes and the conversations with their mails and files.
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
+
+import MailPage from './MailPage';
+
+// The mailboxes the signed-in member may use, as the mailboxes table gives them.
+const MAILBOXES = [
+	{
+		id: 1,
+		address: 'contact@example.com',
+	},
+	{
+		id: 2,
+		address: 'partners@example.com',
+	},
+];
+
+// The conversations, newest first, as the conversations table gives them with their mails: what came in ('in', with its
+// files) and the answers of DAC ('out'). Answers by member 1, the story dashboard, show as "Jij".
+const CONVERSATIONS = [
+	{
+		id: 12,
+		mailbox_id: 1,
+		subject: '[Cons] Standplaats op Voorbeeldcon 2027',
+		contact_address: 'organisatie@example.com',
+		contact_name: 'Voorbeeldcon',
+		last_message_at: '2026-12-09T15:30:00Z',
+		archived_at: null,
+		messages: [
+			{
+				id: 801,
+				body: 'Hallo DAC, hebben jullie volgend jaar weer interesse in een standplaats? In de bijlage staat de plattegrond met de plekken die nog vrij zijn.',
+				created_at: '2026-12-09T15:30:00Z',
+				sent_at: null,
+				send_error: null,
+				sent_by: null,
+				direction: 'in',
+				topic: 'cons',
+				from_address: 'organisatie@example.com',
+				from_name: 'Voorbeeldcon',
+				sent_or_received_at: '2026-12-09T15:30:00Z',
+				read_at: null,
+				attachments: [
+					{
+						id: 41,
+						file_name: 'plattegrond-voorbeeldcon.pdf',
+						content_type: 'application/pdf',
+						size_bytes: 482000,
+					},
+				],
+			},
+		],
+	},
+	{
+		id: 11,
+		mailbox_id: 2,
+		subject: 'Vraag over sponsoring',
+		contact_address: 'tweede@example.com',
+		contact_name: 'Second Name',
+		last_message_at: '2026-12-07T10:20:00Z',
+		archived_at: null,
+		messages: [
+			{
+				id: 790,
+				body: 'Wij willen graag de prijzen van jullie tekenwedstrijd sponsoren. Met wie kan ik dat bespreken?',
+				created_at: '2026-12-06T14:00:00Z',
+				sent_at: null,
+				send_error: null,
+				sent_by: null,
+				direction: 'in',
+				topic: null,
+				from_address: 'tweede@example.com',
+				from_name: 'Second Name',
+				sent_or_received_at: '2026-12-06T14:00:00Z',
+				read_at: '2026-12-06T16:00:00Z',
+				attachments: [],
+			},
+			{
+				id: 795,
+				body: 'Wat leuk! Dat mag via mij. Zullen we volgende week even bellen?',
+				created_at: '2026-12-07T10:20:00Z',
+				sent_at: '2026-12-07T10:21:00Z',
+				send_error: null,
+				sent_by: 1,
+				direction: 'out',
+				topic: null,
+				from_address: 'partners@example.com',
+				from_name: null,
+				sent_or_received_at: '2026-12-07T10:20:00Z',
+				read_at: null,
+				attachments: [],
+			},
+		],
+	},
+	{
+		id: 9,
+		mailbox_id: 1,
+		subject: 'Foto\'s van de meetup',
+		contact_address: 'derde@example.com',
+		contact_name: null,
+		last_message_at: '2026-11-24T19:00:00Z',
+		archived_at: '2026-11-25T09:00:00Z',
+		messages: [
+			{
+				id: 760,
+				body: 'Mogen de foto\'s van de meetup op jullie site? Ik sta er zelf op.',
+				created_at: '2026-11-24T18:00:00Z',
+				sent_at: null,
+				send_error: null,
+				sent_by: null,
+				direction: 'in',
+				topic: null,
+				from_address: 'derde@example.com',
+				from_name: null,
+				sent_or_received_at: '2026-11-24T18:00:00Z',
+				read_at: '2026-11-24T18:30:00Z',
+				attachments: [],
+			},
+			{
+				id: 762,
+				body: 'Ja, graag. We zetten ze deze week online.',
+				created_at: '2026-11-24T19:00:00Z',
+				sent_at: null,
+				send_error: 'De mailserver weigerde het bericht.',
+				sent_by: 2,
+				direction: 'out',
+				topic: null,
+				from_address: 'contact@example.com',
+				from_name: null,
+				sent_or_received_at: '2026-11-24T19:00:00Z',
+				read_at: null,
+				attachments: [],
+			},
+		],
+	},
+];
+
+const meta: Meta<typeof MailPage> = {
+	title: 'Dashboard/Messages/MailPage',
+	component: MailPage,
+	parameters: {
+		layout: 'padded',
+		dashboard: true,
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/berichten/mail/',
+			},
+		},
+		msw: [
+			http.get('*/rest/v1/mailboxes', () => HttpResponse.json(MAILBOXES)),
+			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json(CONVERSATIONS)),
+		],
+		docs: {
+			description: {
+				component: '"Berichten › Mail": the mailboxes of DAC as chats, one per conversation, with a choice of mailbox for whoever may use more than one, views per topic and an archive, and the open conversation beside the list with its files and the field to answer.',
+			},
+			story: {
+				inline: false,
+				height: '48rem',
+			},
+		},
+	},
+};
+
+export default meta;
+
+type Story = StoryObj<typeof MailPage>;
+
+export const Default: Story = {};
+
+export const OpenedFromAddress: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { id: '11' },
+			},
+		},
+	},
+};
+
+export const Empty: Story = {
+	parameters: {
+		msw: [
+			http.get('*/rest/v1/mailboxes', () => HttpResponse.json([MAILBOXES[0]])),
+			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json([])),
+		],
+	},
+};
+
+export const Failed: Story = {
+	parameters: {
+		msw: [],
+	},
+};

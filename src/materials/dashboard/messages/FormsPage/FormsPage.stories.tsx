@@ -1,0 +1,166 @@
+// Storybook stories for FormsPage: "Berichten › Formulieren" with four forms, the newest open beside the list (Default),
+// one form opened from the address with ?id=, which a phone and a tablet show on its own (OpenedFromAddress), without
+// any form (Empty), and the page when loading fails (Failed). Mock Service Worker answers the forms with their answers.
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
+
+import FormsPage from './FormsPage';
+
+// The forms, newest first, as the table of forms gives them with the answers DAC wrote to each. Answers by member 1,
+// the story dashboard, show as "Jij".
+const FORMS = [
+	{
+		id: 31,
+		created_at: '2026-12-10T11:40:00Z',
+		topic: 'help_mee',
+		page: '/help-mee',
+		name: 'Name Surname',
+		email: 'naam@example.com',
+		subject: 'Helpen bij de stand',
+		message: 'Ik wil graag een dag meehelpen bij de stand. Op zaterdag kan ik de hele dag.',
+		fields: [
+			{
+				label: 'Leeftijd',
+				value: '19',
+			},
+			{
+				label: 'Welke dagen',
+				value: 'Zaterdag',
+			},
+		],
+		read_at: null,
+		archived_at: null,
+		answers: [],
+	},
+	{
+		id: 30,
+		created_at: '2026-12-08T09:50:00Z',
+		topic: 'partners',
+		page: '/partners',
+		name: 'Second Name',
+		email: 'tweede@example.com',
+		subject: 'Samenwerking voor een meetup',
+		message: 'Wij organiseren in maart een anime-avond en zoeken een community om mee samen te werken.',
+		fields: [
+			{
+				label: 'Organisatie',
+				value: 'Voorbeeld Events',
+			},
+		],
+		read_at: '2026-12-08T10:00:00Z',
+		archived_at: null,
+		answers: [
+			{
+				id: 501,
+				body: 'Leuk! Wat voor avond hebben jullie in gedachten, en waar?',
+				created_at: '2026-12-08T10:05:00Z',
+				sent_at: '2026-12-08T10:06:00Z',
+				send_error: null,
+				sent_by: 1,
+			},
+		],
+	},
+	{
+		id: 29,
+		created_at: '2026-12-05T20:10:00Z',
+		topic: 'pers',
+		page: '/pers',
+		name: 'Third Name',
+		email: 'derde@example.com',
+		subject: 'Interview voor de schoolkrant',
+		message: 'Mag ik iemand van DAC interviewen over cosplay voor onze schoolkrant?',
+		fields: [],
+		read_at: '2026-12-06T08:30:00Z',
+		archived_at: null,
+		answers: [
+			{
+				id: 498,
+				body: 'Natuurlijk. Schikt een gesprek via Discord volgende week?',
+				created_at: '2026-12-06T08:45:00Z',
+				sent_at: null,
+				send_error: null,
+				sent_by: 2,
+			},
+		],
+	},
+	{
+		id: 27,
+		created_at: '2026-11-18T16:00:00Z',
+		topic: 'contact',
+		page: '/contact',
+		name: 'Fourth Name',
+		email: 'vierde@example.com',
+		subject: 'Vraag over lid worden',
+		message: 'Moet ik lid zijn van de Discord om naar een meetup te komen?',
+		fields: [],
+		read_at: '2026-11-18T18:00:00Z',
+		archived_at: '2026-11-19T09:00:00Z',
+		answers: [
+			{
+				id: 470,
+				body: 'Nee hoor, iedereen is welkom. In de Discord hoor je wel als eerste wanneer de volgende is.',
+				created_at: '2026-11-18T18:05:00Z',
+				sent_at: '2026-11-18T18:06:00Z',
+				send_error: null,
+				sent_by: 2,
+			},
+		],
+	},
+];
+
+const meta: Meta<typeof FormsPage> = {
+	title: 'Dashboard/Messages/FormsPage',
+	component: FormsPage,
+	parameters: {
+		layout: 'padded',
+		dashboard: true,
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/berichten/',
+			},
+		},
+		msw: [
+			http.get('*/rest/v1/form_messages', () => HttpResponse.json(FORMS)),
+		],
+		docs: {
+			description: {
+				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer.',
+			},
+			story: {
+				inline: false,
+				height: '48rem',
+			},
+		},
+	},
+};
+
+export default meta;
+
+type Story = StoryObj<typeof FormsPage>;
+
+export const Default: Story = {};
+
+export const OpenedFromAddress: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { id: '30' },
+			},
+		},
+	},
+};
+
+export const Empty: Story = {
+	parameters: {
+		msw: [
+			http.get('*/rest/v1/form_messages', () => HttpResponse.json([])),
+		],
+	},
+};
+
+export const Failed: Story = {
+	parameters: {
+		msw: [],
+	},
+};

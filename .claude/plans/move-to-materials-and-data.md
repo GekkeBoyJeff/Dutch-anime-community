@@ -258,6 +258,11 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `messages`: `MessageConversation` and `MessageInbox` renamed; `messages.scss` gone (each has its own
+  stylesheet, the conversation's no longer inside the inbox's); MessageInbox takes `choice`/`filters`/`search` in
+  FilterBar's own types and the open conversation as `conversation` (no children); MessageConversation and
+  MailboxesPage split into parts in the same file; stories for every page and part. Storybook: `dashboard:
+  'web-developer'` gives a story a web developer's dashboard (the story member is built from its internal roles).
 - Phase 8, `access`: `manage.scss` gone (its stack, quiet texts and icon tile became classes of the components that
   draw them; the fixed-gap stacks stay until the owner decides on Stack); every access stylesheet in
   `dashboardStyles.ts`; the dialogs have the component contract; RolesPage and InternalRolesPage split their long page

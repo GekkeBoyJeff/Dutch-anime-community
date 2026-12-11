@@ -1,0 +1,27 @@
+.message-inbox {
+	display: flex;
+	flex-direction: column;
+	gap: $group-gap;
+
+	@include bp(desktop, true) {
+		&.has-open .filter-bar,
+		&.has-open .message-inbox-list,
+		&:not(.has-open) .message-inbox-open {
+			display: none;
+		}
+
+		&:not(.has-open) {
+			--message-list-selected-background: none;
+		}
+	}
+
+	.message-inbox-open {
+		> .button {
+			margin-block-end: spacing(l);
+
+			@include bp(desktop) {
+				display: none;
+			}
+		}
+	}
+}

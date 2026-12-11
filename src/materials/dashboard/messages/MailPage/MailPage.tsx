@@ -10,11 +10,9 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { matchesSearch } from '@/lib/matchesSearch';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import Conversation, { buildChangeItems } from '@/materials/dashboard/messages/Conversation/Conversation';
-import Inbox, { sortIntoViews } from '@/materials/dashboard/messages/Inbox/Inbox';
-import type { InboxFilter } from '@/materials/dashboard/messages/Inbox/Inbox';
-
-import '@/materials/dashboard/messages/messages.scss';
+import { buildChangeItems } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
+import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
 // "Berichten › Mail", at /dashboard/berichten/mail/: the mailboxes of DAC as chats, one per conversation, for whoever
 // holds a mailbox and for the web developers, with a choice of mailbox for whoever may use more than one. The Edge
@@ -79,22 +77,27 @@ const MailPage = () => {
 			failedText="De mail is niet geladen."
 		>
 			{() => (
-				<Inbox
-					mailboxChoice={mailboxes.length > 1
+				<MessageInbox
+					choice={mailboxes.length > 1
 						? {
+							ariaLabel: 'Welke mailbox',
 							items: mailboxItems,
 							value: mailboxId,
 							onValueChange: handleMailboxChange,
 						}
 						: undefined}
-					filters={views.filters}
-					filter={filter}
-					filterLabel="Welke mail"
-					onFilterChange={setFilter}
-					search={query}
-					searchPlaceholder="Zoek in de mail"
-					searchLabel="Zoek in de mail op afzender, onderwerp of tekst"
-					onSearchChange={setQuery}
+					filters={{
+						items: views.filters,
+						value: filter,
+						ariaLabel: 'Welke mail',
+						onValueChange: setFilter,
+					}}
+					search={{
+						value: query,
+						placeholder: 'Zoek in de mail',
+						ariaLabel: 'Zoek in de mail op afzender, onderwerp of tekst',
+						onValueChange: setQuery,
+					}}
 					emptyText={query.trim() ? `Geen mail gevonden voor "${query.trim()}".` : 'Hier staat geen mail.'}
 					items={visibleConversations.map((conversation) => ({
 						id: conversation.id,
@@ -109,35 +112,31 @@ const MailPage = () => {
 					hasOpen={openedFromUrl !== undefined}
 					pageUrl={PAGE_URL}
 					backLabel="Mail"
-				>
-					{open && (
-						<Conversation
-							key={open.id}
-							tag={{
-								value: 'Mail',
-								icon: 'mail',
-							}}
-							topic={open.topic}
-							place={open.address}
-							title={open.subject || NO_SUBJECT}
-							contactName={open.contact_name ?? undefined}
-							contactAddress={open.contact_address}
-							menuLabel={`Meer acties voor ${open.subject || 'dit gesprek'}`}
-							menuItems={buildChangeItems(open.archived_at !== null, (change) => changeMessage.mutate({
-								change,
-								target: {
-									kind: 'conversation',
-									id: open.id,
-								},
-							}))}
-							items={open.items}
-							target={{
+					conversation={open && {
+						tag: {
+							value: 'Mail',
+							icon: 'mail',
+						},
+						topic: open.topic,
+						place: open.address,
+						title: open.subject || NO_SUBJECT,
+						contactName: open.contact_name ?? undefined,
+						contactAddress: open.contact_address,
+						menuLabel: `Meer acties voor ${open.subject || 'dit gesprek'}`,
+						menuItems: buildChangeItems(open.archived_at !== null, (change) => changeMessage.mutate({
+							change,
+							target: {
 								kind: 'conversation',
 								id: open.id,
-							}}
-						/>
-					)}
-				</Inbox>
+							},
+						})),
+						items: open.items,
+						target: {
+							kind: 'conversation',
+							id: open.id,
+						},
+					}}
+				/>
 			)}
 		</DashboardPage>
 	);

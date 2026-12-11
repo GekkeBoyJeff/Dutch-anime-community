@@ -20,7 +20,7 @@ const selectHolders = () => getSupabase().rpc('list_mailbox_holders');
 export type ManagedMailbox = QueryData<ReturnType<typeof selectMailboxes>>[number];
 
 // A member a mailbox can go to.
-type MailboxHolder = QueryData<ReturnType<typeof selectHolders>>[number];
+export type MailboxHolder = QueryData<ReturnType<typeof selectHolders>>[number];
 
 // Which mailbox, and who holds it from now on: nobody without a holder.
 type MailboxAssignment = {

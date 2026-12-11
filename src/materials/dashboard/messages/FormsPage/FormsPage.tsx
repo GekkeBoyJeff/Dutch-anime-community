@@ -13,11 +13,9 @@ import { matchesSearch } from '@/lib/matchesSearch';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import Conversation, { buildChangeItems } from '@/materials/dashboard/messages/Conversation/Conversation';
-import Inbox, { sortIntoViews } from '@/materials/dashboard/messages/Inbox/Inbox';
-import type { InboxFilter } from '@/materials/dashboard/messages/Inbox/Inbox';
-
-import '@/materials/dashboard/messages/messages.scss';
+import { buildChangeItems } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
+import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
 // "Berichten › Formulieren", at /dashboard/berichten/: what visitors sent through the contact form of the site, for the
 // Oyabun only (RLS gives the forms to nobody else). A form is read once it is opened, and goes to the archive when it is
@@ -46,7 +44,8 @@ const FormsPage = () => {
 	const views = sortIntoViews(all, filter);
 	const visibleForms = views.chosen.filter((form) => {
 		const texts = form.items.map((item) => item.text).join(' ');
-		const fieldValues = form.items.flatMap((item) => item.facts ?? []).map((fact) => fact.value).join(' ');
+		const facts = form.items.flatMap((item) => item.facts ?? []);
+		const fieldValues = facts.map((fact) => fact.value).join(' ');
 
 		return matchesSearch([form.name, form.email, form.subject, texts, fieldValues], query);
 	});
@@ -94,15 +93,19 @@ const FormsPage = () => {
 				failedText="De formulieren zijn niet geladen."
 			>
 				{() => (
-					<Inbox
-						filters={views.filters}
-						filter={filter}
-						filterLabel="Welke formulieren"
-						onFilterChange={setFilter}
-						search={query}
-						searchPlaceholder="Zoek in berichten"
-						searchLabel="Zoek in de formulieren op naam, e-mail, onderwerp of tekst"
-						onSearchChange={setQuery}
+					<MessageInbox
+						filters={{
+							items: views.filters,
+							value: filter,
+							ariaLabel: 'Welke formulieren',
+							onValueChange: setFilter,
+						}}
+						search={{
+							value: query,
+							placeholder: 'Zoek in berichten',
+							ariaLabel: 'Zoek in de formulieren op naam, e-mail, onderwerp of tekst',
+							onValueChange: setQuery,
+						}}
 						emptyText={query.trim() ? `Geen bericht gevonden voor "${query.trim()}".` : 'Hier staat nog geen formulier.'}
 						items={visibleForms.map((form) => ({
 							id: form.id,
@@ -117,25 +120,21 @@ const FormsPage = () => {
 						hasOpen={openedFromUrl !== undefined}
 						pageUrl={PAGE_URL}
 						backLabel="Formulieren"
-					>
-						{open && (
-							<Conversation
-								key={open.id}
-								topic={open.topic}
-								place={`formulier op ${open.page}`}
-								title={open.subject}
-								contactName={open.name}
-								contactAddress={open.email}
-								menuLabel={`Meer acties voor het bericht van ${open.name}`}
-								menuItems={buildFormMenuItems(open)}
-								items={open.items}
-								target={{
-									kind: 'form',
-									id: open.id,
-								}}
-							/>
-						)}
-					</Inbox>
+						conversation={open && {
+							topic: open.topic,
+							place: `formulier op ${open.page}`,
+							title: open.subject,
+							contactName: open.name,
+							contactAddress: open.email,
+							menuLabel: `Meer acties voor het bericht van ${open.name}`,
+							menuItems: buildFormMenuItems(open),
+							items: open.items,
+							target: {
+								kind: 'form',
+								id: open.id,
+							},
+						}}
+					/>
 				)}
 			</DashboardPage>
 

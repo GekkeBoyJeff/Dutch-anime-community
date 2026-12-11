@@ -6,7 +6,7 @@ import type { QueryData } from '@supabase/supabase-js';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { ConversationItem, ConversationItemState } from '@/materials/dashboard/messages/Conversation/Conversation';
+import type { ConversationItem, ConversationItemState } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // What a menu item does.
 export type MessageChange = 'archive' | 'unarchive' | 'unread';
