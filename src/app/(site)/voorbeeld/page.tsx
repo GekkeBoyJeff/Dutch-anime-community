@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 
 import Preview from '@/materials/site/Preview/Preview';
 
+import '@/materials/site/PreviewDragLabel/PreviewDragLabel.scss';
 import '@/materials/site/Preview/Preview.scss';
 
 // /voorbeeld/?pagina=<id> or ?post=<id>: a page or a post of the site as it will be, before it is live. The page editor

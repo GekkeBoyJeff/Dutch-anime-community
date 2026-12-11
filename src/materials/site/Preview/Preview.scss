@@ -69,22 +69,24 @@
 }
 
 [data-editor-drop] {
+	--editor-drop-line: calc(0.25rem / var(--editor-zoom));
+
 	&::after {
 		content: '';
 		position: absolute;
 		inset-inline: calc(#{spacing(l)} / var(--editor-zoom));
 		z-index: $z-sticky;
-		block-size: calc(#{spacing(xs)} / var(--editor-zoom));
+		block-size: var(--editor-drop-line);
 		border-radius: $rounded-full;
 		background-color: $action;
 	}
 
 	&[data-editor-drop='above']::after {
-		inset-block-start: calc(-1 * (var(--section-gap) + #{spacing(xs)} / var(--editor-zoom)) / 2);
+		inset-block-start: calc(-1 * (var(--section-gap) + var(--editor-drop-line)) / 2);
 	}
 
 	&[data-editor-drop='below']::after {
-		inset-block-end: calc(-1 * (var(--section-gap) + #{spacing(xs)} / var(--editor-zoom)) / 2);
+		inset-block-end: calc(-1 * (var(--section-gap) + var(--editor-drop-line)) / 2);
 	}
 }
 
@@ -141,28 +143,6 @@
 [data-editor-moving] {
 	opacity: $disabled-opacity;
 	transition: opacity $speed-fast $ease;
-}
-
-.drag-label {
-	position: fixed;
-	z-index: $z-popover;
-	pointer-events: none;
-
-	.drag-label-chip {
-		display: block;
-		margin-block-start: spacing(s);
-		margin-inline-start: spacing(s);
-		padding: spacing(xs) spacing(m);
-		border-radius: $rounded-full;
-		background-color: $selected;
-		box-shadow: $shadow-large;
-		color: $on-selected;
-		@include type(small);
-		font-weight: $weight-medium;
-		white-space: nowrap;
-		zoom: calc(1 / var(--editor-zoom));
-		animation: preview-appear $speed-fast $ease;
-	}
 }
 
 @keyframes preview-appear {

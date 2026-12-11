@@ -3,6 +3,8 @@
 // other modules, read by the site's own loaders. It runs in the browser with the editor's session, so RLS gives a draft
 // only to "Inhoud"; anyone else sees what is live.
 
+import { useEffect, useState } from 'react';
+
 import { loadContentPeople } from '@/data/content/contentPeople';
 import { loadBlockFills } from '@/data/content/livePage';
 import { loadFramePages } from '@/data/content/pageFrame';
@@ -11,7 +13,8 @@ import { SITE_POST_COLUMNS, toArticle } from '@/data/content/sitePosts';
 import { loadTeamFaces } from '@/data/members/team';
 import { getSupabase } from '@/data/supabase';
 import type { SiteNavigation } from '@/lib/content/buildNavigation';
-import type { PageBlock } from '@/lib/content/pageVersion';
+import { fillBlock } from '@/lib/content/pageVersion';
+import type { FillBlock, PageBlock } from '@/lib/content/pageVersion';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
@@ -76,9 +79,50 @@ export const loadPost = async (postId: number): Promise<ArticlePost | undefined>
 	return toArticle(post, post.slug ?? 'voorbeeld', post.published_at ?? new Date().toISOString(), author?.name ?? 'Verwijderd lid', supabase);
 };
 
-// What the blocks of the previewed page show from other modules, read as the build reads it (loadBlockFills) but with
-// the signed-in client, which only src/data may hold.
-export const loadPageFills = (blockNames: string[]) => loadBlockFills(blockNames, getSupabase());
+// How long the preview waits after a kind of block was added or removed before it reads the data again, so a few quick
+// changes in the editor lead to one read.
+const DATA_DELAY_MS = 300;
+
+// What the blocks show from other modules (events, posts, the team, the supporters), read as the site's build reads it
+// (loadBlockFills) but with the signed-in client, so the preview shows what the site will show. It is read once for the kinds of block on the page, and again only when
+// a kind is added or removed: typing changes the blocks' own props, which are filled at once with what is already read.
+// Until the first read is done, the blocks show what is stored in them.
+export const usePageFills = (blocks: PageBlock[]): Record<string, FillBlock> | undefined => {
+	const [pageFills, setPageFills] = useState<Record<string, FillBlock>>();
+	const names = new Set(blocks.map((block) => block.block));
+	const blockNames = [...names].toSorted().join(' ');
+
+	useEffect(() => {
+		if (!blockNames) {
+			return undefined;
+		}
+
+		// A read that a newer one replaced may not finish last and win.
+		let isCurrent = true;
+		const timer = window.setTimeout(() => {
+			loadBlockFills(blockNames.split(' '), getSupabase())
+				.then((loaded) => {
+					if (isCurrent) {
+						setPageFills(loaded);
+					}
+				})
+				// Without the data the blocks keep showing what is stored in them.
+				.catch(() => undefined);
+		}, DATA_DELAY_MS);
+
+		return () => {
+			isCurrent = false;
+			window.clearTimeout(timer);
+		};
+	}, [blockNames]);
+
+	return pageFills;
+};
+
+// The blocks with what was read laid over their stored props. A block whose fill gives nothing keeps what is stored,
+// so an EventDetail block without a chosen event still asks to choose one; the built site (livePage.ts) leaves such a
+// block out instead.
+export const fillPreviewBlocks = (blocks: PageBlock[], pageFills: Record<string, FillBlock>): PageBlock[] => blocks.map((block) => fillBlock(block, pageFills[block.block]) ?? block);
 
 // What the menu bar and the footer around a previewed page need: what every live page holds for the frame (its address,
 // its own menu bar and footer or none, its current item), and the team's faces for a card that asks for them.

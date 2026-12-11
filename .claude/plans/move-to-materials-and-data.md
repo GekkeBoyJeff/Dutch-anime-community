@@ -258,6 +258,14 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `site`: Preview split by job (`lib/content/previewMessages.ts` holds the messages with the editor, which
+  SitePreview reads from there too; `hooks/content/useEditorEvents`, `useBlockDrag` and `useEditorMarks`;
+  `usePageFills` in `data/content/preview.ts`); PreviewDragLabel its own stylesheet (`.preview-drag-label`); SurveyFill
+  and SignIn split into parts in their files; SurveyQuestionStep draws its question's title (its field named by
+  `useId`); the contract on every screen; stories for all eight, answered by Mock
+  Service Worker, each importing its stylesheet as its route does (`scss.md`); Storybook's `siteFrame: false` for a
+  screen that draws its own frame. Still for the owner: one component for the page frame AccountDeletedPage and
+  SurveyFill draw by hand, Preview.scss styling SiteFrame's inner classes.
 - Phase 8, `pictionary`: `SettingsDialog` → `PictionarySettingsDialog`, `FilterSheet` → `AnimeFilterSheet`;
   `pictionary.scss` split per component; the audience screen as `useReceivePublicScreen` and the view
   `PictionaryPublicScreen` (the game's side `useSendPublicScreen`); one `RoundStamp`; `usePinchZoom` a hook;

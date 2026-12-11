@@ -1,9 +1,9 @@
-// The name of a block that follows the pointer while the block is dragged in the page editor's preview. It moves over
-// the whole page, outside the blocks, so it is drawn at the end of <body>.
+// PreviewDragLabel is the name of a dragged block beside the pointer in the page editor's preview. It moves over the
+// whole page, outside the blocks, so it is drawn at the end of <body>.
 
 import { createPortal } from 'react-dom';
 
-type PreviewDragLabelProps = {
+export type PreviewDragLabelProps = {
 	// The name of the dragged block ("Vragen").
 	value: string;
 	// Where the pointer is, in pixels from the left of the window.
@@ -18,14 +18,14 @@ const PreviewDragLabel = ({
 	y,
 }: PreviewDragLabelProps) => createPortal((
 	<div
-		className="drag-label"
+		className="preview-drag-label"
 		// It follows the pointer; no class can know where that is.
 		style={{
 			insetInlineStart: x,
 			insetBlockStart: y,
 		}}
 	>
-		<span className="drag-label-chip">{value}</span>
+		<span className="preview-drag-label-chip">{value}</span>
 	</div>
 ), document.body);
 

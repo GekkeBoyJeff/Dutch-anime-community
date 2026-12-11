@@ -16,12 +16,12 @@
 
 		.media {
 			flex: none;
-			inline-size: spacing(2xl) + spacing(s);
-			block-size: spacing(2xl) + spacing(s);
+			inline-size: 2.5rem;
+			block-size: 2.5rem;
 		}
 
 		.survey-fill-name {
-			max-inline-size: spacing(6xl);
+			max-inline-size: 8rem;
 			@include type(small);
 		}
 	}
@@ -54,7 +54,7 @@
 			padding-block-end: spacing(2xl);
 
 			> .media {
-				inline-size: spacing(6xl);
+				inline-size: 8rem;
 			}
 
 			.survey-fill-meta {
@@ -74,7 +74,7 @@
 			> .progress {
 				--progress-color: #{$chart-plum};
 
-				block-size: spacing(s);
+				block-size: 0.5rem;
 				background-color: $tag;
 			}
 		}

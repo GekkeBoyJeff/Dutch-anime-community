@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { FramePage } from '@/data/content/pageFrame';
 import type { PageBlock } from '@/lib/content/pageVersion';
-import type { EditorMessage, FrameMessage } from '@/materials/site/Preview/Preview';
+import type { EditorMessage, FrameMessage } from '@/lib/content/previewMessages';
 
 // The screen the preview lays the page out for.
 export type PreviewDevice = 'computer' | 'tablet' | 'phone';
