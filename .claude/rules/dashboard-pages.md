@@ -149,5 +149,5 @@ shows the saved data without flashing back to the old values. The header's butto
 Build the screen from `src/materials` (the skill component-docs); what a part may still draw itself is in
 `placing-code.md`, "A shape, or a subject's part".
 
-Pictionary still loads in effects (its events, an anime's description, its catalog, the wiki's pictures). It follows
+Pictionary still loads in effects (an anime's description, its catalog, the wiki's pictures). It follows
 this when it is changed, as a whole and in a change of its own.

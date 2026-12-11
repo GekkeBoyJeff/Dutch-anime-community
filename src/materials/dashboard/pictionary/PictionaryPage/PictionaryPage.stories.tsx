@@ -43,8 +43,7 @@ const HINT_ROWS: Tables<'pictionary_anime'>[] = Object.entries(PICTIONARY_HINT_E
 	hints,
 }));
 
-// The events as the events table gives them (every column): one con far ahead, which the settings offer for the stamp.
-// Its staff, days and blocks are asked for its counts; the story answers them empty.
+// The events as the events table gives them: one con far ahead, which the settings offer for the stamp.
 const EVENT_ROWS: Tables<'events'>[] = [
 	{
 		id: 7,
@@ -94,10 +93,6 @@ const meta: Meta<typeof PictionaryPage> = {
 			http.get('*/apps/pictionary/anime-characters.json', () => HttpResponse.json(STORY_CHARACTERS_FILE)),
 			http.get('*/rest/v1/pictionary_anime', () => HttpResponse.json(HINT_ROWS)),
 			http.get('*/rest/v1/events', () => HttpResponse.json(EVENT_ROWS)),
-			http.get('*/rest/v1/signups', () => HttpResponse.json([])),
-			http.get('*/rest/v1/staff', () => HttpResponse.json([])),
-			http.get('*/rest/v1/conventions', () => HttpResponse.json([])),
-			http.get('*/rest/v1/blocks', () => HttpResponse.json([])),
 			http.post('https://graphql.anilist.co', () => HttpResponse.json(ANILIST_ANSWER)),
 			http.get(FANDOM_WIKI_SEARCH, () => HttpResponse.json(WIKI_SEARCH_ANSWER)),
 		],
@@ -126,7 +121,6 @@ export const Empty: Story = {
 			http.get('*/apps/pictionary/anime-characters.json', () => HttpResponse.json(STORY_CHARACTERS_FILE)),
 			http.get('*/rest/v1/pictionary_anime', () => HttpResponse.json([])),
 			http.get('*/rest/v1/events', () => HttpResponse.json([])),
-			http.get('*/rest/v1/signups', () => HttpResponse.json([])),
 		],
 	},
 };

@@ -17,7 +17,7 @@ import {
 
 import CostsOfYear from './CostsOfYear';
 
-// The events as the page hands them on, by id: MONEY_EVENTS shaped as loadMoneyEvents shapes them.
+// The events as the page hands them on, by id: MONEY_EVENTS shaped as moneyEventsQuery shapes them.
 export const MONEY_EVENT_MAP = new Map<number, MoneyEvent>(MONEY_EVENTS.map((event) => [event.id, {
 	id: event.id,
 	name: event.name,

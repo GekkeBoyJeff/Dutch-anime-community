@@ -32,6 +32,10 @@ moved") points at this list.
   loader; Beheer, Inhoud and a dossier's notes read them instead of the rank and the roles. Edit access already had one
   answer, `hasEditAccess(modules, …)` over `my_access`, so `own` carries no second copy of it; the dashboard's loaders
   already take the member's id from `own`.
+- Phase 9, item 6 (the owner chose two lists instead of four): Evenementen keeps its full `eventsQuery`; every other
+  screen narrows one light list, `eventChoicesQuery` (`['events', 'choices']`, with kind and photo now), with `select`:
+  Inhoud's choices, Geld (`moneyEventsQuery`, also through `client.query` in the loaders of Inkomsten, an event's costs,
+  own claims and the leaders' Start) and Pictionary's cons, which no longer loads the full list in an effect.
 - Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`
@@ -987,8 +991,8 @@ Phase 3 part 3, then the items of section 4. Ask each item first, one at a time,
 
 - Pictionary, when its catalog becomes a query: the catalog, the filters and the stack (`basePool`, `filteredPool`,
   `deck`, `handleFiltersChange`, `handleNext`, `handlePrevious`) become one part of `PictionaryPage`, which is still one
-  long function because its load also shuffles the first stack; `usePictionaryEvents` and `useAnimeDescription` give
-  way to an `eventsQuery` with `select` and an `animeDescriptionQuery`. `RoundAnswer`, `formatRoundOutcome` and
+  long function because its load also shuffles the first stack; `useAnimeDescription` gives way to an
+  `animeDescriptionQuery` (its cons already come from `eventChoicesQuery` with `select`). `RoundAnswer`, `formatRoundOutcome` and
   `getRoundOutcomeTone` move from `lib/pictionary/savedRound.ts` to a file named after them.
 
 ### Phase 10. Finish (`feature/change-placing-code-rule`)
