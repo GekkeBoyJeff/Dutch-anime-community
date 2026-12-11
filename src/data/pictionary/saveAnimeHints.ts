@@ -39,7 +39,8 @@ export const uploadPickedPictures = (entries: AnimeHintEntry[], pickedPictures: 
 	return Promise.all(entries.map((entry) => storePickedPicture(entry, pickedPictures)));
 };
 
-// The paths in the bucket of the pictures these hints show that were uploaded in the library; a wiki picture has none.
+// The paths in the bucket of the pictures these hints show that were uploaded in the library; a picture from Danbooru or
+// the wiki has none.
 const getUploadedPicturePaths = (entries: AnimeHintEntry[]): string[] => {
 	const paths: string[] = [];
 

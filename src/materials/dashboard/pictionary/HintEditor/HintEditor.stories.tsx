@@ -1,7 +1,7 @@
-// Storybook stories for HintEditor: the three saved hints of Attack on Titan with its wiki, where the wiki's search
-// for the first hint finds two pictures (Default), and One Piece, which has no hints and no wiki yet (NewAnime). Mock
-// Service Worker answers the search of every Fandom wiki, also one typed into the field, which would otherwise reach
-// Fandom.
+// Storybook stories for HintEditor: the three saved hints of Attack on Titan with its wiki, where the first hint has
+// three pictures found on Danbooru and the wiki's search for it finds two more (Default), and One Piece, which has no
+// hints and no wiki yet (NewAnime). Mock Service Worker answers the search of every Fandom wiki, also one typed into the
+// field, which would otherwise reach Fandom.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -68,13 +68,19 @@ export const STORY_CHARACTERS_FILE: AnimeCharactersFile = {
 };
 
 // The hand-picked hints of the four series of the stack, by MAL id, as the column pictionary_anime.hints holds them:
-// a picture (from the wiki or uploaded in the library) or a character's portrait, each a picture Storybook serves.
+// a picture (from Danbooru, from the wiki or uploaded in the library) or a character's portrait, and for the first hint
+// other pictures found on Danbooru, each a picture Storybook serves.
 export const PICTIONARY_HINT_ENTRIES: Record<string, AnimeHintEntry[]> = {
 	16498: [
 		{
 			text: 'De muren rond de stad',
 			search: 'The walls',
 			picture: '/media/demo-photo.jpg',
+			pictures: [
+				'/media/dac-stand.webp',
+				'/media/dac-meetup.webp',
+				'/media/spelletjesmiddag.webp',
+			],
 		},
 		{
 			text: 'Het 3D-manoeuvreertuig',
@@ -161,7 +167,7 @@ const meta: Meta<typeof HintEditor> = {
 		],
 		docs: {
 			description: {
-				component: 'The dialog in which someone at the stand writes the hints of one anime: its Fandom wiki, if it has one, and per hint the Dutch text the screen shows, the English words the wiki is searched with, and a picture from the wiki, one uploaded, or a character\'s portrait. It saves only when all three hints are complete; the page uploads and saves.',
+				component: 'The dialog in which someone at the stand writes the hints of one anime: its Fandom wiki, if it has one, and per hint the Dutch text the screen shows, the English words the wiki is searched with, and a picture found on Danbooru, one from the wiki, one uploaded, or a character\'s portrait. It saves only when all three hints are complete; the page uploads and saves.',
 			},
 			story: {
 				inline: false,

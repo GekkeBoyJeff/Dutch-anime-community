@@ -75,8 +75,8 @@ export const findAnimeWiki = (
 ): string | null => findAnimeEntry(hintList.wikis, hintList.aliases, anime, animeById);
 
 // Whether an anime has a hand-picked hint with something to draw from (its own, the one it is an alias of, or its first
-// season's): a picture from the wiki or uploaded in the library, or a character's portrait. The deck only deals such
-// anime, and the library lists the others to give them one.
+// season's): a picture from Danbooru, from the wiki or uploaded in the library, or a character's portrait. The deck
+// only deals such anime, and the library lists the others to give them one.
 export const hasHintPicture = (
 	hintList: AnimeHintList,
 	anime: CatalogAnime,
