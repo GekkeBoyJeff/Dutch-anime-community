@@ -53,6 +53,11 @@ moved") points at this list.
   service worker's copies answer without a network; the stack (`useAnimeStack`) and the round (`usePictionaryRound`)
   are hooks of their own; `formatRoundOutcome.ts` in `lib/pictionary`. Nothing in the dashboard loads in an effect any
   more.
+- Phase 10: "While the code is being moved" is gone from `placing-code.md`, and with it every exception that pointed
+  at it (dashboard-pages, components, readable-code, scss, CLAUDE.md, the README, the skill new-dashboard-page and the
+  reviewer agent); the rules' `paths:` no longer name old folders (`dashboard-pages.md` keeps the dashboard's layout);
+  no `_parts/` or `_data/` is left, nothing imports `@/app/`, and outside `src/data` only an `import type` and a
+  comment name Supabase.
 - Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`

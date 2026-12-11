@@ -6,9 +6,7 @@ description: Adds a page to the dashboard step by step — its route folder, its
 # A new dashboard page
 
 How a dashboard page is built (the loader, the query, the frame, the cache) is in `.claude/rules/dashboard-pages.md`;
-where each file goes is in `.claude/rules/placing-code.md`. This skill is the order of work. While the code is being
-moved (`placing-code.md`), a page in a module that has not moved yet follows that module's present shape instead:
-`page.tsx`, `_parts/` and `_data/` beside the pages it already has.
+where each file goes is in `.claude/rules/placing-code.md`. This skill is the order of work.
 
 1. **The subject, the address and the names.** The subject is one word of "The subjects" in `placing-code.md`
    (`members`); the route folder is the address, in Dutch (`src/app/dashboard/leden/bans/`); everything else is

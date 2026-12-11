@@ -141,8 +141,6 @@ already says it, leave the comment out.
 - **Every other file starts with one to three sentences**: what it is and why it exists, at the very top. For a
   component, that is its meaning sentence.
 - **One comment line per prop** of a component in `src/materials`: what it does, and its default (`components.md`).
-  A prop of a part that is not a component with a story yet (`placing-code.md`, "While the code is being moved") gets a
-  comment only where its name and type do not say it.
 - **Inside the code**, comment only the why of what is not obvious: a security choice, an accessibility rule, a browser
   quirk, a framework rule. Explain a framework concept the first time a file relies on it. A dashboard file does not
   explain `'use client'`: `dashboard-pages.md` says once what it is and where it stands.
