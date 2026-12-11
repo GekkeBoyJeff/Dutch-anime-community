@@ -1,5 +1,5 @@
-// One app on "Apps": a picture of it at work, its icon and name, what it does, where you use it, and the button that
-// opens it with a line on how it opens.
+// AppCard is one app on "Apps": a picture of it at work, its icon and name, what it does, where you use it, and the
+// button that opens it with a line on how it opens.
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
@@ -58,7 +58,7 @@ const PictionaryScene = () => (
 			<Icon name="clock" />
 			0:42
 		</span>
-		<span className="app-card-chip is-hint">
+		<span className="app-card-chip is-bottom-right">
 			<Icon name="edit" />
 			Een kraai
 		</span>
