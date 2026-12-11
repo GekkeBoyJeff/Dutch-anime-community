@@ -1,5 +1,9 @@
 'use client';
 
+// PackingPage is "Evenementen › Meenemen", at /dashboard/evenementen/meenemen/?id=…: what the con's staff brings, and
+// who brings it. Everyone ticks only their own things, because only who brings a thing knows it is packed; the event
+// team adds and removes things.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -26,10 +30,6 @@ import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Tables } from '@/types/database.types';
-
-// "Evenementen › Meenemen", at /dashboard/evenementen/meenemen/?id=…: what the con's staff brings, and who brings it.
-// Everyone ticks only their own things, because only who brings a thing knows it is packed; the event team adds and
-// removes things.
 
 // The tag beside a thing on the list: "Ingepakt" in green, or "Nog niet" in yellow.
 const toPackingTag = (isPacked: boolean): TagProps => ({

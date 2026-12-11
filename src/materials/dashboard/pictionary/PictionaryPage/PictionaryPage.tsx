@@ -1,5 +1,11 @@
 'use client';
 
+// PictionaryPage is "Anime Pictionary", at /dashboard/apps/pictionary/: the stage tool where a player picks an anime
+// from a stack or a search, draws one of its three hints on paper or on this screen, and the audience guesses which
+// anime it is. It fills the screen (dashboardModules.ts). This page loads the anime and their hints, holds which screen
+// shows (choosing, the round, or how it ended) and the drawing, and keeps the "Publieksscherm" in the other window up
+// to date; the library saves the hints written in it.
+
 import { useQuery } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
@@ -40,12 +46,6 @@ import type { PictionaryEvent } from '@/materials/dashboard/pictionary/Pictionar
 import RoundDrawing from '@/materials/dashboard/pictionary/RoundDrawing/RoundDrawing';
 import RoundIntro from '@/materials/dashboard/pictionary/RoundIntro/RoundIntro';
 import RoundResult from '@/materials/dashboard/pictionary/RoundResult/RoundResult';
-
-// "Anime Pictionary", at /dashboard/apps/pictionary/: the stage tool where a player picks an anime from a stack or a
-// search, draws one of its three hints on paper or on this screen, and the audience guesses which anime it is. It fills
-// the screen (dashboardModules.ts). This page loads the anime and their hints, holds which screen shows (choosing, the
-// round, or how it ended) and the drawing, and keeps the "Publieksscherm" in the other window up to date; the library
-// saves the hints written in it.
 
 // The cons the settings offer: the ones that are not over, soonest first, from the list of every event. Without them
 // the game still runs; the stamp then shows only DAC and the day.

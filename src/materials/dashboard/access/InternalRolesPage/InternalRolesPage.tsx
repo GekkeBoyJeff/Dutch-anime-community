@@ -1,5 +1,9 @@
 'use client';
 
+// InternalRolesPage is "Beheer › Interne rollen", at /dashboard/beheer/interne-rollen/: who is "Redacteur",
+// "Penningmeester" or "Web-developer", and what each role gives. Internal roles are given here, not in Discord; a rank
+// comes from Discord and does not change here.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -30,10 +34,6 @@ import GiveRoleDialog from '@/materials/dashboard/access/GiveRoleDialog/GiveRole
 import type { RoleGrant } from '@/materials/dashboard/access/GiveRoleDialog/GiveRoleDialog';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-
-// "Beheer › Interne rollen", at /dashboard/beheer/interne-rollen/: who is "Redacteur", "Penningmeester" or
-// "Web-developer", and what each role gives. Internal roles are given here, not in Discord; a rank comes from Discord
-// and does not change here.
 
 // One role held by one member.
 export type RoleHolder = {

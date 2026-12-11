@@ -1,5 +1,9 @@
 'use client';
 
+// BansPage is "Leden › Bans", at /dashboard/leden/bans/: who is banned now, and the bans that were lifted. A ban is
+// given from a dossier and has no end date; an unban goes through the separate unban Discord server, and Amelia then
+// moves it here under "Opgeheven".
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -13,11 +17,6 @@ import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
-
-
-// "Leden › Bans", at /dashboard/leden/bans/: who is banned now, and the bans that were lifted. A ban is given from a
-// dossier and has no end date; an unban goes through the separate unban Discord server, and Amelia then moves it here
-// under "Opgeheven".
 
 type BanFilter = 'standing' | 'lifted';
 

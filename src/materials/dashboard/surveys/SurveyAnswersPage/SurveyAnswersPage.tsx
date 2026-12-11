@@ -1,5 +1,9 @@
 'use client';
 
+// SurveyAnswersPage is every answer to one open question of a survey, at
+// /dashboard/inhoud/enquetes/enquete/antwoorden/?id=…&vraag=…, where "Alle 88" under its first answers leads: eight at
+// a time, with a search and the filter "Met een idee".
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -11,9 +15,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SurveyExportDialog from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
 import SurveyOpenAnswerList from '@/materials/dashboard/surveys/SurveyOpenAnswerList/SurveyOpenAnswerList';
-
-// Every answer to one open question of a survey, at /dashboard/inhoud/enquetes/enquete/antwoorden/?id=…&vraag=…, where
-// "Alle 88" under its first answers leads: eight at a time, with a search and the filter "Met een idee".
 
 // A count with a dot per thousand: "1.204".
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');

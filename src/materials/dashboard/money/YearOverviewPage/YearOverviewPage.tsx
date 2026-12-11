@@ -1,5 +1,9 @@
 'use client';
 
+// YearOverviewPage is "Geld › Jaaroverzicht", at /dashboard/geld/jaaroverzicht/: the year on one A4. DAC is no
+// foundation yet, so there is no annual account: costs per con, "Meetups" and "Algemeen", incomes per kind, and saldo
+// on 1 January + received − paid = saldo now.
+
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
@@ -8,10 +12,6 @@ import { yearOverviewQuery } from '@/data/money/yearOverview';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import YearOverview from '@/materials/dashboard/money/YearOverview/YearOverview';
-
-// "Geld › Jaaroverzicht", at /dashboard/geld/jaaroverzicht/: the year on one A4. DAC is no foundation yet, so there is
-// no annual account: costs per con, "Meetups" and "Algemeen", incomes per kind, and saldo on 1 January + received −
-// paid = saldo now.
 
 // The frame loads the events, which every year puts its costs per con by; the year under the switch loads itself
 // (YearOverview), so a year that fails to load never takes the switch away. "Printen of pdf" opens the browser's print

@@ -1,5 +1,9 @@
 'use client';
 
+// SurveysPage is "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/: every survey with its status, how many answered
+// and when it closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" makes
+// a draft and opens it.
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
@@ -12,10 +16,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import type { Tables } from '@/types/database.types';
-
-// "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/: every survey with its status, how many answered and when it
-// closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" makes a draft
-// and opens it.
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 

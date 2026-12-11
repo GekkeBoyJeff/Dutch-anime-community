@@ -1,5 +1,9 @@
 'use client';
 
+// ClaimsPage is "Geld › Declaraties", at /dashboard/geld/declaraties/: claims from receipt to paid. Open claims are
+// approved or rejected; approved ones are exported as a pdf and marked paid after paying in the bank app or in cash
+// (the site never moves money); paid ones are listed for the record. Only "Geld" reads every claim.
+
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
@@ -31,10 +35,6 @@ import RejectClaimDialog from '@/materials/dashboard/money/RejectClaimDialog/Rej
 import type { ClaimRejection } from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-
-// "Geld › Declaraties", at /dashboard/geld/declaraties/: claims from receipt to paid. Open claims are approved or
-// rejected; approved ones are exported as a pdf and marked paid after paying in the bank app or in cash (the site never
-// moves money); paid ones are listed for the record. Only "Geld" reads every claim.
 
 // The three lists: waiting for a decision, approved and waiting to be paid, and paid.
 type ClaimTab = Extract<ClaimStatus, 'open' | 'approved' | 'paid'>;

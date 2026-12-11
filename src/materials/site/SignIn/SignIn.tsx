@@ -1,5 +1,10 @@
 'use client';
 
+// SignIn is the head of "Inloggen": signing in with Discord, beside the empty member card that signing in fills. It
+// says what you get by signing in and what DAC asks for, and shows whoever is not a member yet the way to the Discord
+// server. 'use client': this runs in the browser, because the session lives there; the site is a static export, so no
+// server knows who is signed in.
+
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
@@ -19,11 +24,6 @@ import Field from '@/materials/forms/Field/Field';
 import Form from '@/materials/forms/Form/Form';
 import type { FormValues } from '@/materials/forms/Form/Form';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// SignIn is the head of "Inloggen": signing in with Discord, beside the empty member card that signing in fills. It
-// says what you get by signing in and what DAC asks for, and shows whoever is not a member yet the way to the Discord
-// server. 'use client': this runs in the browser, because the session lives there; the site is a static export, so no
-// server knows who is signed in.
 
 // The DAC server on Discord, for whoever is not a member yet.
 const DISCORD_URL = 'https://discord.gg/dutchanimecommunity';

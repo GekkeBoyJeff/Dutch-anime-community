@@ -1,5 +1,9 @@
 'use client';
 
+// DashboardLayout is the frame around every page of the dashboard, at /dashboard/…: the menu with the modules you may
+// open, the page in a white panel beside it, the search (⌘K) and the bell's notifications. As a Next.js layout it stays
+// on screen while you move between dashboard pages, so your access is loaded only once.
+
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/materials/dashboard/dashboardStyles';
 
@@ -36,10 +40,6 @@ import type { SearchResult } from '@/materials/dashboard/DashboardSearch/Dashboa
 import NotificationsPanel from '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel';
 
 import './layout.scss';
-
-// The frame around every page of the dashboard, at /dashboard/…: the menu with the modules you may open, the page in a
-// white panel beside it, the search (⌘K) and the bell's notifications. As a Next.js layout it stays on screen while you
-// move between dashboard pages, so your access is loaded only once.
 
 type DashboardLayoutProps = {
 	// The page that is open; Next.js passes it in.

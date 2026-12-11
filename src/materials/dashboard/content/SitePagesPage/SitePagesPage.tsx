@@ -1,5 +1,8 @@
 'use client';
 
+// SitePagesPage is "Inhoud › Pagina's", at /dashboard/inhoud/: every page of the site, with its step, when it was last
+// changed and by whom. A row opens the page editor, where the editors change a page and send it for approval.
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -25,9 +28,6 @@ import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// "Inhoud › Pagina's", at /dashboard/inhoud/: every page of the site, with its step, when it was last changed and by
-// whom. A row opens the page editor, where the editors change a page and send it for approval.
 
 type PageFilter = 'all' | 'waiting';
 

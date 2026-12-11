@@ -1,5 +1,8 @@
 'use client';
 
+// PostsPage is "Inhoud › Posts", at /dashboard/inhoud/posts/: every post with its kind, status and date; a row opens
+// the post. The editors write and publish posts themselves.
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -14,9 +17,6 @@ import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Enums } from '@/types/database.types';
-
-// "Inhoud › Posts", at /dashboard/inhoud/posts/: every post with its kind, status and date; a row opens the post. The
-// editors write and publish posts themselves.
 
 // One post as a row of the list: its title as a link to the post, its kind, its status and its date.
 const buildPostRow = (post: PostListRow): DataTableItem => ({

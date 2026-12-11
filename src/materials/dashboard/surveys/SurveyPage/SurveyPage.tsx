@@ -1,5 +1,8 @@
 'use client';
 
+// SurveyPage is one survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: a draft opens in its
+// editor, a sent survey at its results.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -24,9 +27,6 @@ import SurveyEditor from '@/materials/dashboard/surveys/SurveyEditor/SurveyEdito
 import SurveyExportDialog from '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog';
 import SurveyResults from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 import type { Tables } from '@/types/database.types';
-
-// One survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: a draft opens in its editor, a
-// sent survey at its results.
 
 // The tabs of a sent survey, as ?deel= names them.
 const RESULTS_PARTS: SurveyResultsPart[] = ['resultaten', 'vragen', 'wie'];

@@ -1,5 +1,9 @@
 'use client';
 
+// OwnClaimsPage is "Jij › Declaraties", at /dashboard/jij/declaraties/: the money you paid for DAC and get back, with
+// each claim and where it stands. Everyone from stand-staff up has this page; a plain member does not, because they do
+// not pay for DAC.
+
 import { useQuery } from '@tanstack/react-query';
 
 import { ownClaimsQuery } from '@/data/me/ownClaims';
@@ -16,10 +20,6 @@ import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-
-// "Jij › Declaraties", at /dashboard/jij/declaraties/: the money you paid for DAC and get back, with each claim and
-// where it stands. Everyone from stand-staff up has this page; a plain member does not, because they do not pay for
-// DAC.
 
 // What you still get, what was paid out this year, and each claim; "Nieuwe declaratie" starts with a photo of the
 // receipt.

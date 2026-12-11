@@ -1,5 +1,9 @@
 'use client';
 
+// FormsPage is "Berichten › Formulieren", at /dashboard/berichten/: what visitors sent through the contact form of the
+// site, for the Oyabun only (RLS gives the forms to nobody else). A form is read once it is opened, and goes to the
+// archive when it is done with, the same as a mail; the Oyabun answers it from contact@.
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -18,14 +22,9 @@ import { buildChangeItems } from '@/materials/dashboard/messages/MessageConversa
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
-// "Berichten › Formulieren", at /dashboard/berichten/: what visitors sent through the contact form of the site, for the
-// Oyabun only (RLS gives the forms to nobody else). A form is read once it is opened, and goes to the archive when it is
-// done with, the same as a mail; the Oyabun answers it from contact@.
-
 // The views (the inbox, per topic, and the archive) with counts, the list, and the open form beside it as a chat: the
 // form with its fields as the first bubble, the answers beside it, and the field to answer. On a phone and a tablet the
 // list and the open form are each the whole page: ?id= says which form is open.
-
 const FormsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();

@@ -1,5 +1,9 @@
 'use client';
 
+// OwnBlocksPage is "Evenementen › Mijn blokken", at /dashboard/evenementen/mijn-blokken/?id=…, for someone on a con's
+// staff: per day, can you come, and which blocks. While the roster is open you choose and change freely (a full block
+// cannot be picked); once it is fixed you can only fill a gap, and getting out is a request ("Ik kan toch niet").
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -24,10 +28,6 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// "Evenementen › Mijn blokken", at /dashboard/evenementen/mijn-blokken/?id=…, for someone on a con's staff: per day,
-// can you come, and which blocks. While the roster is open you choose and change freely (a full block cannot be
-// picked); once it is fixed you can only fill a gap, and getting out is a request ("Ik kan toch niet").
 
 // What the viewer is choosing for one day before saving.
 type OwnShiftDraft = {

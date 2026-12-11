@@ -1,5 +1,10 @@
 'use client';
 
+// OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your own member card in a CardPanel (its CardStage lets you
+// tilt and turn it to the QR code that is scanned at the DAC stand), your status (in order, or your warns and ban with
+// why) and the coming events you signed up for ("Je evenementen", which OwnEvents loads itself). The card comes from
+// loadOwnCard(), which "Start" uses too.
+
 import { useQuery } from '@tanstack/react-query';
 
 import { ownCardQuery } from '@/data/me/ownCard';
@@ -20,11 +25,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import OwnEvents from '@/materials/dashboard/me/OwnEvents/OwnEvents';
 import StandingHistory from '@/materials/dashboard/me/StandingHistory/StandingHistory';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
-
-// "Jij › Overzicht", at /dashboard/jij/: your own member card in a CardPanel (its CardStage lets you tilt and turn it
-// to the QR code that is scanned at the DAC stand), your status (in order, or your warns and ban with why) and the
-// coming events you signed up for ("Je evenementen", which OwnEvents loads itself). The card comes from loadOwnCard(),
-// which "Start" uses too.
 
 type OwnStatusCardProps = {
 	// The member's card, with their warns that count and since when they are a member.

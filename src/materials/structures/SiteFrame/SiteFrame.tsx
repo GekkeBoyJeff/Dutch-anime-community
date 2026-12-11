@@ -1,3 +1,6 @@
+// SiteFrame is the frame around every public page: the menu bar on top, the page in a white panel, and the footer below
+// it. The frame only draws them; what the menu bar and the footer show comes in as props.
+
 import type { ReactNode } from 'react';
 
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
@@ -7,9 +10,6 @@ import type { NavigationProps } from '@/materials/structures/Navigation/Navigati
 import Navigation from '@/materials/structures/Navigation/Navigation';
 
 import SiteFrameScroll from './SiteFrameScroll';
-
-// The frame around every public page: the menu bar on top, the page in a white panel, and the footer below it. The frame
-// only draws them; what the menu bar and the footer show comes in as props.
 
 export type SiteFrameProps = {
 	// The menu bar, as loadPageFrame() gives it. Defaults to none: the page stands without it (one block on its own in

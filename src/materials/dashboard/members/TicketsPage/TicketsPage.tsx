@@ -1,5 +1,9 @@
 'use client';
 
+// TicketsPage is "Leden › Tickets", at /dashboard/leden/tickets/: the closed Discord tickets, for the moderation ranks
+// only (RLS gives them to nobody else). Ticket Tool closes a ticket in Discord, and Amelia reads #ticket-logs and puts
+// it here with who was in it, so a ticket is never made here.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -11,11 +15,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import TicketRows from '@/materials/dashboard/members/TicketRows/TicketRows';
-
-
-// "Leden › Tickets", at /dashboard/leden/tickets/: the closed Discord tickets, for the moderation ranks only (RLS gives
-// them to nobody else). Ticket Tool closes a ticket in Discord, and Amelia reads #ticket-logs and puts it here with
-// who was in it, so a ticket is never made here.
 
 type TicketFilter = 'week' | 'all';
 

@@ -1,5 +1,8 @@
 'use client';
 
+// PostPage is the editor of one post, at /dashboard/inhoud/posts/post/?id=…: the post as it will be on the site, with
+// its settings beside it. Every change is saved as you type, and "Publiceren" puts the post on the site.
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -43,9 +46,6 @@ import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { ArticleFigure } from '@/materials/structures/Article/Article';
 import type { Tables, TablesUpdate } from '@/types/database.types';
-
-// The editor of one post, at /dashboard/inhoud/posts/post/?id=…: the post as it will be on the site, with its settings
-// beside it. Every change is saved as you type, and "Publiceren" puts the post on the site.
 
 // The longest short description: what fits on a card (the counter "119 / 160").
 const INTRO_LIMIT = 160;

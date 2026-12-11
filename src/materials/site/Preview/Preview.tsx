@@ -1,5 +1,10 @@
 'use client';
 
+// Preview is a page or a post of the site as it will look before it is live, for the editors. It loads the version that
+// is not live yet; inside the page editor's frame it follows the blocks the editor sends while someone types, and its
+// hooks keep the site from responding, put the editor's marks on the page, and pass clicks, keys and drags back.
+// 'use client': all of this happens in the browser.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -21,11 +26,6 @@ import PageBlocks from '@/materials/site/PageBlocks/PageBlocks';
 import PreviewDragLabel from '@/materials/site/PreviewDragLabel/PreviewDragLabel';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
-
-// Preview is a page or a post of the site as it will look before it is live, for the editors. It loads the version
-// that is not live yet; inside the page editor's frame it follows the blocks the editor sends while someone types, and
-// its hooks keep the site from responding, put the editor's marks on the page, and pass clicks, keys and drags back.
-// 'use client': all of this happens in the browser.
 
 // A post lives under /nieuws/, so its preview gets the frame of a post: that of the page above it (buildPageFrame).
 const POST_PATH = buildPostSitePath('post');

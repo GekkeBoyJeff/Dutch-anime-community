@@ -1,5 +1,8 @@
 'use client';
 
+// IncomesPage is "Geld › Inkomsten", at /dashboard/geld/inkomsten/: what came in this year, Ko-fi apart from the rest,
+// then every income in a list. Only "Geld" reads incomes.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -20,9 +23,6 @@ import IncomeDialog from '@/materials/dashboard/money/IncomeDialog/IncomeDialog'
 import KofiLinkDialog from '@/materials/dashboard/money/KofiLinkDialog/KofiLinkDialog';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-
-// "Geld › Inkomsten", at /dashboard/geld/inkomsten/: what came in this year, Ko-fi apart from the rest, then every
-// income in a list. Only "Geld" reads incomes.
 
 // The open dialog: adding or changing an income, or linking a Ko-fi name.
 type OpenDialog =

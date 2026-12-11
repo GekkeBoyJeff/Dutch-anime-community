@@ -1,5 +1,9 @@
 'use client';
 
+// AuditLogPage is "Beheer › Logboek", at /dashboard/beheer/logboek/: every step the audit log holds, from every module,
+// with who did it, when and in which module. The database writes the log itself (triggers) and nobody can change it;
+// RLS shows the whole log to anyone with access to Beheer.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -10,10 +14,6 @@ import { matchesSearch } from '@/lib/matchesSearch';
 import AuditLogTable from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-
-// "Beheer › Logboek", at /dashboard/beheer/logboek/: every step the audit log holds, from every module, with who did
-// it, when and in which module. The database writes the log itself (triggers) and nobody can change it; RLS shows the
-// whole log to anyone with access to Beheer.
 
 type AuditLogFilter = 'all' | ModuleKey;
 

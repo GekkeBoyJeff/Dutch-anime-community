@@ -1,5 +1,9 @@
 'use client';
 
+// NewClaimPage is "Jij › Declaraties › Nieuw", at /dashboard/jij/declaraties/nieuw/: claiming back money you paid for
+// DAC. First the photo of the receipt, then the amount and the details; the account number is optional, because the
+// treasurer can also pay in cash.
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -23,10 +27,6 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// "Jij › Declaraties › Nieuw", at /dashboard/jij/declaraties/nieuw/: claiming back money you paid for DAC. First the
-// photo of the receipt, then the amount and the details; the account number is optional, because the treasurer can
-// also pay in cash.
 
 // Where the camera for the receipt stands: open over the page, closed (the upload shows, with "Foto maken"), or
 // unavailable (it did not start: no camera, no permission, or a browser without camera access; only the upload).
