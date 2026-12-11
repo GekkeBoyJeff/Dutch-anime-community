@@ -258,6 +258,11 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `access`: `manage.scss` gone (its stack, quiet texts and icon tile became classes of the components that
+  draw them; the fixed-gap stacks stay until the owner decides on Stack); every access stylesheet in
+  `dashboardStyles.ts`; the dialogs have the component contract; RolesPage and InternalRolesPage split their long page
+  functions into parts in the same file (`AccessTable`; `RoleHoldersCard`, `RoleOverviewCard`, `RolePanel`); stories
+  for every page and dialog.
 - A stack of cards (the owner's choice, 11 December): `basics/Stack`, a flex column with the grid's gap, like Columns
   with `children` and `className`, replaces the seven hand-written stacks (dossier, ticket, Start, the leaders' Start,
   survey results, an event team's overview). A lone card still fills its Column through it; the leaders' Start unwraps

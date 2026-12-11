@@ -1,3 +1,7 @@
+// SaveAccessDialog is the dialog before "Opslaan" on "Beheer › Rollen": every change of the access table, with who it
+// affects (how many, and the first few faces). The page loads who each change affects before it opens the dialog, and
+// saves the changes (useSaveAccess).
+
 import type { AccessCell, AffectedMembers } from '@/data/access/access';
 import { ACCESS_LABELS } from '@/lib/access/internalRoles';
 import type { Access } from '@/lib/dashboardModules';
@@ -6,23 +10,26 @@ import Icon from '@/materials/basics/Icon/Icon';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
 
-// The dialog before "Opslaan" on "Beheer › Rollen": every change of the access table, with who it affects (how many,
-// and the first few faces). The page loads who each change affects before it opens the dialog, and saves the changes
-// (useSaveAccess).
-
 // One change waiting in the dialog: the cell, its name there ("Yakuza · Geld"), the access it gets and who it affects.
 export type AccessChange = {
+	// The cell of the access table that changes, with the access it has now.
 	cell: AccessCell;
+	// The cell's name in the dialog: the column and the module, "Yakuza · Geld".
 	name: string;
+	// The access the cell gets.
 	to: Access;
+	// Who the change affects: how many, and the first few faces.
 	affected: AffectedMembers;
 };
 
-type SaveAccessDialogProps = {
-	// The changes waiting to be saved; none while the dialog is closed.
+export type SaveAccessDialogProps = {
+	// The changes waiting to be saved. Defaults to none: the dialog is closed.
 	items?: AccessChange[];
+	// Turns "Opslaan" off while the changes are saved.
 	isPending: boolean;
+	// Closes the dialog without saving.
 	onClose: () => void;
+	// Saves every change in the dialog.
 	onConfirm: () => void;
 };
 
@@ -49,20 +56,21 @@ const SaveAccessDialog = ({
 		confirmLabel="Opslaan"
 		isConfirmDisabled={isPending}
 		onConfirm={onConfirm}
+		className="save-access-dialog"
 	>
-		<ul className="roles-changes">
+		<ul className="save-access-dialog-list">
 			{(items ?? []).map((change) => (
 				<li
 					key={change.cell.id}
-					className="roles-changes-row"
+					className="save-access-dialog-row"
 				>
-					<div className="roles-change">
-						<span className="manage-tile">
+					<div className="save-access-dialog-change">
+						<span className="save-access-dialog-tile">
 							<Icon name={MODULES.find((module) => module.key === change.cell.module)?.icon ?? 'sliders'} />
 						</span>
 						<div>
 							<p className="body">{change.name}</p>
-							<p className="body is-small manage-quiet">
+							<p className="body is-small save-access-dialog-access">
 								{`${ACCESS_LABELS[change.cell.access]} wordt ${ACCESS_LABELS[change.to]}`}
 							</p>
 						</div>

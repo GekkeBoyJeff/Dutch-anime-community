@@ -10,6 +10,10 @@
 		.internal-roles-name {
 			font-weight: $weight-medium;
 		}
+
+		.internal-roles-sub {
+			color: $color-secondary;
+		}
 	}
 
 	.internal-roles-people {
@@ -40,49 +44,55 @@
 		}
 	}
 
-	.internal-roles-holders {
-		@include bp(tablet, true) {
-			--card-padding: 0;
-			--card-head-display: none;
-		}
+	.internal-roles-stack {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
 
-		.internal-roles-people {
-			.internal-roles-people-row {
-				@include bp(tablet, true) {
-					position: relative;
-					flex-wrap: nowrap;
-					padding: spacing(m);
-				}
+		.internal-roles-holders {
+			@include bp(tablet, true) {
+				--card-padding: 0;
+				--card-head-display: none;
+			}
 
-				> .interactive {
-					display: none;
-
+			.internal-roles-people {
+				.internal-roles-people-row {
 					@include bp(tablet, true) {
-						display: block;
-						position: absolute;
-						inset: 0;
-						border-radius: $rounded-s;
-					}
-				}
-
-				.internal-roles-text {
-					@include bp(tablet, true) {
-						flex-basis: 0;
+						position: relative;
+						flex-wrap: nowrap;
+						padding: spacing(m);
 					}
 
-					.internal-roles-name,
-					.internal-roles-sub {
+					> .interactive {
+						display: none;
+
 						@include bp(tablet, true) {
-							overflow: hidden;
-							white-space: nowrap;
-							text-overflow: ellipsis;
+							display: block;
+							position: absolute;
+							inset: 0;
+							border-radius: $rounded-s;
 						}
 					}
-				}
 
-				.internal-roles-people-actions > .button {
-					@include bp(tablet, true) {
-						display: none;
+					.internal-roles-text {
+						@include bp(tablet, true) {
+							flex-basis: 0;
+						}
+
+						.internal-roles-name,
+						.internal-roles-sub {
+							@include bp(tablet, true) {
+								overflow: hidden;
+								white-space: nowrap;
+								text-overflow: ellipsis;
+							}
+						}
+					}
+
+					.internal-roles-people-actions > .button {
+						@include bp(tablet, true) {
+							display: none;
+						}
 					}
 				}
 			}
@@ -126,6 +136,27 @@
 						background: $hover;
 					}
 				}
+
+				.internal-roles-tile {
+					display: inline-flex;
+					flex: none;
+					align-items: center;
+					justify-content: center;
+					padding: spacing(m);
+					border-radius: $rounded-s;
+					background: $tint-purple;
+					color: $tint-purple-text;
+
+					&.is-yellow {
+						background: $status-warning;
+						color: $status-warning-text;
+					}
+
+					&.is-grey {
+						background: $tag;
+						color: $color-secondary;
+					}
+				}
 			}
 		}
 
@@ -137,6 +168,10 @@
 			.internal-roles-panel-text {
 				flex: 1;
 				min-inline-size: 0;
+
+				.internal-roles-panel-sub {
+					color: $color-secondary;
+				}
 			}
 		}
 
@@ -144,6 +179,10 @@
 			display: flex;
 			flex-direction: column;
 			gap: spacing(xs);
+
+			.internal-roles-panel-label {
+				color: $color-secondary;
+			}
 		}
 	}
 }
