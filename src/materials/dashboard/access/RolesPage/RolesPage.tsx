@@ -9,8 +9,8 @@ import { useDashboard } from '@/hooks/useDashboard';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { ACCESS_LABELS, INTERNAL_ROLES } from '@/lib/access/internalRoles';
 import { classNames } from '@/lib/classNames';
-import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
-import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
+import { getModuleLabel, MODULES, RANK_LABELS } from '@/lib/dashboardModules';
+import type { Access, Rank } from '@/lib/dashboardModules';
 import { notify } from '@/lib/notify';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -23,9 +23,6 @@ import type { AccessChange } from '@/materials/dashboard/access/SaveAccessDialog
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
-import '@/materials/dashboard/access/manage.scss';
-import './RolesPage.scss';
-
 // "Beheer › Rollen", at /dashboard/beheer/: the access table. Per module (rows) and per rank or internal role (columns)
 // one cell says "Bewerken", "Lezen" or nothing. A saved change works at once: the database asks this table on every
 // request, and the menu reads it on the next load.
@@ -34,7 +31,6 @@ import './RolesPage.scss';
 type AccessColumn = {
 	key: string;
 	label: string;
-	rank?: Rank;
 	internalRole?: InternalRole;
 };
 
@@ -43,7 +39,6 @@ const COLUMNS: AccessColumn[] = [
 	...(Object.keys(RANK_LABELS) as Rank[]).map((rank) => ({
 		key: rank,
 		label: RANK_LABELS[rank],
-		rank,
 	})),
 	...INTERNAL_ROLES.map((role) => ({
 		key: role.key,
@@ -63,8 +58,6 @@ const ACCESS_ICONS: Record<Access, IconName | undefined> = {
 const ACCESS_CHOICES: Access[] = ['edit', 'read', 'none'];
 
 const findColumn = (cell: AccessCell): AccessColumn | undefined => COLUMNS.find((column) => column.key === (cell.rank ?? cell.internal_role));
-
-const getModuleLabel = (key: ModuleKey): string => MODULES.find((module) => module.key === key)?.label ?? key;
 
 // One access level as the table shows it: a tick and "Bewerken", an eye and "Lezen", or a dash.
 const AccessValue = ({ access }: { access: Access }) => {
@@ -86,6 +79,124 @@ const AccessValue = ({ access }: { access: Access }) => {
 		</span>
 	);
 };
+
+type AccessTableProps = {
+	// Every cell of the table, as loaded.
+	items: AccessCell[];
+	// Turns every cell that may change into a choice.
+	isEditing: boolean;
+	// The access a cell shows: the one chosen while editing, or the saved one.
+	getCellAccess: (cell: AccessCell) => Access;
+	// Why a cell cannot change, or undefined when it can.
+	findLockReason: (cell: AccessCell) => string | undefined;
+	// Takes the choice made in a cell's menu.
+	onChoose: (cell: AccessCell, label: string) => void;
+};
+
+// The access table: a row per module and a column per rank or internal role; it scrolls sideways when it does not fit.
+const AccessTable = ({
+	items,
+	isEditing,
+	getCellAccess,
+	findLockReason,
+	onChoose,
+}: AccessTableProps) => (
+	<div
+		className="roles-scroll"
+		role="region"
+		aria-label="Toegang per module"
+		tabIndex={0}
+	>
+		<table className={classNames('roles-table', isEditing && 'is-editing')}>
+			<thead>
+				<tr className="roles-table-head">
+					<th
+						scope="col"
+						className="roles-table-cell"
+					>
+						Module
+					</th>
+					{COLUMNS.map((column) => (
+						<th
+							key={column.key}
+							scope="col"
+							className={classNames('roles-table-cell', column.internalRole && 'is-role')}
+						>
+							<span className="roles-column-name">{column.label}</span>
+							<span className="roles-column-source">{column.internalRole ? 'Intern' : 'Discord'}</span>
+						</th>
+					))}
+				</tr>
+			</thead>
+			<tbody>
+				{MODULES.map((module) => (
+					<tr
+						key={module.key}
+						className="roles-table-row"
+					>
+						<th
+							scope="row"
+							className="roles-table-cell"
+						>
+							<span className="roles-module">
+								<Icon name={module.icon} />
+								{module.label}
+							</span>
+						</th>
+						{COLUMNS.map((column) => {
+							const cell = items.find((item) => item.module === module.key
+								&& (item.rank ?? item.internal_role) === column.key);
+
+							if (!cell) {
+								return (
+									<td
+										key={column.key}
+										className="roles-table-cell"
+									/>
+								);
+							}
+
+							const access = getCellAccess(cell);
+							const lockReason = findLockReason(cell);
+
+							return (
+								<td
+									key={column.key}
+									className={classNames('roles-table-cell', column.internalRole && 'is-role', `is-${access}`)}
+								>
+									{(!isEditing || lockReason) && (
+										<span
+											className="roles-cell"
+											title={isEditing ? lockReason : undefined}
+										>
+											<AccessValue access={access} />
+											{isEditing && lockReason && <VisuallyHidden value={lockReason} />}
+										</span>
+									)}
+									{isEditing && !lockReason && (
+										<Menu
+											items={ACCESS_CHOICES.map((choice) => ({
+												label: ACCESS_LABELS[choice],
+												icon: ACCESS_ICONS[choice],
+											}))}
+											value={ACCESS_LABELS[access]}
+											onValueChange={(label) => onChoose(cell, label)}
+										>
+											<Interactive ariaLabel={`${column.label} · ${module.label}: ${ACCESS_LABELS[access]}`}>
+												{access === 'none' ? '—' : ACCESS_LABELS[access]}
+												<Icon name="chevron-down" />
+											</Interactive>
+										</Menu>
+									)}
+								</td>
+							);
+						})}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+);
 
 // "Aanpassen" turns every cell that may change into a choice; "Opslaan" first shows a dialog with who each change
 // affects, then saves all changes together through save_module_access(). The cells that never change (Start and Jij
@@ -225,7 +336,7 @@ const RolesPage = () => {
 			>
 				{(loadedCells) => (
 					<>
-						<div className="manage-stack">
+						<div className="roles-stack">
 							<Card variant="outline">
 								<div className="roles-legend">
 									<ul className="roles-legend-levels">
@@ -233,104 +344,16 @@ const RolesPage = () => {
 										<li><AccessValue access="read" /></li>
 										<li className="roles-access is-none">— Geen toegang</li>
 									</ul>
-									<p className="body is-small manage-quiet">Jij en Start heeft iedereen</p>
+									<p className="body is-small roles-legend-note">Jij en Start heeft iedereen</p>
 								</div>
 
-								<div
-									className="roles-scroll"
-									role="region"
-									aria-label="Toegang per module"
-									tabIndex={0}
-								>
-									<table className={classNames('roles-table', isEditing && 'is-editing')}>
-										<thead>
-											<tr className="roles-table-head">
-												<th
-													scope="col"
-													className="roles-table-cell"
-												>
-													Module
-												</th>
-												{COLUMNS.map((column) => (
-													<th
-														key={column.key}
-														scope="col"
-														className={classNames('roles-table-cell', column.internalRole && 'is-role')}
-													>
-														<span className="roles-column-name">{column.label}</span>
-														<span className="roles-column-source">{column.internalRole ? 'Intern' : 'Discord'}</span>
-													</th>
-												))}
-											</tr>
-										</thead>
-										<tbody>
-											{MODULES.map((module) => (
-												<tr
-													key={module.key}
-													className="roles-table-row"
-												>
-													<th
-														scope="row"
-														className="roles-table-cell"
-													>
-														<span className="roles-module">
-															<Icon name={module.icon} />
-															{module.label}
-														</span>
-													</th>
-													{COLUMNS.map((column) => {
-														const cell = loadedCells.find((item) => item.module === module.key
-															&& (item.rank ?? item.internal_role) === column.key);
-
-														if (!cell) {
-															return (
-																<td
-																	key={column.key}
-																	className="roles-table-cell"
-																/>
-															);
-														}
-
-														const access = getCellAccess(cell);
-														const lockReason = findLockReason(cell);
-
-														return (
-															<td
-																key={column.key}
-																className={classNames('roles-table-cell', column.internalRole && 'is-role', `is-${access}`)}
-															>
-																{(!isEditing || lockReason) && (
-																	<span
-																		className="roles-cell"
-																		title={isEditing ? lockReason : undefined}
-																	>
-																		<AccessValue access={access} />
-																		{isEditing && lockReason && <VisuallyHidden value={lockReason} />}
-																	</span>
-																)}
-																{isEditing && !lockReason && (
-																	<Menu
-																		items={ACCESS_CHOICES.map((choice) => ({
-																			label: ACCESS_LABELS[choice],
-																			icon: ACCESS_ICONS[choice],
-																		}))}
-																		value={ACCESS_LABELS[access]}
-																		onValueChange={(label) => handleChoose(cell, label)}
-																	>
-																		<Interactive ariaLabel={`${column.label} · ${module.label}: ${ACCESS_LABELS[access]}`}>
-																			{access === 'none' ? '—' : ACCESS_LABELS[access]}
-																			<Icon name="chevron-down" />
-																		</Interactive>
-																	</Menu>
-																)}
-															</td>
-														);
-													})}
-												</tr>
-											))}
-										</tbody>
-									</table>
-								</div>
+								<AccessTable
+									items={loadedCells}
+									isEditing={isEditing}
+									getCellAccess={getCellAccess}
+									findLockReason={findLockReason}
+									onChoose={handleChoose}
+								/>
 							</Card>
 
 							{isEditing && (
@@ -341,7 +364,7 @@ const RolesPage = () => {
 										: 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, Berichten alleen de Oyabun, Beheer houden de Oyabun en jijzelf, en Web-developer past alleen de Oyabun aan.'}
 								/>
 							)}
-							<p className="body is-small manage-quiet">
+							<p className="body is-small roles-note">
 								Rangen komen uit Discord en wisselen vanzelf. Interne rollen geef je hier, onder Interne rollen.
 							</p>
 						</div>
