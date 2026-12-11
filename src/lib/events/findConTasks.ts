@@ -5,7 +5,7 @@
 // Use: const tasks = findConTasks(convention, isPhone);
 
 import type { LoadedConvention } from '@/data/events/convention';
-import { buildPackingUrl, buildRosterUrl } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { countShortBy, findRosterGaps } from '@/lib/events/calculateRoster';
 import { countDaysAgo, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import type { ConTask } from '@/materials/dashboard/events/ConTaskList/ConTaskList';
@@ -42,7 +42,7 @@ export const findConTasks = (convention: LoadedConvention, isPhone: boolean): Co
 			sub: isPhone ? timeSpan : `${timeSpan} · gevraagd ${formatAskedWhen(request.created_at)}`,
 			icon: 'rotate',
 			tone: 'purple',
-			url: buildRosterUrl(eventId),
+			url: buildEventPageUrl(eventId, 'rooster'),
 			count: 1,
 		});
 	}
@@ -57,7 +57,7 @@ export const findConTasks = (convention: LoadedConvention, isPhone: boolean): Co
 			sub: `${day ? formatWeekday(day) : ''} ${formatTimeSpan(block.startsAt, block.endsAt)} · ${shortBy} tekort`,
 			icon: 'users',
 			tone: 'red',
-			url: buildRosterUrl(eventId),
+			url: buildEventPageUrl(eventId, 'rooster'),
 			count: shortBy,
 		});
 	}

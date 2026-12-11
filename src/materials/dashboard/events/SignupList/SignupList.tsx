@@ -1,31 +1,36 @@
+// SignupList is the "Aanmeldingen" tab of an event, for the event team: who comes (name, rank, since when), the waiting
+// list in order, and an export as a csv file.
+
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { formatDate } from '@/lib/formatDates';
-import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
+import EventPeopleList from '@/materials/dashboard/events/EventPeopleList/EventPeopleList';
+import type { EventPerson } from '@/materials/dashboard/events/EventPeopleList/EventPeopleList';
 import type { Enums } from '@/types/database.types';
-
-// The "Aanmeldingen" tab of an event, for the event team: who comes (name, rank, since when), the waiting list in
-// order, and an export as a csv file.
 
 // One person on the list, with what event_people gives about them.
 export type SignupPerson = {
+	// The member's id.
 	memberId: number;
+	// Their name as the dashboard shows it, or "Verwijderd lid".
 	name: string;
+	// Their Discord photo. Defaults to none: Amelia shows.
 	avatarUrl?: string;
+	// Their rank. Defaults to none, for a member who left.
 	rank?: Rank;
+	// Where they stand: a spot, a spot offered, or the waiting list.
 	status: Enums<'signup_status'>;
 	// When they signed up.
 	since: string;
 };
 
-type SignupListProps = {
+export type SignupListProps = {
 	// The name of the event, for the export's file name.
 	eventName: string;
 	// The number of spots, or null when there is no limit.
@@ -57,8 +62,60 @@ const downloadSignupList = (eventName: string, people: SignupPerson[]) => {
 	downloadCsv(rows, `aanmeldingen ${eventName}.csv`);
 };
 
+type WaitingListCardProps = {
+	// Who was offered a free spot, in the order it was offered.
+	offered: SignupPerson[];
+	// Who waits, in order.
+	waiting: SignupPerson[];
+};
+
+// "Wachtlijst": first who was offered a free spot, then who waits, each with their place, and who gets the next spot.
 // A free spot is offered to the first who waits, who gets 24 hours to take it; while it is offered they stand at the
 // top of the waiting list.
+const WaitingListCard = ({
+	offered,
+	waiting,
+}: WaitingListCardProps) => {
+	const offeredPeople: EventPerson[] = offered.map((person) => ({
+		key: String(person.memberId),
+		avatarUrl: person.avatarUrl,
+		name: person.name,
+		tag: {
+			value: 'Plek aangeboden',
+			tone: 'good',
+			isPill: true,
+		},
+	}));
+	const waitingPeople: EventPerson[] = waiting.map((person, index) => ({
+		key: String(person.memberId),
+		avatarUrl: person.avatarUrl,
+		name: person.name,
+		tag: {
+			value: `Plek ${index + 1}`,
+			tone: 'yellow',
+			isPill: true,
+		},
+	}));
+
+	return (
+		<Card
+			variant="outline"
+			title="Wachtlijst"
+		>
+			{waiting.length === 0 && offered.length === 0 && <p className="body is-small">Niemand wacht.</p>}
+
+			{(waiting.length > 0 || offered.length > 0) && (
+				<>
+					<EventPeopleList items={[...offeredPeople, ...waitingPeople]} />
+					{waiting[0] && (
+						<p className="body is-small">{`Komt er een plek vrij, dan krijgt ${waiting[0].name} 24 uur om hem te nemen.`}</p>
+					)}
+				</>
+			)}
+		</Card>
+	);
+};
+
 const SignupList = ({
 	eventName,
 	limit,
@@ -134,56 +191,10 @@ const SignupList = ({
 					desktop: 4,
 				}}
 			>
-				<Card
-					variant="outline"
-					title="Wachtlijst"
-				>
-					{waiting.length === 0 && offered.length === 0 && <p className="body is-small">Niemand wacht.</p>}
-
-					{(waiting.length > 0 || offered.length > 0) && (
-						<>
-							<ul className="events-people">
-								{offered.map((person) => (
-									<li
-										key={person.memberId}
-										className="events-people-item"
-									>
-										<Avatar
-											src={person.avatarUrl}
-											size={32}
-										/>
-										<span className="events-people-name">{person.name}</span>
-										<Tag
-											value="Plek aangeboden"
-											tone="good"
-											isPill
-										/>
-									</li>
-								))}
-								{waiting.map((person, index) => (
-									<li
-										key={person.memberId}
-										className="events-people-item"
-									>
-										<Avatar
-											src={person.avatarUrl}
-											size={32}
-										/>
-										<span className="events-people-name">{person.name}</span>
-										<Tag
-											value={`Plek ${index + 1}`}
-											tone="yellow"
-											isPill
-										/>
-									</li>
-								))}
-							</ul>
-							{waiting[0] && (
-								<p className="body is-small">{`Komt er een plek vrij, dan krijgt ${waiting[0].name} 24 uur om hem te nemen.`}</p>
-							)}
-						</>
-					)}
-				</Card>
+				<WaitingListCard
+					offered={offered}
+					waiting={waiting}
+				/>
 			</Column>
 		</Columns>
 	);

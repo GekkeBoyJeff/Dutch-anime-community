@@ -1,0 +1,29 @@
+.event-photo-field {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(l);
+
+	> .media {
+		--media-radius: #{$rounded-s};
+
+		flex: none;
+		inline-size: 9.5rem;
+	}
+
+	.event-photo-field-text {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+
+		.event-photo-field-hint {
+			color: $color-secondary;
+		}
+
+		.event-photo-field-actions {
+			display: flex;
+			gap: spacing(s);
+			margin-block-start: spacing(s);
+		}
+	}
+}

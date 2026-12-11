@@ -11,7 +11,7 @@ import { getSupabase } from '@/data/supabase';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
-import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/members/getStanding';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -187,7 +187,7 @@ const loadSearchResults = async (query: string, map: ViewerMap): Promise<SearchR
 			kind: 'action',
 			title: 'Nieuw evenement',
 			detail: 'Evenementen',
-			url: '/dashboard/evenementen/plannen/',
+			url: PLAN_EVENT_URL,
 			icon: 'calendar',
 			shortcut: 'N',
 		});

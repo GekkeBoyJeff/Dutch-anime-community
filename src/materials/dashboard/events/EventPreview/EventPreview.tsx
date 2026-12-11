@@ -1,94 +1,71 @@
-import { formatDate, formatDaySpan } from '@/lib/formatDates';
+// EventPreview is the side of the event form: how the event will look in the agenda while it is being filled in (the
+// photo, a DateTile, the name with where and when, the short description and "Goed om te weten"; for a con the
+// con-ticket note and its blocks per day), then what is still needed before it can be published.
+
+import type { EventDraft } from '@/data/events/eventDraft';
+import { formatDate, formatDaySpan, parseDutchDateTime } from '@/lib/formatDates';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import PublishChecklist from '@/materials/dashboard/events/PublishChecklist/PublishChecklist';
-import type { Enums } from '@/types/database.types';
+import { countBlocksInDay } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
+import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
+import EventPublishChecklist from '@/materials/dashboard/events/EventPublishChecklist/EventPublishChecklist';
 
-// The side of the event form: how the event will look in the agenda while it is being filled in (the photo, a
-// DateTile, the name with where and when, the short description and "Goed om te weten"; for a con the con-ticket note
-// and its blocks per day), then what is still needed before it can be published.
+// What is still missing before the event can be published.
+export type MissingEventFields = {
+	// The name, the date, the time or the place.
+	whenAndWhere: boolean;
+	// The photo, for a meetup or a con (an online event needs none).
+	photo: boolean;
+};
+
+export type EventPreviewProps = {
+	// The form as it is filled in now, with a con's dates and times taken from its days.
+	draft: EventDraft;
+	// A con's part of the form: its days with their blocks, and whether visitors need their own con ticket. Only read for
+	// a con.
+	conDraft: ConDraft;
+	// Whether it is published already; then "Nog nodig om te publiceren" is left out.
+	isPublished: boolean;
+	// What is still missing before it can be published.
+	missing: MissingEventFields;
+};
 
 // One day of a con in the preview: its short weekday ("Vr") and how many blocks it gets.
-type PreviewDay = {
+type EventPreviewDay = {
+	// A key that stays the same for the day: its date.
 	key: string;
+	// The short weekday ("Vr").
 	weekday: string;
+	// How many blocks the day gets.
 	blocks: number;
 };
 
-type EventPreviewProps = {
-	// The kind: online and a meetup show where and at what time, a con the days it runs.
-	kind: Enums<'event_kind'>;
-	// The name; while it is empty the preview says "Naam van het evenement".
-	name: string;
-	// The line for lists, under the name. Left out while empty.
-	shortDescription: string;
-	// The picked photo. Defaults to none: then the placeholder for the kind shows (a TV for online, else Amelia).
-	photoUrl?: string;
-	// The first day, once a date is chosen. Defaults to none: then there is no DateTile.
-	startsAt?: Date;
-	// For a con: the last day, for "vr t/m zo". Defaults to none.
-	endsAt?: Date;
-	// The start time as the time field writes it ("14:30"), or empty.
-	startTime: string;
-	// Where it is, as everyone sees it, or empty.
-	place: string;
-	// The number of spots, or null without a limit.
-	limit: number | null;
-	// "Goed om te weten": what it costs. Left out while empty.
-	contribution: string;
-	// "Goed om te weten": what to bring. Left out while empty.
-	bringAlong: string;
-	// "Goed om te weten": for which ages. Left out while empty.
-	ageNote: string;
-	// For a con: whether visitors need their own con ticket.
-	isConTicketNeeded: boolean;
-	// For a con: its days with their blocks. Empty for any other kind.
-	days: PreviewDay[];
-	// Whether it is published already; then "Nog nodig om te publiceren" is left out.
-	isPublished: boolean;
-	// Whether the name, the date or the place is still missing.
-	isMissingWhenAndWhere: boolean;
-	// Whether the photo is still missing (an online event needs none).
-	isMissingPhoto: boolean;
-	// The file name of the photo, under "Een foto" once there is one. Defaults to none.
-	photoName?: string;
+// A con's days for the preview: each day that has a date, with its short weekday and its number of blocks.
+const buildPreviewDays = (conDraft: ConDraft): EventPreviewDay[] => {
+	const datedDays = conDraft.days.filter((day) => day.day);
+
+	return datedDays.map((day) => ({
+		key: day.day,
+		weekday: formatDate(day.day, 'shortWeekday'),
+		blocks: countBlocksInDay(day, conDraft.blockMinutes),
+	}));
 };
 
-const EventPreview = ({
-	kind,
-	name,
-	shortDescription,
-	photoUrl,
-	startsAt,
-	endsAt,
-	startTime,
-	place,
-	limit,
-	contribution,
-	bringAlong,
-	ageNote,
-	isConTicketNeeded,
-	days,
-	isPublished,
-	isMissingWhenAndWhere,
-	isMissingPhoto,
-	photoName,
-}: EventPreviewProps) => {
-	const isCon = kind === 'con';
-	// Without a photo the event shows the placeholder picture of its kind.
-	const placeholderName = kind === 'online' ? 'online' : 'creative';
-	const isConOverDays = isCon && startsAt && endsAt && startsAt.toDateString() !== endsAt.toDateString();
-	const whenAndWhere = [
-		place,
-		isConOverDays ? formatDaySpan(startsAt, endsAt) : startTime,
-		limit !== null && !isCon ? `${limit} plekken` : '',
-	].filter(Boolean).join(' · ');
-	// The lines under "Goed om te weten": what to bring, the age, what it costs.
-	const facts: { icon: IconName; text: string }[] = [
+// One line under "Goed om te weten", with its icon.
+type GoodToKnowLine = {
+	// The icon before the line.
+	icon: IconName;
+	// The words.
+	text: string;
+};
+
+// The lines under "Goed om te weten" that are filled in: what to bring, the age, what it costs.
+const buildGoodToKnow = (bringAlong: string, ageNote: string, contribution: string): GoodToKnowLine[] => {
+	const lines: GoodToKnowLine[] = [
 		{
 			icon: 'ticket',
 			text: bringAlong.trim(),
@@ -102,16 +79,75 @@ const EventPreview = ({
 			text: contribution.trim(),
 		},
 	];
-	const goodToKnow = facts.filter((fact) => fact.text);
+
+	return lines.filter((line) => line.text);
+};
+
+type ConDaysPreviewProps = {
+	// The con's days, each with its blocks.
+	items: EventPreviewDay[];
+};
+
+// "Het rooster" under a con's preview: per day a small bar per block and how many there are.
+const ConDaysPreview = ({ items }: ConDaysPreviewProps) => (
+	<section className="event-preview-roster">
+		<p className="body is-caption event-preview-roster-label">Het rooster</p>
+		<ul className="event-preview-roster-list">
+			{items.map((day) => (
+				<li
+					key={day.key}
+					className="event-preview-roster-row"
+				>
+					<span className="body is-small event-preview-roster-day">{day.weekday}</span>
+					<span
+						className="event-preview-roster-blocks"
+						aria-hidden="true"
+					>
+						{Array.from({ length: day.blocks }, (_, index) => (
+							<span
+								key={index}
+								className="event-preview-roster-block"
+							/>
+						))}
+					</span>
+					<span className="body is-caption event-preview-roster-count">{day.blocks === 1 ? '1 blok' : `${day.blocks} blokken`}</span>
+				</li>
+			))}
+		</ul>
+		<p className="body is-caption event-preview-roster-note">Na het publiceren krijgt de staff een melding en kiest zelf blokken.</p>
+	</section>
+);
+
+const EventPreview = ({
+	draft,
+	conDraft,
+	isPublished,
+	missing,
+}: EventPreviewProps) => {
+	const { kind } = draft;
+	const isCon = kind === 'con';
+	// Without a photo the event shows the placeholder picture of its kind.
+	const placeholderName = kind === 'online' ? 'online' : 'creative';
+	const startsAt = draft.date ? parseDutchDateTime(`${draft.date}T${draft.startTime || '00:00'}`) : undefined;
+	const endsAt = draft.lastDate ? parseDutchDateTime(`${draft.lastDate}T12:00`) : undefined;
+	const isConOverDays = isCon && startsAt && endsAt && startsAt.toDateString() !== endsAt.toDateString();
+	const limit = draft.hasLimit ? draft.limit : null;
+	const whenAndWhere = [
+		draft.place,
+		isConOverDays ? formatDaySpan(startsAt, endsAt) : draft.startTime,
+		limit !== null && !isCon ? `${limit} plekken` : '',
+	].filter(Boolean).join(' · ');
+	const goodToKnow = buildGoodToKnow(draft.bringAlong, draft.ageNote, draft.hasContribution ? draft.contribution : '');
+	const days = isCon ? buildPreviewDays(conDraft) : [];
 
 	return (
 		<div className="event-preview">
 			<p className="body is-caption event-preview-caption">{isCon ? 'Zo staat het in de agenda' : 'Zo staat het op de site'}</p>
 
 			<article className="event-preview-card">
-				{photoUrl ? (
+				{draft.photo?.previewUrl ? (
 					<Media
-						src={photoUrl}
+						src={draft.photo.previewUrl}
 						alt=""
 						ratio="16by10"
 					/>
@@ -132,7 +168,7 @@ const EventPreview = ({
 					)}
 					<div className="event-preview-text">
 						<Title
-							value={name.trim() || 'Naam van het evenement'}
+							value={draft.name.trim() || 'Naam van het evenement'}
 							size={4}
 							element="p"
 						/>
@@ -140,9 +176,9 @@ const EventPreview = ({
 					</div>
 				</div>
 
-				{shortDescription.trim() && <p className="body is-small event-preview-description">{shortDescription}</p>}
+				{draft.shortDescription.trim() && <p className="body is-small event-preview-description">{draft.shortDescription}</p>}
 
-				{isCon && isConTicketNeeded && (
+				{isCon && conDraft.isConTicketNeeded && (
 					<p className="body is-small event-preview-note">
 						<Icon name="ticket" />
 						Neem je eigen conticket mee.
@@ -167,42 +203,15 @@ const EventPreview = ({
 				)}
 			</article>
 
-			{isCon && days.length > 0 && (
-				<section className="event-preview-roster">
-					<p className="body is-caption event-preview-roster-label">Het rooster</p>
-					<ul className="event-preview-roster-list">
-						{days.map((day) => (
-							<li
-								key={day.key}
-								className="event-preview-roster-row"
-							>
-								<span className="body is-small event-preview-roster-day">{day.weekday}</span>
-								<span
-									className="event-preview-roster-blocks"
-									aria-hidden="true"
-								>
-									{Array.from({ length: day.blocks }, (_, index) => (
-										<span
-											key={index}
-											className="event-preview-roster-block"
-										/>
-									))}
-								</span>
-								<span className="body is-caption event-preview-roster-count">{day.blocks === 1 ? '1 blok' : `${day.blocks} blokken`}</span>
-							</li>
-						))}
-					</ul>
-					<p className="body is-caption event-preview-roster-note">Na het publiceren krijgt de staff een melding en kiest zelf blokken.</p>
-				</section>
-			)}
+			{isCon && days.length > 0 && <ConDaysPreview items={days} />}
 
 			{!isPublished && (
-				<PublishChecklist
+				<EventPublishChecklist
 					kind={kind}
-					hasWhenAndWhere={!isMissingWhenAndWhere}
-					hasPhoto={!isMissingPhoto}
-					photoName={photoName}
-					isInForm
+					hasWhenAndWhere={!missing.whenAndWhere}
+					hasPhoto={!missing.photo}
+					photoName={draft.photo?.file?.name ?? (draft.photo ? 'De huidige foto' : undefined)}
+					layout="list"
 				/>
 			)}
 		</div>

@@ -1,0 +1,125 @@
+.con-planning {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xl);
+
+	.con-planning-section {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		.title {
+			display: flex;
+			align-items: baseline;
+			gap: spacing(m);
+		}
+
+		.con-planning-optional {
+			color: $color-secondary;
+		}
+
+		.con-planning-hint {
+			color: $color-secondary;
+		}
+
+		.con-planning-list {
+			display: flex;
+			flex-direction: column;
+
+			@include bp(tablet, true) {
+				border-radius: $rounded-s;
+				box-shadow: inset 0 0 0 $line $border-strong;
+			}
+
+			@include bp(tablet) {
+				gap: spacing(s);
+
+				&.is-hidden {
+					display: none;
+				}
+			}
+
+			.con-planning-item {
+				@include bp(tablet, true) {
+					& + .con-planning-item {
+						border-block-start: $line solid $border;
+					}
+				}
+
+				.con-planning-day {
+					display: none;
+					align-items: center;
+					gap: spacing(s);
+					padding-block: spacing(s);
+					padding-inline: spacing(l) spacing(s);
+					border-radius: $rounded-s;
+					box-shadow: inset 0 0 0 $line $border-strong;
+
+					@include bp(tablet) {
+						display: flex;
+					}
+
+					> .tag {
+						flex: none;
+					}
+
+					.con-planning-day-label {
+						flex: 1;
+						min-inline-size: 0;
+						font-weight: $weight-medium;
+					}
+
+					> .text-input {
+						--text-input-picker-display: none;
+
+						flex: none;
+						inline-size: 6rem;
+					}
+				}
+
+				> .interactive {
+					display: flex;
+					align-items: center;
+					gap: spacing(m);
+					inline-size: 100%;
+					padding: spacing(l);
+
+					@include bp(tablet) {
+						display: none;
+					}
+
+					.con-planning-row-name {
+						flex: 1;
+						color: $color-secondary;
+					}
+
+					.con-planning-row-value {
+						font-weight: $weight-medium;
+						font-variant-numeric: tabular-nums;
+						white-space: nowrap;
+					}
+
+					.icon {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+
+		.con-planning-roster {
+			display: none;
+
+			@include bp(tablet) {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(l);
+			}
+		}
+
+		.con-planning-staff {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+		}
+	}
+}

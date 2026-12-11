@@ -9,7 +9,8 @@ import OwnEvents from './OwnEvents';
 
 // The events as the events table gives them (every column). A weekly evening shows at its next time, so it stays to
 // come; the meetup lies far ahead for the same reason. Neither is a con, so no staff or roster is asked for, and
-// neither has a photo, so no picture is asked from storage.
+// neither has a photo, so no picture is asked from storage. `as const` keeps each kind and status as the word it is,
+// so the stories of "Evenementen" can take the meetup as an event row.
 export const EVENTS = [
 	{
 		id: 1,
@@ -53,7 +54,7 @@ export const EVENTS = [
 		created_at: '2026-11-20T12:00:00Z',
 		created_by: 2,
 	},
-];
+] as const;
 
 // The sign-ups, oldest first, as the signups table gives them. The story dashboard is member 1: signed up for the
 // evening, and second on the waiting list of the full meetup.

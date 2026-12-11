@@ -34,10 +34,22 @@ export const findRosterGaps = (convention: LoadedConvention): ConventionBlock[] 
 	return gaps;
 };
 
+// What someone does on one day: the words, their blocks, the stretches those make, and their minutes.
+export type StaffDay = {
+	// The day in words: "10:00 – 14:00", "Hele dag", "Kan niet" or "Nog niets".
+	text: string;
+	// Their blocks that day.
+	blocks: ConventionBlock[];
+	// Their blocks joined where one follows the other.
+	stretches: { startsAt: Date; endsAt: Date }[];
+	// Their minutes on the stand that day.
+	minutes: number;
+};
+
 // What someone does on one day, in words, never as a bar per hour: their blocks as times ("10:00 – 14:00", two
 // stretches as "10:00 – 12:00 en 16:00 – 18:00"), "Hele dag" for every block of the day, "Kan niet" when they said so,
 // or "Nog niets". Blocks that follow each other are one stretch.
-export const buildStaffDay = (convention: LoadedConvention, staffId: number, day: ConventionDay) => {
+export const buildStaffDay = (convention: LoadedConvention, staffId: number, day: ConventionDay): StaffDay => {
 	const blocks = day.blocks.filter((block) => block.staffIds.includes(staffId));
 	const stretches: { startsAt: Date; endsAt: Date }[] = [];
 

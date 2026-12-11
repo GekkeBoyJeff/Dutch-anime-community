@@ -3,7 +3,7 @@
 
 import type { LoadedEvent } from '@/data/events/events';
 import type { ClaimToPay, LeadersStartData, MembersWish, NewForm, OwnThing } from '@/data/start/leadersStart';
-import { buildEventPageUrl, EVENTS_URL } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, EVENTS_URL, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { TOPICS } from '@/lib/messages/messageTopics';
@@ -29,7 +29,6 @@ import EventsCard from '@/materials/dashboard/start/EventsCard/EventsCard';
 import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 
-const PLAN_EVENT_URL = '/dashboard/evenementen/plannen/';
 const MEMBERS_URL = '/dashboard/leden/';
 const TICKETS_URL = '/dashboard/leden/tickets/';
 const CLAIMS_URL = '/dashboard/geld/declaraties/';

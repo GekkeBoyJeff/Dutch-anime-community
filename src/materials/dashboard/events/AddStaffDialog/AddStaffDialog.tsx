@@ -1,3 +1,6 @@
+// AddStaffDialog is the dialog "Staff toevoegen" of a con: a member found by name, or someone without an account as just
+// a name. It only picks the person; the form or the "Staff" tab that opens it decides when they are saved.
+
 import { useState } from 'react';
 
 import { hostSearchQuery } from '@/data/members/memberSearches';
@@ -9,9 +12,6 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-// The dialog "Staff toevoegen" of a con: a member found by name, or someone without an account as just a name. It only
-// picks the person; the form or the "Staff" tab that opens it decides when they are saved.
-
 // Who was picked: a member (with their id) or just a name.
 export type PickedStaff = {
 	// The member's id; left out for someone without an account.
@@ -22,7 +22,7 @@ export type PickedStaff = {
 	avatarUrl?: string;
 };
 
-type AddStaffDialogProps = {
+export type AddStaffDialogProps = {
 	// Whether the dialog is open.
 	open: boolean;
 	// The members already on the staff; they show as "Staat al in de staff" and cannot be picked again.

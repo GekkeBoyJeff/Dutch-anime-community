@@ -1,3 +1,7 @@
+// ProgrammeCard is the programme of an event: per part its time, what happens, a line under it and who hosts it.
+// Members read it on the event's page; the event team adds parts with a host from the community, changes, moves and
+// removes them.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -11,16 +15,16 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
+import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Tables } from '@/types/database.types';
 
-// The programme of an event: per part its time, what happens, a line under it and who hosts it. Members read it on the
-// event's page; the event team adds parts with a host from the community, changes, moves and removes them.
-
 // A member who can host a part: their id and name.
-type Host = {
+type ProgrammeHost = {
+	// The member's id.
 	id: number;
+	// Their name as the dashboard shows it.
 	name: string;
 };
 
@@ -28,14 +32,19 @@ type Host = {
 type ProgrammeDraft = {
 	// The part being changed; undefined for a new part.
 	id?: number;
+	// The start time as the time field writes it ("14:30").
 	time: string;
+	// How long it takes in minutes, as text, or empty when not filled in.
 	duration: string;
+	// What happens.
 	title: string;
+	// Where, or what comes with it; may be empty.
 	note: string;
-	host?: Host;
+	// Who hosts it. Defaults to none.
+	host?: ProgrammeHost;
 };
 
-type ProgrammeCardProps = {
+export type ProgrammeCardProps = {
 	// The event the programme belongs to.
 	eventId: number;
 	// The parts, in order of time.
@@ -80,6 +89,240 @@ const EMPTY_DRAFT: ProgrammeDraft = {
 	note: '',
 };
 
+// A saved part as the dialog holds it, with its host when their name is known.
+const toProgrammeDraft = (item: Tables<'programme_items'>, hostNames: Map<number, string>): ProgrammeDraft => {
+	const hostName = item.host_member_id ? hostNames.get(item.host_member_id) : undefined;
+
+	return {
+		id: item.id,
+		time: item.starts_at.slice(0, 5),
+		duration: item.duration_minutes ? String(item.duration_minutes) : '',
+		title: item.title,
+		note: item.note ?? '',
+		host: item.host_member_id && hostName
+			? {
+				id: item.host_member_id,
+				name: hostName,
+			}
+			: undefined,
+	};
+};
+
+type ProgrammeListProps = {
+	// The parts, in order of time.
+	items: Tables<'programme_items'>[];
+	// The names of the hosts, by member id.
+	hostNames: Map<number, string>;
+	// Shows the ⋯ menu on each part.
+	isEditable: boolean;
+	// Called by "Aanpassen" with the part.
+	onEdit: (item: Tables<'programme_items'>) => void;
+	// Called by "Eerder" (-1) and "Later" (1) with the part's place in the list.
+	onMove: (index: number, step: -1 | 1) => void;
+	// Called by "Verwijderen" with the part.
+	onRemove: (item: Tables<'programme_items'>) => void;
+};
+
+// The parts as rows: the time, what happens and the line under it, and for the event team the ⋯ menu.
+const ProgrammeList = ({
+	items,
+	hostNames,
+	isEditable,
+	onEdit,
+	onMove,
+	onRemove,
+}: ProgrammeListProps) => (
+	<ul className="programme-card-list">
+		{items.map((item, index) => {
+			const host = item.host_member_id ? hostNames.get(item.host_member_id) : undefined;
+			const sub = [item.note, host && `Host: ${host}`].filter(Boolean).join(' · ');
+
+			return (
+				<li
+					key={item.id}
+					className="programme-card-row"
+				>
+					<span className="programme-card-time">{item.starts_at.slice(0, 5)}</span>
+					<span className="programme-card-text">
+						<span className="programme-card-title">{item.title}</span>
+						{sub && <span className="programme-card-sub">{sub}</span>}
+					</span>
+					{isEditable && (
+						<Menu
+							triggerLabel={`Acties voor ${item.title}`}
+							items={[
+								{
+									label: 'Aanpassen',
+									icon: 'edit',
+									onClick: () => onEdit(item),
+								},
+								{
+									label: 'Eerder',
+									icon: 'arrow-up',
+									onClick: () => onMove(index, -1),
+								},
+								{
+									label: 'Later',
+									icon: 'arrow-down',
+									onClick: () => onMove(index, 1),
+								},
+								{
+									label: 'Verwijderen',
+									icon: 'trash',
+									isDanger: true,
+									onClick: () => onRemove(item),
+								},
+							]}
+						/>
+					)}
+				</li>
+			);
+		})}
+	</ul>
+);
+
+type ProgrammeItemDialogProps = {
+	// The part being added or changed; undefined while the dialog is closed.
+	draft?: ProgrammeDraft;
+	// What was typed as the host, before one is picked.
+	hostQuery: string;
+	// Whether the part is being saved: the button is off then.
+	isPending: boolean;
+	// Called with the part after every change.
+	onDraftChange: (draft: ProgrammeDraft) => void;
+	// Called with what is typed as the host.
+	onHostQueryChange: (hostQuery: string) => void;
+	// Called when the dialog closes without saving.
+	onClose: () => void;
+	// Called by "Toevoegen" or "Opslaan"; the card saves.
+	onConfirm: () => void;
+};
+
+// "Onderdeel toevoegen" and "Onderdeel aanpassen": the time, how long, what, a line, and a host found by name.
+const ProgrammeItemDialog = ({
+	draft,
+	hostQuery,
+	isPending,
+	onDraftChange,
+	onHostQueryChange,
+	onClose,
+	onConfirm,
+}: ProgrammeItemDialogProps) => {
+	// What was typed as the host, once typing pauses: the search the hosts are loaded for.
+	const hostSearch = useDebouncedValue(hostQuery, 250);
+	const hosts = useQuery(hostSearchQuery(hostSearch));
+	const hostResults = hosts.data ?? [];
+
+	return (
+		<Modal
+			open={draft !== undefined}
+			onClose={onClose}
+			title={draft?.id ? 'Onderdeel aanpassen' : 'Onderdeel toevoegen'}
+			text="Het staat op de pagina van het evenement, op volgorde van tijd."
+			confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}
+			isConfirmDisabled={isPending}
+			onConfirm={onConfirm}
+		>
+			{draft && (
+				<>
+					<FieldRow>
+						<Field label="Tijd">
+							<TextInput
+								type="time"
+								size="small"
+								icon="clock"
+								required
+								value={draft.time}
+								onChange={(change) => onDraftChange({
+									...draft,
+									time: change.target.value,
+								})}
+							/>
+						</Field>
+						<Field label="Hoe lang">
+							<Select
+								size="small"
+								items={DURATIONS}
+								value={draft.duration}
+								onValueChange={(value) => onDraftChange({
+									...draft,
+									duration: value ?? '',
+								})}
+							/>
+						</Field>
+					</FieldRow>
+					<Field label="Wat">
+						<TextInput
+							size="small"
+							required
+							maxLength={100}
+							value={draft.title}
+							onChange={(change) => onDraftChange({
+								...draft,
+								title: change.target.value,
+							})}
+						/>
+					</Field>
+					<Field label="Waar of wat erbij (niet verplicht)">
+						<TextInput
+							size="small"
+							maxLength={100}
+							value={draft.note}
+							onChange={(change) => onDraftChange({
+								...draft,
+								note: change.target.value,
+							})}
+						/>
+					</Field>
+					<Field
+						label="Host"
+						description="Iemand uit de community, of leeg laten."
+					>
+						<TextInput
+							size="small"
+							icon="search"
+							placeholder="Zoek op naam"
+							value={draft.host ? draft.host.name : hostQuery}
+							onChange={(change) => {
+								onDraftChange({
+									...draft,
+									host: undefined,
+								});
+								onHostQueryChange(change.target.value);
+							}}
+						/>
+					</Field>
+					{!draft.host && hosts.isError && (
+						<InlineError
+							text="De leden zijn niet geladen."
+							onRetry={() => hosts.refetch()}
+						/>
+					)}
+					{!draft.host && cleanSearch(hostQuery).length >= MIN_SEARCH_LENGTH && hostResults.length > 0 && (
+						<ul>
+							{hostResults.map((host) => (
+								<li key={host.memberId}>
+									<ListItem
+										title={host.name}
+										icon="user"
+										onClick={() => onDraftChange({
+											...draft,
+											host: {
+												id: host.memberId,
+												name: host.name,
+											},
+										})}
+									/>
+								</li>
+							))}
+						</ul>
+					)}
+				</>
+			)}
+		</Modal>
+	);
+};
+
 const ProgrammeCard = ({
 	eventId,
 	items,
@@ -88,37 +331,13 @@ const ProgrammeCard = ({
 }: ProgrammeCardProps) => {
 	const [draft, setDraft] = useState<ProgrammeDraft>();
 	const [hostQuery, setHostQuery] = useState('');
-	// What was typed as the host, once typing pauses: the search the hosts are loaded for.
-	const hostSearch = useDebouncedValue(hostQuery, 250);
-	const hosts = useQuery(hostSearchQuery(hostSearch));
-	const hostResults = hosts.data ?? [];
 	const saveItem = useSaveProgrammeItem();
 	const moveItem = useMoveProgrammeItem();
 	const removeItem = useRemoveProgrammeItem();
 
 	const handleOpenDraft = (item?: Tables<'programme_items'>) => {
 		setHostQuery('');
-
-		if (!item) {
-			setDraft(EMPTY_DRAFT);
-			return;
-		}
-
-		const hostName = item.host_member_id ? hostNames.get(item.host_member_id) : undefined;
-
-		setDraft({
-			id: item.id,
-			time: item.starts_at.slice(0, 5),
-			duration: item.duration_minutes ? String(item.duration_minutes) : '',
-			title: item.title,
-			note: item.note ?? '',
-			host: item.host_member_id && hostName
-				? {
-					id: item.host_member_id,
-					name: hostName,
-				}
-				: undefined,
-		});
+		setDraft(item ? toProgrammeDraft(item, hostNames) : EMPTY_DRAFT);
 	};
 
 	const handleSave = () => {
@@ -170,161 +389,27 @@ const ProgrammeCard = ({
 			{items.length === 0 && <p className="body is-small">Nog geen programma.</p>}
 
 			{items.length > 0 && (
-				<ul className="programme-card-list">
-					{items.map((item, index) => {
-						const host = item.host_member_id ? hostNames.get(item.host_member_id) : undefined;
-						const sub = [item.note, host && `Host: ${host}`].filter(Boolean).join(' · ');
-
-						return (
-							<li
-								key={item.id}
-								className="programme-card-row"
-							>
-								<span className="programme-card-time">{item.starts_at.slice(0, 5)}</span>
-								<span className="programme-card-text">
-									<span className="programme-card-title">{item.title}</span>
-									{sub && <span className="programme-card-sub">{sub}</span>}
-								</span>
-								{isEditable && (
-									<Menu
-										triggerLabel={`Acties voor ${item.title}`}
-										items={[
-											{
-												label: 'Aanpassen',
-												icon: 'edit',
-												onClick: () => handleOpenDraft(item),
-											},
-											{
-												label: 'Eerder',
-												icon: 'arrow-up',
-												onClick: () => handleMove(index, -1),
-											},
-											{
-												label: 'Later',
-												icon: 'arrow-down',
-												onClick: () => handleMove(index, 1),
-											},
-											{
-												label: 'Verwijderen',
-												icon: 'trash',
-												isDanger: true,
-												onClick: () => removeItem.mutate(item),
-											},
-										]}
-									/>
-								)}
-							</li>
-						);
-					})}
-				</ul>
+				<ProgrammeList
+					items={items}
+					hostNames={hostNames}
+					isEditable={isEditable}
+					onEdit={handleOpenDraft}
+					onMove={handleMove}
+					onRemove={(item) => removeItem.mutate(item)}
+				/>
 			)}
 
-			<Modal
-				open={draft !== undefined}
-				onClose={() => setDraft(undefined)}
-				title={draft?.id ? 'Onderdeel aanpassen' : 'Onderdeel toevoegen'}
-				text="Het staat op de pagina van het evenement, op volgorde van tijd."
-				confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}
-				isConfirmDisabled={saveItem.isPending}
-				onConfirm={handleSave}
-			>
-				{draft && (
-					<>
-						<div className="events-form-pair">
-							<Field label="Tijd">
-								<TextInput
-									type="time"
-									size="small"
-									icon="clock"
-									required
-									value={draft.time}
-									onChange={(change) => setDraft({
-										...draft,
-										time: change.target.value,
-									})}
-								/>
-							</Field>
-							<Field label="Hoe lang">
-								<Select
-									size="small"
-									items={DURATIONS}
-									value={draft.duration}
-									onValueChange={(value) => setDraft({
-										...draft,
-										duration: value ?? '',
-									})}
-								/>
-							</Field>
-						</div>
-						<Field label="Wat">
-							<TextInput
-								size="small"
-								required
-								maxLength={100}
-								value={draft.title}
-								onChange={(change) => setDraft({
-									...draft,
-									title: change.target.value,
-								})}
-							/>
-						</Field>
-						<Field label="Waar of wat erbij (niet verplicht)">
-							<TextInput
-								size="small"
-								maxLength={100}
-								value={draft.note}
-								onChange={(change) => setDraft({
-									...draft,
-									note: change.target.value,
-								})}
-							/>
-						</Field>
-						<Field
-							label="Host"
-							description="Iemand uit de community, of leeg laten."
-						>
-							<TextInput
-								size="small"
-								icon="search"
-								placeholder="Zoek op naam"
-								value={draft.host ? draft.host.name : hostQuery}
-								onChange={(change) => {
-									setDraft({
-										...draft,
-										host: undefined,
-									});
-									setHostQuery(change.target.value);
-								}}
-							/>
-						</Field>
-						{!draft.host && hosts.isError && (
-							<InlineError
-								text="De leden zijn niet geladen."
-								onRetry={() => hosts.refetch()}
-							/>
-						)}
-						{!draft.host && cleanSearch(hostQuery).length >= MIN_SEARCH_LENGTH && hostResults.length > 0 && (
-							<ul>
-								{hostResults.map((host) => (
-									<li key={host.memberId}>
-										<ListItem
-											title={host.name}
-											icon="user"
-											onClick={() => setDraft({
-												...draft,
-												host: {
-													id: host.memberId,
-													name: host.name,
-												},
-											})}
-										/>
-									</li>
-								))}
-							</ul>
-						)}
-					</>
-				)}
-			</Modal>
+			{isEditable && (
+				<ProgrammeItemDialog
+					draft={draft}
+					hostQuery={hostQuery}
+					isPending={saveItem.isPending}
+					onDraftChange={setDraft}
+					onHostQueryChange={setHostQuery}
+					onClose={() => setDraft(undefined)}
+					onConfirm={handleSave}
+				/>
+			)}
 		</Card>
 	);
 };

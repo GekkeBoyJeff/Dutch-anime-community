@@ -8,6 +8,7 @@ import type { Query, UseQueryResult } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
+import { DRAFT_EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
 
 // The count beside one page.
@@ -28,7 +29,7 @@ const MENU_COUNT = 'menu-count';
 
 const SOURCES: MenuCountSource[] = [
 	{
-		url: '/dashboard/evenementen/concepten/',
+		url: DRAFT_EVENTS_URL,
 		queryKey: ['events', 'list'],
 		countRows: () => getSupabase().from('events').select('id', {
 			count: 'exact',

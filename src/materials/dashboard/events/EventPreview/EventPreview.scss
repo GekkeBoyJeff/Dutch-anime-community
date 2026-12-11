@@ -1,0 +1,138 @@
+.event-preview {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	padding: $card-padding;
+	border-radius: $card-radius;
+	background-color: $card;
+
+	.event-preview-caption {
+		color: $color-secondary;
+	}
+
+	.event-preview-card {
+		--media-radius: 0;
+
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+		padding-block-end: spacing(l);
+		overflow: hidden;
+		border-radius: $rounded-s;
+		background-color: $background;
+
+		.event-preview-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding-inline: spacing(l);
+
+			.event-preview-text {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+				min-inline-size: 0;
+
+				.event-preview-when {
+					color: $color-tertiary;
+				}
+			}
+		}
+
+		.event-preview-description {
+			padding-inline: spacing(l);
+			color: $color-secondary;
+		}
+
+		.event-preview-note {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			margin-inline: spacing(l);
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $card;
+		}
+
+		.event-preview-facts {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+			padding-inline: spacing(l);
+
+			.event-preview-facts-label {
+				font-weight: $weight-medium;
+			}
+
+			.event-preview-facts-list {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+
+				.event-preview-fact {
+					display: flex;
+					align-items: center;
+					gap: spacing(s);
+					color: $color-secondary;
+
+					.icon {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+	}
+
+	.event-preview-roster {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		margin-block-start: spacing(l);
+
+		.event-preview-roster-label,
+		.event-preview-roster-note {
+			color: $color-secondary;
+		}
+
+		.event-preview-roster-list {
+			display: flex;
+			flex-direction: column;
+
+			.event-preview-roster-row {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				padding-block: spacing(xs);
+
+				.event-preview-roster-day {
+					inline-size: 1.5rem;
+					font-weight: $weight-medium;
+					text-transform: capitalize;
+				}
+
+				.event-preview-roster-blocks {
+					display: flex;
+					flex: 1;
+					flex-wrap: wrap;
+					gap: spacing(xs);
+
+					.event-preview-roster-block {
+						inline-size: 2rem;
+						block-size: 0.5rem;
+						border-radius: $rounded-xs;
+						background-color: $background;
+						box-shadow: inset 0 0 0 $line $border-strong;
+					}
+				}
+
+				.event-preview-roster-count {
+					color: $color-secondary;
+				}
+			}
+		}
+	}
+
+	> .event-publish-checklist {
+		margin-block-start: spacing(l);
+	}
+}

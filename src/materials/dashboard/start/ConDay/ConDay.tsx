@@ -4,7 +4,7 @@
 import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/data/events/convention';
 import { useTickTakeHomeItem } from '@/data/start/start';
 import { classNames } from '@/lib/classNames';
-import { buildPackingUrl, buildRosterUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, buildPackingUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterDays, buildStaffDay, findNextOwnShift } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { findConTasks } from '@/lib/events/findConTasks';
@@ -549,7 +549,7 @@ const TodayRoster = ({
 				title={rosterTitle}
 				link={{
 					value: 'Rooster',
-					url: buildRosterUrl(convention.loaded.event.id),
+					url: buildEventPageUrl(convention.loaded.event.id, 'rooster'),
 				}}
 			>
 				<Roster

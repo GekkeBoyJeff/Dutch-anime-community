@@ -4,15 +4,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '@/data/events/eventDraft';
+import { EMPTY_CON_DRAFT, EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '@/data/events/eventDraft';
 import type { EventDraft } from '@/data/events/eventDraft';
 import { countEventList, useDeleteEvent } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
-import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
+import { parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
@@ -25,14 +25,16 @@ import Card from '@/materials/components/Card/Card';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
+import ConPlanning, { getConDates } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
-import ConPlanning, { countBlocksInDay, getConDates, EMPTY_CON_DRAFT } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
-import DeleteEventDialog, { formatWhoIsTold } from '@/materials/dashboard/events/DeleteEventDialog/DeleteEventDialog';
+import DeleteEventDialog from '@/materials/dashboard/events/DeleteEventDialog/DeleteEventDialog';
+import EventPhotoField from '@/materials/dashboard/events/EventPhotoField/EventPhotoField';
 import EventPreview from '@/materials/dashboard/events/EventPreview/EventPreview';
-import PhotoField from '@/materials/dashboard/events/PhotoField/PhotoField';
-import PublishDialog from '@/materials/dashboard/events/PublishDialog/PublishDialog';
+import type { MissingEventFields } from '@/materials/dashboard/events/EventPreview/EventPreview';
+import PublishEventDialog from '@/materials/dashboard/events/PublishEventDialog/PublishEventDialog';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
+import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
@@ -40,9 +42,6 @@ import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
-
-import '@/materials/dashboard/events/events.scss';
-import './PlanEventPage.scss';
 
 // "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change one, ?kopie= to
 // start from a copy): the event form, with beside it how the event will look on the site and what is still needed to
@@ -106,7 +105,7 @@ const REPEATS = [
 
 // What still has to be filled in before the event can be published: when and where, and for a meetup or a con the
 // photo (it is the first thing people see in the agenda). An online event without a photo shows Amelia.
-const findMissingFields = (draft: EventDraft) => ({
+const findMissingFields = (draft: EventDraft): MissingEventFields => ({
 	whenAndWhere: !draft.name.trim() || !draft.date || !draft.startTime || !draft.place.trim(),
 	photo: draft.kind !== 'online' && !draft.photo,
 });
@@ -141,6 +140,514 @@ const getPlanHeader = (existing: LoadedEvent | undefined): DashboardPageHeader =
 		},
 	};
 };
+
+// When the event starts and ends, from the form. A con ends on its last day.
+const buildDraftTimes = (draft: EventDraft) => {
+	const startsAt = parseDutchDateTime(`${draft.date}T${draft.startTime}`);
+	const endsAt = draft.endTime ? parseDutchDateTime(`${(draft.kind === 'con' && draft.lastDate) || draft.date}T${draft.endTime}`) : undefined;
+
+	return {
+		startsAt,
+		endsAt,
+	};
+};
+
+// Why the form cannot be saved with this status yet, as the toast says it; undefined when it can. A draft needs a name,
+// a date and a time; publishing also needs the place and, for a meetup or a con, the photo. `draft` is what was typed,
+// `effectiveDraft` the same with a con's dates taken from its days.
+const findDraftProblem = (draft: EventDraft, effectiveDraft: EventDraft, status: Enums<'event_status'>): string | undefined => {
+	const missing = findMissingFields(effectiveDraft);
+
+	if (missing.whenAndWhere && (status === 'published' || !draft.name.trim() || !effectiveDraft.date || !effectiveDraft.startTime)) {
+		if (draft.kind === 'con') {
+			return 'Vul eerst de naam, de plek en minstens één dag in.';
+		}
+
+		if (status === 'published') {
+			return 'Vul eerst de naam, de datum, de tijd en de plek in.';
+		}
+
+		return 'Vul eerst de naam, de datum en de tijd in.';
+	}
+
+	if (status === 'published' && missing.photo) {
+		return 'Kies eerst een foto.';
+	}
+
+	const { startsAt, endsAt } = buildDraftTimes(effectiveDraft);
+
+	if (endsAt && endsAt <= startsAt) {
+		return 'Het einde moet na het begin liggen.';
+	}
+
+	return undefined;
+};
+
+// The header's buttons. A published event is saved as it is, or the change is cancelled; a new event or a draft is saved
+// as a draft or published, which asks first and needs what the checklist names.
+const buildPlanActions = (
+	existing: LoadedEvent | undefined,
+	isSaveStarted: boolean,
+	isMissingSomething: boolean,
+	onSave: (status: Enums<'event_status'>) => void,
+	onPublishOpen: () => void,
+): HeaderAction[] => {
+	if (existing?.event.status === 'published') {
+		return [
+			{
+				value: 'Annuleren',
+				variant: 'outline',
+				icon: 'close',
+				url: buildEventPageUrl(existing.event.id),
+			},
+			{
+				value: 'Opslaan',
+				icon: 'check',
+				disabled: isSaveStarted,
+				onClick: () => onSave('published'),
+			},
+		];
+	}
+
+	return [
+		{
+			// A new event is saved "als concept"; a draft that exists already is simply saved.
+			value: existing ? 'Opslaan' : 'Opslaan als concept',
+			variant: 'outline',
+			icon: 'file',
+			disabled: isSaveStarted,
+			onClick: () => onSave('concept'),
+		},
+		{
+			value: 'Publiceren',
+			icon: 'globe',
+			disabled: isSaveStarted || isMissingSomething,
+			onClick: onPublishOpen,
+		},
+	];
+};
+
+type EventSectionProps = {
+	// The form as it is filled in now.
+	draft: EventDraft;
+	// Called with what changed.
+	onChange: (change: Partial<EventDraft>) => void;
+};
+
+type EventKindSectionProps = EventSectionProps & {
+	// Whether the event exists already: then its kind is fixed.
+	isExisting: boolean;
+};
+
+// "Soort": online, a meetup or a con, chosen once; after that it is fixed.
+const EventKindSection = ({
+	draft,
+	isExisting,
+	onChange,
+}: EventKindSectionProps) => (
+	<section className="plan-event-section">
+		<Title
+			value="Soort"
+			size={4}
+			element="h2"
+		/>
+		{isExisting && (
+			<ListItem
+				title={EVENT_KIND_LABELS[draft.kind]}
+				sub="Ligt vast nadat het evenement gemaakt is. Iets anders nodig? Maak een nieuw evenement."
+				icon="lock"
+			/>
+		)}
+		{!isExisting && (
+			<RadioGroup
+				variant="card"
+				columns={3}
+				ariaLabel="Soort"
+				items={EVENT_KINDS}
+				value={draft.kind}
+				onValueChange={(kind) => onChange({ kind: kind as Enums<'event_kind'> })}
+			/>
+		)}
+	</section>
+);
+
+// "Wat het is": the name, the short description for lists and the description for the event's page.
+const EventAboutSection = ({
+	draft,
+	onChange,
+}: EventSectionProps) => (
+	<section className="plan-event-section">
+		<Title
+			value="Wat het is"
+			size={4}
+			element="h2"
+		/>
+		<Field label="Naam">
+			<TextInput
+				size="small"
+				required
+				maxLength={100}
+				value={draft.name}
+				onChange={(change) => onChange({ name: change.target.value })}
+			/>
+		</Field>
+		<Field
+			label="Korte beschrijving"
+			description="In de agenda, in lijsten en op Start. Hooguit 120 tekens."
+		>
+			<TextInput
+				size="small"
+				maxLength={120}
+				value={draft.shortDescription}
+				onChange={(change) => onChange({ shortDescription: change.target.value })}
+			/>
+		</Field>
+		<Field
+			label="Beschrijving"
+			description="Op de eventpagina."
+		>
+			<TextArea
+				size="small"
+				rows={4}
+				maxLength={4000}
+				value={draft.description}
+				onChange={(change) => onChange({ description: change.target.value })}
+			/>
+		</Field>
+	</section>
+);
+
+// "Wanneer en waar": for a meetup or online the date and times, the place, the address after signing up and whether it
+// repeats. A con takes its dates from its days, so it has only the place and the address here.
+const EventWhenWhereSection = ({
+	draft,
+	onChange,
+}: EventSectionProps) => (
+	<section className="plan-event-section">
+		<Title
+			value="Wanneer en waar"
+			size={4}
+			element="h2"
+		/>
+		{draft.kind !== 'con' && (
+			<>
+				<Field label="Datum">
+					<TextInput
+						type="date"
+						size="small"
+						required
+						value={draft.date}
+						onChange={(change) => onChange({ date: change.target.value })}
+					/>
+				</Field>
+				<FieldRow>
+					<Field label="Begint om">
+						<TextInput
+							type="time"
+							size="small"
+							icon="clock"
+							required
+							value={draft.startTime}
+							onChange={(change) => onChange({ startTime: change.target.value })}
+						/>
+					</Field>
+					<Field label="Tot">
+						<TextInput
+							type="time"
+							size="small"
+							icon="clock"
+							value={draft.endTime}
+							onChange={(change) => onChange({ endTime: change.target.value })}
+						/>
+					</Field>
+				</FieldRow>
+			</>
+		)}
+		<Field
+			label="Plek"
+			description={draft.kind === 'online' ? 'Het kanaal, zoals Discord #bioscoop.' : 'Wat iedereen ziet, zoals Den Haag of Pathé Leiden.'}
+		>
+			<TextInput
+				size="small"
+				icon="map-pin"
+				maxLength={200}
+				value={draft.place}
+				onChange={(change) => onChange({ place: change.target.value })}
+			/>
+		</Field>
+		{draft.kind !== 'online' && (
+			<Switch
+				label="Het adres pas na aanmelden"
+				description="Wie nog niet is aangemeld, ziet alleen de plek"
+				checked={draft.hasPrivateAddress}
+				onCheckedChange={(hasPrivateAddress) => onChange({ hasPrivateAddress })}
+			/>
+		)}
+		{draft.kind !== 'online' && draft.hasPrivateAddress && (
+			<Field
+				label="Adres"
+				description="Alleen voor wie een plek heeft, en voor het event-team."
+			>
+				<TextInput
+					size="small"
+					maxLength={200}
+					value={draft.address}
+					onChange={(change) => onChange({ address: change.target.value })}
+				/>
+			</Field>
+		)}
+		{draft.kind !== 'con' && (
+			<Field label="Herhalen">
+				<Select
+					size="small"
+					items={REPEATS}
+					value={draft.isWeekly ? 'weekly' : 'once'}
+					onValueChange={(value) => onChange({ isWeekly: value === 'weekly' })}
+				/>
+			</Field>
+		)}
+	</section>
+);
+
+// "Aanmelden" for a meetup or online: the limit and what happens when it is full, and the contribution.
+const EventSignUpSection = ({
+	draft,
+	onChange,
+}: EventSectionProps) => {
+	let limitDescription = 'Uit: iedereen kan zich aanmelden';
+
+	if (draft.hasLimit) {
+		const spots = draft.limit === null ? 'Plekken' : `${draft.limit} plekken`;
+
+		limitDescription = draft.hasWaitlist ? `${spots}, daarna een wachtlijst` : `${spots}, daarna sluit het aanmelden`;
+	}
+
+	return (
+		<section className="plan-event-section">
+			<Title
+				value="Aanmelden"
+				size={4}
+				element="h2"
+			/>
+			<Switch
+				label="Een limiet op het aantal plekken"
+				description={limitDescription}
+				checked={draft.hasLimit}
+				onCheckedChange={(hasLimit) => onChange({ hasLimit })}
+			/>
+			{draft.hasLimit && (
+				<FieldRow>
+					<Field label="Plekken">
+						<NumberField
+							min={1}
+							max={10000}
+							value={draft.limit}
+							onValueChange={(limit) => onChange({ limit })}
+						/>
+					</Field>
+					<Field label="Als het vol is">
+						<Select
+							size="small"
+							items={WHEN_FULL_CHOICES}
+							value={draft.hasWaitlist ? 'waitlist' : 'closed'}
+							onValueChange={(value) => onChange({ hasWaitlist: value === 'waitlist' })}
+						/>
+					</Field>
+				</FieldRow>
+			)}
+			<div className="plan-event-choice">
+				<p className="body is-small plan-event-choice-label">Bijdrage</p>
+				<SegmentedControl
+					items={CONTRIBUTIONS}
+					value={draft.hasContribution ? 'contribution' : 'free'}
+					ariaLabel="Bijdrage"
+					onValueChange={(value) => onChange({ hasContribution: value === 'contribution' })}
+				/>
+			</div>
+			{draft.hasContribution && (
+				<Field label="Wat en hoe">
+					<TextInput
+						size="small"
+						maxLength={200}
+						placeholder="€ 3, aan de deur"
+						value={draft.contribution}
+						onChange={(change) => onChange({ contribution: change.target.value })}
+					/>
+				</Field>
+			)}
+		</section>
+	);
+};
+
+// "Goed om te weten" (not required): what to bring and for which ages.
+const EventGoodToKnowSection = ({
+	draft,
+	onChange,
+}: EventSectionProps) => (
+	<section className="plan-event-section">
+		<h2 className="title is-h4">
+			Goed om te weten
+			<span className="body is-caption plan-event-optional">Niet verplicht</span>
+		</h2>
+		<Field label="Meenemen">
+			<TextInput
+				size="small"
+				maxLength={200}
+				value={draft.bringAlong}
+				onChange={(change) => onChange({ bringAlong: change.target.value })}
+			/>
+		</Field>
+		<Field
+			label="Leeftijd"
+			description="Staat op de eventpagina onder Goed om te weten: wat bezoekers zelf meenemen en voor wie het is."
+		>
+			<TextInput
+				size="small"
+				maxLength={200}
+				value={draft.ageNote}
+				onChange={(change) => onChange({ ageNote: change.target.value })}
+			/>
+		</Field>
+	</section>
+);
+
+type DeleteEventSectionProps = {
+	// How many are on the event's list, who hear that it is deleted.
+	listCount: number;
+	// Called by "Verwijderen": opens the question first.
+	onDelete: () => void;
+};
+
+// "Evenement verwijderen" at the bottom of the form of an event that exists: what deleting does, and the button.
+const DeleteEventSection = ({
+	listCount,
+	onDelete,
+}: DeleteEventSectionProps) => {
+	// The event leaves the site, and whoever signed up gets a notification.
+	const whoIsTold = listCount === 1 ? 'De aanmelding krijgt een melding.' : `De ${listCount} aanmeldingen krijgen een melding.`;
+	const deleteText = listCount > 0
+		? `Het verdwijnt van de site en uit de agenda. ${whoIsTold}`
+		: 'Het verdwijnt van de site en uit de agenda.';
+
+	return (
+		<section className="plan-event-section is-delete">
+			<div>
+				<Title
+					value="Evenement verwijderen"
+					size={4}
+					element="h2"
+				/>
+				<p className="body is-small">{deleteText}</p>
+			</div>
+			<Button
+				variant="danger"
+				size="small"
+				value="Verwijderen"
+				icon="trash"
+				onClick={onDelete}
+			/>
+		</section>
+	);
+};
+
+type PlanEventFormProps = {
+	// The form as it is filled in now.
+	draft: EventDraft;
+	// A con's part of the form.
+	conDraft: ConDraft;
+	// The event being changed. Defaults to none: a new event or a copy.
+	existing?: LoadedEvent;
+	// Called with what changed in the form.
+	onChange: (change: Partial<EventDraft>) => void;
+	// Called with a con's whole part after it changed.
+	onConDraftChange: (conDraft: ConDraft) => void;
+	// Called by "Verwijderen".
+	onDelete: () => void;
+};
+
+// The form itself, in one card: its sections one under the other, a con's own part instead of "Aanmelden", and for an
+// event that exists "Evenement verwijderen" at the bottom.
+const PlanEventForm = ({
+	draft,
+	conDraft,
+	existing,
+	onChange,
+	onConDraftChange,
+	onDelete,
+}: PlanEventFormProps) => (
+	<Card variant="outline">
+		<EventKindSection
+			draft={draft}
+			isExisting={existing !== undefined}
+			onChange={onChange}
+		/>
+
+		<Divider />
+
+		<section className="plan-event-section">
+			<Title
+				value="Foto"
+				size={4}
+				element="h2"
+			/>
+			<EventPhotoField
+				photo={draft.photo}
+				onChange={(photo) => onChange({ photo })}
+			/>
+		</section>
+
+		<Divider />
+
+		<EventAboutSection
+			draft={draft}
+			onChange={onChange}
+		/>
+
+		<Divider />
+
+		<EventWhenWhereSection
+			draft={draft}
+			onChange={onChange}
+		/>
+
+		{draft.kind === 'con' && (
+			<>
+				<Divider />
+				<ConPlanning
+					value={conDraft}
+					onValueChange={onConDraftChange}
+				/>
+			</>
+		)}
+
+		{draft.kind !== 'con' && (
+			<>
+				<Divider />
+				<EventSignUpSection
+					draft={draft}
+					onChange={onChange}
+				/>
+			</>
+		)}
+
+		<Divider />
+
+		<EventGoodToKnowSection
+			draft={draft}
+			onChange={onChange}
+		/>
+
+		{existing && (
+			<>
+				<Divider />
+				<DeleteEventSection
+					listCount={countEventList(existing)}
+					onDelete={onDelete}
+				/>
+			</>
+		)}
+	</Card>
+);
 
 const PlanEventPage = () => {
 	const router = useRouter();
@@ -203,40 +710,17 @@ const PlanEventPage = () => {
 
 	// Saves the form as a draft or published, then goes to "Concepten" or to the event's page.
 	const handleSave = (status: Enums<'event_status'>) => {
-		if (missing.whenAndWhere && (status === 'published' || !draft.name.trim() || !effectiveDraft.date || !effectiveDraft.startTime)) {
-			let missingTitle = 'Vul eerst de naam, de datum en de tijd in.';
+		const problem = findDraftProblem(draft, effectiveDraft, status);
 
-			if (draft.kind === 'con') {
-				missingTitle = 'Vul eerst de naam, de plek en minstens één dag in.';
-			} else if (status === 'published') {
-				missingTitle = 'Vul eerst de naam, de datum, de tijd en de plek in.';
-			}
-
+		if (problem) {
 			notify({
-				title: missingTitle,
+				title: problem,
 				type: 'error',
 			});
 			return;
 		}
 
-		if (status === 'published' && missing.photo) {
-			notify({
-				title: 'Kies eerst een foto.',
-				type: 'error',
-			});
-			return;
-		}
-
-		const startsAt = parseDutchDateTime(`${effectiveDraft.date}T${effectiveDraft.startTime}`);
-		const endsAt = effectiveDraft.endTime ? parseDutchDateTime(`${(draft.kind === 'con' && effectiveDraft.lastDate) || effectiveDraft.date}T${effectiveDraft.endTime}`) : undefined;
-
-		if (endsAt && endsAt <= startsAt) {
-			notify({
-				title: 'Het einde moet na het begin liggen.',
-				type: 'error',
-			});
-			return;
-		}
+		const { startsAt, endsAt } = buildDraftTimes(effectiveDraft);
 
 		save.mutate({
 			status,
@@ -249,7 +733,7 @@ const PlanEventPage = () => {
 		}, {
 			onSuccess: (eventId) => {
 				setIsPublishOpen(false);
-				router.push(status === 'concept' ? '/dashboard/evenementen/concepten/' : buildEventPageUrl(eventId));
+				router.push(status === 'concept' ? DRAFT_EVENTS_URL : buildEventPageUrl(eventId));
 			},
 		});
 	};
@@ -263,62 +747,14 @@ const PlanEventPage = () => {
 		deleteEvent.mutate({
 			loaded: existing,
 			message,
-		}, { onSuccess: () => router.push('/dashboard/evenementen/') });
+		}, { onSuccess: () => router.push(EVENTS_URL) });
 	};
-
-	const previewStart = effectiveDraft.date ? parseDutchDateTime(`${effectiveDraft.date}T${effectiveDraft.startTime || '00:00'}`) : undefined;
-	const previewEnd = effectiveDraft.lastDate ? parseDutchDateTime(`${effectiveDraft.lastDate}T12:00`) : undefined;
-	let limitDescription = 'Uit: iedereen kan zich aanmelden';
-
-	if (draft.hasLimit) {
-		const spots = draft.limit === null ? 'Plekken' : `${draft.limit} plekken`;
-
-		limitDescription = draft.hasWaitlist ? `${spots}, daarna een wachtlijst` : `${spots}, daarna sluit het aanmelden`;
-	}
-
-	// What "Evenement verwijderen" says: the event leaves the site, and whoever signed up gets a notification.
-	const deleteText = listCount > 0
-		? `Het verdwijnt van de site en uit de agenda. ${formatWhoIsTold(listCount)}.`
-		: 'Het verdwijnt van de site en uit de agenda.';
-
-	// A new event is saved "als concept"; a draft that exists already is simply saved.
-	const draftSaveLabel = existing ? 'Opslaan' : 'Opslaan als concept';
-	const actions: HeaderAction[] = isPublished
-		? [
-			{
-				value: 'Annuleren',
-				variant: 'outline',
-				icon: 'close',
-				url: buildEventPageUrl(existing.event.id),
-			},
-			{
-				value: 'Opslaan',
-				icon: 'check',
-				disabled: isSaveStarted,
-				onClick: () => handleSave('published'),
-			},
-		]
-		: [
-			{
-				value: draftSaveLabel,
-				variant: 'outline',
-				icon: 'file',
-				disabled: isSaveStarted,
-				onClick: () => handleSave('concept'),
-			},
-			{
-				value: 'Publiceren',
-				icon: 'globe',
-				disabled: isSaveStarted || missing.whenAndWhere || missing.photo,
-				onClick: () => setIsPublishOpen(true),
-			},
-		];
 
 	return (
 		<div className="plan-event">
 			<DashboardPage
 				{...getPlanHeader(existing)}
-				actions={start && actions}
+				actions={start && buildPlanActions(existing, isSaveStarted, missing.whenAndWhere || missing.photo, handleSave, () => setIsPublishOpen(true))}
 				query={plan}
 				failedText="Het evenement is niet geladen."
 				missing={{
@@ -327,7 +763,7 @@ const PlanEventPage = () => {
 					text: 'Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff.',
 					action: {
 						value: 'Naar het overzicht',
-						url: '/dashboard/evenementen/',
+						url: EVENTS_URL,
 					},
 				}}
 			>
@@ -348,298 +784,14 @@ const PlanEventPage = () => {
 								}}
 								className="plan-event-form"
 							>
-								<Card variant="outline">
-									<section className="plan-event-section">
-										<Title
-											value="Soort"
-											size={4}
-											element="h2"
-										/>
-										{existing && (
-											<ListItem
-												title={EVENT_KIND_LABELS[draft.kind]}
-												sub="Ligt vast nadat het evenement gemaakt is. Iets anders nodig? Maak een nieuw evenement."
-												icon="lock"
-											/>
-										)}
-										{!existing && (
-											<RadioGroup
-												variant="card"
-												columns={3}
-												ariaLabel="Soort"
-												items={EVENT_KINDS}
-												value={draft.kind}
-												onValueChange={(kind) => updateDraft({ kind: kind as Enums<'event_kind'> })}
-											/>
-										)}
-									</section>
-
-									<Divider />
-
-									<section className="plan-event-section">
-										<Title
-											value="Foto"
-											size={4}
-											element="h2"
-										/>
-										<PhotoField
-											photo={draft.photo}
-											onChange={(photo) => updateDraft({ photo })}
-										/>
-									</section>
-
-									<Divider />
-
-									<section className="plan-event-section">
-										<Title
-											value="Wat het is"
-											size={4}
-											element="h2"
-										/>
-										<Field label="Naam">
-											<TextInput
-												size="small"
-												required
-												maxLength={100}
-												value={draft.name}
-												onChange={(change) => updateDraft({ name: change.target.value })}
-											/>
-										</Field>
-										<Field
-											label="Korte beschrijving"
-											description="In de agenda, in lijsten en op Start. Hooguit 120 tekens."
-										>
-											<TextInput
-												size="small"
-												maxLength={120}
-												value={draft.shortDescription}
-												onChange={(change) => updateDraft({ shortDescription: change.target.value })}
-											/>
-										</Field>
-										<Field
-											label="Beschrijving"
-											description="Op de eventpagina."
-										>
-											<TextArea
-												size="small"
-												rows={4}
-												maxLength={4000}
-												value={draft.description}
-												onChange={(change) => updateDraft({ description: change.target.value })}
-											/>
-										</Field>
-									</section>
-
-									<Divider />
-
-									<section className="plan-event-section">
-										<Title
-											value="Wanneer en waar"
-											size={4}
-											element="h2"
-										/>
-										{draft.kind !== 'con' && (
-											<>
-												<div className="events-form-pair">
-													<Field label="Datum">
-														<TextInput
-															type="date"
-															size="small"
-															required
-															value={draft.date}
-															onChange={(change) => updateDraft({ date: change.target.value })}
-														/>
-													</Field>
-												</div>
-												<div className="events-form-pair">
-													<Field label="Begint om">
-														<TextInput
-															type="time"
-															size="small"
-															icon="clock"
-															required
-															value={draft.startTime}
-															onChange={(change) => updateDraft({ startTime: change.target.value })}
-														/>
-													</Field>
-													<Field label="Tot">
-														<TextInput
-															type="time"
-															size="small"
-															icon="clock"
-															value={draft.endTime}
-															onChange={(change) => updateDraft({ endTime: change.target.value })}
-														/>
-													</Field>
-												</div>
-											</>
-										)}
-										<Field
-											label="Plek"
-											description={draft.kind === 'online' ? 'Het kanaal, zoals Discord #bioscoop.' : 'Wat iedereen ziet, zoals Den Haag of Pathé Leiden.'}
-										>
-											<TextInput
-												size="small"
-												icon="map-pin"
-												maxLength={200}
-												value={draft.place}
-												onChange={(change) => updateDraft({ place: change.target.value })}
-											/>
-										</Field>
-										{draft.kind !== 'online' && (
-											<Switch
-												label="Het adres pas na aanmelden"
-												description="Wie nog niet is aangemeld, ziet alleen de plek"
-												checked={draft.hasPrivateAddress}
-												onCheckedChange={(hasPrivateAddress) => updateDraft({ hasPrivateAddress })}
-											/>
-										)}
-										{draft.kind !== 'online' && draft.hasPrivateAddress && (
-											<Field
-												label="Adres"
-												description="Alleen voor wie een plek heeft, en voor het event-team."
-											>
-												<TextInput
-													size="small"
-													maxLength={200}
-													value={draft.address}
-													onChange={(change) => updateDraft({ address: change.target.value })}
-												/>
-											</Field>
-										)}
-										{draft.kind !== 'con' && (
-											<Field label="Herhalen">
-												<Select
-													size="small"
-													items={REPEATS}
-													value={draft.isWeekly ? 'weekly' : 'once'}
-													onValueChange={(value) => updateDraft({ isWeekly: value === 'weekly' })}
-												/>
-											</Field>
-										)}
-									</section>
-
-									{draft.kind === 'con' && (
-										<>
-											<Divider />
-											<ConPlanning
-												value={conDraft}
-												onChange={setChangedConDraft}
-											/>
-										</>
-									)}
-
-									{draft.kind !== 'con' && (
-										<>
-											<Divider />
-
-											<section className="plan-event-section">
-												<Title
-													value="Aanmelden"
-													size={4}
-													element="h2"
-												/>
-												<Switch
-													label="Een limiet op het aantal plekken"
-													description={limitDescription}
-													checked={draft.hasLimit}
-													onCheckedChange={(hasLimit) => updateDraft({ hasLimit })}
-												/>
-												{draft.hasLimit && (
-													<div className="events-form-pair">
-														<Field label="Plekken">
-															<NumberField
-																min={1}
-																max={10000}
-																value={draft.limit}
-																onValueChange={(limit) => updateDraft({ limit })}
-															/>
-														</Field>
-														<Field label="Als het vol is">
-															<Select
-																size="small"
-																items={WHEN_FULL_CHOICES}
-																value={draft.hasWaitlist ? 'waitlist' : 'closed'}
-																onValueChange={(value) => updateDraft({ hasWaitlist: value === 'waitlist' })}
-															/>
-														</Field>
-													</div>
-												)}
-												<div className="plan-event-choice">
-													<p className="body is-small plan-event-choice-label">Bijdrage</p>
-													<SegmentedControl
-														items={CONTRIBUTIONS}
-														value={draft.hasContribution ? 'contribution' : 'free'}
-														ariaLabel="Bijdrage"
-														onValueChange={(value) => updateDraft({ hasContribution: value === 'contribution' })}
-													/>
-												</div>
-												{draft.hasContribution && (
-													<Field label="Wat en hoe">
-														<TextInput
-															size="small"
-															maxLength={200}
-															placeholder="€ 3, aan de deur"
-															value={draft.contribution}
-															onChange={(change) => updateDraft({ contribution: change.target.value })}
-														/>
-													</Field>
-												)}
-											</section>
-										</>
-									)}
-
-									<Divider />
-
-									<section className="plan-event-section">
-										<h2 className="title is-h4">
-											Goed om te weten
-											<span className="body is-caption plan-event-optional">Niet verplicht</span>
-										</h2>
-										<Field label="Meenemen">
-											<TextInput
-												size="small"
-												maxLength={200}
-												value={draft.bringAlong}
-												onChange={(change) => updateDraft({ bringAlong: change.target.value })}
-											/>
-										</Field>
-										<Field
-											label="Leeftijd"
-											description="Staat op de eventpagina onder Goed om te weten: wat bezoekers zelf meenemen en voor wie het is."
-										>
-											<TextInput
-												size="small"
-												maxLength={200}
-												value={draft.ageNote}
-												onChange={(change) => updateDraft({ ageNote: change.target.value })}
-											/>
-										</Field>
-									</section>
-
-									{existing && (
-										<>
-											<Divider />
-											<section className="plan-event-section is-delete">
-												<div>
-													<Title
-														value="Evenement verwijderen"
-														size={4}
-														element="h2"
-													/>
-													<p className="body is-small">{deleteText}</p>
-												</div>
-												<Button
-													variant="danger"
-													size="small"
-													value="Verwijderen"
-													icon="trash"
-													onClick={() => setIsDeleteOpen(true)}
-												/>
-											</section>
-										</>
-									)}
-								</Card>
+								<PlanEventForm
+									draft={draft}
+									conDraft={conDraft}
+									existing={existing}
+									onChange={updateDraft}
+									onConDraftChange={setChangedConDraft}
+									onDelete={() => setIsDeleteOpen(true)}
+								/>
 							</Column>
 
 							<Column
@@ -649,35 +801,15 @@ const PlanEventPage = () => {
 								}}
 							>
 								<EventPreview
-									kind={draft.kind}
-									name={draft.name}
-									shortDescription={draft.shortDescription}
-									photoUrl={draft.photo?.previewUrl}
-									startsAt={previewStart}
-									endsAt={previewEnd}
-									startTime={effectiveDraft.startTime}
-									place={draft.place}
-									limit={draft.hasLimit ? draft.limit : null}
-									contribution={draft.hasContribution ? draft.contribution : ''}
-									bringAlong={draft.bringAlong}
-									ageNote={draft.ageNote}
-									isConTicketNeeded={draft.kind === 'con' && conDraft.isConTicketNeeded}
-									days={draft.kind === 'con'
-										? conDraft.days.filter((day) => day.day).map((day) => ({
-											key: day.day,
-											weekday: formatDate(day.day, 'shortWeekday'),
-											blocks: countBlocksInDay(day, conDraft.blockMinutes),
-										}))
-										: []}
+									draft={effectiveDraft}
+									conDraft={conDraft}
 									isPublished={isPublished}
-									isMissingWhenAndWhere={missing.whenAndWhere}
-									isMissingPhoto={missing.photo}
-									photoName={draft.photo?.file?.name ?? (draft.photo ? 'De huidige foto' : undefined)}
+									missing={missing}
 								/>
 							</Column>
 						</Columns>
 
-						<PublishDialog
+						<PublishEventDialog
 							name={draft.name || 'Het evenement'}
 							open={isPublishOpen}
 							isPending={save.isPending}

@@ -1,0 +1,18 @@
+.past-event-list {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	@include bp(tablet) {
+		padding: $card-padding;
+		border-radius: $card-radius;
+		box-shadow: inset 0 0 0 $line $border;
+	}
+
+	.past-event-list-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
+	}
+}

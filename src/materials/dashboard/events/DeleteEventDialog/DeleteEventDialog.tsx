@@ -1,3 +1,7 @@
+// DeleteEventDialog is the dialog that deletes an event, from its ⋯ menu on "Overzicht" and "Concepten" and from the
+// bottom of its form. Everyone on its list (with a spot or waiting) gets a notification that it does not go ahead, with
+// an optional message. This dialog only asks; the page deletes the event (useDeleteEvent).
+
 import { useState } from 'react';
 
 import { countEventList } from '@/data/events/events';
@@ -8,11 +12,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-// The dialog that deletes an event, from its ⋯ menu on "Overzicht" and "Concepten" and from the bottom of its form.
-// Everyone on its list (with a spot or waiting) gets a notification that it does not go ahead, with an optional
-// message. This dialog only asks; the page deletes the event (useDeleteEvent).
-
-type DeleteEventDialogProps = {
+export type DeleteEventDialogProps = {
 	// The event to delete; the dialog is open while there is one. Defaults to none: closed.
 	event?: LoadedEvent;
 	// Whether the event is being deleted: the button in the dialog is off then.
@@ -23,12 +23,6 @@ type DeleteEventDialogProps = {
 	// event.
 	onConfirm: (message?: string) => void;
 };
-
-// "De 3 aanmeldingen krijgen een melding": who on the event's list hears that it is deleted, in this dialog and in the
-// form's "Evenement verwijderen".
-export const formatWhoIsTold = (listCount: number): string => (listCount === 1
-	? 'De aanmelding krijgt een melding'
-	: `De ${listCount} aanmeldingen krijgen een melding`);
 
 const DeleteEventDialog = ({
 	event,
@@ -49,7 +43,9 @@ const DeleteEventDialog = ({
 	}
 
 	const facts = event ? [formatDate(event.startsAt, 'weekdayShortDay'), event.event.place].filter(Boolean).join(' · ') : '';
-	const whoIsTold = `${formatWhoIsTold(listCount)} dat het niet doorgaat.`;
+	const whoIsTold = listCount === 1
+		? 'De aanmelding krijgt een melding dat het niet doorgaat.'
+		: `De ${listCount} aanmeldingen krijgen een melding dat het niet doorgaat.`;
 
 	return (
 		<Modal

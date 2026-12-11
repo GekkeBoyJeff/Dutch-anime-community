@@ -1,3 +1,7 @@
+// StaffTab is the "Staff" tab of a con, for the event team: who helps and what they do each day, in words (never a bar
+// per hour), with filters and a search. Here the team adds a member (who then picks their own blocks) or someone without
+// an account as just a name (the team plans them in), and takes someone off the staff.
+
 import { useState } from 'react';
 
 import type { ConventionStaff, LoadedConvention } from '@/data/events/convention';
@@ -5,8 +9,9 @@ import { useAddStaff, useRemoveStaff } from '@/data/events/staff';
 import { classNames } from '@/lib/classNames';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
+import type { StaffDay } from '@/lib/events/calculateRoster';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
-import { formatDate, formatWeekday } from '@/lib/formatDates';
+import { formatDayTitle, formatWeekday } from '@/lib/formatDates';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -14,18 +19,31 @@ import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import AddStaffDialog from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
+import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
-// The "Staff" tab of a con, for the event team: who helps and what they do each day, in words (never a bar per hour),
-// with filters and a search. Here the team adds a member (who then picks their own blocks) or someone without an
-// account as just a name (the team plans them in), and takes someone off the staff.
-
-type StaffTabProps = {
+export type StaffTabProps = {
 	// The con with its staff and roster.
 	convention: LoadedConvention;
 };
 
 // The filters above the list.
 type StaffFilter = 'all' | 'noBlocks' | 'oneDay' | 'noAccount';
+
+// One person of the staff with what they do over the con.
+type StaffRowData = {
+	// The person.
+	person: ConventionStaff;
+	// What they do each day, in the order of the con's days.
+	perDay: StaffDay[];
+	// Their minutes on the stand over the con.
+	minutes: number;
+	// How many blocks they have over the con.
+	blockCount: number;
+	// The one day they can come on ("Alleen zaterdag"), when every other day they said no. Defaults to none.
+	onlyDay?: string;
+	// Whether they were just added: no blocks yet and no answer about any day.
+	isNew: boolean;
+};
 
 // The day someone can only come on, when every other day they said "Kan niet" ("Alleen zaterdag").
 const findOnlyDay = (convention: LoadedConvention, person: ConventionStaff): string | undefined => {
@@ -42,80 +60,188 @@ const findOnlyDay = (convention: LoadedConvention, person: ConventionStaff): str
 	return undefined;
 };
 
-const formatDayHead = (date: Date): string => {
-	const text = formatDate(date, 'weekdayShortDay');
-
-	return text.charAt(0).toUpperCase() + text.slice(1);
-};
-
 // "8 uur", "7,5 uur".
 const formatHours = (minutes: number): string => `${new Intl.NumberFormat('nl-NL').format(minutes / 60)} uur`;
 
+// Who someone is under their name: their rank, or that they have no account.
+const formatStaffSub = (person: ConventionStaff, isNew: boolean): string => {
+	if (!person.rank) {
+		return 'Geen account · het event-team deelt in';
+	}
+
+	return isNew ? `${RANK_LABELS[person.rank]} · net toegevoegd` : RANK_LABELS[person.rank];
+};
+
+// Every person of the staff with their days, hours and blocks.
+const buildStaffRows = (convention: LoadedConvention): StaffRowData[] => convention.staff.map((person) => {
+	const perDay = convention.days.map((day) => buildStaffDay(convention, person.id, day));
+	let minutes = 0;
+	let blockCount = 0;
+
+	for (const day of perDay) {
+		minutes += day.minutes;
+		blockCount += day.blocks.length;
+	}
+
+	const hasAnswered = convention.days.some((day) => convention.canCome.has(`${person.id}:${day.id}`));
+
+	return {
+		person,
+		perDay,
+		minutes,
+		blockCount,
+		onlyDay: findOnlyDay(convention, person),
+		isNew: blockCount === 0 && !hasAnswered,
+	};
+});
+
+// Whether a row passes a filter.
+const matchesStaffFilter = (row: StaffRowData, filter: StaffFilter): boolean => {
+	if (filter === 'noBlocks') {
+		return row.blockCount === 0;
+	}
+
+	if (filter === 'oneDay') {
+		return row.onlyDay !== undefined;
+	}
+
+	if (filter === 'noAccount') {
+		return row.person.memberId === undefined;
+	}
+
+	return true;
+};
+
+// The filters above the list, each with how many it holds.
+const buildStaffFilters = (rows: StaffRowData[]): SegmentedControlItem<StaffFilter>[] => [
+	{
+		value: 'all',
+		label: 'Iedereen',
+		count: rows.length,
+	},
+	{
+		value: 'noBlocks',
+		label: 'Zonder blokken',
+		count: rows.filter((row) => matchesStaffFilter(row, 'noBlocks')).length,
+	},
+	{
+		value: 'oneDay',
+		label: 'Eén dag',
+		count: rows.filter((row) => matchesStaffFilter(row, 'oneDay')).length,
+	},
+	{
+		value: 'noAccount',
+		label: 'Zonder account',
+		count: rows.filter((row) => matchesStaffFilter(row, 'noAccount')).length,
+	},
+];
+
+type StaffListProps = {
+	// The con, for its days.
+	convention: LoadedConvention;
+	// The people to list, after the filter and the search.
+	items: StaffRowData[];
+	// Called by "Uit de staff" with the person.
+	onRemove: (person: ConventionStaff) => void;
+};
+
+// The staff as rows under a head row (from a desktop up): who, what they do each day, their hours, and the ⋯ menu.
+const StaffList = ({
+	convention,
+	items,
+	onRemove,
+}: StaffListProps) => (
+	<ul className="staff-tab-list">
+		<li
+			className="staff-tab-row is-head"
+			aria-hidden="true"
+		>
+			<span className="staff-tab-who">Wie</span>
+			{convention.days.map((day) => (
+				<span
+					key={day.id}
+					className="staff-tab-day"
+				>
+					{formatDayTitle(day)}
+				</span>
+			))}
+			<span className="staff-tab-total">Samen</span>
+			<span className="staff-tab-menu" />
+		</li>
+		{items.map((row) => (
+			<li
+				key={row.person.id}
+				className="staff-tab-row"
+			>
+				<span className="staff-tab-who">
+					<Avatar
+						src={row.person.avatarUrl}
+						size={32}
+					/>
+					<span className="staff-tab-name">
+						<span className="body is-small staff-tab-title">{row.person.name}</span>
+						<span className="body is-caption staff-tab-sub">{formatStaffSub(row.person, row.isNew)}</span>
+					</span>
+					{row.onlyDay && (
+						<Tag
+							value={row.onlyDay}
+							tone="yellow"
+							isPill
+						/>
+					)}
+				</span>
+				{convention.days.map((day, index) => {
+					const perDay = row.perDay[index] ?? buildStaffDay(convention, row.person.id, day);
+
+					return (
+						<span
+							key={day.id}
+							className="staff-tab-day"
+						>
+							<span className="staff-tab-day-label body is-caption">{formatWeekday(day, true)}</span>
+							<span className="staff-tab-day-text">
+								<span className={classNames('body is-small staff-tab-day-value', perDay.blocks.length === 0 && 'is-secondary')}>{perDay.text}</span>
+								{perDay.blocks.length > 0 && <span className="body is-caption staff-tab-day-count">{formatBlockCount(perDay.blocks.length)}</span>}
+							</span>
+						</span>
+					);
+				})}
+				<span className="staff-tab-total">
+					{row.isNew && (
+						<Tag
+							value="Nieuw"
+							tone="purple"
+							isPill
+						/>
+					)}
+					{!row.isNew && <strong className="body is-small">{formatHours(row.minutes)}</strong>}
+				</span>
+				<Menu
+					items={[
+						{
+							label: 'Uit de staff',
+							icon: 'trash',
+							isDanger: true,
+							onClick: () => onRemove(row.person),
+						},
+					]}
+					triggerLabel={`Acties voor ${row.person.name}`}
+				/>
+			</li>
+		))}
+	</ul>
+);
+
 const StaffTab = ({ convention }: StaffTabProps) => {
-	const { loaded, days, staff } = convention;
+	const { loaded, staff } = convention;
 	const addStaff = useAddStaff();
 	const removeStaff = useRemoveStaff();
 	const [filter, setFilter] = useState<StaffFilter>('all');
 	const [search, setSearch] = useState('');
 	const [isAddOpen, setIsAddOpen] = useState(false);
 	const [leaving, setLeaving] = useState<ConventionStaff>();
-
-	const rows = staff.map((person) => {
-		const perDay = days.map((day) => buildStaffDay(convention, person.id, day));
-		let minutes = 0;
-		let blockCount = 0;
-
-		for (const day of perDay) {
-			minutes += day.minutes;
-			blockCount += day.blocks.length;
-		}
-
-		const hasAnswered = days.some((day) => convention.canCome.has(`${person.id}:${day.id}`));
-
-		return {
-			person,
-			perDay,
-			minutes,
-			blockCount,
-			onlyDay: findOnlyDay(convention, person),
-			isNew: blockCount === 0 && !hasAnswered,
-		};
-	});
-
-	const counts = {
-		all: rows.length,
-		noBlocks: rows.filter((row) => row.blockCount === 0).length,
-		oneDay: rows.filter((row) => row.onlyDay).length,
-		noAccount: rows.filter((row) => row.person.memberId === undefined).length,
-	};
-	const filtered = rows.filter((row) => {
-		if (!matchesSearch([row.person.name], search)) {
-			return false;
-		}
-
-		if (filter === 'noBlocks') {
-			return row.blockCount === 0;
-		}
-
-		if (filter === 'oneDay') {
-			return row.onlyDay !== undefined;
-		}
-
-		if (filter === 'noAccount') {
-			return row.person.memberId === undefined;
-		}
-
-		return true;
-	});
-
-	// Who someone is under their name: their rank, or that they have no account.
-	const formatStaffSub = (person: ConventionStaff, isNew: boolean): string => {
-		if (!person.rank) {
-			return 'Geen account · het event-team deelt in';
-		}
-
-		return isNew ? `${RANK_LABELS[person.rank]} · net toegevoegd` : RANK_LABELS[person.rank];
-	};
+	const rows = buildStaffRows(convention);
+	const filtered = rows.filter((row) => matchesSearch([row.person.name], search) && matchesStaffFilter(row, filter));
 
 	const handleRemove = () => {
 		if (!leaving) {
@@ -126,34 +252,13 @@ const StaffTab = ({ convention }: StaffTabProps) => {
 	};
 
 	return (
-		<div className="con-staff">
+		<div className="staff-tab">
 			<FilterBar
 				filters={{
 					ariaLabel: 'Filter',
 					value: filter,
 					onValueChange: setFilter,
-					items: [
-						{
-							value: 'all',
-							label: 'Iedereen',
-							count: counts.all,
-						},
-						{
-							value: 'noBlocks',
-							label: 'Zonder blokken',
-							count: counts.noBlocks,
-						},
-						{
-							value: 'oneDay',
-							label: 'Eén dag',
-							count: counts.oneDay,
-						},
-						{
-							value: 'noAccount',
-							label: 'Zonder account',
-							count: counts.noAccount,
-						},
-					],
+					items: buildStaffFilters(rows),
 				}}
 				search={{
 					value: search,
@@ -172,85 +277,11 @@ const StaffTab = ({ convention }: StaffTabProps) => {
 			{filtered.length === 0 && <p className="body is-small">Niemand gevonden.</p>}
 
 			{filtered.length > 0 && (
-				<ul className="con-staff-list">
-					<li
-						className="con-staff-row is-head"
-						aria-hidden="true"
-					>
-						<span className="con-staff-who">Wie</span>
-						{days.map((day) => (
-							<span
-								key={day.id}
-								className="con-staff-day"
-							>
-								{formatDayHead(day.date)}
-							</span>
-						))}
-						<span className="con-staff-total">Samen</span>
-						<span className="con-staff-menu" />
-					</li>
-					{filtered.map((row) => (
-						<li
-							key={row.person.id}
-							className="con-staff-row"
-						>
-							<span className="con-staff-who">
-								<Avatar
-									src={row.person.avatarUrl}
-									size={32}
-								/>
-								<span className="con-staff-name">
-									<span className="body is-small con-staff-title">{row.person.name}</span>
-									<span className="body is-caption con-staff-sub">{formatStaffSub(row.person, row.isNew)}</span>
-								</span>
-								{row.onlyDay && (
-									<Tag
-										value={row.onlyDay}
-										tone="yellow"
-										isPill
-									/>
-								)}
-							</span>
-							{days.map((day, index) => {
-								const perDay = row.perDay[index] ?? buildStaffDay(convention, row.person.id, day);
-
-								return (
-									<span
-										key={day.id}
-										className="con-staff-day"
-									>
-										<span className="con-staff-day-label body is-caption">{formatWeekday(day, true)}</span>
-										<span className="con-staff-day-text">
-											<span className={classNames('body is-small con-staff-day-value', perDay.blocks.length === 0 && 'is-quiet')}>{perDay.text}</span>
-											{perDay.blocks.length > 0 && <span className="body is-caption con-staff-day-count">{formatBlockCount(perDay.blocks.length)}</span>}
-										</span>
-									</span>
-								);
-							})}
-							<span className="con-staff-total">
-								{row.isNew && (
-									<Tag
-										value="Nieuw"
-										tone="purple"
-										isPill
-									/>
-								)}
-								{!row.isNew && <strong className="body is-small">{formatHours(row.minutes)}</strong>}
-							</span>
-							<Menu
-								items={[
-									{
-										label: 'Uit de staff',
-										icon: 'trash',
-										isDanger: true,
-										onClick: () => setLeaving(row.person),
-									},
-								]}
-								triggerLabel={`Acties voor ${row.person.name}`}
-							/>
-						</li>
-					))}
-				</ul>
+				<StaffList
+					convention={convention}
+					items={filtered}
+					onRemove={setLeaving}
+				/>
 			)}
 
 			<p className="body is-caption">

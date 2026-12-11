@@ -1,0 +1,22 @@
+.roster-notice {
+	display: flex;
+	align-items: flex-start;
+	gap: spacing(m);
+	padding: spacing(l);
+	border-radius: $rounded-s;
+	background-color: $card;
+
+	.roster-notice-text {
+		display: flex;
+		flex-direction: column;
+
+		.roster-notice-title {
+			font-weight: $weight-medium;
+		}
+	}
+
+	&.is-open {
+		background-color: $tint-purple;
+		color: $tint-purple-text;
+	}
+}

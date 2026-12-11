@@ -1,0 +1,73 @@
+.after-con {
+	> .column {
+		> .card {
+			.segmented-control {
+				align-self: flex-start;
+			}
+		}
+	}
+
+	.after-con-chart {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.after-con-chart-plot {
+			position: relative;
+			block-size: 12rem;
+			margin-block-start: spacing(l);
+			padding-inline-start: spacing(2xl);
+
+			.after-con-chart-line {
+				position: absolute;
+				inset-inline: 0;
+				border-block-end: $line solid $border;
+
+				.after-con-chart-label {
+					position: absolute;
+					inset-block-end: 0;
+					inset-inline-start: 0;
+					color: $color-tertiary;
+					line-height: 1;
+				}
+			}
+
+			.after-con-chart-bars {
+				position: relative;
+				display: flex;
+				gap: spacing(s);
+				block-size: 100%;
+
+				.after-con-chart-slot {
+					display: flex;
+					flex: 1;
+					align-items: flex-end;
+					justify-content: center;
+
+					.after-con-chart-bar {
+						inline-size: min(100%, 1.5rem);
+						border-start-start-radius: 0.25rem;
+						border-start-end-radius: 0.25rem;
+						background-color: $tint-purple;
+
+						&.is-busiest {
+							background-color: $chart-plum;
+						}
+					}
+				}
+			}
+		}
+
+		.after-con-chart-hours {
+			display: flex;
+			gap: spacing(s);
+			padding-inline-start: spacing(2xl);
+			color: $color-secondary;
+
+			.after-con-chart-hour {
+				flex: 1;
+				text-align: center;
+			}
+		}
+	}
+}

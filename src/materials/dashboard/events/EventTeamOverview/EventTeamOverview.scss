@@ -1,0 +1,34 @@
+.event-team-overview {
+	.event-team-overview-shared {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+
+		.event-team-overview-shared-icon {
+			display: inline-flex;
+			flex: none;
+			padding: spacing(m);
+			border-radius: $rounded-xs;
+			background-color: $tint-purple;
+			color: $tint-purple-text;
+		}
+
+		.event-team-overview-shared-text {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.event-team-overview-shared-sub {
+				overflow: hidden;
+				color: $color-secondary;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.event-team-overview-shared-title {
+				font-weight: $weight-medium;
+			}
+		}
+	}
+}

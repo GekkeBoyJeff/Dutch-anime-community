@@ -1,3 +1,7 @@
+// EventCosts is the "Kosten" tab of an event: what it cost, the claims still open and what the event before it cost,
+// then every cost and claim, newest first. Everyone on the event team sees it and adds costs here, also without access
+// to "Geld"; changing a cost and handling a claim stay with "Geld". It loads itself, and shows nothing while it loads.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -19,11 +23,7 @@ import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 
-// The "Kosten" tab of an event: what it cost, the claims still open and what the event before it cost, then every cost
-// and claim, newest first. Everyone on the event team sees it and adds costs here, also without access to "Geld";
-// changing a cost and handling a claim stay with "Geld". It loads itself, and shows nothing while it loads.
-
-type EventCostsProps = {
+export type EventCostsProps = {
 	// The event whose costs these are.
 	loadedEvent: LoadedEvent;
 	// Edit access to "Geld": a row then opens, to change a cost or to handle a claim, and a new cost may also go under
@@ -31,12 +31,14 @@ type EventCostsProps = {
 	canEditMoney: boolean;
 };
 
-
 type EventCostOverviewProps = {
+	// The loaded tab: the costs and claims, the event before it, and the events a cost can be booked on.
 	eventCosts: LoadedEventCostsTab;
 	// Edit access to "Geld": the rows then open.
 	canEditMoney: boolean;
+	// Called by "Kosten toevoegen".
 	onAddCost: () => void;
+	// Called with the cost a row opens.
 	onSelectCost: (cost: CostRow) => void;
 };
 

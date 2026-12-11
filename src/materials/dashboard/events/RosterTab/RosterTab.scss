@@ -1,0 +1,81 @@
+.roster-tab {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xl);
+
+	> .alert,
+	> .button {
+		@include bp(tablet) {
+			display: none;
+		}
+	}
+
+	.roster-tab-phase {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(m) spacing(l);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-s;
+		background-color: $card;
+
+		.roster-tab-phase-text {
+			flex: 1 1 20rem;
+		}
+
+		.roster-tab-phase-rules {
+			color: $color-secondary;
+		}
+	}
+
+	.roster-tab-panel {
+		align-self: start;
+
+		.roster-tab-panel-head {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: spacing(m);
+
+			.roster-tab-panel-sub {
+				color: $color-secondary;
+			}
+		}
+
+		.roster-tab-panel-person {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+
+			.roster-tab-panel-person-text {
+				display: flex;
+				flex-direction: column;
+
+				.roster-tab-panel-person-sub {
+					color: $color-secondary;
+				}
+			}
+		}
+
+		.roster-tab-panel-chips {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+		}
+
+		.roster-tab-panel-actions {
+			display: flex;
+			gap: spacing(s);
+
+			> .button {
+				flex: 1;
+			}
+		}
+	}
+
+	.roster-tab-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+	}
+}

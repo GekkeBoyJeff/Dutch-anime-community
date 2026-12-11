@@ -1,0 +1,451 @@
+// Storybook stories for EventPage, as the event team sees it: the con of today on each of its tabs, "Overzicht"
+// (Default), "Programma" (Programme), "Staff" (Staff), "Rooster" with a request to get out of a block (Roster),
+// "Kosten" (Costs), "Na afloop" (AfterCon) and its survey (Survey); the full meetup on "Overzicht" (Meetup) and
+// "Aanmeldingen" (Signups); a draft on "Overzicht" (Draft) and "Programma" (DraftProgramme); an event that does not
+// exist (Missing); and the page when loading fails (Failed). The story dashboard is on the event team, so a member's own
+// view of an event shows in the stories of SignUpCard. Mock Service Worker answers the events, the con with its day,
+// staff, roster and packing list, the programme, the people and sign-ups, the costs, the numbers after the con and its
+// survey. Never press "Publiceren" in its dialog, or a button that saves on a tab (see the stories of each part).
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
+
+import type { LoadedConvention } from '@/data/events/convention';
+import { HOST_SEARCH_ANSWERS } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog.stories';
+import { AFTER_CON_ANSWERS } from '@/materials/dashboard/events/AfterCon/AfterCon.stories';
+import { COST_ANSWERS, PREVIOUS_CON } from '@/materials/dashboard/events/EventCosts/EventCosts.stories';
+import { PROGRAMME } from '@/materials/dashboard/events/ProgrammeCard/ProgrammeCard.stories';
+import { ROSTER_REQUEST } from '@/materials/dashboard/events/RosterTab/RosterTab.stories';
+import { STAND_FRIEND } from '@/materials/dashboard/events/StaffTab/StaffTab.stories';
+import { EVENTS, SIGNUPS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.stories';
+import { CON_EVENT, CON_TODAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
+import { CON_SURVEY_ANSWERS } from '@/materials/dashboard/surveys/ConSurvey/ConSurvey.stories';
+import type { Tables } from '@/types/database.types';
+
+import EventPage from './EventPage';
+
+const THIS_YEAR = new Date().getFullYear();
+
+// A meetup still being planned, far ahead and without a photo, so it cannot be published yet.
+const DRAFT_ROW: Tables<'events'> = {
+	id: 4,
+	name: 'Samen naar de bios',
+	slug: 'samen-naar-de-bios',
+	kind: 'meetup',
+	status: 'concept',
+	starts_at: '2099-04-18T19:30:00+02:00',
+	ends_at: null,
+	is_weekly: false,
+	place: 'Leiden',
+	photo_path: null,
+	short_description: null,
+	description: null,
+	signup_limit: 10,
+	has_waitlist: true,
+	contribution: null,
+	age_note: null,
+	bring_along: null,
+	created_at: '2026-12-05T12:00:00Z',
+	created_by: 1,
+};
+
+// The picnic of 1 January this year, which the viewer went to.
+const PICNIC_ROW: Tables<'events'> = {
+	id: 5,
+	name: 'Picknick in het park',
+	slug: 'picknick-in-het-park',
+	kind: 'meetup',
+	status: 'published',
+	starts_at: `${THIS_YEAR}-01-01T12:00:00+01:00`,
+	ends_at: `${THIS_YEAR}-01-01T16:00:00+01:00`,
+	is_weekly: false,
+	place: 'Amsterdam',
+	photo_path: null,
+	short_description: 'Een nieuwjaarspicknick.',
+	description: null,
+	signup_limit: null,
+	has_waitlist: false,
+	contribution: null,
+	age_note: null,
+	bring_along: null,
+	created_at: `${THIS_YEAR - 1}-12-01T12:00:00Z`,
+	created_by: 2,
+};
+
+// Every event the pages of "Evenementen" load, as the events table gives them: the weekly evening and the meetup of the
+// events list, the draft, the picnic, the con of today and the con before it. None has a photo, so no picture is asked
+// from storage.
+export const EVENT_ROWS: Tables<'events'>[] = [
+	...EVENTS,
+	DRAFT_ROW,
+	PICNIC_ROW,
+	CON_EVENT.event,
+	PREVIOUS_CON,
+];
+
+// The sign-ups, oldest first, as the signups table gives them: those of the events list, and the viewer (member 1) and
+// Second Member at the picnic.
+export const SIGNUP_ROWS = [
+	...SIGNUPS,
+	{
+		event_id: PICNIC_ROW.id,
+		member_id: 1,
+		status: 'signed_up',
+		created_at: `${THIS_YEAR - 1}-12-20T10:00:00Z`,
+		offer_expires_at: null,
+	},
+	{
+		event_id: PICNIC_ROW.id,
+		member_id: 2,
+		status: 'signed_up',
+		created_at: `${THIS_YEAR - 1}-12-21T10:00:00Z`,
+		offer_expires_at: null,
+	},
+];
+
+// The con of today as the pages of "Evenementen" show it: the con of Start, with someone without an account on its
+// staff and Third Member's request to get out of the last block.
+const EVENT_CON: LoadedConvention = {
+	...CON_TODAY,
+	staff: [...CON_TODAY.staff, STAND_FRIEND],
+	withdrawals: [ROSTER_REQUEST],
+};
+
+// What a con's pages ask for it, answered from the con as the pages show it: its settings (one object for the plan
+// form's .single(), otherwise a list), its days with their blocks, its staff (con_staff()), who said which day they
+// cannot come, who stands in which block, the open requests, the packing list and the phase of the roster. The events
+// list asks its staff, its settings and its blocks with how many stand in them, to count its staff and gaps. A row of
+// the staff, the roster or the requests comes with the event its staff row belongs to (staff!inner (event_id)).
+export const buildConAnswers = (convention: LoadedConvention) => {
+	const eventId = convention.loaded.event.id;
+	const blocks = convention.days.flatMap((day) => day.blocks);
+	const dayRows = convention.days.map((day) => ({
+		id: day.id,
+		event_id: eventId,
+		day: day.day,
+		opens_at: `${day.opensAt}:00`,
+		closes_at: `${day.closesAt}:00`,
+		blocks: day.blocks.map((block) => ({
+			id: block.id,
+			day_id: day.id,
+			starts_at: block.startsAt.toISOString(),
+			ends_at: block.endsAt.toISOString(),
+		})),
+	}));
+	const staffRows = convention.staff.map((person) => ({
+		staff_id: person.id,
+		member_id: person.memberId ?? null,
+		name: person.name,
+		handle: person.handle ?? null,
+		avatar_url: person.avatarUrl ?? null,
+		rank: person.rank ?? null,
+	}));
+	const staffDayRows = [...convention.canCome].map(([key, canCome]) => {
+		const [staffId, dayId] = key.split(':');
+
+		return {
+			staff_id: Number(staffId),
+			day_id: Number(dayId),
+			can_come: canCome,
+			staff: { event_id: eventId },
+		};
+	});
+	const entryRows = blocks.flatMap((block) => block.staffIds.map((staffId) => ({
+		block_id: block.id,
+		staff_id: staffId,
+		created_at: convention.loaded.event.created_at,
+		staff: { event_id: eventId },
+	})));
+	const withdrawalRows = convention.withdrawals.map((withdrawal) => ({
+		...withdrawal,
+		staff: { event_id: eventId },
+	}));
+
+	return [
+		http.get('*/rest/v1/conventions', ({ request }) => {
+			const isOneObject = request.headers.get('accept')?.includes('vnd.pgrst.object') ?? false;
+
+			return HttpResponse.json(isOneObject ? convention.settings : [convention.settings]);
+		}),
+		http.get('*/rest/v1/convention_days', () => HttpResponse.json(dayRows)),
+		http.post('*/rest/v1/rpc/con_staff', () => HttpResponse.json(staffRows)),
+		http.get('*/rest/v1/staff_days', () => HttpResponse.json(staffDayRows)),
+		http.get('*/rest/v1/roster_entries', () => HttpResponse.json(entryRows)),
+		http.get('*/rest/v1/roster_withdrawals', () => HttpResponse.json(withdrawalRows)),
+		http.get('*/rest/v1/packing_list', () => HttpResponse.json(convention.packing)),
+		http.post('*/rest/v1/rpc/roster_phase', () => HttpResponse.json(convention.phase)),
+		http.get('*/rest/v1/staff', () => HttpResponse.json(staffRows.map(() => ({ event_id: eventId })))),
+		http.get('*/rest/v1/blocks', () => HttpResponse.json(blocks.map((block) => ({
+			starts_at: block.startsAt.toISOString(),
+			convention_days: { event_id: eventId },
+			roster_entries: [{ count: block.staffIds.length }],
+		})))),
+	];
+};
+
+// What loadEvents asks, for every event or for one (id=eq.…): the events, the sign-ups, what the con of today needs to
+// count its staff and gaps (and all a con's pages ask for it), and the visits of the con that is over (stand_visits).
+// The events table also answers the con before another one (kind=eq.con, starts_at=lt.…), which "Kosten" and "Na
+// afloop" ask with only its id and name.
+export const EVENT_LIST_ANSWERS = [
+	http.get('*/rest/v1/events', ({ request }) => {
+		const params = new URL(request.url).searchParams;
+		const id = params.get('id');
+
+		if (params.has('starts_at')) {
+			const previous = {
+				id: PREVIOUS_CON.id,
+				name: PREVIOUS_CON.name,
+			};
+
+			return HttpResponse.json(params.get('kind') === 'eq.con' ? [previous] : []);
+		}
+
+		return HttpResponse.json(id ? EVENT_ROWS.filter((row) => `eq.${row.id}` === id) : EVENT_ROWS);
+	}),
+	http.get('*/rest/v1/signups', ({ request }) => {
+		const eventId = new URL(request.url).searchParams.get('event_id');
+
+		return HttpResponse.json(eventId ? SIGNUP_ROWS.filter((row) => `eq.${row.event_id}` === eventId) : SIGNUP_ROWS);
+	}),
+	http.post('*/rest/v1/rpc/stand_visits', () => HttpResponse.json([
+		{
+			event_id: PREVIOUS_CON.id,
+			visits: 349,
+		},
+	])),
+	...buildConAnswers(EVENT_CON),
+];
+
+// The parts of the meetup's programme, and the con's.
+const PROGRAMME_ROWS: Tables<'programme_items'>[] = [
+	...PROGRAMME,
+	{
+		id: 84,
+		event_id: CON_EVENT.event.id,
+		starts_at: '14:00:00',
+		duration_minutes: 60,
+		title: 'Cosplaywedstrijd',
+		note: 'Hoofdpodium',
+		host_member_id: 2,
+	},
+];
+
+// Everyone on an event, as event_people() gives them: who made it, the hosts and who signed up. These are the con's
+// staff with an account, and Fourth Member, who waits for the meetup.
+const EVENT_PEOPLE = [
+	...CON_TODAY.staff.map((person) => ({
+		member_id: person.memberId,
+		name: person.name,
+		avatar_url: null,
+		rank: person.rank,
+	})),
+	{
+		member_id: 4,
+		name: 'Fourth Member',
+		avatar_url: null,
+		rank: 'member',
+	},
+];
+
+// What an event's page and its form ask besides: the programme (event_id=eq.…), everyone on the event, the exact
+// address of the meetup (.maybeSingle(), so a list), and the member search of "Staff toevoegen" and of a host.
+export const EVENT_ANSWERS = [
+	...EVENT_LIST_ANSWERS,
+	http.get('*/rest/v1/programme_items', ({ request }) => {
+		const eventId = new URL(request.url).searchParams.get('event_id');
+
+		return HttpResponse.json(PROGRAMME_ROWS.filter((item) => `eq.${item.event_id}` === eventId));
+	}),
+	http.post('*/rest/v1/rpc/event_people', () => HttpResponse.json(EVENT_PEOPLE)),
+	http.get('*/rest/v1/event_addresses', ({ request }) => {
+		const isMeetup = new URL(request.url).searchParams.get('event_id') === 'eq.2';
+
+		return HttpResponse.json(isMeetup ? [{ address: 'Voorbeeldstraat 12, Utrecht' }] : []);
+	}),
+	...HOST_SEARCH_ANSWERS,
+];
+
+const meta: Meta<typeof EventPage> = {
+	title: 'Dashboard/Events/EventPage',
+	component: EventPage,
+	// The rows and answers are shared data, not stories: the other pages of "Evenementen" load the same events and con.
+	excludeStories: [
+		'EVENT_ROWS',
+		'SIGNUP_ROWS',
+		'buildConAnswers',
+		'EVENT_LIST_ANSWERS',
+		'EVENT_ANSWERS',
+	],
+	parameters: {
+		layout: 'padded',
+		dashboard: true,
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/evenementen/evenement/',
+				query: { id: '3' },
+			},
+		},
+		msw: [
+			...EVENT_ANSWERS,
+			...COST_ANSWERS,
+			...AFTER_CON_ANSWERS,
+		],
+		docs: {
+			description: {
+				component: 'One event in the dashboard: a member reads it and signs up; the event team gets its own "Overzicht" and tabs to run it ("Programma", "Aanmeldingen", "Kosten"), and a con has "Staff", "Rooster" and "Na afloop" instead of "Aanmeldingen". One static page reads ?id= and &deel=, because events are made after the site is built.',
+			},
+			story: {
+				inline: false,
+				height: '56rem',
+			},
+		},
+	},
+};
+
+export default meta;
+
+type Story = StoryObj<typeof EventPage>;
+
+export const Default: Story = {};
+
+export const Programme: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '3',
+					deel: 'programma',
+				},
+			},
+		},
+	},
+};
+
+export const Staff: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '3',
+					deel: 'staff',
+				},
+			},
+		},
+	},
+};
+
+export const Roster: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '3',
+					deel: 'rooster',
+				},
+			},
+		},
+	},
+};
+
+export const Costs: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '3',
+					deel: 'kosten',
+				},
+			},
+		},
+	},
+};
+
+export const AfterCon: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '3',
+					deel: 'na-afloop',
+				},
+			},
+		},
+	},
+};
+
+export const Survey: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '3',
+					deel: 'enquete',
+				},
+			},
+		},
+		msw: [...CON_SURVEY_ANSWERS, ...EVENT_ANSWERS],
+	},
+};
+
+export const Meetup: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { id: '2' },
+			},
+		},
+	},
+};
+
+export const Signups: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '2',
+					deel: 'aanmeldingen',
+				},
+			},
+		},
+	},
+};
+
+export const Draft: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { id: '4' },
+			},
+		},
+	},
+};
+
+export const DraftProgramme: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '4',
+					deel: 'programma',
+				},
+			},
+		},
+	},
+};
+
+export const Missing: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { id: '99' },
+			},
+		},
+	},
+};
+
+export const Failed: Story = {
+	parameters: {
+		msw: [],
+	},
+};
