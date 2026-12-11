@@ -61,8 +61,8 @@ export const useRemoveNote = () => useSave({
 
 `success` is a text, or a function of what was saved and what the save returned (undefined for no toast); `failure` is
 a text, or a function of the error and what was saved; without one there is no toast.
-`refresh` lists the query keys that load again, and the save stays pending until they have. A save that does more than
-this is written with `useMutation` itself, in the same file: which ones is under "The cache".
+`refresh` lists the query keys that load again, and the save stays pending until they have. A switch that saves by
+itself, a save that loads again after a failure too, and a save written with `useMutation` itself: under "The cache".
 
 **Types come from the database.** A row is `Tables<'incomes'>` and an enum `Enums<'income_kind'>`
 (`src/types/database.types.ts`), written where it is used; a name of its own only for a type with one owner and many
@@ -142,11 +142,12 @@ shows the saved data without flashing back to the old values. The header's butto
   (the layout's own load of who you are, the page editor: `staleTime: 'static'`). One that a copy on the device answers
   (Anime Pictionary at the stand: its catalog, its hints, an anime's description) is also tried without a network
   (`networkMode: 'offlineFirst'`).
-- **A save written with `useMutation` itself** is one that does more than `useSave`. A switch that saves by itself
-  puts the new value in the cache in `onMutate`, puts it back in `onError`, and loads the query again after the last
-  save (`useSavePushChoice`), so the switch moves at once. A save whose answer is the new value puts it in the cache
-  with `setQueryData` in `onSuccess` (a scan's count, `useScanCard`). A save that must load again after a failure too
-  does so in its own `onError` (`useTakeOfferedSpot`).
+- **A save that `useSave` alone does not cover.** A switch or tick that saves by itself is a `useSaveSwitch` (beside
+  `useSave` in `src/data/useSave.ts`): it puts the new value in the cache at once, puts it back with a toast when saving
+  fails, and loads the query again after the last of several quick switches (`useSavePushChoice`), so the switch moves
+  at once. A save that must load again after a failure too is a `useSave` with `refreshAfterFailure: true`
+  (`useTakeOfferedSpot`). A save whose answer is the new value is written with `useMutation` itself: it puts that
+  value in the cache with `setQueryData` in `onSuccess` (a scan's count, `useScanCard`).
 - A loader never returns `undefined`: TanStack Query takes that for a failure.
 - A page never loads in a `useEffect`, and never keeps its data or a `hasFailed` in `useState`: that is the query's
   job. What a click loaded for a dialog is not the page's data but a snapshot of one question, and is kept in state

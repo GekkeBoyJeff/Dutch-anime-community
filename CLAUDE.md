@@ -40,9 +40,12 @@ Claude Code lists the skills and the agent by itself; the README ("Rules") gives
 
 ## What is here
 
-`README.md` is the handbook for people: how to start, the map of the folders ("Where things are"), the "How do I…"
-steps, what `npm run check` does, deploy and secrets, and an overview of the rules, skills, agent and hooks in
-`.claude/`. Read the part you need (where a file belongs: "Where things are"); it is not loaded with this file.
+`README.md` is the handbook for people: how to start, the map of the folders ("Where things are"), a short "How do I…"
+that links to the steps, what `npm run check` does, deploy and secrets, and an overview of the rules, skills, agent and
+hooks in `.claude/`. Read the part you need (where a file belongs: "Where things are"); it is not loaded with this file.
+The guides in Storybook (`src/stories/`: "Start here", "For designers", "For developers", whose "3. Adding things"
+holds the steps) explain the framework with examples and link to the rules; the rules themselves stay here and in
+`.claude/rules/`.
 
 ## 1. How to work
 

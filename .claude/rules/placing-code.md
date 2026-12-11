@@ -22,6 +22,7 @@ Take the first row that fits:
 | A React hook without markup and without data | `src/hooks/use<Thing>.ts`, or `src/hooks/<subject>/` when it is about one subject | `src/hooks/useDebouncedValue.ts` |
 | A plain function, a constant, settings, or a type that is not a stored row and not a component's props | `src/lib/<verbThing>.ts`, or `src/lib/<subject>/` when it is about one subject | `src/lib/formatDates.ts`, `src/lib/members/getStanding.ts` |
 | An address | `src/app/…/page.tsx`: one line that re-exports its page component | `src/app/dashboard/leden/bans/page.tsx` |
+| A page of the explanation in Storybook (how the framework works, for designers and developers) | `src/stories/<Name>.mdx`, the developers' pages in `src/stories/developers/` | `src/stories/developers/AddingThings.mdx` |
 
 - **A file never moves because a second screen uses it.** Something another subject needs is imported where it is.
 - **Generic, or about one subject,** is decided by what the file is about, not by who uses it: `useDragOrder` orders

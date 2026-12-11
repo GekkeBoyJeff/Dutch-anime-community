@@ -1,0 +1,120 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="For developers/2. Conventions" />
+
+# Conventions
+
+Step 2: how a file reads. The test for every file is the same: someone who has never seen the project understands it
+without asking. This page shows the conventions at work in code from the repository; each example links to the rule it
+follows, which is where the conventions are written down.
+
+## English in the code, Dutch on the screen
+
+```
+src/app/dashboard/evenementen/meenemen/page.tsx                the address /dashboard/evenementen/meenemen/
+src/materials/dashboard/events/PackingPage/PackingPage.tsx     the page it shows
+src/materials/dashboard/events/PackingPage/PackingPage.scss    its main class, .packing
+```
+
+The route folder keeps its Dutch name because it is the address; everything inside the code is English, and nothing
+takes its name from the folder. `npm run names` fails on a Dutch word from the glossary in a class or a file name:
+[`readable-code.md`, "Language"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/readable-code.md#language).
+
+## Names
+
+A name says what a thing does (`getStanding`, `EventDraft`, `isOpen`, `handleSave`, `url`), and the same thing has the
+same prop name in every component (`items`, `media`, `heading`, `value`, `text`, `icon`):
+[`readable-code.md`, "Names"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/readable-code.md#names)
+and ["The same thing, the same prop name"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/readable-code.md#the-same-thing-the-same-prop-name).
+
+## Comments
+
+The header of `src/lib/members/getStanding.ts`:
+
+```ts
+// What: where a member stands in the Discord server: how many yellow and red warns count right now, and whether they
+// are banned.
+// Why: Leden (the list, a dossier, a ticket), Jij and Start all show it, so they count the same way here. The database
+// counts the same way in give_warn() (migration create_moderation): a warn counts until its end date, unless it was
+// revoked or merged into a red one.
+// Use: .select(`id, ${STANDING_COLUMNS}`); then const standing = getStanding(member.warns, member.bans.length > 0);
+```
+
+A helper says what it is, why it exists and how to use it, so a reader needs no other file; a component's header is its
+meaning sentence instead, and a topic file in `src/data` has a header of its own kind:
+[`readable-code.md`, "Comments"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/readable-code.md#comments).
+
+## A component
+
+The props type of FaqList, the "Vragen" block:
+
+```tsx
+export type FaqListProps = {
+	// The head (see SectionHeadProps): the word from the menu ('Vragen'), one sentence ('Vragen.', or 'Voor het eerst?'
+	// on an event), where to ask a question that is not in the list, and the link to that place ('Naar #help op
+	// Discord').
+	heading: SectionHeadProps;
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
+	level?: 1 | 2;
+	// The questions and their answers, top to bottom. Defaults to none.
+	items?: AccordionItem[];
+	// The section's colour: White ('white') where the section above is Paper. Defaults to Paper ('light').
+	colorset?: Colorset;
+};
+```
+
+Every prop is data, never markup, with one comment line on what it does and its default, and it reuses the type of the
+component that shows it (`SectionHeadProps`, `AccordionItem`):
+[`components.md`, "The rules"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/components.md#the-rules)
+and ["Files and props type"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/components.md#files-and-props-type).
+
+## A stylesheet
+
+From `DownloadRows.scss`, shortened:
+
+```scss
+.download-rows {
+	.section-head {
+		margin-block-end: $section-head-gap;
+	}
+
+	> .container > .columns {
+		.download-rows-text {
+			display: flex;
+			flex-direction: column;
+
+			.content {
+				margin-block-start: spacing(s);
+				color: $color-secondary;
+			}
+
+			.download-rows-note {
+				margin-block-start: spacing(m);
+				color: $color-tertiary;
+			}
+		}
+	}
+}
+```
+
+The nesting follows the block's own markup, a component it places (SectionHead, Content) is styled through its own
+root class, and every distance and colour is a token: `spacing()`, `$section-head-gap`, the colour roles:
+[`scss.md`, "Critical rules"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/scss.md#critical-rules)
+and ["Values: tokens or the component"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/scss.md#values-tokens-or-the-component).
+
+## Code shape
+
+The obvious version, the same thing written once, no nested ternaries, return early, `type` and never `interface`:
+[`readable-code.md`, "Code shape"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/readable-code.md#code-shape)
+and ["Formatting"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/readable-code.md#formatting).
+
+## Imports
+
+Who may import whom, no barrel files, and the order of the imports in a file:
+[`placing-code.md`, "Who may import whom"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#who-may-import-whom).
+
+---
+
+**Next:** [3. Adding things](?path=/docs/for-developers-3-adding-things--docs): what to create for a component, a
+content block, a page and a table.

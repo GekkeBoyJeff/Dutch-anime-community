@@ -1,0 +1,84 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="For developers/4. Data and the cache" />
+
+# Data and the cache
+
+Step 4: how a screen gets its data and keeps it. Every screen loads through
+[TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview): a page asks a query for its data,
+the cache keeps what loaded, and a save loads again what it changed. The rules for all of it are in
+[`dashboard-pages.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md);
+this page shows how the parts fit together.
+
+## From the database to the screen
+
+```
+loadNotifications()          →  notificationsQuery()        →  useQuery(…)          →  DashboardPage  →  NotificationList
+src/data/notifications/         queryKey ['notifications']      NotificationsPage       waits, fails       draws the rows
+```
+
+The loader reads the rows and shapes them for the component that shows them; the query gives them a key in the cache;
+the page reads the query and hands it to `DashboardPage`, which waits, shows the page once the data is there, or says
+it did not load, with a retry. The code of each step, for "Meldingen":
+[3. Adding things](?path=/docs/for-developers-3-adding-things--docs), "A page in the dashboard" and "A data file with its
+query and save". What the frame does with one query, a combined one or a detail that may not exist:
+[`dashboard-pages.md`, "The frame: DashboardPage"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-frame-dashboardpage).
+
+## Keys by subject
+
+A query's key starts with its subject, the same word as its folder in `src/data`: `['notifications']`,
+`['events', eventId]`, `['me', 'claims']`. TanStack Query matches a key by its start, so one word refreshes everything
+about a subject. From `src/data/members/notes.ts`:
+
+```ts
+export const useRemoveNote = () => useSave({
+	save: (noteId: number) => getSupabase().rpc('remove_member_note', { target_note: noteId }).throwOnError(),
+	success: 'Notitie verwijderd.',
+	failure: 'Verwijderen lukte niet. Probeer het opnieuw.',
+	refresh: [['members']],
+});
+```
+
+After removing a note, every query about members loads again (the dossier, the list, the log), and nothing else. The
+save stays pending until they have, so a form shows the saved data without flashing back to the old values. What each
+option of
+`useSave` does, and the saves it does not cover:
+[`dashboard-pages.md`, "The files in `src/data`"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-files-in-srcdata);
+the subjects:
+[`placing-code.md`, "The subjects"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#the-subjects).
+
+## Two caches
+
+The root layout has a cache around every page (`src/app/QueryCacheProvider.tsx`), which the screens outside the
+dashboard read; the dashboard's layout keeps one of its own inside it (`src/app/dashboard/layout.tsx`), so a member's
+data leaves with them when they sign out. Both come from `createQueryClient()` (`src/data/createQueryClient.ts`). How
+long data stays fresh, what happens when a load fails, and when a query may choose other options:
+[`dashboard-pages.md`, "The cache"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-cache).
+
+## Fetching ahead
+
+A dashboard page whose data is already in the cache opens with it at once. So a link asks for the data of the page it
+leads to before it is clicked:
+
+1. `Interactive`, inside every Button and Link, calls the function of `usePagePrefetch()` with its address when the
+   pointer rests on it for a moment, or when it gets the focus.
+2. The dashboard's layout provides that function: it looks the address up in `PAGE_PREFETCHES`
+   (`src/data/pageQueries.ts`) and fetches the query that page passes to `DashboardPage`, with the same arguments.
+3. `prefetchQuery` loads nothing while the cached data is still fresh, and nothing is fetched for a page closed to the
+   member.
+
+Outside the dashboard the function does nothing. A new dashboard page adds its address to `PAGE_PREFETCHES`, or says in
+that file's header why it is left out.
+
+## In Storybook
+
+Every story gets a query cache of its own, and Storybook's Supabase address does not exist. Mock Service Worker answers
+the requests a story lists in `parameters.msw` and refuses every other one, so a story without its data shows the
+failed state, and nothing reaches the test project. `dashboard: true` gives a part the dashboard it reads from the
+layout. [Dashboard › Notifications › NotificationsPage](?path=/docs/dashboard-notifications-notificationspage--docs)
+shows the three states: Default, Empty and Failed.
+
+---
+
+**Next:** [5. Checks and deploy](?path=/docs/for-developers-5-checks-and-deploy--docs): what runs before a merge, and
+how a change reaches the test site and the live site.

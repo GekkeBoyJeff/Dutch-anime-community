@@ -1,0 +1,264 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="For developers/3. Adding things" />
+
+# Adding things
+
+Step 3: what you create and change to add a component, a picture, a content block, a page on the site, a page in the
+dashboard, a data file or a table, with an example of each from the repository, and how to try what you built. Each
+section ends at the rule or the skill that holds the order of work and the checks, so the steps live in one place.
+
+## Before you add anything
+
+Look first whether it exists: search this Storybook (the field above the sidebar) and the folders of `src/materials`,
+the other subjects' folders too. Then place it by what it is and what it is about:
+[`placing-code.md`, "Before you create or move a file"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#before-you-create-or-move-a-file).
+
+## A basic or a component
+
+First answer: **what is it, in one sentence?** A Button is a button; Media shows a picture or a video. That sentence
+is the component's header comment, and whatever does not fit it stays with the screen that wanted it.
+
+- **Create** `src/materials/<tier>/<Name>/` with `<Name>.tsx` (the component and its `<Name>Props`), `<Name>.scss` and
+  `<Name>.stories.tsx`; the tier is `basics`, `components`, `forms`, `structures`, or `dashboard` for a shape only the
+  dashboard uses.
+- **Change** `src/design-system/globalStyles.ts`, or `src/materials/dashboard/dashboardStyles.ts` for a dashboard
+  shape: its stylesheet in the list.
+
+A story is data: its `args` are the component's props. From `Button.stories.tsx`:
+
+```tsx
+export const Default: Story = {
+	args: {
+		value: 'Word lid',
+		variant: 'primary',
+		icon: 'arrow-up-right',
+	},
+};
+```
+
+What belongs in a component, its files and its stories:
+[`components.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/components.md); how a
+story is written: the skill
+[`write-stories`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/skills/write-stories/SKILL.md).
+
+## A picture
+
+Every picture goes through `Media` (`src/materials/basics/Media/`). The component that draws it gives it three things,
+each one value or one per screen width (`{ default, tablet, desktop }`, as `span` on a `Column`):
+
+- `size`: the largest width it takes on that screen, in CSS pixels, never more than the page (`--page-size`). Measure
+  it in Storybook: the panel "Beeldmaten" under a story, "Alle breakpoints meten", shows per picture the width it asks
+  and the width it is drawn at the narrowest and widest width of every range, and the file a browser takes at 1×, 2×
+  and 3×;
+- `ratio`: its shape, a name such as `'16by10'` or `'1by1'` (the list is `MediaRatio` in `Media.tsx`);
+- `crop`: the point that stays in view, `'50% 0%'` (top centre) unless you give another.
+
+Media draws the picture with `next/image`. Every photo exists in a few widths besides its original (`IMAGE_WIDTHS` in
+`src/lib/imageWidths.mjs`: `dac-meetup.webp`, `dac-meetup-640.webp` …). From `size` and `ratio` Media tells the
+browser how wide the picture is per screen (`sizes`), and the browser takes the smallest width that is sharp enough;
+the image loader (`src/lib/getImageUrl.ts`) gives the file of that width. The frame crops with `object-position`. A
+content block passes only the picture (`src`, `alt`): the component decides how it is shown. Without `size` a picture
+shows its original file; so do an SVG, a GIF and a picture from elsewhere (a Discord avatar).
+
+Where the widths come from:
+
+- **A photo uploaded in the dashboard:** the browser makes them before the upload (`src/data/uploadImage.ts`), at most
+  2000 pixels, as WebP (JPEG in Safari). Removing or copying a photo takes its widths along (`getImagePaths`).
+- **A photo in `public/media`:** `npm run images` (`scripts/makeImageWidths.mjs`, with sharp) makes them next to it.
+  They go into git. A photo that is replaced gets a new file name: browsers keep a picture for a year
+  (`public/.htaccess`).
+
+## A content block
+
+A content block is a whole page section that editors add in the page editor, named after its form, not after its one
+use: a picture beside a heading and text is `MediaText`, never `WhoAmeliaIs`.
+
+- **Create** `src/materials/contentBlocks/<Name>/` with `<Name>.tsx`, `<Name>.scss`, `<Name>.editor.ts` (its label,
+  its group in "Blok toevoegen", how a new block starts, and its fields) and `<Name>.stories.tsx`; for data from
+  Supabase, a loader in the topic file of its subject (`src/data/events/eventBlocks.ts`).
+- **Change** `src/materials/contentBlocks/contentBlocks.ts` (its entry) and `src/design-system/globalStyles.ts` (its
+  stylesheet).
+
+The story and a new block start alike, because the story reads the editor's `startProps`:
+
+```tsx
+export const Default: Story = {
+	args: faqListEditor.startProps,
+};
+```
+
+And two entries in `contentBlocks.ts`, one without and one with a loader:
+
+```ts
+FaqList: {
+	component: FaqList,
+	editor: faqListEditor,
+},
+EventTimeline: {
+	component: EventTimeline,
+	editor: eventTimelineEditor,
+	load: loadEventTimeline,
+},
+```
+
+The order of work and the checks:
+[`content-blocks.md`, "Adding a block"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/content-blocks.md#adding-a-block);
+the kinds of field an editor file can hold:
+[`src/lib/content/blockEditor.ts`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/src/lib/content/blockEditor.ts).
+
+## A page on the site
+
+No code: a page is made in the page editor ("Inhoud › Pagina's › Nieuwe pagina") and filled with blocks;
+[For designers](?path=/docs/for-designers--docs), "How a page is built", gives the steps. One catch-all route builds
+every page that is on the site ([1. Architecture](?path=/docs/for-developers-1-architecture--docs)), and publishing
+starts that build.
+
+## A page in the dashboard
+
+- **Create** the route file `src/app/dashboard/<module>/<page>/page.tsx` (one line), the page component
+  `src/materials/dashboard/<subject>/<Name>Page/<Name>Page.tsx` with its story, and `<Name>Page.scss` only when it has
+  styles of its own.
+- **Change** the topic file in `src/data/<subject>/` (its loader, query and saves), `MODULES` in
+  `src/lib/dashboardModules.ts` (its place in the menu), `PAGE_PREFETCHES` in `src/data/pageQueries.ts` (its data
+  fetched ahead), and `src/materials/dashboard/dashboardStyles.ts` for a stylesheet.
+
+"Meldingen" (`src/materials/dashboard/notifications/NotificationsPage/`) is the smallest page in this shape:
+
+```tsx
+const NotificationsPage = () => {
+	const notifications = useQuery(notificationsQuery());
+	const markRead = useMarkNotificationsRead();
+
+	return (
+		<DashboardPage
+			title="Meldingen"
+			query={notifications}
+			failedText="Je meldingen zijn niet geladen."
+		>
+			{(items) => (
+				<NotificationList
+					items={items}
+					// Opening a notification counts as reading it.
+					onItemOpen={(id) => markRead.mutate(id)}
+				/>
+			)}
+		</DashboardPage>
+	);
+};
+```
+
+Its story answers the one request the page makes; its stories Empty and Failed answer it with nothing and not at all:
+
+```tsx
+parameters: {
+	dashboard: true,
+	msw: [
+		http.get('*/rest/v1/notifications', () => HttpResponse.json(NOTIFICATIONS)),
+	],
+},
+```
+
+The order of work and the checks: the skill
+[`new-dashboard-page`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/skills/new-dashboard-page/SKILL.md);
+the rules: [`dashboard-pages.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md).
+
+## A data file with its query and save
+
+- **Create or change** `src/data/<subject>/<topic>.ts`, named after the noun its exports share (`notes.ts`,
+  `tickets.ts`): the loader, its query and the saves on what it loads, in one file.
+
+From `src/data/notifications/notifications.ts`, shortened:
+
+```ts
+// Newest first, shaped as rows for NotificationList; isNew is a notification the member has not read yet.
+const loadNotifications = async (): Promise<NotificationListItem[]> => {
+	const { data } = await getSupabase()
+		.from('notifications')
+		.select('id, kind, title, body, href, created_at, read_at')
+		.order('created_at', { ascending: false })
+		.limit(NOTIFICATION_LIMIT)
+		.throwOnError();
+	…
+};
+
+export const notificationsQuery = () => queryOptions({
+	queryKey: ['notifications'],
+	queryFn: loadNotifications,
+});
+
+// Marks one notification read when it is opened, or all of them ("Alles gelezen") with undefined. Without a filter on
+// the member: RLS already keeps it to their own.
+export const useMarkNotificationsRead = () => useSave({
+	save: (id?: number) => { … },
+	failure: (_error, id) => (id === undefined
+		? 'Je meldingen staan nog op ongelezen. Probeer het opnieuw.'
+		: 'Deze melding staat nog op ongelezen.'),
+	refresh: [notificationsQuery().queryKey],
+});
+```
+
+The loader returns rows in the shape of the component that shows them (`NotificationListItem`), the key starts with the
+subject, and the save loads that key again. The rules:
+[`dashboard-pages.md`, "The files in `src/data`"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-files-in-srcdata);
+how the cache around it works: [4. Data and the cache](?path=/docs/for-developers-4-data-and-the-cache--docs).
+
+## A table, with its RLS policies and test
+
+- **Create** a migration in `supabase/migrations/`, named after what it does, with the table and its RLS policies (row
+  level security: the browser talks to the database directly, so a hidden button stops nobody), and a pgTAP test in
+  `supabase/tests/` for every policy and SQL function.
+- **Change** `src/types/database.types.ts`, which `npm run db:types` writes again from the local database.
+
+From the migration that made the notifications:
+
+```sql
+create table public.notifications (
+	id bigint generated always as identity primary key,
+	member_id bigint not null references public.members (id) on delete cascade,
+	kind public.notification_kind not null,
+	title text not null,
+	…
+	read_at timestamptz
+);
+
+alter table public.notifications enable row level security;
+
+-- notifications: you read your own.
+create policy "Members read their own notifications"
+on public.notifications for select
+to authenticated
+using (member_id = (select private.current_member_id()));
+```
+
+And from its test, which signs in as a member and checks what the policy refuses:
+
+```sql
+select pg_temp.sign_in('member');
+select throws_ok(
+	$$ update public.notifications set title = 'Changed' $$,
+	'42501',
+	null,
+	'a member cannot change anything else about a notification'
+);
+```
+
+The order of work and the checks: the skill
+[`write-migration`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/skills/write-migration/SKILL.md);
+the rules: [`database.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/database.md).
+
+## Trying it with data
+
+- **The site and the dashboard:** `LOCAL_DEV=true` at the top of `.env.local`, then `npm run dev`. Everything you do
+  lands in the test project.
+- **As another rank** (member, yakuza, treasurer …): on `/login/` in `npm run dev` there is a form "Inloggen als
+  testaccount". The test accounts exist only in the test project; their password is `TEST_ACCOUNT_PASSWORD` in your
+  `.env.local`, and their addresses are in the test project under Authentication › Users. They are never written in the
+  code: the repository is public.
+- **One component:** `npm run storybook`, on port 6006.
+- **The database rules:** `supabase test db`, on the local database (`colima start`, then `supabase db start`).
+
+---
+
+**Next:** [4. Data and the cache](?path=/docs/for-developers-4-data-and-the-cache--docs): how a screen gets its data,
+keeps it and loads it again after a save.

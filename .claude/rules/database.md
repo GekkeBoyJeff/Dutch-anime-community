@@ -53,8 +53,8 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 
 ## Trying things with data
 
-How (the dev server against test, the test accounts per rank, Storybook): the README, "…try things with data?". The
-rules around it:
+How (the dev server against test, the test accounts per rank, Storybook): `src/stories/developers/AddingThings.mdx`,
+"Trying it with data". The rules around it:
 - One place for each kind of check, and nothing else: no mock server, no Express, no seed file to keep in sync.
 - Test accounts exist only in the test project. Never write their addresses or password into code, a story, a rule, a
   skill or a doc that goes into git.
