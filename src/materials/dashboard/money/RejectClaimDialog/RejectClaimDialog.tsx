@@ -3,13 +3,22 @@
 
 import { useState } from 'react';
 
-import type { ClaimRejection, MoneyClaim } from '@/data/money/claims';
+import type { MoneyClaim } from '@/data/money/claims';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
+
+// A claim to reject: which one, who claimed it (for the toast), why, and the word to the member.
+export type ClaimRejection = {
+	claimId: number;
+	claimantName: string;
+	reason: string;
+	// What the member reads beside the reason, when there is one.
+	message?: string;
+};
 
 export type RejectClaimDialogProps = {
 	// The claim to reject.

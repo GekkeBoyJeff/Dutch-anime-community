@@ -8,7 +8,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import type { NewForm } from '@/data/start/leadersStart';
 import { APPROVED_CLAIM, OWN_OPEN_CLAIM } from '@/materials/dashboard/money/ClaimsPage/ClaimsPage.stories';
 import { MONEY_PEOPLE } from '@/materials/dashboard/money/CostsPage/CostsPage.stories';
 import { CON_EVENT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
@@ -20,6 +19,7 @@ import {
 } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import LeadersStart from './LeadersStart';
+import type { NewForm } from './LeadersStart';
 
 // A form for "Help mee" nobody read yet, as Start shows it.
 export const NEW_FORM: NewForm = {

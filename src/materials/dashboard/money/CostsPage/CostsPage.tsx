@@ -7,8 +7,8 @@ import { useRemoveCost, useSaveCost } from '@/data/money/costs';
 import type { CostRow } from '@/data/money/costs';
 import { costsOfYearQuery } from '@/data/money/costsOfYear';
 import { moneyEventsQuery } from '@/data/money/moneyEvents';
-import CostDrawer from '@/materials/dashboard/CostDrawer/CostDrawer';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import CostDrawer from '@/materials/dashboard/money/CostDrawer/CostDrawer';
 import CostsOfYear from '@/materials/dashboard/money/CostsOfYear/CostsOfYear';
 
 // "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and "Algemeen", the

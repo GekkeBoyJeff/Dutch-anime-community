@@ -4,14 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import type { AccessCell } from '@/data/access/access';
-import type { LoadedInternalRoles, RoleGrant, RoleHolder } from '@/data/access/internalRoles';
+import type { LoadedInternalRoles } from '@/data/access/internalRoles';
 import { internalRolesQuery, useGiveRole, useRemoveRole } from '@/data/access/internalRoles';
 import { useDashboard } from '@/hooks/useDashboard';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { INTERNAL_ROLES, getRoleLabel } from '@/lib/access/internalRoles';
 import { classNames } from '@/lib/classNames';
 import { getModuleLabel, MODULES, RANK_LABELS, hasEditAccess } from '@/lib/dashboardModules';
-import type { Access, ModuleKey } from '@/lib/dashboardModules';
+import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -26,6 +26,7 @@ import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import GiveRoleDialog from '@/materials/dashboard/access/GiveRoleDialog/GiveRoleDialog';
+import type { RoleGrant } from '@/materials/dashboard/access/GiveRoleDialog/GiveRoleDialog';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 
@@ -112,6 +113,16 @@ const describeRemoval = (holder: RoleHolder, loaded: LoadedInternalRoles): strin
 	sentences.push(`Wat ${firstName} maakte blijft staan.`);
 
 	return sentences.join(' ');
+};
+
+// One role held by one member.
+export type RoleHolder = {
+	memberId: number;
+	name: string;
+	avatarUrl?: string;
+	rank: Rank;
+	role: InternalRole;
+	grantedAt: string;
 };
 
 type RoleHoldersCardProps = {

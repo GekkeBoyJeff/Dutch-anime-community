@@ -5,12 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useBanMember } from '@/data/members/bans';
-import type { NewBan } from '@/data/members/bans';
 import { dossierQuery } from '@/data/members/dossier';
 import type { Dossier, DossierWarn } from '@/data/members/dossier';
 import { useAddLink } from '@/data/members/links';
-import type { NewLink } from '@/data/members/links';
-import type { NewWarn } from '@/data/members/warns';
 import { useGiveWarn, useRevokeWarn } from '@/data/members/warns';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
@@ -19,13 +16,16 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import BanDialog from '@/materials/dashboard/members/BanDialog/BanDialog';
+import type { NewBan } from '@/materials/dashboard/members/BanDialog/BanDialog';
 import MemberLinkDialog from '@/materials/dashboard/members/MemberLinkDialog/MemberLinkDialog';
+import type { NewLink } from '@/materials/dashboard/members/MemberLinkDialog/MemberLinkDialog';
 import MemberLinksTab from '@/materials/dashboard/members/MemberLinksTab/MemberLinksTab';
 import MemberNotesTab from '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab';
 import MemberOverviewTab from '@/materials/dashboard/members/MemberOverviewTab/MemberOverviewTab';
 import RevokeWarnDialog from '@/materials/dashboard/members/RevokeWarnDialog/RevokeWarnDialog';
 import TicketRows from '@/materials/dashboard/members/TicketRows/TicketRows';
 import WarnDialog from '@/materials/dashboard/members/WarnDialog/WarnDialog';
+import type { NewWarn } from '@/materials/dashboard/members/WarnDialog/WarnDialog';
 
 // A member's dossier, at /dashboard/leden/lid/?id=…: where they stand (yellow and red warns, a ban), their details and
 // their history, with tabs for the notes, the tickets they were in and the links. It is one static page for

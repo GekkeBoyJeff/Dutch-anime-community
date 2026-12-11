@@ -33,9 +33,10 @@ Take the first row that fits:
   (`Section`, `SectionHead`, `Actions`, `Navigation`, `Footer`) stay where they are.
 - **A helper that only one file uses** and that is not worth a name of its own stays inside that file. Once it is a
   file of its own, it goes where the table says.
-- **Types follow what they describe.** What a component shows (its props, an item of its `items`) is a type the
-  component exports; a loader returns its data in that shape (`import type` from `materials`). A stored row is
-  `Tables<>` or `QueryData<>` in its data file (`dashboard-pages.md`).
+- **Types follow what they describe.** What one component shows (its props, one item of its list, what a dialog hands
+  back) is a type that component exports; a loader returns its data in that shape (`import type` from `materials`). A
+  loader's whole return stays in its data file (`LoadedTicket`), and so does a stored row: `Tables<>` or `QueryData<>`
+  (`dashboard-pages.md`).
 - **The app's own pages stay route files** where Next.js needs them to: the site's build routes keep
   `generateStaticParams`, metadata and their build-time loads; the layouts hold the providers and the session check.
 - **The provider of a layout that is a server component** is a client file beside it, because a server component

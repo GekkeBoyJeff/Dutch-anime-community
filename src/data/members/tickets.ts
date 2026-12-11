@@ -10,6 +10,7 @@ import { RANK_LABELS } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/members/getStanding';
 import type { StandingTag } from '@/lib/members/getStanding';
+import type { TicketMessage, TicketPerson } from '@/materials/dashboard/members/TicketPage/TicketPage';
 import type { TicketRow } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import type { Json } from '@/types/database.types';
 
@@ -58,25 +59,6 @@ export const ticketsQuery = () => queryOptions({
 	queryKey: ['members', 'tickets'],
 	queryFn: loadTickets,
 });
-
-// One message of the conversation, as Amelia stored it.
-export type TicketMessage = {
-	discordId: string;
-	name: string;
-	sentAt: string;
-	text: string;
-};
-
-// One person in the ticket, with what the dashboard knows about them when they are a member.
-export type TicketPerson = {
-	discordId: string;
-	name: string;
-	avatarUrl?: string;
-	messageCount: number;
-	memberId?: number;
-	// "Lid · 1 gele warn", "Yakuza · sloot het ticket", "4 berichten · niet in de server".
-	line: string;
-};
 
 export type LoadedTicket = {
 	// The ticket itself, as its page shows it (TicketRow is the shorter shape a row shows).

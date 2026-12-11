@@ -40,6 +40,13 @@ export type TodayScans = {
 	firstTimeByMe: number;
 };
 
+// A con whose day is today, with that day and what was scanned so far.
+export type ConToday = {
+	convention: LoadedConvention;
+	day: ConventionDay;
+	scans: TodayScans;
+};
+
 const LIST_FORMAT = new Intl.ListFormat('nl', { type: 'conjunction' });
 
 const MINUTE = 60 * 1000;

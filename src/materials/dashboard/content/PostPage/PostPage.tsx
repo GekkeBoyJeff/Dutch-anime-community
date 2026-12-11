@@ -9,7 +9,6 @@ import { getMediaUrl } from '@/data/content/media';
 import { postQuery, usePostAutosave, usePublishPost } from '@/data/content/posts';
 import type { LoadedPost, PostDraft } from '@/data/content/posts';
 import { loadThanks } from '@/data/content/thanks';
-import type { ThanksFigure } from '@/data/content/thanks';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { buildPostPreviewUrl, buildPostSitePath, POSTS_URL } from '@/lib/content/buildContentUrls';
@@ -41,6 +40,7 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { ArticleFigure } from '@/materials/structures/Article/Article';
 import type { Tables, TablesUpdate } from '@/types/database.types';
 
 // The editor of one post, at /dashboard/inhoud/posts/post/?id=…: the post as it will be on the site, with its settings
@@ -325,7 +325,7 @@ const PostThanksSection = ({
 	onChange,
 	onAddPhoto,
 }: PostThanksSectionProps) => {
-	const figures = post.figures as ThanksFigure[];
+	const figures = post.figures as ArticleFigure[];
 
 	return (
 		<section

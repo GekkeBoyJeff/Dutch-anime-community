@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { claimQuery, useApproveClaim, usePayClaims, useRejectClaim } from '@/data/money/claims';
-import type { ClaimRejection, MoneyClaim } from '@/data/money/claims';
+import type { MoneyClaim } from '@/data/money/claims';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
@@ -23,6 +23,7 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import Hint from '@/materials/dashboard/Hint/Hint';
 import ClaimReceiptCard from '@/materials/dashboard/money/ClaimReceiptCard/ClaimReceiptCard';
 import RejectClaimDialog from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
+import type { ClaimRejection } from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
 // "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its details and its

@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { ticketQuery } from '@/data/members/tickets';
-import type { LoadedTicket, TicketMessage, TicketPerson } from '@/data/members/tickets';
+import type { LoadedTicket } from '@/data/members/tickets';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -76,6 +76,14 @@ const getTicketHeader = (loaded: LoadedTicket | undefined, isTranscript: boolean
 	};
 };
 
+// One message of the conversation, as Amelia stored it.
+export type TicketMessage = {
+	discordId: string;
+	name: string;
+	sentAt: string;
+	text: string;
+};
+
 type MessagesProps = {
 	// The messages to show, in the order they were sent.
 	items: TicketMessage[];
@@ -109,6 +117,17 @@ const Messages = ({
 		))}
 	</ol>
 );
+
+// One person in the ticket, with what the dashboard knows about them when they are a member.
+export type TicketPerson = {
+	discordId: string;
+	name: string;
+	avatarUrl?: string;
+	messageCount: number;
+	memberId?: number;
+	// "Lid · 1 gele warn", "Yakuza · sloot het ticket", "4 berichten · niet in de server".
+	line: string;
+};
 
 type PeopleCardProps = {
 	// The people in the ticket, the one who closed it first.

@@ -1,7 +1,7 @@
 // MemberLinksTab is the tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added
 // it, and beside it what links are for. The same link shows at the other member.
 
-import type { DossierLink } from '@/data/members/dossier';
+import type { LinkedMember } from '@/data/members/dossier';
 import type { LinkKind } from '@/data/members/links';
 import { LINK_KIND_LABELS, useRemoveLink } from '@/data/members/links';
 import { formatDate } from '@/lib/formatDates';
@@ -13,6 +13,16 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Hint from '@/materials/dashboard/Hint/Hint';
+
+export type DossierLink = {
+	id: number;
+	other: LinkedMember;
+	kind: LinkKind;
+	note: string;
+	createdAt: string;
+	addedBy?: string;
+	ticketNumber?: string;
+};
 
 export type MemberLinksTabProps = {
 	// The member's name, in the title of the card: "Gekoppeld aan Name Surname".
