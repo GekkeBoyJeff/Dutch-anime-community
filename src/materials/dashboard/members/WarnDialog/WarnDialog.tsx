@@ -1,3 +1,6 @@
+// WarnDialog is the dialog "Warn geven", from a dossier: yellow or red, the reason, and what it is about (one of this
+// member's tickets or a pasted Discord link).
+
 import { useState } from 'react';
 
 import type { DossierMember, DossierTicket } from '@/data/members/dossier';
@@ -5,18 +8,16 @@ import type { NewWarn } from '@/data/members/warns';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import type { Standing } from '@/lib/members/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
-import Icon from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
+import TicketReference from '@/materials/dashboard/members/TicketReference/TicketReference';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
-// The dialog "Warn geven", from a dossier: yellow or red, the reason, and what it is about (one of this member's
-// tickets or a pasted Discord link).
-
-type WarnDialogProps = {
+export type WarnDialogProps = {
+	// The member who gets the warn, by name in the title and the texts.
 	member: DossierMember;
 	// Where they stand now, for the line about what this warn adds up to.
 	standing: Standing;
@@ -24,8 +25,11 @@ type WarnDialogProps = {
 	tickets: DossierTicket[];
 	// The ticket the dossier was opened from: then the warn is about that one, without a choice. Defaults to none.
 	fixedTicket?: DossierTicket;
+	// Turns the confirm button off while the warn is saved.
 	isPending: boolean;
+	// Closes the dialog without a warn.
 	onClose: () => void;
+	// Gives the warn: its colour, the reason, and its ticket or Discord link.
 	onConfirm: (warn: NewWarn) => void;
 };
 
@@ -74,22 +78,8 @@ const WarnDialog = ({
 			confirmLabel={colour === 'yellow' ? 'Gele warn geven' : 'Rode warn geven'}
 			isConfirmDisabled={!isComplete || isPending}
 			onConfirm={handleConfirm}
-			className="dossier-dialog"
 		>
-			{fixedTicket && (
-				<div className="dossier-dialog-ticket">
-					<span
-						className="dossier-dialog-ticket-icon"
-						aria-hidden="true"
-					>
-						<Icon name="file" />
-					</span>
-					<span className="dossier-dialog-ticket-text">
-						<span className="dossier-dialog-ticket-name">{`Bij ${fixedTicket.number}`}</span>
-						<span className="dossier-dialog-ticket-sub">{`${fixedTicket.subject} · ${formatWhen(fixedTicket.closedAt, 'day').toLowerCase()}`}</span>
-					</span>
-				</div>
-			)}
+			{fixedTicket && <TicketReference ticket={fixedTicket} />}
 
 			<RadioGroup
 				variant="card"

@@ -1,0 +1,31 @@
+.ticket-reference {
+	display: flex;
+	align-items: center;
+	gap: spacing(m);
+
+	.ticket-reference-icon {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		padding: spacing(s);
+		border-radius: $rounded-s;
+		background: $tag;
+		color: $color-secondary;
+	}
+
+	.ticket-reference-text {
+		display: flex;
+		flex-direction: column;
+
+		.ticket-reference-name {
+			font-weight: $weight-medium;
+		}
+
+		.ticket-reference-sub {
+			color: $color-secondary;
+			@include type(caption);
+			font-weight: $weight-regular;
+		}
+	}
+}

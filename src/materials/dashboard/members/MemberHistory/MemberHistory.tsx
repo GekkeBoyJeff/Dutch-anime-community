@@ -1,3 +1,6 @@
+// MemberHistory is the card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest
+// first, with a filter for "Alles", "Warns" and "Notities". The tab "Notities" shows the same card with only the notes.
+
 import { useState } from 'react';
 
 import type { Dossier, DossierNote, DossierWarn } from '@/data/members/dossier';
@@ -13,37 +16,38 @@ import Menu from '@/materials/components/Menu/Menu';
 import { buildTicketUrl } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
-// The card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest first, with a
-// filter for "Alles", "Warns" and "Notities". The tab "Notities" shows the same card with only the notes.
-
 // What happened to a member, newest first: warns, bans, notes, links, tickets and when they joined.
 type HistoryKind = 'yellow' | 'red' | 'ban' | 'note' | 'link' | 'ticket' | 'joined';
 
-type HistoryEntry = {
+// One thing that happened to a member, as a line of the timeline.
+export type HistoryEntry = {
+	// A key that stays the same for this entry: "warn-12", "note-3".
 	key: string;
+	// What happened; it picks the icon and its colour, and which filter shows it.
 	kind: HistoryKind;
 	// When it happened, for the order.
 	at: string;
+	// The line itself: "Gele warn · spoilers zonder spoilertag". It links to `url` when there is one.
 	title: string;
-	// Who, when, which ticket: "Name Surname · 10 november 2026 · ticket-0412".
+	// Who, when, which ticket: "Name Surname · 10 november 2026 · ticket-0412". Defaults to none.
 	meta?: string;
-	// Whether it still counts: "Telt tot 10 november 2027".
+	// Whether it still counts: "Telt tot 10 november 2027", or who removed a note and when. Defaults to none.
 	status?: string;
-	// The text that came with it: the note, the reason of a ban.
+	// The text that came with it, in a box: the note, the reason of a ban. Defaults to none.
 	quote?: string;
-	// A warn that no longer counts shows quieter.
+	// Shows the entry quieter: a warn that no longer counts, a lifted ban. Defaults to false.
 	isQuiet?: boolean;
-	// Where the entry leads (a ticket).
+	// Where the title leads: a ticket's page. Defaults to none.
 	url?: string;
-	// Revokes the warn; only for a warn that counts, with edit access.
+	// Shows "Intrekken", which revokes the warn; only for a warn that counts, with edit access. Defaults to none.
 	onRevoke?: () => void;
-	// Removes the note; only for a note, with edit access.
+	// Shows "Verwijderen" in a menu, which removes the note; only for a note, with edit access. Defaults to none.
 	onRemove?: () => void;
 };
 
 type HistoryFilter = 'all' | 'warns' | 'notes';
 
-type MemberHistoryProps = {
+export type MemberHistoryProps = {
 	// The entries, newest first.
 	items: HistoryEntry[];
 	// The title of the card. Defaults to "Geschiedenis".
@@ -216,7 +220,7 @@ const MemberHistory = ({
 	return (
 		<Card
 			title={title}
-			className="history"
+			className="member-history"
 		>
 			{hasFilter && (
 				<SegmentedControl
@@ -226,21 +230,21 @@ const MemberHistory = ({
 					onValueChange={setFilter}
 				/>
 			)}
-			{visibleItems.length === 0 && <p className="body is-small members-quiet">Hier staat nog niets.</p>}
-			<ol className="history-list">
+			{visibleItems.length === 0 && <p className="body is-small member-history-empty">Hier staat nog niets.</p>}
+			<ol className="member-history-list">
 				{visibleItems.map((entry) => (
 					<li
 						key={entry.key}
-						className={classNames('history-entry', `is-${entry.kind}`, entry.isQuiet && 'is-quiet')}
+						className={classNames('member-history-entry', `is-${entry.kind}`, entry.isQuiet && 'is-quiet')}
 					>
 						<span
-							className="history-icon"
+							className="member-history-icon"
 							aria-hidden="true"
 						>
 							<Icon name={ICONS[entry.kind]} />
 						</span>
-						<div className="history-body">
-							<p className="history-title">
+						<div className="member-history-body">
+							<p className="member-history-title">
 								{entry.url
 									? (
 										<Link
@@ -250,9 +254,9 @@ const MemberHistory = ({
 									)
 									: entry.title}
 							</p>
-							{entry.meta && <p className="body is-small members-quiet">{entry.meta}</p>}
-							{entry.status && <p className="body is-small members-quiet">{entry.status}</p>}
-							{entry.quote && <p className="body is-small history-quote">{entry.quote}</p>}
+							{entry.meta && <p className="body is-small member-history-meta">{entry.meta}</p>}
+							{entry.status && <p className="body is-small member-history-status">{entry.status}</p>}
+							{entry.quote && <p className="body is-small member-history-quote">{entry.quote}</p>}
 							{entry.onRevoke && (
 								<Button
 									variant="outline"

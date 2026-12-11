@@ -1,0 +1,9 @@
+.member-notes-tab {
+	display: flex;
+	flex-direction: column;
+	gap: $grid-gap;
+
+	> .card .button {
+		align-self: flex-start;
+	}
+}

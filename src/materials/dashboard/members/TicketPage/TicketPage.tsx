@@ -20,9 +20,6 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import { buildTicketUrl } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-import '@/materials/dashboard/members/members.scss';
-import './TicketPage.scss';
-
 // One closed Discord ticket, at /dashboard/leden/tickets/ticket/?id=…, and its whole conversation at &deel=transcript:
 // the start of the conversation, who was in it and what Discord says about it. A warn is never given from here: the
 // link "Dossier" leads to the member, where the warn dialog then offers this ticket.
@@ -103,7 +100,7 @@ const Messages = ({
 				<div>
 					<p className="ticket-messages-head">
 						<span className="ticket-messages-name">{message.name}</span>
-						<span className="body is-small members-quiet">{formatDate(message.sentAt, 'time')}</span>
+						<span className="body is-small ticket-messages-time">{formatDate(message.sentAt, 'time')}</span>
 					</p>
 					<p className="body is-small">{message.text}</p>
 				</div>
@@ -205,7 +202,7 @@ const TicketPage = () => {
 											value={query}
 											onChange={(change) => setQuery(change.target.value)}
 										/>
-										{found.length === 0 && <p className="body is-small members-quiet">Niets gevonden in dit gesprek.</p>}
+										{found.length === 0 && <p className="body is-small ticket-empty">Niets gevonden in dit gesprek.</p>}
 										<Messages
 											items={found}
 											avatars={avatars}
@@ -217,7 +214,7 @@ const TicketPage = () => {
 										default: 12,
 										desktop: 4,
 									}}
-									className="members-stack"
+									className="ticket-details"
 								>
 									<PeopleCard
 										items={people}
@@ -267,7 +264,7 @@ const TicketPage = () => {
 										avatars={avatars}
 									/>
 									{messages.length > PREVIEW_COUNT && (
-										<p className="body is-small members-quiet">
+										<p className="body is-small ticket-more">
 											<Link
 												url={transcriptUrl}
 												value={`En nog ${messages.length - PREVIEW_COUNT} berichten in het transcript`}
@@ -281,7 +278,7 @@ const TicketPage = () => {
 									default: 12,
 									desktop: 5,
 								}}
-								className="members-stack"
+								className="ticket-details"
 							>
 								<PeopleCard
 									items={people}

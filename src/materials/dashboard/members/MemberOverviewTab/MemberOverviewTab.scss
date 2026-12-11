@@ -1,0 +1,19 @@
+.member-overview-tab {
+	display: flex;
+	flex-direction: column;
+	gap: $grid-gap;
+
+	.member-overview-tab-summary {
+		display: flex;
+		flex-direction: column;
+		gap: $grid-gap;
+
+		> .card {
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+		}
+	}
+}
