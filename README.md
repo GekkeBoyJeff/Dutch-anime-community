@@ -30,7 +30,7 @@ nvm use                      # Node 26
 npm install
 cp .env.example .env.local   # fill in the values; ask the owner for them
 npm run dev                  # http://localhost:3000
-npm run storybook            # http://localhost:6006, every component on its own (online: storybook.dutchanimecommunity.nl)
+npm run storybook            # http://localhost:6006, every component on its own and the guides (online: storybook.dutchanimecommunity.nl)
 ```
 
 `LOCAL_DEV` at the top of `.env.local` picks the Supabase project that `npm run dev` and `npm run build` use:
@@ -58,6 +58,7 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `src/lib/` | plain functions, constants and settings, a folder per subject for what is about one: dates, amounts, `dashboardModules.ts` (the dashboard's map), `notify` (a toast) |
 | `src/hooks/` | React hooks without markup and without data |
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, and `globalStyles.ts`: every stylesheet every page shares, in one fixed order |
+| `src/stories/` | the guides in Storybook (MDX): "Start here", "For designers" and, in `developers/`, the pages "For developers" |
 | `supabase/migrations/` | the database, one change per file, in date order |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
 | `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push) |
@@ -71,86 +72,29 @@ block also has `<Name>.editor.ts`: the fields the page editor shows for it.
 
 ## How do I…
 
-### …add a page to the site?
+The steps are in Storybook, on the page
+[For developers › 3. Adding things](https://storybook.dutchanimecommunity.nl/?path=/docs/for-developers-3-adding-things--docs)
+(in the repository: `src/stories/developers/AddingThings.mdx`). In short:
 
-1. In the dashboard: "Inhoud › Pagina's › Nieuwe pagina". Give it a title and an address; a `/` makes a page under
-   another one (`over-dac/geschiedenis`). Only the web developer can do this. Fill it with blocks and approve it.
-2. The menu bar and the footer: every page follows Home's, which you change in Home's editor (the rows "Menubalk" and
-   "Footer" above and under its blocks). In the editor of any other page, choose one of those rows and "Eigen menubalk
-   voor deze pagina" to give that page its own. Which item lights up is "Actief in het menu" in the page's settings; an
-   item also lights up on its own address and every address under it.
-3. `npm run build` (or the deploy workflow) builds the page. No code is needed: one catch-all page,
-   `src/app/(site)/[[...slug]]/page.tsx`, builds every page that is on the site. The database keeps pages off the
-   addresses where the code has a page of its own (`/login`, `/dashboard`, `/events/…`).
+- **…add a page to the site?** No code: "Inhoud › Pagina's › Nieuwe pagina" in the dashboard, filled with blocks.
+  [For designers](https://storybook.dutchanimecommunity.nl/?path=/docs/for-designers--docs) shows how a page is built,
+  the menu bar and the footer included.
+- **…add a component, or show a picture?** A folder in `src/materials/<tier>/` with `<Name>.tsx`, `<Name>.scss` and a
+  story, its stylesheet listed in `globalStyles.ts`; every picture goes through Media, with its `size`, `ratio` and
+  `crop`.
+- **…add a content block?** One folder in `src/materials/contentBlocks/`, with its editor file, and one line in
+  `contentBlocks.ts`, named after its form (`MediaText`, not `WhoAmeliaIs`).
+- **…add a page to the dashboard?** A one-line route file, an entry in `MODULES` (`src/lib/dashboardModules.ts`), a
+  loader, query and saves in `src/data/<subject>/`, and the page inside `DashboardPage` (the skill
+  `.claude/skills/new-dashboard-page/`).
+- **…add a table?** A migration with the table and its RLS policies, a pgTAP test for every policy, and the regenerated
+  types (the skill `.claude/skills/write-migration/`).
+- **…try things with data?** `LOCAL_DEV=true` and `npm run dev` against the test project, the test accounts on
+  `/login/`, Storybook for one component, and `supabase test db` for the database rules.
 
-### …add a content block?
-
-One folder in `src/materials/contentBlocks/` and one line in `contentBlocks.ts`, named after its form (`MediaText`, not
-`WhoAmeliaIs`). The steps: `.claude/rules/content-blocks.md` ("Adding a block").
-
-### …add a page to the dashboard?
-
-1. A route file in its module: `src/app/dashboard/<module>/<page>/page.tsx`, one line that re-exports the page
-   component `src/materials/dashboard/<subject>/<Name>Page/`. The folder is the address and keeps its Dutch name; the
-   page has an English name.
-2. An entry in `MODULES` in `src/lib/dashboardModules.ts`. That puts it in the menu, the header and the search (⌘K).
-   `shows` hides it from whoever has no use for it.
-3. Its data comes from a loader with a query after it (TanStack Query, which keeps what a page loaded so coming back
-   shows it at once), in `src/data/<subject>/`, in the file of its topic; a save is a `useSave` in that same file. Its
-   address goes in `src/data/pageQueries.ts` with that query, so a link to the page fetches its data ahead.
-   The page sits in the frame `DashboardPage`, which draws the header and, when loading fails, the same message with a
-   retry on every page: `.claude/rules/dashboard-pages.md`, step by step in the skill
-   `.claude/skills/new-dashboard-page/`. Notifications (`src/materials/dashboard/notifications/NotificationsPage/`)
-   is the smallest page in this shape.
-4. Styles of its own go in `<Name>Page.scss` in the page component's folder, listed in `dashboardStyles.ts`, under the
-   page's main class: `.claude/rules/scss.md`, rules 2 and 3.
-5. Hiding a page in the menu protects nothing. What someone may read or change is decided in the database (next step).
-
-### …add a table?
-
-A migration with the table **and its RLS policies** (row level security: the browser talks to the database directly, so
-a hidden button stops nobody), a pgTAP test for every policy, and the regenerated types. The steps:
-`.claude/skills/write-migration/SKILL.md`; the rules: `.claude/rules/database.md`. A migration is never pushed by
-hand: the merge does it (see "Checks and deploy").
-
-### …add a component?
-
-First answer: **what is its meaning, in one sentence?** A Button is a button; a Media shows an image or a video. Whatever
-does not fit that sentence does not go into the component: the page that wants it solves it there. Its folder, files,
-props, story and how to tell what belongs: `.claude/rules/components.md`.
-
-### …show a picture?
-
-Every picture goes through `Media` (`src/materials/basics/Media/`). The component that draws it gives it three things,
-each one value or one per screen width (`{ default, tablet, desktop }`, as `span` on a `Column`):
-- `size`: the largest width it takes on that screen, in CSS pixels, never more than the page (`--page-size`). Measure it
-  in Storybook: the panel "Beeldmaten" under a story, "Alle breakpoints meten", shows per picture the width it asks and
-  the width it is drawn at the narrowest and widest width of every range, and the file a browser takes at 1×, 2× and 3×;
-- `ratio`: its shape, a name such as `'16by10'` or `'1by1'` (the list is `MediaRatio` in `Media.tsx`);
-- `crop`: the point that stays in view, `'50% 0%'` (top centre) unless you give another.
-
-Media draws the picture with `next/image`. Every photo exists in a few widths besides its original
-(`IMAGE_WIDTHS` in `src/lib/imageWidths.mjs`: `dac-meetup.webp`, `dac-meetup-640.webp` …). From `size` and `ratio` Media
-tells the browser how wide the picture is per screen (`sizes`), and the browser takes the smallest width that is sharp
-enough; the image loader (`src/lib/getImageUrl.ts`) gives the file of that width. The frame crops with `object-position`.
-A content block passes only the picture (`src`, `alt`): the component decides how it is shown. Without `size` a
-picture shows its original file; so do an SVG, a GIF and a picture from elsewhere (a Discord avatar).
-
-Where the widths come from:
-- **a photo uploaded in the dashboard**: the browser makes them before the upload (`src/data/uploadImage.ts`), at most
-  2000 pixels, as WebP (JPEG in Safari). Removing or copying a photo takes its widths along (`getImagePaths`);
-- **a photo in `public/media`**: `npm run images` (`scripts/makeImageWidths.mjs`, with sharp) makes them next to it. They
-  go into git. A photo that is replaced gets a new file name: browsers keep a picture for a year (`public/.htaccess`).
-
-### …try things with data?
-
-- **The site and the dashboard**: `LOCAL_DEV=true`, then `npm run dev`. Everything you do lands in the test project.
-- **As another rank** (member, yakuza, treasurer …): on `/login/` in `npm run dev` there is a form "Inloggen als
-  testaccount". The test accounts exist only in the test project; their password is `TEST_ACCOUNT_PASSWORD` in your
-  `.env.local`. The addresses are in the test project under Authentication › Users. They are never written in the code:
-  the repository is public.
-- **One component**: `npm run storybook`.
-- **The database rules**: `supabase test db` (see "…add a table?").
+How the code is built around those steps (the layers, the conventions, the cache, the checks) is in the other pages
+under "For developers", starting at
+[1. Architecture](https://storybook.dutchanimecommunity.nl/?path=/docs/for-developers-1-architecture--docs).
 
 ## Styling
 

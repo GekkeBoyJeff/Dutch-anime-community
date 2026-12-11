@@ -1,0 +1,224 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { breakpoints } from '@/design-system/breakpoints.mjs';
+import { defaultFont } from '@/design-system/fonts';
+import { BLOCK_GROUPS } from '@/lib/content/blockEditor';
+import { COLORSET_NAMES } from '@/lib/content/pageBlocks';
+import Button from '@/materials/basics/Button/Button';
+import { COLORSETS } from '@/materials/basics/Section/Section';
+import Title from '@/materials/basics/Title/Title';
+import Card from '@/materials/components/Card/Card';
+
+<Meta title="For designers" />
+
+# For designers
+
+What the site and the dashboard are made of, as a designer sees it: the colours, the type, the spacing and the screen
+widths of the design system, the components to design with, how a page is put together in the page editor, and what a
+request for a change must say so it can be built without questions. The colour tiles and the type on this page are
+drawn by the site's own components and stylesheets, so what you see here is what the site shows.
+
+## Colours: the colorsets
+
+The site has no loose colours. Every surface is one of {COLORSETS.length} **colorsets**: a set of colour roles for one
+kind of surface, the background with the text on it and everything that sits on it. In the page editor every block
+picks its colorset in the group "Vlak"; two blocks of the same colorset cannot stand next to each other.
+
+<div className={`sb-unstyled docs-colorsets ${defaultFont.className}`}>
+	{COLORSETS.map((colorset) => (
+		<div
+			key={colorset}
+			data-colorset={colorset}
+			className="docs-colorset"
+		>
+			<strong>{COLORSET_NAMES[colorset]}</strong>
+			<code>{colorset}</code>
+			<span className="docs-colorset-secondary">Secondary text</span>
+			<span className="docs-colorset-tertiary">Tertiary text</span>
+			<Card title="Een kaart" />
+			<Button value="Knop" />
+		</div>
+	))}
+</div>
+
+Each tile shows the name the page editor uses and, under it, the name in the code. The toolbar of this Storybook names
+them in English (White, Paper, Cream, Butter, Plum) and switches every story between them.
+
+Every colorset fills the same roles, so a component reads a role and looks right on every one:
+
+- **The surface and its text:** `$background`, `$color`, `$color-secondary`, `$color-tertiary`.
+- **What sits on it:** `$border`, `$border-strong`, `$card`, `$control` (a field), `$hover`, `$tag`, `$selected`,
+  `$focus`.
+- **The main button:** `$action`, `$action-hover`, `$on-action`. It is yellow, except on Boter, where it turns ink.
+
+A few colours are the same on every surface: Discord's blue, the glass and photo fills that sit on a photo, the metals
+of the member card's ranks, the status colours (success, warning, error) and the colours of a chart.
+
+A block never takes a background of its own: the colorset of its section paints it. Only a card, a control or an
+overlay paints its own surface. The values are in
+[`src/design-system/theme.scss`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/src/design-system/theme.scss);
+the rule is in
+[`scss.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/scss.md), "Type, layout and
+colour".
+
+## Type
+
+One typeface, [Geist](https://vercel.com/font), in three weights: 300 for large type, 400 to read, 500 for labels and
+names. Type comes in **steps**: each step is a size, a line height, a weight and a letter spacing together, with a size
+for a phone and a larger one from the tablet width up (the four largest steps also have a size of their own on a
+tablet). These are the steps, at the width of this window:
+
+<div className={`sb-unstyled docs-type-steps ${defaultFont.className}`}>
+	<Title
+		value="Jumbo"
+		size="jumbo"
+		element="p"
+	/>
+	<Title
+		value="Display"
+		size="display"
+		element="p"
+	/>
+	<Title
+		value="Title 1"
+		size={1}
+		element="p"
+	/>
+	<Title
+		value="Title 2"
+		size={2}
+		element="p"
+	/>
+	<Title
+		value="Title 3"
+		size={3}
+		element="p"
+	/>
+	<Title
+		value="Title 4"
+		size={4}
+		element="p"
+	/>
+	<Title
+		value="Caption: the small title over a group of fields or choices."
+		size="caption"
+		element="p"
+	/>
+	<p className="body is-large">Body large: the intro under a heading.</p>
+	<p className="body">Body: running text.</p>
+	<p className="body is-small">Small: a hint, a date, the line under a name.</p>
+</div>
+
+- **Jumbo** is a single big word, such as a thank you; **display** is the largest title, once per page; **title 1** to
+  **title 4** go from the title of a section to the title of an item or a name; **caption** is the small title over a
+  group of fields or choices; **body large**, **body** and **small** are running text.
+- How big a heading looks and which heading it is are chosen apart: a second-level heading can have the look of title 4.
+  So a design names the step, never a size in pixels.
+- In the code a heading is `<Title size={1} … />`, and running text has the class `body is-small`; a stylesheet takes
+  a whole step with `@include type(title-1)`. The steps are `$type-steps` in
+  [`src/design-system/_tokens.scss`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/src/design-system/_tokens.scss).
+
+## Spacing and corners
+
+Every padding, margin and gap is one step of one scale, in pixels:
+
+`xs` 4 · `s` 8 · `m` 12 · `l` 16 · `xl` 24 · `2xl` 32 · `3xl` 48 · `4xl` 64 · `5xl` 96 · `6xl` 128
+
+- A distance between two steps takes the nearest step: a pixel off keeps the rhythm of the whole site, a loose value
+  breaks it. In a stylesheet it is `padding: spacing(xl);`.
+- A size is not a distance: the width of a dot, a face or a logo belongs to the component that draws it, not to the
+  scale.
+- The corners are a scale too: 8 for tags, 16 for small images and list items, 24 for the member card, 32 for the
+  page's panel, and fully round for buttons, filters and faces. Cards and sections take 16 on a phone and 24 from the
+  tablet width up.
+
+The values are `$spacing` and the `$rounded-…` corners in
+[`_tokens.scss`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/src/design-system/_tokens.scss); the
+rule is in [`scss.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/scss.md), "Values:
+tokens or the component".
+
+## Screen widths
+
+The layout changes at two widths, mobile first:
+
+- **Phone:** below {breakpoints.tablet}.
+- **Tablet:** from {breakpoints.tablet} ({parseFloat(breakpoints.tablet) * 16} pixels).
+- **Desktop:** from {breakpoints.desktop} ({parseFloat(breakpoints.desktop) * 16} pixels). A laptop narrower than that
+  still gets the tablet layout.
+
+The design is drawn at three widths, the same three the toolbar of this Storybook offers: 390 (a phone), 834 (a tablet)
+and 1440 (a desktop). A page is laid out on a grid of 12 columns, and a block says per width how many columns each part
+takes: 12 on a phone, 6 on a tablet and 4 on a desktop puts three cards in a row. The widths are in
+[`src/design-system/breakpoints.mjs`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/src/design-system/breakpoints.mjs).
+
+## The components to design with
+
+Design with what exists before drawing something new. The sidebar holds every piece:
+
+- **Basics**: the smallest pieces: Button, Title, Media (every picture), Tag, Avatar, Columns and Column (the grid) …
+- **Components**: pieces built from basics: Card, Modal, Menu, Tabs, MemberCard, EventCard …
+- **Forms**: the fields: TextInput, Select, NumberField, Switch …
+- **ContentBlocks**: the blocks a page is made of, grouped as in "Blok toevoegen".
+- **Structures**, **Site** and **Dashboard**: the frame of the site, its other screens, and the dashboard's pieces and
+  pages.
+
+How to read one, with [Basics › Button](?path=/docs/basics-button--docs) as the example:
+
+1. Its **Docs** page opens with one sentence: what the component is. Whatever does not fit that sentence is not part of
+   the component; the screen that wants it solves it there.
+2. Under it, every **story**: one per look that is really different (Button: Secondary, Outline, Discord, Danger …).
+   There is no story per state: point at it and click it to see how it reacts.
+3. The table under the stories lists every **prop**, what it does and its default. Change a value in its **Controls**
+   column, or in the panel Controls under a story, and the component changes with it: a text, an icon, a variant.
+4. The toolbar switches the **Colorset** and the **width** (Telefoon 390, Tablet 834, Desktop 1440).
+5. Under a story, the panel **Accessibility** flags too little contrast and missing labels, and the panel
+   **Beeldmaten** shows per picture how wide it is drawn and which file a browser loads ("Alle breakpoints meten"
+   measures every width).
+
+## How a page is built
+
+A page of the site is a list of content blocks, made in the dashboard without code:
+
+1. "Inhoud › Pagina's › Nieuwe pagina" makes a page: a title and an address. A `/` puts it under another page
+   (`over-dac/geschiedenis`). Only the web developer makes a new page.
+2. "Blok toevoegen" adds a block, from its group: {Object.values(BLOCK_GROUPS).join(', ')}. A block is named after
+   its form, not after one use: "Tekst met beeld" is a picture beside a heading and text, on any page.
+3. Every block has a field for everything a visitor sees: a text, a picture, a link, a list to add to, remove from and
+   reorder. Its last group, "Vlak", picks its colorset. The title of the first block is the page's main heading; an
+   editor never picks a heading level.
+4. The menu bar and the footer: every page shows Home's, which you change in Home's editor (the rows "Menubalk" and
+   "Footer" above and under its blocks). In the editor of any other page, choose one of those rows and "Eigen menubalk
+   voor deze pagina" (or "Eigen footer voor deze pagina") to give that page its own. Which menu item lights up is
+   "Actief in het menu" in the page's settings; an item also lights up on its own address and every address under it.
+5. An editor sends the page "Ter goedkeuring"; the web developer approves it ("Goedkeuren en publiceren") or sends it
+   back ("Terugsturen"). Publishing builds the site again, with the page on it.
+
+Every block has its stories under ContentBlocks, such as [Koppen › Hero](?path=/docs/contentblocks-koppen-hero--docs);
+its first story shows it as a new block starts in the page editor.
+
+## Asking for a change
+
+A design is built from the parts above. A request, a sketch or a design board, can be built without questions when it
+says:
+
+- **What it changes**, by its name here (MediaText, "Tekst met beeld"), or that it is new. A new block is named after
+  its form.
+- **All three widths**: what it looks like at 390, 834 and 1440, and what moves or disappears in between.
+- **The colorset** by its name ({Object.values(COLORSET_NAMES).join(', ')}), never a colour value. A colour that no
+  role holds is a change to the design system, and a request of its own.
+- **Sizes from the scales**: a type step, a spacing step, a corner. A value between two steps is built as the nearest
+  step.
+- **Every text as the visitor reads it**, in Dutch, and which of it an editor changes in the page editor (on a block:
+  all of it).
+- **What happens when content is missing or long**: no photo, a long title, an empty list, a list of twenty.
+- **Movement**, if any: only fading in and moving, never content that pushes other content aside; it stops when the
+  visitor's device asks for less motion.
+
+What a request does not say, the developer asks instead of guessing. Once the change is built and merged, the hosted
+Storybook shows it, with every story of the component it changed, for you to check.
+
+The rules behind this page: [`components.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/components.md)
+(what a component is),
+[`content-blocks.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/content-blocks.md)
+(what a block is) and [`scss.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/scss.md)
+(the design system in the stylesheets).

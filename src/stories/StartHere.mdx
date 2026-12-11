@@ -1,0 +1,100 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Start here" />
+
+# Start here
+
+The website and the dashboard of the Dutch Anime Community (DAC), the Dutch-language anime community on Discord, in one
+place: every component on its own, with made-up data, and these pages, which explain how the code is built. Read this
+page first; its last part says where to go next.
+
+## What it is
+
+- **The site** (`/`, `/agenda/`, `/nieuws/` …) is made of pages that the team builds in the dashboard's page editor,
+  block by block. Visitors read it in Dutch.
+- **The dashboard** (`/dashboard/`) is where the team plans events, keeps the money, handles members and messages, and
+  edits the site. You sign in with Discord.
+
+Both are one Next.js app, built as a **static export**: `npm run build` writes plain HTML, CSS and JavaScript into
+`out/`, and that folder is copied to the web host. There is no server of our own. Every read and write happens in the
+browser, straight to Supabase, and the database decides who may do what with its row level security (RLS).
+[1. Architecture](?path=/docs/for-developers-1-architecture--docs) explains what follows from that.
+
+## The stack
+
+The major versions, from `package.json`:
+
+- **[Next.js](https://nextjs.org/docs) 16**, with the App Router, as a static export: the addresses and the build.
+- **[React](https://react.dev) 19**: the components.
+- **[TypeScript](https://www.typescriptlang.org/docs/) 5**, strict, with `noUncheckedIndexedAccess`.
+- **[Sass](https://sass-lang.com/documentation/)** (`sass-embedded`): global stylesheets that read the design system's
+  tokens.
+- **[Supabase](https://supabase.com/docs)** (`supabase-js` 2): the database with its RLS, Discord sign-in, file storage
+  and the Edge Functions.
+- **[TanStack Query](https://tanstack.com/query/latest) 5**: the cache every screen loads its data through.
+- **[Base UI](https://base-ui.com) 1**: how menus, dialogs, tabs and fields behave.
+- **[Serwist](https://serwist.pages.dev) 9**: the service worker, which makes the site an installable app and shows
+  push notifications.
+- **[Storybook](https://storybook.js.org/docs) 11** (`nextjs-vite`), with **[Mock Service Worker](https://mswjs.io) 3**
+  answering the requests a story makes.
+- **Node 26** (`.nvmrc`).
+
+## The layers
+
+The code in `src` is split into layers, and imports go one way:
+
+```
+src/app  →  src/materials  →  src/data  →  src/lib
+                   ↘  src/hooks  →  src/lib
+```
+
+- `src/app`: the addresses. A route file is one line that shows a page from `src/materials`.
+- `src/materials`: everything that is drawn: the basics, components and form fields, the content blocks, the frame of
+  the site, and the dashboard's pages per subject.
+- `src/data`: everything that talks to the outside world (Supabase, its storage, the Edge Functions), one folder per
+  subject: loaders, queries and saves.
+- `src/lib` and `src/hooks`: plain functions and constants, and React hooks without markup or data.
+
+Beside the layers, `src/design-system` holds the colours, type and spacing, `src/types` the types generated from the
+database, and `src/stories` these pages.
+[1. Architecture](?path=/docs/for-developers-1-architecture--docs) follows one screen through the layers.
+
+## How this Storybook is organised
+
+- **[For designers](?path=/docs/for-designers--docs)**: the colours, type, spacing and screen widths, the components to
+  design with, how a page is built from blocks in the page editor, and what a request for a change must say.
+- **For developers**: pages read top to bottom, each building on the one before.
+  1. [Architecture](?path=/docs/for-developers-1-architecture--docs): the static export, the layers, where a file goes.
+  2. [Conventions](?path=/docs/for-developers-2-conventions--docs): names, comments, code shape and stylesheets.
+  3. [Adding things](?path=/docs/for-developers-3-adding-things--docs): what to create for a component, a picture, a
+     content block, a page on the site or in the dashboard, a data file and a table, and how to try what you built.
+  4. [Data and the cache](?path=/docs/for-developers-4-data-and-the-cache--docs): queries, keys by subject, saving with
+     `useSave`, the two caches and fetching ahead.
+  5. [Checks and deploy](?path=/docs/for-developers-5-checks-and-deploy--docs): what runs before a merge, and how a
+     change reaches the test site, this Storybook and the live site.
+- **Basics, Components, Forms**: the pieces every screen is built from, from a Button to a Modal.
+- **ContentBlocks**: the blocks a page is made of, in the groups of "Blok toevoegen" in the page editor
+  ([For designers](?path=/docs/for-designers--docs), "How a page is built").
+- **Structures**: the frame of the site: SiteFrame, Navigation, Footer, Article.
+- **Site**: the screens of the site outside the blocks: signing in, filling in a survey, the page editor's preview.
+- **Dashboard**: the dashboard's own pieces (DashboardPage, DataTable …), then per subject (Events, Members, Money …)
+  its pages and the parts written for them.
+
+Every component has a **Docs** page beside its stories: what it is, every story, and a table of its props. The toolbar
+at the top switches the **Colorset** (White, Paper, Cream, Butter, Plum) and the screen width (Telefoon 390, Tablet 834,
+Desktop 1440); [For designers](?path=/docs/for-designers--docs) explains the panels under a story.
+
+Every name, face and message in a story is made up ("Name Surname", `@namesurname`): this Storybook is public, like the
+[repository](https://github.com/GekkeBoyJeff/Dutch-anime-community).
+
+## The rules behind these pages
+
+These pages explain; they do not decide. The rules every change follows are in
+[`CLAUDE.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/CLAUDE.md) and in
+[`.claude/rules/`](https://github.com/GekkeBoyJeff/Dutch-anime-community/tree/develop/.claude/rules), one file per topic,
+and each page here links to the rule it explains. When a page and a rule disagree, the rule holds and the page is
+fixed. How to start on your own computer (Node, `npm install`, `.env.local`) is in the
+[README](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md), "Start".
+
+> **New here?** Read [1. Architecture](?path=/docs/for-developers-1-architecture--docs) next if you write code, or
+> [For designers](?path=/docs/for-designers--docs) if you design.

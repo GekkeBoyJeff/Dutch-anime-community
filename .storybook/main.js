@@ -11,12 +11,15 @@ const STORY_SUPABASE_URL = 'https://supabase.invalid';
 // Only a link: unlike Supabase, nothing in a story loads from it by itself.
 const STORY_SITE_URL = 'https://dutchanimecommunity.nl';
 
-// Storybook shows every component in src/materials on its own, with the stories next to it
-// (<Name>.stories.tsx). It builds with Vite instead of Next.js, so the `@/` import alias and the Sass
-// prelude are repeated here to make components compile exactly as they do in the app.
+// Storybook shows the pages in src/stories that explain the framework (MDX), then every component in src/materials on
+// its own, with the stories next to it (<Name>.stories.tsx). It builds with Vite instead of Next.js, so the `@/` import
+// alias and the Sass prelude are repeated here to make components compile exactly as they do in the app.
 /** @type {import('@storybook/nextjs-vite').StorybookConfig} */
 const config = {
-	stories: ['../src/materials/**/*.stories.tsx'],
+	stories: [
+		'../src/stories/**/*.mdx',
+		'../src/materials/**/*.stories.tsx',
+	],
 	// Files served in Storybook: the site's images and downloads from public/, plus the demo image and video the
 	// stories show, which live in .storybook/public so they never ship with the site. Not all of public/: its
 	// .htaccess holds the site's server rules, which on Storybook's own subdomain would forbid the frame every story is
@@ -81,7 +84,31 @@ const config = {
 			},
 		},
 	}),
-	storySorts: [{ order: ['Basics', 'Components', 'Forms', 'ContentBlocks', 'Structures', 'Site', 'Dashboard'] }],
+	// The pages that explain the framework first, the developers' pages in the order they are read, then the components
+	// from the smallest up.
+	storySorts: [
+		{
+			order: [
+				'Start here',
+				'For designers',
+				'For developers',
+				[
+					'1. Architecture',
+					'2. Conventions',
+					'3. Adding things',
+					'4. Data and the cache',
+					'5. Checks and deploy',
+				],
+				'Basics',
+				'Components',
+				'Forms',
+				'ContentBlocks',
+				'Structures',
+				'Site',
+				'Dashboard',
+			],
+		},
+	],
 };
 
 export default config;

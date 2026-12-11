@@ -58,6 +58,10 @@ moved") points at this list.
   reviewer agent); the rules' `paths:` no longer name old folders (`dashboard-pages.md` keeps the dashboard's layout);
   no `_parts/` or `_data/` is left, nothing imports `@/app/`, and outside `src/data` only an `import type` and a
   comment name Supabase.
+- Phase 11.1: Storybook explains the framework: "Start here", "For designers" (the colorsets, type and widths drawn
+  live from the code with the real Card, Button and Title) and "For developers" 1–5 in `src/stories/`; each page
+  explains with an example and links to its rule. The README's "How do I…" steps moved to "3. Adding things" (the
+  owner's choice); the README keeps a summary with links. `placing-code.md` has a row for `src/stories/`.
 - Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`

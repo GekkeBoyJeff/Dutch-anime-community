@@ -1,0 +1,47 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="For developers/5. Checks and deploy" />
+
+# Checks and deploy
+
+Step 5: from a change on your computer to the live site. What you run while you work, what runs on a pull request,
+and how a merge reaches the test site, this Storybook and finally the live site.
+
+## While you work
+
+- **Node 26:** `nvm use` before any build, check or test.
+- **`npm run check`** before you call something done. It runs TypeScript, ESLint, knip (files, exports and packages
+  nothing uses) and the check for Dutch names, one after another, and stops at the first that fails. Read the whole
+  output; what each failure looks like and what to do about it is in the README,
+  ["`npm run check`, and what to do when it fails"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md#npm-run-check-and-what-to-do-when-it-fails).
+- **Only what your change touches:** `supabase test db` when a migration changed; everything together runs on the pull
+  request.
+- **Look at it:** open the page in the dev server, or call the change unverified. A change that must look the same is
+  compared before and after, element by element (the skill
+  [`compare-before-after`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/skills/compare-before-after/SKILL.md));
+  a change that adds or moves files, components, routes or database objects is reviewed against the rules (the skill
+  [`review-changes`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/skills/review-changes/SKILL.md)).
+
+## From a branch to the live site
+
+```
+branch  →  pull request  →  develop        →  main            →  the live site
+           checks           test database     live database      a deploy
+           database         test site         after approval     by hand
+                            Storybook
+```
+
+1. **A branch** from `develop`, named after what it does (`feature/change-thank-you-content-block`): the skill
+   [`commit-and-merge`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/skills/commit-and-merge/SKILL.md), which only the owner starts, walks the whole way.
+2. **A pull request into `develop`** merges only when its two checks, "checks" and "database", are green:
+   [README, "Checks and deploy"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md#checks-and-deploy).
+3. **The merge into `develop`** brings the new migrations to the test database, then builds the test site and this
+   Storybook: [README, "Checks and deploy"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md#checks-and-deploy).
+4. **`develop` merged into `main`**, only when the owner asks, brings the new migrations to the live database once the
+   owner approves the run in GitHub: [README, "Checks and deploy"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md#checks-and-deploy).
+5. **The live site** is a deploy by hand, from `main`, in GitHub Actions:
+   [README, "Checks and deploy"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md#checks-and-deploy), which also lists the secrets the workflows read.
+
+---
+
+**Back to the start:** [Start here](?path=/docs/start-here--docs).
