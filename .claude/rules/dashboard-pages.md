@@ -103,8 +103,8 @@ path, except as below.
   `get…Header(data)`, spread into the frame the same way, instead of a ternary on the data per prop. It sits in the
   page component's own file (`getTicketHeader`), or in `src/lib/<subject>/` when several pages use it.
 - **A full-screen tool for the stand** (`fullScreenUrls`) and **the page editor**, which covers the whole panel, draw
-  their own bar instead of DashboardPage: each reads its query itself and shows its own loading and its own
-  `InlineError` with a retry.
+  their own bar instead of DashboardPage: each reads its query itself and shows its own loading and its own failed
+  state with a retry.
 
 ## A form
 
@@ -140,7 +140,9 @@ shows the saved data without flashing back to the old values. The header's butto
   while the next one loads (`placeholderData: keepPreviousData`), so it never empties in between.
 - **A query that does not fit those defaults says so in its options, with a line why.** One that no save refreshes
   loads again on every opening (the search: `staleTime: 0`). One that must not change under an open screen loads once
-  (the layout's own load of who you are, the page editor: `staleTime: 'static'`).
+  (the layout's own load of who you are, the page editor: `staleTime: 'static'`). One that a copy on the device answers
+  (Anime Pictionary at the stand: its catalog, its hints, an anime's description) is also tried without a network
+  (`networkMode: 'offlineFirst'`).
 - **A save written with `useMutation` itself** is one that does more than `useSave`. A switch that saves by itself
   puts the new value in the cache in `onMutate`, puts it back in `onError`, and loads the query again after the last
   save (`useSavePushChoice`), so the switch moves at once. A save whose answer is the new value puts it in the cache
@@ -153,6 +155,3 @@ shows the saved data without flashing back to the old values. The header's butto
 
 Build the screen from `src/materials` (the skill component-docs); what a part may still draw itself is in
 `placing-code.md`, "A shape, or a subject's part".
-
-Pictionary still loads in effects (an anime's description, its catalog, the wiki's pictures). It follows
-this when it is changed, as a whole and in a change of its own.

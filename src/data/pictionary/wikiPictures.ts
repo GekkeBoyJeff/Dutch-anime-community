@@ -1,9 +1,9 @@
-// What: finds real pictures of a hint on the anime's own Fandom wiki: the main picture of each page its search finds
-// for the hint's English words, best match first, each once.
-// Why: one picture is not always clear enough to draw from, and the library picks a hint's picture from these. The wiki
-// holds pictures from the anime itself, and Fandom's MediaWiki API is free and answers the browser directly, so no
-// server or key is needed.
-// Use: const urls = await loadWikiPictures('onepiece.fandom.com', 'A devil fruit');
+// Real pictures of a hint of Anime Pictionary on the anime's own Fandom wiki: the main picture of each page its search
+// finds for the hint's English words. One picture is not always clear enough to draw from, so a round shows more of the
+// hint drawn now, and the library picks a hint's picture from them. The wiki holds pictures from the anime itself, and
+// Fandom's MediaWiki API is free and answers the browser directly, so no server or key is needed.
+
+import { queryOptions, skipToken } from '@tanstack/react-query';
 
 // The pages of one search, and the width of the pictures asked for.
 const PAGE_COUNT = 10;
@@ -23,10 +23,6 @@ type WikiSearchAnswer = {
 		}>;
 	};
 };
-
-// One search per wiki and words for as long as the tab is open: going back to a hint does not ask again. A failed
-// search is forgotten, so the next try asks again.
-const searches = new Map<string, Promise<string[]>>();
 
 const searchWiki = async (wiki: string, search: string): Promise<string[]> => {
 	const params = new URLSearchParams({
@@ -57,20 +53,15 @@ const searchWiki = async (wiki: string, search: string): Promise<string[]> => {
 	return [...new Set(urls)];
 };
 
-export const loadWikiPictures = (wiki: string, search: string): Promise<string[]> => {
-	const key = `${wiki} ${search}`;
-	const known = searches.get(key);
-
-	if (known) {
-		return known;
-	}
-
-	const request = searchWiki(wiki, search).catch((error: unknown) => {
-		searches.delete(key);
-		throw error;
-	});
-
-	searches.set(key, request);
-
-	return request;
-};
+// The pictures a wiki ("onepiece.fandom.com") finds for a hint's English words ("A devil fruit"), best match first,
+// each once; null for either loads nothing. useWikiPictures asks for it once the words stop changing.
+export const wikiPicturesQuery = (wiki: string | null, search: string | null) => queryOptions({
+	queryKey: ['pictionary', 'wiki-pictures', wiki, search],
+	queryFn: wiki && search ? () => searchWiki(wiki, search) : skipToken,
+	// A search answers the same for the rest of the visit, so going back to a hint does not ask the wiki again, also
+	// after a while (gcTime).
+	staleTime: 'static',
+	gcTime: Infinity,
+	// Also tried without a network, so a failing wifi shows at once that the wiki gave no answer.
+	networkMode: 'offlineFirst',
+});

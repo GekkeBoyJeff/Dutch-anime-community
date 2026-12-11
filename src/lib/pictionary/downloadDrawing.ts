@@ -8,10 +8,10 @@
 
 import { downloadFile } from '@/lib/downloadFile';
 import { makeAddressPart } from '@/lib/makeAddressPart';
+import { formatRoundOutcome } from '@/lib/pictionary/formatRoundOutcome';
+import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import { getDrawingSize, renderDrawing } from '@/lib/pictionary/renderDrawing';
 import type { DrawingSize, PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
-import { formatRoundOutcome } from '@/lib/pictionary/savedRound';
-import type { RoundAnswer } from '@/lib/pictionary/savedRound';
 import type { Colorset } from '@/materials/basics/Section/Section';
 
 // The colour roles of the ground (GROUND_COLORSET) and of the white card, and the font.

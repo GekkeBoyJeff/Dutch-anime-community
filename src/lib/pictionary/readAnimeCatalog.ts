@@ -2,7 +2,7 @@
 // facts under its title, and its characters.
 // Why: every screen of the game shows an anime the same way.
 // Use: getDisplayTitle(anime), getAnimeFacts(anime);
-// const characters = getCharacters(await loadAnimeCharacters(), malId);
+// const characters = getCharacters(charactersFile, malId); // charactersFile from animeCharactersQuery()
 
 import type { AnimeCharactersFile, AnimeType, CatalogAnime } from '@/data/pictionary/animeCatalog';
 

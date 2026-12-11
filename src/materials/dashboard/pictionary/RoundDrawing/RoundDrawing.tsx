@@ -4,8 +4,9 @@
 import { useEffect, useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
-import { useWikiPictures } from '@/data/pictionary/useWikiPictures';
+import { wikiPicturesQuery } from '@/data/pictionary/wikiPictures';
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
+import { useWikiPictures } from '@/hooks/pictionary/useWikiPictures';
 import { useHotkey } from '@/hooks/useHotkey';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
@@ -349,7 +350,7 @@ const PaperRound = ({
 	const drawnSearch = currentHintIndex === undefined ? undefined : hints[currentHintIndex]?.search;
 	// More pictures of the hint drawn now, to browse. Without an answer its own picture stays: a failing wiki or network
 	// must not take the hint away.
-	const pictures = useWikiPictures(wiki, drawnSearch ?? null) ?? [];
+	const pictures = useWikiPictures(wikiPicturesQuery, wiki, drawnSearch ?? null) ?? [];
 
 	return (
 		<>

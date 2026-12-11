@@ -5,7 +5,7 @@
 // Use: const entries = findAnimeHints(hintList, anime, animeById);
 // const wiki = findAnimeWiki(hintList, anime, animeById);
 // const hasPicture = hasHintPicture(hintList, anime, animeById);
-// after a save: const next = addSavedHints(hintList, malId, entries, wiki); keepHintListOnDevice(next);
+// after a save: const next = addSavedHints(hintList, malId, entries, wiki);
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHintEntry, AnimeHintList } from '@/data/pictionary/animeHints';
