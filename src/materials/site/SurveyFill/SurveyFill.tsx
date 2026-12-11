@@ -19,29 +19,319 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { QuestionAnswer } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
 import SurveyQuestionStep, { isAnswered } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
-import type { Enums } from '@/types/database.types';
+import type { Enums, Tables } from '@/types/database.types';
 
-// The page a survey is filled in on, at /enquete/?id=: the link the editors share and the push both lead here. Anyone can
-// fill it in, also without an account: first how (fully anonymous, with a typed Discord name, or logged in), then one
-// question at a time. Logged in, a member can come back to change or remove their answers.
+// SurveyFill is filling in one survey at /enquete/?id=: first how, then one question at a time. The editors share its
+// link and the push leads here; anyone can fill it in, also without an account: fully anonymous, with a typed Discord
+// name, or signed in. Signed in, a member can come back to change or remove their answers.
 
-// Where the page is: loading, a reason it cannot be filled in, choosing how, a question, or done.
+// The steps that show a message instead of the survey: it did not load, does not exist, is closed, was already
+// answered, or was just sent.
+type SurveyMessageName = 'failed' | 'missing' | 'closed' | 'already-answered' | 'done';
+
+// Where the page is: loading, one of those messages, choosing how, or a question.
 type SurveyStep =
 	| { name: 'loading' }
-	| { name: 'failed' }
-	| { name: 'missing' }
-	| { name: 'closed' }
-	| { name: 'already-answered' }
+	| { name: SurveyMessageName }
 	| { name: 'choose' }
-	| { name: 'question'; index: number }
-	| { name: 'done' };
+	| { name: 'question'; index: number };
+
+type FillMode = Enums<'survey_fill_mode'>;
 
 // "4 vragen · 2 minuten": half a minute per question, at least one, the same rule as the push.
 const formatSurveyLength = (questionCount: number): string => {
 	const minutes = Math.max(1, Math.ceil(questionCount / 2));
+	const questionWords = questionCount === 1 ? '1 vraag' : `${questionCount} vragen`;
+	const minuteWords = minutes === 1 ? '1 minuut' : `${minutes} minuten`;
 
-	return `${questionCount === 1 ? '1 vraag' : `${questionCount} vragen`} · ${minutes === 1 ? '1 minuut' : `${minutes} minuten`}`;
+	return `${questionWords} · ${minuteWords}`;
 };
+
+// The database's refusal of the answers in words: PT429 is the limit per internet address, 23505 a member who already
+// answered.
+const getSendErrorText = (code: string): string => {
+	if (code === 'PT429') {
+		return 'Er kwamen net te veel antwoorden van deze verbinding. Probeer het over een uur opnieuw.';
+	}
+
+	if (code === '23505') {
+		return 'Je hebt deze enquête al ingevuld.';
+	}
+
+	return 'Versturen lukte niet. Probeer het opnieuw.';
+};
+
+// Who the answers are from, in the line above a question: "anoniem", "als <typed name>" or "als <member's name>".
+const getWhoLine = (mode: FillMode | undefined, discordName: string, memberName: string | undefined): string => {
+	if (mode === 'discord_name') {
+		return `als ${discordName.trim()}`;
+	}
+
+	if (mode === 'account') {
+		return `als ${memberName ?? ''}`;
+	}
+
+	return 'anoniem';
+};
+
+type SurveyFillMessageProps = {
+	step: SurveyMessageName;
+	mode: FillMode | undefined;
+	onRetry: () => void;
+};
+
+// What the panel says when there is no survey to fill in: it did not load, does not exist, is closed, was already
+// answered, or was just sent.
+const SurveyFillMessage = ({
+	step,
+	mode,
+	onRetry,
+}: SurveyFillMessageProps) => {
+	if (step === 'failed') {
+		return (
+			<InlineError
+				text="De enquête is niet geladen."
+				onRetry={onRetry}
+			/>
+		);
+	}
+
+	if (step === 'missing') {
+		return (
+			<EmptyState
+				size="page"
+				amelia="peeking"
+				text="Deze enquête bestaat niet (meer)."
+			/>
+		);
+	}
+
+	if (step === 'closed') {
+		return (
+			<EmptyState
+				size="page"
+				amelia="peeking"
+				title="Deze enquête is gesloten"
+				text="Er komen geen antwoorden meer bij. Bedankt voor je interesse."
+			/>
+		);
+	}
+
+	if (step === 'already-answered') {
+		return (
+			<EmptyState
+				size="page"
+				amelia="peeking"
+				title="Je hebt hem al ingevuld"
+				text="Iedereen vult een enquête één keer in. Bedankt!"
+			/>
+		);
+	}
+
+	return (
+		<EmptyState
+			size="page"
+			amelia="peeking"
+			title="Bedankt!"
+			text={mode === 'account'
+				? 'Je antwoorden zijn opgeslagen. Via deze link kun je ze later nog aanpassen of weghalen.'
+				: 'Je antwoorden zijn opgeslagen.'}
+			action={{
+				variant: 'outline',
+				value: 'Naar de site',
+				url: '/',
+			}}
+		/>
+	);
+};
+
+type SurveyFillStartProps = {
+	// The survey, its questions, and the signed-in member with their own answers, as loaded.
+	fill: SurveyFillData;
+	mode: FillMode | undefined;
+	onModeChange: (mode: FillMode) => void;
+	discordName: string;
+	onDiscordNameChange: (discordName: string) => void;
+	onStart: () => void;
+	onRemove: () => void;
+};
+
+// The first screen of a survey: its title and length, and how to fill it in; or, for a member who already did, the way
+// to change or remove their answers.
+const SurveyFillStart = ({
+	fill,
+	mode,
+	onModeChange,
+	discordName,
+	onDiscordNameChange,
+	onStart,
+	onRemove,
+}: SurveyFillStartProps) => {
+	const { survey } = fill;
+	const questionCount = fill.questions.length;
+	const isPreview = survey.status === 'draft';
+	const hasOwnAnswers = fill.ownAnswers.size > 0;
+	// The chosen way is signing in, and nobody is: the button leads to signing in first.
+	const isSignInNeeded = mode === 'account' && !fill.member;
+
+	// Changing their answers is always as the member who gave them.
+	const handleEdit = () => {
+		onModeChange('account');
+		onStart();
+	};
+
+	return (
+	<>
+		<div className="survey-fill-body">
+			<Media
+				variant="plain"
+				src="/media/amelia-gluurt.webp"
+				alt=""
+				size={120}
+				ratio="1by1"
+			/>
+			<p className="survey-fill-meta">{`Enquête · ${formatSurveyLength(questionCount)}`}</p>
+			<Title
+				value={survey.title}
+				size={2}
+				element="h1"
+			/>
+
+			{isPreview && (
+				<p className="body is-small survey-fill-note">Voorbeeld: zo krijgen leden hem. Antwoorden worden niet opgeslagen.</p>
+			)}
+
+			{hasOwnAnswers && (
+				<p className="body is-small survey-fill-note">Je hebt hem al ingevuld. Je kunt je antwoorden aanpassen of weghalen.</p>
+			)}
+
+			{!hasOwnAnswers && (
+				<>
+					<p
+						id="survey-fill-how"
+						className="body is-small"
+					>
+						Hoe vul je hem in?
+					</p>
+					<RadioGroup
+						aria-labelledby="survey-fill-how"
+						variant="card"
+						value={mode ?? ''}
+						onValueChange={(value) => onModeChange(value as FillMode)}
+						items={FILL_MODES.filter((fillMode) => survey.fill_modes.includes(fillMode.value))}
+					/>
+					{mode === 'discord_name' && (
+						<Field label="Je Discord-naam">
+							<TextInput
+								required
+								maxLength={100}
+								autoComplete="username"
+								value={discordName}
+								onChange={(change) => onDiscordNameChange(change.target.value)}
+							/>
+						</Field>
+					)}
+				</>
+			)}
+		</div>
+
+		<div className="survey-fill-foot">
+			{hasOwnAnswers && (
+				<>
+					<Button
+						variant="outline"
+						value="Weghalen"
+						onClick={onRemove}
+					/>
+					<Button
+						value="Antwoorden aanpassen"
+						onClick={handleEdit}
+					/>
+				</>
+			)}
+			{!hasOwnAnswers && isSignInNeeded && (
+				<Button
+					value="Inloggen"
+					url={`/login/?terug=${encodeURIComponent(buildSurveyFillUrl(survey.id))}`}
+				/>
+			)}
+			{!hasOwnAnswers && !isSignInNeeded && (
+				<Button
+					value="Beginnen"
+					disabled={questionCount === 0 || (mode === 'discord_name' && discordName.trim() === '')}
+					onClick={onStart}
+				/>
+			)}
+		</div>
+	</>
+	);
+};
+
+type SurveyFillQuestionProps = {
+	question: Tables<'survey_questions'>;
+	// Its place among the questions, from 0, and how many there are.
+	index: number;
+	count: number;
+	whoLine: string;
+	answer: QuestionAnswer | undefined;
+	onAnswerChange: (answer: QuestionAnswer) => void;
+	sendError: string | undefined;
+	isNextDisabled: boolean;
+	onBack: () => void;
+	onNext: () => void;
+};
+
+// One question on its own screen: how far someone is, the question and its field, and "Vorige" and "Volgende" (or
+// "Versturen" on the last one).
+const SurveyFillQuestion = ({
+	question,
+	index,
+	count,
+	whoLine,
+	answer,
+	onAnswerChange,
+	sendError,
+	isNextDisabled,
+	onBack,
+	onNext,
+}: SurveyFillQuestionProps) => (
+	<>
+		<div className="survey-fill-body">
+			<Progress
+				value={index + 1}
+				max={count}
+				ariaLabel={`Vraag ${index + 1} van ${count}`}
+			/>
+			<p className="body is-small survey-fill-step">
+				{[
+					`Vraag ${index + 1} van ${count}`,
+					whoLine,
+					question.is_required ? undefined : 'niet verplicht',
+				].filter(Boolean).join(' · ')}
+			</p>
+			<SurveyQuestionStep
+				question={question}
+				answer={answer}
+				onAnswerChange={onAnswerChange}
+			/>
+			{sendError && <p className="body is-small survey-fill-error">{sendError}</p>}
+		</div>
+
+		<div className="survey-fill-foot">
+			<Button
+				variant="outline"
+				value="Vorige"
+				onClick={onBack}
+			/>
+			<Button
+				// The last question sends the answers instead of going on.
+				value={index === count - 1 ? 'Versturen' : 'Volgende'}
+				disabled={isNextDisabled}
+				onClick={onNext}
+			/>
+		</div>
+	</>
+);
 
 // The database decides what counts: it refuses a closed survey, a second answer from a member, and too many answers
 // from one internet address. This page only words its refusal.
@@ -50,7 +340,7 @@ const SurveyFill = () => {
 	const surveyId = Number(searchParams.get('id'));
 	const [loaded, setLoaded] = useState<SurveyFillData>();
 	const [step, setStep] = useState<SurveyStep>({ name: 'loading' });
-	const [mode, setMode] = useState<Enums<'survey_fill_mode'>>();
+	const [mode, setMode] = useState<FillMode>();
 	const [discordName, setDiscordName] = useState('');
 	const [answers, setAnswers] = useState<Map<number, QuestionAnswer>>(new Map());
 	const [sendError, setSendError] = useState<string>();
@@ -104,14 +394,7 @@ const SurveyFill = () => {
 			return;
 		}
 
-		// PT429 is the limit per internet address, 23505 a member who already answered.
-		if (error.code === 'PT429') {
-			setSendError('Er kwamen net te veel antwoorden van deze verbinding. Probeer het over een uur opnieuw.');
-		} else if (error.code === '23505') {
-			setSendError('Je hebt deze enquête al ingevuld.');
-		} else {
-			setSendError('Versturen lukte niet. Probeer het opnieuw.');
-		}
+		setSendError(getSendErrorText(error.code));
 	};
 
 	const handleRemove = async () => {
@@ -133,20 +416,9 @@ const SurveyFill = () => {
 
 	const survey = loaded?.survey;
 	const questions = loaded?.questions ?? [];
-	const member = loaded?.member;
 	const isPreview = survey?.status === 'draft';
-	const offeredModes = FILL_MODES.filter((fillMode) => survey?.fill_modes.includes(fillMode.value));
-	const isSignInNeeded = mode === 'account' && !member;
-	const hasOwnAnswers = (loaded?.ownAnswers.size ?? 0) > 0;
 	const question = step.name === 'question' ? questions[step.index] : undefined;
 	const isLastQuestion = step.name === 'question' && step.index === questions.length - 1;
-	let whoLine = 'anoniem';
-
-	if (mode === 'discord_name') {
-		whoLine = `als ${discordName.trim()}`;
-	} else if (mode === 'account') {
-		whoLine = `als ${member?.name ?? ''}`;
-	}
 
 	return (
 		<main className="survey-fill">
@@ -171,202 +443,52 @@ const SurveyFill = () => {
 				className="survey-fill-panel"
 				data-colorset="white"
 			>
-				{step.name === 'failed' && (
-					<InlineError
-						text="De enquête is niet geladen."
+				{step.name !== 'choose' && step.name !== 'question' && (
+					<SurveyFillMessage
+						step={step.name}
+						mode={mode}
 						onRetry={showSurvey}
 					/>
 				)}
 
-				{step.name === 'missing' && (
-					<EmptyState
-						size="page"
-						amelia="peeking"
-						text="Deze enquête bestaat niet (meer)."
+				{step.name === 'choose' && loaded && (
+					<SurveyFillStart
+						fill={loaded}
+						mode={mode}
+						onModeChange={setMode}
+						discordName={discordName}
+						onDiscordNameChange={setDiscordName}
+						onStart={() => setStep({
+							name: 'question',
+							index: 0,
+						})}
+						onRemove={() => setIsRemoving(true)}
 					/>
-				)}
-
-				{step.name === 'closed' && (
-					<EmptyState
-						size="page"
-						amelia="peeking"
-						title="Deze enquête is gesloten"
-						text="Er komen geen antwoorden meer bij. Bedankt voor je interesse."
-					/>
-				)}
-
-				{step.name === 'already-answered' && (
-					<EmptyState
-						size="page"
-						amelia="peeking"
-						title="Je hebt hem al ingevuld"
-						text="Iedereen vult een enquête één keer in. Bedankt!"
-					/>
-				)}
-
-				{step.name === 'done' && (
-					<EmptyState
-						size="page"
-						amelia="peeking"
-						title="Bedankt!"
-						text={mode === 'account'
-							? 'Je antwoorden zijn opgeslagen. Via deze link kun je ze later nog aanpassen of weghalen.'
-							: 'Je antwoorden zijn opgeslagen.'}
-						action={{
-							variant: 'outline',
-							value: 'Naar de site',
-							url: '/',
-						}}
-					/>
-				)}
-
-				{step.name === 'choose' && survey && (
-					<>
-						<div className="survey-fill-body">
-							<Media
-								variant="plain"
-								src="/media/amelia-gluurt.webp"
-								alt=""
-								size={120}
-								ratio="1by1"
-							/>
-							<p className="survey-fill-meta">{`Enquête · ${formatSurveyLength(questions.length)}`}</p>
-							<Title
-								value={survey.title}
-								size={2}
-								element="h1"
-							/>
-
-							{isPreview && (
-								<p className="body is-small survey-fill-note">Voorbeeld: zo krijgen leden hem. Antwoorden worden niet opgeslagen.</p>
-							)}
-
-							{hasOwnAnswers && (
-								<p className="body is-small survey-fill-note">Je hebt hem al ingevuld. Je kunt je antwoorden aanpassen of weghalen.</p>
-							)}
-
-							{!hasOwnAnswers && (
-								<>
-									<p
-										id="survey-fill-how"
-										className="body is-small"
-									>
-										Hoe vul je hem in?
-									</p>
-									<RadioGroup
-										aria-labelledby="survey-fill-how"
-										variant="card"
-										value={mode ?? ''}
-										onValueChange={(value) => setMode(value as Enums<'survey_fill_mode'>)}
-										items={offeredModes}
-									/>
-									{mode === 'discord_name' && (
-										<Field label="Je Discord-naam">
-											<TextInput
-												required
-												maxLength={100}
-												autoComplete="username"
-												value={discordName}
-												onChange={(change) => setDiscordName(change.target.value)}
-											/>
-										</Field>
-									)}
-								</>
-							)}
-						</div>
-
-						<div className="survey-fill-foot">
-							{hasOwnAnswers && (
-								<>
-									<Button
-										variant="outline"
-										value="Weghalen"
-										onClick={() => setIsRemoving(true)}
-									/>
-									<Button
-										value="Antwoorden aanpassen"
-										onClick={() => {
-											setMode('account');
-											setStep({
-												name: 'question',
-												index: 0,
-											});
-										}}
-									/>
-								</>
-							)}
-							{!hasOwnAnswers && isSignInNeeded && (
-								<Button
-									value="Inloggen"
-									url={`/login/?terug=${encodeURIComponent(buildSurveyFillUrl(survey.id))}`}
-								/>
-							)}
-							{!hasOwnAnswers && !isSignInNeeded && (
-								<Button
-									value="Beginnen"
-									disabled={questions.length === 0 || (mode === 'discord_name' && discordName.trim() === '')}
-									onClick={() => setStep({
-										name: 'question',
-										index: 0,
-									})}
-								/>
-							)}
-						</div>
-					</>
 				)}
 
 				{step.name === 'question' && question && (
-					<>
-						<div className="survey-fill-body">
-							<Progress
-								value={step.index + 1}
-								max={questions.length}
-								ariaLabel={`Vraag ${step.index + 1} van ${questions.length}`}
-							/>
-							<p className="body is-small survey-fill-step">
-								{[
-									`Vraag ${step.index + 1} van ${questions.length}`,
-									whoLine,
-									question.is_required ? undefined : 'niet verplicht',
-								].filter(Boolean).join(' · ')}
-							</p>
-							<Title
-								id="survey-fill-question"
-								value={question.title}
-								size={3}
-								element="h1"
-							/>
-							<SurveyQuestionStep
-								question={question}
-								answer={answers.get(question.id)}
-								onAnswerChange={(answer) => setAnswers(new Map(answers).set(question.id, answer))}
-							/>
-							{sendError && <p className="body is-small survey-fill-error">{sendError}</p>}
-						</div>
-
-						<div className="survey-fill-foot">
-							<Button
-								variant="outline"
-								value="Vorige"
-								onClick={() => setStep(step.index === 0
-									? { name: 'choose' }
-									: {
-										name: 'question',
-										index: step.index - 1,
-									})}
-							/>
-							<Button
-								value={isLastQuestion ? 'Versturen' : 'Volgende'}
-								disabled={(question.is_required && !isAnswered(answers.get(question.id))) || (isLastQuestion && isPreview)}
-								onClick={() => (isLastQuestion
-									? handleSend()
-									: setStep({
-										name: 'question',
-										index: step.index + 1,
-									}))}
-							/>
-						</div>
-					</>
+					<SurveyFillQuestion
+						question={question}
+						index={step.index}
+						count={questions.length}
+						whoLine={getWhoLine(mode, discordName, loaded?.member?.name)}
+						answer={answers.get(question.id)}
+						onAnswerChange={(answer) => setAnswers(new Map(answers).set(question.id, answer))}
+						sendError={sendError}
+						isNextDisabled={(question.is_required && !isAnswered(answers.get(question.id))) || (isLastQuestion && isPreview)}
+						onBack={() => setStep(step.index === 0
+							? { name: 'choose' }
+							: {
+								name: 'question',
+								index: step.index - 1,
+							})}
+						onNext={() => (isLastQuestion
+							? handleSend()
+							: setStep({
+								name: 'question',
+								index: step.index + 1,
+							}))}
+					/>
 				)}
 			</div>
 

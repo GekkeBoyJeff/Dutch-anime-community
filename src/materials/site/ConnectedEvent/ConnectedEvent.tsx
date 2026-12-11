@@ -8,11 +8,12 @@ import { getSession } from '@/data/me/session';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
 
-// The EventDetail block of an event's page, with what changes live and what its "Ik ga" button does. The page is built
-// ahead of time, so "who goes" and "places left" would be stale: the browser loads them a moment later ('use client':
-// this runs in the browser, where the session lives too). Until then the ticket says the number of places the host set.
+// ConnectedEvent is an event's EventDetail block on its own page, with who goes and the places left asked again in the
+// browser, and an "Ik ga" that signs in first when needed. The page is built ahead of time, so "who goes" and "places
+// left" would be stale: the browser loads them a moment later ('use client': this runs in the browser, where the session
+// lives too). Until then the ticket says the number of places the host set.
 
-type ConnectedEventProps = {
+export type ConnectedEventProps = {
 	// The event, as the page hands it over.
 	event: EventDetailProps;
 	// The address of this event's page, to come back to after signing in.

@@ -161,7 +161,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
   `src/materials/dashboard/dashboardStyles.ts`), in its tier, after the components it uses. One list makes one
   stylesheet and a cascade that does not change with how the bundler splits files.
 - A screen of the public site (`src/materials/site/<Name>/`) is the exception: the route that shows it imports its
-  stylesheet, as `not-found.tsx` imports its own, so the public pages keep their CSS per page.
+  stylesheet, as `not-found.tsx` imports its own, so the public pages keep their CSS per page. No route runs in
+  Storybook, so the screen's story imports it too, as its last import (`import './SignIn.scss';`).
 - These are global stylesheets, so the root class is the component's name (a page's: its name without "Page", rule 2),
   and the file is `<Name>.scss` in the component's folder.
 - Until a subject's components have stylesheets of their own (`placing-code.md`, "While the code is being moved"), a
