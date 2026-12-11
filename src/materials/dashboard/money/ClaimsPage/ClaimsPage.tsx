@@ -260,13 +260,16 @@ const PayClaimsDialog = ({
 }: PayClaimsDialogProps) => {
 	const names = [...new Set(items.map((claim) => getFirstName(claim.claimantName)))];
 	const events = DUTCH_LIST.format([...new Set(items.map((claim) => claim.eventName))]);
+	const claimWord = items.length === 1 ? 'declaratie' : 'declaraties';
+	const receiveWord = names.length === 1 ? 'krijgt' : 'krijgen';
+	const amountWords = items.length === 1 ? 'Het bedrag komt' : 'De bedragen komen';
 
 	return (
 		<Modal
 			open={open}
 			onClose={onClose}
-			title={`${items.length} ${items.length === 1 ? 'declaratie' : 'declaraties'} op betaald zetten?`}
-			text={`${DUTCH_LIST.format(names)} ${names.length === 1 ? 'krijgt' : 'krijgen'} een melding. ${items.length === 1 ? 'Het bedrag komt' : 'De bedragen komen'} bij de kosten van ${events}.`}
+			title={`${items.length} ${claimWord} op betaald zetten?`}
+			text={`${DUTCH_LIST.format(names)} ${receiveWord} een melding. ${amountWords} bij de kosten van ${events}.`}
 			confirmLabel="Op betaald zetten"
 			isConfirmDisabled={isPending}
 			onConfirm={onConfirm}

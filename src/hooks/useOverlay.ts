@@ -4,8 +4,6 @@
 // from shifting sideways the same way.
 // Use: useOverlay(isMenuOpen, handleCloseMenu);
 
-'use client';
-
 import { useEffect, useEffectEvent } from 'react';
 
 export const useOverlay = (isOpen: boolean, onClose: () => void) => {

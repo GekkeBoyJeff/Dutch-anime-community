@@ -1,8 +1,7 @@
 'use client';
 
 // PlaceholderPage is a dashboard page whose screen is not built yet: the same header as every page, so the menu and the
-// header already say where you are, and an empty state under it. It runs in the browser ('use client') because it reads
-// the current address with usePathname, which only exists there in a static export.
+// header already say where you are, and an empty state under it.
 
 import { usePathname } from 'next/navigation';
 

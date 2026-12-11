@@ -164,10 +164,14 @@ const findGapCandidates = (convention: LoadedConvention, gapBlock: ConventionBlo
 			description = `Staat er ${buildStaffDay(convention, person.id, day).text}${isNext ? ' · een blok langer' : ''}`;
 		}
 
+		// Standing right before or after the gap first, then other blocks that day, then none.
+		const nextOrder = isNext ? 0 : 1;
+		const dayOrder = own.length > 0 ? 0 : 2;
+
 		return {
 			person,
 			description,
-			order: (isNext ? 0 : 1) + (own.length > 0 ? 0 : 2),
+			order: nextOrder + dayOrder,
 		};
 	});
 

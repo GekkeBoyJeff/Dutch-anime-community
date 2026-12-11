@@ -10,8 +10,6 @@
 //      useHotkey(['enter', 'pagedown'], handleNextKey); // handleNextKey returns false for a key that is not its own
 //      useHotkey('escape', handleClose, { override: true });
 
-'use client';
-
 import { useEffect, useEffectEvent } from 'react';
 
 // False when the key is not this handler's, so an older handler of the same key gets it; anything else takes it.

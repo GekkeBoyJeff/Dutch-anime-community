@@ -3,8 +3,6 @@
 // Use: const { playHaptic } = useHaptics(); then playHaptic() in a click handler, or playHaptic('success') for another
 // feel.
 
-'use client';
-
 import { useCallback } from 'react';
 import type { HapticInput } from 'web-haptics';
 import { WebHaptics } from 'web-haptics';

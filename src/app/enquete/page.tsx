@@ -1,5 +1,3 @@
-'use client';
-
 import { Suspense } from 'react';
 
 import SurveyFill from '@/materials/site/SurveyFill/SurveyFill';

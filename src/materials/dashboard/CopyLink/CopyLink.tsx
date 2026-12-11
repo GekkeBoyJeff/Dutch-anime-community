@@ -1,8 +1,7 @@
 'use client';
 
 // CopyLink is a link to share with a button that copies it, such as the page of a new event or a survey. The dashboard
-// never posts in Discord itself, so you share the link yourself. It runs in the browser ('use client': React code that
-// also runs on the visitor's device) because copying uses the browser's clipboard.
+// never posts in Discord itself, so you share the link yourself.
 
 import { useState } from 'react';
 

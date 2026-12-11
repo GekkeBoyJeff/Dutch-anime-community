@@ -1,8 +1,7 @@
 'use client';
 
 // SendSurveyDialog is "Enquête versturen", under "Inhoud" and after a con: the survey, who gets a push, and the link to
-// share yourself. It runs in the browser ('use client': React code that also runs on the visitor's device) because it
-// remembers which group you chose.
+// share yourself.
 
 import { useState } from 'react';
 

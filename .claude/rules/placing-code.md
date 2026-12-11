@@ -91,7 +91,8 @@ src/app  →  src/materials  →  src/data  →  src/lib
   component that holds browser state, as today (the site's build draws the tiers). Never on a hook, a data file, a file
   in `lib`, or a subject component that is not a page: they run in the browser with the page that imports them. `src/data/supabase.ts` has none, because the
   build's server code calls `getBuildSupabase()` and through a `'use client'` file would get a client reference instead
-  of the function.
+  of the function. `src/lib/getImageUrl.ts` has one, the only file in `lib` that does: it is next/image's loader file,
+  which Next.js calls in the browser too.
 - **No barrel files** (`index.ts` that re-exports): import the file that defines the thing.
 - **`import/order`**: packages first, then `@/…`, then `./…`, each group alphabetical, and a stylesheet last.
 - ESLint holds the rows above once each layer has its new place (the plan says when); a dynamic `import()` is not

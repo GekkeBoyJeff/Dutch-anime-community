@@ -1161,6 +1161,9 @@ const PageEditor = ({
 		history.redo();
 	};
 
+	// The settings button in the bar opens the page's own panel, and closes it again to the chosen block.
+	const handleToggleSettings = () => setPanel(panel === 'page' ? 'block' : 'page');
+
 	const blockCommands = useBlockCommands({
 		blocks,
 		selectedIndex,
@@ -1366,7 +1369,7 @@ const PageEditor = ({
 				onUndo={canEdit ? handleUndo : undefined}
 				onRedo={canEdit ? handleRedo : undefined}
 				isSettingsOpen={panel === 'page'}
-				onSettings={canEdit ? () => setPanel(panel === 'page' ? 'block' : 'page') : undefined}
+				onSettings={canEdit ? handleToggleSettings : undefined}
 				isPageOnly={isPageOnly}
 				onPageOnlyChange={setIsPageOnly}
 				actions={buildEditorActions({

@@ -2,7 +2,6 @@
 
 // PrintSheet is one or more A4 pages printed without a pdf package: the pages are drawn as HTML straight under <body>,
 // the browser's print dialog opens (where "Opslaan als pdf" makes the file), and a print stylesheet hides the rest.
-// It runs in the browser ('use client') because printing and the print dialog only exist there.
 
 import type { ReactNode } from 'react';
 import { useEffect, useRef } from 'react';

@@ -1,8 +1,7 @@
 'use client';
 
 // MoneyList is the rows of "Geld › Kosten", of one event's costs (in "Geld" and in the event's own "Kosten" tab) and of
-// "Inkomsten", per month: each with its date, what it was, the event and who paid, its category and its amount. It runs
-// in the browser ('use client') because "Meer laden" shows more rows without loading a new page.
+// "Inkomsten", per month: each with its date, what it was, the event and who paid, its category and its amount.
 
 import { useState } from 'react';
 
