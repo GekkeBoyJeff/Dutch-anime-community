@@ -1,8 +1,12 @@
 // LeadersStart is "Start" for the yakuza and the Oyabun: on top of what the event team sees, what they can arrange.
-// Which version shows follows the access per module (StartPage), never a rank name.
+// Which version shows follows the access per module (StartPage), never a rank name. It loads what its blocks show
+// itself, from the queries of their subjects, and shows nothing while they load.
 
 import type { LoadedEvent } from '@/data/events/events';
-import type { ClaimToPay, LeadersStartData, MembersWish, NewForm, OwnThing } from '@/data/start/leadersStart';
+import { useLeadersStart } from '@/data/start/leadersStart';
+import type { ClaimToPay, LeadersAccess, LeadersStartData, NewForm, OwnThing } from '@/data/start/leadersStart';
+import type { MembersWish } from '@/data/surveys/surveys';
+import { useDashboard } from '@/hooks/useDashboard';
 import { buildEventPageUrl, EVENTS_URL, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
@@ -25,6 +29,7 @@ import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
 import type { AnswerBar } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
+import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import EventsCard from '@/materials/dashboard/start/EventsCard/EventsCard';
 import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
@@ -378,7 +383,7 @@ const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPho
 };
 
 type OyabunNumbersProps = {
-	// What the blocks show (loadLeadersStart).
+	// What the blocks show (useLeadersStart).
 	data: LeadersStartData;
 	// The coming events, for the next one.
 	events: LoadedEvent[];
@@ -519,7 +524,7 @@ const ClaimsToPayCard = ({
 );
 
 type OyabunStartProps = {
-	// What the blocks show (loadLeadersStart).
+	// What the blocks show (useLeadersStart).
 	data: LeadersStartData;
 	// The coming events, in the order they happen.
 	events: LoadedEvent[];
@@ -575,7 +580,7 @@ const OyabunStart = ({
 );
 
 type YakuzaStartProps = {
-	// What the blocks show (loadLeadersStart).
+	// What the blocks show (useLeadersStart).
 	data: LeadersStartData;
 	// The coming events, in the order they happen.
 	events: LoadedEvent[];
@@ -675,8 +680,9 @@ const YakuzaStart = ({
 };
 
 export type LeadersStartProps = {
-	// What the blocks show (loadLeadersStart).
-	data: LeadersStartData;
+	// Which modules the viewer may open: each block is only loaded with access to its module, and access to "Berichten ›
+	// Formulieren" (canOpenMessages), which only the Oyabun has, makes the version with the four numbers.
+	access: LeadersAccess;
 	// The coming events, in the order they happen.
 	events: LoadedEvent[];
 	// The member's next shift, for the yakuza. Defaults to none.
@@ -685,45 +691,50 @@ export type LeadersStartProps = {
 	now: Date;
 	// Whether the viewer has edit access to "Evenementen": then "Nieuw evenement" shows.
 	canEditEvents: boolean;
-	// Whether the viewer may open "Berichten › Formulieren", which only the Oyabun does: then the version with the four
-	// numbers.
-	canOpenMessages: boolean;
-	// Opens the search (⌘K), for "Een lid zoeken" in "Snel naar".
-	onSearchMember: () => void;
 	// Whether the screen is a phone, where the Oyabun's numbers and declarations use shorter words ("Te betalen"
 	// instead of "Te betalen · samen € 112,40").
 	isPhone: boolean;
 };
 
 const LeadersStart = ({
-	data,
+	access,
 	events,
 	upcoming,
 	now,
 	canEditEvents,
-	canOpenMessages,
-	onSearchMember,
 	isPhone,
 }: LeadersStartProps) => {
-	if (canOpenMessages) {
-		return (
-			<OyabunStart
-				data={data}
-				events={events}
-				isPhone={isPhone}
-			/>
-		);
-	}
+	const { own, openSearch } = useDashboard();
+	const leaders = useLeadersStart(access, events, own.id);
 
 	return (
-		<YakuzaStart
-			data={data}
-			events={events}
-			upcoming={upcoming}
-			now={now}
-			canEditEvents={canEditEvents}
-			onSearchMember={onSearchMember}
-		/>
+		<QueryContent
+			query={leaders}
+			failedText="Start is niet geladen."
+		>
+			{(data) => {
+				if (access.canOpenMessages) {
+					return (
+						<OyabunStart
+							data={data}
+							events={events}
+							isPhone={isPhone}
+						/>
+					);
+				}
+
+				return (
+					<YakuzaStart
+						data={data}
+						events={events}
+						upcoming={upcoming}
+						now={now}
+						canEditEvents={canEditEvents}
+						onSearchMember={openSearch}
+					/>
+				);
+			}}
+		</QueryContent>
 	);
 };
 

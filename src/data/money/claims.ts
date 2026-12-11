@@ -181,12 +181,13 @@ export const receiptUrlQuery = (path: string) => queryOptions({
 });
 
 // Approves an open claim through approve_expense_claim(): "Goedkeuren" in the side panel and on a claim's own page.
-// The approved claim then waits to be paid.
+// The approved claim then waits to be paid. Like paying and rejecting, it also refreshes the member's own claims
+// (['me', 'claims']), which "Jij › Declaraties" and Start show: the claim may be the treasurer's own.
 export const useApproveClaim = () => useSave({
 	save: (approval: ClaimApproval) => getSupabase().rpc('approve_expense_claim', { target_claim: approval.claimId }).throwOnError(),
 	success: (approval) => approval.successTitle,
 	failure: 'Niet goedgekeurd. Probeer het opnieuw.',
-	refresh: [['money']],
+	refresh: [['money'], ['me', 'claims']],
 });
 
 // Marks approved claims paid through mark_expense_claims_paid(): "Op betaald zetten" for the ticked claims and for one
@@ -196,7 +197,7 @@ export const usePayClaims = () => useSave({
 	save: (payment: ClaimsPayment) => getSupabase().rpc('mark_expense_claims_paid', { target_claims: payment.claimIds }).throwOnError(),
 	success: (payment) => payment.successTitle,
 	failure: 'Niet op betaald gezet. Probeer het opnieuw.',
-	refresh: [['money']],
+	refresh: [['money'], ['me', 'claims']],
 });
 
 // Rejects a claim through reject_expense_claim(), with the reason and a word to the member: "Declaratie afkeuren" from
@@ -209,5 +210,5 @@ export const useRejectClaim = () => useSave({
 	}).throwOnError(),
 	success: (rejection) => `Afgekeurd. ${getFirstName(rejection.claimantName)} krijgt een melding met de reden.`,
 	failure: 'Niet afgekeurd. Probeer het opnieuw.',
-	refresh: [['money']],
+	refresh: [['money'], ['me', 'claims']],
 });

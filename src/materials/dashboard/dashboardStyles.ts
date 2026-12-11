@@ -94,6 +94,7 @@ import '@/materials/dashboard/events/BadgeScanPage/BadgeScanPage.scss';
 import '@/materials/dashboard/start/NextShiftCard/NextShiftCard.scss';
 import '@/materials/dashboard/start/LeadersStart/LeadersStart.scss';
 import '@/materials/dashboard/start/ConDay/ConDay.scss';
+import '@/materials/dashboard/start/OwnCardStatus/OwnCardStatus.scss';
 import '@/materials/dashboard/start/StartPage/StartPage.scss';
 import '@/materials/dashboard/content/SitePreview/SitePreview.scss';
 import '@/materials/dashboard/content/PreviewScreen/PreviewScreen.scss';

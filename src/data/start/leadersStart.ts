@@ -1,19 +1,26 @@
 // What "Start" shows the yakuza and the Oyabun above the events: the numbers of "Leden", the claims to pay, the new
-// forms, the member's own things ("Van jou") and what members want according to the newest survey. Each part is only
-// asked for with access to its module, so nobody waits for a request the database would refuse anyway; RLS still
-// decides what each request returns.
+// forms, the member's own things ("Van jou") and what members want according to the newest survey. Each part comes
+// from the query of its subject, narrowed with `select` where that query holds more, so it shares the cache with the
+// pages of that subject and their saves keep it current. Each part is only asked for with access to its module, so
+// nobody waits for a request the database would refuse anyway; RLS still decides what each request returns.
 
-import type { QueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import type { LoadedEvent } from '@/data/events/events';
-import type { ClaimRow } from '@/data/money/claims';
-import { moneyEventsQuery } from '@/data/money/moneyEvents';
-import { loadMoneyPeople } from '@/data/money/moneyPeople';
+import { hostedProgrammeQuery } from '@/data/events/programme';
+import { ownClaimsQuery } from '@/data/me/ownClaims';
+import { memberNumbersQuery } from '@/data/members/members';
+import { formsQuery } from '@/data/messages/forms';
+import type { FormMessage } from '@/data/messages/forms';
+import { claimsQuery } from '@/data/money/claims';
+import type { ClaimRow, MoneyClaim } from '@/data/money/claims';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
-import { getSupabase } from '@/data/supabase';
-import { loadSurveyNumbers } from '@/data/surveys/surveys';
-import { getStartOfWeek } from '@/lib/getStartOfWeek';
+import { membersWishQuery } from '@/data/surveys/surveys';
+import type { MembersWish } from '@/data/surveys/surveys';
+import { combineQueries } from '@/lib/combineQueries';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
+import { isPaidLately } from '@/lib/start/isPaidLately';
+import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 
 // Which modules the member may open, from my_access().
 export type LeadersAccess = {
@@ -45,18 +52,6 @@ export type OwnThing =
 	| { kind: 'claim'; claim: ClaimRow }
 	| { kind: 'host'; event: LoadedEvent; time: string };
 
-// What members want: the first choice question of the newest sent survey, with its numbers.
-export type MembersWish = {
-	surveyId: number;
-	surveyTitle: string;
-	responses: number;
-	choices: string[];
-	counts: number[];
-	answered: number;
-	// The survey's first open question, for "Ideeën uit de enquête". Undefined when it has none.
-	openQuestionId?: number;
-};
-
 export type LeadersStartData = {
 	// "Leden": members in the server, how many joined this month, and the tickets opened this week.
 	memberCount?: number;
@@ -72,94 +67,54 @@ export type LeadersStartData = {
 	wish?: MembersWish;
 };
 
-// The first of this month, in the browser's time (Dutch time for the members).
-const getStartOfMonth = (now: Date): Date => new Date(now.getFullYear(), now.getMonth(), 1);
+// Oldest first, by when they were sent in.
+const sortBySubmitted = (first: ClaimRow, second: ClaimRow): number => new Date(first.submitted_at).getTime() - new Date(second.submitted_at).getTime();
 
-// "Leden": three counts. head: true only counts, without reading the rows.
-const loadMemberNumbers = async (now: Date) => {
-	const supabase = getSupabase();
-	const [members, newMembers, tickets] = await Promise.all([
-		supabase.from('members').select('id', {
-			count: 'exact',
-			head: true,
-		}).eq('in_server', true).throwOnError(),
-		supabase.from('members').select('id', {
-			count: 'exact',
-			head: true,
-		}).eq('in_server', true).gte('created_at', getStartOfMonth(now).toISOString()).throwOnError(),
-		supabase.from('tickets').select('id', {
-			count: 'exact',
-			head: true,
-		}).gte('opened_at', getStartOfWeek(now).toISOString()).throwOnError(),
-	]);
+// "Geld": every approved declaration that waits to be paid, oldest first, with its claimant and event, out of the
+// claims "Geld › Declaraties" works with.
+const toClaimsToPay = (claims: MoneyClaim[], people: Map<number, MoneyPerson>): ClaimToPay[] => {
+	const approved = claims.filter((claim) => claim.status === 'approved');
+	const oldestFirst = approved.toSorted(sortBySubmitted);
 
-	return {
-		memberCount: members.count ?? 0,
-		newMembersThisMonth: newMembers.count ?? 0,
-		ticketsThisWeek: tickets.count ?? 0,
-	};
-};
-
-// "Geld": every approved declaration that waits to be paid, with its claimant and event.
-const loadClaimsToPay = async (client: QueryClient): Promise<ClaimToPay[]> => {
-	const { data } = await getSupabase()
-		.from('expense_claims')
-		.select('*')
-		.eq('status', 'approved')
-		.order('submitted_at')
-		.throwOnError();
-
-	const [people, events] = await Promise.all([
-		loadMoneyPeople(data.map((claim) => claim.member_id)),
-		client.query(moneyEventsQuery()),
-	]);
-
-	return data.map((claim) => ({
+	return oldestFirst.map((claim) => ({
 		claim,
 		person: people.get(claim.member_id),
-		group: (claim.event_id && events.get(claim.event_id)?.name) || 'Algemeen',
+		group: claim.eventName,
 	}));
 };
 
-// "Berichten": the forms nobody read yet and nobody archived, newest first.
-const loadNewForms = async (): Promise<NewForm[]> => {
-	const { data } = await getSupabase()
-		.from('form_messages')
-		.select('id, name, message, topic, created_at')
-		.is('read_at', null)
-		.is('archived_at', null)
-		.order('created_at', { ascending: false })
-		.throwOnError();
+// "Berichten": the forms nobody read yet and nobody archived, newest first as "Berichten › Formulieren" loads them. The
+// message is the first bubble of the form's conversation.
+const selectNewForms = (forms: FormMessage[]): NewForm[] => {
+	const unread = forms.filter((form) => form.read_at === null && form.archived_at === null);
 
-	return data;
+	return unread.map((form) => ({
+		id: form.id,
+		name: form.name,
+		message: form.items.find((item) => item.key === 'form')?.text ?? '',
+		topic: form.topic,
+		created_at: form.created_at,
+	}));
 };
 
-// How long a paid declaration still shows: two weeks, in "Van jou" here and in "Te doen" on a member's "Start".
-export const PAID_CLAIM_DAYS = 14;
+// The member's own declarations that are still on their way or were paid out lately, oldest first, out of their list on
+// "Jij › Declaraties".
+const selectOwnThingClaims = ({ claims }: { claims: ClaimRow[] }): ClaimRow[] => {
+	const now = Date.now();
+	const shown = claims.filter((claim) => claim.status === 'open' || claim.status === 'approved' || isPaidLately(claim, now));
 
-// "Van jou": the member's declarations that are still on their way or were paid out lately, and the coming events where
-// they host a part of the programme. A member reads their own declarations (RLS); the programme of a published event is
-// for everyone.
-const loadOwnThings = async (events: LoadedEvent[], ownMemberId: number): Promise<OwnThing[]> => {
-	const supabase = getSupabase();
-	const paidSince = new Date(Date.now() - PAID_CLAIM_DAYS * 24 * 60 * 60 * 1000).toISOString();
-	const [claims, hosting] = await Promise.all([
-		supabase
-			.from('expense_claims')
-			.select('*')
-			.eq('member_id', ownMemberId)
-			.or(`status.in.(open,approved),paid_at.gte.${paidSince}`)
-			.order('submitted_at')
-			.throwOnError(),
-		supabase.from('programme_items').select('event_id, starts_at').eq('host_member_id', ownMemberId).order('starts_at').throwOnError(),
-	]);
+	return shown.toSorted(sortBySubmitted);
+};
 
-	const things: OwnThing[] = claims.data.map((claim) => ({
+// "Van jou": the member's declarations, then each coming event where they host a part of the programme, once, at the
+// time of their first part there.
+const buildOwnThings = (claims: ClaimRow[], hosting: { event_id: number; starts_at: string }[], events: LoadedEvent[]): OwnThing[] => {
+	const things: OwnThing[] = claims.map((claim) => ({
 		kind: 'claim',
 		claim,
 	}));
 
-	for (const item of hosting.data) {
+	for (const item of hosting) {
 		const event = events.find((loaded) => loaded.event.id === item.event_id);
 		const isListed = things.some((thing) => thing.kind === 'host' && thing.event === event);
 
@@ -175,68 +130,40 @@ const loadOwnThings = async (events: LoadedEvent[], ownMemberId: number): Promis
 	return things;
 };
 
-// How many of the newest sent surveys are looked at for a choice question.
-const RECENT_SURVEYS = 10;
+// The parts for LeadersStart, side by side; a part without access is not asked for and stays undefined. Pending until
+// every part asked for is there, failed when one failed; the retry loads the failed ones again. `events` are the coming
+// events Start shows, for the parts of the programme the member hosts.
+export const useLeadersStart = (access: LeadersAccess, events: LoadedEvent[], ownMemberId: number): QueryContentQuery<LeadersStartData> => {
+	const memberNumbers = useQuery({
+		...memberNumbersQuery(),
+		enabled: access.canOpenMembers,
+	});
+	const claimsToPay = useQuery({
+		...claimsQuery(),
+		select: (data) => toClaimsToPay(data.claims, data.people),
+		enabled: access.canOpenMoney,
+	});
+	const newForms = useQuery({
+		...formsQuery(ownMemberId),
+		select: selectNewForms,
+		enabled: access.canOpenMessages,
+	});
+	const ownClaims = useQuery({
+		...ownClaimsQuery(ownMemberId),
+		select: selectOwnThingClaims,
+	});
+	const hosting = useQuery(hostedProgrammeQuery(ownMemberId));
+	const wish = useQuery({
+		...membersWishQuery(),
+		enabled: access.canOpenContent,
+	});
 
-// "Inhoud": the first choice question of the newest sent survey that has one, with its numbers (survey_results gives
-// them to anyone with access to Inhoud, without names). A survey with only scores and open questions is skipped.
-const loadMembersWish = async (): Promise<MembersWish | undefined> => {
-	const supabase = getSupabase();
-	const surveys = await supabase
-		.from('surveys')
-		.select('id, title')
-		.neq('status', 'draft')
-		.order('sent_at', { ascending: false })
-		.limit(RECENT_SURVEYS)
-		.throwOnError();
-
-	const questions = await supabase
-		.from('survey_questions')
-		.select('*')
-		.in('survey_id', surveys.data.map((survey) => survey.id))
-		.order('position')
-		.order('id')
-		.throwOnError();
-
-	const isChoice = (kind: string) => kind === 'single' || kind === 'multiple';
-	const survey = surveys.data.find((each) => questions.data.some((question) => question.survey_id === each.id && isChoice(question.kind)));
-	const ownQuestions = questions.data.filter((question) => question.survey_id === survey?.id);
-	const choiceQuestion = ownQuestions.find((question) => isChoice(question.kind));
-
-	if (!survey || !choiceQuestion) {
-		return undefined;
-	}
-
-	const numbers = await loadSurveyNumbers(survey.id);
-	const choiceNumbers = numbers.questions.find((question) => question.id === choiceQuestion.id);
-
-	return {
-		surveyId: survey.id,
-		surveyTitle: survey.title,
-		responses: numbers.responses,
-		choices: choiceQuestion.items,
-		counts: choiceNumbers?.counts ?? [],
-		answered: choiceNumbers?.answered ?? 0,
-		openQuestionId: ownQuestions.find((question) => question.kind === 'open')?.id,
-	};
-};
-
-// The parts side by side, for LeadersStart; a part without access stays undefined.
-export const loadLeadersStart = async (client: QueryClient, access: LeadersAccess, events: LoadedEvent[], ownMemberId: number): Promise<LeadersStartData> => {
-	const now = new Date();
-	const [memberNumbers, claimsToPay, newForms, ownThings, wish] = await Promise.all([
-		access.canOpenMembers ? loadMemberNumbers(now) : undefined,
-		access.canOpenMoney ? loadClaimsToPay(client) : undefined,
-		access.canOpenMessages ? loadNewForms() : undefined,
-		loadOwnThings(events, ownMemberId),
-		access.canOpenContent ? loadMembersWish() : undefined,
-	]);
-
-	return {
-		...memberNumbers,
-		claimsToPay,
-		newForms,
-		ownThings,
-		wish,
-	};
+	// Built from what has loaded so far; combineQueries passes it on once every part asked for has.
+	return combineQueries([memberNumbers, claimsToPay, newForms, ownClaims, hosting, wish], {
+		...memberNumbers.data,
+		claimsToPay: claimsToPay.data,
+		newForms: newForms.data,
+		ownThings: buildOwnThings(ownClaims.data ?? [], hosting.data ?? [], events),
+		wish: wish.data ?? undefined,
+	});
 };

@@ -1,115 +1,113 @@
-// What "Start" shows every member: their own card, the events still to come, the cons they are on the staff of, the con
-// of today with what was scanned, their declarations paid out lately and the modules a new internal role opened; for the
-// yakuza and the Oyabun also what leadersStart.ts loads. RLS decides what each request returns. On a con day the member
-// ticks off what goes home with them.
+// What "Start" shows every member, read from the queries of its subjects, so Start shares the cache with the other
+// pages and their saves keep it current: the events still to come, the cons the member is on the staff of and the con
+// of today with what was scanned (the frame), their declarations paid out lately, and, the one thing only Start holds,
+// the modules a new internal role opened. RLS decides what each request returns.
 
-import { queryOptions, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 
+import { conventionQuery } from '@/data/events/convention';
 import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
-import { loadConvention } from '@/data/events/convention';
+import { eventsQuery } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
-import { loadEvents } from '@/data/events/events';
-import type { OwnCard } from '@/data/me/ownCard';
-import { loadOwnCard } from '@/data/me/ownCard';
+import { todayScansQuery } from '@/data/events/scan';
+import { ownClaimsQuery } from '@/data/me/ownClaims';
 import type { OwnMember } from '@/data/me/viewer';
-import type { LeadersAccess, LeadersStartData } from '@/data/start/leadersStart';
-import { PAID_CLAIM_DAYS, loadLeadersStart } from '@/data/start/leadersStart';
+import type { ClaimRow } from '@/data/money/claims';
 import { getSupabase } from '@/data/supabase';
-import { useSaveSwitch } from '@/data/useSave';
+import { combineQueries } from '@/lib/combineQueries';
 import type { ModuleKey } from '@/lib/dashboardModules';
 import { getDutchDay } from '@/lib/formatDates';
+import { isPaidLately } from '@/lib/start/isPaidLately';
+import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 import type { TodayScans } from '@/materials/dashboard/start/ConDay/ConDay';
-import type { Tables } from '@/types/database.types';
 
 const DAY = 24 * 60 * 60 * 1000;
 
 // How long "Nieuw voor jou" shows the modules a new internal role opened: two weeks after the role was given.
 const NEW_ROLE_DAYS = 14;
 
-const START_KEY = ['start'];
-
 // A con whose day is today, with that day and what was scanned so far.
-type ConToday = {
+export type ConToday = {
 	convention: LoadedConvention;
 	day: ConventionDay;
 	scans: TodayScans;
 };
 
-// What "Start" shows: the member's own card, the events that are still to come, the cons they are on the staff of, and
-// the con of today when there is one.
-export type StartData = {
-	own: OwnCard;
+// What "Start" needs to choose its shape: the events that are still to come, the cons the member is on the staff of,
+// and the con of today when there is one.
+export type StartFrame = {
 	events: LoadedEvent[];
 	conventions: LoadedConvention[];
 	conToday?: ConToday;
-	// The member's declarations paid in the last two weeks. The yakuza and the Oyabun see them under "Van jou" instead.
-	paidClaims: Tables<'expense_claims'>[];
-	// The modules an internal role opened in the last two weeks.
-	newModuleKeys: ModuleKey[];
-	// What the yakuza and the Oyabun see on top: only loaded with access to "Leden".
-	leaders?: LeadersStartData;
 };
 
-// The coming cons the member is on the staff of, each loaded whole. RLS shows a member their own staff rows.
-const loadOwnConventions = async (events: LoadedEvent[], ownMemberId: number): Promise<LoadedConvention[]> => {
-	const conIds = events.filter((loaded) => loaded.event.kind === 'con').map((loaded) => loaded.event.id);
+// The events still to come, out of every event.
+const selectComingEvents = (events: LoadedEvent[]): LoadedEvent[] => events.filter((loaded) => !loaded.isPast);
 
-	if (conIds.length === 0) {
-		return [];
+// The con among the member's cons whose day is today, with that day; undefined on any other day.
+const findConDay = (conventions: LoadedConvention[], today: string) => {
+	for (const convention of conventions) {
+		const day = convention.days.find((item) => item.day === today);
+
+		if (day) {
+			return {
+				convention,
+				day,
+			};
+		}
 	}
 
-	const { data } = await getSupabase()
-		.from('staff')
-		.select('event_id')
-		.eq('member_id', ownMemberId)
-		.in('event_id', conIds)
-		.throwOnError();
-	const conventions = await Promise.all(data.map((row) => loadConvention(row.event_id, ownMemberId)));
-
-	return conventions.filter((convention) => convention !== undefined);
+	return undefined;
 };
 
-// How many cards were scanned on a con day and how many of them for the first time, in all and by the member
-// themselves (scanned_by). head: true only counts. The con's staff and the event team may read its scans (RLS).
-const loadTodayScans = async (dayId: number, ownMemberId: number): Promise<TodayScans> => {
-	const supabase = getSupabase();
-	const countScans = () => supabase.from('scans').select('id', {
-		count: 'exact',
-		head: true,
-	}).eq('day_id', dayId);
-	const [scanned, firstTime, scannedByMe, firstTimeByMe] = await Promise.all([
-		countScans().throwOnError(),
-		countScans().eq('is_first_visit', true).throwOnError(),
-		countScans().eq('scanned_by', ownMemberId).throwOnError(),
-		countScans().eq('scanned_by', ownMemberId).eq('is_first_visit', true).throwOnError(),
-	]);
+// The frame of "Start", from the queries of "Evenementen": the events list narrowed to what is still to come, then each
+// coming con the member is on the staff of, in the order they happen, and on a day of one of them what was scanned.
+// Which events come back is up to the database: a draft only for the event team (RLS on events). Pending until all are
+// there, failed when one failed; the retry loads the failed ones again.
+export const useStartFrame = (own: OwnMember): QueryContentQuery<StartFrame> => {
+	const events = useQuery({
+		...eventsQuery(own.id),
+		select: selectComingEvents,
+	});
+	const ownCons = (events.data ?? []).filter((loaded) => loaded.isOwnStaff);
+	const conventionResults = useQueries({ queries: ownCons.map((loaded) => conventionQuery(loaded.event.id, own.id)) });
+	// A con the member may not see (anymore) comes back null.
+	const loadedConventions = conventionResults.map((result) => result.data);
+	const conventions = loadedConventions.filter((convention) => convention !== undefined && convention !== null);
+	const conDay = findConDay(conventions, getDutchDay(new Date()));
+	// Today's scans are only asked for on a con day: a list of that one day, or of none.
+	const scanDays = conDay ? [conDay.day] : [];
+	const scanResults = useQueries({ queries: scanDays.map((day) => todayScansQuery(day.id, own.id)) });
+	const scans = scanResults[0]?.data;
 
-	return {
-		scanned: scanned.count ?? 0,
-		firstTime: firstTime.count ?? 0,
-		scannedByMe: scannedByMe.count ?? 0,
-		firstTimeByMe: firstTimeByMe.count ?? 0,
-	};
+	// Built from what has loaded so far; combineQueries passes it on once every query has.
+	return combineQueries([events, ...conventionResults, ...scanResults], {
+		events: events.data ?? [],
+		conventions,
+		conToday: conDay && scans && {
+			...conDay,
+			scans,
+		},
+	});
 };
 
-// The member's own declarations that were paid out in the last PAID_CLAIM_DAYS days, newest first. Filtered on the
-// member's own id: with access to "Geld" the same select would return everyone's.
-const loadPaidClaims = async (ownMemberId: number) => {
-	const since = new Date(Date.now() - PAID_CLAIM_DAYS * DAY).toISOString();
-	const { data } = await getSupabase()
-		.from('expense_claims')
-		.select('*')
-		.eq('member_id', ownMemberId)
-		.eq('status', 'paid')
-		.gte('paid_at', since)
-		.order('paid_at', { ascending: false })
-		.throwOnError();
+// The member's own declarations paid out lately, newest paid first.
+const selectPaidClaims = ({ claims }: { claims: ClaimRow[] }): ClaimRow[] => {
+	const now = Date.now();
+	const paid = claims.filter((claim) => claim.status === 'paid' && isPaidLately(claim, now));
 
-	return data;
+	return paid.toSorted((first, second) => new Date(second.paid_at ?? 0).getTime() - new Date(first.paid_at ?? 0).getTime());
 };
 
-// The modules the member's internal roles opened in the last NEW_ROLE_DAYS days. module_access itself is only for
-// "Beheer"; my_role_access() returns just the cells of the member's own roles, with when each role was given.
+// The member's claims of "Jij › Declaraties" narrowed with `select` to those paid out in the last two weeks, newest
+// paid first, for "Te doen". Only their own: the list filters on the member's id.
+export const paidClaimsQuery = (ownMemberId: number) => queryOptions({
+	...ownClaimsQuery(ownMemberId),
+	select: selectPaidClaims,
+});
+
+// module_access itself is only for "Beheer"; my_role_access() returns just the cells of the member's own roles, with
+// when each role was given.
 const loadNewModuleKeys = async (): Promise<ModuleKey[]> => {
 	const { data } = await getSupabase().rpc('my_role_access').throwOnError();
 	const since = Date.now() - NEW_ROLE_DAYS * DAY;
@@ -124,91 +122,11 @@ const loadNewModuleKeys = async (): Promise<ModuleKey[]> => {
 	return keys;
 };
 
-// Loads the own card and the events side by side, then the cons the member helps at and, with access to "Leden", the
-// blocks of the yakuza and the Oyabun. Which events come back is up to the database: a draft only for the event team
-// (RLS on events).
-const loadStart = async (client: QueryClient, ownMember: OwnMember, leadersAccess?: LeadersAccess): Promise<StartData> => {
-	const [own, allEvents, newModuleKeys] = await Promise.all([loadOwnCard(ownMember), loadEvents(ownMember.id), loadNewModuleKeys()]);
-	const events = allEvents.filter((loaded) => !loaded.isPast);
-	const [conventions, leaders, paidClaims] = await Promise.all([
-		loadOwnConventions(events, ownMember.id),
-		leadersAccess ? loadLeadersStart(client, leadersAccess, events, ownMember.id) : undefined,
-		leadersAccess ? [] : loadPaidClaims(ownMember.id),
-	]);
-	const data: StartData = {
-		own,
-		events,
-		conventions,
-		paidClaims,
-		newModuleKeys,
-		leaders,
-	};
-	const today = getDutchDay(new Date());
-
-	for (const convention of conventions) {
-		const day = convention.days.find((item) => item.day === today);
-
-		if (day) {
-			data.conToday = {
-				convention,
-				day,
-				scans: await loadTodayScans(day.id, ownMember.id),
-			};
-
-			return data;
-		}
-	}
-
-	return data;
-};
-
-// Everything "Start" shows, for the member's own version of it. Start gathers what the other modules change, and their
-// saves load only their own data again, so Start loads again every time it opens and shows what it loaded before
-// meanwhile.
-export const startQuery = (ownMember: OwnMember, leadersAccess?: LeadersAccess) => queryOptions({
-	queryKey: START_KEY,
-	queryFn: ({ client }) => loadStart(client, ownMember, leadersAccess),
-	refetchOnMount: 'always',
+// The modules the member's internal roles opened in the last two weeks, for "Nieuw voor jou". Only Start shows them, so
+// they are under 'start'.
+export const newModuleKeysQuery = () => queryOptions({
+	queryKey: ['start', 'new-modules'],
+	queryFn: loadNewModuleKeys,
+	// Loaded once per visit: Start shows only the modules the viewer's map opens, and that map loads once per visit too.
+	staleTime: 'static',
 });
-
-// Which thing the member brought, and whether it is back in their bag.
-type TakeHomeTick = {
-	itemId: number;
-	isTakenHome: boolean;
-};
-
-const tickTakeHomeItem = async ({ itemId, isTakenHome }: TakeHomeTick): Promise<void> => {
-	await getSupabase().from('packing_list').update({ is_taken_home: isTakenHome }).eq('id', itemId).throwOnError();
-};
-
-// Ticks a thing off on "Mee naar huis" at the end of a con day, or unticks it. It saves by itself: the tick moves at
-// once and goes back with a toast when saving fails. Only who brings a thing may tick it (RLS on packing_list).
-export const useTickTakeHomeItem = () => {
-	const queryClient = useQueryClient();
-
-	// Puts one tick in the loaded con of today.
-	const showTick = (itemId: number, isTakenHome: boolean) => queryClient.setQueryData<StartData>(START_KEY, (data) => data?.conToday && {
-		...data,
-		conToday: {
-			...data.conToday,
-			convention: {
-				...data.conToday.convention,
-				packing: data.conToday.convention.packing.map((item) => (item.id === itemId
-					? {
-						...item,
-						is_taken_home: isTakenHome,
-					}
-					: item)),
-			},
-		},
-	});
-
-	return useSaveSwitch({
-		queryKey: START_KEY,
-		mutationKey: [...START_KEY, 'take-home'],
-		save: tickTakeHomeItem,
-		show: ({ itemId, isTakenHome }: TakeHomeTick, isBack) => showTick(itemId, isBack ? !isTakenHome : isTakenHome),
-		failure: 'Afvinken lukte niet. Probeer het opnieuw.',
-		refresh: START_KEY,
-	});
-};

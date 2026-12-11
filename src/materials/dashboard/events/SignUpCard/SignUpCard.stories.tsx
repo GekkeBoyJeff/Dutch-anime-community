@@ -32,6 +32,7 @@ export const MEETUP: LoadedEvent = {
 	offered: 0,
 	isFull: false,
 	ownMemberId: 1,
+	isOwnStaff: false,
 };
 
 // The same meetup with every spot taken and two people waiting.

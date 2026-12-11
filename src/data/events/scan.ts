@@ -1,5 +1,6 @@
-// Scanning member cards at the stand of a con: today's count and a scan. Only the con's staff scans, on a con day
-// (scan_member_card() checks it).
+// Scanning member cards at the stand of a con: today's count above the camera, the numbers of a con day on "Start", and
+// a scan. Only the con's staff scans, on a con day (scan_member_card() checks it); the con's staff and the event team
+// may read its scans (RLS).
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -8,6 +9,7 @@ import { conventionQuery } from '@/data/events/convention';
 import { getSupabase } from '@/data/supabase';
 import { getDutchDay } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
+import type { TodayScans } from '@/materials/dashboard/start/ConDay/ConDay';
 import type { Database } from '@/types/database.types';
 
 const loadScanCount = async (eventId: number, ownMemberId: number, client: QueryClient): Promise<number | null> => {
@@ -36,6 +38,35 @@ const loadScanCount = async (eventId: number, ownMemberId: number, client: Query
 export const scanCountQuery = (eventId: number, ownMemberId: number) => queryOptions({
 	queryKey: ['events', eventId, 'scan-count'],
 	queryFn: ({ client }) => loadScanCount(eventId, ownMemberId, client),
+});
+
+// head: true only counts, without reading the rows.
+const loadTodayScans = async (dayId: number, ownMemberId: number): Promise<TodayScans> => {
+	const supabase = getSupabase();
+	const countScans = () => supabase.from('scans').select('id', {
+		count: 'exact',
+		head: true,
+	}).eq('day_id', dayId);
+	const [scanned, firstTime, scannedByMe, firstTimeByMe] = await Promise.all([
+		countScans().throwOnError(),
+		countScans().eq('is_first_visit', true).throwOnError(),
+		countScans().eq('scanned_by', ownMemberId).throwOnError(),
+		countScans().eq('scanned_by', ownMemberId).eq('is_first_visit', true).throwOnError(),
+	]);
+
+	return {
+		scanned: scanned.count ?? 0,
+		firstTime: firstTime.count ?? 0,
+		scannedByMe: scannedByMe.count ?? 0,
+		firstTimeByMe: firstTimeByMe.count ?? 0,
+	};
+};
+
+// How many cards were scanned on a con day and how many of them for the first time, in all and by the member themselves
+// (scanned_by), for the hero and "Jij vandaag" on "Start" on that day.
+export const todayScansQuery = (dayId: number, ownMemberId: number) => queryOptions({
+	queryKey: ['events', 'day-scans', dayId],
+	queryFn: () => loadTodayScans(dayId, ownMemberId),
 });
 
 // What a scan gives back: whose card it is, whether this visit counted, and how many were scanned today.
@@ -67,6 +98,9 @@ export const useScanCard = (eventId: number, ownMemberId: number) => {
 		mutationFn: (card: string) => scanCard(eventId, card),
 		onSuccess: (result) => {
 			queryClient.setQueryData(scanCountQuery(eventId, ownMemberId).queryKey, result.scanned_today);
+			// The numbers of the con day on "Start" count this scan too: an open Start loads them at once, a closed one when it
+			// opens.
+			queryClient.invalidateQueries({ queryKey: ['events', 'day-scans'] });
 		},
 		// scan_member_card raises P0002 (no_data_found) for a card it does not know, such as one that was renewed.
 		onError: (error) => notify({

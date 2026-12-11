@@ -1,28 +1,25 @@
 // Storybook stories for StartPage: "Start" as the Oyabun of the story dashboard sees it, with the four numbers, the
 // coming events, the new messages and the claims to pay (Default), and the page when loading fails (Failed). Mock
-// Service Worker answers the own card, the events, the new roles and what the leaders' blocks load. The yakuza's version
-// is in LeadersStart's stories and the con day in ConDay's; a member's and the event team's (MemberStart and
-// EventTeamStart in StartPage.tsx) show only for someone without access to "Leden", which the story dashboard is not.
+// Service Worker answers the queries Start reads: the events (none of them a con), the own card, the new roles, the
+// member's claims, and the queries of "Leden", "Geld", "Berichten", "Jij", "Evenementen" and "Inhoud" the leaders' blocks
+// read. The yakuza's version is in LeadersStart's stories and the con day in ConDay's; a member's and the event team's
+// (MemberStart and EventTeamStart in StartPage.tsx) show only for someone without access to "Leden", which the story
+// dashboard is not.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { EVENTS, SIGNUPS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.stories';
 import { OWN_MEMBER } from '@/materials/dashboard/me/OwnOverviewPage/OwnOverviewPage.stories';
-import { APPROVED_CLAIM } from '@/materials/dashboard/money/ClaimsPage/ClaimsPage.stories';
 import { MONEY_PEOPLE } from '@/materials/dashboard/money/CostsPage/CostsPage.stories';
-import { MEMBER_NUMBERS, NEW_FORM } from '@/materials/dashboard/start/LeadersStart/LeadersStart.stories';
+import {
+	answerCount,
+	CLAIM_TO_PAY,
+	MEMBER_NUMBERS,
+	NEW_FORM_ROW,
+} from '@/materials/dashboard/start/LeadersStart/LeadersStart.stories';
 
 import StartPage from './StartPage';
-
-// A count is a HEAD request: the database says how many in content-range, which a browser shows a script only when
-// access-control-expose-headers names it.
-const answerCount = (count: number) => new HttpResponse(null, {
-	headers: {
-		'content-range': `*/${count}`,
-		'access-control-expose-headers': 'content-range',
-	},
-});
 
 const meta: Meta<typeof StartPage> = {
 	title: 'Dashboard/Start/StartPage',
@@ -48,10 +45,11 @@ const meta: Meta<typeof StartPage> = {
 			http.post('*/rest/v1/rpc/my_role_access', () => HttpResponse.json([])),
 			http.get('*/rest/v1/events', () => HttpResponse.json(EVENTS)),
 			http.get('*/rest/v1/signups', () => HttpResponse.json(SIGNUPS)),
-			// The claims to pay (status=eq.approved), and the member's own claims (member_id=eq.1), which are none.
-			http.get('*/rest/v1/expense_claims', ({ request }) => HttpResponse.json(new URL(request.url).searchParams.has('member_id') ? [] : [APPROVED_CLAIM])),
+			// The claims Geld works with (status=in.(open,approved,paid)), of which one waits to be paid, and the member's own
+			// claims (member_id=eq.1), which are none.
+			http.get('*/rest/v1/expense_claims', ({ request }) => HttpResponse.json(new URL(request.url).searchParams.has('member_id') ? [] : [CLAIM_TO_PAY])),
 			http.post('*/rest/v1/rpc/money_people', () => HttpResponse.json(MONEY_PEOPLE)),
-			http.get('*/rest/v1/form_messages', () => HttpResponse.json([NEW_FORM])),
+			http.get('*/rest/v1/form_messages', () => HttpResponse.json([NEW_FORM_ROW])),
 			http.get('*/rest/v1/programme_items', () => HttpResponse.json([])),
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([])),
 			http.get('*/rest/v1/survey_questions', () => HttpResponse.json([])),

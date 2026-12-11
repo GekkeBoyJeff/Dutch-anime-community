@@ -1,7 +1,7 @@
-// The signed-in member's own expense claims, on "Jij › Declaraties": the list with its totals, one claim, the form for
-// a new one, and sending it. RLS gives a member only their own claims; every select also filters on the member's id,
-// because with access to "Geld" the same select would return everyone's. The treasurer gets a notification from a
-// trigger in the database.
+// The signed-in member's own expense claims, on "Jij › Declaraties" and "Start": the list with its totals, one claim,
+// the form for a new one, and sending it. RLS gives a member only their own claims; every select also filters on the
+// member's id, because with access to "Geld" the same select would return everyone's. The treasurer gets a notification
+// from a trigger in the database.
 
 import { StorageApiError } from '@supabase/supabase-js';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
@@ -76,11 +76,13 @@ const loadOwnClaims = async (client: QueryClient, memberId: number) => {
 			eventName: claim.event_id === null ? 'Algemeen' : events.get(claim.event_id)?.name ?? 'Algemeen',
 			status: CLAIM_STATUSES[claim.status],
 		})),
+		// The claims as stored, which "Start" narrows to what was paid out lately and what is on its way.
+		claims: claims.data,
 	};
 };
 
 // The member's claims, newest first, for the list on "Jij › Declaraties": what they still get, what was paid out this
-// year, and each claim with the event it was for and where it stands.
+// year, and each claim with the event it was for and where it stands. "Start" narrows the same list with `select`.
 export const ownClaimsQuery = (memberId: number) => queryOptions({
 	queryKey: ['me', 'claims'],
 	queryFn: ({ client }) => loadOwnClaims(client, memberId),

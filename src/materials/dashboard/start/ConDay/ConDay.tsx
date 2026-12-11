@@ -2,7 +2,7 @@
 // day is; under it the viewer's shift and today's roster, or for the event team what to arrange and the plan of the day.
 
 import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/data/events/convention';
-import { useTickTakeHomeItem } from '@/data/start/start';
+import { useTickTakeHomeItem } from '@/data/events/packing';
 import { classNames } from '@/lib/classNames';
 import { buildEventPageUrl, buildPackingUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterDays, buildStaffDay, findNextOwnShift } from '@/lib/events/calculateRoster';
@@ -334,14 +334,19 @@ const OwnShiftCard = ({
 };
 
 type TakeHomeCardProps = {
+	// The con of today, whose loaded data the tick goes into.
+	convention: LoadedConvention;
 	// The things the viewer brought, which go home with them.
 	items: LoadedConvention['packing'];
 };
 
 // "Mee naar huis" at the end of the viewer's day: the things they brought, to tick once they are back in their bag.
 // The tick shows at once and is saved in the background (is_taken_home).
-const TakeHomeCard = ({ items }: TakeHomeCardProps) => {
-	const tickItem = useTickTakeHomeItem();
+const TakeHomeCard = ({
+	convention,
+	items,
+}: TakeHomeCardProps) => {
+	const tickItem = useTickTakeHomeItem(convention.loaded.event.id, convention.loaded.ownMemberId);
 
 	return (
 		<Card title="Mee naar huis">
@@ -591,7 +596,10 @@ const DayDoneCards = ({
 						desktop: 7,
 					}}
 				>
-					<TakeHomeCard items={ownItems} />
+					<TakeHomeCard
+						convention={convention}
+						items={ownItems}
+					/>
 				</Column>
 			)}
 			<Column
