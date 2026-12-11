@@ -36,6 +36,7 @@ import '@/materials/dashboard/access/RolesPage/RolesPage.scss';
 import '@/materials/dashboard/access/InternalRolesPage/InternalRolesPage.scss';
 import '@/materials/dashboard/messages/MessageConversation/MessageConversation.scss';
 import '@/materials/dashboard/messages/MessageInbox/MessageInbox.scss';
+import '@/materials/dashboard/apps/AppCard/AppCard.scss';
 import '@/materials/dashboard/members/MemberLinkDialog/MemberLinkDialog.scss';
 import '@/materials/dashboard/members/MemberHistory/MemberHistory.scss';
 import '@/materials/dashboard/members/MemberOverviewTab/MemberOverviewTab.scss';
