@@ -258,6 +258,11 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `start`: `StartCards` became `NextShiftCard` and `EventsCard`; the task row of Start, a con's "Overzicht" and
+  "Na afloop" is one `events/ConTaskList` (the con overview's look, the owner's choice; `ConTask` lives there);
+  LeadersStart and ConDay their own root and stylesheet, split into parts in their files; "Jij vandaag" on FactList
+  `end-value`; one name per value (`canEditEvents`, `canOpenMessages`); ConDay gets the page's moment; `isOwnDayDone`
+  in `lib/events`; stories for every part.
 - Phase 8, `surveys`: `SurveyOpenAnswerList`, `SurveyQuestionBars`, `SurveyQuestionDialog`, `SurveyQuestionList`
   renamed; the page stylesheets gone (no `.survey-answers` page class: the wrapper went); "Instellingen" is FactList
   `end-value` (the owner chose Geld's look); one `QuoteList`; the fill modes one list with their words

@@ -19,9 +19,10 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    prefix. The same holds for a part of a page, its own file or a section inline in `page.tsx`, whose outermost element
    is a placed component (its Columns, a Card, a Modal it opens): its main class goes there (`.con-overview`, `<Columns
    className="media-tiles">`), because it has no element of its own. A part's own name says what the part is (`con-day`,
-   `media-tiles`, `person`); a second name for the page itself (`my-blocks`, `start-page`) is not a part: those elements
-   take the page's prefix, in the page component or in a part only that page shows (`LeadersStart.tsx`). A page we build
-   in code with styles of its own has one main class, its own English name (the name of its page component without
+   `media-tiles`, `person`), and a part with a folder of its own has its own root, also when one page shows it
+   (`.leaders-start`); a second name for the page itself (`start-page`) is not a part: those elements take
+   the page's prefix, in the page component or in a part inside its file (`MemberStart` in `StartPage.tsx`). A page we
+   build in code with styles of its own has one main class, its own English name (the name of its page component without
    "Page": `PackingPage` → `.packing`, never the Dutch folder `meenemen`), on its own outermost element; in the
    dashboard that is a wrapper with `display: contents`, because the layout's panel lays out the page. When that name is
    already another class, the module's name goes in front (`.content-media`). A module's root page is named the same way

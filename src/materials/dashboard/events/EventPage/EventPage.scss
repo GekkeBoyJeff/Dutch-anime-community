@@ -207,63 +207,6 @@
 		}
 	}
 
-	.con-todo {
-		display: flex;
-		flex-direction: column;
-
-		.con-todo-item {
-			& + .con-todo-item {
-				border-block-start: $line solid $border;
-			}
-
-			.interactive {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				padding-block: spacing(m);
-
-				> .icon {
-					color: $color-tertiary;
-				}
-
-				.con-todo-icon {
-					display: inline-flex;
-					flex: none;
-					align-items: center;
-					justify-content: center;
-					padding: spacing(m);
-					border-radius: $rounded-xs;
-					background-color: $card;
-
-					&.is-red {
-						background-color: $status-error;
-						color: $status-error-text;
-					}
-
-					&.is-purple {
-						background-color: $tint-purple;
-						color: $tint-purple-text;
-					}
-				}
-
-				.con-todo-text {
-					display: flex;
-					flex: 1;
-					flex-direction: column;
-					min-inline-size: 0;
-
-					.con-todo-sub {
-						color: $color-secondary;
-					}
-
-					.con-todo-title {
-						font-weight: $weight-medium;
-					}
-				}
-			}
-		}
-	}
-
 	.con-staff {
 		display: flex;
 		flex-direction: column;

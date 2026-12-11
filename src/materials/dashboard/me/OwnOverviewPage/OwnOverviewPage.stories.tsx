@@ -10,8 +10,9 @@ import { EVENTS, SIGNUPS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.st
 
 import OwnOverviewPage from './OwnOverviewPage';
 
-// The member's own row, as the members table gives it with .single(): one object, not a list.
-const MEMBER = {
+// The member's own row, as the members table gives it with .single(): one object, not a list. Start loads the same
+// card.
+export const OWN_MEMBER = {
 	discord_name: 'Name Surname',
 	discord_handle: 'namesurname',
 	display_name: null,
@@ -33,7 +34,7 @@ const countScans = () => new HttpResponse(null, {
 // What every story with a card answers alike: the row, the secret behind the QR code, the supporter tier, the scans and
 // the events of "Je evenementen".
 const CARD_ANSWERS = [
-	http.get('*/rest/v1/members', () => HttpResponse.json(MEMBER)),
+	http.get('*/rest/v1/members', () => HttpResponse.json(OWN_MEMBER)),
 	http.post('*/rest/v1/rpc/my_card_token', () => HttpResponse.json('story-card-token')),
 	http.post('*/rest/v1/rpc/my_supporter_tier', () => HttpResponse.json('kaikei')),
 	http.head('*/rest/v1/scans', countScans),
@@ -91,6 +92,8 @@ const BAN = {
 const meta: Meta<typeof OwnOverviewPage> = {
 	title: 'Dashboard/Me/OwnOverviewPage',
 	component: OwnOverviewPage,
+	// OWN_MEMBER is shared data, not a story.
+	excludeStories: ['OWN_MEMBER'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

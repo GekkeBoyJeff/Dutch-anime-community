@@ -1,6 +1,9 @@
+// LeadersStart is "Start" for the yakuza and the Oyabun: on top of what the event team sees, what they can arrange.
+// Which version shows follows the access per module (StartPage), never a rank name.
+
 import type { LoadedEvent } from '@/data/events/events';
-import type { LeadersStartData, MembersWish, OwnThing } from '@/data/start/leadersStart';
-import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import type { ClaimToPay, LeadersStartData, MembersWish, NewForm, OwnThing } from '@/data/start/leadersStart';
+import { buildEventPageUrl, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { TOPICS } from '@/lib/messages/messageTopics';
@@ -21,11 +24,10 @@ import Card from '@/materials/components/Card/Card';
 import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
 import type { AnswerBar } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-import type { UpcomingShift } from '@/materials/dashboard/start/StartCards/StartCards';
-import { EventsCard, NextShiftCard } from '@/materials/dashboard/start/StartCards/StartCards';
-
-// "Start" for the yakuza and the Oyabun: on top of what the event team sees, what they can arrange. Which version
-// shows follows the access per module (StartPage), never a rank name.
+import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
+import EventsCard from '@/materials/dashboard/start/EventsCard/EventsCard';
+import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
+import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 
 const PLAN_EVENT_URL = '/dashboard/evenementen/plannen/';
 const MEMBERS_URL = '/dashboard/leden/';
@@ -42,29 +44,57 @@ const LIST_LENGTH = 3;
 
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
-const capitalize = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-
 type QuickLinksProps = {
 	// 'tiles' puts the links side by side as squares (a normal day); 'rows' as compact rows with the count on the right
-	// (a quiet week, beside the coming events). A square too narrow for its words becomes a row as well (StartPage.scss).
+	// (a quiet week, beside the coming events). A square too narrow for its words becomes a row as well.
 	layout: 'tiles' | 'rows';
 	// The number of tickets opened this week.
 	ticketsThisWeek: number;
 	// The number of members, for the row "Leden" in a quiet week.
 	memberCount: number;
 	// Whether to add "Nieuw evenement", for whoever may plan events. In a quiet week it stands in the nudge instead.
-	canPlanEvents: boolean;
+	canEditEvents: boolean;
 	// Opens the search (⌘K), for "Een lid zoeken".
 	onSearchMember: () => void;
 };
 
 // One way in, after "Een lid zoeken".
 type QuickLink = {
+	// What it leads to ("Tickets").
 	title: string;
 	// The count or the hint beside the title ("9 deze week").
 	sub: string;
+	// The icon before the title.
 	icon: IconName;
+	// Where it leads.
 	url: string;
+};
+
+// The ways in after "Een lid zoeken": "Tickets", then "Nieuw evenement" on a normal day for whoever may plan events,
+// or else "Leden" with how many there are.
+const buildQuickLinks = (layout: QuickLinksProps['layout'], ticketsThisWeek: number, memberCount: number, canEditEvents: boolean): QuickLink[] => {
+	const tickets: QuickLink = {
+		title: 'Tickets',
+		sub: `${NUMBER_FORMAT.format(ticketsThisWeek)} deze week`,
+		icon: 'ticket',
+		url: TICKETS_URL,
+	};
+
+	if (layout === 'tiles' && canEditEvents) {
+		return [tickets, {
+			title: 'Nieuw evenement',
+			sub: 'Meetup of online',
+			icon: 'plus',
+			url: PLAN_EVENT_URL,
+		}];
+	}
+
+	return [tickets, {
+		title: 'Leden',
+		sub: NUMBER_FORMAT.format(memberCount),
+		icon: 'users',
+		url: MEMBERS_URL,
+	}];
 };
 
 // "Snel naar": the ways into "Leden" a yakuza needs most, and a new event. "Een lid zoeken" opens the search of the
@@ -73,54 +103,31 @@ const QuickLinks = ({
 	layout,
 	ticketsThisWeek,
 	memberCount,
-	canPlanEvents,
+	canEditEvents,
 	onSearchMember,
 }: QuickLinksProps) => {
-	const links: QuickLink[] = [
-		{
-			title: 'Tickets',
-			sub: `${NUMBER_FORMAT.format(ticketsThisWeek)} deze week`,
-			icon: 'ticket',
-			url: TICKETS_URL,
-		},
-	];
-
-	if (layout === 'tiles' && canPlanEvents) {
-		links.push({
-			title: 'Nieuw evenement',
-			sub: 'Meetup of online',
-			icon: 'plus',
-			url: PLAN_EVENT_URL,
-		});
-	} else {
-		links.push({
-			title: 'Leden',
-			sub: NUMBER_FORMAT.format(memberCount),
-			icon: 'users',
-			url: MEMBERS_URL,
-		});
-	}
+	const links = buildQuickLinks(layout, ticketsThisWeek, memberCount, canEditEvents);
 
 	return (
 		<Card title="Snel naar">
-			<div className={`start-quick is-${layout}`}>
-				<ul className="start-quick-list">
-					<li className="start-quick-item">
+			<div className={`leaders-start-quick is-${layout}`}>
+				<ul className="leaders-start-quick-list">
+					<li className="leaders-start-quick-item">
 						<Interactive onClick={onSearchMember}>
 							<Icon name="search" />
-							<span className="start-quick-title">Een lid zoeken</span>
-							<span className="start-quick-sub">
-								<span className="start-quick-key">⌘K</span>
-								<span className="start-quick-words">Op naam</span>
+							<span className="leaders-start-quick-title">Een lid zoeken</span>
+							<span className="leaders-start-quick-sub">
+								<span className="leaders-start-quick-key">⌘K</span>
+								<span className="leaders-start-quick-words">Op naam</span>
 							</span>
 						</Interactive>
 					</li>
 					{links.map((link) => (
-						<li key={link.title} className="start-quick-item">
+						<li key={link.title} className="leaders-start-quick-item">
 							<Interactive url={link.url}>
 								<Icon name={link.icon} />
-								<span className="start-quick-title">{link.title}</span>
-								<span className="start-quick-sub">{link.sub}</span>
+								<span className="leaders-start-quick-title">{link.title}</span>
+								<span className="leaders-start-quick-sub">{link.sub}</span>
 							</Interactive>
 						</li>
 					))}
@@ -146,21 +153,21 @@ const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 	>
 		{items.length === 0 && <p className="body is-small">Niets dat op je wacht.</p>}
 		{items.length > 0 && (
-			<ul className="start-rows">
+			<ul className="leaders-start-rows">
 				{items.map((thing) => {
 					const isClaim = thing.kind === 'claim';
 					const status = isClaim ? CLAIM_STATUSES[thing.claim.status] : undefined;
 					const isLive = !isClaim && thing.event.event.status === 'published';
 
 					return (
-						<li key={isClaim ? `claim-${thing.claim.id}` : `host-${thing.event.event.id}`} className="start-row">
+						<li key={isClaim ? `claim-${thing.claim.id}` : `host-${thing.event.event.id}`} className="leaders-start-row">
 							<Interactive url={isClaim ? OWN_CLAIMS_URL : buildEventPageUrl(thing.event.event.id)}>
-								<span className="start-row-icon">
+								<span className="leaders-start-row-icon">
 									<Icon name={isClaim ? 'file' : 'calendar'} />
 								</span>
-								<span className="start-row-text">
-									<span className="start-row-title">{isClaim ? thing.claim.description : thing.event.event.name}</span>
-									<span className="start-row-sub">
+								<span className="leaders-start-row-text">
+									<span className="leaders-start-row-title">{isClaim ? thing.claim.description : thing.event.event.name}</span>
+									<span className="leaders-start-row-sub">
 										{isClaim
 											? `Declaratie · ${formatEuros(thing.claim.amount_cents)}`
 											: `Jij bent host · ${formatDate(thing.event.startsAt, 'weekday')} ${thing.time}`}
@@ -209,48 +216,56 @@ const MembersWishCard = ({ wish }: MembersWishCardProps) => {
 				items={findTopChoices(wish)}
 				total={wish.answered}
 			/>
-			<p className="body is-small start-note">
+			<p className="body is-small leaders-start-note">
 				{`Uit de enquête ${wish.surveyTitle} · ${NUMBER_FORMAT.format(wish.responses)} antwoorden`}
 			</p>
 		</Card>
 	);
 };
 
+// Where "Ideeën uit de enquête" leads: the answers to the newest survey's open question, or else the survey's results.
+// Undefined without a survey.
+const findIdeasUrl = (wish: MembersWish | undefined): string | undefined => {
+	if (wish?.openQuestionId) {
+		return buildSurveyAnswersUrl(wish.surveyId, wish.openQuestionId);
+	}
+
+	if (wish) {
+		return buildSurveyPageUrl(wish.surveyId);
+	}
+
+	return undefined;
+};
+
 type QuietWeekProps = {
 	// The newest survey, for "Ideeën uit de enquête". Defaults to none: that button stays away.
 	wish?: MembersWish;
 	// Whether to show "Nieuw evenement", for whoever may plan events.
-	canPlanEvents: boolean;
+	canEditEvents: boolean;
 };
 
 // "Een rustige week": no con and no shift for the yakuza, so Amelia nudges them to organise something, with the ideas
 // members gave in the newest survey.
 const QuietWeek = ({
 	wish,
-	canPlanEvents,
+	canEditEvents,
 }: QuietWeekProps) => {
-	let ideasUrl: string | undefined;
-
-	if (wish?.openQuestionId) {
-		ideasUrl = buildSurveyAnswersUrl(wish.surveyId, wish.openQuestionId);
-	} else if (wish) {
-		ideasUrl = buildSurveyPageUrl(wish.surveyId);
-	}
+	const ideasUrl = findIdeasUrl(wish);
 
 	return (
 		<div
-			className="start-quiet"
+			className="leaders-start-quiet"
 			data-colorset="primary"
 		>
-			<div className="start-quiet-text">
-				<p className="body is-small start-quiet-label">Een rustige week</p>
+			<div className="leaders-start-quiet-text">
+				<p className="body is-small leaders-start-quiet-label">Een rustige week</p>
 				<Title
 					value="Geen con en geen shift voor jou. Zin om iets te organiseren?"
 					size={3}
 					element="p"
 				/>
-				<div className="start-quiet-actions">
-					{canPlanEvents && (
+				<div className="leaders-start-quiet-actions">
+					{canEditEvents && (
 						<Button
 							value="Nieuw evenement"
 							variant="primary"
@@ -281,7 +296,286 @@ const QuietWeek = ({
 	);
 };
 
-type LeadersStartProps = {
+// The Oyabun's four numbers, as the tiles show them.
+type OyabunNumberTiles = {
+	// "Leden", with how many joined this month.
+	members: NumberTileProps;
+	// "Volgende evenement", with its name and the gaps in its roster.
+	nextEvent: NumberTileProps;
+	// "Declaraties" waiting to be paid, with their total.
+	claims: NumberTileProps;
+	// "Berichten" not read yet, with how many are for "Help mee".
+	messages: NumberTileProps;
+};
+
+// The tile of the next event: its day ("Za 21 nov", shorter on a phone), and its name with the gaps in its roster (not
+// on a phone).
+const buildNextEventTile = (nextEvent: LoadedEvent | undefined, isPhone: boolean): NumberTileProps => {
+	const label = isPhone ? 'Volgende' : 'Volgende evenement';
+
+	if (!nextEvent) {
+		return {
+			label,
+			value: '–',
+			context: 'Niets gepland',
+		};
+	}
+
+	const day = formatDate(nextEvent.startsAt, isPhone ? 'shortDay' : 'shortWeekdayShortDay');
+	const gaps = nextEvent.conCounts?.gaps;
+	const gapsWord = gaps === 1 ? 'gat' : 'gaten';
+
+	return {
+		label,
+		value: `${day.charAt(0).toUpperCase()}${day.slice(1)}`,
+		context: [
+			nextEvent.event.name,
+			!isPhone && gaps && `${gaps} ${gapsWord}`,
+		].filter(Boolean).join(' · '),
+	};
+};
+
+// The Oyabun's four numbers. On a phone the words are shorter: "+3" instead of "+3 deze maand", "Te betalen" instead
+// of "Te betalen · samen € 112,40", and no "Help mee".
+const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPhone: boolean): OyabunNumberTiles => {
+	const claims = data.claimsToPay ?? [];
+	const forms = data.newForms ?? [];
+	const helpOutCount = forms.filter((form) => form.topic === 'help_mee').length;
+	const newMembers = `+${NUMBER_FORMAT.format(data.newMembersThisMonth ?? 0)}`;
+	let claimsTotal = 0;
+	let claimsContext = 'Niets te betalen';
+
+	for (const { claim } of claims) {
+		claimsTotal += claim.amount_cents;
+	}
+
+	if (claims.length > 0) {
+		claimsContext = isPhone ? 'Te betalen' : `Te betalen · samen ${formatEuros(claimsTotal)}`;
+	}
+
+	return {
+		members: {
+			label: 'Leden',
+			value: NUMBER_FORMAT.format(data.memberCount ?? 0),
+			change: data.newMembersThisMonth
+				? {
+					value: isPhone ? newMembers : `${newMembers} deze maand`,
+					tone: 'good',
+				}
+				: undefined,
+		},
+		nextEvent: buildNextEventTile(events[0], isPhone),
+		claims: {
+			label: 'Declaraties',
+			value: NUMBER_FORMAT.format(claims.length),
+			context: claimsContext,
+		},
+		messages: {
+			label: 'Berichten',
+			value: NUMBER_FORMAT.format(forms.length),
+			context: helpOutCount > 0 && !isPhone ? `Nieuw · ${helpOutCount} voor Help mee` : 'Nieuw',
+		},
+	};
+};
+
+type OyabunNumbersProps = {
+	// What the blocks show (loadLeadersStart).
+	data: LeadersStartData;
+	// The coming events, for the next one.
+	events: LoadedEvent[];
+	// Whether the screen is a phone: shorter words.
+	isPhone: boolean;
+};
+
+// The Oyabun's four numbers on top: "Leden", "Volgende evenement", "Declaraties" and "Berichten". On a phone they stand
+// two by two, with "Volgende" last.
+const OyabunNumbers = ({
+	data,
+	events,
+	isPhone,
+}: OyabunNumbersProps) => {
+	const numbers = buildOyabunNumbers(data, events, isPhone);
+
+	return (
+		<>
+			<Column
+				span={{
+					default: 6,
+					desktop: 3,
+				}}
+				className="leaders-start-number"
+			>
+				<NumberTile {...numbers.members} />
+			</Column>
+			<Column
+				span={{
+					default: 6,
+					desktop: 3,
+				}}
+				className="leaders-start-number is-last"
+			>
+				<NumberTile {...numbers.nextEvent} />
+			</Column>
+			<Column
+				span={{
+					default: 6,
+					desktop: 3,
+				}}
+				className="leaders-start-number"
+			>
+				<NumberTile {...numbers.claims} />
+			</Column>
+			<Column
+				span={{
+					default: 6,
+					desktop: 3,
+				}}
+				className="leaders-start-number"
+			>
+				<NumberTile {...numbers.messages} />
+			</Column>
+		</>
+	);
+};
+
+type NewMessagesCardProps = {
+	// The forms not read yet, newest first.
+	items: NewForm[];
+};
+
+// "Berichten": the newest forms not read yet, each with its topic, who sent it and when. On a phone it comes last.
+const NewMessagesCard = ({ items }: NewMessagesCardProps) => (
+	<Card
+		className="is-last"
+		title="Berichten"
+		link={{
+			value: 'Berichten',
+			url: MESSAGES_URL,
+		}}
+	>
+		{items.length === 0 && <p className="body is-small">Geen nieuwe berichten.</p>}
+		{items.length > 0 && (
+			<ul className="leaders-start-rows">
+				{items.slice(0, LIST_LENGTH).map((form) => (
+					<li key={form.id} className="leaders-start-row">
+						<Interactive url={`${MESSAGES_URL}?id=${form.id}`}>
+							<span className="leaders-start-row-icon">
+								<Icon name="mail" />
+							</span>
+							<span className="leaders-start-row-text">
+								<span className="leaders-start-row-title">{form.message}</span>
+								<span className="leaders-start-row-sub">
+									{`${TOPICS.find((topic) => topic.value === form.topic)?.label ?? ''} · ${form.name}`}
+								</span>
+							</span>
+							<span className="leaders-start-row-end">{formatWhen(form.created_at, 'time')}</span>
+						</Interactive>
+					</li>
+				))}
+			</ul>
+		)}
+	</Card>
+);
+
+type ClaimsToPayCardProps = {
+	// The declarations approved and waiting to be paid.
+	items: ClaimToPay[];
+	// Whether the screen is a phone: then without the event each one was for.
+	isPhone: boolean;
+};
+
+// "Declaraties": the first declarations waiting to be paid, each with who paid, what for and how much.
+const ClaimsToPayCard = ({
+	items,
+	isPhone,
+}: ClaimsToPayCardProps) => (
+	<Card
+		title="Declaraties"
+		link={{
+			value: 'Declaraties',
+			url: CLAIMS_URL,
+		}}
+	>
+		{items.length === 0 && <p className="body is-small">Er wacht niets op betaling.</p>}
+		{items.length > 0 && (
+			<ul className="leaders-start-rows">
+				{items.slice(0, LIST_LENGTH).map(({ claim, person, group }) => (
+					<li key={claim.id} className="leaders-start-row">
+						<Interactive url={CLAIMS_URL}>
+							<Avatar
+								src={person?.avatarUrl}
+								size={40}
+							/>
+							<span className="leaders-start-row-text">
+								<span className="leaders-start-row-title">{person?.name ?? 'Onbekend'}</span>
+								<span className="leaders-start-row-sub">{isPhone ? claim.description : `${claim.description} · ${group}`}</span>
+							</span>
+							<span className="leaders-start-row-end is-strong">{formatEuros(claim.amount_cents)}</span>
+						</Interactive>
+					</li>
+				))}
+			</ul>
+		)}
+	</Card>
+);
+
+type OyabunStartProps = {
+	// What the blocks show (loadLeadersStart).
+	data: LeadersStartData;
+	// The coming events, in the order they happen.
+	events: LoadedEvent[];
+	// Whether the screen is a phone: shorter words in the numbers and the declarations.
+	isPhone: boolean;
+};
+
+// The Oyabun's Start: four numbers first, then the coming events, the declarations to pay and the new messages. It
+// shows no shift: the Oyabun's shift is on the con day itself and under "Evenementen". On a phone the cards stand one
+// under the other: the four numbers, then "Komend", "Declaraties" and "Berichten".
+const OyabunStart = ({
+	data,
+	events,
+	isPhone,
+}: OyabunStartProps) => (
+	<Columns className="leaders-start">
+		<OyabunNumbers
+			data={data}
+			events={events}
+			isPhone={isPhone}
+		/>
+		<Column
+			span={{
+				default: 12,
+				desktop: 6,
+			}}
+			className="is-unwrapped"
+		>
+			<Stack>
+				<EventsCard
+					title="Komend"
+					link={{
+						value: 'Evenementen',
+						url: EVENTS_URL,
+					}}
+					items={events}
+				/>
+				<NewMessagesCard items={data.newForms ?? []} />
+			</Stack>
+		</Column>
+		<Column
+			span={{
+				default: 12,
+				desktop: 6,
+			}}
+		>
+			<ClaimsToPayCard
+				items={data.claimsToPay ?? []}
+				isPhone={isPhone}
+			/>
+		</Column>
+	</Columns>
+);
+
+type YakuzaStartProps = {
 	// What the blocks show (loadLeadersStart).
 	data: LeadersStartData;
 	// The coming events, in the order they happen.
@@ -291,229 +585,33 @@ type LeadersStartProps = {
 	// The moment the page shows.
 	now: Date;
 	// Whether the viewer has edit access to "Evenementen": then "Nieuw evenement" shows.
-	canPlanEvents: boolean;
-	// Whether the viewer has access to "Berichten", which only the Oyabun has: then the version with the four numbers.
-	isOyabun: boolean;
-	// How many coming events the card "Komend" lists.
-	agendaLength: number;
+	canEditEvents: boolean;
 	// Opens the search (⌘K), for "Een lid zoeken" in "Snel naar".
 	onSearchMember: () => void;
-	// Whether the screen is a phone, where the Oyabun's numbers and declarations use shorter words ("Te betalen"
-	// instead of "Te betalen · samen € 112,40").
-	isPhone: boolean;
 };
 
-// The yakuza sees what is coming, their shift, quick ways into "Leden" ("Snel naar") and their own things ("Van jou");
-// in a week without a con or a shift a nudge to organise something, with what members want according to the newest
-// survey. The Oyabun sees four numbers first, then the coming events, the declarations to pay and the new messages.
-// The Oyabun's Start shows no shift: their shift is on the con day itself and under "Evenementen". On a phone the cards
-// stand one under the other (StartPage.scss): for the yakuza the shift first, then "Snel naar", then the rest; for the
-// Oyabun the four numbers, then "Komend", "Declaraties" and "Berichten".
-const LeadersStart = ({
+// The yakuza's Start: what is coming, their shift, quick ways into "Leden" ("Snel naar") and their own things ("Van
+// jou"); in a week without a con or a shift a nudge to organise something, with what members want according to the
+// newest survey. On a phone the cards stand one under the other: the shift first, then "Snel naar", then the rest.
+const YakuzaStart = ({
 	data,
 	events,
 	upcoming,
 	now,
-	canPlanEvents,
-	isOyabun,
-	agendaLength,
+	canEditEvents,
 	onSearchMember,
-	isPhone,
-}: LeadersStartProps) => {
-	const coming = events.slice(0, agendaLength);
+}: YakuzaStartProps) => {
 	const weekEnd = now.getTime() + QUIET_WEEK_DAYS * 24 * 60 * 60 * 1000;
 	const hasConThisWeek = events.some((loaded) => loaded.event.kind === 'con' && loaded.startsAt.getTime() < weekEnd);
-	const isQuietWeek = !isOyabun && !upcoming && !hasConThisWeek;
-	const claims = data.claimsToPay ?? [];
-	const forms = data.newForms ?? [];
-	const nextEvent = events[0];
-	const helpOutCount = forms.filter((form) => form.topic === 'help_mee').length;
-	let claimsTotal = 0;
-
-	for (const { claim } of claims) {
-		claimsTotal += claim.amount_cents;
-	}
-
-	// "Te betalen · samen € 112,40", on a phone only "Te betalen".
-	let claimsContext = 'Niets te betalen';
-
-	if (claims.length > 0) {
-		claimsContext = isPhone ? 'Te betalen' : `Te betalen · samen ${formatEuros(claimsTotal)}`;
-	}
-
-	// "+3 deze maand" beside the members, on a phone only "+3".
-	const newMembers = `+${NUMBER_FORMAT.format(data.newMembersThisMonth ?? 0)}`;
-	const newMembersText = isPhone ? newMembers : `${newMembers} deze maand`;
-
-	// The next event: its day ("Za 21 nov", shorter on a phone), and its name with the gaps in its roster (not on a
-	// phone).
-	let nextEventDay = '–';
-	let nextEventContext = 'Niets gepland';
-
-	if (nextEvent) {
-		const dayShape = isPhone ? 'shortDay' : 'shortWeekdayShortDay';
-		const gaps = nextEvent.conCounts?.gaps;
-		const gapsWord = gaps === 1 ? 'gat' : 'gaten';
-
-		nextEventDay = capitalize(formatDate(nextEvent.startsAt, dayShape));
-		nextEventContext = [
-			nextEvent.event.name,
-			!isPhone && gaps && `${gaps} ${gapsWord}`,
-		].filter(Boolean).join(' · ');
-	}
-
-	if (isOyabun) {
-		return (
-			<Columns className="start-grid is-leaders">
-				<Column
-					span={{
-						default: 6,
-						desktop: 3,
-					}}
-					className="start-number"
-				>
-					<NumberTile
-						label="Leden"
-						value={NUMBER_FORMAT.format(data.memberCount ?? 0)}
-						change={data.newMembersThisMonth
-							? {
-								value: newMembersText,
-								tone: 'good',
-							}
-							: undefined}
-					/>
-				</Column>
-				<Column
-					span={{
-						default: 6,
-						desktop: 3,
-					}}
-					className="start-number is-fourth"
-				>
-					<NumberTile
-						label={isPhone ? 'Volgende' : 'Volgende evenement'}
-						value={nextEventDay}
-						context={nextEventContext}
-					/>
-				</Column>
-				<Column
-					span={{
-						default: 6,
-						desktop: 3,
-					}}
-					className="start-number"
-				>
-					<NumberTile
-						label="Declaraties"
-						value={NUMBER_FORMAT.format(claims.length)}
-						context={claimsContext}
-					/>
-				</Column>
-				<Column
-					span={{
-						default: 6,
-						desktop: 3,
-					}}
-					className="start-number"
-				>
-					<NumberTile
-						label="Berichten"
-						value={NUMBER_FORMAT.format(forms.length)}
-						context={helpOutCount > 0 && !isPhone ? `Nieuw · ${helpOutCount} voor Help mee` : 'Nieuw'}
-					/>
-				</Column>
-
-				<Column
-					span={{
-						default: 12,
-						desktop: 6,
-					}}
-					className="is-unwrapped"
-				>
-					<Stack>
-						<EventsCard
-							title="Komend"
-							linkLabel="Evenementen"
-							items={coming}
-						/>
-						<Card
-							className="is-last"
-							title="Berichten"
-							link={{
-								value: 'Berichten',
-								url: MESSAGES_URL,
-							}}
-						>
-							{forms.length === 0 && <p className="body is-small">Geen nieuwe berichten.</p>}
-							{forms.length > 0 && (
-								<ul className="start-rows">
-									{forms.slice(0, LIST_LENGTH).map((form) => (
-										<li key={form.id} className="start-row">
-											<Interactive url={`${MESSAGES_URL}?id=${form.id}`}>
-												<span className="start-row-icon">
-													<Icon name="mail" />
-												</span>
-												<span className="start-row-text">
-													<span className="start-row-title">{form.message}</span>
-													<span className="start-row-sub">
-														{`${TOPICS.find((topic) => topic.value === form.topic)?.label ?? ''} · ${form.name}`}
-													</span>
-												</span>
-												<span className="start-row-end">{formatWhen(form.created_at, 'time')}</span>
-											</Interactive>
-										</li>
-									))}
-								</ul>
-							)}
-						</Card>
-					</Stack>
-				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 6,
-					}}
-				>
-					<Card
-						title="Declaraties"
-						link={{
-							value: 'Declaraties',
-							url: CLAIMS_URL,
-						}}
-					>
-						{claims.length === 0 && <p className="body is-small">Er wacht niets op betaling.</p>}
-						{claims.length > 0 && (
-							<ul className="start-rows">
-								{claims.slice(0, LIST_LENGTH).map(({ claim, person, group }) => (
-									<li key={claim.id} className="start-row">
-										<Interactive url={CLAIMS_URL}>
-											<Avatar
-												src={person?.avatarUrl}
-												size={40}
-											/>
-											<span className="start-row-text">
-												<span className="start-row-title">{person?.name ?? 'Onbekend'}</span>
-												<span className="start-row-sub">{isPhone ? claim.description : `${claim.description} · ${group}`}</span>
-											</span>
-											<span className="start-row-end is-strong">{formatEuros(claim.amount_cents)}</span>
-										</Interactive>
-									</li>
-								))}
-							</ul>
-						)}
-					</Card>
-				</Column>
-			</Columns>
-		);
-	}
+	const isQuietWeek = !upcoming && !hasConThisWeek;
 
 	return (
-		<Columns className="start-grid is-leaders">
+		<Columns className="leaders-start">
 			{isQuietWeek && (
 				<Column span={12}>
 					<QuietWeek
 						wish={data.wish}
-						canPlanEvents={canPlanEvents}
+						canEditEvents={canEditEvents}
 					/>
 				</Column>
 			)}
@@ -527,16 +625,19 @@ const LeadersStart = ({
 				<Stack>
 					<EventsCard
 						title="Komend"
-						linkLabel="Evenementen"
-						items={coming}
+						link={{
+							value: 'Evenementen',
+							url: EVENTS_URL,
+						}}
+						items={events}
 					/>
 					{!isQuietWeek && (
-						<div className="start-quick-links">
+						<div className="leaders-start-quick-links">
 							<QuickLinks
 								layout="tiles"
 								ticketsThisWeek={data.ticketsThisWeek ?? 0}
 								memberCount={data.memberCount ?? 0}
-								canPlanEvents={canPlanEvents}
+								canEditEvents={canEditEvents}
 								onSearchMember={onSearchMember}
 							/>
 						</div>
@@ -563,7 +664,7 @@ const LeadersStart = ({
 							layout="rows"
 							ticketsThisWeek={data.ticketsThisWeek ?? 0}
 							memberCount={data.memberCount ?? 0}
-							canPlanEvents={canPlanEvents}
+							canEditEvents={canEditEvents}
 							onSearchMember={onSearchMember}
 						/>
 					)}
@@ -571,6 +672,59 @@ const LeadersStart = ({
 				</Stack>
 			</Column>
 		</Columns>
+	);
+};
+
+export type LeadersStartProps = {
+	// What the blocks show (loadLeadersStart).
+	data: LeadersStartData;
+	// The coming events, in the order they happen.
+	events: LoadedEvent[];
+	// The member's next shift, for the yakuza. Defaults to none.
+	upcoming?: UpcomingShift;
+	// The moment the page shows.
+	now: Date;
+	// Whether the viewer has edit access to "Evenementen": then "Nieuw evenement" shows.
+	canEditEvents: boolean;
+	// Whether the viewer may open "Berichten › Formulieren", which only the Oyabun does: then the version with the four
+	// numbers.
+	canOpenMessages: boolean;
+	// Opens the search (⌘K), for "Een lid zoeken" in "Snel naar".
+	onSearchMember: () => void;
+	// Whether the screen is a phone, where the Oyabun's numbers and declarations use shorter words ("Te betalen"
+	// instead of "Te betalen · samen € 112,40").
+	isPhone: boolean;
+};
+
+const LeadersStart = ({
+	data,
+	events,
+	upcoming,
+	now,
+	canEditEvents,
+	canOpenMessages,
+	onSearchMember,
+	isPhone,
+}: LeadersStartProps) => {
+	if (canOpenMessages) {
+		return (
+			<OyabunStart
+				data={data}
+				events={events}
+				isPhone={isPhone}
+			/>
+		);
+	}
+
+	return (
+		<YakuzaStart
+			data={data}
+			events={events}
+			upcoming={upcoming}
+			now={now}
+			canEditEvents={canEditEvents}
+			onSearchMember={onSearchMember}
+		/>
 	);
 };
 

@@ -1,0 +1,195 @@
+.con-day {
+	align-items: start;
+
+	.con-day-hero-column {
+		@include bp(tablet, true) {
+			order: -2;
+		}
+
+		.con-day-hero {
+			position: relative;
+			display: flex;
+			justify-content: space-between;
+			gap: spacing(l);
+			overflow: hidden;
+			padding: spacing(xl);
+			border-radius: $rounded-m;
+
+			@include bp(tablet) {
+				padding: spacing(2xl);
+			}
+
+			.con-day-hero-text {
+				position: relative;
+				z-index: $z-base;
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				gap: spacing(l);
+				min-inline-size: 0;
+
+				.con-day-hero-top {
+					position: relative;
+					display: flex;
+					flex-direction: column;
+					gap: spacing(l);
+
+					@include bp(tablet) {
+						position: static;
+					}
+
+					.con-day-hero-when {
+						display: flex;
+						align-items: center;
+						gap: spacing(m);
+
+						.con-day-hero-when-text {
+							display: flex;
+							flex-direction: column;
+							color: $color-secondary;
+
+							.con-day-hero-kicker {
+								color: $status-warning-text;
+								font-weight: $weight-medium;
+							}
+						}
+					}
+
+					> .title {
+						@include bp(tablet, true) {
+							padding-inline-end: spacing(2xl);
+						}
+					}
+
+					.con-day-hero-progress {
+						display: flex;
+						flex-direction: column;
+						gap: spacing(s);
+						max-inline-size: 60%;
+
+						@include bp(tablet) {
+							max-inline-size: 20rem;
+						}
+
+						.con-day-hero-progress-text {
+							color: $color-secondary;
+						}
+					}
+
+					> .media {
+						position: absolute;
+						inset-block-end: calc(-1 * #{spacing(l)});
+						inset-inline-end: calc(-1 * #{spacing(xl)});
+						inline-size: 6rem;
+					}
+
+					&:last-child {
+						> .media {
+							inset-block-end: calc(-1 * #{spacing(xl)});
+						}
+					}
+				}
+
+				.con-day-numbers {
+					position: relative;
+					z-index: $z-base;
+					display: flex;
+					gap: spacing(s);
+
+					.con-day-number {
+						display: flex;
+						flex: 1 1 0;
+						flex-direction: column;
+						gap: spacing(xs);
+						min-inline-size: 0;
+						padding: spacing(m);
+						border-radius: $rounded-s;
+						background-color: $card;
+
+						@include bp(tablet) {
+							padding-inline: spacing(l);
+						}
+
+						@include bp(desktop) {
+							flex: none;
+						}
+
+						.con-day-number-label {
+							color: $color-secondary;
+						}
+					}
+				}
+			}
+
+			.con-day-hero-art {
+				position: relative;
+				display: flex;
+				flex: none;
+				align-items: flex-start;
+				justify-content: flex-end;
+				inline-size: 12rem;
+
+				@include bp(desktop) {
+					&.has-photo {
+						inline-size: 20rem;
+
+						.con-day-hero-amelia {
+							inset-inline-start: calc(-1 * #{spacing(2xl)});
+							inset-inline-end: auto;
+							inline-size: 11rem;
+						}
+					}
+				}
+
+				.con-day-hero-amelia {
+					position: absolute;
+					inset-block-end: calc(-1 * #{spacing(2xl)});
+					inset-inline-end: 0;
+					inline-size: 100%;
+				}
+
+				.con-day-hero-photo {
+					inline-size: 16rem;
+					overflow: hidden;
+					border: 0.5rem solid $card;
+					border-radius: $rounded-s;
+					box-shadow: $shadow-large;
+					rotate: 3deg;
+
+					@include bp(desktop, true) {
+						display: none;
+					}
+				}
+			}
+		}
+	}
+
+	> .column {
+		@include bp(tablet, true) {
+			&.is-first {
+				order: -1;
+			}
+		}
+	}
+
+	.con-day-shift {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(s);
+
+		.con-day-shift-label,
+		.con-day-shift-place {
+			color: $color-secondary;
+		}
+
+		.button {
+			margin-block-start: spacing(m);
+		}
+	}
+
+	.checkbox-field:has([data-checked]) {
+		--checkbox-label-color: #{$color-secondary};
+		--checkbox-label-decoration: line-through;
+	}
+}

@@ -1,0 +1,246 @@
+.leaders-start {
+	align-items: start;
+
+	.leaders-start-number {
+		align-self: stretch;
+
+		@include bp(desktop, true) {
+			order: -3;
+
+			&.is-last {
+				order: -2;
+			}
+		}
+	}
+
+	> .column {
+		@include bp(desktop, true) {
+			&.is-unwrapped {
+				display: contents;
+
+				> .stack {
+					display: contents;
+
+					> * {
+						grid-column: 1 / -1;
+					}
+
+					.next-shift-card {
+						order: -2;
+					}
+
+					> .leaders-start-quick-links {
+						order: -1;
+					}
+
+					> .is-last {
+						order: 1;
+					}
+				}
+			}
+		}
+	}
+
+	.leaders-start-rows {
+		display: flex;
+		flex-direction: column;
+
+		.leaders-start-row {
+			& + .leaders-start-row {
+				border-block-start: $line solid $border;
+			}
+
+			.interactive {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				padding-block: spacing(m);
+				color: $color;
+
+				.leaders-start-row-icon {
+					display: inline-flex;
+					flex: none;
+					padding: spacing(s);
+					border-radius: $rounded-xs;
+					background-color: $tag;
+					color: $color-secondary;
+				}
+
+				.leaders-start-row-text {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
+					min-inline-size: 0;
+
+					.leaders-start-row-title,
+					.leaders-start-row-sub {
+						overflow: hidden;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+					}
+
+					.leaders-start-row-title {
+						font-weight: $weight-medium;
+					}
+
+					.leaders-start-row-sub {
+						color: $color-secondary;
+						@include type(small);
+					}
+				}
+
+				.leaders-start-row-end {
+					flex: none;
+					color: $color-secondary;
+					@include type(small);
+
+					&.is-strong {
+						color: $color;
+						font-weight: $weight-medium;
+						@include type(body);
+					}
+				}
+			}
+		}
+	}
+
+	.leaders-start-note {
+		color: $color-secondary;
+	}
+
+	.leaders-start-quick {
+		container-type: inline-size;
+
+		.leaders-start-quick-list {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+
+			.leaders-start-quick-item {
+				.interactive {
+					display: flex;
+					align-items: center;
+					gap: spacing(m);
+					inline-size: 100%;
+					block-size: 100%;
+					padding-block: spacing(m);
+					padding-inline: spacing(l);
+					border-radius: $rounded-s;
+					background-color: $tag;
+					color: $color;
+
+					.icon {
+						flex: none;
+						color: $color-secondary;
+					}
+
+					.leaders-start-quick-title {
+						flex: none;
+						font-weight: $weight-medium;
+						white-space: nowrap;
+					}
+
+					.leaders-start-quick-sub {
+						flex: 1;
+						min-inline-size: 0;
+						overflow: hidden;
+						color: $color-secondary;
+						text-align: end;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+						@include type(small);
+
+						.leaders-start-quick-key {
+							@include bp(desktop, true) {
+								display: none;
+							}
+						}
+
+						.leaders-start-quick-words {
+							@include bp(desktop) {
+								display: none;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		&.is-tiles {
+			$tiles-min-width: 19rem;
+
+			@container (min-width: #{$tiles-min-width}) {
+				.leaders-start-quick-list {
+					flex-direction: row;
+
+					.leaders-start-quick-item {
+						flex: 1 1 0;
+						min-inline-size: 0;
+
+						.interactive {
+							flex-direction: column;
+							align-items: flex-start;
+							gap: spacing(xs);
+							padding: spacing(m);
+
+							@include bp(desktop) {
+								padding: spacing(l);
+							}
+
+							.icon {
+								margin-block-end: spacing(s);
+							}
+
+							.leaders-start-quick-title {
+								white-space: normal;
+							}
+
+							.leaders-start-quick-sub {
+								flex: none;
+								text-align: start;
+								white-space: normal;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	.leaders-start-quiet {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(xl);
+		padding: $card-padding;
+		border-radius: $card-radius;
+
+		.leaders-start-quiet-text {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(m);
+			max-inline-size: $measure;
+
+			.leaders-start-quiet-label {
+				color: $status-warning-text;
+				font-weight: $weight-medium;
+			}
+
+			.leaders-start-quiet-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: spacing(s);
+				margin-block-start: spacing(s);
+			}
+		}
+
+		> .media {
+			flex: none;
+			inline-size: 8rem;
+
+			@include bp(tablet, true) {
+				display: none;
+			}
+		}
+	}
+}
