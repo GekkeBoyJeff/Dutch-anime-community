@@ -1,0 +1,119 @@
+.standing-history {
+	display: flex;
+	flex-direction: column;
+
+	.standing-history-event {
+		--standing-history-date-width: 8rem;
+		--standing-history-dot-size: 1.5rem;
+
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		column-gap: spacing(l);
+		padding-block-end: spacing(2xl);
+		padding-inline-start: calc(var(--standing-history-dot-size) + #{spacing(l)});
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: calc(var(--standing-history-dot-size) + #{spacing(s)}) 0;
+			inset-inline-start: calc(var(--standing-history-dot-size) / 2 - #{$line-strong} / 2);
+			inline-size: $line-strong;
+			border-radius: $rounded-full;
+			background: $border;
+		}
+
+		&:last-child {
+			padding-block-end: 0;
+
+			&::before {
+				display: none;
+			}
+		}
+
+		&.is-yellow {
+			--standing-history-dot: #{$status-warning-dot};
+		}
+
+		&.is-red {
+			--standing-history-dot: #{$status-error-dot};
+		}
+
+		&.is-ban {
+			--standing-history-dot: #{$color};
+		}
+
+		@include bp(tablet) {
+			flex-wrap: nowrap;
+			padding-inline-start: 0;
+
+			&::before {
+				inset-inline-start: calc(var(--standing-history-date-width) + #{spacing(l)} + var(--standing-history-dot-size) / 2 - #{$line-strong} / 2);
+			}
+		}
+
+		.standing-history-date {
+			flex-basis: 100%;
+			margin-block-end: spacing(xs);
+			color: $color-tertiary;
+
+			@include bp(tablet) {
+				flex: none;
+				inline-size: var(--standing-history-date-width);
+				margin: 0;
+				padding-block-start: spacing(xs);
+				text-align: end;
+			}
+		}
+
+		.standing-history-dot {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-start: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			inline-size: var(--standing-history-dot-size);
+			aspect-ratio: 1;
+			border-radius: $rounded-full;
+			background: $tag;
+
+			&::after {
+				content: '';
+				inline-size: 0.5rem;
+				aspect-ratio: 1;
+				border-radius: $rounded-full;
+				background: var(--standing-history-dot);
+			}
+
+			@include bp(tablet) {
+				position: static;
+				flex: none;
+			}
+		}
+
+		.standing-history-body {
+			flex: 1;
+			min-inline-size: 0;
+
+			.standing-history-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(s) spacing(m);
+			}
+
+			.standing-history-reason {
+				margin-block-start: spacing(s);
+				max-inline-size: $measure;
+				color: $color-secondary;
+			}
+
+			.standing-history-meta {
+				margin-block-start: spacing(s);
+				color: $color-tertiary;
+			}
+		}
+	}
+}

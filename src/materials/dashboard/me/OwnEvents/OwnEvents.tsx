@@ -1,3 +1,7 @@
+// OwnEvents is "Je evenementen" on "Jij › Overzicht": the coming events you signed up for or wait for, as short rows,
+// with a link to the agenda ("Evenementen › Overzicht"). It loads them itself, beside the card the page loads, and shows
+// nothing in the card while they load.
+
 import { useQuery } from '@tanstack/react-query';
 
 import { ownEventsQuery } from '@/data/me/ownEvents';
@@ -6,17 +10,13 @@ import Card from '@/materials/components/Card/Card';
 import EventList from '@/materials/dashboard/EventList/EventList';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 
-// "Je evenementen" on "Jij › Overzicht": the coming events you signed up for or wait for, as short rows, with a link
-// to the agenda ("Evenementen › Overzicht"). It loads them itself, beside the card the page loads, and shows nothing
-// in the card while they load.
-
-const MyEvents = () => {
+const OwnEvents = () => {
 	const { own } = useDashboard();
 	const events = useQuery(ownEventsQuery(own.id));
 
 	return (
 		<Card
-			className="my-events"
+			className="own-events"
 			title="Je evenementen"
 			link={{
 				value: 'Agenda',
@@ -43,4 +43,4 @@ const MyEvents = () => {
 	);
 };
 
-export default MyEvents;
+export default OwnEvents;

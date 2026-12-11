@@ -1,14 +1,15 @@
+// DeleteAccount is "Account verwijderen" under "Jij › Gegevens": the row that opens the dialog, and the dialog that says
+// what goes and what stays before you type VERWIJDEREN. The page deletes the account (useDeleteAccount).
+
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
 import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// "Account verwijderen" under "Jij › Gegevens": the row that opens the dialog, and the dialog that says what goes and
-// what stays before you type VERWIJDEREN. The page deletes the account (useDeleteAccount).
 
 // The word to type before the account goes. Typing it makes sure nobody deletes their account by a slip of the thumb.
 const CONFIRM_WORD = 'VERWIJDEREN';
@@ -25,11 +26,43 @@ const WHAT_STAYS = [
 	'Bans',
 ];
 
-type DeleteAccountProps = {
+export type DeleteAccountProps = {
 	// Whether the account is being deleted, or is gone: the button in the dialog is off then.
 	isDeleting: boolean;
+	// Deletes the account, once VERWIJDEREN is typed.
 	onConfirm: () => void;
 };
+
+type DeleteAccountListProps = {
+	// The line above the list: "Dit gaat weg" or "Dit blijft staan".
+	heading: string;
+	// The icon before each line.
+	icon: IconName;
+	// The lines of the list.
+	items: string[];
+};
+
+// One list in the dialog, with its heading: what goes, or what stays.
+const DeleteAccountList = ({
+	heading,
+	icon,
+	items,
+}: DeleteAccountListProps) => (
+	<>
+		<p className="delete-account-heading">{heading}</p>
+		<ul className="delete-account-list">
+			{items.map((item) => (
+				<li
+					key={item}
+					className="delete-account-item"
+				>
+					<Icon name={icon} />
+					{item}
+				</li>
+			))}
+		</ul>
+	</>
+);
 
 const DeleteAccount = ({
 	isDeleting,
@@ -67,30 +100,16 @@ const DeleteAccount = ({
 				onClose={() => setIsOpen(false)}
 				className="delete-account"
 			>
-				<p className="delete-account-heading">Dit gaat weg</p>
-				<ul className="delete-account-list">
-					{WHAT_GOES.map((item) => (
-						<li
-							key={item}
-							className="delete-account-item"
-						>
-							<Icon name="check" />
-							{item}
-						</li>
-					))}
-				</ul>
-				<p className="delete-account-heading">Dit blijft staan</p>
-				<ul className="delete-account-list">
-					{WHAT_STAYS.map((item) => (
-						<li
-							key={item}
-							className="delete-account-item"
-						>
-							<Icon name="lock" />
-							{item}
-						</li>
-					))}
-				</ul>
+				<DeleteAccountList
+					heading="Dit gaat weg"
+					icon="check"
+					items={WHAT_GOES}
+				/>
+				<DeleteAccountList
+					heading="Dit blijft staan"
+					icon="lock"
+					items={WHAT_STAYS}
+				/>
 				<p className="body is-small delete-account-why">Om de server veilig te houden. Het staat dan alleen op je Discord-ID, niet meer op je naam.</p>
 				<Field label={`Typ ${CONFIRM_WORD} om te bevestigen`}>
 					<TextInput

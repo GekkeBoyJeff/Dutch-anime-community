@@ -29,8 +29,6 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
-import './OwnDetailsPage.scss';
-
 // "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your card, your
 // favourite anime, the photo on your card, your name on the Thank you wall on the site, and in the team a few words for
 // the back of your card and your own banner at its top, on Het team), downloading everything DAC keeps about you, and
@@ -39,6 +37,118 @@ import './OwnDetailsPage.scss';
 // "Opslaan" is in the header once your details have loaded, which on a phone makes it the round button at the bottom
 // of the screen; Enter in a field saves too. The database decides what may change: a column grant lets a member update
 // only these fields of their own members row (RLS), never their rank or Discord ID.
+
+type OwnDetailsFormProps = {
+	// What the form shows: what the member typed, over the details as they loaded.
+	profile: OwnProfile;
+	// The member's name from Discord, in the empty "Weergavenaam".
+	name: string;
+	// Shows "Over jou" and the banner, for someone in the team.
+	isInTeam: boolean;
+	// Takes a change to the form.
+	onChange: (change: Partial<OwnProfile>) => void;
+	// Saves the form (Enter in a field).
+	onSubmit: () => void;
+};
+
+// The form of "Jij › Gegevens": the name on your card, your favourite anime, a few words and your banner for someone in
+// the team, the photo on your card and your name on the Thank you wall.
+const OwnDetailsForm = ({
+	profile,
+	name,
+	isInTeam,
+	onChange,
+	onSubmit,
+}: OwnDetailsFormProps) => {
+	const handleDisplayNameChange = (event: ChangeEvent<HTMLInputElement>) => onChange({ displayName: event.target.value });
+	const handleFavouriteAnimeChange = (event: ChangeEvent<HTMLInputElement>) => onChange({ favouriteAnime: event.target.value });
+	const handleCardPhotoChange = (value: string) => onChange({ cardPhoto: value as Enums<'card_photo'> });
+	const handleThankYouWallChange = (checked: boolean) => onChange({ isOnThankYouWall: checked });
+	const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => onChange({ about: event.target.value });
+	// A banner just picked shows at once (picking one is choosing to show it); without one there is nothing to show.
+	const handleBannerChange = (banner?: PickedImage) => onChange({
+		banner,
+		isBannerShown: banner !== undefined,
+	});
+	const handleBannerShownChange = (checked: boolean) => onChange({ isBannerShown: checked });
+
+	return (
+		<Form onSubmit={onSubmit}>
+			<Field label="Weergavenaam">
+				<TextInput
+					size="small"
+					value={profile.displayName}
+					maxLength={50}
+					placeholder={name}
+					onChange={handleDisplayNameChange}
+				/>
+			</Field>
+			<Field label="Favoriete anime">
+				<TextInput
+					size="small"
+					value={profile.favouriteAnime}
+					maxLength={100}
+					onChange={handleFavouriteAnimeChange}
+				/>
+			</Field>
+			{isInTeam && (
+				<Field
+					label="Over jou"
+					description="Staat op de achterkant van je kaart op Het team, voor iedereen te lezen."
+				>
+					<TextArea
+						size="small"
+						value={profile.about}
+						maxLength={200}
+						rows={3}
+						onChange={handleAboutChange}
+					/>
+				</Field>
+			)}
+			<FieldSet legend="Foto op je kaart">
+				<RadioGroup
+					variant="card"
+					columns={2}
+					value={profile.cardPhoto}
+					ariaLabel="Foto op je kaart"
+					items={[
+						{
+							value: 'discord',
+							label: 'Discord-foto',
+							description: 'Past zich aan',
+							icon: 'discord',
+						},
+						{
+							value: 'amelia',
+							label: 'Amelia',
+							description: 'Je foto blijft verborgen',
+							icon: 'image',
+						},
+					]}
+					onValueChange={handleCardPhotoChange}
+				/>
+			</FieldSet>
+			{isInTeam && (
+				<BannerField
+					banner={profile.banner}
+					isShown={profile.isBannerShown}
+					onBannerChange={handleBannerChange}
+					onShownChange={handleBannerShownChange}
+				/>
+			)}
+			<Switch
+				label="Je naam op de Thank you-muur"
+				description="Op de site, bij iedereen die DAC steunt"
+				checked={profile.isOnThankYouWall}
+				onCheckedChange={handleThankYouWallChange}
+			/>
+			<Hint
+				icon="discord"
+				text="Naam, Discord-naam en rang komen uit Discord."
+			/>
+		</Form>
+	);
+};
 
 const OwnDetailsPage = () => {
 	const { own } = useDashboard();
@@ -111,18 +221,6 @@ const OwnDetailsPage = () => {
 						...change,
 					});
 
-					const handleDisplayNameChange = (event: ChangeEvent<HTMLInputElement>) => updateProfile({ displayName: event.target.value });
-					const handleFavouriteAnimeChange = (event: ChangeEvent<HTMLInputElement>) => updateProfile({ favouriteAnime: event.target.value });
-					const handleCardPhotoChange = (value: string) => updateProfile({ cardPhoto: value as Enums<'card_photo'> });
-					const handleThankYouWallChange = (checked: boolean) => updateProfile({ isOnThankYouWall: checked });
-					const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => updateProfile({ about: event.target.value });
-					// A banner just picked shows at once (picking one is choosing to show it); without one there is nothing to show.
-					const handleBannerChange = (banner?: PickedImage) => updateProfile({
-						banner,
-						isBannerShown: banner !== undefined,
-					});
-					const handleBannerShownChange = (checked: boolean) => updateProfile({ isBannerShown: checked });
-
 					return (
 						<Columns>
 							<Column
@@ -131,80 +229,13 @@ const OwnDetailsPage = () => {
 									desktop: 7,
 								}}
 							>
-								<Form onSubmit={() => handleSave(loadedDetails)}>
-									<Field label="Weergavenaam">
-										<TextInput
-											size="small"
-											value={profile.displayName}
-											maxLength={50}
-											placeholder={loadedDetails.name}
-											onChange={handleDisplayNameChange}
-										/>
-									</Field>
-									<Field label="Favoriete anime">
-										<TextInput
-											size="small"
-											value={profile.favouriteAnime}
-											maxLength={100}
-											onChange={handleFavouriteAnimeChange}
-										/>
-									</Field>
-									{isInTeam && (
-										<Field
-											label="Over jou"
-											description="Staat op de achterkant van je kaart op Het team, voor iedereen te lezen."
-										>
-											<TextArea
-												size="small"
-												value={profile.about}
-												maxLength={200}
-												rows={3}
-												onChange={handleAboutChange}
-											/>
-										</Field>
-									)}
-									<FieldSet legend="Foto op je kaart">
-										<RadioGroup
-											variant="card"
-											columns={2}
-											value={profile.cardPhoto}
-											ariaLabel="Foto op je kaart"
-											items={[
-												{
-													value: 'discord',
-													label: 'Discord-foto',
-													description: 'Past zich aan',
-													icon: 'discord',
-												},
-												{
-													value: 'amelia',
-													label: 'Amelia',
-													description: 'Je foto blijft verborgen',
-													icon: 'image',
-												},
-											]}
-											onValueChange={handleCardPhotoChange}
-										/>
-									</FieldSet>
-									{isInTeam && (
-										<BannerField
-											banner={profile.banner}
-											isShown={profile.isBannerShown}
-											onBannerChange={handleBannerChange}
-											onShownChange={handleBannerShownChange}
-										/>
-									)}
-									<Switch
-										label="Je naam op de Thank you-muur"
-										description="Op de site, bij iedereen die DAC steunt"
-										checked={profile.isOnThankYouWall}
-										onCheckedChange={handleThankYouWallChange}
-									/>
-									<Hint
-										icon="discord"
-										text="Naam, Discord-naam en rang komen uit Discord."
-									/>
-								</Form>
+								<OwnDetailsForm
+									profile={profile}
+									name={loadedDetails.name}
+									isInTeam={isInTeam}
+									onChange={updateProfile}
+									onSubmit={() => handleSave(loadedDetails)}
+								/>
 							</Column>
 							<Column
 								span={{

@@ -258,6 +258,11 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `me`: `MyEvents` → `OwnEvents`; the parts' rules out of the pages' stylesheets (StandingHistory,
+  BannerField, DeleteAccount, ReceiptCamera); the contract on every part; DeleteAccount and ReceiptCamera split in their
+  files (`useBackCamera` with `useEffectEvent`); `StandingEvent` without a label word, its running text `text`; stories
+  for every page and part (prepared by a second session, checked against the components). The story member has the
+  team group of an oyabun.
 - Phase 8, `notifications`: the bell's panel has its own stylesheet (`.notifications-panel`, out of the layout's
   `layout.scss`), and Storybook now shows it styled; stories for "Meldingen" and the panel.
 - Phase 8, `apps`: AppCard its own stylesheet (it sat under the page's `.apps`), AppsPage without wrapper or
