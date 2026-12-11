@@ -8,20 +8,7 @@ import type { LoadedConvention } from '@/data/events/convention';
 import { buildPackingUrl, buildRosterUrl } from '@/lib/events/buildEventUrls';
 import { countShortBy, findRosterGaps } from '@/lib/events/calculateRoster';
 import { countDaysAgo, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-
-// One thing the event team should arrange, as a row of the list.
-export type ConTask = {
-	key: string;
-	title: string;
-	sub: string;
-	icon: IconName;
-	// The colour of the square behind the icon: a request purple, a gap red, the packing plain.
-	tone: 'purple' | 'red' | 'plain';
-	url: string;
-	// How many it is about, in a badge: people asking or short. Left out when the row names its one thing.
-	count?: number;
-};
+import type { ConTask } from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 
 // When someone asked to get out of the roster: "vandaag", "gisteren" or "op 18 november".
 const formatAskedWhen = (createdAt: string): string => {

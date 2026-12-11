@@ -5,6 +5,9 @@
 
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 
+// Where the coming events are listed: "Evenementen" in the dashboard.
+export const EVENTS_URL = '/dashboard/evenementen/';
+
 // The address of an event's page in the dashboard. It is one static page that reads ?id=, because the site is a
 // static export and the events are made after it is built.
 export const buildEventPageUrl = (id: number): string => `/dashboard/evenementen/evenement/?id=${id}`;

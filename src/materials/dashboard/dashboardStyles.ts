@@ -68,3 +68,8 @@ import '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab.scss';
 import '@/materials/dashboard/members/MemberLinksTab/MemberLinksTab.scss';
 import '@/materials/dashboard/members/MemberList/MemberList.scss';
 import '@/materials/dashboard/members/TicketPage/TicketPage.scss';
+import '@/materials/dashboard/events/ConTaskList/ConTaskList.scss';
+import '@/materials/dashboard/start/NextShiftCard/NextShiftCard.scss';
+import '@/materials/dashboard/start/LeadersStart/LeadersStart.scss';
+import '@/materials/dashboard/start/ConDay/ConDay.scss';
+import '@/materials/dashboard/start/StartPage/StartPage.scss';

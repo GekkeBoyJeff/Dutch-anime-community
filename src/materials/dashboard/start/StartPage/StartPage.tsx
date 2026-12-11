@@ -14,11 +14,13 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import type { DashboardModule } from '@/lib/dashboardModules';
-import { OWN_PAGE_URLS, filterModulesByKeys, getModuleAccess, isClosedToViewer } from '@/lib/dashboardModules';
-import { buildEventPageUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
+import { OWN_PAGE_URLS, filterModulesByKeys, getModuleAccess, hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
+import { buildEventPageUrl, buildPackingUrl, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { findNextOwnShift } from '@/lib/events/calculateRoster';
 import { countOwnPacking } from '@/lib/events/countOwnPacking';
+import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
+import { getFirstName } from '@/lib/members/getFirstName';
 import { getStandingTag } from '@/lib/members/getStanding';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -31,20 +33,16 @@ import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
-import ConDay, { isOwnDayDone } from '@/materials/dashboard/start/ConDay/ConDay';
+import ConDay from '@/materials/dashboard/start/ConDay/ConDay';
+import EventsCard from '@/materials/dashboard/start/EventsCard/EventsCard';
 import LeadersStart from '@/materials/dashboard/start/LeadersStart/LeadersStart';
-import type { UpcomingShift } from '@/materials/dashboard/start/StartCards/StartCards';
-import { EVENTS_URL, EventsCard, NextShiftCard } from '@/materials/dashboard/start/StartCards/StartCards';
+import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
+import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 import type { Tables } from '@/types/database.types';
-
-import './StartPage.scss';
 
 // "Start", at /dashboard/: "what do I need to do now?". Everyone gets their own version, built from blocks that follow
 // their access: a member's, an event planner's, the yakuza's and the Oyabun's (LeadersStart), and on a con day the
 // shift of someone on the con's staff (ConDay).
-
-// How many coming events the agenda lists; the rest are one click away on "Evenementen".
-const AGENDA_LENGTH = 4;
 
 // "Berichten › Formulieren", the forms of the site.
 const FORMS_URL = '/dashboard/berichten/';
@@ -87,13 +85,13 @@ const getGreeting = (now: Date): string => {
 // The header: a greeting by the time of day, kept short on a phone, with today's date. On a con day, once Start has
 // loaded, the page wishes luck, and once the member's own shifts of the day are over, says well done. The name comes
 // from the member's card once it has loaded, which follows a new name at once; the layout's only after reloading.
-const getStartHeader = (own: OwnMember, data: StartData | undefined, isEventTeam: boolean, isPhone: boolean, now: Date): DashboardPageHeader => {
+const getStartHeader = (own: OwnMember, data: StartData | undefined, canEditEvents: boolean, isPhone: boolean, now: Date): DashboardPageHeader => {
 	const today = formatDate(now, 'weekdayShortDay');
-	const firstName = (data?.own.name ?? own.name).split(' ')[0];
+	const firstName = getFirstName(data?.own.name ?? own.name);
 	const conToday = data?.conToday;
 	let title = isPhone ? `Hoi ${firstName}` : `${getGreeting(now)}, ${firstName}`;
 
-	if (conToday && !isEventTeam && isOwnDayDone(conToday.convention, conToday.day, now)) {
+	if (conToday && !canEditEvents && isOwnDayDone(conToday.convention, conToday.day, now)) {
 		title = `Goed gedaan, ${firstName}!`;
 	} else if (conToday) {
 		title = `Succes vandaag, ${firstName}!`;
@@ -331,6 +329,126 @@ const OwnColumn = ({
 	</Column>
 );
 
+type EventTeamStartProps = {
+	// The signed-in member's card.
+	own: OwnCard;
+	// The coming events, in the order they happen.
+	events: LoadedEvent[];
+	// The member's next shift. Defaults to none.
+	upcoming?: UpcomingShift;
+	// The member's declarations paid out lately, for "Te doen".
+	paidClaims: Tables<'expense_claims'>[];
+	// The moment the page shows.
+	now: Date;
+};
+
+// Start for whoever plans events: the coming events with the drafts and how many signed up, beside their own column.
+const EventTeamStart = ({
+	own,
+	events,
+	upcoming,
+	paidClaims,
+	now,
+}: EventTeamStartProps) => (
+	<Columns className="start-grid">
+		<Column
+			span={{
+				default: 12,
+				desktop: 7,
+			}}
+		>
+			<EventsCard
+				title="Komend"
+				link={{
+					value: 'Evenementen',
+					url: EVENTS_URL,
+				}}
+				items={events}
+			/>
+		</Column>
+		<OwnColumn
+			own={own}
+			upcoming={upcoming}
+			paidClaims={paidClaims}
+			now={now}
+		/>
+	</Columns>
+);
+
+type MemberStartProps = {
+	// The signed-in member's card.
+	own: OwnCard;
+	// The coming events, in the order they happen.
+	events: LoadedEvent[];
+	// The member's next shift. Defaults to none.
+	upcoming?: UpcomingShift;
+	// The member's declarations paid out lately, for "Te doen".
+	paidClaims: Tables<'expense_claims'>[];
+	// The moment the page shows.
+	now: Date;
+};
+
+// Start for a member: their next shift and what to do before it, their next event, their card and status, and the
+// agenda. On a phone, with a shift coming, the shift comes first and the next event and the own column stay away.
+const MemberStart = ({
+	own,
+	events,
+	upcoming,
+	paidClaims,
+	now,
+}: MemberStartProps) => {
+	const next = events.find((loaded) => loaded.ownStatus !== undefined);
+	const agenda = events.filter((loaded) => loaded !== next);
+
+	return (
+		<Columns className="start-grid has-agenda">
+			<Column
+				span={{
+					default: 12,
+					desktop: 7,
+				}}
+			>
+				<Stack>
+					{upcoming && (
+						<NextShiftCard
+							upcoming={upcoming}
+							now={now}
+						/>
+					)}
+					<TodoCard
+						convention={upcoming?.convention}
+						paidClaims={paidClaims}
+					/>
+					<NextEventCard
+						next={next}
+						isHiddenOnPhone={upcoming !== undefined}
+					/>
+				</Stack>
+			</Column>
+			<OwnColumn
+				own={own}
+				now={now}
+				isHiddenOnPhone={upcoming !== undefined}
+			/>
+			<Column
+				span={{
+					default: 12,
+					desktop: 7,
+				}}
+			>
+				<EventsCard
+					title="Agenda"
+					link={{
+						value: 'Alle evenementen',
+						url: EVENTS_URL,
+					}}
+					items={agenda}
+				/>
+			</Column>
+		</Columns>
+	);
+};
+
 // A member sees their next event, the agenda, their card and their status; whoever plans events (edit access to
 // "Evenementen") sees the coming events with the drafts and how many signed up, beside their card and status. With
 // access to "Leden" (the yakuza) and to "Berichten" (the Oyabun) Start becomes LeadersStart: what they can arrange.
@@ -346,124 +464,78 @@ const StartPage = () => {
 	// makes the yakuza's version; "Berichten › Formulieren", which only the Oyabun opens, the Oyabun's. That is the
 	// page, not the module: whoever holds a mailbox opens "Berichten" for its mail alone. The database still decides
 	// what each block may read.
-	const hasMembers = getModuleAccess(modules, 'members') !== 'none';
-	const hasMessages = !isClosedToViewer(dashboard, FORMS_URL);
-	const start = useQuery(startQuery(own, hasMembers
+	const canOpenMembers = getModuleAccess(modules, 'members') !== 'none';
+	const canOpenMessages = !isClosedToViewer(dashboard, FORMS_URL);
+	const start = useQuery(startQuery(own, canOpenMembers
 		? {
-			canOpenMembers: hasMembers,
+			canOpenMembers,
 			canOpenMoney: getModuleAccess(modules, 'money') !== 'none',
-			canOpenMessages: hasMessages,
+			canOpenMessages,
 			canOpenContent: getModuleAccess(modules, 'content') !== 'none',
 		}
 		: undefined));
 	const now = new Date();
 	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.
-	const isEventTeam = getModuleAccess(modules, 'events') === 'edit';
+	const canEditEvents = hasEditAccess(modules, 'events');
 
 	return (
 		<div className="start">
 			<DashboardPage
-				{...getStartHeader(own, start.data, isEventTeam, isPhone, now)}
+				{...getStartHeader(own, start.data, canEditEvents, isPhone, now)}
 				query={start}
 				failedText="Start is niet geladen."
 			>
 				{({ own: ownCard, events, conventions, conToday, paidClaims, newModuleKeys, leaders }) => {
-					const next = events.find((loaded) => loaded.ownStatus !== undefined);
-					const agenda = events.filter((loaded) => loaded !== next).slice(0, AGENDA_LENGTH);
 					const upcoming = findFirstShift(conventions, now);
 					// Only modules the member can open: the access comes from my_access(), through the map of the layout.
 					const newModules = filterModulesByKeys(dashboard, newModuleKeys).filter((module) => module.access !== 'none');
 
+					// On a con day the shift is the page.
+					if (conToday) {
+						return (
+							<ConDay
+								convention={conToday.convention}
+								today={conToday.day}
+								scans={conToday.scans}
+								canEditEvents={canEditEvents}
+								isPhone={isPhone}
+								now={now}
+							/>
+						);
+					}
+
 					return (
 						<>
-							{conToday && (
-								<ConDay
-									convention={conToday.convention}
-									today={conToday.day}
-									scans={conToday.scans}
-									isEventTeam={isEventTeam}
-									isPhone={isPhone}
-								/>
-							)}
-							{!conToday && newModules.length > 0 && <NewForYouCard items={newModules} />}
-							{!conToday && leaders && (
+							{newModules.length > 0 && <NewForYouCard items={newModules} />}
+							{leaders && (
 								<LeadersStart
 									data={leaders}
 									events={events}
 									upcoming={upcoming}
 									now={now}
-									canPlanEvents={isEventTeam}
-									isOyabun={hasMessages}
-									agendaLength={AGENDA_LENGTH}
+									canEditEvents={canEditEvents}
+									canOpenMessages={canOpenMessages}
 									onSearchMember={openSearch}
 									isPhone={isPhone}
 								/>
 							)}
-							{!conToday && !leaders && isEventTeam && (
-								<Columns className="start-grid">
-									<Column
-										span={{
-											default: 12,
-											desktop: 7,
-										}}
-									>
-										<EventsCard
-											title="Komend"
-											linkLabel="Evenementen"
-											items={events.slice(0, AGENDA_LENGTH)}
-										/>
-									</Column>
-									<OwnColumn
-										own={ownCard}
-										upcoming={upcoming}
-										paidClaims={paidClaims}
-										now={now}
-									/>
-								</Columns>
+							{!leaders && canEditEvents && (
+								<EventTeamStart
+									own={ownCard}
+									events={events}
+									upcoming={upcoming}
+									paidClaims={paidClaims}
+									now={now}
+								/>
 							)}
-							{!conToday && !leaders && !isEventTeam && (
-								<Columns className="start-grid has-agenda">
-									<Column
-										span={{
-											default: 12,
-											desktop: 7,
-										}}
-									>
-										<Stack>
-											{upcoming && (
-												<NextShiftCard
-													upcoming={upcoming}
-													now={now}
-												/>
-											)}
-											<TodoCard
-												convention={upcoming?.convention}
-												paidClaims={paidClaims}
-											/>
-											<NextEventCard
-												next={next}
-												isHiddenOnPhone={upcoming !== undefined}
-											/>
-										</Stack>
-									</Column>
-									<OwnColumn
-										own={ownCard}
-										now={now}
-										isHiddenOnPhone={upcoming !== undefined}
-									/>
-									<Column
-										span={{
-											default: 12,
-											desktop: 7,
-										}}
-									>
-										<EventsCard
-											title="Agenda"
-											linkLabel="Alle evenementen"
-											items={agenda}
-										/>
-									</Column>
-								</Columns>
+							{!leaders && !canEditEvents && (
+								<MemberStart
+									own={ownCard}
+									events={events}
+									upcoming={upcoming}
+									paidClaims={paidClaims}
+									now={now}
+								/>
 							)}
 						</>
 					);

@@ -32,6 +32,48 @@ export const OPEN_CLAIM: ClaimRow = {
 	rejection_message: null,
 };
 
+// The story member's own claim, open, for no event: Geld cannot decide on it, and "Van jou" on Start lists it.
+export const OWN_OPEN_CLAIM: ClaimRow = {
+	id: 35,
+	member_id: 1,
+	event_id: null,
+	description: 'Taxi naar de stand',
+	amount_cents: 2600,
+	receipt_date: '2026-11-30',
+	receipt_path: '1/bon-taxi.pdf',
+	iban: null,
+	account_holder: null,
+	status: 'open',
+	submitted_at: '2026-11-30T21:00:00Z',
+	decided_at: null,
+	decided_by: null,
+	paid_at: null,
+	paid_by: null,
+	rejection_reason: null,
+	rejection_message: null,
+};
+
+// An approved claim of Second Member for the meetup, waiting to be paid; Start lists it among the claims to pay.
+export const APPROVED_CLAIM: ClaimRow = {
+	id: 33,
+	member_id: 2,
+	event_id: 2,
+	description: 'Prijzen voor de quiz',
+	amount_cents: 2350,
+	receipt_date: '2026-11-20',
+	receipt_path: '2/bon-prijzen.pdf',
+	iban: 'NL00BANK0987654321',
+	account_holder: 'S. Member',
+	status: 'approved',
+	submitted_at: '2026-11-20T12:00:00Z',
+	decided_at: '2026-11-21T09:00:00Z',
+	decided_by: 1,
+	paid_at: null,
+	paid_by: null,
+	rejection_reason: null,
+	rejection_message: null,
+};
+
 // The claims Geld works with, newest first, as the expense_claims table gives them with the name of their event. The
 // second open claim is the story member's own (member 1), which Geld cannot decide on. The receipts are pdfs, so the
 // panel shows the file's name instead of asking storage for a picture.
@@ -41,43 +83,11 @@ export const CLAIMS = [
 		events: { name: 'Animecon' },
 	},
 	{
-		id: 35,
-		member_id: 1,
-		event_id: null,
-		description: 'Taxi naar de stand',
-		amount_cents: 2600,
-		receipt_date: '2026-11-30',
-		receipt_path: '1/bon-taxi.pdf',
-		iban: null,
-		account_holder: null,
-		status: 'open',
-		submitted_at: '2026-11-30T21:00:00Z',
-		decided_at: null,
-		decided_by: null,
-		paid_at: null,
-		paid_by: null,
-		rejection_reason: null,
-		rejection_message: null,
+		...OWN_OPEN_CLAIM,
 		events: null,
 	},
 	{
-		id: 33,
-		member_id: 2,
-		event_id: 2,
-		description: 'Prijzen voor de quiz',
-		amount_cents: 2350,
-		receipt_date: '2026-11-20',
-		receipt_path: '2/bon-prijzen.pdf',
-		iban: 'NL00BANK0987654321',
-		account_holder: 'S. Member',
-		status: 'approved',
-		submitted_at: '2026-11-20T12:00:00Z',
-		decided_at: '2026-11-21T09:00:00Z',
-		decided_by: 1,
-		paid_at: null,
-		paid_by: null,
-		rejection_reason: null,
-		rejection_message: null,
+		...APPROVED_CLAIM,
 		events: { name: 'Meetup Utrecht' },
 	},
 	{
@@ -129,8 +139,14 @@ export const RECEIPT_LINK = { signedURL: '/object/sign/receipts/3/bon-flyers.pdf
 const meta: Meta<typeof ClaimsPage> = {
 	title: 'Dashboard/Money/ClaimsPage',
 	component: ClaimsPage,
-	// OPEN_CLAIM, CLAIMS and RECEIPT_LINK are shared data, not stories: the other stories of claims answer with them too.
-	excludeStories: ['OPEN_CLAIM', 'CLAIMS', 'RECEIPT_LINK'],
+	// The claims and the receipt's link are shared data, not stories: the other stories of claims and of Start use them too.
+	excludeStories: [
+		'OPEN_CLAIM',
+		'OWN_OPEN_CLAIM',
+		'APPROVED_CLAIM',
+		'CLAIMS',
+		'RECEIPT_LINK',
+	],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

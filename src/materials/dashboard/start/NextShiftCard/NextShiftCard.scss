@@ -1,0 +1,22 @@
+.next-shift-card {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+	padding: $card-padding;
+	border-radius: $card-radius;
+
+	.next-shift-card-label {
+		color: $status-warning-text;
+		font-weight: $weight-medium;
+	}
+
+	.next-shift-card-actions {
+		display: flex;
+		gap: spacing(s);
+		margin-block-start: spacing(m);
+
+		.button {
+			flex: 1;
+		}
+	}
+}

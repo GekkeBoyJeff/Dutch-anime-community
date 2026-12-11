@@ -15,12 +15,10 @@ import { notify } from '@/lib/notify';
 import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
+import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
+import type { ConTask } from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -42,16 +40,6 @@ type AfterConProps = {
 	canOpenContent: boolean;
 	// Whether the viewer may make and send a survey: edit access to "Inhoud".
 	canEditContent: boolean;
-};
-
-// One row of "Nog te doen": a link, or a button that opens the survey dialog.
-type AfterConTodo = {
-	icon: IconName;
-	title: string;
-	sub: string;
-	count?: number;
-	url?: string;
-	onClick?: () => void;
 };
 
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
@@ -150,7 +138,8 @@ const AfterConReport = ({
 		costs.costs.length === 1 ? '1 kost' : `${costs.costs.length} kosten`,
 		openClaimCount > 0 && `${openClaimCount} ${openClaimCount === 1 ? 'declaratie' : 'declaraties'} open`,
 	].filter(Boolean).join(', ');
-	const remaining: AfterConTodo[] = [];
+	// The rows of "Nog te doen": each a link, or a button that opens the survey dialog.
+	const remaining: ConTask[] = [];
 
 	// The survey and the photos are only for who has access to "Inhoud"; the open claims are for the whole event team, as
 	// "Kosten" is.
@@ -158,7 +147,9 @@ const AfterConReport = ({
 		const answersWord = survey.response_count === 1 ? 'antwoord' : 'antwoorden';
 
 		remaining.push({
+			key: 'survey',
 			icon: 'list',
+			tone: 'plain',
 			title: 'Enquête',
 			sub: numbers.isSurveyOpen
 				? `Loopt tot ${formatDate(survey.closes_on, 'weekdayShortDay')}`
@@ -167,7 +158,9 @@ const AfterConReport = ({
 		});
 	} else if (canEditContent) {
 		remaining.push({
+			key: 'new-survey',
 			icon: 'list',
+			tone: 'plain',
 			title: 'Een enquête?',
 			sub: 'Niet verplicht · de vaste vragen na een con',
 			onClick: onOpenSurvey,
@@ -175,7 +168,9 @@ const AfterConReport = ({
 	}
 
 	remaining.push({
+		key: 'claims',
 		icon: 'file',
+		tone: 'plain',
 		title: 'Declaraties',
 		sub: openClaimCount > 0
 			? `${openClaimCount} open bij ${numbers.treasurer ?? 'de penningmeester'}`
@@ -186,7 +181,9 @@ const AfterConReport = ({
 
 	if (canOpenContent) {
 		remaining.push({
+			key: 'photos',
 			icon: 'image',
+			tone: 'plain',
 			title: 'Foto\'s',
 			sub: 'Voor de bedankpost van de redactie',
 			url: '/dashboard/inhoud/media/',
@@ -317,34 +314,7 @@ const AfterConReport = ({
 					variant="outline"
 					title="Nog te doen"
 				>
-					<ul className="con-todo">
-						{remaining.map((row) => (
-							<li
-								key={row.title}
-								className="con-todo-item"
-							>
-								<Interactive
-									url={row.url}
-									onClick={row.onClick}
-								>
-									<span className="con-todo-icon">
-										<Icon name={row.icon} />
-									</span>
-									<span className="con-todo-text">
-										<span className="body is-small con-todo-title">{row.title}</span>
-										<span className="body is-caption con-todo-sub">{row.sub}</span>
-									</span>
-									{row.count !== undefined && (
-										<Tag
-											value={String(row.count)}
-											tone="count"
-										/>
-									)}
-									<Icon name="chevron-right" />
-								</Interactive>
-							</li>
-						))}
-					</ul>
+					<ConTaskList items={remaining} />
 				</Card>
 			</Column>
 		</Columns>

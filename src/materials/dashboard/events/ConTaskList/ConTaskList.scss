@@ -1,0 +1,56 @@
+.con-task-list {
+	display: flex;
+	flex-direction: column;
+
+	.con-task-list-item {
+		& + .con-task-list-item {
+			border-block-start: $line solid $border;
+		}
+
+		.interactive {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding-block: spacing(m);
+
+			> .icon {
+				color: $color-tertiary;
+			}
+
+			.con-task-list-icon {
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				padding: spacing(m);
+				border-radius: $rounded-xs;
+				background-color: $card;
+
+				&.is-red {
+					background-color: $status-error;
+					color: $status-error-text;
+				}
+
+				&.is-purple {
+					background-color: $tint-purple;
+					color: $tint-purple-text;
+				}
+			}
+
+			.con-task-list-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+
+				.con-task-list-sub {
+					color: $color-secondary;
+				}
+
+				.con-task-list-title {
+					font-weight: $weight-medium;
+				}
+			}
+		}
+	}
+}

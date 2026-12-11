@@ -7,13 +7,11 @@ import { findConTasks } from '@/lib/events/findConTasks';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
+import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 import Person from '@/materials/dashboard/events/Person/Person';
 
 // The "Overzicht" tab of a con, for the event team: at a glance how full the roster is and how much is packed, the
@@ -159,31 +157,7 @@ const ConOverview = ({
 				>
 					{tasks.length === 0 && <p className="body is-small">Niets te regelen: elk blok heeft genoeg mensen en alles is ingepakt.</p>}
 					{tasks.length > 0 && (
-						<ul className="con-todo">
-							{tasks.map((task) => (
-								<li
-									key={task.key}
-									className="con-todo-item"
-								>
-									<Interactive url={task.url}>
-										<span className={`con-todo-icon is-${task.tone}`}>
-											<Icon name={task.icon} />
-										</span>
-										<span className="con-todo-text">
-											<span className="body is-small con-todo-title">{task.title}</span>
-											<span className="body is-caption con-todo-sub">{task.sub}</span>
-										</span>
-										{task.count !== undefined && (
-											<Tag
-												value={String(task.count)}
-												tone="count"
-											/>
-										)}
-										<Icon name="chevron-right" />
-									</Interactive>
-								</li>
-							))}
-						</ul>
+						<ConTaskList items={tasks} />
 					)}
 				</Card>
 			</Column>
