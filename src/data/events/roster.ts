@@ -27,8 +27,10 @@ export const useAssignToBlock = () => useSave({
 	save: assignToBlock,
 	success: ({ block, person, day }) => {
 		const until = formatTimeSpan(block.startsAt, block.endsAt).split(' – ')[1];
+		const dayWord = day ? formatWeekday(day).toLowerCase() : '';
+		const notice = person.memberId ? ' Die krijgt een melding.' : '';
 
-		return `${person.name} staat ${day ? formatWeekday(day).toLowerCase() : ''} tot ${until}.${person.memberId ? ' Die krijgt een melding.' : ''}`;
+		return `${person.name} staat ${dayWord} tot ${until}.${notice}`;
 	},
 	failure: 'Inplannen lukte niet. Misschien is het blok net vol of begonnen.',
 	refresh: [['events']],

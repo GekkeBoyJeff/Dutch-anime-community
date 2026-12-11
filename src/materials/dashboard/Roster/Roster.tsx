@@ -1,8 +1,7 @@
 'use client';
 
 // Roster is the roster of a con: per day its blocks of 2 hours as cards with the people who stand there. A con's
-// "Rooster", "Mijn blokken" and the con day on "Start" show it. It runs in the browser ('use client') because the
-// switch on a phone changes the day that shows.
+// "Rooster", "Mijn blokken" and the con day on "Start" show it.
 
 import { useState } from 'react';
 

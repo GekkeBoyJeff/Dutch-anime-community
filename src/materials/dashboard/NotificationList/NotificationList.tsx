@@ -1,8 +1,6 @@
 'use client';
 
-// NotificationList is the signed-in member's notifications, under the bell and on the phone's "Meldingen" page. It runs
-// in the browser ('use client': React code that also runs on the visitor's device) because the switch between
-// "Voor jou" and "Alles" changes the list without loading a new page.
+// NotificationList is the signed-in member's notifications, under the bell and on the phone's "Meldingen" page.
 
 import { useState } from 'react';
 

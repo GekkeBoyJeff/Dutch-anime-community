@@ -5,9 +5,6 @@
 // screen: a column on a desktop (Sidebar), a rail of icons on a tablet (Rail), and on a phone a bar at the top and a
 // floating row of icons at the bottom (PhoneTabs).
 
-// 'use client' makes this component also run in the browser: a tab on a phone remembers whether a press opened its
-// panel.
-
 import { useRef } from 'react';
 import type { CSSProperties, MouseEvent, RefObject } from 'react';
 

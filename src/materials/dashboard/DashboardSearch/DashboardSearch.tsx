@@ -2,8 +2,7 @@
 
 // DashboardSearch is the search of the dashboard, opened with ⌘K or from the menu: a field, the scopes, the results
 // grouped by kind, a preview of the chosen one and the keys at the foot. It only finds what your rank may open, and
-// says so. It runs in the browser ('use client': React code that also runs on the visitor's device) because it reacts to
-// every key you type.
+// says so.
 
 import { Command } from 'cmdk';
 import { useRouter } from 'next/navigation';

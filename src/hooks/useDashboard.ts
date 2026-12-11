@@ -4,8 +4,6 @@
 // Why: every page header needs the same modules (and counts) as the menu, without loading them again.
 // Use: const { modules, ownModule } = useDashboard();
 
-'use client';
-
 import { createContext, useContext } from 'react';
 
 import type { OwnMember } from '@/data/me/viewer';

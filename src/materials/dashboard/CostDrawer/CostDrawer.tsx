@@ -2,7 +2,7 @@
 
 // CostDrawer is the "Kosten toevoegen" panel from the right: what DAC paid itself, for an event or for "Algemeen" (the
 // DAC Krant, hosting), with its invoice. The same panel changes a cost; money someone paid out of their own pocket
-// comes in through a claim instead. It runs in the browser ('use client') because it holds the form while you type.
+// comes in through a claim instead.
 
 import { useState } from 'react';
 
