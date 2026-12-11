@@ -1,0 +1,108 @@
+// What: the query each dashboard page loads first, by its address, so a link can fetch it ahead while the pointer rests
+// on it (the layout's prefetch, src/hooks/usePagePrefetch.ts).
+// Why: a page whose data is already in the cache opens with it, without showing its loading shape.
+// Use: prefetchPageQuery(queryClient, '/dashboard/leden/lid/?id=4', map, own);
+//
+// Each entry is the query the page passes to DashboardPage, with the same arguments, taken from the address and the
+// signed-in member. A page that narrows a query with `select` shares its cache entry, so its base query is listed. Not
+// listed: Start, which loads again on every opening, and the page editor, which forgets its page as soon as it closes
+// (gcTime 0), so a page fetched ahead would be gone before it opens; the pages without a query of their own (Apps, the
+// placeholders); and Anime Pictionary, which loads in effects.
+
+import type { QueryClient } from '@tanstack/react-query';
+
+import { accessCellsQuery } from '@/data/access/access';
+import { auditLogQuery } from '@/data/access/auditLog';
+import { internalRolesQuery } from '@/data/access/internalRoles';
+import { mediaWithEventsQuery } from '@/data/content/media';
+import { postQuery, postsQuery } from '@/data/content/posts';
+import { sitePagesQuery } from '@/data/content/sitePages';
+import { conventionQuery } from '@/data/events/convention';
+import { eventDraftQuery } from '@/data/events/eventDraft';
+import { eventDetailsQuery, eventsQuery } from '@/data/events/events';
+import { scanCountQuery } from '@/data/events/scan';
+import { ownCardQuery } from '@/data/me/ownCard';
+import { claimFormQuery, ownClaimQuery, ownClaimsQuery } from '@/data/me/ownClaims';
+import { ownDetailsQuery } from '@/data/me/ownDetails';
+import { pushChoicesQuery } from '@/data/me/push';
+import type { OwnMember } from '@/data/me/viewer';
+import { bansQuery } from '@/data/members/bans';
+import { dossierQuery } from '@/data/members/dossier';
+import { logQuery } from '@/data/members/log';
+import { memberCountsQuery } from '@/data/members/members';
+import { ticketQuery, ticketsQuery } from '@/data/members/tickets';
+import { formsQuery } from '@/data/messages/forms';
+import { mailQuery } from '@/data/messages/mail';
+import { mailboxesQuery } from '@/data/messages/mailboxes';
+import { claimQuery, claimsQuery } from '@/data/money/claims';
+import { moneyEventCostsQuery } from '@/data/money/costsOfYear';
+import { incomesQuery } from '@/data/money/incomes';
+import { moneyEventsQuery } from '@/data/money/moneyEvents';
+import { notificationsQuery } from '@/data/notifications/notifications';
+import { surveyQuery, surveysQuery, questionAnswersQuery } from '@/data/surveys/surveys';
+import { isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
+
+// Fetches a page's query ahead into the cache, from the address's search parameters and the signed-in member.
+// prefetchQuery loads nothing while the cached data is still fresh.
+type PagePrefetch = (client: QueryClient, params: URLSearchParams, own: OwnMember) => Promise<void>;
+
+// The id in ?id=, as every detail page reads it.
+const getId = (params: URLSearchParams): number => Number(params.get('id'));
+
+const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
+	'/dashboard/beheer/': (client) => client.prefetchQuery(accessCellsQuery()),
+	'/dashboard/beheer/interne-rollen/': (client) => client.prefetchQuery(internalRolesQuery()),
+	'/dashboard/beheer/logboek/': (client) => client.prefetchQuery(auditLogQuery()),
+	'/dashboard/berichten/': (client, _params, own) => client.prefetchQuery(formsQuery(own.id)),
+	'/dashboard/berichten/mail/': (client, _params, own) => client.prefetchQuery(mailQuery(own.id)),
+	'/dashboard/berichten/mailboxen/': (client) => client.prefetchQuery(mailboxesQuery()),
+	'/dashboard/evenementen/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
+	'/dashboard/evenementen/aanmeldingen/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
+	'/dashboard/evenementen/concepten/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
+	'/dashboard/evenementen/evenement/': (client, params, own) => client.prefetchQuery(eventDetailsQuery(getId(params), own.id)),
+	'/dashboard/evenementen/meenemen/': (client, params, own) => client.prefetchQuery(conventionQuery(getId(params), own.id)),
+	'/dashboard/evenementen/mijn-blokken/': (client, params, own) => client.prefetchQuery(conventionQuery(getId(params), own.id)),
+	'/dashboard/evenementen/plannen/': (client, params, own) => client.prefetchQuery(eventDraftQuery(getId(params) || Number(params.get('kopie')) || undefined, own.id)),
+	'/dashboard/evenementen/scannen/': (client, params, own) => client.prefetchQuery(scanCountQuery(getId(params), own.id)),
+	'/dashboard/geld/': (client) => client.prefetchQuery(moneyEventsQuery()),
+	'/dashboard/geld/declaraties/': (client) => client.prefetchQuery(claimsQuery()),
+	'/dashboard/geld/declaraties/declaratie/': (client, params) => client.prefetchQuery(claimQuery(getId(params))),
+	'/dashboard/geld/evenement/': (client, params) => client.prefetchQuery(moneyEventCostsQuery(getId(params))),
+	'/dashboard/geld/inkomsten/': (client) => client.prefetchQuery(incomesQuery()),
+	'/dashboard/geld/jaaroverzicht/': (client) => client.prefetchQuery(moneyEventsQuery()),
+	'/dashboard/inhoud/': (client) => client.prefetchQuery(sitePagesQuery()),
+	'/dashboard/inhoud/enquetes/': (client) => client.prefetchQuery(surveysQuery()),
+	'/dashboard/inhoud/enquetes/enquete/': (client, params) => client.prefetchQuery(surveyQuery(getId(params))),
+	'/dashboard/inhoud/enquetes/enquete/antwoorden/': (client, params) => client.prefetchQuery(questionAnswersQuery(getId(params), Number(params.get('vraag')))),
+	'/dashboard/inhoud/media/': (client) => client.prefetchQuery(mediaWithEventsQuery()),
+	'/dashboard/inhoud/posts/': (client) => client.prefetchQuery(postsQuery()),
+	'/dashboard/inhoud/posts/post/': (client, params, own) => client.prefetchQuery(postQuery(getId(params), own.id)),
+	'/dashboard/jij/': (client, _params, own) => client.prefetchQuery(ownCardQuery(own)),
+	'/dashboard/jij/declaraties/': (client, _params, own) => client.prefetchQuery(ownClaimsQuery(own.id)),
+	'/dashboard/jij/declaraties/declaratie/': (client, params, own) => client.prefetchQuery(ownClaimQuery(getId(params), own.id)),
+	'/dashboard/jij/declaraties/nieuw/': (client, params, own) => client.prefetchQuery(claimFormQuery(params.get('opnieuw') ? Number(params.get('opnieuw')) : undefined, own.id)),
+	'/dashboard/jij/gegevens/': (client, _params, own) => client.prefetchQuery(ownDetailsQuery(own.id)),
+	'/dashboard/jij/meldingen/': (client) => client.prefetchQuery(pushChoicesQuery()),
+	'/dashboard/leden/': (client) => client.prefetchQuery(memberCountsQuery()),
+	'/dashboard/leden/bans/': (client) => client.prefetchQuery(bansQuery()),
+	'/dashboard/leden/lid/': (client, params) => client.prefetchQuery(dossierQuery(getId(params))),
+	'/dashboard/leden/logboek/': (client) => client.prefetchQuery(logQuery()),
+	'/dashboard/leden/tickets/': (client) => client.prefetchQuery(ticketsQuery()),
+	'/dashboard/leden/tickets/ticket/': (client, params) => client.prefetchQuery(ticketQuery(getId(params))),
+	'/dashboard/meldingen/': (client) => client.prefetchQuery(notificationsQuery()),
+};
+
+// Fetches ahead the query of the page at an address; nothing for a page that has none listed, an address outside the
+// dashboard, or a page closed to the signed-in member (map). A failed load is left for the page itself, which shows it
+// with its retry.
+export const prefetchPageQuery = (queryClient: QueryClient, url: string, map: ViewerMap, own: OwnMember) => {
+	const address = new URL(url, window.location.origin);
+	const path = address.pathname.endsWith('/') ? address.pathname : `${address.pathname}/`;
+	const prefetch = PAGE_PREFETCHES[path];
+
+	if (!prefetch || isClosedToViewer(map, path)) {
+		return;
+	}
+
+	prefetch(queryClient, address.searchParams, own);
+};

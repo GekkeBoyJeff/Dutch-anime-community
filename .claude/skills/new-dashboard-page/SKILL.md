@@ -20,7 +20,9 @@ moved (`placing-code.md`), a page in a module that has not moved yet follows tha
    "Concepten") goes in that page's `otherUrls`. The database decides who may read the data (RLS); the menu only
    decides what is offered.
 3. **The loader and its query**, in `src/data/<subject>/`, in the file of their topic (a new file only for a new
-   topic). Reuse a query another page already has for the same data: the cache then shares it.
+   topic). Reuse a query another page already has for the same data: the cache then shares it. Add the page's address
+   to `PAGE_PREFETCHES` in `src/data/pageQueries.ts`, with the query and arguments the page passes to `DashboardPage`,
+   so a link to it fetches its data ahead (or say in that file's header why it is left out).
 4. **The page**: `src/materials/dashboard/<subject>/<Name>Page/<Name>Page.tsx` with `'use client'`, inside
    `DashboardPage`, as `dashboard-pages.md` says; its route file `page.tsx` is one line that re-exports it.
 5. **The saves**, each a `useSave` in the file of its topic, as `dashboard-pages.md` says.

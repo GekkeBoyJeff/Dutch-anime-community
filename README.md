@@ -98,7 +98,8 @@ One folder in `src/materials/contentBlocks/` and one line in `contentBlocks.ts`,
 2. An entry in `MODULES` in `src/lib/dashboardModules.ts`. That puts it in the menu, the header and the search (⌘K).
    `shows` hides it from whoever has no use for it.
 3. Its data comes from a loader with a query after it (TanStack Query, which keeps what a page loaded so coming back
-   shows it at once), in `src/data/<subject>/`, in the file of its topic; a save is a `useSave` in that same file.
+   shows it at once), in `src/data/<subject>/`, in the file of its topic; a save is a `useSave` in that same file. Its
+   address goes in `src/data/pageQueries.ts` with that query, so a link to the page fetches its data ahead.
    The page sits in the frame `DashboardPage`, which draws the header and, when loading fails, the same message with a
    retry on every page: `.claude/rules/dashboard-pages.md`, step by step in the skill
    `.claude/skills/new-dashboard-page/`. Notifications (`src/materials/dashboard/notifications/NotificationsPage/`)
