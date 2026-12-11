@@ -11,6 +11,7 @@ import { getStandingTag } from '@/lib/members/getStanding';
 import type { StandingTag } from '@/lib/members/getStanding';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
@@ -21,8 +22,9 @@ import StandingHistory from '@/materials/dashboard/me/StandingHistory/StandingHi
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
 
 // "Jij › Overzicht", at /dashboard/jij/: your own member card in a CardPanel (its CardStage lets you tilt and turn it
-// to the QR code that is scanned at the DAC stand), and your status: in order, or your warns and ban with why. The
-// card comes from loadOwnCard(), which "Start" uses too.
+// to the QR code that is scanned at the DAC stand), your status (in order, or your warns and ban with why) and the
+// coming events you signed up for ("Je evenementen", which OwnEvents loads itself). The card comes from loadOwnCard(),
+// which "Start" uses too.
 
 type OwnStatusCardProps = {
 	// The member's card, with their warns that count and since when they are a member.
@@ -109,47 +111,47 @@ const OwnOverviewPage = () => {
 	const card = useQuery(ownCardQuery(own));
 
 	return (
-		<div className="own-overview">
-			<DashboardPage
-				{...getMeHeader(own)}
-				query={card}
-				failedText="Je kaart is niet geladen."
-			>
-				{(ownCard) => {
-					const status = getStandingTag(ownCard.standing, 'Alles in orde');
-					const isFine = status.tone === 'good';
+		<DashboardPage
+			{...getMeHeader(own)}
+			query={card}
+			failedText="Je kaart is niet geladen."
+		>
+			{(ownCard) => {
+				const status = getStandingTag(ownCard.standing, 'Alles in orde');
+				const isFine = status.tone === 'good';
 
-					return (
-						<Columns>
-							<Column
-								span={{
-									default: 12,
-									desktop: 5,
-								}}
-							>
-								<CardPanel
-									card={ownCard.card}
-									hasSideSwitch
-								/>
-							</Column>
-							<Column
-								span={{
-									default: 12,
-									desktop: 7,
-								}}
-							>
+				return (
+					<Columns>
+						<Column
+							span={{
+								default: 12,
+								desktop: 5,
+							}}
+						>
+							<CardPanel
+								card={ownCard.card}
+								hasSideSwitch
+							/>
+						</Column>
+						<Column
+							span={{
+								default: 12,
+								desktop: 7,
+							}}
+						>
+							<Stack>
 								<OwnStatusCard
 									ownCard={ownCard}
 									status={status}
 								/>
 								{!isFine && <OwnReasonsCard ownCard={ownCard} />}
 								<OwnEvents />
-							</Column>
-						</Columns>
-					);
-				}}
-			</DashboardPage>
-		</div>
+							</Stack>
+						</Column>
+					</Columns>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 
