@@ -13,6 +13,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Link from '@/materials/basics/Link/Link';
+import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -210,36 +211,37 @@ const TicketPage = () => {
 										default: 12,
 										desktop: 4,
 									}}
-									className="ticket-details"
 								>
-									<PeopleCard
-										items={people}
-										isTranscript
-									/>
-									<Card>
-										<FactList
-											items={[
-												{
-													label: 'Bestand',
-													value: `transcript-${details.number}.html`,
-												},
-												{
-													label: 'Uit',
-													value: '#ticket-logs',
-												},
-											]}
+									<Stack>
+										<PeopleCard
+											items={people}
+											isTranscript
 										/>
-										<Button
-											variant="outline"
-											size="small"
-											value="Downloaden"
-											icon="download"
-											url={details.transcriptUrl}
-											target="_blank"
-											disabled={!details.transcriptUrl}
-											isWide
-										/>
-									</Card>
+										<Card>
+											<FactList
+												items={[
+													{
+														label: 'Bestand',
+														value: `transcript-${details.number}.html`,
+													},
+													{
+														label: 'Uit',
+														value: '#ticket-logs',
+													},
+												]}
+											/>
+											<Button
+												variant="outline"
+												size="small"
+												value="Downloaden"
+												icon="download"
+												url={details.transcriptUrl}
+												target="_blank"
+												disabled={!details.transcriptUrl}
+												isWide
+											/>
+										</Card>
+									</Stack>
 								</Column>
 							</Columns>
 						);
@@ -273,34 +275,35 @@ const TicketPage = () => {
 									default: 12,
 									desktop: 5,
 								}}
-								className="ticket-details"
 							>
-								<PeopleCard
-									items={people}
-									isTranscript={false}
-								/>
-								<Card title="Uit Discord">
-									<FactList
-										items={[
-											{
-												label: 'Geopend door',
-												value: details.openedByName ?? 'Onbekend',
-											},
-											{
-												label: 'Gesloten door',
-												value: details.closedByName ?? 'Onbekend',
-											},
-											{
-												label: 'Gesloten',
-												value: formatWhen(details.closedAt, 'dayTime'),
-											},
-											{
-												label: 'Bericht',
-												value: '#ticket-logs',
-											},
-										]}
+								<Stack>
+									<PeopleCard
+										items={people}
+										isTranscript={false}
 									/>
-								</Card>
+									<Card title="Uit Discord">
+										<FactList
+											items={[
+												{
+													label: 'Geopend door',
+													value: details.openedByName ?? 'Onbekend',
+												},
+												{
+													label: 'Gesloten door',
+													value: details.closedByName ?? 'Onbekend',
+												},
+												{
+													label: 'Gesloten',
+													value: formatWhen(details.closedAt, 'dayTime'),
+												},
+												{
+													label: 'Bericht',
+													value: '#ticket-logs',
+												},
+											]}
+										/>
+									</Card>
+								</Stack>
 							</Column>
 						</Columns>
 					);

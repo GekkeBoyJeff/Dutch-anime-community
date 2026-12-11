@@ -14,6 +14,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -427,50 +428,51 @@ const LeadersStart = ({
 						default: 12,
 						desktop: 6,
 					}}
-					className="start-stack"
+					className="is-unwrapped"
 				>
-					<EventsCard
-						title="Komend"
-						linkLabel="Evenementen"
-						items={coming}
-					/>
-					<Card
-						className="is-last"
-						title="Berichten"
-						link={{
-							value: 'Berichten',
-							url: MESSAGES_URL,
-						}}
-					>
-						{forms.length === 0 && <p className="body is-small">Geen nieuwe berichten.</p>}
-						{forms.length > 0 && (
-							<ul className="start-rows">
-								{forms.slice(0, LIST_LENGTH).map((form) => (
-									<li key={form.id} className="start-row">
-										<Interactive url={`${MESSAGES_URL}?id=${form.id}`}>
-											<span className="start-row-icon">
-												<Icon name="mail" />
-											</span>
-											<span className="start-row-text">
-												<span className="start-row-title">{form.message}</span>
-												<span className="start-row-sub">
-													{`${TOPICS.find((topic) => topic.value === form.topic)?.label ?? ''} · ${form.name}`}
+					<Stack>
+						<EventsCard
+							title="Komend"
+							linkLabel="Evenementen"
+							items={coming}
+						/>
+						<Card
+							className="is-last"
+							title="Berichten"
+							link={{
+								value: 'Berichten',
+								url: MESSAGES_URL,
+							}}
+						>
+							{forms.length === 0 && <p className="body is-small">Geen nieuwe berichten.</p>}
+							{forms.length > 0 && (
+								<ul className="start-rows">
+									{forms.slice(0, LIST_LENGTH).map((form) => (
+										<li key={form.id} className="start-row">
+											<Interactive url={`${MESSAGES_URL}?id=${form.id}`}>
+												<span className="start-row-icon">
+													<Icon name="mail" />
 												</span>
-											</span>
-											<span className="start-row-end">{formatWhen(form.created_at, 'time')}</span>
-										</Interactive>
-									</li>
-								))}
-							</ul>
-						)}
-					</Card>
+												<span className="start-row-text">
+													<span className="start-row-title">{form.message}</span>
+													<span className="start-row-sub">
+														{`${TOPICS.find((topic) => topic.value === form.topic)?.label ?? ''} · ${form.name}`}
+													</span>
+												</span>
+												<span className="start-row-end">{formatWhen(form.created_at, 'time')}</span>
+											</Interactive>
+										</li>
+									))}
+								</ul>
+							)}
+						</Card>
+					</Stack>
 				</Column>
 				<Column
 					span={{
 						default: 12,
 						desktop: 6,
 					}}
-					className="start-stack"
 				>
 					<Card
 						title="Declaraties"
@@ -520,49 +522,53 @@ const LeadersStart = ({
 					default: 12,
 					desktop: 7,
 				}}
-				className="start-stack"
+				className="is-unwrapped"
 			>
-				<EventsCard
-					title="Komend"
-					linkLabel="Evenementen"
-					items={coming}
-				/>
-				{!isQuietWeek && (
-					<div className="start-quick-links">
-						<QuickLinks
-							layout="tiles"
-							ticketsThisWeek={data.ticketsThisWeek ?? 0}
-							memberCount={data.memberCount ?? 0}
-							canPlanEvents={canPlanEvents}
-							onSearchMember={onSearchMember}
-						/>
-					</div>
-				)}
-				{isQuietWeek && data.wish && <MembersWishCard wish={data.wish} />}
+				<Stack>
+					<EventsCard
+						title="Komend"
+						linkLabel="Evenementen"
+						items={coming}
+					/>
+					{!isQuietWeek && (
+						<div className="start-quick-links">
+							<QuickLinks
+								layout="tiles"
+								ticketsThisWeek={data.ticketsThisWeek ?? 0}
+								memberCount={data.memberCount ?? 0}
+								canPlanEvents={canPlanEvents}
+								onSearchMember={onSearchMember}
+							/>
+						</div>
+					)}
+					{isQuietWeek && data.wish && <MembersWishCard wish={data.wish} />}
+				</Stack>
 			</Column>
 			<Column
 				span={{
 					default: 12,
 					desktop: 5,
 				}}
-				className="start-stack"
+				className="is-unwrapped"
 			>
-				{upcoming && (
-					<NextShiftCard
-						upcoming={upcoming}
-						now={now}
-					/>
-				)}
-				{isQuietWeek && (
-					<QuickLinks
-						layout="rows"
-						ticketsThisWeek={data.ticketsThisWeek ?? 0}
-						memberCount={data.memberCount ?? 0}
-						canPlanEvents={canPlanEvents}
-						onSearchMember={onSearchMember}
-					/>
-				)}
-				<OwnThingsCard items={data.ownThings} />
+				<Stack>
+					{upcoming && (
+						<NextShiftCard
+							upcoming={upcoming}
+							now={now}
+						/>
+					)}
+					{isQuietWeek && (
+						<QuickLinks
+							layout="rows"
+							ticketsThisWeek={data.ticketsThisWeek ?? 0}
+							memberCount={data.memberCount ?? 0}
+							canPlanEvents={canPlanEvents}
+							onSearchMember={onSearchMember}
+						/>
+					)}
+					<OwnThingsCard items={data.ownThings} />
+				</Stack>
 			</Column>
 		</Columns>
 	);

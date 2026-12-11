@@ -30,15 +30,15 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    "While the code is being moved"), its page's stylesheet is named after its class and stands beside `page.tsx` (as
    `costs.scss` held `.costs`), and what several of its pages share sits in the module's stylesheet, named after the
    module's English key from `dashboardModules.ts` (as `money.scss` held `.money-facts`). A component you place in it,
-   Section, Columns and Column included, gets no class of its own: it is styled through its own root class (`.media`,
-   `.column`, `.icon`, `.button`), nested under the main class or under the own element it sits in (`.grouped-cards …
-   .grouped-cards-poster .media`), which is specific enough and keeps older or other rules from overriding it. Only two
-   of the same component under one parent that need different styles (a text column beside a photo column) get a class
-   to tell them apart. Never target a placed component's inner classes (`.media-asset`, `.media-frame`): what it lets
-   you change inside comes from a custom property it reads, with today's value as its fallback (`--media-radius`,
-   `--media-background`). When it has no handle for a value you need, give it one. A different look rather than a value
-   (a type step, a layout) is a variant of that component once a second consumer needs it; until then, put it to the
-   owner.
+   Section, Columns, Column and Stack included, gets no class of its own: it is styled through its own root class
+   (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own element it sits in
+   (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or other rules from
+   overriding it. Only two of the same component under one parent that need different styles (a text column beside a
+   photo column) get a class to tell them apart. Never target a placed component's inner classes (`.media-asset`,
+   `.media-frame`): what it lets you change inside comes from a custom property it reads, with today's value as its
+   fallback (`--media-radius`, `--media-background`). When it has no handle for a value you need, give it one. A
+   different look rather than a value (a type step, a layout) is a variant of that component once a second consumer
+   needs it; until then, put it to the owner.
 3. **One root per file**: the component's name (`.card-grid`), and everything inside it. A page's stylesheet holds its
    main class and nothing else of its own: what several pages of a module share stays in the module's stylesheet, and
    a part that renders in `<body>` (a Modal, a Menu, a PrintSheet) keeps a root of its own, outside the page's class;
@@ -175,7 +175,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
 
 - **Type is class-based:** `body is-small` on running text; a heading's look comes from Title (`components.md`, rule
   11). What text looks like comes from the class, not from the element.
-- **Layout is composed with Columns and Column**, not with `display: grid` in a component.
+- **Layout is composed with Columns, Column and Stack**, not with `display: grid`, or a flex column with the grid's gap,
+  in a component.
 - **Colours come from the colorset**, never as a fixed value. A colorset is a set of colour roles for one kind of
   surface; there are five (`white`, `light`, `secondary`, `primary`, `dark`), each a `[data-colorset='…']` block in
   `src/design-system/theme.scss` whose name is also listed in `COLORSETS` in

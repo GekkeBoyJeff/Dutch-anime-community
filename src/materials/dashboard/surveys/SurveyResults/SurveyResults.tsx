@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { surveyResultsQuery } from '@/data/surveys/surveys';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import { calculatePercent } from '@/materials/dashboard/AnswerBars/AnswerBars';
@@ -142,14 +143,15 @@ const SurveyResults = ({
 													default: 12,
 													desktop: openResults.length > 0 ? 7 : 12,
 												}}
-												className="survey-results-stack"
 											>
-												{choiceResults.map((result) => (
-													<SurveyResultCard
-														key={result.question.id}
-														result={result}
-													/>
-												))}
+												<Stack>
+													{choiceResults.map((result) => (
+														<SurveyResultCard
+															key={result.question.id}
+															result={result}
+														/>
+													))}
+												</Stack>
 											</Column>
 										)}
 										{openResults.length > 0 && (
@@ -158,14 +160,15 @@ const SurveyResults = ({
 													default: 12,
 													desktop: choiceResults.length > 0 ? 5 : 12,
 												}}
-												className="survey-results-stack"
 											>
-												{openResults.map((result) => (
-													<SurveyResultCard
-														key={result.question.id}
-														result={result}
-													/>
-												))}
+												<Stack>
+													{openResults.map((result) => (
+														<SurveyResultCard
+															key={result.question.id}
+															result={result}
+														/>
+													))}
+												</Stack>
 											</Column>
 										)}
 									</Columns>

@@ -5,6 +5,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
+import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
@@ -100,26 +101,28 @@ const EventTeamOverview = ({
 					desktop: 7,
 				}}
 			>
-				<Card
-					variant="outline"
-					title="Aanmeldingen"
-				>
-					{event.signup_limit !== null && (
-						<CountBar
-							label="Plekken bezet"
-							value={loadedEvent.signedUp}
-							max={event.signup_limit}
-							ariaLabel={`${loadedEvent.signedUp} van ${event.signup_limit} plekken bezet`}
-						/>
-					)}
-					{signupsLine.length > 0 && <p className="body is-small">{signupsLine.join(' ')}</p>}
-				</Card>
+				<Stack>
+					<Card
+						variant="outline"
+						title="Aanmeldingen"
+					>
+						{event.signup_limit !== null && (
+							<CountBar
+								label="Plekken bezet"
+								value={loadedEvent.signedUp}
+								max={event.signup_limit}
+								ariaLabel={`${loadedEvent.signedUp} van ${event.signup_limit} plekken bezet`}
+							/>
+						)}
+						{signupsLine.length > 0 && <p className="body is-small">{signupsLine.join(' ')}</p>}
+					</Card>
 
-				<ProgrammeCard
-					eventId={event.id}
-					items={programme}
-					hostNames={hostNames}
-				/>
+					<ProgrammeCard
+						eventId={event.id}
+						items={programme}
+						hostNames={hostNames}
+					/>
+				</Stack>
 			</Column>
 
 			<Column
@@ -128,55 +131,57 @@ const EventTeamOverview = ({
 					desktop: 5,
 				}}
 			>
-				{event.status === 'concept' && (
-					<PublishChecklist
-						kind={event.kind}
-						hasWhenAndWhere={Boolean(event.place)}
-						hasPhoto={Boolean(event.photo_path)}
-						photoName={event.photo_path?.split('/').at(-1)}
-						spots={event.signup_limit === null ? 'Geen limiet' : String(event.signup_limit)}
-					/>
-				)}
-
-				{event.status === 'published' && (
-					<>
-						<Card
-							variant="outline"
-							title="Op de dag"
-						>
-							<FactList items={onTheDay} />
-						</Card>
-
-						<Card
-							variant="outline"
-							title="Gedeeld"
-						>
-							<div className="event-team-overview-shared">
-								<span className="event-team-overview-shared-icon">
-									<Icon name="monitor" />
-								</span>
-								<span className="event-team-overview-shared-text">
-									<span className="body is-small event-team-overview-shared-title">Op de site</span>
-									<span className="body is-caption event-team-overview-shared-sub">{siteUrl.replace(/^https:\/\//, '').replace(/\/$/, '')}</span>
-								</span>
-								<Link
-									value="Open"
-									url={siteUrl}
-									target="_blank"
-								/>
-							</div>
-							<CopyLink url={siteUrl} />
-						</Card>
-
-						<SignUpCard
-							loadedEvent={loadedEvent}
-							address={address}
-							programme={programme}
-							sheet={signUpSheet}
-							onSheetChange={onSignUpSheetChange}
+				<Stack>
+					{event.status === 'concept' && (
+						<PublishChecklist
+							kind={event.kind}
+							hasWhenAndWhere={Boolean(event.place)}
+							hasPhoto={Boolean(event.photo_path)}
+							photoName={event.photo_path?.split('/').at(-1)}
+							spots={event.signup_limit === null ? 'Geen limiet' : String(event.signup_limit)}
 						/>
-					</>
-				)}
+					)}
+
+					{event.status === 'published' && (
+						<>
+							<Card
+								variant="outline"
+								title="Op de dag"
+							>
+								<FactList items={onTheDay} />
+							</Card>
+
+							<Card
+								variant="outline"
+								title="Gedeeld"
+							>
+								<div className="event-team-overview-shared">
+									<span className="event-team-overview-shared-icon">
+										<Icon name="monitor" />
+									</span>
+									<span className="event-team-overview-shared-text">
+										<span className="body is-small event-team-overview-shared-title">Op de site</span>
+										<span className="body is-caption event-team-overview-shared-sub">{siteUrl.replace(/^https:\/\//, '').replace(/\/$/, '')}</span>
+									</span>
+									<Link
+										value="Open"
+										url={siteUrl}
+										target="_blank"
+									/>
+								</div>
+								<CopyLink url={siteUrl} />
+							</Card>
+
+							<SignUpCard
+								loadedEvent={loadedEvent}
+								address={address}
+								programme={programme}
+								sheet={signUpSheet}
+								onSheetChange={onSignUpSheetChange}
+							/>
+						</>
+					)}
+				</Stack>
 			</Column>
 		</Columns>
 	);

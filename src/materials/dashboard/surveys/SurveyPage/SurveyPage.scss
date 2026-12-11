@@ -71,12 +71,6 @@
 	.survey-results {
 		row-gap: $grid-gap;
 
-		.survey-results-stack {
-			display: flex;
-			flex-direction: column;
-			gap: $grid-gap;
-		}
-
 		.number-tile {
 			min-inline-size: 0;
 		}

@@ -32,41 +32,35 @@
 		color: $color-secondary;
 	}
 
-	.ticket-details {
-		display: flex;
-		flex-direction: column;
-		gap: $grid-gap;
+	.ticket-people {
+		.ticket-people-list {
+			display: flex;
+			flex-direction: column;
 
-		.ticket-people {
-			.ticket-people-list {
+			.ticket-people-row {
 				display: flex;
-				flex-direction: column;
+				align-items: center;
+				gap: spacing(m);
+				padding-block: spacing(m);
 
-				.ticket-people-row {
+				& + .ticket-people-row {
+					border-block-start: $line solid $border;
+				}
+
+				.ticket-people-text {
 					display: flex;
-					align-items: center;
-					gap: spacing(m);
-					padding-block: spacing(m);
+					flex: 1;
+					flex-direction: column;
+					min-inline-size: 0;
 
-					& + .ticket-people-row {
-						border-block-start: $line solid $border;
+					.ticket-people-name {
+						font-weight: $weight-medium;
 					}
 
-					.ticket-people-text {
-						display: flex;
-						flex: 1;
-						flex-direction: column;
-						min-inline-size: 0;
-
-						.ticket-people-name {
-							font-weight: $weight-medium;
-						}
-
-						.ticket-people-sub {
-							color: $color-secondary;
-							@include type(caption);
-							font-weight: $weight-regular;
-						}
+					.ticket-people-sub {
+						color: $color-secondary;
+						@include type(caption);
+						font-weight: $weight-regular;
 					}
 				}
 			}

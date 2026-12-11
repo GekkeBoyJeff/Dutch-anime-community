@@ -23,6 +23,7 @@ import { getStandingTag } from '@/lib/members/getStanding';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';
+import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
@@ -286,45 +287,47 @@ const OwnColumn = ({
 			default: 12,
 			desktop: 5,
 		}}
-		className={classNames('start-stack start-own', isHiddenOnPhone && 'is-hidden')}
+		className={classNames('start-own', isHiddenOnPhone && 'is-hidden')}
 	>
-		{upcoming && (
-			<NextShiftCard
-				upcoming={upcoming}
-				now={now}
-			/>
-		)}
-		{paidClaims && (
-			<TodoCard
-				convention={upcoming?.convention}
-				paidClaims={paidClaims}
-			/>
-		)}
-		<Card
-			title="Je kaart"
-			link={{
-				value: 'Naar je kaart',
-				url: OWN_PAGE_URLS.card,
-			}}
-		>
-			<CardPanel card={own.card} />
-		</Card>
-		<Card
-			title="Je status"
-			link={{
-				value: 'Huisregels',
-				url: '/regels/',
-			}}
-		>
-			<div className="start-status">
-				<Tag
-					value={getStandingTag(own.standing, 'Alles in orde').value}
-					tone={getStandingTag(own.standing, 'Alles in orde').tone}
-					isPill
+		<Stack>
+			{upcoming && (
+				<NextShiftCard
+					upcoming={upcoming}
+					now={now}
 				/>
-				<p className="body">{formatStatusLine(own)}</p>
-			</div>
-		</Card>
+			)}
+			{paidClaims && (
+				<TodoCard
+					convention={upcoming?.convention}
+					paidClaims={paidClaims}
+				/>
+			)}
+			<Card
+				title="Je kaart"
+				link={{
+					value: 'Naar je kaart',
+					url: OWN_PAGE_URLS.card,
+				}}
+			>
+				<CardPanel card={own.card} />
+			</Card>
+			<Card
+				title="Je status"
+				link={{
+					value: 'Huisregels',
+					url: '/regels/',
+				}}
+			>
+				<div className="start-status">
+					<Tag
+						value={getStandingTag(own.standing, 'Alles in orde').value}
+						tone={getStandingTag(own.standing, 'Alles in orde').tone}
+						isPill
+					/>
+					<p className="body">{formatStatusLine(own)}</p>
+				</div>
+			</Card>
+		</Stack>
 	</Column>
 );
 
@@ -425,22 +428,23 @@ const StartPage = () => {
 											default: 12,
 											desktop: 7,
 										}}
-										className="start-stack"
 									>
-										{upcoming && (
-											<NextShiftCard
-												upcoming={upcoming}
-												now={now}
+										<Stack>
+											{upcoming && (
+												<NextShiftCard
+													upcoming={upcoming}
+													now={now}
+												/>
+											)}
+											<TodoCard
+												convention={upcoming?.convention}
+												paidClaims={paidClaims}
 											/>
-										)}
-										<TodoCard
-											convention={upcoming?.convention}
-											paidClaims={paidClaims}
-										/>
-										<NextEventCard
-											next={next}
-											isHiddenOnPhone={upcoming !== undefined}
-										/>
+											<NextEventCard
+												next={next}
+												isHiddenOnPhone={upcoming !== undefined}
+											/>
+										</Stack>
 									</Column>
 									<OwnColumn
 										own={ownCard}

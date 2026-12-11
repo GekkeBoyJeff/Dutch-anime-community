@@ -7,6 +7,7 @@ import type { DossierNote } from '@/data/members/dossier';
 import { useAddNote, useRemoveNote } from '@/data/members/notes';
 import { useDashboard } from '@/hooks/useDashboard';
 import Button from '@/materials/basics/Button/Button';
+import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import MemberHistory, { buildNoteEntry } from '@/materials/dashboard/members/MemberHistory/MemberHistory';
@@ -72,7 +73,7 @@ const MemberNotesTab = ({
 	};
 
 	return (
-		<div className="member-notes-tab">
+		<Stack className="member-notes-tab">
 			{canEdit && (
 				<Card title="Notitie toevoegen">
 					<Field
@@ -117,7 +118,7 @@ const MemberNotesTab = ({
 				isConfirmDisabled={removeNote.isPending}
 				onConfirm={handleRemove}
 			/>
-		</div>
+		</Stack>
 	);
 };
 
