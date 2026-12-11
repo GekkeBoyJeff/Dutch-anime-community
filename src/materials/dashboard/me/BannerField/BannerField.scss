@@ -1,0 +1,12 @@
+.banner-field {
+	.banner-field-preview {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(s);
+
+		.media {
+			inline-size: 100%;
+		}
+	}
+}

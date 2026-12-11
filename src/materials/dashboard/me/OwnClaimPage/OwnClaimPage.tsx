@@ -14,8 +14,6 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 import type { Tables } from '@/types/database.types';
 
-import './OwnClaimPage.scss';
-
 // "Jij › Declaraties" › one claim, at /dashboard/jij/declaraties/declaratie/?id=…: what you claimed and where it
 // stands, from "Ingediend" through the treasurer's decision to "Betaald". A rejected claim shows why, with one button
 // to send it again with a new photo.

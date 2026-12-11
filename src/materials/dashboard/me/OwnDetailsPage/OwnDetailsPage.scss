@@ -1,52 +1,7 @@
 .own-details {
 	display: contents;
 
-	.banner-field {
-		.banner-field-preview {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			gap: spacing(s);
-
-			.media {
-				inline-size: 100%;
-			}
-		}
-	}
-
 	.own-details-data {
 		align-self: start;
-	}
-}
-
-.delete-account {
-	.delete-account-heading {
-		@include type(caption);
-		color: $color-secondary;
-	}
-
-	.delete-account-list {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(s);
-		margin-block-start: calc(-1 * #{spacing(xs)});
-
-		.delete-account-item {
-			display: flex;
-			align-items: flex-start;
-			gap: spacing(s);
-			@include type(small);
-			color: $color;
-
-			.icon {
-				flex: none;
-				margin-block-start: spacing(xs);
-				color: $color-secondary;
-			}
-		}
-	}
-
-	.delete-account-why {
-		color: $color-secondary;
 	}
 }

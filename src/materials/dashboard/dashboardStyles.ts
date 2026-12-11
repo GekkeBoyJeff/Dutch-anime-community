@@ -38,6 +38,15 @@ import '@/materials/dashboard/messages/MessageConversation/MessageConversation.s
 import '@/materials/dashboard/messages/MessageInbox/MessageInbox.scss';
 import '@/materials/dashboard/apps/AppCard/AppCard.scss';
 import '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel.scss';
+import '@/materials/dashboard/me/StandingHistory/StandingHistory.scss';
+import '@/materials/dashboard/me/BannerField/BannerField.scss';
+import '@/materials/dashboard/me/DeleteAccount/DeleteAccount.scss';
+import '@/materials/dashboard/me/ReceiptCamera/ReceiptCamera.scss';
+import '@/materials/dashboard/me/OwnOverviewPage/OwnOverviewPage.scss';
+import '@/materials/dashboard/me/OwnDetailsPage/OwnDetailsPage.scss';
+import '@/materials/dashboard/me/OwnClaimsPage/OwnClaimsPage.scss';
+import '@/materials/dashboard/me/OwnClaimPage/OwnClaimPage.scss';
+import '@/materials/dashboard/me/NewClaimPage/NewClaimPage.scss';
 import '@/materials/dashboard/members/MemberLinkDialog/MemberLinkDialog.scss';
 import '@/materials/dashboard/members/MemberHistory/MemberHistory.scss';
 import '@/materials/dashboard/members/MemberOverviewTab/MemberOverviewTab.scss';

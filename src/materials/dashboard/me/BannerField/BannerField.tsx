@@ -1,6 +1,6 @@
-// The banner of your team card on "Jij › Gegevens", for everyone in the team: the banner as it stands now with
-// "Weghalen", the drop area for a new one, and the switch that shows it on Het team instead of the gold lines of your
-// rank. The page saves the banner; this part only picks it.
+// BannerField is the banner of your team card on "Jij › Gegevens", for everyone in the team: the banner as it stands now
+// with "Weghalen", the drop area for a new one, and the switch that shows it on Het team instead of the gold lines of
+// your rank. The page saves the banner; this part only picks it.
 
 import type { PickedImage } from '@/data/uploadImage';
 import Button from '@/materials/basics/Button/Button';
@@ -15,12 +15,14 @@ const MAX_BANNER_BYTES = 5 * 1024 * 1024;
 // The width the preview takes at most, as wide as the form's column.
 const PREVIEW_SIZE = 640;
 
-type BannerFieldProps = {
+export type BannerFieldProps = {
 	// The banner in the form now. Defaults to none: then only the drop area shows.
 	banner?: PickedImage;
+	// Whether the banner shows on Het team; the switch is off without a banner.
 	isShown: boolean;
 	// Called with the banner just picked, or with undefined by "Weghalen".
 	onBannerChange: (banner?: PickedImage) => void;
+	// Called when the switch "Banner op je teamkaart" turns on or off.
 	onShownChange: (isShown: boolean) => void;
 };
 

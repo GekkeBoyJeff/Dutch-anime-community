@@ -2,10 +2,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { claimFormQuery, GENERAL, useSubmitClaim } from '@/data/me/ownClaims';
 import type { ClaimDraft } from '@/data/me/ownClaims';
+import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { notify } from '@/lib/notify';
@@ -20,8 +21,6 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-import './NewClaimPage.scss';
 
 // "Jij › Declaraties › Nieuw", at /dashboard/jij/declaraties/nieuw/: claiming back money you paid for DAC. First the
 // photo of the receipt, then the amount and the details; the account number is optional, because the treasurer can
@@ -39,6 +38,175 @@ const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 const IBAN_PATTERN = /^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/;
 
 const SIZE = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+
+type ReceiptCardProps = {
+	// Where the camera stands: open over the page, closed, or unavailable.
+	camera: CameraState;
+	// Opens the camera again ("Foto maken").
+	onOpenCamera: () => void;
+	// Takes the photo or pdf picked in the upload.
+	onFiles: (files: File[]) => void;
+};
+
+// The card before there is a receipt: "Foto maken", or why the camera did not open, and the upload of a photo or pdf.
+const ReceiptCard = ({
+	camera,
+	onOpenCamera,
+	onFiles,
+}: ReceiptCardProps) => (
+	<Card
+		variant="outline"
+		className="new-claim-form"
+	>
+		{camera === 'closed' && (
+			<Button
+				value="Foto maken"
+				icon="camera"
+				isWide
+				onClick={onOpenCamera}
+			/>
+		)}
+		{camera === 'unavailable' && (
+			<Hint text="De camera ging niet open. Kies een foto of pdf van je bon." />
+		)}
+		<FileUpload
+			accept="image/*,application/pdf"
+			maxSize={MAX_RECEIPT_BYTES}
+			label="Foto van je bon"
+			description="Een foto of een pdf, hooguit 10 MB."
+			buttonLabel="Kies een bestand"
+			onFiles={onFiles}
+		/>
+	</Card>
+);
+
+type ClaimFormProps = {
+	// The receipt, photographed or picked.
+	file: File;
+	// What the form shows: what the member typed, over the form as it loaded.
+	draft: ClaimDraft;
+	// The events a claim can be for, after "Algemeen".
+	events: MoneyEvent[];
+	// The treasurer's name, or "De penningmeester" when nobody is.
+	treasurer: string;
+	// Turns "Indienen" off while the claim is submitted.
+	isPending: boolean;
+	// Takes a change to the form.
+	onChange: (change: Partial<ClaimDraft>) => void;
+	// Drops the receipt, to take or pick another ("Opnieuw").
+	onRemoveFile: () => void;
+	// Submits the claim ("Indienen").
+	onSubmit: () => void;
+};
+
+// The card once there is a receipt: the amount, the receipt, what it was for and when, and the account to pay it to.
+const ClaimForm = ({
+	file,
+	draft,
+	events,
+	treasurer,
+	isPending,
+	onChange,
+	onRemoveFile,
+	onSubmit,
+}: ClaimFormProps) => (
+	<Card
+		variant="outline"
+		className="new-claim-form"
+	>
+		<Field label="Bedrag">
+			<NumberField
+				isMoney
+				min={0}
+				value={draft.euros}
+				onValueChange={(euros) => onChange({ euros })}
+				size="large"
+			/>
+		</Field>
+		<div className="new-claim-form-file">
+			<span className="new-claim-form-file-icon">
+				<Icon name="file" />
+			</span>
+			<span className="new-claim-form-file-text">
+				<span className="body">{file.name}</span>
+				<span className="body is-caption new-claim-form-file-sub">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
+			</span>
+			<Button
+				variant="outline"
+				size="small"
+				value="Opnieuw"
+				onClick={onRemoveFile}
+			/>
+		</div>
+		<Field label="Waarvoor">
+			<Select
+				size="small"
+				items={[
+					{
+						value: GENERAL,
+						label: 'Algemeen',
+					},
+					...events.map((event) => ({
+						value: String(event.id),
+						label: event.name,
+					})),
+				]}
+				value={draft.eventId}
+				onValueChange={(eventId) => onChange({ eventId: eventId ?? GENERAL })}
+			/>
+		</Field>
+		<Field label="Wat">
+			<TextInput
+				size="small"
+				maxLength={100}
+				placeholder="Treinkaartje Zaandam – Utrecht"
+				value={draft.description}
+				onChange={(change) => onChange({ description: change.target.value })}
+			/>
+		</Field>
+		<Field label="Datum op de bon">
+			<TextInput
+				type="date"
+				size="small"
+				icon="calendar"
+				value={draft.receiptDate}
+				onChange={(change) => onChange({ receiptDate: change.target.value })}
+			/>
+		</Field>
+		<div className="new-claim-form-pair">
+			<Field label="Rekeningnummer">
+				<TextInput
+					size="small"
+					maxLength={40}
+					placeholder="NL00 BANK 0123 4567 89"
+					autoComplete="off"
+					value={draft.iban}
+					onChange={(change) => onChange({ iban: change.target.value })}
+				/>
+			</Field>
+			<Field label="Naam op de rekening">
+				<TextInput
+					size="small"
+					maxLength={100}
+					placeholder="N. Surname"
+					value={draft.accountHolder}
+					onChange={(change) => onChange({ accountHolder: change.target.value })}
+				/>
+			</Field>
+		</div>
+		<Hint text={`Het rekeningnummer is niet verplicht. Zonder spreek je met ${treasurer} af hoe je het krijgt.`} />
+		<Hint
+			icon="bell"
+			text={`${treasurer} krijgt een melding. Meestal is het binnen 3 dagen betaald.`}
+		/>
+		<Button
+			value="Indienen"
+			isWide
+			disabled={isPending}
+			onClick={onSubmit}
+		/>
+	</Card>
+);
 
 // On a phone the camera opens over the page; the upload of a photo or pdf is always there too. "Nieuwe foto en
 // opnieuw indienen" on a rejected claim opens this form filled in from it (?opnieuw=…), as a new claim with a new
@@ -58,10 +226,6 @@ const NewClaimPage = () => {
 	// so the touch screen is known when this state starts. Changing the screen later does not move the camera.
 	const isTouchScreen = useMediaQuery('(pointer: coarse)');
 	const [camera, setCamera] = useState<CameraState>(isTouchScreen ? 'open' : 'closed');
-
-	// The camera did not start: the upload takes over, with one line on why. Kept the same between renders
-	// (useCallback), because ReceiptCamera starts the camera in an effect that depends on it.
-	const handleCameraUnavailable = useCallback(() => setCamera('unavailable'), []);
 
 	// A photo from the camera or a file from the phone. The upload checks the size itself; a picked file is checked
 	// here, because the receipts bucket takes at most 10 MB.
@@ -141,134 +305,29 @@ const NewClaimPage = () => {
 								<ReceiptCamera
 									onFile={handleReceipt}
 									onClose={() => setCamera('closed')}
-									onUnavailable={handleCameraUnavailable}
+									onUnavailable={() => setCamera('unavailable')}
 								/>
 							)}
 
 							{!file && (
-								<Card
-									variant="outline"
-									className="new-claim-form"
-								>
-									{camera === 'closed' && (
-										<Button
-											value="Foto maken"
-											icon="camera"
-											isWide
-											onClick={() => setCamera('open')}
-										/>
-									)}
-									{camera === 'unavailable' && (
-										<Hint text="De camera ging niet open. Kies een foto of pdf van je bon." />
-									)}
-									<FileUpload
-										accept="image/*,application/pdf"
-										maxSize={MAX_RECEIPT_BYTES}
-										label="Foto van je bon"
-										description="Een foto of een pdf, hooguit 10 MB."
-										buttonLabel="Kies een bestand"
-										onFiles={(files) => setFile(files[0])}
-									/>
-								</Card>
+								<ReceiptCard
+									camera={camera}
+									onOpenCamera={() => setCamera('open')}
+									onFiles={(files) => setFile(files[0])}
+								/>
 							)}
 
 							{file && (
-								<Card
-									variant="outline"
-									className="new-claim-form"
-								>
-									<Field label="Bedrag">
-										<NumberField
-											isMoney
-											min={0}
-											value={claimDraft.euros}
-											onValueChange={(euros) => updateDraft({ euros })}
-											size="large"
-										/>
-									</Field>
-									<div className="new-claim-form-file">
-										<span className="new-claim-form-file-icon">
-											<Icon name="file" />
-										</span>
-										<span className="new-claim-form-file-text">
-											<span className="body">{file.name}</span>
-											<span className="body is-caption new-claim-form-file-sub">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
-										</span>
-										<Button
-											variant="outline"
-											size="small"
-											value="Opnieuw"
-											onClick={() => setFile(undefined)}
-										/>
-									</div>
-									<Field label="Waarvoor">
-										<Select
-											size="small"
-											items={[
-												{
-													value: GENERAL,
-													label: 'Algemeen',
-												},
-												...loaded.events.map((event) => ({
-													value: String(event.id),
-													label: event.name,
-												})),
-											]}
-											value={claimDraft.eventId}
-											onValueChange={(eventId) => updateDraft({ eventId: eventId ?? GENERAL })}
-										/>
-									</Field>
-									<Field label="Wat">
-										<TextInput
-											size="small"
-											maxLength={100}
-											placeholder="Treinkaartje Zaandam – Utrecht"
-											value={claimDraft.description}
-											onChange={(change) => updateDraft({ description: change.target.value })}
-										/>
-									</Field>
-									<Field label="Datum op de bon">
-										<TextInput
-											type="date"
-											size="small"
-											icon="calendar"
-											value={claimDraft.receiptDate}
-											onChange={(change) => updateDraft({ receiptDate: change.target.value })}
-										/>
-									</Field>
-									<div className="new-claim-form-pair">
-										<Field label="Rekeningnummer">
-											<TextInput
-												size="small"
-												maxLength={40}
-												placeholder="NL00 BANK 0123 4567 89"
-												autoComplete="off"
-												value={claimDraft.iban}
-												onChange={(change) => updateDraft({ iban: change.target.value })}
-											/>
-										</Field>
-										<Field label="Naam op de rekening">
-											<TextInput
-												size="small"
-												maxLength={100}
-												placeholder="N. Surname"
-												value={claimDraft.accountHolder}
-												onChange={(change) => updateDraft({ accountHolder: change.target.value })}
-											/>
-										</Field>
-									</div>
-									<Hint text={`Het rekeningnummer is niet verplicht. Zonder spreek je met ${treasurer} af hoe je het krijgt.`} />
-									<Hint
-										icon="bell"
-										text={`${treasurer} krijgt een melding. Meestal is het binnen 3 dagen betaald.`}
-									/>
-									<Button
-										value="Indienen"
-										isWide
-										disabled={submit.isPending}
-										onClick={handleSubmit}
-									/>
-								</Card>
+								<ClaimForm
+									file={file}
+									draft={claimDraft}
+									events={loaded.events}
+									treasurer={treasurer}
+									isPending={submit.isPending}
+									onChange={updateDraft}
+									onRemoveFile={() => setFile(undefined)}
+									onSubmit={handleSubmit}
+								/>
 							)}
 						</>
 					);

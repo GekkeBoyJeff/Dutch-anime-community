@@ -1,12 +1,15 @@
+// DownloadOwnData is "Download wat we van je hebben" under "Jij › Gegevens": the row that opens the dialog, and the
+// dialog that asks before the page makes the file and puts it in your downloads (downloadOwnData).
+
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 
-// "Download wat we van je hebben" under "Jij › Gegevens": the row that opens the dialog, and the dialog that asks
-// before the page makes the file and puts it in your downloads (downloadOwnData).
-
-type DownloadOwnDataProps = {
+export type DownloadOwnDataProps = {
+	// Whether the dialog is open.
 	open: boolean;
+	// Called with the new state when the row opens the dialog or the dialog closes.
 	onOpenChange: (open: boolean) => void;
+	// Makes the file and puts it in the downloads.
 	onConfirm: () => void;
 };
 

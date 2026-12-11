@@ -10,9 +10,9 @@ import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
 
 // The member's own coming events, out of every event.
 const selectOwnEvents = (events: LoadedEvent[]): EventListItem[] => {
-	const myEvents = events.filter((event) => event.ownStatus !== undefined && !event.isPast);
+	const ownComingEvents = events.filter((event) => event.ownStatus !== undefined && !event.isPast);
 
-	return myEvents.map((event) => toEventListItem(event, true));
+	return ownComingEvents.map((event) => toEventListItem(event, true));
 };
 
 // The events list narrowed with `select` to the member's own coming events, as rows for EventList.
