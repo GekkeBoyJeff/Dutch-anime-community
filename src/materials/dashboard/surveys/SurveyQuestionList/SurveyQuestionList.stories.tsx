@@ -1,5 +1,5 @@
 // Storybook stories for SurveyQuestionList: the four questions of a survey as numbered rows, each with its ⋯ menu as in
-// the editor of a draft (Default). Without `menuFor` the rows have no menu, as on the "Vragen" tab of a sent survey.
+// the editor of a draft (Default). Without `getMenuItems` the rows have no menu, as on the "Vragen" tab of a sent survey.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -21,7 +21,7 @@ const meta: Meta<typeof SurveyQuestionList> = {
 	},
 	args: {
 		items: QUESTIONS,
-		menuFor: () => [
+		getMenuItems: () => [
 			{
 				label: 'Aanpassen',
 				icon: 'edit',

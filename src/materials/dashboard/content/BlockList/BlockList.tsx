@@ -1,7 +1,13 @@
+// BlockList is the blocks of a page on the left of the editor, in their order on the page: each with its name and a line
+// about what is in it, to choose, drag to another place, or change through its ⋯ menu, between the menu bar above and
+// the footer under them. Between two rows "+ Blok hier" appears under the pointer (or the keyboard) to add a block right
+// there.
+
 import { useEffect, useRef } from 'react';
 
 import { useDragOrder } from '@/hooks/useDragOrder';
 import { classNames } from '@/lib/classNames';
+import type { BlockEditor } from '@/lib/content/blockEditor';
 import { getBlockDefinition, formatBlockSummary } from '@/lib/content/pageBlocks';
 import type { PageBlock } from '@/lib/content/pageVersion';
 import Button from '@/materials/basics/Button/Button';
@@ -12,11 +18,6 @@ import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import BlockIcon from '@/materials/dashboard/content/BlockIcon/BlockIcon';
-
-// The blocks of a page on the left of the editor, in their order on the page: each with its name and a line about what
-// is in it, to choose, drag to another place, or change through its ⋯ menu. The menu bar stands above them and the
-// footer under them: chosen like a block, never moved. Between two rows "+ Blok hier" appears under the pointer (or the
-// keyboard) to add a block right there. The chosen row is dark, so it stands out from the row under the pointer.
 
 // Where a dragged block would land: the gap (0 above the first block) and the dragged block's name.
 export type BlockDrop = {
@@ -32,7 +33,7 @@ export type BlockListPart = {
 	isFollowingHome: boolean;
 };
 
-type BlockListProps = {
+export type BlockListProps = {
 	// The blocks of the page, in their order.
 	items: PageBlock[];
 	// The block whose fields are open. Defaults to none.
@@ -96,6 +97,52 @@ const BlockListInsert = ({
 	);
 };
 
+type BlockListChooseProps = {
+	// The kind of block the row stands for, for its icon and name.
+	definition: BlockEditor;
+	// The line under the name: what is in the block, or that it follows Home.
+	summary: string;
+	// Whether its fields are open, which a screen reader hears as a pressed button.
+	isSelected: boolean;
+	// Whether the block is hidden on the site: its name says so to a screen reader, and a crossed-out eye shows.
+	// Defaults to false.
+	isHidden?: boolean;
+	// Called when it is pressed.
+	onClick: () => void;
+};
+
+// The part of a row that chooses its block: the block's icon, its name and the line about it, and below the width of a
+// computer the arrow that says its fields open over the list.
+const BlockListChoose = ({
+	definition,
+	summary,
+	isSelected,
+	isHidden = false,
+	onClick,
+}: BlockListChooseProps) => {
+	return (
+		<Interactive
+			className="block-list-choose"
+			ariaPressed={isSelected}
+			onClick={onClick}
+		>
+			<BlockIcon definition={definition} />
+			<span className="block-list-text">
+				<span className="block-list-name">
+					{definition.label}
+					{isHidden && <VisuallyHidden value=", verborgen" />}
+				</span>
+				<span className="block-list-summary">{summary}</span>
+			</span>
+			{isHidden && <Icon name="eye-off" />}
+			<Icon
+				name="chevron-right"
+				className="is-hidden"
+			/>
+		</Interactive>
+	);
+};
+
 type BlockListPartRowProps = {
 	// The menu bar or the footer.
 	part: BlockListPart;
@@ -138,28 +185,19 @@ const BlockListPartRow = ({
 					<Icon name="grip" />
 				</span>
 			)}
-			<Interactive
-				className="block-list-choose"
-				ariaPressed={isSelected}
+			<BlockListChoose
+				definition={definition}
+				summary={part.isFollowingHome ? 'Volgt Home' : formatBlockSummary(part.block)}
+				isSelected={isSelected}
 				onClick={() => onSelect(part.block.id)}
-			>
-				<BlockIcon definition={definition} />
-				<span className="block-list-text">
-					<span className="block-list-name">{definition.label}</span>
-					<span className="block-list-summary">{part.isFollowingHome ? 'Volgt Home' : formatBlockSummary(part.block)}</span>
-				</span>
-				<Icon
-					name="chevron-right"
-					className="block-list-open"
-				/>
-			</Interactive>
+			/>
 		</li>
 	);
 };
 
 // Drag a row anywhere to move it (the others slide aside, the page shows where it lands; on a touch screen by its handle,
 // so the list still scrolls), open its ⋯ menu or right-click it for the rest. A hidden block stays in the list, dimmed,
-// with a crossed-out eye.
+// with a crossed-out eye. The chosen row is dark, so it stands out from the row under the pointer.
 const BlockList = ({
 	items,
 	selectedId,
@@ -272,25 +310,13 @@ const BlockList = ({
 									{...drag.getKeyProps(index, items.length)}
 								/>
 							)}
-							<Interactive
-								className="block-list-choose"
-								ariaPressed={isSelected}
+							<BlockListChoose
+								definition={definition}
+								summary={formatBlockSummary(block)}
+								isSelected={isSelected}
+								isHidden={block.hidden}
 								onClick={() => onSelect(block.id)}
-							>
-								<BlockIcon definition={definition} />
-								<span className="block-list-text">
-									<span className="block-list-name">
-										{definition.label}
-										{block.hidden && <VisuallyHidden value=", verborgen" />}
-									</span>
-									<span className="block-list-summary">{formatBlockSummary(block)}</span>
-								</span>
-								{block.hidden && <Icon name="eye-off" />}
-								<Icon
-									name="chevron-right"
-									className="block-list-open"
-								/>
-							</Interactive>
+							/>
 							{canArrange && (
 								<span
 									className="block-list-menu"

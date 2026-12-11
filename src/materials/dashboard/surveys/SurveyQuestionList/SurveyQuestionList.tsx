@@ -10,7 +10,7 @@ export type SurveyQuestionListProps = {
 	items: Tables<'survey_questions'>[];
 	// The items of a question's ⋯ menu ("Aanpassen", "Eerder", "Later" …). Defaults to none: the list without menus, as
 	// the "Vragen" tab of a sent survey shows it.
-	menuFor?: (question: Tables<'survey_questions'>, index: number) => MenuItem[];
+	getMenuItems?: (question: Tables<'survey_questions'>, index: number) => MenuItem[];
 };
 
 // The words under a question in the list, such as "Eén keuze · 5 opties" or "Open vraag · niet verplicht".
@@ -36,7 +36,7 @@ const describeQuestion = (question: Tables<'survey_questions'>): string => {
 
 const SurveyQuestionList = ({
 	items,
-	menuFor,
+	getMenuItems,
 }: SurveyQuestionListProps) => {
 	return (
 		<ol className="survey-question-list">
@@ -50,10 +50,10 @@ const SurveyQuestionList = ({
 						<span className="survey-question-list-title">{question.title}</span>
 						<span className="survey-question-list-sub">{describeQuestion(question)}</span>
 					</span>
-					{menuFor && (
+					{getMenuItems && (
 						<Menu
 							triggerLabel={`Acties voor ${question.title}`}
-							items={menuFor(question, index)}
+							items={getMenuItems(question, index)}
 						/>
 					)}
 				</li>

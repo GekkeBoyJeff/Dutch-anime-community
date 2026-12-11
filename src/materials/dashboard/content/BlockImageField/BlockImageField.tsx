@@ -1,7 +1,6 @@
-// A photo from the media library, as the page editor asks for one (a block's photo, the page's share image): the
-// picture itself with its file name, a button that opens the library and a line that takes the photo out again, for a
-// photo chosen by mistake. FileUpload does not fit here: a photo is chosen from what is in the library, where a new one
-// can also be uploaded.
+// BlockImageField is a photo from the media library, as the page editor asks for one (a block's photo, the page's share
+// image): the picture itself with its file name, a button that opens the library and a line that takes the photo out
+// again. FileUpload does not fit here: a photo is chosen from what is in the library, where a new one can be uploaded.
 
 import { useState } from 'react';
 
@@ -13,7 +12,7 @@ import Media from '@/materials/basics/Media/Media';
 import MediaPicker from '@/materials/dashboard/content/MediaPicker/MediaPicker';
 import Field from '@/materials/forms/Field/Field';
 
-type ImageFieldProps = {
+export type BlockImageFieldProps = {
 	// The name above the field. Defaults to none, where the head of its group already says it ("Foto" under "Foto").
 	label?: string;
 	// A line under the name, such as the size the picture is shown at. Defaults to none.
@@ -26,23 +25,23 @@ type ImageFieldProps = {
 	onChange: (path: string | undefined) => void;
 };
 
-const ImageField = ({
+const BlockImageField = ({
 	label,
 	hint,
 	value,
 	disabled,
 	onChange,
-}: ImageFieldProps) => {
+}: BlockImageFieldProps) => {
 	const [isPicking, setIsPicking] = useState(false);
 
 	return (
 		<Field
 			label={label}
 			description={hint}
-			className={classNames('image-field', !value && 'is-empty')}
+			className={classNames('block-image-field', !value && 'is-empty')}
 		>
-			<span className="image-field-row">
-				<span className="image-field-thumb">
+			<span className="block-image-field-row">
+				<span className="block-image-field-thumb">
 					{value && (
 						<Media
 							src={value}
@@ -53,8 +52,8 @@ const ImageField = ({
 					)}
 					{!value && <Icon name="image" />}
 				</span>
-				<span className="image-field-text">
-					<span className="body is-small image-field-name">{value ? getFileName(value) : 'Nog geen foto'}</span>
+				<span className="block-image-field-text">
+					<span className="body is-small block-image-field-name">{value ? getFileName(value) : 'Nog geen foto'}</span>
 					{!disabled && (
 						<Button
 							variant="outline"
@@ -68,7 +67,7 @@ const ImageField = ({
 						<Button
 							variant="text-danger"
 							value="Weghalen"
-							className="image-field-remove"
+							className="block-image-field-remove"
 							onClick={() => onChange(undefined)}
 						/>
 					)}
@@ -83,4 +82,4 @@ const ImageField = ({
 	);
 };
 
-export default ImageField;
+export default BlockImageField;

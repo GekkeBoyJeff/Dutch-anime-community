@@ -1,24 +1,16 @@
+// SitePreview is the site inside the dashboard, as it will be: the real preview page in an iframe, so it has the real
+// menu, footer and styles, and nothing in the dashboard can leak into it. The page editor, "Blok toevoegen" and
+// "Voorbeeld" show it; a consumer can set --site-preview-frame-radius and --site-preview-frame-shadow for the corners
+// and the shadow of the page in it (not set: square corners and no shadow).
+
 import { useEffect, useRef, useState } from 'react';
 
+import type { FramePage } from '@/data/content/pageFrame';
 import type { PageBlock } from '@/lib/content/pageVersion';
-
-// The site inside the dashboard, as it will be: the real preview page in an iframe, so it has the real menu, footer
-// and styles, and nothing in the dashboard can leak into it. The page editor, "Blok toevoegen" and "Voorbeeld" show it.
-// A consumer can set --site-preview-frame-radius and --site-preview-frame-shadow for the corners and the shadow of the
-// page in it; not set, the page has square corners and no shadow.
+import type { EditorMessage, FrameMessage } from '@/materials/site/Preview/Preview';
 
 // The screen the preview lays the page out for.
 export type PreviewDevice = 'computer' | 'tablet' | 'phone';
-
-// What the page in the editor holds for the frame around its blocks: its address, its own menu bar and footer as stored
-// (none: it follows Home), and the address of its current menu item (none: only the address decides). The preview page
-// draws the frame from it the way the site does (src/data/content/pageFrame.ts).
-export type PreviewFrame = {
-	path: string;
-	navigation?: PageBlock['props'];
-	footer?: PageBlock['props'];
-	activeMenuUrl?: string;
-};
 
 // What was clicked inside a block of the frame: the words of the element, or the address of the photo.
 export type ClickedContent = {
@@ -31,19 +23,20 @@ export type ClickedContent = {
 export type PressedKey = {
 	key: string;
 	isMod: boolean;
-	altKey: boolean;
-	shiftKey: boolean;
+	isAlt: boolean;
+	isShift: boolean;
 };
 
-type SitePreviewProps = {
+export type SitePreviewProps = {
 	// The preview page of the site: /voorbeeld/?pagina=<id> or ?post=<id>.
 	src: string;
 	// The blocks as they are in the editor right now, sent to the frame while someone types. Leave it out to show what
 	// the preview page loads itself (a post, or a page that is not being edited).
 	blocks?: PageBlock[];
-	// What the page holds for the frame, sent with the blocks. Defaults to none: no menu bar and footer (one block on its
-	// own in "Blok toevoegen").
-	frame?: PreviewFrame;
+	// What the page holds for the frame around its blocks (its address, its own menu bar and footer, its current menu
+	// item), sent with the blocks; the preview page draws the frame from it the way the site does. Defaults to none: no
+	// menu bar and footer (one block on its own in "Blok toevoegen").
+	frame?: FramePage;
 	// The chosen block in the editor: the frame scrolls to it and marks it with a dark line. Defaults to none.
 	selectedId?: string;
 	// The chosen block's name, shown on its dark line. Defaults to none.
@@ -85,19 +78,8 @@ type SitePreviewProps = {
 	onKey?: (key: PressedKey) => void;
 };
 
-// What the frame tells this side: see src/materials/site/Preview/Preview.tsx, which sends these messages.
-type FrameMessage =
-	| { kind: 'dac-preview-ready' }
-	| { kind: 'dac-preview-hover'; blockId?: string }
-	| { kind: 'dac-preview-press' }
-	| { kind: 'dac-preview-select'; blockId: string; text?: string; src?: string }
-	| { kind: 'dac-preview-deselect' }
-	| { kind: 'dac-preview-menu'; blockId: string; x: number; y: number }
-	| { kind: 'dac-preview-move'; blockId: string; beforeId?: string }
-	| ({ kind: 'dac-preview-key' } & PressedKey);
-
 // The width of a screen, and its height where the frame shows the whole screen.
-type DeviceSize = {
+type PreviewDeviceSize = {
 	width: number;
 	height?: number;
 };
@@ -106,7 +88,7 @@ type DeviceSize = {
 // breakpoints apply (a phone preview gets the phone layout), and then shrunk with CSS zoom to fit the space it has. A
 // tablet and a phone also have their height, so they show as much of the page as the real screen and fit whole in the
 // space; a computer fills the height there is.
-export const DEVICE_SIZES: Record<PreviewDevice, DeviceSize> = {
+export const DEVICE_SIZES: Record<PreviewDevice, PreviewDeviceSize> = {
 	computer: {
 		width: 1440,
 	},
@@ -118,6 +100,18 @@ export const DEVICE_SIZES: Record<PreviewDevice, DeviceSize> = {
 		width: 390,
 		height: 844,
 	},
+};
+
+// How far the page is shrunk to fit the space the frame has: never larger than it is, and for a screen with a height of
+// its own (a tablet, a phone) small enough to fit whole.
+const getPreviewZoom = (size: PreviewDeviceSize, space: { width: number; height: number }): number => {
+	let zoom = space.width > 0 ? Math.min(1, space.width / size.width) : 1;
+
+	if (size.height !== undefined && space.height > 0) {
+		zoom = Math.min(zoom, space.height / size.height);
+	}
+
+	return zoom;
 };
 
 // While someone edits a page, its blocks and the editor's marks go to the frame through postMessage, so the frame
@@ -154,13 +148,9 @@ const SitePreview = ({
 	});
 	// The width of the window, which 'screen' lays the page out at. Measured in the browser: the static export has none.
 	const [windowWidth, setWindowWidth] = useState(0);
-	const size: DeviceSize = device === 'screen' ? { width: windowWidth } : DEVICE_SIZES[device];
+	const size: PreviewDeviceSize = device === 'screen' ? { width: windowWidth } : DEVICE_SIZES[device];
 	const { width, height } = size;
-	let zoom = space.width > 0 ? Math.min(1, space.width / width) : 1;
-
-	if (height !== undefined && space.height > 0) {
-		zoom = Math.min(zoom, space.height / height);
-	}
+	const zoom = getPreviewZoom(size, space);
 
 	// Measures the space the frame has, so it can be zoomed to fit it, also when the window or a panel changes size; and
 	// the width of the window, which 'screen' lays the page out at.
@@ -207,7 +197,7 @@ const SitePreview = ({
 
 		scrolledRef.current = place;
 		isMovedInFrameRef.current = false;
-		frameRef.current?.contentWindow?.postMessage({
+		const message: EditorMessage = {
 			kind: 'dac-preview',
 			blocks,
 			frame,
@@ -226,7 +216,9 @@ const SitePreview = ({
 			},
 			scrollTo: isNewPlace && (isNewChoice || !isMovedInFrame) ? selectedId : undefined,
 			scrollBlock: isNewChoice ? 'start' : 'nearest',
-		}, window.location.origin);
+		};
+
+		frameRef.current?.contentWindow?.postMessage(message, window.location.origin);
 	};
 
 	// Sends the blocks after every render (a change in a field, another block chosen): an effect without a list of
@@ -290,8 +282,8 @@ const SitePreview = ({
 				onKey?.({
 					key: message.key,
 					isMod: message.isMod,
-					altKey: message.altKey,
-					shiftKey: message.shiftKey,
+					isAlt: message.isAlt,
+					isShift: message.isShift,
 				});
 			}
 		};

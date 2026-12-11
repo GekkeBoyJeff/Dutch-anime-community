@@ -6,6 +6,7 @@
 // protects nothing: the database refuses the data to anyone without access.
 // Use: const map = buildViewerMap(viewer); const { module, page } = findPlace(map.allModules, pathname);
 
+import { MEDIA_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import { DRAFT_EVENTS_URL, EVENTS_URL, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Database } from '@/types/database.types';
@@ -308,22 +309,22 @@ export const MODULES: ModuleEntry[] = [
 		key: 'content',
 		label: 'Inhoud',
 		icon: 'layers',
-		url: '/dashboard/inhoud/',
+		url: SITE_PAGES_URL,
 		pages: [
 			{
 				label: 'Pagina’s',
 				icon: 'file',
-				url: '/dashboard/inhoud/',
+				url: SITE_PAGES_URL,
 			},
 			{
 				label: 'Posts',
 				icon: 'edit',
-				url: '/dashboard/inhoud/posts/',
+				url: POSTS_URL,
 			},
 			{
 				label: 'Media',
 				icon: 'image',
-				url: '/dashboard/inhoud/media/',
+				url: MEDIA_URL,
 			},
 			{
 				label: 'Enquêtes',

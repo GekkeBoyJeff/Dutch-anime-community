@@ -1,3 +1,7 @@
+// PostBodyEditor is the text of a post as it will be on the site: headings, paragraphs, lists and quotes, each with its
+// mark in the margin. The bar above makes bold, italic, a link, a heading or a list; typing "/" in an empty line offers
+// the same.
+
 import DOMPurify from 'isomorphic-dompurify';
 import type { KeyboardEvent } from 'react';
 import { useRef, useState } from 'react';
@@ -6,10 +10,7 @@ import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
-// The text of a post as it will be on the site: headings, paragraphs, lists and quotes, each with its mark in the
-// margin. The bar above makes bold, italic, a link, a heading or a list; typing "/" in an empty line offers the same.
-
-type PostBodyEditorProps = {
+export type PostBodyEditorProps = {
 	// The text as simple HTML (<h2>, <p>, <ul>, <blockquote>, <strong>, <em>, <a>), as it is stored and shown on the site.
 	value: string;
 	// Called with the new HTML after every change.
@@ -19,17 +20,25 @@ type PostBodyEditorProps = {
 };
 
 // A part of the text: a heading, a paragraph, a list or a quote.
-type ParagraphType = 'heading' | 'paragraph' | 'list' | 'quote';
+type PostParagraphType = 'heading' | 'paragraph' | 'list' | 'quote';
 
 type PostParagraph = {
 	id: string;
-	type: ParagraphType;
+	type: PostParagraphType;
 	// The HTML inside it when it was made. While someone types, the browser holds the text; it is read back from there.
 	initialHtml: string;
 };
 
+// One kind of paragraph, or a link, that "/" offers: its name, a line about it and the mark it shows.
+type PostInsertOption = {
+	type: PostParagraphType | 'link';
+	label: string;
+	sub: string;
+	mark: string;
+};
+
 // What "/" offers, filtered by what follows the slash ("/tus" finds Tussenkop).
-const INSERT_OPTIONS: { type: ParagraphType | 'link'; label: string; sub: string; mark: string }[] = [
+const INSERT_OPTIONS: PostInsertOption[] = [
 	{
 		type: 'heading',
 		label: 'Tussenkop',
@@ -57,15 +66,23 @@ const INSERT_OPTIONS: { type: ParagraphType | 'link'; label: string; sub: string
 ];
 
 // The mark in the margin before each kind of paragraph.
-const MARKS: Record<ParagraphType, string> = {
+const MARKS: Record<PostParagraphType, string> = {
 	heading: 'H2',
 	paragraph: '¶',
 	list: '•',
 	quote: '“',
 };
 
+// The element each kind of paragraph is.
+const PARAGRAPH_ELEMENTS: Record<PostParagraphType, 'h2' | 'p' | 'ul' | 'blockquote'> = {
+	heading: 'h2',
+	paragraph: 'p',
+	list: 'ul',
+	quote: 'blockquote',
+};
+
 // A new paragraph, with its own id as React's key.
-const createParagraph = (type: ParagraphType, initialHtml = ''): PostParagraph => ({
+const createParagraph = (type: PostParagraphType, initialHtml = ''): PostParagraph => ({
 	id: crypto.randomUUID(),
 	type,
 	initialHtml,
@@ -103,7 +120,7 @@ const parseParagraphs = (html: string): PostParagraph[] => {
 };
 
 // The HTML a paragraph is stored as.
-const buildParagraphHtml = (type: ParagraphType, inner: string): string => {
+const buildParagraphHtml = (type: PostParagraphType, inner: string): string => {
 	if (type === 'heading') {
 		return `<h2>${inner}</h2>`;
 	}
@@ -120,7 +137,7 @@ const buildParagraphHtml = (type: ParagraphType, inner: string): string => {
 };
 
 // The text of a paragraph turned into another kind: a list gets one item, a list back to text loses its items.
-const convertParagraphHtml = (element: HTMLElement | undefined, from: ParagraphType, to: ParagraphType): string => {
+const convertParagraphHtml = (element: HTMLElement | undefined, from: PostParagraphType, to: PostParagraphType): string => {
 	if (!element) {
 		return to === 'list' ? '<li></li>' : '';
 	}
@@ -132,6 +149,104 @@ const convertParagraphHtml = (element: HTMLElement | undefined, from: ParagraphT
 	}
 
 	return to === 'list' ? `<li>${element.innerHTML}</li>` : element.innerHTML;
+};
+
+type PostBodyToolbarProps = {
+	// The kind of the paragraph the cursor is in, which marks "Tussenkop" or "Lijst". Defaults to none.
+	current?: PostParagraphType;
+	// Called with the kind the paragraph turns into: back to a paragraph when it already is that kind.
+	onChangeType: (type: PostParagraphType) => void;
+	// Called with the browser's command for the selected words: bold or italic.
+	onFormat: (command: 'bold' | 'italic') => void;
+	// Called by "Link".
+	onAddLink: () => void;
+};
+
+// The bar above the text: "Tussenkop", bold, italic, "Link" and "Lijst". A press keeps the focus and the selection in
+// the text, which pressing a tool would otherwise take away.
+const PostBodyToolbar = ({
+	current,
+	onChangeType,
+	onFormat,
+	onAddLink,
+}: PostBodyToolbarProps) => {
+	return (
+		<div
+			className="post-body-editor-bar"
+			role="toolbar"
+			aria-label="Opmaak"
+			data-colorset="dark"
+		>
+			<Interactive
+				value="Tussenkop"
+				ariaPressed={current === 'heading'}
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={() => onChangeType(current === 'heading' ? 'paragraph' : 'heading')}
+			/>
+			<Interactive
+				value="B"
+				ariaLabel="Vet"
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={() => onFormat('bold')}
+			/>
+			<Interactive
+				className="is-italic"
+				value="I"
+				ariaLabel="Schuin"
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={() => onFormat('italic')}
+			/>
+			<Interactive
+				value="Link"
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={onAddLink}
+			/>
+			<Interactive
+				value="Lijst"
+				ariaPressed={current === 'list'}
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={() => onChangeType(current === 'list' ? 'paragraph' : 'list')}
+			/>
+		</div>
+	);
+};
+
+type PostBodyInsertMenuProps = {
+	// What "/" offers, filtered by what follows the slash.
+	items: PostInsertOption[];
+	// Called with the kind that is chosen.
+	onInsert: (type: PostParagraphType | 'link') => void;
+};
+
+// The menu "/" opens under an empty line: each kind with its mark, its name and a line about it.
+const PostBodyInsertMenu = ({
+	items,
+	onInsert,
+}: PostBodyInsertMenuProps) => {
+	return (
+		<div
+			className="post-body-editor-insert"
+			role="menu"
+			aria-label="Invoegen"
+			data-colorset="white"
+		>
+			<p className="body is-caption post-body-editor-insert-label">Invoegen</p>
+			{items.map((option) => (
+				<Interactive
+					key={option.type}
+					role="menuitem"
+					onMouseDown={(event) => event.preventDefault()}
+					onClick={() => onInsert(option.type)}
+				>
+					<span className="post-body-editor-insert-mark">{option.mark}</span>
+					<span className="post-body-editor-insert-text">
+						<span className="body is-small">{option.label}</span>
+						<span className="body is-caption">{option.sub}</span>
+					</span>
+				</Interactive>
+			))}
+		</div>
+	);
 };
 
 // No pictures in the text: the photos of a post sit above it and, for a thank-you post, under it. Each paragraph is its
@@ -167,7 +282,7 @@ const PostBodyEditor = ({
 	};
 
 	// Turns a paragraph into another kind, keeping its text.
-	const changeType = (id: string, type: ParagraphType) => {
+	const changeType = (id: string, type: PostParagraphType) => {
 		const next = paragraphs.map((paragraph) => {
 			if (paragraph.id !== id) {
 				return paragraph;
@@ -214,7 +329,7 @@ const PostBodyEditor = ({
 		sendHtml();
 	};
 
-	const handleInsert = (type: ParagraphType | 'link') => {
+	const handleInsert = (type: PostParagraphType | 'link') => {
 		if (!slash) {
 			return;
 		}
@@ -280,71 +395,31 @@ const PostBodyEditor = ({
 	const insertOptions = INSERT_OPTIONS.filter((option) => option.label.toLowerCase().startsWith(slash?.query ?? ''));
 
 	return (
-		<div className="post-body">
+		<div className="post-body-editor">
 			{isEditable && (
-				<div
-					className="post-body-bar"
-					role="toolbar"
-					aria-label="Opmaak"
-					data-colorset="dark"
-				>
-					<Interactive
-						value="Tussenkop"
-						ariaPressed={current?.type === 'heading'}
-						// Keeps the focus and the selection in the text: pressing a tool would otherwise take them away.
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={() => current && changeType(current.id, current.type === 'heading' ? 'paragraph' : 'heading')}
-					/>
-					<Interactive
-						value="B"
-						ariaLabel="Vet"
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={() => {
-							document.execCommand('bold');
-							sendHtml();
-						}}
-					/>
-					<Interactive
-						className="is-italic"
-						value="I"
-						ariaLabel="Schuin"
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={() => {
-							document.execCommand('italic');
-							sendHtml();
-						}}
-					/>
-					<Interactive
-						value="Link"
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={handleAddLink}
-					/>
-					<Interactive
-						value="Lijst"
-						ariaPressed={current?.type === 'list'}
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={() => current && changeType(current.id, current.type === 'list' ? 'paragraph' : 'list')}
-					/>
-				</div>
+				<PostBodyToolbar
+					current={current?.type}
+					onChangeType={(type) => current && changeType(current.id, type)}
+					onFormat={(command) => {
+						document.execCommand(command);
+						sendHtml();
+					}}
+					onAddLink={handleAddLink}
+				/>
 			)}
 
-			<div className="post-body-text">
+			<div className="post-body-editor-text">
 				{paragraphs.map((paragraph) => {
 					// One tag type for TypeScript: the four tags take the same ref and props.
-					const Element = {
-						heading: 'h2',
-						paragraph: 'p',
-						list: 'ul',
-						quote: 'blockquote',
-					}[paragraph.type] as 'h2';
+					const Element = PARAGRAPH_ELEMENTS[paragraph.type] as 'h2';
 
 					return (
 						<div
 							key={paragraph.id}
-							className={classNames('post-body-paragraph', `is-${paragraph.type}`)}
+							className={classNames('post-body-editor-paragraph', `is-${paragraph.type}`)}
 						>
 							<span
-								className="post-body-mark"
+								className="post-body-editor-mark"
 								aria-hidden="true"
 							>
 								{MARKS[paragraph.type]}
@@ -357,7 +432,7 @@ const PostBodyEditor = ({
 										elements.current.delete(paragraph.id);
 									}
 								}}
-								className={classNames(paragraph.type === 'heading' ? 'title is-h3' : 'body', 'post-body-editable')}
+								className={classNames(paragraph.type === 'heading' ? 'title is-h3' : 'body', 'post-body-editor-editable')}
 								contentEditable={isEditable}
 								suppressContentEditableWarning
 								// The text is set once, cleaned (parseParagraphs); after that the browser holds it while someone types.
@@ -372,28 +447,10 @@ const PostBodyEditor = ({
 								}}
 							/>
 							{slash?.id === paragraph.id && insertOptions.length > 0 && (
-								<div
-									className="post-body-insert"
-									role="menu"
-									aria-label="Invoegen"
-									data-colorset="white"
-								>
-									<p className="body is-caption post-body-insert-label">Invoegen</p>
-									{insertOptions.map((option) => (
-										<Interactive
-											key={option.type}
-											role="menuitem"
-											onMouseDown={(event) => event.preventDefault()}
-											onClick={() => handleInsert(option.type)}
-										>
-											<span className="post-body-insert-mark">{option.mark}</span>
-											<span className="post-body-insert-text">
-												<span className="body is-small">{option.label}</span>
-												<span className="body is-caption">{option.sub}</span>
-											</span>
-										</Interactive>
-									))}
-								</div>
+								<PostBodyInsertMenu
+									items={insertOptions}
+									onInsert={handleInsert}
+								/>
 							)}
 						</div>
 					);

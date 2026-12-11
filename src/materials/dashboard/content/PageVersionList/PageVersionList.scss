@@ -1,0 +1,71 @@
+.page-version-list {
+	.page-version-list-line {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		margin: spacing(l) 0 0;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: spacing(xl);
+			inset-inline-start: calc(#{spacing(s)} - #{$line});
+			inline-size: $line;
+			background-color: $border;
+		}
+
+		.page-version-list-item {
+			position: relative;
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(m);
+			padding-block: spacing(m) spacing(l);
+
+			&.is-now {
+				.page-version-list-dot {
+					background-color: $action;
+				}
+			}
+
+			.page-version-list-dot {
+				flex: none;
+				inline-size: spacing(m);
+				block-size: spacing(m);
+				margin-block-start: spacing(xs);
+				border-radius: $rounded-full;
+				background-color: $border-strong;
+				box-shadow: 0 0 0 spacing(xs) $card;
+			}
+
+			.page-version-list-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				gap: spacing(xs);
+
+				> .body.is-small {
+					color: $color-secondary;
+				}
+
+				.page-version-list-when {
+					font-weight: $weight-medium;
+				}
+
+				> .interactive {
+					align-self: flex-start;
+					color: $color;
+					@include type(small);
+					font-weight: $weight-medium;
+					@include link-underline;
+				}
+			}
+
+			> .interactive {
+				flex: none;
+				color: $color;
+				@include type(small);
+				font-weight: $weight-medium;
+			}
+		}
+	}
+}

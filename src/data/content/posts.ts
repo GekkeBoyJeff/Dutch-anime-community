@@ -13,10 +13,19 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatWhen, getDutchDay } from '@/lib/formatDates';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
-import type { EventOption, PartnershipDraft, PostChange, PostRow } from '@/materials/dashboard/content/PostSettings/PostSettings';
-import type { Enums } from '@/types/database.types';
+import type { EventOption, PartnershipDraft } from '@/materials/dashboard/content/PostSettings/PostSettings';
+import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
 
-const loadPosts = async () => {
+// One post as the list shows it: its title, its kind and status in words, and the day it was published or last saved.
+export type PostListRow = {
+	id: number;
+	title: string;
+	kind: string;
+	status: TagProps;
+	date: string;
+};
+
+const loadPosts = async (): Promise<PostListRow[]> => {
 	const { data } = await getSupabase()
 		.from('posts')
 		.select('id, kind, status, title, is_with_partner, updated_at, published_at, post_partnerships (live_until)')
@@ -90,7 +99,7 @@ export const useAddPost = () => useSave({
 
 // Everything the editor starts with.
 export type LoadedPost = {
-	post: PostRow;
+	post: Tables<'posts'>;
 	partnership: PartnershipDraft | null;
 	events: EventOption[];
 	author?: ContentPerson;
@@ -163,13 +172,13 @@ export const postQuery = (postId: number, ownMemberId: number) => queryOptions({
 
 // The post as its editor holds it: what is typed, over the loaded post.
 export type PostDraft = {
-	post: PostRow;
+	post: Tables<'posts'>;
 	// The paid partnership, or null when it is off.
 	partnership: PartnershipDraft | null;
 };
 
 // The fields of a post that are saved, from the post as it is on screen.
-const getSavedFields = (post: PostRow): PostChange => ({
+const getSavedFields = (post: Tables<'posts'>): TablesUpdate<'posts'> => ({
 	title: post.title,
 	intro: post.intro,
 	body: post.body,

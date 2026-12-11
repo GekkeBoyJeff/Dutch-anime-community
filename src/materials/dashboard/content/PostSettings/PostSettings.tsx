@@ -1,3 +1,6 @@
+// PostSettings is the settings of a post, beside it in the editor and in a sheet on a phone: from whom it is, its event
+// or partner, a paid partnership, and where the post appears on the site.
+
 import { useState } from 'react';
 
 import { getFileName } from '@/lib/getFileName';
@@ -7,17 +10,10 @@ import Card from '@/materials/components/Card/Card';
 import MediaPicker from '@/materials/dashboard/content/MediaPicker/MediaPicker';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
+import type { SelectOption } from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Tables, TablesUpdate } from '@/types/database.types';
-
-// The settings of a post, beside it in the editor and in a sheet on a phone: from whom it is, its event or partner, a
-// paid partnership, and where the post appears on the site.
-
-export type PostRow = Tables<'posts'>;
-
-// The fields of a post that the editor changes.
-export type PostChange = TablesUpdate<'posts'>;
 
 // A paid partnership while it is being filled in: the amount in cents (0 while empty) and the last day (yyyy-mm-dd).
 export type PartnershipDraft = {
@@ -32,9 +28,9 @@ export type EventOption = {
 	label: string;
 };
 
-type PostSettingsProps = {
+export type PostSettingsProps = {
 	// The post as it is in the editor.
-	post: PostRow;
+	post: Tables<'posts'>;
 	// The paid partnership, or null when it is off.
 	partnership: PartnershipDraft | null;
 	// The events a post can be about, newest first.
@@ -42,7 +38,7 @@ type PostSettingsProps = {
 	// Whether the viewer may change the post; without it every field is read-only.
 	canEdit: boolean;
 	// Called with the changed fields of the post.
-	onChange: (change: PostChange) => void;
+	onChange: (change: TablesUpdate<'posts'>) => void;
 	// Called with the partnership as it is now, or null when it is switched off.
 	onPartnershipChange: (partnership: PartnershipDraft | null) => void;
 	// Called when another event is chosen, or none. A thank-you post then takes its figures, photos and staff.
@@ -62,9 +58,361 @@ const parseCents = (typed: string): number => {
 	return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) : 0;
 };
 
-// For "Nieuws": from whom ("Van DAC", with an optional event, or "Met een partner" with their name, one line, button
-// and link) and, with a partner, "Betaalde samenwerking" with the amount and the last day. For a "Bedankpost": the
-// event, and which of its parts go on the post.
+// The choices of an event field: "Geen evenement" first, then every event with its days.
+const buildEventItems = (events: EventOption[]): SelectOption[] => [
+	{
+		value: '',
+		label: 'Geen evenement',
+	},
+	...events.map((event) => ({
+		value: String(event.id),
+		label: event.label,
+	})),
+];
+
+type PostFromCardProps = {
+	// The news post as it is in the editor.
+	post: Tables<'posts'>;
+	// The choices of the event field.
+	eventItems: SelectOption[];
+	// The partner's link as typed, which is only saved once it is a web address.
+	link: string;
+	// Whether the viewer may change the post.
+	canEdit: boolean;
+	// Called with the link as it is typed.
+	onLinkChange: (link: string) => void;
+	// Called with the changed fields of the post.
+	onChange: (change: TablesUpdate<'posts'>) => void;
+	// Called with null when "Van DAC" switches the paid partnership off.
+	onPartnershipChange: (partnership: PartnershipDraft | null) => void;
+	// Called when another event is chosen, or none.
+	onChooseEvent: (eventId: number | null) => void;
+};
+
+// "Van wie" of a news post: "Van DAC", with an optional event, or "Met een partner" with their name, logo, one line,
+// button and link.
+const PostFromCard = ({
+	post,
+	eventItems,
+	link,
+	canEdit,
+	onLinkChange,
+	onChange,
+	onPartnershipChange,
+	onChooseEvent,
+}: PostFromCardProps) => {
+	const [isPickingLogo, setIsPickingLogo] = useState(false);
+	const isLinkWrong = link.trim() !== '' && !link.trim().startsWith('https://');
+
+	return (
+		<Card
+			variant="outline"
+			title="Van wie"
+		>
+			<div
+				className="post-settings-pills"
+				role="group"
+				aria-label="Van wie"
+			>
+				<Pill
+					value="Van DAC"
+					isActive={!post.is_with_partner}
+					disabled={!canEdit}
+					onClick={() => {
+						onChange({ is_with_partner: false });
+						onPartnershipChange(null);
+					}}
+				/>
+				<Pill
+					value="Met een partner"
+					isActive={post.is_with_partner}
+					disabled={!canEdit}
+					onClick={() => onChange({ is_with_partner: true })}
+				/>
+			</div>
+
+			{!post.is_with_partner && (
+				<Field
+					label="Over een evenement · niet verplicht"
+					description="Het evenement staat naast de tekst, met een link naar de agenda."
+				>
+					<Select
+						size="small"
+						items={eventItems}
+						value={post.event_id === null ? '' : String(post.event_id)}
+						disabled={!canEdit}
+						onValueChange={(value) => onChooseEvent(value ? Number(value) : null)}
+					/>
+				</Field>
+			)}
+
+			{post.is_with_partner && (
+				<>
+					<Field label="Naam">
+						<TextInput
+							size="small"
+							maxLength={100}
+							value={post.partner_name ?? ''}
+							disabled={!canEdit}
+							onChange={(change) => onChange({ partner_name: change.target.value || null })}
+						/>
+					</Field>
+					<Field
+						label="Logo · niet verplicht"
+						description="Zonder logo staat alleen de naam er."
+					>
+						<span className="post-settings-logo">
+							<Button
+								variant="outline"
+								size="small"
+								icon="upload"
+								iconPosition="end"
+								value={post.partner_logo_path ? getFileName(post.partner_logo_path) : 'Logo uploaden · svg of png'}
+								disabled={!canEdit}
+								onClick={() => setIsPickingLogo(true)}
+							/>
+							{post.partner_logo_path && canEdit && (
+								<Button
+									variant="secondary"
+									size="small"
+									value="Weghalen"
+									onClick={() => onChange({ partner_logo_path: null })}
+								/>
+							)}
+						</span>
+					</Field>
+					<MediaPicker
+						open={isPickingLogo}
+						onClose={() => setIsPickingLogo(false)}
+						onPick={(media) => onChange({ partner_logo_path: media.path })}
+					/>
+					<Field label="Eén regel over hen">
+						<TextInput
+							size="small"
+							maxLength={200}
+							value={post.partner_line ?? ''}
+							disabled={!canEdit}
+							onChange={(change) => onChange({ partner_line: change.target.value || null })}
+						/>
+					</Field>
+					<Field label="Knop">
+						<TextInput
+							size="small"
+							maxLength={60}
+							value={post.partner_button ?? ''}
+							disabled={!canEdit}
+							onChange={(change) => onChange({ partner_button: change.target.value || null })}
+						/>
+					</Field>
+					<Field
+						label="Link"
+						error={isLinkWrong ? 'Een link begint met https://' : undefined}
+						isInvalid={isLinkWrong}
+					>
+						<TextInput
+							size="small"
+							type="url"
+							placeholder="https://"
+							maxLength={300}
+							value={link}
+							disabled={!canEdit}
+							onChange={(change) => {
+								const typed = change.target.value.trim();
+
+								onLinkChange(change.target.value);
+
+								// The partner's button leads off the site, so only an https address is saved (the database
+								// refuses anything else); while it is not one yet, the field says so and keeps the old link.
+								if (!typed || typed.startsWith('https://')) {
+									onChange({ partner_url: typed || null });
+								}
+							}}
+						/>
+					</Field>
+					<p className="body is-small post-settings-hint">Hun kaart met de knop staat naast de tekst, onder “Over de partner”.</p>
+				</>
+			)}
+		</Card>
+	);
+};
+
+type PaidPartnershipCardProps = {
+	// The paid partnership, or null when it is off.
+	partnership: PartnershipDraft | null;
+	// The partner's name as the site shows it, "…" while it is empty.
+	partnerName: string;
+	// The amount as typed.
+	amount: string;
+	// Whether the viewer may change the post.
+	canEdit: boolean;
+	// Called with the amount as it is typed.
+	onAmountChange: (amount: string) => void;
+	// Called with the partnership as it is now, or null when it is switched off.
+	onPartnershipChange: (partnership: PartnershipDraft | null) => void;
+};
+
+// "Betaalde samenwerking" of a news post with a partner: the switch, then the amount and the last day it is live.
+const PaidPartnershipCard = ({
+	partnership,
+	partnerName,
+	amount,
+	canEdit,
+	onAmountChange,
+	onPartnershipChange,
+}: PaidPartnershipCardProps) => {
+	return (
+		<Card variant="outline">
+			<Switch
+				label="Betaalde samenwerking"
+				description="Ze betalen DAC om dit te plaatsen"
+				checked={partnership !== null}
+				disabled={!canEdit}
+				onCheckedChange={(checked) => onPartnershipChange(checked
+					? {
+						amountCents: 0,
+						liveUntil: '',
+					}
+					: null)}
+			/>
+			{partnership && (
+				<>
+					<Field label="Bedrag">
+						<TextInput
+							size="small"
+							prefix="€"
+							inputMode="decimal"
+							value={amount}
+							disabled={!canEdit}
+							onChange={(change) => {
+								onAmountChange(change.target.value);
+								onPartnershipChange({
+									...partnership,
+									amountCents: parseCents(change.target.value),
+								});
+							}}
+						/>
+					</Field>
+					<Field label="Live tot en met">
+						<TextInput
+							size="small"
+							type="date"
+							value={partnership.liveUntil}
+							disabled={!canEdit}
+							onChange={(change) => onPartnershipChange({
+								...partnership,
+								liveUntil: change.target.value,
+							})}
+						/>
+					</Field>
+					<p className="body is-small post-settings-hint">{`Op de site staat dan één keer, boven de titel: “In samenwerking met ${partnerName}”. Het bedrag komt bij Geld › Inkomsten, als Sponsor. Na de laatste dag gaat hij vanzelf offline.`}</p>
+				</>
+			)}
+			{!partnership && (
+				<p className="body is-small post-settings-hint">Zet hem aan als ze ervoor betalen. Dan staat er boven de titel “In samenwerking met …”.</p>
+			)}
+		</Card>
+	);
+};
+
+type ThankYouCardsProps = {
+	// The thank-you post as it is in the editor.
+	post: Tables<'posts'>;
+	// The choices of the event field.
+	eventItems: SelectOption[];
+	// Whether the viewer may change the post.
+	canEdit: boolean;
+	// Called with the changed fields of the post.
+	onChange: (change: TablesUpdate<'posts'>) => void;
+	// Called when another event is chosen, or none.
+	onChooseEvent: (eventId: number | null) => void;
+};
+
+// For a "Bedankpost": its event, and which of the event's parts go on the post.
+const ThankYouCards = ({
+	post,
+	eventItems,
+	canEdit,
+	onChange,
+	onChooseEvent,
+}: ThankYouCardsProps) => {
+	return (
+		<>
+			<Card
+				variant="outline"
+				title="Evenement"
+			>
+				<Field
+					label="Welk evenement"
+					description="De cijfers, de foto’s uit Media en de staff komen eruit. Het evenement staat naast de tekst."
+				>
+					<Select
+						size="small"
+						items={eventItems}
+						value={post.event_id === null ? '' : String(post.event_id)}
+						disabled={!canEdit}
+						onValueChange={(value) => onChooseEvent(value ? Number(value) : null)}
+					/>
+				</Field>
+			</Card>
+			<Card
+				variant="outline"
+				title="Op de post"
+				className="post-settings-switches"
+			>
+				<Switch
+					label="De cijfers"
+					description="Kaarten gescand, voor het eerst bij de stand, de staff"
+					checked={post.show_figures}
+					disabled={!canEdit}
+					onCheckedChange={(checked) => onChange({ show_figures: checked })}
+				/>
+				<Switch
+					label="Foto’s"
+					description="Drie uit Media"
+					checked={post.show_photos}
+					disabled={!canEdit}
+					onCheckedChange={(checked) => onChange({ show_photos: checked })}
+				/>
+				<Switch
+					label="Met dank aan"
+					description="Wie van de staff erbij wil"
+					checked={post.show_thanks}
+					disabled={!canEdit}
+					onCheckedChange={(checked) => onChange({ show_thanks: checked })}
+				/>
+			</Card>
+		</>
+	);
+};
+
+// "Waar hij staat": the two places a published post appears, each opening in a new tab.
+const PostPlacesCard = () => {
+	return (
+		<Card
+			variant="outline"
+			title="Waar hij staat"
+		>
+			<div className="post-settings-pills">
+				<Pill
+					value="Nieuws"
+					url="/nieuws/"
+					target="_blank"
+					isActive
+				/>
+				<Pill
+					value="Home · blok Nieuws"
+					url="/"
+					target="_blank"
+					isActive
+				/>
+			</div>
+		</Card>
+	);
+};
+
+// For "Nieuws": from whom, and with a partner "Betaalde samenwerking" with the amount and the last day. For a
+// "Bedankpost": the event, and which of its parts go on the post. What is typed in the amount and the link stays here,
+// because the field shows it as typed while the post keeps only what can be saved.
 const PostSettings = ({
 	post,
 	partnership,
@@ -75,275 +423,46 @@ const PostSettings = ({
 	onChooseEvent,
 }: PostSettingsProps) => {
 	const [amount, setAmount] = useState(partnership && partnership.amountCents > 0 ? EUROS.format(partnership.amountCents / 100) : '');
-	const [isPickingLogo, setIsPickingLogo] = useState(false);
 	const [link, setLink] = useState(post.partner_url ?? '');
-	const isLinkWrong = link.trim() !== '' && !link.trim().startsWith('https://');
-	const eventItems = [
-		{
-			value: '',
-			label: 'Geen evenement',
-		},
-		...events.map((event) => ({
-			value: String(event.id),
-			label: event.label,
-		})),
-	];
-	const partnerName = post.partner_name || '…';
+	const eventItems = buildEventItems(events);
 
 	return (
 		<div className="post-settings">
 			{post.kind === 'news' && (
-				<Card
-					variant="outline"
-					title="Van wie"
-				>
-					<div
-						className="post-settings-pills"
-						role="group"
-						aria-label="Van wie"
-					>
-						<Pill
-							value="Van DAC"
-							isActive={!post.is_with_partner}
-							disabled={!canEdit}
-							onClick={() => {
-								onChange({ is_with_partner: false });
-								onPartnershipChange(null);
-							}}
-						/>
-						<Pill
-							value="Met een partner"
-							isActive={post.is_with_partner}
-							disabled={!canEdit}
-							onClick={() => onChange({ is_with_partner: true })}
-						/>
-					</div>
-
-					{!post.is_with_partner && (
-						<Field
-							label="Over een evenement · niet verplicht"
-							description="Het evenement staat naast de tekst, met een link naar de agenda."
-						>
-							<Select
-								size="small"
-								items={eventItems}
-								value={post.event_id === null ? '' : String(post.event_id)}
-								disabled={!canEdit}
-								onValueChange={(value) => onChooseEvent(value ? Number(value) : null)}
-							/>
-						</Field>
-					)}
-
-					{post.is_with_partner && (
-						<>
-							<Field label="Naam">
-								<TextInput
-									size="small"
-									maxLength={100}
-									value={post.partner_name ?? ''}
-									disabled={!canEdit}
-									onChange={(change) => onChange({ partner_name: change.target.value || null })}
-								/>
-							</Field>
-							<Field
-								label="Logo · niet verplicht"
-								description="Zonder logo staat alleen de naam er."
-							>
-								<span className="post-settings-logo">
-									<Button
-										variant="outline"
-										size="small"
-										icon="upload"
-										iconPosition="end"
-										value={post.partner_logo_path ? getFileName(post.partner_logo_path) : 'Logo uploaden · svg of png'}
-										disabled={!canEdit}
-										onClick={() => setIsPickingLogo(true)}
-									/>
-									{post.partner_logo_path && canEdit && (
-										<Button
-											variant="secondary"
-											size="small"
-											value="Weghalen"
-											onClick={() => onChange({ partner_logo_path: null })}
-										/>
-									)}
-								</span>
-							</Field>
-							<MediaPicker
-								open={isPickingLogo}
-								onClose={() => setIsPickingLogo(false)}
-								onPick={(media) => onChange({ partner_logo_path: media.path })}
-							/>
-							<Field label="Eén regel over hen">
-								<TextInput
-									size="small"
-									maxLength={200}
-									value={post.partner_line ?? ''}
-									disabled={!canEdit}
-									onChange={(change) => onChange({ partner_line: change.target.value || null })}
-								/>
-							</Field>
-							<Field label="Knop">
-								<TextInput
-									size="small"
-									maxLength={60}
-									value={post.partner_button ?? ''}
-									disabled={!canEdit}
-									onChange={(change) => onChange({ partner_button: change.target.value || null })}
-								/>
-							</Field>
-							<Field
-								label="Link"
-								error={isLinkWrong ? 'Een link begint met https://' : undefined}
-								isInvalid={isLinkWrong}
-							>
-								<TextInput
-									size="small"
-									type="url"
-									placeholder="https://"
-									maxLength={300}
-									value={link}
-									disabled={!canEdit}
-									onChange={(change) => {
-										const typed = change.target.value.trim();
-
-										setLink(change.target.value);
-
-										// The partner's button leads off the site, so only an https address is saved (the database
-										// refuses anything else); while it is not one yet, the field says so and keeps the old link.
-										if (!typed || typed.startsWith('https://')) {
-											onChange({ partner_url: typed || null });
-										}
-									}}
-								/>
-							</Field>
-							<p className="body is-small post-settings-hint">Hun kaart met de knop staat naast de tekst, onder “Over de partner”.</p>
-						</>
-					)}
-				</Card>
+				<PostFromCard
+					post={post}
+					eventItems={eventItems}
+					link={link}
+					canEdit={canEdit}
+					onLinkChange={setLink}
+					onChange={onChange}
+					onPartnershipChange={onPartnershipChange}
+					onChooseEvent={onChooseEvent}
+				/>
 			)}
 
 			{post.kind === 'news' && post.is_with_partner && (
-				<Card variant="outline">
-					<Switch
-						label="Betaalde samenwerking"
-						description="Ze betalen DAC om dit te plaatsen"
-						checked={partnership !== null}
-						disabled={!canEdit}
-						onCheckedChange={(checked) => onPartnershipChange(checked
-							? {
-								amountCents: 0,
-								liveUntil: '',
-							}
-							: null)}
-					/>
-					{partnership && (
-						<>
-							<Field label="Bedrag">
-								<TextInput
-									size="small"
-									prefix="€"
-									inputMode="decimal"
-									value={amount}
-									disabled={!canEdit}
-									onChange={(change) => {
-										setAmount(change.target.value);
-										onPartnershipChange({
-											...partnership,
-											amountCents: parseCents(change.target.value),
-										});
-									}}
-								/>
-							</Field>
-							<Field label="Live tot en met">
-								<TextInput
-									size="small"
-									type="date"
-									value={partnership.liveUntil}
-									disabled={!canEdit}
-									onChange={(change) => onPartnershipChange({
-										...partnership,
-										liveUntil: change.target.value,
-									})}
-								/>
-							</Field>
-							<p className="body is-small post-settings-hint">{`Op de site staat dan één keer, boven de titel: “In samenwerking met ${partnerName}”. Het bedrag komt bij Geld › Inkomsten, als Sponsor. Na de laatste dag gaat hij vanzelf offline.`}</p>
-						</>
-					)}
-					{!partnership && (
-						<p className="body is-small post-settings-hint">Zet hem aan als ze ervoor betalen. Dan staat er boven de titel “In samenwerking met …”.</p>
-					)}
-				</Card>
+				<PaidPartnershipCard
+					partnership={partnership}
+					partnerName={post.partner_name || '…'}
+					amount={amount}
+					canEdit={canEdit}
+					onAmountChange={setAmount}
+					onPartnershipChange={onPartnershipChange}
+				/>
 			)}
 
 			{post.kind === 'thank_you' && (
-				<>
-					<Card
-						variant="outline"
-						title="Evenement"
-					>
-						<Field
-							label="Welk evenement"
-							description="De cijfers, de foto’s uit Media en de staff komen eruit. Het evenement staat naast de tekst."
-						>
-							<Select
-								size="small"
-								items={eventItems}
-								value={post.event_id === null ? '' : String(post.event_id)}
-								disabled={!canEdit}
-								onValueChange={(value) => onChooseEvent(value ? Number(value) : null)}
-							/>
-						</Field>
-					</Card>
-					<Card
-						variant="outline"
-						title="Op de post"
-						className="post-settings-switches"
-					>
-						<Switch
-							label="De cijfers"
-							description="Kaarten gescand, voor het eerst bij de stand, de staff"
-							checked={post.show_figures}
-							disabled={!canEdit}
-							onCheckedChange={(checked) => onChange({ show_figures: checked })}
-						/>
-						<Switch
-							label="Foto’s"
-							description="Drie uit Media"
-							checked={post.show_photos}
-							disabled={!canEdit}
-							onCheckedChange={(checked) => onChange({ show_photos: checked })}
-						/>
-						<Switch
-							label="Met dank aan"
-							description="Wie van de staff erbij wil"
-							checked={post.show_thanks}
-							disabled={!canEdit}
-							onCheckedChange={(checked) => onChange({ show_thanks: checked })}
-						/>
-					</Card>
-				</>
+				<ThankYouCards
+					post={post}
+					eventItems={eventItems}
+					canEdit={canEdit}
+					onChange={onChange}
+					onChooseEvent={onChooseEvent}
+				/>
 			)}
 
-			<Card
-				variant="outline"
-				title="Waar hij staat"
-			>
-				<div className="post-settings-pills">
-					<Pill
-						value="Nieuws"
-						url="/nieuws/"
-						target="_blank"
-						isActive
-					/>
-					<Pill
-						value="Home · blok Nieuws"
-						url="/"
-						target="_blank"
-						isActive
-					/>
-				</div>
-			</Card>
+			<PostPlacesCard />
 		</div>
 	);
 };

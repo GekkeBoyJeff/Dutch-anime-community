@@ -1,5 +1,8 @@
-import { useEffect } from 'react';
+// PreviewScreen is "Voorbeeld": a post or a survey as it will be on the site, over the whole screen, before anything is
+// live, on a computer, a tablet and a phone side by side, so all three can be checked at once. A bar on top says so and
+// leads back to the editor or on to the next step; a narrow window has no room for three, and shows the phone only.
 
+import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -7,11 +10,7 @@ import Tag from '@/materials/basics/Tag/Tag';
 import type { PreviewDevice } from '@/materials/dashboard/content/SitePreview/SitePreview';
 import SitePreview, { DEVICE_SIZES } from '@/materials/dashboard/content/SitePreview/SitePreview';
 
-// "Voorbeeld": a post or a survey as it will be on the site, over the whole screen, before anything is live: on a
-// computer, a tablet and a phone side by side, so all three can be checked at once. A bar on top says so and leads back
-// to the editor or on to the next step. A narrow window has no room for three, and shows the phone only.
-
-type PreviewScreenProps = {
+export type PreviewScreenProps = {
 	// The preview page of the site: /voorbeeld/?post=<id> for a post, /enquete/?id=<id> for a survey.
 	src: string;
 	// The name of the post or survey, for the frames' titles.
@@ -38,23 +37,15 @@ const SCREENS: { device: PreviewDevice; label: string }[] = [
 	},
 ];
 
+// It is only drawn while it is open, so it covers the page for as long as it is there: the page behind it stands still
+// and Escape closes it (useOverlay).
 const PreviewScreen = ({
 	src,
 	title,
 	action,
 	onClose,
 }: PreviewScreenProps) => {
-	useEffect(() => {
-		const handleKey = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') {
-				onClose();
-			}
-		};
-
-		window.addEventListener('keydown', handleKey);
-
-		return () => window.removeEventListener('keydown', handleKey);
-	}, [onClose]);
+	useOverlay(true, onClose);
 
 	return (
 		<div

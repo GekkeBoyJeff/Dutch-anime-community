@@ -1,1745 +1,304 @@
 .page-editor {
-	display: contents;
+	position: fixed;
+	inset: 0;
+	z-index: $z-overlay;
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+	padding:
+		env(safe-area-inset-top)
+		max(#{spacing(m)}, env(safe-area-inset-right))
+		max(#{spacing(m)}, env(safe-area-inset-bottom))
+		max(#{spacing(m)}, env(safe-area-inset-left));
+	background-color: $background;
+	color: $color;
 
-	.page-editor-screen {
-		position: fixed;
-		inset: 0;
-		z-index: $z-overlay;
-		display: flex;
-		flex-direction: column;
-		gap: spacing(s);
+	@include bp(desktop, true) {
 		padding:
 			env(safe-area-inset-top)
-			max(#{spacing(m)}, env(safe-area-inset-right))
-			max(#{spacing(m)}, env(safe-area-inset-bottom))
-			max(#{spacing(m)}, env(safe-area-inset-left));
-		background-color: $background;
-		color: $color;
+			max(#{spacing(s)}, env(safe-area-inset-right))
+			spacing(5xl)
+			max(#{spacing(s)}, env(safe-area-inset-left));
+	}
 
-		@include bp(desktop, true) {
-			padding:
-				env(safe-area-inset-top)
-				max(#{spacing(s)}, env(safe-area-inset-right))
-				spacing(5xl)
-				max(#{spacing(s)}, env(safe-area-inset-left));
-		}
+	&.is-empty {
+		align-items: center;
+		justify-content: center;
+	}
 
-		&.is-empty {
+	&.is-loading {
+		.page-editor-loading-bar {
+			display: flex;
+			flex-wrap: wrap;
 			align-items: center;
-			justify-content: center;
-		}
+			justify-content: space-between;
+			gap: spacing(m);
+			padding-block: spacing(m);
 
-		&.is-loading {
-			.editor-bar {
-				.skeleton {
-					inline-size: calc(2 * #{spacing(6xl)});
-					block-size: spacing(2xl);
-					border-radius: $rounded-full;
-				}
-			}
-
-			> .columns {
-				.page-editor-left {
-					gap: spacing(s);
-
-					.skeleton {
-						block-size: spacing(4xl);
-						border-radius: $rounded-m;
-					}
-				}
-
-				.page-editor-middle {
-					.skeleton {
-						flex: 1;
-						block-size: auto;
-						border-radius: $section-radius;
-					}
-				}
-
-				.page-editor-right {
-					gap: spacing(xl);
-					padding: spacing(xl);
-
-					.skeleton {
-						block-size: spacing(3xl);
-						border-radius: $rounded-m;
-					}
-				}
-			}
-		}
-
-		&.is-page-only {
-			> .columns {
-				@include bp(tablet) {
-					grid-template-columns: repeat(4, minmax(0, 0fr)) repeat(8, minmax(0, 1fr));
-					column-gap: 0;
-				}
-
-				@include bp(desktop) {
-					grid-template-columns: repeat(3, minmax(0, 0fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 0fr));
-				}
-
-				.page-editor-left,
-				.page-editor-right {
-					@include bp(tablet) {
-						visibility: hidden;
-						overflow: hidden;
-						opacity: 0;
-					}
-
-					@media (prefers-reduced-motion: no-preference) {
-						transition: opacity $speed-fast $ease, visibility 0s linear $speed-fast;
-					}
-				}
-
-				.page-editor-left {
-					@include bp(tablet, true) {
-						display: none;
-					}
-				}
-
-				.page-editor-middle {
-					@include bp(tablet, true) {
-						display: flex;
-					}
-				}
+			.skeleton {
+				inline-size: calc(2 * #{spacing(6xl)});
+				block-size: spacing(2xl);
+				border-radius: $rounded-full;
 			}
 		}
 
 		> .columns {
-			flex: 1;
-			min-block-size: 0;
-			gap: spacing(m);
-
-			@include bp(tablet) {
-				grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(8, minmax(0, 1fr));
-			}
-
-			@include bp(desktop) {
-				grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 1fr));
-			}
-
-			@media (prefers-reduced-motion: no-preference) {
-				transition: grid-template-columns $speed ease-in-out, column-gap $speed ease-in-out;
-			}
-
-			.page-editor-left,
-			.page-editor-right {
-				display: flex;
-				flex-direction: column;
-				min-block-size: 0;
-				overflow-y: auto;
-				overscroll-behavior: contain;
-				border-radius: $section-radius;
-				background-color: $card;
-				scroll-behavior: smooth;
-
-				@media (prefers-reduced-motion: no-preference) {
-					transition: opacity $speed-fast $ease-in ($speed - $speed-fast);
-				}
-			}
-
 			.page-editor-left {
-				gap: spacing(l);
-				padding: spacing(l) spacing(m);
+				gap: spacing(s);
 
-				.page-editor-more {
-					display: flex;
-					flex-direction: column;
-					gap: spacing(xs);
-
-					.page-editor-more-row {
-						display: flex;
-						align-items: center;
-						justify-content: center;
-						gap: spacing(m);
-						padding: spacing(s);
-						border-radius: $rounded-s;
-						color: $color;
-						text-align: start;
-
-						@include interactive {
-							background-color: $hover;
-						}
-
-						> .icon {
-							margin-inline-start: auto;
-							color: $color-tertiary;
-						}
-
-						@include bp(desktop) {
-							display: none;
-
-							&.is-changes {
-								display: flex;
-							}
-						}
-					}
+				.skeleton {
+					block-size: spacing(4xl);
+					border-radius: $rounded-m;
 				}
 			}
 
 			.page-editor-middle {
-				display: flex;
-				min-block-size: 0;
-
-				@include bp(tablet, true) {
-					display: none;
-				}
-
-				.site-preview {
-					--site-preview-frame-radius: #{$rounded-s};
-					--site-preview-frame-shadow: 0 0 0 #{$line} #{$border};
-
+				.skeleton {
 					flex: 1;
-					padding: spacing(l);
+					block-size: auto;
 					border-radius: $section-radius;
-					background-color: $card;
-
-					&.is-tablet,
-					&.is-phone {
-						--site-preview-frame-radius: #{$rounded-l};
-						--site-preview-frame-shadow: 0 0 0 #{$line} #{$border-strong}, #{$shadow-medium};
-
-						align-items: center;
-						padding: spacing(xl);
-					}
 				}
 			}
 
 			.page-editor-right {
-				@include bp(desktop, true) {
-					display: none;
-				}
+				gap: spacing(xl);
+				padding: spacing(xl);
 
-				.page-editor-sheet-done {
-					display: none;
-					padding: spacing(l);
-
-					@include bp(desktop, true) {
-						display: block;
-						position: sticky;
-						inset-block-end: 0;
-						margin-block-start: auto;
-						background-color: $card;
-					}
+				.skeleton {
+					block-size: spacing(3xl);
+					border-radius: $rounded-m;
 				}
 			}
 		}
+	}
 
-		.page-editor-backdrop {
-			position: fixed;
-			inset: 0;
-			z-index: $z-base;
-			background-color: $overlay;
+	&.is-page-only {
+		> .columns {
+			@include bp(tablet) {
+				grid-template-columns: repeat(4, minmax(0, 0fr)) repeat(8, minmax(0, 1fr));
+				column-gap: 0;
+			}
 
 			@include bp(desktop) {
-				display: none;
+				grid-template-columns: repeat(3, minmax(0, 0fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 0fr));
 			}
-		}
 
-		&.is-sheet-open {
-			> .columns {
-				.page-editor-right {
-					@include bp(desktop, true) {
-						position: fixed;
-						inset-inline: 0;
-						inset-block-end: 0;
-						z-index: $z-sticky;
-						display: flex;
-						max-block-size: 90%;
-						border-end-start-radius: 0;
-						border-end-end-radius: 0;
-						box-shadow: $shadow-large;
-					}
+			.page-editor-left,
+			.page-editor-right {
+				@include bp(tablet) {
+					visibility: hidden;
+					overflow: hidden;
+					opacity: 0;
+				}
+
+				@media (prefers-reduced-motion: no-preference) {
+					transition: opacity $speed-fast $ease, visibility 0s linear $speed-fast;
 				}
 			}
 
-			&.is-block-preview {
+			.page-editor-left {
 				@include bp(tablet, true) {
-					.page-editor-backdrop {
-						background-color: transparent;
-					}
+					display: none;
+				}
+			}
 
-					> .columns {
-						.page-editor-left {
-							display: none;
-						}
-
-						.page-editor-middle {
-							position: relative;
-							z-index: $z-base;
-							display: flex;
-							block-size: 40%;
-						}
-
-						.page-editor-right {
-							max-block-size: 55%;
-						}
-					}
+			.page-editor-middle {
+				@include bp(tablet, true) {
+					display: flex;
 				}
 			}
 		}
 	}
 
-	.editor-bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: spacing(m);
-		padding-block: spacing(m);
-
-		.editor-bar-page {
-			display: flex;
-			flex: 1 1 0;
-			align-items: center;
-			gap: spacing(m);
-			min-inline-size: 0;
-
-			.editor-bar-title {
-				display: flex;
-				flex-direction: column;
-				min-inline-size: 0;
-
-				.title {
-					overflow: hidden;
-					text-overflow: ellipsis;
-					white-space: nowrap;
-				}
-
-				.editor-bar-phone-status {
-					overflow: hidden;
-					color: $color-secondary;
-					text-overflow: ellipsis;
-					white-space: nowrap;
-
-					@include bp(desktop) {
-						display: none;
-					}
-				}
-			}
-		}
-
-		.editor-bar-devices {
-			display: flex;
-			gap: spacing(xs);
-			padding: spacing(xs);
-			border-radius: $rounded-full;
-			background-color: $card;
-
-			@include bp(desktop, true) {
-				display: none;
-			}
-
-			> .button {
-				box-shadow: none;
-
-				&:not([aria-pressed='true']) {
-					background-color: transparent;
-				}
-			}
-		}
-
-		.editor-bar-steps {
-			display: flex;
-			flex: 1 1 0;
-			align-items: center;
-			justify-content: flex-end;
-			gap: spacing(s);
-
-			@include bp(desktop, true) {
-				flex: none;
-			}
-
-			> .tag,
-			.editor-bar-status {
-				flex: none;
-				margin-inline-end: spacing(s);
-				white-space: nowrap;
-				animation: editor-appear $speed $ease;
-
-				@include bp(desktop, true) {
-					display: none;
-				}
-			}
-
-			.editor-bar-status {
-				color: $color-secondary;
-			}
-
-			.editor-bar-history {
-				display: flex;
-				gap: spacing(xs);
-
-				@include bp(desktop, true) {
-					display: none;
-				}
-			}
-
-			.editor-bar-settings {
-				@include bp(desktop, true) {
-					display: none;
-				}
-			}
-
-			.editor-bar-actions {
-				display: flex;
-				gap: spacing(s);
-
-				@include bp(desktop, true) {
-					position: fixed;
-					inset-inline: 0;
-					inset-block-end: 0;
-					z-index: $z-base;
-					justify-content: stretch;
-					padding:
-						spacing(m)
-						max(#{spacing(m)}, env(safe-area-inset-right))
-						max(#{spacing(m)}, env(safe-area-inset-bottom))
-						max(#{spacing(m)}, env(safe-area-inset-left));
-					background-color: $background;
-
-					> * {
-						flex: 1;
-					}
-				}
-			}
-		}
-	}
-
-	.block-list {
-		display: flex;
+	> .columns {
 		flex: 1;
-		flex-direction: column;
-		gap: spacing(s);
+		min-block-size: 0;
+		gap: spacing(m);
 
-		.block-list-head {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			padding-inline: spacing(s);
-
-			.block-list-count {
-				padding: spacing(xs) spacing(s);
-				border-radius: $rounded-full;
-				background-color: $tag;
-				color: $color-secondary;
-				@include type(small);
-				font-weight: $weight-medium;
-			}
+		@include bp(tablet) {
+			grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(8, minmax(0, 1fr));
 		}
 
-		.block-list-rows {
+		@include bp(desktop) {
+			grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 1fr));
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: grid-template-columns $speed ease-in-out, column-gap $speed ease-in-out;
+		}
+
+		.page-editor-left,
+		.page-editor-right {
 			display: flex;
 			flex-direction: column;
-			gap: spacing(xs);
+			min-block-size: 0;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			border-radius: $section-radius;
+			background-color: $card;
+			scroll-behavior: smooth;
 
-			.block-list-insert {
-				position: relative;
-				z-index: $z-base;
-				block-size: 0;
-				margin-block-start: calc(-1 * #{spacing(xs)});
-
-				@media (hover: none) {
-					display: none;
-				}
-
-				> .interactive {
-					position: absolute;
-					inset-inline: spacing(s);
-					inset-block-start: calc(#{spacing(xs)} / 2 - #{spacing(xl)} / 2);
-					display: flex;
-					align-items: center;
-					gap: spacing(s);
-					block-size: spacing(xl);
-					opacity: 0;
-					outline: none;
-					transition: opacity $speed-fast $ease;
-
-					&::before,
-					&::after {
-						content: '';
-						flex: 1;
-						block-size: $line;
-						background-color: $color-tertiary;
-					}
-
-					@include interactive {
-						opacity: 1;
-					}
-
-					.block-list-insert-label {
-						display: flex;
-						align-items: center;
-						gap: spacing(xs);
-						padding-inline: spacing(s);
-						border-radius: $rounded-full;
-						background-color: $background;
-						box-shadow: inset 0 0 0 $line $color-tertiary;
-						color: $color;
-						@include type(caption);
-					}
-				}
+			@media (prefers-reduced-motion: no-preference) {
+				transition: opacity $speed-fast $ease-in ($speed - $speed-fast);
 			}
+		}
 
-			.block-list-row {
-				position: relative;
+		.page-editor-left {
+			gap: spacing(l);
+			padding: spacing(l) spacing(m);
+
+			.page-editor-more {
 				display: flex;
-				align-items: center;
+				flex-direction: column;
 				gap: spacing(xs);
-				padding-inline: spacing(xs);
-				border-radius: $rounded-xs;
-				transition:
-					background-color $speed-fast $ease,
-					box-shadow $speed-fast $ease,
-					transform $speed-fast $ease;
 
-				&.is-draggable {
-					cursor: grab;
-					user-select: none;
-
-					.block-list-choose {
-						cursor: inherit;
-					}
-				}
-
-				&:not(.is-selected) {
-					&.is-hovered,
-					&:has(.block-list-choose:focus-visible, .block-list-grip:focus-visible) {
-						background-color: $hover;
-					}
-				}
-
-				&.is-selected {
-					background-color: $background;
-
-					&.is-hovered,
-					&:has(.block-list-choose:focus-visible, .block-list-grip:focus-visible) {
-						background-color: color-mix(in srgb, $background, $color 8%);
-					}
-
-					.block-list-choose {
-						.block-icon {
-							background-color: $tag;
-							color: $color;
-						}
-					}
-				}
-
-				&.is-dimmed {
-					.block-list-choose {
-						.block-list-text,
-						.block-icon {
-							opacity: $disabled-opacity;
-						}
-					}
-				}
-
-				&.is-hovered,
-				&.is-selected,
-				&:focus-within {
-					.block-list-grip {
-						opacity: 1;
-					}
-
-					.block-list-menu {
-						opacity: 1;
-					}
-				}
-
-				&.is-fixed {
-					.block-list-grip {
-						visibility: hidden;
-					}
-				}
-
-				&.is-dragging {
-					z-index: $z-base;
-					background-color: $background;
-					box-shadow: inset 0 0 0 $line $border-strong, $shadow-large;
-					cursor: grabbing;
-
-					.block-list-grip {
-						opacity: 1;
-						color: $color;
-						cursor: grabbing;
-					}
-				}
-
-				.block-list-grip {
+				.page-editor-more-row {
 					display: flex;
-					flex: none;
-					padding: spacing(xs);
-					border-radius: $rounded-xs;
-					color: $color-tertiary;
-					opacity: 0;
-					cursor: grab;
-					outline: none;
-					touch-action: none;
-					transition:
-						opacity $speed-fast $ease,
-						color $speed-fast $ease;
-
-					@media (hover: none) {
-						opacity: 1;
-					}
-
-					@include interactive {
-						color: $color;
-					}
-				}
-
-				.block-list-choose {
-					display: flex;
-					flex: 1;
 					align-items: center;
+					justify-content: center;
 					gap: spacing(m);
-					min-inline-size: 0;
-					padding-block: spacing(s);
+					padding: spacing(s);
+					border-radius: $rounded-s;
 					color: $color;
 					text-align: start;
-					outline: none;
 
-					.block-list-text {
+					@include interactive {
+						background-color: $hover;
+					}
+
+					@include bp(desktop) {
+						&.is-hidden {
+							display: none;
+						}
+					}
+
+					.page-editor-more-text {
 						display: flex;
 						flex: 1;
 						flex-direction: column;
 						min-inline-size: 0;
 
-						.block-list-name {
-							display: -webkit-box;
-							overflow: hidden;
-							@include type(small);
-							font-weight: $weight-medium;
-							-webkit-box-orient: vertical;
-							-webkit-line-clamp: 2;
-							line-clamp: 2;
-						}
-
-						.block-list-summary {
-							overflow: hidden;
-							color: $color-tertiary;
-							@include type(caption);
-							font-weight: $weight-regular;
-							text-overflow: ellipsis;
-							white-space: nowrap;
+						.body.is-small {
+							color: $color-secondary;
 						}
 					}
 
 					> .icon {
-						flex: none;
-						color: $color-tertiary;
-					}
-
-					> .block-list-open {
-						@include bp(desktop) {
-							display: none;
-						}
-					}
-				}
-
-				.block-list-menu {
-					flex: none;
-					opacity: 0;
-					transition: opacity $speed-fast $ease;
-
-					&:has([data-popup-open]) {
-						opacity: 1;
-					}
-
-					@media (hover: none) {
-						opacity: 1;
-					}
-
-					@include bp(desktop, true) {
-						display: none;
-					}
-				}
-			}
-		}
-
-		&.is-dragging {
-			.block-list-rows {
-				.block-list-insert {
-					display: none;
-				}
-			}
-		}
-
-		> .button {
-			margin-block-start: spacing(s);
-		}
-
-		.block-list-hint {
-			display: flex;
-			align-items: center;
-			gap: spacing(xs);
-			margin: auto 0 0;
-			padding: spacing(m) spacing(s) 0;
-			color: $color-secondary;
-
-			@include bp(desktop, true) {
-				display: none;
-			}
-		}
-	}
-
-	.editor-panel-head {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-		padding: spacing(l) spacing(l) spacing(l) spacing(xl);
-		box-shadow: inset 0 calc(-1 * #{$line}) 0 $border;
-	}
-
-	.editor-panel-title {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-inline-size: 0;
-
-		.editor-panel-name {
-			font-weight: $weight-medium;
-		}
-
-		.body.is-small {
-			color: $color-secondary;
-		}
-	}
-
-	.editor-panel-body {
-		display: flex;
-		flex-direction: column;
-		padding: 0 spacing(xl) spacing(xl);
-
-		.editor-panel-group {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(m);
-			padding-block: spacing(l);
-
-			& + .editor-panel-group {
-				box-shadow: inset 0 $line 0 $border;
-			}
-
-			.editor-panel-fields {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(m);
-
-				&:empty {
-					display: none;
-				}
-			}
-		}
-
-		.editor-panel-group-text {
-			margin: 0;
-			color: $color-secondary;
-		}
-	}
-
-	.typed-field {
-		--field-label-padding-end: #{spacing(4xl)};
-
-		position: relative;
-
-		.typed-field-count {
-			position: absolute;
-			inset-block-start: 0;
-			inset-inline-end: 0;
-			color: $color-tertiary;
-			@include type(caption);
-			font-weight: $weight-regular;
-			font-variant-numeric: tabular-nums;
-
-			&.is-over {
-				color: $status-error-text;
-				font-weight: $weight-medium;
-			}
-		}
-	}
-
-	.block-fields,
-	.page-settings,
-	.version-list {
-		animation: editor-appear $speed-fast $ease;
-	}
-
-	.image-field {
-		&.is-empty {
-			.image-field-row {
-				.image-field-text {
-					.image-field-name {
+						margin-inline-start: auto;
 						color: $color-tertiary;
 					}
 				}
 			}
 		}
 
-		.image-field-row {
+		.page-editor-middle {
 			display: flex;
-			align-items: center;
-			gap: spacing(l);
-
-			.image-field-thumb {
-				display: flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				inline-size: 6rem;
-				aspect-ratio: 4 / 3;
-				overflow: hidden;
-				border-radius: $rounded-xs;
-				background-color: $tag;
-				color: $color-tertiary;
-
-				.media {
-					--media-radius: #{$rounded-xs};
-					inline-size: 100%;
-				}
-			}
-
-			.image-field-text {
-				display: flex;
-				flex: 1;
-				flex-direction: column;
-				align-items: flex-start;
-				gap: spacing(s);
-				min-inline-size: 0;
-
-				.image-field-name {
-					max-inline-size: 100%;
-					overflow: hidden;
-					color: $color;
-					font-weight: $weight-medium;
-					text-overflow: ellipsis;
-					white-space: nowrap;
-				}
-
-				.image-field-remove {
-					margin-block: calc(-1 * #{spacing(xs)});
-					margin-inline: calc(-1 * #{spacing(s)}) auto;
-				}
-			}
-		}
-	}
-
-	.block-fields {
-		.block-fields-field {
-			border-radius: $rounded-xs;
-			transition: box-shadow $speed $ease;
-
-			&:empty {
-				display: none;
-			}
-
-			&.is-flashed {
-				box-shadow: 0 0 0 spacing(xs) $tag;
-			}
-
-
-			.block-fields-swatches {
-				display: flex;
-				flex-wrap: wrap;
-				gap: spacing(s);
-
-				> .interactive {
-					display: flex;
-					align-items: center;
-					gap: spacing(s);
-					padding: spacing(xs) spacing(m) spacing(xs) spacing(s);
-					border-radius: $rounded-xs;
-					box-shadow: inset 0 0 0 $line $border-strong;
-					color: $color;
-					@include type(small);
-					font-weight: $weight-medium;
-					outline: none;
-
-					@include interactive {
-						background-color: $hover;
-					}
-
-					&[aria-pressed='true'] {
-						background-color: $tag;
-						box-shadow: inset 0 0 0 $line $selected;
-
-						@include interactive {
-							background-color: $tag;
-						}
-					}
-
-					&:disabled {
-						opacity: $disabled-opacity;
-					}
-
-					.block-fields-swatch-color {
-						flex: none;
-						inline-size: spacing(l);
-						aspect-ratio: 1;
-						border-radius: $rounded-full;
-						background-color: $background;
-						box-shadow: inset 0 0 0 $line $border-strong;
-
-						&.is-own {
-							background: none;
-							box-shadow: inset 0 0 0 $line-strong $border-strong;
-						}
-					}
-				}
-			}
-
-			.block-fields-grip {
-				display: flex;
-				flex: none;
-				justify-content: flex-end;
-				inline-size: 0;
-				padding-block: spacing(s);
-				padding-inline: 0;
-				overflow: hidden;
-				border-radius: $rounded-xs;
-				color: $color-tertiary;
-				opacity: 0;
-				cursor: grab;
-				outline: none;
-				touch-action: none;
-				transition:
-					inline-size $speed-fast $ease,
-					opacity $speed-fast $ease,
-					color $speed-fast $ease;
-
-				@media (hover: none) {
-					inline-size: spacing(xl);
-					opacity: 1;
-				}
-
-				@include interactive {
-					color: $color;
-				}
-			}
-
-			.block-fields-hint {
-				color: $color-tertiary;
-				@include type(caption);
-			}
-
-			.block-fields-link {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(s);
-
-				.block-fields-label {
-					color: $color;
-					@include type(caption);
-				}
-			}
-
-			.block-fields-disclosure {
-				overflow: hidden;
-				border: $line solid $border-strong;
-				border-radius: $rounded-xs;
-				background-color: $control;
-				transition:
-					border-color $speed-fast $ease,
-					box-shadow $speed-fast $ease,
-					transform $speed-fast $ease;
-
-				&.is-dragging {
-					z-index: $z-base;
-					box-shadow: $shadow-large;
-
-					> .block-fields-disclosure-head {
-						.block-fields-grip {
-							inline-size: spacing(xl);
-							opacity: 1;
-						}
-
-						.block-fields-grip + .block-fields-disclosure-toggle {
-							padding-inline-start: spacing(s);
-						}
-					}
-				}
-
-				.block-fields-disclosure-head {
-					display: flex;
-					align-items: center;
-					transition: background-color $speed-fast $ease;
-
-					@media (hover: hover) {
-						&:hover {
-							background-color: $hover;
-
-							.block-fields-grip {
-								inline-size: spacing(xl);
-								opacity: 1;
-							}
-
-							.block-fields-grip + .block-fields-disclosure-toggle {
-								padding-inline-start: spacing(s);
-							}
-						}
-					}
-
-					@media (hover: none) {
-						.block-fields-grip + .block-fields-disclosure-toggle {
-							padding-inline-start: spacing(s);
-						}
-					}
-
-					&:has(.block-fields-disclosure-toggle:focus-visible, .block-fields-grip:focus-visible) {
-						background-color: $hover;
-
-						.block-fields-grip {
-							inline-size: spacing(xl);
-							opacity: 1;
-						}
-
-						.block-fields-grip + .block-fields-disclosure-toggle {
-							padding-inline-start: spacing(s);
-						}
-					}
-
-					.block-fields-disclosure-toggle {
-						display: flex;
-						flex: 1;
-						align-items: center;
-						gap: spacing(s);
-						min-inline-size: 0;
-						padding: spacing(s) spacing(m);
-						color: $color;
-						text-align: start;
-						outline: none;
-						transition: padding-inline-start $speed-fast $ease;
-
-						.block-fields-item-button {
-							display: inline-flex;
-							align-items: center;
-							gap: spacing(xs);
-							padding: spacing(xs) spacing(m);
-							border-radius: $rounded-full;
-							box-shadow: inset 0 0 0 $line $color-tertiary;
-							color: $color;
-							@include type(caption);
-							white-space: nowrap;
-
-							&.is-primary {
-								background-color: $action;
-								box-shadow: none;
-								color: $on-action;
-							}
-
-							&.is-secondary {
-								background-color: $control;
-								box-shadow: inset 0 0 0 $line $border-strong, $shadow-small;
-							}
-
-							&.is-outline-on-photo {
-								background-color: $selected;
-								box-shadow: inset 0 0 0 $line $photo-outline;
-								color: $on-photo;
-							}
-
-							&.is-discord {
-								background-color: $discord;
-								box-shadow: none;
-								color: $on-discord;
-							}
-
-							&.is-danger {
-								background-color: $status-error-border;
-								box-shadow: none;
-								color: $on-danger;
-							}
-						}
-
-						.block-fields-item-tag {
-							min-inline-size: spacing(4xl);
-							padding-inline: spacing(s);
-							border-radius: $rounded-xs;
-							background-color: $tag;
-							@include type(caption);
-							font-variant-numeric: tabular-nums;
-							text-align: center;
-							white-space: nowrap;
-						}
-
-						.block-fields-disclosure-text {
-							display: flex;
-							flex: 1;
-							flex-direction: column;
-							min-inline-size: 0;
-
-							.block-fields-disclosure-line,
-							.block-fields-disclosure-subline {
-								overflow: hidden;
-								text-overflow: ellipsis;
-								white-space: nowrap;
-							}
-
-							.block-fields-disclosure-line {
-								@include type(small);
-								font-weight: $weight-medium;
-							}
-
-							.block-fields-disclosure-subline {
-								color: $color-tertiary;
-								@include type(caption);
-								font-weight: $weight-regular;
-							}
-						}
-
-						> .icon {
-							flex: none;
-							color: $color-tertiary;
-							transition:
-								transform $speed-fast $ease,
-								color $speed-fast $ease;
-						}
-					}
-				}
-
-				.block-fields-disclosure-body {
-					display: flex;
-					flex-direction: column;
-					gap: spacing(m);
-					padding: spacing(m);
-					border-block-start: $line solid $border-strong;
-					animation: editor-appear $speed-fast $ease;
-
-					.block-fields-disclosure-actions {
-						display: flex;
-						align-items: center;
-						justify-content: flex-end;
-						padding-block-start: spacing(xs);
-
-						> .button {
-							margin: calc(-1 * #{spacing(xs)}) calc(-1 * #{spacing(s)});
-
-							&.block-fields-remove {
-								margin-inline-end: auto;
-							}
-						}
-					}
-				}
-
-				&.is-open {
-					border-color: $selected;
-
-					> .block-fields-disclosure-head {
-						background-color: $tag;
-
-						.block-fields-disclosure-toggle {
-							.block-fields-item-tag {
-								background-color: $control;
-							}
-
-							> .icon {
-								color: $color;
-								transform: rotate(180deg);
-							}
-						}
-					}
-				}
-			}
-
-			.block-fields-lines-field {
-				.block-fields-lines {
-					display: flex;
-					flex-direction: column;
-					gap: spacing(s);
-
-					.block-fields-line {
-						position: relative;
-						display: flex;
-						align-items: flex-start;
-						gap: spacing(xs);
-						border-radius: $rounded-xs;
-						transition:
-							box-shadow $speed $ease,
-							transform $speed-fast $ease;
-
-						@media (hover: hover) {
-							&:hover {
-								.block-fields-grip {
-									inline-size: spacing(xl);
-									opacity: 1;
-								}
-							}
-						}
-
-						&:has(:focus-visible),
-						&.is-dragging {
-							.block-fields-grip {
-								inline-size: spacing(xl);
-								opacity: 1;
-							}
-						}
-
-						&.is-flashed {
-							box-shadow: 0 0 0 spacing(xs) $tag;
-						}
-
-						&.is-dragging {
-							z-index: $z-base;
-							background-color: $control;
-							box-shadow: $shadow-large;
-						}
-
-						.block-fields-line-remove {
-							display: flex;
-							flex: none;
-							padding: spacing(s);
-							border-radius: $rounded-xs;
-							color: $color-tertiary;
-							outline: none;
-
-							@include interactive {
-								background-color: $status-error;
-								color: $status-error-text;
-							}
-						}
-
-						.block-fields-line-field {
-							flex: 1;
-							min-inline-size: 0;
-						}
-					}
-				}
-			}
-
-			.block-fields-focus {
-				position: relative;
-				overflow: hidden;
-				border-radius: $rounded-xs;
-				cursor: crosshair;
-				touch-action: none;
-
-				.media {
-					--media-radius: 0;
-
-					pointer-events: none;
-				}
-
-				> .interactive {
-					position: absolute;
-					inline-size: spacing(xl);
-					block-size: spacing(xl);
-					margin: calc(-1 * #{spacing(xl)} / 2);
-					border: $line-strong solid $card;
-					border-radius: $rounded-full;
-					background-color: $action;
-					box-shadow: $shadow-medium;
-					cursor: grab;
-				}
-			}
-
-			.block-fields-list {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(s);
-
-				.block-fields-items {
-					display: flex;
-					flex-direction: column;
-					gap: spacing(s);
-
-					.block-fields-item {
-						position: relative;
-
-						&.is-draggable {
-							> .block-fields-disclosure-head {
-								cursor: grab;
-								user-select: none;
-
-								.block-fields-disclosure-toggle {
-									cursor: inherit;
-								}
-							}
-						}
-
-						&.is-dragging {
-							> .block-fields-disclosure-head {
-								cursor: grabbing;
-							}
-						}
-					}
-				}
-
-				.block-fields-list-note {
-					margin: 0;
-					color: $color-tertiary;
-					@include type(caption);
-
-					&.is-invalid {
-						color: $status-error-text;
-					}
-				}
-			}
-		}
-	}
-
-	.page-settings {
-		.page-settings-address {
-			gap: 0;
-		}
-
-		.editor-panel-group > .interactive {
-			display: flex;
-			align-items: center;
-			gap: spacing(m);
-			color: $color;
-			text-align: start;
-
-			> .icon {
-				color: $color-tertiary;
-			}
-		}
-	}
-
-	.version-list {
-		.version-list-line {
-			position: relative;
-			display: flex;
-			flex-direction: column;
-			margin: spacing(l) 0 0;
-
-			&::before {
-				content: '';
-				position: absolute;
-				inset-block: spacing(xl);
-				inset-inline-start: calc(#{spacing(s)} - #{$line});
-				inline-size: $line;
-				background-color: $border;
-			}
-
-			.version-list-item {
-				position: relative;
-				display: flex;
-				align-items: flex-start;
-				gap: spacing(m);
-				padding-block: spacing(m) spacing(l);
-
-				&.is-now {
-					.version-list-dot {
-						background-color: $action;
-					}
-				}
-
-				.version-list-dot {
-					flex: none;
-					inline-size: spacing(m);
-					block-size: spacing(m);
-					margin-block-start: spacing(xs);
-					border-radius: $rounded-full;
-					background-color: $border-strong;
-					box-shadow: 0 0 0 spacing(xs) $card;
-				}
-
-				.version-list-text {
-					display: flex;
-					flex: 1;
-					flex-direction: column;
-					gap: spacing(xs);
-
-					> .body.is-small {
-						color: $color-secondary;
-					}
-
-					.version-list-when {
-						font-weight: $weight-medium;
-					}
-
-					> .interactive {
-						align-self: flex-start;
-						color: $color;
-						@include type(small);
-						font-weight: $weight-medium;
-						@include link-underline;
-					}
-				}
-
-				> .interactive {
-					flex: none;
-					color: $color;
-					@include type(small);
-					font-weight: $weight-medium;
-				}
-			}
-		}
-	}
-
-	.page-changes {
-		.page-changes-message {
-			margin-block-end: spacing(l);
-			padding: spacing(m) spacing(l);
-			border-radius: $rounded-xs;
-			background-color: $hover;
-			color: $color-secondary;
-		}
-	}
-}
-
-.block-icon {
-	display: inline-flex;
-	flex: none;
-	align-items: center;
-	justify-content: center;
-	padding: spacing(m);
-	border-radius: $rounded-xs;
-	background-color: $tag;
-	color: $color-secondary;
-	@include type-size(body);
-
-	@each $category in $categories {
-		&.is-#{$category} {
-			background-color: color-mix(in srgb, var(--category-#{$category}) 14%, transparent);
-			color: var(--category-#{$category});
-		}
-	}
-}
-
-.block-context-menu {
-	position: fixed;
-	inline-size: 0;
-	block-size: 0;
-	opacity: 0;
-	pointer-events: none;
-}
-
-.editor-panel-group-title {
-	color: $color-secondary;
-	@include type(caption);
-	font-weight: $weight-medium;
-	text-transform: uppercase;
-}
-
-.page-diff {
-	display: flex;
-	flex-direction: column;
-
-	.page-diff-block {
-		display: flex;
-		align-items: flex-start;
-		gap: spacing(m);
-		padding-block: spacing(m);
-
-		& + .page-diff-block {
-			box-shadow: inset 0 $line 0 $border;
-		}
-
-		.page-diff-icon {
-			display: flex;
-			flex: none;
-			padding: spacing(xs);
-			border-radius: $rounded-full;
-			background-color: $tag;
-			color: $color-secondary;
-		}
-
-		.page-diff-body {
-			display: flex;
-			flex: 1;
-			flex-direction: column;
-			gap: spacing(xs);
-			min-inline-size: 0;
-
-			.page-diff-head {
-				display: flex;
-				flex-wrap: wrap;
-				align-items: baseline;
-				gap: 0 spacing(s);
-
-				> .interactive,
-				.page-diff-name {
-					color: $color;
-					font-weight: $weight-medium;
-					text-align: start;
-				}
-
-				> .interactive {
-					@include link-underline;
-				}
-
-				.page-diff-title {
-					color: $color-secondary;
-					overflow-wrap: anywhere;
-				}
-			}
-
-			.page-diff-line {
-				color: $color-secondary;
-			}
-
-			.page-diff-field {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(xs);
-				margin-block-start: spacing(xs);
-				padding: spacing(s) spacing(m);
-				border-radius: $rounded-xs;
-				background-color: $hover;
-
-				.page-diff-field-name {
-					color: $color-tertiary;
-					font-weight: $weight-medium;
-				}
-
-				.page-diff-was,
-				.page-diff-now {
-					display: flex;
-					align-items: baseline;
-					gap: spacing(s);
-					overflow-wrap: anywhere;
-
-					.page-diff-word {
-						flex: none;
-						min-inline-size: 1.75rem;
-						color: $color-tertiary;
-					}
-
-					.page-diff-empty {
-						color: $color-tertiary;
-						font-style: italic;
-					}
-				}
-
-				.page-diff-was {
-					color: $status-error-text;
-				}
-
-				.page-diff-now {
-					color: $status-success-text;
-
-					.page-diff-new-value {
-						text-decoration: none;
-					}
-				}
-			}
-		}
-
-		&.is-added {
-			.page-diff-icon {
-				background-color: $status-success;
-				color: $status-success-text;
-			}
-		}
-
-		&.is-removed {
-			.page-diff-icon {
-				background-color: $status-error;
-				color: $status-error-text;
-			}
-
-			.page-diff-body {
-				.page-diff-head {
-					> .interactive,
-					.page-diff-name {
-						text-decoration-line: line-through;
-					}
-				}
-			}
-		}
-	}
-}
-
-.page-diff-none {
-	color: $color-secondary;
-}
-
-.add-block {
-	display: flex;
-	flex-direction: column;
-
-	&.is-wide {
-		max-inline-size: panel-width(xl);
-	}
-
-	@include bp(desktop) {
-		max-block-size: calc(100dvh - 2 * #{spacing(2xl)});
-	}
-
-	.columns {
-		flex: 1;
-		grid-auto-rows: minmax(0, 1fr);
-		min-block-size: 0;
-
-		@include bp(desktop, true) {
-			grid-template-rows: auto minmax(0, 1fr);
-		}
-
-		.add-block-body {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(xl);
 			min-block-size: 0;
 
-			@include bp(desktop, true) {
-				grid-row: 2;
+			@include bp(tablet, true) {
+				display: none;
 			}
 
-			margin: calc(-1 * #{spacing(xs)});
-			padding: spacing(xs);
-			overflow-y: auto;
-			overscroll-behavior: contain;
+			.site-preview {
+				--site-preview-frame-radius: #{$rounded-s};
+				--site-preview-frame-shadow: 0 0 0 #{$line} #{$border};
 
-			.add-block-groups {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(xl);
+				flex: 1;
+				padding: spacing(l);
+				border-radius: $section-radius;
+				background-color: $card;
 
-				.add-block-group {
-					display: flex;
-					flex-direction: column;
-					gap: spacing(m);
+				&.is-tablet,
+				&.is-phone {
+					--site-preview-frame-radius: #{$rounded-l};
+					--site-preview-frame-shadow: 0 0 0 #{$line} #{$border-strong}, #{$shadow-medium};
 
-					.add-block-group-title {
-						color: $color-secondary;
-						@include type(caption);
-						font-weight: $weight-medium;
-						text-transform: uppercase;
-					}
-
-					.add-block-options {
-						display: grid;
-						grid-template-columns: repeat(2, minmax(0, 1fr));
-						grid-auto-rows: 1fr;
-						gap: spacing(s);
-
-						> .interactive {
-							display: flex;
-							align-items: center;
-							gap: spacing(m);
-							padding: spacing(s) spacing(m) spacing(s) spacing(s);
-							border-radius: $rounded-m;
-							box-shadow: inset 0 0 0 $line $border;
-							color: $color;
-							@include type(body);
-							font-weight: $weight-medium;
-							text-align: start;
-
-							@include interactive {
-								background-color: $hover;
-							}
-
-							&[aria-checked='true'] {
-								background-color: $hover;
-								box-shadow: inset 0 0 0 $line-strong $selected;
-							}
-						}
-					}
+					align-items: center;
+					padding: spacing(xl);
 				}
-			}
-
-			.add-block-none {
-				color: $color-secondary;
 			}
 		}
 
-		.add-block-aside {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(s);
-			align-self: flex-start;
-
+		.page-editor-right {
 			@include bp(desktop, true) {
 				display: none;
-				grid-row: 1;
+			}
 
-				&.is-picked {
-					display: flex;
+			.page-changes {
+				.page-changes-message {
+					margin-block-end: spacing(l);
+					padding: spacing(m) spacing(l);
+					border-radius: $rounded-xs;
+					background-color: $hover;
+					color: $color-secondary;
 				}
 			}
 
-			.add-block-preview {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				aspect-ratio: 4 / 3;
+			.page-editor-sheet-done {
+				display: none;
+				padding: spacing(l);
 
 				@include bp(desktop, true) {
-					aspect-ratio: 16 / 10;
+					display: block;
+					position: sticky;
+					inset-block-end: 0;
+					margin-block-start: auto;
+					background-color: $card;
 				}
-				overflow: hidden;
-				border-radius: $rounded-m;
-				background-color: $tag;
-
-				.site-preview {
-					inline-size: 100%;
-					block-size: 100%;
-					animation: editor-appear $speed $ease;
-				}
-			}
-
-			.add-block-note {
-				color: $color-secondary;
 			}
 		}
 	}
-}
 
-@keyframes editor-appear {
-	from {
-		opacity: 0;
+	.page-editor-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: $z-base;
+		background-color: $overlay;
+
+		@include bp(desktop) {
+			display: none;
+		}
 	}
-}
 
-.send-dialog {
-	.send-dialog-rows {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(s);
-
-		.send-dialog-row {
-			display: flex;
-			align-items: center;
-			gap: spacing(m);
-			padding: spacing(m);
-			border-radius: $rounded-m;
-			background-color: $tag;
-
-			&.is-blocking {
-				.send-dialog-icon {
-					background-color: $status-error;
-					color: $status-error-text;
+	&.is-sheet-open {
+		> .columns {
+			.page-editor-right {
+				@include bp(desktop, true) {
+					position: fixed;
+					inset-inline: 0;
+					inset-block-end: 0;
+					z-index: $z-sticky;
+					display: flex;
+					max-block-size: 90%;
+					border-end-start-radius: 0;
+					border-end-end-radius: 0;
+					box-shadow: $shadow-large;
 				}
 			}
+		}
 
-			.send-dialog-icon {
-				display: flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				inline-size: spacing(2xl);
-				block-size: spacing(2xl);
-				border-radius: $rounded-xs;
-				background-color: $card;
-				color: $color-secondary;
-			}
-
-			.send-dialog-text {
-				display: flex;
-				flex: 1;
-				flex-direction: column;
-				min-inline-size: 0;
-
-				.body {
-					font-weight: $weight-medium;
+		&.is-block-preview {
+			@include bp(tablet, true) {
+				.page-editor-backdrop {
+					background-color: transparent;
 				}
 
-				.body.is-small {
-					color: $color-secondary;
-					font-weight: $weight-regular;
-				}
-			}
+				> .columns {
+					.page-editor-left {
+						display: none;
+					}
 
-			> .interactive {
-				display: flex;
-				flex: none;
-				align-items: center;
-				gap: spacing(xs);
-				color: $color;
-				@include type(small);
-				font-weight: $weight-medium;
+					.page-editor-middle {
+						position: relative;
+						z-index: $z-base;
+						display: flex;
+						block-size: 40%;
+					}
+
+					.page-editor-right {
+						max-block-size: 55%;
+					}
+				}
 			}
 		}
 	}

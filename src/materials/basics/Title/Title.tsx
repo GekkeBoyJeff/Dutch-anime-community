@@ -7,6 +7,9 @@ import type { ElementType } from 'react';
 
 import { classNames } from '@/lib/classNames';
 
+// How big a title looks (see TitleProps).
+type TitleSize = 'jumbo' | 'display' | 1 | 2 | 3 | 4 | 'caption';
+
 export type TitleProps = {
 	// The editor's text. May contain a little HTML, such as an <em> or a <br>, which Title cleans. Use this or text.
 	value?: string;
@@ -14,15 +17,28 @@ export type TitleProps = {
 	// this or value.
 	text?: string;
 	// How big it looks: 'jumbo' (a single big word, such as Thank you), 'display' (the largest title, once per page),
-	// then 1 (section titles) to 4 (item titles and names). Defaults to 2.
-	size?: 'jumbo' | 'display' | 1 | 2 | 3 | 4;
+	// then 1 (section titles) to 4 (item titles and names), and 'caption' (the small title over a group of fields or
+	// choices). Defaults to 2.
+	size?: TitleSize;
 	// The HTML element. Defaults to the heading that matches the size (size 3 gives an <h3>, display and jumbo an
-	// <h1>), so you can make an <h2> look like an h4, or give a <p> the look of a heading.
+	// <h1>, a caption a <p>), so you can make an <h2> look like an h4, or give a <p> the look of a heading.
 	element?: ElementType;
 	// The element's id, for an anchor or an aria-labelledby. Defaults to none.
 	id?: string;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
+};
+
+// The element a size is when none is given: the page's <h1> for jumbo and display, the heading of its level for 1 to 4,
+// and a <p> for a caption, which has no level of its own.
+const DEFAULT_ELEMENTS: Record<TitleSize, 'h1' | 'h2' | 'h3' | 'h4' | 'p'> = {
+	jumbo: 'h1',
+	display: 'h1',
+	1: 'h1',
+	2: 'h2',
+	3: 'h3',
+	4: 'h4',
+	caption: 'p',
 };
 
 const Title = ({
@@ -34,7 +50,7 @@ const Title = ({
 	className,
 }: TitleProps) => {
 	const isNamed = typeof size === 'string';
-	const Tag = element ?? (isNamed ? 'h1' : `h${size}`);
+	const Tag = element ?? DEFAULT_ELEMENTS[size];
 	// A title may carry a little markup (an <em>, a <br>), and it can come from the database (the page editor), so only
 	// that markup gets through: no links, images, frames or attributes.
 	const content = value && parse(DOMPurify.sanitize(value, {

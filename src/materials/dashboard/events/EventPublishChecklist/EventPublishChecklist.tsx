@@ -4,6 +4,7 @@
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
+import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
 import type { Enums } from '@/types/database.types';
@@ -96,7 +97,11 @@ const EventPublishChecklist = ({
 	if (layout === 'list') {
 		return (
 			<section className={`event-publish-checklist is-${layout}`}>
-				<h2 className="body is-caption event-publish-checklist-heading">Nog nodig om te publiceren</h2>
+				<Title
+					text="Nog nodig om te publiceren"
+					size="caption"
+					element="h2"
+				/>
 				<RequirementList items={requirements} />
 			</section>
 		);

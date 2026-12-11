@@ -4,17 +4,19 @@
 // sending back (approve_page_version() and return_page_version(), only the web developer). Everyone with access to
 // "Inhoud" reads the pages; only the web developer adds and removes them (RLS).
 
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { loadContentPeople, loadWebDeveloperName } from '@/data/content/contentPeople';
 import type { ContentPerson } from '@/data/content/contentPeople';
 import { loadSiteLinks } from '@/data/content/siteLinks';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import type { PageContent } from '@/lib/content/pageBlocks';
 import type { PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import { getFirstName } from '@/lib/members/getFirstName';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { LiveVersion } from '@/materials/dashboard/content/PageVersionList/PageVersionList';
+import type { LivePageVersion } from '@/materials/dashboard/content/PageVersionList/PageVersionList';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 
 // One page as the list shows it.
@@ -126,7 +128,7 @@ export type LoadedPage = {
 	// Home's menu bar and footer as they are live: what a page without its own shows, and what "Eigen menubalk" copies.
 	homeNavigation: PartProps;
 	homeFooter: PartProps;
-	liveVersions: LiveVersion[];
+	liveVersions: LivePageVersion[];
 	open?: Tables<'page_versions'>;
 	people: Map<number, ContentPerson>;
 	// The web developer's first name, for the texts that say who checks a change.
@@ -154,7 +156,7 @@ export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | unde
 	stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : undefined
 );
 
-// The first name of a person, for "Concept van Sem", "Wat Sem veranderde", or "iemand" when they are not known.
+// The first name of a person, for "Concept van <naam>", "Wat <naam> veranderde", or "iemand" when they are not known.
 export const getFirstNameOrSomeone = (person?: ContentPerson): string => (person ? getFirstName(person.name) : 'iemand');
 
 const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
@@ -225,22 +227,144 @@ export const sitePageQuery = (pageId: number) => queryOptions({
 	gcTime: 0,
 });
 
-// The page editor's draft, saved a moment after the last change: the first save makes a new version of the page, every
-// later one changes that version. Each gives back the version's id and when it was saved; the editor reads the error
-// itself, because a failed save shows a line in the editor instead of a toast.
-export const insertPageDraft = (row: TablesInsert<'page_versions'>) => getSupabase()
+// The page editor's draft, saved by usePageDraftAutosave: the first save makes a new version of the page, every later
+// one changes that version. Each gives back the version's id and when it was saved.
+const insertPageDraft = (row: TablesInsert<'page_versions'>) => getSupabase()
 	.from('page_versions')
 	.insert(row)
 	.select('id, edited_at')
-	.single();
+	.single()
+	.throwOnError();
 
 // Every save after the first: the same version, changed.
-export const updatePageDraft = (versionId: number, row: TablesUpdate<'page_versions'>) => getSupabase()
+const updatePageDraft = (versionId: number, row: TablesUpdate<'page_versions'>) => getSupabase()
 	.from('page_versions')
 	.update(row)
 	.eq('id', versionId)
 	.select('id, edited_at')
-	.single();
+	.single()
+	.throwOnError();
+
+// The open version as it is saved: its id (none before the first save) and when it was saved. A step after it (sending,
+// publishing, approving, sending back) acts on this version, and approving sends the time as what the web developer
+// looked at.
+export type SavedPageDraft = {
+	versionId?: number;
+	savedAt?: string;
+};
+
+// How long after the last change the draft is saved.
+const SAVE_DELAY = 800;
+
+// The page editor's draft, saved as it is typed: a moment after the last change (SAVE_DELAY), and only when it differs
+// from what is saved, so undoing back to it saves again. Saves run one after the other, so a second save never makes a
+// second version while the first is on its way. A failed save shows as a line in the editor, not as a toast. A step
+// after it (sending, publishing, approving, sending back) calls flushSave first, which gives the version as it is saved;
+// after a step the editor starts over with reset.
+export const usePageDraftAutosave = (page: LoadedPage, draft: PageContent, ownMemberId: number) => {
+	const queryClient = useQueryClient();
+	const [openVersionId, setOpenVersionId] = useState(page.open?.id);
+	const [savedAt, setSavedAt] = useState(page.open?.edited_at);
+	const [hasSaveFailed, setHasSaveFailed] = useState(false);
+	// Whether the viewer changed the open version last: the web developer publishes only a change of their own without
+	// sending it (someone else's draft is theirs to send).
+	const [isDraftMine, setIsDraftMine] = useState(page.open?.edited_by === ownMemberId);
+	// The draft as it is in the database, to save only what changed since.
+	const savedDraft = useRef(JSON.stringify(draft));
+	// Saves run one after the other, so a second save never inserts a second draft while the first is on its way.
+	const saving = useRef<Promise<void>>(Promise.resolve());
+	// The id of the open version, in a ref: a save that is already waiting in line reads the id the save before it made.
+	const openIdRef = useRef(page.open?.id);
+	// When the open version was last saved, in a ref: approving right after a save of the web developer's own sends that
+	// moment as what they looked at.
+	const savedAtRef = useRef(page.open?.edited_at);
+
+	// Saves the draft: a new version the first time, then that version. useCallback keeps it the same function between
+	// renders, so the effect below runs again only when the draft changed.
+	const saveDraft = useCallback((toSave: PageContent) => {
+		saving.current = saving.current.then(async () => {
+			const versionId = openIdRef.current;
+			const row = {
+				blocks: toSave.blocks,
+				title: toSave.settings.title,
+				path: toSave.settings.path,
+				description: toSave.settings.description || null,
+				share_image_path: toSave.settings.shareImagePath || null,
+				is_visible: toSave.settings.isVisible,
+				active_menu_url: toSave.settings.activeMenuUrl || null,
+				navigation: toSave.navigation ?? null,
+				footer: toSave.footer ?? null,
+			};
+			try {
+				const { data } = versionId === undefined
+					? await insertPageDraft({
+						page_id: page.row.id,
+						...row,
+					})
+					: await updatePageDraft(versionId, row);
+
+				savedDraft.current = JSON.stringify(toSave);
+				openIdRef.current = data.id;
+				setOpenVersionId(data.id);
+				setSavedAt(data.edited_at);
+				savedAtRef.current = data.edited_at;
+				setIsDraftMine(true);
+				setHasSaveFailed(false);
+				// "Inhoud › Pagina's" shows the step, the time and who changed a page last.
+				queryClient.invalidateQueries({ queryKey: sitePagesQuery().queryKey });
+			} catch {
+				// A failed save shows as a line in the editor; the next change saves the whole draft again.
+				setHasSaveFailed(true);
+			}
+		});
+	}, [page.row.id, queryClient]);
+
+	// Saves a moment after the last change, and only what differs from what is saved. It waits for the draft only: a
+	// render for anything else (the pointer over a block) does not push the save back.
+	useEffect(() => {
+		if (JSON.stringify(draft) === savedDraft.current) {
+			return undefined;
+		}
+
+		const timer = setTimeout(() => saveDraft(draft), SAVE_DELAY);
+
+		return () => clearTimeout(timer);
+	}, [draft, saveDraft]);
+
+	// Saves a change that is still waiting for its timer, waits until every save is done, and gives the open version as
+	// it is saved then.
+	const flushSave = async (): Promise<SavedPageDraft> => {
+		if (JSON.stringify(draft) !== savedDraft.current) {
+			saveDraft(draft);
+		}
+
+		await saving.current;
+
+		return {
+			versionId: openIdRef.current,
+			savedAt: savedAtRef.current,
+		};
+	};
+
+	// After a step the page has loaded again: the saves start over from it and from the draft made from it.
+	const reset = (loaded: LoadedPage, loadedDraft: PageContent) => {
+		savedDraft.current = JSON.stringify(loadedDraft);
+		openIdRef.current = loaded.open?.id;
+		setOpenVersionId(loaded.open?.id);
+		setSavedAt(loaded.open?.edited_at);
+		savedAtRef.current = loaded.open?.edited_at;
+		setIsDraftMine(loaded.open?.edited_by === ownMemberId);
+	};
+
+	return {
+		openVersionId,
+		savedAt,
+		hasSaveFailed,
+		isDraftMine,
+		flushSave,
+		reset,
+	};
+};
 
 // "Ter goedkeuring": the draft waits for the web developer, with an optional word for them; the database sends every
 // other web developer a notification.

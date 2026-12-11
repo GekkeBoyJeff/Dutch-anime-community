@@ -258,6 +258,12 @@ moved") points at this list.
   handlers aside. The page editor (with ⌘/Ctrl+Delete and Backspace added), the frame's relayed keys (replayed on the
   editor's window) and Pictionary's round and stack go through it. A key matches its modifiers exactly now, so an
   extra modifier (Shift+Enter in a round) no longer acts; a screen that wants one adds its chord.
+- Phase 8, `content`: the renames of appendix A; `content.scss` and the page stylesheets split per component; the
+  editor's panels share `PageEditorPanel` and `PageEditorPanelGroup`; BlockIcon takes `icon`; Title has a `caption`
+  size; the page editor's draft save is `usePageDraftAutosave` in `data/content/sitePages.ts`, its keys, steps and block
+  commands are hooks in its file; `getPageStepTag` and `buildContentUrls` in `lib/content`; the editor-to-preview message
+  typed once; stories for every part. "Wijzigingen" now fades in like the other panels. Still to do (the owner): one
+  "Versies" row (two looks), uppercase in the caption Title, one autosave helper for pages and posts.
 - Phase 8, `events`: the renames of appendix A; `events.scss` and the page stylesheets split per component; one
   component for what was drawn by hand several times (`forms/FieldRow`, `EventPeopleList`, `RosterNotice` as a shape,
   `PastEventList`, `MemberEventOverview`); `hooks/useBackCamera` shared by the receipt camera and the QR scanner

@@ -1,14 +1,14 @@
+// BlockTypedField is a field you type in, in the page editor: the basic Field with a TextInput or a TextArea, with how
+// many characters it holds against the most it may ("25 / 60") on the right of its name. Too long, or empty where it
+// must be filled in, it turns red and says why at once, as "Ter goedkeuring" does; the fields of a block and the
+// settings of the page both use it, so every count stands in the same place.
+
 import { classNames } from '@/lib/classNames';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-// A field you type in, in the page editor: the basic Field with a TextInput or a TextArea, with how many characters it
-// holds against the most it may ("25 / 60") on the right of its name, so the count never needs a line of its own. Too
-// long, or empty where it must be filled in, it turns red and says why at once; "Ter goedkeuring" then stops on it. The
-// fields of a block and the settings of the page both use it, so every count stands in the same place.
-
-type TypedFieldProps = {
+export type BlockTypedFieldProps = {
 	// The name above the field.
 	label: string;
 	// The most characters it may hold. Defaults to none: no limit and no count.
@@ -30,7 +30,7 @@ type TypedFieldProps = {
 	onChange: (value: string) => void;
 };
 
-const TypedField = ({
+const BlockTypedField = ({
 	label,
 	max,
 	hint,
@@ -40,7 +40,7 @@ const TypedField = ({
 	value,
 	disabled,
 	onChange,
-}: TypedFieldProps) => {
+}: BlockTypedFieldProps) => {
 	const isTooLong = max !== undefined && value.length > max;
 	let error: string | undefined;
 
@@ -51,7 +51,7 @@ const TypedField = ({
 	}
 
 	return (
-		<div className="typed-field">
+		<div className="block-typed-field">
 			<Field
 				label={label}
 				description={hint}
@@ -78,7 +78,7 @@ const TypedField = ({
 			</Field>
 			{max !== undefined && (
 				<span
-					className={classNames('typed-field-count', isTooLong && 'is-over')}
+					className={classNames('block-typed-field-count', isTooLong && 'is-over')}
 					aria-hidden="true"
 				>
 					{`${value.length} / ${max}`}
@@ -88,4 +88,4 @@ const TypedField = ({
 	);
 };
 
-export default TypedField;
+export default BlockTypedField;

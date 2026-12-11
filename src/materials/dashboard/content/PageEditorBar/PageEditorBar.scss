@@ -1,0 +1,137 @@
+.page-editor-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: spacing(m);
+	padding-block: spacing(m);
+
+	.page-editor-bar-page {
+		display: flex;
+		flex: 1 1 0;
+		align-items: center;
+		gap: spacing(m);
+		min-inline-size: 0;
+
+		.page-editor-bar-title {
+			display: flex;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.title {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.page-editor-bar-title-status {
+				overflow: hidden;
+				color: $color-secondary;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+
+				@include bp(desktop) {
+					display: none;
+				}
+			}
+		}
+	}
+
+	.page-editor-bar-devices {
+		display: flex;
+		gap: spacing(xs);
+		padding: spacing(xs);
+		border-radius: $rounded-full;
+		background-color: $card;
+
+		@include bp(desktop, true) {
+			display: none;
+		}
+
+		> .button {
+			box-shadow: none;
+
+			@include interactive {
+				box-shadow: none;
+			}
+
+			&:not([aria-pressed='true']) {
+				background-color: transparent;
+			}
+		}
+	}
+
+	.page-editor-bar-steps {
+		display: flex;
+		flex: 1 1 0;
+		align-items: center;
+		justify-content: flex-end;
+		gap: spacing(s);
+
+		@include bp(desktop, true) {
+			flex: none;
+		}
+
+		> .button {
+			@include bp(desktop, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+		}
+
+		> .tag,
+		.page-editor-bar-status {
+			flex: none;
+			margin-inline-end: spacing(s);
+			white-space: nowrap;
+			animation: page-editor-bar-appear $speed $ease;
+
+			@include bp(desktop, true) {
+				display: none;
+			}
+		}
+
+		.page-editor-bar-status {
+			color: $color-secondary;
+		}
+
+		.page-editor-bar-history {
+			display: flex;
+			gap: spacing(xs);
+
+			@include bp(desktop, true) {
+				display: none;
+			}
+		}
+
+		.page-editor-bar-actions {
+			display: flex;
+			gap: spacing(s);
+
+			@include bp(desktop, true) {
+				position: fixed;
+				inset-inline: 0;
+				inset-block-end: 0;
+				z-index: $z-base;
+				justify-content: stretch;
+				padding:
+					spacing(m)
+					max(#{spacing(m)}, env(safe-area-inset-right))
+					max(#{spacing(m)}, env(safe-area-inset-bottom))
+					max(#{spacing(m)}, env(safe-area-inset-left));
+				background-color: $background;
+
+				> * {
+					flex: 1;
+				}
+			}
+		}
+	}
+}
+
+@keyframes page-editor-bar-appear {
+	from {
+		opacity: 0;
+	}
+}

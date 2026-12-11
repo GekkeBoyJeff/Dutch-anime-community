@@ -175,6 +175,10 @@ h6 {
 	&.is-h4 {
 		@include type(title-4);
 	}
+
+	&.is-caption {
+		@include type(caption);
+	}
 }
 
 .body {

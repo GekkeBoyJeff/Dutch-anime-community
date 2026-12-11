@@ -1,0 +1,18 @@
+.block-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	padding: spacing(m);
+	border-radius: $rounded-xs;
+	background-color: $tag;
+	color: $color-secondary;
+	@include type-size(body);
+
+	@each $category in $categories {
+		&.is-#{$category} {
+			background-color: color-mix(in srgb, var(--category-#{$category}) 14%, transparent);
+			color: var(--category-#{$category});
+		}
+	}
+}

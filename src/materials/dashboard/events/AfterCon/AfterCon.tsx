@@ -14,6 +14,7 @@ import type { SurveyToSend } from '@/data/surveys/conSurvey';
 import { useSendSurvey } from '@/data/surveys/surveys';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
+import { MEDIA_URL } from '@/lib/content/buildContentUrls';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
@@ -178,7 +179,7 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 			tone: 'plain',
 			title: 'Foto\'s',
 			sub: 'Voor de bedankpost van de redactie',
-			url: '/dashboard/inhoud/media/',
+			url: MEDIA_URL,
 		});
 	}
 

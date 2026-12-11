@@ -1,0 +1,133 @@
+.add-block-dialog {
+	display: flex;
+	flex-direction: column;
+
+	&.is-wide {
+		max-inline-size: panel-width(xl);
+	}
+
+	@include bp(desktop) {
+		max-block-size: calc(100dvh - 2 * #{spacing(2xl)});
+	}
+
+	.columns {
+		flex: 1;
+		grid-auto-rows: minmax(0, 1fr);
+		min-block-size: 0;
+
+		@include bp(desktop, true) {
+			grid-template-rows: auto minmax(0, 1fr);
+		}
+
+		.add-block-dialog-body {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xl);
+			min-block-size: 0;
+			margin: calc(-1 * #{spacing(xs)});
+			padding: spacing(xs);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+
+			@include bp(desktop, true) {
+				grid-row: 2;
+			}
+
+			.add-block-dialog-groups {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xl);
+
+				.add-block-dialog-group {
+					display: flex;
+					flex-direction: column;
+					gap: spacing(m);
+
+					> .title {
+						color: $color-secondary;
+						text-transform: uppercase;
+					}
+
+					.add-block-dialog-options {
+						display: grid;
+						grid-template-columns: repeat(2, minmax(0, 1fr));
+						grid-auto-rows: 1fr;
+						gap: spacing(s);
+
+						> .interactive {
+							display: flex;
+							align-items: center;
+							gap: spacing(m);
+							padding: spacing(s) spacing(m) spacing(s) spacing(s);
+							border-radius: $rounded-m;
+							box-shadow: inset 0 0 0 $line $border;
+							color: $color;
+							@include type(body);
+							font-weight: $weight-medium;
+							text-align: start;
+
+							@include interactive {
+								background-color: $hover;
+							}
+
+							&[aria-checked='true'] {
+								background-color: $hover;
+								box-shadow: inset 0 0 0 $line-strong $selected;
+							}
+						}
+					}
+				}
+			}
+
+			.add-block-dialog-none {
+				color: $color-secondary;
+			}
+		}
+
+		.add-block-dialog-aside {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+			align-self: flex-start;
+
+			@include bp(desktop, true) {
+				display: none;
+				grid-row: 1;
+
+				&.is-picked {
+					display: flex;
+				}
+			}
+
+			.add-block-dialog-preview {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				aspect-ratio: 4 / 3;
+				overflow: hidden;
+				border-radius: $rounded-m;
+				background-color: $tag;
+
+				@include bp(desktop, true) {
+					aspect-ratio: 16 / 10;
+				}
+
+				.site-preview {
+					inline-size: 100%;
+					block-size: 100%;
+					animation: add-block-dialog-appear $speed $ease;
+				}
+			}
+
+			.add-block-dialog-note {
+				color: $color-secondary;
+			}
+		}
+	}
+}
+
+@keyframes add-block-dialog-appear {
+	from {
+		opacity: 0;
+	}
+}
