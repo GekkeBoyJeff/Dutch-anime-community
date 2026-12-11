@@ -1,7 +1,9 @@
+import { useQuery } from '@tanstack/react-query';
+import type { UseQueryResult } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { loadFill, removeOwnSurveyResponse, submitSurveyResponse } from '@/data/surveys/surveyFill';
+import { removeOwnSurveyResponse, submitSurveyResponse, surveyFillQuery } from '@/data/surveys/surveyFill';
 import type { SurveyFillData } from '@/data/surveys/surveyFill';
 import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
 import { FILL_MODES } from '@/lib/surveys/fillModes';
@@ -29,12 +31,17 @@ import type { Enums, Tables } from '@/types/database.types';
 // answered, or was just sent.
 type SurveyMessageName = 'failed' | 'missing' | 'closed' | 'already-answered' | 'done';
 
+// How far the member is: choosing how, at a question, or sent.
+type SurveyProgress =
+	| { name: 'choose' }
+	| { name: 'question'; index: number }
+	| { name: 'done' };
+
 // Where the page is: loading, one of those messages, choosing how, or a question.
 type SurveyStep =
 	| { name: 'loading' }
 	| { name: SurveyMessageName }
-	| { name: 'choose' }
-	| { name: 'question'; index: number };
+	| SurveyProgress;
 
 type FillMode = Enums<'survey_fill_mode'>;
 
@@ -72,6 +79,39 @@ const getWhoLine = (mode: FillMode | undefined, discordName: string, memberName:
 	}
 
 	return 'anoniem';
+};
+
+// Where the page is, from the load and the member's progress. Once the member has started, what the survey said when it
+// opened holds: the database checks again when they send.
+const getSurveyStep = (fill: UseQueryResult<SurveyFillData | null>, progress: SurveyProgress): SurveyStep => {
+	if (fill.isPending) {
+		return { name: 'loading' };
+	}
+
+	if (fill.isError) {
+		return { name: 'failed' };
+	}
+
+	if (!fill.data) {
+		return { name: 'missing' };
+	}
+
+	if (progress.name !== 'choose') {
+		return progress;
+	}
+
+	const { survey } = fill.data;
+
+	// A draft opens too, as the editor's preview; only a sent survey can be closed.
+	if (survey.status !== 'draft' && !isSurveyOpen(survey)) {
+		return { name: 'closed' };
+	}
+
+	if (fill.data.hasAnswered && fill.data.ownAnswers.size === 0) {
+		return { name: 'already-answered' };
+	}
+
+	return progress;
 };
 
 type SurveyFillMessageProps = {
@@ -338,42 +378,20 @@ const SurveyFillQuestion = ({
 const SurveyFill = () => {
 	const searchParams = useSearchParams();
 	const surveyId = Number(searchParams.get('id'));
-	const [loaded, setLoaded] = useState<SurveyFillData>();
-	const [step, setStep] = useState<SurveyStep>({ name: 'loading' });
-	const [mode, setMode] = useState<FillMode>();
-	const [discordName, setDiscordName] = useState('');
-	const [answers, setAnswers] = useState<Map<number, QuestionAnswer>>(new Map());
+	const fill = useQuery(surveyFillQuery(surveyId));
+	const loaded = fill.data;
+	const [progress, setProgress] = useState<SurveyProgress>({ name: 'choose' });
+	// What the member chose and typed, over the loaded survey: until they change it, the first way to fill it in, their
+	// Discord handle and their own answers.
+	const [modeDraft, setModeDraft] = useState<FillMode>();
+	const [discordNameDraft, setDiscordNameDraft] = useState<string>();
+	const [answersDraft, setAnswersDraft] = useState<Map<number, QuestionAnswer>>();
 	const [sendError, setSendError] = useState<string>();
 	const [isRemoving, setIsRemoving] = useState(false);
-
-	const showSurvey = useCallback(() => {
-		loadFill(surveyId)
-			.then((result) => {
-				if (!result) {
-					setStep({ name: 'missing' });
-					return;
-				}
-
-				setLoaded(result);
-				setMode(result.survey.fill_modes[0]);
-				setDiscordName(result.member?.discordHandle ?? '');
-				setAnswers(new Map(result.ownAnswers));
-
-				// A draft opens too, as the editor's preview; only a sent survey can be closed.
-				if (result.survey.status !== 'draft' && !isSurveyOpen(result.survey)) {
-					setStep({ name: 'closed' });
-				} else if (result.hasAnswered && result.ownAnswers.size === 0) {
-					setStep({ name: 'already-answered' });
-				} else {
-					setStep({ name: 'choose' });
-				}
-			})
-			.catch(() => setStep({ name: 'failed' }));
-	}, [surveyId]);
-
-	useEffect(() => {
-		showSurvey();
-	}, [showSurvey]);
+	const step = getSurveyStep(fill, progress);
+	const mode = modeDraft ?? loaded?.survey.fill_modes[0];
+	const discordName = discordNameDraft ?? loaded?.member?.discordHandle ?? '';
+	const answers = answersDraft ?? loaded?.ownAnswers ?? new Map<number, QuestionAnswer>();
 
 	const handleSend = async () => {
 		if (!loaded || !mode) {
@@ -390,7 +408,7 @@ const SurveyFill = () => {
 		);
 
 		if (!error) {
-			setStep({ name: 'done' });
+			setProgress({ name: 'done' });
 			return;
 		}
 
@@ -407,7 +425,11 @@ const SurveyFill = () => {
 			return;
 		}
 
-		showSurvey();
+		// The survey loads again without the removed answers, and what was chosen starts over from it.
+		setModeDraft(undefined);
+		setDiscordNameDraft(undefined);
+		setAnswersDraft(undefined);
+		fill.refetch();
 	};
 
 	if (step.name === 'loading') {
@@ -447,7 +469,7 @@ const SurveyFill = () => {
 					<SurveyFillMessage
 						step={step.name}
 						mode={mode}
-						onRetry={showSurvey}
+						onRetry={() => fill.refetch()}
 					/>
 				)}
 
@@ -455,10 +477,10 @@ const SurveyFill = () => {
 					<SurveyFillStart
 						fill={loaded}
 						mode={mode}
-						onModeChange={setMode}
+						onModeChange={setModeDraft}
 						discordName={discordName}
-						onDiscordNameChange={setDiscordName}
-						onStart={() => setStep({
+						onDiscordNameChange={setDiscordNameDraft}
+						onStart={() => setProgress({
 							name: 'question',
 							index: 0,
 						})}
@@ -473,10 +495,10 @@ const SurveyFill = () => {
 						count={questions.length}
 						whoLine={getWhoLine(mode, discordName, loaded?.member?.name)}
 						answer={answers.get(question.id)}
-						onAnswerChange={(answer) => setAnswers(new Map(answers).set(question.id, answer))}
+						onAnswerChange={(answer) => setAnswersDraft(new Map(answers).set(question.id, answer))}
 						sendError={sendError}
 						isNextDisabled={(question.is_required && !isAnswered(answers.get(question.id))) || (isLastQuestion && isPreview)}
-						onBack={() => setStep(step.index === 0
+						onBack={() => setProgress(step.index === 0
 							? { name: 'choose' }
 							: {
 								name: 'question',
@@ -484,7 +506,7 @@ const SurveyFill = () => {
 							})}
 						onNext={() => (isLastQuestion
 							? handleSend()
-							: setStep({
+							: setProgress({
 								name: 'question',
 								index: step.index + 1,
 							}))}

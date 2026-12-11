@@ -44,6 +44,10 @@ moved") points at this list.
   current; the claim saves also refresh the member's own claims.
 - Phase 9, item 8 (the owner chose it): the menu's counts no longer load again on every page change; each refreshes
   with its subject's saves, as before, and every minute while the tab is in view (`refetchInterval`).
+- Phase 9, item 10 (the owner chose the root layout): one QueryClient for every page (`src/app/QueryCacheProvider.tsx`,
+  defaults in `src/data/createQueryClient.ts`); who goes, filling in a survey and the editors' preview load through
+  queries. The dashboard keeps a cache of its own inside it, so its member data goes with it when someone signs out.
+  Sign-in keeps its effect: it follows the session and sends the member on, which is no load.
 - Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`

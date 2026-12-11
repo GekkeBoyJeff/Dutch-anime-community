@@ -1,4 +1,5 @@
-// The root layout: the <html> and <body> around every page, with the font and the stylesheets every page shares.
+// The root layout: the <html> and <body> around every page, with the font, the stylesheets and the query cache every
+// page shares.
 // Next.js renders it once and puts the page of the current address in `children`.
 
 // Every stylesheet every page shares, in one fixed order: the design system, then every component.
@@ -9,6 +10,8 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import { defaultFont } from '@/design-system/fonts';
+
+import QueryCacheProvider from './QueryCacheProvider';
 
 // The <title> and description of every page. A page can set its own title, which then fills in the %s.
 export const metadata: Metadata = {
@@ -52,7 +55,9 @@ const RootLayout = ({ children }: RootLayoutProps) => {
 					// Pages are cached by the worker itself as they load (src/sw.ts), not on every client-side navigation.
 					cacheOnNavigation={false}
 				>
-					{children}
+					<QueryCacheProvider>
+						{children}
+					</QueryCacheProvider>
 				</SerwistProvider>
 			</body>
 		</html>

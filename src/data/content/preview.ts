@@ -3,7 +3,7 @@
 // other modules, read by the site's own loaders. It runs in the browser with the editor's session, so RLS gives a draft
 // only to "Inhoud"; anyone else sees what is live.
 
-import { useEffect, useState } from 'react';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { loadContentPeople } from '@/data/content/contentPeople';
 import { loadBlockFills } from '@/data/content/livePage';
@@ -15,21 +15,19 @@ import { getSupabase } from '@/data/supabase';
 import type { SiteNavigation } from '@/lib/content/buildNavigation';
 import { fillBlock } from '@/lib/content/pageVersion';
 import type { FillBlock, PageBlock } from '@/lib/content/pageVersion';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
 
-// What the preview shows: still loading, a page's blocks with what it holds for its frame (its address, its own menu
-// bar and footer, its current item), a post, or nothing (no such row, or not allowed to see it).
+// What the preview shows: a page's blocks with what it holds for its frame (its address, its own menu bar and footer,
+// its current item), a post, or nothing (no such row, or not allowed to see it).
 export type PreviewContent =
-	| { kind: 'loading' }
 	| { kind: 'page'; blocks: PageBlock[]; frame?: FramePage }
 	| { kind: 'post'; post: ArticlePost }
 	| { kind: 'nothing' };
 
 // The open version of a page (a draft, or waiting for approval) for Inhoud, otherwise the live version, with what it
 // holds for its frame. RLS gives a draft only to Inhoud, so anyone else sees the page as it is live.
-export const loadPageVersion = async (pageId: number): Promise<PreviewContent> => {
+const loadPageVersion = async (pageId: number): Promise<PreviewContent> => {
 	const { data } = await getSupabase()
 		.from('page_versions')
 		.select('blocks, status, path, navigation, footer, active_menu_url')
@@ -59,7 +57,7 @@ export const loadPageVersion = async (pageId: number): Promise<PreviewContent> =
 // A post as the site's article, with what sits beside it. The post is read by id, so RLS shows "Inhoud" a draft, which
 // has no address or publishing moment yet: it shows as published now. loadContentPeople gives the name of who published
 // it, or of who made a draft.
-export const loadPost = async (postId: number): Promise<ArticlePost | undefined> => {
+const loadPost = async (postId: number): Promise<ArticlePost | undefined> => {
 	const supabase = getSupabase();
 	const { data: post } = await supabase
 		.from('posts')
@@ -79,45 +77,44 @@ export const loadPost = async (postId: number): Promise<ArticlePost | undefined>
 	return toArticle(post, post.slug ?? 'voorbeeld', post.published_at ?? new Date().toISOString(), author?.name ?? 'Verwijderd lid', supabase);
 };
 
-// How long the preview waits after a kind of block was added or removed before it reads the data again, so a few quick
-// changes in the editor lead to one read.
-const DATA_DELAY_MS = 300;
+// The page (?pagina=) or the post (?post=) the address names, or nothing without either.
+const loadPreview = async (pageId: number, postId: number): Promise<PreviewContent> => {
+	if (pageId) {
+		return loadPageVersion(pageId);
+	}
+
+	if (postId) {
+		const post = await loadPost(postId);
+
+		return post
+			? {
+				kind: 'post',
+				post,
+			}
+			: { kind: 'nothing' };
+	}
+
+	return { kind: 'nothing' };
+};
+
+// What the preview at /voorbeeld/ shows before the page editor sends anything: the open version of a page, or a post.
+export const previewQuery = (pageId: number, postId: number) => queryOptions({
+	queryKey: ['content', 'preview', pageId, postId],
+	queryFn: () => loadPreview(pageId, postId),
+});
 
 // What the blocks show from other modules (events, posts, the team, the supporters), read as the site's build reads it
-// (loadBlockFills) but with the signed-in client, so the preview shows what the site will show. It is read once for the kinds of block on the page, and again only when
-// a kind is added or removed: typing changes the blocks' own props, which are filled at once with what is already read.
-// Until the first read is done, the blocks show what is stored in them.
-export const usePageFills = (blocks: PageBlock[]): Record<string, FillBlock> | undefined => {
-	const [pageFills, setPageFills] = useState<Record<string, FillBlock>>();
-	const names = new Set(blocks.map((block) => block.block));
-	const blockNames = [...names].toSorted().join(' ');
-
-	useEffect(() => {
-		if (!blockNames) {
-			return undefined;
-		}
-
-		// A read that a newer one replaced may not finish last and win.
-		let isCurrent = true;
-		const timer = window.setTimeout(() => {
-			loadBlockFills(blockNames.split(' '), getSupabase())
-				.then((loaded) => {
-					if (isCurrent) {
-						setPageFills(loaded);
-					}
-				})
-				// Without the data the blocks keep showing what is stored in them.
-				.catch(() => undefined);
-		}, DATA_DELAY_MS);
-
-		return () => {
-			isCurrent = false;
-			window.clearTimeout(timer);
-		};
-	}, [blockNames]);
-
-	return pageFills;
-};
+// (loadBlockFills) but with the signed-in client, so the preview shows what the site will show. It is read for the kinds
+// of block on the page (their names, sorted, in one string), so it loads again only when a kind is added or removed:
+// typing changes the blocks' own props, which are filled at once with what is already read. Until the first read is
+// done, or when it fails, the blocks show what is stored in them.
+export const pageFillsQuery = (blockNames: string) => queryOptions({
+	queryKey: ['content', 'preview', 'fills', blockNames],
+	queryFn: () => loadBlockFills(blockNames.split(' '), getSupabase()),
+	enabled: blockNames !== '',
+	// The blocks keep what the last read filled in while the next kind of block is read.
+	placeholderData: keepPreviousData,
+});
 
 // The blocks with what was read laid over their stored props. A block whose fill gives nothing keeps what is stored,
 // so an EventDetail block without a chosen event still asks to choose one; the built site (livePage.ts) leaves such a
@@ -126,12 +123,7 @@ export const fillPreviewBlocks = (blocks: PageBlock[], pageFills: Record<string,
 
 // What the menu bar and the footer around a previewed page need: what every live page holds for the frame (its address,
 // its own menu bar and footer or none, its current item), and the team's faces for a card that asks for them.
-export type LoadedPreviewFrame = {
-	pages: FramePage[];
-	teamFaces: AvatarProps[];
-};
-
-export const loadPreviewFrame = async (): Promise<LoadedPreviewFrame> => {
+const loadPreviewFrame = async () => {
 	const [pages, teamFaces] = await Promise.all([
 		loadFramePages(getSupabase()),
 		loadTeamFaces(getSupabase()),
@@ -142,3 +134,11 @@ export const loadPreviewFrame = async (): Promise<LoadedPreviewFrame> => {
 		teamFaces,
 	};
 };
+
+// What every page on the site holds for the frame, and the team's faces: the preview draws the frame of a page (its own
+// menu bar and footer, or Home's) from these the way the build draws it (buildPageFrame). Without them the page shows
+// without its menu bar and footer.
+export const previewFrameQuery = () => queryOptions({
+	queryKey: ['content', 'preview', 'frame'],
+	queryFn: loadPreviewFrame,
+});
