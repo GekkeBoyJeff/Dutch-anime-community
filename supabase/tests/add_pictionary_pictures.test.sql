@@ -1,11 +1,11 @@
 -- pgTAP tests for Anime Pictionary's own pictures (migration add_pictionary_pictures): the bucket is public, small and
 -- without svg; stand-staff and an event manager upload a picture; a member, someone with only an internal role (editor)
--- and a visitor upload nothing; nobody removes or replaces one.
+-- and a visitor upload nothing; nobody renames one. Who removes one is tested with allow_removing_unused_uploads.
 -- Everything runs in one transaction that is rolled back at the end.
 
 begin;
 
-select plan(8);
+select plan(7);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, created as the database owner so RLS does not get in the way here.
@@ -31,22 +31,6 @@ from (
 
 insert into public.member_internal_roles (member_id, internal_role)
 select id, 'editor' from public.members where discord_handle = 'pp_editor';
-
--- Removes a picture as whoever is signed in, and says how many files went. Supabase refuses deletes from storage tables
--- unless this setting allows them for the test; RLS still decides which rows someone may remove.
-create function pg_temp.remove_picture(file_name text)
-returns integer
-language plpgsql
-as $$
-declare
-	removed integer;
-begin
-	perform set_config('storage.allow_delete_query', 'true', true);
-	delete from storage.objects where bucket_id = 'pictionary-pictures' and name = file_name;
-	get diagnostics removed = row_count;
-	return removed;
-end;
-$$;
 
 -- Signs in as a test person for the statements that follow.
 create function pg_temp.sign_in(handle text)
@@ -112,15 +96,10 @@ select throws_ok(
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Nobody removes or replaces a picture
+-- Nobody renames a picture
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('pp_stand_staff');
-select is(
-	pg_temp.remove_picture('staff.webp'),
-	0,
-	'stand-staff removes no picture, not even their own'
-);
 update storage.objects set name = 'other.webp' where bucket_id = 'pictionary-pictures';
 reset role;
 

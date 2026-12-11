@@ -9,7 +9,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { loadMoneyEvents } from '@/data/money/moneyEvents';
 import { loadMoneyPeople } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
-import { uploadReceipt } from '@/data/uploadImage';
+import { removeReceipt, uploadReceipt } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getDutchDay } from '@/lib/formatDates';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
@@ -177,28 +177,34 @@ export const claimFormQuery = (againId: number | undefined, memberId: number) =>
 });
 
 // Sends a new claim: the receipt goes up into the member's own folder of the receipts bucket (the only one its policy
-// lets them write), then the claim is added. It returns the new claim's id; a toast says whether the photo or the
-// claim did not go.
+// lets them write), then the claim is added. When the claim is not added, the receipt goes again: no claim points at it,
+// and it can show an address or a bank card. It returns the new claim's id; a toast says whether the photo or the claim
+// did not go.
 export const useSubmitClaim = () => useSave({
 	save: async (claim: NewClaim) => {
 		const path = await uploadReceipt(`${claim.memberId}/`, claim.receipt);
 
-		const { data } = await getSupabase()
-			.from('expense_claims')
-			.insert({
-				event_id: claim.eventId,
-				description: claim.description,
-				amount_cents: claim.amountCents,
-				receipt_date: claim.receiptDate,
-				receipt_path: path,
-				iban: claim.iban,
-				account_holder: claim.accountHolder,
-			})
-			.select('id')
-			.single()
-			.throwOnError();
+		try {
+			const { data } = await getSupabase()
+				.from('expense_claims')
+				.insert({
+					event_id: claim.eventId,
+					description: claim.description,
+					amount_cents: claim.amountCents,
+					receipt_date: claim.receiptDate,
+					receipt_path: path,
+					iban: claim.iban,
+					account_holder: claim.accountHolder,
+				})
+				.select('id')
+				.single()
+				.throwOnError();
 
-		return data.id;
+			return data.id;
+		} catch (error) {
+			await removeReceipt(path);
+			throw error;
+		}
 	},
 	// A StorageApiError comes from the upload, so the photo did not go up.
 	failure: (error) => (error instanceof StorageApiError

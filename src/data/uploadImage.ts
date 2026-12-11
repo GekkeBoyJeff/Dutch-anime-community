@@ -15,7 +15,7 @@
 //      const path = await storePickedImage('event-photos', draft.photo); // the new path, the kept one, or null
 //      await removeImage('event-photos', oldPath); // once no row points at it
 //      const path = await uploadReceipt(`${memberId}/`, file); // '12/3f2a….jpg' in the bucket receipts
-//      await removeReceipt(oldPath); // once no cost points at it
+//      await removeReceipt(oldPath); // once no row points at it
 
 import { getSupabase } from '@/data/supabase';
 import { getImagePaths, getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';

@@ -2,7 +2,9 @@
 // Why: a browser picks the smallest file that is sharp enough for the space an image takes, so each image exists in a
 // few widths. The files are made where the image comes from (an upload in the dashboard: uploadImage.ts; an image in
 // public/media: scripts/makeImageWidths.mjs), and the site points at them through the image loader (getImageUrl.ts).
-// All of them, and next.config.mjs, read the widths and the names from here. A .mjs file, like breakpoints.mjs,
+// All of them, and next.config.mjs, read the widths and the names from here. The database cannot import this file: the
+// check that keeps a Pictionary picture a hint shows (private.is_pictionary_picture_used) knows a width by the same
+// "-<width>" before the extension, so a change to that name changes the check too. A .mjs file, like breakpoints.mjs,
 // because next.config.mjs and the script are plain JavaScript.
 // Use: getImageWidthPath('/media/dac-meetup.webp', 640) → '/media/dac-meetup-640.webp'
 
