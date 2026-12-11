@@ -1,5 +1,12 @@
 'use client';
 
+// AccountDeletedPage is the page after deleting your account ("Jij › Gegevens › Account verwijderen"), at
+// /account-verwijderd/: what is gone and what stays, in the frame of the dashboard without its menu, and it signs you
+// out. It lives outside /dashboard/ because the dashboard sends anyone who signs out straight to /login/; on a phone
+// the way back to the site is in a bar at the bottom, where the thumb is. It runs in the browser ('use client') because
+// signing out happens there, where the session lives: the site is a static export, so there is no server that could do
+// it.
+
 import { useEffect } from 'react';
 
 import { signOutOnThisDevice } from '@/data/me/session';
@@ -7,13 +14,6 @@ import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
-// AccountDeletedPage is the page after deleting your account ("Jij › Gegevens › Account verwijderen"), at
-// /account-verwijderd/: what is gone and what stays, in the frame of the dashboard without its menu, and it signs you
-// out. It lives outside /dashboard/ because the dashboard sends anyone who signs out straight to /login/; on a phone the
-// way back to the site is in a bar at the bottom, where the thumb is.
-//
-// 'use client' (top of the file): signing out happens in the browser, where the session lives. The site is a static
-// export, so there is no server that could do it.
 const AccountDeletedPage = () => {
 	useEffect(() => {
 		signOutOnThisDevice();

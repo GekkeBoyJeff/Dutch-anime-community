@@ -1,5 +1,9 @@
 'use client';
 
+// MembersPage is "Leden › Iedereen", at /dashboard/leden/: every member the dashboard knows from Discord, with their
+// rank and where they stand (a warn, a ban). Searching and filtering happen in the database, because the server has
+// thousands of members: the page loads them in pages of 50.
+
 import { usePrefetchInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -10,10 +14,6 @@ import { cleanSearch } from '@/lib/cleanSearch';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import MemberList from '@/materials/dashboard/members/MemberList/MemberList';
-
-// "Leden › Iedereen", at /dashboard/leden/: every member the dashboard knows from Discord, with their rank and where
-// they stand (a warn, a ban). Searching and filtering happen in the database, because the server has thousands of
-// members: the page loads them in pages of 50.
 
 const FILTERS: { value: MemberFilter; label: string }[] = [
 	{

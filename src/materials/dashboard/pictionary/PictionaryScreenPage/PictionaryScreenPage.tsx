@@ -1,13 +1,14 @@
 'use client';
 
+// PictionaryScreenPage is "Publieksscherm", at /dashboard/apps/pictionary/scherm/: the second window of Anime
+// Pictionary, which the host drags to the beamer. It shows the audience only what they may see: "Raad de anime!"
+// between rounds, the drawing as it is made, and the answer with DAC's stamp; never the hints. The game in the other
+// window tells it what to show.
+
 import { useEffect, useState } from 'react';
 
 import { useReceivePublicScreen } from '@/hooks/pictionary/useReceivePublicScreen';
 import PictionaryPublicScreen from '@/materials/dashboard/pictionary/PictionaryPublicScreen/PictionaryPublicScreen';
-
-// "Publieksscherm", at /dashboard/apps/pictionary/scherm/: the second window of Anime Pictionary, which the host drags to
-// the beamer. It shows the audience only what they may see: "Raad de anime!" between rounds, the drawing as it is
-// made, and the answer with DAC's stamp; never the hints. The game in the other window tells it what to show.
 
 const PictionaryScreenPage = () => {
 	const { state, live, isConnected, hasGameLeft } = useReceivePublicScreen();

@@ -1,12 +1,12 @@
-import type { ComponentType } from 'react';
-
-import type { PageBlock } from '@/lib/content/pageVersion';
-import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
-
 // PageBlocks is a page drawn from its stored blocks: each block its content block with its props, the first one on the
 // page opening it with the page's only <h1>. Every page of the site and the preview in the page editor draw a page
 // through this, so a page in the editor looks the same as on the site. Each block is one Section in the <main> of the
 // site's layout; every block's title after the first is an <h2>, so an editor who moves a block never has to choose.
+
+import type { ComponentType } from 'react';
+
+import type { PageBlock } from '@/lib/content/pageVersion';
+import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 
 export type PageBlocksProps = {
 	// The blocks in their order on the page, as stored. A block the site does not know is left out.

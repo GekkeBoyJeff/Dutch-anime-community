@@ -1,5 +1,10 @@
 'use client';
 
+// ConnectedEvent is an event's EventDetail block on its own page, with who goes and the places left asked again in the
+// browser, and an "Ik ga" that signs in first when needed. The page is built ahead of time, so "who goes" and "places
+// left" would be stale: the browser loads them a moment later ('use client': this runs in the browser, where the
+// session lives too). Until then the ticket says the number of places the host set.
+
 import { useRouter } from 'next/navigation';
 
 import { useWhoGoes } from '@/data/events/useWhoGoes';
@@ -8,11 +13,6 @@ import { getSession } from '@/data/me/session';
 import { formatList } from '@/lib/formatList';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
-
-// ConnectedEvent is an event's EventDetail block on its own page, with who goes and the places left asked again in the
-// browser, and an "Ik ga" that signs in first when needed. The page is built ahead of time, so "who goes" and "places
-// left" would be stale: the browser loads them a moment later ('use client': this runs in the browser, where the session
-// lives too). Until then the ticket says the number of places the host set.
 
 export type ConnectedEventProps = {
 	// The event, as the page hands it over.

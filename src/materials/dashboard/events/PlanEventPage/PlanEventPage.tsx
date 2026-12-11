@@ -1,5 +1,9 @@
 'use client';
 
+// PlanEventPage is "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change
+// one, ?kopie= to start from a copy): the event form, with beside it how the event will look on the site and what is
+// still needed to publish. Only the event team gets here; the database refuses anyone else.
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -42,10 +46,6 @@ import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
-
-// "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change one, ?kopie= to
-// start from a copy): the event form, with beside it how the event will look on the site and what is still needed to
-// publish. Only the event team gets here; the database refuses anyone else.
 
 const EVENT_KINDS = [
 	{

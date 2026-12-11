@@ -1,5 +1,10 @@
 'use client';
 
+// MailPage is "Berichten › Mail", at /dashboard/berichten/mail/: the mailboxes of DAC as chats, one per conversation,
+// for whoever holds a mailbox and for the web developers, with a choice of mailbox for whoever may use more than one.
+// The Edge Function mail-sync copies new mail here every minute over IMAP, and sends the answers. Mail is not forwarded
+// from here.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -14,13 +19,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildChangeItems } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
-
-// "Berichten › Mail", at /dashboard/berichten/mail/: the mailboxes of DAC as chats, one per conversation, for whoever
-// holds a mailbox and for the web developers, with a choice of mailbox for whoever may use more than one. The Edge
-// Function mail-sync copies new mail here every minute over IMAP, and sends the answers.
-
-// The views sort on the [Topic] in the subject of a conversation's first mail, plus "Archief" for what was put away.
-// Mail is not forwarded from here.
 
 // What the list, the open conversation and its name for a screen reader show for a conversation without a subject.
 const NO_SUBJECT = '(geen onderwerp)';
@@ -53,6 +51,8 @@ const MailPage = () => {
 	];
 	const all = mail.data?.conversations ?? [];
 	const inMailbox = all.filter((conversation) => mailboxId === ALL_MAILBOXES || String(conversation.mailbox_id) === mailboxId);
+	// The views sort on the [Topic] in the subject of a conversation's first mail, plus "Archief" for what was put
+	// away.
 	const views = sortIntoViews(inMailbox, filter);
 	const visibleConversations = views.chosen.filter((conversation) => matchesSearch(
 		[conversation.contact_name, conversation.contact_address, conversation.subject, ...conversation.items.map((item) => item.text)],

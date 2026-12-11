@@ -1,5 +1,8 @@
 'use client';
 
+// OwnSignupsPage is "Evenementen › Mijn aanmeldingen", at /dashboard/evenementen/aanmeldingen/: the events you signed
+// up for or wait for, per month, then the ones you went to.
+
 import { useQuery } from '@tanstack/react-query';
 
 import { eventsQuery, toEventListItem } from '@/data/events/events';
@@ -10,9 +13,6 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
 import PastEventList from '@/materials/dashboard/events/PastEventList/PastEventList';
-
-// "Evenementen › Mijn aanmeldingen", at /dashboard/evenementen/aanmeldingen/: the events you signed up for or wait
-// for, per month, then the ones you went to.
 
 const OwnSignupsPage = () => {
 	const { own } = useDashboard();

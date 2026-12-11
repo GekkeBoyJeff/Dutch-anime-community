@@ -1,5 +1,9 @@
 'use client';
 
+// MediaPage is "Inhoud › Media", at /dashboard/inhoud/media/: the photos the pages and posts of the site use, newest
+// first. Upload adds photos (to an event, so a thank-you post finds the photos of its con); a photo opens in a drawer
+// to say what is on it, change its event or remove it.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -23,10 +27,6 @@ import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Tables } from '@/types/database.types';
-
-// "Inhoud › Media", at /dashboard/inhoud/media/: the photos the pages and posts of the site use, newest first. Upload
-// adds photos (to an event, so a thank-you post finds the photos of its con); a photo opens in a drawer to say what is
-// on it, change its event or remove it.
 
 // The choices of an event field: "Geen evenement" first, then every event by its name, newest first.
 const buildEventItems = (events: Map<number, string>): SelectOption[] => [

@@ -1,5 +1,9 @@
 'use client';
 
+// RolesPage is "Beheer › Rollen", at /dashboard/beheer/: the access table. Per module (rows) and per rank or internal
+// role (columns) one cell says "Bewerken", "Lezen" or nothing. A saved change works at once: the database asks this
+// table on every request, and the menu reads it on the next load.
+
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -22,10 +26,6 @@ import SaveAccessDialog from '@/materials/dashboard/access/SaveAccessDialog/Save
 import type { AccessChange } from '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-
-// "Beheer › Rollen", at /dashboard/beheer/: the access table. Per module (rows) and per rank or internal role (columns)
-// one cell says "Bewerken", "Lezen" or nothing. A saved change works at once: the database asks this table on every
-// request, and the menu reads it on the next load.
 
 // One column: a rank from Discord or an internal role.
 type AccessColumn = {

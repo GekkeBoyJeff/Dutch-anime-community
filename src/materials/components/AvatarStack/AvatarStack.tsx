@@ -1,5 +1,5 @@
-// AvatarStack shows who else is going to an event: a few overlapping faces and a sentence that names the first ones
-// and counts the rest. It shows a newcomer that they will not be alone. Each face lies over the one before it.
+// AvatarStack is who else is going to an event: a few overlapping faces and a sentence that names the first ones and
+// counts the rest. It shows a newcomer that they will not be alone. Each face lies over the one before it.
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';

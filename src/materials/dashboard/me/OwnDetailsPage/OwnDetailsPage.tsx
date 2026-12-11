@@ -1,5 +1,13 @@
 'use client';
 
+// OwnDetailsPage is "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your
+// card, your favourite anime, the photo on your card, your name on the Thank you wall on the site, and in the team a
+// few words for the back of your card and your own banner at its top, on Het team), downloading everything DAC keeps
+// about you, and deleting your account. "Opslaan" is in the header once your details have loaded, which on a phone
+// makes it the round button at the bottom of the screen; Enter in a field saves too. The database decides what may
+// change: a column grant lets a member update only these fields of their own members row (RLS), never their rank or
+// Discord ID.
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -28,15 +36,6 @@ import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
-
-// "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your card, your
-// favourite anime, the photo on your card, your name on the Thank you wall on the site, and in the team a few words for
-// the back of your card and your own banner at its top, on Het team), downloading everything DAC keeps about you, and
-// deleting your account.
-
-// "Opslaan" is in the header once your details have loaded, which on a phone makes it the round button at the bottom
-// of the screen; Enter in a field saves too. The database decides what may change: a column grant lets a member update
-// only these fields of their own members row (RLS), never their rank or Discord ID.
 
 type OwnDetailsFormProps = {
 	// What the form shows: what the member typed, over the details as they loaded.

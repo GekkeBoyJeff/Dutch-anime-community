@@ -1,5 +1,9 @@
 'use client';
 
+// EventMoneyPage is "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a
+// meetup), with the total, opened from its bar on "Kosten". A claim for the event shows from the moment it is
+// submitted, but counts in "Samen" only once it is paid: then it is a cost.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -21,10 +25,6 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import Hint from '@/materials/dashboard/Hint/Hint';
 import CostDrawer from '@/materials/dashboard/money/CostDrawer/CostDrawer';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
-
-// "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a meetup), with the
-// total, opened from its bar on "Kosten". A claim for the event shows from the moment it is submitted, but counts in
-// "Samen" only once it is paid: then it is a cost.
 
 // The days of an event: "21 november", or "21 en 22 november" for a con over two days, and "30 november en
 // 1 december" when it crosses a month. A longer event reads "21 tot en met 23 november".

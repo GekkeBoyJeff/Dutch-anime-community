@@ -1,5 +1,10 @@
 'use client';
 
+// StartPage is "Start", at /dashboard/: "what do I need to do now?". Everyone gets their own version, built from blocks
+// that follow their access: a member's, an event planner's, the yakuza's and the Oyabun's (LeadersStart), and on a con
+// day the shift of someone on the con's staff (ConDay). The frame waits for what decides the page's shape (the coming
+// events and the member's cons); every other block reads the query of its own subject and shows once that has loaded.
+
 import { useQuery } from '@tanstack/react-query';
 
 import type { LoadedConvention } from '@/data/events/convention';
@@ -39,11 +44,6 @@ import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCa
 import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 import OwnCardStatus from '@/materials/dashboard/start/OwnCardStatus/OwnCardStatus';
 import TodoCard from '@/materials/dashboard/start/TodoCard/TodoCard';
-
-// "Start", at /dashboard/: "what do I need to do now?". Everyone gets their own version, built from blocks that follow
-// their access: a member's, an event planner's, the yakuza's and the Oyabun's (LeadersStart), and on a con day the
-// shift of someone on the con's staff (ConDay). The frame waits for what decides the page's shape (the coming events
-// and the member's cons); every other block reads the query of its own subject and shows once that has loaded.
 
 // The member's first shift still to come over all their cons, or undefined without one.
 const findFirstShift = (conventions: LoadedConvention[], now: Date): UpcomingShift | undefined => {

@@ -1,5 +1,9 @@
 'use client';
 
+// SurveyFill is filling in one survey at /enquete/?id=: first how, then one question at a time. The editors share its
+// link and the push leads here; anyone can fill it in, also without an account: fully anonymous, with a typed Discord
+// name, or signed in. 'use client': it reads the address and loads in the browser, under a route the build renders.
+
 import { useQuery } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
@@ -24,11 +28,6 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { QuestionAnswer } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
 import SurveyQuestionStep, { isAnswered } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
 import type { Enums, Tables } from '@/types/database.types';
-
-// SurveyFill is filling in one survey at /enquete/?id=: first how, then one question at a time. The editors share its
-// link and the push leads here; anyone can fill it in, also without an account: fully anonymous, with a typed Discord
-// name, or signed in. Signed in, a member can come back to change or remove their answers. 'use client': it reads the
-// address and loads in the browser, under a route the build renders.
 
 // The steps that show a message instead of the survey: it did not load, does not exist, is closed, was already
 // answered, or was just sent.
@@ -199,8 +198,8 @@ type SurveyFillStartProps = {
 	onRemove: () => void;
 };
 
-// The first screen of a survey: its title and length, and how to fill it in; or, for a member who already did, the way
-// to change or remove their answers.
+// The first screen of a survey: its title and length, and how to fill it in; or, for a signed-in member who already
+// did, the way to come back and change or remove their answers.
 const SurveyFillStart = ({
 	fill,
 	mode,

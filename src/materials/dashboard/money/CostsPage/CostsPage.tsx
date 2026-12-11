@@ -1,5 +1,9 @@
 'use client';
 
+// CostsPage is "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and
+// "Algemeen", the year in four numbers beside it, then every cost in a list. Only "Geld" opens it (the hoofd yakuza,
+// the Oyabun and the treasurer); the database gives the costs to nobody else.
+
 import { useQuery, usePrefetchQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -10,10 +14,6 @@ import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import CostDrawer from '@/materials/dashboard/money/CostDrawer/CostDrawer';
 import CostsOfYear from '@/materials/dashboard/money/CostsOfYear/CostsOfYear';
-
-// "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and "Algemeen", the
-// year in four numbers beside it, then every cost in a list. Only "Geld" opens it (the hoofd yakuza, the Oyabun and the
-// treasurer); the database gives the costs to nobody else.
 
 // The frame loads the events, which every year groups its costs by and the cost panel books on; the year, with its
 // switch, loads itself (CostsOfYear), so a year that fails to load never takes the switch away.

@@ -1,8 +1,9 @@
 'use client';
 
-import EventsOverview from '@/materials/dashboard/events/EventsOverview/EventsOverview';
+// EventsPage is "Evenementen › Overzicht", at /dashboard/evenementen/: every event that is coming, per month, then what
+// has been.
 
-// "Evenementen › Overzicht", at /dashboard/evenementen/: every event that is coming, per month, then what has been.
+import EventsOverview from '@/materials/dashboard/events/EventsOverview/EventsOverview';
 
 const EventsPage = () => <EventsOverview />;
 

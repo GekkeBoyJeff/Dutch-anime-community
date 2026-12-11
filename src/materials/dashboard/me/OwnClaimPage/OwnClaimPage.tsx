@@ -1,5 +1,9 @@
 'use client';
 
+// OwnClaimPage is "Jij › Declaraties" › one claim, at /dashboard/jij/declaraties/declaratie/?id=…: what you claimed and
+// where it stands, from "Ingediend" through the treasurer's decision to "Betaald". A rejected claim shows why, with one
+// button to send it again with a new photo.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 
@@ -14,10 +18,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
 import type { Tables } from '@/types/database.types';
-
-// "Jij › Declaraties" › one claim, at /dashboard/jij/declaraties/declaratie/?id=…: what you claimed and where it
-// stands, from "Ingediend" through the treasurer's decision to "Betaald". A rejected claim shows why, with one button
-// to send it again with a new photo.
 
 // The header: "Declaratie" until the claim has loaded, or when it is not the member's own; then its amount, what it was
 // for and for which event.

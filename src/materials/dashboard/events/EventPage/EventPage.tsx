@@ -1,5 +1,9 @@
 'use client';
 
+// EventPage is one event in the dashboard, at /dashboard/evenementen/evenement/?id=…: one static page for every event,
+// because the site is a static export and events are made after it is built. A member reads the event and signs up
+// here; the event team gets its own "Overzicht" and tabs to run it, and a con has parts of its own.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -33,10 +37,6 @@ import type { SignUpSheet } from '@/materials/dashboard/events/SignUpCard/SignUp
 import SignupList from '@/materials/dashboard/events/SignupList/SignupList';
 import StaffTab from '@/materials/dashboard/events/StaffTab/StaffTab';
 import ConSurvey from '@/materials/dashboard/surveys/ConSurvey/ConSurvey';
-
-// One event in the dashboard, at /dashboard/evenementen/evenement/?id=…: one static page for every event, because the
-// site is a static export and events are made after it is built. A member reads the event and signs up here; the event
-// team gets its own "Overzicht" and tabs to run it, and a con has parts of its own.
 
 // The parts &deel= can name; without one the page shows "Overzicht". A con has "Staff", "Rooster" and "Na afloop"
 // instead of "Aanmeldingen". "Enquête" is no tab: it is the con's survey, opened from "Na afloop", with a header of its

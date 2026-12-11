@@ -1,5 +1,9 @@
 'use client';
 
+// ClaimPage is "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its
+// details and its steps, with "Afkeuren", "Goedkeuren" or "Op betaald zetten" depending on where it stands. Without an
+// account number it says to agree on cash.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -26,10 +30,6 @@ import ClaimReceiptCard from '@/materials/dashboard/money/ClaimReceiptCard/Claim
 import RejectClaimDialog from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
 import type { ClaimRejection } from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
 import Timeline from '@/materials/dashboard/Timeline/Timeline';
-
-// "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its details and its
-// steps, with "Afkeuren", "Goedkeuren" or "Op betaald zetten" depending on where it stands. Without an account number
-// it says to agree on cash.
 
 // The header: "Declaratie" until the claim has loaded, or when it does not exist; then its amount, what it was for and
 // who claimed it, and its step.

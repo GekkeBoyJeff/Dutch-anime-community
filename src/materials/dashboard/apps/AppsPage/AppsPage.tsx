@@ -1,5 +1,8 @@
 'use client';
 
+// AppsPage is "Apps", at /dashboard/apps/: the tools DAC uses at the stand and on the podium, a card per app, for
+// stand-staff and higher (module_access). A new app is a card more: an entry below, and its scene in AppCard.tsx.
+
 import { usePathname } from 'next/navigation';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -9,9 +12,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import AppCard from '@/materials/dashboard/apps/AppCard/AppCard';
 import type { AppCardProps } from '@/materials/dashboard/apps/AppCard/AppCard';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-
-// "Apps", at /dashboard/apps/: the tools DAC uses at the stand and on the podium, a card per app, for stand-staff and
-// higher (module_access). A new app is a card more: an entry below, and its scene in AppCard.tsx.
 
 const APPS: AppCardProps[] = [
 	{

@@ -1,5 +1,9 @@
 'use client';
 
+// TicketPage is one closed Discord ticket, at /dashboard/leden/tickets/ticket/?id=…, and its whole conversation at
+// &deel=transcript: the start of the conversation, who was in it (each member with a link to their dossier) and what
+// Discord says about it.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -20,10 +24,6 @@ import FactList from '@/materials/components/FactList/FactList';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// One closed Discord ticket, at /dashboard/leden/tickets/ticket/?id=…, and its whole conversation at &deel=transcript:
-// the start of the conversation, who was in it (each member with a link to their dossier) and what Discord says about
-// it.
 
 // One message of the conversation, as Amelia stored it.
 export type TicketMessage = {

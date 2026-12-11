@@ -1,5 +1,9 @@
 'use client';
 
+// BadgeScanPage is "Kaart scannen", at /dashboard/evenementen/scannen/?id=…, for the con's staff on a con day: the
+// phone's camera over the whole screen and how many cards were scanned today. A member's card is +1 visit, once per con
+// day, and a sheet shows their whole card; a banned member's visit counts as well, and the sheet says they are banned.
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -19,10 +23,6 @@ import Title from '@/materials/basics/Title/Title';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
-
-// "Kaart scannen", at /dashboard/evenementen/scannen/?id=…, for the con's staff on a con day: the phone's camera over
-// the whole screen and how many cards were scanned today. A member's card is +1 visit, once per con day, and a sheet
-// shows their whole card; a banned member's visit counts as well, and the sheet says they are banned.
 
 // What the camera is doing on a con day: reading cards, refused by the browser, or paused under a scan's result.
 type CameraState =

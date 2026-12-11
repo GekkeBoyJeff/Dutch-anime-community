@@ -1,5 +1,9 @@
 'use client';
 
+// DossierPage is a member's dossier, at /dashboard/leden/lid/?id=…: where they stand (yellow and red warns, a ban),
+// their details and their history, with tabs for the notes, the tickets they were in and the links. It is one static
+// page for every member, because the site is a static export.
+
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -28,10 +32,6 @@ import RevokeWarnDialog from '@/materials/dashboard/members/RevokeWarnDialog/Rev
 import TicketRows from '@/materials/dashboard/members/TicketRows/TicketRows';
 import WarnDialog from '@/materials/dashboard/members/WarnDialog/WarnDialog';
 import type { NewWarn } from '@/materials/dashboard/members/WarnDialog/WarnDialog';
-
-// A member's dossier, at /dashboard/leden/lid/?id=…: where they stand (yellow and red warns, a ban), their details and
-// their history, with tabs for the notes, the tickets they were in and the links. It is one static page for
-// every member, because the site is a static export.
 
 // The tabs that &deel= can name; without one the dossier shows "Overzicht".
 const PARTS: MemberTab[] = ['notities', 'tickets', 'koppelingen'];

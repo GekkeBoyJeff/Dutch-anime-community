@@ -1,5 +1,9 @@
 'use client';
 
+// PageEditorPage is the page editor over the whole screen, at /dashboard/inhoud/pagina/?id=…: the blocks of a page on
+// the left, the page in the middle as it will be on the site, and the fields of the chosen block on the right. Every
+// change is saved as a draft, which goes live only after the web developer approves it.
+
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -70,10 +74,6 @@ import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
 import type { Tables } from '@/types/database.types';
-
-// The page editor over the whole screen, at /dashboard/inhoud/pagina/?id=…: the blocks of a page on the left, the page
-// in the middle as it will be on the site, and the fields of the chosen block on the right. Every change is saved as a
-// draft, which goes live only after the web developer approves it.
 
 // Whether the loaded page waits for the one who opened it: a version sent to the web developer, opened by them. They read
 // what changed, can still change it, and approve it.
