@@ -13,12 +13,7 @@
 	background-color: $background;
 	box-shadow: $shadow-xlarge;
 	color: $color;
-	transition: opacity $speed-fast $ease;
-
-	&[data-starting-style],
-	&[data-ending-style] {
-		opacity: 0;
-	}
+	@include popup-enter-exit(0.96);
 
 	@include bp(desktop) {
 		inset-inline-start: calc(#{panel-width(sidebar)} + #{spacing(s)});
