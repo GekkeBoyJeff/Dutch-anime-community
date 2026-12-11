@@ -1,0 +1,109 @@
+.compact-hints {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	.compact-hints-number {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+		border-radius: $rounded-full;
+		background-color: $tag;
+		@include type(caption);
+	}
+
+	.compact-hints-row {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+
+		.compact-hints-current {
+			display: flex;
+			flex: 1;
+			align-items: center;
+			gap: spacing(m);
+			min-inline-size: 0;
+			min-block-size: 4rem;
+			padding: spacing(s) spacing(m) spacing(s) spacing(s);
+			border-radius: $card-radius;
+			background-color: $card;
+			box-shadow: inset 0 0 0 $line-strong $selected;
+
+			> .media {
+				--media-radius: #{$rounded-s};
+
+				flex: none;
+				inline-size: 3rem;
+			}
+
+			.compact-hints-text {
+				display: -webkit-box;
+				flex: 1;
+				overflow: hidden;
+				font-weight: $weight-medium;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 2;
+			}
+
+			&.is-closed {
+				background: repeating-linear-gradient(-45deg, $tag 0 0.75rem, $background 0.75rem 1.5rem);
+				box-shadow: inset 0 0 0 $line $border;
+			}
+		}
+
+		.compact-hints-own {
+			flex: 1;
+			min-inline-size: 0;
+			padding: spacing(s) spacing(m);
+			border-radius: $card-radius;
+			background-color: $tint-yellow;
+			color: $tint-yellow-text;
+		}
+
+		.compact-hints-actions {
+			display: flex;
+			flex: none;
+			gap: spacing(s);
+		}
+	}
+
+	.compact-hints-others {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(s);
+
+		.compact-hints-label {
+			color: $color-secondary;
+		}
+
+		> .interactive,
+		.compact-hints-drawn {
+			display: inline-flex;
+			align-items: center;
+			gap: spacing(xs);
+			padding: spacing(xs) spacing(s) spacing(xs) spacing(xs);
+			border-radius: $rounded-full;
+
+			> .media {
+				--media-radius: #{$rounded-full};
+
+				flex: none;
+				inline-size: 1.5rem;
+			}
+		}
+
+		> .interactive {
+			background-color: $card;
+			box-shadow: inset 0 0 0 $line $border;
+		}
+
+		.compact-hints-drawn {
+			background-color: $tint-green;
+			color: $tint-green-text;
+		}
+	}
+}

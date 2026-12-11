@@ -138,7 +138,17 @@ const withDashboard: Decorator = (Story, context) => {
 // `grid: true` puts the story in a 12-column row and tints every Column cell, so spans and offsets show.
 // `column: 4` shows the part as wide as one cell of that many columns on a desktop (6 on a tablet, the full
 // width on a phone), the width a card has on the pages.
+// `fullScreenTool: true` gives a part of a tool that fills the screen (Anime Pictionary) the room it has there: a flex
+// column as high as the story's frame, which the part grows into and measures.
 const withSetting: Decorator = (Story, context) => {
+	if (context.parameters.fullScreenTool) {
+		return (
+			<div className="story-full-screen-tool">
+				<Story />
+			</div>
+		);
+	}
+
 	if (context.parameters.onPhoto) {
 		return (
 			<div className="story-on-photo">
@@ -181,10 +191,12 @@ const withSetting: Decorator = (Story, context) => {
 const FRAMED_GROUPS = ['Basics/', 'Components/', 'ContentBlocks/', 'Structures/', 'Site/', 'Dashboard/'];
 const PAGE_LEVEL_GROUPS = ['ContentBlocks/', 'Structures/', 'Site/'];
 
-// Only on the story's own page: on the Docs page the frame would lock the scrolling of the page.
+// Only on the story's own page: on the Docs page the frame would lock the scrolling of the page. A part of a tool that
+// fills the screen stands without it, as the tool does in the dashboard.
 const withSiteFrame: Decorator = (Story, context) => {
 	const isFramed = context.viewMode === 'story'
 		&& context.component !== SiteFrame
+		&& !context.parameters.fullScreenTool
 		&& FRAMED_GROUPS.some((group) => context.title.startsWith(group));
 
 	if (!isFramed) {

@@ -1,0 +1,36 @@
+.anime-card {
+	position: relative;
+	overflow: hidden;
+	border-radius: $rounded-m;
+	background-color: $background;
+	color: $color;
+	box-shadow: $shadow-large;
+
+	> .media {
+		--media-radius: 0;
+	}
+
+	.anime-card-text {
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: 0;
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		padding: spacing(6xl) spacing(xl) spacing(xl);
+		background: linear-gradient(transparent, $photo-scrim 45%, $glass-dark);
+		opacity: var(--anime-card-text-opacity, 1);
+		transition: opacity $speed $ease;
+
+		.anime-card-facts {
+			color: $color-secondary;
+		}
+
+		.anime-card-genres {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(xs);
+			margin-block-start: spacing(xs);
+		}
+	}
+}

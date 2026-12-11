@@ -1,12 +1,12 @@
+// PictionaryBar is the bar on top of Anime Pictionary: a back arrow to leave what is open, DAC's logo with the app's
+// name, whether the "Publieksscherm" is connected with a button to open it (when the player draws on this screen, not
+// on a phone), the library (for whoever may change "Apps") and the settings.
+
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
-
-// The bar on top of Anime Pictionary: a back arrow to leave what is open, DAC's logo with the app's name, whether the
-// "Publieksscherm" is connected with a button to open it (when the player draws on this screen, not on a phone), the
-// library (for whoever may change "Apps") and the settings.
 
 export type PictionaryBarProps = {
 	// The back arrow at the start: a link back to "Apps" while choosing, a button that ends the round during one.
@@ -64,7 +64,7 @@ const PictionaryBar = ({
 					className="pictionary-bar-screen is-hidden"
 					onClick={onScreenOpen}
 				/>
-				<span className="pictionary-bar-screen-round">
+				<span className="pictionary-bar-screen-icon">
 					<Button
 						variant="outline"
 						icon="monitor"

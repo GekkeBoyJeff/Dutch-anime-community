@@ -1,0 +1,11 @@
+.hints-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: spacing(m);
+
+	.hints-head-value {
+		color: $color-secondary;
+		font-weight: $weight-medium;
+	}
+}

@@ -1,3 +1,8 @@
+// AnimeLibrary is the library of Anime Pictionary, for whoever may change "Apps": the anime without a hand-picked hint
+// with a picture yet, which the deck leaves out, the best known first, and a search through every anime, to give one
+// its hints or change them. The panel stays mounted while an anime's hints are open, so what was typed is still there
+// after saving.
+
 import { useMemo, useState } from 'react';
 
 import type { AnimeCatalog, CatalogAnime } from '@/data/pictionary/animeCatalog';
@@ -11,10 +16,6 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import AnimeRow from '@/materials/dashboard/pictionary/AnimeRow/AnimeRow';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// The library of Anime Pictionary, for whoever may change "Apps": the anime without a hand-picked hint with a picture
-// yet, which the deck leaves out, the best known first, and a search through every anime, to give one its hints or
-// change them. The panel stays mounted while an anime's hints are open, so what was typed is still there after saving.
 
 export type AnimeLibraryProps = {
 	// Whether the panel is open.

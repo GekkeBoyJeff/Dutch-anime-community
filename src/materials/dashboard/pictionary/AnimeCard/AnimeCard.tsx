@@ -1,3 +1,7 @@
+// AnimeCard is one anime in the stack: its cover, and over the bottom of it the year, kind and episodes, the title and
+// three genres. A stack can fade the words out with --anime-card-text-opacity (0 to 1) for a card that lies behind
+// another; not set, they show.
+
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { getGenreLabels } from '@/lib/pictionary/animeFilters';
 import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
@@ -5,11 +9,6 @@ import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
-
-// One anime in the stack: its cover, and over the bottom of it the year, kind and episodes, the title and three
-// genres.
-// A stack can fade the words out with --anime-card-text-opacity (0 to 1) for a card that lies behind another;
-// not set, they show.
 
 export type AnimeCardProps = {
 	// The anime the card shows.

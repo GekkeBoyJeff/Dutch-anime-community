@@ -1,18 +1,27 @@
+// HintTile is one of an anime's three hints: its number, a picture of what to draw, and the words. Closed, it shows only
+// its number on stripes, so the audience cannot read it from the screen. The hint drawn now also shows more pictures
+// from the anime's wiki, to browse when its own picture is not clear.
+
 import { classNames } from '@/lib/classNames';
-import type { PictionaryHint } from '@/lib/pictionary/buildHints';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MediaSize } from '@/materials/basics/Media/Media';
+import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import HintPictures from '@/materials/dashboard/pictionary/HintPictures/HintPictures';
 
-// One of an anime's three hints: its number, a picture of what to draw, and the words. Closed, it shows only its number
-// on stripes, so the audience cannot read it from the screen. The hint drawn now also shows more pictures from the
-// anime's wiki, to browse when its own picture is not clear.
+// One hint: what to draw, with the picture to draw it from (buildHints.ts makes them).
+export type PictionaryHint = {
+	// What to draw, in Dutch: "Een volleybal", "Kakashi's masker".
+	text: string;
+	// The same in English, for the image searches: "A volleyball".
+	search: string;
+	// The picture from the wiki or the library, the character's portrait, or the cover, with what it shows as alt.
+	media: MediaProps;
+};
 
 // Where a hint is shown: 'choice' among the three to pick from, 'current' large as the hint drawn now, 'extra' beside
 // it as one to draw as well, and 'row' as a compact row beside the canvas when the player draws on the screen.
@@ -23,6 +32,7 @@ export type HintTileProps = {
 	hint: PictionaryHint | null;
 	// Its place among the three, from 1.
 	number: number;
+	// Where the hint is shown: among the three to pick from, as the hint drawn now, beside it, or as a row by the canvas.
 	variant: HintTileVariant;
 	// Whether the player picked it: a check and a dark rim. Defaults to false.
 	isChosen?: boolean;
@@ -117,7 +127,7 @@ const HintTileContent = ({
 				size="small"
 				icon="plus"
 				ariaLabel={action.value}
-				className={classNames('hint-tile-add-round', variant !== 'row' && 'is-hidden')}
+				className={classNames('hint-tile-add-icon', variant !== 'row' && 'is-hidden')}
 				onClick={action.onClick}
 			/>
 		)}

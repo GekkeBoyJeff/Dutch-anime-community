@@ -1,10 +1,10 @@
+// CatalogLoading is what Anime Pictionary shows in the place of the stack while the anime load, the first time on a
+// device: a card of the stack's size with how far it is; and when they do not load, what to do about it.
+
 import Button from '@/materials/basics/Button/Button';
 import Progress from '@/materials/basics/Progress/Progress';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import Title from '@/materials/basics/Title/Title';
-
-// What Anime Pictionary shows in the place of the stack while the anime load, the first time on a device: a card of the
-// stack's size with how far it is; and when they do not load, what to do about it.
 
 export type CatalogLoadingProps = {
 	// How far the anime have loaded, from 0 to 1.

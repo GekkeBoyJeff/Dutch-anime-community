@@ -1,0 +1,46 @@
+.anime-row {
+	> .interactive {
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+		inline-size: 100%;
+		padding: spacing(s) spacing(l) spacing(s) spacing(s);
+		border-radius: $rounded-m;
+		text-align: start;
+
+		&:hover {
+			background-color: $hover;
+		}
+
+		> .media,
+		> .photo-placeholder {
+			--media-radius: #{$rounded-s};
+
+			flex: none;
+			inline-size: 2.5rem;
+		}
+
+		.anime-row-text {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.anime-row-facts {
+				color: $color-secondary;
+			}
+		}
+
+		> .icon {
+			color: $color-tertiary;
+		}
+	}
+
+	&.is-enter-target {
+		> .interactive {
+			background-color: $hover;
+			box-shadow: inset 0 0 0 $line $border;
+		}
+	}
+}

@@ -1,3 +1,6 @@
+// AnimeFilterSheet is the sheet with the stack's filters on a phone: the kind, a season and any number of genres. The
+// button counts the anime that are left, and only applies the choice when pressed.
+
 import { useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
@@ -18,10 +21,7 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 
-// The filters of the stack on a phone, in a sheet: the kind, a season and any number of genres. The button counts the
-// anime that are left, and only applies the choice when pressed.
-
-export type FilterSheetProps = {
+export type AnimeFilterSheetProps = {
 	// Whether the sheet is open.
 	open: boolean;
 	// The filters that apply now; the sheet starts from them.
@@ -40,7 +40,7 @@ export type FilterSheetProps = {
 
 // The sheet keeps its own choice until "Toon"; the parent mounts it again with each opening, so it starts from the
 // filters that apply.
-const FilterSheet = ({
+const AnimeFilterSheet = ({
 	open,
 	filters,
 	pool,
@@ -48,7 +48,7 @@ const FilterSheet = ({
 	genres,
 	onFiltersChange,
 	onClose,
-}: FilterSheetProps) => {
+}: AnimeFilterSheetProps) => {
 	const [draft, setDraft] = useState(filters);
 	const matchCount = pool.filter((anime) => matchesAnimeFilters(anime, draft)).length;
 
@@ -74,7 +74,7 @@ const FilterSheet = ({
 			confirmLabel={`Toon ${matchCount} anime`}
 			isConfirmDisabled={matchCount === 0}
 			cancelLabel=""
-			className="filter-sheet"
+			className="anime-filter-sheet"
 			onConfirm={handleConfirm}
 			onClose={onClose}
 		>
@@ -82,7 +82,7 @@ const FilterSheet = ({
 				variant="text"
 				size="small"
 				value="Wissen"
-				className="filter-sheet-clear"
+				className="anime-filter-sheet-clear"
 				onClick={() => setDraft(DEFAULT_ANIME_FILTERS)}
 			/>
 			<Field label="Soort">
@@ -108,7 +108,7 @@ const FilterSheet = ({
 				/>
 			</Field>
 			<Field label={draft.genres.length > 0 ? `Genre · ${draft.genres.length} gekozen` : 'Genre'}>
-				<div className="filter-sheet-genres">
+				<div className="anime-filter-sheet-genres">
 					{genres.map((genre) => (
 						<Pill
 							key={genre}
@@ -123,4 +123,4 @@ const FilterSheet = ({
 	);
 };
 
-export default FilterSheet;
+export default AnimeFilterSheet;

@@ -1,0 +1,11 @@
+.anime-filter-sheet {
+	.anime-filter-sheet-clear {
+		align-self: flex-end;
+	}
+
+	.anime-filter-sheet-genres {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+	}
+}

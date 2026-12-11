@@ -1,3 +1,6 @@
+// AnimeRow is one anime in a list to choose from, in the search results or the library: its cover, its title and facts,
+// and an arrow. The row that Enter opens stands out and shows the Enter key instead of the arrow.
+
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { classNames } from '@/lib/classNames';
 import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
@@ -7,9 +10,6 @@ import Media from '@/materials/basics/Media/Media';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-
-// One anime in a list to choose from, in the search results or the library: its cover, its title and facts, and an
-// arrow. The row that Enter opens stands out and shows the Enter key instead of the arrow.
 
 export type AnimeRowProps = {
 	// The anime the row shows.

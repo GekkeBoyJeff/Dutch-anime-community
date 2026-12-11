@@ -2,7 +2,7 @@
 // line being drawn as it grows, and says whether the screen answers.
 // Why: the host drags the "Publieksscherm" to the beamer; the game must show whether it is connected (the pill in the
 // bar) and a screen opened later must catch up at once.
-// Use: const isConnected = usePublicScreen(state, live, settings.drawingPlace === 'screen');
+// Use: const isConnected = useSendPublicScreen(state, live, settings.drawingPlace === 'screen');
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
@@ -10,7 +10,7 @@ import { HEARTBEAT_MS, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '@/lib/pictionar
 import type { PublicScreenMessage, PublicScreenState } from '@/lib/pictionary/publicScreen';
 import type { DrawingStroke } from '@/lib/pictionary/renderDrawing';
 
-export const usePublicScreen = (state: PublicScreenState, live: DrawingStroke | null, isEnabled: boolean): boolean => {
+export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStroke | null, isEnabled: boolean): boolean => {
 	const channelRef = useRef<BroadcastChannel | null>(null);
 	// When the screen last answered. A ref, and the connection a boolean, so the page renders only when it flips.
 	const lastAnswerAtRef = useRef(0);

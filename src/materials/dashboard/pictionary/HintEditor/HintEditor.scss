@@ -1,0 +1,71 @@
+.hint-editor {
+	.hint-editor-pictures,
+	.hint-editor-portraits {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+		padding: spacing(xs);
+		overflow-y: auto;
+		border-radius: $rounded-s;
+		box-shadow: inset 0 0 0 $line $border;
+
+		> .interactive {
+			border-radius: $rounded-s;
+
+			&:hover {
+				background-color: $hover;
+			}
+
+			&[aria-pressed='true'] {
+				box-shadow: inset 0 0 0 $line-strong $selected;
+			}
+		}
+	}
+
+	.hint-editor-pictures {
+		max-block-size: 22rem;
+
+		> .interactive {
+			inline-size: 10rem;
+			padding: spacing(xs);
+
+			> .media {
+				--media-background: #{$tag};
+			}
+		}
+	}
+
+	.hint-editor-portraits {
+		max-block-size: 18rem;
+
+		> .interactive {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: spacing(xs);
+			inline-size: 6rem;
+			padding: spacing(s);
+			text-align: center;
+
+			> .media {
+				--media-radius: #{$rounded-full};
+
+				inline-size: 4rem;
+			}
+
+			.hint-editor-name {
+				color: $color-secondary;
+			}
+		}
+	}
+
+	.hint-editor-finder {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+	}
+
+	.hint-editor-status {
+		color: $color-secondary;
+	}
+}

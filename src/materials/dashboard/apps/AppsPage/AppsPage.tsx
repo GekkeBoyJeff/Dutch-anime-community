@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 
 import { useDashboard } from '@/hooks/useDashboard';
+import { PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import AppCard from '@/materials/dashboard/apps/AppCard/AppCard';
@@ -32,7 +33,7 @@ const APPS: AppCardProps[] = [
 		action: {
 			value: 'Openen',
 			icon: 'arrow-right',
-			url: '/dashboard/apps/pictionary/',
+			url: PICTIONARY_URL,
 		},
 		note: 'Opent schermvullend',
 	},

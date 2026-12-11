@@ -20,19 +20,10 @@ import { DRAWABLE_TAGS } from '@/lib/pictionary/drawableTags';
 import { getCharacters } from '@/lib/pictionary/readAnimeCatalog';
 import type { AnimeCharacter } from '@/lib/pictionary/readAnimeCatalog';
 import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { PictionaryHint } from '@/materials/dashboard/pictionary/HintTile/HintTile';
 
 // How many hints an anime has: the hint screen has three places, and the database holds three per anime.
 export const HINT_COUNT = 3;
-
-// One hint: what to draw, with the picture to draw it from.
-export type PictionaryHint = {
-	// What to draw, in Dutch: "Een volleybal", "Kakashi's masker".
-	text: string;
-	// The same in English, for the image searches: "A volleyball".
-	search: string;
-	// The picture from the wiki or the library, the character's portrait, or the cover, with what it shows as alt.
-	media: MediaProps;
-};
 
 // The hints of one anime, and the words that have no picture.
 export type AnimeHints = {

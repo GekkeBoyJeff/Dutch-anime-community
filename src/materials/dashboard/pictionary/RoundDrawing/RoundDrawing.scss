@@ -1,0 +1,197 @@
+.round-drawing {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: spacing(l);
+
+	@include bp(tablet) {
+		gap: spacing(xl);
+	}
+
+	@include bp(desktop) {
+		min-block-size: 0;
+	}
+
+	.round-drawing-heading {
+		color: $color-secondary;
+		font-weight: $weight-medium;
+	}
+
+	.round-drawing-controls {
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+
+		.round-drawing-clock {
+			display: flex;
+			flex: 1;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: spacing(m) spacing(l);
+
+			.round-drawing-time {
+				display: flex;
+				flex: 1;
+				align-items: baseline;
+				gap: spacing(l);
+
+				> .title {
+					font-variant-numeric: tabular-nums;
+				}
+
+				.round-drawing-label {
+					display: none;
+					color: $color-secondary;
+					@include type(body-large);
+
+					@include bp(tablet) {
+						display: inline;
+					}
+				}
+			}
+
+			> .progress {
+				--progress-color: #{$action};
+
+				flex-basis: 100%;
+			}
+
+			&.is-ending {
+				.round-drawing-time {
+					> .title,
+					.round-drawing-label {
+						color: $status-error-text;
+					}
+				}
+
+				> .progress {
+					--progress-color: #{$status-error};
+				}
+			}
+		}
+	}
+
+	> .columns {
+		@include bp(desktop) {
+			flex: 1;
+			grid-template-rows: minmax(0, 1fr);
+			min-block-size: 0;
+		}
+	}
+
+	.round-drawing-current {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		> .hint-tile {
+			@include bp(desktop) {
+				flex: 1;
+				min-block-size: 0;
+			}
+		}
+	}
+
+	&.is-screen {
+		min-block-size: 0;
+		contain: size;
+
+		> .columns {
+			flex: 1;
+			min-block-size: 0;
+
+			@include bp(desktop, true) {
+				grid-template-rows: auto minmax(0, 1fr);
+			}
+		}
+
+		.round-drawing-controls {
+			.round-drawing-clock {
+				.round-drawing-time {
+					.round-drawing-label {
+						display: none;
+					}
+				}
+			}
+		}
+	}
+
+	.round-drawing-hints {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		@include bp(desktop) {
+			min-block-size: 0;
+			overflow-y: auto;
+		}
+
+		.round-drawing-tiles {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(m);
+		}
+	}
+
+	.round-drawing-canvas {
+		display: flex;
+		min-block-size: 15rem;
+
+		@include bp(desktop) {
+			min-block-size: 0;
+		}
+	}
+
+	.round-drawing-own {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: spacing(m);
+		padding: spacing(3xl) spacing(xl);
+		border-radius: $card-radius;
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
+		text-align: center;
+		box-shadow: inset 0 0 0 $line-strong $selected;
+
+		> .icon {
+			font-size: 3rem;
+		}
+
+		.round-drawing-own-text {
+			color: $color-secondary;
+		}
+	}
+
+	.round-drawing-extra {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+
+		> .hint-tile {
+			@include bp(desktop) {
+				flex: 1;
+			}
+		}
+	}
+
+	.round-drawing-anime {
+		display: none;
+		color: $color-secondary;
+
+		@include bp(tablet) {
+			display: block;
+		}
+	}
+}
+
+.time-up {
+	.time-up-endings {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+	}
+}

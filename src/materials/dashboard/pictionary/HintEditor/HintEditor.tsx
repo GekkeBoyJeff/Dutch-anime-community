@@ -1,3 +1,9 @@
+// HintEditor is the dialog in which someone at the stand writes the hints of one anime: the anime's Fandom wiki, if it
+// has one, and per hint the Dutch text the screen shows, the English words the wiki is searched with, and a picture: one
+// the wiki finds, one found elsewhere (Google, AniList, MyAnimeList) and uploaded, or one of the anime's characters. It
+// saves only when all three hints are complete. The parent mounts it again for every anime, so it starts from that
+// anime's hints.
+
 import { useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
@@ -18,11 +24,6 @@ import Field from '@/materials/forms/Field/Field';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
-// The dialog in which someone at the stand writes the hints of one anime: the anime's Fandom wiki, if it has one, and
-// per hint the Dutch text the screen shows, the English words the wiki is searched with, and a picture: one the wiki
-// finds, one found elsewhere (Google, AniList, MyAnimeList) and uploaded, or one of the anime's characters. It saves only
-// when all three hints are complete. The parent mounts it again for every anime, so it starts from that anime's hints.
-
 export type HintEditorProps = {
 	// Whether the dialog is open.
 	open: boolean;
@@ -37,10 +38,10 @@ export type HintEditorProps = {
 	// The characters file's image folder, to show a portrait stored before that is not among `characters`.
 	imageBase: string;
 	// Whether a save is under way; the button waits meanwhile.
-	isSaving: boolean;
+	isPending: boolean;
 	// Saves the three hints, the wiki's host (or null without a wiki), and the pictures picked on this device by the
 	// preview address a hint holds until they are uploaded.
-	onSave: (entries: AnimeHintEntry[], wikiHost: string | null, pickedPictures: Map<string, File>) => void;
+	onConfirm: (entries: AnimeHintEntry[], wikiHost: string | null, pickedPictures: Map<string, File>) => void;
 	// Called when it closes.
 	onClose: () => void;
 };
@@ -164,6 +165,12 @@ const getPortraitChoices = (characters: AnimeCharacter[], drafts: HintDraft[], i
 		})),
 	];
 };
+
+// The three hints to switch between, a complete one with a check.
+const buildHintItems = (drafts: HintDraft[]): SegmentedControlItem<string>[] => drafts.map((item, index) => ({
+	value: String(index),
+	label: isDraftComplete(item) ? `Hint ${index + 1} ✓` : `Hint ${index + 1}`,
+}));
 
 // What was typed as the wiki, as the host the database takes: "https://OnePiece.fandom.com/wiki/Luffy" becomes
 // "onepiece.fandom.com".
@@ -333,8 +340,8 @@ const HintEditor = ({
 	wiki,
 	characters,
 	imageBase,
-	isSaving,
-	onSave,
+	isPending,
+	onConfirm,
 	onClose,
 }: HintEditorProps) => {
 	const [drafts, setDrafts] = useState<HintDraft[]>(() => Array.from({ length: HINT_COUNT }, (_, index) => toDraft(entries?.[index])));
@@ -351,11 +358,7 @@ const HintEditor = ({
 	const foundPictures = useWikiPictures(hasWiki ? wikiHost : null, pictureSearch);
 	const pictureStatus = getPictureStatus(hasWiki, searchWords !== '', foundPictures);
 	const pictures = getPictureChoices(entries?.[chosenIndex]?.picture, draft.picture, foundPictures ?? []);
-	const canSave = drafts.every(isDraftComplete) && isWikiValid && !isSaving;
-	const hintItems: SegmentedControlItem<string>[] = drafts.map((item, index) => ({
-		value: String(index),
-		label: isDraftComplete(item) ? `Hint ${index + 1} ✓` : `Hint ${index + 1}`,
-	}));
+	const canSave = drafts.every(isDraftComplete) && isWikiValid && !isPending;
 	const portraits = getPortraitChoices(characters, drafts, imageBase);
 
 	const updateDraft = (change: Partial<HintDraft>) => setDrafts(drafts.map((item, index) => (index === chosenIndex ? {
@@ -380,7 +383,7 @@ const HintEditor = ({
 			confirmLabel="Opslaan"
 			isConfirmDisabled={!canSave}
 			className="hint-editor"
-			onConfirm={() => onSave(drafts.map(toEntry), wikiHost || null, pickedPictures)}
+			onConfirm={() => onConfirm(drafts.map(toEntry), wikiHost || null, pickedPictures)}
 			onClose={onClose}
 		>
 			<Field
@@ -396,7 +399,7 @@ const HintEditor = ({
 				/>
 			</Field>
 			<SegmentedControl
-				items={hintItems}
+				items={buildHintItems(drafts)}
 				value={String(chosenIndex)}
 				ariaLabel="Welke hint"
 				onValueChange={(value) => setChosenIndex(Number(value))}

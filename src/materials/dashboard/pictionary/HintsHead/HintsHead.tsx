@@ -1,7 +1,7 @@
-import Button from '@/materials/basics/Button/Button';
+// HintsHead is the head above the hints, at the start of a round and during it: what the hints are for, with the button
+// that hides every hint at once and shows them again, so the audience cannot read them from the screen.
 
-// The head above the hints, at the start of a round and during it: what the hints are for, with the button that hides
-// every hint at once and shows them again, so the audience cannot read them from the screen.
+import Button from '@/materials/basics/Button/Button';
 
 export type HintsHeadProps = {
 	// The words before the button: "Je tekent", "Kies de hint die je tekent".

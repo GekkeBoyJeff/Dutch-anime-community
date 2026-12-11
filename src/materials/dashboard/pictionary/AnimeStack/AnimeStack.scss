@@ -1,0 +1,140 @@
+.anime-stack {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	gap: spacing(xl);
+
+	.anime-stack-space {
+		display: flex;
+		flex: 1;
+		align-self: stretch;
+		align-items: center;
+		justify-content: center;
+		min-block-size: 15rem;
+		container-type: size;
+
+		.anime-stack-cards {
+			--anime-stack-thrown-left: translate(-130%, 2rem) rotate(-22deg);
+
+			position: relative;
+			inline-size: min(var(--anime-stack-card-max-width, 27.5rem), 100cqw - 2rem, 100cqh * 2 / 3);
+			aspect-ratio: 2 / 3;
+			isolation: isolate;
+			cursor: grab;
+			touch-action: pan-y;
+
+			&:active {
+				cursor: grabbing;
+			}
+
+			.anime-stack-card {
+				--anime-card-text-opacity: 0;
+
+				position: absolute;
+				inset: 0;
+				transition: transform $speed $ease, opacity $speed $ease;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+					border-radius: $rounded-m;
+					background-color: $background;
+					opacity: 0.28;
+					pointer-events: none;
+					transition: opacity $speed $ease;
+				}
+
+				&.is-top {
+					--anime-card-text-opacity: 1;
+
+					z-index: 3;
+
+					&::after {
+						opacity: 0;
+					}
+				}
+
+				&.is-right {
+					z-index: 2;
+					transform: translate(9.5%, 2.5%) rotate(5deg) scale(0.9);
+
+					@include bp(tablet) {
+						transform: translate(15%, 3%) rotate(7deg) scale(0.9);
+					}
+				}
+
+				&.is-left {
+					z-index: 1;
+					transform: translate(-9.5%, 3%) rotate(-5deg) scale(0.88);
+
+					@include bp(tablet) {
+						transform: translate(-15%, 4%) rotate(-7deg) scale(0.88);
+					}
+				}
+
+				&.is-waiting {
+					z-index: 0;
+					opacity: 0;
+					transform: scale(0.85);
+				}
+
+				&.is-thrown-left,
+				&.is-thrown-right {
+					--anime-card-text-opacity: 1;
+
+					z-index: 4;
+					opacity: 0;
+					transition-duration: var(--anime-stack-throw-duration);
+					transition-timing-function: $ease-in;
+
+					&::after {
+						opacity: 0;
+					}
+				}
+
+				&.is-thrown-left {
+					transform: var(--anime-stack-thrown-left);
+				}
+
+				&.is-thrown-right {
+					transform: translate(130%, 2rem) rotate(22deg);
+				}
+
+				&.is-dragged {
+					transition: none;
+				}
+
+				&.is-returning {
+					animation: anime-stack-return $speed $ease;
+				}
+			}
+		}
+	}
+
+	.anime-stack-actions {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+	}
+
+	.anime-stack-keys {
+		display: none;
+		color: $color-secondary;
+
+		@include bp(desktop) {
+			display: flex;
+			align-items: center;
+			gap: spacing(xs);
+		}
+	}
+}
+
+@keyframes anime-stack-return {
+	from {
+		opacity: 0;
+		transform: var(--anime-stack-thrown-left);
+	}
+}

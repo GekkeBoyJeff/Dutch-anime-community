@@ -1,0 +1,160 @@
+.anime-chooser {
+	$short-height: 42rem;
+
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+
+	@include bp(desktop) {
+		min-block-size: 0;
+		container-type: size;
+	}
+
+	> .columns {
+		flex: 1;
+		grid-template-rows: auto 1fr;
+
+		@include bp(desktop) {
+			grid-template-rows: minmax(0, 1fr);
+			align-items: safe center;
+			min-block-size: 0;
+		}
+	}
+
+	.anime-chooser-search {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		.anime-chooser-eyebrow {
+			display: none;
+			color: $color-secondary;
+
+			@include bp(desktop) {
+				display: block;
+			}
+		}
+
+		> .title {
+			display: none;
+
+			@include bp(tablet) {
+				display: block;
+			}
+		}
+
+		.anime-chooser-query {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+
+			.text-input {
+				flex: 1;
+			}
+
+			.anime-chooser-filter {
+				position: relative;
+
+				@include bp(tablet) {
+					display: none;
+				}
+
+				.anime-chooser-count {
+					position: absolute;
+					inset-block-start: calc(-1 * spacing(xs));
+					inset-inline-end: calc(-1 * spacing(xs));
+					min-inline-size: 1.25rem;
+					padding-inline: spacing(xs);
+					border-radius: $rounded-full;
+					background-color: $selected;
+					color: $on-selected;
+					@include type(caption);
+					text-align: center;
+				}
+			}
+		}
+
+		.anime-chooser-filters {
+			display: none;
+
+			@include bp(tablet) {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(s);
+			}
+
+			.select {
+				inline-size: auto;
+			}
+		}
+
+		.anime-chooser-steps {
+			display: none;
+
+			@include bp(desktop) {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(l);
+				margin-block-start: spacing(xl);
+				padding-block-start: spacing(2xl);
+				border-block-start: $line solid $border;
+
+				@container (max-block-size: #{$short-height}) {
+					gap: spacing(m);
+					margin-block-start: spacing(m);
+					padding-block-start: spacing(l);
+				}
+			}
+
+			.anime-chooser-step {
+				display: flex;
+				align-items: flex-start;
+				gap: spacing(l);
+
+				.anime-chooser-number {
+					display: flex;
+					flex: none;
+					align-items: center;
+					justify-content: center;
+					inline-size: 2.125rem;
+					block-size: 2.125rem;
+					border-radius: $rounded-full;
+					background-color: $tint-yellow;
+					color: $tint-yellow-text;
+					font-weight: $weight-medium;
+				}
+
+				.anime-chooser-step-text {
+					color: $color-secondary;
+
+					.title {
+						display: block;
+						color: $color;
+					}
+
+					.anime-chooser-step-explanation {
+						@container (max-block-size: #{$short-height}) {
+							display: none;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	.anime-chooser-anime {
+		display: flex;
+		justify-content: center;
+		padding-block-start: spacing(l);
+
+		@include bp(desktop) {
+			--anime-stack-card-max-width: 23.75rem;
+			--catalog-loading-card-max-width: 23.75rem;
+
+			align-self: stretch;
+			max-block-size: 100%;
+			padding-block-start: 0;
+		}
+	}
+}

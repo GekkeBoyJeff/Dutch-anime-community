@@ -1,3 +1,6 @@
+// RoundDrawing is the round itself: the time left on top with "Geraden!" to end it, and below it the hints, large when
+// the player draws on paper and small beside the canvas when they draw on this screen.
+
 import { useEffect, useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
@@ -7,7 +10,6 @@ import { useHotkey } from '@/hooks/useHotkey';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { isKeyTaken } from '@/lib/isKeyTaken';
-import type { PictionaryHint } from '@/lib/pictionary/buildHints';
 import { getImageSearchUrl } from '@/lib/pictionary/getImageSearchUrl';
 import type { DrawingPlace } from '@/lib/pictionary/pictionarySettings';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
@@ -25,12 +27,10 @@ import CompactHints from '@/materials/dashboard/pictionary/CompactHints/CompactH
 import DrawingCanvas from '@/materials/dashboard/pictionary/DrawingCanvas/DrawingCanvas';
 import HintsHead from '@/materials/dashboard/pictionary/HintsHead/HintsHead';
 import HintTile from '@/materials/dashboard/pictionary/HintTile/HintTile';
+import type { PictionaryHint } from '@/materials/dashboard/pictionary/HintTile/HintTile';
 import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
-
-// The round itself: the time left on top with "Geraden!" to end it, and below it the hints, large when the player draws
-// on paper and small beside the canvas when they draw on this screen.
 
 export type RoundDrawingProps = {
 	// The anime the player draws.
@@ -67,9 +67,9 @@ const ADD_SECONDS = 30;
 const GUESSED_KEYS = ['enter', 'pagedown', 'arrowright'];
 
 // The extra time the host can give when the time is up; 'none' takes the limit off.
-type ExtraTime = '15' | '30' | '60' | 'none';
+type RoundExtraTime = '15' | '30' | '60' | 'none';
 
-const EXTRA_TIME_ITEMS: SegmentedControlItem<ExtraTime>[] = [
+const EXTRA_TIME_ITEMS: SegmentedControlItem<RoundExtraTime>[] = [
 	{
 		value: '15',
 		label: '+15 s',
@@ -244,9 +244,9 @@ type TimeUpDialogProps = {
 	// Whether the dialog is open: while the time is up.
 	open: boolean;
 	// The extra time chosen.
-	extraTime: ExtraTime;
+	extraTime: RoundExtraTime;
 	// Called with the extra time the host picks.
-	onExtraTimeChange: (extraTime: ExtraTime) => void;
+	onExtraTimeChange: (extraTime: RoundExtraTime) => void;
 	// Draws on with the extra time chosen.
 	onDrawMore: () => void;
 	// Ends the round as not guessed.
@@ -276,7 +276,7 @@ const TimeUpDialog = ({
 		onClose={onDrawMore}
 	>
 		<Field label="Extra tijd">
-			<SegmentedControl<ExtraTime>
+			<SegmentedControl<RoundExtraTime>
 				items={EXTRA_TIME_ITEMS}
 				value={extraTime}
 				ariaLabel="Extra tijd"
@@ -490,7 +490,7 @@ const RoundDrawing = ({
 	const [now, setNow] = useState<number | null>(null);
 	// The hints start hidden, so the audience cannot read what is being drawn. The player opens them with "Toon hints".
 	const [isShowingHints, setIsShowingHints] = useState(false);
-	const [extraTime, setExtraTime] = useState<ExtraTime>('30');
+	const [extraTime, setExtraTime] = useState<RoundExtraTime>('30');
 	// Undefined while the player draws something they know themselves.
 	const currentHintIndex = round.drawnHints.at(-1);
 	const drawnHint = currentHintIndex === undefined ? undefined : hints[currentHintIndex];

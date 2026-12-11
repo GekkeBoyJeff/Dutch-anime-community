@@ -1,4 +1,4 @@
-.public-screen {
+.pictionary-public-screen {
 	position: relative;
 	display: flex;
 	align-items: center;
@@ -7,12 +7,12 @@
 	background-color: $page;
 	color: $color;
 
-	.public-screen-text {
+	.pictionary-public-screen-text {
 		max-inline-size: $measure;
 		color: $color-secondary;
 	}
 
-	.public-screen-setup {
+	.pictionary-public-screen-setup {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -24,7 +24,7 @@
 		text-align: center;
 		box-shadow: $shadow-large;
 
-		.public-screen-icon {
+		.pictionary-public-screen-icon {
 			display: flex;
 			align-items: center;
 			justify-content: center;
@@ -37,7 +37,7 @@
 		}
 	}
 
-	.public-screen-waiting {
+	.pictionary-public-screen-waiting {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -45,16 +45,16 @@
 		padding: spacing(3xl);
 		text-align: center;
 
-		.public-screen-logo {
+		.pictionary-public-screen-logo {
 			inline-size: 6rem;
 		}
 
-		.public-screen-app {
+		.pictionary-public-screen-app {
 			color: $tint-purple-text;
 			font-weight: $weight-medium;
 		}
 
-		.public-screen-amelia {
+		.pictionary-public-screen-amelia {
 			position: fixed;
 			inset-block-end: 0;
 			inset-inline-end: spacing(4xl);
@@ -62,7 +62,7 @@
 		}
 	}
 
-	.public-screen-drawing {
+	.pictionary-public-screen-drawing {
 		position: fixed;
 		inset: 0;
 		display: flex;
@@ -70,7 +70,7 @@
 		background-color: $card;
 	}
 
-	.public-screen-answer {
+	.pictionary-public-screen-answer {
 		display: flex;
 		align-items: center;
 		gap: spacing(4xl);
@@ -78,7 +78,7 @@
 		min-block-size: 100dvh;
 		padding: spacing(4xl);
 
-		.public-screen-paper {
+		.pictionary-public-screen-paper {
 			display: flex;
 			flex: 1.3;
 			align-self: stretch;
@@ -88,37 +88,20 @@
 			box-shadow: $shadow-large;
 		}
 
-		.public-screen-solution {
+		.pictionary-public-screen-solution {
 			display: flex;
 			flex: 1;
 			flex-direction: column;
 			align-items: flex-start;
 			gap: spacing(l);
 
-			.public-screen-stamp {
-				display: flex;
-				align-items: center;
-				gap: spacing(l);
+			> .round-stamp {
 				margin-block-start: spacing(2xl);
-
-				.media {
-					flex: none;
-					inline-size: 5rem;
-				}
-
-				.public-screen-event {
-					display: flex;
-					flex-direction: column;
-
-					.public-screen-day {
-						color: $color-secondary;
-					}
-				}
 			}
 		}
 	}
 
-	.public-screen-closed {
+	.pictionary-public-screen-closed {
 		position: fixed;
 		inset-block-start: spacing(l);
 		inset-inline-start: 50%;
