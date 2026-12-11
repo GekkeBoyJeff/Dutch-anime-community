@@ -344,9 +344,8 @@ const InternalRolesPage = () => {
 
 	// Edit access to Beheer gives and takes roles; read access sees them. The database decides either way.
 	const canEdit = hasEditAccess(modules, 'manage');
-	const isOyabun = own.rank === 'oyabun';
 	// "Web-developer" is given and taken only by the Oyabun.
-	const canChange = (role: InternalRole) => canEdit && (role !== 'web_developer' || isOyabun);
+	const canChange = (role: InternalRole) => canEdit && (role !== 'web_developer' || own.isOyabun);
 
 	const handleGive = (grant: RoleGrant) => giveRole.mutate(grant, {
 		onSuccess: () => setGiving(undefined),
@@ -428,7 +427,7 @@ const InternalRolesPage = () => {
 							{giving && (
 								<GiveRoleDialog
 									initialRole={giving.role}
-									isOyabun={isOyabun}
+									isOyabun={own.isOyabun}
 									isPending={giveRole.isPending}
 									onClose={() => setGiving(undefined)}
 									onConfirm={handleGive}

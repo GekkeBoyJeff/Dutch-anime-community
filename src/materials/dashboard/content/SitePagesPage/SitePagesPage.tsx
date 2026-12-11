@@ -228,7 +228,7 @@ const SitePagesPage = () => {
 	const router = useRouter();
 	const addPage = useAddSitePage();
 	const removePage = useRemoveSitePage();
-	const isWebDeveloper = own.roles.includes('web_developer');
+	const { isWebDeveloper } = own;
 	const [filter, setFilter] = useState<PageFilter>('all');
 	const [search, setSearch] = useState('');
 	const [isNewOpen, setIsNewOpen] = useState(false);

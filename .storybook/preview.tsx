@@ -58,6 +58,8 @@ const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 		rankLabel: 'Oyabun',
 		rank: 'oyabun',
 		roles,
+		isOyabun: true,
+		isWebDeveloper: roles.includes('web_developer'),
 		teamGroup: 'leadership',
 	},
 	openSearch: () => {},

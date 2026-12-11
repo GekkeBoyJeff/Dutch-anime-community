@@ -1074,7 +1074,7 @@ const PageEditor = ({
 	onReload,
 }: PageEditorProps) => {
 	const { modules, own } = useDashboard();
-	const isWebDeveloper = own.roles.includes('web_developer');
+	const { isWebDeveloper } = own;
 	const canEdit = hasEditAccess(modules, 'content');
 	const history = useEditHistory<PageContent>(getOpenedDraft(page));
 	const { blocks, settings, navigation, footer } = history.value;
