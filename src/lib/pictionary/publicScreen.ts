@@ -6,8 +6,8 @@
 // openPublicScreen() from a button.
 
 import { PICTIONARY_SCREEN_URL } from '@/lib/pictionary/buildPictionaryUrls';
+import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import type { DrawingStroke, PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
-import type { RoundAnswer } from '@/lib/pictionary/savedRound';
 
 export const PUBLIC_SCREEN_CHANNEL = 'dac-pictionary-screen';
 

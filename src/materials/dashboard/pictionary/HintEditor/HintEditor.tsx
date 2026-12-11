@@ -8,7 +8,8 @@ import { useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHintEntry, AnimeHintPortrait } from '@/data/pictionary/animeHints';
-import { useWikiPictures } from '@/data/pictionary/useWikiPictures';
+import { wikiPicturesQuery } from '@/data/pictionary/wikiPictures';
+import { useWikiPictures } from '@/hooks/pictionary/useWikiPictures';
 import { HINT_COUNT } from '@/lib/pictionary/buildHints';
 import { getImageSearchUrl } from '@/lib/pictionary/getImageSearchUrl';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
@@ -371,7 +372,7 @@ const HintEditor = ({
 	const hasWiki = wikiHost !== '' && isWikiValid;
 	const searchWords = draft.search.trim();
 	const pictureSearch = draft.kind === 'picture' && searchWords !== '' ? searchWords : null;
-	const foundPictures = useWikiPictures(hasWiki ? wikiHost : null, pictureSearch);
+	const foundPictures = useWikiPictures(wikiPicturesQuery, hasWiki ? wikiHost : null, pictureSearch);
 	const pictureStatus = getPictureStatus(hasWiki, searchWords !== '', foundPictures);
 	const pictures = getPictureChoices(savedEntry?.picture, draft.picture, getStoredPictures(draft, savedEntry) ?? [], foundPictures ?? []);
 	const canSave = drafts.every(isDraftComplete) && isWikiValid && !isPending;

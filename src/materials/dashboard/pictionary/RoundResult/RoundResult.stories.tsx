@@ -5,8 +5,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
+import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
-import type { RoundAnswer } from '@/lib/pictionary/savedRound';
 import { ATTACK_ON_TITAN } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
 import { STORY_DRAWING } from '@/materials/dashboard/pictionary/DrawingView/DrawingView.stories';
 import { ANIME_HINTS } from '@/materials/dashboard/pictionary/HintTile/HintTile.stories';

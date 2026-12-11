@@ -1,10 +1,10 @@
-// What: the short English description of an anime from AniList, as plain text: the first paragraph, without its markup
-// or source note. It is kept on the device, and the copy answers first the next time.
-// Why: the hint screen shows what the anime is about under its title, so a player who does not know it still has
-// something to go on. It loads only once an anime is chosen, so the catalog file stays small. A description hardly ever
-// changes, so a copy on the device shows at once, also when the wifi at a convention fails, and spares AniList's limit
-// on requests.
-// Use: const description = await loadAnimeDescription(anime.mal_id); // '' when AniList has none
+// The short English description of an anime from AniList, which the hint screen of Anime Pictionary shows under its
+// title, so a player who does not know the anime still has something to go on. It loads only once an anime is chosen,
+// so the catalog file stays small. A description hardly ever changes, so it is kept on the device and the copy answers
+// first the next time: it shows at once, also when the wifi at a convention fails, and spares AniList's limit on
+// requests. AniList answers anyone; no key is needed.
+
+import { queryOptions, skipToken } from '@tanstack/react-query';
 
 const ANILIST_URL = 'https://graphql.anilist.co';
 const STORAGE_KEY = 'dac-pictionary:descriptions';
@@ -56,7 +56,7 @@ const toPlainText = (description: string): string => {
 };
 
 // The copy on the device, or else the description from AniList, which is then kept; without either it fails.
-export const loadAnimeDescription = async (malId: number): Promise<string> => {
+const loadAnimeDescription = async (malId: number): Promise<string> => {
 	const copy = readCopies()[malId];
 
 	if (copy !== undefined) {
@@ -87,3 +87,14 @@ export const loadAnimeDescription = async (malId: number): Promise<string> => {
 
 	return description;
 };
+
+// The description of the anime chosen for a round, for the hint screen: the first paragraph as plain text, '' when
+// AniList has none. Without a chosen anime (undefined) it loads nothing.
+export const animeDescriptionQuery = (malId: number | undefined) => queryOptions({
+	queryKey: ['pictionary', 'description', malId],
+	queryFn: malId === undefined ? skipToken : () => loadAnimeDescription(malId),
+	// A description hardly ever changes, so it loads once per anime and never again by itself.
+	staleTime: 'static',
+	// Also tried without a network, so the copy on the device answers.
+	networkMode: 'offlineFirst',
+});

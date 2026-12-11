@@ -4,11 +4,11 @@
 // (Empty); and the page when the anime do not load (Failed). Mock Service Worker answers the two catalog files
 // (Storybook does not serve public/apps/), the hints, the events, and the two outside services a round asks: AniList
 // for the anime's description and the anime's Fandom wiki for pictures.
-// The game keeps what it loaded as it does at the stand: the catalog files and the wiki's searches for as long as the
-// browser tab is open, the round in the tab (sessionStorage), and the hints, the descriptions and the settings on the
-// device (localStorage: dac-pictionary:hints, :descriptions, :settings). So on the canvas, Failed after Default shows
-// the stack, and a round chosen in one story comes back in the next; on the Docs page every story runs in a frame of
-// its own and shows its own state. The order of the stack is drawn at random on every load.
+// What the game loaded stays in the story's own query cache, but it keeps some things as it does at the stand: the
+// round in the tab (sessionStorage), and the hints, the descriptions and the settings on the device (localStorage:
+// dac-pictionary:hints, :descriptions, :settings). So on the canvas a round chosen in one story comes back in the next;
+// on the Docs page every story runs in a frame of its own and shows its own state. The order of the stack is drawn at
+// random on every load.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';

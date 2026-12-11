@@ -48,6 +48,11 @@ moved") points at this list.
   defaults in `src/data/createQueryClient.ts`); who goes, filling in a survey and the editors' preview load through
   queries. The dashboard keeps a cache of its own inside it, so its member data goes with it when someone signs out.
   Sign-in keeps its effect: it follows the session and sends the member on, which is no load.
+- Phase 9, Pictionary: every load is a query in `src/data/pictionary/` (catalog, characters and hints combined by
+  `useAnimeCatalogAndHints`, an anime's description, the wiki's pictures), all `offlineFirst` so the device's and the
+  service worker's copies answer without a network; the stack (`useAnimeStack`) and the round (`usePictionaryRound`)
+  are hooks of their own; `formatRoundOutcome.ts` in `lib/pictionary`. Nothing in the dashboard loads in an effect any
+  more.
 - Phase 4a: 26 whole files moved to their place (appendix A, "Shared files": the loaders and helpers that move as one
   file, all of the dashboard's own `_data/`, `useHotkey`, `createCardScene`). Phase 4b does the splits and merges
   (`loadEvents`, `loadConvention`, `loadMoney`, the block loaders, `whoGoes`), the build-time functions of `siteEvents`

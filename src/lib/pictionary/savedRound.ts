@@ -1,14 +1,10 @@
 // What: the round on stage, kept for this tab: the anime, the hints drawn, when the time started and the time added, and
-// the seconds left or used; and how a round ended, as the screens show it.
+// the seconds left or used.
 // Why: on stage a bumped laptop can reload the page in the middle of a round; the drawer must come back to the same
 // anime and hints with the time that was left, not a fresh minute. sessionStorage survives a reload and ends with the
 // tab, so leaving the stage ends the round. (The hints themselves need no saving: they come out the same every time.)
 // Use: saveRound(round) after every change, loadRound() when the page opens, clearRound() when the round ends;
-// getRemainingSeconds(round, settings.roundSeconds, Date.now()) every second, shown as formatRoundTime(seconds);
-// formatRoundOutcome(answer.guessedAfterSeconds) once it ended, in a tag with the tone
-// getRoundOutcomeTone(answer.guessedAfterSeconds).
-
-import type { TagTone } from '@/materials/basics/Tag/Tag';
+// getRemainingSeconds(round, settings.roundSeconds, Date.now()) every second, shown as formatRoundTime(seconds).
 
 const STORAGE_KEY = 'dac-pictionary:round';
 
@@ -113,35 +109,4 @@ export const formatRoundTime = (seconds: number): string => {
 	const restSeconds = String(seconds % 60).padStart(2, '0');
 
 	return `${minutes}:${restSeconds}`;
-};
-
-// How a round ended, for the last screen, the "Publieksscherm" and the saved picture.
-export type RoundAnswer = {
-	// The anime it was.
-	title: string;
-	// The seconds it took to guess, or null when nobody guessed it.
-	guessedAfterSeconds: number | null;
-	// The event in DAC's stamp, or null for none.
-	eventName: string | null;
-	// The day, as the stamp shows it: "Zaterdag 21 november 2026".
-	day: string;
-};
-
-// How a round ended, as the last screen, the "Publieksscherm" and the saved picture say it: "Geraden in 0:42", or
-// "Niet geraden" when nobody guessed it.
-export const formatRoundOutcome = (guessedAfterSeconds: number | null): string => {
-	if (guessedAfterSeconds === null) {
-		return 'Niet geraden';
-	}
-
-	return `Geraden in ${formatRoundTime(guessedAfterSeconds)}`;
-};
-
-// The tone of the tag that says how a round ended: green when it was guessed, plain when it was not.
-export const getRoundOutcomeTone = (guessedAfterSeconds: number | null): TagTone => {
-	if (guessedAfterSeconds === null) {
-		return 'default';
-	}
-
-	return 'good';
 };

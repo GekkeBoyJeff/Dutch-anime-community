@@ -7,10 +7,10 @@ import type { CSSProperties } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { classNames } from '@/lib/classNames';
+import { formatRoundOutcome, getRoundOutcomeTone } from '@/lib/pictionary/formatRoundOutcome';
+import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
-import { formatRoundOutcome, getRoundOutcomeTone } from '@/lib/pictionary/savedRound';
-import type { RoundAnswer } from '@/lib/pictionary/savedRound';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
