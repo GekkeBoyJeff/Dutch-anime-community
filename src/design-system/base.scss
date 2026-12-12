@@ -77,6 +77,14 @@ body:has(.site-frame) {
 	background-color: $page;
 }
 
+body:has(.dashboard-shell) {
+	background-color: $page;
+}
+
+:where(html:has(.dashboard-shell, .tool-bar), html:has(.dashboard-shell, .tool-bar) *) {
+	touch-action: pan-x pan-y;
+}
+
 img,
 picture,
 video,
