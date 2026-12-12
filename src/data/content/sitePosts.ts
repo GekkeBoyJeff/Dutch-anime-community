@@ -9,11 +9,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
+import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { getBuildSupabase } from '@/data/supabase';
 import { buildPostSitePath } from '@/lib/content/buildContentUrls';
 import { formatDate } from '@/lib/formatDates';
 import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
-import type { ArticlePost } from '@/materials/structures/Article/Article';
+import type { ArticleFigure, ArticlePost } from '@/materials/structures/Article/Article';
 import type { PostAsideProps } from '@/materials/structures/Article/PostAside';
 import type { Database } from '@/types/database.types';
 
@@ -36,15 +37,6 @@ const KIND_LABELS: Record<PostKind, string> = {
 	news: 'Nieuws',
 	thankYou: 'Bedankpost',
 	partnership: 'Samenwerking',
-};
-
-// The address of a photo: a file of the site itself ("/media/…") or a file in the public bucket media.
-const getPhotoUrl = (path: string, supabase: SupabaseClient<Database>): string => {
-	if (path.startsWith('/')) {
-		return path;
-	}
-
-	return supabase.storage.from('media').getPublicUrl(path).data.publicUrl;
 };
 
 // The columns of a post that its article and its card show, with what it links to: its partnership (a paid post has a
@@ -82,7 +74,7 @@ const buildPostAside = (post: SitePostRow, supabase: SupabaseClient<Database>): 
 			label: 'Over de partner',
 			title: post.partner_name,
 			text: post.partner_line ?? undefined,
-			logoUrl: post.partner_logo_path ? getPhotoUrl(post.partner_logo_path, supabase) : undefined,
+			logoUrl: post.partner_logo_path ? getMediaUrl(post.partner_logo_path, supabase) : undefined,
 			action: post.partner_button && post.partner_url
 				? {
 					value: post.partner_button,
@@ -133,8 +125,8 @@ export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, 
 
 	if (isThankYou) {
 		thanks = {
-			figures: post.show_figures ? (post.figures as { value: string; label: string }[]) : [],
-			photos: post.show_photos ? post.photo_paths.map((path) => ({ src: getPhotoUrl(path, supabase), alt: '' })) : [],
+			figures: post.show_figures ? (post.figures as ArticleFigure[]) : [],
+			photos: post.show_photos ? post.photo_paths.map((path) => ({ src: getMediaUrl(path, supabase), alt: '' })) : [],
 			staff: post.show_thanks ? post.thanks_names : [],
 		};
 	}
@@ -147,7 +139,7 @@ export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, 
 		intro: post.intro,
 		media: post.photo_path
 			? {
-				src: getPhotoUrl(post.photo_path, supabase),
+				src: getMediaUrl(post.photo_path, supabase),
 				alt: '',
 			}
 			: undefined,

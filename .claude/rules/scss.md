@@ -146,7 +146,9 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
 - **The exception: the layout pieces a consumer places per screen width**: Column (`span`), Media and PhotoPlaceholder
   (`ratio`) and UserChip (`layout`). The block that places them names a value per screen width through a responsive
   prop (`src/lib/responsive.ts`): one value, or `{ default, tablet, desktop }`; `buildResponsiveClasses('is', span)`
-  turns `{ default: 12, desktop: 6 }` into `is-12 is-6-desktop`.
+  turns `{ default: 12, desktop: 6 }` into `is-12 is-6-desktop`. Columns (`scroll`) takes the width of a cell while the
+  row scrolls, for the phone and the tablet (`ColumnsScroll`), as custom properties, and marks the tablet with
+  `is-scroll-tablet`.
 - **A component that holds another one** passes the variant (`size="l"`) and never reads its numbers. If it must make
   room for it, it holds it in its flow and takes its room from it (the stage of CardViewer is a flex box around the
   card, so it is as wide as the card plus its margin).

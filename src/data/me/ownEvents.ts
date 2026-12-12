@@ -1,6 +1,7 @@
 // The coming events the signed-in member signed up for or waits for, for "Je evenementen" on "Jij › Overzicht". They
-// are a part of the events list the pages of "Evenementen" load, under its own key, so the lines read the same
-// ("Je bent aangemeld", "Wachtlijst · plek 3"), the list loads once, and a save about events loads them again too.
+// are the events list the pages of "Evenementen" load, under the same key and narrowed with `select`, so the lines read
+// the same ("Je bent aangemeld", "Wachtlijst · plek 3"), the list loads once, and a save about events loads them again
+// too.
 
 import { queryOptions } from '@tanstack/react-query';
 

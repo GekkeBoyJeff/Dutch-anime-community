@@ -80,7 +80,7 @@ src/app  →  src/materials  →  src/data  →  src/lib
 | --- | --- | --- |
 | `src/app` | `materials`, `data`, `hooks`, `lib` | another route |
 | the tiers (`basics`, `components`, `forms`, `structures`, `contentBlocks`, `dashboard/<Name>`) | the tiers, `hooks`, `lib`, `import type` from `data` | `data` at run time, a subject folder, `site`, `app`; the content blocks are the exception: a block's `load`, `ContactForm`'s lazy submit and the live numbers of the site (`useWhoGoes`) |
-| `materials/dashboard/<subject>`, `materials/site` | `data`, `hooks`, `lib`, any `materials`, also another subject's component | a `…Page` component (only route files import pages; `DashboardPage` and `PlaceholderPage` are frames), `app` |
+| `materials/dashboard/<subject>`, `materials/site` | `data`, `hooks`, `lib`, any `materials`, also another subject's component | a `…Page` component (only route files import pages; `DashboardPage` is a frame), `app` |
 | `src/data` | `data`, `lib`, `types`, `import type` from `materials` and `hooks`; `data/content` and `data/events` also the block list (`contentBlocks.ts`, `*.editor.ts`) | anything else from `materials` at run time, `app` |
 | `src/hooks` | `hooks`, `lib`, `types`, `import type` from `data` and `materials` | `data`, `materials`, `app` at run time |
 | `src/lib` | `lib`, `types`, `import type` from `data` and `materials`; `lib/content` also the block list | anything else at run time |

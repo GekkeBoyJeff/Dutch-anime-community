@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import type { ContentPerson } from '@/data/content/contentPeople';
-import { getMediaUrl } from '@/data/content/media';
+import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { postQuery, usePostAutosave, usePublishPost } from '@/data/content/posts';
 import type { LoadedPost, PostDraft } from '@/data/content/posts';
 import { loadThanks } from '@/data/content/thanks';

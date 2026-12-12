@@ -7,13 +7,9 @@ import { useCallback } from 'react';
 import type { HapticInput } from 'web-haptics';
 import { WebHaptics } from 'web-haptics';
 
-// The package's `debug` option is what turns on its click sound (its only sound feature). Set this to true to hear a
-// soft click on every tap as well.
-const HAS_SOUND = false;
-
 // One shared engine for the whole page. On an iPhone, which cannot vibrate from a web page, the engine adds a hidden
-// switch to the page and clicks it (the phone ticks on a switch); with the sound on, browsers also limit how many audio
-// contexts a page may open. An engine per component would add a switch, and a sound, per control.
+// switch to the page and clicks it (the phone ticks on a switch). An engine per component would add a switch per
+// control.
 let engine: WebHaptics | null = null;
 
 const getEngine = (): WebHaptics | null => {
@@ -23,7 +19,7 @@ const getEngine = (): WebHaptics | null => {
 	}
 
 	if (!engine) {
-		engine = new WebHaptics({ debug: HAS_SOUND });
+		engine = new WebHaptics();
 	}
 
 	return engine;

@@ -517,6 +517,14 @@ export const isClosedToViewer = (map: ViewerMap, path: string): boolean => {
 	return !visibleModule?.pages.some((item) => item.url === page.url);
 };
 
+// The link of the page at `path` that stands outside the modules, Help or the handbook, for its title; none for a page
+// of a module. Every viewer gets the title, also one whose menu leaves the handbook out.
+export const findHelpLink = (path: string): DashboardLink | undefined => {
+	const pagePath = getPagePath(path);
+
+	return [HELP_PAGE, HANDBOOK_PAGE].find((link) => pagePath.startsWith(link.url));
+};
+
 // Everything the search can open for this viewer: each page they see, and Help and the handbook when they have them.
 export const getSearchablePages = (map: ViewerMap): DashboardLink[] => {
 	const modules = [...map.modules, map.ownModule].filter((module) => module.access !== 'none');

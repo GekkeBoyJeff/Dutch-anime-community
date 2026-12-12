@@ -4,7 +4,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { eventChoicesQuery } from '@/data/events/eventChoices';
-import { getEventPhotoUrl } from '@/data/events/events';
+import { getEventPhotoUrl } from '@/data/events/eventPhotos';
 import type { Enums } from '@/types/database.types';
 
 // An event as Geld shows it: its name, and its kind to put meetups and online evenings together; its days and photo

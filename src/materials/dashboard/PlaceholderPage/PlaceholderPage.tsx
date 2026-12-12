@@ -1,36 +1,29 @@
 'use client';
 
 // PlaceholderPage is a dashboard page whose screen is not built yet: the same header as every page, so the menu and the
-// header already say where you are, and an empty state under it.
+// header already say where you are, and an empty state under it. Like DashboardPage it reads the modules from the
+// layout and its place from the address, so its route file only re-exports it.
 
 import { usePathname } from 'next/navigation';
 
-import type { DashboardModule } from '@/lib/dashboardModules';
+import { useDashboard } from '@/hooks/useDashboard';
+import { findHelpLink } from '@/lib/dashboardModules';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 
-export type PlaceholderPageProps = {
-	// The module the page belongs to, for the breadcrumb and the tabs of its pages ("Beheer" for "Koppelingen"). Leave
-	// it out for a page outside the modules ("Help", "Handboek").
-	module?: DashboardModule;
-	// The title, for a page outside the modules ("Help", "Handboek"). A page of a module takes its name from
-	// dashboardModules.
-	title?: string;
-};
-
-// Pages in the menu that have no screen yet ("Koppelingen", "Help", "Handboek") show it, and it says "Binnenkort.".
-const PlaceholderPage = ({
-	module,
-	title,
-}: PlaceholderPageProps) => {
+// Pages in the menu that have no screen yet ("Koppelingen", "Help", "Handboek") show it, and it says "Binnenkort.". A
+// page of a module takes its name from the module's pages; Help and the handbook, outside the modules, from their link
+// in the menu.
+const PlaceholderPage = () => {
 	const pathname = usePathname();
+	const { modules } = useDashboard();
 
 	return (
 		<>
 			<DashboardHeader
-				modules={module ? [module] : []}
+				modules={modules}
 				currentPath={pathname}
-				title={title}
+				title={findHelpLink(pathname)?.label}
 			/>
 			<EmptyState
 				amelia="peeking"

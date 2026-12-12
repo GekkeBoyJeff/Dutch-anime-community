@@ -9,6 +9,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
+import { getEventPhotoUrl } from '@/data/events/eventPhotos';
 import { getBuildSupabase } from '@/data/supabase';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
@@ -156,7 +157,7 @@ const buildEventPhoto = (event: EventRow, supabase: SupabaseClient<Database>): E
 
 	return {
 		media: {
-			src: supabase.storage.from('event-photos').getPublicUrl(event.photo_path).data.publicUrl,
+			src: getEventPhotoUrl(event.photo_path, supabase),
 			alt: '',
 		},
 	};

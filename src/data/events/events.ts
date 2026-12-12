@@ -10,6 +10,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { conventionQuery } from '@/data/events/convention';
 import type { LoadedConvention } from '@/data/events/convention';
+import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/data/events/eventPhotos';
 import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
@@ -124,9 +125,6 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 		ownStaffEventIds,
 	};
 };
-
-// The address of an event photo. The bucket is public, so the address works without signing in.
-export const getEventPhotoUrl = (path: string): string => getSupabase().storage.from('event-photos').getPublicUrl(path).data.publicUrl;
 
 // Loads every event the viewer may see, or only one with `eventId`, in the order they happen. `ownMemberId` is the
 // viewer's member id, for their own place on each list.
@@ -450,7 +448,7 @@ const deleteEvent = async ({ loaded, message }: EventDeletion): Promise<void> =>
 	}).throwOnError();
 
 	if (loaded.event.photo_path) {
-		await removeImage('event-photos', loaded.event.photo_path);
+		await removeImage(EVENT_PHOTO_BUCKET, loaded.event.photo_path);
 	}
 };
 

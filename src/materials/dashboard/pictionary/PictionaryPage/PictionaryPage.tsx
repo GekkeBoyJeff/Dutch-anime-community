@@ -10,12 +10,12 @@ import { useQuery } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 
-import { eventChoicesQuery } from '@/data/events/eventChoices';
 import { useAnimeCatalogAndHints } from '@/data/pictionary/animeCatalog';
 import type { AnimeCatalog, AnimeCatalogAndHints, AnimeCharactersFile, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { animeDescriptionQuery } from '@/data/pictionary/animeDescription';
 import { useSaveAnimeHints } from '@/data/pictionary/animeHints';
 import type { AnimeHintEntry, AnimeHintList } from '@/data/pictionary/animeHints';
+import { pictionaryEventsQuery } from '@/data/pictionary/pictionaryEvents';
 import { useAnimeStack } from '@/hooks/pictionary/useAnimeStack';
 import { usePictionaryRound } from '@/hooks/pictionary/usePictionaryRound';
 import type { PictionaryResult } from '@/hooks/pictionary/usePictionaryRound';
@@ -42,45 +42,16 @@ import AnimeLibrary from '@/materials/dashboard/pictionary/AnimeLibrary/AnimeLib
 import HintEditor from '@/materials/dashboard/pictionary/HintEditor/HintEditor';
 import PictionaryBar from '@/materials/dashboard/pictionary/PictionaryBar/PictionaryBar';
 import PictionarySettingsDialog from '@/materials/dashboard/pictionary/PictionarySettingsDialog/PictionarySettingsDialog';
-import type { PictionaryEvent } from '@/materials/dashboard/pictionary/PictionarySettingsDialog/PictionarySettingsDialog';
 import RoundDrawing from '@/materials/dashboard/pictionary/RoundDrawing/RoundDrawing';
 import RoundIntro from '@/materials/dashboard/pictionary/RoundIntro/RoundIntro';
 import RoundResult from '@/materials/dashboard/pictionary/RoundResult/RoundResult';
-
-// The cons the settings offer: the ones that are not over, soonest first, from the list of every event. Without them
-// the game still runs; the stamp then shows only DAC and the day.
-const usePictionaryEvents = (): PictionaryEvent[] => {
-	const cons = useQuery({
-		...eventChoicesQuery(),
-		select: (rows) => {
-			const now = new Date();
-			const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-			const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
-			const upcoming = rows.filter((event) => event.kind === 'con' && new Date(event.ends_at ?? event.starts_at) >= now);
-			const soonestFirst = upcoming.toSorted((first, second) => new Date(first.starts_at).getTime() - new Date(second.starts_at).getTime());
-
-			return soonestFirst.map((event) => {
-				const startsAt = new Date(event.starts_at);
-				const endsAt = event.ends_at ? new Date(event.ends_at) : startsAt;
-
-				return {
-					id: event.id,
-					name: event.name,
-					label: `${event.name} · ${formatDate(startsAt, 'shortWeekdayShortDay')}`,
-					isToday: startsAt < endOfToday && endsAt >= startOfToday,
-				};
-			});
-		},
-	});
-
-	return cons.data ?? [];
-};
 
 // The game's settings on this device, the cons they offer, and the con in DAC's stamp: the one chosen in the settings,
 // or else the one that is today.
 const usePictionarySettings = () => {
 	const [settings, setSettings] = useState<PictionarySettings>(loadPictionarySettings);
-	const events = usePictionaryEvents();
+	// Without the cons the game still runs; the stamp then shows only DAC and the day.
+	const events = useQuery(pictionaryEventsQuery()).data ?? [];
 	const chosenEvent = events.find((event) => event.id === settings.eventId) ?? events.find((event) => event.isToday);
 
 	const changeSettings = (nextSettings: PictionarySettings) => {
