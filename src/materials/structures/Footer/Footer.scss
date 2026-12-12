@@ -94,12 +94,12 @@
 			@include bp(tablet) {
 				gap: spacing(xl);
 			}
+		}
 
-			.interactive {
-				@include link-underline;
-				color: inherit;
-				font-weight: $weight-regular;
-			}
+		.interactive {
+			@include link-underline;
+			color: inherit;
+			font-weight: $weight-regular;
 		}
 	}
 }
