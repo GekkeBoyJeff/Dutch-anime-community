@@ -48,8 +48,8 @@ export type HeaderAction = ButtonProps & {
 export type DashboardHeaderProps = {
 	// The same modules the menu gets, so the header and the menu always agree on where you are.
 	modules: DashboardModule[];
-	// The same "Jij" module the menu gets. Leave it out for a page that is never in "Jij", such as a placeholder page.
-	ownModule?: DashboardModule;
+	// The same "Jij" module the menu gets.
+	ownModule: DashboardModule;
 	// The path of the page on screen, with its query ("/dashboard/evenementen/evenement/?id=dcc-winter").
 	currentPath: string;
 	// The title, for a detail ("Dutch Comic Con winter") or a page with a title of its own ("Start"). Defaults to the
@@ -147,7 +147,7 @@ const DashboardHeader = ({
 	tabs = [],
 	isOwn = false,
 }: DashboardHeaderProps) => {
-	const { module, page, isDetail } = findPlace(ownModule ? [...modules, ownModule] : modules, currentPath);
+	const { module, page, isDetail } = findPlace([...modules, ownModule], currentPath);
 	const pages = module?.pages ?? [];
 	// The way back leads one level up: to the detail a detail belongs to, else to the list.
 	const backUrl = parent?.url ?? page?.url ?? module?.url;

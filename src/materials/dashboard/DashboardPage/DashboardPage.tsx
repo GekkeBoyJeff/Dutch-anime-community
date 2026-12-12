@@ -2,9 +2,10 @@
 
 // DashboardPage is the frame of a dashboard page: its header, and under it the page itself once its data has loaded,
 // or the same "niet geladen" with a retry when loading failed, or what a detail that does not exist shows. While the
-// first load runs, the shape of a page shows after a moment; what comes under the header then enters softly
-// (DashboardPage.scss), so every page waits and appears the same way. Its root lays out nothing (display: contents):
-// DashboardShell's panel lays out the header and the page.
+// first load runs, the shape of a page shows after a moment; the page's sections, the elements it returns at its top
+// level, then enter one after another (DashboardPage.scss), so every page waits and appears the same way; a page that
+// returns one element enters as one. A page without data passes no query and shows at
+// once. Its root lays out nothing (display: contents): DashboardShell's panel lays out the header and the page.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -26,7 +27,8 @@ export type DashboardPageHeader = Omit<DashboardHeaderProps, 'modules' | 'ownMod
 	currentPath?: string;
 };
 
-export type DashboardPageProps<T> = DashboardPageHeader & {
+// A page with data: its query, and the page drawn from that data once it has loaded.
+export type DashboardPageWithQuery<T> = {
 	// The page's data, from the query beside its loader (notificationsQuery() in notifications.ts); null for a detail
 	// that does not exist.
 	query: QueryContentQuery<T | null>;
@@ -37,6 +39,21 @@ export type DashboardPageProps<T> = DashboardPageHeader & {
 	// The page itself, given its data once it has loaded.
 	children: (data: T) => ReactNode;
 };
+
+// A page without data (Apps, a page whose screen is not built yet): no query, so nothing to wait for or to retry. It
+// names the props of a page with a query as left out, so TypeScript tells the two apart by `query`.
+type DashboardPageWithoutQuery = {
+	// Left out: the page has no data.
+	query?: undefined;
+	// Left out: nothing can fail to load.
+	failedText?: undefined;
+	// Left out: there is no detail that may not exist.
+	missing?: undefined;
+	// The page itself, shown at once.
+	children: ReactNode;
+};
+
+export type DashboardPageProps<T> = DashboardPageHeader & (DashboardPageWithQuery<T> | DashboardPageWithoutQuery);
 
 // Once a page has data it keeps showing it, also while it loads again or when loading again fails, so going back to
 // a page never shows an empty screen.
@@ -50,7 +67,6 @@ const DashboardPage = <T,>({
 }: DashboardPageProps<T>) => {
 	const pathname = usePathname();
 	const { modules, ownModule } = useDashboard();
-	const { data } = query;
 
 	return (
 		<div className="dashboard-page">
@@ -61,7 +77,9 @@ const DashboardPage = <T,>({
 				{...header}
 			/>
 
-			{data === undefined && query.status === 'pending' && (
+			{query === undefined && children}
+
+			{query !== undefined && query.data === undefined && query.status === 'pending' && (
 				<div
 					className="dashboard-page-loading"
 					role="status"
@@ -73,23 +91,25 @@ const DashboardPage = <T,>({
 				</div>
 			)}
 
-			<QueryContent
-				query={query}
-				failedText={failedText}
-			>
-				{(page) => {
-					if (page === null) {
-						return missing && (
-							<EmptyState
-								amelia="peeking"
-								{...missing}
-							/>
-						);
-					}
+			{query !== undefined && (
+				<QueryContent
+					query={query}
+					failedText={failedText}
+				>
+					{(page) => {
+						if (page === null) {
+							return missing && (
+								<EmptyState
+									amelia="peeking"
+									{...missing}
+								/>
+							);
+						}
 
-					return children(page);
-				}}
-			</QueryContent>
+						return children(page);
+					}}
+				</QueryContent>
+			)}
 		</div>
 	);
 };
