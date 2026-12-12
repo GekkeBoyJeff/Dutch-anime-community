@@ -1,14 +1,17 @@
 # Dutch Anime Community — website
 
 The website and the dashboard of the Dutch Anime Community (DAC), the Dutch-language anime community on
-[Discord](https://discord.gg/dutchanimecommunity).
+[Discord](https://discord.gg/dutchanimecommunity). The site tells visitors what DAC does and when; the dashboard is where
+the team runs it all, the site included.
+
+![The home page of the site: a large photo (blurred here) with the title "Anime is leuker met z'n allen", the menu bar above it and the agenda below](.github/readme/site.webp)
 
 - **The site** (`/`, `/agenda/`, `/nieuws/` …) is made of pages that the team builds in the dashboard's page editor, block
   by block.
 - **The dashboard** (`/dashboard/`) is where the team plans events, keeps the money, handles members and messages, and
   edits the site. You sign in with Discord.
 
-Built with Next.js 16 (App Router, **static export**), React 19, Sass and Supabase. Everything in the code is in English
+Built with Next.js (App Router, **static export**), React, Sass and Supabase. Everything in the code is in English
 (names, files, CSS classes, comments); only the text a visitor or editor reads is in Dutch. The route folders keep their
 Dutch names, because a folder is the address in the browser (see `.claude/rules/readable-code.md`, "Language").
 
@@ -16,21 +19,103 @@ Dutch names, because a folder is the address in the browser (see `.claude/rules/
 web host. There is no server of our own. Every read and write of data happens in the browser, straight to Supabase, and
 the database itself decides who may do what (RLS, see below).
 
+## What it does
+
+**The site**
+- Pages made of content blocks (a header on a photo, an events timeline, photo cards, questions, the team, a donation
+  picker …), each named after its form, so the same block serves any page.
+- Events with their own page and sign-up, news posts, signing in with Discord, and surveys that anyone with the link
+  fills in, also without an account.
+- An installable app with push notifications (a service worker, made by Serwist).
+
+**The dashboard**
+
+![The dashboard's Start: a greeting, the counts of members, the next event, claims and messages, and the upcoming events](.github/readme/dashboard.webp)
+
+| Module | What the team does there |
+| --- | --- |
+| Start | what needs doing today: new things, counts, the next events, claims to pay, messages |
+| Evenementen | plan events and conventions: days, roster, programme, packing list, sign-ups, staff, badge scans, costs |
+| Apps | Anime Pictionary: someone draws one of an anime's hints, and the audience at the stand or the stage guesses the anime |
+| Leden | members and their dossier, warns, bans, notes, tickets, the log |
+| Geld | costs, incomes, claims with receipts, the year overview |
+| Inhoud | the site's pages in the page editor, posts, media, surveys |
+| Berichten | forms, mail and mailboxes |
+| Beheer | who may open and change what (roles and internal roles), the audit log |
+| Jij | your own overview with your card and events, your claims, notifications and details |
+
+**The page editor** (Inhoud › Pagina's) shows the page in the middle as a visitor will see it, the blocks on the left and
+the chosen block's fields on the right. A page is published after the web developer approves it.
+
+![The page editor: the list of blocks on the left, the page in the middle, the fields of the chosen block on the right](.github/readme/editor.webp)
+
+**Storybook** ([storybook.dutchanimecommunity.nl](https://storybook.dutchanimecommunity.nl)) shows every component on
+its own with made-up data, and explains how the code is built: "Start here", "For designers" and "For developers".
+
+![Storybook: the "Start here" page, with the list of guides and components on the left](.github/readme/storybook.webp)
+
+The pictures in this README come from the test project, with the names shown as "Name Surname" and the faces in photos
+blurred (`.claude/rules/readable-code.md`, "Comments").
+
+## The stack
+
+| Part | Version | What it does here |
+| --- | --- | --- |
+| [Next.js](https://nextjs.org) | 16 | the addresses and the build, with the App Router, as a static export |
+| [React](https://react.dev) | 19 | the components |
+| [TypeScript](https://www.typescriptlang.org) | 5 | strict, with `noUncheckedIndexedAccess` |
+| [Sass](https://sass-lang.com) (`sass-embedded`) | 1 | global stylesheets that read the design system's tokens |
+| [Supabase](https://supabase.com) (`supabase-js`) | 2 | the database with its RLS, Discord sign-in, file storage and the Edge Functions |
+| [TanStack Query](https://tanstack.com/query) | 5 | the cache every screen loads its data through |
+| [Base UI](https://base-ui.com) | 1 | how menus, dialogs, tabs and fields behave |
+| [Serwist](https://serwist.pages.dev) | 9 | the service worker: the installable app and push notifications |
+| [Storybook](https://storybook.js.org) (`nextjs-vite`) | 11 | the component library, with [Mock Service Worker](https://mswjs.io) 3 answering the requests a story makes |
+| Node | 26 | `.nvmrc` |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+	subgraph browser["In the browser"]
+		app["src/app<br/>addresses and layouts"] --> materials["src/materials<br/>components, blocks, pages"]
+		materials --> data["src/data<br/>loaders, queries, saves"]
+		materials --> hooks["src/hooks<br/>React hooks"]
+		data --> lib["src/lib<br/>plain functions"]
+		hooks --> lib
+	end
+	data <-->|"supabase-js<br/>RLS decides who may"| supabase[("Supabase<br/>database, sign-in, files")]
+	supabase --> functions["Edge Functions<br/>Discord, Ko-fi, mail, push, starting a deploy"]
+	supabase -->|"published pages"| build["npm run build"]
+	functions -->|"trigger-deploy"| build
+	build --> out["out/<br/>HTML, CSS, JS"] -->|"rsync"| host["web host"]
+```
+
+- **Imports flow one way:** `src/app` → `src/materials` → `src/data` → `src/lib`, with `src/hooks` beside `src/data`.
+  A component shows what it gets; the page loads it from `src/data` (`.claude/rules/placing-code.md`).
+- **Only `src/data` talks to the outside world.** Every screen reads through a query (`xQuery()`), whose key starts with
+  its subject (`['members', …]`), and every save in the dashboard goes through `useSave`, which loads again what it
+  changed (`.claude/rules/dashboard-pages.md`).
+- **The database is the security.** Every table has row level security (RLS) policies, each with a pgTAP test: the
+  browser may ask anything, and the database answers only what that person may see (`.claude/rules/database.md`).
+- **The site is built ahead.** `npm run build` reads the pages from Supabase and writes each one as HTML. Publishing a
+  page starts a new build of that site (the Edge Function `trigger-deploy`). What changes all the time (who goes, places
+  left) is loaded over the built page in the browser.
+
 `npm run build` does two things: `next build` makes the site, then `serwist build` makes the service worker
 (`src/sw.ts` → `out/sw.js`, settings in `serwist.config.mjs`), which makes the site an installable app and shows push
 notifications. The worker only exists in the built site: `npm run dev` has none, so nothing a worker caches gets in the
-way while you work. `npm run start` shows the built site on http://localhost:3000, the port of `npm run dev`. The
-worker the built site registers stays in the browser for that port: when you go back to `npm run dev`, remove it once
-(DevTools › Application › Service workers › Unregister), so it does not sit in front of dev.
+way while you work. The built site (`npm run start`) runs on the port of `npm run dev`, and the worker it registers
+stays in the browser for that port: when you go back to `npm run dev`, remove it once (DevTools › Application › Service
+workers › Unregister), so it does not sit in front of dev.
 
 ## Start
 
 ```bash
-nvm use                      # Node 26
-npm install
+nvm use                      # Node 26 (.nvmrc)
+npm ci                       # the packages, exactly as package-lock.json says
 cp .env.example .env.local   # fill in the values; ask the owner for them
 npm run dev                  # http://localhost:3000
-npm run storybook            # http://localhost:6006, every component on its own and the guides (online: storybook.dutchanimecommunity.nl)
+npm run storybook            # http://localhost:6006, every component on its own and the guides
 ```
 
 `LOCAL_DEV` at the top of `.env.local` picks the Supabase project that `npm run dev` and `npm run build` use:
@@ -38,6 +123,35 @@ npm run storybook            # http://localhost:6006, every component on its own
 - `false`: the **live project**, the real data.
 
 Never add a `.env.development.local`: Next.js reads it before `.env.local`, so it would overrule that switch.
+
+To try things signed in as any rank, use the form "Inloggen als testaccount" on `/login/` (with `LOCAL_DEV=true`):
+Storybook's "For developers › 3. Adding things", "Trying it with data", says how.
+
+**The local database** is only for the database tests and the generated types; the test data lives in the test project.
+It runs in Docker, here through [Colima](https://github.com/abiosoft/colima), with the
+[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started):
+
+```bash
+colima start                 # Docker, once after starting the computer
+supabase db start            # the database only, built from supabase/migrations
+supabase test db             # the pgTAP tests in supabase/tests
+npm run db:types             # src/types/database.types.ts from the local database
+```
+
+### Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | the dev server on http://localhost:3000 |
+| `npm run build` | the static export into `out/`, then the service worker (`out/sw.js`) |
+| `npm run start` | the built site (`out/`) on http://localhost:3000 |
+| `npm run check` | TypeScript, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
+| `npm run lint`, `typecheck`, `unused`, `names` | one of those four alone |
+| `npm run storybook` | Storybook on http://localhost:6006 |
+| `npm run build-storybook` | Storybook as a static site, as it is deployed |
+| `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
+| `npm run pictionary` | Anime Pictionary's catalog in `public/apps/pictionary`, from AniList |
+| `npm run db:types` | the database's TypeScript types, from the local database |
 
 ## Where things are
 
@@ -61,8 +175,9 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `src/stories/` | the guides in Storybook (MDX): "Start here", "For designers" and, in `developers/`, the pages "For developers" |
 | `supabase/migrations/` | the database, one change per file, in date order |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
-| `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push) |
+| `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push, starting a deploy) |
 | `.claude/` | the working rules: rules, skills, the reviewer agent, the hooks and the plans (see "Rules" below) |
+| `.github/` | the workflows (checks and deploys) and the pictures of this README |
 
 Where a file goes follows from what it is and what it is about, never from how many screens use it
 (`.claude/rules/placing-code.md`).
@@ -84,9 +199,8 @@ The steps are in Storybook, on the page
   `crop`.
 - **…add a content block?** One folder in `src/materials/contentBlocks/`, with its editor file, and one line in
   `contentBlocks.ts`, named after its form (`MediaText`, not `WhoAmeliaIs`).
-- **…add a page to the dashboard?** A one-line route file, an entry in `MODULES` (`src/lib/dashboardModules.ts`), a
-  loader, query and saves in `src/data/<subject>/`, and the page inside `DashboardPage` (the skill
-  `.claude/skills/new-dashboard-page/`).
+- **…add a page to the dashboard?** A route file, its place in the menu, its data in `src/data/<subject>/` and the page
+  inside `DashboardPage`; the skill `.claude/skills/new-dashboard-page/` walks every step.
 - **…add a table?** A migration with the table and its RLS policies, a pgTAP test for every policy, and the regenerated
   types (the skill `.claude/skills/write-migration/`).
 - **…try things with data?** `LOCAL_DEV=true` and `npm run dev` against the test project, the test accounts on
@@ -95,6 +209,16 @@ The steps are in Storybook, on the page
 How the code is built around those steps (the layers, the conventions, the cache, the checks) is in the other pages
 under "For developers", starting at
 [1. Architecture](https://storybook.dutchanimecommunity.nl/?path=/docs/for-developers-1-architecture--docs).
+
+## How we work
+
+1. **A branch per change**, from `develop`, named after what it does: `feature/<verb>-<what>-<kind>`, such as
+   `feature/fix-survey-remove-error-page` (CLAUDE.md, "Git").
+2. **`npm run check`** before you call it done; a migration also gets `supabase test db`. A change that must look the
+   same is compared before and after (the skill `.claude/skills/compare-before-after/`).
+3. **A commit says What, How and Why**, each on a line of its own, then the text under it.
+4. **A pull request into `develop`.** What happens from there, to the test site and to live, is in "Checks and deploy"
+   below.
 
 ## Styling
 
@@ -124,7 +248,6 @@ The rules that ESLint guards here:
 - **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`) and
   **`@next/next/no-img-element`** (every picture through Media) are errors.
 
-`npm run lint`, `npm run typecheck`, `npm run unused` and `npm run names` run one tool alone.
 
 ## Rules
 
@@ -151,8 +274,6 @@ shows Claude what it found. Commits and edits you make yourself are not checked 
 checks on a pull request still catch the names.
 
 **Plans** (`.claude/plans/`): the record of a large change: what is changed, why, in which phases, and how far it is.
-`restructure-dashboard.md` is the plan for the dashboard's new shape; the rules already describe that shape, and the
-plan's "Status" says which modules have it.
 
 ## Checks and deploy
 
@@ -202,6 +323,11 @@ that migrates can read them, and only from its own branch:
 | --- | --- | --- | --- |
 | `test` | `TEST_DATABASE_URL` from `.env.local` | `develop` | none: the merge is the approval |
 | `live` | `LIVE_DATABASE_URL` from `.env.local` | `main` | the owner, per run |
+
+## Read further
+
+Storybook ([online](https://storybook.dutchanimecommunity.nl), or `npm run storybook`) for every component and the
+guides; `CLAUDE.md` and `.claude/` for the rules, the skills and the agent (see "Rules" above).
 
 ## License
 

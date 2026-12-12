@@ -10,34 +10,15 @@ page first; its last part says where to go next.
 
 ## What it is
 
-- **The site** (`/`, `/agenda/`, `/nieuws/` …) is made of pages that the team builds in the dashboard's page editor,
-  block by block. Visitors read it in Dutch.
-- **The dashboard** (`/dashboard/`) is where the team plans events, keeps the money, handles members and messages, and
-  edits the site. You sign in with Discord.
+The site, which the team builds block by block in the page editor, and the dashboard, where the team runs DAC, are one
+Next.js app. It is built as a **static export**: plain files on the web host, with no server of our own, so every read
+and write happens in the browser, straight to Supabase, and the database decides who may do what with its row level
+security (RLS). [1. Architecture](?path=/docs/for-developers-1-architecture--docs) explains what follows from that.
 
-Both are one Next.js app, built as a **static export**: `npm run build` writes plain HTML, CSS and JavaScript into
-`out/`, and that folder is copied to the web host. There is no server of our own. Every read and write happens in the
-browser, straight to Supabase, and the database decides who may do what with its row level security (RLS).
-[1. Architecture](?path=/docs/for-developers-1-architecture--docs) explains what follows from that.
-
-## The stack
-
-The major versions, from `package.json`:
-
-- **[Next.js](https://nextjs.org/docs) 16**, with the App Router, as a static export: the addresses and the build.
-- **[React](https://react.dev) 19**: the components.
-- **[TypeScript](https://www.typescriptlang.org/docs/) 5**, strict, with `noUncheckedIndexedAccess`.
-- **[Sass](https://sass-lang.com/documentation/)** (`sass-embedded`): global stylesheets that read the design system's
-  tokens.
-- **[Supabase](https://supabase.com/docs)** (`supabase-js` 2): the database with its RLS, Discord sign-in, file storage
-  and the Edge Functions.
-- **[TanStack Query](https://tanstack.com/query/latest) 5**: the cache every screen loads its data through.
-- **[Base UI](https://base-ui.com) 1**: how menus, dialogs, tabs and fields behave.
-- **[Serwist](https://serwist.pages.dev) 9**: the service worker, which makes the site an installable app and shows
-  push notifications.
-- **[Storybook](https://storybook.js.org/docs) 11** (`nextjs-vite`), with **[Mock Service Worker](https://mswjs.io) 3**
-  answering the requests a story makes.
-- **Node 26** (`.nvmrc`).
+What the site and the dashboard do, with pictures, is in the
+[README](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md#what-it-does), and the parts it
+is built with, with their versions, in its
+["The stack"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md#the-stack).
 
 ## The layers
 
@@ -93,7 +74,7 @@ These pages explain; they do not decide. The rules every change follows are in
 [`CLAUDE.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/CLAUDE.md) and in
 [`.claude/rules/`](https://github.com/GekkeBoyJeff/Dutch-anime-community/tree/develop/.claude/rules), one file per topic,
 and each page here links to the rule it explains. When a page and a rule disagree, the rule holds and the page is
-fixed. How to start on your own computer (Node, `npm install`, `.env.local`) is in the
+fixed. How to start on your own computer is in the
 [README](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md), "Start".
 
 > **New here?** Read [1. Architecture](?path=/docs/for-developers-1-architecture--docs) next if you write code, or

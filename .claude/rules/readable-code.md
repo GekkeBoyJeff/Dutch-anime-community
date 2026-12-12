@@ -152,6 +152,8 @@ already says it, leave the comment out.
   board", a plan or a ticket. Write the rule itself.
 - **No names of real people** in code, comments, docs, rules or skills: the repository is public. Say the role ("the
   owner", "a member", "the treasurer"). The one exception is the copyright line in `LICENSE`, which names the owner.
+  A picture or an example (a README screenshot, a story) shows no real person either: no name, face, e-mail address,
+  IBAN or Discord name. Take it from the test project, and blur or crop what remains.
 - **No metaphors** ("the cream table"): say what is on the screen. **No comments that narrate a change** ("now uses
   X", "moved from Y") or repeat the code.
 - **Dutch screen names in quotes:** "Inhoud › Posts", "Na afloop". **SCSS has no comments.**
