@@ -151,7 +151,7 @@ const MemberList = ({
 				<Button
 					variant="outline"
 					value="Meer laden"
-					disabled={members.isFetchingNextPage}
+					isPending={members.isFetchingNextPage}
 					onClick={() => members.fetchNextPage()}
 				/>
 			)}
