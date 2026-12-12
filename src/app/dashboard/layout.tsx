@@ -1,8 +1,9 @@
 'use client';
 
-// DashboardLayout is the frame around every page of the dashboard, at /dashboard/…: the menu with the modules you may
-// open, the page in a white panel beside it, the search (⌘K) and the bell's notifications. As a Next.js layout it stays
-// on screen while you move between dashboard pages, so your access is loaded only once.
+// DashboardLayout holds every page of the dashboard, at /dashboard/…: it loads who you are and what you may open, sends
+// you to sign in without a session, and puts the page in the dashboard's frame (DashboardShell), with the search (⌘K)
+// and the bell's notifications. As a Next.js layout it stays on screen while you move between dashboard pages, so your
+// access is loaded only once.
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/materials/dashboard/dashboardStyles';
@@ -23,25 +24,17 @@ import type { DashboardValue } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { PagePrefetchContext } from '@/hooks/usePagePrefetch';
 import {
-	DASHBOARD_URL,
 	isClosedToViewer,
 	isFullScreenPage,
 	getSearchablePages,
 } from '@/lib/dashboardModules';
 import type { DashboardModule, ViewerMap } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
-import Alert from '@/materials/basics/Alert/Alert';
-import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
-import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import InlineError from '@/materials/components/InlineError/InlineError';
 import Notification from '@/materials/components/Notification/Notification';
-import DashboardMenu from '@/materials/dashboard/DashboardMenu/DashboardMenu';
-import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
+import DashboardShell from '@/materials/dashboard/DashboardShell/DashboardShell';
 import NotificationsPanel from '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel';
-
-import './layout.scss';
 
 type DashboardLayoutProps = {
 	// The page that is open; Next.js passes it in.
@@ -223,28 +216,6 @@ const useSessionCheck = (viewer: LoadedViewer | null | undefined) => {
 	}, [sendToLogin]);
 };
 
-type ViewerLoadErrorProps = {
-	// Called by "Opnieuw proberen".
-	onRetry: () => void;
-};
-
-// The dashboard when who you are and what you may open did not load: the error in the white panel, with a retry.
-const ViewerLoadError = ({ onRetry }: ViewerLoadErrorProps) => {
-	return (
-		<div className="dashboard-shell">
-			<main
-				className="dashboard-shell-panel"
-				data-colorset="white"
-			>
-				<InlineError
-					text="Je gegevens zijn niet geladen. Het dashboard kan pas open als we weten wat je mag."
-					onRetry={onRetry}
-				/>
-			</main>
-		</div>
-	);
-};
-
 type DashboardProvidersProps = {
 	// What every page gets from useDashboard().
 	dashboard: DashboardValue;
@@ -270,82 +241,9 @@ const DashboardProviders = ({
 	);
 };
 
-type DashboardFrameProps = {
-	// What every page gets from useDashboard(): the modules with their counts, the search and the help.
-	dashboard: DashboardValue;
-	// The signed-in member, at the foot of the menu.
-	member: DashboardMember;
-	// The address the menu marks.
-	menuPath: string;
-	// Whether the browser has a network; without one a banner says so.
-	isOnline: boolean;
-	// Whether the open page is closed to the viewer: then the panel says it does not exist.
-	isClosed: boolean;
-	// Called by the bell.
-	onOpenNotifications: () => void;
-	// The page that is open.
-	children: ReactNode;
-};
-
-// The menu with the modules you may open, and the open page in the white panel beside it. On a phone the frame stands
-// still and only the white panel scrolls, so the bar at the top and the menu at the bottom stay in place.
-const DashboardFrame = ({
-	dashboard,
-	member,
-	menuPath,
-	isOnline,
-	isClosed,
-	onOpenNotifications,
-	children,
-}: DashboardFrameProps) => {
-	const handleSignOut = () => signOutEverywhere();
-
-	return (
-		<div className="dashboard-shell">
-			<StatusBarFill />
-			<DashboardMenu
-				modules={dashboard.modules}
-				ownModule={dashboard.ownModule}
-				member={member}
-				currentPath={menuPath}
-				help={dashboard.help}
-				onSignOut={handleSignOut}
-				onOpenSearch={dashboard.openSearch}
-				onOpenNotifications={onOpenNotifications}
-			/>
-
-			<main
-				className="dashboard-shell-panel"
-				data-colorset="white"
-			>
-				{!isOnline && (
-					<Alert
-						variant="warning"
-						value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
-					/>
-				)}
-				{isClosed && (
-					<EmptyState
-						size="page"
-						amelia="peeking"
-						title="Deze pagina bestaat niet"
-						text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
-						action={{
-							value: 'Naar Start',
-							url: DASHBOARD_URL,
-						}}
-					/>
-				)}
-				{!isClosed && children}
-			</main>
-		</div>
-	);
-};
-
-// Without a session it sends you to /login/ with ?terug= (Dutch for "back"), so you return here after signing in. The
-// bell opens your notifications in a panel beside the menu; on a phone it leads to the "Meldingen" page instead.
-// Without a network a banner says so.
-const DashboardShell = ({ children }: DashboardLayoutProps) => {
+// The dashboard around the open page: the frame in the state of the load of who you are (DashboardShell), or a
+// full-screen tool on its own, with the search, the bell's panel and the toasts beside it.
+const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	const pathname = usePathname();
 	const loaded = useQuery(viewerQuery());
 	const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -367,16 +265,22 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	useSessionCheck(loaded.data);
 
 	const handleOpenNotifications = () => setIsNotificationsOpen(true);
+	const handleSignOut = () => signOutEverywhere();
 
 	// While "Opnieuw proberen" loads, the screen stays empty, as on the first load.
 	if (loaded.isError && !loaded.isFetching) {
-		return <ViewerLoadError onRetry={() => loaded.refetch()} />;
+		return (
+			<DashboardShell
+				status="error"
+				onRetry={() => loaded.refetch()}
+			/>
+		);
 	}
 
 	// Still loading, or on the way to sign in. (Once the data is there, dashboard is set in the same render; the check
 	// also tells TypeScript.)
 	if (!loaded.data || !dashboard) {
-		return <div className="dashboard-shell" />;
+		return <DashboardShell status="pending" />;
 	}
 
 	const { member, map } = loaded.data;
@@ -402,16 +306,23 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 			dashboard={dashboard}
 			prefetchPage={prefetchPage}
 		>
-			<DashboardFrame
-				dashboard={dashboard}
-				member={member}
-				menuPath={menuPath}
+			<DashboardShell
+				status="success"
+				menu={{
+					modules: dashboard.modules,
+					ownModule: dashboard.ownModule,
+					member,
+					currentPath: menuPath,
+					help: dashboard.help,
+					onSignOut: handleSignOut,
+					onOpenSearch: dashboard.openSearch,
+					onOpenNotifications: handleOpenNotifications,
+				}}
 				isOnline={isOnline}
 				isClosed={isClosed}
-				onOpenNotifications={handleOpenNotifications}
 			>
 				{children}
-			</DashboardFrame>
+			</DashboardShell>
 
 			<NotificationsPanel
 				open={isNotificationsOpen}
@@ -438,9 +349,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
 	return (
 		<QueryClientProvider client={queryClient}>
-			<DashboardShell>
+			<SignedInDashboard>
 				{children}
-			</DashboardShell>
+			</SignedInDashboard>
 		</QueryClientProvider>
 	);
 };
