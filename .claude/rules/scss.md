@@ -24,7 +24,7 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    the page's prefix, in the page component or in a part inside its file (`MemberStart` in `StartPage.tsx`). A page we
    build in code with styles of its own has one main class, its own English name (the name of its page component without
    "Page": `PackingPage` → `.packing`, never the Dutch folder `meenemen`), on its own outermost element; in the
-   dashboard that is a wrapper with `display: contents`, because the layout's panel lays out the page. When that name is
+   dashboard that is a wrapper with `display: contents`, because DashboardShell's panel lays out the page. When that name is
    already another class, the module's name goes in front (`.content-media`). A module's root page is named the same way
    (`CostsPage` → `.costs`). The stylesheet sits in the page component's folder, named after the component like every
    component's (`PackingPage/PackingPage.scss`, which holds `.packing`). A component you place in it,

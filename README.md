@@ -53,7 +53,7 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
 | `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamGrid …), each named after its form, and `contentBlocks.ts`, the list of them |
 | `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer, Article |
-| `src/materials/dashboard/` | pieces only the dashboard uses: DashboardMenu, DashboardHeader, EventList …; and per subject (`members/`, `events/` …) the dashboard's pages and the parts written for them |
+| `src/materials/dashboard/` | pieces only the dashboard uses: DashboardShell (its frame), DashboardMenu, DashboardHeader, EventList …; and per subject (`members/`, `events/` …) the dashboard's pages and the parts written for them |
 | `src/materials/site/` | the public site's screens outside the blocks: signing in, filling in a survey, the preview, the page after deleting an account |
 | `src/lib/` | plain functions, constants and settings, a folder per subject for what is about one: dates, amounts, `dashboardModules.ts` (the dashboard's map), `notify` (a toast) |
 | `src/hooks/` | React hooks without markup and without data |

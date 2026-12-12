@@ -1,0 +1,109 @@
+// DashboardShell is the frame around every page of the dashboard: the menu with the modules you may open, and the open
+// page in the white panel beside it, under a banner without a network, or "Deze pagina bestaat niet" for a page closed
+// to you. On a phone the frame stands still and only the white panel scrolls, so the bar at the top and the menu at the
+// bottom stay in place. Until the dashboard knows who you are, the frame has no menu: it is empty while that loads, and
+// says in the panel, with a retry, when it did not load.
+
+import type { ReactNode } from 'react';
+
+import { DASHBOARD_URL } from '@/lib/dashboardModules';
+import Alert from '@/materials/basics/Alert/Alert';
+import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import InlineError from '@/materials/components/InlineError/InlineError';
+import DashboardMenu from '@/materials/dashboard/DashboardMenu/DashboardMenu';
+import type { DashboardMenuProps } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
+
+// While who you are loads, and on the way to sign in.
+type DashboardShellPending = {
+	// Which state the frame is in: empty, in the page's colour.
+	status: 'pending';
+};
+
+// When who you are and what you may open did not load.
+type DashboardShellError = {
+	// Which state the frame is in: the error in the white panel, with a retry.
+	status: 'error';
+	// Called by "Opnieuw proberen".
+	onRetry: () => void;
+};
+
+// Once who you are has loaded.
+type DashboardShellSuccess = {
+	// Which state the frame is in: the menu, and the open page in the white panel beside it.
+	status: 'success';
+	// The menu: the modules with their counts, "Jij", who is signed in, the page it marks and what its buttons do.
+	menu: DashboardMenuProps;
+	// Whether the browser has a network; without one a banner above the page says so.
+	isOnline: boolean;
+	// Whether the open page is closed to the viewer: then the panel says it does not exist instead of showing it.
+	isClosed: boolean;
+	// The page that is open.
+	children: ReactNode;
+};
+
+// Which state the frame is in, with what that state shows.
+export type DashboardShellProps = DashboardShellPending | DashboardShellError | DashboardShellSuccess;
+
+const DashboardShell = (props: DashboardShellProps) => {
+	if (props.status === 'pending') {
+		return <div className="dashboard-shell" />;
+	}
+
+	if (props.status === 'error') {
+		return (
+			<div className="dashboard-shell">
+				<main
+					className="dashboard-shell-panel"
+					data-colorset="white"
+				>
+					<InlineError
+						text="Je gegevens zijn niet geladen. Het dashboard kan pas open als we weten wat je mag."
+						onRetry={props.onRetry}
+					/>
+				</main>
+			</div>
+		);
+	}
+
+	const {
+		menu,
+		isOnline,
+		isClosed,
+		children,
+	} = props;
+
+	return (
+		<div className="dashboard-shell">
+			<StatusBarFill />
+			<DashboardMenu {...menu} />
+
+			<main
+				className="dashboard-shell-panel"
+				data-colorset="white"
+			>
+				{!isOnline && (
+					<Alert
+						variant="warning"
+						value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
+					/>
+				)}
+				{isClosed && (
+					<EmptyState
+						size="page"
+						amelia="peeking"
+						title="Deze pagina bestaat niet"
+						text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
+						action={{
+							value: 'Naar Start',
+							url: DASHBOARD_URL,
+						}}
+					/>
+				)}
+				{!isClosed && children}
+			</main>
+		</div>
+	);
+};
+
+export default DashboardShell;

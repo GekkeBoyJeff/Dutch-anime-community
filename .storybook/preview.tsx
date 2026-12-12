@@ -202,8 +202,9 @@ const FRAMED_GROUPS = ['Basics/', 'Components/', 'ContentBlocks/', 'Structures/'
 const PAGE_LEVEL_GROUPS = ['ContentBlocks/', 'Structures/', 'Site/'];
 
 // Only on the story's own page: on the Docs page the frame would lock the scrolling of the page. A part of a tool that
-// fills the screen stands without it, as the tool does in the dashboard, and so does a screen of the site that draws its
-// own frame (`siteFrame: false`: the preview, the survey page, the page after deleting an account).
+// fills the screen stands without it, as the tool does in the dashboard, and so does a part that draws a frame of its own
+// (`siteFrame: false`: the dashboard's frame, and the screens of the site that draw their own: the preview, the survey
+// page, the page after deleting an account).
 const withSiteFrame: Decorator = (Story, context) => {
 	const isFramed = context.viewMode === 'story'
 		&& context.component !== SiteFrame

@@ -1,0 +1,51 @@
+// Storybook story for DashboardShell: the dashboard's frame with its menu and a page in the white panel. Its state, the
+// network and whether the page is closed to the viewer are in the controls; resize the canvas to see the rail and the
+// phone bars.
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+
+import Title from '@/materials/basics/Title/Title';
+import { DASHBOARD_MENU } from '@/materials/dashboard/DashboardMenu/DashboardMenu.stories';
+
+import DashboardShell from './DashboardShell';
+
+const meta: Meta<typeof DashboardShell> = {
+	title: 'Dashboard/DashboardShell',
+	component: DashboardShell,
+	parameters: {
+		layout: 'fullscreen',
+		// The dashboard's frame stands on its own, not in the site's frame.
+		siteFrame: false,
+		docs: {
+			// In its own frame on the Docs page: the frame is as high as the screen it stands in.
+			story: {
+				inline: false,
+				height: '40rem',
+			},
+			description: {
+				component: 'The frame around every page of the dashboard: the menu with the modules you may open, and the open page in the white panel beside it. On a phone only the white panel scrolls. Without a network a banner says so; a page closed to the viewer says it does not exist. Before it knows who you are, the frame is empty, or says in the panel that it did not load.',
+			},
+		},
+	},
+	args: {
+		status: 'success',
+		menu: DASHBOARD_MENU,
+		isOnline: true,
+		isClosed: false,
+	},
+	// The frame holds the page, which is JSX, so the render puts a title in the panel; everything else comes from args.
+	render: (args) => (
+		<DashboardShell {...args}>
+			<Title
+				value="Een pagina in het witte paneel"
+				size={2}
+			/>
+		</DashboardShell>
+	),
+};
+
+export default meta;
+
+type Story = StoryObj<typeof DashboardShell>;
+
+export const Default: Story = {};

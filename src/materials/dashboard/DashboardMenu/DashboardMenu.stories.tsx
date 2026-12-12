@@ -2,12 +2,181 @@
 // the rail and the phone bars.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import DashboardMenu from './DashboardMenu';
+import type { DashboardMenuProps } from './DashboardMenu';
+
+// A member's menu on "Geld › Declaraties", with a few modules, "Jij" and "Help".
+export const DASHBOARD_MENU: DashboardMenuProps = {
+	currentPath: '/dashboard/geld/declaraties/',
+	modules: [
+		{
+			key: 'start',
+			label: 'Start',
+			icon: 'home',
+			url: '/dashboard/',
+			access: 'edit',
+			pages: [],
+		},
+		{
+			key: 'events',
+			label: 'Evenementen',
+			icon: 'calendar',
+			url: '/dashboard/evenementen/',
+			access: 'read',
+			pages: [
+				{
+					label: 'Overzicht',
+					icon: 'calendar',
+					url: '/dashboard/evenementen/',
+				},
+				{
+					label: 'Mijn aanmeldingen',
+					icon: 'ticket',
+					url: '/dashboard/evenementen/aanmeldingen/',
+				},
+			],
+		},
+		{
+			key: 'members',
+			label: 'Leden',
+			icon: 'users',
+			url: '/dashboard/leden/',
+			access: 'edit',
+			pages: [
+				{
+					label: 'Iedereen',
+					icon: 'users',
+					url: '/dashboard/leden/',
+				},
+				{
+					label: 'Tickets',
+					icon: 'chat',
+					url: '/dashboard/leden/tickets/',
+					count: 1,
+				},
+				{
+					label: 'Bans',
+					icon: 'ban',
+					url: '/dashboard/leden/bans/',
+					count: 2,
+				},
+				{
+					label: 'Logboek',
+					icon: 'history',
+					url: '/dashboard/leden/logboek/',
+				},
+			],
+		},
+		{
+			key: 'money',
+			label: 'Geld',
+			icon: 'euro',
+			url: '/dashboard/geld/kosten/',
+			access: 'edit',
+			pages: [
+				{
+					label: 'Kosten',
+					icon: 'euro',
+					url: '/dashboard/geld/kosten/',
+				},
+				{
+					label: 'Inkomsten',
+					icon: 'arrow-down',
+					url: '/dashboard/geld/inkomsten/',
+				},
+				{
+					label: 'Declaraties',
+					icon: 'file',
+					url: '/dashboard/geld/declaraties/',
+					count: 3,
+				},
+				{
+					label: 'Jaaroverzicht',
+					icon: 'list',
+					url: '/dashboard/geld/jaaroverzicht/',
+				},
+			],
+		},
+		{
+			key: 'content',
+			label: 'Inhoud',
+			icon: 'layers',
+			url: '/dashboard/inhoud/',
+			access: 'read',
+			pages: [
+				{
+					label: 'Pagina’s',
+					icon: 'file',
+					url: '/dashboard/inhoud/',
+				},
+				{
+					label: 'Posts',
+					icon: 'edit',
+					url: '/dashboard/inhoud/posts/',
+				},
+			],
+		},
+		{
+			key: 'manage',
+			label: 'Beheer',
+			icon: 'sliders',
+			url: '/dashboard/beheer/',
+			access: 'none',
+			pages: [],
+		},
+	],
+	ownModule: {
+		key: 'me',
+		label: 'Jij',
+		icon: 'user',
+		url: '/dashboard/jij/',
+		access: 'edit',
+		pages: [
+			{
+				label: 'Overzicht',
+				icon: 'id-card',
+				url: '/dashboard/jij/',
+			},
+			{
+				label: 'Declaraties',
+				icon: 'file',
+				url: '/dashboard/jij/declaraties/',
+			},
+			{
+				label: 'Meldingen',
+				icon: 'bell',
+				url: '/dashboard/jij/meldingen/',
+			},
+			{
+				label: 'Gegevens',
+				icon: 'settings',
+				url: '/dashboard/jij/gegevens/',
+			},
+		],
+	},
+	member: {
+		name: 'Name Surname',
+		role: 'Yakuza · penningmeester',
+	},
+	help: [
+		{
+			label: 'Handboek',
+			url: '/dashboard/handboek/',
+			icon: 'book',
+		},
+	],
+	onSignOut: fn(),
+	onOpenSearch: fn(),
+	onOpenNotifications: fn(),
+};
 
 const meta: Meta<typeof DashboardMenu> = {
 	title: 'Dashboard/DashboardMenu',
 	component: DashboardMenu,
+	// The menu's data is shared, not a story: DashboardShell's story shows the same menu.
+	excludeStories: ['DASHBOARD_MENU'],
 	parameters: {
 		layout: 'fullscreen',
 		column: 2,
@@ -24,164 +193,5 @@ export default meta;
 type Story = StoryObj<typeof DashboardMenu>;
 
 export const Default: Story = {
-	args: {
-		currentPath: '/dashboard/geld/declaraties/',
-		modules: [
-			{
-				key: 'start',
-				label: 'Start',
-				icon: 'home',
-				url: '/dashboard/',
-				access: 'edit',
-				pages: [],
-			},
-			{
-				key: 'events',
-				label: 'Evenementen',
-				icon: 'calendar',
-				url: '/dashboard/evenementen/',
-				access: 'read',
-				pages: [
-					{
-						label: 'Overzicht',
-						icon: 'calendar',
-						url: '/dashboard/evenementen/',
-					},
-					{
-						label: 'Mijn aanmeldingen',
-						icon: 'ticket',
-						url: '/dashboard/evenementen/aanmeldingen/',
-					},
-				],
-			},
-			{
-				key: 'members',
-				label: 'Leden',
-				icon: 'users',
-				url: '/dashboard/leden/',
-				access: 'edit',
-				pages: [
-					{
-						label: 'Iedereen',
-						icon: 'users',
-						url: '/dashboard/leden/',
-					},
-					{
-						label: 'Tickets',
-						icon: 'chat',
-						url: '/dashboard/leden/tickets/',
-						count: 1,
-					},
-					{
-						label: 'Bans',
-						icon: 'ban',
-						url: '/dashboard/leden/bans/',
-						count: 2,
-					},
-					{
-						label: 'Logboek',
-						icon: 'history',
-						url: '/dashboard/leden/logboek/',
-					},
-				],
-			},
-			{
-				key: 'money',
-				label: 'Geld',
-				icon: 'euro',
-				url: '/dashboard/geld/kosten/',
-				access: 'edit',
-				pages: [
-					{
-						label: 'Kosten',
-						icon: 'euro',
-						url: '/dashboard/geld/kosten/',
-					},
-					{
-						label: 'Inkomsten',
-						icon: 'arrow-down',
-						url: '/dashboard/geld/inkomsten/',
-					},
-					{
-						label: 'Declaraties',
-						icon: 'file',
-						url: '/dashboard/geld/declaraties/',
-						count: 3,
-					},
-					{
-						label: 'Jaaroverzicht',
-						icon: 'list',
-						url: '/dashboard/geld/jaaroverzicht/',
-					},
-				],
-			},
-			{
-				key: 'content',
-				label: 'Inhoud',
-				icon: 'layers',
-				url: '/dashboard/inhoud/',
-				access: 'read',
-				pages: [
-					{
-						label: 'Pagina’s',
-						icon: 'file',
-						url: '/dashboard/inhoud/',
-					},
-					{
-						label: 'Posts',
-						icon: 'edit',
-						url: '/dashboard/inhoud/posts/',
-					},
-				],
-			},
-			{
-				key: 'manage',
-				label: 'Beheer',
-				icon: 'sliders',
-				url: '/dashboard/beheer/',
-				access: 'none',
-				pages: [],
-			},
-		],
-		ownModule: {
-			key: 'me',
-			label: 'Jij',
-			icon: 'user',
-			url: '/dashboard/jij/',
-			access: 'edit',
-			pages: [
-				{
-					label: 'Overzicht',
-					icon: 'id-card',
-					url: '/dashboard/jij/',
-				},
-				{
-					label: 'Declaraties',
-					icon: 'file',
-					url: '/dashboard/jij/declaraties/',
-				},
-				{
-					label: 'Meldingen',
-					icon: 'bell',
-					url: '/dashboard/jij/meldingen/',
-				},
-				{
-					label: 'Gegevens',
-					icon: 'settings',
-					url: '/dashboard/jij/gegevens/',
-				},
-			],
-		},
-		member: {
-			name: 'Name Surname',
-			role: 'Yakuza · penningmeester',
-		},
-		help: [
-			{
-				label: 'Handboek',
-				url: '/dashboard/handboek/',
-				icon: 'book',
-			},
-		],
-	},
+	args: DASHBOARD_MENU,
 };

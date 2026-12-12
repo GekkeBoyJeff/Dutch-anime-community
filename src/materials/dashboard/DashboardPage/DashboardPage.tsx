@@ -4,7 +4,7 @@
 // or the same "niet geladen" with a retry when loading failed, or what a detail that does not exist shows. While the
 // first load runs, the shape of a page shows after a moment; what comes under the header then enters softly
 // (DashboardPage.scss), so every page waits and appears the same way. Its root lays out nothing (display: contents):
-// the layout's panel lays out the header and the page.
+// DashboardShell's panel lays out the header and the page.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
