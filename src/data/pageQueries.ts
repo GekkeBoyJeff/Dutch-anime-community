@@ -21,7 +21,7 @@ import { sitePagesQuery } from '@/data/content/sitePages';
 import { conventionQuery } from '@/data/events/convention';
 import { eventDraftQuery } from '@/data/events/eventDraft';
 import { eventDetailsQuery, eventsQuery } from '@/data/events/events';
-import { scanCountQuery } from '@/data/events/scan';
+import { badgeScanQuery } from '@/data/events/scan';
 import { ownCardQuery } from '@/data/me/ownCard';
 import { claimFormQuery, ownClaimQuery, ownClaimsQuery } from '@/data/me/ownClaims';
 import { ownDetailsQuery } from '@/data/me/ownDetails';
@@ -65,7 +65,8 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/evenementen/meenemen/': (client, params, own) => client.prefetchQuery(conventionQuery(getId(params), own.id)),
 	'/dashboard/evenementen/mijn-blokken/': (client, params, own) => client.prefetchQuery(conventionQuery(getId(params), own.id)),
 	'/dashboard/evenementen/plannen/': (client, params, own) => client.prefetchQuery(eventDraftQuery(getId(params) || Number(params.get('kopie')) || undefined, own.id)),
-	'/dashboard/evenementen/scannen/': (client, params, own) => client.prefetchQuery(scanCountQuery(getId(params), own.id)),
+	// Opened from Apps there is no ?id=: the scanner then counts for the con of today.
+	'/dashboard/evenementen/scannen/': (client, params) => client.prefetchQuery(badgeScanQuery(getId(params) || undefined)),
 	'/dashboard/geld/': (client) => client.prefetchQuery(moneyEventsQuery()),
 	'/dashboard/geld/declaraties/': (client) => client.prefetchQuery(claimsQuery()),
 	'/dashboard/geld/declaraties/declaratie/': (client, params) => client.prefetchQuery(claimQuery(getId(params))),

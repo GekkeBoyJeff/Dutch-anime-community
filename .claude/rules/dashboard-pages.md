@@ -147,7 +147,7 @@ shows the saved data without flashing back to the old values. The header's butto
   fails, and loads the query again after the last of several quick switches (`useSavePushChoice`), so the switch moves
   at once. A save that must load again after a failure too is a `useSave` with `refreshAfterFailure: true`
   (`useTakeOfferedSpot`). A save whose answer is the new value is written with `useMutation` itself: it puts that
-  value in the cache with `setQueryData` in `onSuccess` (a scan's count, `useScanCard`).
+  value in the cache with `setQueryData` in `onSuccess` (a counted visitor in the scanner's list, `useScanVisitor`).
 - A loader never returns `undefined`: TanStack Query takes that for a failure.
 - A page never loads in a `useEffect`, and never keeps its data or a `hasFailed` in `useState`: that is the query's
   job. What a click loaded for a dialog is not the page's data but a snapshot of one question, and is kept in state

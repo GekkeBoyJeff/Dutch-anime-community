@@ -1,52 +1,128 @@
 .badge-scan {
-	position: fixed;
-	inset: 0;
-	z-index: $z-modal;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: spacing(xl);
-	padding:
-		max(#{spacing(l)}, env(safe-area-inset-top))
-		max(#{spacing(l)}, env(safe-area-inset-right))
-		max(#{spacing(l)}, env(safe-area-inset-bottom))
-		max(#{spacing(l)}, env(safe-area-inset-left));
-	overflow-y: auto;
+	padding-block-end: max(#{spacing(l)}, env(safe-area-inset-bottom));
 
-	.badge-scan-top {
+	.badge-scan-body {
 		display: flex;
-		align-items: center;
+		flex: 1;
+		flex-direction: column;
 		align-self: stretch;
-		gap: spacing(m);
+		gap: spacing(l);
+		min-block-size: 0;
 
-		.title {
+		@include bp(desktop) {
+			flex-direction: row;
+		}
+
+		.badge-scan-camera {
+			position: relative;
+			display: flex;
 			flex: 1;
-			text-align: center;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: spacing(l);
+			min-block-size: 0;
+
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+
+			@include bp(desktop) {
+				flex: 3;
+			}
+
+			.badge-scan-bar {
+				position: absolute;
+				inset-inline: 0;
+				inset-block-start: 0;
+				z-index: 1;
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				padding: spacing(m);
+				border-radius: $rounded-m;
+				background-color: $status-success;
+				color: $status-success-text;
+				text-align: start;
+				box-shadow: $shadow-medium;
+
+				&.is-warning {
+					background-color: $status-warning;
+					color: $status-warning-text;
+				}
+
+				.badge-scan-bar-text {
+					display: flex;
+					flex-direction: column;
+				}
+			}
+
+			.badge-scan-help {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: spacing(l);
+
+				.badge-scan-help-steps {
+					max-inline-size: $measure;
+					color: $color-secondary;
+				}
+			}
 		}
 
-		.badge-scan-top-space {
-			inline-size: 2.5rem;
+		.badge-scan-today {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(m);
+			min-block-size: 0;
+			padding: spacing(l);
+			overflow-y: auto;
+			border-radius: $rounded-l;
+			background-color: $background;
+			color: $color;
+
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+
+			@include bp(tablet) {
+				flex: 0 1 40%;
+			}
+
+			@include bp(desktop) {
+				flex: 2;
+			}
+
+			.badge-scan-today-head {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: spacing(m);
+
+				.badge-scan-today-count {
+					color: $color-secondary;
+				}
+			}
+
+			.badge-scan-today-empty {
+				color: $color-secondary;
+			}
 		}
 	}
 
-	.badge-scan-frame {
-		inline-size: min(100%, 25rem);
-		aspect-ratio: 1;
-		overflow: hidden;
-		border-radius: $rounded-m;
-		box-shadow: inset 0 0 0 $line-strong $status-warning-dot;
+	.badge-scan-tabs {
+		display: flex;
+		justify-content: center;
+		align-self: stretch;
 
-		.badge-scan-video {
-			inline-size: 100%;
-			block-size: 100%;
-			object-fit: cover;
+		@include bp(tablet) {
+			display: none;
 		}
-	}
-
-	.badge-scan-hint {
-		max-inline-size: $measure;
-		color: $color-secondary;
-		text-align: center;
 	}
 
 	.badge-scan-sheet {

@@ -1,10 +1,12 @@
 // CameraScreen is a dark screen over the whole dashboard, like a phone's own camera: a bar with the button that closes
-// it and what the screen is for, and under it whatever the camera shows (a Viewfinder, its buttons, a list).
+// it, what the screen is for and its one other action, and under it whatever the camera shows (a Viewfinder, its
+// buttons, a list).
 
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 
 export type CameraScreenProps = {
@@ -12,6 +14,9 @@ export type CameraScreenProps = {
 	title: string;
 	// Closes the screen.
 	onClose: () => void;
+	// A round button at the end of the bar ("Zoek op gebruikersnaam"), with its icon and its name for a screen reader.
+	// Defaults to none: the bar keeps the title in the middle.
+	action?: ButtonProps;
 	// What the screen holds under its bar.
 	children: ReactNode;
 	// Extra class names on the root element, for the consumer's own styling.
@@ -21,6 +26,7 @@ export type CameraScreenProps = {
 const CameraScreen = ({
 	title,
 	onClose,
+	action,
 	children,
 	className,
 }: CameraScreenProps) => (
@@ -44,7 +50,13 @@ const CameraScreen = ({
 				size={4}
 				element="p"
 			/>
-			<span className="camera-screen-bar-space" />
+			{action ? (
+				<Button
+					variant="outline-on-photo"
+					size="small"
+					{...action}
+				/>
+			) : <span className="camera-screen-bar-space" />}
 		</div>
 
 		{children}
