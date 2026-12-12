@@ -101,8 +101,8 @@ path, except as below.
 - **A header that depends on the loaded data** (a detail's title, its tag, its buttons) comes from one
   `get…Header(data)`, spread into the frame the same way, instead of a ternary on the data per prop. It sits in the
   page component's own file (`getTicketHeader`), or in `src/lib/<subject>/` when several pages use it.
-- **A full-screen tool for the stand** (`fullScreenUrls`) and **the page editor**, which covers the whole panel, draw
-  their own bar instead of DashboardPage: each reads its query itself and shows its own loading and its own failed
+- **A full-screen tool for the stand** (`fullScreenUrls`, its bar is ToolBar) and **the page editor**, which covers the
+  whole panel, draw their own bar instead of DashboardPage: each reads its query itself and shows its own loading and its own failed
   state with a retry.
 
 ## A form

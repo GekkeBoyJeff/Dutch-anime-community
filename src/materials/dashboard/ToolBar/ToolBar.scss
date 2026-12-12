@@ -1,0 +1,52 @@
+.tool-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(m);
+
+	> .button {
+		flex: none;
+
+		&.is-icon-only {
+			padding: calc((3.25rem - 1em) / 2);
+			font-size: 1.375rem;
+		}
+	}
+
+	.tool-bar-name {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: spacing(s);
+		min-inline-size: 0;
+		@include type(body);
+		font-weight: $weight-medium;
+		white-space: nowrap;
+
+		.media {
+			flex: none;
+			inline-size: 1.625rem;
+
+			@include bp(tablet) {
+				inline-size: 1.875rem;
+			}
+		}
+
+		.tool-bar-title {
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+
+	.tool-bar-tag {
+		display: flex;
+		flex-basis: 100%;
+		justify-content: center;
+		order: 1;
+
+		@include bp(desktop) {
+			flex-basis: auto;
+			order: 0;
+		}
+	}
+}

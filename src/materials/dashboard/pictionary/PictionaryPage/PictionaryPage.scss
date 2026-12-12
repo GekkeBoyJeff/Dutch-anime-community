@@ -28,6 +28,15 @@
 		background-color: $background;
 		color: $color;
 
+		> .tool-bar {
+			flex: none;
+			padding-block: spacing(m);
+
+			@include bp(tablet) {
+				padding-block: spacing(l);
+			}
+		}
+
 		.pictionary-main {
 			display: flex;
 			flex: 1;
