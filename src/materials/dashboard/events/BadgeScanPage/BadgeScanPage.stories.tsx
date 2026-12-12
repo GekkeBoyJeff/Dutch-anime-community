@@ -64,7 +64,8 @@ const SCANS = [
 	},
 ];
 
-// What counting a visitor found by name answers (one card_scan): a visitor not counted yet, counted now.
+// What counting a visitor found by name answers (one card_scan): a visitor not counted yet, counted now, without the
+// ban status and favourite anime that only a scanned card shows.
 const COUNTED = {
 	is_counted: true,
 	member_id: 3,
@@ -74,9 +75,9 @@ const COUNTED = {
 	name: 'Third Member',
 	handle: 'third.member',
 	photo_url: null,
-	favourite_anime: 'Frieren',
+	favourite_anime: null,
 	rank: 'member',
-	is_banned: false,
+	is_banned: null,
 	banned_since: null,
 };
 

@@ -26,8 +26,10 @@ export type ConScan = {
 };
 
 // What a scan answers: whether it counted now, the visitor, when and on which day they were counted at this con, and
-// what the scanner shows about them. The generated type of card_scan makes every field nullable, as it does for any
-// composite type; count_visit() always fills these, so the answer is read in this shape.
+// what the scanner shows about them. Whether the visitor is banned and their favourite anime come only with a scanned
+// card (count_visit() leaves them empty for a visitor counted by name). The generated type of card_scan makes every
+// field nullable, as it does for any composite type; count_visit() always fills the others, so the answer is read in
+// this shape.
 export type ScanResult = {
 	is_counted: boolean;
 	member_id: number;
@@ -39,7 +41,7 @@ export type ScanResult = {
 	photo_url: string | null;
 	favourite_anime: string | null;
 	rank: Database['public']['Enums']['member_rank'];
-	is_banned: boolean;
+	is_banned: boolean | null;
 	banned_since: string | null;
 };
 

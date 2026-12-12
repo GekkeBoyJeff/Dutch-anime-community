@@ -8,7 +8,10 @@
 -- - private.count_visit(): the one writer of scans. A visitor counted at this con before (on an earlier day, or by
 --   another scanner a moment ago) is not counted again; the answer says when they were. The unique key per day stays,
 --   so two scanners counting one card at the same moment still count it once, and no existing scan is removed.
--- - scan_member_card() (by the card's code) and scan_member() (a visitor found by name) both count through it.
+-- - scan_member_card() (by the card's code) and scan_member() (a visitor found by name) both count through it. Only a
+--   scanned card shows whether the visitor is banned and their favourite anime: its code is secret, so the visitor is
+--   there. A member's id is not, so counting by name answers no more than the search did, and a sweep through ids
+--   learns nothing about anyone.
 -- - con_scans(): the con's scans, newest first, with each visitor's name, handle and card photo, for "Vandaag".
 -- - search_visitors(): members by their handle (what the card shows), for "Zoek op gebruikersnaam".
 
@@ -48,7 +51,7 @@ create type public.card_scan as (
 	banned_since date
 );
 
-create function private.count_visit(target_event bigint, visitor public.members)
+create function private.count_visit(target_event bigint, visitor public.members, is_card_scan boolean)
 returns public.card_scan
 language plpgsql
 security definer
@@ -99,10 +102,10 @@ begin
 		coalesce(visitor.display_name, visitor.discord_name),
 		visitor.discord_handle,
 		visitor.card_photo_url,
-		visitor.favourite_anime,
+		case when is_card_scan then visitor.favourite_anime end,
 		visitor.rank,
-		private.is_banned(visitor.id),
-		private.banned_since(visitor.id)
+		case when is_card_scan then private.is_banned(visitor.id) end,
+		case when is_card_scan then private.banned_since(visitor.id) end
 	into answer;
 
 	return answer;
@@ -131,7 +134,7 @@ begin
 		raise exception 'scan_member_card: unknown card' using errcode = 'no_data_found';
 	end if;
 
-	return private.count_visit(target_event, visitor);
+	return private.count_visit(target_event, visitor, true);
 end;
 $$;
 
@@ -155,7 +158,7 @@ begin
 		raise exception 'scan_member: unknown member' using errcode = 'no_data_found';
 	end if;
 
-	return private.count_visit(target_event, visitor);
+	return private.count_visit(target_event, visitor, false);
 end;
 $$;
 
@@ -206,7 +209,7 @@ as $$
 	limit 10;
 $$;
 
-revoke all on function private.can_scan(bigint), private.count_visit(bigint, public.members)
+revoke all on function private.can_scan(bigint), private.count_visit(bigint, public.members, boolean)
 from public, anon, authenticated, service_role;
 revoke all on function
 	public.scan_member_card(bigint, uuid),

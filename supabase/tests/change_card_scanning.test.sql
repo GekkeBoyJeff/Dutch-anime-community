@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(20);
+select plan(21);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('e9000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-scanning-' || number || '@test.invalid', '{"provider": "email"}', '{}'
@@ -225,10 +225,16 @@ select throws_ok(
 	'a member without an account cannot be counted by name'
 );
 
+select results_eq(
+	format('select is_counted, is_banned is null, banned_since is null, favourite_anime is null from public.scan_member(%s, %s)', pg_temp.event_id('pgtap-scan-today'), pg_temp.member_id('sc_member')),
+	$$values (true, true, true, true)$$,
+	'a visitor found by name is counted, and the answer shows no ban status or favourite anime: an id proves no visit'
+);
+
 select is(
-	(select is_counted from public.scan_member(pg_temp.event_id('pgtap-scan-today'), pg_temp.member_id('sc_member'))),
-	true,
-	'a visitor found by name is counted'
+	(select is_banned from public.scan_member_card(pg_temp.event_id('pgtap-scan-today'), pg_temp.card_of('sc_member'))),
+	false,
+	'a scanned card does say whether the visitor is banned'
 );
 
 select pg_temp.sign_in('sc_member');
