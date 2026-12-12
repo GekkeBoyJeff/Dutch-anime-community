@@ -196,6 +196,8 @@ type SurveyFillStartProps = {
 	onDiscordNameChange: (discordName: string) => void;
 	onStart: () => void;
 	onRemove: () => void;
+	// What went wrong with "Weghalen", shown under the note; none while it has not failed.
+	removeError: string | undefined;
 };
 
 // The first screen of a survey: its title and length, and how to fill it in; or, for a signed-in member who already
@@ -208,6 +210,7 @@ const SurveyFillStart = ({
 	onDiscordNameChange,
 	onStart,
 	onRemove,
+	removeError,
 }: SurveyFillStartProps) => {
 	const { survey } = fill;
 	const questionCount = fill.questions.length;
@@ -246,6 +249,8 @@ const SurveyFillStart = ({
 			{hasOwnAnswers && (
 				<p className="body is-small survey-fill-note">Je hebt hem al ingevuld. Je kunt je antwoorden aanpassen of weghalen.</p>
 			)}
+
+			{removeError && <p className="body is-small survey-fill-error">{removeError}</p>}
 
 			{!hasOwnAnswers && (
 				<>
@@ -423,7 +428,6 @@ const SurveyFill = () => {
 				setAnswersDraft(undefined);
 				fill.refetch();
 			},
-			onError: () => setSendError('Weghalen lukte niet. Probeer het opnieuw.'),
 			onSettled: () => setIsRemoving(false),
 		});
 	};
@@ -481,6 +485,7 @@ const SurveyFill = () => {
 							index: 0,
 						})}
 						onRemove={() => setIsRemoving(true)}
+						removeError={remove.isError ? 'Weghalen lukte niet. Probeer het opnieuw.' : undefined}
 					/>
 				)}
 
