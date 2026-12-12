@@ -10,6 +10,7 @@
 		block-size: 100%;
 		border-radius: inherit;
 		background-color: var(--progress-color, #{$color});
-		transition: inline-size $speed ease;
+		translate: calc(var(--progress-percent) - 100%) 0;
+		transition: translate $speed $ease;
 	}
 }

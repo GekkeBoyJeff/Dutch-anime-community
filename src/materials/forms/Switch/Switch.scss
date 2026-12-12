@@ -28,10 +28,12 @@
 	}
 
 	.switch-control {
+		--switch-width: #{spacing(3xl)};
+		--switch-thumb-size: #{spacing(xl)};
 		position: relative;
 		display: inline-block;
 		flex: none;
-		inline-size: spacing(3xl);
+		inline-size: var(--switch-width);
 		block-size: spacing(2xl);
 		padding: 0;
 		border: 0;
@@ -70,15 +72,15 @@
 			position: absolute;
 			inset-block-start: spacing(xs);
 			inset-inline-start: spacing(xs);
-			inline-size: spacing(xl);
-			block-size: spacing(xl);
+			inline-size: var(--switch-thumb-size);
+			block-size: var(--switch-thumb-size);
 			border-radius: 50%;
 			background-color: var(--background-white);
 			box-shadow: $shadow-small;
-			transition: inset-inline-start $speed-fast $ease;
+			transition: translate $speed-fast $ease;
 
 			&[data-checked] {
-				inset-inline-start: calc(#{spacing(3xl)} - #{spacing(xl)} - #{spacing(xs)});
+				translate: calc(var(--switch-width) - var(--switch-thumb-size) - 2 * #{spacing(xs)}) 0;
 			}
 		}
 	}
@@ -113,20 +115,12 @@
 		}
 
 		.switch-control {
-			inline-size: spacing(2xl);
+			--switch-width: #{spacing(2xl)};
+			--switch-thumb-size: #{spacing(l)};
 			block-size: spacing(xl);
 
 			&:focus-visible {
 				box-shadow: 0 0 0 spacing(xs) $focus-glow;
-			}
-
-			.switch-thumb {
-				inline-size: spacing(l);
-				block-size: spacing(l);
-
-				&[data-checked] {
-					inset-inline-start: calc(#{spacing(2xl)} - #{spacing(l)} - #{spacing(xs)});
-				}
 			}
 		}
 	}
