@@ -1,6 +1,6 @@
 -- pgTAP tests for a con and the con day (migration create_conventions): the three phases of the roster, the minimum
 -- and the maximum per block, the blocks from the opening hours, a request "Ik kan toch niet" and its decision,
--- planning someone in, scanning a card (once per con day, the first visit, only the staff), the packing list, and who
+-- planning someone in, scanning a card (once per con, the first visit, whoever may scan), the packing list, and who
 -- reads and writes what. Everything runs in one transaction that is rolled back at the end.
 
 begin;
@@ -542,8 +542,8 @@ select is(
 	'a card never scanned before is a first visit'
 );
 select results_eq(
-	format('select is_counted, visits, scanned_today, is_banned from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-con-today'), pg_temp.card_of('co_member')),
-	$$values (false, 1, 1, false)$$,
+	format('select is_counted, visits, is_banned from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-con-today'), pg_temp.card_of('co_member')),
+	$$values (false, 1, false)$$,
 	'the same card again that day counts once'
 );
 select is(
@@ -564,7 +564,7 @@ select throws_ok(
 );
 select throws_ok(
 	format('select * from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-con-fixed'), pg_temp.card_of('co_member')),
-	'23514',
+	'42501',
 	null,
 	'no scanning on a day that is not a con day'
 );
@@ -585,11 +585,10 @@ select results_eq(
 );
 
 select pg_temp.sign_in('co_manager');
-select throws_ok(
-	format('select * from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-con-today'), pg_temp.card_of('co_member')),
-	'42501',
-	null,
-	'only the con''s staff scans, not the event team'
+select is(
+	(select is_counted from public.scan_member_card(pg_temp.event_id('pgtap-con-today'), pg_temp.card_of('co_member'))),
+	false,
+	'whoever may use Apps scans too (the event team), and a visitor already counted at the con is not counted again'
 );
 
 select pg_temp.sign_in('co_member');

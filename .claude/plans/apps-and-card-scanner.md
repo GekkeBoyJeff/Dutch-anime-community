@@ -74,12 +74,13 @@ and `pageQueries.ts` prefetches the new query. A scan puts its new row in the ca
 is `visitorSearchQuery` in `src/data/members/memberSearches.ts`, where every member search lives.
 
 **No internet** (the owner's answer 4) needs no file of its own: TanStack Query already pauses a save while the browser
-is offline and sends it when it is back. `useScanCard` gets a `mutationKey` and a `scope`, so queued scans go in order;
-the page calls `mutate` (not `mutateAsync`, which would stop the camera while offline), and "3 wachten" counts the
-paused scans (`useMutationState`). The queue lives in the open tab only: no card of a visitor is stored on the device
-(the service worker promises that), a tab of someone else can never send it, and two tabs never send one scan twice. A
-queued scan answered later: an unknown card says so in a toast, one already counted says nothing, one sent after the
-con's last day is refused with a toast.
+is offline and sends it when it is back. `useScanVisitor` has a `mutationKey`, so "3 wachten" counts the paused scans
+(`useMutationState`); no `scope`, which would also pause a second quick scan while online. The page calls `mutate` (not
+`mutateAsync`, which would stop the camera while offline); online its own callbacks put the answer in the bar, offline
+the bar says "telt mee zodra er weer internet is" at once and the hook's own `onError` says in a toast when a queued
+scan is refused later (an unknown card, a con day that ended). The queue lives in the open tab only: no card of a
+visitor is stored on the device (the service worker promises that), a tab of someone else can never send it, and two
+tabs never send one scan twice.
 
 **The page** (`BadgeScanPage`), its parts as functions in the same file, placed per width in its own SCSS:
 - the bar at the top after a scan or a problem: the one place a scan's outcome shows (the toasts for "geen DAC-kaart"

@@ -2477,6 +2477,17 @@ export type Database = {
       }
       clear_removed_receipts: { Args: never; Returns: number }
       close_survey: { Args: { target_survey: number }; Returns: undefined }
+      con_scans: {
+        Args: { target_event: number }
+        Returns: {
+          day_id: number
+          handle: string
+          member_id: number
+          name: string
+          photo_url: string
+          scanned_at: string
+        }[]
+      }
       con_staff: {
         Args: { target_event: number }
         Returns: {
@@ -2674,20 +2685,25 @@ export type Database = {
       roster_phase: { Args: { target_event: number }; Returns: string }
       save_member_file: { Args: { entries: Json }; Returns: number }
       save_module_access: { Args: { changes: Json }; Returns: undefined }
+      scan_member: {
+        Args: { target_event: number; target_member: number }
+        Returns: Database["public"]["CompositeTypes"]["card_scan"]
+        SetofOptions: {
+          from: "*"
+          to: "card_scan"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       scan_member_card: {
         Args: { card: string; target_event: number }
-        Returns: {
-          banned_since: string
-          favourite_anime: string
-          handle: string
-          is_banned: boolean
-          is_counted: boolean
-          name: string
-          photo_url: string
-          rank: Database["public"]["Enums"]["member_rank"]
-          scanned_today: number
-          visits: number
-        }[]
+        Returns: Database["public"]["CompositeTypes"]["card_scan"]
+        SetofOptions: {
+          from: "*"
+          to: "card_scan"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       scans_per_hour: {
         Args: { target_event: number }
@@ -2713,6 +2729,13 @@ export type Database = {
           member_id: number
           name: string
           rank: Database["public"]["Enums"]["member_rank"]
+        }[]
+      }
+      search_visitors: {
+        Args: { search: string; target_event: number }
+        Returns: {
+          member_id: number
+          name: string
         }[]
       }
       send_page_for_approval: {
@@ -2882,7 +2905,20 @@ export type Database = {
       withdrawal_status: "open" | "kept" | "removed"
     }
     CompositeTypes: {
-      [_ in never]: never
+      card_scan: {
+        is_counted: boolean | null
+        member_id: number | null
+        day_id: number | null
+        scanned_at: string | null
+        visits: number | null
+        name: string | null
+        handle: string | null
+        photo_url: string | null
+        favourite_anime: string | null
+        rank: Database["public"]["Enums"]["member_rank"] | null
+        is_banned: boolean | null
+        banned_since: string | null
+      }
     }
   }
 }

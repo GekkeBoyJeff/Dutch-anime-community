@@ -3,7 +3,8 @@
 // without an account; "Wie" on "Beheer › Interne rollen" through the policy "Beheer reads every member"; "Welk lid" on
 // "Geld › Inkomsten" through search_money_members(), which only Geld with edit access may call; and "Staff toevoegen"
 // and the host of a programme part through search_hosts(), which answers only the event team. Neither Geld nor the
-// event team may read the members table.
+// event team may read the members table. "Zoek op gebruikersnaam" in "Kaart scannen" goes through search_visitors(),
+// which answers only whoever may scan at that con today.
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
@@ -118,6 +119,37 @@ export const hostSearchQuery = (query: string) => {
 	return queryOptions({
 		queryKey: ['members', 'hosts', search],
 		queryFn: () => searchHosts(search),
+		placeholderData: keepPreviousData,
+	});
+};
+
+// Up to ten members with an account whose handle holds what was typed, for "Zoek op gebruikersnaam" in "Kaart
+// scannen", through search_visitors(), which answers only whoever may scan at that con today. A search of fewer than
+// two letters finds nobody.
+const searchVisitors = async (eventId: number, search: string) => {
+	if (search.length < MIN_SEARCH_LENGTH) {
+		return [];
+	}
+
+	const { data } = await getSupabase().rpc('search_visitors', {
+		target_event: eventId,
+		search,
+	}).throwOnError();
+
+	return data.map((member) => ({
+		memberId: member.member_id,
+		name: member.name,
+	}));
+};
+
+// The visitors found by their handle at the con of `eventId`. While the next search loads, the dialog keeps the
+// visitors it showed, so the choices do not flicker away while you type.
+export const visitorSearchQuery = (eventId: number, query: string) => {
+	const search = cleanSearch(query);
+
+	return queryOptions({
+		queryKey: ['members', 'visitors', eventId, search],
+		queryFn: () => searchVisitors(eventId, search),
 		placeholderData: keepPreviousData,
 	});
 };
