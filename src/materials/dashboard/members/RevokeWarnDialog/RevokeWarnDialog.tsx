@@ -41,7 +41,6 @@ const RevokeWarnDialog = ({
 		>
 			<Field label="Waarom">
 				<TextArea
-					size="small"
 					rows={3}
 					maxLength={200}
 					value={reason}

@@ -279,7 +279,6 @@ const QuietWeek = ({
 						<Button
 							value="Nieuw evenement"
 							variant="primary"
-							size="small"
 							icon="plus"
 							iconPosition="end"
 							url={PLAN_EVENT_URL}
@@ -289,7 +288,6 @@ const QuietWeek = ({
 						<Button
 							value="Ideeën uit de enquête"
 							variant="secondary"
-							size="small"
 							url={ideasUrl}
 						/>
 					)}

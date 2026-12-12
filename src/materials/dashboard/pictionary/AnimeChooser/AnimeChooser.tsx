@@ -109,7 +109,6 @@ const AnimeChooserFilters = ({
 			<Select
 				items={getSeasonItems(seasons)}
 				value={getSeasonValue(filters.season)}
-				size="small"
 				ariaLabel="Seizoen"
 				disabled={isDisabled}
 				onValueChange={(value) => onFiltersChange({
@@ -120,7 +119,6 @@ const AnimeChooserFilters = ({
 			<Select
 				items={genreItems}
 				value={filters.genres[0] ?? ALL_GENRES}
-				size="small"
 				ariaLabel="Genre"
 				disabled={isDisabled}
 				onValueChange={(value) => onFiltersChange({

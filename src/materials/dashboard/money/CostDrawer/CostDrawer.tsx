@@ -175,7 +175,6 @@ const CostDrawer = ({
 			</Field>
 			<Field label="Wat">
 				<TextInput
-					size="small"
 					maxLength={100}
 					placeholder="DAC Krant, 200 stuks"
 					value={draft.description}
@@ -205,7 +204,6 @@ const CostDrawer = ({
 			{draft.isForEvent && (
 				<Field label="Evenement">
 					<Select
-						size="small"
 						placeholder="Kies een evenement"
 						items={[...events.values()].map((event) => ({
 							value: String(event.id),
@@ -237,7 +235,6 @@ const CostDrawer = ({
 				<Field label={isClaim ? 'Datum op de bon' : 'Datum'}>
 					<TextInput
 						type="date"
-						size="small"
 						icon="calendar"
 						value={draft.date}
 						onChange={(change) => updateDraft({ date: change.target.value })}
@@ -246,7 +243,6 @@ const CostDrawer = ({
 				{!isClaim && (
 					<Field label="Betaald met">
 						<Select
-							size="small"
 							items={[
 								{
 									value: 'dac_account',
@@ -284,7 +280,6 @@ const CostDrawer = ({
 			{cost && !isClaim && (
 				<Button
 					variant="danger"
-					size="small"
 					icon="trash"
 					value="Kosten weghalen"
 					disabled={isSaving}

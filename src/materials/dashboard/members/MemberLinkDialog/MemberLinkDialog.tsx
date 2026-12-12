@@ -119,7 +119,6 @@ const MemberLinkDialog = ({
 
 			<Field label="Notitie">
 				<TextArea
-					size="small"
 					rows={3}
 					maxLength={1000}
 					value={note}
@@ -130,7 +129,6 @@ const MemberLinkDialog = ({
 			{tickets.length > 0 && (
 				<Field label="Ticket (niet verplicht)">
 					<Select
-						size="small"
 						value={ticketId}
 						onValueChange={(value) => setTicketId(value ?? NO_TICKET)}
 						items={[

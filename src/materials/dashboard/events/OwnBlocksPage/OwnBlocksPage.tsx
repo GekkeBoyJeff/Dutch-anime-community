@@ -267,7 +267,6 @@ const WithdrawalDialog = ({
 			/>
 			<Field label="Waarom (niet verplicht)">
 				<TextInput
-					size="small"
 					maxLength={200}
 					value={reason}
 					onChange={(change) => setReason(change.target.value)}

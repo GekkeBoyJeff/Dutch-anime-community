@@ -47,7 +47,6 @@ const MemberSearch = ({
 		<Field label={label}>
 			<TextInput
 				type="search"
-				size="small"
 				icon="search"
 				placeholder={placeholder}
 				value={query}

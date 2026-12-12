@@ -581,7 +581,6 @@ const Menu = ({
 				render={children ?? (
 					<Button
 						variant="secondary"
-						size="small"
 						icon="dots"
 						ariaLabel={triggerLabel}
 					/>

@@ -159,7 +159,6 @@ const ConversationAnswer = ({
 	return (
 		<div className="message-conversation-answer">
 			<TextArea
-				size="small"
 				rows={2}
 				placeholder="Schrijf een antwoord"
 				aria-label={`Antwoord aan ${contactAddress}`}

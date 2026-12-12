@@ -286,7 +286,6 @@ const EventAboutSection = ({
 		/>
 		<Field label="Naam">
 			<TextInput
-				size="small"
 				required
 				maxLength={100}
 				value={draft.name}
@@ -298,7 +297,6 @@ const EventAboutSection = ({
 			description="In de agenda, in lijsten en op Start. Hooguit 120 tekens."
 		>
 			<TextInput
-				size="small"
 				maxLength={120}
 				value={draft.shortDescription}
 				onChange={(change) => onChange({ shortDescription: change.target.value })}
@@ -309,7 +307,6 @@ const EventAboutSection = ({
 			description="Op de eventpagina."
 		>
 			<TextArea
-				size="small"
 				rows={4}
 				maxLength={4000}
 				value={draft.description}
@@ -336,7 +333,6 @@ const EventWhenWhereSection = ({
 				<Field label="Datum">
 					<TextInput
 						type="date"
-						size="small"
 						required
 						value={draft.date}
 						onChange={(change) => onChange({ date: change.target.value })}
@@ -346,7 +342,6 @@ const EventWhenWhereSection = ({
 					<Field label="Begint om">
 						<TextInput
 							type="time"
-							size="small"
 							icon="clock"
 							required
 							value={draft.startTime}
@@ -356,7 +351,6 @@ const EventWhenWhereSection = ({
 					<Field label="Tot">
 						<TextInput
 							type="time"
-							size="small"
 							icon="clock"
 							value={draft.endTime}
 							onChange={(change) => onChange({ endTime: change.target.value })}
@@ -370,7 +364,6 @@ const EventWhenWhereSection = ({
 			description={draft.kind === 'online' ? 'Het kanaal, zoals Discord #bioscoop.' : 'Wat iedereen ziet, zoals Den Haag of Pathé Leiden.'}
 		>
 			<TextInput
-				size="small"
 				icon="map-pin"
 				maxLength={200}
 				value={draft.place}
@@ -391,7 +384,6 @@ const EventWhenWhereSection = ({
 				description="Alleen voor wie een plek heeft, en voor het event-team."
 			>
 				<TextInput
-					size="small"
 					maxLength={200}
 					value={draft.address}
 					onChange={(change) => onChange({ address: change.target.value })}
@@ -401,7 +393,6 @@ const EventWhenWhereSection = ({
 		{draft.kind !== 'con' && (
 			<Field label="Herhalen">
 				<Select
-					size="small"
 					items={REPEATS}
 					value={draft.isWeekly ? 'weekly' : 'once'}
 					onValueChange={(value) => onChange({ isWeekly: value === 'weekly' })}
@@ -449,7 +440,6 @@ const EventSignUpSection = ({
 					</Field>
 					<Field label="Als het vol is">
 						<Select
-							size="small"
 							items={WHEN_FULL_CHOICES}
 							value={draft.hasWaitlist ? 'waitlist' : 'closed'}
 							onValueChange={(value) => onChange({ hasWaitlist: value === 'waitlist' })}
@@ -473,7 +463,6 @@ const EventSignUpSection = ({
 						description="Hoe je betaalt, zoals aan de deur of via Tikkie. Zonder bedrag ook wat het kost."
 					>
 						<TextInput
-							size="small"
 							maxLength={200}
 							placeholder="aan de deur"
 							value={draft.contribution}
@@ -486,7 +475,6 @@ const EventSignUpSection = ({
 					>
 						<NumberField
 							isMoney
-							size="small"
 							min={0}
 							value={draft.contributionEuros}
 							onValueChange={(contributionEuros) => onChange({ contributionEuros })}
@@ -510,7 +498,6 @@ const EventGoodToKnowSection = ({
 		</h2>
 		<Field label="Meenemen">
 			<TextInput
-				size="small"
 				maxLength={200}
 				value={draft.bringAlong}
 				onChange={(change) => onChange({ bringAlong: change.target.value })}
@@ -521,7 +508,6 @@ const EventGoodToKnowSection = ({
 			description="Staat op de eventpagina onder Goed om te weten: wat bezoekers zelf meenemen en voor wie het is."
 		>
 			<TextInput
-				size="small"
 				maxLength={200}
 				value={draft.ageNote}
 				onChange={(change) => onChange({ ageNote: change.target.value })}
@@ -560,7 +546,6 @@ const DeleteEventSection = ({
 			</div>
 			<Button
 				variant="danger"
-				size="small"
 				value="Verwijderen"
 				icon="trash"
 				onClick={onDelete}

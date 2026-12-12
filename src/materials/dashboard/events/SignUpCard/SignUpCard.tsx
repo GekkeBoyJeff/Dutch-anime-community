@@ -302,7 +302,6 @@ const SignUpCard = ({
 					</p>
 					<Button
 						variant="outline"
-						size="small"
 						value="In je agenda"
 						icon="calendar-plus"
 						isWide
@@ -310,7 +309,6 @@ const SignUpCard = ({
 					/>
 					<Button
 						variant="outline"
-						size="small"
 						value="Afmelden"
 						isWide
 						onClick={() => onSheetChange('cancel')}
@@ -329,7 +327,6 @@ const SignUpCard = ({
 					<p className="body is-small">Komt er een plek vrij, dan krijg je een melding en 24 uur om hem te nemen.</p>
 					<Button
 						variant="outline"
-						size="small"
 						value="Van de wachtlijst af"
 						isWide
 						onClick={() => onSheetChange('cancel')}
@@ -347,7 +344,6 @@ const SignUpCard = ({
 					/>
 					<p className="body is-small">Neem hem binnen 24 uur, anders gaat hij naar de volgende op de wachtlijst.</p>
 					<Button
-						size="small"
 						value="Plek nemen"
 						isWide
 						onClick={() => onSheetChange('take')}
@@ -355,7 +351,6 @@ const SignUpCard = ({
 					/>
 					<Button
 						variant="outline"
-						size="small"
 						value="Laat maar"
 						isWide
 						onClick={() => onSheetChange('cancel')}
@@ -384,7 +379,6 @@ const SignUpCard = ({
 						/>
 					)}
 					<Button
-						size="small"
 						value="Aanmelden"
 						isWide
 						onClick={() => onSheetChange(loadedEvent.isFull ? 'full' : 'sign-up')}

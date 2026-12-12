@@ -80,7 +80,6 @@ const AnimeFilterSheet = ({
 		>
 			<Button
 				variant="text"
-				size="small"
 				value="Wissen"
 				className="anime-filter-sheet-clear"
 				onClick={() => setDraft(DEFAULT_ANIME_FILTERS)}

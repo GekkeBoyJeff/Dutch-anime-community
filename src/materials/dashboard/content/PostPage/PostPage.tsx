@@ -172,7 +172,6 @@ const PostCoverPhoto = ({
 			{canEdit && (
 				<Button
 					variant="secondary"
-					size="small"
 					value={photoPath ? 'Andere foto' : 'Kies een foto'}
 					icon="image"
 					iconPosition="end"
@@ -252,7 +251,6 @@ const PostThanksNames = ({
 					<li>
 						<Button
 							variant="dashed"
-							size="small"
 							icon="plus"
 							iconPosition="start"
 							value="Iemand toevoegen"
@@ -278,7 +276,6 @@ const PostThanksNames = ({
 					}}
 				>
 					<TextInput
-						size="small"
 						placeholder="Naam"
 						aria-label="Naam van wie je toevoegt"
 						maxLength={60}
@@ -289,7 +286,6 @@ const PostThanksNames = ({
 					<Button
 						type="submit"
 						variant="outline"
-						size="small"
 						value="Toevoegen"
 					/>
 				</form>

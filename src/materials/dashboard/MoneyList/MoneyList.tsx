@@ -213,7 +213,6 @@ const MoneyList = ({
 				<div className="money-list-more">
 					<Button
 						variant="outline"
-						size="small"
 						value="Meer laden"
 						onClick={() => setVisibleCount(visibleCount + pageSize)}
 					/>

@@ -105,7 +105,6 @@ const IncomeDialog = ({
 			<div className="income-dialog-pair">
 				<Field label="Van">
 					<TextInput
-						size="small"
 						maxLength={100}
 						placeholder="Name Surname"
 						value={source}
@@ -123,7 +122,6 @@ const IncomeDialog = ({
 			</div>
 			<Field label="Wat">
 				<TextInput
-					size="small"
 					maxLength={200}
 					placeholder="Advertentie in de DAC Krant"
 					value={description}
@@ -134,7 +132,6 @@ const IncomeDialog = ({
 				<Field label="Datum">
 					<TextInput
 						type="date"
-						size="small"
 						icon="calendar"
 						value={date}
 						onChange={(change) => setDate(change.target.value)}
@@ -142,7 +139,6 @@ const IncomeDialog = ({
 				</Field>
 				<Field label="Bij">
 					<Select
-						size="small"
 						items={[
 							{
 								value: GENERAL,
@@ -161,7 +157,6 @@ const IncomeDialog = ({
 			{income && (
 				<Button
 					variant="danger"
-					size="small"
 					icon="trash"
 					value="Inkomsten weghalen"
 					onClick={() => onRemove(income)}

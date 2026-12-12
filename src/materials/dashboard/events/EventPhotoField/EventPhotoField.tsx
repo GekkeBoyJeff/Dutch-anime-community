@@ -62,14 +62,12 @@ const EventPhotoField = ({
 				<div className="event-photo-field-actions">
 					<Button
 						variant="outline"
-						size="small"
 						value="Vervangen"
 						icon="upload"
 						onClick={() => inputRef.current?.click()}
 					/>
 					<Button
 						variant="secondary"
-						size="small"
 						value="Weghalen"
 						onClick={() => onChange(undefined)}
 					/>

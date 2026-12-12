@@ -21,7 +21,6 @@ const HintsHead = ({
 		<p className="body is-small hints-head-value">{value}</p>
 		<Button
 			variant="secondary"
-			size="small"
 			value={isShowingHints ? 'Verberg' : 'Toon hints'}
 			icon={isShowingHints ? 'eye-off' : 'eye'}
 			iconPosition="start"

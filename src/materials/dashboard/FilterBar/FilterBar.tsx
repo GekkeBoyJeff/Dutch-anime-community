@@ -43,14 +43,12 @@ const FilterBar = <Value extends string>({
 		{choice && (
 			<Select
 				{...choice}
-				size="small"
 			/>
 		)}
 		{filters && <SegmentedControl {...filters} />}
 		{search && (
 			<TextInput
 				type="search"
-				size="small"
 				icon="search"
 				placeholder={search.placeholder}
 				aria-label={search.ariaLabel}
@@ -61,7 +59,6 @@ const FilterBar = <Value extends string>({
 		{action && (
 			<Button
 				{...action}
-				size="small"
 			/>
 		)}
 	</div>

@@ -283,7 +283,6 @@ const DrawingTools = ({
 		<div className="drawing-canvas-group">
 			<Button
 				variant={tool === 'fill' ? 'secondary' : 'text'}
-				size="small"
 				icon="paint-bucket"
 				ariaLabel="Emmer: een vlak vullen"
 				ariaPressed={tool === 'fill'}
@@ -291,7 +290,6 @@ const DrawingTools = ({
 			/>
 			<Button
 				variant={tool === 'eraser' ? 'secondary' : 'text'}
-				size="small"
 				icon="eraser"
 				ariaLabel="Gum"
 				ariaPressed={tool === 'eraser'}
@@ -299,7 +297,6 @@ const DrawingTools = ({
 			/>
 			<Button
 				variant="text"
-				size="small"
 				icon="undo"
 				ariaLabel="Ongedaan maken"
 				disabled={!canUndo}
@@ -307,7 +304,6 @@ const DrawingTools = ({
 			/>
 			<Button
 				variant="text"
-				size="small"
 				icon="trash"
 				ariaLabel="Alles wissen"
 				disabled={!canUndo}
@@ -474,7 +470,6 @@ const DrawingPaper = ({
 			{isZoomed && (
 				<Button
 					variant="secondary"
-					size="small"
 					value="100%"
 					ariaLabel="Hele tekening tonen"
 					onClick={resetZoom}

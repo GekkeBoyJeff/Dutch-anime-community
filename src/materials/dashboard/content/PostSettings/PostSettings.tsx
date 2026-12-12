@@ -137,7 +137,6 @@ const PostFromCard = ({
 					description="Het evenement staat naast de tekst, met een link naar de agenda."
 				>
 					<Select
-						size="small"
 						items={eventItems}
 						value={post.event_id === null ? '' : String(post.event_id)}
 						disabled={!canEdit}
@@ -150,7 +149,6 @@ const PostFromCard = ({
 				<>
 					<Field label="Naam">
 						<TextInput
-							size="small"
 							maxLength={100}
 							value={post.partner_name ?? ''}
 							disabled={!canEdit}
@@ -164,7 +162,6 @@ const PostFromCard = ({
 						<span className="post-settings-logo">
 							<Button
 								variant="outline"
-								size="small"
 								icon="upload"
 								iconPosition="end"
 								value={post.partner_logo_path ? getFileName(post.partner_logo_path) : 'Logo uploaden · svg of png'}
@@ -174,7 +171,6 @@ const PostFromCard = ({
 							{post.partner_logo_path && canEdit && (
 								<Button
 									variant="secondary"
-									size="small"
 									value="Weghalen"
 									onClick={() => onChange({ partner_logo_path: null })}
 								/>
@@ -188,7 +184,6 @@ const PostFromCard = ({
 					/>
 					<Field label="Eén regel over hen">
 						<TextInput
-							size="small"
 							maxLength={200}
 							value={post.partner_line ?? ''}
 							disabled={!canEdit}
@@ -197,7 +192,6 @@ const PostFromCard = ({
 					</Field>
 					<Field label="Knop">
 						<TextInput
-							size="small"
 							maxLength={60}
 							value={post.partner_button ?? ''}
 							disabled={!canEdit}
@@ -210,7 +204,6 @@ const PostFromCard = ({
 						isInvalid={isLinkWrong}
 					>
 						<TextInput
-							size="small"
 							type="url"
 							placeholder="https://"
 							maxLength={300}
@@ -278,7 +271,6 @@ const PaidPartnershipCard = ({
 				<>
 					<Field label="Bedrag">
 						<TextInput
-							size="small"
 							prefix="€"
 							inputMode="decimal"
 							value={amount}
@@ -294,7 +286,6 @@ const PaidPartnershipCard = ({
 					</Field>
 					<Field label="Live tot en met">
 						<TextInput
-							size="small"
 							type="date"
 							value={partnership.liveUntil}
 							disabled={!canEdit}
@@ -346,7 +337,6 @@ const ThankYouCards = ({
 					description="De cijfers, de foto’s uit Media en de staff komen eruit. Het evenement staat naast de tekst."
 				>
 					<Select
-						size="small"
 						items={eventItems}
 						value={post.event_id === null ? '' : String(post.event_id)}
 						disabled={!canEdit}

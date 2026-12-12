@@ -211,7 +211,6 @@ const TicketPage = () => {
 									<Card title={formatWhen(messages[0]?.sentAt ?? details.closedAt, 'day')}>
 										<TextInput
 											type="search"
-											size="small"
 											icon="search"
 											placeholder="Zoek in het gesprek"
 											aria-label="Zoek in het gesprek"
@@ -251,7 +250,6 @@ const TicketPage = () => {
 											/>
 											<Button
 												variant="outline"
-												size="small"
 												value="Downloaden"
 												icon="download"
 												url={details.transcriptUrl}

@@ -29,7 +29,6 @@ const PastEventList = ({
 			{action && (
 				<Button
 					variant="outline"
-					size="small"
 					{...action}
 				/>
 			)}

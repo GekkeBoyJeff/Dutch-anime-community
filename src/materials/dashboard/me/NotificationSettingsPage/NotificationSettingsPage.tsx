@@ -99,7 +99,6 @@ const NotificationSettingsPage = () => {
 						/>
 						<Button
 							variant="outline"
-							size="small"
 							icon="bell"
 							iconPosition="start"
 							value="Meldingen aanzetten op dit apparaat"

@@ -159,7 +159,6 @@ const NewSitePageDialog = ({
 		>
 			<Field label="Titel">
 				<TextInput
-					size="small"
 					value={title}
 					maxLength={100}
 					onChange={(change) => onTitleChange(change.target.value)}
@@ -172,7 +171,6 @@ const NewSitePageDialog = ({
 				isInvalid={Boolean(error ?? pathProblem)}
 			>
 				<TextInput
-					size="small"
 					prefix={`${getSiteHost()}/`}
 					className="site-pages-form-address"
 					value={address}

@@ -282,7 +282,6 @@ const Sidebar = ({
 				</p>
 				<Button
 					variant="secondary"
-					size="small"
 					icon="bell"
 					ariaLabel="Meldingen"
 					onClick={onOpenNotifications}

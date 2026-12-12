@@ -170,7 +170,6 @@ const RoleHoldersCard = ({
 						{canChange(holder.role) && (
 							<Button
 								variant="outline"
-								size="small"
 								value="Afhalen"
 								onClick={() => onRemove(holder)}
 							/>
@@ -264,7 +263,6 @@ const RolePanel = ({
 			/>
 			<Button
 				variant="secondary"
-				size="small"
 				icon="close"
 				ariaLabel="Terug naar alle rollen"
 				onClick={onClose}
@@ -325,7 +323,6 @@ const RolePanel = ({
 		{canGive && (
 			<Button
 				variant="primary"
-				size="small"
 				icon="plus"
 				value="Rol geven"
 				isWide

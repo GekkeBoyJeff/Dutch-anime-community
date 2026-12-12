@@ -170,7 +170,6 @@ const RosterFields = ({
 		<FieldRow>
 			<Field label="Blokken van">
 				<Select
-					size="small"
 					items={BLOCK_LENGTHS}
 					value={String(value.blockMinutes)}
 					onValueChange={(blockMinutes) => onChange({ blockMinutes: Number(blockMinutes ?? 120) })}
@@ -182,7 +181,6 @@ const RosterFields = ({
 			>
 				<TextInput
 					type="datetime-local"
-					size="small"
 					value={value.signupClosesAt}
 					onChange={(change) => onChange({ signupClosesAt: change.target.value })}
 				/>
@@ -248,7 +246,6 @@ const ConDayDialog = ({
 				<Field label="Datum">
 					<TextInput
 						type="date"
-						size="small"
 						required
 						value={day.day}
 						onChange={(change) => onChange({ day: change.target.value })}
@@ -258,7 +255,6 @@ const ConDayDialog = ({
 					<Field label="Open om">
 						<TextInput
 							type="time"
-							size="small"
 							icon="clock"
 							value={day.opensAt}
 							onChange={(change) => onChange({ opensAt: change.target.value })}
@@ -267,7 +263,6 @@ const ConDayDialog = ({
 					<Field label="Tot">
 						<TextInput
 							type="time"
-							size="small"
 							icon="clock"
 							value={day.closesAt}
 							onChange={(change) => onChange({ closesAt: change.target.value })}
@@ -277,7 +272,6 @@ const ConDayDialog = ({
 				<div>
 					<Button
 						variant="outline"
-						size="small"
 						icon="trash"
 						value="Dag weghalen"
 						onClick={onRemove}
@@ -370,7 +364,6 @@ const ConDaysSection = ({
 								/>
 								<TextInput
 									type="time"
-									size="small"
 									aria-label={`${formatDayLabel(day.day)} open om`}
 									value={day.opensAt}
 									onChange={(change) => updateDay(index, { opensAt: change.target.value })}
@@ -378,7 +371,6 @@ const ConDaysSection = ({
 								<span className="body is-small">tot</span>
 								<TextInput
 									type="time"
-									size="small"
 									aria-label={`${formatDayLabel(day.day)} open tot`}
 									value={day.closesAt}
 									onChange={(change) => updateDay(index, { closesAt: change.target.value })}
@@ -390,7 +382,6 @@ const ConDaysSection = ({
 								/>
 								<Button
 									variant="outline"
-									size="small"
 									icon="close"
 									ariaLabel={`${formatDayLabel(day.day)} weghalen`}
 									onClick={() => handleRemoveDay(index)}
@@ -407,7 +398,6 @@ const ConDaysSection = ({
 				<div>
 					<Button
 						variant="outline"
-						size="small"
 						icon="plus"
 						value="Dag toevoegen"
 						onClick={handleAddDay}
@@ -516,7 +506,6 @@ const ConStaffSection = ({
 					))}
 					<Button
 						variant="dashed"
-						size="small"
 						icon="plus"
 						iconPosition="start"
 						value="Staff toevoegen"
@@ -554,14 +543,12 @@ const ConDayInfoSection = ({
 			<Field label="Opbouw">
 				<TextInput
 					type="datetime-local"
-					size="small"
 					value={value.setupAt}
 					onChange={(change) => onChange({ setupAt: change.target.value })}
 				/>
 			</Field>
 			<Field label="Ingang staff">
 				<TextInput
-					size="small"
 					maxLength={100}
 					placeholder="Hal 7"
 					value={value.staffEntrance}
@@ -571,7 +558,6 @@ const ConDayInfoSection = ({
 		</FieldRow>
 		<Field label="Stand">
 			<TextInput
-				size="small"
 				maxLength={100}
 				placeholder="F12, Fan Village"
 				value={value.stand}
@@ -602,7 +588,6 @@ const ConPlanning = ({
 			{value.isConTicketNeeded && (
 				<Field label="Kaartverkoop">
 					<TextInput
-						size="small"
 						type="url"
 						maxLength={300}
 						placeholder="https://"

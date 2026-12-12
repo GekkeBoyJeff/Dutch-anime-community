@@ -62,7 +62,6 @@ const BannerField = ({
 					<Button
 						value="Weghalen"
 						variant="outline"
-						size="small"
 						icon="trash"
 						iconPosition="start"
 						onClick={handleRemove}

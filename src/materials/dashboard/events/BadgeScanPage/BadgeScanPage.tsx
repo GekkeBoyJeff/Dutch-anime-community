@@ -322,7 +322,6 @@ const TodayList = ({
 				<span className="body is-small badge-scan-today-count">{`${scans.length} vandaag · ${conCount} deze con`}</span>
 			</div>
 			<TextInput
-				size="small"
 				icon="search"
 				value={query}
 				placeholder="Zoek in vandaag"

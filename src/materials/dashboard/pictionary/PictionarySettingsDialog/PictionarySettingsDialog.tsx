@@ -123,7 +123,6 @@ const PictionarySettingsDialog = ({
 					</p>
 					<Button
 						variant="outline"
-						size="small"
 						value="Openen"
 						icon="monitor"
 						iconPosition="start"

@@ -67,7 +67,6 @@ const PreviewScreen = ({
 				<div className="preview-screen-actions">
 					<Button
 						variant="outline"
-						size="small"
 						value="Terug naar bewerken"
 						icon="arrow-left"
 						iconPosition="end"
@@ -75,7 +74,6 @@ const PreviewScreen = ({
 					/>
 					{action && (
 						<Button
-							size="small"
 							{...action}
 						/>
 					)}

@@ -246,7 +246,6 @@ const YearFigures = ({
 						<div>
 							<Button
 								variant="outline"
-								size="small"
 								value="Saldo op 1 januari aanpassen"
 								onClick={onEditStartBalance}
 							/>

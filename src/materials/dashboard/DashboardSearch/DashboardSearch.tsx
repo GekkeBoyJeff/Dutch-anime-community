@@ -200,7 +200,6 @@ const SearchPreviewPanel = ({ result }: SearchPreviewPanelProps) => {
 					{actions.map((action) => (
 						<Button
 							key={action.value}
-							size="small"
 							{...action}
 						/>
 					))}

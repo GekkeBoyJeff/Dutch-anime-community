@@ -94,7 +94,6 @@ const AnimeResults = ({
 						{getDisplayTitle(otherKindAnime)} is {TYPE_NAMES[otherKindAnime.type].inSentence}. Je zoekt nu in {kindLabel}.
 					</p>
 					<Button
-						size="small"
 						value={getKindAction(otherTypeBucket)}
 						onClick={() => onKindChange(otherTypeBucket)}
 					/>
@@ -110,7 +109,6 @@ const AnimeResults = ({
 				</p>
 				<Button
 					variant="text"
-					size="small"
 					value="Terug naar de stapel"
 					icon="arrow-left"
 					iconPosition="start"
