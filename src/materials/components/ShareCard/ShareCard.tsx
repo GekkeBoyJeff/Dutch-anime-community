@@ -5,6 +5,7 @@
 // drawn as a background. So its colours are the values of theme.scss written out, its type is Geist Bold, and the
 // pictures come in as addresses next/og can read.
 
+import { SHARE_CARD_SIZE } from '@/lib/content/buildContentUrls';
 import { SHARE_CARD_BLOCK } from '@/lib/content/fitShareCardTitle';
 
 export type ShareCardProps = {
@@ -20,12 +21,6 @@ export type ShareCardProps = {
 	// Amelia, DAC's mascot, waving, as a sticker with a white edge, leaning to the right: a data: address of a PNG in the
 	// build (next/og reads no WebP and turns no background), her photo in Storybook.
 	mascotUrl: string;
-};
-
-// The size of a share card, the one Open Graph asks for.
-export const SHARE_CARD_SIZE = {
-	width: 1200,
-	height: 630,
 };
 
 // theme.scss: --color-on-light, --background-dark-raised, --background-light, --primary, and colours of --metal-opal.
