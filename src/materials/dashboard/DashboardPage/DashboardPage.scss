@@ -6,12 +6,56 @@
 .dashboard-page {
 	--enter-animation: dashboard-page-enter #{$speed} #{$ease} backwards;
 
-	display: contents;
+	display: flex;
+	flex-direction: column;
+	gap: spacing(2xl);
 
 	@include children-enter-in-turn(dashboard-page, $first-child: 2);
 
 	@media (prefers-reduced-motion: no-preference) {
 		--enter-step: 0.04s;
+	}
+
+	:root[data-page-transition-phase] & {
+		pointer-events: none;
+	}
+
+	:root[data-page-transition-phase='old'] & {
+		view-transition-name: dashboard-page;
+	}
+
+	:root[data-page-transition]:not([data-page-transition-phase='old']) & {
+		--enter-delay: 0.08s;
+	}
+
+	:root[data-page-transition='forward']:not([data-page-transition-phase='old']) & {
+		--dashboard-page-enter-from: #{spacing(l)} 0;
+	}
+
+	:root[data-page-transition='back']:not([data-page-transition-phase='old']) & {
+		--dashboard-page-enter-from: calc(-1 * #{spacing(l)}) 0;
+	}
+
+	> .dashboard-header {
+		:root[data-page-transition]:not([data-page-transition-phase='old']) & {
+			animation: dashboard-page-fade-in $speed-fast $ease var(--enter-delay) backwards;
+		}
+
+		:root:is([data-page-transition='forward'], [data-page-transition='back']):not([data-page-transition-phase='old']) & {
+			@include bp(desktop, true) {
+				animation: none;
+			}
+		}
+
+		:root[data-page-transition-phase='old']:is([data-page-transition='forward'], [data-page-transition='back']) & {
+			@include bp(desktop, true) {
+				view-transition-name: dashboard-header;
+			}
+		}
+
+		:root[data-page-transition-phase]:is([data-page-transition='forward'], [data-page-transition='back']) & {
+			--tabs-marker-name: dashboard-tabs-marker;
+		}
 	}
 
 	.columns {
@@ -30,7 +74,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: spacing(l);
-		animation: dashboard-page-wait $speed-fast $ease 0.3s backwards;
+		animation: dashboard-page-fade-in $speed-fast $ease 0.3s backwards;
 
 		.skeleton {
 			block-size: 8rem;
@@ -43,14 +87,75 @@
 	}
 }
 
-@keyframes dashboard-page-enter {
-	from {
-		opacity: 0;
-		translate: 0 spacing(s);
+:root[data-page-transition-phase] {
+	view-transition-name: none;
+
+	&::view-transition {
+		pointer-events: none;
+	}
+
+	&::view-transition-old(dashboard-page) {
+		clip-path: var(--dashboard-page-clip, none);
+		animation: dashboard-page-leave 0.12s cubic-bezier(0.2, 0, 0, 1) both;
+	}
+
+	&:is([data-page-transition='forward'], [data-page-transition='back'])::view-transition-old(dashboard-page) {
+		animation-duration: 0.15s;
+	}
+
+	&[data-page-transition='forward']::view-transition-old(dashboard-page) {
+		--dashboard-page-leave-to: calc(-1 * #{spacing(l)}) 0;
+	}
+
+	&[data-page-transition='back']::view-transition-old(dashboard-page) {
+		--dashboard-page-leave-to: #{spacing(l)} 0;
+	}
+
+	&::view-transition-old(dashboard-header) {
+		display: none;
+	}
+
+	&::view-transition-group(dashboard-tabs-marker) {
+		animation-duration: 0.3s;
+		animation-timing-function: $ease;
+	}
+
+	&::view-transition-group(dashboard-tab-bar) {
+		z-index: $z-sticky;
+		animation: none;
+	}
+
+	&::view-transition-group(notification) {
+		z-index: $z-toast;
+		animation: none;
+	}
+
+	&::view-transition-old(dashboard-tab-bar),
+	&::view-transition-old(notification) {
+		display: none;
+	}
+
+	&::view-transition-new(dashboard-tab-bar),
+	&::view-transition-new(notification) {
+		animation: none;
 	}
 }
 
-@keyframes dashboard-page-wait {
+@keyframes dashboard-page-enter {
+	from {
+		opacity: 0;
+		translate: var(--dashboard-page-enter-from, 0 #{spacing(s)});
+	}
+}
+
+@keyframes dashboard-page-leave {
+	to {
+		opacity: 0;
+		translate: var(--dashboard-page-leave-to, 0 0);
+	}
+}
+
+@keyframes dashboard-page-fade-in {
 	from {
 		opacity: 0;
 	}

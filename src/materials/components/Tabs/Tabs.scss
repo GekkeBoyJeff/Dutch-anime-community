@@ -88,6 +88,7 @@
 
 		.tabs-marker {
 			display: none;
+			view-transition-name: var(--tabs-marker-name, none);
 
 			@supports (anchor-name: --tabs-current) {
 				position: absolute;

@@ -132,14 +132,14 @@ A story shows what the component *is*; everything that changes through props is 
 ## Loading and movement
 
 How a screen waits and moves is built once, where every page or picture already passes through: `DashboardPage` (the
-wait before a page's data is there, and the page entering), `Media` (a picture fading in once it has loaded), `Avatar`
-(a face drawn at once from the cache), `Link`/`Interactive` (fetching a page's data ahead when the pointer rests on
-it) and `Viewfinder` (a camera: its frame and the text under it entering, the frame opening from the small, dim frame
-of a camera that is off and breathing while the camera starts, and the live picture fading in once it plays: a stream,
-which Media does not show). The other entering movements are those of "Kaart scannen" (`BadgeScanPage`): the bar that
-slides in after a scan, so the scanner's answer is noticed without the frame moving, and its tabs rising in once its
-camera is on; and in `ToolBar`, each of the bar's own round buttons fades and grows in when it is drawn. No other
-component shows its own spinner, skeleton or entering movement for these.
+wait before a page's data is there, the page entering, and the move from one page to the next), `Media` (a picture
+fading in once it has loaded), `Avatar` (a face drawn at once from the cache), `Link`/`Interactive` (fetching a page's
+data ahead when the pointer rests on it) and `Viewfinder` (a camera: its frame and the text under it entering, the frame
+opening from the small, dim frame of a camera that is off and breathing while the camera starts, and the live picture
+fading in once it plays: a stream, which Media does not show). The other entering movements are those of "Kaart scannen"
+(`BadgeScanPage`): the bar that slides in after a scan, so the scanner's answer is noticed without the frame moving, and
+its tabs rising in once its camera is on; and in `ToolBar`, each of the bar's own round buttons fades and grows in when
+it is drawn. No other component shows its own spinner, skeleton or entering movement for these.
 A dashboard page enters as a wave in reading order. DashboardPage sets the entrance on its root (`--enter-animation`,
 and `--enter-step`, 40 ms, only when the system allows motion) and, with the mixin `children-enter-in-turn`, passes it
 to its sections and to what the Columns, Column and Stack in the page hold; OwnCardStatus, whose root lays out nothing,
@@ -151,6 +151,23 @@ never moves itself (`animation: none`), so no fade is doubled. The entrance stop
 does not inherit), so nothing inside a card or in a dialog moves, and its rule has no weight (`:where`), so a
 component's own animation, such as a skeleton's shimmer, wins. A list enters as one, and `animateListRows` moves its
 rows after that.
+The move from one dashboard page to the next is the page transition. A link of the dashboard (Interactive's
+`onNavigate`) hands its navigation to `usePageTransition`, which the dashboard's layout provides; all of its CSS is in
+`DashboardPage.scss`. The page on screen leaves as a picture (`document.startViewTransition`; React's
+`<ViewTransition>` does not start one here); the new page is the real page underneath, and its wave waits
+`--enter-delay`, with its header fading in. How the old page leaves follows the kind of move (`getPageTransition`, from
+the map of modules): to another module, or into or out of a detail, it fades out quickly; to a page beside it in the
+same module it also slides aside while the new cards come from the other side (`--dashboard-page-leave-to` and
+`--dashboard-page-enter-from`), and below the desktop width, where the header shows the module's tabs, the header stands
+still and only the tab's marker slides (Tabs' `--tabs-marker-name`). Nothing else is in the picture: the
+root has no picture of its own (`view-transition-name: none`) and the overlay lets taps through, so the menu and the
+bars can be tapped throughout. The phone's tab bar and the toasts are named in their own stylesheets and held still
+above the leaving page; like the new page, they cannot be tapped while the transition runs, which ends at the latest
+when the new page is shown or after `UPDATE_TIMEOUT_MS` (usePageTransition), whichever comes first. There is no
+transition for a part of a detail (`&deel=`), a link in a dialog or a menu (the search, the notifications), the
+browser's back and forward, a full-screen tool, under "reduce motion" or without view transitions in the browser: the
+new page then appears at once with its wave. DashboardPage's root is a box (a flex column with the panel's gap), not
+`display: contents`, because an element without a box cannot be taken as a picture.
 A button that saves shows Button's spinner while it saves (`isPending`; a dialog's main button `isConfirmPending`),
 never a disabled look.
 A control's feedback (a press, a toggle, a popup opening and closing, a toast, the marker of the chosen item, a row that

@@ -327,6 +327,7 @@
 		z-index: $z-sticky;
 		display: flex;
 		block-size: $phone-menu-height;
+		view-transition-name: dashboard-tab-bar;
 		padding: spacing(xs);
 		border-radius: $rounded-full;
 		background-color: $background;

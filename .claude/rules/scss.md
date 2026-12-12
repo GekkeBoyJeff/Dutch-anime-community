@@ -24,11 +24,11 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    the page's prefix, in the page component or in a part inside its file (`MemberStart` in `StartPage.tsx`). A page we
    build in code with styles of its own has one main class, its own English name (the name of its page component without
    "Page": `PackingPage` → `.packing`, never the Dutch folder `meenemen`), on its own outermost element; in the
-   dashboard that is a wrapper with `display: contents`, because DashboardShell's panel lays out the page. When that name is
-   already another class, the module's name goes in front (`.content-media`). A module's root page is named the same way
-   (`CostsPage` → `.costs`). The stylesheet sits in the page component's folder, named after the component like every
-   component's (`PackingPage/PackingPage.scss`, which holds `.packing`). A component you place in it,
-   Section, Columns, Column and Stack included, gets no class of its own: it is styled through its own root class
+   dashboard that is a wrapper with `display: contents`, because the page's frame, DashboardPage, lays out the page.
+   When that name is already another class, the module's name goes in front (`.content-media`). A module's root page is
+   named the same way (`CostsPage` → `.costs`). The stylesheet sits in the page component's folder, named after the
+   component like every component's (`PackingPage/PackingPage.scss`, which holds `.packing`). A component you place in
+   it, Section, Columns, Column and Stack included, gets no class of its own: it is styled through its own root class
    (`.media`, `.column`, `.icon`, `.button`), nested under the main class or under the own element it sits in
    (`.grouped-cards … .grouped-cards-poster .media`), which is specific enough and keeps older or other rules from
    overriding it. Only two of the same component under one parent that need different styles (a text column beside a
@@ -167,7 +167,11 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
   and the file is `<Name>.scss` in the component's folder.
 - Movement for loading and entering lives in the stylesheet of the component that `components.md`, "Loading and
   movement", names for it; a control's feedback in that control's own stylesheet, and rows in `animateListRows`. A
-  dashboard page's cards enter through `children-enter-in-turn` (`components.md`, "Loading and movement").
+  dashboard page's cards enter through `children-enter-in-turn` (`components.md`, "Loading and movement"). The page
+  transition is `DashboardPage.scss`'s: its names, and its `::view-transition-*` pseudo-elements, which hang on
+  `<html>` and so keep a root of their own after the main class (`:root[data-page-transition-phase]`); an element of
+  another component that it holds still is named in that component's own stylesheet (the phone's tab bar, the toasts),
+  or through a handle the component reads (`--tabs-marker-name`).
 
 ## Type, layout and colour
 

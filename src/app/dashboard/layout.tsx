@@ -1,17 +1,17 @@
 'use client';
 
 // DashboardLayout holds every page of the dashboard, at /dashboard/…: it loads who you are and what you may open, sends
-// you to sign in without a session, and puts the page in the dashboard's frame (DashboardShell), with the search (⌘K)
-// and the bell's notifications. As a Next.js layout it stays on screen while you move between dashboard pages, so your
-// access is loaded only once.
+// you to sign in without a session, and puts the page in the dashboard's frame (DashboardShell), with the search (⌘K),
+// the bell's notifications and the transition from one page to the next (usePageTransition). As a Next.js layout it
+// stays on screen while you move between dashboard pages, so your access is loaded only once.
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/materials/dashboard/dashboardStyles';
 
 import { QueryClientProvider, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { createQueryClient } from '@/data/createQueryClient';
 import { followSignOut, signOutEverywhere } from '@/data/me/session';
@@ -23,6 +23,8 @@ import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { PagePrefetchContext } from '@/hooks/usePagePrefetch';
+import { PageTransitionContext, useCreatePageTransition } from '@/hooks/usePageTransition';
+import type { StartPageTransition } from '@/hooks/usePageTransition';
 import {
 	isClosedToViewer,
 	isFullScreenPage,
@@ -221,24 +223,49 @@ type DashboardProvidersProps = {
 	dashboard: DashboardValue;
 	// Fetches the data of a page ahead (usePagePrefetch).
 	prefetchPage: (url: string) => void;
+	// Opens a page with the page transition (usePageTransition).
+	startPageTransition: StartPageTransition;
 	// The page, with the frame and the toasts around it.
 	children: ReactNode;
 };
 
-// Hands every page the dashboard (useDashboard) and the way to fetch a page's data ahead (usePagePrefetch), around a
-// page in the frame and around a tool that fills the screen alike.
+// Hands every page the dashboard (useDashboard), the way to fetch a page's data ahead (usePagePrefetch) and the page
+// transition (usePageTransition), around a page in the frame and around a tool that fills the screen alike.
 const DashboardProviders = ({
 	dashboard,
 	prefetchPage,
+	startPageTransition,
 	children,
 }: DashboardProvidersProps) => {
 	return (
 		<DashboardContext.Provider value={dashboard}>
 			<PagePrefetchContext.Provider value={prefetchPage}>
-				{children}
+				<PageTransitionContext.Provider value={startPageTransition}>
+					{children}
+				</PageTransitionContext.Provider>
 			</PagePrefetchContext.Provider>
 		</DashboardContext.Provider>
 	);
+};
+
+type PageCommitProps = {
+	// Called each time a new address is on screen.
+	onCommit: () => void;
+};
+
+// Tells the page transition that a new address is on screen, its query (?id=) included. It stands after the frame:
+// React runs the layout effects of a later sibling after those of the frame's page, where Next.js scrolls the new page
+// to its top, so the browser sees the new page where it will stay. It is drawn only once the dashboard knows who you
+// are, in the browser, so the static build never reads the query and needs no <Suspense> around it.
+const PageCommit = ({ onCommit }: PageCommitProps) => {
+	const pathname = usePathname();
+	const search = useSearchParams().toString();
+
+	useLayoutEffect(() => {
+		onCommit();
+	}, [pathname, search, onCommit]);
+
+	return null;
 };
 
 // The dashboard around the open page: the frame in the state of the load of who you are (DashboardShell), or a
@@ -261,6 +288,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 		setMenuPath,
 	});
 	const prefetchPage = useCreatePagePrefetch(readyMap, readyOwn);
+	const { startPageTransition, finishPageUpdate } = useCreatePageTransition(readyMap);
 
 	useSessionCheck(loaded.data);
 
@@ -294,6 +322,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 			<DashboardProviders
 				dashboard={dashboard}
 				prefetchPage={prefetchPage}
+				startPageTransition={startPageTransition}
 			>
 				{children}
 				<Notification />
@@ -305,6 +334,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 		<DashboardProviders
 			dashboard={dashboard}
 			prefetchPage={prefetchPage}
+			startPageTransition={startPageTransition}
 		>
 			<DashboardShell
 				status="success"
@@ -323,6 +353,8 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 			>
 				{children}
 			</DashboardShell>
+
+			<PageCommit onCommit={finishPageUpdate} />
 
 			<NotificationsPanel
 				open={isNotificationsOpen}

@@ -4,6 +4,7 @@
 	inset-inline: spacing(l);
 	inset-block-end: spacing(2xl);
 	pointer-events: none;
+	view-transition-name: notification;
 
 	@include bp(tablet, true) {
 		inset-block-end: spacing(5xl);

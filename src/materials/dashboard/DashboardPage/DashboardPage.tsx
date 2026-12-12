@@ -5,8 +5,9 @@
 // first load runs, the shape of a page shows after a moment; then the page enters as a wave in reading order: the
 // elements it returns at its top level, and the cards in the Columns and Stacks among them, fade in and rise a little,
 // each next section, cell or card a moment later (DashboardPage.scss), so every page waits and appears the same way.
-// A page without data passes no query and shows at once. Its root lays out nothing (display: contents):
-// DashboardShell's panel lays out the header and the page.
+// A page without data passes no query and shows at once. Its root lays out the header and the page in a column, with
+// the gap of DashboardShell's panel around it, so the page transition (usePageTransition) can take the page on screen
+// as one picture.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';

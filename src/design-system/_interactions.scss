@@ -75,7 +75,7 @@
 
 		:where(&) {
 			animation: var(--enter-animation, none);
-			animation-delay: calc(var(--enter-step, 0s) * min(var(--enter-turn, 0), #{$last-turn}));
+			animation-delay: calc(var(--enter-delay, 0s) + var(--enter-step, 0s) * min(var(--enter-turn, 0), #{$last-turn}));
 		}
 	}
 
