@@ -5,6 +5,7 @@
 import { loadSiteEvents } from '@/data/events/siteEvents';
 import { loadWhoGoes } from '@/data/events/whoGoes';
 import type { BlockLoader } from '@/lib/content/pageVersion';
+import { buildEventSitePath } from '@/lib/events/buildEventUrls';
 import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
 import type { WeeklyEvening } from '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs';
 
@@ -23,7 +24,7 @@ export const loadEvent: BlockLoader = async (supabase) => {
 		// "Ik ga" leads to signing in, and back to the event's own page.
 		return {
 			...event.page,
-			signUpUrl: `/login/?terug=${encodeURIComponent(`/events/${event.slug}/`)}`,
+			signUpUrl: `/login/?terug=${encodeURIComponent(buildEventSitePath(event.slug))}`,
 		};
 	};
 };

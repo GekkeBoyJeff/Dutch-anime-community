@@ -1,6 +1,7 @@
 // What: loads the site while it is built: the addresses of its pages, a page's settings and its blocks (filled with what
-// is published: events, posts, the team), and the menu bar and footer around an address. The editors' preview reads
-// what its blocks show with the same loadBlockFills.
+// is published: events, posts, the team), the menu bar and footer around an address, and every address of the site with
+// its title (pages, events and posts) for the sitemap and the share cards. The editors' preview reads what its blocks
+// show with the same loadBlockFills.
 // Why: every content page is a page in Supabase, made in the page editor; the build reads its live version from the
 // project LOCAL_DEV picks in .env.local (the test project or live). The menu bar and the footer are Home's, or a page's
 // own (pageFrame.ts).
@@ -11,18 +12,25 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { buildPageFrame, loadFramePages, type PageFrame } from '@/data/content/pageFrame';
+import { loadPublishedPosts } from '@/data/content/sitePosts';
+import { loadPublishedEvents } from '@/data/events/siteEvents';
 import { loadTeamFaces } from '@/data/members/team';
 import { getBuildSupabase } from '@/data/supabase';
+import { buildPostSitePath } from '@/lib/content/buildContentUrls';
 import { fillBlock } from '@/lib/content/pageVersion';
 import type { FillBlock, PageBlock, PageSettings } from '@/lib/content/pageVersion';
+import { buildEventSitePath } from '@/lib/events/buildEventUrls';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import type { Database } from '@/types/database.types';
 
-// A page as the site builds it: its settings and its blocks, without the hidden ones.
+// A page as the site builds it: its settings, its blocks without the hidden ones, and the full address of its share
+// image ("Afbeelding bij delen") when it has one.
 export type SitePage = {
 	settings: PageSettings;
 	blocks: PageBlock[];
+	shareImageUrl?: string;
 };
 
 // The addresses of the pages that are on the site, for the catch-all page to build. The site reads only pages with a
@@ -35,6 +43,46 @@ export const loadPagePaths = async (): Promise<string[]> => {
 		.throwOnError();
 
 	return data.map((page) => page.path);
+};
+
+// One address of the site: its path ('/agenda/'), the title and kind its share card shows, and for a post when it was
+// last saved. Pages and events have no such date the signed-out build may read, so the sitemap gives them none.
+export type SiteAddress = {
+	path: string;
+	title: string;
+	label?: string;
+	lastModified?: string;
+};
+
+// Every address of the site, for the sitemap and the share cards: its pages, its events and its posts.
+export const loadSiteAddresses = async (): Promise<SiteAddress[]> => {
+	const [{ data: pages }, events, posts] = await Promise.all([
+		getBuildSupabase()
+			.from('pages')
+			.select('path, title')
+			.eq('is_visible', true)
+			.throwOnError(),
+		loadPublishedEvents(),
+		loadPublishedPosts(),
+	]);
+	const pageAddresses = pages.map((page) => ({
+		// An editor gives a page its path without the slash the site's addresses end in; Home is the site itself.
+		path: page.path === '/' ? '/' : `${page.path}/`,
+		title: page.title,
+	}));
+	const eventAddresses = events.map((event) => ({
+		path: buildEventSitePath(event.slug),
+		title: event.page.title,
+		label: event.page.kind,
+	}));
+	const postAddresses = posts.map((post) => ({
+		path: buildPostSitePath(post.slug),
+		title: post.article.title,
+		label: post.card.label,
+		lastModified: post.updatedAt,
+	}));
+
+	return [...pageAddresses, ...eventAddresses, ...postAddresses];
 };
 
 // The page at an address with the blocks of its live version, as stored.
@@ -112,6 +160,7 @@ export const loadPage = cache(async (pagePath: string): Promise<SitePage> => {
 	return {
 		settings: page.settings,
 		blocks: await fillPageBlocks(page.blocks.filter((block) => !block.hidden)),
+		shareImageUrl: page.settings.shareImagePath ? getMediaUrl(page.settings.shareImagePath, getBuildSupabase()) : undefined,
 	};
 });
 

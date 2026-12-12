@@ -75,7 +75,9 @@ export const getBuildSupabase = (): SupabaseClient<Database> => {
 		global: {
 			// During `next build` Next.js keeps every answer of fetch in .next/cache and gives it again to the next build,
 			// which would then show what was published before. 'no-store' always asks Supabase. The pages stay static
-			// because the (site) layout sets dynamic = 'force-static'.
+			// because the (site) layout sets dynamic = 'force-static'. A route handler that reads data during the build (the
+			// sitemap, the share cards) sets fetchCache = 'force-cache' instead, which overrules this: a deploy build starts
+			// without .next and reads what is live, but a second build on your computer may show the first one's titles.
 			fetch: (input, init) => fetch(input, {
 				...init,
 				cache: 'no-store',

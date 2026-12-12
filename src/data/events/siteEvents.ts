@@ -11,6 +11,9 @@ import { cache } from 'react';
 
 import { getEventPhotoUrl } from '@/data/events/eventPhotos';
 import { getBuildSupabase } from '@/data/supabase';
+import { buildEvent } from '@/lib/buildStructuredData';
+import type { StructuredDataNode } from '@/lib/buildStructuredData';
+import { buildEventSitePath } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
 import type { MediaProps } from '@/materials/basics/Media/Media';
@@ -54,6 +57,8 @@ export type SiteEvent = {
 	agendaItem: EventRowsItem;
 	// For a weekly event: its evening in Elke week.
 	evening?: WeeklyEvening;
+	// What it is for search engines, on its page (structured data).
+	structuredData: StructuredDataNode;
 };
 
 // When an event happens, worked out once and used by every shape.
@@ -257,7 +262,7 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 		breadcrumb: [
 			{
 				value: 'Agenda',
-				url: '/agenda',
+				url: '/agenda/',
 			},
 			{ value: event.name },
 		],
@@ -291,7 +296,7 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 // The event as a card and as a day on the agenda: the same facts, each in the words of its block.
 const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow | undefined, times: EventTimes) => {
 	const { startsAt, endsAt, isMoreDays, startTime } = times;
-	const url = `/events/${event.slug}`;
+	const url = buildEventSitePath(event.slug);
 	const cost = event.contribution ?? 'Gratis';
 	const days = endsAt ? `${formatShortWeekday(startsAt)} ${getDayJoiner(times)} ${formatDate(endsAt, 'shortWeekday')}` : '';
 
@@ -376,6 +381,18 @@ const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow |
 		page,
 		...buildListShapes(event, page, host, times),
 		evening: event.is_weekly ? buildWeeklyEvening(event, times) : undefined,
+		structuredData: buildEvent({
+			path: buildEventSitePath(event.slug),
+			name: event.name,
+			description: event.short_description ?? undefined,
+			startsAt,
+			endsAt,
+			isOnline: event.kind === 'online',
+			place: event.place ?? undefined,
+			imageUrl: photo.media?.src,
+			isFree: event.kind !== 'con' && !event.contribution,
+			isOrganisedByDac: event.kind !== 'con',
+		}),
 	};
 };
 
