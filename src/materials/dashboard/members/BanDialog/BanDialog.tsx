@@ -63,7 +63,6 @@ const BanDialog = ({
 		>
 			<Field label="Reden">
 				<TextInput
-					size="small"
 					maxLength={200}
 					value={reason}
 					onChange={(change) => setReason(change.target.value)}

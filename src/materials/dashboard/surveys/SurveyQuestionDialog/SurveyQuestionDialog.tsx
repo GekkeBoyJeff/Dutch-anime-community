@@ -112,7 +112,6 @@ const SurveyQuestionDialog = ({
 					/>
 					<Field label="Vraag">
 						<TextInput
-							size="small"
 							required
 							maxLength={200}
 							value={draft.title}
@@ -128,7 +127,6 @@ const SurveyQuestionDialog = ({
 							description="Eén per regel, minstens twee."
 						>
 							<TextArea
-								size="small"
 								rows={5}
 								value={draft.itemLines}
 								onChange={(change) => onDraftChange({

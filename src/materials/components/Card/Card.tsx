@@ -73,7 +73,6 @@ const Card = ({
 						<Button
 							{...action}
 							variant="outline"
-							size="small"
 						/>
 					)}
 				</div>

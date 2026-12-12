@@ -92,7 +92,6 @@ const MemberNotesTab = ({
 						description="Alleen de yakuza lezen het. Het lid ziet het niet."
 					>
 						<TextArea
-							size="small"
 							rows={3}
 							maxLength={2000}
 							value={body}
@@ -100,7 +99,6 @@ const MemberNotesTab = ({
 						/>
 					</Field>
 					<Button
-						size="small"
 						value="Notitie opslaan"
 						disabled={body.trim() === ''}
 						isPending={addNote.isPending}

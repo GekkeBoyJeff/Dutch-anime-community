@@ -69,7 +69,6 @@ const MediaUploadCard = ({
 		>
 			<Field label="Bij evenement · niet verplicht">
 				<Select
-					size="small"
 					items={eventItems}
 					value={eventId}
 					onValueChange={(value) => onEventChange(value ?? '')}
@@ -188,7 +187,6 @@ const MediaDrawer = ({
 						description="Voor wie de foto niet kan zien."
 					>
 						<TextInput
-							size="small"
 							maxLength={300}
 							value={media.alt ?? ''}
 							disabled={!canEdit}
@@ -200,7 +198,6 @@ const MediaDrawer = ({
 					</Field>
 					<Field label="Bij evenement">
 						<Select
-							size="small"
 							items={eventItems}
 							value={media.event_id === null ? '' : String(media.event_id)}
 							disabled={!canEdit}
@@ -213,7 +210,6 @@ const MediaDrawer = ({
 					{canEdit && (
 						<Button
 							variant="danger"
-							size="small"
 							value="Verwijderen"
 							icon="trash"
 							iconPosition="end"

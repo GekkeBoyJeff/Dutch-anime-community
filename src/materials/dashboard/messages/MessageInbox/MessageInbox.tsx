@@ -141,7 +141,6 @@ const MessageInbox = ({
 						icon="arrow-left"
 						iconPosition="start"
 						variant="secondary"
-						size="small"
 						url={pageUrl}
 					/>
 					{conversation && (

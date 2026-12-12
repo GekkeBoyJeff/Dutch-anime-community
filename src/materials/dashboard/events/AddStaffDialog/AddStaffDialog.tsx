@@ -118,7 +118,6 @@ const AddStaffDialog = ({
 				<>
 					<Field label="Naam">
 						<TextInput
-							size="small"
 							maxLength={60}
 							value={newName}
 							onChange={(change) => setNewName(change.target.value)}

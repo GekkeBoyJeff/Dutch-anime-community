@@ -69,7 +69,6 @@ const RejectClaimDialog = ({
 		>
 			<Field label="Waarom">
 				<Select
-					size="small"
 					items={REASONS.map((option) => ({ value: option }))}
 					value={reason}
 					onValueChange={(value) => setReason(value ?? 'Anders')}
@@ -77,7 +76,6 @@ const RejectClaimDialog = ({
 			</Field>
 			<Field label={`Bericht aan ${firstName}`}>
 				<TextArea
-					size="small"
 					rows={3}
 					maxLength={1000}
 					placeholder="Kun je een scherpere foto sturen? Dan keur ik hem meteen goed."

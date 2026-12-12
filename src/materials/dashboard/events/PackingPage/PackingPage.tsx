@@ -128,7 +128,6 @@ const PackingTable = ({
 							<td className="packing-table-cell">
 								<Button
 									variant="outline"
-									size="small"
 									icon="trash"
 									ariaLabel={`${item.name} weghalen`}
 									onClick={() => onRemove(item.id)}
@@ -245,7 +244,6 @@ const AddPackingItemCard = ({
 			<FieldRow>
 				<Field label="Wat">
 					<TextInput
-						size="small"
 						maxLength={100}
 						placeholder="Tafelkleed"
 						value={newName}
@@ -254,7 +252,6 @@ const AddPackingItemCard = ({
 				</Field>
 				<Field label="Wie neemt het mee">
 					<Select
-						size="small"
 						placeholder="Kies iemand uit de staff"
 						value={newBringer}
 						onValueChange={setNewBringer}
@@ -267,7 +264,6 @@ const AddPackingItemCard = ({
 			</FieldRow>
 			<Button
 				variant="outline"
-				size="small"
 				value="Toevoegen"
 				icon="plus"
 				disabled={!newName.trim() || !newBringer}

@@ -62,13 +62,11 @@ const NextShiftCard = ({
 				<Button
 					value="Rooster"
 					variant="outline"
-					size="small"
 					url={buildEventPageUrl(loaded.event.id, 'rooster')}
 				/>
 				<Button
 					value="Mijn blokken"
 					variant="outline"
-					size="small"
 					url={buildMyBlocksUrl(loaded.event.id)}
 				/>
 			</div>

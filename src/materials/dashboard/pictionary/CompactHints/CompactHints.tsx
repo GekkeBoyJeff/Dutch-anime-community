@@ -127,7 +127,6 @@ const CompactHints = ({
 					{url && (
 						<Button
 							variant="secondary"
-							size="small"
 							icon="search"
 							ariaLabel="Meer plaatjes op Google"
 							url={url}
@@ -136,7 +135,6 @@ const CompactHints = ({
 					)}
 					<Button
 						variant="secondary"
-						size="small"
 						icon={isShowingHints ? 'eye-off' : 'eye'}
 						ariaLabel={isShowingHints ? 'Verberg de hints' : 'Toon de hints'}
 						onClick={onHintsToggle}

@@ -83,7 +83,6 @@ const PageEditorBar = ({
 			<div className="page-editor-bar-page">
 				<Button
 					variant="outline"
-					size="small"
 					icon="arrow-left"
 					url={SITE_PAGES_URL}
 					ariaLabel="Terug naar de pagina’s"
@@ -107,7 +106,6 @@ const PageEditorBar = ({
 					<Button
 						key={option.device}
 						variant="secondary"
-						size="small"
 						icon={option.icon}
 						ariaLabel={option.label}
 						ariaPressed={device === option.device}
@@ -137,7 +135,6 @@ const PageEditorBar = ({
 					<span className="page-editor-bar-history">
 						<Button
 							variant="secondary"
-							size="small"
 							icon="undo"
 							ariaLabel="Ongedaan maken"
 							disabled={!canUndo}
@@ -145,7 +142,6 @@ const PageEditorBar = ({
 						/>
 						<Button
 							variant="secondary"
-							size="small"
 							icon="redo"
 							ariaLabel="Opnieuw"
 							disabled={!canRedo}
@@ -156,7 +152,6 @@ const PageEditorBar = ({
 				{onSettings && (
 					<Button
 						variant="outline"
-						size="small"
 						icon="settings"
 						ariaLabel="De pagina zelf: titel, adres, menu en delen"
 						ariaPressed={isSettingsOpen}
@@ -166,7 +161,6 @@ const PageEditorBar = ({
 				)}
 				<Button
 					variant="outline"
-					size="small"
 					icon={isPageOnly ? 'eye-off' : 'eye'}
 					ariaLabel="Alleen de pagina tonen"
 					ariaPressed={isPageOnly}
@@ -176,7 +170,6 @@ const PageEditorBar = ({
 					{actions.map((action) => (
 						<Button
 							key={action.value}
-							size="small"
 							{...action}
 						/>
 					))}

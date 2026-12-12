@@ -75,7 +75,6 @@ const OwnDetailsForm = ({
 		<Form onSubmit={onSubmit}>
 			<Field label="Weergavenaam">
 				<TextInput
-					size="small"
 					value={profile.displayName}
 					maxLength={50}
 					placeholder={name}
@@ -84,7 +83,6 @@ const OwnDetailsForm = ({
 			</Field>
 			<Field label="Favoriete anime">
 				<TextInput
-					size="small"
 					value={profile.favouriteAnime}
 					maxLength={100}
 					onChange={handleFavouriteAnimeChange}
@@ -96,7 +94,6 @@ const OwnDetailsForm = ({
 					description="Staat op de achterkant van je kaart op Het team, voor iedereen te lezen."
 				>
 					<TextArea
-						size="small"
 						value={profile.about}
 						maxLength={200}
 						rows={3}

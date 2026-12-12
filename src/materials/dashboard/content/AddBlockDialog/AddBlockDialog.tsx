@@ -206,7 +206,6 @@ const AddBlockDialog = ({
 				>
 					<TextInput
 						type="search"
-						size="small"
 						icon="search"
 						placeholder="Zoek een blok"
 						aria-label="Zoek een blok"

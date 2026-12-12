@@ -56,7 +56,6 @@ const SurveyAnswerCard = ({
 			{hasMore && (
 				<Button
 					variant="outline"
-					size="small"
 					value="Meer laden"
 					onClick={onMore}
 				/>

@@ -76,7 +76,6 @@ const EmptyState = ({
 			<p className="empty-state-text">{text}</p>
 			{action && (
 				<Button
-					size="small"
 					{...action}
 				/>
 			)}

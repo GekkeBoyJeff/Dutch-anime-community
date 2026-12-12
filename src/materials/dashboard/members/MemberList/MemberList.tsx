@@ -150,7 +150,6 @@ const MemberList = ({
 			{members.hasNextPage && (
 				<Button
 					variant="outline"
-					size="small"
 					value="Meer laden"
 					disabled={members.isFetchingNextPage}
 					onClick={() => members.fetchNextPage()}

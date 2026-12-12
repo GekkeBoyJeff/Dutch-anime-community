@@ -58,7 +58,6 @@ const SurveySettingsDialog = ({
 				<>
 					<Field label="Titel">
 						<TextInput
-							size="small"
 							required
 							maxLength={120}
 							value={draft.title}
@@ -86,7 +85,6 @@ const SurveySettingsDialog = ({
 					>
 						<TextInput
 							type="date"
-							size="small"
 							icon="calendar"
 							required
 							value={draft.closesOn}

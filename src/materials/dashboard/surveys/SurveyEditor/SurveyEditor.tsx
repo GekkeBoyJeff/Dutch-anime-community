@@ -230,7 +230,6 @@ const SurveyEditor = ({
 						{canEdit && (
 							<Button
 								variant="dashed"
-								size="small"
 								icon="plus"
 								iconPosition="start"
 								value="Vraag toevoegen"

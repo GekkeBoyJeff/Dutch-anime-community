@@ -115,7 +115,6 @@ const EventCostOverview = ({
 				className="event-costs-tools"
 			>
 				<Button
-					size="small"
 					value="Kosten toevoegen"
 					icon="plus"
 					iconPosition="end"

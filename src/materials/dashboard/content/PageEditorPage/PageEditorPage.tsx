@@ -446,7 +446,6 @@ const ReturnPageDialog = ({
 		>
 			<Field label={`Bericht aan ${senderName}`}>
 				<TextArea
-					size="small"
 					rows={3}
 					maxLength={1000}
 					value={message}

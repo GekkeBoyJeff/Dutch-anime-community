@@ -209,7 +209,6 @@ const DashboardHeader = ({
 					{isDetail && backUrl && (
 						<Button
 							variant="outline"
-							size="small"
 							icon="arrow-left"
 							ariaLabel="Terug"
 							url={backUrl}
@@ -271,7 +270,6 @@ const DashboardHeader = ({
 						{wideActions.map((action) => (
 							<Button
 								key={action.value}
-								size="small"
 								{...getButtonProps(action)}
 								className={classNames(action.className, action.phonePlace !== 'inline' && 'is-hidden')}
 							/>

@@ -114,7 +114,6 @@ const HintTileContent = ({
 		{hint && action && variant !== 'row' && (
 			<Button
 				variant="secondary"
-				size="small"
 				icon="plus"
 				iconPosition="start"
 				className="hint-tile-add is-hidden"
@@ -124,7 +123,6 @@ const HintTileContent = ({
 		{hint && action && (
 			<Button
 				variant="secondary"
-				size="small"
 				icon="plus"
 				ariaLabel={action.value}
 				className={classNames('hint-tile-add-icon', variant !== 'row' && 'is-hidden')}

@@ -135,14 +135,12 @@ const ClaimForm = ({
 			</span>
 			<Button
 				variant="outline"
-				size="small"
 				value="Opnieuw"
 				onClick={onRemoveFile}
 			/>
 		</div>
 		<Field label="Waarvoor">
 			<Select
-				size="small"
 				items={[
 					{
 						value: GENERAL,
@@ -159,7 +157,6 @@ const ClaimForm = ({
 		</Field>
 		<Field label="Wat">
 			<TextInput
-				size="small"
 				maxLength={100}
 				placeholder="Treinkaartje Zaandam – Utrecht"
 				value={draft.description}
@@ -169,7 +166,6 @@ const ClaimForm = ({
 		<Field label="Datum op de bon">
 			<TextInput
 				type="date"
-				size="small"
 				icon="calendar"
 				value={draft.receiptDate}
 				onChange={(change) => onChange({ receiptDate: change.target.value })}
@@ -178,7 +174,6 @@ const ClaimForm = ({
 		<div className="new-claim-form-pair">
 			<Field label="Rekeningnummer">
 				<TextInput
-					size="small"
 					maxLength={40}
 					placeholder="NL00 BANK 0123 4567 89"
 					autoComplete="off"
@@ -188,7 +183,6 @@ const ClaimForm = ({
 			</Field>
 			<Field label="Naam op de rekening">
 				<TextInput
-					size="small"
 					maxLength={100}
 					placeholder="N. Surname"
 					value={draft.accountHolder}

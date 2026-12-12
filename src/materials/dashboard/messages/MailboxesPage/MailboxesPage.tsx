@@ -70,7 +70,6 @@ const MailboxField = ({
 				description={formatSynced(mailbox)}
 			>
 				<Select
-					size="small"
 					items={[
 						{
 							value: NOBODY,

@@ -15,8 +15,8 @@ import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 
-// How tall a field is: default 52 (the site), small 46 (the denser screens of the dashboard), compact 36 with small
-// type, square corners and no shadow (a narrow panel full of fields, such as the page editor's).
+// How tall a field is: default 52 (the site and the dashboard), small 46 (a smaller form, such as the sign-in), compact 36
+// with small type, square corners and no shadow (a narrow panel full of fields, such as the page editor's).
 export type TextInputSize = 'default' | 'small' | 'compact';
 
 // Every attribute a native <input> takes (type, name, placeholder, value, onChange, disabled, readOnly, ref, …)

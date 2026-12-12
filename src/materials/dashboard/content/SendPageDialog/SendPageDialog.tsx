@@ -157,7 +157,6 @@ const SendPageDialog = ({
 			<PageDiff items={changes} />
 			<Field label={`Bericht voor ${developerName} · niet verplicht`}>
 				<TextArea
-					size="small"
 					rows={3}
 					maxLength={1000}
 					value={message}

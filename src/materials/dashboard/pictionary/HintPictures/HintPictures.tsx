@@ -45,7 +45,6 @@ const HintPictures = ({
 				<div className="hint-pictures-controls">
 					<Button
 						variant="secondary"
-						size="small"
 						icon="chevron-left"
 						ariaLabel="Vorige afbeelding"
 						disabled={index === 0}
@@ -56,7 +55,6 @@ const HintPictures = ({
 					</span>
 					<Button
 						variant="secondary"
-						size="small"
 						icon="chevron-right"
 						ariaLabel="Volgende afbeelding"
 						disabled={index === items.length - 1}

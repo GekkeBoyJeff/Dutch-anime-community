@@ -135,12 +135,10 @@ const RequestPanel = ({
 			<div className="roster-tab-panel-actions">
 				<Button
 					variant="outline"
-					size="small"
 					value="Laten staan"
 					onClick={() => onDecide(false)}
 				/>
 				<Button
-					size="small"
 					value="Uit het rooster"
 					onClick={() => onDecide(true)}
 				/>
@@ -318,7 +316,6 @@ const RosterPhaseStrip = ({
 		{phase === 'fixed' && (
 			<Button
 				variant="outline"
-				size="small"
 				value="Weer openzetten"
 				onClick={onReopen}
 			/>
@@ -414,7 +411,6 @@ const ReopenRosterDialog = ({
 			<Field label="Inschrijven kan tot">
 				<TextInput
 					type="datetime-local"
-					size="small"
 					value={until}
 					onChange={(change) => setUntil(change.target.value)}
 				/>

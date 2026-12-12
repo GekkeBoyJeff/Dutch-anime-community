@@ -114,7 +114,6 @@ const DeleteAccount = ({
 				<p className="body is-small delete-account-why">Om de server veilig te houden. Het staat dan alleen op je Discord-ID, niet meer op je naam.</p>
 				<Field label={`Typ ${CONFIRM_WORD} om te bevestigen`}>
 					<TextInput
-						size="small"
 						value={typed}
 						autoComplete="off"
 						onChange={handleTypedChange}

@@ -261,7 +261,6 @@ const MemberHistory = ({
 							{entry.onRevoke && (
 								<Button
 									variant="outline"
-									size="small"
 									value="Intrekken"
 									onClick={entry.onRevoke}
 								/>

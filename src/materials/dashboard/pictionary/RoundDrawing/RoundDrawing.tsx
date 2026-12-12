@@ -143,7 +143,6 @@ const RoundClock = ({
 			</p>
 			<Button
 				variant="outline"
-				size="small"
 				value={`${ADD_SECONDS} s`}
 				icon="plus"
 				iconPosition="start"
@@ -181,7 +180,6 @@ type ImageSearchButtonProps = {
 const ImageSearchButton = ({ url }: ImageSearchButtonProps) => (
 	<Button
 		variant="outline"
-		size="small"
 		value="Meer plaatjes op Google"
 		icon="arrow-up-right"
 		url={url}

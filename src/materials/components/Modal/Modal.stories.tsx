@@ -33,7 +33,6 @@ const meta: Meta<typeof Modal> = {
 		<Modal {...args}>
 			<Field label="Bericht · niet verplicht">
 				<TextArea
-					size="small"
 					rows={3}
 				/>
 			</Field>

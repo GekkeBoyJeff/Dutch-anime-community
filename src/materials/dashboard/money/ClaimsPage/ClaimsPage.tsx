@@ -212,7 +212,6 @@ const ClaimSelectionBar = ({
 		</span>
 		<Button
 			variant="secondary"
-			size="small"
 			value="Exporteren als pdf"
 			icon="download"
 			iconPosition="end"
@@ -220,7 +219,6 @@ const ClaimSelectionBar = ({
 			className="is-hidden"
 		/>
 		<Button
-			size="small"
 			value="Op betaald zetten"
 			icon="check"
 			iconPosition="end"

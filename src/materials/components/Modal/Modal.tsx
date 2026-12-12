@@ -88,7 +88,6 @@ const ModalBody = ({
 				render={(
 					<Button
 						variant="secondary"
-						size="small"
 						icon="close"
 						ariaLabel="Sluiten"
 					/>
@@ -105,7 +104,6 @@ const ModalBody = ({
 						render={(
 							<Button
 								variant="outline"
-								size="small"
 								value={cancelLabel}
 							/>
 						)}
@@ -113,7 +111,6 @@ const ModalBody = ({
 				)}
 				<Button
 					variant={variant === 'danger' ? 'danger' : 'primary'}
-					size="small"
 					value={confirmLabel}
 					icon={confirmIcon}
 					disabled={isConfirmDisabled}

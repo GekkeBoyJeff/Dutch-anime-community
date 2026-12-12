@@ -67,7 +67,6 @@ const DeleteEventDialog = ({
 			{listCount > 0 && (
 				<Field label="Bericht erbij (niet verplicht)">
 					<TextArea
-						size="small"
 						rows={3}
 						value={message}
 						onChange={(change) => setMessage(change.target.value)}

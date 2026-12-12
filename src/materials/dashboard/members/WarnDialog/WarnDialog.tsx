@@ -89,7 +89,6 @@ const WarnDialog = ({
 
 			<Field label="Reden">
 				<TextInput
-					size="small"
 					maxLength={200}
 					placeholder="Bijvoorbeeld: Spoilers zonder spoilertag"
 					value={reason}

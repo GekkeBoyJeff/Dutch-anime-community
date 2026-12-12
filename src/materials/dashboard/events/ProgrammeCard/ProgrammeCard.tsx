@@ -233,7 +233,6 @@ const ProgrammeItemDialog = ({
 						<Field label="Tijd">
 							<TextInput
 								type="time"
-								size="small"
 								icon="clock"
 								required
 								value={draft.time}
@@ -245,7 +244,6 @@ const ProgrammeItemDialog = ({
 						</Field>
 						<Field label="Hoe lang">
 							<Select
-								size="small"
 								items={DURATIONS}
 								value={draft.duration}
 								onValueChange={(value) => onDraftChange({
@@ -257,7 +255,6 @@ const ProgrammeItemDialog = ({
 					</FieldRow>
 					<Field label="Wat">
 						<TextInput
-							size="small"
 							required
 							maxLength={100}
 							value={draft.title}
@@ -269,7 +266,6 @@ const ProgrammeItemDialog = ({
 					</Field>
 					<Field label="Waar of wat erbij (niet verplicht)">
 						<TextInput
-							size="small"
 							maxLength={100}
 							value={draft.note}
 							onChange={(change) => onDraftChange({
@@ -283,7 +279,6 @@ const ProgrammeItemDialog = ({
 						description="Iemand uit de community, of leeg laten."
 					>
 						<TextInput
-							size="small"
 							icon="search"
 							placeholder="Zoek op naam"
 							value={draft.host ? draft.host.name : hostQuery}
