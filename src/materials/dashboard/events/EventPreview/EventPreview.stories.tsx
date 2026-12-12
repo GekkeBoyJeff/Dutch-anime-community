@@ -40,6 +40,7 @@ const meta: Meta<typeof EventPreview> = {
 			limit: MEETUP.event.signup_limit,
 			hasContribution: true,
 			contribution: MEETUP.event.contribution ?? '',
+			contributionEuros: MEETUP.event.contribution_cents === null ? null : MEETUP.event.contribution_cents / 100,
 			bringAlong: 'Een spel dat je graag speelt',
 			ageNote: 'Vanaf 16 jaar',
 		},

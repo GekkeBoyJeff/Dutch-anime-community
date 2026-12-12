@@ -8,9 +8,9 @@ import { http, HttpResponse } from 'msw/http';
 import OwnEvents from './OwnEvents';
 
 // The events as the events table gives them (every column). A weekly evening shows at its next time, so it stays to
-// come; the meetup lies far ahead for the same reason. Neither is a con, so no staff or roster is asked for, and
-// neither has a photo, so no picture is asked from storage. `as const` keeps each kind and status as the word it is,
-// so the stories of "Evenementen" can take the meetup as an event row.
+// come; the meetup lies far ahead for the same reason, and asks € 3 at the door. Neither is a con, so no staff or
+// roster is asked for, and neither has a photo, so no picture is asked from storage. `as const` keeps each kind and
+// status as the word it is, so the stories of "Evenementen" can take the meetup as an event row.
 export const EVENTS = [
 	{
 		id: 1,
@@ -28,6 +28,7 @@ export const EVENTS = [
 		signup_limit: null,
 		has_waitlist: false,
 		contribution: null,
+		contribution_cents: null,
 		age_note: null,
 		bring_along: null,
 		created_at: '2025-12-01T12:00:00Z',
@@ -48,7 +49,8 @@ export const EVENTS = [
 		description: null,
 		signup_limit: 2,
 		has_waitlist: true,
-		contribution: null,
+		contribution: 'aan de deur',
+		contribution_cents: 300,
 		age_note: null,
 		bring_along: null,
 		created_at: '2026-11-20T12:00:00Z',

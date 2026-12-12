@@ -33,6 +33,7 @@ export const PREVIOUS_CON: Tables<'events'> = {
 	signup_limit: null,
 	has_waitlist: false,
 	contribution: null,
+	contribution_cents: null,
 	age_note: null,
 	bring_along: null,
 	created_at: `${THIS_YEAR - 1}-11-01T12:00:00Z`,

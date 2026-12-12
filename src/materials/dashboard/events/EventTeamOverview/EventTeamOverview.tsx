@@ -4,6 +4,7 @@
 
 import type { LoadedEvent } from '@/data/events/events';
 import { buildEventSiteUrl } from '@/lib/events/buildEventUrls';
+import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -48,7 +49,7 @@ const buildOnTheDayFacts = (loadedEvent: LoadedEvent, address: string | undefine
 		},
 		{
 			label: 'Bijdrage',
-			value: event.contribution ?? 'Gratis',
+			value: formatContribution(event.contribution, event.contribution_cents),
 		},
 	];
 

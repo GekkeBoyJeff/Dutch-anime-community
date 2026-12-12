@@ -1,6 +1,6 @@
 // Storybook stories for PlanEventPage: the empty form of a new event, which loads nothing (Default), the form of the con
-// of today with its day, roster settings and staff (Con), the form of the published meetup with people on its list
-// (Published), an event that does not exist (Missing), and the form when loading fails (Failed). Mock Service Worker
+// of today with its day, roster settings and staff (Con), the form of the published meetup with people on its list and
+// € 3 at the door (Published), an event that does not exist (Missing), and the form when loading fails (Failed). Mock Service Worker
 // answers the event, its address and programme, and for the con its settings (.single(), one object), days and staff.
 // Never press "Opslaan", "Opslaan als concept", "Publiceren" or "Verwijderen": they save.
 

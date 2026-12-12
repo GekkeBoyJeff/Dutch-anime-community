@@ -2,6 +2,7 @@
 // who comes and "Goed om te weten" on the right, and the programme under it.
 
 import type { EventDetails, LoadedEvent } from '@/data/events/events';
+import { formatContribution } from '@/lib/events/formatContribution';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Media from '@/materials/basics/Media/Media';
@@ -26,7 +27,7 @@ const buildGoodToKnow = (event: LoadedEvent['event']): Fact[] => {
 	if (event.contribution) {
 		facts.push({
 			label: 'Bijdrage',
-			value: event.contribution,
+			value: formatContribution(event.contribution, event.contribution_cents),
 		});
 	}
 

@@ -140,13 +140,15 @@ select is(
 		-- with its questions, which anyone with the link fills in (migration create_surveys).
 		where table_name not in ('pages', 'page_versions', 'posts', 'post_partnerships', 'surveys', 'survey_questions')
 			-- And reading these columns of the published events and their programme, which the build reads for the agenda
-			-- (migration site_reads_events_and_team): never who made an event or who runs a part of its programme.
+			-- (migrations site_reads_events_and_team and add_contribution_amount): never who made an event or who runs a
+			-- part of its programme.
 			and not (
 				table_name = 'events'
 				and privilege_type = 'SELECT'
 				and column_name in (
 					'id', 'slug', 'kind', 'status', 'photo_path', 'name', 'short_description', 'description', 'starts_at',
-					'ends_at', 'place', 'is_weekly', 'signup_limit', 'contribution', 'bring_along', 'age_note'
+					'ends_at', 'place', 'is_weekly', 'signup_limit', 'contribution', 'contribution_cents', 'bring_along',
+					'age_note'
 				)
 			)
 			and not (

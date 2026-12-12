@@ -61,6 +61,7 @@ const EVENT_ROWS: Tables<'events'>[] = [
 		signup_limit: null,
 		has_waitlist: false,
 		contribution: null,
+		contribution_cents: null,
 		age_note: null,
 		bring_along: null,
 		created_at: '2098-12-01T12:00:00Z',
