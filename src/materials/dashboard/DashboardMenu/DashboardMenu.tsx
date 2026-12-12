@@ -560,7 +560,8 @@ const PagePicker = ({
 // and as wide on every page, with or without that button. The block that marks your tab is one marker that slides to
 // the tab marked current, in a browser that can place it on that tab (CSS anchor positioning); elsewhere that tab
 // paints its own block. The row is the marker's containing block, so no tab moves; the marker comes first, so the tabs
-// are drawn over it.
+// are drawn over it. It has a view-transition name, so the page transition (usePageTransition) draws it above the page
+// that leaves and holds it still.
 const PhoneTabs = ({
 	modules,
 	ownModule,

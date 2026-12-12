@@ -2,7 +2,8 @@
 
 // Notification is the place where toasts appear: a short dark confirmation at the bottom centre of the screen, with
 // "Ongedaan maken" when the action can be undone, or a warning when something went wrong. Place it once per page (the
-// dashboard layout does); any code then shows a toast with notify() from src/lib/notify.ts.
+// dashboard layout does); any code then shows a toast with notify() from src/lib/notify.ts. Its view-transition name
+// keeps the toasts above the page while a view transition runs, which the browser otherwise draws over everything.
 
 // 'use client' makes this component also run in the browser: the list of toasts and their timers live there.
 

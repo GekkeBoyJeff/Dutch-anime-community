@@ -61,6 +61,11 @@ that moves 2–4 px on hover, a tick that fades in and a thumb moved with `trans
    feedback"): Button gets a busy state with the existing Spinner, stays in its own colour and cannot be pressed while
    it saves; every save button passes that state instead of `disabled`; `components.md` names this spinner beside the
    loading places. Built after branches 4–6, because it touches many screens.
+9. **Cards one by one** (`feature/change-dashboard-page-cascade-component`, merged as #302): a page's cards and tiles
+   enter as a wave in reading order, 40 ms apart, through the mixin `children-enter-in-turn` in DashboardPage and
+   OwnCardStatus, instead of the page's sections entering as blocks.
+10. **Page transitions** (`feature/add-page-transition-hook`, then the morph from list to detail in a branch of its
+    own): `page-transitions.md`.
 
 ## For the owner, when the branch comes
 
