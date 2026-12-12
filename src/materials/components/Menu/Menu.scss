@@ -11,8 +11,8 @@
 	box-shadow: $shadow-large;
 	color: $color;
 	outline: none;
-
-	@include popup-enter-exit;
+	transform-origin: var(--transform-origin);
+	@include popup-enter-exit(0.96, $duration: $speed-fast);
 
 	.menu-item {
 		display: flex;
@@ -84,9 +84,6 @@
 		max-inline-size: calc(100vw - #{spacing(xl)});
 		padding: spacing(s);
 		border-radius: $rounded-m;
-		transition:
-			opacity $speed-fast $ease,
-			transform $speed-fast $ease;
 
 		&[data-starting-style],
 		&[data-ending-style] {

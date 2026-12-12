@@ -59,6 +59,8 @@
 		padding: spacing(s);
 		border-radius: $rounded-s;
 		box-shadow: $shadow-xlarge;
+		transform-origin: var(--transform-origin);
+		@include popup-enter-exit(0.96);
 
 		.select-option-group {
 			.select-option-group-label {
