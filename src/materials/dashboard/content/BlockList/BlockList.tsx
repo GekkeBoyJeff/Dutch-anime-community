@@ -7,8 +7,9 @@ import { useEffect, useRef } from 'react';
 
 import { useDragOrder } from '@/hooks/useDragOrder';
 import { classNames } from '@/lib/classNames';
+import { getBlockDefinition } from '@/lib/content/blockDefinitions';
 import type { BlockEditor } from '@/lib/content/blockEditor';
-import { getBlockDefinition, formatBlockSummary } from '@/lib/content/pageBlocks';
+import { formatBlockSummary } from '@/lib/content/blockLines';
 import type { PageBlock } from '@/lib/content/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';

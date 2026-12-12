@@ -6,10 +6,10 @@ import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import { BLOCKS, SITE_PARTS } from '@/lib/content/blockDefinitions';
 import type { BlockEditor } from '@/lib/content/blockEditor';
 import { BLOCK_GROUPS } from '@/lib/content/blockEditor';
 import { BLOCK_PREVIEW_URL } from '@/lib/content/buildContentUrls';
-import { BLOCKS, SITE_PARTS } from '@/lib/content/pageBlocks';
 import type { PageBlock } from '@/lib/content/pageVersion';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Column from '@/materials/basics/Column/Column';

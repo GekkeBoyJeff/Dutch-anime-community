@@ -2,7 +2,8 @@
 // changes and a word for the web developer, who approves it. The web developer publishes their own change the same way.
 
 import { classNames } from '@/lib/classNames';
-import type { PageChange, PageProblem } from '@/lib/content/pageBlocks';
+import type { PageChange } from '@/lib/content/pageChanges';
+import type { PageProblem } from '@/lib/content/pageProblems';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';

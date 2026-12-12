@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { PageChange } from '@/lib/content/pageBlocks';
+import type { PageChange } from '@/lib/content/pageChanges';
 
 import PageDiff from './PageDiff';
 

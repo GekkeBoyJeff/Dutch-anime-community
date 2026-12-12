@@ -1,11 +1,13 @@
-// What: the shape of a stored page (its blocks and its settings), the type of a loader that fills a content block with
-// data from Supabase, and how such a fill is laid over one block.
+// What: the shape of a stored page (its blocks and its settings), a version with its own menu bar and footer, which the
+// editor also handles as blocks, the type of a loader that fills a content block with data from Supabase, and how such
+// a fill is laid over one block.
 // Why: the site's build, the preview and the page editor all read and write the same stored page (table page_versions),
 // and every content block's loader has the same shape, so they share these types; the build and the preview fill a
-// block the same way.
+// block the same way. The editor shows a page's own menu bar and footer in its list like blocks, and the list of
+// changes and the problems check them like blocks.
 // Use: import type { PageBlock, PageSettings } from '@/lib/content/pageVersion'; a loader is
 // `const loadX: BlockLoader = async (supabase) => { …; return (props) => ({ … }); };`; a block is filled with
-// `fillBlock(block, fills[block.block])`.
+// `fillBlock(block, fills[block.block])`; `getBlocksWithOwnParts(draft)`, `toPartBlock('footer', footer)`.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -61,3 +63,30 @@ export const fillBlock = (block: PageBlock, fill: FillBlock | undefined): PageBl
 		} as PageBlock['props'],
 	};
 };
+
+// The menu bar or the footer of a page, by the id the editor knows it by.
+export type PartId = 'navigation' | 'footer';
+
+// The menu bar or the footer as a block, for the list, the fields, the preview and the list of changes.
+export const toPartBlock = (id: PartId, props: PageBlock['props']): PageBlock => ({
+	id,
+	block: id === 'navigation' ? 'Navigation' : 'Footer',
+	props,
+});
+
+// A version of a page as it is compared and checked: its blocks, its settings, and its own menu bar and footer (none
+// when it follows Home's).
+export type PageContent = {
+	blocks: PageBlock[];
+	settings: PageSettings;
+	navigation?: PageBlock['props'];
+	footer?: PageBlock['props'];
+};
+
+// The blocks of a version with its own menu bar on top and its own footer below, so they are compared and checked like
+// blocks: making one is "erbij".
+export const getBlocksWithOwnParts = (content: PageContent): PageBlock[] => [
+	...(content.navigation ? [toPartBlock('navigation', content.navigation)] : []),
+	...content.blocks,
+	...(content.footer ? [toPartBlock('footer', content.footer)] : []),
+];

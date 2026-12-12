@@ -4,8 +4,8 @@
 // all show it.
 
 import { classNames } from '@/lib/classNames';
-import type { PageChange, PageChangeGroup } from '@/lib/content/pageBlocks';
-import { groupChanges } from '@/lib/content/pageBlocks';
+import type { PageChange, PageChangeGroup } from '@/lib/content/pageChanges';
+import { groupChanges } from '@/lib/content/pageChanges';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';

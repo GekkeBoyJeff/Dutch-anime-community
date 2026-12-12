@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { copyWithValueAt } from '@/lib/content/pageBlocks';
+import { copyWithValueAt } from '@/lib/content/blockValues';
 import type { PageBlock } from '@/lib/content/pageVersion';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { faqListEditor } from '@/materials/contentBlocks/FaqList/FaqList.editor';

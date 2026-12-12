@@ -1,11 +1,13 @@
-// What: the kinds of field the page editor shows for a content block (text, number, link, photo, list …), and the
-// shape of a block's editor file: its Dutch name, its group in "Blok toevoegen", the props a new block starts with, and
-// its fields in groups.
+// What: the kinds of field the page editor shows for a content block (text, number, link, photo, list …), the shape of a
+// block's editor file: its Dutch name, its group in "Blok toevoegen", the props a new block starts with, and its fields
+// in groups; and the names of the groups and of the five colour sets a block's section can have, as the editor shows
+// them.
 // Why: every content block describes its own fields in <Name>.editor.ts beside its component; the page editor reads
 // them all through src/materials/contentBlocks/contentBlocks.ts and draws the fields from these types.
 // Use: export const faqListEditor: BlockEditor = { label: 'Vragen', group: 'lists', startProps: {…}, sections: […] };
 
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { Colorset } from '@/materials/basics/Section/Section';
 
 // The groups of "Blok toevoegen", in their order there, each with its name there. A block is in the group of its form: a
 // head, text beside something, cards, a list, pictures, events and posts from the database, or a form.
@@ -20,6 +22,18 @@ export const BLOCK_GROUPS = {
 } as const;
 
 export type BlockGroup = keyof typeof BLOCK_GROUPS;
+
+// The names of the colour sets a block's section on the site can have, as the editor shows them, in their order there.
+export const COLORSET_NAMES: Record<Colorset, string> = {
+	white: 'Wit',
+	light: 'Papier',
+	secondary: 'Crème',
+	primary: 'Boter',
+	dark: 'Plum',
+};
+
+// The five colour sets of a block's section. Every block can take each of them.
+export const SECTION_COLORSETS = Object.keys(COLORSET_NAMES) as Colorset[];
 
 // Everything the page editor knows about one kind of block.
 export type BlockEditor = {

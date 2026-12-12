@@ -8,28 +8,21 @@ import { useEffect, useRef, useState } from 'react';
 import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { moveItem, useDragOrder } from '@/hooks/useDragOrder';
 import { classNames } from '@/lib/classNames';
+import { getBlockDefinition } from '@/lib/content/blockDefinitions';
+import { COLORSET_NAMES, SECTION_COLORSETS } from '@/lib/content/blockEditor';
 import type { BlockField, BlockList, FieldSection } from '@/lib/content/blockEditor';
+import { getItemLine, getItemSubline, formatBlockSummary } from '@/lib/content/blockLines';
 import {
-	COLORSET_NAMES,
-	SAFE_LINK,
-	SECTION_COLORSETS,
-	findAddressProblem,
-	findAnchorProblem,
-	getBlockDefinition,
 	isShown,
 	getItemsAt,
-	getItemLine,
-	getItemSubline,
-	findNumberProblem,
-	findRequiredPaths,
 	filterVisibleSections,
-	formatBlockSummary,
 	getTextValue,
 	getValueAt,
 	copyWithValueAt,
 	copyWithFieldValue,
 	getWordsKey,
-} from '@/lib/content/pageBlocks';
+} from '@/lib/content/blockValues';
+import { SAFE_LINK, findAddressProblem, findAnchorProblem, findNumberProblem, findRequiredPaths } from '@/lib/content/pageProblems';
 import type { PageBlock } from '@/lib/content/pageVersion';
 import Button from '@/materials/basics/Button/Button';
 import Icon, { ICON_NAMES } from '@/materials/basics/Icon/Icon';
