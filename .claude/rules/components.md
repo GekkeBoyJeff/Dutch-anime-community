@@ -136,8 +136,12 @@ wait before a page's data is there, and the page entering), `Media` (a picture f
 it) and `Viewfinder` (a camera's live picture fading in once it plays: a stream, which Media does not show). The one
 other entering movement is the bar that slides in after a scan in "Kaart scannen", so the scanner's answer is noticed
 without the frame moving. No other component shows its own spinner, skeleton or entering movement for these.
-Movement uses only `opacity` and `transform`, never a property that moves other content, and stops under
-`prefers-reduced-motion`.
+A control's feedback (a press, a toggle, a popup opening and closing, a toast, the marker of the chosen item, a row that
+enters, leaves or moves) is built once, in the shared component that draws that control; a page adds none of its own.
+Movement uses only `opacity` and the transform properties (`transform`, `translate`, `scale`, `rotate`), never a
+property that moves other content, and stops under `prefers-reduced-motion`; movement made in JavaScript respects it
+too. For rows that leave or move, which CSS cannot
+animate, the owner allowed the small library `@formkit/auto-animate`, through one hook.
 
 ## Done when
 

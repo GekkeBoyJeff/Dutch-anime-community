@@ -20,6 +20,8 @@
 		}
 	}
 
+	@include press;
+
 	&.is-active {
 		background-color: $selected;
 		box-shadow: none;

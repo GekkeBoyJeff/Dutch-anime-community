@@ -11,7 +11,15 @@
 
 	@include interactive {
 		box-shadow: $control-shadow-hover;
-		transform: translateY(-0.0625rem);
+		translate: 0 -0.0625rem;
+	}
+
+	@include press;
+
+	&.is-icon-end {
+		@include interactive {
+			--icon-translate: 0.125rem 0;
+		}
 	}
 
 	&.is-primary {
@@ -101,7 +109,7 @@
 
 		@include interactive {
 			box-shadow: none;
-			transform: none;
+			translate: none;
 		}
 	}
 
@@ -135,7 +143,7 @@
 		font-weight: $weight-medium;
 
 		@include interactive {
-			transform: none;
+			translate: none;
 		}
 
 		&.is-secondary {

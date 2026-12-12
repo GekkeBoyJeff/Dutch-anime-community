@@ -87,13 +87,13 @@ The build puts `src/design-system/_tokens.scss` and `_interactions.scss` in fron
 | `$rounded-xs` … `$rounded-full` | the corners: `xs` tags, `s` small images and list items, `m` the member card, `l` the page panel, `full` buttons, filters and avatars; cards and sections use `$card-radius` and `$section-radius` |
 | `$line`, `$line-strong` | the width of a hairline and of a firmer line |
 | `$shadow-*`, `$z-*` | shadows and layers |
-| `$speed`, `$speed-fast`, `$ease` | motion: lifting and tilting take `$speed`, a colour change `$speed-fast`; all motion stops under "reduce motion" |
+| `$speed`, `$speed-fast`, `$ease` | motion: lifting and tilting take `$speed`, a colour change and a press `$speed-fast`; all motion stops under "reduce motion" |
 
 `_interactions.scss` holds the mixins for interaction: `interactive` (the hover and focus of anything you can press),
-`focus-outline` (the keyboard focus ring Interactive draws, for a ring on any other element), `link-underline` (the
-underline of a text link), `overlay-backdrop` and `popup-enter-exit` (the dim layer behind a dialog, and how a popup
-comes and goes), `field-control` (the look every text field shares) and `soft-lines` (the gold lines behind a member
-card).
+`press` (the small shrink while it is pressed), `focus-outline` (the keyboard focus ring Interactive draws, for a ring on
+any other element), `link-underline` (the underline of a text link), `overlay-backdrop` and `popup-enter-exit` (the dim
+layer behind a dialog, and how a popup comes and goes), `field-control` (the look every text field shares) and
+`soft-lines` (the gold lines behind a member card).
 
 - **Logical properties:** `inline-size`, `block-size`, `margin-block`, `padding-inline`, `inset-inline-start` …, not
   `width`, `height`, `margin-top` or `left`. They follow the direction of the text; the physical ones only where no
@@ -165,8 +165,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
 - These are global stylesheets, so the root class is the component's name (a page's: its name without "Page", rule 2),
   and the file is `<Name>.scss` in the component's folder.
 - Movement for loading and entering lives only in `DashboardPage.scss`, `Media.scss` and, for a camera's live picture,
-  `Viewfinder.scss`; the scanner's bar after a scan slides in from `BadgeScanPage.scss` (`components.md`, "Loading and
-  movement").
+  `Viewfinder.scss`; the scanner's bar after a scan slides in from `BadgeScanPage.scss`. A control's feedback lives in
+  that control's own stylesheet (`components.md`, "Loading and movement").
 
 ## Type, layout and colour
 

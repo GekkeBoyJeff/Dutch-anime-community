@@ -231,7 +231,7 @@
 		color: $color;
 
 		@include interactive {
-			transform: none;
+			translate: none;
 		}
 
 		&::after {

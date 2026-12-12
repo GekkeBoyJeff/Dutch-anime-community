@@ -350,17 +350,12 @@
 			border-radius: $rounded-full;
 			color: $color-tertiary;
 			font-size: 1.5rem;
-			transition:
-				color $speed-fast $ease,
-				transform $speed-fast $ease;
 
 			@include interactive {
 				color: $color;
 			}
 
-			&:active {
-				transform: scale(0.92);
-			}
+			@include press;
 
 			&[aria-current] {
 				color: $color;
