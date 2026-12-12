@@ -559,8 +559,9 @@ revoke all on function private.remove_expired_data() from public, anon, authenti
 
 -- RPC for remove-expired-files only (service role): the files past their period that still exist, read from
 -- storage.objects so a night that failed halfway simply finds the rest again. Receipts of paid or rejected claims and of
--- costs two years after their money year (a claim's money year is its receipt date, a cost's the day it was spent), and
--- every banner in the folder of a member without a site account (only a signed-in member can upload one).
+-- costs two years after their money year (a claim's money year is its receipt date, a cost's the day it was spent), as
+-- long as no row still inside its period points at the same file; and every banner in the folder of a member without a
+-- site account (only a signed-in member can upload one).
 create function public.list_expired_files()
 returns table (bucket text, path text)
 language sql
@@ -579,6 +580,18 @@ as $$
 			select cost.receipt_path
 			from public.costs as cost
 			where cost.spent_on < private.receipts_kept_from()
+		)
+		-- A cost made from a claim shares its receipt: the file stays while any row that still keeps it points at it.
+		and not exists (
+			select 1
+			from public.expense_claims as claim
+			where claim.receipt_path = object.name
+				and (claim.status not in ('paid', 'rejected') or claim.receipt_date >= private.receipts_kept_from())
+		)
+		and not exists (
+			select 1
+			from public.costs as cost
+			where cost.receipt_path = object.name and cost.spent_on >= private.receipts_kept_from()
 		)
 	union all
 	select object.bucket_id, object.name

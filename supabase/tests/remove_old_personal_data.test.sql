@@ -199,7 +199,12 @@ values
 insert into public.costs (description, category, amount_cents, spent_on, paid_with, receipt_path)
 values
 	('Pgtap kosten oud', 'print', 500, pg_temp.year_end(3), 'cash', 'pgtap/cost-old.jpg'),
-	('Pgtap kosten grens', 'print', 600, pg_temp.year_end(2), 'cash', 'pgtap/cost-edge.jpg');
+	('Pgtap kosten grens', 'print', 600, pg_temp.year_end(2), 'cash', 'pgtap/cost-edge.jpg'),
+	('Pgtap kosten deelt oude bon', 'print', 700, pg_temp.year_end(2), 'cash', 'pgtap/shared.jpg');
+
+-- A paid claim past its money year whose receipt a cost still inside its period shares.
+insert into public.expense_claims (member_id, description, amount_cents, receipt_date, receipt_path, status, paid_at)
+values (pg_temp.member_id('cl_fresh'), 'Pgtap oud gedeeld', 900, pg_temp.year_end(3), 'pgtap/shared.jpg', 'paid', now() - interval '3 years');
 
 insert into storage.objects (bucket_id, name)
 values
@@ -209,6 +214,7 @@ values
 	('receipts', 'pgtap/approved-old.jpg'),
 	('receipts', 'pgtap/cost-old.jpg'),
 	('receipts', 'pgtap/cost-edge.jpg'),
+	('receipts', 'pgtap/shared.jpg'),
 	('card-banners', pg_temp.member_id('cl_gone')::text || '/banner.webp'),
 	('card-banners', pg_temp.member_id('cl_fresh')::text || '/banner.webp');
 
@@ -357,7 +363,7 @@ select results_eq(
 		$$ values ('card-banners', %L), ('receipts', 'pgtap/cost-old.jpg'), ('receipts', 'pgtap/old-paid.jpg') $$,
 		pg_temp.member_id('cl_gone')::text || '/banner.webp'
 	),
-	'the files to remove: receipts of a finished claim and a cost past their money year, and a banner without a site account'
+	'the files to remove: receipts past their money year that nothing still kept shares, and a banner without a site account'
 );
 
 select is(
@@ -379,7 +385,7 @@ select is(
 	jsonb_build_object(
 		'site_accounts', 1, 'forgotten_members', 2, 'scans', 1, 'waiting_list', 1, 'signups', 2, 'staff', 1,
 		'survey_answers', 2, 'survey_participants', 1, 'form_messages', 1, 'mail_conversations', 1,
-		'kofi_names_on_incomes', 1, 'kofi_links', 1, 'bank_details', 4, 'claims', 2, 'warns', 3, 'bans', 1, 'notes', 1,
+		'kofi_names_on_incomes', 1, 'kofi_links', 1, 'bank_details', 4, 'claims', 3, 'warns', 3, 'bans', 1, 'notes', 1,
 		'tickets', 1, 'member_links', 1, 'notifications', 1, 'form_counters', 1, 'survey_counters', 1, 'member_rows', 1,
 		'audit_steps', 1
 	),
@@ -547,7 +553,7 @@ select results_eq(
 );
 select results_eq(
 	$$ select description, receipt_path from public.costs where description like 'Pgtap kosten %' order by 1 $$,
-	$$ values ('Pgtap kosten grens', 'pgtap/cost-edge.jpg'), ('Pgtap kosten oud', 'pgtap/cost-old.jpg') $$,
+	$$ values ('Pgtap kosten deelt oude bon', 'pgtap/shared.jpg'), ('Pgtap kosten grens', 'pgtap/cost-edge.jpg'), ('Pgtap kosten oud', 'pgtap/cost-old.jpg') $$,
 	'a cost keeps its receipt path while the file exists'
 );
 
