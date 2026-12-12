@@ -2,19 +2,21 @@
 
 // MailPage is "Berichten › Mail", at /dashboard/berichten/mail/: the mailboxes of DAC as chats, one per conversation,
 // for whoever holds a mailbox and for the web developers, with a choice of mailbox for whoever may use more than one.
-// The Edge Function mail-sync copies new mail here every minute over IMAP, and sends the answers. Mail is not forwarded
-// from here.
+// The Edge Function mail-sync keeps it in step with the mailboxes every minute, both ways (reading, archiving,
+// deleting), and sends the answers. Mail is not forwarded from here.
 
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { mailQuery, useMarkMailRead } from '@/data/messages/mail';
+import { mailQuery, useDeleteConversation, useMarkMailRead } from '@/data/messages/mail';
+import type { MailConversation } from '@/data/messages/mail';
 import { useChangeMessage } from '@/data/messages/messages';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
+import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildChangeItems } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
@@ -27,11 +29,14 @@ const NO_SUBJECT = '(geen onderwerp)';
 const ALL_MAILBOXES = 'all';
 
 const MailPage = () => {
+	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { own } = useDashboard();
 	const mail = useQuery(mailQuery(own.id));
 	const changeMessage = useChangeMessage();
 	const { mutate: markMailRead } = useMarkMailRead();
+	const deleteConversation = useDeleteConversation();
+	const [conversationToDelete, setConversationToDelete] = useState<MailConversation>();
 	const [mailboxId, setMailboxId] = useState(ALL_MAILBOXES);
 	const [filter, setFilter] = useState<InboxFilter>('inbox');
 	const [query, setQuery] = useState('');
@@ -70,74 +75,107 @@ const MailPage = () => {
 		}
 	};
 
+	const handleDelete = () => {
+		if (!conversationToDelete) {
+			return;
+		}
+
+		deleteConversation.mutate(conversationToDelete, {
+			onSuccess: () => {
+				setConversationToDelete(undefined);
+				router.replace(MAIL_URL);
+			},
+		});
+	};
+
 	return (
-		<DashboardPage
-			query={mail}
-			failedText="De mail is niet geladen."
-		>
-			{() => (
-				<MessageInbox
-					choice={mailboxes.length > 1
-						? {
-							ariaLabel: 'Welke mailbox',
-							items: mailboxItems,
-							value: mailboxId,
-							onValueChange: handleMailboxChange,
-						}
-						: undefined}
-					filters={{
-						items: views.filters,
-						value: filter,
-						ariaLabel: 'Welke mail',
-						onValueChange: setFilter,
-					}}
-					search={{
-						value: query,
-						placeholder: 'Zoek in de mail',
-						ariaLabel: 'Zoek in de mail op afzender, onderwerp of tekst',
-						onValueChange: setQuery,
-					}}
-					emptyText={query.trim() ? `Geen mail gevonden voor "${query.trim()}".` : 'Hier staat geen mail.'}
-					items={visibleConversations.map((conversation) => ({
-						id: conversation.id,
-						sender: conversation.contact_name ?? conversation.contact_address,
-						at: conversation.last_message_at,
-						title: conversation.subject || NO_SUBJECT,
-						topic: conversation.topic,
-						preview: conversation.items.at(-1)?.text ?? '',
-						isNew: conversation.isUnread,
-					}))}
-					openId={open?.id}
-					hasOpen={openedFromUrl !== undefined}
-					pageUrl={MAIL_URL}
-					backLabel="Mail"
-					conversation={open && {
-						tag: {
-							value: 'Mail',
-							icon: 'mail',
-						},
-						topic: open.topic,
-						place: open.address,
-						title: open.subject || NO_SUBJECT,
-						contactName: open.contact_name ?? undefined,
-						contactAddress: open.contact_address,
-						menuLabel: `Meer acties voor ${open.subject || 'dit gesprek'}`,
-						menuItems: buildChangeItems(open.archived_at !== null, (change) => changeMessage.mutate({
-							change,
+		<>
+			<DashboardPage
+				query={mail}
+				failedText="De mail is niet geladen."
+			>
+				{() => (
+					<MessageInbox
+						choice={mailboxes.length > 1
+							? {
+								ariaLabel: 'Welke mailbox',
+								items: mailboxItems,
+								value: mailboxId,
+								onValueChange: handleMailboxChange,
+							}
+							: undefined}
+						filters={{
+							items: views.filters,
+							value: filter,
+							ariaLabel: 'Welke mail',
+							onValueChange: setFilter,
+						}}
+						search={{
+							value: query,
+							placeholder: 'Zoek in de mail',
+							ariaLabel: 'Zoek in de mail op afzender, onderwerp of tekst',
+							onValueChange: setQuery,
+						}}
+						emptyText={query.trim() ? `Geen mail gevonden voor "${query.trim()}".` : 'Hier staat geen mail.'}
+						items={visibleConversations.map((conversation) => ({
+							id: conversation.id,
+							sender: conversation.contact_name ?? conversation.contact_address,
+							at: conversation.last_message_at,
+							title: conversation.subject || NO_SUBJECT,
+							topic: conversation.topic,
+							preview: conversation.items.at(-1)?.text ?? '',
+							isNew: conversation.isUnread,
+						}))}
+						openId={open?.id}
+						hasOpen={openedFromUrl !== undefined}
+						pageUrl={MAIL_URL}
+						backLabel="Mail"
+						conversation={open && {
+							tag: {
+								value: 'Mail',
+								icon: 'mail',
+							},
+							topic: open.topic,
+							place: open.address,
+							title: open.subject || NO_SUBJECT,
+							contactName: open.contact_name ?? undefined,
+							contactAddress: open.contact_address,
+							menuLabel: `Meer acties voor ${open.subject || 'dit gesprek'}`,
+							menuItems: [
+								...buildChangeItems(open.archived_at !== null, (change) => changeMessage.mutate({
+									change,
+									target: {
+										kind: 'conversation',
+										id: open.id,
+									},
+								})),
+								{
+									label: 'Verwijderen',
+									icon: 'trash',
+									isDanger: true,
+									onClick: () => setConversationToDelete(open),
+								},
+							],
+							items: open.items,
 							target: {
 								kind: 'conversation',
 								id: open.id,
 							},
-						})),
-						items: open.items,
-						target: {
-							kind: 'conversation',
-							id: open.id,
-						},
-					}}
-				/>
-			)}
-		</DashboardPage>
+						}}
+					/>
+				)}
+			</DashboardPage>
+			<Modal
+				open={conversationToDelete !== undefined}
+				onClose={() => setConversationToDelete(undefined)}
+				title="Gesprek verwijderen?"
+				text={`Het gesprek met ${conversationToDelete?.contact_name ?? conversationToDelete?.contact_address ?? ''} verdwijnt uit Berichten. De mails gaan in de mailbox naar de prullenbak, waar ze nog 30 dagen staan.`}
+				variant="danger"
+				confirmLabel="Verwijderen"
+				isConfirmDisabled={deleteConversation.isPending}
+				onConfirm={handleDelete}
+			/>
+		</>
 	);
 };
 

@@ -1,13 +1,22 @@
-// Edge Function mail-sync: keeps "Berichten › Mail" in step with DAC's mailboxes on DirectAdmin. pg_cron calls it
-// every minute (migration create_messages). Each run goes through the mailboxes one after the other: it sends the
-// answers written in that mailbox (mail_messages with direction 'out' and no sent_at) over SMTP, then fetches the mail
-// that arrived in its inbox since the last run over IMAP and stores it, with a row per file that came with it. The
-// database puts every mail in its conversation and tells whoever holds the mailbox (migration
-// create_mailboxes_and_conversations). A file itself stays in the mailbox: the Edge Function mail-attachment fetches it
-// when someone opens it, by the mail's IMAP number and the file's part.
+// Edge Function mail-sync: keeps "Berichten › Mail" and DAC's mailboxes on DirectAdmin in step, both ways. pg_cron
+// calls it every minute (migration create_messages). Each run goes through the mailboxes one after the other, and per
+// mailbox:
+//   1. sends the answers written in it over SMTP (answers.ts);
+//   2. asks the server what changed in its inbox, Archive and Sent since the last run, one STATUS per folder (folders.ts);
+//   3. brings in what the server changed, when anything did: new mail, mail moved between folders, read and unread,
+//      mail deleted, a conversation archived by moving its mail to Archive (serverChanges.ts), and stores what the
+//      server said as the base for the next run;
+//   4. brings onto the server what the dashboard changed: read and unread, archiving, and the conversations deleted with
+//      "Verwijderen" or by the nightly clean-up, whose mail goes to the server's Trash (dashboardChanges.ts);
+//   5. puts each sent answer in Sent, and once a day moves mail older than two years the dashboard does not keep to
+//      Trash. Trash empties itself on the server after 30 days.
+// The database puts every mail in its conversation and tells whoever holds the mailbox (migration
+// create_mailboxes_and_conversations). A file stays in the mailbox: mail-attachment fetches it when someone opens it.
 //
-// The mailbox stays the source: fetching only copies, it never deletes or moves mail on the server. Which mail is new
-// comes from the mailbox's last_uid; the Message-ID, unique per mailbox, stops a mail being stored twice.
+// It needs a mail server with MOVE, UIDPLUS and CONDSTORE (Dovecot, as on DirectAdmin, has all three); a mailbox whose
+// server lacks one answers error with the missing names in its message, and nothing in it changes. The folders it found
+// are in mail_folders. A lease (mailboxes.syncing_until) keeps two runs from working on one mailbox at once, so an
+// answer is never sent twice.
 //
 // When signing in fails, that mailbox is skipped for 30 minutes (paused_until, with the server's answer in last_error)
 // and the run goes on with the next one: a wrong password then fails twice an hour instead of sixty times, which keeps
@@ -19,66 +28,49 @@
 // 465, both with TLS from the start: Supabase Edge Functions may not connect out on ports 25 and 587.
 //
 // Answers, as JSON { status, mailboxes }, with per mailbox its address and what happened to it:
-//   synced          done, with sent, failed and fetched
+//   synced          done, with sent, failed, fetched, appended and swept
+//   busy            skipped, because another run is still working on it
 //   paused          skipped, because signing in failed less than 30 minutes ago
 //   login_failed    signing in failed now; the mailbox is paused
-//   error           its MAIL_PASSWORD_n is missing, or the database or the mail server refused something else
+//   error           its MAIL_PASSWORD_n is missing, the server lacks MOVE, UIDPLUS or CONDSTORE, or the database or the
+//                   mail server refused something else
 // The run as a whole is synced, or error when a mailbox had an error or the database refused; not_configured when
 // MAIL_HOST or every MAIL_ADDRESS_n is missing (the local state), and nothing is sent or fetched.
 
-import type { Buffer } from 'node:buffer';
-
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
-import type { SupabaseContext } from 'npm:@supabase/server@1.9.2';
-import { simpleParser } from 'npm:mailparser@3.14.1';
-import nodemailer from 'npm:nodemailer@10.3.1';
+import type { ImapFlow } from 'npm:imapflow@2.10.0';
 
-import { isLoginFailure, isPaused, readMailAccounts, withReadOnlyInbox } from '../_shared/mailServer.ts';
+import { isLoginFailure, isPaused, readMailAccounts, withMailServer } from '../_shared/mailServer.ts';
 import type { MailAccount, MailSettings } from '../_shared/mailServer.ts';
-
-// The client with the secret key, which the helpers below get from the handler.
-type SupabaseAdmin = SupabaseContext['supabaseAdmin'];
-
-// A row of mailboxes, as far as mail-sync needs it.
-type Mailbox = {
-	id: number;
-	address: string;
-	last_uid: number | null;
-	paused_until: string | null;
-};
-
-type WaitingAnswer = {
-	id: number;
-	to_address: string;
-	subject: string;
-	body: string;
-	in_reply_to: string | null;
-	reference_ids: string[];
-};
+import { copyAnswersToSent, sendWaitingAnswers } from './answers.ts';
+import { pushDashboardChanges, sweepOldMail } from './dashboardChanges.ts';
+import { findChangedFolders, loadFolders, saveFolderBase } from './folders.ts';
+import type { Mailbox, SupabaseAdmin } from './folders.ts';
+import { bringInServerChanges } from './serverChanges.ts';
 
 // What happened to one mailbox in this run.
 type MailboxResult = {
 	address: string;
-	status: 'synced' | 'paused' | 'login_failed' | 'error';
+	status: 'synced' | 'busy' | 'paused' | 'login_failed' | 'error';
 	sent?: number;
 	failed?: number;
 	fetched?: number;
+	appended?: number;
+	swept?: number;
 	message?: string;
 };
-
-// How many answers and new mails one run handles per mailbox; the rest follows a minute later.
-const BATCH_SIZE = 25;
 
 // How long a mailbox is skipped after signing in failed.
 const PAUSE_AFTER_FAILED_LOGIN_MS = 30 * 60 * 1000;
 
-// The longest texts the table takes (its check constraints), and how many Message-IDs of a References header are kept:
-// the newest ones, which name the mails closest to this one.
-const MAX_BODY_LENGTH = 200000;
-const MAX_SUBJECT_LENGTH = 1000;
-const MAX_NAME_LENGTH = 200;
-const MAX_HEADER_LENGTH = 1000;
-const MAX_REFERENCES = 50;
+// How long a run may hold a mailbox: longer than an Edge Function may run at all (400 seconds), so a run that stopped
+// halfway frees it by itself and a live one never loses it.
+const LEASE_MS = 10 * 60 * 1000;
+
+// The extensions mail-sync relies on: MOVE moves a mail at once (without it a move is a copy and a delete), UIDPLUS
+// gives a moved or appended mail's new UID. CONDSTORE, which lists only the mails whose flags changed, is checked
+// beside them, because QRESYNC includes it.
+const REQUIRED_EXTENSIONS = ['MOVE', 'UIDPLUS'];
 
 const errorResponse = (message: string): Response => Response.json({ status: 'error', message }, { status: 500 });
 
@@ -98,7 +90,7 @@ const loadMailboxes = async (admin: SupabaseAdmin, accounts: MailAccount[]): Pro
 
 	const { data, error } = await admin
 		.from('mailboxes')
-		.select('id, address, last_uid, paused_until')
+		.select('id, address, paused_until, old_mail_swept_on')
 		.in('address', addresses)
 		.returns<Mailbox[]>();
 
@@ -117,184 +109,60 @@ const updateMailbox = async (admin: SupabaseAdmin, mailboxId: number, change: Re
 	}
 };
 
-// Sends the waiting answers of one mailbox. One that SMTP refuses gets its error in send_error and is not tried again,
-// so the dashboard can show that it did not go out.
-const sendWaitingAnswers = async (admin: SupabaseAdmin, mailbox: Mailbox, settings: MailSettings) => {
+// Claims the mailbox for this run with one update, which only succeeds while no other run holds it.
+const claimMailbox = async (admin: SupabaseAdmin, mailboxId: number): Promise<boolean> => {
+	const now = new Date();
 	const { data, error } = await admin
-		.from('mail_messages')
-		.select('id, to_address, subject, body, in_reply_to, reference_ids')
-		.eq('mailbox_id', mailbox.id)
-		.eq('direction', 'out')
-		.is('sent_at', null)
-		.is('send_error', null)
-		.order('created_at')
-		.limit(BATCH_SIZE)
-		.returns<WaitingAnswer[]>();
+		.from('mailboxes')
+		.update({ syncing_until: new Date(now.getTime() + LEASE_MS).toISOString() })
+		.eq('id', mailboxId)
+		.or(`syncing_until.is.null,syncing_until.lt."${now.toISOString()}"`)
+		.select('id');
 
 	if (error) {
 		throw error;
 	}
 
-	if (data.length === 0) {
-		return {
-			sent: 0,
-			failed: 0,
-		};
+	return data.length > 0;
+};
+
+const checkExtensions = (client: ImapFlow) => {
+	const missing = REQUIRED_EXTENSIONS.filter((name) => !client.capabilities.has(name));
+
+	if (!client.capabilities.has('CONDSTORE') && !client.capabilities.has('QRESYNC')) {
+		missing.push('CONDSTORE');
 	}
 
-	const transport = nodemailer.createTransport({
-		host: settings.host,
-		port: 465,
-		secure: true,
-		auth: {
-			user: settings.user,
-			pass: settings.password,
-		},
-	});
-	let sent = 0;
-	let failed = 0;
-
-	try {
-		// Signs in before the first answer: a refused sign-in pauses the mailbox and leaves its answers waiting, instead
-		// of marking each of them as not sent.
-		await transport.verify();
-
-		for (const answer of data) {
-			try {
-				const info = await transport.sendMail({
-					from: `Dutch Anime Community <${settings.user}>`,
-					to: answer.to_address,
-					subject: answer.subject,
-					text: answer.body,
-					inReplyTo: answer.in_reply_to ?? undefined,
-					references: answer.reference_ids.length > 0 ? answer.reference_ids : undefined,
-				});
-				const { error: updateError } = await admin
-					.from('mail_messages')
-					.update({
-						sent_at: new Date().toISOString(),
-						message_id: info.messageId,
-					})
-					.eq('id', answer.id);
-
-				if (updateError) {
-					throw updateError;
-				}
-
-				sent += 1;
-			} catch (sendError) {
-				failed += 1;
-				await admin
-					.from('mail_messages')
-					.update({ send_error: String(sendError).slice(0, 1000) })
-					.eq('id', answer.id);
-			}
-		}
-	} finally {
-		transport.close();
+	if (missing.length > 0) {
+		throw new Error(`The mail server does not offer ${missing.join(', ')}, which mail-sync needs`);
 	}
+};
+
+// Steps 2 to 5 for one mailbox, in one IMAP session. What the server said at the start is stored as soon as everything
+// it brought is in, before anything is pushed: a run that stops while bringing in repeats that part next time, and one
+// that stops later does not.
+const syncWithServer = (admin: SupabaseAdmin, mailbox: Mailbox, settings: MailSettings) => withMailServer(settings, async (client) => {
+	checkExtensions(client);
+
+	const folders = await loadFolders(admin, client, mailbox.id);
+	const changed = await findChangedFolders(admin, client, folders);
+	const { fetched, readUpTo } = await bringInServerChanges(admin, client, mailbox, folders, changed, settings.host);
+
+	await saveFolderBase(admin, folders, changed, readUpTo);
+	await pushDashboardChanges(admin, client, mailbox.id, folders);
+
+	const appended = await copyAnswersToSent(admin, client, mailbox.id, folders.sent, settings.user);
+	const swept = await sweepOldMail(admin, client, mailbox, folders);
 
 	return {
-		sent,
-		failed,
+		fetched,
+		appended,
+		swept,
 	};
-};
-
-// Stores one mail from the inbox of a mailbox, then a row for each file that came with it.
-// The source is the Buffer ImapFlow gives, the type simpleParser reads.
-const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, uid: number, source: Buffer, host: string) => {
-	const parsed = await simpleParser(source);
-	const sender = parsed.from?.value[0];
-	const references = typeof parsed.references === 'string' ? [parsed.references] : parsed.references ?? [];
-	const keptReferences = references.filter((reference) => reference.length <= MAX_HEADER_LENGTH);
-	const { data: stored, error } = await admin
-		.from('mail_messages')
-		.upsert({
-			direction: 'in',
-			mailbox_id: mailbox.id,
-			// A mail without a Message-ID gets one from its IMAP number, so it is still stored once.
-			message_id: parsed.messageId ?? `<imap-${uid}@${host}>`,
-			imap_uid: uid,
-			from_address: sender?.address ?? 'onbekend@onbekend',
-			from_name: sender?.name ? sender.name.slice(0, MAX_NAME_LENGTH) : null,
-			to_address: mailbox.address,
-			subject: (parsed.subject ?? '').slice(0, MAX_SUBJECT_LENGTH),
-			body: (parsed.text ?? '').slice(0, MAX_BODY_LENGTH),
-			sent_or_received_at: (parsed.date ?? new Date()).toISOString(),
-			// The database finds the conversation of the mail from these two.
-			in_reply_to: parsed.inReplyTo && parsed.inReplyTo.length <= MAX_HEADER_LENGTH ? parsed.inReplyTo : null,
-			reference_ids: keptReferences.slice(-MAX_REFERENCES),
-		}, {
-			onConflict: 'mailbox_id,message_id',
-			ignoreDuplicates: true,
-		})
-		.select('id')
-		.maybeSingle();
-
-	if (error) {
-		throw error;
-	}
-
-	// Already stored before: its attachments are there too.
-	if (!stored) {
-		return;
-	}
-
-	// A picture shown inside the text of the mail is not a file of its own.
-	const files = parsed.attachments.filter((attachment) => attachment.contentDisposition !== 'inline');
-
-	if (files.length === 0) {
-		return;
-	}
-
-	const { error: rowError } = await admin.from('mail_attachments').insert(files.map((attachment, index) => ({
-		mail_message_id: stored.id,
-		file_name: (attachment.filename ?? `bijlage-${index + 1}`).slice(0, 300),
-		content_type: attachment.contentType.slice(0, 200),
-		size_bytes: attachment.size,
-		// A mail that is not multipart is one part, which IMAP numbers 1.
-		part: attachment.partId ?? '1',
-	})));
-
-	if (rowError) {
-		throw rowError;
-	}
-};
-
-// Fetches the mail above the mailbox's last_uid, and moves last_uid up after each one. Only reads: nothing on the
-// server changes.
-const fetchNewMail = (admin: SupabaseAdmin, mailbox: Mailbox, settings: MailSettings): Promise<number> => withReadOnlyInbox(settings, async (client) => {
-	// A new mailbox starts at the newest mail in its inbox: it brings in no old mail, and so no notification for every
-	// mail it ever got. client.mailbox is the inbox withReadOnlyInbox opened.
-	if (mailbox.last_uid === null) {
-		if (!client.mailbox) {
-			throw new Error('The inbox did not open');
-		}
-
-		await updateMailbox(admin, mailbox.id, { last_uid: client.mailbox.uidNext - 1 });
-
-		return 0;
-	}
-
-	const lastUid = mailbox.last_uid;
-	let fetched = 0;
-
-	// "N:*" also returns the newest mail when nothing is above N, so the uid is checked again below.
-	for await (const message of client.fetch(`${lastUid + 1}:*`, { uid: true, source: true }, { uid: true })) {
-		if (message.uid <= lastUid || !message.source || fetched >= BATCH_SIZE) {
-			continue;
-		}
-
-		await storeMail(admin, mailbox, message.uid, message.source, settings.host);
-		await updateMailbox(admin, mailbox.id, { last_uid: message.uid });
-		fetched += 1;
-	}
-
-	return fetched;
 });
 
-// Sends and fetches for one mailbox, unless it is paused. A refused sign-in pauses it; a later run that signs in
-// clears the pause and the error.
+// Syncs one mailbox, unless it is paused or another run holds it. A refused sign-in pauses it; a later run that signs
+// in clears the pause and the error. The lease is let go of at the end, also after an error.
 const syncMailbox = async (admin: SupabaseAdmin, mailbox: Mailbox, settings: MailSettings): Promise<MailboxResult> => {
 	if (isPaused(mailbox)) {
 		return {
@@ -303,14 +171,22 @@ const syncMailbox = async (admin: SupabaseAdmin, mailbox: Mailbox, settings: Mai
 		};
 	}
 
+	if (!(await claimMailbox(admin, mailbox.id))) {
+		return {
+			address: mailbox.address,
+			status: 'busy',
+		};
+	}
+
 	try {
-		const { sent, failed } = await sendWaitingAnswers(admin, mailbox, settings);
-		const fetched = await fetchNewMail(admin, mailbox, settings);
+		const { sent, failed } = await sendWaitingAnswers(admin, mailbox.id, settings);
+		const counts = await syncWithServer(admin, mailbox, settings);
 
 		await updateMailbox(admin, mailbox.id, {
 			paused_until: null,
 			last_error: null,
 			last_synced_at: new Date().toISOString(),
+			syncing_until: null,
 		});
 
 		return {
@@ -318,12 +194,14 @@ const syncMailbox = async (admin: SupabaseAdmin, mailbox: Mailbox, settings: Mai
 			status: 'synced',
 			sent,
 			failed,
-			fetched,
+			...counts,
 		};
 	} catch (syncError) {
 		const message = String(syncError).slice(0, 1000);
 
 		if (!isLoginFailure(syncError)) {
+			await updateMailbox(admin, mailbox.id, { syncing_until: null });
+
 			return {
 				address: mailbox.address,
 				status: 'error',
@@ -334,6 +212,7 @@ const syncMailbox = async (admin: SupabaseAdmin, mailbox: Mailbox, settings: Mai
 		await updateMailbox(admin, mailbox.id, {
 			paused_until: new Date(Date.now() + PAUSE_AFTER_FAILED_LOGIN_MS).toISOString(),
 			last_error: message,
+			syncing_until: null,
 		});
 
 		return {

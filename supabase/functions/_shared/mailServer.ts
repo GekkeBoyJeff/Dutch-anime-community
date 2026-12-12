@@ -1,8 +1,9 @@
-// What: what mail-sync and mail-attachment share about the mail server: the mailboxes in their secrets, signing in to
-// an inbox read-only over IMAP, whether a mailbox is paused, and how to tell a refused sign-in from another error.
+// What: what mail-sync and mail-attachment share about the mail server: the mailboxes in their secrets, one IMAP
+// session with a mailbox, working in one of its folders, whether a mailbox is paused, and how to tell a refused sign-in
+// from another error.
 // Why: both sign in to the same mailboxes with the same secrets, both must respect mail-sync's pause after a refused
-// sign-in, and neither may change anything on the server.
-// Use: const account = readMailAccounts().find(…); await withReadOnlyInbox(settings, (client) => client.fetch(…));
+// sign-in, and IMAP lets a session work in one folder at a time, so every step takes the folder it needs and lets go.
+// Use: await withMailServer(settings, (client) => withFolder(client, 'INBOX', { readOnly: true }, () => client.fetch(…)));
 
 import { ImapFlow } from 'npm:imapflow@2.10.0';
 
@@ -44,10 +45,9 @@ export const readMailAccounts = (): MailAccount[] => {
 	return accounts.toSorted((first, second) => first.number - second.number);
 };
 
-// Signs in to a mailbox over IMAP (port 993, TLS from the start: Edge Functions may not use ports 25 and 587), opens
-// its inbox read-only, hands the client to `work`, and always lets go of the inbox and signs out. A refused sign-in
-// throws, as isLoginFailure recognises.
-export const withReadOnlyInbox = async <Result>(settings: MailSettings, work: (client: ImapFlow) => Promise<Result>): Promise<Result> => {
+// Signs in to a mailbox over IMAP (port 993, TLS from the start: Edge Functions may not use ports 25 and 587), hands
+// the client to `work`, and always signs out. A refused sign-in throws, as isLoginFailure recognises.
+export const withMailServer = async <Result>(settings: MailSettings, work: (client: ImapFlow) => Promise<Result>): Promise<Result> => {
 	const client = new ImapFlow({
 		host: settings.host,
 		port: 993,
@@ -60,13 +60,22 @@ export const withReadOnlyInbox = async <Result>(settings: MailSettings, work: (c
 	});
 
 	await client.connect();
-	const lock = await client.getMailboxLock('INBOX', { readOnly: true });
 
 	try {
 		return await work(client);
 	} finally {
-		lock.release();
 		await client.logout();
+	}
+};
+
+// Opens one folder of the mailbox (read-only when nothing in it changes), runs `work` in it, and always lets go of it.
+export const withFolder = async <Result>(client: ImapFlow, path: string, options: { readOnly: boolean }, work: () => Promise<Result>): Promise<Result> => {
+	const lock = await client.getMailboxLock(path, options);
+
+	try {
+		return await work();
+	} finally {
+		lock.release();
 	}
 };
 

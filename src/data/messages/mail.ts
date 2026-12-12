@@ -1,6 +1,7 @@
-// The mail of "Berichten › Mail": the mailboxes the signed-in member may use, their conversations as chats, and
-// marking one read. RLS gives whoever holds a mailbox and the web developers only the mailboxes they may use. The Edge
-// Function mail-sync copies new mail in every minute, and the database puts each mail in its conversation.
+// The mail of "Berichten › Mail": the mailboxes the signed-in member may use, their conversations as chats, marking one
+// read, and deleting one. RLS gives whoever holds a mailbox and the web developers only the mailboxes they may use. The
+// Edge Function mail-sync keeps them in step with the mailboxes on the mail server every minute, both ways, and the
+// database puts each mail in its conversation.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -91,7 +92,8 @@ export const mailQuery = (ownMemberId: number) => queryOptions({
 	queryFn: () => loadMail(ownMemberId),
 });
 
-// Marks the mail that came in to a conversation read when it opens, so its dot and the count beside "Mail" go.
+// Marks the mail that came in to a conversation read when it opens, so its dot and the count beside "Mail" go. mail-sync
+// marks it read in the mailbox too.
 export const useMarkMailRead = () => useSave({
 	save: (conversationId: number) => getSupabase()
 		.from('mail_messages')
@@ -100,5 +102,14 @@ export const useMarkMailRead = () => useSave({
 		.eq('direction', 'in')
 		.is('read_at', null)
 		.throwOnError(),
+	refresh: [['messages', 'mail']],
+});
+
+// Removes a conversation with its mails and their files: "Verwijderen" in the ⋯ menu of an open conversation. The
+// database lists its mails for mail-sync, which moves them to the mailbox's Trash on the server, where they stay 30 days.
+export const useDeleteConversation = () => useSave({
+	save: (conversation: MailConversation) => getSupabase().from('mail_conversations').delete().eq('id', conversation.id).throwOnError(),
+	success: (conversation) => `Het gesprek met ${conversation.contact_name ?? conversation.contact_address} is verwijderd.`,
+	failure: 'Verwijderen lukte niet. Probeer het opnieuw.',
 	refresh: [['messages', 'mail']],
 });

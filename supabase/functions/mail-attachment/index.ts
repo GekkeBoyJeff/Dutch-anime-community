@@ -1,7 +1,9 @@
 // Edge Function mail-attachment: hands one file of a mail to the dashboard, straight from the mailbox. Opening a file
-// in "Berichten › Mail" calls it with the file's id. It signs in to the mailbox of that mail read-only over IMAP and
-// fetches only that part of the mail, by the mail's IMAP number (mail_messages.imap_uid) and the file's part
-// (mail_attachments.part). Nothing is kept: the file stays in the mailbox, and its row only says where it is.
+// in "Berichten › Mail" calls it with the file's id. It signs in to the mailbox of that mail over IMAP, opens the
+// mail's folder read-only and fetches only that part of the mail, by the mail's IMAP number (mail_messages.imap_uid) and
+// the file's part (mail_attachments.part). Nothing is kept: the file stays in the mailbox, and its row only says where
+// it is. An IMAP number belongs to one version of a folder (its UIDVALIDITY): when the server rebuilt the folder since
+// mail-sync stored the number, the answer is gone, so it can never hand over a part of a different mail.
 //
 // Who may: the caller's own session token (auth: 'user'), and the file is looked up with the caller's own client, so
 // RLS (private.can_use_mailbox) decides: whoever may use the mailbox finds its files, anyone else finds nothing.
@@ -21,14 +23,18 @@
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
 
-import { isLoginFailure, isPaused, readMailAccounts, withReadOnlyInbox } from '../_shared/mailServer.ts';
+import { isLoginFailure, isPaused, readMailAccounts, withFolder, withMailServer } from '../_shared/mailServer.ts';
 import type { MailSettings } from '../_shared/mailServer.ts';
 
-// A file as the caller's client finds it: where it is in its mail, and the mailbox that mail came to.
+// A file as the caller's client finds it: where it is in its mail, the folder that mail is in, and its mailbox.
 type AttachmentLocation = {
 	part: string;
 	mail: {
 		imap_uid: number | null;
+		folder: {
+			path: string;
+			uid_validity: string | null;
+		} | null;
 		mailbox: {
 			address: string;
 			paused_until: string | null;
@@ -38,12 +44,17 @@ type AttachmentLocation = {
 
 const statusResponse = (status: string, httpStatus: number): Response => Response.json({ status }, { status: httpStatus });
 
-// Fetches one part of one mail from the inbox, read-only. Null when the mail or the part is gone.
-const fetchPart = (settings: MailSettings, uid: number, part: string) => withReadOnlyInbox(settings, async (client) => {
+// Fetches one part of one mail from its folder, read-only. Null when the mail or the part is gone, or when the folder is
+// no longer the version the mail's number belongs to.
+const fetchPart = (settings: MailSettings, folder: { path: string; uid_validity: string }, uid: number, part: string) => withMailServer(settings, (client) => withFolder(client, folder.path, { readOnly: true }, async () => {
+	if (!client.mailbox || client.mailbox.uidValidity.toString() !== folder.uid_validity) {
+		return null;
+	}
+
 	const parts = await client.downloadMany(String(uid), [part], { uid: true });
 
 	return parts[part]?.content ?? null;
-});
+}));
 
 export default {
 	// auth: 'user': only a signed-in member may call this, with their own session token. withSupabase checks that token
@@ -58,7 +69,7 @@ export default {
 
 		const { data: attachment, error } = await ctx.supabase
 			.from('mail_attachments')
-			.select('part, mail:mail_messages (imap_uid, mailbox:mailboxes (address, paused_until))')
+			.select('part, mail:mail_messages (imap_uid, folder:mail_folders!mail_messages_folder_fkey (path, uid_validity), mailbox:mailboxes (address, paused_until))')
 			.eq('id', attachmentId)
 			.maybeSingle<AttachmentLocation>();
 
@@ -70,9 +81,10 @@ export default {
 			return statusResponse('not_found', 404);
 		}
 
-		const { imap_uid: uid, mailbox } = attachment.mail;
+		const { imap_uid: uid, folder, mailbox } = attachment.mail;
 
-		if (uid === null) {
+		// No number, or a folder whose version mail-sync has not read yet: there is nothing to ask the server for.
+		if (uid === null || !folder?.uid_validity) {
 			return statusResponse('gone', 404);
 		}
 
@@ -93,6 +105,9 @@ export default {
 				host,
 				user: mailbox.address,
 				password: account.password,
+			}, {
+				path: folder.path,
+				uid_validity: folder.uid_validity,
 			}, uid, attachment.part);
 
 			if (!content) {
