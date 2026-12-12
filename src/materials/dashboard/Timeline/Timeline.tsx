@@ -2,6 +2,7 @@
 // an expense claim from "Ingediend" to "Betaald". The colour of each circle says whether that step is done, waits for
 // someone, stopped there or is still to come.
 
+import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -33,7 +34,10 @@ const Timeline = ({
 	className,
 }: TimelineProps) => {
 	return (
-		<ol className={classNames('timeline', className)}>
+		<ol
+			ref={animateListRows}
+			className={classNames('timeline', className)}
+		>
 			{items.map((step) => (
 				<li
 					key={step.title}

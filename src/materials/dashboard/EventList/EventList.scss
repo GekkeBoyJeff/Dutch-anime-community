@@ -13,41 +13,47 @@
 			@include type(title-4);
 		}
 
-		.event-list-day {
+		.event-list-days {
 			display: flex;
+			flex-direction: column;
 			gap: spacing(l);
 
-			& + .event-list-day {
-				border-block-start: $line solid $border;
-			}
-
-			.event-list-date {
-				display: none;
-				flex: none;
-				flex-direction: column;
-				gap: spacing(xs);
-				inline-size: spacing(6xl);
-				margin: 0;
-				padding-block-start: spacing(l);
-
-				.event-list-date-day {
-					@include type(title-4);
-				}
-
-				.event-list-date-weekday {
-					color: $color-secondary;
-					@include type(small);
-				}
-			}
-
-			.event-list-items {
+			.event-list-day {
 				display: flex;
-				flex: 1;
-				flex-direction: column;
-				min-inline-size: 0;
+				gap: spacing(l);
 
-				> li + li {
+				& + .event-list-day {
 					border-block-start: $line solid $border;
+				}
+
+				.event-list-date {
+					display: none;
+					flex: none;
+					flex-direction: column;
+					gap: spacing(xs);
+					inline-size: spacing(6xl);
+					margin: 0;
+					padding-block-start: spacing(l);
+
+					.event-list-date-day {
+						@include type(title-4);
+					}
+
+					.event-list-date-weekday {
+						color: $color-secondary;
+						@include type(small);
+					}
+				}
+
+				.event-list-items {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
+					min-inline-size: 0;
+
+					> li + li {
+						border-block-start: $line solid $border;
+					}
 				}
 			}
 		}
@@ -186,20 +192,22 @@
 	&.is-timeline {
 		@include bp(tablet) {
 			.event-list-month {
-				.event-list-day {
-					.event-list-date {
-						display: flex;
-					}
+				.event-list-days {
+					.event-list-day {
+						.event-list-date {
+							display: flex;
+						}
 
-					& + .event-list-day {
-						border-block-start: none;
-					}
-
-					.event-list-items {
-						gap: spacing(l);
-
-						> li + li {
+						& + .event-list-day {
 							border-block-start: none;
+						}
+
+						.event-list-items {
+							gap: spacing(l);
+
+							> li + li {
+								border-block-start: none;
+							}
 						}
 					}
 				}

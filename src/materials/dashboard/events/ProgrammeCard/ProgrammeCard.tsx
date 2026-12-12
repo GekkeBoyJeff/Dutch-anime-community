@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useMoveProgrammeItem, useRemoveProgrammeItem, useSaveProgrammeItem } from '@/data/events/programme';
 import { hostSearchQuery } from '@/data/members/memberSearches';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { animateListRows } from '@/lib/animateListRows';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
@@ -132,7 +133,10 @@ const ProgrammeList = ({
 	onMove,
 	onRemove,
 }: ProgrammeListProps) => (
-	<ul className="programme-card-list">
+	<ul
+		ref={animateListRows}
+		className="programme-card-list"
+	>
 		{items.map((item, index) => {
 			const host = item.host_member_id ? hostNames.get(item.host_member_id) : undefined;
 			const sub = [item.note, host && `Host: ${host}`].filter(Boolean).join(' · ');
