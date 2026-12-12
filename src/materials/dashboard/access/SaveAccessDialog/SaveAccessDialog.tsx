@@ -25,7 +25,7 @@ export type AccessChange = {
 export type SaveAccessDialogProps = {
 	// The changes waiting to be saved. Defaults to none: the dialog is closed.
 	items?: AccessChange[];
-	// Turns "Opslaan" off while the changes are saved.
+	// Shows a spinner on "Opslaan" while the changes are saved.
 	isPending: boolean;
 	// Closes the dialog without saving.
 	onClose: () => void;
@@ -54,7 +54,7 @@ const SaveAccessDialog = ({
 		title="Toegang aanpassen?"
 		text="Het gaat meteen in. Niemand hoeft opnieuw in te loggen."
 		confirmLabel="Opslaan"
-		isConfirmDisabled={isPending}
+		isConfirmPending={isPending}
 		onConfirm={onConfirm}
 		className="save-access-dialog"
 	>

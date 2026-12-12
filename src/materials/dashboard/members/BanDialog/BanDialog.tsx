@@ -24,7 +24,7 @@ export type BanDialogProps = {
 	// The reason it opens with: "Tweede rode warn" when it opens by itself after a second red warn. Defaults to empty,
 	// as from the button "Ban".
 	reason?: string;
-	// Turns "Bannen" off while the ban is saved.
+	// Shows a spinner on "Bannen" while the ban is saved.
 	isPending: boolean;
 	// Closes the dialog without a ban.
 	onClose: () => void;
@@ -57,7 +57,8 @@ const BanDialog = ({
 			text="De ban geldt meteen."
 			variant="danger"
 			confirmLabel="Bannen"
-			isConfirmDisabled={reason.trim() === '' || isPending}
+			isConfirmDisabled={reason.trim() === ''}
+			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
 			<Field label="Reden">

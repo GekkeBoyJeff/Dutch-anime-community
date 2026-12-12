@@ -27,7 +27,7 @@ export type GiveRoleDialogProps = {
 	initialRole?: InternalRole;
 	// Whether the viewer is the Oyabun: only the Oyabun gives "Web-developer".
 	isOyabun: boolean;
-	// Turns "Rol geven" off while the role is given.
+	// Shows a spinner on "Rol geven" while the role is given.
 	isPending: boolean;
 	// Closes the dialog without giving a role.
 	onClose: () => void;
@@ -67,7 +67,8 @@ const GiveRoleDialog = ({
 			title="Interne rol geven"
 			text="Je geeft een rol hier, niet in Discord. Het gaat meteen in."
 			confirmLabel="Rol geven"
-			isConfirmDisabled={!search.chosen || !role || isPending}
+			isConfirmDisabled={!search.chosen || !role}
+			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
 			<MemberSearch

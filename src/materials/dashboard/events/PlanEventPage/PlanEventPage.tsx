@@ -184,10 +184,11 @@ const findDraftProblem = (draft: EventDraft, effectiveDraft: EventDraft, status:
 };
 
 // The header's buttons. A published event is saved as it is, or the change is cancelled; a new event or a draft is saved
-// as a draft or published, which asks first and needs what the checklist names.
+// as a draft or published, which asks first and needs what the checklist names. While a save runs (savingStatus), the
+// button that saves shows a spinner and the others are off.
 const buildPlanActions = (
 	existing: LoadedEvent | undefined,
-	isSaveStarted: boolean,
+	savingStatus: Enums<'event_status'> | undefined,
 	isMissingSomething: boolean,
 	onSave: (status: Enums<'event_status'>) => void,
 	onPublishOpen: () => void,
@@ -203,7 +204,7 @@ const buildPlanActions = (
 			{
 				value: 'Opslaan',
 				icon: 'check',
-				disabled: isSaveStarted,
+				isPending: savingStatus !== undefined,
 				onClick: () => onSave('published'),
 			},
 		];
@@ -215,13 +216,14 @@ const buildPlanActions = (
 			value: existing ? 'Opslaan' : 'Opslaan als concept',
 			variant: 'outline',
 			icon: 'file',
-			disabled: isSaveStarted,
+			disabled: savingStatus === 'published',
+			isPending: savingStatus === 'concept',
 			onClick: () => onSave('concept'),
 		},
 		{
 			value: 'Publiceren',
 			icon: 'globe',
-			disabled: isSaveStarted || isMissingSomething,
+			disabled: savingStatus !== undefined || isMissingSomething,
 			onClick: onPublishOpen,
 		},
 	];
@@ -693,8 +695,8 @@ const PlanEventPage = () => {
 	// Until the event has loaded the form is empty; the header shows no buttons then.
 	const draft = changedDraft ?? start?.draft ?? EMPTY_EVENT_DRAFT;
 	const conDraft = changedConDraft ?? source?.conDraft ?? EMPTY_CON_DRAFT;
-	// Once saved, the buttons stay off while the browser moves on to the event or to "Concepten".
-	const isSaveStarted = save.isPending || save.isSuccess;
+	// What is being saved, from the save until the browser has moved on to the event or to "Concepten".
+	const savingStatus = save.isPending || save.isSuccess ? save.variables?.status : undefined;
 
 	// Every change goes into the draft, over what the form shows now.
 	const updateDraft = (change: Partial<EventDraft>) => setChangedDraft((current) => ({
@@ -771,7 +773,7 @@ const PlanEventPage = () => {
 		<div className="plan-event">
 			<DashboardPage
 				{...getPlanHeader(existing)}
-				actions={start && buildPlanActions(existing, isSaveStarted, missing.whenAndWhere || missing.photo, handleSave, () => setIsPublishOpen(true))}
+				actions={start && buildPlanActions(existing, savingStatus, missing.whenAndWhere || missing.photo, handleSave, () => setIsPublishOpen(true))}
 				query={plan}
 				failedText="Het evenement is niet geladen."
 				missing={{

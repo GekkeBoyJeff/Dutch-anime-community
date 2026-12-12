@@ -17,7 +17,7 @@ import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
 export type KofiLinkDialogProps = {
 	// The Ko-fi donation whose name is linked.
 	income: IncomeRow;
-	// Turns the confirm button off while the name is linked.
+	// Shows a spinner on the confirm button while the name is linked.
 	isPending: boolean;
 	// Closes the dialog without linking.
 	onClose: () => void;
@@ -53,7 +53,8 @@ const KofiLinkDialog = ({
 			title="Ko-fi-naam koppelen"
 			text={`${income.source} · ${formatEuros(income.amount_cents)} · ${formatDate(income.received_on, 'day')} · Ko-fi`}
 			confirmLabel="Koppelen"
-			isConfirmDisabled={!search.chosen || isPending}
+			isConfirmDisabled={!search.chosen}
+			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
 			<MemberSearch

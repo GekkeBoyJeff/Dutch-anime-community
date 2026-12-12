@@ -27,7 +27,7 @@ export type AddStaffDialogProps = {
 	open: boolean;
 	// The members already on the staff; they show as "Staat al in de staff" and cannot be picked again.
 	takenMemberIds: number[];
-	// Whether the person is being saved: "Toevoegen" is off then.
+	// Whether the person is being saved: "Toevoegen" shows a spinner then.
 	isPending: boolean;
 	// Called when it closes.
 	onClose: () => void;
@@ -82,7 +82,8 @@ const AddStaffDialog = ({
 				? 'Een lid krijgt een melding en kiest daarna zelf blokken.'
 				: 'Iemand zonder account staat als naam in de staff.'}
 			confirmLabel="Toevoegen"
-			isConfirmDisabled={isPending || (mode === 'member' ? !search.chosen : !newName.trim())}
+			isConfirmDisabled={mode === 'member' ? !search.chosen : !newName.trim()}
+			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
 			<SegmentedControl

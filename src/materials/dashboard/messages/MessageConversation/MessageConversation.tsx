@@ -140,8 +140,8 @@ const formatItemMeta = (item: ConversationItem): string => {
 	return parts.filter(Boolean).join(' · ');
 };
 
-// The field at the bottom. "Versturen" is off while the answer is sent or nothing is typed; what is typed goes once the
-// answer is stored, and the page then shows it as a bubble.
+// The field at the bottom. "Versturen" is off while nothing is typed and shows a spinner while the answer is sent; what
+// is typed goes once the answer is stored, and the page then shows it as a bubble.
 const ConversationAnswer = ({
 	target,
 	contactAddress,
@@ -169,7 +169,8 @@ const ConversationAnswer = ({
 			<Button
 				value="Versturen"
 				icon="send"
-				disabled={sendReply.isPending || body.trim() === ''}
+				disabled={body.trim() === ''}
+				isPending={sendReply.isPending}
 				onClick={handleSend}
 			/>
 		</div>

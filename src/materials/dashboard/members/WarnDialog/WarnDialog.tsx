@@ -25,7 +25,7 @@ export type WarnDialogProps = {
 	member: DossierMember;
 	// Where they stand now, for the line about what this warn adds up to.
 	standing: Standing;
-	// Turns the confirm button off while the warn is saved.
+	// Shows a spinner on the confirm button while the warn is saved.
 	isPending: boolean;
 	// Closes the dialog without a warn.
 	onClose: () => void;
@@ -61,7 +61,8 @@ const WarnDialog = ({
 			title={`Warn geven aan ${member.name}`}
 			text={`De warn telt meteen. ${member.name} krijgt een push en ziet de warn onder Jij.`}
 			confirmLabel={colour === 'yellow' ? 'Gele warn geven' : 'Rode warn geven'}
-			isConfirmDisabled={reason.trim() === '' || isPending}
+			isConfirmDisabled={reason.trim() === ''}
+			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
 			<RadioGroup

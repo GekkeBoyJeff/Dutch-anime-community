@@ -15,6 +15,7 @@ import '@/design-system/base.scss';
 // Basics: the smallest pieces.
 import '@/materials/basics/Icon/Icon.scss';
 import '@/materials/basics/Interactive/Interactive.scss';
+import '@/materials/basics/Spinner/Spinner.scss';
 import '@/materials/basics/Button/Button.scss';
 import '@/materials/basics/Actions/Actions.scss';
 import '@/materials/basics/Content/Content.scss';
@@ -39,7 +40,6 @@ import '@/materials/basics/Rating/Rating.scss';
 import '@/materials/basics/Section/Section.scss';
 import '@/materials/basics/Shortcut/Shortcut.scss';
 import '@/materials/basics/Skeleton/Skeleton.scss';
-import '@/materials/basics/Spinner/Spinner.scss';
 import '@/materials/basics/StatusBarFill/StatusBarFill.scss';
 import '@/materials/basics/Tag/Tag.scss';
 

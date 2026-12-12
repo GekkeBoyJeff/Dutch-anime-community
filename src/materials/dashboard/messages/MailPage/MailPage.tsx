@@ -172,7 +172,7 @@ const MailPage = () => {
 				text={`Het gesprek met ${conversationToDelete?.contact_name ?? conversationToDelete?.contact_address ?? ''} verdwijnt uit Berichten. De mails gaan in de mailbox naar de prullenbak, waar ze nog 30 dagen staan.`}
 				variant="danger"
 				confirmLabel="Verwijderen"
-				isConfirmDisabled={deleteConversation.isPending}
+				isConfirmPending={deleteConversation.isPending}
 				onConfirm={handleDelete}
 			/>
 		</>

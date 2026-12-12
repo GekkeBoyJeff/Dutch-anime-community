@@ -6,8 +6,8 @@
 		inline-size: var(--spinner-size);
 		block-size: var(--spinner-size);
 		border-radius: $rounded-full;
-		border: 2px solid $border;
-		border-block-start-color: $color;
+		border: 2px solid var(--spinner-track, #{$border});
+		border-block-start-color: var(--spinner-color, #{$color});
 
 		@media (prefers-reduced-motion: no-preference) {
 			animation: spinner-rotate 0.7s linear infinite;

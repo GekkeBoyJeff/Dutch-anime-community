@@ -121,8 +121,8 @@ setDraft({ ...profile, ...change });
 ```
 
 Its save is a `useSave` as above, which stays pending until the queries in `refresh` have loaded. The page saves with `save.mutate(draft, { onSuccess: () => setDraft(undefined) })`: the form then
-shows the saved data without flashing back to the old values. The header's button is off while `save.isPending`. No
-`useEffect` copies loaded data into state.
+shows the saved data without flashing back to the old values. The header's button shows its spinner while it saves
+(`isPending: save.isPending`). No `useEffect` copies loaded data into state.
 
 ## The cache
 

@@ -9,6 +9,7 @@
 	rotate: var(--icon-rotate, none);
 	transition:
 		translate $speed-fast $ease,
-		rotate $speed-fast $ease;
+		rotate $speed-fast $ease,
+		opacity $speed-fast $ease;
 	animation: var(--icon-animation, none);
 }

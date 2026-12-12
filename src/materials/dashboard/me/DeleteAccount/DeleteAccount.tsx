@@ -27,7 +27,7 @@ const WHAT_STAYS = [
 ];
 
 export type DeleteAccountProps = {
-	// Whether the account is being deleted, or is gone: the button in the dialog is off then.
+	// Whether the account is being deleted, or is gone: the button in the dialog shows a spinner then.
 	isDeleting: boolean;
 	// Deletes the account, once VERWIJDEREN is typed.
 	onConfirm: () => void;
@@ -95,7 +95,8 @@ const DeleteAccount = ({
 				title="Je account verwijderen?"
 				text="Dit kan niet terug."
 				confirmLabel="Account verwijderen"
-				isConfirmDisabled={typed !== CONFIRM_WORD || isDeleting}
+				isConfirmDisabled={typed !== CONFIRM_WORD}
+				isConfirmPending={isDeleting}
 				onConfirm={onConfirm}
 				onClose={() => setIsOpen(false)}
 				className="delete-account"

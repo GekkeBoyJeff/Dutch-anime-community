@@ -345,7 +345,7 @@ const ContactForm = ({
 									value={form.submit}
 									type="submit"
 									icon="arrow-right"
-									disabled={state === 'sending'}
+									isPending={state === 'sending'}
 								/>
 							</Form>
 						)}

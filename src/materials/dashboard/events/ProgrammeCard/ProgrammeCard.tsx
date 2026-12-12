@@ -190,7 +190,7 @@ type ProgrammeItemDialogProps = {
 	draft?: ProgrammeDraft;
 	// What was typed as the host, before one is picked.
 	hostQuery: string;
-	// Whether the part is being saved: the button is off then.
+	// Whether the part is being saved: the button shows a spinner then.
 	isPending: boolean;
 	// Called with the part after every change.
 	onDraftChange: (draft: ProgrammeDraft) => void;
@@ -224,7 +224,7 @@ const ProgrammeItemDialog = ({
 			title={draft?.id ? 'Onderdeel aanpassen' : 'Onderdeel toevoegen'}
 			text="Het staat op de pagina van het evenement, op volgorde van tijd."
 			confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={onConfirm}
 		>
 			{draft && (

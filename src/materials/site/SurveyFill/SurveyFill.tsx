@@ -324,6 +324,8 @@ type SurveyFillQuestionProps = {
 	onAnswerChange: (answer: QuestionAnswer) => void;
 	sendError: string | undefined;
 	isNextDisabled: boolean;
+	// Whether the answers are being sent: "Versturen" shows a spinner then.
+	isNextPending: boolean;
 	onBack: () => void;
 	onNext: () => void;
 };
@@ -339,6 +341,7 @@ const SurveyFillQuestion = ({
 	onAnswerChange,
 	sendError,
 	isNextDisabled,
+	isNextPending,
 	onBack,
 	onNext,
 }: SurveyFillQuestionProps) => (
@@ -374,6 +377,7 @@ const SurveyFillQuestion = ({
 				// The last question sends the answers instead of going on.
 				value={index === count - 1 ? 'Versturen' : 'Volgende'}
 				disabled={isNextDisabled}
+				isPending={isNextPending}
 				onClick={onNext}
 			/>
 		</div>
@@ -498,7 +502,8 @@ const SurveyFill = () => {
 						answer={answers.get(question.id)}
 						onAnswerChange={(answer) => setAnswersDraft(new Map(answers).set(question.id, answer))}
 						sendError={sendError}
-						isNextDisabled={(question.is_required && !isAnswered(answers.get(question.id))) || (isLastQuestion && (isPreview || submit.isPending))}
+						isNextDisabled={(question.is_required && !isAnswered(answers.get(question.id))) || (isLastQuestion && isPreview)}
+						isNextPending={isLastQuestion && submit.isPending}
 						onBack={() => setProgress(step.index === 0
 							? { name: 'choose' }
 							: {
@@ -522,7 +527,7 @@ const SurveyFill = () => {
 				title="Je antwoorden weghalen?"
 				text="Ze verdwijnen uit de resultaten. Zolang de enquête loopt, kun je hem opnieuw invullen."
 				confirmLabel="Weghalen"
-				isConfirmDisabled={remove.isPending}
+				isConfirmPending={remove.isPending}
 				onConfirm={handleRemove}
 			/>
 		</main>

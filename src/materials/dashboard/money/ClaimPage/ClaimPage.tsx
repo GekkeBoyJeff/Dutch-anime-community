@@ -53,9 +53,9 @@ const getClaimHeader = (claim: MoneyClaim | undefined): DashboardPageHeader => {
 type ClaimActionContext = {
 	// Whether the claim is the viewer's own: nobody decides on their own claim.
 	isOwn: boolean;
-	// Turns "Goedkeuren" off while the claim is approved.
+	// Shows a spinner on "Goedkeuren" while the claim is approved.
 	isApproving: boolean;
-	// Turns "Op betaald zetten" off while the claim is paid.
+	// Shows a spinner on "Op betaald zetten" while the claim is paid.
 	isPaying: boolean;
 	// Opens "Declaratie afkeuren".
 	onReject: () => void;
@@ -83,7 +83,7 @@ const getClaimActions = (claim: MoneyClaim | undefined, context: ClaimActionCont
 		actions.push({
 			value: 'Goedkeuren',
 			icon: 'check',
-			disabled: context.isApproving,
+			isPending: context.isApproving,
 			onClick: context.onApprove,
 		});
 	}
@@ -93,7 +93,7 @@ const getClaimActions = (claim: MoneyClaim | undefined, context: ClaimActionCont
 			value: 'Op betaald zetten',
 			icon: 'check',
 			iconPosition: 'end',
-			disabled: context.isPaying,
+			isPending: context.isPaying,
 			onClick: context.onPay,
 		});
 	}

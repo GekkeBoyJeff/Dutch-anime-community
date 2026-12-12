@@ -76,7 +76,7 @@ const NewPostDialog = ({
 			title="Nieuwe post"
 			text="Je schrijft de post zoals hij op de site komt: de foto, de titel, de korte beschrijving en de tekst, in die volgorde. Of hij van DAC is of met een partner, en of die ervoor betaalt, kies je naast de post."
 			confirmLabel="Verder"
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={onConfirm}
 		>
 			<RadioGroup

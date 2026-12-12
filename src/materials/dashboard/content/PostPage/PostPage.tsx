@@ -474,7 +474,7 @@ const PublishPostDialog = ({
 			title={`${title} publiceren?`}
 			text={text}
 			confirmLabel="Publiceren"
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={onConfirm}
 			className="post-publish"
 		>

@@ -36,6 +36,9 @@ export type InteractiveProps = {
 	type?: 'button' | 'submit' | 'reset';
 	// Blocks the click and the navigation. Defaults to false.
 	disabled?: boolean;
+	// Blocks the click like `disabled` while what an earlier click started still runs (a save), but keeps the keyboard
+	// focus. Defaults to false.
+	isPending?: boolean;
 	// Shows only this icon; `value` then becomes the name a screen reader reads out.
 	icon?: IconName;
 	// The visible text, or with an icon the hidden accessible name.
@@ -48,7 +51,7 @@ export type InteractiveProps = {
 	ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | 'true';
 	// For a toggle button: whether it is switched on. Not allowed on a link.
 	ariaPressed?: boolean;
-	// What happens on a click. It is not called while `disabled` is on.
+	// What happens on a click. It is not called while `disabled` or `isPending` is on.
 	onClick?: (event: MouseEvent<HTMLElement>) => void;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
@@ -81,6 +84,7 @@ const Interactive = ({
 	isScrollKept = false,
 	type = 'button',
 	disabled = false,
+	isPending = false,
 	icon,
 	value,
 	className,
@@ -98,7 +102,7 @@ const Interactive = ({
 	const prefetchTimer = useRef<number>(undefined);
 
 	const handleClick = (event: MouseEvent<HTMLElement>) => {
-		if (disabled) {
+		if (disabled || isPending) {
 			event.preventDefault();
 			return;
 		}
@@ -128,6 +132,9 @@ const Interactive = ({
 				type={type}
 				className={rootClassName}
 				disabled={disabled}
+				// A pending button keeps the keyboard focus, which `disabled` would move to the page, so a screen reader
+				// hears that it cannot be pressed now through aria-disabled.
+				aria-disabled={isPending || undefined}
 				aria-label={ariaLabel}
 				aria-expanded={ariaExpanded}
 				aria-current={ariaCurrent}
@@ -152,7 +159,7 @@ const Interactive = ({
 				rel={isSponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
 				download={download}
 				className={rootClassName}
-				aria-disabled={disabled || undefined}
+				aria-disabled={disabled || isPending || undefined}
 				aria-label={ariaLabel}
 				aria-expanded={ariaExpanded}
 				aria-current={ariaCurrent}
@@ -191,7 +198,7 @@ const Interactive = ({
 			download={download}
 			scroll={!isScrollKept}
 			className={rootClassName}
-			aria-disabled={disabled || undefined}
+			aria-disabled={disabled || isPending || undefined}
 			aria-label={ariaLabel}
 			aria-expanded={ariaExpanded}
 			aria-current={ariaCurrent}

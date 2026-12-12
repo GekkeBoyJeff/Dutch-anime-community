@@ -159,7 +159,7 @@ const OwnDetailsPage = () => {
 	const [draft, setDraft] = useState<OwnProfile>();
 	const [isDownloadOpen, setIsDownloadOpen] = useState(false);
 	const loaded = details.data;
-	// Once the account is gone the button stays off, while the browser moves on to /account-verwijderd/.
+	// Once the account is gone the button keeps its spinner, while the browser moves on to /account-verwijderd/.
 	const isDeleting = deleteAccount.isPending || deleteAccount.isSuccess;
 	// Only someone in the team has a card on Het team, with a few words of theirs on the back and, if they like, their
 	// own banner at the top.
@@ -204,7 +204,7 @@ const OwnDetailsPage = () => {
 					{
 						value: 'Opslaan',
 						icon: 'check',
-						disabled: save.isPending,
+						isPending: save.isPending,
 						onClick: () => handleSave(loaded),
 					},
 				]}

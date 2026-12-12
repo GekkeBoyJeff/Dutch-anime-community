@@ -31,7 +31,7 @@ export type MemberLinkDialogProps = {
 	member: DossierMember;
 	// The tickets this member was in, to pick one the link is about. Picking one is optional.
 	tickets: DossierTicket[];
-	// Turns "Toevoegen" off while the link is saved.
+	// Shows a spinner on "Toevoegen" while the link is saved.
 	isPending: boolean;
 	// Closes the dialog without a link.
 	onClose: () => void;
@@ -83,7 +83,8 @@ const MemberLinkDialog = ({
 			title="Koppeling toevoegen"
 			text={`Context tussen ${member.name} en een ander lid.`}
 			confirmLabel="Toevoegen"
-			isConfirmDisabled={!other || note.trim() === '' || isPending}
+			isConfirmDisabled={!other || note.trim() === ''}
+			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 			className="member-link-dialog"
 		>

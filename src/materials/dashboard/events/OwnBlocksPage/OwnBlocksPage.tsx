@@ -249,7 +249,8 @@ const WithdrawalDialog = ({
 			title="Toch niet kunnen?"
 			text={`${contactName} krijgt het te zien. Tot het geregeld is, sta je erop.`}
 			confirmLabel="Versturen"
-			isConfirmDisabled={!askedStretch || requestWithdrawal.isPending}
+			isConfirmDisabled={!askedStretch}
+			isConfirmPending={requestWithdrawal.isPending}
 			onConfirm={handleAsk}
 		>
 			<RadioGroup
@@ -416,7 +417,8 @@ const OwnBlocksDay = ({
 					{(isOpen || hasChanged) && (
 						<Button
 							value={saveLabel}
-							disabled={chooseBlocks.isPending || !hasChanged}
+							disabled={!hasChanged}
+							isPending={chooseBlocks.isPending}
 							onClick={handleSave}
 						/>
 					)}
