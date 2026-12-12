@@ -41,7 +41,6 @@ const meta: Meta<typeof DashboardPage<NotificationListItem[]>> = {
 					icon: 'euro',
 					when: '10 min',
 					isToday: true,
-					isNew: true,
 					url: '/dashboard/jij/declaraties/',
 				},
 				{
@@ -50,7 +49,6 @@ const meta: Meta<typeof DashboardPage<NotificationListItem[]>> = {
 					icon: 'calendar',
 					when: 'Gisteren',
 					isToday: false,
-					isNew: false,
 					url: '/dashboard/evenementen/',
 				},
 			],

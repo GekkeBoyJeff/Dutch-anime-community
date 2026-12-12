@@ -48,7 +48,7 @@ const toClaimsToPay = (claims: MoneyClaim[], people: Map<number, MoneyPerson>): 
 
 	return oldestFirst.map((claim) => ({
 		claim,
-		person: people.get(claim.member_id),
+		person: claim.claimant,
 		group: claim.eventName,
 	}));
 };

@@ -432,11 +432,11 @@ export type Database = {
           event_id: number | null
           iban: string | null
           id: number
-          member_id: number
+          member_id: number | null
           paid_at: string | null
           paid_by: number | null
           receipt_date: string
-          receipt_path: string
+          receipt_path: string | null
           rejection_message: string | null
           rejection_reason: string | null
           status: Database["public"]["Enums"]["expense_claim_status"]
@@ -451,11 +451,11 @@ export type Database = {
           event_id?: number | null
           iban?: string | null
           id?: never
-          member_id?: number
+          member_id?: number | null
           paid_at?: string | null
           paid_by?: number | null
           receipt_date: string
-          receipt_path: string
+          receipt_path?: string | null
           rejection_message?: string | null
           rejection_reason?: string | null
           status?: Database["public"]["Enums"]["expense_claim_status"]
@@ -470,11 +470,11 @@ export type Database = {
           event_id?: number | null
           iban?: string | null
           id?: never
-          member_id?: number
+          member_id?: number | null
           paid_at?: string | null
           paid_by?: number | null
           receipt_date?: string
-          receipt_path?: string
+          receipt_path?: string | null
           rejection_message?: string | null
           rejection_reason?: string | null
           status?: Database["public"]["Enums"]["expense_claim_status"]
@@ -1806,7 +1806,7 @@ export type Database = {
           event_id: number
           id: number
           is_first_visit: boolean
-          member_id: number
+          member_id: number | null
           scanned_at: string
           scanned_by: number | null
         }
@@ -1815,7 +1815,7 @@ export type Database = {
           event_id: number
           id?: never
           is_first_visit: boolean
-          member_id: number
+          member_id?: number | null
           scanned_at?: string
           scanned_by?: number | null
         }
@@ -1824,7 +1824,7 @@ export type Database = {
           event_id?: number
           id?: never
           is_first_visit?: boolean
-          member_id?: number
+          member_id?: number | null
           scanned_at?: string
           scanned_by?: number | null
         }
@@ -1864,7 +1864,7 @@ export type Database = {
           created_at: string
           event_id: number
           id: number
-          member_id: number
+          member_id: number | null
           offer_expires_at: string | null
           status: Database["public"]["Enums"]["signup_status"]
         }
@@ -1872,7 +1872,7 @@ export type Database = {
           created_at?: string
           event_id: number
           id?: never
-          member_id: number
+          member_id?: number | null
           offer_expires_at?: string | null
           status: Database["public"]["Enums"]["signup_status"]
         }
@@ -1880,7 +1880,7 @@ export type Database = {
           created_at?: string
           event_id?: number
           id?: never
-          member_id?: number
+          member_id?: number | null
           offer_expires_at?: string | null
           status?: Database["public"]["Enums"]["signup_status"]
         }
@@ -2380,6 +2380,7 @@ export type Database = {
         Args: { can_come: boolean; chosen_blocks: number[]; target_day: number }
         Returns: undefined
       }
+      clear_removed_receipts: { Args: never; Returns: number }
       close_survey: { Args: { target_survey: number }; Returns: undefined }
       con_staff: {
         Args: { target_event: number }
@@ -2457,6 +2458,13 @@ export type Database = {
           became_red: boolean
           suggests_ban: boolean
           warn_id: number
+        }[]
+      }
+      list_expired_files: {
+        Args: never
+        Returns: {
+          bucket: string
+          path: string
         }[]
       }
       list_mailbox_holders: {

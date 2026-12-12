@@ -16,7 +16,7 @@ type ClaimViewer =
 // The steps of a claim, from "Ingediend" to "Betaald", as Geld or the claimant sees them. A claim waits for Geld after
 // it is submitted, is approved or rejected, and is paid in the bank app or in cash.
 export const buildClaimSteps = (claim: ClaimRow, people: Map<number, MoneyPerson>, viewer: ClaimViewer): TimelineStep[] => {
-	const claimant = getFirstName(people.get(claim.member_id)?.name ?? 'Lid');
+	const claimant = claim.member_id === null ? 'Verwijderd lid' : getFirstName(people.get(claim.member_id)?.name ?? 'Lid');
 	const decider = claim.decided_by === null ? 'Geld' : getFirstName(people.get(claim.decided_by)?.name ?? 'Geld');
 	const steps: TimelineStep[] = [
 		{

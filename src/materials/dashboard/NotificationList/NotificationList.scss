@@ -1,18 +1,15 @@
 .notification-list {
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
 	gap: spacing(m);
 
 	> .empty-state {
-		align-self: stretch;
 		padding-block: spacing(2xl);
 	}
 
 	.notification-list-group {
 		display: flex;
 		flex-direction: column;
-		align-self: stretch;
 
 		.notification-list-group-label {
 			margin: spacing(s) spacing(xs) spacing(xs);
@@ -27,7 +24,6 @@
 
 			.notification-list-row {
 				> .interactive {
-					position: relative;
 					display: inline-flex;
 					align-items: flex-start;
 					gap: spacing(m);
@@ -81,23 +77,6 @@
 						@include type(caption);
 						font-weight: $weight-regular;
 						white-space: nowrap;
-					}
-				}
-
-				&.is-new {
-					> .interactive {
-						background-color: $card;
-
-						&::after {
-							content: '';
-							position: absolute;
-							inset-block-start: spacing(l);
-							inset-inline-end: spacing(m);
-							inline-size: 0.5rem;
-							block-size: 0.5rem;
-							border-radius: $rounded-full;
-							background-color: $tint-purple-text;
-						}
 					}
 				}
 			}

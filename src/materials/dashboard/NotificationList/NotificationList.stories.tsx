@@ -1,4 +1,4 @@
-// Storybook stories for NotificationList: a few notifications from today and before, some unread.
+// Storybook stories for NotificationList: a few unread notifications from today and before.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -11,7 +11,7 @@ const meta: Meta<typeof NotificationList> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The notifications under the bell and on the phone’s notifications page: "Voor jou" (unread) or "Alles", grouped under Vandaag and Eerder, an unread row tinted with a dot.',
+				component: 'The unread notifications under the bell and on the phone’s notifications page, grouped under Vandaag and Eerder.',
 			},
 		},
 	},
@@ -31,7 +31,6 @@ export const Default: Story = {
 				icon: 'users',
 				when: '2 min',
 				isToday: true,
-				isNew: true,
 				url: '/dashboard/evenementen/evenement/?id=1',
 			},
 			{
@@ -41,7 +40,6 @@ export const Default: Story = {
 				icon: 'euro',
 				when: '1 uur',
 				isToday: true,
-				isNew: true,
 				url: '/dashboard/jij/declaraties/declaratie/?id=4',
 			},
 			{

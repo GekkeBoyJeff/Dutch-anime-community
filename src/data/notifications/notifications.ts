@@ -4,6 +4,7 @@
 // and change only their read_at.
 
 import { queryOptions } from '@tanstack/react-query';
+import { useEffect, useEffectEvent } from 'react';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
@@ -45,11 +46,13 @@ const formatAgo = (createdAt: string, now: Date): string => {
 	return `${Math.floor(minutes / 60)} uur`;
 };
 
-// Newest first, shaped as rows for NotificationList; isNew is a notification the member has not read yet.
+// The unread ones, newest first, shaped as rows for NotificationList. A notification goes once it is read: it leaves
+// the list, and the nightly clean-up deletes it (migration remove_old_personal_data).
 const loadNotifications = async (): Promise<NotificationListItem[]> => {
 	const { data } = await getSupabase()
 		.from('notifications')
-		.select('id, kind, title, body, href, created_at, read_at')
+		.select('id, kind, title, body, href, created_at')
+		.is('read_at', null)
 		.order('created_at', { ascending: false })
 		.limit(NOTIFICATION_LIMIT)
 		.throwOnError();
@@ -65,7 +68,6 @@ const loadNotifications = async (): Promise<NotificationListItem[]> => {
 			icon: KIND_ICONS[row.kind],
 			when: isToday ? formatAgo(row.created_at, now) : formatWhen(row.created_at, 'day'),
 			isToday,
-			isNew: row.read_at === null,
 			url: row.href ?? undefined,
 		};
 	});
@@ -76,19 +78,44 @@ export const notificationsQuery = () => queryOptions({
 	queryFn: loadNotifications,
 });
 
-// Marks one notification read when it is opened, or all of them ("Alles gelezen") with undefined. Without a filter on
-// the member: RLS already keeps it to their own.
-export const useMarkNotificationsRead = () => useSave({
-	save: (id?: number) => {
-		const unread = getSupabase()
-			.from('notifications')
-			.update({ read_at: new Date().toISOString() })
-			.is('read_at', null);
+// Marks these notifications read, or all of them with undefined. Without a filter on the member: RLS already keeps it
+// to their own.
+const markRead = (ids?: number[]) => {
+	const unread = getSupabase()
+		.from('notifications')
+		.update({ read_at: new Date().toISOString() })
+		.is('read_at', null);
 
-		return (id === undefined ? unread : unread.eq('id', id)).throwOnError();
-	},
+	return (ids === undefined ? unread : unread.in('id', ids)).throwOnError();
+};
+
+// Marks one notification read when it is opened, or all of them ("Alles gelezen") with undefined; they leave the list
+// at once.
+export const useMarkNotificationsRead = () => useSave({
+	save: (id?: number) => markRead(id === undefined ? undefined : [id]),
 	failure: (_error, id) => (id === undefined
 		? 'Je meldingen staan nog op ongelezen. Probeer het opnieuw.'
 		: 'Deze melding staat nog op ongelezen.'),
 	refresh: [notificationsQuery().queryKey],
 });
+
+// A notification without a link cannot be opened, so being shown counts as reading it: once a list shows one, it is
+// marked read. The list does not load again, so it stays on screen now and is gone the next time. Pass the items only
+// while they are on screen: the bell's panel keeps them in the cache while it is closed.
+export const useMarkShownNotificationsRead = (items: NotificationListItem[] | undefined) => {
+	const markShown = useSave({
+		save: (ids: number[]) => markRead(ids),
+		refresh: [],
+	});
+	const shownIds = (items ?? []).filter((item) => !item.url).map((item) => item.id);
+	const shownKey = shownIds.join(',');
+	const markShownNow = useEffectEvent(() => markShown.mutate(shownIds));
+
+	// Shown is something outside React (the screen) that the database is kept in step with, which is what an effect is
+	// for. Marking twice (React's strict mode in development) changes nothing.
+	useEffect(() => {
+		if (shownKey !== '') {
+			markShownNow();
+		}
+	}, [shownKey]);
+};

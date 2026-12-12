@@ -1,5 +1,5 @@
-// Storybook stories for NotificationsPage: "Meldingen" with two new notifications of today and three older ones that
-// were read (Default), without any notification (Empty), and the page when loading fails (Failed). Mock Service Worker
+// Storybook stories for NotificationsPage: "Meldingen" with two unread notifications of today and three older unread
+// ones (Default), without any notification (Empty), and the page when loading fails (Failed). Mock Service Worker
 // answers the notifications.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -9,9 +9,9 @@ import NotificationsPage from './NotificationsPage';
 
 const MILLISECONDS_PER_MINUTE = 60 * 1000;
 
-// The notifications, newest first, as the notifications table gives them; the story of the bell's panel answers with
-// them too. A notification of today shows as "10 min" or "2 uur", so the two new ones came a little before the story
-// opens; the older ones have fixed days.
+// The unread notifications, newest first, as the notifications table gives them; the story of the bell's panel
+// answers with them too. A notification of today shows as "10 min" or "2 uur", so the two new ones came a little before
+// the story opens; the older ones have fixed days.
 export const NOTIFICATIONS = [
 	{
 		id: 105,
@@ -20,7 +20,6 @@ export const NOTIFICATIONS = [
 		body: '€ 24,50 voor de huur van het busje.',
 		href: '/dashboard/jij/declaraties/',
 		created_at: new Date(Date.now() - 10 * MILLISECONDS_PER_MINUTE).toISOString(),
-		read_at: null,
 	},
 	{
 		id: 104,
@@ -29,7 +28,6 @@ export const NOTIFICATIONS = [
 		body: 'Meld je aan, er zijn nog 12 plekken.',
 		href: '/dashboard/evenementen/',
 		created_at: new Date(Date.now() - 120 * MILLISECONDS_PER_MINUTE).toISOString(),
-		read_at: null,
 	},
 	{
 		id: 103,
@@ -38,7 +36,6 @@ export const NOTIFICATIONS = [
 		body: 'Je kunt Inhoud en Evenementen nu bewerken.',
 		href: '/dashboard/inhoud/',
 		created_at: '2026-12-08T09:40:00Z',
-		read_at: '2026-12-08T10:00:00Z',
 	},
 	{
 		id: 102,
@@ -47,7 +44,6 @@ export const NOTIFICATIONS = [
 		body: null,
 		href: '/enquete/?id=12',
 		created_at: '2026-12-02T18:00:00Z',
-		read_at: '2026-12-02T20:15:00Z',
 	},
 	{
 		id: 101,
@@ -56,7 +52,6 @@ export const NOTIFICATIONS = [
 		body: 'Vraag over sponsoring',
 		href: '/dashboard/berichten/mail/?id=11',
 		created_at: '2026-11-28T14:00:00Z',
-		read_at: '2026-11-28T16:30:00Z',
 	},
 ];
 

@@ -71,7 +71,9 @@ const ClaimsPrint = ({
 			</section>
 			{items.map((claim) => {
 				// Only a picture with a signed link can go on the page; for a pdf or another file the page says where it is.
-				const pictureUrl = isPicture(claim.receipt_path) ? receiptUrls.get(claim.receipt_path) : undefined;
+				const path = claim.receipt_path;
+				const pictureUrl = path !== null && isPicture(path) ? receiptUrls.get(path) : undefined;
+				const fileName = path === null ? undefined : getFileName(path);
 
 				return (
 					<section
@@ -86,12 +88,12 @@ const ClaimsPrint = ({
 							<Media
 								variant="plain"
 								src={pictureUrl}
-								alt={`Bon: ${getFileName(claim.receipt_path)}`}
+								alt={`Bon: ${fileName}`}
 								isEager
 							/>
 						)}
-						{!pictureUrl && (
-							<p className="body is-small">{`De bon ${getFileName(claim.receipt_path)} staat bij de declaratie in het dashboard.`}</p>
+						{!pictureUrl && fileName && (
+							<p className="body is-small">{`De bon ${fileName} staat bij de declaratie in het dashboard.`}</p>
 						)}
 					</section>
 				);

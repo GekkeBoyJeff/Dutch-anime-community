@@ -49,7 +49,8 @@ const loadConSurvey = async (eventId: number): Promise<LoadedConSurvey | null> =
 		isOpen: isSurveyOpen(survey),
 		results: await loadQuestionResults(questionsResult.data, numbers),
 		numbers,
-		scannedPeople: new Set(scansResult.data.map((scan) => scan.member_id)).size,
+		// A scan that lost its member (two years old, or of a forgotten member) is nobody in particular.
+		scannedPeople: new Set(scansResult.data.flatMap((scan) => (scan.member_id === null ? [] : [scan.member_id]))).size,
 	};
 };
 

@@ -373,7 +373,7 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 		supabase.from('events').select('kind').eq('id', eventId).maybeSingle().throwOnError(),
 		supabase.from('programme_items').select('*').eq('event_id', eventId).order('starts_at').order('id').throwOnError(),
 		supabase.rpc('event_people', { target_event: eventId }).throwOnError(),
-		supabase.from('signups').select('member_id, status, created_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
+		supabase.from('signups').select('id, member_id, status, created_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
 		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
 	]);
 
@@ -390,10 +390,11 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 
 	const peopleById = new Map(peopleResult.data.map((person) => [person.member_id, person]));
 	const people: SignupPerson[] = signupsResult.data.map((signup) => {
-		const person = peopleById.get(signup.member_id);
+		// A sign-up of an event long over can have lost its member: it still counts, as "Verwijderd lid".
+		const person = signup.member_id === null ? undefined : peopleById.get(signup.member_id);
 
 		return {
-			memberId: signup.member_id,
+			id: signup.id,
 			name: person?.name ?? 'Verwijderd lid',
 			avatarUrl: person?.avatar_url ?? undefined,
 			rank: person?.rank,

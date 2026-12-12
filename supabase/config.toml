@@ -424,6 +424,11 @@ verify_jwt = false
 [functions.mail-sync]
 verify_jwt = false
 
+# Called by the nightly clean-up (scheduled by a later migration than remove_old_personal_data) with the secret key, not
+# a user's session, so the platform's JWT check is off; the function (auth: 'secret') checks the key itself.
+[functions.remove-expired-files]
+verify_jwt = false
+
 # Called by the signed-in member from "Berichten › Mail", with their own session token, to open a file of a mail.
 # verify_jwt on: the platform checks that token before the function runs, and the function (auth: 'user') checks it
 # again. It reads mail-sync's secrets.
