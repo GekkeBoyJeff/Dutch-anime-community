@@ -91,8 +91,19 @@ const Checkbox = ({
 				<Icon name="lock" />
 			)}
 			{!isLocked && (
-				<BaseCheckbox.Indicator className="checkbox-indicator">
-					<Icon name={indeterminate ? 'minus' : 'check'} />
+				<BaseCheckbox.Indicator
+					// Kept in the box while it is empty, both marks hidden, so a mark fades in and out instead of popping.
+					keepMounted
+					className="checkbox-indicator"
+				>
+					<Icon
+						name="check"
+						className="checkbox-tick"
+					/>
+					<Icon
+						name="minus"
+						className="checkbox-dash"
+					/>
 				</BaseCheckbox.Indicator>
 			)}
 		</BaseCheckbox.Root>

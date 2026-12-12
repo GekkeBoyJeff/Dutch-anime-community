@@ -1,6 +1,8 @@
 // Progress is a horizontal bar that fills up to show how far a task (an upload, a form) has come.
 // A consumer can give the filled part another colour with --progress-color; not set, it takes the text colour.
 
+import type { CSSProperties } from 'react';
+
 export type ProgressProps = {
 	// How far along it is, from 0 to max.
 	value: number;
@@ -29,7 +31,8 @@ const Progress = ({
 		>
 			<span
 				className="progress-bar"
-				style={{ inlineSize: `${percent}%` }}
+				// As long as the track and slid in by a transform, so its rounded end keeps its shape.
+				style={{ '--progress-percent': `${percent}%` } as CSSProperties}
 			/>
 		</div>
 	);
