@@ -22,8 +22,8 @@ export type ToolBarProps = {
 	// before the round buttons from there. Defaults to none.
 	tag?: TagProps;
 	// The screen's own round buttons at the end, each with its icon and its name for a screen reader; their look is
-	// always the bar's. One with words of its own (`value`) shows them from the computer width up ("Publieksscherm").
-	// Defaults to none.
+	// always the bar's, and each of the bar's own round buttons fades and grows in when it is drawn. One with words of its
+	// own (`value`) shows them from the computer width up ("Publieksscherm"). Defaults to none.
 	actions?: ButtonProps[];
 	// The address of DAC's logo. Defaults to the dark cut-out, for a light screen; a dark screen passes the light one
 	// ('/media/dac-logo-cutout-white.svg').
@@ -74,6 +74,7 @@ const ToolBar = ({
 					{...button}
 					variant="secondary"
 					value={isBelowDesktop ? undefined : button.value}
+					className="tool-bar-action"
 				/>
 			))}
 		</header>
