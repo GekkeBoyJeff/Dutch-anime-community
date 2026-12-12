@@ -26,7 +26,13 @@ const CountBar = ({
 			<p className="count-bar-count">
 				<span className="body is-small">{label}</span>
 				<span>
-					<strong className="count-bar-value">{value}</strong>
+					<strong
+						// A new count is a new element, so it enters with the tick in the stylesheet.
+						key={value}
+						className="count-bar-value"
+					>
+						{value}
+					</strong>
 					{` / ${max}`}
 				</span>
 			</p>
