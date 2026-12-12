@@ -1,6 +1,8 @@
 # Remove old personal data after its retention period
 
-**Status:** approved by the owner (12 December 2026). Branch 1 built and reviewed: the functions, the Edge Function
+**Status:** approved by the owner (12 December 2026). Moderation changed the same day (migration
+keep_moderation_while_in_server, decision 9): rules 11–15 below are replaced by "kept while the member is in the server
+or banned, and five years after they left". Branch 1 built and reviewed: the functions, the Edge Function
 remove-expired-files, the screens that handle a missing member or receipt, and the notifications that go once read
 (the list shows only unread ones, without the "Voor jou"/"Alles" switch: the owner's choice). Next: the Edge Function
 deployed to test, then the dry run on live and branch 2 (the schedule).
@@ -187,3 +189,7 @@ Vault and pg_net (`private.request_expired_files_removal()`, as `request_mail_sy
 7. A weekly event keeps its sign-ups as long as the event exists; they go with it.
 8. Live holds only mock data for now, so the backup before the first live run is not needed yet. Once live holds real
    data, an export comes before the first run and before any later change to these rules.
+9. Moderation (warns, also once they no longer count, notes, tickets, account links, lifted bans) stays while its member
+   is in the server or has a ban that holds, and five years after they left; a ban that holds always stays. One
+   function says it (`private.moderation_is_kept()`); a ticket goes five years after it closed when nobody in it is
+   kept. This replaces rules 11–15.
