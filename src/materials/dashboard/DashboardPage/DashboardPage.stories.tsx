@@ -26,7 +26,7 @@ const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<NotificationListIt
 		},
 		docs: {
 			description: {
-				component: 'The frame of a dashboard page: its header, and under it the page once its data has loaded (its sections enter one after another), the shape of a page after 0.3 s while the first load runs, the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist. A page without data (Apps) passes no query, and the frame shows it at once.',
+				component: 'The frame of a dashboard page: its header, and under it the page once its data has loaded (its sections, and the cards in their columns and stacks, enter as a wave in reading order), the shape of a page after 0.3 s while the first load runs, the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist. A page without data (Apps) passes no query, and the frame shows it at once.',
 			},
 		},
 	},

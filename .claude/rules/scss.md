@@ -92,8 +92,9 @@ The build puts `src/design-system/_tokens.scss` and `_interactions.scss` in fron
 `_interactions.scss` holds the mixins for interaction: `interactive` (the hover and focus of anything you can press),
 `press` (the small shrink while it is pressed), `focus-outline` (the keyboard focus ring Interactive draws, for a ring on
 any other element), `link-underline` (the underline of a text link), `overlay-backdrop` and `popup-enter-exit` (the dim
-layer behind a dialog, and how a popup comes and goes), `field-control` (the look every text field shares) and
-`soft-lines` (the gold lines behind a member card).
+layer behind a dialog, and how a popup comes and goes), `children-enter-in-turn` (on a dashboard page, what a layout
+piece holds entering one after another), `field-control` (the look every text field shares) and `soft-lines` (the
+gold lines behind a member card).
 
 - **Logical properties:** `inline-size`, `block-size`, `margin-block`, `padding-inline`, `inset-inline-start` …, not
   `width`, `height`, `margin-top` or `left`. They follow the direction of the text; the physical ones only where no
@@ -165,7 +166,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
 - These are global stylesheets, so the root class is the component's name (a page's: its name without "Page", rule 2),
   and the file is `<Name>.scss` in the component's folder.
 - Movement for loading and entering lives in the stylesheet of the component that `components.md`, "Loading and
-  movement", names for it; a control's feedback in that control's own stylesheet, and rows in `animateListRows`.
+  movement", names for it; a control's feedback in that control's own stylesheet, and rows in `animateListRows`. A
+  dashboard page's cards enter through `children-enter-in-turn` (`components.md`, "Loading and movement").
 
 ## Type, layout and colour
 

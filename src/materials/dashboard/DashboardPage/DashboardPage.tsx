@@ -2,10 +2,11 @@
 
 // DashboardPage is the frame of a dashboard page: its header, and under it the page itself once its data has loaded,
 // or the same "niet geladen" with a retry when loading failed, or what a detail that does not exist shows. While the
-// first load runs, the shape of a page shows after a moment; the page's sections, the elements it returns at its top
-// level, then enter one after another (DashboardPage.scss), so every page waits and appears the same way; a page that
-// returns one element enters as one. A page without data passes no query and shows at
-// once. Its root lays out nothing (display: contents): DashboardShell's panel lays out the header and the page.
+// first load runs, the shape of a page shows after a moment; then the page enters as a wave in reading order: the
+// elements it returns at its top level, and the cards in the Columns and Stacks among them, fade in and rise a little,
+// each next section, cell or card a moment later (DashboardPage.scss), so every page waits and appears the same way.
+// A page without data passes no query and shows at once. Its root lays out nothing (display: contents):
+// DashboardShell's panel lays out the header and the page.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
