@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 
+import { animateListRows } from '@/lib/animateListRows';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import Button from '@/materials/basics/Button/Button';
@@ -152,7 +153,10 @@ const MoneyList = ({
 	}
 
 	return (
-		<div className="money-list">
+		<div
+			ref={animateListRows}
+			className="money-list"
+		>
 			{groupPerMonth(visibleItems).map((group) => (
 				<section
 					key={group.label}
@@ -162,7 +166,10 @@ const MoneyList = ({
 						<span>{group.label}</span>
 						{!total && <span className="money-list-month-total">{formatEuros(group.totalCents)}</span>}
 					</h3>
-					<ul className="money-list-rows">
+					<ul
+						ref={animateListRows}
+						className="money-list-rows"
+					>
 						{group.rows.map((row) => (
 							<li key={row.key}>
 								{(row.url || row.onSelect) && (

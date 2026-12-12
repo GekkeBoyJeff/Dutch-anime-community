@@ -1,5 +1,6 @@
 // NotificationList is the signed-in member's unread notifications, under the bell and on the phone's "Meldingen" page.
 
+import { animateListRows } from '@/lib/animateListRows';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -48,7 +49,10 @@ const NotificationList = ({
 	items,
 	onItemOpen,
 }: NotificationListProps) => (
-	<div className="notification-list">
+	<div
+		ref={animateListRows}
+		className="notification-list"
+	>
 		{items.length === 0 && (
 			<EmptyState
 				icon="bell"
@@ -69,7 +73,10 @@ const NotificationList = ({
 					className="notification-list-group"
 				>
 					<h2 className="notification-list-group-label">{group.label}</h2>
-					<ul className="notification-list-rows">
+					<ul
+						ref={animateListRows}
+						className="notification-list-rows"
+					>
 						{groupItems.map((item) => (
 							<li
 								key={item.id}

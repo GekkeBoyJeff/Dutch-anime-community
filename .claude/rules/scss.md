@@ -166,7 +166,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
   and the file is `<Name>.scss` in the component's folder.
 - Movement for loading and entering lives only in `DashboardPage.scss`, `Media.scss` and, for a camera's live picture,
   `Viewfinder.scss`; the scanner's bar after a scan slides in from `BadgeScanPage.scss`. A control's feedback lives in
-  that control's own stylesheet (`components.md`, "Loading and movement").
+  that control's own stylesheet, and rows that enter, leave or move in `animateListRows` (`components.md`, "Loading
+  and movement").
 
 ## Type, layout and colour
 

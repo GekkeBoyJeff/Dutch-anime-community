@@ -3,6 +3,7 @@
 // A consumer can set --message-list-selected-background for the row of the open message; not set, it takes the hover
 // colour.
 
+import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';
 import { formatWhen } from '@/lib/formatDates';
 import { TOPICS } from '@/lib/messages/messageTopics';
@@ -63,7 +64,10 @@ const MessageList = ({
 	selectedId,
 	pageUrl,
 }: MessageListProps) => (
-	<ul className="message-list">
+	<ul
+		ref={animateListRows}
+		className="message-list"
+	>
 		{items.map((row) => (
 			<li
 				key={row.id}

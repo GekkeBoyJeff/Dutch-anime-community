@@ -2,6 +2,7 @@
 // all show events this way, so an event looks the same wherever it appears. The page decides what each row says about
 // who comes (it knows the viewer and the sign-ups); this list only lays it out.
 
+import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDate, formatDaySpan, getDutchDay } from '@/lib/formatDates';
@@ -270,7 +271,10 @@ const EventList = ({
 }: EventListProps) => {
 	if (layout === 'rows') {
 		return (
-			<ul className="event-list is-rows">
+			<ul
+				ref={animateListRows}
+				className="event-list is-rows"
+			>
 				{items.map((item) => (
 					<li key={item.id}>
 						<EventRow item={item} />
@@ -280,8 +284,13 @@ const EventList = ({
 		);
 	}
 
+	// The months, a month's days and a day's events each glide as a list of their own; a month's days have an element of
+	// their own, because the month itself is a row of the timeline.
 	return (
-		<div className="event-list is-timeline">
+		<div
+			ref={animateListRows}
+			className="event-list is-timeline"
+		>
 			{groupByMonth(items).map((month) => (
 				<section
 					key={month.key}
@@ -289,24 +298,32 @@ const EventList = ({
 				>
 					<h2 className="event-list-month-title">{month.label}</h2>
 
-					{month.days.map((day) => (
-						<div
-							key={day.key}
-							className="event-list-day"
-						>
-							<p className="event-list-date">
-								<span className="event-list-date-day">{`${formatDate(day.date, 'dayNumber')} ${formatShortMonth(day.date)}`}</span>
-								<span className="event-list-date-weekday">{capitalize(formatDate(day.date, 'weekday'))}</span>
-							</p>
-							<ul className="event-list-items">
-								{day.items.map((item) => (
-									<li key={item.id}>
-										<EventRow item={item} />
-									</li>
-								))}
-							</ul>
-						</div>
-					))}
+					<div
+						ref={animateListRows}
+						className="event-list-days"
+					>
+						{month.days.map((day) => (
+							<div
+								key={day.key}
+								className="event-list-day"
+							>
+								<p className="event-list-date">
+									<span className="event-list-date-day">{`${formatDate(day.date, 'dayNumber')} ${formatShortMonth(day.date)}`}</span>
+									<span className="event-list-date-weekday">{capitalize(formatDate(day.date, 'weekday'))}</span>
+								</p>
+								<ul
+									ref={animateListRows}
+									className="event-list-items"
+								>
+									{day.items.map((item) => (
+										<li key={item.id}>
+											<EventRow item={item} />
+										</li>
+									))}
+								</ul>
+							</div>
+						))}
+					</div>
 				</section>
 			))}
 		</div>

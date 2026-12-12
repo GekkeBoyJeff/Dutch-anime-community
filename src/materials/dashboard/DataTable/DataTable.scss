@@ -21,6 +21,7 @@
 
 	.data-table-row {
 		position: relative;
+		transition: background-color $speed-fast $ease;
 
 		&:hover {
 			background: $hover;

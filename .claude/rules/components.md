@@ -142,8 +142,10 @@ enters, leaves or moves) is built once, in the shared component that draws that 
 Movement uses only `opacity` and the transform properties (`transform`, `translate`, `scale`, `rotate`), never a
 property that moves other content, and stops under `prefers-reduced-motion`; movement made in JavaScript respects it
 too. A marker that CSS anchor positioning places on the chosen item (SegmentedControl, Tabs) moves by its inset, which
-the anchor sets; it is absolutely placed, so it moves nothing else. For rows that leave or move, which CSS cannot animate, the owner allowed the small library
-`@formkit/auto-animate`, through one hook.
+the anchor sets; it is absolutely placed, so it moves nothing else. For rows that leave or move, which CSS cannot
+animate, the owner allowed the small library `@formkit/auto-animate`, through one function, `animateListRows`
+(`src/lib`), on the element whose direct children are the rows; besides fading and sliding the rows, it eases the
+list's own height while rows come and go, so what stands below follows instead of jumping.
 
 ## Done when
 

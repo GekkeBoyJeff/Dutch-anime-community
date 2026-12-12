@@ -1,6 +1,7 @@
 // SurveyQuestionList is the questions of a survey as numbered rows: the question, what kind it is, and in the editor a
 // ⋯ menu per row. The editor of a draft and the "Vragen" tab of a sent survey both show it.
 
+import { animateListRows } from '@/lib/animateListRows';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { Tables } from '@/types/database.types';
@@ -39,7 +40,10 @@ const SurveyQuestionList = ({
 	getMenuItems,
 }: SurveyQuestionListProps) => {
 	return (
-		<ol className="survey-question-list">
+		<ol
+			ref={animateListRows}
+			className="survey-question-list"
+		>
 			{items.map((question, index) => (
 				<li
 					key={question.id}
