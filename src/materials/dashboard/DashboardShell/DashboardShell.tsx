@@ -3,6 +3,9 @@
 // to you. On a phone the frame stands still and only the white panel scrolls, so the bar at the top and the menu at the
 // bottom stay in place. Until the dashboard knows who you are, the frame has no menu: it is empty while that loads, and
 // says in the panel, with a retry, when it did not load.
+// While the frame is on the page, base.scss gives the body the page colour, which Safari on a phone takes for its status
+// bar, and lets no page of the dashboard, a full-screen tool's included, be zoomed by pinching: iOS Safari ignores a
+// viewport that forbids zooming, so that is CSS touch-action, which still lets every page scroll.
 
 import type { ReactNode } from 'react';
 
