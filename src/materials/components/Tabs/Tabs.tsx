@@ -28,7 +28,11 @@ export type TabsProps = {
 };
 
 // On a phone and a tablet the row scrolls sideways and fades out at the edge, so you see there is more. A link that
-// changes the address is not an ARIA tab, so the row is a navigation of links that look like tabs.
+// changes the address is not an ARIA tab, so the row is a navigation of links that look like tabs. The line under the
+// tab you are on is one marker that slides to the next tab, so moving between the parts of a detail, which stay on one
+// page, shows where you went; in a browser that cannot place it on that tab (CSS anchor positioning), the tab draws
+// its own line. The row is the marker's containing block, so the marker finds the tab of its own row; it comes last, so
+// it lies over the tab's own hover line.
 const Tabs = ({
 	items,
 	value,
@@ -56,6 +60,7 @@ const Tabs = ({
 						)}
 					</Interactive>
 				))}
+				<span className="tabs-marker" />
 			</div>
 		</nav>
 	);

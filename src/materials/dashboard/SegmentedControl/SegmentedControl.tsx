@@ -51,12 +51,21 @@ const SegmentedControl = <Value extends string>({
 	size = 'default',
 	disabled = false,
 }: SegmentedControlProps<Value>) => {
+	// The fill of the chosen choice is one marker that slides to the choice that is pressed, in a browser that can place
+	// it on that choice (CSS anchor positioning); elsewhere the chosen choice paints its own fill. The compact size keeps
+	// its own fill, because its choices wrap onto a second line, and so does a locked control, whose choice cannot
+	// change: there the fill fades with its choice, as every choice does. The track is the marker's containing block, so
+	// the marker finds the chosen choice of its own control, also with several controls on one page; it comes first, so
+	// the choices are drawn over it.
+	const hasMarker = size === 'default' && !disabled;
+
 	return (
 		<div
 			className={classNames('segmented-control', size !== 'default' && `is-${size}`)}
 			role="group"
 			aria-label={ariaLabel}
 		>
+			{hasMarker && <span className="segmented-control-marker" />}
 			{items.map((item) => {
 				const isChosen = item.value === value;
 

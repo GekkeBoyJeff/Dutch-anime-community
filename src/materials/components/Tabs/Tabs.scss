@@ -4,6 +4,7 @@
 	gap: spacing(2xl);
 
 	.tabs-list {
+		position: relative;
 		display: flex;
 		gap: spacing(xl);
 		overflow-x: auto;
@@ -61,16 +62,36 @@
 			}
 
 			&[aria-current='page'] {
+				anchor-name: --tabs-current;
 				color: $color;
 
 				&::after {
-					background-color: $color;
+					@supports not (anchor-name: --tabs-current) {
+						background-color: $color;
+					}
 				}
 
 				.tag {
 					background-color: $selected;
 					color: $on-selected;
 				}
+			}
+		}
+
+		.tabs-marker {
+			display: none;
+
+			@supports (anchor-name: --tabs-current) {
+				position: absolute;
+				display: block;
+				position-anchor: --tabs-current;
+				inset-block-end: anchor(end);
+				inset-inline: anchor(start) anchor(end);
+				block-size: $line-strong;
+				border-radius: $rounded-full;
+				background-color: $color;
+				pointer-events: none;
+				transition: inset $speed $ease;
 			}
 		}
 	}

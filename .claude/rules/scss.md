@@ -46,7 +46,7 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    `&[aria-expanded='true']`. A modifier on the root that changes a deeper element is written on the root
    (`&.is-numbered`) with the same path inside it down to that element, so it always has one class more than the base
    rule and always wins.
-5. **A media query sits inside the rule it changes** (`@include bp(tablet) { … }`), never in a block at the bottom
+5. **A media or feature query sits inside the rule it changes** (`@include bp(tablet) { … }`, `@supports`), never in a block at the bottom
    that repeats selectors. **A modifier that changes only at one width goes inside the element's `bp()` for that
    width**, not into a `bp()` of its own:
    ```scss
@@ -87,7 +87,7 @@ The build puts `src/design-system/_tokens.scss` and `_interactions.scss` in fron
 | `$rounded-xs` … `$rounded-full` | the corners: `xs` tags, `s` small images and list items, `m` the member card, `l` the page panel, `full` buttons, filters and avatars; cards and sections use `$card-radius` and `$section-radius` |
 | `$line`, `$line-strong` | the width of a hairline and of a firmer line |
 | `$shadow-*`, `$z-*` | shadows and layers |
-| `$speed`, `$speed-fast`, `$ease` | motion: lifting and tilting take `$speed`, a colour change and a press `$speed-fast`; all motion stops under "reduce motion" |
+| `$speed`, `$speed-fast`, `$ease` | motion: lifting, tilting and a sliding marker take `$speed`, a colour change and a press `$speed-fast`; all motion stops under "reduce motion" |
 
 `_interactions.scss` holds the mixins for interaction: `interactive` (the hover and focus of anything you can press),
 `press` (the small shrink while it is pressed), `focus-outline` (the keyboard focus ring Interactive draws, for a ring on

@@ -1,4 +1,5 @@
 .segmented-control {
+	position: relative;
 	display: inline-flex;
 	gap: spacing(xs);
 	max-inline-size: 100%;
@@ -8,7 +9,28 @@
 	background-color: $tag;
 	scrollbar-width: none;
 
+	.segmented-control-marker {
+		display: none;
+
+		@supports (anchor-name: --segmented-control-chosen) {
+			position: absolute;
+			display: block;
+			position-anchor: --segmented-control-chosen;
+			inset-block: anchor(start) anchor(end);
+			inset-inline: anchor(start) anchor(end);
+			border-radius: $rounded-full;
+			background-color: $background;
+			box-shadow: $shadow-small;
+			transition: inset $speed $ease;
+
+			@include on-colorset(dark) {
+				background-color: $selected;
+			}
+		}
+	}
+
 	.interactive {
+		position: relative;
 		display: inline-flex;
 		flex: none;
 		align-items: center;
@@ -28,6 +50,7 @@
 		@include press;
 
 		&[aria-pressed='true'] {
+			anchor-name: --segmented-control-chosen;
 			background-color: $background;
 			box-shadow: $shadow-small;
 			color: $color;
@@ -49,6 +72,17 @@
 
 		&:disabled {
 			opacity: $disabled-opacity;
+		}
+	}
+
+	&:has(> .segmented-control-marker) {
+		.interactive {
+			&[aria-pressed='true'] {
+				@supports (anchor-name: --segmented-control-chosen) {
+					background-color: transparent;
+					box-shadow: none;
+				}
+			}
 		}
 	}
 

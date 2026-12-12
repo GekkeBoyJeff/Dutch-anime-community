@@ -141,8 +141,9 @@ A control's feedback (a press, a toggle, a popup opening and closing, a toast, t
 enters, leaves or moves) is built once, in the shared component that draws that control; a page adds none of its own.
 Movement uses only `opacity` and the transform properties (`transform`, `translate`, `scale`, `rotate`), never a
 property that moves other content, and stops under `prefers-reduced-motion`; movement made in JavaScript respects it
-too. For rows that leave or move, which CSS cannot
-animate, the owner allowed the small library `@formkit/auto-animate`, through one hook.
+too. A marker that CSS anchor positioning places on the chosen item (SegmentedControl, Tabs) moves by its inset, which
+the anchor sets; it is absolutely placed, so it moves nothing else. For rows that leave or move, which CSS cannot animate, the owner allowed the small library
+`@formkit/auto-animate`, through one hook.
 
 ## Done when
 
