@@ -154,10 +154,11 @@ const meta: Meta<typeof MailPage> = {
 		msw: [
 			http.get('*/rest/v1/mailboxes', () => HttpResponse.json(MAILBOXES)),
 			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json(CONVERSATIONS)),
+			http.delete('*/rest/v1/mail_conversations', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Mail": the mailboxes of DAC as chats, one per conversation, with a choice of mailbox for whoever may use more than one, views per topic and an archive, and the open conversation beside the list with its files and the field to answer.',
+				component: '"Berichten › Mail": the mailboxes of DAC as chats, one per conversation, with a choice of mailbox for whoever may use more than one, views per topic and an archive, and the open conversation beside the list with its files and the field to answer. Its ⋯ menu deletes a conversation after a confirmation.',
 			},
 			story: {
 				inline: false,

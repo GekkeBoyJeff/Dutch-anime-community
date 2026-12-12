@@ -36,7 +36,10 @@ These are the parts that are set by hand, outside the migrations. Check them wit
   - `trigger-deploy` starts the deploy workflow after something is published: test builds from `develop`, live from
     `main` (`DEPLOY_SITE`). Publishing and the nightly job build the site this way.
   - `send-push` sends the push notifications.
-  - `mail-sync` sends the answers and copies the new mail of every mailbox in its secrets every minute.
+  - `mail-sync` keeps every mailbox in its secrets and "Berichten › Mail" in step every minute, both ways: new mail,
+    read, archive (the server's Archive folder) and deleted (the server's Trash); it sends the answers and puts them in
+    Sent. It writes to the mailboxes, so the test project's secrets must name a mailbox kept for testing only before
+    mail-sync is deployed there; mail-attachment and mail-sync are deployed together.
   - `mail-attachment` fetches a file of a mail from its mailbox when someone opens it; it reads mail-sync's secrets.
   - `discord-sync`, `kofi-webhook` and `amelia-webhook` exist in the repository; check which project runs them.
 - **The Vault** of a project holds `supabase_url` and `supabase_secret_key`, so the database can call `trigger-deploy`

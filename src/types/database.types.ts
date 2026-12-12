@@ -716,18 +716,62 @@ export type Database = {
           },
         ]
       }
+      mail_folders: {
+        Row: {
+          highest_modseq: string | null
+          id: number
+          last_uid: number | null
+          mailbox_id: number
+          message_count: number | null
+          path: string
+          role: Database["public"]["Enums"]["mail_folder_role"]
+          uid_validity: string | null
+        }
+        Insert: {
+          highest_modseq?: string | null
+          id?: never
+          last_uid?: number | null
+          mailbox_id: number
+          message_count?: number | null
+          path: string
+          role: Database["public"]["Enums"]["mail_folder_role"]
+          uid_validity?: string | null
+        }
+        Update: {
+          highest_modseq?: string | null
+          id?: never
+          last_uid?: number | null
+          mailbox_id?: number
+          message_count?: number | null
+          path?: string
+          role?: Database["public"]["Enums"]["mail_folder_role"]
+          uid_validity?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_folders_mailbox_id_fkey"
+            columns: ["mailbox_id"]
+            isOneToOne: false
+            referencedRelation: "mailboxes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mail_messages: {
         Row: {
           body: string
           conversation_id: number
           created_at: string
           direction: Database["public"]["Enums"]["mail_direction"]
+          folder_id: number | null
           form_message_id: number | null
           from_address: string
           from_name: string | null
+          has_no_sent_copy: boolean
           id: number
           imap_uid: number | null
           in_reply_to: string | null
+          is_seen_on_server: boolean | null
           mailbox_id: number
           message_id: string | null
           read_at: string | null
@@ -746,12 +790,15 @@ export type Database = {
           conversation_id: number
           created_at?: string
           direction: Database["public"]["Enums"]["mail_direction"]
+          folder_id?: number | null
           form_message_id?: number | null
           from_address: string
           from_name?: string | null
+          has_no_sent_copy?: boolean
           id?: never
           imap_uid?: number | null
           in_reply_to?: string | null
+          is_seen_on_server?: boolean | null
           mailbox_id: number
           message_id?: string | null
           read_at?: string | null
@@ -770,12 +817,15 @@ export type Database = {
           conversation_id?: number
           created_at?: string
           direction?: Database["public"]["Enums"]["mail_direction"]
+          folder_id?: number | null
           form_message_id?: number | null
           from_address?: string
           from_name?: string | null
+          has_no_sent_copy?: boolean
           id?: never
           imap_uid?: number | null
           in_reply_to?: string | null
+          is_seen_on_server?: boolean | null
           mailbox_id?: number
           message_id?: string | null
           read_at?: string | null
@@ -796,6 +846,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "mail_conversations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mail_messages_folder_fkey"
+            columns: ["mailbox_id", "folder_id"]
+            isOneToOne: false
+            referencedRelation: "mail_folders"
+            referencedColumns: ["mailbox_id", "id"]
           },
           {
             foreignKeyName: "mail_messages_form_message_id_fkey"
@@ -827,6 +884,38 @@ export type Database = {
           },
         ]
       }
+      mail_server_removals: {
+        Row: {
+          folder_id: number
+          id: number
+          mailbox_id: number
+          uid: number
+          uid_validity: string | null
+        }
+        Insert: {
+          folder_id: number
+          id?: never
+          mailbox_id: number
+          uid: number
+          uid_validity?: string | null
+        }
+        Update: {
+          folder_id?: number
+          id?: never
+          mailbox_id?: number
+          uid?: number
+          uid_validity?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_server_removals_mailbox_id_folder_id_fkey"
+            columns: ["mailbox_id", "folder_id"]
+            isOneToOne: false
+            referencedRelation: "mail_folders"
+            referencedColumns: ["mailbox_id", "id"]
+          },
+        ]
+      }
       mailboxes: {
         Row: {
           address: string
@@ -835,7 +924,9 @@ export type Database = {
           last_synced_at: string | null
           last_uid: number | null
           member_id: number | null
+          old_mail_swept_on: string | null
           paused_until: string | null
+          syncing_until: string | null
         }
         Insert: {
           address: string
@@ -844,7 +935,9 @@ export type Database = {
           last_synced_at?: string | null
           last_uid?: number | null
           member_id?: number | null
+          old_mail_swept_on?: string | null
           paused_until?: string | null
+          syncing_until?: string | null
         }
         Update: {
           address?: string
@@ -853,7 +946,9 @@ export type Database = {
           last_synced_at?: string | null
           last_uid?: number | null
           member_id?: number | null
+          old_mail_swept_on?: string | null
           paused_until?: string | null
+          syncing_until?: string | null
         }
         Relationships: [
           {
@@ -2544,6 +2639,14 @@ export type Database = {
         Returns: undefined
       }
       remove_member_note: { Args: { target_note: number }; Returns: undefined }
+      remove_vanished_mail: {
+        Args: {
+          kept_uids: number[]
+          listed_up_to: number
+          target_folder_id: number
+        }
+        Returns: number
+      }
       reply_to_message: {
         Args: {
           body?: string
@@ -2555,6 +2658,10 @@ export type Database = {
       request_withdrawal: {
         Args: { chosen_blocks: number[]; reason?: string }
         Returns: number
+      }
+      reset_mail_folder: {
+        Args: { new_uid_validity: string; target_folder_id: number }
+        Returns: undefined
       }
       return_page_version: {
         Args: { message: string; target_version: number }
@@ -2732,6 +2839,7 @@ export type Database = {
       internal_role: "editor" | "treasurer" | "web_developer"
       link_kind: "fight" | "drove_away" | "same_person" | "other"
       mail_direction: "in" | "out"
+      mail_folder_role: "inbox" | "archive" | "sent" | "trash"
       member_rank:
         | "member"
         | "stand_staff"
@@ -2930,6 +3038,7 @@ export const Constants = {
       internal_role: ["editor", "treasurer", "web_developer"],
       link_kind: ["fight", "drove_away", "same_person", "other"],
       mail_direction: ["in", "out"],
+      mail_folder_role: ["inbox", "archive", "sent", "trash"],
       member_rank: [
         "member",
         "stand_staff",
