@@ -5,7 +5,7 @@ import { loadPageFrame } from '@/data/content/livePage';
 import { loadPublishedPosts } from '@/data/content/sitePosts';
 import { buildShareMetadata } from '@/lib/buildShareMetadata';
 import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
-import { buildPostSitePath, buildShareCardPath } from '@/lib/content/buildContentUrls';
+import { buildPostSitePath, buildShareCardImage } from '@/lib/content/buildContentUrls';
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
@@ -62,7 +62,7 @@ export const generateMetadata = async ({ params }: PostPageProps): Promise<Metad
 			path,
 			title: post.article.title,
 			description: post.article.intro,
-			image: post.article.media?.src ?? buildShareCardPath(path),
+			image: post.article.media?.src ?? buildShareCardImage(path),
 			type: 'article',
 		}),
 	};

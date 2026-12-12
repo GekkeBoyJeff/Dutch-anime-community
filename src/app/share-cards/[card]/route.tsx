@@ -1,4 +1,4 @@
-// The share cards: one PNG per address of the site (loadSiteAddresses), drawn from ShareCard during the build. A page,
+// The share cards: one JPEG per address of the site (loadSiteAddresses), drawn from ShareCard during the build. A page,
 // event or post with a photo of its own shows that photo when shared, so its card is made but not used. A route
 // handler, not an opengraph-image file next to each page, because Next.js does not allow one inside the optional
 // catch-all route of the pages ([[...slug]]).
@@ -10,9 +10,9 @@ import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
 
 import { loadSiteAddresses } from '@/data/content/livePage';
-import { buildShareCardName } from '@/lib/content/buildContentUrls';
+import { buildShareCardName, SHARE_CARD_SIZE } from '@/lib/content/buildContentUrls';
 import { fitShareCardTitle } from '@/lib/content/fitShareCardTitle';
-import ShareCard, { SHARE_CARD_SIZE } from '@/materials/components/ShareCard/ShareCard';
+import ShareCard from '@/materials/components/ShareCard/ShareCard';
 
 type ShareCardRouteContext = {
 	// The card's file name, such as home.png.
@@ -33,6 +33,14 @@ const FONT_FILE = path.join(process.cwd(), 'src', 'design-system', 'Geist-Bold.t
 const MEDIA = path.join(process.cwd(), 'public', 'media');
 // The type size a line is measured at; its width divided by it is the width at a size of 1 pixel.
 const MEASURE_SIZE = 200;
+// next/og draws a PNG; the card is saved as a JPEG of about a third of its size, because WhatsApp shows a link's image
+// large only when the file is small. At this quality, with the colour of every pixel kept (4:4:4), the letters' edges
+// stay sharp.
+const JPEG_OPTIONS = {
+	quality: 88,
+	mozjpeg: true,
+	chromaSubsampling: '4:4:4',
+} as const;
 // How far Amelia's white edge reaches, in pixels of her 640 photo, and how far she leans to the right, in degrees.
 const STICKER_EDGE = 22;
 const STICKER_LEAN = 6;
@@ -138,8 +146,7 @@ export const GET = async (_request: Request, { params }: ShareCardRouteContext) 
 	}
 
 	const title = await fitShareCardTitle(address.title, Boolean(address.label), measureWidth);
-
-	return new ImageResponse(
+	const png = new ImageResponse(
 		<ShareCard
 			titleLines={title.lines}
 			titleSize={title.size}
@@ -159,4 +166,7 @@ export const GET = async (_request: Request, { params }: ShareCardRouteContext) 
 			],
 		},
 	);
+	const jpeg = await sharp(Buffer.from(await png.arrayBuffer())).jpeg(JPEG_OPTIONS).toBuffer();
+
+	return new Response(new Uint8Array(jpeg), { headers: { 'Content-Type': 'image/jpeg' } });
 };

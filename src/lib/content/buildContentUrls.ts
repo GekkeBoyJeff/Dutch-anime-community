@@ -5,7 +5,7 @@
 // same places, so each address is built once. The database writes a page's editor into its notifications as well
 // (private.page_editor_url()), in the same shape.
 // Use: buildPageEditorUrl(page.id), buildPostUrl(post.id), buildPagePreviewUrl(page.id), buildPostSitePath(post.slug),
-// buildShareCardPath('/agenda/')
+// buildShareCardImage('/agenda/')
 
 // "Inhoud › Pagina's": every page of the site.
 export const SITE_PAGES_URL = '/dashboard/inhoud/';
@@ -35,13 +35,33 @@ export const BLOCK_PREVIEW_URL = '/voorbeeld/?blok';
 // The address of a published post on the site, from the last part of it.
 export const buildPostSitePath = (slug: string): string => `/nieuws/${slug}/`;
 
+// The size of a share card, the one Open Graph asks for.
+export const SHARE_CARD_SIZE = {
+	width: 1200,
+	height: 630,
+};
+
+// A share card as a link preview reads it: where it is, how large, and what kind of file. A JPEG, because WhatsApp shows
+// a link's image large only when the file is small.
+export type ShareCardImage = {
+	url: string;
+	width: number;
+	height: number;
+	type: 'image/jpeg';
+};
+
 // The file name of the share card (ShareCard) of an address on the site: the image a shared link shows when the page,
-// event or post has no photo of its own. home.png for Home, over-dac--team.png for /over-dac/team/.
+// event or post has no photo of its own. home.jpg for Home, over-dac--team.jpg for /over-dac/team/.
 export const buildShareCardName = (path: string): string => {
 	const name = path.split('/').filter(Boolean).join('--') || 'home';
 
-	return `${name}.png`;
+	return `${name}.jpg`;
 };
 
-// Where the share card of an address is on the site: /share-cards/home.png for Home.
-export const buildShareCardPath = (path: string): string => `/share-cards/${buildShareCardName(path)}`;
+// The share card of an address, for its page's metadata: /share-cards/home.jpg for Home, with its size and kind of file,
+// so an app that shows the link knows at once that it is a large picture.
+export const buildShareCardImage = (path: string): ShareCardImage => ({
+	url: `/share-cards/${buildShareCardName(path)}`,
+	...SHARE_CARD_SIZE,
+	type: 'image/jpeg',
+});

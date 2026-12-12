@@ -8,14 +8,15 @@
 import type { Metadata } from 'next';
 
 import { SITE_NAME } from '@/lib/buildSiteUrl';
+import type { ShareCardImage } from '@/lib/content/buildContentUrls';
 
 type SharePage = {
 	// The page's path ('/', '/agenda'). Next.js makes it a full address, with the slash the site's addresses end in.
 	path: string;
 	title: string;
 	description?: string;
-	// The page's own photo, or its share card (buildShareCardPath).
-	image: string;
+	// The page's own photo, or its share card with its size (buildShareCardImage).
+	image: string | ShareCardImage;
 	// What the page is to a link preview: a news post is an article. Defaults to 'website'.
 	type?: 'website' | 'article';
 };

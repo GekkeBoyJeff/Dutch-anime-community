@@ -4,7 +4,7 @@ import { loadPage, loadPageFrame, loadPagePaths } from '@/data/content/livePage'
 import { buildShareMetadata } from '@/lib/buildShareMetadata';
 import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { buildGraph, buildOrganization, buildWebSite } from '@/lib/buildStructuredData';
-import { buildShareCardPath } from '@/lib/content/buildContentUrls';
+import { buildShareCardImage } from '@/lib/content/buildContentUrls';
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
 import PageBlocks from '@/materials/site/PageBlocks/PageBlocks';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
@@ -56,7 +56,7 @@ export const generateMetadata = async ({ params }: SitePageProps): Promise<Metad
 			path,
 			title,
 			description,
-			image: shareImageUrl ?? buildShareCardPath(path),
+			image: shareImageUrl ?? buildShareCardImage(path),
 		}),
 	};
 };
