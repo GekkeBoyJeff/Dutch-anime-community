@@ -13,7 +13,7 @@ import { useState } from 'react';
 
 import { badgeScanQuery, isUnknownCard, SCAN_MUTATION_KEY, useScanVisitor } from '@/data/events/scan';
 import type { ConScan, ScanResult } from '@/data/events/scan';
-import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useCameraPermission } from '@/hooks/useCameraPermission';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useQrCamera } from '@/hooks/useQrCamera';
@@ -29,8 +29,9 @@ import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
+import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
@@ -40,45 +41,68 @@ import EventPeopleList from '@/materials/dashboard/events/EventPeopleList/EventP
 import ScanVisitorDialog from '@/materials/dashboard/events/ScanVisitorDialog/ScanVisitorDialog';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
+import type { ViewfinderTone } from '@/materials/dashboard/Viewfinder/Viewfinder';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // The phone's two tabs: the camera, or the day's visitors.
 type ScanTab = 'scan' | 'today';
 
+// How many faces "Net gescand" shows.
+const RECENT_FACES = 3;
+
 // The code behind a card's QR: the member's card_token, a UUID.
 const CARD_CODE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// The bar's words for a notice without a visitor: its icon, its title and its line.
+// The bar's words for a notice without a visitor: its icon, its title, its line and its colour.
 const NOTICE_TEXTS = {
 	'waiting': {
 		icon: 'clock',
 		title: '+1 bezoek',
 		text: 'Telt mee zodra er weer internet is.',
+		tone: 'good',
 	},
 	'no-event': {
 		icon: 'info',
 		title: 'DAC-kaart · telt niet mee',
 		text: 'Vandaag is er geen evenement.',
+		tone: 'yellow',
 	},
 	'not-a-card': {
 		icon: 'error',
 		title: 'Dit is geen DAC-kaart',
 		text: 'Vraag naar de QR-code in de app of op papier.',
+		tone: 'red',
 	},
 	'unknown-card': {
 		icon: 'error',
 		title: 'Deze kaart kennen we niet',
 		text: 'Misschien is hij vernieuwd. Zoek de bezoeker op hun gebruikersnaam.',
+		tone: 'red',
 	},
 	'failed': {
 		icon: 'error',
 		title: 'Scannen lukte niet',
 		text: 'Houd de kaart nog een keer in het kader.',
+		tone: 'red',
 	},
-} satisfies Record<string, { icon: IconName; title: string; text: string }>;
+} satisfies Record<string, { icon: IconName; title: string; text: string; tone: ViewfinderTone }>;
 
 // What the last scan did, as the bar at the top says it: the scan's answer, or what went wrong without one.
 type ScanNotice = { result: ScanResult } | { kind: keyof typeof NOTICE_TEXTS };
+
+// The colour of the frame's corners and of the bar for what the last scan did: green when it counts, red when there was
+// nothing to count, yellow while looking or when it did not count again.
+const getScanTone = (notice?: ScanNotice): ViewfinderTone => {
+	if (!notice) {
+		return 'yellow';
+	}
+
+	if ('result' in notice) {
+		return notice.result.is_counted ? 'good' : 'yellow';
+	}
+
+	return NOTICE_TEXTS[notice.kind].tone;
+};
 
 type ScanBarProps = {
 	// What the last scan did.
@@ -93,23 +117,26 @@ const ScanBar = ({
 	notice,
 	onOpen,
 }: ScanBarProps) => {
+	const className = classNames('badge-scan-bar', `is-${getScanTone(notice)}`);
+
 	if ('result' in notice) {
 		const { result } = notice;
 		const title = result.is_counted ? `+1 bezoek · ${result.name}` : `Al gescand op deze con · ${result.name}`;
 		const text = result.is_counted
 			? `${result.visits}e keer bij de DAC-stand`
-			: `${formatDate(result.scanned_at, 'weekday')} om ${formatDate(result.scanned_at, 'time')}. Een kaart telt één keer per con.`;
+			: `${formatDate(result.scanned_at, 'weekday')} om ${formatDate(result.scanned_at, 'time')}. Een kaart telt één keer per evenement.`;
 
 		return (
 			<Interactive
 				ariaLabel={`${title}. Bekijk de hele kaart`}
 				onClick={() => onOpen(result)}
-				className={classNames('badge-scan-bar', !result.is_counted && 'is-warning')}
+				className={className}
+				data-colorset="white"
 			>
 				<Avatar src={result.photo_url ?? undefined} />
 				<span className="badge-scan-bar-text">
 					<span className="body is-small is-strong">{title}</span>
-					<span className="body is-small">{text}</span>
+					<span className="body is-small badge-scan-bar-line">{text}</span>
 				</span>
 			</Interactive>
 		);
@@ -118,11 +145,16 @@ const ScanBar = ({
 	const { icon, title, text } = NOTICE_TEXTS[notice.kind];
 
 	return (
-		<div className={classNames('badge-scan-bar', notice.kind !== 'waiting' && 'is-warning')}>
-			<Icon name={icon} />
+		<div
+			className={className}
+			data-colorset="white"
+		>
+			<span className="badge-scan-bar-icon">
+				<Icon name={icon} />
+			</span>
 			<span className="badge-scan-bar-text">
 				<span className="body is-small is-strong">{title}</span>
-				<span className="body is-small">{text}</span>
+				<span className="body is-small badge-scan-bar-line">{text}</span>
 			</span>
 		</div>
 	);
@@ -131,14 +163,17 @@ const ScanBar = ({
 type ScanResultSheetProps = {
 	// What the scan counted: the visitor's card, whether the visit counts, and whether they are banned.
 	result: ScanResult;
+	// The con the visit counts for, in the line under "Geteld om 11:42".
+	eventName: string;
 	// Called by "Verder scannen": the sheet closes.
 	onNext: () => void;
 };
 
-// The visitor's whole card under the camera, from the bar: "+1 bezoek" or when they were counted at this con, how often
-// they came, and for a banned member that they are banned (the visit counts anyway).
+// The visitor's whole card under the camera, from the bar: "+1 bezoek" or when they were counted at this con, when it
+// counted, and for a banned member that they are banned (the visit counts anyway).
 const ScanResultSheet = ({
 	result,
+	eventName,
 	onNext,
 }: ScanResultSheetProps) => (
 	<section
@@ -161,11 +196,17 @@ const ScanResultSheet = ({
 			photoUrl={result.photo_url ?? undefined}
 			size="m"
 		/>
-		<p className="body is-small">
-			{result.is_counted
-				? `Nu ${result.visits} keer bij de stand. Het staat meteen op de kaart.`
-				: `Geteld op ${formatDate(result.scanned_at, 'weekday')} om ${formatDate(result.scanned_at, 'time')}. Een kaart telt één keer per con.`}
-		</p>
+		<div className={classNames('badge-scan-sheet-counted', !result.is_counted && 'is-earlier')}>
+			<Icon name={result.is_counted ? 'success' : 'clock'} />
+			<span className="badge-scan-sheet-counted-text">
+				<span className="body is-small is-strong">
+					{result.is_counted
+						? `Geteld om ${formatDate(result.scanned_at, 'time')}`
+						: `Geteld op ${formatDate(result.scanned_at, 'weekday')} om ${formatDate(result.scanned_at, 'time')}`}
+				</span>
+				<span className="body is-small">{`Voor ${eventName}. Een kaart telt één keer per evenement.`}</span>
+			</span>
+		</div>
 		{result.is_banned && (
 			<Alert
 				variant="error"
@@ -175,7 +216,7 @@ const ScanResultSheet = ({
 		)}
 		<Button
 			value="Verder scannen"
-			icon="search"
+			icon="scan-line"
 			isWide
 			onClick={onNext}
 		/>
@@ -191,8 +232,8 @@ type CameraHelpProps = {
 	onSearch: () => void;
 };
 
-// Instead of the picture: what the camera is for, before the browser asks for the first time; or, when it was refused,
-// how to allow it, and counting a visitor by their username meanwhile.
+// Under the dim frame while the camera is off: what the camera is for, before the browser asks for the first time; or,
+// when it was refused, how to allow it, and counting a visitor by their username meanwhile.
 const CameraHelp = ({
 	isBlocked,
 	onStart,
@@ -200,40 +241,49 @@ const CameraHelp = ({
 }: CameraHelpProps) => {
 	if (!isBlocked) {
 		return (
-			<EmptyState
-				icon="camera"
-				title="De scanner gebruikt je camera"
-				text="Daarmee lees je de QR-code op de DAC-kaart van een bezoeker. Je browser vraagt daarna om toestemming."
-				action={{
-					value: 'Camera aanzetten',
-					icon: 'camera',
-					onClick: onStart,
-				}}
-			/>
+			<div className="badge-scan-help">
+				<Title
+					value="De scanner gebruikt je camera"
+					size={3}
+					element="h2"
+				/>
+				<p className="body badge-scan-help-text">Daarmee lees je de QR-code op de DAC-kaart van een bezoeker.</p>
+				<Button
+					value="Camera aanzetten"
+					icon="camera"
+					iconPosition="start"
+					isWide
+					onClick={onStart}
+				/>
+				<p className="body is-small badge-scan-help-note">Je browser vraagt daarna om toestemming.</p>
+			</div>
 		);
 	}
 
 	return (
 		<div className="badge-scan-help">
-			<EmptyState
-				icon="camera"
-				title="De camera staat uit voor deze site"
-				text="Zet hem aan in je browser:"
-				action={{
-					value: 'Opnieuw proberen',
-					icon: 'rotate',
-					onClick: onStart,
-				}}
+			<Title
+				value="De camera staat uit voor deze site"
+				size={3}
+				element="h2"
 			/>
 			<ol className="body is-small badge-scan-help-steps">
-				<li>Tik op het slotje naast het webadres.</li>
-				<li>Zet Camera op Toestaan.</li>
-				<li>Kom terug en tik op Opnieuw proberen.</li>
+				<li className="badge-scan-help-step">Tik op het slotje naast het webadres.</li>
+				<li className="badge-scan-help-step">Zet Camera op Toestaan.</li>
+				<li className="badge-scan-help-step">Laad de pagina opnieuw.</li>
 			</ol>
 			<Button
+				value="Opnieuw proberen"
+				icon="rotate"
+				iconPosition="start"
+				isWide
+				onClick={onStart}
+			/>
+			<Button
 				value="Zoek op gebruikersnaam"
-				icon="search"
-				variant="outline-on-photo"
+				icon="user-search"
+				iconPosition="start"
+				variant="text"
 				onClick={onSearch}
 			/>
 		</div>
@@ -259,6 +309,7 @@ const TodayList = ({
 	onQueryChange,
 }: TodayListProps) => {
 	const foundScans = scans.filter((scan) => matchesSearch([scan.name, scan.handle], query));
+	const emptyText = query.trim() ? 'Niemand gevonden.' : 'Nog niemand gescand vandaag.';
 
 	return (
 		<>
@@ -272,6 +323,7 @@ const TodayList = ({
 			</div>
 			<TextInput
 				size="small"
+				icon="search"
 				value={query}
 				placeholder="Zoek in vandaag"
 				aria-label="Zoek een bezoeker van vandaag"
@@ -291,7 +343,7 @@ const TodayList = ({
 						},
 					}))}
 				/>
-			) : <p className="body is-small badge-scan-today-empty">{query.trim() ? 'Niemand gevonden.' : 'Nog niemand gescand vandaag.'}</p>}
+			) : <p className="body is-small badge-scan-today-empty">{emptyText}</p>}
 		</>
 	);
 };
@@ -314,9 +366,12 @@ const BadgeScanPage = () => {
 	}).length;
 	const permission = useCameraPermission();
 	const isPhone = useMediaQuery(PHONE_QUERY);
+	const isFilledByCamera = useMediaQuery(BELOW_DESKTOP_QUERY);
 	const [isStartAsked, setIsStartAsked] = useState(false);
 	const [isRefused, setIsRefused] = useState(false);
 	const [notice, setNotice] = useState<ScanNotice>();
+	// Counts the notices shown, so each new one is a new bar that slides in, also when it says the same as the last.
+	const [noticeCount, setNoticeCount] = useState(0);
 	const [openResult, setOpenResult] = useState<ScanResult>();
 	const [tab, setTab] = useState<ScanTab>('scan');
 	const [query, setQuery] = useState('');
@@ -327,9 +382,17 @@ const BadgeScanPage = () => {
 	// "Opnieuw proberen" asks the browser again, also while it still reports the camera as refused.
 	const isBlocked = isRefused || (permission === 'denied' && !isStartAsked);
 	const isCameraOn = isOpenForScanning && !isBlocked && (permission === 'granted' || isStartAsked);
+	const cameraIcon = isBlocked ? 'camera-off' : 'camera';
 	// The camera stops while the whole card or the search is open, and on a phone while "Vandaag" is shown.
 	const isScanning = isCameraOn && !openResult && !isSearchOpen && !(isPhone && tab === 'today');
 	const todayScans = (scanner.data?.scans ?? []).filter((scan) => scan.day_id === event?.dayId);
+	const tone = getScanTone(notice);
+	const hint = tone === 'good' ? 'Houd de volgende kaart in het kader' : 'Houd de QR-code van de kaart in het kader';
+
+	const showNotice = (next: ScanNotice) => {
+		setNotice(next);
+		setNoticeCount((shown) => shown + 1);
+	};
 
 	// Counts a visitor at today's con. Without internet the save waits for it (TanStack Query pauses it) and the bar says
 	// so at once; what it answers later, useScanVisitor says. Online the bar shows the newest scan's answer.
@@ -339,7 +402,7 @@ const BadgeScanPage = () => {
 		}
 
 		if (!onlineManager.isOnline()) {
-			setNotice({ kind: 'waiting' });
+			showNotice({ kind: 'waiting' });
 			scanVisitor.mutate({
 				eventId: event.id,
 				...visitor,
@@ -351,19 +414,19 @@ const BadgeScanPage = () => {
 			eventId: event.id,
 			...visitor,
 		}, {
-			onSuccess: (result) => setNotice({ result }),
-			onError: (error) => setNotice({ kind: isUnknownCard(error) ? 'unknown-card' : 'failed' }),
+			onSuccess: (result) => showNotice({ result }),
+			onError: (error) => showNotice({ kind: isUnknownCard(error) ? 'unknown-card' : 'failed' }),
 		});
 	};
 
 	const handleCode = (code: string) => {
 		if (!CARD_CODE.test(code)) {
-			setNotice({ kind: 'not-a-card' });
+			showNotice({ kind: 'not-a-card' });
 			return;
 		}
 
 		if (!event) {
-			setNotice({ kind: 'no-event' });
+			showNotice({ kind: 'no-event' });
 			return;
 		}
 
@@ -393,25 +456,40 @@ const BadgeScanPage = () => {
 		router.push(eventIdInUrl ? buildEventPageUrl(eventIdInUrl, 'rooster') : APPS_URL);
 	};
 
-	let pillText = 'Geen evenement vandaag';
+	// The pill says what the scans count for: on a phone and a tablet with today's count, on a computer beside "Vandaag",
+	// which shows the counts itself.
+	let pill: TagProps = { value: 'Geen evenement vandaag' };
 
 	if (waitingCount > 0) {
-		pillText = `Geen internet · ${waitingCount} wachten`;
+		pill = {
+			value: `Geen internet · ${waitingCount} wachten`,
+			tone: 'yellow',
+		};
+	} else if (event && isFilledByCamera) {
+		pill = { value: `${event.name} · ${todayScans.length} vandaag` };
 	} else if (event) {
-		pillText = `${event.name} · ${todayScans.length} vandaag`;
+		pill = {
+			value: `${event.name} · telt mee`,
+			tone: 'good',
+		};
 	}
+
+	// The faces of the last visitors counted, under the hint once a card has counted.
+	const recentFaces = todayScans.slice(0, RECENT_FACES).map((scan) => ({ src: scan.photo_url ?? undefined }));
+	const isJustCounted = notice !== undefined && 'result' in notice && notice.result.is_counted;
 
 	return (
 		<CameraScreen
 			title="Kaart scannen"
 			onClose={handleClose}
-			action={event && canScan
+			action={event && canScan && isCameraOn
 				? {
-					icon: 'search',
+					icon: 'user-search',
 					ariaLabel: 'Zoek op gebruikersnaam',
 					onClick: () => setIsSearchOpen(true),
 				}
 				: undefined}
+			tag={isOpenForScanning ? pill : undefined}
 			className="badge-scan"
 		>
 			{scanner.isError && (
@@ -431,31 +509,36 @@ const BadgeScanPage = () => {
 
 			{isOpenForScanning && (
 				<>
-					<Tag
-						value={pillText}
-						tone={waitingCount > 0 ? 'yellow' : 'glass'}
-						isPill
-					/>
 					<div className="badge-scan-body">
 						<div className={classNames('badge-scan-camera', tab === 'today' && 'is-hidden')}>
-							<div role="status">
+							<div
+								className="badge-scan-status"
+								role="status"
+							>
 								{notice && (
 									<ScanBar
+										key={noticeCount}
 										notice={notice}
 										onOpen={setOpenResult}
 									/>
 								)}
 							</div>
-							{isCameraOn ? (
-								<Viewfinder
-									videoRef={videoRef}
-									hint="Houd de QR-code van de kaart in het kader"
-								/>
-							) : (
+							<Viewfinder
+								videoRef={videoRef}
+								hint={hint}
+								icon={isCameraOn ? undefined : cameraIcon}
+								tone={tone}
+							>
 								<CameraHelp
 									isBlocked={isBlocked}
 									onStart={handleStart}
 									onSearch={() => setIsSearchOpen(true)}
+								/>
+							</Viewfinder>
+							{isJustCounted && recentFaces.length > 0 && (
+								<AvatarStack
+									items={recentFaces}
+									value="Net gescand"
 								/>
 							)}
 						</div>
@@ -474,12 +557,13 @@ const BadgeScanPage = () => {
 						)}
 					</div>
 					{event && (
-						<div className="badge-scan-tabs">
+						<div className={classNames('badge-scan-tabs', !isCameraOn && 'is-invisible')}>
 							<SegmentedControl
 								items={[
 									{
 										value: 'scan',
 										label: 'Scannen',
+										icon: 'scan-line',
 									},
 									{
 										value: 'today',
@@ -496,9 +580,10 @@ const BadgeScanPage = () => {
 				</>
 			)}
 
-			{openResult && (
+			{openResult && event && (
 				<ScanResultSheet
 					result={openResult}
+					eventName={event.name}
 					onNext={() => setOpenResult(undefined)}
 				/>
 			)}

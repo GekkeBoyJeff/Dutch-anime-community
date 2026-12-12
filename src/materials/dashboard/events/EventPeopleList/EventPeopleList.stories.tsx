@@ -1,7 +1,9 @@
-// Storybook stories for EventPeopleList: the waiting list of a meetup, names with a tag (Default), and what others bring
-// to a con, things with who brings them (WithLine).
+// Storybook stories for EventPeopleList: the waiting list of a meetup, names with a tag (Default), what others bring
+// to a con, things with who brings them (WithLine), and visitors found in the scanner, each counted or with "Tellen"
+// (WithButton).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import EventPeopleList from './EventPeopleList';
 
@@ -77,6 +79,32 @@ export const WithLine: Story = {
 					value: 'Nog niet',
 					tone: 'yellow',
 					isPill: true,
+				},
+			},
+		],
+	},
+};
+
+export const WithButton: Story = {
+	args: {
+		items: [
+			{
+				key: '5',
+				name: 'Second Member',
+				sub: '@second.member',
+				tag: {
+					value: 'Geteld 11:42',
+					tone: 'good',
+					isPill: true,
+				},
+			},
+			{
+				key: '6',
+				name: 'Third Member',
+				sub: '@third.member',
+				action: {
+					value: 'Tellen',
+					onClick: fn(),
 				},
 			},
 		],

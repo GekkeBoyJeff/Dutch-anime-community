@@ -1,8 +1,8 @@
-// What: the state of a member search with a pick list: what was typed, the members its query found as choices, the
-// one picked, and how the search went.
-// Why: "Koppeling toevoegen", "Welk lid", "Rol geven" and "Staff toevoegen" search the same way: they wait until typing
-// pauses, start at two letters, and drop the pick once the search changes, so a dialog never confirms someone it no
-// longer shows.
+// What: the state of a member search with a pick list: what was typed, the members its query found (as rows, and as
+// choices), the one picked, and how the search went.
+// Why: "Koppeling toevoegen", "Welk lid", "Rol geven", "Staff toevoegen" and "Zoek een bezoeker" search the same way:
+// they wait until typing pauses, start at two letters, and drop the pick once the search changes, so a dialog never
+// confirms someone it no longer shows. A list that acts on each row ("Tellen") reads `rows` instead of the choices.
 // Use: const search = useMemberSearch(hostSearchQuery, (host) => ({ value: String(host.memberId), label: host.name }));
 //      <MemberSearch label="Wie" placeholder="Zoek op naam" query={search.query} items={search.items}
 //      value={search.chosenId} status={search.status} onQueryChange={search.changeQuery}
@@ -47,6 +47,7 @@ export const useMemberSearch = <Row, Key extends QueryKey>(
 
 	return {
 		query,
+		rows,
 		items: rows.map(toChoice),
 		chosen,
 		chosenId,

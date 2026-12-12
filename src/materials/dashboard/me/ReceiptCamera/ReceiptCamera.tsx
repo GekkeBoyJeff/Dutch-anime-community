@@ -55,7 +55,7 @@ const CameraControls = ({
 	return (
 		<div className="receipt-camera-controls">
 			<Button
-				variant="outline-on-photo"
+				variant="secondary"
 				icon="image"
 				ariaLabel="Kies een foto of pdf van je telefoon"
 				onClick={() => fileInputRef.current?.click()}

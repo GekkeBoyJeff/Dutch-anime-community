@@ -1,30 +1,91 @@
 .camera-screen {
+	--camera-screen-edge: #{spacing(l)};
+
 	position: fixed;
 	inset: 0;
 	z-index: $z-modal;
 	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: spacing(xl);
-	padding:
-		max(#{spacing(l)}, env(safe-area-inset-top))
-		max(#{spacing(l)}, env(safe-area-inset-right))
-		max(#{spacing(2xl)}, env(safe-area-inset-bottom))
-		max(#{spacing(l)}, env(safe-area-inset-left));
+	background-image: radial-gradient(120% 70% at 50% 42%, $card 0%, $background 70%);
 
-	.camera-screen-bar {
+	@include bp(desktop) {
+		padding: spacing(m);
+		background-color: $page;
+		background-image: none;
+	}
+
+	.camera-screen-sheet {
 		display: flex;
+		flex: 1;
+		flex-direction: column;
 		align-items: center;
-		align-self: stretch;
-		gap: spacing(m);
+		gap: spacing(xl);
+		min-inline-size: 0;
+		padding:
+			calc(env(safe-area-inset-top) + #{spacing(xl)})
+			calc(env(safe-area-inset-right) + var(--camera-screen-edge))
+			var(--camera-screen-padding-block-end, calc(env(safe-area-inset-bottom) + var(--camera-screen-edge)))
+			calc(env(safe-area-inset-left) + var(--camera-screen-edge));
 
-		.title {
-			flex: 1;
-			text-align: center;
+		@include bp(desktop) {
+			gap: spacing(l);
+			padding: spacing(l) spacing(xl) spacing(xl);
+			border-radius: var(--panel-radius);
 		}
 
-		.camera-screen-bar-space {
-			inline-size: 2.5rem;
+		.camera-screen-bar {
+			--camera-screen-button: 3.25rem;
+
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			align-self: stretch;
+			gap: spacing(m);
+
+			> .button {
+				flex: none;
+				inline-size: var(--camera-screen-button);
+				block-size: var(--camera-screen-button);
+				padding: 0;
+				font-size: 1.375rem;
+			}
+
+			.camera-screen-name {
+				display: flex;
+				flex: 1;
+				align-items: center;
+				justify-content: center;
+				gap: spacing(s);
+				min-inline-size: 0;
+
+				@include bp(desktop) {
+					justify-content: flex-start;
+				}
+
+				.media {
+					display: none;
+					inline-size: 1.625rem;
+
+					@include bp(desktop) {
+						display: block;
+					}
+				}
+			}
+
+			.camera-screen-tag {
+				display: flex;
+				flex-basis: 100%;
+				justify-content: center;
+				order: 1;
+
+				@include bp(desktop) {
+					flex-basis: auto;
+					order: 0;
+				}
+			}
+
+			.camera-screen-bar-space {
+				inline-size: var(--camera-screen-button);
+			}
 		}
 	}
 }

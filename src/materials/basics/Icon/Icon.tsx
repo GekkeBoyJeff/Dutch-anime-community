@@ -19,6 +19,7 @@ import {
 	Calendar,
 	CalendarPlus,
 	Camera,
+	CameraOff,
 	Check,
 	ChevronDown,
 	ChevronLeft,
@@ -71,6 +72,7 @@ import {
 	Redo2,
 	RefreshCw,
 	Reply,
+	ScanLine,
 	Search,
 	Send,
 	Settings,
@@ -88,6 +90,7 @@ import {
 	Undo2,
 	Upload,
 	User,
+	UserSearch,
 	Users,
 	X,
 } from 'lucide-react';
@@ -183,6 +186,7 @@ const ICONS = {
 	calendar: Calendar,
 	'calendar-plus': CalendarPlus,
 	camera: Camera,
+	'camera-off': CameraOff,
 	chat: MessageSquare,
 	check: Check,
 	'chevron-down': ChevronDown,
@@ -251,6 +255,7 @@ const ICONS = {
 	redo: Redo2,
 	// Answers a message.
 	reply: Reply,
+	'scan-line': ScanLine,
 	search: Search,
 	send: Send,
 	settings: Settings,
@@ -269,6 +274,7 @@ const ICONS = {
 	undo: Undo2,
 	upload: Upload,
 	user: User,
+	'user-search': UserSearch,
 	users: Users,
 	warning: TriangleAlert,
 } satisfies Record<string, LucideIcon>;

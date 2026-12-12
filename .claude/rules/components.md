@@ -44,6 +44,7 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    other components (Section, Container, Columns, Column, Stack, Card, Form, Field, FieldSet, Swiper, Modal,
    PrintSheet): it takes them as `children`, its only prop that takes markup, so it can hold whatever a page puts in it.
    Menu takes the one element that opens it as `children`, because Base UI gives that element the menu's behaviour.
+   CameraScreen holds what its camera shows, and Viewfinder what stands under its frame while the camera is off.
    A frame that draws its content from a query's data (DashboardPage, QueryContent) takes it as
    `children: (data) => ReactNode`.
 9. **Every picture or video goes through Media**, a logo too (`variant="plain"`), so loading, `alt`, sizes and any later
@@ -131,9 +132,12 @@ A story shows what the component *is*; everything that changes through props is 
 
 How a screen waits and moves is built once, where every page or picture already passes through: `DashboardPage` (the
 wait before a page's data is there, and the page entering), `Media` (a picture fading in once it has loaded), `Avatar`
-(a face drawn at once from the cache) and `Link`/`Interactive` (fetching a page's data ahead when the pointer rests on
-it). No other component shows its own spinner, skeleton or entering movement for these. Movement uses only `opacity`
-and `transform`, never a property that moves other content, and stops under `prefers-reduced-motion`.
+(a face drawn at once from the cache), `Link`/`Interactive` (fetching a page's data ahead when the pointer rests on
+it) and `Viewfinder` (a camera's live picture fading in once it plays: a stream, which Media does not show). The one
+other entering movement is the bar that slides in after a scan in "Kaart scannen", so the scanner's answer is noticed
+without the frame moving. No other component shows its own spinner, skeleton or entering movement for these.
+Movement uses only `opacity` and `transform`, never a property that moves other content, and stops under
+`prefers-reduced-motion`.
 
 ## Done when
 

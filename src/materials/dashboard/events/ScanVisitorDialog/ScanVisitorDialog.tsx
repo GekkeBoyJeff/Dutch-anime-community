@@ -1,6 +1,7 @@
 // ScanVisitorDialog is "Zoek een bezoeker" in "Kaart scannen": a visitor whose card will not scan is found by the
-// username under its QR code. A visitor already counted at this con shows when, and cannot be picked again. It only
-// picks the visitor; the scanner counts them, as a scan of the card would.
+// username under its QR code, each with their face, and counted with the "Tellen" on their row. A visitor already
+// counted at this con shows when instead. It only says whom to count; the scanner counts them, as a scan of the card
+// would.
 
 import { useState } from 'react';
 
@@ -8,15 +9,18 @@ import type { ConScan } from '@/data/events/scan';
 import { visitorSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import { formatDate } from '@/lib/formatDates';
+import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
-import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
+import EventPeopleList from '@/materials/dashboard/events/EventPeopleList/EventPeopleList';
+import Field from '@/materials/forms/Field/Field';
+import TextInput from '@/materials/forms/TextInput/TextInput';
 
 export type ScanVisitorDialogProps = {
 	// Whether the dialog is open.
 	open: boolean;
 	// The con the visitor is counted at.
 	eventId: number;
-	// The con's scans: a visitor among them shows "Geteld om 11:42".
+	// The con's scans: a visitor among them shows "Geteld 11:42" instead of "Tellen".
 	scans: ConScan[];
 	// Called with the member to count.
 	onConfirm: (memberId: number) => void;
@@ -31,16 +35,10 @@ const ScanVisitorDialog = ({
 	onConfirm,
 	onClose,
 }: ScanVisitorDialogProps) => {
-	const search = useMemberSearch((query: string) => visitorSearchQuery(eventId, query), (visitor) => {
-		const counted = scans.find((scan) => scan.member_id === visitor.memberId);
-
-		return {
-			value: String(visitor.memberId),
-			label: visitor.name,
-			description: counted ? `Geteld ${formatDate(counted.scanned_at, 'weekday')} om ${formatDate(counted.scanned_at, 'time')}` : undefined,
-			disabled: counted !== undefined,
-		};
-	});
+	const search = useMemberSearch((query: string) => visitorSearchQuery(eventId, query), (visitor) => ({
+		value: String(visitor.memberId),
+		label: visitor.name,
+	}));
 	const [wasOpen, setWasOpen] = useState(open);
 
 	// Once the dialog closes, the search starts empty for the next visitor. Setting state during the render, when `open`
@@ -53,33 +51,54 @@ const ScanVisitorDialog = ({
 		}
 	}
 
-	const handleConfirm = () => {
-		if (search.chosen) {
-			onConfirm(search.chosen.memberId);
-		}
-	};
+	const visitors = search.rows.map((visitor) => {
+		const counted = scans.find((scan) => scan.member_id === visitor.memberId);
+
+		return {
+			key: String(visitor.memberId),
+			avatarUrl: visitor.photoUrl,
+			name: visitor.name,
+			sub: `@${visitor.handle}`,
+			tag: counted
+				? {
+					value: `Geteld ${formatDate(counted.scanned_at, 'time')}`,
+					tone: 'good' as const,
+					isPill: true,
+				}
+				: undefined,
+			action: counted
+				? undefined
+				: {
+					value: 'Tellen',
+					onClick: () => onConfirm(visitor.memberId),
+				},
+		};
+	});
 
 	return (
 		<Modal
 			open={open}
 			onClose={onClose}
 			title="Zoek een bezoeker"
-			text="De gebruikersnaam staat onder de QR-code op de kaart."
-			confirmLabel="Tellen"
-			isConfirmDisabled={!search.chosen}
-			onConfirm={handleConfirm}
 		>
-			<MemberSearch
-				label="Gebruikersnaam"
-				placeholder="Zoek op gebruikersnaam"
-				query={search.query}
-				items={search.items}
-				value={search.chosenId}
-				status={search.status}
-				onQueryChange={search.changeQuery}
-				onValueChange={search.choose}
-				onRetry={search.retry}
-			/>
+			<Field description="De gebruikersnaam staat onder de QR-code op de kaart.">
+				<TextInput
+					type="search"
+					icon="search"
+					placeholder="Zoek op gebruikersnaam"
+					aria-label="Gebruikersnaam"
+					value={search.query}
+					onChange={(change) => search.changeQuery(change.target.value)}
+				/>
+			</Field>
+			{search.status === 'failed' && (
+				<InlineError
+					text="De bezoekers zijn niet geladen."
+					onRetry={search.retry}
+				/>
+			)}
+			{visitors.length > 0 && <EventPeopleList items={visitors} />}
+			{search.status === 'none' && <p className="body is-small">Niemand gevonden.</p>}
 		</Modal>
 	);
 };
