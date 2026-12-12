@@ -37,8 +37,12 @@ type StoredMail = {
 // What a changed folder held when it was listed: its UIDs, and the highest UID that list could hold.
 type FolderList = {
 	uids: number[];
+	uidSet: Set<number>;
 	upTo: number;
 };
+
+// The lists of the folders that changed this run, by folder id.
+type FolderLists = Map<number, FolderList>;
 
 const STORED_MAIL_COLUMNS = 'id, message_id, folder_id, imap_uid, conversation_id, direction, read_at, is_seen_on_server';
 
@@ -160,6 +164,37 @@ const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFol
 	}
 };
 
+// What a run does with a stored mail found at a new place. Anyone can send a mail with the Message-ID of another (the
+// ID of an answer is in every reply to it), so a stored mail only moves when the move is believable: it has no place
+// yet, or its old folder was listed this run without it. When its old folder was listed with it, in another folder,
+// it may be on its way, moved in webmail after the list: the run waits, and reads it again next time. Otherwise the
+// mail is still in its place and the new one is a second mail with a known Message-ID, left alone as a mail delivered
+// twice is. An answer only lives in Sent, and a mail that came in never does.
+const judgeMove = (stored: StoredMail, folder: MailFolder, lists: FolderLists): 'move' | 'wait' | 'ignore' => {
+	if ((stored.direction === 'out') !== (folder.role === 'sent')) {
+		return 'ignore';
+	}
+
+	if (stored.folder_id === null || stored.imap_uid === null) {
+		return 'move';
+	}
+
+	const oldList = lists.get(stored.folder_id);
+
+	// Its folder did not change since the last run, so the mail is still there.
+	if (!oldList) {
+		return 'ignore';
+	}
+
+	const isStillThere = oldList.uidSet.has(stored.imap_uid) || stored.imap_uid > oldList.upTo;
+
+	if (!isStillThere) {
+		return 'move';
+	}
+
+	return stored.folder_id === folder.id ? 'ignore' : 'wait';
+};
+
 // Puts a stored mail at the place it has now on the server. A mail that came in and moved into or out of Archive says
 // whether its conversation is archived (true) or not (false); the last such move of a run wins.
 const relocateMail = async (admin: SupabaseAdmin, stored: StoredMail, folder: MailFolder, mail: ListedMail, folders: MailFolders, archiveMoves: Map<number, boolean>) => {
@@ -184,29 +219,29 @@ const relocateMail = async (admin: SupabaseAdmin, stored: StoredMail, folder: Ma
 // server) is listed whole, so every mail the dashboard knows in it gets its place: one moved to Archive in webmail
 // before, one the deployed mail-sync fetched, one whose UID a rebuild emptied. Nothing new comes in this way; a run
 // that stops before the end lists it whole again.
-const findStoredMail = async (admin: SupabaseAdmin, client: ImapFlow, mailbox: Mailbox, folder: MailFolder, folders: MailFolders, host: string, archiveMoves: Map<number, boolean>) => {
+const findStoredMail = async (admin: SupabaseAdmin, client: ImapFlow, mailbox: Mailbox, folder: MailFolder, folders: MailFolders, host: string, lists: FolderLists, archiveMoves: Map<number, boolean>) => {
 	const listed = await listMail(client, folder, '1:*', host);
 	const stored = await loadStoredMail(admin, mailbox.id, listed.map((mail) => mail.messageId));
 
 	for (const mail of listed) {
 		const match = stored.find((row) => row.message_id === mail.messageId);
 
-		if (match) {
+		if (match && judgeMove(match, folder, lists) === 'move') {
 			await relocateMail(admin, match, folder, mail, folders, archiveMoves);
 		}
 	}
 };
 
-// The new UIDs of one folder since the last run. Every stored mail among them moves to its new place; only the inbox
-// brings in mail the dashboard does not know, at most BATCH_SIZE a run. Returns how many it fetched, and how far it read:
-// just before the first mail it left for the next run.
-const readNewMail = async (admin: SupabaseAdmin, client: ImapFlow, mailbox: Mailbox, folder: MailFolder, folders: MailFolders, host: string, archiveMoves: Map<number, boolean>) => {
+// The new UIDs of one folder since the last run. A stored mail among them moves to its new place when the move is
+// believable (judgeMove); only the inbox brings in mail the dashboard does not know, at most BATCH_SIZE a run. Returns
+// how many it fetched, and how far it read: just before the first mail it left for the next run.
+const readNewMail = async (admin: SupabaseAdmin, client: ImapFlow, mailbox: Mailbox, folder: MailFolder, folders: MailFolders, host: string, lists: FolderLists, archiveMoves: Map<number, boolean>) => {
 	if (folder.last_uid === null) {
 		throw new Error(`${folder.path} has no starting point`);
 	}
 
 	if (folder.highest_modseq === null) {
-		await findStoredMail(admin, client, mailbox, folder, folders, host, archiveMoves);
+		await findStoredMail(admin, client, mailbox, folder, folders, host, lists, archiveMoves);
 	}
 
 	const lastUid = folder.last_uid;
@@ -221,12 +256,13 @@ const readNewMail = async (admin: SupabaseAdmin, client: ImapFlow, mailbox: Mail
 
 	for (const mail of listed) {
 		const match = stored.find((row) => row.message_id === mail.messageId);
+		const move = match ? judgeMove(match, folder, lists) : undefined;
 
-		if (match) {
+		if (match && move === 'move') {
 			await relocateMail(admin, match, folder, mail, folders, archiveMoves);
-		} else if (folder.role === 'inbox' && fetched >= BATCH_SIZE) {
+		} else if (move === 'wait' || (!match && folder.role === 'inbox' && fetched >= BATCH_SIZE)) {
 			isHeldBack = true;
-		} else if (folder.role === 'inbox') {
+		} else if (!match && folder.role === 'inbox') {
 			const message = await client.fetchOne(String(mail.uid), { source: true }, { uid: true });
 
 			if (message && message.source) {
@@ -330,6 +366,7 @@ const listFolder = async (client: ImapFlow, changed: ChangedFolder): Promise<Fol
 
 	return {
 		uids,
+		uidSet: new Set(uids),
 		upTo: changed.status.uidNext - 1,
 	};
 };
@@ -356,7 +393,7 @@ const followServerArchive = async (admin: SupabaseAdmin, archiveMoves: Map<numbe
 export const bringInServerChanges = async (admin: SupabaseAdmin, client: ImapFlow, mailbox: Mailbox, folders: MailFolders, changed: ChangedFolder[], host: string) => {
 	const readUpTo = new Map<number, number>();
 	const archiveMoves = new Map<number, boolean>();
-	const lists = new Map<number, FolderList>();
+	const lists: FolderLists = new Map();
 	let fetched = 0;
 
 	if (changed.length === 0) {
@@ -371,7 +408,7 @@ export const bringInServerChanges = async (admin: SupabaseAdmin, client: ImapFlo
 	}
 
 	for (const folder of [folders.inbox, folders.archive, folders.sent]) {
-		const result = await withFolder(client, folder.path, { readOnly: true }, () => readNewMail(admin, client, mailbox, folder, folders, host, archiveMoves));
+		const result = await withFolder(client, folder.path, { readOnly: true }, () => readNewMail(admin, client, mailbox, folder, folders, host, lists, archiveMoves));
 
 		fetched += result.fetched;
 		readUpTo.set(folder.id, result.readUpTo);
