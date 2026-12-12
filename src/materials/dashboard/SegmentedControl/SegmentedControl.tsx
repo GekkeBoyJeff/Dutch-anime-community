@@ -79,7 +79,13 @@ const SegmentedControl = <Value extends string>({
 						{item.icon && <Icon name={item.icon} />}
 						{item.label}
 						{typeof item.count === 'number' && (
-							<span className="segmented-control-count">{COUNT_FORMAT.format(item.count)}</span>
+							<span
+								// A new count is a new element, so it enters with the tick in the stylesheet.
+								key={item.count}
+								className="segmented-control-count"
+							>
+								{COUNT_FORMAT.format(item.count)}
+							</span>
 						)}
 					</Interactive>
 				);

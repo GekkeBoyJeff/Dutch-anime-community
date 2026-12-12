@@ -54,13 +54,18 @@ that moves 2–4 px on hover, a tick that fades in and a thumb moved with `trans
    can then frame a page without a query).
 7. **Small things** (`feature/change-copy-link-component`): a count that changes in CountBar and NumberTile ticks;
    CopyLink goes back to "Kopiëren" after 2 seconds (the owner chose it) and its icon animates in at every swap. The
-   counts in switches and tabs tick after branch 4, which reworks those two.
+   counts in switches and tabs tick too (`feature/change-segmented-control-count-component`, after branch 4).
+
+8. **A button that saves** (`feature/change-button-busy-component`, decided by the owner on 12 December: "keeping it
+   yellow without a status is illogical; show something turning or a text, animated, so the user gets good
+   feedback"): Button gets a busy state with the existing Spinner, stays in its own colour and cannot be pressed while
+   it saves; every save button passes that state instead of `disabled`; `components.md` names this spinner beside the
+   loading places. Built after branches 4–6, because it touches many screens.
 
 ## For the owner, when the branch comes
 
 - CopyLink: back to "Kopiëren" after 2 seconds (decided).
-- While a button saves it turns grey (disabled) and back. Keep its colour and only make it unclickable while it saves
-  (recommended), or keep the grey?
+- A saving button: a spinner while it saves (decided, branch 8).
 
 ## Checked per branch
 
