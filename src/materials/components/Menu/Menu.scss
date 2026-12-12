@@ -49,6 +49,7 @@
 		}
 
 		&[data-highlighted],
+		&.is-touched,
 		&[data-checked] {
 			background-color: $hover;
 		}
@@ -112,16 +113,24 @@
 			white-space: normal;
 			transition:
 				opacity $speed-fast $ease,
-				transform $speed-fast $ease;
+				transform $speed-fast $ease,
+				scale $speed-fast $ease,
+				background-color $speed-fast $ease;
 
 			@for $index from 2 through $last-staggered-tile {
 				&:nth-child(#{$index}) {
-					transition-delay: $speed-fast * 0.125 * ($index - 1);
+					$enter-delay: $speed-fast * 0.125 * ($index - 1);
+					transition-delay: $enter-delay, $enter-delay, 0s, 0s;
 				}
 			}
 
 			@media (prefers-reduced-motion: reduce) {
 				transition: none;
+			}
+
+			&[data-highlighted],
+			&.is-touched {
+				scale: 1.05;
 			}
 
 			> .icon {
@@ -151,7 +160,7 @@
 					display: none;
 				}
 
-				&[data-checked]:not([data-highlighted]) {
+				&[data-checked]:not([data-highlighted], .is-touched) {
 					background-color: transparent;
 				}
 

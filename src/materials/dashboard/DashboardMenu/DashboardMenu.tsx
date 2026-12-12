@@ -6,7 +6,7 @@
 // floating row of icons at the bottom (PhoneTabs).
 
 import { useRef } from 'react';
-import type { CSSProperties, MouseEvent, RefObject } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { DASHBOARD_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
@@ -438,8 +438,10 @@ const PhoneBar = ({ onOpenSearch }: PhoneBarProps) => {
 	);
 };
 
-// One tab of the row at the bottom on a phone. With tiles, a long press (or a right click) opens its panel above the
-// row, and on the tab you are on a tap does too: the tab of the module you are in has nowhere new to lead.
+// One tab of the row at the bottom on a phone: a tap leads to its module. With tiles, holding it a little longer
+// than a tap (or a right click) opens its panel above the row, where the thumb slides on to a tile and lets go to
+// choose it. The tab you are on opens its panel with a tap instead, as the tab of the module you are in has nowhere
+// new to lead.
 const PhoneTab = ({
 	module,
 	tiles,
@@ -447,25 +449,6 @@ const PhoneTab = ({
 	anchor,
 	avatar,
 }: PhoneTabProps) => {
-	// Whether this press opened the tab's panel. A long press opens it while the finger is still down, and the finger
-	// lifting then also counts as a click on the tab, which must not lead away from the panel that just opened. A ref,
-	// not state: the panel may already have closed again, and rendered, by the time the click arrives. A click from the
-	// keyboard has no press (detail 0) and always leads to the module.
-	const hasPressOpenedRef = useRef(false);
-	const handlePointerDown = () => {
-		hasPressOpenedRef.current = false;
-	};
-	const handleOpenChange = (isOpen: boolean) => {
-		if (isOpen) {
-			hasPressOpenedRef.current = true;
-		}
-	};
-	const handleClick = (event: MouseEvent<HTMLElement>) => {
-		if (event.detail > 0 && hasPressOpenedRef.current) {
-			event.preventDefault();
-		}
-	};
-
 	if (tiles.length === 0) {
 		return (
 			<Interactive
@@ -490,15 +473,12 @@ const PhoneTab = ({
 			layout="tiles"
 			isContextMenu={!isCurrent}
 			anchor={anchor}
-			onOpenChange={isCurrent ? undefined : handleOpenChange}
 		>
 			<Interactive
 				url={isCurrent ? undefined : module.url}
 				icon={avatar ? undefined : module.icon}
 				ariaLabel={module.label}
 				ariaCurrent={isCurrent ? 'location' : undefined}
-				onPointerDown={isCurrent ? undefined : handlePointerDown}
-				onClick={isCurrent ? undefined : handleClick}
 			>
 				{avatar && (
 					<Avatar
