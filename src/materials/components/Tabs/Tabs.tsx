@@ -54,6 +54,8 @@ const Tabs = ({
 						{item.label}
 						{typeof item.count === 'number' && (
 							<Tag
+								// A new count is a new element, so it enters with the tick in the stylesheet.
+								key={item.count}
 								value={String(item.count)}
 								tone="count"
 							/>
