@@ -19,7 +19,7 @@ import type { Tables } from '@/types/database.types';
 
 // A cost with, for a paid claim, who claimed it.
 export type CostRow = Tables<'costs'> & {
-	expense_claims: { member_id: number } | null;
+	expense_claims: { member_id: number | null } | null;
 };
 
 // The columns to select for a CostRow: the cost, and the member of the paid claim it came from.
@@ -34,8 +34,8 @@ export const toCostRow = (
 	isEventShown: boolean,
 	onSelect?: () => void,
 ): MoneyListRow => {
-	const claimantId = cost.expense_claims?.member_id;
-	const claimant = claimantId === undefined ? undefined : people.get(claimantId);
+	const claimantId = cost.expense_claims?.member_id ?? null;
+	const claimant = claimantId === null ? undefined : people.get(claimantId);
 	const parts: string[] = [];
 
 	if (isEventShown) {

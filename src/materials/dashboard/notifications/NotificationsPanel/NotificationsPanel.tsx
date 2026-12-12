@@ -1,12 +1,12 @@
-// NotificationsPanel is the bell's panel beside the menu: the member's notifications, "Alles gelezen" while some are
-// new, and the way to what they get in "Jij › Meldingen". It loads them once it opens; what was loaded before, here or
+// NotificationsPanel is the bell's panel beside the menu: the member's unread notifications, "Alles gelezen" while
+// there are some, and the way to what they get in "Jij › Meldingen". It loads them once it opens; what was loaded before, here or
 // on "Meldingen", shows at once. The dashboard's layout holds it, on a tablet and a computer; a phone opens "Meldingen"
 // as a page.
 
 import { Dialog } from '@base-ui/react/dialog';
 import { useQuery } from '@tanstack/react-query';
 
-import { notificationsQuery, useMarkNotificationsRead } from '@/data/notifications/notifications';
+import { notificationsQuery, useMarkNotificationsRead, useMarkShownNotificationsRead } from '@/data/notifications/notifications';
 import { NOTIFICATION_SETTINGS_URL } from '@/lib/me/buildOwnUrls';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -30,7 +30,8 @@ const NotificationsPanel = ({
 		enabled: open,
 	});
 	const markRead = useMarkNotificationsRead();
-	const hasUnread = notifications.data?.some((item) => item.isNew) ?? false;
+	useMarkShownNotificationsRead(open ? notifications.data : undefined);
+	const hasItems = (notifications.data?.length ?? 0) > 0;
 
 	// Opening a notification leads away, so the panel closes; it also counts as read.
 	const handleItemOpen = (id: number) => {
@@ -55,7 +56,7 @@ const NotificationsPanel = ({
 							size={4}
 							element={Dialog.Title}
 						/>
-						{hasUnread && (
+						{hasItems && (
 							<Interactive
 								value="Alles gelezen"
 								onClick={() => markRead.mutate(undefined)}

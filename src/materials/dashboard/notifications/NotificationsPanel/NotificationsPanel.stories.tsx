@@ -1,5 +1,5 @@
-// Storybook stories for NotificationsPanel: the bell's panel, open, with the notifications of "Meldingen", two new ones
-// of today and three older ones that were read, so "Alles gelezen" shows (Default), without any notification (Empty),
+// Storybook stories for NotificationsPanel: the bell's panel, open, with the unread notifications of "Meldingen", two
+// of today and three older ones, so "Alles gelezen" shows (Default), without any notification (Empty),
 // and the panel when loading fails (Failed). Mock Service Worker answers the notifications, which the panel loads once
 // it is open.
 

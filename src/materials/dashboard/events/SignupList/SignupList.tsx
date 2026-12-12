@@ -16,8 +16,8 @@ import type { Enums } from '@/types/database.types';
 
 // One person on the list, with what event_people gives about them.
 export type SignupPerson = {
-	// The member's id.
-	memberId: number;
+	// The sign-up's own id, also for a sign-up whose member is gone.
+	id: number;
 	// Their name as the dashboard shows it, or "Verwijderd lid".
 	name: string;
 	// Their Discord photo. Defaults to none: Amelia shows.
@@ -77,7 +77,7 @@ const WaitingListCard = ({
 	waiting,
 }: WaitingListCardProps) => {
 	const offeredPeople: EventPerson[] = offered.map((person) => ({
-		key: String(person.memberId),
+		key: String(person.id),
 		avatarUrl: person.avatarUrl,
 		name: person.name,
 		tag: {
@@ -87,7 +87,7 @@ const WaitingListCard = ({
 		},
 	}));
 	const waitingPeople: EventPerson[] = waiting.map((person, index) => ({
-		key: String(person.memberId),
+		key: String(person.id),
 		avatarUrl: person.avatarUrl,
 		name: person.name,
 		tag: {
@@ -161,7 +161,7 @@ const SignupList = ({
 								},
 							]}
 							items={signedUp.map((person): DataTableItem => ({
-								id: person.memberId,
+								id: person.id,
 								cells: [
 									{
 										kind: 'person',

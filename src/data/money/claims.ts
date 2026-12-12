@@ -5,7 +5,7 @@
 // your own claim) and pay; the people come through money_people(), because only Leden may read the members table.
 
 import type { QueryData } from '@supabase/supabase-js';
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, skipToken } from '@tanstack/react-query';
 
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { loadMoneyPeople } from '@/data/money/moneyPeople';
@@ -27,7 +27,7 @@ export type ClaimRow = Tables<'expense_claims'>;
 export type ClaimSummary = {
 	id: number;
 	event_id: number | null;
-	member_id: number;
+	member_id: number | null;
 	description: string;
 	amount_cents: number;
 	receipt_date: string;
@@ -43,7 +43,7 @@ export const toClaimRow = (
 	people: PeopleNames,
 	isEventShown: boolean,
 ): MoneyListRow => {
-	const claimant = people.get(claim.member_id);
+	const claimant = claim.member_id === null ? undefined : people.get(claim.member_id);
 	const parts: string[] = [];
 
 	if (isEventShown) {
@@ -77,6 +77,8 @@ export const toClaimRow = (
 // A claim as Geld shows it: the row, with what it was for ("Dutch Comic Con winter", "Algemeen") and who claimed it.
 export type MoneyClaim = ClaimRow & {
 	eventName: string;
+	// Who claimed it; none once the claim lost its member (two years after its money year) or Geld may not see them.
+	claimant?: MoneyPerson;
 	claimantName: string;
 };
 
@@ -103,11 +105,16 @@ type ClaimWithEvent = QueryData<ReturnType<typeof selectClaims>>[number];
 
 // A claim for no event, or for one the viewer may not read, is for "Algemeen"; a claim whose member is gone is of
 // "Verwijderd lid".
-const toMoneyClaim = ({ events, ...claim }: ClaimWithEvent, people: Map<number, MoneyPerson>): MoneyClaim => ({
-	...claim,
-	eventName: events?.name ?? 'Algemeen',
-	claimantName: people.get(claim.member_id)?.name ?? 'Verwijderd lid',
-});
+const toMoneyClaim = ({ events, ...claim }: ClaimWithEvent, people: Map<number, MoneyPerson>): MoneyClaim => {
+	const claimant = claim.member_id === null ? undefined : people.get(claim.member_id);
+
+	return {
+		...claim,
+		eventName: events?.name ?? 'Algemeen',
+		claimant,
+		claimantName: claimant?.name ?? 'Verwijderd lid',
+	};
+};
 
 const loadClaims = async () => {
 	const { data } = await selectClaims()
@@ -166,9 +173,10 @@ export const loadReceiptUrl = async (path: string): Promise<string> => {
 // The link for the side panel of the list and a claim's own page. It sits outside 'money': approving, paying or
 // rejecting a claim does not change its receipt, so a save in Geld leaves the picture on screen alone. It counts as
 // fresh for 50 minutes, less than the hour it works, so a link shown again later is loaded anew before it runs out.
-export const receiptUrlQuery = (path: string) => queryOptions({
+// A receipt removed two years after its money year (path null) has no link: skipToken leaves the query unrun.
+export const receiptUrlQuery = (path: string | null) => queryOptions({
 	queryKey: ['receipts', path],
-	queryFn: () => loadReceiptUrl(path),
+	queryFn: path === null ? skipToken : () => loadReceiptUrl(path),
 	staleTime: 50 * 60 * 1000,
 });
 

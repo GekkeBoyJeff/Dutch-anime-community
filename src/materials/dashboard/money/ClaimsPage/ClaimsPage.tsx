@@ -87,7 +87,7 @@ const OpenClaimList = ({
 			>
 				<span className="claims-who">
 					<Avatar
-						src={people.get(claim.member_id)?.avatarUrl}
+						src={claim.claimant?.avatarUrl}
 						size={32}
 					/>
 					<span className="body">{claim.claimantName}</span>
@@ -160,7 +160,7 @@ const PayableClaimList = ({
 					)}
 					<span className="claims-who">
 						<Avatar
-							src={people.get(claim.member_id)?.avatarUrl}
+							src={claim.claimant?.avatarUrl}
 							size={32}
 						/>
 						<span className="claims-text">
@@ -277,7 +277,7 @@ const PayClaimsDialog = ({
 						className="claims-pay-list-row"
 					>
 						<Avatar
-							src={people.get(claim.member_id)?.avatarUrl}
+							src={claim.claimant?.avatarUrl}
 							size={32}
 						/>
 						<span className="claims-pay-list-text">
@@ -341,9 +341,10 @@ const ClaimsPage = () => {
 	// Loads a signed link for every ticked receipt, then mounts the print sheet, which opens the print dialog.
 	const handleExport = async () => {
 		try {
-			const links = await Promise.all(ticked.map(async (claim): Promise<[string, string]> => [
-				claim.receipt_path,
-				await loadReceiptUrl(claim.receipt_path),
+			const paths = ticked.flatMap((claim) => (claim.receipt_path === null ? [] : [claim.receipt_path]));
+			const links = await Promise.all(paths.map(async (path): Promise<[string, string]> => [
+				path,
+				await loadReceiptUrl(path),
 			]));
 
 			setReceiptUrls(new Map(links));

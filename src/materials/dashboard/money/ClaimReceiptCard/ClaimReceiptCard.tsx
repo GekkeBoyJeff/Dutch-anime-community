@@ -9,8 +9,8 @@ import Card from '@/materials/components/Card/Card';
 import ClaimReceipt from '@/materials/dashboard/money/ClaimReceipt/ClaimReceipt';
 
 export type ClaimReceiptCardProps = {
-	// The receipt's path in the private bucket receipts.
-	path: string;
+	// The receipt's path in the private bucket receipts; null once it was removed, two years after its money year.
+	path: string | null;
 };
 
 const ClaimReceiptCard = ({ path }: ClaimReceiptCardProps) => {
