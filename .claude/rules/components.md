@@ -159,9 +159,13 @@ The move from one dashboard page to the next is the page transition. A link of t
 the map of modules): to another module, or into or out of a detail, it fades out quickly; to a page beside it in the
 same module it also slides aside while the new cards come from the other side (`--dashboard-page-leave-to` and
 `--dashboard-page-enter-from`), and below the desktop width, where the header shows the module's tabs, the header stands
-still and only the tab's marker slides (Tabs' `--tabs-marker-name`). Nothing else is in the picture: the
-root has no picture of its own (`view-transition-name: none`) and the overlay lets taps through, so the menu and the
-bars can be tapped throughout. The phone's tab bar and the toasts are named in their own stylesheets and held still
+still and only the tab's marker slides (Tabs' `--tabs-marker-name`). Into a detail, the row or card of the tapped link
+grows into the detail's header, and its face or photo flies into the header's; out of it, the header shrinks into the
+row whose link opens that detail; when there is no such pair, both fade with their pages (usePageTransition says when).
+No list or page says anything about it: a row or card that opens a detail is a stretched link (an absolutely placed
+`::after` over a placed box) or the link itself, with at most one Avatar or Media. Nothing else is in the picture: the root has no picture of its
+own (`view-transition-name: none`) and the overlay lets taps through, so the menu and the bars can be tapped
+throughout. The phone's tab bar and the toasts are named in their own stylesheets and held still
 above the leaving page; like the new page, they cannot be tapped while the transition runs, which ends at the latest
 when the new page is shown or after `UPDATE_TIMEOUT_MS` (usePageTransition), whichever comes first. There is no
 transition for a part of a detail (`&deel=`), a link in a dialog or a menu (the search, the notifications), the

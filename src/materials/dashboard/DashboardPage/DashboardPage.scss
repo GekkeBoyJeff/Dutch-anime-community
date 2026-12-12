@@ -36,6 +36,16 @@
 		--dashboard-page-enter-from: calc(-1 * #{spacing(l)}) 0;
 	}
 
+	:root[data-page-transition-phase='old'] & [data-page-transition-subject='old'],
+	:root[data-page-transition-phase='new'] & [data-page-transition-subject='new'] {
+		view-transition-name: dashboard-subject;
+	}
+
+	:root[data-page-transition-phase='old'] & [data-page-transition-picture='old'],
+	:root[data-page-transition-phase='new'] & [data-page-transition-picture='new'] {
+		view-transition-name: dashboard-subject-picture;
+	}
+
 	> .dashboard-header {
 		:root[data-page-transition]:not([data-page-transition-phase='old']) & {
 			animation: dashboard-page-fade-in $speed-fast $ease var(--enter-delay) backwards;
@@ -88,6 +98,8 @@
 }
 
 :root[data-page-transition-phase] {
+	--dashboard-page-leave-animation: dashboard-page-leave 0.12s cubic-bezier(0.2, 0, 0, 1) both;
+
 	view-transition-name: none;
 
 	&::view-transition {
@@ -96,7 +108,7 @@
 
 	&::view-transition-old(dashboard-page) {
 		clip-path: var(--dashboard-page-clip, none);
-		animation: dashboard-page-leave 0.12s cubic-bezier(0.2, 0, 0, 1) both;
+		animation: var(--dashboard-page-leave-animation);
 	}
 
 	&:is([data-page-transition='forward'], [data-page-transition='back'])::view-transition-old(dashboard-page) {
@@ -115,9 +127,46 @@
 		display: none;
 	}
 
-	&::view-transition-group(dashboard-tabs-marker) {
+	&::view-transition-group(dashboard-tabs-marker),
+	&::view-transition-group(dashboard-subject),
+	&::view-transition-group(dashboard-subject-picture) {
 		animation-duration: 0.3s;
 		animation-timing-function: $ease;
+	}
+
+	&::view-transition-group(dashboard-subject) {
+		overflow: clip;
+		border-radius: $card-radius;
+	}
+
+	&::view-transition-old(dashboard-subject),
+	&::view-transition-new(dashboard-subject) {
+		block-size: 100%;
+		object-fit: none;
+		object-position: left top;
+		mix-blend-mode: normal;
+	}
+
+	&::view-transition-old(dashboard-subject) {
+		animation: var(--dashboard-page-leave-animation);
+	}
+
+	&::view-transition-new(dashboard-subject) {
+		animation: dashboard-page-fade-in 0.14s $ease 0.06s both;
+	}
+
+	&::view-transition-image-pair(dashboard-subject-picture) {
+		animation-name: dashboard-page-blur;
+	}
+
+	&::view-transition-old(dashboard-subject-picture),
+	&::view-transition-new(dashboard-subject-picture) {
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	&::view-transition-old(dashboard-subject-picture):only-child {
+		animation: var(--dashboard-page-leave-animation);
 	}
 
 	&::view-transition-group(dashboard-tab-bar) {
@@ -158,5 +207,11 @@
 @keyframes dashboard-page-fade-in {
 	from {
 		opacity: 0;
+	}
+}
+
+@keyframes dashboard-page-blur {
+	40% {
+		filter: blur(2px);
 	}
 }

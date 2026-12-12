@@ -1,12 +1,13 @@
 // What: lets a link of the dashboard open its page with a short transition: the page on screen leaves as a picture,
 // fading out, or sliding aside on the way to a page beside it in the same module, while the new page is already
-// there underneath and enters with its wave (DashboardPage.scss). The dashboard's layout makes the function
-// (useCreatePageTransition) and hands it to the links through PageTransitionContext; Interactive calls it when
-// Next.js is about to navigate.
+// there underneath and enters with its wave (DashboardPage.scss). Into a detail, the row or card that was tapped grows
+// into the detail's header, its face or photo into the header's; out of it, the header shrinks back into that row when
+// the list shows it. The dashboard's layout makes the function (useCreatePageTransition) and hands it to the links
+// through PageTransitionContext; Interactive calls it when Next.js is about to navigate.
 // Why: only the page moves, and how it moves says where you went: to another module, to a page beside this one, or
-// into a detail. The menu and the bars are never part of the picture, so they can be tapped throughout, and the new
-// page is the real page, not a picture of it. Outside the dashboard there is no function, so the site's links
-// navigate as they always did.
+// into a detail and back, where the row you tapped and the detail you see are one thing. The menu and the bars are
+// never part of the picture, so they can be tapped throughout, and the new page is the real page, not a picture of
+// it. Outside the dashboard there is no function, so the site's links navigate as they always did.
 // Use: const startPageTransition = usePageTransition(); if (startPageTransition?.(url, link, isScrollKept)) { event.preventDefault(); }
 
 import { useRouter } from 'next/navigation';
@@ -32,6 +33,23 @@ const UPDATE_TIMEOUT_MS = 500;
 // A link in a dialog or a menu navigates without the transition: the browser draws the picture of the old page above
 // everything, so the dialog or menu that closes would vanish under it.
 const OVERLAY_SELECTOR = '[role="dialog"], [role="menu"]';
+
+// A face (Avatar, which draws its photo through Media) or a photo (Media).
+const PICTURE_SELECTOR = '.avatar, .media:not(.avatar .media)';
+
+// The highest a row or card may be, as a share of the window, to turn into a detail's header: a link around a whole
+// large card leaves with the page instead.
+const SUBJECT_MAX_SHARE = 0.4;
+
+// What a move into or out of a detail is about, on one of its two pages: the row or card of the link to the detail, or
+// the detail's header; and its face or photo, which flies on its own.
+type PageTransitionSubject = {
+	box: HTMLElement;
+	picture?: HTMLElement;
+};
+
+// The picture a subject is marked for: of the page that leaves ('old') or of the page that comes ('new').
+type PageTransitionPhase = 'old' | 'new';
 
 // Whether a move gets the transition: not when it stays on its page, under "reduce motion", in a browser without view
 // transitions (it then shows the new page at once, with its wave), or from a link in a dialog or a menu.
@@ -67,6 +85,156 @@ const markOldPage = (kind: PageTransition) => {
 	root.dataset.pageTransitionPhase = 'old';
 };
 
+// The row or card a link opens. A link stretched over its row or card, as the titles of DataTable, EventList and the
+// cards are (an absolutely placed ::after, which covers the nearest ancestor that is placed), stands for that box; any
+// other link is the row itself, as in MessageList.
+const getLinkBox = (link: HTMLElement): HTMLElement => {
+	if (window.getComputedStyle(link, '::after').position !== 'absolute') {
+		return link;
+	}
+
+	let box: HTMLElement | null = link;
+
+	while (box && window.getComputedStyle(box).position === 'static') {
+		box = box.parentElement;
+	}
+
+	return box ?? link;
+};
+
+// Whether a box shows whole, inside the window and inside the panel, which scrolls on a phone. Its picture is never
+// cut off by the panel, so a box scrolled partly out of it would show over the bar at the top.
+const isShownWhole = (box: HTMLElement): boolean => {
+	const panel = box.closest('.dashboard-shell-panel');
+
+	if (!panel) {
+		return false;
+	}
+
+	const boxRect = box.getBoundingClientRect();
+	const panelRect = panel.getBoundingClientRect();
+
+	return boxRect.top >= Math.max(panelRect.top, 0) && boxRect.bottom <= Math.min(panelRect.bottom, window.innerHeight);
+};
+
+const isRowSized = (box: HTMLElement): boolean => box.getBoundingClientRect().height <= window.innerHeight * SUBJECT_MAX_SHARE;
+
+// The subject in a box, with its face or photo when it shows exactly one: a row with several faces, such as the people
+// in a ticket, has none that stands for it.
+const getSubject = (box: HTMLElement): PageTransitionSubject => {
+	const pictures = [...box.querySelectorAll<HTMLElement>(PICTURE_SELECTOR)].filter((picture) => picture.checkVisibility());
+
+	return {
+		box,
+		picture: pictures.length === 1 ? pictures[0] : undefined,
+	};
+};
+
+// The detail's header on the page on screen, when it shows whole.
+const findHeaderSubject = (): PageTransitionSubject | undefined => {
+	const header = document.querySelector<HTMLElement>('.dashboard-page > .dashboard-header');
+
+	return header && isShownWhole(header) ? getSubject(header) : undefined;
+};
+
+// The address of a detail as a row links to it: without the part that is open (&deel=), since a list links to the
+// detail itself.
+const getDetailAddress = (url: URL): string => {
+	const params = new URLSearchParams(url.search);
+
+	params.delete('deel');
+
+	return `${url.pathname}?${params.toString()}`;
+};
+
+// The row or card on the page on screen that links to the detail at `detailUrl` and shows whole.
+const findRowSubject = (detailUrl: URL): PageTransitionSubject | undefined => {
+	const address = getDetailAddress(detailUrl);
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.dashboard-page a[href]')].filter((link) => getDetailAddress(new URL(link.href)) === address);
+	const box = links.map(getLinkBox).find((candidate) => isShownWhole(candidate) && isRowSized(candidate));
+
+	return box && getSubject(box);
+};
+
+// The subject on the page that leaves: into a detail, the row or card of the link that was tapped; out of one, the
+// detail's header. None when it does not show whole, or the row is too high.
+const findOldSubject = (kind: PageTransition, link: HTMLElement): PageTransitionSubject | undefined => {
+	if (kind === 'shallower') {
+		return findHeaderSubject();
+	}
+
+	if (kind !== 'deeper' || !link.closest('.dashboard-page')) {
+		return undefined;
+	}
+
+	const box = getLinkBox(link);
+
+	return isShownWhole(box) && isRowSized(box) ? getSubject(box) : undefined;
+};
+
+// The subject on the page that came, once it is there: into a detail its header, out of one the row or card that
+// links back into it. None while the page's data loads, when the header is not the detail's yet and a list has no
+// rows: the row then fades with the page.
+const findNewSubject = (kind: PageTransition, detailUrl: URL): PageTransitionSubject | undefined => {
+	if (document.querySelector('.dashboard-page > .dashboard-page-loading')) {
+		return undefined;
+	}
+
+	return kind === 'deeper' ? findHeaderSubject() : findRowSubject(detailUrl);
+};
+
+// Marks a subject and its picture for DashboardPage.scss, which names them only in the phase of the mark, so a mark
+// left on the other page never names a second element at the same time (two elements with one name stop the
+// transition).
+const markSubject = (subject: PageTransitionSubject, phase: PageTransitionPhase) => {
+	subject.box.dataset.pageTransitionSubject = phase;
+
+	if (subject.picture) {
+		subject.picture.dataset.pageTransitionPicture = phase;
+	}
+};
+
+// Takes every mark off: those of the page that leaves once its picture is taken, and those of the new page once the
+// transition has ended.
+const clearSubjects = () => {
+	document.querySelectorAll<HTMLElement>('[data-page-transition-subject], [data-page-transition-picture]').forEach((element) => {
+		delete element.dataset.pageTransitionSubject;
+		delete element.dataset.pageTransitionPicture;
+	});
+};
+
+// Marks the subject on the new page that answers the one on the page that left, its picture only when that one had a
+// picture too: a picture without a partner would stand at its final place, outside the header that is still growing.
+const markNewSubject = (kind: PageTransition, detailUrl: URL, hasPicture: boolean) => {
+	const subject = findNewSubject(kind, detailUrl);
+
+	if (!subject) {
+		return;
+	}
+
+	markSubject({
+		box: subject.box,
+		picture: hasPicture ? subject.picture : undefined,
+	}, 'new');
+};
+
+// Marks the subject of the page that leaves, for its picture, and returns how to mark the subject on the new page that
+// answers it once that page is there; nothing when the leaving page has no subject. Marks an earlier quick click left go
+// first, so there is never more than one subject in a phase.
+const markOldSubject = (kind: PageTransition, link: HTMLElement, detailUrl: URL): (() => void) | undefined => {
+	clearSubjects();
+
+	const oldSubject = findOldSubject(kind, link);
+
+	if (!oldSubject) {
+		return undefined;
+	}
+
+	markSubject(oldSubject, 'old');
+
+	return () => markNewSubject(kind, detailUrl, oldSubject.picture !== undefined);
+};
+
 // Makes the dashboard's page transition, for its layout: `startPageTransition` for the links, and `finishPageUpdate`,
 // which the layout calls each time a new address is on screen. The browser's own view transition
 // (document.startViewTransition) is started here, because React's <ViewTransition> does not start one for a
@@ -83,10 +251,18 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 	// promise resolves it keeps the screen as it is. Next.js navigates only now, so the new page can never be drawn
 	// before the picture is taken. The promise resolves once the new address is on screen, or after UPDATE_TIMEOUT_MS,
 	// when the transition is skipped: the old page then shows again as it was, and the new one appears once it is
-	// there, as after a navigation without a transition.
-	const showNewPage = useCallback((url: string, isScrollKept: boolean, skip: () => void) => new Promise<void>((resolve) => {
+	// there, as after a navigation without a transition. Before it goes on, the subject of the new page is marked
+	// (markNewPageSubject), so the browser takes it in the picture of the new page.
+	const showNewPage = useCallback((
+		url: string,
+		isScrollKept: boolean,
+		skip: () => void,
+		markNewPageSubject?: () => void,
+	) => new Promise<void>((resolve) => {
 		// A second click before the first page is there lets the first transition's wait end at once.
 		resolvePendingUpdate.current?.();
+		// The picture of the old page is taken, so its subject's marks go, and so do any a skipped transition left.
+		clearSubjects();
 		document.documentElement.dataset.pageTransitionPhase = 'new';
 
 		const endWait = () => {
@@ -101,6 +277,7 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 
 		resolvePendingUpdate.current = () => {
 			window.clearTimeout(timeout);
+			markNewPageSubject?.();
 			endWait();
 		};
 		router.push(url, { scroll: !isScrollKept });
@@ -117,7 +294,15 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 
 		markOldPage(kind);
 
-		const transition = document.startViewTransition(() => showNewPage(url, isScrollKept, () => transition.skipTransition()));
+		// The detail of the move: the page the link opens on the way in, the page on screen on the way out.
+		const detailUrl = kind === 'shallower' ? from : to;
+		const markNewPageSubject = markOldSubject(kind, link, detailUrl);
+		const transition = document.startViewTransition(() => showNewPage(
+			url,
+			isScrollKept,
+			() => transition.skipTransition(),
+			markNewPageSubject,
+		));
 
 		currentTransition.current = transition;
 		// A skipped transition (the timeout, or a second click) rejects `ready`; nothing waits for it.
@@ -126,14 +311,16 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 			if (currentTransition.current === transition) {
 				delete document.documentElement.dataset.pageTransitionPhase;
 				document.documentElement.style.removeProperty('--dashboard-page-clip');
+				clearSubjects();
 			}
 		});
 
 		return true;
 	}, [map, showNewPage]);
 
-	// After a navigation that no transition started (the browser's back button, the search, a page that sends you on
-	// after a save), the new page enters as it always does, so the kind of an earlier move goes.
+	// A transition that waits for the new page goes on. After a navigation that no transition started (the browser's
+	// back button, the search, a page that sends you on after a save), the new page enters as it always does, so the kind
+	// of an earlier move goes.
 	const finishPageUpdate = useCallback(() => {
 		if (resolvePendingUpdate.current) {
 			resolvePendingUpdate.current();
