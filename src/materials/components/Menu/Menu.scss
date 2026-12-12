@@ -49,17 +49,8 @@
 		}
 
 		&[data-highlighted],
-		&.is-touched,
 		&[data-checked] {
 			background-color: $hover;
-		}
-
-		&[aria-current] {
-			background-color: $tag;
-
-			> .icon {
-				color: $color;
-			}
 		}
 
 		&.is-danger {
@@ -128,8 +119,7 @@
 				transition: none;
 			}
 
-			&[data-highlighted],
-			&.is-touched {
+			&[data-highlighted] {
 				scale: 1.05;
 			}
 
@@ -160,7 +150,7 @@
 					display: none;
 				}
 
-				&[data-checked]:not([data-highlighted], .is-touched) {
+				&[data-checked]:not([data-highlighted]) {
 					background-color: transparent;
 				}
 
