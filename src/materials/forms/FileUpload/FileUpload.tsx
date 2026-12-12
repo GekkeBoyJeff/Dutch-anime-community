@@ -27,7 +27,7 @@ export type FileUploadProps = {
 	// Files larger than this many bytes are refused; defaults to no limit.
 	maxSize?: number;
 	// Something is being uploaded or processed: shows a spinner and blocks new files. Defaults to false.
-	isBusy?: boolean;
+	isPending?: boolean;
 	// A hint under the label, such as the allowed types and size; defaults to none.
 	description?: string;
 	// Text for a button-styled part under the hint, e.g. "Kies een bestand"; it opens the same file picker. Defaults
@@ -61,7 +61,7 @@ const FileUpload = ({
 	accept,
 	multiple = false,
 	maxSize,
-	isBusy = false,
+	isPending = false,
 	description,
 	buttonLabel,
 	className,
@@ -100,7 +100,7 @@ const FileUpload = ({
 		event.preventDefault();
 
 		const dropped = event.dataTransfer.files;
-		if (isBusy || dropped.length === 0) {
+		if (isPending || dropped.length === 0) {
 			return;
 		}
 
@@ -114,17 +114,17 @@ const FileUpload = ({
 	};
 
 	return (
-		<div className={classNames('file-upload', isBusy && 'is-disabled', rejected.length > 0 && 'is-invalid', className)}>
+		<div className={classNames('file-upload', isPending && 'is-disabled', rejected.length > 0 && 'is-invalid', className)}>
 			<label
 				className="file-upload-dropzone"
 				htmlFor={inputId}
 				onDrop={handleDrop}
 				onDragOver={handleDragOver}
 			>
-				{isBusy && (
+				{isPending && (
 					<Spinner ariaLabel="Bezig" />
 				)}
-				{!isBusy && (
+				{!isPending && (
 					<Icon name="upload" />
 				)}
 				<span className="file-upload-prompt">{label}</span>
@@ -140,7 +140,7 @@ const FileUpload = ({
 					type="file"
 					accept={accept}
 					multiple={multiple}
-					disabled={isBusy}
+					disabled={isPending}
 					onChange={handleChange}
 					aria-labelledby={undefined}
 				/>

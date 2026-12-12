@@ -73,7 +73,7 @@ const MediaPicker = ({
 			<FileUpload
 				accept={MEDIA_FILE_TYPES}
 				maxSize={MAX_MEDIA_SIZE}
-				isBusy={upload.isPending}
+				isPending={upload.isPending}
 				label="Sleep een foto hierheen of klik om te kiezen"
 				description="JPG, PNG, WebP of SVG, tot 10 MB"
 				onFiles={handleFiles}
