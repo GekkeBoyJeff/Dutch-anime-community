@@ -11,6 +11,7 @@ import sharp from 'sharp';
 
 import { loadSiteAddresses } from '@/data/content/livePage';
 import { buildShareCardName } from '@/lib/content/buildContentUrls';
+import { fitShareCardTitle } from '@/lib/content/fitShareCardTitle';
 import ShareCard, { SHARE_CARD_SIZE } from '@/materials/components/ShareCard/ShareCard';
 
 type ShareCardRouteContext = {
@@ -27,13 +28,94 @@ export const fetchCache = 'force-cache';
 
 export const generateStaticParams = async () => (await loadSiteAddresses()).map((address) => ({ card: buildShareCardName(address.path) }));
 
-// next/og draws a picture only from a full or a data: address, and reads no WebP: the logo goes in as it is, Amelia as
-// a PNG made from her photo.
+// Geist Bold, everything on the card: a TTF, because next/og reads no WOFF2, which is what the site loads.
+const FONT_FILE = path.join(process.cwd(), 'src', 'design-system', 'Geist-Bold.ttf');
+const MEDIA = path.join(process.cwd(), 'public', 'media');
+// The type size a line is measured at; its width divided by it is the width at a size of 1 pixel.
+const MEASURE_SIZE = 200;
+// How far Amelia's white edge reaches, in pixels of her 640 photo, and how far she leans to the right, in degrees.
+const STICKER_EDGE = 22;
+const STICKER_LEAN = 6;
+
+// A line comes back in many of a title's splits, so each is measured once.
+const measuredWidths = new Map<string, number>();
+
+// The width of `text` in Geist Bold at a type size of 1 pixel. sharp draws the text with the font file, as wide as its
+// letters reach; it reads Pango markup, so &, < and > are written as entities.
+const measureWidth = async (text: string) => {
+	const measured = measuredWidths.get(text);
+
+	if (measured !== undefined) {
+		return measured;
+	}
+
+	const markup = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+	const { width = 0 } = await sharp({
+		text: {
+			text: markup,
+			fontfile: FONT_FILE,
+			font: `Geist Bold ${MEASURE_SIZE}`,
+			// At 72 dots per inch, Pango's point size is the size in pixels.
+			dpi: 72,
+		},
+	}).metadata();
+	const widthPerPixel = width / MEASURE_SIZE;
+	measuredWidths.set(text, widthPerPixel);
+
+	return widthPerPixel;
+};
+
+// Amelia as a sticker: her photo on a white shape a little larger than her, made from her own outline (blurred, then
+// cut off sharp: two steps, because sharp orders the steps of one pipeline itself), leaning to the right. The lean is
+// in the picture, because next/og does not turn a background. A PNG, because next/og reads no WebP.
+const makeMascotSticker = async () => {
+	const photo = await sharp(path.join(MEDIA, 'amelia-zwaait-640.webp'))
+		.extend({
+			top: STICKER_EDGE,
+			bottom: STICKER_EDGE,
+			left: STICKER_EDGE,
+			right: STICKER_EDGE,
+			background: {
+				r: 0,
+				g: 0,
+				b: 0,
+				alpha: 0,
+			},
+		})
+		.png()
+		.toBuffer();
+	const { width = 0, height = 0 } = await sharp(photo).metadata();
+	const blurredOutline = await sharp(photo).extractChannel('alpha').blur(STICKER_EDGE / 2).toBuffer();
+	const outline = await sharp(blurredOutline).threshold(1).toBuffer();
+	const edge = await sharp({
+		create: {
+			width,
+			height,
+			channels: 3,
+			background: '#ffffff',
+		},
+	}).joinChannel(outline).png().toBuffer();
+
+	const sticker = await sharp(edge).composite([{ input: photo }]).png().toBuffer();
+
+	return sharp(sticker)
+		.rotate(STICKER_LEAN, {
+			background: {
+				r: 0,
+				g: 0,
+				b: 0,
+				alpha: 0,
+			},
+		})
+		.png()
+		.toBuffer();
+};
+
+// next/og draws a picture only from a full or a data: address: the logo goes in as it is, Amelia as a sticker.
 const loadPictures = async () => {
-	const media = path.join(process.cwd(), 'public', 'media');
 	const [logo, mascot] = await Promise.all([
-		readFile(path.join(media, 'dac-logo-white.svg')),
-		sharp(path.join(media, 'amelia-zwaait-640.webp')).png().toBuffer(),
+		readFile(path.join(MEDIA, 'dac-logo-cutout.svg')),
+		makeMascotSticker(),
 	]);
 
 	return {
@@ -42,22 +124,39 @@ const loadPictures = async () => {
 	};
 };
 
+// The font and the pictures are the same on every card, so the build reads and makes them once.
+const FONT = await readFile(FONT_FILE);
+const PICTURES = await loadPictures();
+
 export const GET = async (_request: Request, { params }: ShareCardRouteContext) => {
 	const { card } = await params;
-	const [addresses, pictures] = await Promise.all([loadSiteAddresses(), loadPictures()]);
+	const addresses = await loadSiteAddresses();
 	const address = addresses.find((each) => buildShareCardName(each.path) === card);
 
 	if (!address) {
 		throw new Error(`No address of the site has the share card ${card}.`);
 	}
 
+	const title = await fitShareCardTitle(address.title, Boolean(address.label), measureWidth);
+
 	return new ImageResponse(
 		<ShareCard
-			title={address.title}
+			titleLines={title.lines}
+			titleSize={title.size}
 			label={address.label}
-			logoUrl={pictures.logoUrl}
-			mascotUrl={pictures.mascotUrl}
+			logoUrl={PICTURES.logoUrl}
+			mascotUrl={PICTURES.mascotUrl}
 		/>,
-		SHARE_CARD_SIZE,
+		{
+			...SHARE_CARD_SIZE,
+			fonts: [
+				{
+					name: 'Geist',
+					data: FONT,
+					weight: 700,
+					style: 'normal',
+				},
+			],
+		},
 	);
 };
