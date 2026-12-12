@@ -41,7 +41,13 @@ const NumberTile = ({
 		<section className={classNames('number-tile', className)}>
 			<p className="number-tile-label">{label}</p>
 			<p className="number-tile-row">
-				<span className="number-tile-value">{value}</span>
+				<span
+					// A new value is a new element, so it enters with the tick in the stylesheet.
+					key={value}
+					className="number-tile-value"
+				>
+					{value}
+				</span>
 				{change && (
 					<span className={classNames('number-tile-change', `is-${change.tone ?? 'neutral'}`)}>{change.value}</span>
 				)}

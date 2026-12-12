@@ -27,8 +27,8 @@ that moves 2–4 px on hover, a tick that fades in and a thumb moved with `trans
   control's own stylesheet"; the token table says a press takes `$speed-fast`.
 - CLAUDE.md §1 ("no extra library for what the framework covers"): the owner's go-ahead for auto-animate is written in
   the commit and in `components.md`.
-- The existing layout transitions in the dashboard are fixed on the way: the Switch thumb moves by `translate`, Progress
-  by `scale`.
+- The existing layout transitions in the dashboard are fixed on the way: the Switch thumb moves by `translate`, and
+  Progress slides a bar as long as its track in by `translate` (not `scale`, which would squash its rounded end).
 
 ## The branches (each: build, compare before and after in Storybook and on the test site, review, merge)
 
@@ -36,8 +36,8 @@ that moves 2–4 px on hover, a tick that fades in and a thumb moved with `trans
    hover lift glides; one mixin `press` in `_interactions.scss` (`:active` → `scale(0.97)` over `$speed-fast`) used by
    Button, Pill, the round buttons, SegmentedControl's items and the phone menu's tabs (instead of their own 0.92); an
    icon after a button's words moves 2 px on hover. The rule lines above.
-2. **Toggles** (`feature/change-checkbox-component`): Checkbox keeps its tick mounted, so the tick fades and scales in and
-   out; Switch's thumb slides by `translate`; Progress fills by `scale`.
+2. **Toggles** (`feature/change-checkbox-component`, merged): Checkbox keeps its tick mounted, so the tick fades and
+   scales in and out; Switch's thumb slides by `translate`; Progress slides its bar by `translate`.
 3. **Popups and toasts** (`feature/change-popup-movement-component`): Select gets the shared `popup-enter-exit(0.96)`;
    Menu grows from 0.96 at its anchor over `$speed-fast`; the Modal dialog grows from 0.96; a toast rises while it fades
    in, follows a swipe, and the older toasts slide aside instead of jumping.
@@ -52,12 +52,13 @@ that moves 2–4 px on hover, a tick that fades in and a thumb moved with `trans
 6. **The page entrance** (`feature/change-dashboard-page-component`): a calmer entrance in DashboardPage (fade and a short
    rise, the page's sections one after another), and Apps inside DashboardPage so it enters like every page (DashboardPage
    can then frame a page without a query).
-7. **Small things** (`feature/change-count-feedback-component`): a count that changes (CountBar, NumberTile, the counts in
-   switches and tabs) ticks; CopyLink's icon cross-fades to the check.
+7. **Small things** (`feature/change-copy-link-component`): a count that changes in CountBar and NumberTile ticks;
+   CopyLink goes back to "Kopiëren" after 2 seconds (the owner chose it) and its icon animates in at every swap. The
+   counts in switches and tabs tick after branch 4, which reworks those two.
 
 ## For the owner, when the branch comes
 
-- CopyLink stays on "Gekopieerd" for good today. Back to "Kopiëren" after 2 seconds (recommended)?
+- CopyLink: back to "Kopiëren" after 2 seconds (decided).
 - While a button saves it turns grey (disabled) and back. Keep its colour and only make it unclickable while it saves
   (recommended), or keep the grey?
 
