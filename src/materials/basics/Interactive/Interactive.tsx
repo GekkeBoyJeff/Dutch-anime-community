@@ -27,6 +27,9 @@ export type InteractiveProps = {
 	target?: string;
 	// Asks the browser to download the file instead of opening it (links only). Defaults to false.
 	download?: boolean;
+	// A link someone paid for, such as a partner's in a paid partnership: search engines are told so (rel="sponsored").
+	// Links that leave the site only. Defaults to false.
+	isSponsored?: boolean;
 	// Keeps the scroll position when a link opens a page on this site, instead of jumping to the top. Defaults to false.
 	isScrollKept?: boolean;
 	// The <button> type when there is no url. Defaults to 'button', so it never submits a form by accident.
@@ -74,6 +77,7 @@ const Interactive = ({
 	url,
 	target,
 	download,
+	isSponsored = false,
 	isScrollKept = false,
 	type = 'button',
 	disabled = false,
@@ -144,8 +148,8 @@ const Interactive = ({
 				href={disabled ? undefined : href}
 				target={target}
 				// A link that leaves the site cannot reach back into this page (noopener) or see where it came from
-				// (noreferrer).
-				rel="noopener noreferrer"
+				// (noreferrer); a paid one says so to search engines (sponsored).
+				rel={isSponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
 				download={download}
 				className={rootClassName}
 				aria-disabled={disabled || undefined}

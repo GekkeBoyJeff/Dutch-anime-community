@@ -77,6 +77,7 @@ const PostAside = ({
 					value={action.value}
 					url={action.url}
 					target={action.target}
+					isSponsored={action.isSponsored}
 					variant={action.variant}
 				/>
 			)}

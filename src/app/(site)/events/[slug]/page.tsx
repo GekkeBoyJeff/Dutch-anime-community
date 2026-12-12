@@ -3,7 +3,11 @@ import { notFound } from 'next/navigation';
 
 import { loadPageFrame } from '@/data/content/livePage';
 import { loadPublishedEvents } from '@/data/events/siteEvents';
-import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { buildShareMetadata } from '@/lib/buildShareMetadata';
+import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
+import { buildShareCardPath } from '@/lib/content/buildContentUrls';
+import { buildEventPageUrl, buildEventSitePath } from '@/lib/events/buildEventUrls';
+import JsonLd from '@/materials/basics/JsonLd/JsonLd';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
 import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
 import ConnectedEvent from '@/materials/site/ConnectedEvent/ConnectedEvent';
@@ -42,14 +46,27 @@ export const generateStaticParams = async () => {
 	}));
 };
 
-// The <title> and the description for Google: the event's own.
+// The <title> and the description for Google: the event's own; its canonical address and link preview: its photo, or
+// its share card.
 export const generateMetadata = async ({ params }: EventPageProps): Promise<Metadata> => {
 	const { slug } = await params;
 	const event = (await loadPublishedEvents()).find((published) => published.slug === slug);
 
+	if (!event) {
+		return {};
+	}
+
+	const path = buildEventSitePath(slug);
+
 	return {
-		title: event?.page.title,
-		description: event?.description,
+		title: event.page.title,
+		description: event.description,
+		...buildShareMetadata({
+			path,
+			title: event.page.title,
+			description: event.description,
+			image: event.page.media?.src ?? buildShareCardPath(path),
+		}),
 	};
 };
 
@@ -58,7 +75,7 @@ const EventPage = async ({ params }: EventPageProps) => {
 	const [events, frame] = await Promise.all([
 		loadPublishedEvents(),
 		// No page of the editor is at this address, so it gets the menu bar and footer of the page above it (buildPageFrame).
-		loadPageFrame(`/events/${slug}`),
+		loadPageFrame(buildEventSitePath(slug)),
 	]);
 	const event = events.find((published) => published.slug === slug);
 
@@ -67,15 +84,18 @@ const EventPage = async ({ params }: EventPageProps) => {
 	}
 
 	const otherEvents = events.filter((published) => published.isComing && published.slug !== slug).slice(0, MORE_EVENTS_COUNT);
+	// The event for search engines, with the trail its page shows: Agenda › the event.
+	const structuredData = buildGraph([event.structuredData, buildBreadcrumbs(event.page.breadcrumb ?? [])]);
 
 	return (
 		<SiteFrame
 			navigation={frame.navigation}
 			footer={frame.footer}
 		>
+			<JsonLd data={structuredData} />
 			<ConnectedEvent
 				event={event.page}
-				path={`/events/${slug}/`}
+				path={buildEventSitePath(slug)}
 				signUpUrl={buildEventPageUrl(event.id)}
 			/>
 

@@ -11,7 +11,10 @@ import { cache } from 'react';
 
 import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { getBuildSupabase } from '@/data/supabase';
+import { buildNewsArticle } from '@/lib/buildStructuredData';
+import type { StructuredDataNode } from '@/lib/buildStructuredData';
 import { buildPostSitePath } from '@/lib/content/buildContentUrls';
+import { buildEventSitePath } from '@/lib/events/buildEventUrls';
 import { formatDate } from '@/lib/formatDates';
 import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
 import type { ArticleFigure, ArticlePost } from '@/materials/structures/Article/Article';
@@ -26,6 +29,10 @@ export type SitePost = {
 	article: ArticlePost;
 	// The post as a news card in the lists.
 	card: PostOverviewItem;
+	// When it was last saved, for the sitemap.
+	updatedAt: string;
+	// What it is for search engines, on its page (structured data).
+	structuredData: StructuredDataNode;
 };
 
 // Every post is written by an editor; the site says so under the text.
@@ -42,7 +49,7 @@ const KIND_LABELS: Record<PostKind, string> = {
 // The columns of a post that its article and its card show, with what it links to: its partnership (a paid post has a
 // row there) and its event. The editors' preview reads the same, plus who wrote it.
 export const SITE_POST_COLUMNS = `
-	id, kind, slug, title, intro, body, photo_path, published_at,
+	id, kind, slug, title, intro, body, photo_path, published_at, updated_at,
 	is_with_partner, partner_name, partner_line, partner_button, partner_url, partner_logo_path,
 	show_figures, show_photos, show_thanks, figures, photo_paths, thanks_names,
 	post_partnerships (post_id),
@@ -65,8 +72,9 @@ const loadPostRows = async (supabase: SupabaseClient<Database>) => {
 
 type SitePostRow = Awaited<ReturnType<typeof loadPostRows>>[number];
 
-// Beside the text: the partner of news with a partner, otherwise the event the post is about.
-const buildPostAside = (post: SitePostRow, supabase: SupabaseClient<Database>): PostAsideProps | undefined => {
+// Beside the text: the partner of news with a partner, otherwise the event the post is about. A paid partnership's link
+// is paid for, which search engines must be told.
+const buildPostAside = (post: SitePostRow, isPaid: boolean, supabase: SupabaseClient<Database>): PostAsideProps | undefined => {
 	const event = post.events;
 
 	if (post.is_with_partner && post.partner_name) {
@@ -80,6 +88,7 @@ const buildPostAside = (post: SitePostRow, supabase: SupabaseClient<Database>): 
 					value: post.partner_button,
 					url: post.partner_url,
 					target: '_blank',
+					isSponsored: isPaid,
 					variant: 'outline',
 				}
 				: undefined,
@@ -102,7 +111,7 @@ const buildPostAside = (post: SitePostRow, supabase: SupabaseClient<Database>): 
 		},
 		link: {
 			value: 'Bekijk in de agenda',
-			url: `/events/${event.slug}`,
+			url: buildEventSitePath(event.slug),
 		},
 	};
 };
@@ -149,7 +158,7 @@ export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, 
 		},
 		paidBy: isPaid ? post.partner_name ?? undefined : undefined,
 		text: post.body || undefined,
-		aside: buildPostAside(post, supabase),
+		aside: buildPostAside(post, isPaid, supabase),
 		thanks,
 	};
 };
@@ -188,6 +197,15 @@ export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): P
 				},
 				url: buildPostSitePath(row.slug),
 			},
+			updatedAt: row.updated_at,
+			structuredData: buildNewsArticle({
+				path: buildPostSitePath(row.slug),
+				headline: article.title,
+				publishedAt: row.published_at,
+				updatedAt: row.updated_at,
+				imageUrl: article.media?.src,
+				sponsorName: article.paidBy,
+			}),
 		});
 	}
 

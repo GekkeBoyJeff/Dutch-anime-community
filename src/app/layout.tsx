@@ -10,14 +10,17 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import { defaultFont } from '@/design-system/fonts';
+import { buildSiteUrl, SITE_NAME } from '@/lib/buildSiteUrl';
 
 import QueryCacheProvider from './QueryCacheProvider';
 
 // The <title> and description of every page. A page can set its own title, which then fills in the %s.
 export const metadata: Metadata = {
+	// Relative addresses in the metadata (a page's canonical address, its share image) become full ones on this site.
+	metadataBase: new URL(buildSiteUrl('/')),
 	title: {
-		default: 'Dutch Anime Community',
-		template: '%s · Dutch Anime Community',
+		default: SITE_NAME,
+		template: `%s · ${SITE_NAME}`,
 	},
 	description: 'De Nederlandse anime-community.',
 	icons: {

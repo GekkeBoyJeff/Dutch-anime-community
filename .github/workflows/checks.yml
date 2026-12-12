@@ -30,6 +30,8 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_PUBLISHABLE_KEY }}
+          # The pages' addresses in the sitemap, the structured data and the link previews are full addresses.
+          NEXT_PUBLIC_SITE_URL: https://test.dutchanimecommunity.nl
         run: npm run build
 
   # The pgTAP tests of every RLS policy and SQL function, on a fresh local database built from supabase/migrations.

@@ -3,7 +3,10 @@ import { notFound } from 'next/navigation';
 
 import { loadPageFrame } from '@/data/content/livePage';
 import { loadPublishedPosts } from '@/data/content/sitePosts';
-import { buildPostSitePath } from '@/lib/content/buildContentUrls';
+import { buildShareMetadata } from '@/lib/buildShareMetadata';
+import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
+import { buildPostSitePath, buildShareCardPath } from '@/lib/content/buildContentUrls';
+import JsonLd from '@/materials/basics/JsonLd/JsonLd';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
@@ -40,14 +43,28 @@ export const generateStaticParams = async () => {
 	}));
 };
 
-// The <title> and the description for Google: the post's title and intro.
+// The <title> and the description for Google: the post's title and intro; its canonical address and link preview: its
+// photo, or its share card.
 export const generateMetadata = async ({ params }: PostPageProps): Promise<Metadata> => {
 	const { slug } = await params;
 	const post = (await loadPublishedPosts()).find((published) => published.slug === slug);
 
+	if (!post) {
+		return {};
+	}
+
+	const path = buildPostSitePath(slug);
+
 	return {
-		title: post?.article.title,
-		description: post?.article.intro,
+		title: post.article.title,
+		description: post.article.intro,
+		...buildShareMetadata({
+			path,
+			title: post.article.title,
+			description: post.article.intro,
+			image: post.article.media?.src ?? buildShareCardPath(path),
+			type: 'article',
+		}),
 	};
 };
 
@@ -66,12 +83,24 @@ const PostPage = async ({ params }: PostPageProps) => {
 
 	// The newest other posts, as rows: the photo, the kind and date, and the title.
 	const otherPosts = posts.filter((published) => published.slug !== slug).slice(0, MORE_NEWS_COUNT);
+	// The post for search engines, with the trail its page shows: Nieuws, and the post itself under it.
+	const structuredData = buildGraph([
+		post.structuredData,
+		buildBreadcrumbs([
+			{
+				value: 'Nieuws',
+				url: '/nieuws/',
+			},
+			{ value: post.article.title },
+		]),
+	]);
 
 	return (
 		<SiteFrame
 			navigation={frame.navigation}
 			footer={frame.footer}
 		>
+			<JsonLd data={structuredData} />
 			<Article
 				post={post.article}
 				morePosts={otherPosts.map((published) => published.card)}

@@ -3,7 +3,8 @@
 // Why: the menu, lists, cards and the pages themselves link to the same places, so each address is built once. The
 // database writes an event's page into its notifications as well (private.event_page_url(), and the "Rooster" part in
 // request_withdrawal()), and a con's blocks (private.my_blocks_url()), in the same shape.
-// Use: buildEventPageUrl(event.id), buildEventPageUrl(event.id, 'rooster'), buildEditEventUrl(event.id)
+// Use: buildEventPageUrl(event.id), buildEventPageUrl(event.id, 'rooster'), buildEditEventUrl(event.id),
+// buildEventSitePath(event.slug)
 
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 
@@ -34,8 +35,9 @@ export const buildEventPageUrl = (id: number, part: EventPart = 'overzicht'): st
 	return part === 'overzicht' ? url : `${url}&deel=${part}`;
 };
 
-// The address of the event's own page on the public site, to share and to put in a calendar.
-export const buildEventSiteUrl = (slug: string): string => buildSiteUrl(`/events/${slug}/`);
+// The path of the event's own page on the public site, and its full address, to share and to put in a calendar.
+export const buildEventSitePath = (slug: string): string => `/events/${slug}/`;
+export const buildEventSiteUrl = (slug: string): string => buildSiteUrl(buildEventSitePath(slug));
 
 // "Kaart scannen": the scanner of the members' cards on a con day, which fills the screen.
 export const SCANNER_URL = '/dashboard/evenementen/scannen/';

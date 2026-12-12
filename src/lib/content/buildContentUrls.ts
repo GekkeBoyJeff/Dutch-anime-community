@@ -1,10 +1,11 @@
 // What: the addresses of "Inhoud": the list of pages, one page in the page editor, the posts, one post, Media, the
-// preview pages of the site that show a page, a post or one block before they are live, and a post's address on the
-// site.
+// preview pages of the site that show a page, a post or one block before they are live, a post's address on the site,
+// and the share card a shared link to a page, event or post shows.
 // Why: the dashboard's menu, the lists, the editors, a con's "Na afloop", the preview and the site's posts link to the
 // same places, so each address is built once. The database writes a page's editor into its notifications as well
 // (private.page_editor_url()), in the same shape.
-// Use: buildPageEditorUrl(page.id), buildPostUrl(post.id), buildPagePreviewUrl(page.id), buildPostSitePath(post.slug)
+// Use: buildPageEditorUrl(page.id), buildPostUrl(post.id), buildPagePreviewUrl(page.id), buildPostSitePath(post.slug),
+// buildShareCardPath('/agenda/')
 
 // "Inhoud › Pagina's": every page of the site.
 export const SITE_PAGES_URL = '/dashboard/inhoud/';
@@ -32,4 +33,15 @@ export const buildPostPreviewUrl = (id: number): string => `/voorbeeld/?post=${i
 export const BLOCK_PREVIEW_URL = '/voorbeeld/?blok';
 
 // The address of a published post on the site, from the last part of it.
-export const buildPostSitePath = (slug: string): string => `/nieuws/${slug}`;
+export const buildPostSitePath = (slug: string): string => `/nieuws/${slug}/`;
+
+// The file name of the share card (ShareCard) of an address on the site: the image a shared link shows when the page,
+// event or post has no photo of its own. home.png for Home, over-dac--team.png for /over-dac/team/.
+export const buildShareCardName = (path: string): string => {
+	const name = path.split('/').filter(Boolean).join('--') || 'home';
+
+	return `${name}.png`;
+};
+
+// Where the share card of an address is on the site: /share-cards/home.png for Home.
+export const buildShareCardPath = (path: string): string => `/share-cards/${buildShareCardName(path)}`;
