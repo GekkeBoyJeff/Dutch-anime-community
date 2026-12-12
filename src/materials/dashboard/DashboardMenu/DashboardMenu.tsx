@@ -3,10 +3,9 @@
 // DashboardMenu is the dashboard's one menu, which always says where you are: a module, and the pages of the one you
 // are in, never more levels. All four of its forms are in the HTML, and the stylesheet shows the one that fits the
 // screen: a column on a desktop (Sidebar), a rail of icons on a tablet (Rail), and on a phone a bar at the top and a
-// floating row of icons at the bottom (PhoneTabs).
+// floating row of icons at the bottom (PhoneTabs), with in its middle a picker of every page (PagePicker).
 
-import { useRef } from 'react';
-import type { CSSProperties, RefObject } from 'react';
+import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { DASHBOARD_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
@@ -20,8 +19,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
-import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import Modal from '@/materials/components/Modal/Modal';
 import UserChip from '@/materials/components/UserChip/UserChip';
 
 // Who is signed in, shown at the foot of the menu.
@@ -35,7 +33,8 @@ export type DashboardMember = {
 };
 
 export type DashboardMenuProps = {
-	// The modules, in menu order. The ones without access are left out; on a phone the first four get a tab.
+	// The modules, in menu order. The ones without access are left out; on a phone the first, second and fourth get a
+	// tab, and every one is in the picker in the middle of the tabs.
 	modules: DashboardModule[];
 	// "Jij", the member's own module: their card, declarations, notifications and details. It opens from their name.
 	ownModule: DashboardModule;
@@ -45,7 +44,7 @@ export type DashboardMenuProps = {
 	currentPath: string;
 	// The links under "Help" at the foot of the menu ("Handboek"). With none, there is no "Help".
 	help: DashboardLink[];
-	// Signs the member out, from "Uitloggen" under the pages of "Jij" (on a phone in the panel of "Jij").
+	// Signs the member out, from "Uitloggen" under the pages of "Jij" (on a phone at the end of the picker).
 	onSignOut: () => void;
 	// Called by the search field (desktop) or the search button (tablet and phone), to open the search.
 	onOpenSearch: () => void;
@@ -60,6 +59,8 @@ type PageLinksProps = {
 	currentPage?: ModulePage;
 	// Signs the member out; with it the list ends with "Uitloggen" (under the pages of "Jij"). Defaults to none.
 	onSignOut?: () => void;
+	// Called when a page is chosen, to close the picker on a phone that lists them. Defaults to none.
+	onChoose?: () => void;
 };
 
 type SidebarRowProps = {
@@ -115,29 +116,50 @@ type PhoneBarProps = {
 };
 
 type PhoneTabsProps = {
-	// The modules that get a tab: the first four the member may open.
+	// The modules the member may open, in menu order: the first, the second and the fourth get a tab, and every one is
+	// in the picker.
 	modules: DashboardModule[];
-	// The modules beyond the first four, as tiles in the panel of "Jij".
-	moreModules: DashboardModule[];
 	// "Jij", the last tab, with the member's photo.
 	ownModule: DashboardModule;
 	// Who is signed in.
 	member: DashboardMember;
-	// Where the page on screen is: its module's tab is marked.
+	// Where the page on screen is: its module's tab is marked, or the picker when that module has no tab.
 	place: DashboardPlace;
-	// Signs the member out, from "Uitloggen" in the panel of "Jij".
+	// Signs the member out, from "Uitloggen" at the end of the picker.
 	onSignOut: () => void;
+};
+
+type PagePickerProps = {
+	// The modules the member may open, in menu order, each with its pages.
+	modules: DashboardModule[];
+	// "Jij", last in the picker, with "Uitloggen" under its pages.
+	ownModule: DashboardModule;
+	// Where the page on screen is: that page is marked in the picker.
+	place: DashboardPlace;
+	// Whether the module you are in has no tab of its own: the picker's place in the row is then marked.
+	isCurrent: boolean;
+	// Signs the member out, from "Uitloggen" at the end.
+	onSignOut: () => void;
+};
+
+type PickerModuleProps = {
+	// The module, with its pages under it.
+	module: DashboardModule;
+	// Whether you are in it: a module without pages is then marked itself.
+	isCurrent: boolean;
+	// The page you are on, marked among the pages.
+	currentPage?: ModulePage;
+	// Called when the module or one of its pages is chosen, to close the picker.
+	onChoose: () => void;
+	// Signs the member out; with it the pages end with "Uitloggen" (under "Jij"). Defaults to none.
+	onSignOut?: () => void;
 };
 
 type PhoneTabProps = {
 	// The module the tab leads to.
 	module: DashboardModule;
-	// The tiles in the tab's panel. With none, the tab only leads to its module.
-	tiles: MenuItem[];
-	// Whether you are in the tab's module: the tab is marked, and a tap opens its panel instead of leading to it.
+	// Whether you are in the tab's module: the tab is marked.
 	isCurrent: boolean;
-	// The row of tabs, which the panel of every tab opens centred above.
-	anchor: RefObject<HTMLDivElement | null>;
 	// The member's face, shown instead of the module's icon on the tab of "Jij". Leave it out for a module.
 	avatar?: AvatarProps;
 };
@@ -147,36 +169,13 @@ const BRAND_NAME = 'Dutch Anime Community';
 const BRAND_PLACE = 'Dashboard';
 const LOGO_URL = '/media/dac-logo-cutout.svg';
 
-// A phone has room for four modules in the tab bar, plus "Jij". The other modules are tiles in the panel of "Jij".
-const PHONE_TAB_COUNT = 4;
-
-// A page as a tile in the panel of its module on a phone, marked when you are on it.
-const getPageTile = (page: ModulePage, currentPage?: ModulePage): MenuItem => ({
-	label: page.label,
-	icon: page.icon,
-	url: page.url,
-	count: page.count,
-	ariaCurrent: page === currentPage ? 'page' : undefined,
-});
-
-// The tiles of a module's panel on a phone: its pages. A module with one page or none has no panel, as the tab itself
-// already leads there.
-const getModuleTiles = (module: DashboardModule, currentPage?: ModulePage): MenuItem[] => {
-	const { pages } = module;
-
-	if (pages.length < 2) {
-		return [];
-	}
-
-	return pages.map((page) => getPageTile(page, currentPage));
-};
-
 // The pages of the open module, as links under its name, and under "Jij" the way to sign out. The page you are on
 // is marked.
 const PageLinks = ({
 	pages,
 	currentPage,
 	onSignOut,
+	onChoose,
 }: PageLinksProps) => {
 	return (
 		<ul className="dashboard-menu-pages">
@@ -188,6 +187,7 @@ const PageLinks = ({
 						<Interactive
 							url={page.url}
 							ariaCurrent={isCurrent ? 'page' : undefined}
+							onClick={onChoose}
 						>
 							<span className="dashboard-menu-page-label">{page.label}</span>
 							{typeof page.count === 'number' && (
@@ -387,7 +387,7 @@ const Rail = ({
 					<Interactive
 						key={module.url}
 						url={module.url}
-						// 'location': the icon stands for the module you are in, here and on the phone's tabs and tiles.
+						// 'location': the icon stands for the module you are in, here and on the phone's tabs.
 						ariaCurrent={isCurrent ? 'location' : undefined}
 					>
 						<Icon name={module.icon} />
@@ -439,118 +439,176 @@ const PhoneBar = ({ onOpenSearch }: PhoneBarProps) => {
 	);
 };
 
-// One tab of the row at the bottom on a phone: a tap leads to its module. With tiles, holding it a little longer
-// than a tap (or a right click) opens its panel above the row, where the thumb slides on to a tile and lets go to
-// choose it. The tab you are on opens its panel with a tap instead, as the tab of the module you are in has nowhere
-// new to lead.
+// One tab of the row at the bottom on a phone: a tap leads to its module, also on the tab you are on. The pages of
+// every module are in the picker.
 const PhoneTab = ({
 	module,
-	tiles,
 	isCurrent,
-	anchor,
 	avatar,
-}: PhoneTabProps) => {
-	if (tiles.length === 0) {
-		return (
-			<Interactive
-				url={module.url}
-				icon={avatar ? undefined : module.icon}
-				ariaLabel={module.label}
-				ariaCurrent={isCurrent ? 'location' : undefined}
-			>
-				{avatar && (
-					<Avatar
-						src={avatar.src}
-						size={24}
-					/>
-				)}
-			</Interactive>
-		);
-	}
+}: PhoneTabProps) => (
+	<Interactive
+		url={module.url}
+		icon={avatar ? undefined : module.icon}
+		ariaLabel={module.label}
+		ariaCurrent={isCurrent ? 'location' : undefined}
+	>
+		{avatar && (
+			<Avatar
+				src={avatar.src}
+				size={24}
+			/>
+		)}
+	</Interactive>
+);
+
+// One module in the picker on a phone: its name, which leads to it, and all its pages under it, as in the column on a
+// desktop. A module without pages is marked itself while you are in it; otherwise the page you are on is.
+const PickerModule = ({
+	module,
+	isCurrent,
+	currentPage,
+	onChoose,
+	onSignOut,
+}: PickerModuleProps) => {
+	const hasPages = module.pages.length > 0;
 
 	return (
-		<Menu
-			items={tiles}
-			layout="tiles"
-			isContextMenu={!isCurrent}
-			anchor={anchor}
-		>
+		<div className="dashboard-menu-picker-module">
 			<Interactive
-				url={isCurrent ? undefined : module.url}
-				icon={avatar ? undefined : module.icon}
-				ariaLabel={module.label}
-				ariaCurrent={isCurrent ? 'location' : undefined}
+				url={module.url}
+				ariaCurrent={isCurrent && !hasPages ? 'page' : undefined}
+				onClick={onChoose}
 			>
-				{avatar && (
-					<Avatar
-						src={avatar.src}
-						size={24}
-					/>
-				)}
+				<Icon name={module.icon} />
+				{module.label}
 			</Interactive>
-		</Menu>
+			{hasPages && (
+				<PageLinks
+					pages={module.pages}
+					currentPage={currentPage}
+					onSignOut={onSignOut}
+					onChoose={onChoose}
+				/>
+			)}
+		</div>
 	);
 };
 
-// The floating row of tabs at the bottom on a phone. It leaves the room of DashboardHeader's round button on both sides,
-// so it is centred and as wide on every page, with or without that button. The block that marks your tab slides
-// through --dashboard-menu-tab-index, so no tab moves.
+// The place in the middle of the row of tabs on a phone: a tap opens every module the member may open with all its
+// pages, and "Jij" with "Uitloggen" at the end, in a sheet that rises from the bottom (Modal on a phone). Choosing one
+// leads there and closes the sheet.
+const PagePicker = ({
+	modules,
+	ownModule,
+	place,
+	isCurrent,
+	onSignOut,
+}: PagePickerProps) => {
+	const [isOpen, setIsOpen] = useState(false);
+
+	const handleOpen = () => {
+		setIsOpen(true);
+	};
+
+	const handleClose = () => {
+		setIsOpen(false);
+	};
+
+	const handleSignOut = () => {
+		setIsOpen(false);
+		onSignOut();
+	};
+
+	return (
+		<>
+			<Interactive
+				icon="menu"
+				ariaLabel="Menu"
+				ariaExpanded={isOpen}
+				ariaCurrent={isCurrent ? 'location' : undefined}
+				onClick={handleOpen}
+			/>
+			<Modal
+				open={isOpen}
+				title="Menu"
+				className="dashboard-menu-picker"
+				onClose={handleClose}
+			>
+				{modules.map((module) => (
+					<PickerModule
+						key={module.url}
+						module={module}
+						isCurrent={module === place.module}
+						currentPage={place.page}
+						onChoose={handleClose}
+					/>
+				))}
+				<PickerModule
+					module={ownModule}
+					isCurrent={ownModule === place.module}
+					currentPage={place.page}
+					onChoose={handleClose}
+					onSignOut={handleSignOut}
+				/>
+			</Modal>
+		</>
+	);
+};
+
+// The floating row of tabs at the bottom on a phone: the first two modules, the picker of every page in the middle,
+// the fourth module and "Jij". It leaves the room of DashboardHeader's round button on both sides, so it is centred
+// and as wide on every page, with or without that button. The block that marks your tab is one marker that slides to
+// the tab marked current, in a browser that can place it on that tab (CSS anchor positioning); elsewhere that tab
+// paints its own block. The row is the marker's containing block, so no tab moves; the marker comes first, so the tabs
+// are drawn over it.
 const PhoneTabs = ({
 	modules,
-	moreModules,
 	ownModule,
 	member,
 	place,
 	onSignOut,
 }: PhoneTabsProps) => {
-	const tabsRef = useRef<HTMLDivElement>(null);
-	// A module beyond the first four is a tile in the panel of "Jij", so then the "Jij" tab is the one marked.
-	const isBeyondTabs = place.module !== undefined && !modules.includes(place.module);
-	const isOwnTabCurrent = place.module === ownModule || isBeyondTabs;
-	const currentIndex = isOwnTabCurrent ? modules.length : modules.findIndex((module) => module === place.module);
-	const moreTiles: MenuItem[] = moreModules.map((module) => ({
-		label: module.label,
-		icon: module.icon,
-		url: module.url,
-		ariaCurrent: module === place.module ? 'location' : undefined,
-	}));
-	const ownTiles: MenuItem[] = [
-		...ownModule.pages.map((page) => getPageTile(page, place.page)),
-		...moreTiles,
-		{
-			label: 'Uitloggen',
-			icon: 'logout',
-			onClick: onSignOut,
-		},
-	];
+	// The picker takes the middle of the five places, between the first two modules and the fourth, before "Jij". The
+	// third module, whose place it takes, and the ones after the fourth have no tab: they are reached through the
+	// picker, which holds every module.
+	const modulesBeforePicker = modules.slice(0, 2);
+	const modulesAfterPicker = modules.slice(3, 4);
+	const tabModules = [...modulesBeforePicker, ...modulesAfterPicker, ownModule];
+	// A module without a tab of its own is in the picker, which is then the place marked.
+	const isPickerCurrent = place.module !== undefined && !tabModules.includes(place.module);
 
 	return (
 		<div
-			ref={tabsRef}
 			className="dashboard-menu-tabs"
 			data-colorset="white"
-			style={{
-				'--dashboard-menu-tab-count': modules.length + 1,
-				'--dashboard-menu-tab-index': currentIndex,
-			} as CSSProperties}
 		>
-			{currentIndex >= 0 && (
+			{place.module !== undefined && (
 				<span className="dashboard-menu-tabs-marker" />
 			)}
-			{modules.map((module) => (
+			{modulesBeforePicker.map((module) => (
 				<PhoneTab
 					key={module.url}
 					module={module}
-					tiles={getModuleTiles(module, place.page)}
 					isCurrent={module === place.module}
-					anchor={tabsRef}
+				/>
+			))}
+			<PagePicker
+				modules={modules}
+				ownModule={ownModule}
+				place={place}
+				isCurrent={isPickerCurrent}
+				onSignOut={onSignOut}
+			/>
+			{modulesAfterPicker.map((module) => (
+				<PhoneTab
+					key={module.url}
+					module={module}
+					isCurrent={module === place.module}
 				/>
 			))}
 			<PhoneTab
 				module={ownModule}
-				tiles={ownTiles}
-				isCurrent={isOwnTabCurrent}
-				anchor={tabsRef}
+				isCurrent={place.module === ownModule}
 				avatar={{ src: member.avatarUrl }}
 			/>
 		</div>
@@ -598,8 +656,7 @@ const DashboardMenu = ({
 			/>
 			<PhoneBar onOpenSearch={onOpenSearch} />
 			<PhoneTabs
-				modules={visibleModules.slice(0, PHONE_TAB_COUNT)}
-				moreModules={visibleModules.slice(PHONE_TAB_COUNT)}
+				modules={visibleModules}
 				ownModule={ownModule}
 				member={member}
 				place={place}

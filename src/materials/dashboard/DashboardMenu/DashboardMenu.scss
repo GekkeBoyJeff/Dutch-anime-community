@@ -339,14 +339,18 @@
 		}
 
 		.dashboard-menu-tabs-marker {
-			position: absolute;
-			inset-block: spacing(xs);
-			inset-inline-start: spacing(xs);
-			inline-size: calc((100% - 2 * #{spacing(xs)}) / var(--dashboard-menu-tab-count));
-			border-radius: $rounded-full;
-			background-color: $tag;
-			transform: translateX(calc(var(--dashboard-menu-tab-index) * 100%));
-			transition: transform $speed $ease;
+			display: none;
+
+			@supports (anchor-name: --dashboard-menu-tab) {
+				position: absolute;
+				display: block;
+				position-anchor: --dashboard-menu-tab;
+				inset-block: anchor(start) anchor(end);
+				inset-inline: anchor(start) anchor(end);
+				border-radius: $rounded-full;
+				background-color: $tag;
+				transition: inset $speed $ease;
+			}
 		}
 
 		> .interactive {
@@ -372,11 +376,79 @@
 			}
 
 			&[aria-current] {
+				anchor-name: --dashboard-menu-tab;
 				color: $color;
+
+				@supports not (anchor-name: --dashboard-menu-tab) {
+					background-color: $tag;
+				}
 
 				.avatar {
 					box-shadow: 0 0 0 $ring $color;
 				}
+			}
+		}
+	}
+}
+
+.dashboard-menu-picker {
+	.dashboard-menu-picker-module {
+		> .interactive {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding: spacing(m);
+			border-radius: $rounded-s;
+			color: $color;
+			@include type(body);
+			font-weight: $weight-medium;
+
+			.icon {
+				color: $color-tertiary;
+			}
+
+			@include interactive {
+				background-color: $hover;
+			}
+
+			&[aria-current] {
+				background-color: $tag;
+
+				.icon {
+					color: $color;
+				}
+			}
+		}
+
+		.dashboard-menu-pages {
+			.interactive {
+				display: flex;
+				align-items: center;
+				gap: spacing(s);
+				inline-size: 100%;
+				padding: spacing(m) spacing(m) spacing(m) spacing(2xl);
+				border-radius: $rounded-s;
+				color: $color-secondary;
+				@include type(body);
+
+				@include interactive {
+					background-color: $hover;
+					color: $color;
+				}
+
+				&[aria-current] {
+					background-color: $tag;
+					color: $color;
+					font-weight: $weight-medium;
+				}
+			}
+
+			.dashboard-menu-page-label {
+				flex: 1;
+				min-inline-size: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
 			}
 		}
 	}
