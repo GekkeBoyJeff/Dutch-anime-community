@@ -9,8 +9,11 @@ import NotificationList from '@/materials/dashboard/NotificationList/Notificatio
 import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
 
 import DashboardPage from './DashboardPage';
+import type { DashboardPageHeader, DashboardPageWithQuery } from './DashboardPage';
 
-const meta: Meta<typeof DashboardPage<NotificationListItem[]>> = {
+// Typed with the props of a page with a query: Storybook cannot work out the args of a component whose props are a
+// union (with or without a query).
+const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<NotificationListItem[]>> = {
 	title: 'Dashboard/DashboardPage',
 	component: DashboardPage,
 	parameters: {
@@ -23,7 +26,7 @@ const meta: Meta<typeof DashboardPage<NotificationListItem[]>> = {
 		},
 		docs: {
 			description: {
-				component: 'The frame of a dashboard page: its header, and under it the page once its data has loaded (it enters softly), the shape of a page after 0.3 s while the first load runs, the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist.',
+				component: 'The frame of a dashboard page: its header, and under it the page once its data has loaded (its sections enter one after another), the shape of a page after 0.3 s while the first load runs, the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist. A page without data (Apps) passes no query, and the frame shows it at once.',
 			},
 		},
 	},
@@ -58,7 +61,7 @@ const meta: Meta<typeof DashboardPage<NotificationListItem[]>> = {
 	// from args.
 	render: (args) => (
 		<DashboardPage {...args}>
-			{(items) => (
+			{(items: NotificationListItem[]) => (
 				<NotificationList
 					items={items}
 					onItemOpen={fn()}

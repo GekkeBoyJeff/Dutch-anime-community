@@ -46,7 +46,8 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    Menu takes the one element that opens it as `children`, because Base UI gives that element the menu's behaviour.
    CameraScreen holds what its camera shows, and Viewfinder what stands under its frame while the camera is off.
    A frame that draws its content from a query's data (DashboardPage, QueryContent) takes it as
-   `children: (data) => ReactNode`.
+   `children: (data) => ReactNode`; DashboardPage without a query takes the page as plain `children`
+   (`dashboard-pages.md`, "One query per frame").
 9. **Every picture or video goes through Media**, a logo too (`variant="plain"`), so loading, `alt`, sizes and any later
    optimisation live in one place. Never a bare `<img>`: ESLint (`no-img-element`) fails on it. The component that draws
    a Media sets its `size`, `ratio` and `crop`, because they tell the browser which width of the photo to load.

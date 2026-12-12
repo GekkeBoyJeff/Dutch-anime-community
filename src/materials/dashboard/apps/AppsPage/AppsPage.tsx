@@ -4,9 +4,6 @@
 // every app with a small picture of its screen, for stand-staff and higher (module_access). A new app is a tile more:
 // an entry below, with a picture of its screen in public/media; the last tile says how to ask for one.
 
-import { usePathname } from 'next/navigation';
-
-import { useDashboard } from '@/hooks/useDashboard';
 import { SCANNER_URL } from '@/lib/events/buildEventUrls';
 import { PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import Column from '@/materials/basics/Column/Column';
@@ -16,7 +13,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Title from '@/materials/basics/Title/Title';
 import AppCard from '@/materials/dashboard/apps/AppCard/AppCard';
 import type { AppCardProps } from '@/materials/dashboard/apps/AppCard/AppCard';
-import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 const APPS: AppCardProps[] = [
 	{
@@ -76,23 +73,16 @@ const TILE_SPAN: ResponsiveSpan = {
 	desktop: 3,
 };
 
-const AppsPage = () => {
-	const pathname = usePathname();
-	const { modules, ownModule } = useDashboard();
-
-	return (
-		<div className="apps">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={pathname}
-				facts={[
-					{
-						icon: 'layout-grid',
-						text: `${APPS.length} apps voor op de stand en het podium`,
-					},
-				]}
-			/>
+const AppsPage = () => (
+	<div className="apps">
+		<DashboardPage
+			facts={[
+				{
+					icon: 'layout-grid',
+					text: `${APPS.length} apps voor op de stand en het podium`,
+				},
+			]}
+		>
 			<Columns>
 				{APPS.map((app) => (
 					<Column
@@ -118,8 +108,8 @@ const AppsPage = () => {
 					</div>
 				</Column>
 			</Columns>
-		</div>
-	);
-};
+		</DashboardPage>
+	</div>
+);
 
 export default AppsPage;
