@@ -124,7 +124,6 @@ const NewForYouCard = ({ items }: NewForYouCardProps) => (
 		<Column
 			span={{
 				default: 12,
-				desktop: 7,
 			}}
 		>
 			<Card title="Nieuw voor jou">
