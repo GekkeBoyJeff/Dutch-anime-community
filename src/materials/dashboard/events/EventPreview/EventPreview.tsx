@@ -2,7 +2,9 @@
 // photo, a DateTile, the name with where and when, the short description and "Goed om te weten"; for a con the
 // con-ticket note and its blocks per day), then what is still needed before it can be published.
 
+import { getStoredContribution } from '@/data/events/eventDraft';
 import type { EventDraft } from '@/data/events/eventDraft';
+import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate, formatDaySpan, parseDutchDateTime } from '@/lib/formatDates';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -137,7 +139,9 @@ const EventPreview = ({
 		isConOverDays ? formatDaySpan(startsAt, endsAt) : draft.startTime,
 		limit !== null && !isCon ? `${limit} plekken` : '',
 	].filter(Boolean).join(' · ');
-	const goodToKnow = buildGoodToKnow(draft.bringAlong, draft.ageNote, draft.hasContribution ? draft.contribution : '');
+	// What it costs, as the site will show it once saved; nothing while no contribution is filled in.
+	const stored = getStoredContribution(draft);
+	const goodToKnow = buildGoodToKnow(draft.bringAlong, draft.ageNote, stored.contribution ? formatContribution(stored.contribution, stored.contribution_cents) : '');
 	const days = isCon ? buildPreviewDays(conDraft) : [];
 
 	return (

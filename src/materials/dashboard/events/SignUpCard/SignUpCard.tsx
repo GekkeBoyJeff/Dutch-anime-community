@@ -8,6 +8,7 @@ import { useCancelSignup, useSignUp, useTakeOfferedSpot } from '@/data/events/si
 import { classNames } from '@/lib/classNames';
 import { downloadFile } from '@/lib/downloadFile';
 import { buildCalendarFile } from '@/lib/events/buildCalendarFile';
+import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import DateTile from '@/materials/basics/DateTile/DateTile';
@@ -95,7 +96,7 @@ const buildCancelSheet = (loadedEvent: LoadedEvent) => {
 };
 
 type ContributionNoteProps = {
-	// What it costs ("€ 3, aan de deur").
+	// What it costs ("€ 3,00 · aan de deur").
 	contribution: string;
 };
 
@@ -137,6 +138,8 @@ const SignUpSheets = ({
 	const takeSpot = useTakeOfferedSpot();
 	const cancelSignup = useCancelSignup();
 	const cancelSheet = buildCancelSheet(loadedEvent);
+	// What it costs, as a reminder in the sheets; nothing when it is free.
+	const contribution = event.contribution && formatContribution(event.contribution, event.contribution_cents);
 	const day = formatDate(loadedEvent.startsAt, 'weekdayShortDay');
 	const times = loadedEvent.endsAt
 		? `${formatDate(loadedEvent.startsAt, 'time')} – ${formatDate(loadedEvent.endsAt, 'time')}`
@@ -189,7 +192,7 @@ const SignUpSheets = ({
 						<span className="body is-small sign-up-card-sheet-when-sub">{[event.place, times].filter(Boolean).join(' · ')}</span>
 					</span>
 				</p>
-				{event.contribution && <ContributionNote contribution={event.contribution} />}
+				{contribution && <ContributionNote contribution={contribution} />}
 			</Modal>
 
 			<Modal
@@ -212,7 +215,7 @@ const SignUpSheets = ({
 				isConfirmDisabled={takeSpot.isPending}
 				onConfirm={handleTakeSpot}
 			>
-				{event.contribution && <ContributionNote contribution={event.contribution} />}
+				{contribution && <ContributionNote contribution={contribution} />}
 			</Modal>
 
 			<Modal
@@ -226,7 +229,7 @@ const SignUpSheets = ({
 				confirmIcon="calendar-plus"
 				onConfirm={handleAddToCalendar}
 			>
-				{event.contribution && <ContributionNote contribution={event.contribution} />}
+				{contribution && <ContributionNote contribution={contribution} />}
 			</Modal>
 
 			<Modal

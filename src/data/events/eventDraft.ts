@@ -36,6 +36,8 @@ export type EventDraft = {
 	hasWaitlist: boolean;
 	hasContribution: boolean;
 	contribution: string;
+	// The contribution as one amount in euros, the price visitors see; null when it is no fixed amount.
+	contributionEuros: number | null;
 	bringAlong: string;
 	ageNote: string;
 	photo?: PickedImage;
@@ -69,6 +71,7 @@ export const EMPTY_EVENT_DRAFT: EventDraft = {
 	hasWaitlist: true,
 	hasContribution: false,
 	contribution: '',
+	contributionEuros: null,
 	bringAlong: '',
 	ageNote: '',
 };
@@ -112,6 +115,7 @@ const buildEventDraft = (source: EventDraftSource): EventDraft => {
 		hasWaitlist: event.has_waitlist,
 		hasContribution: event.contribution !== null,
 		contribution: event.contribution ?? '',
+		contributionEuros: event.contribution_cents === null ? null : event.contribution_cents / 100,
 		bringAlong: event.bring_along ?? '',
 		ageNote: event.age_note ?? '',
 		photo: event.photo_path
@@ -419,6 +423,17 @@ type EventDraftSave = {
 	isCopy: boolean;
 };
 
+// The contribution as it is stored, and as the form's preview shows it: no text means free, and an amount only counts
+// together with a text.
+export const getStoredContribution = (draft: EventDraft) => {
+	const contribution = draft.hasContribution ? draft.contribution.trim() || null : null;
+
+	return {
+		contribution,
+		contribution_cents: contribution && draft.contributionEuros !== null ? Math.round(draft.contributionEuros * 100) : null,
+	};
+};
+
 // The event that changes: the source, unless the form copies it.
 const findEditedEvent = (source: EventDraftSource | undefined, isCopy: boolean) => (isCopy ? undefined : source?.loaded);
 
@@ -446,7 +461,7 @@ const saveEventDraft = async ({
 		is_weekly: draft.kind !== 'con' && draft.isWeekly,
 		signup_limit: draft.hasLimit ? draft.limit : null,
 		has_waitlist: draft.hasWaitlist,
-		contribution: draft.hasContribution ? draft.contribution.trim() || null : null,
+		...getStoredContribution(draft),
 		bring_along: draft.bringAlong.trim() || null,
 		age_note: draft.ageNote.trim() || null,
 	};

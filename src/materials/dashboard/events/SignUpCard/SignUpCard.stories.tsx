@@ -22,7 +22,6 @@ export const MEETUP: LoadedEvent = {
 	event: {
 		...MEETUP_ROW,
 		signup_limit: 12,
-		contribution: '€ 3, aan de deur',
 	},
 	startsAt: new Date(MEETUP_ROW.starts_at),
 	endsAt: new Date(MEETUP_ROW.ends_at),

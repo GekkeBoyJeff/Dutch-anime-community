@@ -6,6 +6,7 @@
 
 import type { LoadedEvent } from '@/data/events/events';
 import { buildEventSiteUrl } from '@/lib/events/buildEventUrls';
+import { formatContribution } from '@/lib/events/formatContribution';
 import type { Tables } from '@/types/database.types';
 
 // How long an event without an end lasts in the calendar.
@@ -26,7 +27,7 @@ export const buildCalendarFile = (loadedEvent: LoadedEvent, address: string | un
 	const endsAt = loadedEvent.endsAt ?? new Date(loadedEvent.startsAt.getTime() + TWO_HOURS);
 	const programmeLine = programme.map((item) => `${item.starts_at.slice(0, 5)} ${item.title}`).join(' · ');
 	const notes = [
-		event.contribution && `Bijdrage ${event.contribution}`,
+		event.contribution && `Bijdrage ${formatContribution(event.contribution, event.contribution_cents)}`,
 		event.bring_along && `Meenemen: ${event.bring_along}`,
 		programmeLine,
 		buildEventSiteUrl(event.slug),

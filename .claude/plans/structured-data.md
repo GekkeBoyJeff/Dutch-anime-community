@@ -97,7 +97,9 @@ sitemap.
   `npm run images`).
 - **The builders** are one file, `src/lib/buildStructuredData.ts`, not a folder: one small family of functions.
 - **A news post's author** is DAC, like its publisher: DAC has no pages per writer.
-- **A con gets no offer**, and a paid meetup none either: a contribution is free text, not an amount.
+- **A con gets no offer.** A paid meetup gets one with its price once the event team gives its contribution an amount
+  ("Bedrag" beside "Wat en hoe", `events.contribution_cents`); a contribution without an amount gets none. The same
+  amount is the price visitors see ("€ 3,00 · aan de deur", `formatContribution`), so the two always match.
 - **Description:** a page's own, else the site's. "Its first text" was left out: every page has a description.
 - **The sitemap** gives a post the moment it was last saved; pages and events keep no date the signed-out build may
   read, so they get none.

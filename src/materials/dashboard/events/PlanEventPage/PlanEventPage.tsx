@@ -80,7 +80,7 @@ const WHEN_FULL_CHOICES = [
 	},
 ];
 
-// "Bijdrage": free, or a contribution that is described under "Wat en hoe".
+// "Bijdrage": free, or a contribution: how to pay under "Wat en hoe", and the price visitors see under "Bedrag".
 const CONTRIBUTIONS = [
 	{
 		value: 'free',
@@ -409,7 +409,7 @@ const EventWhenWhereSection = ({
 	</section>
 );
 
-// "Aanmelden" for a meetup or online: the limit and what happens when it is full, and the contribution.
+// "Aanmelden" for a meetup or online: the limit, what happens when it is full, and the contribution with its amount.
 const EventSignUpSection = ({
 	draft,
 	onChange,
@@ -465,15 +465,32 @@ const EventSignUpSection = ({
 				/>
 			</div>
 			{draft.hasContribution && (
-				<Field label="Wat en hoe">
-					<TextInput
-						size="small"
-						maxLength={200}
-						placeholder="€ 3, aan de deur"
-						value={draft.contribution}
-						onChange={(change) => onChange({ contribution: change.target.value })}
-					/>
-				</Field>
+				<FieldRow>
+					<Field
+						label="Wat en hoe"
+						description="Hoe je betaalt, zoals aan de deur of via Tikkie. Zonder bedrag ook wat het kost."
+					>
+						<TextInput
+							size="small"
+							maxLength={200}
+							placeholder="aan de deur"
+							value={draft.contribution}
+							onChange={(change) => onChange({ contribution: change.target.value })}
+						/>
+					</Field>
+					<Field
+						label="Bedrag"
+						description="Wat een bezoeker betaalt. Leeg als het geen vast bedrag is."
+					>
+						<NumberField
+							isMoney
+							size="small"
+							min={0}
+							value={draft.contributionEuros}
+							onValueChange={(contributionEuros) => onChange({ contributionEuros })}
+						/>
+					</Field>
+				</FieldRow>
 			)}
 		</section>
 	);

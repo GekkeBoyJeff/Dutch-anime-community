@@ -353,6 +353,7 @@ export type Database = {
           age_note: string | null
           bring_along: string | null
           contribution: string | null
+          contribution_cents: number | null
           created_at: string
           created_by: number | null
           description: string | null
@@ -374,6 +375,7 @@ export type Database = {
           age_note?: string | null
           bring_along?: string | null
           contribution?: string | null
+          contribution_cents?: number | null
           created_at?: string
           created_by?: number | null
           description?: string | null
@@ -395,6 +397,7 @@ export type Database = {
           age_note?: string | null
           bring_along?: string | null
           contribution?: string | null
+          contribution_cents?: number | null
           created_at?: string
           created_by?: number | null
           description?: string | null

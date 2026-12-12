@@ -15,6 +15,7 @@ import { buildEvent } from '@/lib/buildStructuredData';
 import type { StructuredDataNode } from '@/lib/buildStructuredData';
 import { buildEventSitePath } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
+import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
@@ -28,7 +29,7 @@ import type { Database, Enums, Tables } from '@/types/database.types';
 type EventRow = Pick<
 	Tables<'events'>,
 	'id' | 'slug' | 'kind' | 'photo_path' | 'name' | 'short_description' | 'description' | 'starts_at' | 'ends_at'
-	| 'place' | 'is_weekly' | 'signup_limit' | 'contribution' | 'bring_along' | 'age_note'
+	| 'place' | 'is_weekly' | 'signup_limit' | 'contribution' | 'contribution_cents' | 'bring_along' | 'age_note'
 >;
 
 type ProgrammeRow = Pick<Tables<'programme_items'>, 'event_id' | 'starts_at' | 'title' | 'note'>;
@@ -269,7 +270,7 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 		media: photo.media,
 		placeholder: photo.placeholder,
 		kind: EVENT_KIND_LABELS[event.kind],
-		price: event.contribution ?? 'Gratis',
+		price: formatContribution(event.contribution, event.contribution_cents),
 		title: event.name,
 		day: formatDate(startsAt, 'dayNumber'),
 		month: formatShortMonth(startsAt),
@@ -297,7 +298,7 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow | undefined, times: EventTimes) => {
 	const { startsAt, endsAt, isMoreDays, startTime } = times;
 	const url = buildEventSitePath(event.slug);
-	const cost = event.contribution ?? 'Gratis';
+	const cost = formatContribution(event.contribution, event.contribution_cents);
 	const days = endsAt ? `${formatShortWeekday(startsAt)} ${getDayJoiner(times)} ${formatDate(endsAt, 'shortWeekday')}` : '';
 
 	const card: EventCardProps = {
@@ -351,6 +352,21 @@ const buildWeeklyEvening = (event: EventRow, times: EventTimes): WeeklyEvening =
 	};
 };
 
+// What it costs to come, for search engines, as the page says it: nothing for a free event, the amount the event team
+// gave its contribution, and no price for a con (it sells its tickets on its own site) or a contribution without an
+// amount.
+const getPriceCents = (event: EventRow): number | undefined => {
+	if (event.kind === 'con') {
+		return undefined;
+	}
+
+	if (!event.contribution) {
+		return 0;
+	}
+
+	return event.contribution_cents ?? undefined;
+};
+
 // One event in every shape. A weekly event is shown at its next time: a week further each time, until it is now or
 // later, as the dashboard does.
 const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow | undefined, photo: EventPhoto, now: Date): SiteEvent => {
@@ -390,7 +406,7 @@ const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow |
 			isOnline: event.kind === 'online',
 			place: event.place ?? undefined,
 			imageUrl: photo.media?.src,
-			isFree: event.kind !== 'con' && !event.contribution,
+			priceCents: getPriceCents(event),
 			isOrganisedByDac: event.kind !== 'con',
 		}),
 	};
@@ -403,7 +419,7 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 	const [eventsResult, programmeResult, hostsResult] = await Promise.all([
 		supabase
 			.from('events')
-			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, contribution, bring_along, age_note')
+			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, contribution, contribution_cents, bring_along, age_note')
 			// RLS gives the build (anon) only published events. The preview runs signed in, as someone who may also see
 			// drafts, so the site's rule is written out here as well.
 			.eq('status', 'published')

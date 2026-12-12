@@ -36,6 +36,7 @@ export const CON_EVENT: LoadedEvent = {
 		signup_limit: null,
 		has_waitlist: false,
 		contribution: null,
+		contribution_cents: null,
 		age_note: null,
 		bring_along: null,
 		created_at: '2026-09-01T12:00:00Z',

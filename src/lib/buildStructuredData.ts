@@ -24,9 +24,9 @@ export type StructuredEvent = {
 	place?: string;
 	// A photo in Supabase's storage, or one of the site's own in /media; written out as a full address either way.
 	imageUrl?: string;
-	// Free to come, on DAC's own page: the offer then says a price of 0. A contribution is free text, not an amount, and
-	// a con sells its tickets on its own site, so neither gets an offer.
-	isFree: boolean;
+	// What it costs to come, in cents, as its page says it: 0 when it is free. Undefined for a contribution without a
+	// fixed amount, and for a con, which sells its tickets on its own site: neither gets an offer.
+	priceCents?: number;
 	// DAC organises meetups and online evenings; at a con it only has a stand.
 	isOrganisedByDac: boolean;
 };
@@ -115,7 +115,22 @@ const buildEventLocation = (event: StructuredEvent): StructuredDataNode => {
 	};
 };
 
-// An event: its name, times, place, image and whether it is free, organised by DAC unless it is a con.
+// What it costs to come to an event, as an offer on its own page, with the price in euros as a number (schema.org's
+// way: 3.5, not "€ 3,50"); none when the event has no price.
+const buildEventOffer = (event: StructuredEvent): StructuredDataNode | undefined => {
+	if (event.priceCents === undefined) {
+		return undefined;
+	}
+
+	return {
+		'@type': 'Offer',
+		price: event.priceCents / 100,
+		priceCurrency: 'EUR',
+		url: buildSiteUrl(event.path),
+	};
+};
+
+// An event: its name, times, place, image and what it costs, organised by DAC unless it is a con.
 export const buildEvent = (event: StructuredEvent): StructuredDataNode => ({
 	'@type': 'Event',
 	name: event.name,
@@ -129,14 +144,7 @@ export const buildEvent = (event: StructuredEvent): StructuredDataNode => ({
 		: 'https://schema.org/OfflineEventAttendanceMode',
 	location: buildEventLocation(event),
 	image: event.imageUrl ? [buildSiteUrl(event.imageUrl)] : undefined,
-	offers: event.isFree
-		? {
-			'@type': 'Offer',
-			price: 0,
-			priceCurrency: 'EUR',
-			url: buildSiteUrl(event.path),
-		}
-		: undefined,
+	offers: buildEventOffer(event),
 	organizer: event.isOrganisedByDac ? buildOrganizationReference() : undefined,
 });
 
