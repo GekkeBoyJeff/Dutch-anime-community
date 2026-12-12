@@ -1,18 +1,29 @@
+@property --enter-animation {
+	syntax: '*';
+	inherits: false;
+}
+
 .dashboard-page {
+	--enter-animation: dashboard-page-enter #{$speed} #{$ease} backwards;
+
 	display: contents;
 
-	> .dashboard-header ~ * {
-		$last-staggered-section: 6;
+	@include children-enter-in-turn(dashboard-page, $first-child: 2);
 
-		animation: dashboard-page-enter $speed $ease backwards;
+	@media (prefers-reduced-motion: no-preference) {
+		--enter-step: 0.04s;
+	}
 
-		@media (prefers-reduced-motion: no-preference) {
-			@for $section from 2 through $last-staggered-section {
-				&:nth-child(n + #{$section + 1}) {
-					animation-delay: 0.05s * ($section - 1);
-				}
-			}
-		}
+	.columns {
+		@include children-enter-in-turn(columns);
+	}
+
+	.column {
+		@include children-enter-in-turn(column);
+	}
+
+	.stack {
+		@include children-enter-in-turn(stack);
 	}
 
 	.dashboard-page-loading {

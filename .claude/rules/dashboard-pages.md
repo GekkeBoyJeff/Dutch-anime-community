@@ -80,8 +80,9 @@ path, except as below.
 
 - **One query per frame**: the page's main query, the data it cannot show without. A page without data (Apps, a page
   whose screen is not built yet) passes no query, and the page itself as plain `children`, which the frame shows at
-  once. The elements a page returns at its top level are its sections, which enter one after another; a page that
-  wraps them in one element enters as one. A page that needs two things at once
+  once. The elements a page returns at its top level are its sections; they and the cards in the Columns and Stacks
+  among them enter as a wave in reading order (`components.md`, "Loading and movement"); a page that wraps them in
+  another element enters as one. A page that needs two things at once
   loads them in one loader; a page whose data is made of queries other pages already hold (Start: the events list, the
   member's cons, today's scans) reads them in one hook in its data file (`useStartFrame`) and combines them with
   `combineQueries` (`src/lib/combineQueries.ts`), so it shares their cache instead of loading a bundle of its own. A

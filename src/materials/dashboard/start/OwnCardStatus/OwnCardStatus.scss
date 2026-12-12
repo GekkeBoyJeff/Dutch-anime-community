@@ -1,6 +1,8 @@
 .own-card-status {
 	display: contents;
 
+	@include children-enter-in-turn(own-card-status);
+
 	.own-card-status-standing {
 		display: flex;
 		flex-wrap: wrap;

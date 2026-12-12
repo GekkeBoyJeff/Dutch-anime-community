@@ -1,7 +1,7 @@
 // OwnCardStatus is "Je kaart" and "Je status" on "Start": the member's card, which tilts, turns and opens on the full
 // screen as under "Jij", and where they stand with the house rules. It loads the card itself, from the query "Jij" shows
 // it from, and shows nothing while it loads. Its root lays out nothing (display: contents), so the two cards stand in
-// the column of whoever places it.
+// the column of whoever places it, and on a page they enter one after the other like the cards around them.
 
 import { useQuery } from '@tanstack/react-query';
 

@@ -140,6 +140,17 @@ which Media does not show). The other entering movements are those of "Kaart sca
 slides in after a scan, so the scanner's answer is noticed without the frame moving, and its tabs rising in once its
 camera is on; and in `ToolBar`, each of the bar's own round buttons fades and grows in when it is drawn. No other
 component shows its own spinner, skeleton or entering movement for these.
+A dashboard page enters as a wave in reading order. DashboardPage sets the entrance on its root (`--enter-animation`,
+and `--enter-step`, 40 ms, only when the system allows motion) and, with the mixin `children-enter-in-turn`, passes it
+to its sections and to what the Columns, Column and Stack in the page hold; OwnCardStatus, whose root lays out nothing,
+passes it to its two cards with the same mixin. A card's turn (`--enter-turn`) is its section's place plus its cell's
+place plus its own place, up to the eighth, so cards in neighbouring cells can share a turn. Each layout piece copies
+its own turn to `--<name>-enter-turn` for its children to add to, because a custom property cannot be computed from
+itself; so never place a Stack after another child inside a Stack (its turns would fall back to 0). A layout piece
+never moves itself (`animation: none`), so no fade is doubled. The entrance stops at what enters (`--enter-animation`
+does not inherit), so nothing inside a card or in a dialog moves, and its rule has no weight (`:where`), so a
+component's own animation, such as a skeleton's shimmer, wins. A list enters as one, and `animateListRows` moves its
+rows after that.
 A button that saves shows Button's spinner while it saves (`isPending`; a dialog's main button `isConfirmPending`),
 never a disabled look.
 A control's feedback (a press, a toggle, a popup opening and closing, a toast, the marker of the chosen item, a row that
