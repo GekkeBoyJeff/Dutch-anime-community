@@ -172,7 +172,7 @@ const MediaDrawer = ({
 			onClose={onClose}
 			title={media?.file_name ?? ''}
 			confirmLabel={canEdit ? 'Opslaan' : 'Sluiten'}
-			isConfirmDisabled={isSaving}
+			isConfirmPending={isSaving}
 			onConfirm={canEdit ? onSave : onClose}
 		>
 			{media && (
@@ -217,7 +217,7 @@ const MediaDrawer = ({
 							value="Verwijderen"
 							icon="trash"
 							iconPosition="end"
-							disabled={isRemoving}
+							isPending={isRemoving}
 							onClick={onRemove}
 						/>
 					)}

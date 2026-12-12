@@ -143,7 +143,7 @@ const FormsPage = () => {
 				text={`Het bericht van ${formToDelete?.name ?? ''} verdwijnt uit Berichten. Dit kan niet terug.`}
 				variant="danger"
 				confirmLabel="Verwijderen"
-				isConfirmDisabled={deleteForm.isPending}
+				isConfirmPending={deleteForm.isPending}
 				onConfirm={handleDelete}
 			/>
 		</>

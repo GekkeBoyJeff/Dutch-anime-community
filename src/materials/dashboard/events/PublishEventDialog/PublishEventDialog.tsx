@@ -10,7 +10,7 @@ export type PublishEventDialogProps = {
 	name: string;
 	// Whether the dialog is open.
 	open: boolean;
-	// Whether the event is being published: "Publiceren" is off then.
+	// Whether the event is being published: "Publiceren" shows a spinner then.
 	isPending: boolean;
 	// Called when it closes.
 	onClose: () => void;
@@ -32,7 +32,7 @@ const PublishEventDialog = ({
 			title={`${name} publiceren?`}
 			text="Er komt niets vanzelf in Discord. Wil je het daar delen, kopieer dan de link."
 			confirmLabel="Publiceren"
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={onConfirm}
 		>
 			<ul>

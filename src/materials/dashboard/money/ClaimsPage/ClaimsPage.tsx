@@ -237,7 +237,7 @@ type PayClaimsDialogProps = {
 	items: MoneyClaim[];
 	// The people the claims point at, for their faces.
 	people: Map<number, MoneyPerson>;
-	// Turns the confirm button off while the claims are marked paid.
+	// Shows a spinner on the confirm button while the claims are marked paid.
 	isPending: boolean;
 	// Closes the dialog without marking anything paid.
 	onClose: () => void;
@@ -267,7 +267,7 @@ const PayClaimsDialog = ({
 			title={`${items.length} ${claimWord} op betaald zetten?`}
 			text={`${formatList(names)} ${receiveWord} een melding. ${amountWords} bij de kosten van ${events}.`}
 			confirmLabel="Op betaald zetten"
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={onConfirm}
 		>
 			<ul className="claims-pay-list">

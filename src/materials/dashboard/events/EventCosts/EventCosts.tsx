@@ -175,7 +175,8 @@ const EventCosts = ({
 							events={eventCosts.events}
 							defaultEventId={loadedEvent.event.id}
 							isForEventsOnly={!canEditMoney}
-							isPending={saveCost.isPending || removeCost.isPending}
+							isSaving={saveCost.isPending}
+							isRemoving={removeCost.isPending}
 							onClose={() => setCostInPanel(undefined)}
 							onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
 							onRemove={(cost) => removeCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}

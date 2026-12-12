@@ -307,7 +307,7 @@ const StaffTab = ({ convention }: StaffTabProps) => {
 				title={`${leaving?.name ?? ''} uit de staff halen?`}
 				text="Die gaat ook uit het rooster en uit Meenemen."
 				confirmLabel="Uit de staff"
-				isConfirmDisabled={removeStaff.isPending}
+				isConfirmPending={removeStaff.isPending}
 				onConfirm={handleRemove}
 			/>
 		</div>

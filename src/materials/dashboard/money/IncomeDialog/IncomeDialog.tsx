@@ -24,7 +24,7 @@ export type IncomeDialogProps = {
 	income?: IncomeRow;
 	// The events an income can belong to, newest first.
 	events: Map<number, MoneyEvent>;
-	// Turns the buttons off while the income is saved or removed.
+	// Shows a spinner on the confirm button while the income is saved.
 	isPending: boolean;
 	// Closes the dialog without saving.
 	onClose: () => void;
@@ -82,7 +82,7 @@ const IncomeDialog = ({
 			title={income ? 'Inkomsten aanpassen' : 'Inkomsten toevoegen'}
 			text="Donaties via Ko-fi komen vanzelf binnen, met de Ko-fi-naam. Dit is voor de rest."
 			confirmLabel={income ? 'Opslaan' : 'Toevoegen'}
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 			className="income-dialog"
 		>

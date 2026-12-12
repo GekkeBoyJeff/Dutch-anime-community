@@ -15,7 +15,7 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 export type DeleteEventDialogProps = {
 	// The event to delete; the dialog is open while there is one. Defaults to none: closed.
 	event?: LoadedEvent;
-	// Whether the event is being deleted: the button in the dialog is off then.
+	// Whether the event is being deleted: the button in the dialog shows a spinner then.
 	isPending: boolean;
 	// Called when the dialog closes without deleting.
 	onClose: () => void;
@@ -55,7 +55,7 @@ const DeleteEventDialog = ({
 			text={facts.charAt(0).toUpperCase() + facts.slice(1)}
 			variant="danger"
 			confirmLabel="Verwijderen"
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={() => onConfirm(message.trim() || undefined)}
 		>
 			<Alert

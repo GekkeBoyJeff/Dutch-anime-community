@@ -103,7 +103,7 @@ const NotificationSettingsPage = () => {
 							icon="bell"
 							iconPosition="start"
 							value="Meldingen aanzetten op dit apparaat"
-							disabled={subscribe.isPending}
+							isPending={subscribe.isPending}
 							onClick={() => subscribe.mutate()}
 						/>
 					</Column>

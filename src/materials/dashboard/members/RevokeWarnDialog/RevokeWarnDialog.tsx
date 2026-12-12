@@ -10,7 +10,7 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 export type RevokeWarnDialogProps = {
 	// The warn to revoke; its colour and reason show in the dialog.
 	warn: DossierWarn;
-	// Turns "Intrekken" off while the warn is revoked.
+	// Shows a spinner on "Intrekken" while the warn is revoked.
 	isPending: boolean;
 	// Closes the dialog and keeps the warn.
 	onClose: () => void;
@@ -35,7 +35,8 @@ const RevokeWarnDialog = ({
 			text={`${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${warn.reason}. Deze warn telt dan niet meer mee.`}
 			variant="danger"
 			confirmLabel="Intrekken"
-			isConfirmDisabled={reason.trim() === '' || isPending}
+			isConfirmDisabled={reason.trim() === ''}
+			isConfirmPending={isPending}
 			onConfirm={() => onConfirm(reason.trim())}
 		>
 			<Field label="Waarom">

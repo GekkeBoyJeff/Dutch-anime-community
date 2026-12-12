@@ -91,7 +91,7 @@ type ClaimFormProps = {
 	events: MoneyEvent[];
 	// The treasurer's name, or "De penningmeester" when nobody is.
 	treasurer: string;
-	// Turns "Indienen" off while the claim is submitted.
+	// Shows a spinner on "Indienen" while the claim is submitted.
 	isPending: boolean;
 	// Takes a change to the form.
 	onChange: (change: Partial<ClaimDraft>) => void;
@@ -204,7 +204,7 @@ const ClaimForm = ({
 		<Button
 			value="Indienen"
 			isWide
-			disabled={isPending}
+			isPending={isPending}
 			onClick={onSubmit}
 		/>
 	</Card>

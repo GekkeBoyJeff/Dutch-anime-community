@@ -179,7 +179,7 @@ const SignUpSheets = ({
 					? 'Je staat er dan meteen op. Het adres zie je daarna op de pagina.'
 					: 'Je staat er dan meteen op.'}
 				confirmLabel="Aanmelden"
-				isConfirmDisabled={signUp.isPending}
+				isConfirmPending={signUp.isPending}
 				onConfirm={handleSignUp}
 			>
 				<p className="sign-up-card-sheet-when">
@@ -201,7 +201,7 @@ const SignUpSheets = ({
 				title={`${event.name} is vol`}
 				text={`Er zijn ${event.signup_limit} plekken en ze zijn bezet. Komt er een plek vrij, dan krijg je een melding en 24 uur om hem te nemen.`}
 				confirmLabel="Op de wachtlijst"
-				isConfirmDisabled={signUp.isPending}
+				isConfirmPending={signUp.isPending}
 				onConfirm={handleSignUp}
 			/>
 
@@ -212,7 +212,7 @@ const SignUpSheets = ({
 				title={`Plek nemen voor ${event.name}`}
 				text={`Er is een plek vrijgekomen. Je hebt nog ${offerHoursLeft} uur om hem te nemen.`}
 				confirmLabel="Plek nemen"
-				isConfirmDisabled={takeSpot.isPending}
+				isConfirmPending={takeSpot.isPending}
 				onConfirm={handleTakeSpot}
 			>
 				{contribution && <ContributionNote contribution={contribution} />}
@@ -239,7 +239,7 @@ const SignUpSheets = ({
 				text={cancelSheet.description}
 				cancelLabel="Toch blijven"
 				confirmLabel={cancelSheet.confirmLabel}
-				isConfirmDisabled={cancelSignup.isPending}
+				isConfirmPending={cancelSignup.isPending}
 				onConfirm={handleCancel}
 			/>
 		</>

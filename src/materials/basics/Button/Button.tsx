@@ -9,6 +9,7 @@ import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import type { InteractiveProps } from '@/materials/basics/Interactive/Interactive';
+import Spinner from '@/materials/basics/Spinner/Spinner';
 
 // How a button looks:
 // primary: the one main action on a screen, in the colorset's action colour (yellow; dark on the yellow 'primary'
@@ -61,13 +62,15 @@ type ButtonElementProps = ButtonProps & HTMLAttributes<HTMLElement> & { children
 // On hover and keyboard focus the button lifts a little and an icon after its words moves along (one before them, such
 // as a back arrow, stays still: it would move away from where it points); keyboard focus adds a ring around it, and
 // while it is pressed the button shrinks a little. A toggle button that is switched on (ariaPressed) is filled in the
-// selected colour.
+// selected colour. While it is pending (a save that runs) its words and icon fade out and a spinner turns in their
+// place, so it keeps its colour and its size.
 const Button = ({
 	variant = 'primary',
 	size = 'default',
 	icon,
 	iconPosition = 'end',
 	isWide = false,
+	isPending = false,
 	value,
 	className,
 	...rest
@@ -83,13 +86,16 @@ const Button = ({
 				isIconOnly && 'is-icon-only',
 				!isIconOnly && icon && iconPosition === 'end' && 'is-icon-end',
 				isWide && 'is-wide',
+				isPending && 'is-pending',
 				className,
 			)}
+			isPending={isPending}
 			{...rest}
 		>
 			{icon && iconPosition === 'start' && <Icon name={icon} />}
-			{value}
+			{value && <span className="button-value">{value}</span>}
 			{icon && iconPosition === 'end' && <Icon name={icon} />}
+			{isPending && <Spinner ariaLabel="Bezig" />}
 		</Interactive>
 	);
 };

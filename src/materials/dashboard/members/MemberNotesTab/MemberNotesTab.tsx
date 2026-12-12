@@ -102,7 +102,8 @@ const MemberNotesTab = ({
 					<Button
 						size="small"
 						value="Notitie opslaan"
-						disabled={body.trim() === '' || addNote.isPending}
+						disabled={body.trim() === ''}
+						isPending={addNote.isPending}
 						onClick={handleSave}
 					/>
 				</Card>
@@ -126,7 +127,7 @@ const MemberNotesTab = ({
 				title="Notitie verwijderen?"
 				text={canDeleteForGood ? 'De notitie gaat voorgoed weg. Dit kan niet ongedaan worden gemaakt.' : 'De notitie verdwijnt uit het dossier.'}
 				confirmLabel="Verwijderen"
-				isConfirmDisabled={removeNote.isPending}
+				isConfirmPending={removeNote.isPending}
 				onConfirm={handleRemove}
 			/>
 		</Stack>

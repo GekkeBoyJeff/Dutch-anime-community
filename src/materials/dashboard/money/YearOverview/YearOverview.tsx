@@ -309,7 +309,7 @@ const YearOverview = ({
 						title="Saldo op 1 januari"
 						text={`Wat er op 1 januari ${overview.year} op de DAC-rekening en in de kas stond. Saldo + ontvangen − betaald = saldo nu.`}
 						confirmLabel="Opslaan"
-						isConfirmDisabled={saveStartBalance.isPending}
+						isConfirmPending={saveStartBalance.isPending}
 						onConfirm={() => handleSaveStart(overview)}
 					>
 						<Field label="Saldo">

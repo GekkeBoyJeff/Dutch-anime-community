@@ -85,12 +85,13 @@ export type DashboardHeaderProps = {
 // The props of the Button itself: an action without where it goes on a phone.
 const getButtonProps = ({ phonePlace, isPhoneOnly, ...button }: HeaderAction): ButtonProps => button;
 
-// An action as a tile in the panel the round button opens: its name, its icon, red when it removes something.
+// An action as a tile in the panel the round button opens: its name, its icon, red when it removes something. A tile
+// has no spinner, so an action whose save runs is off there until it is done.
 const getActionTile = (action: HeaderAction): MenuItem => ({
 	label: action.value ?? action.ariaLabel ?? '',
 	icon: action.icon,
 	isDanger: action.variant === 'danger' || action.variant === 'text-danger',
-	disabled: action.disabled,
+	disabled: action.disabled || action.isPending,
 	url: action.url,
 	onClick: action.onClick,
 });
@@ -114,6 +115,7 @@ const PhoneActions = ({ actions }: PhoneActionsProps) => {
 				url={action.url}
 				target={action.target}
 				disabled={action.disabled}
+				isPending={action.isPending}
 				onClick={action.onClick}
 			/>
 		);

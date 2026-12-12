@@ -23,7 +23,7 @@ export type ClaimRejection = {
 export type RejectClaimDialogProps = {
 	// The claim to reject.
 	claim: MoneyClaim;
-	// Turns the confirm button off while the claim is rejected.
+	// Shows a spinner on the confirm button while the claim is rejected.
 	isPending: boolean;
 	// Closes the dialog and keeps the claim as it is.
 	onClose: () => void;
@@ -64,7 +64,7 @@ const RejectClaimDialog = ({
 			title="Declaratie afkeuren"
 			text={`${claim.description} · ${formatEuros(claim.amount_cents)} · ${claim.claimantName} · ${claim.eventName}`}
 			confirmLabel="Afkeuren"
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
 			<Field label="Waarom">

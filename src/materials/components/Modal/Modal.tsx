@@ -49,6 +49,8 @@ export type ModalProps = {
 	// Keeps the main button from being pressed until the decision is complete, e.g. until "VERWIJDEREN" is typed.
 	// Defaults to false.
 	isConfirmDisabled?: boolean;
+	// Shows a spinner on the main button while its save runs, so it cannot be pressed twice. Defaults to false.
+	isConfirmPending?: boolean;
 	// The text of the button that closes the dialog without doing anything. Defaults to 'Annuleren'. Empty for a
 	// dialog whose main button is the only way on, such as "Terug naar bewerken".
 	cancelLabel?: string;
@@ -70,6 +72,7 @@ const ModalBody = ({
 	confirmLabel,
 	confirmIcon,
 	isConfirmDisabled = false,
+	isConfirmPending = false,
 	cancelLabel = 'Annuleren',
 	onConfirm,
 }: ModalProps) => (
@@ -114,6 +117,7 @@ const ModalBody = ({
 					value={confirmLabel}
 					icon={confirmIcon}
 					disabled={isConfirmDisabled}
+					isPending={isConfirmPending}
 					onClick={onConfirm}
 				/>
 			</div>

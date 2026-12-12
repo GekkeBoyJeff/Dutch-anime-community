@@ -55,7 +55,8 @@ const CostsPage = () => {
 							open
 							cost={costInPanel ?? undefined}
 							events={moneyEvents}
-							isPending={saveCost.isPending || removeCost.isPending}
+							isSaving={saveCost.isPending}
+							isRemoving={removeCost.isPending}
 							onClose={handleClosePanel}
 							onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: handleClosePanel })}
 							onRemove={(cost) => removeCost.mutate(cost, { onSuccess: handleClosePanel })}

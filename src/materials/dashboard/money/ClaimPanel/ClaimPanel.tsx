@@ -23,7 +23,7 @@ export type ClaimPanelProps = {
 	people: Map<number, MoneyPerson>;
 	// The members row of whoever looks, to stop them deciding on their own claim.
 	viewerMemberId: number;
-	// Turns "Goedkeuren" off while the claim is approved.
+	// Shows a spinner on "Goedkeuren" while the claim is approved.
 	isPending: boolean;
 	// Approves the claim ("Goedkeuren").
 	onApprove: () => void;
@@ -97,7 +97,7 @@ const ClaimPanel = ({
 					/>
 					<Button
 						value="Goedkeuren"
-						disabled={isPending}
+						isPending={isPending}
 						onClick={onApprove}
 					/>
 				</div>

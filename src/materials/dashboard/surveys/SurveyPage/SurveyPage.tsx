@@ -263,7 +263,7 @@ const SentSurveyScreen = ({
 				title="Enquête sluiten?"
 				text={`Er komen geen antwoorden meer bij. De ${NUMBER_FORMAT.format(survey.response_count)} antwoorden blijven staan.`}
 				confirmLabel="Sluiten"
-				isConfirmDisabled={close.isPending}
+				isConfirmPending={close.isPending}
 				onConfirm={() => close.mutate(survey.id, { onSuccess: () => onDialogChange(undefined) })}
 			/>
 

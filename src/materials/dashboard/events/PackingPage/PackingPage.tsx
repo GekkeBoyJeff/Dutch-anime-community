@@ -270,7 +270,8 @@ const AddPackingItemCard = ({
 				size="small"
 				value="Toevoegen"
 				icon="plus"
-				disabled={!newName.trim() || !newBringer || addItem.isPending}
+				disabled={!newName.trim() || !newBringer}
+				isPending={addItem.isPending}
 				onClick={handleAdd}
 			/>
 		</Card>

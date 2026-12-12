@@ -16,6 +16,24 @@
 
 	@include press;
 
+	.button-value {
+		transition: opacity $speed-fast $ease;
+	}
+
+	.spinner {
+		--spinner-color: currentColor;
+		--spinner-track: color-mix(in srgb, currentColor 25%, transparent);
+		position: absolute;
+		inset: 0;
+		align-items: center;
+		justify-content: center;
+		transition: opacity $speed-fast $ease;
+
+		@starting-style {
+			opacity: 0;
+		}
+	}
+
 	&.is-icon-end {
 		@include interactive {
 			--icon-translate: 0.125rem 0;
@@ -47,7 +65,7 @@
 		}
 
 		&:disabled,
-		&[aria-disabled='true'] {
+		&[aria-disabled='true']:not(.is-pending) {
 			background-color: transparent;
 			box-shadow: inset 0 0 0 $line $border;
 		}
@@ -195,8 +213,18 @@
 		}
 	}
 
+	&.is-pending {
+		position: relative;
+		cursor: progress;
+
+		.button-value,
+		.icon {
+			opacity: 0;
+		}
+	}
+
 	&:disabled,
-	&[aria-disabled='true'] {
+	&[aria-disabled='true']:not(.is-pending) {
 		background-color: $border;
 		box-shadow: none;
 		color: $color-tertiary;

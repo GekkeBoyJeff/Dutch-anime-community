@@ -38,7 +38,7 @@ export type HintEditorProps = {
 	characters: AnimeCharacter[];
 	// The characters file's image folder, to show a portrait stored before that is not among `characters`.
 	imageBase: string;
-	// Whether a save is under way; the button waits meanwhile.
+	// Whether a save is under way: "Opslaan" shows a spinner meanwhile.
 	isPending: boolean;
 	// Saves the three hints, the wiki's host (or null without a wiki), and the pictures picked on this device by the
 	// preview address a hint holds until they are uploaded.
@@ -375,7 +375,7 @@ const HintEditor = ({
 	const foundPictures = useWikiPictures(wikiPicturesQuery, hasWiki ? wikiHost : null, pictureSearch);
 	const pictureStatus = getPictureStatus(hasWiki, searchWords !== '', foundPictures);
 	const pictures = getPictureChoices(savedEntry?.picture, draft.picture, getStoredPictures(draft, savedEntry) ?? [], foundPictures ?? []);
-	const canSave = drafts.every(isDraftComplete) && isWikiValid && !isPending;
+	const canSave = drafts.every(isDraftComplete) && isWikiValid;
 	const portraits = getPortraitChoices(characters, drafts, imageBase);
 
 	const updateDraft = (change: Partial<HintDraft>) => setDrafts(drafts.map((item, index) => (index === chosenIndex ? {
@@ -399,6 +399,7 @@ const HintEditor = ({
 			size="wide"
 			confirmLabel="Opslaan"
 			isConfirmDisabled={!canSave}
+			isConfirmPending={isPending}
 			className="hint-editor"
 			onConfirm={() => onConfirm(drafts.map((item, index) => toEntry(item, entries?.[index])), wikiHost || null, pickedPictures)}
 			onClose={onClose}

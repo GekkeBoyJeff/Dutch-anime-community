@@ -1,4 +1,6 @@
 // Spinner is a small spinning ring that shows something is loading.
+// A consumer that draws it on a surface of its own colour, such as a Button, sets --spinner-color (the part that turns)
+// and --spinner-track (the ring under it); not set, they are the text colour and the line colour.
 
 import { classNames } from '@/lib/classNames';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';

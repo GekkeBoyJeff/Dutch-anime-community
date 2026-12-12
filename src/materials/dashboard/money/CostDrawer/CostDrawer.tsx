@@ -57,8 +57,10 @@ export type CostDrawerProps = {
 	// Books only on an event, without the choice "Algemeen": for the event team without "Geld", who may add costs to an
 	// event but not to "Algemeen" (the database refuses those). Defaults to false.
 	isForEventsOnly?: boolean;
-	// Whether the cost is being saved or removed: "Toevoegen", "Opslaan" and "Kosten weghalen" are off then.
-	isPending: boolean;
+	// Whether the cost is being saved: "Toevoegen" or "Opslaan" shows a spinner, and "Kosten weghalen" is off.
+	isSaving: boolean;
+	// Whether the cost is being removed: "Kosten weghalen" shows a spinner, and "Toevoegen" or "Opslaan" is off.
+	isRemoving: boolean;
 	// Called when it closes.
 	onClose: () => void;
 	// Called with the cost once the form is complete and confirmed; the page saves it (useSaveCost).
@@ -105,7 +107,8 @@ const CostDrawer = ({
 	events,
 	defaultEventId,
 	isForEventsOnly = false,
-	isPending,
+	isSaving,
+	isRemoving,
 	onClose,
 	onConfirm,
 	onRemove,
@@ -155,7 +158,8 @@ const CostDrawer = ({
 			title={cost ? 'Kosten aanpassen' : 'Kosten toevoegen'}
 			text="Geld › Kosten"
 			confirmLabel={cost ? 'Opslaan' : 'Toevoegen'}
-			isConfirmDisabled={isPending}
+			isConfirmDisabled={isRemoving}
+			isConfirmPending={isSaving}
 			onConfirm={handleConfirm}
 			className="cost-drawer"
 		>
@@ -283,7 +287,8 @@ const CostDrawer = ({
 					size="small"
 					icon="trash"
 					value="Kosten weghalen"
-					disabled={isPending}
+					disabled={isSaving}
+					isPending={isRemoving}
 					onClick={() => onRemove(cost)}
 				/>
 			)}

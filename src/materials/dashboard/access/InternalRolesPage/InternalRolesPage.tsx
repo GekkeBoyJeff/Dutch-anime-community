@@ -449,7 +449,7 @@ const InternalRolesPage = () => {
 								title={removing ? `${getRoleLabel(removing.role)} afhalen bij ${getFirstName(removing.name)}?` : ''}
 								text={removing ? describeRemoval(removing, loaded) : ''}
 								confirmLabel="Afhalen"
-								isConfirmDisabled={removeRole.isPending}
+								isConfirmPending={removeRole.isPending}
 								onConfirm={handleRemove}
 							/>
 						</>

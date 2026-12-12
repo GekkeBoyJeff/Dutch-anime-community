@@ -152,7 +152,8 @@ const NewSitePageDialog = ({
 			title="Nieuwe pagina"
 			text="Een titel en een adres. De blokken zet je er daarna in."
 			confirmLabel="Maken"
-			isConfirmDisabled={!title.trim() || !address || pathProblem !== undefined || isPending}
+			isConfirmDisabled={!title.trim() || !address || pathProblem !== undefined}
+			isConfirmPending={isPending}
 			onConfirm={onConfirm}
 			className="site-pages-form"
 		>
@@ -213,7 +214,7 @@ const DeleteSitePageDialog = ({
 			title={`${page?.title ?? ''} verwijderen?`}
 			text={`${getSiteHost()}${page?.path ?? ''} gaat offline. Links ernaar gaan naar Home.${isLinked ? ' Een menubalk of footer linkt ernaar: haal die link daar weg.' : ''}`}
 			confirmLabel="Verwijderen"
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={onConfirm}
 		/>
 	);

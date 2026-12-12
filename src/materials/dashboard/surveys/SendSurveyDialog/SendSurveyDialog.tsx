@@ -44,7 +44,7 @@ export type SendSurveyDialogProps = {
 	closingDay: string;
 	// Whether the dialog is open.
 	open: boolean;
-	// Whether the survey is being sent: "Versturen" is off then. Defaults to false.
+	// Whether the survey is being sent: "Versturen" shows a spinner then. Defaults to false.
 	isPending?: boolean;
 	// Called when it closes.
 	onClose: () => void;
@@ -85,7 +85,7 @@ const SendSurveyDialog = ({
 			text="Daarna kan hij niet meer veranderen: iedereen beantwoordt dezelfde vragen."
 			confirmLabel="Versturen"
 			cancelLabel="Niet versturen"
-			isConfirmDisabled={isPending}
+			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 			size="wide"
 			className="send-survey-dialog"

@@ -383,7 +383,7 @@ const StaffRosterActions = ({
 type ReopenRosterDialogProps = {
 	// Whether the dialog is open.
 	open: boolean;
-	// Whether the roster is being opened: the button is off then.
+	// Whether the roster is being opened: the button shows a spinner then.
 	isPending: boolean;
 	// Called when the dialog closes without opening the roster.
 	onClose: () => void;
@@ -407,7 +407,8 @@ const ReopenRosterDialog = ({
 			title="Weer openzetten"
 			text="De staff kiest en wijzigt de blokken weer zelf, tot het moment dat je kiest. Daarna staat het rooster weer vast."
 			confirmLabel="Openzetten"
-			isConfirmDisabled={isPending || !until || parseDutchDateTime(until) <= new Date()}
+			isConfirmDisabled={!until || parseDutchDateTime(until) <= new Date()}
+			isConfirmPending={isPending}
 			onConfirm={() => onConfirm(parseDutchDateTime(until))}
 		>
 			<Field label="Inschrijven kan tot">
