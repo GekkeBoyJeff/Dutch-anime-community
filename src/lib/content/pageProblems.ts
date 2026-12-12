@@ -8,7 +8,7 @@
 import { getBlockDefinition } from '@/lib/content/blockDefinitions';
 import { COLORSET_NAMES } from '@/lib/content/blockEditor';
 import type { BlockField, NumberField } from '@/lib/content/blockEditor';
-import { filterVisibleSections, getItemsAt, getTextValue, getValueAt, getWordsKey, isShown } from '@/lib/content/blockValues';
+import { filterVisibleSections, getItemsAt, getTextValue, getValueAt, isShown } from '@/lib/content/blockValues';
 import { findPathProblem } from '@/lib/content/findPathProblem';
 import { findSiteLinks } from '@/lib/content/findSiteLinks';
 import type { PageBlock, PageSettings } from '@/lib/content/pageVersion';
@@ -208,7 +208,7 @@ const findFieldProblems = (block: PageBlock): PageProblem[] => {
 			}
 
 			if (blockField.kind === 'link' && value !== undefined) {
-				const words = getTextValue(getValueAt(value, getWordsKey(blockField)));
+				const words = getTextValue(getValueAt(value, 'value'));
 				const address = getTextValue(getValueAt(value, 'url'));
 
 				checkLength(words, blockField.max, name, `${fieldKey}-value`);
