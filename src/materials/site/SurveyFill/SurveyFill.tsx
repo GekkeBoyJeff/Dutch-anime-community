@@ -493,7 +493,7 @@ const SurveyFill = () => {
 						answer={answers.get(question.id)}
 						onAnswerChange={(answer) => setAnswersDraft(new Map(answers).set(question.id, answer))}
 						sendError={sendError}
-						isNextDisabled={(question.is_required && !isAnswered(answers.get(question.id))) || (isLastQuestion && isPreview)}
+						isNextDisabled={(question.is_required && !isAnswered(answers.get(question.id))) || (isLastQuestion && (isPreview || submit.isPending))}
 						onBack={() => setProgress(step.index === 0
 							? { name: 'choose' }
 							: {
@@ -517,6 +517,7 @@ const SurveyFill = () => {
 				title="Je antwoorden weghalen?"
 				text="Ze verdwijnen uit de resultaten. Zolang de enquête loopt, kun je hem opnieuw invullen."
 				confirmLabel="Weghalen"
+				isConfirmDisabled={remove.isPending}
 				onConfirm={handleRemove}
 			/>
 		</main>
