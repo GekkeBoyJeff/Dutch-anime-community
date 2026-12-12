@@ -14,7 +14,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: spacing(s);
-		padding: spacing(s) spacing(m);
+		padding: var(--segmented-control-padding, #{spacing(s) spacing(m)});
 		border-radius: $rounded-full;
 		color: $color-secondary;
 		@include type(small);
@@ -29,6 +29,15 @@
 			background-color: $background;
 			box-shadow: $shadow-small;
 			color: $color;
+
+			@include on-colorset(dark) {
+				background-color: $selected;
+				color: $on-selected;
+
+				.segmented-control-count {
+					color: $on-selected;
+				}
+			}
 		}
 
 		.segmented-control-count {

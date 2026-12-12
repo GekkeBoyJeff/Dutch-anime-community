@@ -2734,8 +2734,10 @@ export type Database = {
       search_visitors: {
         Args: { search: string; target_event: number }
         Returns: {
+          handle: string
           member_id: number
           name: string
+          photo_url: string
         }[]
       }
       send_page_for_approval: {

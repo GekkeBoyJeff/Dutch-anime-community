@@ -1,5 +1,7 @@
 .badge-scan {
-	padding-block-end: max(#{spacing(l)}, env(safe-area-inset-bottom));
+	@include bp(tablet) {
+		--camera-screen-padding-block-end: 0;
+	}
 
 	.badge-scan-body {
 		display: flex;
@@ -19,9 +21,13 @@
 			flex: 1;
 			flex-direction: column;
 			align-items: center;
-			justify-content: center;
 			gap: spacing(l);
 			min-block-size: 0;
+			padding-block-start: spacing(4xl);
+
+			@include bp(tablet) {
+				padding-block-start: spacing(3xl);
+			}
 
 			@include bp(tablet, true) {
 				&.is-hidden {
@@ -31,31 +37,95 @@
 
 			@include bp(desktop) {
 				flex: 3;
+				padding-block-start: 0;
 			}
 
-			.badge-scan-bar {
+			.badge-scan-status {
 				position: absolute;
 				inset-inline: 0;
 				inset-block-start: 0;
 				z-index: 1;
 				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				padding: spacing(m);
-				border-radius: $rounded-m;
-				background-color: $status-success;
-				color: $status-success-text;
-				text-align: start;
-				box-shadow: $shadow-medium;
+				justify-content: center;
 
-				&.is-warning {
-					background-color: $status-warning;
-					color: $status-warning-text;
+				@include bp(desktop) {
+					inset-block-start: spacing(l);
 				}
 
-				.badge-scan-bar-text {
+				.badge-scan-bar {
 					display: flex;
-					flex-direction: column;
+					align-items: center;
+					gap: spacing(m);
+					inline-size: min(100%, 26rem);
+					padding: spacing(s) spacing(l) spacing(s) spacing(s);
+					border-radius: $rounded-m;
+					text-align: start;
+					box-shadow: $shadow-medium;
+					transition:
+						opacity $speed $ease,
+						transform $speed $ease;
+
+					@starting-style {
+						opacity: 0;
+						transform: translateY(-0.5rem);
+					}
+
+					.avatar {
+						flex: none;
+					}
+
+					.badge-scan-bar-icon {
+						display: flex;
+						flex: none;
+						align-items: center;
+						justify-content: center;
+						inline-size: 2.5rem;
+						aspect-ratio: 1;
+						border-radius: 50%;
+					}
+
+					.badge-scan-bar-text {
+						display: flex;
+						flex-direction: column;
+						min-inline-size: 0;
+
+						.badge-scan-bar-line {
+							color: $color-secondary;
+						}
+					}
+
+					&.is-good {
+						.avatar {
+							box-shadow: 0 0 0 $line-strong $status-success-dot;
+						}
+
+						.badge-scan-bar-icon {
+							background-color: $status-success;
+							color: $status-success-text;
+						}
+					}
+
+					&.is-yellow {
+						.avatar {
+							box-shadow: 0 0 0 $line-strong $status-warning-dot;
+						}
+
+						.badge-scan-bar-icon {
+							background-color: $status-warning;
+							color: $status-warning-text;
+						}
+					}
+
+					&.is-red {
+						.avatar {
+							box-shadow: 0 0 0 $line-strong $status-error-dot;
+						}
+
+						.badge-scan-bar-icon {
+							background-color: $status-error;
+							color: $status-error-text;
+						}
+					}
 				}
 			}
 
@@ -63,39 +133,97 @@
 				display: flex;
 				flex-direction: column;
 				align-items: center;
-				gap: spacing(l);
+				gap: spacing(m);
+				inline-size: min(100%, 22rem);
+				text-align: center;
+
+				.badge-scan-help-text {
+					color: $color-secondary;
+				}
+
+				.badge-scan-help-note {
+					color: $color-tertiary;
+				}
 
 				.badge-scan-help-steps {
-					max-inline-size: $measure;
-					color: $color-secondary;
+					display: flex;
+					flex-direction: column;
+					gap: spacing(s);
+					align-self: stretch;
+					counter-reset: help-step;
+					text-align: start;
+
+					.badge-scan-help-step {
+						display: flex;
+						align-items: center;
+						gap: spacing(m);
+						padding: spacing(m);
+						border-radius: $rounded-s;
+						background-color: $control;
+						counter-increment: help-step;
+
+						&::before {
+							content: counter(help-step);
+							display: flex;
+							flex: none;
+							align-items: center;
+							justify-content: center;
+							inline-size: 1.5rem;
+							aspect-ratio: 1;
+							border-radius: 50%;
+							background-color: $action;
+							color: $on-action;
+							font-weight: $weight-medium;
+						}
+					}
+				}
+			}
+
+			> .avatar-stack {
+				flex-direction: row-reverse;
+				padding: spacing(xs) spacing(xs) spacing(xs) spacing(m);
+				border-radius: $rounded-full;
+				background-color: $control;
+				color: $color-secondary;
+
+				@include bp(desktop) {
+					position: absolute;
+					inset-block-end: spacing(l);
 				}
 			}
 		}
 
 		.badge-scan-today {
 			display: flex;
-			flex: 1;
 			flex-direction: column;
 			gap: spacing(m);
 			min-block-size: 0;
 			padding: spacing(l);
 			overflow-y: auto;
 			border-radius: $rounded-l;
-			background-color: $background;
-			color: $color;
 
 			@include bp(tablet, true) {
+				flex: 1;
+
 				&.is-hidden {
 					display: none;
 				}
 			}
 
 			@include bp(tablet) {
-				flex: 0 1 40%;
+				flex: 0 1 35%;
+				margin-inline: calc(-1 * var(--camera-screen-edge));
+				padding-block-end: calc(#{spacing(l)} + env(safe-area-inset-bottom));
+				border-end-start-radius: 0;
+				border-end-end-radius: 0;
 			}
 
 			@include bp(desktop) {
 				flex: 2;
+				margin: 0;
+				padding-block-end: spacing(l);
+				border-radius: $rounded-m;
+				box-shadow: inset 0 0 0 $line $border;
 			}
 
 			.badge-scan-today-head {
@@ -119,9 +247,21 @@
 		display: flex;
 		justify-content: center;
 		align-self: stretch;
+		transition:
+			opacity $speed-fast $ease,
+			visibility $speed-fast;
 
 		@include bp(tablet) {
 			display: none;
+		}
+
+		.segmented-control {
+			--segmented-control-padding: #{spacing(m) spacing(xl)};
+		}
+
+		&.is-invisible {
+			visibility: hidden;
+			opacity: 0;
 		}
 	}
 
@@ -129,6 +269,7 @@
 		position: fixed;
 		inset-inline: 0;
 		inset-block-end: 0;
+		z-index: 1;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -144,17 +285,37 @@
 		border-start-end-radius: $rounded-l;
 		box-shadow: $shadow-xlarge;
 
+		@include bp(tablet) {
+			inset-inline: auto;
+			inline-size: panel-width(m);
+		}
+
 		> .title {
 			align-self: flex-start;
 		}
 
-		.alert {
+		.badge-scan-sheet-counted {
+			display: flex;
+			gap: spacing(m);
 			align-self: stretch;
+			padding: spacing(l);
+			border-radius: $rounded-s;
+			background-color: $status-success;
+			color: $status-success-text;
+
+			&.is-earlier {
+				background-color: $status-warning;
+				color: $status-warning-text;
+			}
+
+			.badge-scan-sheet-counted-text {
+				display: flex;
+				flex-direction: column;
+			}
 		}
 
-		@include bp(tablet) {
-			inset-inline: auto;
-			inline-size: panel-width(m);
+		.alert {
+			align-self: stretch;
 		}
 	}
 }

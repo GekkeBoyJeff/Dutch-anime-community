@@ -1,7 +1,9 @@
 // EventPeopleList is people around an event as rows: each with their face, a name, a line under it and a tag that says
-// where they stand, such as the waiting list of a meetup or who brings what to a con.
+// where they stand, such as the waiting list of a meetup or who brings what to a con, or a button to act on them.
 
 import Avatar from '@/materials/basics/Avatar/Avatar';
+import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 
@@ -17,6 +19,8 @@ export type EventPerson = {
 	sub?: string;
 	// The tag at the end of the row ("Plek 2", "Ingepakt"). Defaults to none.
 	tag?: TagProps;
+	// A button at the end of the row, instead of a tag ("Tellen"). Defaults to none.
+	action?: ButtonProps;
 };
 
 export type EventPeopleListProps = {
@@ -42,6 +46,12 @@ const EventPeopleList = ({ items }: EventPeopleListProps) => (
 					{person.sub && <span className="body is-caption event-people-list-sub">{person.sub}</span>}
 				</span>
 				{person.tag && <Tag {...person.tag} />}
+				{person.action && (
+					<Button
+						size="compact"
+						{...person.action}
+					/>
+				)}
 			</li>
 		))}
 	</ul>

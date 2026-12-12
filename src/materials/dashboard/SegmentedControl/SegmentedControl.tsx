@@ -3,6 +3,8 @@
 // such a choice always looks the same.
 
 import { classNames } from '@/lib/classNames';
+import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
 // One choice in the control.
@@ -13,6 +15,8 @@ export type SegmentedControlItem<Value extends string> = {
 	label: string;
 	// How many things the choice shows, after the word ("Alles 6"). Defaults to none: no count.
 	count?: number;
+	// An icon before the word. Defaults to none.
+	icon?: IconName;
 };
 
 export type SegmentedControlProps<Value extends string> = {
@@ -63,6 +67,7 @@ const SegmentedControl = <Value extends string>({
 						disabled={disabled}
 						onClick={() => onValueChange(item.value)}
 					>
+						{item.icon && <Icon name={item.icon} />}
 						{item.label}
 						{typeof item.count === 'number' && (
 							<span className="segmented-control-count">{COUNT_FORMAT.format(item.count)}</span>

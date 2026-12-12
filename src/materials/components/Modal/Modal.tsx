@@ -1,7 +1,8 @@
 'use client';
 
 // Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
-// next, what the page puts in it, and two buttons; on a phone a sheet from the bottom. As a drawer (`isDrawer`) it is a
+// next, what the page puts in it, and two buttons (or none, when what it holds acts by itself); on a phone a sheet from
+// the bottom. As a drawer (`isDrawer`) it is a
 // panel from the right instead, for a form you fill without leaving the list behind it.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state,
@@ -40,8 +41,9 @@ export type ModalProps = {
 	// (a cost in "Geld › Kosten"): the list stays visible behind it, so you see where the new row will land. Defaults to
 	// false.
 	isDrawer?: boolean;
-	// The text of the main button ("Publiceren", "Verwijderen").
-	confirmLabel: string;
+	// The text of the main button ("Publiceren", "Verwijderen"). Defaults to none: what the dialog holds acts by itself
+	// (a "Tellen" on each row), so it has no buttons of its own and closes with its cross.
+	confirmLabel?: string;
 	// An icon after the text of the main button, such as a paper plane on "Versturen".
 	confirmIcon?: IconName;
 	// Keeps the main button from being pressed until the decision is complete, e.g. until "VERWIJDEREN" is typed.
@@ -93,27 +95,29 @@ const ModalBody = ({
 
 		{children && <div className="modal-content">{children}</div>}
 
-		<div className="modal-actions">
-			{cancelLabel && (
-				<Dialog.Close
-					render={(
-						<Button
-							variant="outline"
-							size="small"
-							value={cancelLabel}
-						/>
-					)}
+		{confirmLabel && (
+			<div className="modal-actions">
+				{cancelLabel && (
+					<Dialog.Close
+						render={(
+							<Button
+								variant="outline"
+								size="small"
+								value={cancelLabel}
+							/>
+						)}
+					/>
+				)}
+				<Button
+					variant={variant === 'danger' ? 'danger' : 'primary'}
+					size="small"
+					value={confirmLabel}
+					icon={confirmIcon}
+					disabled={isConfirmDisabled}
+					onClick={onConfirm}
 				/>
-			)}
-			<Button
-				variant={variant === 'danger' ? 'danger' : 'primary'}
-				size="small"
-				value={confirmLabel}
-				icon={confirmIcon}
-				disabled={isConfirmDisabled}
-				onClick={onConfirm}
-			/>
-		</div>
+			</div>
+		)}
 	</>
 );
 

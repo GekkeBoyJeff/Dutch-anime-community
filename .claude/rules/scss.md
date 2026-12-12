@@ -164,7 +164,8 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
   Storybook, so the screen's story imports it too, as its last import (`import './SignIn.scss';`).
 - These are global stylesheets, so the root class is the component's name (a page's: its name without "Page", rule 2),
   and the file is `<Name>.scss` in the component's folder.
-- Movement for loading and entering lives only in `DashboardPage.scss` and `Media.scss` (`components.md`, "Loading and
+- Movement for loading and entering lives only in `DashboardPage.scss`, `Media.scss` and, for a camera's live picture,
+  `Viewfinder.scss`; the scanner's bar after a scan slides in from `BadgeScanPage.scss` (`components.md`, "Loading and
   movement").
 
 ## Type, layout and colour

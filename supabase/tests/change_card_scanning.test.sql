@@ -1,12 +1,13 @@
 -- pgTAP tests for scanning cards (migration change_card_scanning): who may scan at a con (whoever may use Apps, and the
 -- con's own staff of any rank; nobody else, and nobody on a day that is not the con's, at a concept or at an event that
 -- is not a con); that a visitor counts once per con, also when counted on an earlier day; counting a visitor found by
--- name; the con's scans with names, newest first; and the search for a visitor by handle.
+-- name; the con's scans with names, newest first; and the search for a visitor by handle, with their name and handle
+-- (migration show_visitor_faces_in_search).
 -- Everything runs in one transaction that is rolled back at the end; it makes its own people, cons and scans.
 
 begin;
 
-select plan(21);
+select plan(22);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('e9000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-scanning-' || number || '@test.invalid', '{"provider": "email"}', '{}'
@@ -211,6 +212,12 @@ select results_eq(
 	format('select member_id from public.search_visitors(%s, %L)', pg_temp.event_id('pgtap-scan-today'), 'visitor'),
 	format('values (%s::bigint), (%s::bigint)', pg_temp.member_id('sc_visitor_one'), pg_temp.member_id('sc_visitor_two')),
 	'the search finds members with an account by their handle'
+);
+
+select results_eq(
+	format('select name, handle, photo_url from public.search_visitors(%s, %L)', pg_temp.event_id('pgtap-scan-today'), 'visitor_one'),
+	$$values ('Name Surname 4', 'sc_visitor_one', null::text)$$,
+	'the search answers with the name, the handle and the photo on the card (none here), for the face in its row'
 );
 
 select is_empty(
