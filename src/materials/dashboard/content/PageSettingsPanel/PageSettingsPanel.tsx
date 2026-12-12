@@ -1,7 +1,7 @@
 // PageSettingsPanel is the page itself, behind the gear in the editor's bar: its title, its address, which item of the
 // menu bar is current on it, the text and picture for Google and a shared link, and whether it is on the site.
 
-import { getMediaUrl } from '@/data/content/media';
+import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { findPathProblem } from '@/lib/content/findPathProblem';
 import { PAGE_DESCRIPTION_MAX, PAGE_TITLE_MAX } from '@/lib/content/pageBlocks';

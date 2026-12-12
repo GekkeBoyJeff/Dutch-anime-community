@@ -3,7 +3,8 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { getEventPhotoUrl, loadEvents } from '@/data/events/events';
+import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/data/events/eventPhotos';
+import { loadEvents } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { toStaffRow } from '@/data/events/staff';
 import { getSupabase } from '@/data/supabase';
@@ -225,7 +226,7 @@ const makeSlug = (name: string): string => name
 // photo. Anything else goes through storePickedImage: a file just picked is uploaded, a stored photo keeps its path.
 const storePhoto = async (photo: PickedImage | undefined, isCopy: boolean): Promise<string | null> => {
 	if (isCopy && photo?.path && !photo.file) {
-		const bucket = getSupabase().storage.from('event-photos').throwOnError();
+		const bucket = getSupabase().storage.from(EVENT_PHOTO_BUCKET).throwOnError();
 		const sourcePath = photo.path;
 		const path = `${crypto.randomUUID()}.${sourcePath.split('.').pop()}`;
 		// The photo itself, then each width to the same width under the new name.
@@ -247,7 +248,7 @@ const storePhoto = async (photo: PickedImage | undefined, isCopy: boolean): Prom
 		return path;
 	}
 
-	return storePickedImage('event-photos', photo);
+	return storePickedImage(EVENT_PHOTO_BUCKET, photo);
 };
 
 // Adds a new event under the first free address: "samen-naar-de-bios", else "-2", "-3" … A taken address is refused
@@ -465,7 +466,7 @@ const saveEventDraft = async ({
 		// No event points at a photo this save uploaded or copied, so nothing would ever show or remove it. A later step
 		// that fails leaves it: the event points at it by then.
 		if (photoPath && photoPath !== draft.photo?.path) {
-			await removeImage('event-photos', photoPath);
+			await removeImage(EVENT_PHOTO_BUCKET, photoPath);
 		}
 
 		throw error;
@@ -485,7 +486,7 @@ const saveEventDraft = async ({
 	const oldPath = existing?.event.photo_path;
 
 	if (oldPath && oldPath !== photoPath) {
-		await removeImage('event-photos', oldPath);
+		await removeImage(EVENT_PHOTO_BUCKET, oldPath);
 	}
 
 	return eventId;

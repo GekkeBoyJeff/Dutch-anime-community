@@ -5,31 +5,18 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { MEDIA_BUCKET } from '@/data/content/mediaPhotos';
 import { eventChoicesQuery } from '@/data/events/eventChoices';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, uploadImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import type { Tables } from '@/types/database.types';
 
-// The public bucket that holds the photos of the media library.
-const MEDIA_BUCKET = 'media';
-
 // The photo types the media bucket takes.
 export const MEDIA_FILE_TYPES = 'image/jpeg,image/png,image/webp,image/svg+xml';
 
 // The biggest photo that may be uploaded: 10 MB, the limit of the bucket.
 export const MAX_MEDIA_SIZE = 10 * 1024 * 1024;
-
-// The address of a photo. A path that starts with "/" is a file of the site itself (public/media/), and a full address
-// (http…) is passed on as it is; any other path is a file in the media bucket, which is public, so its address works
-// without signing in.
-export const getMediaUrl = (path: string): string => {
-	if (path.startsWith('/') || path.startsWith('http')) {
-		return path;
-	}
-
-	return getSupabase().storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
-};
 
 const loadMedia = async () => {
 	const { data } = await getSupabase().from('media').select('*').order('created_at', { ascending: false }).throwOnError();

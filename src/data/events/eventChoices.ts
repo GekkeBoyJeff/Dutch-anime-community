@@ -1,7 +1,7 @@
 // Every event in a few columns, for the screens that choose one or show it beside something else: a photo in "Inhoud ›
 // Media" and a post can belong to an event, the block "Evenement in detail" shows a published one, Geld books money on
-// events (moneyEvents.ts) and Anime Pictionary stamps a round with a con. Which events come back is decided by RLS on
-// events: the published ones for every signed-in member, drafts too for the event team.
+// events (moneyEvents.ts) and Anime Pictionary stamps a round with a con (pictionaryEvents.ts). Which events come back
+// is decided by RLS on events: the published ones for every signed-in member, drafts too for the event team.
 
 import { queryOptions } from '@tanstack/react-query';
 

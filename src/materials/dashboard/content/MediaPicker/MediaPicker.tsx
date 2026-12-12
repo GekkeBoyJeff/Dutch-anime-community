@@ -4,7 +4,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { getMediaUrl, MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaQuery, useUploadMedia } from '@/data/content/media';
+import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaQuery, useUploadMedia } from '@/data/content/media';
+import { getMediaUrl } from '@/data/content/mediaPhotos';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import InlineError from '@/materials/components/InlineError/InlineError';

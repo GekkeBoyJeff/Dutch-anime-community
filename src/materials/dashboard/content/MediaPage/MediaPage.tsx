@@ -7,7 +7,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { getMediaUrl, MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaWithEventsQuery, useRemoveMedia, useSaveMedia, useUploadMedia } from '@/data/content/media';
+import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaWithEventsQuery, useRemoveMedia, useSaveMedia, useUploadMedia } from '@/data/content/media';
+import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';

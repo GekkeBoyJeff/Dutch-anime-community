@@ -9,7 +9,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { removeOwnSurveyResponse, submitSurveyResponse, surveyFillQuery } from '@/data/surveys/surveyFill';
+import { surveyFillQuery, useRemoveOwnSurveyResponse, useSubmitSurveyResponse } from '@/data/surveys/surveyFill';
 import type { SurveyFillData } from '@/data/surveys/surveyFill';
 import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
 import { FILL_MODES } from '@/lib/surveys/fillModes';
@@ -57,13 +57,13 @@ const formatSurveyLength = (questionCount: number): string => {
 };
 
 // The database's refusal of the answers in words: PT429 is the limit per internet address, 23505 a member who already
-// answered.
-const getSendErrorText = (code: string): string => {
-	if (code === 'PT429') {
+// answered. A failed connection has no code.
+const getSendErrorText = (error: Error): string => {
+	if ('code' in error && error.code === 'PT429') {
 		return 'Er kwamen net te veel antwoorden van deze verbinding. Probeer het over een uur opnieuw.';
 	}
 
-	if (code === '23505') {
+	if ('code' in error && error.code === '23505') {
 		return 'Je hebt deze enquête al ingevuld.';
 	}
 
@@ -390,48 +390,42 @@ const SurveyFill = () => {
 	const [answersDraft, setAnswersDraft] = useState<Map<number, QuestionAnswer>>();
 	const [sendError, setSendError] = useState<string>();
 	const [isRemoving, setIsRemoving] = useState(false);
+	const submit = useSubmitSurveyResponse();
+	const remove = useRemoveOwnSurveyResponse();
 	const step = getSurveyStep(fill, progress);
 	const mode = modeDraft ?? loaded?.survey.fill_modes[0];
 	const discordName = discordNameDraft ?? loaded?.member?.discordHandle ?? '';
 	const answers = answersDraft ?? loaded?.ownAnswers ?? new Map<number, QuestionAnswer>();
 
-	const handleSend = async () => {
+	const handleSend = () => {
 		if (!loaded || !mode) {
 			return;
 		}
 
 		setSendError(undefined);
-
-		const { error } = await submitSurveyResponse(
-			loaded.survey.id,
+		submit.mutate({
+			surveyId: loaded.survey.id,
 			mode,
-			Object.fromEntries(answers),
-			mode === 'discord_name' ? discordName : undefined,
-		);
-
-		if (!error) {
-			setProgress({ name: 'done' });
-			return;
-		}
-
-		setSendError(getSendErrorText(error.code));
+			answers: Object.fromEntries(answers),
+			discordName: mode === 'discord_name' ? discordName : undefined,
+		}, {
+			onSuccess: () => setProgress({ name: 'done' }),
+			onError: (error) => setSendError(getSendErrorText(error)),
+		});
 	};
 
-	const handleRemove = async () => {
-		const { error } = await removeOwnSurveyResponse(surveyId);
-
-		setIsRemoving(false);
-
-		if (error) {
-			setSendError('Weghalen lukte niet. Probeer het opnieuw.');
-			return;
-		}
-
-		// The survey loads again without the removed answers, and what was chosen starts over from it.
-		setModeDraft(undefined);
-		setDiscordNameDraft(undefined);
-		setAnswersDraft(undefined);
-		fill.refetch();
+	const handleRemove = () => {
+		remove.mutate(surveyId, {
+			onSuccess: () => {
+				// The survey loads again without the removed answers, and what was chosen starts over from it.
+				setModeDraft(undefined);
+				setDiscordNameDraft(undefined);
+				setAnswersDraft(undefined);
+				fill.refetch();
+			},
+			onError: () => setSendError('Weghalen lukte niet. Probeer het opnieuw.'),
+			onSettled: () => setIsRemoving(false),
+		});
 	};
 
 	if (step.name === 'loading') {

@@ -5,7 +5,7 @@
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import { getMediaUrl } from '@/data/content/media';
+import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { moveItem, useDragOrder } from '@/hooks/useDragOrder';
 import { classNames } from '@/lib/classNames';
 import type { BlockField, BlockList, FieldSection } from '@/lib/content/blockEditor';

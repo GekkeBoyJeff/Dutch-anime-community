@@ -3,7 +3,7 @@
 // submit_survey_response() takes answers from anyone with the link, delete_my_survey_response() only from a signed-in
 // member.
 
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, useMutation } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { QuestionAnswer } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
@@ -121,23 +121,40 @@ export const surveyFillQuery = (surveyId: number) => queryOptions({
 	gcTime: 0,
 });
 
+// What "Versturen" sends: the survey, how it was filled in, the answers by question, and the typed Discord name in
+// discord_name mode (defaults to none).
+type SurveyResponse = {
+	surveyId: number;
+	mode: Enums<'survey_fill_mode'>;
+	answers: Json;
+	discordName?: string;
+};
+
 // "Versturen", and "Antwoorden aanpassen" in account mode, where the database replaces the member's earlier linked
 // answers. It refuses too many answers from one internet address (PT429) and any other second answer of a member
-// (23505), and returns the error so the page can word it.
-export const submitSurveyResponse = (
-	surveyId: number,
-	mode: Enums<'survey_fill_mode'>,
-	answers: Json,
-	discordName?: string,
-) => getSupabase().rpc('submit_survey_response', {
-	target_survey: surveyId,
-	fill_mode: mode,
-	answers,
-	discord_name: discordName,
+// (23505); the page words the refusal under the question, because the site shows no toasts.
+export const useSubmitSurveyResponse = () => useMutation({
+	// Also tried without a network, so sending on a failing connection says so at once instead of waiting.
+	networkMode: 'offlineFirst',
+	mutationFn: async ({ surveyId, mode, answers, discordName }: SurveyResponse) => {
+		await getSupabase().rpc('submit_survey_response', {
+			target_survey: surveyId,
+			fill_mode: mode,
+			answers,
+			discord_name: discordName,
+		}).throwOnError();
+	},
 });
 
 // "Weghalen": a signed-in member removes their linked answers (account mode), so they can fill it in again while it is
-// open; delete_my_survey_response() refuses anyone who is not signed in.
-export const removeOwnSurveyResponse = (surveyId: number) => getSupabase().rpc('delete_my_survey_response', {
-	target_survey: surveyId,
+// open; delete_my_survey_response() refuses anyone who is not signed in. The page says it when it fails and loads the
+// survey again when it worked.
+export const useRemoveOwnSurveyResponse = () => useMutation({
+	// Also tried without a network, so removing on a failing connection says so at once instead of waiting.
+	networkMode: 'offlineFirst',
+	mutationFn: async (surveyId: number) => {
+		await getSupabase().rpc('delete_my_survey_response', {
+			target_survey: surveyId,
+		}).throwOnError();
+	},
 });

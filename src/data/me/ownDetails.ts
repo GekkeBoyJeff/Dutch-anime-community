@@ -40,7 +40,7 @@ const toCardBanner = (path: string | null): PickedImage | undefined => {
 
 	return {
 		path,
-		previewUrl: getCardBannerUrl(getSupabase(), path),
+		previewUrl: getCardBannerUrl(path),
 	};
 };
 
