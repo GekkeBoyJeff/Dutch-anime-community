@@ -58,8 +58,10 @@ export type ButtonProps = InteractiveProps & {
 // The text always comes from `value`, never from children.
 type ButtonElementProps = ButtonProps & HTMLAttributes<HTMLElement> & { children?: never };
 
-// On hover and keyboard focus the button lifts a little; keyboard focus adds a ring around it. A toggle button that is
-// switched on (ariaPressed) is filled in the selected colour.
+// On hover and keyboard focus the button lifts a little and an icon after its words moves along (one before them, such
+// as a back arrow, stays still: it would move away from where it points); keyboard focus adds a ring around it, and
+// while it is pressed the button shrinks a little. A toggle button that is switched on (ariaPressed) is filled in the
+// selected colour.
 const Button = ({
 	variant = 'primary',
 	size = 'default',
@@ -79,6 +81,7 @@ const Button = ({
 				`is-${variant}`,
 				size !== 'default' && `is-${size}`,
 				isIconOnly && 'is-icon-only',
+				!isIconOnly && icon && iconPosition === 'end' && 'is-icon-end',
 				isWide && 'is-wide',
 				className,
 			)}

@@ -25,6 +25,8 @@
 			color: $color;
 		}
 
+		@include press;
+
 		&[aria-pressed='true'] {
 			background-color: $background;
 			box-shadow: $shadow-small;
