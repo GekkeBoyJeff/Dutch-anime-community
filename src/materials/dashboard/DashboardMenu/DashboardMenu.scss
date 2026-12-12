@@ -350,12 +350,17 @@
 			border-radius: $rounded-full;
 			color: $color-tertiary;
 			font-size: 1.5rem;
+			-webkit-user-drag: none;
 
 			@include interactive {
 				color: $color;
 			}
 
 			@include press;
+
+			.avatar {
+				pointer-events: none;
+			}
 
 			&[aria-current] {
 				color: $color;
