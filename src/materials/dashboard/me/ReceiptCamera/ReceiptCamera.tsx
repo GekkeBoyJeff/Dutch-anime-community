@@ -1,6 +1,6 @@
-// ReceiptCamera is the viewfinder for the photo of a receipt, over the whole screen like a phone's own camera: the back
-// camera with a frame to hold the receipt in, a round button that takes the photo, and a button to pick a photo or pdf
-// that is already on the phone.
+// ReceiptCamera is the camera for the photo of a receipt, over the whole screen: the back camera with a frame to hold
+// the receipt in (Viewfinder), a round button that takes the photo, and a button to pick a photo or pdf that is already
+// on the phone.
 
 import { useRef } from 'react';
 import type { ChangeEvent } from 'react';
@@ -9,7 +9,8 @@ import { useBackCamera } from '@/hooks/useBackCamera';
 import { getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Title from '@/materials/basics/Title/Title';
+import CameraScreen from '@/materials/dashboard/CameraScreen/CameraScreen';
+import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
 
 export type ReceiptCameraProps = {
 	// Called with the photo just taken (a JPEG), or with the photo or pdf picked from the phone instead.
@@ -28,43 +29,6 @@ const RECEIPT_CAMERA_SIZE: MediaTrackConstraints = {
 	width: { ideal: 1920 },
 	height: { ideal: 1440 },
 };
-
-type CameraBarProps = {
-	// Closes the camera without a photo.
-	onClose: () => void;
-};
-
-// The bar of the camera: the button that closes it, and its title in the middle.
-const CameraBar = ({ onClose }: CameraBarProps) => (
-	<div className="receipt-camera-bar">
-		<Button
-			variant="outline-on-photo"
-			size="small"
-			icon="close"
-			ariaLabel="Sluiten"
-			onClick={onClose}
-		/>
-		<Title
-			value="Foto van je bon"
-			size={4}
-			element="p"
-		/>
-		<span className="receipt-camera-bar-space" />
-	</div>
-);
-
-// The frame to hold the receipt in, drawn as its four corners over the video.
-const ReceiptFrame = () => (
-	<div
-		className="receipt-camera-frame"
-		aria-hidden="true"
-	>
-		<span className="receipt-camera-corner is-top-start" />
-		<span className="receipt-camera-corner is-top-end" />
-		<span className="receipt-camera-corner is-bottom-start" />
-		<span className="receipt-camera-corner is-bottom-end" />
-	</div>
-);
 
 type CameraControlsProps = {
 	// Takes the photo the video shows now.
@@ -144,33 +108,20 @@ const ReceiptCamera = ({
 	};
 
 	return (
-		<div
+		<CameraScreen
+			title="Foto van je bon"
+			onClose={onClose}
 			className="receipt-camera"
-			data-colorset="dark"
-			role="dialog"
-			aria-modal="true"
-			aria-label="Foto van je bon"
 		>
-			<CameraBar onClose={onClose} />
-
-			<div className="receipt-camera-view">
-				<video
-					// A live camera stream, not a file: Media shows files.
-					ref={videoRef}
-					muted
-					playsInline
-					className="receipt-camera-video"
-				/>
-				<ReceiptFrame />
-			</div>
-
-			<p className="body receipt-camera-hint">Leg de bon plat en houd hem in het kader</p>
-
+			<Viewfinder
+				videoRef={videoRef}
+				hint="Leg de bon plat en houd hem in het kader"
+			/>
 			<CameraControls
 				onTake={handleTake}
 				onFile={onFile}
 			/>
-		</div>
+		</CameraScreen>
 	);
 };
 

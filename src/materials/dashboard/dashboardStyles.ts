@@ -31,6 +31,8 @@ import '@/materials/dashboard/QuoteList/QuoteList.scss';
 import '@/materials/dashboard/Roster/Roster.scss';
 import '@/materials/dashboard/Timeline/Timeline.scss';
 import '@/materials/dashboard/WarnStatus/WarnStatus.scss';
+import '@/materials/dashboard/Viewfinder/Viewfinder.scss';
+import '@/materials/dashboard/CameraScreen/CameraScreen.scss';
 import '@/materials/dashboard/surveys/SurveyQuestionList/SurveyQuestionList.scss';
 import '@/materials/dashboard/surveys/SurveySettingsDialog/SurveySettingsDialog.scss';
 import '@/materials/dashboard/surveys/SurveyResults/SurveyResults.scss';

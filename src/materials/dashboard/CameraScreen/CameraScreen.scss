@@ -1,0 +1,30 @@
+.camera-screen {
+	position: fixed;
+	inset: 0;
+	z-index: $z-modal;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: spacing(xl);
+	padding:
+		max(#{spacing(l)}, env(safe-area-inset-top))
+		max(#{spacing(l)}, env(safe-area-inset-right))
+		max(#{spacing(2xl)}, env(safe-area-inset-bottom))
+		max(#{spacing(l)}, env(safe-area-inset-left));
+
+	.camera-screen-bar {
+		display: flex;
+		align-items: center;
+		align-self: stretch;
+		gap: spacing(m);
+
+		.title {
+			flex: 1;
+			text-align: center;
+		}
+
+		.camera-screen-bar-space {
+			inline-size: 2.5rem;
+		}
+	}
+}
