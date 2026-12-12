@@ -4,41 +4,43 @@
 // the left, the page in the middle as it will be on the site, and the fields of the chosen block on the right. Every
 // change is saved as a draft, which goes live only after the web developer approves it.
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import type { FramePage } from '@/data/content/pageFrame';
-import type { LoadedPage, PartProps, SavedPageDraft } from '@/data/content/sitePages';
+import type { LoadedPage, PartProps } from '@/data/content/sitePages';
 import {
-	approvePageVersion,
-	getFirstNameOrSomeone,
 	getPageSettings,
-	returnPageVersion,
-	sendPageForApproval,
 	sitePageQuery,
-	sitePagesQuery,
 	toPartProps,
 	usePageDraftAutosave,
+	usePageSteps,
 } from '@/data/content/sitePages';
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import {
+	buildBlockCommands,
+	buildBlockMenuItems,
+	buildContextMenuItems,
+	useAddBlock,
+	useBlockContextMenu,
+} from '@/hooks/content/blockCommands';
+import { usePageEditorKeys } from '@/hooks/content/usePageEditorKeys';
 import { useDashboard } from '@/hooks/useDashboard';
-import { moveItem } from '@/hooks/useDragOrder';
 import { useEditHistory } from '@/hooks/useEditHistory';
-import { useHotkey } from '@/hooks/useHotkey';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
-import { BLOCKS, getBlockDefinition } from '@/lib/content/blockDefinitions';
-import { buildPagePreviewUrl, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
+import { getBlockDefinition } from '@/lib/content/blockDefinitions';
+import { buildPagePreviewUrl } from '@/lib/content/buildContentUrls';
 import { findClickedField } from '@/lib/content/findClickedField';
 import { getPageStepTag } from '@/lib/content/getPageStepTag';
 import type { PageChange } from '@/lib/content/pageChanges';
 import { findVersionChanges, groupChanges } from '@/lib/content/pageChanges';
 import type { PageProblem } from '@/lib/content/pageProblems';
 import { findDeadSiteLinks, findLinkToMovedPage, findProblems } from '@/lib/content/pageProblems';
-import type { PageBlock, PageContent, PartId } from '@/lib/content/pageVersion';
-import { getBlocksWithOwnParts, toPartBlock } from '@/lib/content/pageVersion';
+import type { PageBlock, PageContent, PageSettings, PartId } from '@/lib/content/pageVersion';
+import { getBlocksWithOwnParts, isPartId, toPartBlock } from '@/lib/content/pageVersion';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
@@ -55,7 +57,6 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import AddBlockDialog from '@/materials/dashboard/content/AddBlockDialog/AddBlockDialog';
 import BlockContextMenu from '@/materials/dashboard/content/BlockContextMenu/BlockContextMenu';
@@ -72,7 +73,7 @@ import type { LivePageVersion } from '@/materials/dashboard/content/PageVersionL
 import PageVersionList from '@/materials/dashboard/content/PageVersionList/PageVersionList';
 import SendPageDialog from '@/materials/dashboard/content/SendPageDialog/SendPageDialog';
 import SitePreview from '@/materials/dashboard/content/SitePreview/SitePreview';
-import type { ClickedContent, PressedKey, PreviewDevice } from '@/materials/dashboard/content/SitePreview/SitePreview';
+import type { ClickedContent, PreviewDevice } from '@/materials/dashboard/content/SitePreview/SitePreview';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
@@ -86,12 +87,6 @@ const isWaitingForViewer = (page: LoadedPage, isWebDeveloper: boolean): boolean 
 // The panel on the right: the fields of the chosen block, the page itself (the gear), its versions, or what the open
 // version changes.
 type PageEditorPanelKey = 'block' | 'page' | 'versions' | 'changes';
-
-// Where "Blok toevoegen" puts the new block: its place among the blocks, and the words for the dialog ("onder Vragen").
-type BlockPlace = {
-	at: number;
-	label?: string;
-};
 
 // How many rows of blocks and fields the editor shows while the page loads.
 const SKELETON_ROW_COUNT = 5;
@@ -115,76 +110,6 @@ const EDITOR_COLUMNS: Record<'left' | 'middle' | 'right', ResponsiveSpan> = {
 	},
 };
 
-// The keys of a block's actions as its menus show them: with symbols on a Mac, in words on other computers.
-const MAC_SHORTCUTS = {
-	duplicate: '⌘D',
-	up: '⌥↑',
-	down: '⌥↓',
-	remove: '⌫',
-};
-const OTHER_SHORTCUTS = {
-	duplicate: 'Ctrl+D',
-	up: 'Alt+↑',
-	down: 'Alt+↓',
-	remove: 'Del',
-};
-
-// The keys the editor listens for (useHotkey); findKeyCommand says what each one does. ⌘ or Ctrl with Delete or
-// Backspace removes a block too, as it removes a file in a Mac's Finder.
-const EDITOR_SHORTCUTS = [
-	'escape',
-	'mod+y',
-	'mod+shift+z',
-	'mod+z',
-	'mod+d',
-	'delete',
-	'backspace',
-	'mod+delete',
-	'mod+backspace',
-	'alt+arrowup',
-	'alt+arrowdown',
-];
-
-// What a key does in the editor.
-type EditorCommand = 'deselect' | 'redo' | 'undo' | 'duplicate' | 'remove' | 'up' | 'down';
-
-// The command of a key, as the menus show them: ⌘/Ctrl+D "Dupliceren", Delete or Backspace "Verwijderen",
-// ⌥/Alt+↑ and ↓ "Omhoog" and "Omlaag"; Escape lets go of the chosen block, ⌘Z and ⇧⌘Z (or Ctrl+Y) undo and redo.
-// None for any other key.
-const findKeyCommand = (pressed: PressedKey): EditorCommand | undefined => {
-	const key = pressed.key.toLowerCase();
-
-	if (key === 'escape') {
-		return 'deselect';
-	}
-
-	if (pressed.isMod && (key === 'y' || (key === 'z' && pressed.isShift))) {
-		return 'redo';
-	}
-
-	if (pressed.isMod && key === 'z') {
-		return 'undo';
-	}
-
-	if (pressed.isMod && key === 'd') {
-		return 'duplicate';
-	}
-
-	if (key === 'delete' || key === 'backspace') {
-		return 'remove';
-	}
-
-	if (pressed.isAlt && key === 'arrowup') {
-		return 'up';
-	}
-
-	if (pressed.isAlt && key === 'arrowdown') {
-		return 'down';
-	}
-
-	return undefined;
-};
-
 // What the editor starts from: the open version holds what the page has now, also when it follows Home (null); without
 // one, the live page.
 const getOpenedDraft = (page: LoadedPage): PageContent => ({
@@ -193,9 +118,6 @@ const getOpenedDraft = (page: LoadedPage): PageContent => ({
 	navigation: page.open ? toPartProps(page.open.navigation) : page.liveNavigation,
 	footer: page.open ? toPartProps(page.open.footer) : page.liveFooter,
 });
-
-// Whether an id is that of the menu bar or the footer rather than of a block.
-const isPartId = (id?: string): id is PartId => id === 'navigation' || id === 'footer';
 
 // What the editor's bar says about the version.
 type EditorStatusSource = {
@@ -576,327 +498,23 @@ const PageEditorLoading = () => {
 	);
 };
 
-// Where the menu of a right-click opens: the block's place and the point in the window.
-type BlockMenuPlace = {
-	index: number;
-	x: number;
-	y: number;
-};
-
-type BlockCommandsOptions = {
-	// The blocks of the draft, in their order.
-	blocks: PageBlock[];
-	// The place of the chosen block among them, or -1 when no block is chosen.
-	selectedIndex: number;
-	// Changes the blocks, as one step for "Ongedaan maken".
-	changeBlocks: (update: (current: PageBlock[]) => PageBlock[]) => void;
-	// Chooses a block and opens its fields, on a phone in the sheet over the list.
-	onChoose: (id: string) => void;
-	// Chooses a block and opens its fields where they are, as a right-click does.
-	onSelect: (id: string) => void;
-	// Sets the chosen block and nothing else, after a block is removed or put back.
-	onSelectedIdChange: (id: string | undefined) => void;
-};
-
-// What the editor does to its blocks: add one through "Blok toevoegen" at a place, duplicate, move, hide and remove one,
-// and the ⋯ and right-click menus that offer it, with what "Blok toevoegen" and the right-click menu have open.
-const useBlockCommands = ({
-	blocks,
-	selectedIndex,
-	changeBlocks,
-	onChoose,
-	onSelect,
-	onSelectedIdChange,
-}: BlockCommandsOptions) => {
-	const [isAddOpen, setIsAddOpen] = useState(false);
-	const [addPlace, setAddPlace] = useState<BlockPlace>({ at: 0 });
-	const [contextMenu, setContextMenu] = useState<BlockMenuPlace>();
-	const selected = blocks[selectedIndex];
-
-	// Opens "Blok toevoegen" for a place in the list.
-	const openAdd = (place: BlockPlace) => {
-		setAddPlace(place);
-		setIsAddOpen(true);
-	};
-
-	// "Blok toevoegen" under the list: the new block goes under the chosen one, or at the end when none is chosen.
-	const openAddUnderChosen = () => {
-		const under = selected ?? blocks.at(-1);
-
-		openAdd({
-			at: selected ? selectedIndex + 1 : blocks.length,
-			label: under ? `onder ${getBlockDefinition(under).label}` : undefined,
-		});
-	};
-
-	const add = (blockName: string) => {
-		const added: PageBlock = {
-			id: crypto.randomUUID(),
-			block: blockName,
-			props: structuredClone(BLOCKS[blockName]?.startProps ?? {}) as PageBlock['props'],
-		};
-
-		changeBlocks((current) => current.toSpliced(Math.min(addPlace.at, current.length), 0, added));
-		onChoose(added.id);
-	};
-
-	const duplicate = (index: number) => {
-		const original = blocks[index];
-
-		if (!original) {
-			return;
-		}
-
-		const copy: PageBlock = {
-			...structuredClone(original),
-			id: crypto.randomUUID(),
-		};
-
-		changeBlocks((current) => current.toSpliced(index + 1, 0, copy));
-		onChoose(copy.id);
-	};
-
-	// Removing asks nothing first: the toast's "Ongedaan maken" puts the block back in its place.
-	const remove = (index: number) => {
-		const removed = blocks[index];
-
-		if (!removed) {
-			return;
-		}
-
-		const next = blocks.toSpliced(index, 1);
-
-		changeBlocks(() => next);
-		onSelectedIdChange(next[Math.min(index, next.length - 1)]?.id);
-		notify({
-			title: `${getBlockDefinition(removed).label} is weggehaald.`,
-			onUndo: () => {
-				changeBlocks((current) => current.toSpliced(Math.min(index, current.length), 0, removed));
-				onSelectedIdChange(removed.id);
-			},
-		});
-	};
-
-	const move = (from: number, to: number) => {
-		changeBlocks((current) => moveItem(current, from, to));
-	};
-
-	// A block dragged in the page and let go above another one (beforeId), or below the last.
-	const moveBefore = (blockId: string, beforeId?: string) => {
-		const from = blocks.findIndex((block) => block.id === blockId);
-		const before = beforeId ? blocks.findIndex((block) => block.id === beforeId) : blocks.length;
-		// Taking the block out first shifts every place below it up by one.
-		const to = before > from ? before - 1 : before;
-
-		if (from >= 0 && before >= 0 && to !== from) {
-			move(from, to);
-		}
-	};
-
-	const toggleHidden = (index: number) => {
-		changeBlocks((current) => current.map((block, place) => (place === index
-			? {
-				...block,
-				hidden: !block.hidden,
-			}
-			: block)));
-	};
-
-	// The ⋯ menu of a block, in the list and above its fields, with the keys that do the same for the chosen block.
-	const buildBlockMenuItems = (index: number): MenuItem[] => {
-		const block = blocks[index];
-		const shortcuts = /Mac|iPhone|iPad/.test(navigator.userAgent) ? MAC_SHORTCUTS : OTHER_SHORTCUTS;
-
-		return [
-			{
-				label: 'Dupliceren',
-				icon: 'copy',
-				shortcut: shortcuts.duplicate,
-				onClick: () => duplicate(index),
-			},
-			{
-				label: 'Omhoog',
-				icon: 'arrow-up',
-				shortcut: shortcuts.up,
-				disabled: index === 0,
-				onClick: () => move(index, index - 1),
-			},
-			{
-				label: 'Omlaag',
-				icon: 'arrow-down',
-				shortcut: shortcuts.down,
-				disabled: index === blocks.length - 1,
-				onClick: () => move(index, index + 1),
-			},
-			{
-				label: block?.hidden ? 'Weer tonen' : 'Verbergen',
-				icon: block?.hidden ? 'eye' : 'eye-off',
-				onClick: () => toggleHidden(index),
-			},
-			{
-				label: 'Verwijderen',
-				icon: 'trash',
-				isDanger: true,
-				shortcut: shortcuts.remove,
-				onClick: () => remove(index),
-			},
-		];
-	};
-
-	// The menu of a right-click on a block: adding a block above or under it, then the same as its ⋯ menu.
-	const buildContextMenuItems = (index: number): MenuItem[] => {
-		const block = blocks[index];
-		const label = block ? getBlockDefinition(block).label : '';
-
-		return [
-			{
-				label: 'Blok toevoegen erboven',
-				icon: 'plus',
-				onClick: () => openAdd({
-					at: index,
-					label: `boven ${label}`,
-				}),
-			},
-			{
-				label: 'Blok toevoegen eronder',
-				icon: 'plus',
-				onClick: () => openAdd({
-					at: index + 1,
-					label: `onder ${label}`,
-				}),
-			},
-			...buildBlockMenuItems(index),
-		];
-	};
-
-	// A right-click on a block, in the list or in the page, makes it the chosen block, so it is clear what the menu acts
-	// on, and opens the menu at the pointer.
-	const openContextMenu = (index: number, x: number, y: number) => {
-		const block = blocks[index];
-
-		if (!block) {
-			return;
-		}
-
-		onSelect(block.id);
-		setContextMenu({
-			index,
-			x,
-			y,
-		});
-	};
-
-	return {
-		isAddOpen,
-		addPlace,
-		openAdd,
-		openAddUnderChosen,
-		closeAdd: () => setIsAddOpen(false),
-		add,
-		duplicate,
-		remove,
-		move,
-		moveBefore,
-		buildBlockMenuItems,
-		contextMenu,
-		openContextMenu,
-		openContextMenuFor: (blockId: string, x: number, y: number) => openContextMenu(blocks.findIndex((block) => block.id === blockId), x, y),
-		closeContextMenu: () => setContextMenu(undefined),
-		buildContextMenuItems,
-	};
-};
-
-type PageStepsOptions = {
-	// The page as it loaded, for its title once it is approved.
-	page: LoadedPage;
-	// The page's title as it is in the editor, for its title once the web developer published it.
-	pageTitle: string;
-	// The first name of the web developer, who gets a notification of what is sent.
-	developerName: string;
-	// The first name of who sent the version, who gets a notification of what is approved or sent back.
-	senderName: string;
-	// Saves what still waits and gives the version as it is saved (usePageDraftAutosave).
-	flushSave: () => Promise<SavedPageDraft>;
-	// Loads the page again, and starts the editor over from it.
-	reloadPage: () => Promise<void>;
-};
-
-// The steps after editing: "Ter goedkeuring", "Publiceren" (the web developer's own change), "Goedkeuren en publiceren"
-// and "Terugsturen", with the dialogs that ask for them and the word that goes with them. Each saves what still waits
-// first, then calls its function of the database, says how it went, and loads the page again or goes to the list.
-const usePageSteps = ({
-	page,
-	pageTitle,
-	developerName,
-	senderName,
-	flushSave,
-	reloadPage,
-}: PageStepsOptions) => {
-	const router = useRouter();
-	const queryClient = useQueryClient();
+// The dialogs of the steps after editing ("Ter goedkeuring" or "Publiceren", and "Terugsturen"), and the word that goes
+// with them.
+const usePageStepDialogs = () => {
 	const [message, setMessage] = useState('');
 	const [isSendOpen, setIsSendOpen] = useState(false);
 	const [isReturnOpen, setIsReturnOpen] = useState(false);
 
-	// Sends, publishes, approves or sends back the version as it is saved, then shows the result.
-	const runStep = async (step: (saved: SavedPageDraft) => PromiseLike<{ error: { code?: string } | null }>, done: string, isLeaving: boolean) => {
-		const saved = await flushSave();
-		const { error } = await step(saved);
-
+	// Once the database has answered a step, its dialog closes; after a step that went through, the word is emptied for
+	// the next one.
+	const handleStepAnswer = (hasWorked: boolean) => {
 		setIsSendOpen(false);
 		setIsReturnOpen(false);
 
-		if (error) {
-			notify({
-				title: error.code === 'PT409'
-					? 'Er is net iets veranderd. Kijk het opnieuw na.'
-					: 'Dat ging niet. Probeer het nog eens.',
-				type: 'error',
-			});
-			reloadPage();
-
-			return;
+		if (hasWorked) {
+			setMessage('');
 		}
-
-		notify({ title: done });
-		// "Inhoud › Pagina's" shows the step of the page, and its title and address once it is live.
-		queryClient.invalidateQueries({ queryKey: sitePagesQuery().queryKey });
-
-		if (isLeaving) {
-			router.push(SITE_PAGES_URL);
-
-			return;
-		}
-
-		setMessage('');
-		reloadPage();
 	};
-
-	const send = () => runStep(
-		({ versionId }) => sendPageForApproval(versionId ?? 0, message.trim() || undefined),
-		`Verstuurd. ${developerName} krijgt een melding.`,
-		false,
-	);
-
-	const publish = () => runStep(
-		({ versionId }) => approvePageVersion(versionId ?? 0),
-		`${pageTitle} staat live.`,
-		false,
-	);
-
-	const approve = () => runStep(
-		// What the web developer looked at, their own last change included: a version changed after that by someone else is
-		// refused instead of going live unseen.
-		({ versionId, savedAt }) => approvePageVersion(versionId ?? 0, savedAt),
-		`${page.row.title} staat live. ${senderName} krijgt een melding.`,
-		true,
-	);
-
-	const sendBack = () => runStep(
-		({ versionId }) => returnPageVersion(versionId ?? 0, message.trim()),
-		`Teruggestuurd. ${senderName} krijgt een melding.`,
-		true,
-	);
 
 	return {
 		message,
@@ -910,198 +528,80 @@ const usePageSteps = ({
 			setIsReturnOpen(true);
 		},
 		closeReturn: () => setIsReturnOpen(false),
-		send,
-		publish,
-		approve,
-		sendBack,
+		handleStepAnswer,
 	};
 };
 
-type PageEditorKeysOptions = {
-	// Whether a dialog or a menu at the pointer is open: then the keys leave the blocks alone.
-	isOverlayOpen: boolean;
-	// Whether a block, the menu bar or the footer is chosen, which Escape lets go of.
-	hasChoice: boolean;
-	// Whether the page can be changed (edit access to "Inhoud").
-	canEdit: boolean;
-	// The place of the chosen block among the blocks, or -1 when no block is chosen.
-	selectedIndex: number;
-	// How many blocks the page has, so the last one does not move down.
-	blockCount: number;
-	// Called by Escape.
-	onDeselect: () => void;
-	// Called by ⌘Z.
-	onUndo: () => void;
-	// Called by ⇧⌘Z or Ctrl+Y.
-	onRedo: () => void;
-	// Called by ⌘/Ctrl+D with the chosen block's place.
-	onDuplicate: (index: number) => void;
-	// Called by Delete or Backspace with the chosen block's place.
-	onRemove: (index: number) => void;
-	// Called by ⌥/Alt+↑ or ↓ with the chosen block's place and its new one.
-	onMove: (from: number, to: number) => void;
-};
-
-// The editor's keys, the same whether the focus is in the editor or in the page in the middle: the frame passes its
-// keys on, and the replayFrameKey it gives presses them again on this window.
-const usePageEditorKeys = ({
-	isOverlayOpen,
-	hasChoice,
-	canEdit,
-	selectedIndex,
-	blockCount,
-	onDeselect,
-	onUndo,
-	onRedo,
-	onDuplicate,
-	onRemove,
-	onMove,
-}: PageEditorKeysOptions) => {
-	// Runs the command of a key. Returns whether the key did something, so the browser leaves out its own meaning of it
-	// (⌘D makes a bookmark).
-	const handleKey = (pressed: PressedKey): boolean => {
-		const command = findKeyCommand(pressed);
-
-		if (isOverlayOpen || !command) {
-			return false;
-		}
-
-		if (command === 'deselect') {
-			if (!hasChoice) {
-				return false;
-			}
-
-			onDeselect();
-
-			return true;
-		}
-
-		if (!canEdit) {
-			return false;
-		}
-
-		if (command === 'redo') {
-			onRedo();
-
-			return true;
-		}
-
-		if (command === 'undo') {
-			onUndo();
-
-			return true;
-		}
-
-		if (selectedIndex < 0) {
-			return false;
-		}
-
-		if (command === 'duplicate') {
-			onDuplicate(selectedIndex);
-
-			return true;
-		}
-
-		if (command === 'remove') {
-			onRemove(selectedIndex);
-
-			return true;
-		}
-
-		if (command === 'up' && selectedIndex > 0) {
-			onMove(selectedIndex, selectedIndex - 1);
-
-			return true;
-		}
-
-		if (command === 'down' && selectedIndex < blockCount - 1) {
-			onMove(selectedIndex, selectedIndex + 1);
-
-			return true;
-		}
-
-		return false;
-	};
-
-	// The keys while the focus is in the editor, except in a field (there Backspace takes a letter away and ⌘Z takes back
-	// typing) and in a dialog or a menu, which have keys of their own. A key that something else already handled (Escape
-	// that stops a drag) is left alone. False leaves the key to the browser.
-	useHotkey(EDITOR_SHORTCUTS, (event) => {
-		const target = event.target instanceof Element ? event.target : null;
-		const isInField = Boolean(target?.matches('input, textarea, select, [contenteditable="true"]'));
-		const isInPopup = Boolean(target?.closest('[role="dialog"], [role="menu"]'));
-
-		if (event.defaultPrevented || isInField || isInPopup) {
-			return false;
-		}
-
-		return handleKey({
-			key: event.key,
-			isMod: event.metaKey || event.ctrlKey,
-			isAlt: event.altKey,
-			isShift: event.shiftKey,
-		});
-	});
-
-	// A key pressed while the frame had the focus is pressed again on this window, so the shortcuts above handle it as if
-	// it was pressed here. Its target is the window, so it never counts as a key in a field.
-	const replayFrameKey = (pressed: PressedKey) => {
-		window.dispatchEvent(new KeyboardEvent('keydown', {
-			key: pressed.key,
-			metaKey: pressed.isMod,
-			altKey: pressed.isAlt,
-			shiftKey: pressed.isShift,
-			cancelable: true,
-		}));
-	};
-
-	return replayFrameKey;
-};
-
-type PageEditorProps = {
-	// The page as it loaded when the editor opened, or as it loaded again after a step.
-	page: LoadedPage;
-	// Loads the page again, after a step (sending, publishing, approving, sending back).
-	onReload: () => Promise<{ data?: LoadedPage | null; isSuccess: boolean }>;
-};
-
-// The editors drag, add, hide and remove blocks on the left; the middle shows the page on a computer, a tablet or a
-// phone; the right holds the fields of the chosen block, the page itself or its versions. On a phone the blocks are a
-// list and the fields open in a sheet. Every change is saved as a draft (page_versions) while the page on the site
-// stays as it was; the editors send it for approval and can keep editing while it waits. The web developer opens it in
-// the same editor, reads what changed under "Wijzigingen", can still change it, and approves it or sends it back with a
-// word. The editor starts from the page as it loaded, and starts over from it after every step; in between, what the
-// member types is the draft with its undo history. What is chosen and which panel is open live here; the blocks'
-// commands, the steps and the keys are hooks of their own above.
-const PageEditor = ({
-	page,
-	onReload,
-}: PageEditorProps) => {
-	const { modules, own } = useDashboard();
-	const { isWebDeveloper } = own;
-	const canEdit = hasEditAccess(modules, 'content');
+// The draft of the page with its undo history ("Ongedaan maken"), starting from the page as it loaded, and the changes
+// the editor makes to its blocks, to one block's fields, to its own menu bar or footer, and to its settings.
+const usePageDraft = (page: LoadedPage) => {
 	const history = useEditHistory<PageContent>(getOpenedDraft(page));
-	const { blocks, settings, navigation, footer } = history.value;
-	const autosave = usePageDraftAutosave(page, history.value, own.id);
+
+	// A change to the blocks, as one step for "Ongedaan maken"; typing in one field (group) is one step. It gets the
+	// blocks as they are at that moment, so a toast's "Ongedaan maken" that runs after more changes keeps them.
+	const changeBlocks = (update: (current: PageBlock[]) => PageBlock[], group?: string) => {
+		history.change((draft) => ({
+			...draft,
+			blocks: update(draft.blocks),
+		}), group);
+	};
+
+	// A change to the page's own menu bar or footer, or undefined to follow Home again, as one step for "Ongedaan maken".
+	const changePart = (id: PartId, props: PartProps | undefined, group?: string) => {
+		history.change((draft) => ({
+			...draft,
+			navigation: id === 'navigation' ? props : draft.navigation,
+			footer: id === 'footer' ? props : draft.footer,
+		}), group);
+	};
+
+	// A change in the fields of one block; typing in one field is one step.
+	const changeBlockProps = (blockId: string, props: PageBlock['props'], fieldPath: string) => {
+		changeBlocks((current) => current.map((block) => (block.id === blockId
+			? {
+				...block,
+				props,
+			}
+			: block)), `${blockId}:${fieldPath}`);
+	};
+
+	// A change in the page's own settings (the gear); typing in one field is one step.
+	const changeSettings = (next: PageSettings, field: string) => {
+		history.change((draft) => ({
+			...draft,
+			settings: next,
+		}), `page:${field}`);
+	};
+
+	return {
+		history,
+		changeBlocks,
+		changePart,
+		changeBlockProps,
+		changeSettings,
+	};
+};
+
+type PageEditorChoiceOptions = {
+	// The blocks of the draft, in their order; the first is chosen when the editor opens.
+	blocks: PageBlock[];
+	// The panel the right side opens on.
+	startPanel: PageEditorPanelKey;
+	// Whether the page can be changed (edit access to "Inhoud"): letting go of a block then shows the page's settings.
+	canEdit: boolean;
+};
+
+// What is chosen in the editor (a block, the menu bar or the footer), which panel the right side shows, and whether the
+// sheet over the list is open on a phone, with the ways to change them.
+const usePageEditorChoice = ({
+	blocks,
+	startPanel,
+	canEdit,
+}: PageEditorChoiceOptions) => {
 	const [selectedId, setSelectedId] = useState(blocks[0]?.id);
-	// A version that waits for the web developer opens for them on what it changes.
-	const [panel, setPanel] = useState<PageEditorPanelKey>(isWaitingForViewer(page, isWebDeveloper) ? 'changes' : 'block');
-	const [device, setDevice] = useState<PreviewDevice>('computer');
+	const [panel, setPanel] = useState<PageEditorPanelKey>(startPanel);
 	// On a phone the fields of a block open in a sheet over the list.
 	const [isSheetOpen, setIsSheetOpen] = useState(false);
-	// The block under the pointer, in the list or in the page in the middle; both mark it.
-	const [hoveredId, setHoveredId] = useState<string>();
-	const [drop, setDrop] = useState<BlockDrop>();
-	// The field the fields on the right bring into view and focus, after a click on its text or photo in the page.
-	const [focusRequest, setFocusRequest] = useState<BlockFieldFocusRequest>();
-	// Whether only the page shows: the blocks and the fields fade and their columns shrink to nothing, so the page has
-	// the whole width. PageEditorPage.scss writes the grid as 3 + 6 + 3 columns in both states, because a browser animates
-	// columns only between lists of the same shape.
-	const [isPageOnly, setIsPageOnly] = useState(false);
-	// Below the desktop width the bar has no screen picker: the page shows as it does on the screen it is edited on.
-	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
-	// On a phone the fields of a block cover the page, so the space above them shows that block alone.
-	const isPhone = useMediaQuery(PHONE_QUERY);
 	const selectedIndex = blocks.findIndex((block) => block.id === selectedId);
 	const selected = blocks[selectedIndex];
 
@@ -1127,24 +627,6 @@ const PageEditor = ({
 		setIsSheetOpen(true);
 	};
 
-	// A change to the blocks, as one step for "Ongedaan maken"; typing in one field (group) is one step. It gets the
-	// blocks as they are at that moment, so a toast's "Ongedaan maken" that runs after more changes keeps them.
-	const changeBlocks = (update: (current: PageBlock[]) => PageBlock[], group?: string) => {
-		history.change((draft) => ({
-			...draft,
-			blocks: update(draft.blocks),
-		}), group);
-	};
-
-	// A change to the page's own menu bar or footer, or undefined to follow Home again, as one step for "Ongedaan maken".
-	const changePart = (id: PartId, props: PartProps | undefined, group?: string) => {
-		history.change((draft) => ({
-			...draft,
-			navigation: id === 'navigation' ? props : draft.navigation,
-			footer: id === 'footer' ? props : draft.footer,
-		}), group);
-	};
-
 	// Undo and redo. When the chosen block is not there afterwards (a copy taken back), the block above its place is
 	// chosen instead, so there is always something to go on with.
 	const keepChoiceIn = (result?: PageContent) => {
@@ -1155,82 +637,77 @@ const PageEditor = ({
 		setSelectedId(result.blocks[Math.max(selectedIndex - 1, 0)]?.id);
 	};
 
-	const handleUndo = () => {
-		keepChoiceIn(history.previousValue);
-		history.undo();
-	};
-
-	const handleRedo = () => {
-		keepChoiceIn(history.nextValue);
-		history.redo();
+	// Opens a panel of the page itself ("Pagina", "Versies", "Wijzigingen"), on a phone in the sheet over the list.
+	const openPanel = (opened: PageEditorPanelKey) => {
+		setPanel(opened);
+		setIsSheetOpen(true);
 	};
 
 	// The settings button in the bar opens the page's own panel, and closes it again to the chosen block.
 	const handleToggleSettings = () => setPanel(panel === 'page' ? 'block' : 'page');
 
-	const blockCommands = useBlockCommands({
-		blocks,
+	return {
+		selectedId,
+		setSelectedId,
+		panel,
+		setPanel,
+		openPanel,
+		isSheetOpen,
+		closeSheet: () => setIsSheetOpen(false),
 		selectedIndex,
-		changeBlocks,
-		onChoose: handleChooseBlock,
-		onSelect: selectBlock,
-		onSelectedIdChange: setSelectedId,
-	});
-
-	// After a step the page has loaded again: the editor starts over from it, as when it opened, and keeps the chosen
-	// block.
-	const applyLoadedPage = (loaded: LoadedPage) => {
-		const openedDraft = getOpenedDraft(loaded);
-
-		autosave.reset(loaded, openedDraft);
-		history.reset(openedDraft);
-		setSelectedId((current) => current ?? openedDraft.blocks[0]?.id);
-
-		if (isWaitingForViewer(loaded, isWebDeveloper)) {
-			setPanel('changes');
-		}
+		selected,
+		selectBlock,
+		deselectBlock,
+		handleChooseBlock,
+		keepChoiceIn,
+		handleToggleSettings,
 	};
+};
 
-	const reloadPage = async () => {
-		const { data, isSuccess } = await onReload();
+// The menu bar and the footer as the list, the preview and the fields show them: the page's own, or Home's.
+const getPageParts = (page: LoadedPage, { navigation, footer }: PageContent): { navigationPart: BlockListPart; footerPart: BlockListPart } => ({
+	navigationPart: {
+		block: toPartBlock('navigation', navigation ?? page.homeNavigation),
+		isFollowingHome: navigation === undefined,
+	},
+	footerPart: {
+		block: toPartBlock('footer', footer ?? page.homeFooter),
+		isFollowingHome: footer === undefined,
+	},
+});
 
-		if (isSuccess && data) {
-			applyLoadedPage(data);
-		}
-	};
+// What to fix or to know before sending. The fields of the page's own menu bar and footer (ownParts) are checked like
+// those of the blocks, and so are their links; a page that menu bars or footers link to gets a note when it moves or
+// goes off the site.
+const findDraftProblems = (page: LoadedPage, draft: PageContent, ownParts: PageBlock[]): PageProblem[] => [
+	...findProblems(getBlocksWithOwnParts(draft), draft.settings, page.takenPaths),
+	...findDeadSiteLinks(ownParts, page.sitePaths),
+	...findLinkToMovedPage(getPageSettings(page.row), draft.settings, page.siteLinks),
+];
 
-	const developerName = page.webDeveloperName;
-	const senderId = page.open?.sent_by ?? page.open?.edited_by;
-	const senderName = getFirstNameOrSomeone(senderId ? page.people.get(senderId) : undefined);
-	const steps = usePageSteps({
-		page,
-		pageTitle: settings.title,
-		developerName,
-		senderName,
-		flushSave: autosave.flushSave,
-		reloadPage,
-	});
-	const replayFrameKey = usePageEditorKeys({
-		// While a dialog or a menu at the pointer is open, the keys leave the blocks alone.
-		isOverlayOpen: blockCommands.isAddOpen || steps.isSendOpen || steps.isReturnOpen || blockCommands.contextMenu !== undefined,
-		hasChoice: selectedId !== undefined,
-		canEdit,
-		selectedIndex,
-		blockCount: blocks.length,
-		onDeselect: deselectBlock,
-		onUndo: handleUndo,
-		onRedo: handleRedo,
-		onDuplicate: blockCommands.duplicate,
-		onRemove: blockCommands.remove,
-		onMove: blockCommands.move,
-	});
+type PreviewClickOptions = {
+	// The blocks of the draft, in their order.
+	blocks: PageBlock[];
+	// The page's own menu bar and footer as blocks (not Home's).
+	ownParts: PageBlock[];
+	// The chosen block, menu bar or footer, if any.
+	selectedId?: string;
+	// The panel the right side shows.
+	panel: PageEditorPanelKey;
+	// Chooses a block, the menu bar or the footer and shows its fields.
+	onSelect: (id: string) => void;
+};
 
-	const isReview = isWaitingForViewer(page, isWebDeveloper);
-	// The page's own menu bar and footer as blocks, for their fields and the click on them in the page.
-	const ownParts = [
-		...(navigation ? [toPartBlock('navigation', navigation)] : []),
-		...(footer ? [toPartBlock('footer', footer)] : []),
-	];
+// The click in the page in the middle, and the field it asks the right side to bring into view.
+const usePreviewClick = ({
+	blocks,
+	ownParts,
+	selectedId,
+	panel,
+	onSelect,
+}: PreviewClickOptions) => {
+	// The field the fields on the right bring into view and focus, after a click on its text or photo in the page.
+	const [focusRequest, setFocusRequest] = useState<BlockFieldFocusRequest>();
 
 	// A click on a block in the page chooses it; a click on a text or a photo of the chosen block brings its field into
 	// view on the right and focuses it. Words that are in no field (they come from somewhere else) do nothing.
@@ -1240,14 +717,14 @@ const PageEditor = ({
 		// A menu bar or footer that follows Home has no fields here: it is chosen, which shows how to make it its own.
 		if (!block) {
 			if (isPartId(blockId)) {
-				selectBlock(blockId);
+				onSelect(blockId);
 			}
 
 			return;
 		}
 
 		if (blockId !== selectedId || panel !== 'block') {
-			selectBlock(blockId);
+			onSelect(blockId);
 
 			return;
 		}
@@ -1262,54 +739,193 @@ const PageEditor = ({
 		}
 	};
 
-	const liveSettings = getPageSettings(page.row);
+	return {
+		focusRequest,
+		handleBlockClick,
+	};
+};
+
+// What the draft changes against the page that is live.
+const findLiveChanges = (page: LoadedPage, draft: PageContent): PageChange[] => findVersionChanges({
+	blocks: page.liveBlocks,
+	settings: getPageSettings(page.row),
+	navigation: page.liveNavigation,
+	footer: page.liveFooter,
+}, draft);
+
+// "Live sinds <dag>" for the version that went live last; none for a page that was never live.
+const getLiveSince = (page: LoadedPage): string | undefined => {
+	const [latestLive] = page.liveVersions;
+
+	return latestLive ? `Live sinds ${formatDate(latestLive.decidedAt, 'day')}` : undefined;
+};
+
+// What the page holds for the frame in the preview: its own menu bar and footer (none: Home's) and its current item.
+// The frame reads them as the props of Navigation and Footer they are stored as.
+const getPreviewFrame = ({
+	settings,
+	navigation,
+	footer,
+}: PageContent): FramePage => ({
+	path: settings.path,
+	navigation,
+	footer,
+	activeMenuUrl: settings.activeMenuUrl || undefined,
+} as FramePage);
+
+type PageEditorProps = {
+	// The page as it loaded when the editor opened, or as it loaded again after a step.
+	page: LoadedPage;
+	// Loads the page again, after a step (sending, publishing, approving, sending back).
+	onReload: () => Promise<{ data?: LoadedPage | null; isSuccess: boolean }>;
+};
+
+// The editors drag, add, hide and remove blocks on the left; the middle shows the page on a computer, a tablet or a
+// phone; the right holds the fields of the chosen block, the page itself or its versions. On a phone the blocks are a
+// list and the fields open in a sheet. Every change is saved as a draft (page_versions) while the page on the site
+// stays as it was; the editors send it for approval and can keep editing while it waits. The web developer opens it in
+// the same editor, reads what changed under "Wijzigingen", can still change it, and approves it or sends it back with a
+// word. The editor starts from the page as it loaded, and starts over from it after every step; in between, what the
+// member types is the draft with its undo history. PageEditor ties together the draft, what is chosen, the blocks'
+// commands, the steps and the keys, each a hook of its own.
+const PageEditor = ({
+	page,
+	onReload,
+}: PageEditorProps) => {
+	const { modules, own } = useDashboard();
+	const { isWebDeveloper } = own;
+	const canEdit = hasEditAccess(modules, 'content');
+	const {
+		history,
+		changeBlocks,
+		changePart,
+		changeBlockProps,
+		changeSettings,
+	} = usePageDraft(page);
+	const { blocks, settings } = history.value;
+	const autosave = usePageDraftAutosave(page, history.value, own.id);
+	const isReview = isWaitingForViewer(page, isWebDeveloper);
+	const choice = usePageEditorChoice({
+		blocks,
+		// A version that waits for the web developer opens for them on what it changes.
+		startPanel: isReview ? 'changes' : 'block',
+		canEdit,
+	});
+	// The chosen block as a name of its own, so the fields' onChange below still knows it is there (TypeScript narrows a
+	// name inside a callback, not a property).
+	const { selected } = choice;
+	const [device, setDevice] = useState<PreviewDevice>('computer');
+	// The block under the pointer, in the list or in the page in the middle; both mark it.
+	const [hoveredId, setHoveredId] = useState<string>();
+	const [drop, setDrop] = useState<BlockDrop>();
+	// Whether only the page shows: the blocks and the fields fade and their columns shrink to nothing, so the page has
+	// the whole width. PageEditorPage.scss writes the grid as 3 + 6 + 3 columns in both states, because a browser animates
+	// columns only between lists of the same shape.
+	const [isPageOnly, setIsPageOnly] = useState(false);
+	// Below the desktop width the bar has no screen picker: the page shows as it does on the screen it is edited on.
+	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
+	// On a phone the fields of a block cover the page, so the space above them shows that block alone.
+	const isPhone = useMediaQuery(PHONE_QUERY);
+
+	const handleUndo = () => {
+		choice.keepChoiceIn(history.previousValue);
+		history.undo();
+	};
+
+	const handleRedo = () => {
+		choice.keepChoiceIn(history.nextValue);
+		history.redo();
+	};
+
+	const addBlock = useAddBlock({
+		blocks,
+		selectedIndex: choice.selectedIndex,
+		changeBlocks,
+		onChoose: choice.handleChooseBlock,
+	});
+	const blockCommands = buildBlockCommands({
+		blocks,
+		changeBlocks,
+		onChoose: choice.handleChooseBlock,
+		onSelectedIdChange: choice.setSelectedId,
+	});
+	const contextMenu = useBlockContextMenu({
+		blocks,
+		onSelect: choice.selectBlock,
+	});
+
+	// After a step the page has loaded again: the editor starts over from it, as when it opened, and keeps the chosen
+	// block.
+	const applyLoadedPage = (loaded: LoadedPage) => {
+		const openedDraft = getOpenedDraft(loaded);
+
+		autosave.reset(loaded, openedDraft);
+		history.reset(openedDraft);
+		choice.setSelectedId((current) => current ?? openedDraft.blocks[0]?.id);
+
+		if (isWaitingForViewer(loaded, isWebDeveloper)) {
+			choice.setPanel('changes');
+		}
+	};
+
+	const reloadPage = async () => {
+		const { data, isSuccess } = await onReload();
+
+		if (isSuccess && data) {
+			applyLoadedPage(data);
+		}
+	};
+
+	const developerName = page.webDeveloperName;
+	const stepDialogs = usePageStepDialogs();
+	const steps = usePageSteps({
+		page,
+		pageTitle: settings.title,
+		message: stepDialogs.message,
+		flushSave: autosave.flushSave,
+		reloadPage,
+		onAnswer: stepDialogs.handleStepAnswer,
+	});
+	const replayFrameKey = usePageEditorKeys({
+		// While a dialog or a menu at the pointer is open, the keys leave the blocks alone.
+		isOverlayOpen: addBlock.isOpen || stepDialogs.isSendOpen || stepDialogs.isReturnOpen || contextMenu.place !== undefined,
+		hasChoice: choice.selectedId !== undefined,
+		canEdit,
+		selectedIndex: choice.selectedIndex,
+		blockCount: blocks.length,
+		onDeselect: choice.deselectBlock,
+		onUndo: handleUndo,
+		onRedo: handleRedo,
+		commands: blockCommands,
+	});
+
+	const { navigationPart, footerPart } = getPageParts(page, history.value);
+	// The page's own menu bar and footer as blocks (not Home's), for their fields and the click on them in the page.
+	const ownParts = [navigationPart, footerPart].filter((part) => !part.isFollowingHome).map((part) => part.block);
+
+	const { focusRequest, handleBlockClick } = usePreviewClick({
+		blocks,
+		ownParts,
+		selectedId: choice.selectedId,
+		panel: choice.panel,
+		onSelect: choice.selectBlock,
+	});
+
 	const isHome = page.row.path === '/';
-	// The menu bar and the footer as the list, the preview and the fields show them: the page's own, or Home's.
-	const navigationPart: BlockListPart = {
-		block: toPartBlock('navigation', navigation ?? page.homeNavigation),
-		isFollowingHome: navigation === undefined,
-	};
-	const footerPart: BlockListPart = {
-		block: toPartBlock('footer', footer ?? page.homeFooter),
-		isFollowingHome: footer === undefined,
-	};
-	const selectedPartId = isPartId(selectedId) ? selectedId : undefined;
+	const selectedPartId = isPartId(choice.selectedId) ? choice.selectedId : undefined;
 	const selectedPart = [navigationPart, footerPart].find((part) => part.block.id === selectedPartId);
 	const previewDevice = isBelowDesktop ? 'screen' : device;
 	// The block whose fields are open on a phone, shown alone above them while you type. Not the menu bar or the footer:
 	// they are no block of their own.
-	const blockPreview = isPhone && isSheetOpen && panel === 'block' ? selected : undefined;
-	const changes = findVersionChanges({
-		blocks: page.liveBlocks,
-		settings: liveSettings,
-		navigation: page.liveNavigation,
-		footer: page.liveFooter,
-	}, history.value);
+	const blockPreview = isPhone && choice.isSheetOpen && choice.panel === 'block' ? selected : undefined;
+	const changes = findLiveChanges(page, history.value);
 	const hasChanges = autosave.openVersionId !== undefined && changes.length > 0;
-	const [latestLive] = page.liveVersions;
-	const liveSince = latestLive ? `Live sinds ${formatDate(latestLive.decidedAt, 'day')}` : undefined;
-	const { takenPaths } = page;
-	// The fields of the page's own menu bar and footer are checked like those of the blocks, and so are their links; a
-	// page that menu bars or footers link to gets a note when it moves or goes off the site.
-	const problems = [
-		...findProblems(getBlocksWithOwnParts(history.value), settings, takenPaths),
-		...findDeadSiteLinks(ownParts, page.sitePaths),
-		...findLinkToMovedPage(liveSettings, settings, page.siteLinks),
-	];
+	const liveSince = getLiveSince(page);
+	const problems = findDraftProblems(page, history.value, ownParts);
 	const hovered = [...blocks, navigationPart.block, footerPart.block].find((block) => block.id === hoveredId);
 	// The chosen block or part, for its name on the mark in the page.
 	const marked = selected ?? selectedPart?.block;
-	// What the page holds for the frame in the preview: its own menu bar and footer (none: Home's) and its current item.
-	// The frame reads them as the props of Navigation and Footer they are stored as.
-	const previewFrame = {
-		path: settings.path,
-		navigation,
-		footer,
-		activeMenuUrl: settings.activeMenuUrl || undefined,
-	} as FramePage;
-	// Who last edited the version that is open, shown in "Versies" while it has changes.
-	const editorId = page.open?.edited_by;
-	const editor = editorId ? page.people.get(editorId) : undefined;
+	const previewFrame = getPreviewFrame(history.value);
 	const status = getEditorStatus({
 		hasSaveFailed: autosave.hasSaveFailed,
 		openStatus: page.open?.status,
@@ -1330,7 +946,7 @@ const PageEditor = ({
 			navigation: structuredClone(version.navigation),
 			footer: structuredClone(version.footer),
 		}));
-		setSelectedId(version.blocks[0]?.id);
+		choice.setSelectedId(version.blocks[0]?.id);
 		notify({
 			title: `De versie van ${formatDate(version.decidedAt, 'day')} is teruggezet.`,
 			onUndo: () => history.change(() => before),
@@ -1339,28 +955,27 @@ const PageEditor = ({
 
 	// "Ga erheen" in "Nog niet klaar om te versturen": opens the block or the page that needs it.
 	const handleGoTo = (problem: PageProblem) => {
-		steps.closeSend();
+		stepDialogs.closeSend();
 
 		if (problem.blockId) {
-			handleChooseBlock(problem.blockId);
+			choice.handleChooseBlock(problem.blockId);
 
 			return;
 		}
 
-		setPanel('page');
-		setIsSheetOpen(true);
+		choice.openPanel('page');
 	};
 
 	return (
 		<div
-			className={classNames('page-editor', isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
+			className={classNames('page-editor', choice.isSheetOpen && 'is-sheet-open', isPageOnly && 'is-page-only', blockPreview && 'is-block-preview')}
 			data-colorset="secondary"
 		>
-			{isSheetOpen && (
+			{choice.isSheetOpen && (
 				<div
 					className="page-editor-backdrop"
 					aria-hidden="true"
-					onClick={() => setIsSheetOpen(false)}
+					onClick={choice.closeSheet}
 				/>
 			)}
 			<PageEditorBar
@@ -1372,8 +987,8 @@ const PageEditor = ({
 				canRedo={history.canRedo}
 				onUndo={canEdit ? handleUndo : undefined}
 				onRedo={canEdit ? handleRedo : undefined}
-				isSettingsOpen={panel === 'page'}
-				onSettings={canEdit ? handleToggleSettings : undefined}
+				isSettingsOpen={choice.panel === 'page'}
+				onSettings={canEdit ? choice.handleToggleSettings : undefined}
 				isPageOnly={isPageOnly}
 				onPageOnlyChange={setIsPageOnly}
 				actions={buildEditorActions({
@@ -1381,8 +996,8 @@ const PageEditor = ({
 					isWebDeveloper,
 					hasChanges,
 					isDraftMine: autosave.isDraftMine,
-					onSend: steps.openSend,
-					onReturn: steps.openReturn,
+					onSend: stepDialogs.openSend,
+					onReturn: stepDialogs.openReturn,
 					onApprove: steps.approve,
 				})}
 			/>
@@ -1395,35 +1010,29 @@ const PageEditor = ({
 					{page.open?.status === 'returned' && page.open.return_message && (
 						<Hint
 							icon="info"
-							text={`${getFirstNameOrSomeone(page.open.decided_by ? page.people.get(page.open.decided_by) : undefined)} stuurde het terug: “${page.open.return_message}”`}
+							text={`${page.returnedByName} stuurde het terug: “${page.open.return_message}”`}
 						/>
 					)}
 					{autosave.hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
 					<BlockList
 						items={blocks}
-						selectedId={panel === 'block' ? selectedId : undefined}
+						selectedId={choice.panel === 'block' ? choice.selectedId : undefined}
 						hoveredId={hoveredId}
 						canArrange={canEdit}
 						navigation={navigationPart}
 						footer={footerPart}
-						onSelect={handleChooseBlock}
+						onSelect={choice.handleChooseBlock}
 						onHover={setHoveredId}
 						onMove={blockCommands.move}
-						getMenuItems={blockCommands.buildBlockMenuItems}
-						onMenu={blockCommands.openContextMenu}
-						onAdd={blockCommands.openAddUnderChosen}
-						onInsert={(at, placeLabel) => blockCommands.openAdd({
-							at,
-							label: placeLabel,
-						})}
+						getMenuItems={(index) => buildBlockMenuItems(blocks, index, blockCommands)}
+						onMenu={contextMenu.open}
+						onAdd={addBlock.openUnderChosen}
+						onInsert={addBlock.open}
 						onDropChange={setDrop}
 					/>
 					<PageEditorMoreRows
 						items={buildMoreRows(liveSince, formatChangesLine(groupChanges(changes).length))}
-						onOpen={(opened) => {
-							setPanel(opened);
-							setIsSheetOpen(true);
-						}}
+						onOpen={choice.openPanel}
 					/>
 				</Column>
 
@@ -1435,7 +1044,7 @@ const PageEditor = ({
 						src={buildPagePreviewUrl(page.row.id)}
 						blocks={blockPreview ? [blockPreview] : blocks}
 						frame={blockPreview ? undefined : previewFrame}
-						selectedId={panel === 'block' ? selectedId : undefined}
+						selectedId={choice.panel === 'block' ? choice.selectedId : undefined}
 						selectedLabel={marked ? getBlockDefinition(marked).label : undefined}
 						hoveredId={hoveredId}
 						hoveredLabel={hovered ? getBlockDefinition(hovered).label : undefined}
@@ -1445,9 +1054,9 @@ const PageEditor = ({
 						title={`Voorbeeld van ${settings.title}`}
 						isInert={!isPageOnly}
 						onBlockHover={setHoveredId}
-						onBlockClick={blockPreview ? () => setIsSheetOpen(false) : handleBlockClick}
-						onDeselect={blockPreview ? () => setIsSheetOpen(false) : deselectBlock}
-						onBlockMenu={canEdit ? blockCommands.openContextMenuFor : undefined}
+						onBlockClick={blockPreview ? choice.closeSheet : handleBlockClick}
+						onDeselect={blockPreview ? choice.closeSheet : choice.deselectBlock}
+						onBlockMenu={canEdit ? contextMenu.openFor : undefined}
 						onBlockMove={canEdit ? blockCommands.moveBefore : undefined}
 						onKey={replayFrameKey}
 					/>
@@ -1457,54 +1066,46 @@ const PageEditor = ({
 					span={EDITOR_COLUMNS.right}
 					className="page-editor-right"
 				>
-					{panel === 'page' && (
+					{choice.panel === 'page' && (
 						<PageSettingsPanel
 							settings={settings}
 							canEdit={canEdit}
-							takenPaths={takenPaths}
+							takenPaths={page.takenPaths}
 							navItems={buildNavItems(navigationPart.block)}
 							liveSince={liveSince}
-							onChange={(next, field) => history.change((draft) => ({
-								...draft,
-								settings: next,
-							}), `page:${field}`)}
-							onOpenVersions={() => setPanel('versions')}
+							onChange={changeSettings}
+							onOpenVersions={() => choice.setPanel('versions')}
 						/>
 					)}
-					{panel === 'versions' && (
+					{choice.panel === 'versions' && (
 						<PageVersionList
 							items={page.liveVersions}
 							changes={changes}
-							draftAuthor={hasChanges ? getFirstNameOrSomeone(editor) : undefined}
+							draftAuthor={hasChanges ? page.draftAuthorName : undefined}
 							developerName={developerName}
 							canEdit={canEdit}
 							onRestore={handleRestore}
 						/>
 					)}
-					{panel === 'changes' && (
+					{choice.panel === 'changes' && (
 						<PageChangesPanel
-							title={isReview ? `Wat ${senderName} veranderde` : 'Wijzigingen'}
+							title={isReview ? `Wat ${page.senderName} veranderde` : 'Wijzigingen'}
 							message={isReview ? page.open?.message ?? undefined : undefined}
 							changes={changes}
-							onGoTo={selectBlock}
+							onGoTo={choice.selectBlock}
 						/>
 					)}
-					{panel === 'block' && selected && (
+					{choice.panel === 'block' && selected && (
 						<BlockFields
 							key={selected.id}
 							block={selected}
 							canEdit={canEdit}
-							menuItems={canEdit ? blockCommands.buildBlockMenuItems(selectedIndex) : []}
+							menuItems={canEdit ? buildBlockMenuItems(blocks, choice.selectedIndex, blockCommands) : []}
 							focusRequest={focusRequest}
-							onChange={(props, fieldPath) => changeBlocks((current) => current.map((block) => (block.id === selected.id
-								? {
-									...block,
-									props,
-								}
-								: block)), `${selected.id}:${fieldPath}`)}
+							onChange={(props, fieldPath) => changeBlockProps(selected.id, props, fieldPath)}
 						/>
 					)}
-					{panel === 'block' && selectedPartId && selectedPart && (
+					{choice.panel === 'block' && selectedPartId && selectedPart && (
 						<PagePartPanel
 							key={selectedPartId}
 							part={selectedPart}
@@ -1515,7 +1116,7 @@ const PageEditor = ({
 							onChange={(props, group) => changePart(selectedPartId, props, group)}
 						/>
 					)}
-					{panel === 'block' && !selected && !selectedPart && (
+					{choice.panel === 'block' && !selected && !selectedPart && (
 						<EmptyState
 							icon="layers"
 							text={blocks.length > 0 ? 'Kies een blok in de lijst of op de pagina.' : 'Nog geen blokken. Voeg er een toe.'}
@@ -1525,49 +1126,49 @@ const PageEditor = ({
 						<Button
 							value="Klaar"
 							isWide
-							onClick={() => setIsSheetOpen(false)}
+							onClick={choice.closeSheet}
 						/>
 					</div>
 				</Column>
 			</Columns>
 
 			<AddBlockDialog
-				open={blockCommands.isAddOpen}
-				placeLabel={blockCommands.addPlace.label}
-				onAdd={blockCommands.add}
-				onClose={blockCommands.closeAdd}
+				open={addBlock.isOpen}
+				placeLabel={addBlock.place.label}
+				onAdd={addBlock.add}
+				onClose={addBlock.close}
 			/>
 
-			{blockCommands.contextMenu && (
+			{contextMenu.place && (
 				<BlockContextMenu
-					x={blockCommands.contextMenu.x}
-					y={blockCommands.contextMenu.y}
-					items={blockCommands.buildContextMenuItems(blockCommands.contextMenu.index)}
-					onClose={blockCommands.closeContextMenu}
+					x={contextMenu.place.x}
+					y={contextMenu.place.y}
+					items={buildContextMenuItems(blocks, contextMenu.place.index, blockCommands, addBlock.open)}
+					onClose={contextMenu.close}
 				/>
 			)}
 
 			<SendPageDialog
-				open={steps.isSendOpen}
+				open={stepDialogs.isSendOpen}
 				problems={problems}
 				changes={changes}
 				developerName={developerName}
 				isPublish={isWebDeveloper}
 				pageTitle={settings.title}
 				pageAddress={`${getSiteHost()}${settings.path}`}
-				message={steps.message}
-				onMessageChange={steps.setMessage}
+				message={stepDialogs.message}
+				onMessageChange={stepDialogs.setMessage}
 				onGoTo={handleGoTo}
 				onSend={isWebDeveloper ? steps.publish : steps.send}
-				onClose={steps.closeSend}
+				onClose={stepDialogs.closeSend}
 			/>
 
 			<ReturnPageDialog
-				open={steps.isReturnOpen}
-				senderName={senderName}
-				message={steps.message}
-				onMessageChange={steps.setMessage}
-				onClose={steps.closeReturn}
+				open={stepDialogs.isReturnOpen}
+				senderName={page.senderName}
+				message={stepDialogs.message}
+				onMessageChange={stepDialogs.setMessage}
+				onClose={stepDialogs.closeReturn}
 				onConfirm={steps.sendBack}
 			/>
 		</div>

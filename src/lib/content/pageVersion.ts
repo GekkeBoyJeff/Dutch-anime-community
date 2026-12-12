@@ -7,7 +7,8 @@
 // changes and the problems check them like blocks.
 // Use: import type { PageBlock, PageSettings } from '@/lib/content/pageVersion'; a loader is
 // `const loadX: BlockLoader = async (supabase) => { …; return (props) => ({ … }); };`; a block is filled with
-// `fillBlock(block, fills[block.block])`; `getBlocksWithOwnParts(draft)`, `toPartBlock('footer', footer)`.
+// `fillBlock(block, fills[block.block])`; `getBlocksWithOwnParts(draft)`, `toPartBlock('footer', footer)`,
+// `isPartId(selectedId)`.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -66,6 +67,9 @@ export const fillBlock = (block: PageBlock, fill: FillBlock | undefined): PageBl
 
 // The menu bar or the footer of a page, by the id the editor knows it by.
 export type PartId = 'navigation' | 'footer';
+
+// Whether an id is that of the menu bar or the footer rather than of a block.
+export const isPartId = (id?: string): id is PartId => id === 'navigation' || id === 'footer';
 
 // The menu bar or the footer as a block, for the list, the fields, the preview and the list of changes.
 export const toPartBlock = (id: PartId, props: PageBlock['props']): PageBlock => ({

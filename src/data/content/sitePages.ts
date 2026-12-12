@@ -5,6 +5,7 @@
 // "Inhoud" reads the pages; only the web developer adds and removes them (RLS).
 
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { loadContentPeople, loadWebDeveloperName } from '@/data/content/contentPeople';
@@ -12,8 +13,10 @@ import type { ContentPerson } from '@/data/content/contentPeople';
 import { loadSiteLinks } from '@/data/content/siteLinks';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import type { PageBlock, PageContent, PageSettings } from '@/lib/content/pageVersion';
 import { getFirstName } from '@/lib/members/getFirstName';
+import { notify } from '@/lib/notify';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { LivePageVersion } from '@/materials/dashboard/content/PageVersionList/PageVersionList';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
@@ -117,7 +120,7 @@ export const useRemoveSitePage = () => useSave({
 export type PartProps = PageBlock['props'];
 
 // The page as it is live, its open version (a draft, waiting, or sent back), the versions that were live, and the
-// people and other pages the editor needs.
+// names and other pages the editor needs.
 export type LoadedPage = {
 	row: Tables<'pages'>;
 	liveBlocks: PageBlock[];
@@ -129,7 +132,13 @@ export type LoadedPage = {
 	homeFooter: PartProps;
 	liveVersions: LivePageVersion[];
 	open?: Tables<'page_versions'>;
-	people: Map<number, ContentPerson>;
+	// The first name of who sent the open version, or changed it last before it was sent, or "iemand": "Wat <naam>
+	// veranderde", "Terugsturen naar <naam>" and the toasts after approving or sending back.
+	senderName: string;
+	// The first name of who changed the open version last, or "iemand", for "Versies" while it has changes.
+	draftAuthorName: string;
+	// The first name of who sent the open version back, or "iemand", for the line above the blocks.
+	returnedByName: string;
 	// The web developer's first name, for the texts that say who checks a change.
 	webDeveloperName: string;
 	// The addresses of the other records, which this page cannot take.
@@ -156,7 +165,7 @@ export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | unde
 );
 
 // The first name of a person, for "Concept van <naam>", "Wat <naam> veranderde", or "iemand" when they are not known.
-export const getFirstNameOrSomeone = (person?: ContentPerson): string => (person ? getFirstName(person.name) : 'iemand');
+const getFirstNameOrSomeone = (person?: ContentPerson): string => (person ? getFirstName(person.name) : 'iemand');
 
 const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 	const supabase = getSupabase();
@@ -194,6 +203,7 @@ const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 			footer: toPartProps(version.footer),
 		}));
 	const live = versions.find((version) => version.id === pageResult.data?.live_version_id);
+	const senderId = open?.sent_by ?? open?.edited_by;
 	const otherRecords = pagesResult.data.filter((other) => other.id !== pageId);
 	const pagesOnSite = pagesResult.data.filter((other) => other.is_visible && other.live_version_id !== null);
 
@@ -207,7 +217,9 @@ const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 		homeFooter: toPartProps(homeResult.data.live_version?.footer) ?? {},
 		liveVersions,
 		open,
-		people,
+		senderName: getFirstNameOrSomeone(senderId ? people.get(senderId) : undefined),
+		draftAuthorName: getFirstNameOrSomeone(open?.edited_by ? people.get(open.edited_by) : undefined),
+		returnedByName: getFirstNameOrSomeone(open?.decided_by ? people.get(open.decided_by) : undefined),
 		webDeveloperName,
 		takenPaths: otherRecords.map((other) => other.path),
 		sitePaths: pagesOnSite.map((other) => other.path),
@@ -215,8 +227,8 @@ const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 	};
 };
 
-// One page as its editor opens it: the page as it is live, its open version, the versions that were live, the people
-// on them, the other pages and the links of the menu and footer; null when it does not exist. The editor makes its draft
+// One page as its editor opens it: the page as it is live, its open version, the versions that were live, the names of
+// the people on them, the other pages and the links of the menu and footer; null when it does not exist. The editor makes its draft
 // from it, so it loads once per opening and again only when the editor asks after a step (staleTime 'static': never by
 // itself, on focus or through a refresh), and is forgotten as soon as the editor closes (gcTime 0).
 export const sitePageQuery = (pageId: number) => queryOptions({
@@ -367,7 +379,7 @@ export const usePageDraftAutosave = (page: LoadedPage, draft: PageContent, ownMe
 
 // "Ter goedkeuring": the draft waits for the web developer, with an optional word for them; the database sends every
 // other web developer a notification.
-export const sendPageForApproval = (versionId: number, message?: string) => getSupabase().rpc('send_page_for_approval', {
+const sendPageForApproval = (versionId: number, message?: string) => getSupabase().rpc('send_page_for_approval', {
 	target_version: versionId,
 	message,
 });
@@ -375,14 +387,110 @@ export const sendPageForApproval = (versionId: number, message?: string) => getS
 // The version goes live ("Publiceren", or "Goedkeuren en publiceren" for a version someone sent): the database notifies
 // who sent it and asks for a new build of the site. Approving passes seenAt, the moment the web developer looked at it,
 // so a version changed after that is refused instead of going live unseen.
-export const approvePageVersion = (versionId: number, seenAt?: string) => getSupabase().rpc('approve_page_version', {
+const approvePageVersion = (versionId: number, seenAt?: string) => getSupabase().rpc('approve_page_version', {
 	target_version: versionId,
 	seen_at: seenAt,
 });
 
 // "Terugsturen": the web developer sends the version back to who sent it, with a word on why; the database notifies
 // them.
-export const returnPageVersion = (versionId: number, message: string) => getSupabase().rpc('return_page_version', {
+const returnPageVersion = (versionId: number, message: string) => getSupabase().rpc('return_page_version', {
 	target_version: versionId,
 	message,
 });
+
+type PageStepsOptions = {
+	// The page as it loaded, for its title once it is approved, and the names of the web developer, who gets a
+	// notification of what is sent, and of who sent the version, who gets one of what is approved or sent back.
+	page: LoadedPage;
+	// The page's title as it is in the editor, for its title once the web developer published it.
+	pageTitle: string;
+	// The word that goes with "Ter goedkeuring" or "Terugsturen", as typed.
+	message: string;
+	// Saves what still waits and gives the version as it is saved (usePageDraftAutosave).
+	flushSave: () => Promise<SavedPageDraft>;
+	// Loads the page again, and starts the editor over from it.
+	reloadPage: () => Promise<void>;
+	// Called once the database has answered, before the toast: with true when the step went through.
+	onAnswer: (hasWorked: boolean) => void;
+};
+
+// The steps after editing: "Ter goedkeuring", "Publiceren" (the web developer's own change), "Goedkeuren en publiceren"
+// and "Terugsturen". Each saves what still waits first, then calls its function of the database, says how it went, and
+// loads the page again or goes to the list.
+export const usePageSteps = ({
+	page,
+	pageTitle,
+	message,
+	flushSave,
+	reloadPage,
+	onAnswer,
+}: PageStepsOptions) => {
+	const router = useRouter();
+	const queryClient = useQueryClient();
+
+	// Sends, publishes, approves or sends back the version as it is saved, then shows the result.
+	const runStep = async (step: (saved: SavedPageDraft) => PromiseLike<{ error: { code?: string } | null }>, done: string, isLeaving: boolean) => {
+		const saved = await flushSave();
+		const { error } = await step(saved);
+
+		onAnswer(!error);
+
+		if (error) {
+			notify({
+				title: error.code === 'PT409'
+					? 'Er is net iets veranderd. Kijk het opnieuw na.'
+					: 'Dat ging niet. Probeer het nog eens.',
+				type: 'error',
+			});
+			reloadPage();
+
+			return;
+		}
+
+		notify({ title: done });
+		// "Inhoud › Pagina's" shows the step of the page, and its title and address once it is live.
+		queryClient.invalidateQueries({ queryKey: sitePagesQuery().queryKey });
+
+		if (isLeaving) {
+			router.push(SITE_PAGES_URL);
+
+			return;
+		}
+
+		reloadPage();
+	};
+
+	const send = () => runStep(
+		({ versionId }) => sendPageForApproval(versionId ?? 0, message.trim() || undefined),
+		`Verstuurd. ${page.webDeveloperName} krijgt een melding.`,
+		false,
+	);
+
+	const publish = () => runStep(
+		({ versionId }) => approvePageVersion(versionId ?? 0),
+		`${pageTitle} staat live.`,
+		false,
+	);
+
+	const approve = () => runStep(
+		// What the web developer looked at, their own last change included: a version changed after that by someone else is
+		// refused instead of going live unseen.
+		({ versionId, savedAt }) => approvePageVersion(versionId ?? 0, savedAt),
+		`${page.row.title} staat live. ${page.senderName} krijgt een melding.`,
+		true,
+	);
+
+	const sendBack = () => runStep(
+		({ versionId }) => returnPageVersion(versionId ?? 0, message.trim()),
+		`Teruggestuurd. ${page.senderName} krijgt een melding.`,
+		true,
+	);
+
+	return {
+		send,
+		publish,
+		approve,
+		sendBack,
+	};
+};
