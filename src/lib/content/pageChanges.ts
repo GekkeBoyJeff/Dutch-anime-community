@@ -9,7 +9,7 @@ import { getAllFields, getBlockDefinition } from '@/lib/content/blockDefinitions
 import { COLORSET_NAMES } from '@/lib/content/blockEditor';
 import type { BlockEditor, BlockField, BlockList, FieldSection } from '@/lib/content/blockEditor';
 import { formatItemCount, getBlockTitle, getItemLine } from '@/lib/content/blockLines';
-import { getItemsAt, getTextValue, getValueAt, getWordsKey, isShown } from '@/lib/content/blockValues';
+import { getItemsAt, getTextValue, getValueAt, isShown } from '@/lib/content/blockValues';
 import { getBlocksWithOwnParts } from '@/lib/content/pageVersion';
 import type { PageBlock, PageContent, PageSettings } from '@/lib/content/pageVersion';
 import { getFileName } from '@/lib/getFileName';
@@ -43,7 +43,7 @@ const buildFieldsSpec = (fields: BlockField[]): EditableSpec => {
 		} else if (blockField.kind === 'lines') {
 			spec.texts.push(blockField.path);
 		} else if (blockField.kind === 'link') {
-			spec.fields.push(`${blockField.path}.${getWordsKey(blockField)}`, `${blockField.path}.url`);
+			spec.fields.push(`${blockField.path}.value`, `${blockField.path}.url`);
 		} else {
 			spec.fields.push(blockField.path);
 		}
@@ -107,7 +107,7 @@ const formatFieldValue = (blockField: BlockField, value: unknown): string => {
 	}
 
 	if (blockField.kind === 'link') {
-		const words = getTextValue(getValueAt(value, getWordsKey(blockField)));
+		const words = getTextValue(getValueAt(value, 'value'));
 		const address = getTextValue(getValueAt(value, 'url'));
 
 		return words || address ? `${words} → ${address}` : '';

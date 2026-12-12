@@ -6,10 +6,7 @@
 // Use: const title = getTextValue(getValueAt(block.props, 'heading.title'));
 // const props = copyWithValueAt(block.props, 'heading.title', title);
 
-import type { BlockEditor, BlockField, FieldSection, LinkField, OnlyFor } from '@/lib/content/blockEditor';
-
-// The key the words of a link are stored under (see LinkField).
-export const getWordsKey = (field: LinkField): string => field.wordsKey ?? 'value';
+import type { BlockEditor, BlockField, FieldSection, OnlyFor } from '@/lib/content/blockEditor';
 
 // The value at a path in a block's props ("heading.title"), or undefined.
 export const getValueAt = (props: unknown, path: string): unknown => {

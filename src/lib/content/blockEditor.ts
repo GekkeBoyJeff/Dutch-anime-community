@@ -75,15 +75,13 @@ export type NumberField = {
 };
 
 // A button or a text link: its words and where it leads, stored as { value, url } at path. Its look and icon stay as
-// they are: the design system decides those. max is the most characters of its words. wordsKey is the key the words
-// are stored under: 'value' for a button (the default), 'label' for a link of the site's menu bar.
+// they are: the design system decides those. max is the most characters of its words.
 export type LinkField = {
 	kind: 'link';
 	path: string;
 	label: string;
 	max?: number;
 	hint?: string;
-	wordsKey?: 'value' | 'label';
 };
 
 // The anchor of a block or of a part of it: the name after # in a link that jumps there ("logo-en-fotos" in

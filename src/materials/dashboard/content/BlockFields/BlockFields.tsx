@@ -20,7 +20,6 @@ import {
 	getValueAt,
 	copyWithValueAt,
 	copyWithFieldValue,
-	getWordsKey,
 } from '@/lib/content/blockValues';
 import { SAFE_LINK, findAddressProblem, findAnchorProblem, findNumberProblem, findRequiredPaths } from '@/lib/content/pageProblems';
 import type { PageBlock } from '@/lib/content/pageVersion';
@@ -197,8 +196,7 @@ const LinkField = ({
 	isLabelHidden = false,
 	onChange,
 }: LinkFieldProps) => {
-	const wordsKey = getWordsKey(field);
-	const words = getTextValue(getValueAt(value, wordsKey));
+	const words = getTextValue(getValueAt(value, 'value'));
 	const address = getTextValue(getValueAt(value, 'url'));
 	// The link is there (as an object), maybe without its words or its address.
 	const hasLink = value !== undefined;
@@ -256,7 +254,7 @@ const LinkField = ({
 							requiredMessage={address ? 'Vul ook de tekst in, of maak het adres leeg.' : 'Vul de tekst in.'}
 							value={words}
 							disabled={disabled}
-							onChange={(text) => handleChange(wordsKey, text)}
+							onChange={(text) => handleChange('value', text)}
 						/>
 						<AddressField
 							label="Naar"
@@ -708,7 +706,7 @@ const createListItem = (fields: BlockField[], last: unknown): unknown => {
 		}
 
 		if (itemField.kind === 'link') {
-			item = copyWithValueAt(copyWithValueAt(item, `${itemField.path}.${getWordsKey(itemField)}`, undefined), `${itemField.path}.url`, undefined);
+			item = copyWithValueAt(copyWithValueAt(item, `${itemField.path}.value`, undefined), `${itemField.path}.url`, undefined);
 		} else if (itemField.kind === 'list') {
 			const [first] = getItemsAt(item, itemField.path);
 
