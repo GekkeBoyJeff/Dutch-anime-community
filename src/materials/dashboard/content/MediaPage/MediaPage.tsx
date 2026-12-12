@@ -78,7 +78,7 @@ const MediaUploadCard = ({
 				accept={MEDIA_FILE_TYPES}
 				multiple
 				maxSize={MAX_MEDIA_SIZE}
-				isBusy={isPending}
+				isPending={isPending}
 				label="Sleep foto’s hierheen of klik om te kiezen"
 				description="JPG, PNG, WebP of SVG, tot 10 MB per foto"
 				onFiles={onFiles}
