@@ -1,8 +1,9 @@
--- pgTAP tests for the clean-up of personal data past its period (migration remove_old_personal_data): who may run it,
--- that nothing can block it, the database rules it relies on, every rule with a row a day inside its period that stays
--- and one past it that goes or loses its member, the two ways a member leaves, the files for remove-expired-files, the
--- counts a run returns, and that a second run changes nothing. The job runs the way pg_cron runs it: as the database
--- owner, with nobody signed in. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the clean-up of personal data past its period (migrations remove_old_personal_data and
+-- keep_moderation_while_in_server): who may run it, that nothing can block it, the database rules it relies on, every
+-- rule with a row a day inside its period that stays and one past it that goes or loses its member, the two ways a
+-- member leaves, the files for remove-expired-files, the counts a run returns, and that a second run changes nothing.
+-- The job runs the way pg_cron runs it: as the database owner, with nobody signed in. Everything runs in one
+-- transaction that is rolled back at the end.
 
 begin;
 
@@ -218,46 +219,74 @@ values
 	('card-banners', pg_temp.member_id('cl_gone')::text || '/banner.webp'),
 	('card-banners', pg_temp.member_id('cl_fresh')::text || '/banner.webp');
 
--- Moderation, the warns given by the member whose site account goes: a warn that stopped counting a year and a day
--- ago, one a day less than a year ago, one that still counts (of the member who will be forgotten), and a red warn with
--- a yellow merged into it, both a year and a day ago; a lifted ban and a standing one, each warn or ban with a Discord
--- action; notes, a ticket and links past two years and a day inside them.
+-- Moderation, given by the member whose site account goes. Three more people from Amelia's file: two who left the
+-- server five years and a day ago (everything about them goes), one who left a day less than five years ago, and one
+-- who left ten years ago with a ban that still holds. Old warns of someone still in the server stay, and so does what
+-- is about the member who will be forgotten.
+insert into public.members (discord_id, discord_name, discord_handle, rank, in_server, last_seen_at)
+values
+	('70000000000000012', 'Name Surname', 'cl_left_long', 'member', false, pg_temp.past('5 years')),
+	('70000000000000013', 'Name Surname', 'cl_left_long_b', 'member', false, pg_temp.past('5 years')),
+	('70000000000000014', 'Name Surname', 'cl_left_almost', 'member', false, pg_temp.inside('5 years')),
+	('70000000000000015', 'Name Surname', 'cl_banned_long', 'member', false, now() - interval '10 years');
+
 insert into public.warns (member_id, colour, reason, counts_until, created_at, given_by)
 values
-	(pg_temp.member_id('cl_in_server'), 'yellow', 'Pgtap oud', pg_temp.past('1 year'), now() - interval '3 years', pg_temp.member_id('cl_old')),
-	(pg_temp.member_id('cl_in_server'), 'yellow', 'Pgtap grens', pg_temp.inside('1 year'), now() - interval '2 years', pg_temp.member_id('cl_old')),
-	(pg_temp.member_id('cl_gone'), 'yellow', 'Pgtap telt nog', now() + interval '6 months', now() - interval '6 months', pg_temp.member_id('cl_old')),
-	(pg_temp.member_id('cl_in_server'), 'red', 'Pgtap rood oud', pg_temp.past('1 year'), now() - interval '3 years', pg_temp.member_id('cl_old'));
+	(pg_temp.member_id('cl_in_server'), 'yellow', 'Pgtap in server', now() - interval '4 years', now() - interval '5 years', pg_temp.member_id('cl_old')),
+	(pg_temp.member_id('cl_gone'), 'yellow', 'Pgtap vergeten', now() + interval '6 months', now() - interval '6 months', pg_temp.member_id('cl_old')),
+	(pg_temp.member_id('cl_left_long'), 'red', 'Pgtap weg rood', now() - interval '6 years', now() - interval '8 years', pg_temp.member_id('cl_old')),
+	(pg_temp.member_id('cl_left_almost'), 'yellow', 'Pgtap bijna weg', now() - interval '6 years', now() - interval '7 years', pg_temp.member_id('cl_old')),
+	(pg_temp.member_id('cl_banned_long'), 'yellow', 'Pgtap gebanned', now() - interval '10 years', now() - interval '11 years', pg_temp.member_id('cl_old'));
 
 insert into public.warns (member_id, colour, reason, counts_until, created_at, given_by, merged_into)
 values (
-	pg_temp.member_id('cl_in_server'), 'yellow', 'Pgtap geel in oud', pg_temp.past('1 year'), now() - interval '3 years',
-	pg_temp.member_id('cl_old'), (select id from public.warns where reason = 'Pgtap rood oud')
+	pg_temp.member_id('cl_left_long'), 'yellow', 'Pgtap weg geel', now() - interval '6 years', now() - interval '8 years',
+	pg_temp.member_id('cl_old'), (select id from public.warns where reason = 'Pgtap weg rood')
 );
 
 insert into public.bans (member_id, reason, lifted_at)
 values
+	(pg_temp.member_id('cl_left_long'), 'Pgtap weg opgeheven', now() - interval '6 years'),
 	(pg_temp.member_id('cl_in_server'), 'Pgtap opgeheven', now() - interval '1 day'),
-	(pg_temp.member_id('cl_seen_almost'), 'Pgtap staat', null);
+	(pg_temp.member_id('cl_banned_long'), 'Pgtap staat', null);
 
 insert into public.discord_actions (kind, discord_id, reason, warn_id, ban_id)
 values
-	('dm', '70000000000000007', 'Pgtap oud', (select id from public.warns where reason = 'Pgtap oud'), null),
-	('ban', '70000000000000007', 'Pgtap opgeheven', null, (select id from public.bans where reason = 'Pgtap opgeheven')),
-	('ban', '70000000000000006', 'Pgtap staat', null, (select id from public.bans where reason = 'Pgtap staat'));
+	('dm', '70000000000000012', 'Pgtap weg rood', (select id from public.warns where reason = 'Pgtap weg rood'), null),
+	('ban', '70000000000000012', 'Pgtap weg opgeheven', null, (select id from public.bans where reason = 'Pgtap weg opgeheven')),
+	('ban', '70000000000000015', 'Pgtap staat', null, (select id from public.bans where reason = 'Pgtap staat'));
 
 insert into public.member_notes (member_id, body, written_by, created_at)
 values
-	(pg_temp.member_id('cl_in_server'), 'Pgtap oude notitie', pg_temp.member_id('cl_moderator'), pg_temp.past('2 years')),
-	(pg_temp.member_id('cl_in_server'), 'Pgtap grens notitie', pg_temp.member_id('cl_moderator'), pg_temp.inside('2 years'));
+	(pg_temp.member_id('cl_left_long'), 'Pgtap notitie weg', pg_temp.member_id('cl_moderator'), now() - interval '8 years'),
+	(pg_temp.member_id('cl_in_server'), 'Pgtap notitie in server', pg_temp.member_id('cl_moderator'), now() - interval '8 years');
 
+-- Tickets closed five years and a day ago, one with only people who are gone and one with someone still in the server,
+-- and one with only gone people closed a day less than five years ago.
 insert into public.tickets (number, subject, closed_at)
-values ('pgtap-clean-1', 'Oud', pg_temp.past('2 years')), ('pgtap-clean-2', 'Grens', pg_temp.inside('2 years'));
+values
+	('pgtap-clean-1', 'Alleen weg', pg_temp.past('5 years')),
+	('pgtap-clean-2', 'Met lid', pg_temp.past('5 years')),
+	('pgtap-clean-3', 'Net binnen', pg_temp.inside('5 years'));
 
+insert into public.ticket_participants (ticket_id, discord_id, name)
+select ticket.id, person.discord_id, 'Name Surname'
+from (
+	values
+		('pgtap-clean-1', '70000000000000012'),
+		('pgtap-clean-1', '70000000000000013'),
+		('pgtap-clean-2', '70000000000000012'),
+		('pgtap-clean-2', '70000000000000007'),
+		('pgtap-clean-3', '70000000000000012')
+) as person (number, discord_id)
+join public.tickets as ticket on ticket.number = person.number;
+
+-- Links: between two gone people (pointing at the ticket that goes), and between a gone person and someone in the
+-- server.
 insert into public.member_links (member_id, other_member_id, kind, note, ticket_id, added_by, created_at)
 values
-	(pg_temp.member_id('cl_in_server'), pg_temp.member_id('cl_fresh'), 'fight', 'Pgtap oude koppeling', null, pg_temp.member_id('cl_moderator'), pg_temp.past('2 years')),
-	(pg_temp.member_id('cl_in_server'), pg_temp.member_id('cl_never'), 'fight', 'Pgtap koppeling met oud ticket', (select id from public.tickets where number = 'pgtap-clean-1'), pg_temp.member_id('cl_moderator'), pg_temp.inside('2 years'));
+	(pg_temp.member_id('cl_left_long'), pg_temp.member_id('cl_left_long_b'), 'fight', 'Pgtap beide weg', (select id from public.tickets where number = 'pgtap-clean-1'), pg_temp.member_id('cl_moderator'), now() - interval '8 years'),
+	(pg_temp.member_id('cl_left_long'), pg_temp.member_id('cl_in_server'), 'fight', 'Pgtap een in server', null, pg_temp.member_id('cl_moderator'), now() - interval '8 years');
 
 -- Notifications, read and unread; the hourly counters; audit steps three years and two years minus a minute old.
 insert into public.notifications (member_id, kind, title, read_at)
@@ -383,10 +412,10 @@ select ok((select changed is not null from first_run), 'the clean-up runs with n
 select is(
 	(select changed from first_run),
 	jsonb_build_object(
-		'site_accounts', 1, 'forgotten_members', 2, 'scans', 1, 'waiting_list', 1, 'signups', 2, 'staff', 1,
+		'site_accounts', 1, 'forgotten_members', 6, 'scans', 1, 'waiting_list', 1, 'signups', 2, 'staff', 1,
 		'survey_answers', 2, 'survey_participants', 1, 'form_messages', 1, 'mail_conversations', 1,
-		'kofi_names_on_incomes', 1, 'kofi_links', 1, 'bank_details', 4, 'claims', 3, 'warns', 3, 'bans', 1, 'notes', 1,
-		'tickets', 1, 'member_links', 1, 'notifications', 1, 'form_counters', 1, 'survey_counters', 1, 'member_rows', 1,
+		'kofi_names_on_incomes', 1, 'kofi_links', 1, 'bank_details', 4, 'claims', 3, 'warns', 2, 'bans', 1, 'notes', 1,
+		'tickets', 1, 'member_links', 1, 'notifications', 1, 'form_counters', 1, 'survey_counters', 1, 'member_rows', 2,
 		'audit_steps', 1
 	),
 	'the run says how many rows each rule changed'
@@ -423,8 +452,8 @@ select results_eq(
 );
 select is(
 	(select count(*)::integer from public.warns where given_by = pg_temp.member_id('cl_old')),
-	2,
-	'the warns the member gave stay with them'
+	4,
+	'the warns the member gave stay with them (only those about someone gone five years go)'
 );
 
 
@@ -564,8 +593,8 @@ select results_eq(
 
 select results_eq(
 	$$ select reason from public.warns where reason like 'Pgtap %' order by 1 $$,
-	$$ values ('Pgtap grens'), ('Pgtap telt nog') $$,
-	'a warn goes a year after it stopped counting, a merged one with its red; one a day inside stays'
+	$$ values ('Pgtap bijna weg'), ('Pgtap gebanned'), ('Pgtap in server'), ('Pgtap vergeten') $$,
+	'warns stay while their member is in the server, banned, or left less than five years ago; also once they no longer count'
 );
 select results_eq(
 	$$ select reason from public.discord_actions where reason like 'Pgtap %' $$,
@@ -573,28 +602,28 @@ select results_eq(
 	'the Discord actions of a removed warn or ban go with it'
 );
 select results_eq(
-	$$ select reason from public.bans where reason like 'Pgtap %' $$,
-	$$ values ('Pgtap staat') $$,
-	'a ban goes once it is lifted; a standing ban stays'
+	$$ select reason from public.bans where reason like 'Pgtap %' order by 1 $$,
+	$$ values ('Pgtap opgeheven'), ('Pgtap staat') $$,
+	'a lifted ban stays while its member is kept; a ban that holds always stays'
 );
 select results_eq(
 	$$ select body from public.member_notes where body like 'Pgtap %' $$,
-	$$ values ('Pgtap grens notitie') $$,
-	'a note goes after two years; one a day inside stays'
+	$$ values ('Pgtap notitie in server') $$,
+	'a note goes once its member left five years ago; one about someone in the server stays, however old'
 );
 select results_eq(
-	$$ select ticket.number, (select link.ticket_id is null from public.member_links as link where link.note = 'Pgtap koppeling met oud ticket') from public.tickets as ticket where ticket.number like 'pgtap-clean-%' $$,
-	$$ values ('pgtap-clean-2', true) $$,
-	'a ticket goes after two years and one a day inside stays; a link that pointed at the old one stays without it'
+	$$ select number from public.tickets where number like 'pgtap-clean-%' order by 1 $$,
+	$$ values ('pgtap-clean-2'), ('pgtap-clean-3') $$,
+	'a ticket goes five years after it closed when nobody in it is kept; one with someone kept, or a day inside, stays'
 );
 select results_eq(
 	$$
 		select
-			(select count(*)::integer from public.member_links where note = 'Pgtap oude koppeling'),
+			(select string_agg(note, ', ' order by note) from public.member_links where note like 'Pgtap %'),
 			(select count(*)::integer from public.audit_log where action in ('note_removed', 'link_removed') and created_at > now() - interval '1 minute')
 	$$,
-	$$ values (0, 0) $$,
-	'a member link goes after two years, and the clean-up writes no step for a removed note or link'
+	$$ values ('Pgtap een in server', 0) $$,
+	'a link goes when both its members are gone five years, and the clean-up writes no step for a removed note or link'
 );
 
 
