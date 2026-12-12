@@ -1,6 +1,7 @@
-// What: says how the dashboard moves from one address to the next: to another module ('switch'), to a page beside
-// this one in the same module ('forward' to one further along, 'back' to one before it), into a detail of the same
-// page ('deeper') or out of it ('shallower'), or not at all ('none').
+// What: says how the dashboard moves from one address to the next: into a detail ('deeper') or out of it ('shallower'),
+// to a page beside this one in the same module ('forward' to one further along, 'back' to one before it), to another
+// module or any other move without a direction of its own, such as an item opened beside its list ('switch'), or not
+// at all ('none').
 // Why: the page transition (usePageTransition) reads the move from the map of modules and pages, so every link of the
 // dashboard moves the same way without saying anything about it itself. A module's pages are in the order of its tabs
 // and of the menu, so a page further along that order comes from the right.
@@ -9,7 +10,8 @@
 import { DASHBOARD_URL, findPlace, isFullScreenPage } from '@/lib/dashboardModules';
 import type { DashboardModule } from '@/lib/dashboardModules';
 
-// The kinds of move. DashboardPage.scss gives each its look; a kind without a look of its own fades like 'switch'.
+// The kinds of move. DashboardPage.scss gives each its look: the page fades out ('switch'), slides aside as well
+// ('forward', 'back'), or fades while the row and the detail's header turn into each other ('deeper', 'shallower').
 export type PageTransition = 'switch' | 'forward' | 'back' | 'deeper' | 'shallower' | 'none';
 
 // How deep an address is: its folders, and one more for a detail (?id=).
@@ -37,29 +39,27 @@ export const getPageTransition = (modules: DashboardModule[], from: URL, to: URL
 		return 'switch';
 	}
 
-	if (fromPlace.page !== toPlace.page) {
-		// From a detail to another page of its module, or into a detail of another page, the header changes too.
-		if (fromPlace.isDetail || toPlace.isDetail) {
-			return 'switch';
-		}
-
-		const { pages } = fromPlace.module;
-		const fromIndex = pages.findIndex((page) => page === fromPlace.page);
-		const toIndex = pages.findIndex((page) => page === toPlace.page);
-
-		return toIndex > fromIndex ? 'forward' : 'back';
-	}
-
 	const fromDepth = getDepth(from);
 	const toDepth = getDepth(to);
 
-	if (toDepth > fromDepth) {
+	// Only a detail has a header of its own for the row that opens it to turn into, also when its list is another page
+	// of the module (the bans open a member's dossier). A page that opens one of its own items beside its list (?id= on
+	// the page itself, as the inbox does) keeps its header.
+	if (toPlace.isDetail && toDepth > fromDepth) {
 		return 'deeper';
 	}
 
-	if (toDepth < fromDepth) {
+	if (fromPlace.isDetail && toDepth < fromDepth) {
 		return 'shallower';
 	}
 
-	return 'switch';
+	if (fromPlace.page === toPlace.page || fromPlace.isDetail || toPlace.isDetail) {
+		return 'switch';
+	}
+
+	const { pages } = fromPlace.module;
+	const fromIndex = pages.findIndex((page) => page === fromPlace.page);
+	const toIndex = pages.findIndex((page) => page === toPlace.page);
+
+	return toIndex > fromIndex ? 'forward' : 'back';
 };

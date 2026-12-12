@@ -2,7 +2,8 @@
 
 **Status:** approved by the owner on 12 December 2026, in two steps. **Step A** (`feature/add-page-transition-hook`):
 the frame, the glue and the transition for every page: a fade through between modules and a 16 px slide sideways
-between the pages of one module. **Step B** (the next branch): the row that grows into the detail's header and back.
+between the pages of one module. **Step B** (`feature/change-page-transition-morph-hook`, built): the row that grows
+into the detail's header and back.
 Research: what makes a page transition feel calm and quick (Material motion, Apple's zoom transition, the Next.js
 guide on view transitions, the View Transitions spec), the browser support, and how the browser's view transitions
 fit this static export.
@@ -21,13 +22,14 @@ and can be tapped the whole time.
 |---|---|---|---|
 | Module to module (the menu; not the search ⌘K) | Fade through | The old page fades out. The new header and cards come in 80 ms later. The menu stands still | out 120 ms, in = the wave |
 | Pages of one module (the tabs under the title on a phone and a tablet, the column on a desktop) | Shared axis, sideways | The old page fades and slides 16 px against the direction; the new cards come in from 16 px on the other side. Where the header shows the module's tabs, it stands still and the tab's marker slides | out 150 ms, marker 300 ms |
-| List to detail (`?id=`, a deeper address) | A light container transform (step B) | The tapped row grows into the detail's header, its photo into the header's photo; the rest of the list fades away; the detail's cards come in | morph 320 ms, out 120 ms |
-| Detail back to its list (the back button, the breadcrumb) | The same, reversed (step B) | The header shrinks back into the row, when that row is in view; otherwise a fade through | morph 320 ms |
+| List to detail (`?id=`, a deeper address) | A light container transform (step B) | The tapped row grows into the detail's header, its photo into the header's photo; the rest of the list fades away; the detail's cards come in | morph 300 ms, out 120 ms |
+| Detail back to its list (the back button, the breadcrumb) | The same, reversed (step B) | The header shrinks back into the row, when that row is in view; otherwise a fade through | morph 300 ms |
 | `&deel=` tabs inside a detail | none | Their underline already slides | none |
 | The browser's back and forward | none | Instant, with the wave | none |
 | Reduce motion, no view transitions in the browser, a link in a dialog or a menu, a full-screen tool | none | Instant, with the wave | none |
 
-Until step B, list to detail and back fade through like a module switch.
+Where no row and header pair up (the row is out of view, the detail's data is not there yet), list to detail and back
+fade through like a module switch.
 
 ## Fixed choices
 
@@ -36,8 +38,8 @@ Until step B, list to detail and back fade through like a module switch.
 - No transition for `&deel=` tabs, after the search (⌘K) or a link in a dialog or a menu, for a full-screen tool, or
   under "reduce motion". Without view transitions in the browser: the page appears at once, with today's wave.
 - Nothing of today's wave goes; the new page stays live and its wave plays after the old page has mostly gone.
-- Two motion tokens: `$speed-leave` (120 ms) and `$ease-leave` (`cubic-bezier(0.2, 0, 0, 1)`), which starts fast so a
-  tap feels answered at once.
+- The page leaves in 120 ms on `cubic-bezier(0.2, 0, 0, 1)`, which starts fast so a tap feels answered at once;
+  written in DashboardPage.scss, its only user, not as tokens.
 
 ## How step A is built
 
@@ -71,19 +73,40 @@ Until step B, list to detail and back fade through like a module switch.
   pages of one module the cards come in from the side (`--dashboard-page-enter-from`). All of it lives in
   `DashboardPage.scss`; `components.md`, "Loading and movement", describes it once.
 
-## Step B: the next branch
+## How step B is built
 
-The row-to-header morph from list to detail and back (`deeper`, `shallower`): the tapped link and the first Avatar or
-Media in it are named (`dashboard-subject`, `dashboard-subject-picture`) only when they are in view and not taller
-than about 40 % of the screen; the detail's header and its picture take those names in the phase "new". The group
-grows from the row to the header in 320 ms with `$ease`, clipped with the card's corners; the old row fades out over
-the first 100 ms, the new header in over 60–200 ms, and the pictures blur to 2 px halfway. The rest of the list fades
-out in 120 ms without moving. Back finds the row by the detail's address in the new list, when it is in view, or fades
-through. When the detail's data is not there yet (the header has no picture), no pair forms and the row fades with the
-page.
+- **Only a real detail**: `getPageTransition` gives `deeper` and `shallower` only into and out of a detail (`findPlace`'s
+  `isDetail`). A page that opens one of its items beside its list with `?id=` on its own address (the inbox) keeps its
+  header, so it fades through.
+- **The subject**: on the way in, the row or card of the tapped link. A link stretched over its row or card (an
+  absolutely placed `::after`, as DataTable's, EventList's and the cards' titles) stands for the nearest placed
+  ancestor, which its `::after` covers; any other link is the row itself (MessageList, MoneyList, ListItem). On the way
+  out, the detail's header. Its picture is the one face (Avatar) or photo (Media) in it that shows; a row with several
+  faces (who was in a ticket) has none.
+- **When a pair forms**: the subject shows whole inside the window and the panel (a picture is never cut off by the
+  panel) and a row is at most 40 % of the window high. At the click it is marked `data-page-transition-subject="old"`
+  (its picture `data-page-transition-picture="old"`); once the old picture is taken the marks go. When the new address
+  is on screen and the page's data is there (no `.dashboard-page-loading`), the answer is marked `"new"`: the detail's
+  header on the way in; on the way out, the row or card of the first link in view whose address is the detail's,
+  without `&deel=`. A picture is marked on the new page only when the old one had one. `DashboardPage.scss` names a
+  mark only in its own phase (`dashboard-subject`, `dashboard-subject-picture`), so two elements never share a name;
+  the new page's marks go when the transition ends.
+- **What is in the picture**: the old page as in step A, but without the subject and its picture, which are pictures of
+  their own; of the new page only the subject and its picture, as live images of the real elements. The rest of the
+  new page stays live underneath, as in step A.
+- **The movement**: the subject's group moves and resizes from the row to the header in 0.3 s with `$ease` (the same as
+  the tab marker, and within the 0.3 s the tab bar may stay untappable), clipped with the card's corners; both images
+  keep their size, anchored top left, so nothing stretches and the growing clip reveals the header. The old image
+  leaves with the page (`--dashboard-page-leave-animation`: 120 ms, `cubic-bezier(0.2, 0, 0, 1)`), the new one fades
+  in over 60–200 ms. The pictures fly in their own group and cross-fade, blurred to 2 px at 40 % of the move; a
+  picture without a partner on the new page fades out with the page.
+- **Without a pair** (out of view, too high, the data not there yet, no link back on the list): the row and the
+  header fade with their pages, as in step A.
 
 ## Checked per step
 
 `npm run check`; on the test site in Chrome, Safari (18.x and 26.2 or later) and Firefox, on a phone and a desktop:
 every kind of move, a quick second tap, the tab bar and the toasts during a move, the back button, the search, a link
-in a menu, a page that is not fetched ahead, and "reduce motion"; and a long list on a slow phone.
+in a menu, a page that is not fetched ahead, and "reduce motion"; and a long list on a slow phone. For step B also: a
+DataTable row (a table row as the subject), a card, a row that is the link itself, a detail opened before its data is
+there, back by the button, the breadcrumb and a link to the list, with the row in and out of view.
