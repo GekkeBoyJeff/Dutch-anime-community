@@ -4,8 +4,8 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import type { PageChange } from '@/lib/content/pageBlocks';
-import { findVersionChanges } from '@/lib/content/pageBlocks';
+import type { PageChange } from '@/lib/content/pageChanges';
+import { findVersionChanges } from '@/lib/content/pageChanges';
 import type { PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import { formatDate } from '@/lib/formatDates';
 import Interactive from '@/materials/basics/Interactive/Interactive';

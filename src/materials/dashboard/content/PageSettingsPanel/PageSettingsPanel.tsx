@@ -4,7 +4,7 @@
 import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { findPathProblem } from '@/lib/content/findPathProblem';
-import { PAGE_DESCRIPTION_MAX, PAGE_TITLE_MAX } from '@/lib/content/pageBlocks';
+import { PAGE_DESCRIPTION_MAX, PAGE_TITLE_MAX } from '@/lib/content/pageProblems';
 import type { PageSettings } from '@/lib/content/pageVersion';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
