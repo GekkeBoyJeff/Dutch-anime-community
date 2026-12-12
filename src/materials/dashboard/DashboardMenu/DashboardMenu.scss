@@ -337,7 +337,7 @@
 			border-radius: $rounded-full;
 			background-color: $tag;
 			transform: translateX(calc(var(--dashboard-menu-tab-index) * 100%));
-			transition: transform $speed-fast $ease;
+			transition: transform $speed $ease;
 		}
 
 		> .interactive {
