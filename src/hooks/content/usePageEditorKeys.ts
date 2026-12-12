@@ -7,7 +7,7 @@
 // onUndo, onRedo, commands }); pass replayFrameKey to SitePreview's onKey.
 
 import type { BlockCommands } from '@/hooks/content/blockCommands';
-import { useHotkey } from '@/hooks/useHotkey';
+import { formatShortcut, useHotkey } from '@/hooks/useHotkey';
 import type { PressedKey } from '@/materials/dashboard/content/SitePreview/SitePreview';
 
 // The keys of a block's actions as its menus show them: with symbols on a Mac, in words on other computers.
@@ -24,60 +24,25 @@ export const OTHER_SHORTCUTS = {
 	remove: 'Del',
 };
 
-// The keys the editor listens for (useHotkey); findKeyCommand says what each one does. ⌘ or Ctrl with Delete or
-// Backspace removes a block too, as it removes a file in a Mac's Finder.
-const EDITOR_SHORTCUTS = [
-	'escape',
-	'mod+y',
-	'mod+shift+z',
-	'mod+z',
-	'mod+d',
-	'delete',
-	'backspace',
-	'mod+delete',
-	'mod+backspace',
-	'alt+arrowup',
-	'alt+arrowdown',
-];
-
 // What a key does in the editor.
 type EditorCommand = 'deselect' | 'redo' | 'undo' | 'duplicate' | 'remove' | 'up' | 'down';
 
-// The command of a key, as the menus show them: ⌘/Ctrl+D "Dupliceren", Delete or Backspace "Verwijderen",
-// ⌥/Alt+↑ and ↓ "Omhoog" and "Omlaag"; Escape lets go of the chosen block, ⌘Z and ⇧⌘Z (or Ctrl+Y) undo and redo.
-// None for any other key.
-const findKeyCommand = (pressed: PressedKey): EditorCommand | undefined => {
-	const key = pressed.key.toLowerCase();
-
-	if (key === 'escape') {
-		return 'deselect';
-	}
-
-	if (pressed.isMod && (key === 'y' || (key === 'z' && pressed.isShift))) {
-		return 'redo';
-	}
-
-	if (pressed.isMod && key === 'z') {
-		return 'undo';
-	}
-
-	if (pressed.isMod && key === 'd') {
-		return 'duplicate';
-	}
-
-	if (key === 'delete' || key === 'backspace') {
-		return 'remove';
-	}
-
-	if (pressed.isAlt && key === 'arrowup') {
-		return 'up';
-	}
-
-	if (pressed.isAlt && key === 'arrowdown') {
-		return 'down';
-	}
-
-	return undefined;
+// Every key the editor acts on, written the way useHotkey writes a key press, with what it does. The menus show the
+// block's commands as ⌘/Ctrl+D "Dupliceren", Delete or Backspace "Verwijderen" and ⌥/Alt+↑ and ↓ "Omhoog" and
+// "Omlaag"; ⌘ or Ctrl with Delete or Backspace removes a block too, as it removes a file in a Mac's Finder. Escape lets
+// go of the chosen block, ⌘Z and ⇧⌘Z (or Ctrl+Y) undo and redo. The preview passes on exactly these keys.
+export const EDITOR_KEYS: Record<string, EditorCommand> = {
+	'escape': 'deselect',
+	'mod+y': 'redo',
+	'mod+shift+z': 'redo',
+	'mod+z': 'undo',
+	'mod+d': 'duplicate',
+	'delete': 'remove',
+	'backspace': 'remove',
+	'mod+delete': 'remove',
+	'mod+backspace': 'remove',
+	'alt+arrowup': 'up',
+	'alt+arrowdown': 'down',
 };
 
 type PageEditorKeysOptions = {
@@ -137,9 +102,7 @@ const runBlockCommand = (command: EditorCommand, {
 
 // Runs the command of a key. Returns whether the key did something, so the browser leaves out its own meaning of it
 // (⌘D makes a bookmark).
-const runKeyCommand = (pressed: PressedKey, options: PageEditorKeysOptions): boolean => {
-	const command = findKeyCommand(pressed);
-
+const runKeyCommand = (command: EditorCommand | undefined, options: PageEditorKeysOptions): boolean => {
 	if (options.isOverlayOpen || !command) {
 		return false;
 	}
@@ -192,17 +155,12 @@ const isKeyForEditor = (event: KeyboardEvent): boolean => {
 // keys on, and the replayFrameKey it gives presses them again on this window.
 export const usePageEditorKeys = (options: PageEditorKeysOptions) => {
 	// The keys while the focus is in the editor. False leaves the key to the browser.
-	useHotkey(EDITOR_SHORTCUTS, (event) => {
+	useHotkey(Object.keys(EDITOR_KEYS), (event) => {
 		if (!isKeyForEditor(event)) {
 			return false;
 		}
 
-		return runKeyCommand({
-			key: event.key,
-			isMod: event.metaKey || event.ctrlKey,
-			isAlt: event.altKey,
-			isShift: event.shiftKey,
-		}, options);
+		return runKeyCommand(EDITOR_KEYS[formatShortcut(event)], options);
 	});
 
 	// A key pressed while the frame had the focus is pressed again on this window, so the shortcuts above handle it as if

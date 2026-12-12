@@ -33,7 +33,7 @@ let isListening = false;
 
 // Writes a key press the way shortcuts are written, e.g. 'mod+shift+k'. 'mod' is Cmd on a Mac and
 // Ctrl elsewhere.
-const formatShortcut = (event: KeyboardEvent): string => {
+export const formatShortcut = (event: KeyboardEvent): string => {
 	const parts: string[] = [];
 
 	if (event.metaKey || event.ctrlKey) {
