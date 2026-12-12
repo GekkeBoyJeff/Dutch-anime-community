@@ -5,7 +5,7 @@
 // on 1 January + received − paid = saldo now.
 
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import { yearOverviewQuery } from '@/data/money/yearOverview';
@@ -25,9 +25,7 @@ const YearOverviewPage = () => {
 	const yearOverview = useQuery(yearOverviewQuery(year));
 	const [isPrinting, setIsPrinting] = useState(false);
 
-	// Kept the same between renders (useCallback): PrintSheet listens for the end of printing in an effect that
-	// depends on it, and would add its listener again on every render otherwise.
-	const handlePrinted = useCallback(() => setIsPrinting(false), []);
+	const handlePrinted = () => setIsPrinting(false);
 
 	return (
 		<DashboardPage

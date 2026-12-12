@@ -5,7 +5,7 @@
 // (the site never moves money); paid ones are listed for the record. Only "Geld" reads every claim.
 
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims, useRejectClaim } from '@/data/money/claims';
 import type { MoneyClaim } from '@/data/money/claims';
@@ -306,9 +306,7 @@ const ClaimsPage = () => {
 	const [isPayDialogOpen, setIsPayDialogOpen] = useState(false);
 	const [receiptUrls, setReceiptUrls] = useState<Map<string, string>>();
 
-	// Kept the same between renders (useCallback): PrintSheet listens for the end of printing in an effect that
-	// depends on it, and would add its listener again on every render otherwise.
-	const handlePrinted = useCallback(() => setReceiptUrls(undefined), []);
+	const handlePrinted = () => setReceiptUrls(undefined);
 
 	const claims = loadedClaims.data?.claims ?? [];
 	const people = loadedClaims.data?.people ?? new Map<number, MoneyPerson>();
