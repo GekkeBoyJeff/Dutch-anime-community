@@ -134,9 +134,12 @@ A story shows what the component *is*; everything that changes through props is 
 How a screen waits and moves is built once, where every page or picture already passes through: `DashboardPage` (the
 wait before a page's data is there, and the page entering), `Media` (a picture fading in once it has loaded), `Avatar`
 (a face drawn at once from the cache), `Link`/`Interactive` (fetching a page's data ahead when the pointer rests on
-it) and `Viewfinder` (a camera's live picture fading in once it plays: a stream, which Media does not show). The one
-other entering movement is the bar that slides in after a scan in "Kaart scannen", so the scanner's answer is noticed
-without the frame moving. No other component shows its own spinner, skeleton or entering movement for these.
+it) and `Viewfinder` (a camera: its frame and the text under it entering, the frame opening from the small, dim frame
+of a camera that is off and breathing while the camera starts, and the live picture fading in once it plays: a stream,
+which Media does not show). The other entering movements are those of "Kaart scannen" (`BadgeScanPage`): the bar that
+slides in after a scan, so the scanner's answer is noticed without the frame moving, and its tabs rising in once its
+camera is on; and in `ToolBar`, each of the bar's own round buttons fades and grows in when it is drawn. No other
+component shows its own spinner, skeleton or entering movement for these.
 A button that saves shows Button's spinner while it saves (`isPending`; a dialog's main button `isConfirmPending`),
 never a disabled look.
 A control's feedback (a press, a toggle, a popup opening and closing, a toast, the marker of the chosen item, a row that

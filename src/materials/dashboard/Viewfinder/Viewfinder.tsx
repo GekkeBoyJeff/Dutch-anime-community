@@ -3,8 +3,8 @@
 // Viewfinder is what a camera shows while it looks: the live picture, a frame of four corners to hold something in,
 // and the line under it that says what to do. On a phone and a tablet the picture fills the whole screen (CameraScreen),
 // dimmed outside the frame; on a computer it fills the panel the page gives it. While the camera is off the frame stays
-// where it is, smaller and dim, with an icon in it and what the page says about the camera under it, so turning the
-// camera on only opens the frame and fades the picture in.
+// in the same place, smaller and dim, with an icon in it and what the page says about the camera under it; turning the
+// camera on opens the frame, and until the picture plays its corners breathe and the line says the camera is starting.
 
 import { useState } from 'react';
 import type { ReactNode, Ref } from 'react';
@@ -21,7 +21,8 @@ export type ViewfinderTone = 'yellow' | 'good' | 'red';
 export type ViewfinderProps = {
 	// The video element the camera's stream goes into (useBackCamera or useQrCamera gives it).
 	videoRef: Ref<HTMLVideoElement>;
-	// The line under the frame that says what to do ("Leg de bon plat en houd hem in het kader").
+	// The line under the frame that says what to do once the picture plays ("Leg de bon plat en houd hem in het
+	// kader"); until then the line says "Camera starten…".
 	hint: string;
 	// An icon in the frame instead of the picture, while the camera is off ('camera' before it is turned on,
 	// 'camera-off' when the browser refused it). Defaults to none: the camera is on.
@@ -45,13 +46,23 @@ const Viewfinder = ({
 	// new stream (the camera restarting) empties the video and fades in again. Stopping the camera does not empty it, so
 	// the icon of a camera that is off hides the picture too.
 	const [isPlaying, setIsPlaying] = useState(false);
+	// The icon stays in the frame while it fades out as the camera turns on, so the frame keeps the last icon it was
+	// given. Setting state during the render, when the icon changed, is React's way to follow a new value without an
+	// extra effect.
+	const [frameIcon, setFrameIcon] = useState(icon);
 	// Where the picture fills the whole screen, the screen is dark already; on a computer the viewfinder is a dark panel
 	// of its own on a light page.
 	const isFilledByCamera = useMediaQuery(BELOW_DESKTOP_QUERY);
+	// The camera is on but its stream does not play yet: starting takes a phone half a second to two seconds.
+	const isStarting = !icon && !isPlaying;
+
+	if (icon && icon !== frameIcon) {
+		setFrameIcon(icon);
+	}
 
 	return (
 		<div
-			className={classNames('viewfinder', `is-${tone}`, icon && 'is-off', isPlaying && !icon && 'is-playing')}
+			className={classNames('viewfinder', `is-${tone}`, icon && 'is-off', isStarting && 'is-starting', isPlaying && !icon && 'is-playing')}
 			data-colorset={isFilledByCamera ? undefined : 'dark'}
 		>
 			<video
@@ -71,14 +82,23 @@ const Viewfinder = ({
 				<span className="viewfinder-corner is-top-end" />
 				<span className="viewfinder-corner is-bottom-start" />
 				<span className="viewfinder-corner is-bottom-end" />
-				{icon && (
+				{frameIcon && (
 					<span className="viewfinder-icon">
-						<Icon name={icon} />
+						<Icon name={frameIcon} />
 					</span>
 				)}
 			</div>
 
-			{icon ? <div className="viewfinder-help">{children}</div> : <p className="body viewfinder-hint">{hint}</p>}
+			<div className="viewfinder-caption">
+				{children && <div className="viewfinder-help">{children}</div>}
+				<p
+					// A new line per state, so the hint fades in when the picture starts instead of swapping its words.
+					key={isStarting ? 'starting' : 'hint'}
+					className="body viewfinder-hint"
+				>
+					{isStarting ? 'Camera starten…' : hint}
+				</p>
+			</div>
 		</div>
 	);
 };

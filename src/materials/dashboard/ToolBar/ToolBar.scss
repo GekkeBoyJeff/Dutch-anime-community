@@ -13,6 +13,10 @@
 		}
 	}
 
+	> .tool-bar-action {
+		animation: tool-bar-action-enter $speed $ease backwards;
+	}
+
 	.tool-bar-name {
 		display: flex;
 		flex: 1;
@@ -48,5 +52,12 @@
 			flex-basis: auto;
 			order: 0;
 		}
+	}
+}
+
+@keyframes tool-bar-action-enter {
+	from {
+		opacity: 0;
+		scale: 0.8;
 	}
 }

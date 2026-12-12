@@ -248,8 +248,14 @@
 		justify-content: center;
 		align-self: stretch;
 		transition:
-			opacity $speed-fast $ease,
-			visibility $speed-fast;
+			opacity $speed $ease,
+			translate $speed $ease,
+			visibility $speed;
+
+		@starting-style {
+			opacity: 0;
+			translate: 0 spacing(s);
+		}
 
 		@include bp(tablet) {
 			display: none;
@@ -262,6 +268,7 @@
 		&.is-invisible {
 			visibility: hidden;
 			opacity: 0;
+			translate: 0 spacing(s);
 		}
 	}
 
