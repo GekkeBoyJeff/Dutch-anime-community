@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { createQueryClient } from '@/data/createQueryClient';
 import { followSignOut, signOutEverywhere } from '@/data/me/session';
 import { viewerQuery } from '@/data/me/viewer';
+import type { LoadedViewer, OwnMember } from '@/data/me/viewer';
 import { getCountsByUrl, menuCountQueries } from '@/data/menuCounts';
 import { searchResultsQuery } from '@/data/search';
 import { DashboardContext } from '@/hooks/useDashboard';
@@ -35,6 +36,7 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Notification from '@/materials/components/Notification/Notification';
 import DashboardMenu from '@/materials/dashboard/DashboardMenu/DashboardMenu';
+import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import NotificationsPanel from '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel';
@@ -118,27 +120,8 @@ const SearchDialog = ({
 	);
 };
 
-// Without a session it sends you to /login/ with ?terug= (Dutch for "back"), so you return here after signing in. The
-// bell opens your notifications in a panel beside the menu; on a phone it leads to the "Meldingen" page instead.
-// Without a network a banner says so.
-const DashboardShell = ({ children }: DashboardLayoutProps) => {
-	const router = useRouter();
-	const pathname = usePathname();
-	const loaded = useQuery(viewerQuery());
-	const [isSearchOpen, setIsSearchOpen] = useState(false);
-	const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-	const isOnline = useSyncExternalStore(subscribeToNetwork, isBrowserOnline, isOnlineWhileBuilding);
-	const readyMap = loaded.data?.map;
-	const readyOwn = loaded.data?.own;
-	const queryClient = useQueryClient();
-	// The counts beside the pages in the menu. A save refreshes the count of its own page at once, and every count loads
-	// again each minute (menuCounts.ts), so what changed elsewhere, such as a new mail, shows within a minute.
-	const counts = useQueries({
-		queries: readyMap ? menuCountQueries(readyMap) : [],
-		combine: getCountsByUrl,
-	});
-	// useCallback keeps these functions the same between renders, so the value pages read below stays the same too.
-	const openSearch = useCallback(() => setIsSearchOpen(true), []);
+// The address the menu marks: the open page's own, or one the page asked for (setMenuPath) while it is open.
+const useMenuPath = (pathname: string) => {
 	// An address a page asked the menu to mark (setMenuPath), kept with the page that asked, so it ends with that page.
 	const [menuPlace, setMenuPlace] = useState<{ pathname: string; path: string }>();
 	const setMenuPath = useCallback((path: string) => setMenuPlace({
@@ -146,10 +129,43 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 		path,
 	}), [pathname]);
 	const menuPath = menuPlace?.pathname === pathname ? menuPlace.path : pathname;
+
+	return {
+		menuPath,
+		setMenuPath,
+	};
+};
+
+type DashboardValueSource = {
+	// The viewer's map of modules, once it has loaded.
+	readyMap?: ViewerMap;
+	// The signed-in member, once they have loaded.
+	readyOwn?: OwnMember;
+	// Opens the search (⌘K).
+	openSearch: () => void;
+	// Tells the menu which page to mark.
+	setMenuPath: (path: string) => void;
+};
+
+// What every page gets from useDashboard(), with the counts beside the pages in the menu; none before the viewer has
+// loaded.
+const useDashboardValue = ({
+	readyMap,
+	readyOwn,
+	openSearch,
+	setMenuPath,
+}: DashboardValueSource) => {
+	// The counts beside the pages in the menu. A save refreshes the count of its own page at once, and every count loads
+	// again each minute (menuCounts.ts), so what changed elsewhere, such as a new mail, shows within a minute.
+	const counts = useQueries({
+		queries: readyMap ? menuCountQueries(readyMap) : [],
+		combine: getCountsByUrl,
+	});
+
 	// What every page gets from useDashboard(): the viewer's map with the counts beside the pages, so the tabs of a
 	// module on a tablet and a phone show the same counts as the menu, and the search. useMemo keeps the same object
 	// until the map or the counts change, so the pages that read it do not render again for nothing.
-	const dashboard = useMemo<DashboardValue | undefined>(() => {
+	return useMemo<DashboardValue | undefined>(() => {
 		if (!readyMap || !readyOwn) {
 			return undefined;
 		}
@@ -162,17 +178,29 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 			setMenuPath,
 		};
 	}, [readyMap, readyOwn, counts, openSearch, setMenuPath]);
-	// Fetches the data of a page ahead when a link to it is pointed at or gets the focus. It depends only on who is signed
-	// in, so it stays the same for the whole visit, and the links that read it do not render again when the counts
-	// change. The map of every page's query (src/data/pageQueries.ts) loads on the first ask, so the dashboard's first
-	// page does not wait for the data files of all the others.
-	const prefetchPage = useCallback((url: string) => {
+};
+
+// Makes the function that fetches the data of a page ahead when a link to it is pointed at or gets the focus, which the
+// links read through usePagePrefetch. It depends only on who is signed in, so it stays the same for the whole visit,
+// and the links that read it do not render again when the counts change. The map of every page's query
+// (src/data/pageQueries.ts) loads on the first ask, so the dashboard's first page does not wait for the data files of
+// all the others.
+const useCreatePagePrefetch = (readyMap?: ViewerMap, readyOwn?: OwnMember) => {
+	const queryClient = useQueryClient();
+
+	return useCallback((url: string) => {
 		if (!readyMap || !readyOwn) {
 			return;
 		}
 
 		import('@/data/pageQueries').then(({ prefetchPageQuery }) => prefetchPageQuery(queryClient, url, readyMap, readyOwn));
 	}, [queryClient, readyMap, readyOwn]);
+};
+
+// Sends you to /login/ with ?terug= (Dutch for "back") without a session, and when you sign out here or in another tab,
+// so you return here after signing in.
+const useSessionCheck = (viewer: LoadedViewer | null | undefined) => {
+	const router = useRouter();
 
 	const sendToLogin = useCallback(() => {
 		const returnPath = `${window.location.pathname}${window.location.search}`;
@@ -182,10 +210,10 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 
 	// Without a session there is nothing to show: the dashboard sends you to sign in.
 	useEffect(() => {
-		if (loaded.data === null) {
+		if (viewer === null) {
 			sendToLogin();
 		}
-	}, [loaded.data, sendToLogin]);
+	}, [viewer, sendToLogin]);
 
 	// Signing out, here or in another tab, leaves the dashboard.
 	useEffect(() => {
@@ -193,25 +221,156 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 
 		return () => listener.subscription.unsubscribe();
 	}, [sendToLogin]);
+};
+
+type ViewerLoadErrorProps = {
+	// Called by "Opnieuw proberen".
+	onRetry: () => void;
+};
+
+// The dashboard when who you are and what you may open did not load: the error in the white panel, with a retry.
+const ViewerLoadError = ({ onRetry }: ViewerLoadErrorProps) => {
+	return (
+		<div className="dashboard-shell">
+			<main
+				className="dashboard-shell-panel"
+				data-colorset="white"
+			>
+				<InlineError
+					text="Je gegevens zijn niet geladen. Het dashboard kan pas open als we weten wat je mag."
+					onRetry={onRetry}
+				/>
+			</main>
+		</div>
+	);
+};
+
+type DashboardProvidersProps = {
+	// What every page gets from useDashboard().
+	dashboard: DashboardValue;
+	// Fetches the data of a page ahead (usePagePrefetch).
+	prefetchPage: (url: string) => void;
+	// The page, with the frame and the toasts around it.
+	children: ReactNode;
+};
+
+// Hands every page the dashboard (useDashboard) and the way to fetch a page's data ahead (usePagePrefetch), around a
+// page in the frame and around a tool that fills the screen alike.
+const DashboardProviders = ({
+	dashboard,
+	prefetchPage,
+	children,
+}: DashboardProvidersProps) => {
+	return (
+		<DashboardContext.Provider value={dashboard}>
+			<PagePrefetchContext.Provider value={prefetchPage}>
+				{children}
+			</PagePrefetchContext.Provider>
+		</DashboardContext.Provider>
+	);
+};
+
+type DashboardFrameProps = {
+	// What every page gets from useDashboard(): the modules with their counts, the search and the help.
+	dashboard: DashboardValue;
+	// The signed-in member, at the foot of the menu.
+	member: DashboardMember;
+	// The address the menu marks.
+	menuPath: string;
+	// Whether the browser has a network; without one a banner says so.
+	isOnline: boolean;
+	// Whether the open page is closed to the viewer: then the panel says it does not exist.
+	isClosed: boolean;
+	// Called by the bell.
+	onOpenNotifications: () => void;
+	// The page that is open.
+	children: ReactNode;
+};
+
+// The menu with the modules you may open, and the open page in the white panel beside it. On a phone the frame stands
+// still and only the white panel scrolls, so the bar at the top and the menu at the bottom stay in place.
+const DashboardFrame = ({
+	dashboard,
+	member,
+	menuPath,
+	isOnline,
+	isClosed,
+	onOpenNotifications,
+	children,
+}: DashboardFrameProps) => {
+	const handleSignOut = () => signOutEverywhere();
+
+	return (
+		<div className="dashboard-shell">
+			<StatusBarFill />
+			<DashboardMenu
+				modules={dashboard.modules}
+				ownModule={dashboard.ownModule}
+				member={member}
+				currentPath={menuPath}
+				help={dashboard.help}
+				onSignOut={handleSignOut}
+				onOpenSearch={dashboard.openSearch}
+				onOpenNotifications={onOpenNotifications}
+			/>
+
+			<main
+				className="dashboard-shell-panel"
+				data-colorset="white"
+			>
+				{!isOnline && (
+					<Alert
+						variant="warning"
+						value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
+					/>
+				)}
+				{isClosed && (
+					<EmptyState
+						size="page"
+						amelia="peeking"
+						title="Deze pagina bestaat niet"
+						text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
+						action={{
+							value: 'Naar Start',
+							url: DASHBOARD_URL,
+						}}
+					/>
+				)}
+				{!isClosed && children}
+			</main>
+		</div>
+	);
+};
+
+// Without a session it sends you to /login/ with ?terug= (Dutch for "back"), so you return here after signing in. The
+// bell opens your notifications in a panel beside the menu; on a phone it leads to the "Meldingen" page instead.
+// Without a network a banner says so.
+const DashboardShell = ({ children }: DashboardLayoutProps) => {
+	const pathname = usePathname();
+	const loaded = useQuery(viewerQuery());
+	const [isSearchOpen, setIsSearchOpen] = useState(false);
+	const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+	const isOnline = useSyncExternalStore(subscribeToNetwork, isBrowserOnline, isOnlineWhileBuilding);
+	const readyMap = loaded.data?.map;
+	const readyOwn = loaded.data?.own;
+	// useCallback keeps the function the same between renders, so the value pages read stays the same too.
+	const openSearch = useCallback(() => setIsSearchOpen(true), []);
+	const { menuPath, setMenuPath } = useMenuPath(pathname);
+	const dashboard = useDashboardValue({
+		readyMap,
+		readyOwn,
+		openSearch,
+		setMenuPath,
+	});
+	const prefetchPage = useCreatePagePrefetch(readyMap, readyOwn);
+
+	useSessionCheck(loaded.data);
 
 	const handleOpenNotifications = () => setIsNotificationsOpen(true);
-	const handleSignOut = () => signOutEverywhere();
 
 	// While "Opnieuw proberen" loads, the screen stays empty, as on the first load.
 	if (loaded.isError && !loaded.isFetching) {
-		return (
-			<div className="dashboard-shell">
-				<main
-					className="dashboard-shell-panel"
-					data-colorset="white"
-				>
-					<InlineError
-						text="Je gegevens zijn niet geladen. Het dashboard kan pas open als we weten wat je mag."
-						onRetry={() => loaded.refetch()}
-					/>
-				</main>
-			</div>
-		);
+		return <ViewerLoadError onRetry={() => loaded.refetch()} />;
 	}
 
 	// Still loading, or on the way to sign in. (Once the data is there, dashboard is set in the same render; the check
@@ -228,73 +387,45 @@ const DashboardShell = ({ children }: DashboardLayoutProps) => {
 	// stays in the frame and says it does not exist.
 	if (isFullScreenPage(pathname) && !isClosed) {
 		return (
-			<DashboardContext.Provider value={dashboard}>
-				<PagePrefetchContext.Provider value={prefetchPage}>
-					{children}
-					<Notification />
-				</PagePrefetchContext.Provider>
-			</DashboardContext.Provider>
+			<DashboardProviders
+				dashboard={dashboard}
+				prefetchPage={prefetchPage}
+			>
+				{children}
+				<Notification />
+			</DashboardProviders>
 		);
 	}
 
-	// On a phone the frame stands still and only the white panel scrolls, so the bar at the top and the menu at the
-	// bottom stay in place.
 	return (
-		<DashboardContext.Provider value={dashboard}>
-			<PagePrefetchContext.Provider value={prefetchPage}>
-				<div className="dashboard-shell">
-					<StatusBarFill />
-					<DashboardMenu
-						modules={dashboard.modules}
-						ownModule={dashboard.ownModule}
-						member={member}
-						currentPath={menuPath}
-						help={dashboard.help}
-						onSignOut={handleSignOut}
-						onOpenSearch={openSearch}
-						onOpenNotifications={handleOpenNotifications}
-					/>
+		<DashboardProviders
+			dashboard={dashboard}
+			prefetchPage={prefetchPage}
+		>
+			<DashboardFrame
+				dashboard={dashboard}
+				member={member}
+				menuPath={menuPath}
+				isOnline={isOnline}
+				isClosed={isClosed}
+				onOpenNotifications={handleOpenNotifications}
+			>
+				{children}
+			</DashboardFrame>
 
-					<main
-						className="dashboard-shell-panel"
-						data-colorset="white"
-					>
-						{!isOnline && (
-							<Alert
-								variant="warning"
-								value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
-							/>
-						)}
-						{isClosed && (
-							<EmptyState
-								size="page"
-								amelia="peeking"
-								title="Deze pagina bestaat niet"
-								text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
-								action={{
-									value: 'Naar Start',
-									url: DASHBOARD_URL,
-								}}
-							/>
-						)}
-						{!isClosed && children}
-					</main>
-				</div>
+			<NotificationsPanel
+				open={isNotificationsOpen}
+				onOpenChange={setIsNotificationsOpen}
+			/>
 
-				<NotificationsPanel
-					open={isNotificationsOpen}
-					onOpenChange={setIsNotificationsOpen}
-				/>
+			<Notification />
 
-				<Notification />
-
-				<SearchDialog
-					map={map}
-					open={isSearchOpen}
-					onOpenChange={setIsSearchOpen}
-				/>
-			</PagePrefetchContext.Provider>
-		</DashboardContext.Provider>
+			<SearchDialog
+				map={map}
+				open={isSearchOpen}
+				onOpenChange={setIsSearchOpen}
+			/>
+		</DashboardProviders>
 	);
 };
 
