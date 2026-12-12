@@ -9,9 +9,24 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+// The folder of the site's own photos: a /media/… address is read from here, and only from here.
+const MEDIA_FOLDER = path.join(process.cwd(), 'public', 'media');
+
+// The address comes from what editors stored, so the build reads only a file inside the media folder (an address with
+// /../ that climbs out of it is refused) and fetches only over https.
 export const loadShareCardPhoto = async (url: string): Promise<Buffer> => {
 	if (url.startsWith('/')) {
-		return readFile(path.join(process.cwd(), 'public', url));
+		const file = path.join(process.cwd(), 'public', url);
+
+		if (!file.startsWith(`${MEDIA_FOLDER}${path.sep}`)) {
+			throw new Error(`The photo ${url} for its share card is not in the site's media folder.`);
+		}
+
+		return readFile(file);
+	}
+
+	if (!url.startsWith('https://')) {
+		throw new Error(`The photo ${url} for its share card is not an https address.`);
 	}
 
 	const response = await fetch(url);
