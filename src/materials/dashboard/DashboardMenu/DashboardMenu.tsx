@@ -410,7 +410,9 @@ const Rail = ({
 	);
 };
 
-// The bar at the top on a phone: the logo with the name, the search and the bell.
+// The bar at the top on a phone: the logo with the name, the search and the bell. It has the measures of the site's bar
+// (Navigation), so the page starts at the same height: the same room above and below, the name on two lines, and round
+// buttons as tall as a button with words.
 const PhoneBar = ({ onOpenSearch }: PhoneBarProps) => {
 	return (
 		<div className="dashboard-menu-bar">
