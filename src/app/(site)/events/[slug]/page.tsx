@@ -5,7 +5,6 @@ import { loadPageFrame } from '@/data/content/livePage';
 import { loadPublishedEvents } from '@/data/events/siteEvents';
 import { buildShareMetadata } from '@/lib/buildShareMetadata';
 import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
-import { buildShareCardImage } from '@/lib/content/buildContentUrls';
 import { buildEventPageUrl, buildEventSitePath } from '@/lib/events/buildEventUrls';
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
@@ -46,8 +45,7 @@ export const generateStaticParams = async () => {
 	}));
 };
 
-// The <title> and the description for Google: the event's own; its canonical address and link preview: its photo, or
-// its share card.
+// The <title> and the description for Google: the event's own; its canonical address and link preview: its share card.
 export const generateMetadata = async ({ params }: EventPageProps): Promise<Metadata> => {
 	const { slug } = await params;
 	const event = (await loadPublishedEvents()).find((published) => published.slug === slug);
@@ -65,7 +63,6 @@ export const generateMetadata = async ({ params }: EventPageProps): Promise<Meta
 			path,
 			title: event.page.title,
 			description: event.description,
-			image: event.page.media?.src ?? buildShareCardImage(path),
 		}),
 	};
 };

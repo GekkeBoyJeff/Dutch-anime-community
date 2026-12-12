@@ -91,9 +91,10 @@ sitemap.
 
 - **The cards** are drawn by one route handler, `src/app/share-cards/[card]/route.tsx`, not by `opengraph-image`
   files: Next.js refuses an `opengraph-image` inside the optional catch-all `[[...slug]]`. Every address of the site
-  gets a card (`loadSiteAddresses` in `livePage.ts`, which the sitemap reads as well); a page, event or post with a
-  photo of its own shows that photo instead. next/og reads no WebP, so the route turns Amelia's photo into a PNG with
-  sharp (already a dependency, for `npm run images`).
+  gets a card (`loadSiteAddresses` in `livePage.ts`, which the sitemap reads as well); for a page, event or post with a
+  photo of its own the card is that photo, cut to 1200 × 630 as a JPEG, because WhatsApp does not always show a WebP.
+  next/og reads no WebP, so the route turns Amelia's photo into a PNG with sharp (already a dependency, for
+  `npm run images`).
 - **The builders** are one file, `src/lib/buildStructuredData.ts`, not a folder: one small family of functions.
 - **A news post's author** is DAC, like its publisher: DAC has no pages per writer.
 - **A con gets no offer**, and a paid meetup none either: a contribution is free text, not an amount.
