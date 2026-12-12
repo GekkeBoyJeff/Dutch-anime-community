@@ -4,7 +4,7 @@
 // the browser's print dialog opens (where "Opslaan als pdf" makes the file), and a print stylesheet hides the rest.
 
 import type { ReactNode } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { classNames } from '@/lib/classNames';
@@ -26,17 +26,21 @@ const PrintSheet = ({
 	className,
 }: PrintSheetProps) => {
 	const sheetRef = useRef<HTMLDivElement>(null);
+	// The latest onDone, read when printing ends, so the effect below runs once, when the sheet appears: a new onDone
+	// from a render of the page must not open the print dialog again.
+	const handleAfterPrint = useEffectEvent(() => onDone());
 
 	useEffect(() => {
 		const pictures = [...sheetRef.current?.querySelectorAll('img') ?? []];
 		const loaded = pictures.map((picture) => picture.decode().catch(() => undefined));
+		const listener = () => handleAfterPrint();
 
 		Promise.all(loaded).then(() => window.print());
-		window.addEventListener('afterprint', onDone);
+		window.addEventListener('afterprint', listener);
 
 		// The cleanup removes the listener when the sheet goes away, so a later print does not call onDone again.
-		return () => window.removeEventListener('afterprint', onDone);
-	}, [onDone]);
+		return () => window.removeEventListener('afterprint', listener);
+	}, []);
 
 	// createPortal draws the sheet straight under <body>, outside the dashboard's layout, so the print stylesheet can
 	// hide everything but the sheet.
