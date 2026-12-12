@@ -1,138 +1,85 @@
-// AppCard is one app on "Apps": a picture of it at work, its icon and name, what it does, where you use it, and the
-// button that opens it with a line on how it opens.
+// AppCard is one app on "Apps": a small picture of its own screen, its name, what it does in one line, and where it
+// runs. Its name is the link to the app, stretched over the whole tile, as on every card; an app that is not there yet
+// says so and links nowhere.
 
 import { classNames } from '@/lib/classNames';
-import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaSize } from '@/materials/basics/Media/Media';
+import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
+import Meta from '@/materials/basics/Meta/Meta';
+import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
-import Title from '@/materials/basics/Title/Title';
 
 export type AppCardProps = {
-	// Which scene is drawn above the text: a round of Anime Pictionary, or a photo from the DAC Photo Booth.
-	scene: 'pictionary' | 'photo-booth';
+	// A picture of the app's own screen.
+	media: MediaProps;
+	// Which screen the picture shows, and so its shape in the tile: a laptop's (1440 × 900) or a phone's (390 × 844).
+	screen: 'laptop' | 'phone';
 	// The app's name.
 	title: string;
-	// What the app does, in one or two sentences.
+	// What the app does, in one line.
 	text: string;
-	// The icon beside the name.
-	icon: IconName;
-	// The colour of the tile behind the icon.
-	tone: 'yellow' | 'purple';
-	// Where you use it and with what, each a pill with an icon: "Op de stand en het podium".
-	facts: TagProps[];
-	// The button that opens the app.
-	action: ButtonProps;
-	// How the app opens, beside the button: "Opent schermvullend".
-	note: string;
+	// Where it runs, each with its icon ("Telefoon, tablet of laptop").
+	facts: MetaItem[];
+	// Where the app opens. Defaults to none: the app is not there yet, and the tile links nowhere.
+	url?: string;
+	// A word beside the name for an app that is not there yet ("Binnenkort"). Defaults to none.
+	tag?: string;
 };
 
-// The widest the photo of the booth is drawn, measured on the dashboard. Its frame keeps one height, so it is wide on a
-// phone and upright on a narrow tablet, where the square photo is drawn as high as the frame.
-const PHOTO_SIZE: MediaSize = {
-	default: 719,
-	tablet: 546,
-	desktop: 770,
+// The widest a picture of a screen is drawn, measured on the tile: a laptop's 92 wide in a phone's row and 200 in the
+// tile from the tablet up, a phone's 44 and 78.
+const SCREEN_SIZES: Record<AppCardProps['screen'], MediaSize> = {
+	laptop: {
+		default: 92,
+		tablet: 200,
+	},
+	phone: {
+		default: 44,
+		tablet: 78,
+	},
 };
-
-// The width of the DAC logo in its round badge on the photo, on a phone; an SVG, so the stylesheet sets its width from
-// the tablet up.
-const LOGO_SIZE = 28;
-
-// A drawn crow on a tilted sheet, with the time left and the hint: what a player draws during a round.
-const PictionaryScene = () => (
-	<div className="app-card-picture is-pictionary">
-		<div className="app-card-paper">
-			<Media
-				variant="plain"
-				src="/media/pictionary-kraai.svg"
-				alt=""
-				mode="fit"
-			/>
-		</div>
-		<span className="app-card-chip">
-			<Icon name="clock" />
-			0:42
-		</span>
-		<span className="app-card-chip is-bottom-right">
-			<Icon name="edit" />
-			Een kraai
-		</span>
-	</div>
-);
-
-// A group photo as the booth takes it: the frame's corners, DAC's logo and the count before the picture.
-const PhotoBoothScene = () => (
-	<div className="app-card-picture is-photo-booth">
-		<Media
-			src="/media/hmia-2024-groep.webp"
-			alt=""
-			size={PHOTO_SIZE}
-			ratio="16by10"
-			crop="50% 50%"
-		/>
-		<span className="app-card-corner is-top-left" />
-		<span className="app-card-corner is-top-right" />
-		<span className="app-card-corner is-bottom-left" />
-		<span className="app-card-corner is-bottom-right" />
-		<span className="app-card-logo">
-			<Media
-				variant="plain"
-				src="/media/dac-logo-cutout.svg"
-				alt=""
-				size={LOGO_SIZE}
-				ratio="1by1"
-				mode="fit"
-			/>
-		</span>
-		<span className="app-card-count">3</span>
-	</div>
-);
 
 const AppCard = ({
-	scene,
+	media,
+	screen,
 	title,
 	text,
-	icon,
-	tone,
 	facts,
-	action,
-	note,
+	url,
+	tag,
 }: AppCardProps) => (
-	<article
-		className="app-card"
-		data-colorset="light"
-	>
-		{scene === 'pictionary' ? <PictionaryScene /> : <PhotoBoothScene />}
+	<article className={classNames('app-card', url && 'is-linked')}>
+		<div className={classNames('app-card-picture', `is-${screen}`)}>
+			<Media
+				{...media}
+				variant="plain"
+				size={SCREEN_SIZES[screen]}
+			/>
+		</div>
 		<div className="app-card-body">
 			<div className="app-card-head">
-				<span className={classNames('app-card-icon', `is-${tone}`)}>
-					<Icon name={icon} />
-				</span>
-				<Title
-					text={title}
-					size={3}
-					element="h2"
-				/>
-			</div>
-			<p className="body app-card-text">{text}</p>
-			<div className="app-card-facts">
-				{facts.map((fact) => (
+				<h2 className="title is-h4 app-card-title">
+					{url ? (
+						<Interactive
+							url={url}
+							value={title}
+						/>
+					) : (
+						title
+					)}
+				</h2>
+				{tag && (
 					<Tag
-						key={fact.value}
-						{...fact}
+						value={tag}
 						isPill
 					/>
-				))}
+				)}
+				{url && <Icon name="arrow-right" />}
 			</div>
-			<div className="app-card-action">
-				<Button {...action} />
-				<span className="body is-small app-card-note">{note}</span>
-			</div>
+			<p className="body is-small app-card-text">{text}</p>
+			<Meta items={facts} />
 		</div>
 	</article>
 );

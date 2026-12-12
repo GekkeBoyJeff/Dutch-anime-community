@@ -1,6 +1,5 @@
-// Storybook stories for AppCard: Anime Pictionary with its drawing scene and a button that opens it (Default), and the
-// DAC Photo Booth with its photo scene, not open yet (PhotoBooth). Both stand as wide as on "Apps": half the row from
-// the tablet up.
+// Storybook stories for AppCard: an app with a laptop's screen that opens when clicked (Default), one with a phone's
+// screen (Phone), and one that is not there yet, which says "Binnenkort" and opens nothing (ComingSoon).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -11,35 +10,28 @@ const meta: Meta<typeof AppCard> = {
 	component: AppCard,
 	parameters: {
 		layout: 'padded',
-		column: 6,
+		column: 3,
 		docs: {
 			description: {
-				component: 'One app on "Apps": a picture of it at work, its icon and name, what it does, where you use it, and the button that opens it with a line on how it opens.',
+				component: 'One app on "Apps": a small picture of its own screen, its name, what it does in one line, and where it runs. Its name is the link to the app, stretched over the whole tile; one that is not there yet says so.',
 			},
 		},
 	},
 	args: {
-		scene: 'pictionary',
+		media: {
+			src: '/media/app-pictionary.webp',
+			alt: 'Anime Pictionary: een getekende kraai, de tijd en de hints',
+		},
+		screen: 'laptop',
 		title: 'Anime Pictionary',
-		text: 'Kies een anime en een van de drie hints, en teken die. Het publiek raadt welke anime het is.',
-		icon: 'edit',
-		tone: 'yellow',
+		text: 'Iemand tekent een anime, het publiek raadt welke het is.',
 		facts: [
 			{
 				icon: 'presentation',
-				value: 'Op de stand en het podium',
-			},
-			{
-				icon: 'monitor',
-				value: 'Met een publieksscherm',
+				text: 'Podium, met publieksscherm',
 			},
 		],
-		action: {
-			value: 'Openen',
-			icon: 'arrow-right',
-			url: '/dashboard/apps/pictionary/',
-		},
-		note: 'Opent schermvullend',
+		url: '/dashboard/apps/pictionary/',
 	},
 };
 
@@ -49,28 +41,40 @@ type Story = StoryObj<typeof AppCard>;
 
 export const Default: Story = {};
 
-export const PhotoBooth: Story = {
+export const Phone: Story = {
 	args: {
-		scene: 'photo-booth',
-		title: 'DAC Photo Booth',
-		text: 'Foto’s met de rand en mascottes van DAC. Ze staan meteen in Discord, zodat bezoekers er lid voor worden.',
-		icon: 'camera',
-		tone: 'purple',
+		media: {
+			src: '/media/app-scanner.webp',
+			alt: 'Kaart scannen: de camera met een DAC-kaart in het kader',
+		},
+		screen: 'phone',
+		title: 'Kaart scannen',
+		text: 'Scan de DAC-kaart van een bezoeker. Het bezoek telt meteen mee.',
 		facts: [
 			{
-				icon: 'presentation',
-				value: 'Op de stand',
-			},
-			{
-				icon: 'tablet',
-				value: 'Een tablet met camera',
+				icon: 'smartphone',
+				text: 'Telefoon, tablet of laptop',
 			},
 		],
-		action: {
-			value: 'Openen',
-			icon: 'arrow-up-right',
-			disabled: true,
+		url: '/dashboard/evenementen/scannen/',
+	},
+};
+
+export const ComingSoon: Story = {
+	args: {
+		media: {
+			src: '/media/app-photo-booth.webp',
+			alt: 'Fotobooth: de foto met de rand van DAC en een QR-code naar Discord',
 		},
-		note: 'Binnenkort',
+		title: 'Fotobooth',
+		text: 'Een peace-teken en klik: de foto staat meteen in onze Discord.',
+		facts: [
+			{
+				icon: 'camera',
+				text: 'Laptop of tablet met camera',
+			},
+		],
+		url: undefined,
+		tag: 'Binnenkort',
 	},
 };

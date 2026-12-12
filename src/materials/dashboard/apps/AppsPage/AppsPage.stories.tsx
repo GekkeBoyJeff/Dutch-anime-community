@@ -1,4 +1,4 @@
-// Storybook stories for AppsPage: "Apps" with its header and a card per app (Default). The page loads no data: it
+// Storybook stories for AppsPage: "Apps" with its header, a tile per app and the tile that says how to ask for a new one (Default). The page loads no data: it
 // draws its apps from its own list and its header from the dashboard.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -18,7 +18,7 @@ const meta: Meta<typeof AppsPage> = {
 		},
 		docs: {
 			description: {
-				component: '"Apps": the tools DAC uses at the stand and on the podium, a card per app, for stand-staff and higher.',
+				component: '"Apps": the tools DAC uses at the stand and on the podium, the same calm tile for every app with a small picture of its screen, for stand-staff and higher.',
 			},
 		},
 	},

@@ -1,179 +1,67 @@
 .app-card {
+	position: relative;
 	display: flex;
-	flex-direction: column;
+	flex-direction: row-reverse;
+	align-items: center;
+	gap: spacing(m);
 	block-size: 100%;
-	overflow: hidden;
+	padding: spacing(s) spacing(s) spacing(s) spacing(l);
 	border-radius: $card-radius;
 	background-color: $background;
 	color: $color;
 	box-shadow: inset 0 0 0 $line $border;
+	transition:
+		box-shadow $speed $ease,
+		transform $speed $ease;
+
+	@include bp(tablet) {
+		flex-direction: column;
+		align-items: stretch;
+		gap: spacing(l);
+		padding: spacing(s) spacing(s) spacing(xl);
+	}
 
 	.app-card-picture {
-		position: relative;
+		display: flex;
 		flex: none;
-		block-size: 12.25rem;
+		align-items: center;
+		justify-content: center;
+		inline-size: 7rem;
+		block-size: 7rem;
 		overflow: hidden;
+		border-radius: $rounded-s;
+		background-color: $tag;
 
 		@include bp(tablet) {
-			block-size: 22.5rem;
+			inline-size: auto;
+			block-size: 12.25rem;
 		}
 
-		&.is-pictionary {
-			background: radial-gradient(120% 90% at 50% 120%, $action 0%, $tint-yellow 55%, $background 100%);
+		.media {
+			--media-radius: #{$rounded-xs};
+			border-radius: $rounded-xs;
+			box-shadow:
+				0 0 0 0.25rem $background,
+				$card-shadow-hover;
 		}
 
-		&.is-photo-booth {
-			> .media {
-				--media-block-size: 100%;
-				--media-radius: 0;
-			}
-
-			&::after {
-				content: '';
-				position: absolute;
-				inset: 0;
-				background: linear-gradient(transparent, $photo-scrim);
-			}
-		}
-
-		.app-card-paper {
-			position: absolute;
-			inset: 13% 12% -6%;
-			border-radius: $rounded-s;
-			background-color: $card;
-			box-shadow: $shadow-large;
-			transform: rotate(-2.5deg);
-
-			.media {
-				position: absolute;
-				inset: 6% 6% 14%;
-			}
-		}
-
-		.app-card-chip {
-			position: absolute;
-			inset-block-start: 9%;
-			inset-inline-start: 8%;
-			z-index: $z-base;
-			display: inline-flex;
-			align-items: center;
-			gap: spacing(s);
-			padding-block: spacing(xs);
-			padding-inline: spacing(m);
-			border-radius: $rounded-full;
-			background-color: $card;
-			@include type(caption);
-			box-shadow: $shadow-small;
-			transform: rotate(-4deg);
+		&.is-laptop .media {
+			inline-size: 5.75rem;
+			block-size: 3.59375rem;
 
 			@include bp(tablet) {
-				padding-block: spacing(s);
-				padding-inline: spacing(l);
-				@include type(small);
-				font-weight: $weight-medium;
-			}
-
-			&.is-bottom-right {
-				inset-block: auto 12%;
-				inset-inline: auto 7%;
-				transform: rotate(3deg);
+				inline-size: 12.5rem;
+				block-size: 7.8125rem;
 			}
 		}
 
-		.app-card-count {
-			display: none;
+		&.is-phone .media {
+			inline-size: 2.75rem;
+			block-size: 5.9375rem;
 
 			@include bp(tablet) {
-				position: absolute;
-				inset-block-end: spacing(2xl);
-				inset-inline-end: spacing(2xl);
-				z-index: $z-base;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				inline-size: 4rem;
-				block-size: 4rem;
-				border-radius: $rounded-full;
-				background-color: $card;
-				@include type(title-3);
-				font-weight: $weight-light;
-				box-shadow: $shadow-small;
-			}
-		}
-
-		.app-card-corner {
-			--app-card-corner-line: 0.25rem;
-
-			position: absolute;
-			z-index: $z-base;
-			inline-size: 1.875rem;
-			block-size: 1.875rem;
-			border: 0 solid $on-photo;
-
-			@include bp(tablet) {
-				inline-size: 2.875rem;
-				block-size: 2.875rem;
-			}
-
-			&.is-top-left {
-				inset-block-start: spacing(xl);
-				inset-inline-start: spacing(xl);
-				border-block-start-width: var(--app-card-corner-line);
-				border-inline-start-width: var(--app-card-corner-line);
-				border-start-start-radius: $rounded-s;
-			}
-
-			&.is-top-right {
-				inset-block-start: spacing(xl);
-				inset-inline-end: spacing(xl);
-				border-block-start-width: var(--app-card-corner-line);
-				border-inline-end-width: var(--app-card-corner-line);
-				border-start-end-radius: $rounded-s;
-			}
-
-			&.is-bottom-left {
-				inset-block-end: spacing(xl);
-				inset-inline-start: spacing(xl);
-				border-block-end-width: var(--app-card-corner-line);
-				border-inline-start-width: var(--app-card-corner-line);
-				border-end-start-radius: $rounded-s;
-			}
-
-			&.is-bottom-right {
-				inset-block-end: spacing(xl);
-				inset-inline-end: spacing(xl);
-				border-block-end-width: var(--app-card-corner-line);
-				border-inline-end-width: var(--app-card-corner-line);
-				border-end-end-radius: $rounded-s;
-			}
-		}
-
-		.app-card-logo {
-			position: absolute;
-			inset-block-start: spacing(xl);
-			inset-inline-start: spacing(xl);
-			z-index: $z-base;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			inline-size: 2.5rem;
-			block-size: 2.5rem;
-			border-radius: $rounded-full;
-			background-color: $glass;
-
-			@include bp(tablet) {
-				inset-block-start: spacing(2xl);
-				inset-inline-start: spacing(2xl);
-				inline-size: 3.5rem;
-				block-size: 3.5rem;
-			}
-
-			.media {
-				inline-size: 1.75rem;
-
-				@include bp(tablet) {
-					inline-size: 2.5rem;
-				}
+				inline-size: 4.875rem;
+				block-size: 10.5625rem;
 			}
 		}
 	}
@@ -182,61 +70,76 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: spacing(m);
-		padding: spacing(l);
+		gap: spacing(xs);
+		min-inline-size: 0;
 
 		@include bp(tablet) {
-			padding: spacing(xl);
+			padding-inline: spacing(m);
 		}
 
 		.app-card-head {
 			display: flex;
 			align-items: center;
+			justify-content: space-between;
 			gap: spacing(m);
 
-			.app-card-icon {
-				display: flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				inline-size: 2.875rem;
-				block-size: 2.875rem;
-				border-radius: $rounded-s;
-				font-size: 1.375rem;
-
-				&.is-yellow {
-					background-color: $tint-yellow;
-					color: $tint-yellow-text;
+			.app-card-title .interactive {
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+					border-radius: inherit;
 				}
 
-				&.is-purple {
-					background-color: $tint-purple;
-					color: $tint-purple-text;
+				&:focus-visible {
+					outline: none;
+				}
+			}
+
+			> .icon {
+				flex: none;
+				color: $color-tertiary;
+				transition:
+					color $speed-fast $ease,
+					transform $speed $ease;
+
+				@include bp(tablet, true) {
+					display: none;
 				}
 			}
 		}
 
 		.app-card-text {
-			max-inline-size: $measure;
 			color: $color-secondary;
 		}
 
-		.app-card-facts {
-			display: flex;
-			flex-wrap: wrap;
-			gap: spacing(s);
+		.meta {
+			margin-block-start: spacing(s);
+			color: $color-tertiary;
+		}
+	}
+
+	&.is-linked {
+		@media (hover: hover) {
+			&:has(.app-card-title .interactive:hover) {
+				box-shadow:
+					inset 0 0 0 $line $border-strong,
+					$card-shadow-hover;
+				transform: translateY($lift-card);
+
+				.app-card-body .app-card-head > .icon {
+					color: $color;
+					transform: translateX(0.1875rem);
+				}
+			}
 		}
 
-		.app-card-action {
-			display: flex;
-			align-items: center;
-			gap: spacing(m);
-			margin-block-start: auto;
-			padding-block-start: spacing(xs);
-
-			.app-card-note {
-				color: $color-tertiary;
-			}
+		&:has(.app-card-title .interactive:focus-visible) {
+			box-shadow:
+				inset 0 0 0 $line $border-strong,
+				$card-shadow-hover;
+			transform: translateY($lift-card);
+			@include focus-outline;
 		}
 	}
 }
