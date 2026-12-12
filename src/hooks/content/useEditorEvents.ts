@@ -9,6 +9,8 @@
 import { useEffect } from 'react';
 
 import { isAfterDrag } from '@/hooks/content/useBlockDrag';
+import { EDITOR_KEYS } from '@/hooks/content/usePageEditorKeys';
+import { formatShortcut } from '@/hooks/useHotkey';
 import { tellEditor, type EditorMarks } from '@/lib/content/previewMessages';
 
 // The events the site in the frame never hears while it is in the editor: presses, clicks and touches; the pointer
@@ -63,21 +65,9 @@ const findBlockId = (target: EventTarget | null): string | undefined => {
 	return target.closest('[data-editor-block]')?.getAttribute('data-editor-block') ?? undefined;
 };
 
-// Whether a key is one the editor acts on: ⌘/Ctrl+D, Z and Y, ⌥/Alt with an arrow up or down, Delete, Backspace and
-// Escape. Pressed in the frame, these go to the editor instead of the browser (⌘D would make a bookmark).
-const isEditorKey = (event: KeyboardEvent): boolean => {
-	const key = event.key.toLowerCase();
-
-	if (event.metaKey || event.ctrlKey) {
-		return ['d', 'z', 'y'].includes(key);
-	}
-
-	if (event.altKey) {
-		return key === 'arrowup' || key === 'arrowdown';
-	}
-
-	return ['delete', 'backspace', 'escape'].includes(key);
-};
+// Whether a key is one the editor acts on (EDITOR_KEYS). Pressed in the frame, these go to the editor instead of the
+// browser (⌘D would make a bookmark).
+const isEditorKey = (event: KeyboardEvent): boolean => Object.hasOwn(EDITOR_KEYS, formatShortcut(event));
 
 // Keeps the site in the frame from doing anything, so nothing in the editor's preview is clicked by mistake. The event
 // is stopped at the window, before the page hears it (React and the site's own listeners sit further down); the
