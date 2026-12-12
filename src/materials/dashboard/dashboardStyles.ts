@@ -45,6 +45,7 @@ import '@/materials/dashboard/access/InternalRolesPage/InternalRolesPage.scss';
 import '@/materials/dashboard/messages/MessageConversation/MessageConversation.scss';
 import '@/materials/dashboard/messages/MessageInbox/MessageInbox.scss';
 import '@/materials/dashboard/apps/AppCard/AppCard.scss';
+import '@/materials/dashboard/apps/AppsPage/AppsPage.scss';
 import '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel.scss';
 import '@/materials/dashboard/money/ClaimReceipt/ClaimReceipt.scss';
 import '@/materials/dashboard/money/ClaimPanel/ClaimPanel.scss';
