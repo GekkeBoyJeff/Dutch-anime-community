@@ -54,7 +54,7 @@
 	box-shadow: $shadow-xlarge;
 	color: $color;
 	outline: none;
-	transition: opacity $speed $ease;
+	@include popup-enter-exit(0.96);
 
 	&.is-wide {
 		max-inline-size: panel-width(l);
@@ -96,11 +96,6 @@
 		justify-content: flex-end;
 		gap: spacing(m);
 		margin-block-start: spacing(xl);
-	}
-
-	&[data-starting-style],
-	&[data-ending-style] {
-		opacity: 0;
 	}
 
 	&.is-sheet {

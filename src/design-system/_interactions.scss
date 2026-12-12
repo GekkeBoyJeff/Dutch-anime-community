@@ -43,10 +43,10 @@
 	}
 }
 
-@mixin popup-enter-exit($scale: null) {
+@mixin popup-enter-exit($scale: null, $duration: $speed) {
 	transition:
-		opacity $speed $ease,
-		transform $speed $ease;
+		opacity $duration $ease,
+		transform $duration $ease;
 
 	&[data-starting-style],
 	&[data-ending-style] {

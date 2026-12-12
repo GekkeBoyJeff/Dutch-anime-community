@@ -1,21 +1,19 @@
 .notification {
 	position: fixed;
 	z-index: $z-toast;
-	inset-inline: 0;
+	inset-inline: spacing(l);
 	inset-block-end: spacing(2xl);
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: spacing(s);
-	padding-inline: spacing(l);
 	pointer-events: none;
 
 	@include bp(tablet, true) {
 		inset-block-end: spacing(5xl);
-		align-items: stretch;
 	}
 
 	.notification-toast {
+		--notification-toast-rise: 0px;
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: 0;
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
@@ -28,9 +26,16 @@
 		@include type(small);
 		font-weight: $weight-medium;
 		pointer-events: auto;
-		transition: opacity $speed $ease;
+		transform:
+			translateX(var(--toast-swipe-movement-x))
+			translateY(calc(var(--toast-swipe-movement-y) + var(--notification-toast-rise) - var(--toast-offset-y) - var(--toast-index) * #{spacing(s)}));
+		transition:
+			opacity $speed $ease,
+			transform $speed $ease;
 
 		@include bp(tablet) {
+			inline-size: fit-content;
+			margin-inline: auto;
 			white-space: nowrap;
 		}
 
@@ -73,11 +78,12 @@
 
 		&[data-starting-style],
 		&[data-ending-style] {
+			--notification-toast-rise: #{spacing(s)};
 			opacity: 0;
 		}
 
 		&[data-limited] {
-			display: none;
+			opacity: 0;
 		}
 	}
 }
