@@ -5,7 +5,7 @@ import { loadPageFrame } from '@/data/content/livePage';
 import { loadPublishedPosts } from '@/data/content/sitePosts';
 import { buildShareMetadata } from '@/lib/buildShareMetadata';
 import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
-import { buildPostSitePath, buildShareCardImage } from '@/lib/content/buildContentUrls';
+import { buildPostSitePath } from '@/lib/content/buildContentUrls';
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
 import Article from '@/materials/structures/Article/Article';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
@@ -44,7 +44,7 @@ export const generateStaticParams = async () => {
 };
 
 // The <title> and the description for Google: the post's title and intro; its canonical address and link preview: its
-// photo, or its share card.
+// share card.
 export const generateMetadata = async ({ params }: PostPageProps): Promise<Metadata> => {
 	const { slug } = await params;
 	const post = (await loadPublishedPosts()).find((published) => published.slug === slug);
@@ -62,7 +62,6 @@ export const generateMetadata = async ({ params }: PostPageProps): Promise<Metad
 			path,
 			title: post.article.title,
 			description: post.article.intro,
-			image: post.article.media?.src ?? buildShareCardImage(path),
 			type: 'article',
 		}),
 	};

@@ -1,5 +1,6 @@
-// The share cards: one JPEG per address of the site (loadSiteAddresses), drawn from ShareCard during the build. A page,
-// event or post with a photo of its own shows that photo when shared, so its card is made but not used. A route
+// The share cards: one JPEG per address of the site (loadSiteAddresses), made during the build. A page, event or post
+// with a photo of its own gets that photo, cut to the card's size; any other address a poster drawn from ShareCard. A
+// JPEG, also of a photo, because WhatsApp does not always show a WebP, the format the site's photos are in. A route
 // handler, not an opengraph-image file next to each page, because Next.js does not allow one inside the optional
 // catch-all route of the pages ([[...slug]]).
 
@@ -9,13 +10,14 @@ import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
 
-import { loadSiteAddresses } from '@/data/content/livePage';
+import { loadSiteAddresses, type SiteAddress } from '@/data/content/livePage';
+import { loadShareCardPhoto } from '@/data/content/shareCardPhotos';
 import { buildShareCardName, SHARE_CARD_SIZE } from '@/lib/content/buildContentUrls';
 import { fitShareCardTitle } from '@/lib/content/fitShareCardTitle';
 import ShareCard from '@/materials/components/ShareCard/ShareCard';
 
 type ShareCardRouteContext = {
-	// The card's file name, such as home.png.
+	// The card's file name, such as home.jpg.
 	params: Promise<{ card: string }>;
 };
 
@@ -33,13 +35,18 @@ const FONT_FILE = path.join(process.cwd(), 'src', 'design-system', 'Geist-Bold.t
 const MEDIA = path.join(process.cwd(), 'public', 'media');
 // The type size a line is measured at; its width divided by it is the width at a size of 1 pixel.
 const MEASURE_SIZE = 200;
-// next/og draws a PNG; the card is saved as a JPEG of about a third of its size, because WhatsApp shows a link's image
-// large only when the file is small. At this quality, with the colour of every pixel kept (4:4:4), the letters' edges
-// stay sharp.
-const JPEG_OPTIONS = {
+// A card is a JPEG, because WhatsApp shows a link's image large only when the file is small. next/og draws the poster as
+// a PNG, saved at a quality where its letters stay sharp (4:4:4 keeps the colour of every pixel at their edges), about
+// a third of the PNG's size; a photo has no letters, so it is saved as photos usually are, at about 150 KB.
+const POSTER_JPEG_OPTIONS = {
 	quality: 88,
 	mozjpeg: true,
 	chromaSubsampling: '4:4:4',
+} as const;
+const PHOTO_JPEG_OPTIONS = {
+	quality: 80,
+	mozjpeg: true,
+	chromaSubsampling: '4:2:0',
 } as const;
 // How far Amelia's white edge reaches, in pixels of her 640 photo, and how far she leans to the right, in degrees.
 const STICKER_EDGE = 22;
@@ -132,19 +139,12 @@ const loadPictures = async () => {
 	};
 };
 
-// The font and the pictures are the same on every card, so the build reads and makes them once.
+// The font and the pictures are the same on every poster, so the build reads and makes them once.
 const FONT = await readFile(FONT_FILE);
 const PICTURES = await loadPictures();
 
-export const GET = async (_request: Request, { params }: ShareCardRouteContext) => {
-	const { card } = await params;
-	const addresses = await loadSiteAddresses();
-	const address = addresses.find((each) => buildShareCardName(each.path) === card);
-
-	if (!address) {
-		throw new Error(`No address of the site has the share card ${card}.`);
-	}
-
+// The poster of an address without a photo: its title as large as fits, its kind above it, Amelia and the logo.
+const makePosterCard = async (address: SiteAddress) => {
 	const title = await fitShareCardTitle(address.title, Boolean(address.label), measureWidth);
 	const png = new ImageResponse(
 		<ShareCard
@@ -166,7 +166,31 @@ export const GET = async (_request: Request, { params }: ShareCardRouteContext) 
 			],
 		},
 	);
-	const jpeg = await sharp(Buffer.from(await png.arrayBuffer())).jpeg(JPEG_OPTIONS).toBuffer();
+
+	return sharp(Buffer.from(await png.arrayBuffer())).jpeg(POSTER_JPEG_OPTIONS).toBuffer();
+};
+
+// A photo as a share card: made as large as the card covers, the middle kept and the rest cut off, on white where it
+// is see-through, because a JPEG cannot be.
+const makePhotoCard = async (url: string) => sharp(await loadShareCardPhoto(url))
+	.resize({
+		...SHARE_CARD_SIZE,
+		fit: 'cover',
+	})
+	.flatten({ background: '#ffffff' })
+	.jpeg(PHOTO_JPEG_OPTIONS)
+	.toBuffer();
+
+export const GET = async (_request: Request, { params }: ShareCardRouteContext) => {
+	const { card } = await params;
+	const addresses = await loadSiteAddresses();
+	const address = addresses.find((each) => buildShareCardName(each.path) === card);
+
+	if (!address) {
+		throw new Error(`No address of the site has the share card ${card}.`);
+	}
+
+	const jpeg = address.imageUrl ? await makePhotoCard(address.imageUrl) : await makePosterCard(address);
 
 	return new Response(new Uint8Array(jpeg), { headers: { 'Content-Type': 'image/jpeg' } });
 };

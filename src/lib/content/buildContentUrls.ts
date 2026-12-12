@@ -43,15 +43,15 @@ export const SHARE_CARD_SIZE = {
 
 // A share card as a link preview reads it: where it is, how large, and what kind of file. A JPEG, because WhatsApp shows
 // a link's image large only when the file is small.
-export type ShareCardImage = {
+type ShareCardImage = {
 	url: string;
 	width: number;
 	height: number;
 	type: 'image/jpeg';
 };
 
-// The file name of the share card (ShareCard) of an address on the site: the image a shared link shows when the page,
-// event or post has no photo of its own. home.jpg for Home, over-dac--team.jpg for /over-dac/team/.
+// The file name of the share card of an address on the site, the image a shared link to it shows: the own photo of the
+// page, event or post, or a poster (ShareCard) without one. home.jpg for Home, over-dac--team.jpg for /over-dac/team/.
 export const buildShareCardName = (path: string): string => {
 	const name = path.split('/').filter(Boolean).join('--') || 'home';
 
