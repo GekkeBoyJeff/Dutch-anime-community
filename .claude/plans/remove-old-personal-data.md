@@ -119,14 +119,23 @@ Code in the same branch:
 The function is deployed by hand to test and to live, with the owner's approval at that moment
 (write-migration, `reference/projects.md`): a merge does not deploy functions.
 
-**Before branch 2, on live, with the owner's approval at that moment:** a backup once live holds real data (decision
+**Done on test (12 December 2026, with the owner's approval):** the Edge Function deployed; a dry run inside a block
+that ends in an error (so everything rolls back) would have removed 1 lifted ban, 2 IBANs of finished claims, 3 read
+notifications and 1 old counter, and nothing stayed changed.
+
+**On live:** live gets both branches together, when `develop` is merged into `main`, so the dry run on live happens
+right after that merge, during the day, before the first run at 03:00 UTC, with the owner's approval at that moment.
+Until then this holds as written for one project:
+
+**Before the first run on live, with the owner's approval at that moment:** a backup once live holds real data (decision
 8), then `begin; select private.remove_expired_data(); rollback;`: the counts per rule, and for rules 1, 2 and 14 the
 rows themselves. Migrations started on 20 November 2026, so on the first night only dates from outside can match
 (Amelia's `last_seen_at`, Ticket Tool's `closed_at`). A rolled-back run should send no pg_net request (unverified;
 checked on test first).
 
-**Branch 2: the schedule.** pg_cron at 03:00 UTC runs `remove_expired_data()`, then queues the call to
-`remove-expired-files` through Vault and pg_net, as `request_mail_sync` does.
+**Branch 2: the schedule.** pg_cron at 01:30 UTC (02:30 Dutch time in winter, 03:30 in summer, so always before the
+site is built again at 04:00) runs `remove_expired_data()`, then queues the call to `remove-expired-files` through
+Vault and pg_net (`private.request_expired_files_removal()`, as `request_mail_sync` does), in one command.
 
 **Tests (pgTAP)**, run the way cron runs (no signed-in member):
 - per rule: a row just inside its period stays, one just past it goes (or loses its member, for rules 3, 4, 6 and 10); a second run removes nothing more and does not
