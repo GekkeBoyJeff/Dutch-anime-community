@@ -276,6 +276,7 @@
 		inset-inline: $tab-bar-inset;
 		inset-block-end: max(#{$tab-bar-inset}, env(safe-area-inset-bottom));
 		z-index: $z-sticky;
+		background-color: transparent;
 		view-transition-name: dashboard-tab-bar;
 
 		@include bp(tablet) {
@@ -288,10 +289,16 @@
 			display: none;
 		}
 
+		&:has(.dashboard-menu-actions:not(:empty)) {
+			.dashboard-menu-tabs {
+				box-shadow: none;
+			}
+		}
+
 		.dashboard-menu-actions {
 			position: relative;
-			block-size: calc(var(--dashboard-menu-button) + #{spacing(xs)});
-			padding: spacing(xs) spacing(xs) 0;
+			block-size: calc(var(--dashboard-menu-button) + #{spacing(s)});
+			padding: spacing(xs);
 			transition:
 				opacity $speed-fast $ease,
 				display $speed-fast allow-discrete;
@@ -299,10 +306,9 @@
 			&::before {
 				content: '';
 				position: absolute;
-				inset: 0 0 calc($tab-bar-height / -2);
+				inset: 0 0 calc(-1 * #{$tab-bar-height});
 				z-index: -1;
-				border-start-start-radius: calc($tab-bar-height / 2);
-				border-start-end-radius: calc($tab-bar-height / 2);
+				border-radius: calc($tab-bar-height / 2);
 				background-color: $background;
 				box-shadow: $shadow-large;
 				transform-origin: bottom;
@@ -431,6 +437,10 @@
 
 	&:has(> .menu-panel:not(.is-closing)) {
 		.dashboard-menu-tab-bar {
+			.dashboard-menu-tabs {
+				box-shadow: $shadow-large;
+			}
+
 			.dashboard-menu-actions {
 				display: none;
 				opacity: 0;
