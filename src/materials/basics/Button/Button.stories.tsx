@@ -34,6 +34,15 @@ export const Secondary: Story = {
 	},
 };
 
+export const Tertiary: Story = {
+	args: {
+		value: 'Kaart tonen',
+		variant: 'tertiary',
+		icon: 'id-card',
+		iconPosition: 'start',
+	},
+};
+
 export const Outline: Story = {
 	args: {
 		value: 'Alle rollen',

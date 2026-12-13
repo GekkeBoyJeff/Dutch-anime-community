@@ -15,6 +15,8 @@ import Spinner from '@/materials/basics/Spinner/Spinner';
 // primary: the one main action on a screen, in the colorset's action colour (yellow; dark on the yellow 'primary'
 // colorset).
 // secondary: a quieter action, a white control.
+// tertiary: a firm action without the yellow, filled in the colour of the text with the surface's colour as its words:
+// dark on a light surface, light on a dark one ("Kaart tonen").
 // outline: only a line, for an action next to a more important one.
 // outline-on-photo: a light line, only on top of a photo, beside a primary button.
 // discord: sign in with Discord, the one place Discord's own colour is used.
@@ -26,6 +28,7 @@ import Spinner from '@/materials/basics/Spinner/Spinner';
 export type ButtonVariant =
 	| 'primary'
 	| 'secondary'
+	| 'tertiary'
 	| 'outline'
 	| 'outline-on-photo'
 	| 'discord'
