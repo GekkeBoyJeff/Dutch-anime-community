@@ -17,7 +17,7 @@ skill new-dashboard-page.
 | --- | --- | --- |
 | the loader, `loadX` | loads what the page shows and returns it in the shape the component that shows it takes (typed with that component's props type); throws when the database answers with an error (`.throwOnError()`) | `src/data/<subject>/<topic>.ts` (below) |
 | the query, `xQuery()` | `queryOptions({ queryKey: ['<subject>', …], queryFn })`, after the loader in its file | with its loader |
-| its address, fetched ahead | the page's address with the query (and arguments) it passes to `DashboardPage`, so a link to it loads its data while the pointer rests on it | `PAGE_PREFETCHES` in `src/data/pageQueries.ts` |
+| its address, fetched ahead | the page's address with the query (and arguments) it passes to `DashboardPage`, so a link to it loads its data while the pointer rests on it or a finger touches it, and the dashboard the first page of each module a moment after it opens | `PAGE_PREFETCHES` in `src/data/pageQueries.ts` |
 | the page, `<Name>Page` | `useQuery(xQuery(…))`, and the screen built from components in `src/materials` inside `DashboardPage` | `src/materials/dashboard/<subject>/<Name>Page/`; its route file `page.tsx` is one line: `export { default } from '@/materials/dashboard/<subject>/<Name>Page/<Name>Page';` |
 | a save, `useX()` | `useSave({ save, success, failure, refresh })` (below): it saves, says in a toast what happened (when the screen says so) or what did not, and loads again the queries in `refresh` | in the topic file, after the loader and its query |
 
@@ -132,12 +132,18 @@ shows the saved data without flashing back to the old values. The header's butto
 
 - One TanStack Query cache in the dashboard's layout holds the data of every page. Data counts as fresh for 30 seconds:
   coming back to a page within that time shows what it loaded without loading again; later it shows it and loads it
-  again behind it. Data no page shows is forgotten after 5 minutes. A failed load is not tried again by itself: the
-  page shows its retry. Without a network a page waits, and loads once the network is back. The screens outside the
-  dashboard (the survey page, the preview, the site's live numbers) read the root layout's cache
-  (`src/app/QueryCacheProvider.tsx`); the dashboard keeps a cache of its own inside it, so a member's data leaves with
-  the dashboard when they sign out. Both are made by `createQueryClient()` (`src/data/createQueryClient.ts`), which
-  holds these defaults.
+  again behind it. Data no page shows is forgotten after 5 minutes, in the dashboard after a day. A failed load is not
+  tried again by itself: the page shows its retry. Without a network a page waits, and loads once the network is back.
+  The screens outside the dashboard (the survey page, the preview, the site's live numbers) read the root layout's
+  cache (`src/app/QueryCacheProvider.tsx`); the dashboard keeps a cache of its own inside it, so a member's data leaves
+  with the dashboard when they sign out. Both are made by `createQueryClient()` (`src/data/createQueryClient.ts`),
+  which holds these defaults.
+- **The dashboard's cache is kept on the device** (`src/data/dashboardCache.ts`, in IndexedDB), so the app opens with
+  the data it showed last time and loads it again behind it. The copy holds the member's Auth user id and comes back
+  only to them, for at most a day, and only in the build that wrote it. It holds the queries that loaded, but none that
+  loads once per opening (`staleTime: 'static'`) except the viewer, which is loaded again behind its copy; and no save.
+  It is removed when the session ends (`forgetDashboardCopy`: signing out, a session found gone, a deleted account).
+  A page needs nothing for it, but its data must survive a structured clone (no functions).
 - **A query's key starts with its subject** (`placing-code.md`, "The subjects": `['notifications']`,
   `['events', eventId]`; what only "Jij" has under `me`: `['me', 'claims']`, but the member's own events are the events
   list `['events', 'list']` narrowed with `select`), so one word refreshes everything about a subject:

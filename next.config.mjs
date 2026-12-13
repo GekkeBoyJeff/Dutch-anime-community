@@ -11,6 +11,14 @@ const nextConfig = {
 	// finds every page without rewrite rules.
 	trailingSlash: true,
 
+	// When this build was made, put into the code as process.env.BUILD_TIME. The dashboard's copy of its cache on the
+	// device carries it (src/data/dashboardCache.ts), so a copy an earlier build wrote, whose data may have another
+	// shape, is thrown away. Next.js gives the browser no build id of its own; its deploymentId would also change every
+	// asset address, and with it what the service worker keeps offline.
+	env: {
+		BUILD_TIME: String(Date.now()),
+	},
+
 	// next/image without the image server of Next.js, which a static export does not have: every photo is kept in the
 	// widths of IMAGE_WIDTHS, and getImageUrl.ts gives the file of each. next/image only asks for these widths. The ones
 	// under 384 are for small pictures (avatars, icons), which Next.js takes as `imageSizes`; the rest are `deviceSizes`.

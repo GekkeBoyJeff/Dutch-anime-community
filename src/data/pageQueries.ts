@@ -1,5 +1,6 @@
 // What: the query each dashboard page loads first, by its address, so a link can fetch it ahead while the pointer rests
-// on it (the layout's prefetch, src/hooks/usePagePrefetch.ts).
+// on it or a finger touches it (the layout's prefetch, src/hooks/usePagePrefetch.ts), and the dashboard the first page
+// of each module a moment after it opens (src/hooks/usePrefetchModules.ts).
 // Why: a page whose data is already in the cache opens with it, without showing its loading shape.
 // Use: prefetchPageQuery(queryClient, '/dashboard/leden/lid/?id=4', map, own);
 //
