@@ -380,6 +380,7 @@ export type Database = {
         Row: {
           convention_id: number
           facts: Json
+          icon: Database["public"]["Enums"]["practical_part_icon"]
           id: number
           is_for_staff: boolean
           position: number
@@ -390,6 +391,7 @@ export type Database = {
         Insert: {
           convention_id: number
           facts?: Json
+          icon?: Database["public"]["Enums"]["practical_part_icon"]
           id?: never
           is_for_staff?: boolean
           position?: number
@@ -400,6 +402,7 @@ export type Database = {
         Update: {
           convention_id?: number
           facts?: Json
+          icon?: Database["public"]["Enums"]["practical_part_icon"]
           id?: never
           is_for_staff?: boolean
           position?: number
@@ -3373,6 +3376,14 @@ export type Database = {
         | "replaced"
       post_kind: "news" | "thank_you"
       post_status: "draft" | "published" | "ended"
+      practical_part_icon:
+        | "info"
+        | "door"
+        | "car"
+        | "clock"
+        | "plug"
+        | "gem"
+        | "warning"
       signup_status: "signed_up" | "offered" | "waitlist"
       supporter_tier: "shatei" | "kaikei" | "kyoudai"
       survey_audience:
@@ -3584,6 +3595,15 @@ export const Constants = {
       page_version_status: ["draft", "waiting", "returned", "live", "replaced"],
       post_kind: ["news", "thank_you"],
       post_status: ["draft", "published", "ended"],
+      practical_part_icon: [
+        "info",
+        "door",
+        "car",
+        "clock",
+        "plug",
+        "gem",
+        "warning",
+      ],
       signup_status: ["signed_up", "offered", "waitlist"],
       supporter_tier: ["shatei", "kaikei", "kyoudai"],
       survey_audience: [

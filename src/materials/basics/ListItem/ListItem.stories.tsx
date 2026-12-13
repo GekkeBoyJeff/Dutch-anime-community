@@ -8,7 +8,7 @@ const meta: Meta<typeof ListItem> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'One row of a list: an icon, a title with a line under it, and at the end a short text (value) and an icon, such as an arrow when the row leads somewhere.',
+				component: 'One row of a list: an icon, a title with a line under it, and at the end a short text (value) and an icon, such as an arrow when the row leads somewhere. The quiet variant is a smaller row with the icon on its own, for a row at the foot of a card.',
 			},
 		},
 	},
@@ -28,3 +28,13 @@ export const Default: Story = {
 	},
 };
 
+export const Quiet: Story = {
+	args: {
+		variant: 'quiet',
+		title: 'Goed om te weten',
+		sub: 'Ingang, bandjes, parkeren, regels',
+		icon: 'info',
+		trailingIcon: 'chevron-right',
+		url: '/dashboard/evenementen/',
+	},
+};

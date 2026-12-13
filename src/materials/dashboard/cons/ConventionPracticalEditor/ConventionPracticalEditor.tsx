@@ -1,6 +1,6 @@
 // ConventionPracticalEditor is the form of a convention's "Praktisch": a bar that says the change holds for every
-// edition, with "Annuleren" and "Opslaan", then the convention's address and each part with its title, whether the staff
-// reads it, and its lines, each a label with what it says.
+// edition, with "Annuleren" and "Opslaan", then the convention's address and each part with its icon, its title, whether
+// the staff reads it, and its lines, each a label with what it says.
 
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -11,8 +11,11 @@ import Card from '@/materials/components/Card/Card';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
+import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import { Constants } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
 
 // One part as it is changed.
 export type PracticalDraftPart = {
@@ -20,6 +23,8 @@ export type PracticalDraftPart = {
 	id?: number;
 	// "Parkeren en ov".
 	title: string;
+	// The icon before its title: "car" for "Parkeren en ov".
+	icon: Enums<'practical_part_icon'>;
 	// Whether the staff of the editions, and the event team, read it ("Staff ziet dit").
 	isForStaff: boolean;
 	// Its lines: "Auto" with "P1 Jaarbeurs; parkeerkaart nodig".
@@ -59,9 +64,28 @@ const EMPTY_LINE: Fact = {
 };
 const EMPTY_PART: PracticalDraftPart = {
 	title: '',
+	icon: 'info',
 	isForStaff: false,
 	facts: [EMPTY_LINE],
 };
+
+// What each icon of a part stands for, in the choice of icon.
+const ICON_LABELS: Record<Enums<'practical_part_icon'>, string> = {
+	info: 'Algemeen',
+	door: 'Ingang',
+	car: 'Vervoer',
+	clock: 'Tijden',
+	plug: 'Stand',
+	gem: 'Afspraken',
+	warning: 'Regels',
+};
+
+// The icons a part can have, in the order the database lists them, each with its word.
+const ICON_ITEMS = Constants.public.Enums.practical_part_icon.map((icon) => ({
+	value: icon,
+	label: ICON_LABELS[icon],
+	icon,
+}));
 
 type PracticalPartFieldsProps = {
 	// The part as it is typed.
@@ -74,8 +98,8 @@ type PracticalPartFieldsProps = {
 	onRemove: () => void;
 };
 
-// The card of one part: its title, "Staff ziet dit", each line as a label and what it says with a button that takes the
-// line away, and under them "Regel" and "Onderdeel weghalen".
+// The card of one part: its icon and title, "Staff ziet dit", each line as a label and what it says with a button that
+// takes the line away, and under them "Regel" and "Onderdeel weghalen".
 const PracticalPartFields = ({
 	part,
 	number,
@@ -87,27 +111,50 @@ const PracticalPartFields = ({
 		facts: part.facts.with(index, line),
 	});
 
+	// The choice hands back a plain string; only an icon of the set goes into the part.
+	const handleIconChange = (value: string | null) => {
+		const icon = Constants.public.Enums.practical_part_icon.find((item) => item === value);
+
+		if (icon) {
+			onChange({
+				...part,
+				icon,
+			});
+		}
+	};
+
 	return (
 		<Card
 			variant="outline"
 			ariaLabel={part.title || `Onderdeel ${number}`}
 		>
-			<Field
-				error="Een onderdeel heeft een titel nodig."
-				isInvalid={part.title.trim() === ''}
-			>
-				<TextInput
-					size="small"
-					aria-label={`Titel van onderdeel ${number}`}
-					value={part.title}
-					maxLength={60}
-					placeholder="Bijv. Parkeren en ov"
-					onChange={(change) => onChange({
-						...part,
-						title: change.target.value,
-					})}
-				/>
-			</Field>
+			<FieldRow>
+				<Field className="convention-practical-editor-icon">
+					<Select
+						size="small"
+						ariaLabel={`Icoon van onderdeel ${number}`}
+						items={ICON_ITEMS}
+						value={part.icon}
+						onValueChange={handleIconChange}
+					/>
+				</Field>
+				<Field
+					error="Een onderdeel heeft een titel nodig."
+					isInvalid={part.title.trim() === ''}
+				>
+					<TextInput
+						size="small"
+						aria-label={`Titel van onderdeel ${number}`}
+						value={part.title}
+						maxLength={60}
+						placeholder="Bijv. Parkeren en ov"
+						onChange={(change) => onChange({
+							...part,
+							title: change.target.value,
+						})}
+					/>
+				</Field>
+			</FieldRow>
 			<Switch
 				size="compact"
 				label="Staff ziet dit"

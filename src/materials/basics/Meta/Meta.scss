@@ -13,5 +13,10 @@
 		.icon {
 			color: var(--meta-icon-color, currentColor);
 		}
+
+		.link {
+			@include type(small);
+			color: $color;
+		}
 	}
 }

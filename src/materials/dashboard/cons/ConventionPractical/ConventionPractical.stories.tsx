@@ -1,5 +1,6 @@
 // Storybook stories for ConventionPractical: a convention's "Praktisch" as Cons reads it, where the con is with
-// "Aanpassen", and four parts, three of them with the tag "Staff ziet dit" (Default).
+// "Aanpassen", and four parts in two columns, each with its icon, three of them with the tag "Staff ziet dit"
+// (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -13,7 +14,7 @@ const meta: Meta<typeof ConventionPractical> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A convention\'s "Praktisch" as it is read: a line on top that says where the con is, with one button at its end, and each part as a card with its title, a tag beside it and its lines. The page passes the tag, so the staff reads the parts without it.',
+				component: 'A convention\'s "Praktisch" as it is read: a line on top that says where the con is or where Praktisch comes from, with one button at its end, and the parts in two columns, each with its icon, its title, a tag at the end of the title and its lines. The page passes the tag, so the staff reads the parts without it.',
 			},
 		},
 	},
@@ -29,6 +30,7 @@ const meta: Meta<typeof ConventionPractical> = {
 			{
 				id: 1,
 				title: 'Staff en polsbandjes',
+				icon: 'door',
 				tag: {
 					value: 'Staff ziet dit',
 					tone: 'good',
@@ -48,6 +50,7 @@ const meta: Meta<typeof ConventionPractical> = {
 			{
 				id: 2,
 				title: 'Parkeren en ov',
+				icon: 'car',
 				tag: {
 					value: 'Staff ziet dit',
 					tone: 'good',
@@ -67,6 +70,7 @@ const meta: Meta<typeof ConventionPractical> = {
 			{
 				id: 3,
 				title: 'Opbouw en afbouw',
+				icon: 'clock',
 				tag: {
 					value: 'Staff ziet dit',
 					tone: 'good',
@@ -86,6 +90,7 @@ const meta: Meta<typeof ConventionPractical> = {
 			{
 				id: 4,
 				title: 'Afspraken',
+				icon: 'gem',
 				facts: [
 					{
 						label: 'Stand',

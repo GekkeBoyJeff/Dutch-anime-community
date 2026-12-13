@@ -11,6 +11,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/basics/ListItem/ListItem';
+import type { ListItemVariant } from '@/materials/basics/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -35,6 +36,9 @@ export type DeleteAccountProps = {
 	title: string;
 	// One line under the title, about what goes. Defaults to none.
 	sub?: string;
+	// How the row looks (see ListItemVariant): 'quiet' in the list of settings on "Jij › Overzicht". Defaults to
+	// 'default'.
+	variant?: ListItemVariant;
 };
 
 type DeleteAccountListProps = {
@@ -71,6 +75,7 @@ const DeleteAccountList = ({
 const DeleteAccount = ({
 	title,
 	sub,
+	variant,
 }: DeleteAccountProps) => {
 	const { own } = useDashboard();
 	const router = useRouter();
@@ -96,6 +101,7 @@ const DeleteAccount = ({
 	return (
 		<>
 			<ListItem
+				variant={variant}
 				title={title}
 				sub={sub}
 				icon="trash"

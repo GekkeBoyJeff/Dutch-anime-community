@@ -74,12 +74,16 @@ const AGREEMENTS = [
 	},
 ];
 
-// The parts of Praktisch in their order, as convention_practical_parts gives the columns the page asks for.
-const PRACTICAL_PARTS = [
+// The parts of Praktisch in their order, as convention_practical_parts gives the columns the page asks for: the second
+// member changed a part for the staff last, the viewer (member 1) the part only Cons reads.
+export const PRACTICAL_PARTS = [
 	{
 		id: 1,
 		title: 'Staff en polsbandjes',
+		icon: 'door',
 		is_for_staff: true,
+		updated_at: '2026-12-04T10:00:00Z',
+		updated_by: 2,
 		facts: [
 			{
 				label: 'Ingang',
@@ -94,7 +98,10 @@ const PRACTICAL_PARTS = [
 	{
 		id: 2,
 		title: 'Parkeren en ov',
+		icon: 'car',
 		is_for_staff: true,
+		updated_at: '2026-11-20T10:00:00Z',
+		updated_by: 1,
 		facts: [
 			{
 				label: 'Auto',
@@ -109,7 +116,10 @@ const PRACTICAL_PARTS = [
 	{
 		id: 3,
 		title: 'Afspraken',
+		icon: 'gem',
 		is_for_staff: false,
+		updated_at: '2026-12-06T10:00:00Z',
+		updated_by: 1,
 		facts: [
 			{
 				label: 'Stand',
@@ -120,7 +130,7 @@ const PRACTICAL_PARTS = [
 ];
 
 // The documents of the two editions, newest first, as convention_documents gives them.
-const DOCUMENTS = [
+export const DOCUMENTS = [
 	{
 		id: 3,
 		event_id: 12,
@@ -238,6 +248,8 @@ const EDITORS = [
 const meta: Meta<typeof ConventionPage> = {
 	title: 'Dashboard/Cons/ConventionPage',
 	component: ConventionPage,
+	// The parts of Praktisch and the documents are shared data, not stories: Praktisch of an edition shows the same.
+	excludeStories: ['PRACTICAL_PARTS', 'DOCUMENTS'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

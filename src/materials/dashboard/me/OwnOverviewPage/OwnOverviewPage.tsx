@@ -163,19 +163,27 @@ const OwnSettingsCard = () => {
 			className="own-overview-settings"
 		>
 			<ListItem
+				variant="quiet"
 				title="Meldingen"
 				value={isPushOn ? 'Push aan' : 'Push uit'}
 				icon="bell"
 				trailingIcon="chevron-right"
 				url={NOTIFICATION_SETTINGS_URL}
 			/>
-			<DownloadOwnData title="Download je gegevens" />
+			<DownloadOwnData
+				variant="quiet"
+				title="Download je gegevens"
+			/>
 			<ListItem
+				variant="quiet"
 				title="Uitloggen"
 				icon="logout"
 				onClick={handleSignOut}
 			/>
-			<DeleteAccount title="Account verwijderen" />
+			<DeleteAccount
+				variant="quiet"
+				title="Account verwijderen"
+			/>
 		</Card>
 	);
 };

@@ -13,10 +13,10 @@
 		flex: none;
 		align-items: center;
 		justify-content: center;
-		inline-size: var(--list-item-icon-size, #{spacing(3xl)});
-		block-size: var(--list-item-icon-size, #{spacing(3xl)});
+		inline-size: spacing(3xl);
+		block-size: spacing(3xl);
 		border-radius: $rounded-s;
-		background-color: var(--list-item-icon-background, #{$tag});
+		background-color: $tag;
 		color: $color;
 		font-size: spacing(xl);
 	}
@@ -52,19 +52,49 @@
 		font-size: spacing(l);
 	}
 
-	&.is-interactive {
-		@include interactive {
-			background-color: $hover;
-			box-shadow: $card-shadow;
-		}
-	}
-
 	&.is-danger {
 		color: $status-error-text;
 
 		.list-item-icon {
-			background-color: var(--list-item-icon-background, #{$status-error});
+			background-color: $status-error;
 			color: $status-error-text;
+		}
+	}
+
+	&.is-quiet {
+		gap: spacing(m);
+
+		.list-item-icon {
+			inline-size: auto;
+			block-size: auto;
+			background-color: transparent;
+			color: $color-secondary;
+			font-size: 1.25rem;
+		}
+
+		&.is-danger {
+			.list-item-icon {
+				color: $status-error-text;
+			}
+		}
+
+		.list-item-text {
+			.list-item-title {
+				@include type(small);
+				font-weight: $weight-medium;
+			}
+
+			.list-item-sub {
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+		}
+	}
+
+	&.is-interactive {
+		@include interactive {
+			background-color: $hover;
+			box-shadow: $card-shadow;
 		}
 	}
 }
