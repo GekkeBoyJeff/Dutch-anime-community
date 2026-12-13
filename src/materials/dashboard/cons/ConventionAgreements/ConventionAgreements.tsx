@@ -1,5 +1,5 @@
 // ConventionAgreements is what was agreed with a con, newest first: each line with the face and first name of who wrote
-// it down and the day, under a field that writes down a new line when the page passes the convention.
+// it down and the day, under a one-line field that writes down a new line when the page passes the convention.
 
 import { useState } from 'react';
 
@@ -9,7 +9,7 @@ import { formatWhen } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import FieldWithButton from '@/materials/forms/FieldWithButton/FieldWithButton';
-import TextArea from '@/materials/forms/TextArea/TextArea';
+import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // One line of what was agreed with the con, with who wrote it down.
 export type ConventionAgreement = {
@@ -55,8 +55,8 @@ const ConventionAgreementForm = ({ conventionId }: ConventionAgreementFormProps)
 				onClick: handleSave,
 			}}
 		>
-			<TextArea
-				rows={2}
+			<TextInput
+				size="small"
 				maxLength={1000}
 				placeholder="Schrijf wat er is afgesproken, met wie…"
 				aria-label="Wat er is afgesproken"
@@ -83,11 +83,15 @@ const ConventionAgreements = ({
 						>
 							<Avatar
 								src={agreement.writer?.avatarUrl}
-								size={32}
+								size={24}
 							/>
 							<span className="convention-agreements-text">
 								<span className="body is-caption convention-agreements-meta">
-									{[agreement.writer && getFirstName(agreement.writer.name), formatWhen(agreement.createdAt, 'day')].filter(Boolean).join(' · ')}
+									{agreement.writer && (
+										<span className="convention-agreements-writer">{getFirstName(agreement.writer.name)}</span>
+									)}
+									{agreement.writer && ' · '}
+									{formatWhen(agreement.createdAt, 'day')}
 								</span>
 								<span className="body is-small convention-agreements-value">{agreement.text}</span>
 							</span>

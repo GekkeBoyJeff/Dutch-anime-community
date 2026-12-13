@@ -1,8 +1,8 @@
-// Storybook stories for FieldWithButton: a field of two lines for an answer with "Versturen" beside it (Default).
+// Storybook stories for FieldWithButton: a line of what was agreed with "Opslaan" inside the field (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import TextArea from '@/materials/forms/TextArea/TextArea';
+import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import FieldWithButton from './FieldWithButton';
 
@@ -12,23 +12,22 @@ const meta: Meta<typeof FieldWithButton> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'A field with its one button beside it, at the end, such as an answer and "Versturen"; on a phone the button goes under it. The page keeps what is typed and saves it when the button is pressed.',
+				component: 'A one-line field with its one button inside it, at the end, such as a line of what was agreed and "Opslaan". The page keeps what is typed and saves it when the button is pressed.',
 			},
 		},
 	},
 	args: {
 		action: {
-			value: 'Versturen',
-			icon: 'send',
+			value: 'Opslaan',
 		},
 	},
-	// The field is a JSX child, so the render puts a TextArea inside.
+	// The field is a JSX child, so the render puts a TextInput inside.
 	render: (args) => (
 		<FieldWithButton {...args}>
-			<TextArea
-				rows={2}
-				placeholder="Schrijf een antwoord"
-				aria-label="Antwoord"
+			<TextInput
+				size="small"
+				placeholder="Schrijf wat er is afgesproken, met wie…"
+				aria-label="Wat er is afgesproken"
 			/>
 		</FieldWithButton>
 	),

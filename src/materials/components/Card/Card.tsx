@@ -1,6 +1,6 @@
-// Card is one surface for a part of a page: a head with its title and a link or one button beside it, and under it
-// what the page puts in. Alone in a Column, or alone in a Stack that stands alone in one, it fills the column's height,
-// so cards side by side end level.
+// Card is one part of a page: a head with its title and a link or one button beside it, and under it what the page
+// puts in, on a surface of its own or, plain, without one. Alone in a Column, or alone in a Stack that stands alone in
+// one, it fills the column's height, so cards side by side end level.
 // A consumer can set --card-padding on the card for other space inside it, --card-content-gap for other space between
 // the things it holds, and --card-head-display (none) to hide the head at a width where the page does not want it;
 // otherwise the design system's card padding and Card's own gap apply, and the head shows. In the inset card the
@@ -18,15 +18,17 @@ import type { SectionHeadLink } from '@/materials/components/SectionHead/Section
 export type CardProps = {
 	// The surface. Leave it out for the standard card, filled and with a shadow; 'outline' is only a thin line around
 	// it, with no fill or shadow of its own; 'inset' puts the head above the surface instead of in it, and fills the
-	// surface with the colorset's card colour (cream on white), with a thin line around it.
-	variant?: 'outline' | 'inset';
+	// surface with the colorset's card colour (cream on white), with a thin line around it; 'plain' has no surface at
+	// all, for a page that is drawn without cards: a small heading, in grey capitals on a phone, over what it holds.
+	variant?: 'outline' | 'inset' | 'plain';
 	// The title in the head, an h2 in the size of an item's title. Defaults to none.
 	title?: string;
 	// A text link with an arrow on the right of the head, to where the card's subject continues ("Agenda"). A card has
 	// a link or an action, not both. Defaults to none.
 	link?: SectionHeadLink;
 	// One button on the right of the head ("Exporteren"). Card draws it as an outline button: small with a word, round
-	// with only an icon, which then needs an ariaLabel. A card has a link or an action, not both. Defaults to none.
+	// with only an icon, which then needs an ariaLabel; the plain card as a text button. A card has a link or an action,
+	// not both. Defaults to none.
 	action?: ButtonProps;
 	// The name a screen reader reads for the card. Defaults to its title; a card whose heading sits in what it holds
 	// passes that heading's text.
@@ -60,7 +62,7 @@ const Card = ({
 					{title && (
 						<Title
 							text={title}
-							size={4}
+							size={variant === 'plain' ? 'section' : 4}
 							element="h2"
 						/>
 					)}
@@ -74,7 +76,7 @@ const Card = ({
 					{action && (
 						<Button
 							{...action}
-							variant="outline"
+							variant={variant === 'plain' ? 'text' : 'outline'}
 						/>
 					)}
 				</div>

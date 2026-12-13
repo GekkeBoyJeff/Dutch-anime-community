@@ -12,9 +12,13 @@
 			border-block-start: $line solid $border;
 		}
 
-		> .icon {
+		.file-list-icon {
+			display: inline-flex;
 			flex: none;
-			color: $color-tertiary;
+			padding: spacing(s);
+			border-radius: $rounded-xs;
+			background-color: $tint-orange;
+			color: $tint-orange-text;
 		}
 
 		.file-list-name {

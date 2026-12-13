@@ -1,7 +1,7 @@
 // ConventionContacts is the tab "Contacten" of a convention: for whoever may change Cons the people at the con with
 // their role, how to reach them and a note, then who at DAC keeps the contact and the members with what they do for this
-// con, and what was agreed with the con. With edit access to Cons they are added, changed and removed here, and what was
-// agreed is written down here.
+// con side by side, and what was agreed with the con. With edit access to Cons they are added, changed and removed here,
+// and what was agreed is written down here.
 
 import { useState } from 'react';
 
@@ -19,8 +19,12 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { buildConventionContactUrl } from '@/lib/cons/buildConsUrls';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { notify } from '@/lib/notify';
+import Avatar from '@/materials/basics/Avatar/Avatar';
+import Button from '@/materials/basics/Button/Button';
 import Stack from '@/materials/basics/Stack/Stack';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
+import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import ConventionAgreements from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
@@ -30,8 +34,6 @@ import type { ConsEditor } from '@/materials/dashboard/cons/ConventionDialog/Con
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -44,8 +46,9 @@ export type ConventionContactsProps = {
 // How many lines of what was agreed show, newest first, until "Alles" shows the rest.
 const AGREEMENTS_SHOWN = 5;
 
-// The row of who at DAC keeps the contact with the organisation, under "Bij DAC" here and on the "Overzicht".
-export const buildContactKeeperItem = (keeper: ConsPerson): PeopleListItem => ({
+// Who at DAC keeps the contact with the organisation: a row of the list under "Bij DAC" on the "Overzicht", and the first
+// person in the band "Bij DAC" here.
+export const buildContactKeeperItem = (keeper: ConsPerson) => ({
 	key: 'keeper',
 	avatar: { src: keeper.avatarUrl },
 	name: keeper.name,
@@ -68,8 +71,21 @@ const buildDetailCell = (value: string | undefined) => {
 	};
 };
 
+// The e-mail address of someone at the con as a link that writes to them, or "—" when it is not known.
+const buildEmailCell = (email: string | undefined) => {
+	if (!email) {
+		return buildDetailCell(email);
+	}
+
+	return {
+		kind: 'text' as const,
+		value: email,
+		url: `mailto:${email}`,
+	};
+};
+
 // The row of someone at the con: their initials, name and organisation as the link to their contact, then their role,
-// e-mail, phone and note; on a phone the role and organisation stand under the name instead.
+// e-mail, phone and, quieter, their note; on a phone the role and organisation stand under the name instead.
 const buildContactRow = (contact: ConventionContact, conventionId: number, actions: MenuItem[]): DataTableItem => ({
 	id: contact.id,
 	cells: [
@@ -85,9 +101,13 @@ const buildContactRow = (contact: ConventionContact, conventionId: number, actio
 			kind: 'text',
 			value: contact.role,
 		},
-		buildDetailCell(contact.email),
+		buildEmailCell(contact.email),
 		buildDetailCell(contact.phone),
-		buildDetailCell(contact.note),
+		{
+			kind: 'text',
+			value: contact.note ?? '—',
+			tone: 'quiet',
+		},
 	],
 	actions,
 });
@@ -236,7 +256,7 @@ const ConventionPeopleCard = ({ convention }: ConventionPeopleCardProps) => {
 	return (
 		<>
 			<Card
-				variant="outline"
+				variant="plain"
 				title="Mensen bij de con"
 				action={{
 					value: 'Contact toevoegen',
@@ -293,20 +313,21 @@ type MemberRequest = {
 	member?: ConventionMember;
 };
 
-type ConventionMembersCardProps = {
+type ConventionMembersBandProps = {
 	// The convention with who keeps the contact and the members around it.
 	convention: LoadedConvention;
-	// Shows "Iemand van DAC" and the buttons beside each member.
+	// Shows "Iemand van DAC" and the ⋯ beside each member.
 	canEdit: boolean;
 };
 
-// "Bij DAC": who keeps the contact with the organisation, then each member with what they do for this con, with
-// "Aanpassen" and "Weghalen" beside them. "Iemand van DAC" first loads who may change Cons, so the dialog opens with
-// that choice and does not change while it is open; who is already under "Bij DAC" is left out of it.
-const ConventionMembersCard = ({
+// "Bij DAC", a band side by side: who keeps the contact with the organisation, then each member with what they do for
+// this con, with "Aanpassen" and "Verwijderen" in their ⋯; who keeps the contact has no ⋯, because that changes in
+// "Aanpassen" of the convention. "Iemand van DAC" first loads who may change Cons, so the
+// dialog opens with that choice and does not change while it is open; who is already under "Bij DAC" is left out of it.
+const ConventionMembersBand = ({
 	convention,
 	canEdit,
-}: ConventionMembersCardProps) => {
+}: ConventionMembersBandProps) => {
 	const addMember = useAddConventionMember();
 	const changeMember = useChangeConventionMember();
 	const removeMember = useRemoveConventionContact();
@@ -350,49 +371,85 @@ const ConventionMembersCard = ({
 		}
 	};
 
-	const memberItems = convention.members.map((member): PeopleListItem => ({
+	const buildMemberMenu = (member: ConventionMember): MenuItem[] => [
+		{
+			label: 'Aanpassen',
+			icon: 'edit',
+			onClick: () => setMemberRequest({
+				editors: [],
+				member,
+			}),
+		},
+		{
+			label: 'Verwijderen',
+			icon: 'trash',
+			isDanger: true,
+			onClick: () => removeMember.mutate(member),
+		},
+	];
+
+	const memberItems = convention.members.map((member) => ({
 		key: String(member.id),
 		avatar: { src: member.avatarUrl },
 		name: member.name,
 		sub: member.role,
-		actions: canEdit
-			? [
-				{
-					variant: 'outline',
-					icon: 'edit',
-					ariaLabel: `${member.name} aanpassen`,
-					onClick: () => setMemberRequest({
-						editors: [],
-						member,
-					}),
-				},
-				{
-					variant: 'outline',
-					icon: 'trash',
-					ariaLabel: `${member.name} weghalen`,
-					isPending: removeMember.isPending && removeMember.variables?.id === member.id,
-					onClick: () => removeMember.mutate(member),
-				},
-			]
-			: undefined,
+		actions: canEdit ? buildMemberMenu(member) : undefined,
 	}));
-	const items = convention.contact ? [buildContactKeeperItem(convention.contact), ...memberItems] : memberItems;
+	const keeperItems = convention.contact
+		? [{
+			...buildContactKeeperItem(convention.contact),
+			actions: undefined,
+		}]
+		: [];
+	const items = [...keeperItems, ...memberItems];
 
 	return (
 		<>
 			<Card
-				variant="outline"
-				title="Bij DAC"
-				action={canEdit
-					? {
-						value: 'Iemand van DAC',
-						icon: 'plus',
-						onClick: handleAdd,
-					}
-					: undefined}
+				variant="inset"
+				ariaLabel="Bij DAC"
 			>
-				{items.length === 0 && <p className="body is-small">Nog niemand.</p>}
-				{items.length > 0 && <PeopleList items={items} />}
+				<div className="convention-contacts-dac">
+					<Title
+						text="Bij DAC"
+						size="caption-caps"
+						element="h2"
+					/>
+					{items.length === 0 && <p className="body is-small">Nog niemand.</p>}
+					{items.length > 0 && (
+						<ul className="convention-contacts-dac-people">
+							{items.map((person) => (
+								<li
+									key={person.key}
+									className="convention-contacts-dac-person"
+								>
+									<Avatar
+										src={person.avatar.src}
+										size={32}
+									/>
+									<span className="convention-contacts-dac-text">
+										<span className="body is-small convention-contacts-dac-name">{person.name}</span>
+										{person.sub && <span className="body is-caption convention-contacts-dac-sub">{person.sub}</span>}
+									</span>
+									{person.actions && (
+										<Menu
+											triggerLabel={`Meer acties voor ${person.name}`}
+											items={person.actions}
+										/>
+									)}
+								</li>
+							))}
+						</ul>
+					)}
+					{canEdit && (
+						<Button
+							variant="text"
+							value="Iemand van DAC"
+							icon="plus"
+							onClick={handleAdd}
+						/>
+					)}
+				</div>
 			</Card>
 
 			{memberRequest && (
@@ -416,14 +473,14 @@ const ConventionContacts = ({ convention }: ConventionContactsProps) => {
 	const hasHiddenAgreements = !isEveryAgreementShown && convention.agreements.length > AGREEMENTS_SHOWN;
 
 	return (
-		<Stack>
+		<Stack className="convention-contacts">
 			{canEdit && <ConventionPeopleCard convention={convention} />}
-			<ConventionMembersCard
+			<ConventionMembersBand
 				convention={convention}
 				canEdit={canEdit}
 			/>
 			<Card
-				variant="outline"
+				variant="plain"
 				title="Wat er is afgesproken"
 				action={hasHiddenAgreements
 					? {

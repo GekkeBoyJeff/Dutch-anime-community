@@ -1,15 +1,13 @@
 // ConventionContactSheet is one person at a con, opened over the convention's page (a sheet from the bottom on a phone):
-// their name with their role and organisation, "Bellen" and "Mailen" first, then everything that is known about them
-// and who added them when.
+// their face, name, role and organisation, "Bellen" and "Mailen" first, then everything that is known about them, with
+// a button that copies their number and one that copies their address, and who added them when.
 
 import type { ConventionContact } from '@/data/cons/conventions';
 import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
-import { formatDate } from '@/lib/formatDates';
+import { formatShortDay } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/members/getFirstName';
-import Actions from '@/materials/basics/Actions/Actions';
-import type { Action } from '@/materials/basics/Actions/Actions';
-import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
+import { notify } from '@/lib/notify';
+import Button from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 
 export type ConventionContactSheetProps = {
@@ -19,34 +17,19 @@ export type ConventionContactSheetProps = {
 	onClose: () => void;
 };
 
-// "Bellen" and "Mailen", for the ways they can be reached.
-const buildContactActions = ({ phone, email }: ConventionContact): Action[] => {
-	const actions: Action[] = [];
-
-	if (phone) {
-		actions.push({
-			value: 'Bellen',
-			url: buildPhoneUrl(phone),
-			icon: 'smartphone',
-		});
-	}
-
-	if (email) {
-		actions.push({
-			value: 'Mailen',
-			url: `mailto:${email}`,
-			variant: 'outline',
-			icon: 'mail',
-		});
-	}
-
-	return actions;
+// One thing that is known about them, with its label above it.
+type ConventionContactFact = {
+	label: string;
+	value: string;
+	// What the copy button beside it is called, for a value worth copying (a number, an address). Defaults to none: no
+	// button.
+	copyLabel?: string;
 };
 
 // What is known about them, in the order the sheet lists it; what is empty is left out. "Toegevoegd" says who added
-// them and when: "Door Name op 3 okt 2026".
-const buildContactFacts = (contact: ConventionContact): Fact[] => {
-	const added = formatDate(contact.createdAt, 'shortDayWithYear');
+// them and when: "Door Name op 3 okt", with the year only when it is not this year's.
+const buildContactFacts = (contact: ConventionContact): ConventionContactFact[] => {
+	const added = formatShortDay(contact.createdAt);
 	const facts = [
 		{
 			label: 'Rol bij de con',
@@ -59,10 +42,12 @@ const buildContactFacts = (contact: ConventionContact): Fact[] => {
 		{
 			label: 'Telefoon',
 			value: contact.phone,
+			copyLabel: 'Nummer kopiëren',
 		},
 		{
 			label: 'E-mail',
 			value: contact.email,
+			copyLabel: 'E-mailadres kopiëren',
 		},
 		{
 			label: 'Notitie',
@@ -74,7 +59,20 @@ const buildContactFacts = (contact: ConventionContact): Fact[] => {
 		},
 	];
 
-	return facts.filter((fact): fact is Fact => fact.value !== undefined);
+	return facts.filter((fact): fact is ConventionContactFact => fact.value !== undefined);
+};
+
+// The browser may refuse the clipboard (without permission, or outside a secure page), so a copy says whether it worked.
+const handleCopy = async (value: string) => {
+	try {
+		await navigator.clipboard.writeText(value);
+		notify({ title: 'Gekopieerd.' });
+	} catch {
+		notify({
+			type: 'error',
+			title: 'Kopiëren lukte niet.',
+		});
+	}
 };
 
 // The sheet has no buttons of its own: "Bellen" and "Mailen" act by themselves, and it closes with its cross.
@@ -85,11 +83,54 @@ const ConventionContactSheet = ({
 	<Modal
 		open
 		onClose={onClose}
+		avatar={{ name: contact.name }}
 		title={contact.name}
 		text={[contact.role, contact.organisation].filter(Boolean).join(' · ')}
+		className="convention-contact-sheet"
 	>
-		<Actions actions={buildContactActions(contact)} />
-		<FactList items={buildContactFacts(contact)} />
+		{(contact.phone || contact.email) && (
+			<div className="convention-contact-sheet-actions">
+				{contact.phone && (
+					<Button
+						value="Bellen"
+						url={buildPhoneUrl(contact.phone)}
+						icon="phone"
+						isWide
+					/>
+				)}
+				{contact.email && (
+					<Button
+						variant="outline"
+						value="Mailen"
+						url={`mailto:${contact.email}`}
+						icon="mail"
+						isWide
+					/>
+				)}
+			</div>
+		)}
+		<ul className="convention-contact-sheet-facts">
+			{buildContactFacts(contact).map((fact) => (
+				<li
+					key={fact.label}
+					className="convention-contact-sheet-fact"
+				>
+					<span className="convention-contact-sheet-text">
+						<span className="body is-caption convention-contact-sheet-label">{fact.label}</span>
+						<span className="convention-contact-sheet-value">{fact.value}</span>
+					</span>
+					{fact.copyLabel && (
+						<Button
+							variant="outline"
+							size="small"
+							icon="copy"
+							ariaLabel={fact.copyLabel}
+							onClick={() => handleCopy(fact.value)}
+						/>
+					)}
+				</li>
+			))}
+		</ul>
 	</Modal>
 );
 

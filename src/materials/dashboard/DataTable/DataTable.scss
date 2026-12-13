@@ -3,7 +3,7 @@
 	border-collapse: separate;
 	border-spacing: 0;
 	border-radius: $card-radius;
-	box-shadow: inset 0 0 0 $line $border;
+	box-shadow: var(--data-table-frame, inset 0 0 0 #{$line} #{$border});
 	@include type(small);
 
 	.data-table-head {
@@ -94,6 +94,11 @@
 
 			&.is-quiet {
 				color: $color-secondary;
+			}
+
+			> .link {
+				position: relative;
+				z-index: $z-base;
 			}
 
 			&.is-title {

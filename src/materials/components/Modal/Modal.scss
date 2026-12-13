@@ -60,6 +60,30 @@
 		max-inline-size: panel-width(l);
 	}
 
+	&.has-avatar {
+		.modal-head {
+			position: relative;
+			justify-content: center;
+			text-align: center;
+
+			.modal-heading {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+
+				.avatar {
+					margin-block-end: spacing(m);
+				}
+			}
+
+			.button {
+				position: absolute;
+				inset-block-start: 0;
+				inset-inline-end: 0;
+			}
+		}
+	}
+
 	.modal-head {
 		display: flex;
 		align-items: flex-start;

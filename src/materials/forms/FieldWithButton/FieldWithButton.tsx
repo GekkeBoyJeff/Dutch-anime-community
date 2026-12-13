@@ -1,5 +1,5 @@
-// FieldWithButton is a field with its one button beside it, at the end, such as an answer and "Versturen"; on a phone
-// the button goes under it. The page keeps what is typed and saves it when the button is pressed.
+// FieldWithButton is a one-line field with its one button inside it, at the end, such as a line of what was agreed and
+// "Opslaan". The page keeps what is typed and saves it when the button is pressed.
 
 import type { ReactNode } from 'react';
 
@@ -7,10 +7,10 @@ import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 
 export type FieldWithButtonProps = {
-	// The field: a TextArea.
+	// The field: a TextInput of the small size, with a button of one short word inside it.
 	children: ReactNode;
-	// The button beside it: its word and icon, whether it is off while nothing is typed, its spinner while it saves, and
-	// what it does.
+	// The button inside the field: its word, whether it is off while nothing is typed, its spinner while it saves, and
+	// what it does. Drawn as a compact outline button.
 	action: ButtonProps;
 };
 
@@ -20,7 +20,11 @@ const FieldWithButton = ({
 }: FieldWithButtonProps) => (
 	<div className="field-with-button">
 		{children}
-		<Button {...action} />
+		<Button
+			{...action}
+			variant="outline"
+			size="compact"
+		/>
 	</div>
 );
 

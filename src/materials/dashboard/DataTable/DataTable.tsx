@@ -1,8 +1,9 @@
 // DataTable is a list of records as a table: a header row, then one row per item, each cell one kind of data (a title,
 // text, a tag, a person or faces); a title cell links the whole row. Below the tablet width the header row and the
 // detail columns hide, the title shows its summary line, and a row without a title stacks its cells.
-// Each kind draws existing components (a title Interactive, Icon, Avatar and LetterMark; a tag Tag; a person and faces
-// Avatar), so DataTable only places them and a kind looks the same in every table. A page may also let its headings
+// Each kind draws existing components (a title Interactive, Icon, Avatar and LetterMark; a text with an address
+// Link; a tag Tag; a person and faces Avatar), so DataTable only places them and a kind looks the same in every
+// table. A consumer can set --data-table-frame (none) for a table without the line around it; not set, the line shows. A page may also let its headings
 // sort the rows, put a row such as an average above them, and show the rows a page at a time with ‹ and › under the
 // table; it sorts the rows itself.
 
@@ -15,6 +16,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import LetterMark from '@/materials/basics/LetterMark/LetterMark';
 import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
+import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
@@ -52,11 +54,14 @@ type DataTableTitleCell = {
 	letterMark?: LetterMarkProps;
 };
 
-// A line of text: a date, a count, a reason.
+// A line of text: a date, a count, a reason, or an address that opens, such as an e-mail address.
 type DataTableTextCell = {
 	kind: 'text';
 	// The text: '3 dec 2026'.
 	value: string;
+	// Where the text leads, such as 'mailto:' and an e-mail address: the text is then a text link of its own, above the
+	// row's link. Defaults to none.
+	url?: string;
 	// The colour of the text: quiet is the secondary colour, for what matters less ('Twee weken geleden'). Defaults
 	// to the text colour.
 	tone?: 'quiet';
@@ -193,6 +198,15 @@ type DataTableCellContentProps = {
 const DataTableCellContent = ({ cell }: DataTableCellContentProps) => {
 	if (cell.kind === 'title') {
 		return <DataTableTitle cell={cell} />;
+	}
+
+	if (cell.kind === 'text' && cell.url) {
+		return (
+			<Link
+				value={cell.value}
+				url={cell.url}
+			/>
+		);
 	}
 
 	if (cell.kind === 'text') {

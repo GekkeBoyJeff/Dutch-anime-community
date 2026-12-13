@@ -2,7 +2,7 @@
 
 // Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
 // next, what the page puts in it, and two buttons (or none, when what it holds acts by itself); on a phone a sheet from
-// the bottom. As a drawer (`isDrawer`) it is a
+// the bottom. A dialog about one person shows their face above the title, with the head centred. As a drawer (`isDrawer`) it is a
 // panel from the right instead, for a form you fill without leaving the list behind it.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state,
@@ -15,6 +15,8 @@ import type { ReactNode } from 'react';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
+import Avatar from '@/materials/basics/Avatar/Avatar';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 
@@ -28,6 +30,9 @@ export type ModalProps = {
 	// needs a second look. A drawer may leave it out, or say where the new row ends up ("Geld › Kosten"). Defaults to
 	// none.
 	text?: string;
+	// The face of the one person the dialog is about, large above the title, which centres the head: someone at a con.
+	// Defaults to none.
+	avatar?: AvatarProps;
 	// What the decision needs, between the title and the buttons: a field, the facts it affects. In a drawer, the
 	// form; it scrolls between the heading and the buttons when it is taller than the screen. Its parts stack with the
 	// dialog's own space between them: put them in directly, not in a wrapper of your own.
@@ -67,6 +72,7 @@ export type ModalProps = {
 const ModalBody = ({
 	title,
 	text,
+	avatar,
 	children,
 	variant = 'default',
 	confirmLabel,
@@ -78,7 +84,15 @@ const ModalBody = ({
 }: ModalProps) => (
 	<>
 		<div className="modal-head">
-			<div>
+			<div className="modal-heading">
+				{avatar && (
+					<Avatar
+						src={avatar.src}
+						name={avatar.name}
+						alt={avatar.alt}
+						size={64}
+					/>
+				)}
 				<Dialog.Title className="modal-title">{title}</Dialog.Title>
 				{text && (
 					<Dialog.Description className="modal-description">{text}</Dialog.Description>
@@ -135,6 +149,7 @@ const Modal = (props: ModalProps) => {
 		open,
 		size = 'default',
 		isDrawer = false,
+		avatar,
 		onClose,
 		className,
 	} = props;
@@ -144,6 +159,7 @@ const Modal = (props: ModalProps) => {
 		size === 'wide' && 'is-wide',
 		isDrawer && 'is-drawer',
 		isSheet && 'is-sheet',
+		avatar && 'has-avatar',
 		className,
 	);
 

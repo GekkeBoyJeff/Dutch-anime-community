@@ -19,7 +19,7 @@ const meta: Meta<typeof ConventionAgreements> = {
 		],
 		docs: {
 			description: {
-				component: 'What was agreed with a con, newest first: each line with the face and first name of who wrote it down and the day, under a field that writes down a new line when the page passes the convention.',
+				component: 'What was agreed with a con, newest first: each line with the face and first name of who wrote it down and the day, under a one-line field that writes down a new line when the page passes the convention.',
 			},
 		},
 	},

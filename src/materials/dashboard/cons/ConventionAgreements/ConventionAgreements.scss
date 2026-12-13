@@ -23,6 +23,11 @@
 
 				.convention-agreements-meta {
 					color: $color-secondary;
+
+					.convention-agreements-writer {
+						color: $color;
+						font-weight: $weight-medium;
+					}
 				}
 
 				.convention-agreements-value {

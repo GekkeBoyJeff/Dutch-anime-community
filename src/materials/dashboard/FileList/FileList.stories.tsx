@@ -30,7 +30,7 @@ const meta: Meta<typeof FileList> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'Files as rows: each with its name as the button that opens it, a line under it (its size, who added it and when), a tag, a button that saves it and a ⋯ menu, such as the documents of a convention or the files that came with a mail.',
+				component: 'Files as rows: each with a file icon on a tile, its name as the button that opens it, a line under it (its size, who added it and when), a tag, a button that saves it and a ⋯ menu, such as the documents of a convention or the files that came with a mail.',
 			},
 		},
 	},

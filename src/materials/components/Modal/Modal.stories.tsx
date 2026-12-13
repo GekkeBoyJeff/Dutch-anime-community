@@ -1,4 +1,5 @@
-// Storybook stories for Modal: a dialog, a red one that removes something, a wide one and a drawer from the right.
+// Storybook stories for Modal: a dialog, a red one that removes something, a wide one, a drawer from the right and one
+// about a person, with their face above the title.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -81,5 +82,14 @@ export const Drawer: Story = {
 		title: 'Kosten toevoegen',
 		text: 'Geld › Kosten',
 		confirmLabel: 'Toevoegen',
+	},
+};
+
+export const Person: Story = {
+	args: {
+		open: true,
+		avatar: { name: 'Name Surname' },
+		title: 'Name Surname',
+		text: 'Programma en panels · Dutch Comic Con',
 	},
 };
