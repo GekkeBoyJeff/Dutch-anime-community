@@ -28,11 +28,17 @@ const SCAN_INTERVAL = 300;
 // is read many times a second, and is handed on again only once it was out of view this long.
 const SAME_CODE_PAUSE = 4000;
 
-// Makes the reader for this browser. With BarcodeDetector the browser reads the frame itself. Without it (Safari on an
-// iPhone, Firefox) the frame is drawn on a canvas and read by jsQR, a small QR decoder in JavaScript. jsQR is loaded
-// only then (a dynamic import), so browsers that do not need it never download it.
+// The browser's own QR reader, or undefined in a browser without one (Safari on an iPhone, Firefox).
+const getBarcodeDetector = () => (window as unknown as { BarcodeDetector?: BarcodeDetectorClass }).BarcodeDetector;
+
+// jsQR, a small QR decoder in JavaScript, for a browser without BarcodeDetector. A dynamic import, so browsers that do
+// not need it never download it; the bundler loads it once, however often this is called.
+const loadJsQr = () => import('jsqr');
+
+// Makes the reader for this browser. With BarcodeDetector the browser reads the frame itself. Without it the frame is
+// drawn on a canvas and read by jsQR.
 const makeQrReader = async (): Promise<QrReader> => {
-	const Detector = (window as unknown as { BarcodeDetector?: BarcodeDetectorClass }).BarcodeDetector;
+	const Detector = getBarcodeDetector();
 
 	if (Detector) {
 		const detector = new Detector({ formats: ['qr_code'] });
@@ -40,7 +46,7 @@ const makeQrReader = async (): Promise<QrReader> => {
 		return async (video) => (await detector.detect(video))[0]?.rawValue;
 	}
 
-	const { default: jsQR } = await import('jsqr');
+	const { default: jsQR } = await loadJsQr();
 	const canvas = document.createElement('canvas');
 	const context = canvas.getContext('2d', { willReadFrequently: true });
 
@@ -73,6 +79,14 @@ export const useQrCamera = (isScanning: boolean, onCode: (code: string) => void,
 	// useEffectEvent lets the reader call the page's newest handlers without restarting when they change.
 	const handleCode = useEffectEvent(onCode);
 	const handleNoCamera = useEffectEvent(onNoCamera);
+
+	// jsQR starts downloading as soon as the screen opens, while its data and the camera start, so the first frame is
+	// read without waiting for it. A failed download is said once the reader is made, as onNoCamera.
+	useEffect(() => {
+		if (!getBarcodeDetector()) {
+			loadJsQr().catch(() => undefined);
+		}
+	}, []);
 
 	useEffect(() => {
 		if (!isScanning) {
