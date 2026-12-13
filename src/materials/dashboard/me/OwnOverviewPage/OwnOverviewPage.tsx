@@ -1,9 +1,10 @@
 'use client';
 
-// OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your supporter tier, your badges (which BadgeStamps loads
-// itself) and your account: your details with "Bewerken", whether pushes come, downloading your data, signing out and
-// deleting your account. With a warn or a ban, your status and why stand on top. "Kaart tonen" in the header opens your
-// card on the full screen, as the card button does. The card comes from loadOwnCard(), which "Start" uses too.
+// OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your supporter tier beside your badges (which BadgeStamps
+// loads itself), and under "Account" your details with "Bewerken" beside the rows for whether pushes come, downloading
+// your data, signing out and deleting your account. With a warn or a ban, your status and why stand on top. "Kaart
+// tonen" in the header opens your card on the full screen, as the card button does. The card comes from loadOwnCard(),
+// which "Start" uses too.
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -91,14 +92,63 @@ const OwnReasonsCard = ({ ownCard }: OwnReasonsCardProps) => (
 	</Card>
 );
 
-type OwnAccountCardProps = {
+type OwnProfileCardProps = {
 	// The member's card, with their name, Discord name, rank, photo choice and favourite anime.
 	ownCard: OwnCard;
 };
 
-// The card "Account": your name and Discord name with "Bewerken" to "Jij › Gegevens", what Discord and your choices say
-// about you, and the rows for your notifications, your data, signing out and deleting your account.
-const OwnAccountCard = ({ ownCard }: OwnAccountCardProps) => {
+// Your name and Discord name with "Bewerken" to "Jij › Gegevens", and what Discord and your choices say about you.
+const OwnProfileCard = ({ ownCard }: OwnProfileCardProps) => (
+	<Card
+		variant="inset"
+		ariaLabel={ownCard.name}
+		className="own-overview-profile"
+	>
+		<div className="own-overview-person">
+			<div className="own-overview-name">
+				<Title
+					text={ownCard.name}
+					size={4}
+					element="p"
+				/>
+				<p className="body is-small own-overview-handle">{`${ownCard.discordHandle} · ${ownCard.card.rankLabel}`}</p>
+			</div>
+			<Button
+				value="Bewerken"
+				variant="outline"
+				size="small"
+				url={OWN_DETAILS_URL}
+			/>
+		</div>
+		<FactList
+			variant="grid"
+			items={[
+				{
+					label: 'Lid sinds',
+					value: ownCard.memberSince,
+				},
+				{
+					label: 'Foto op je kaart',
+					value: CARD_PHOTO_LABELS[ownCard.cardPhoto],
+				},
+				...(ownCard.card.favoriteAnime
+					? [{
+						label: 'Favoriete anime',
+						value: ownCard.card.favoriteAnime,
+					}]
+					: []),
+				{
+					label: 'Rang',
+					value: ownCard.card.rankLabel,
+				},
+			]}
+		/>
+		<Hint text="Naam, Discord-naam en rang komen uit Discord." />
+	</Card>
+);
+
+// The rows for your notifications, your data, signing out and deleting your account.
+const OwnSettingsCard = () => {
 	// Whether this browser lets the dashboard send pushes; whether this device's subscription is stored is not checked.
 	const isPushOn = 'Notification' in window && Notification.permission === 'granted';
 
@@ -107,55 +157,15 @@ const OwnAccountCard = ({ ownCard }: OwnAccountCardProps) => {
 
 	return (
 		<Card
-			title="Account"
-			className="own-overview-account"
+			variant="inset"
+			ariaLabel="Instellingen"
+			className="own-overview-settings"
 		>
-			<div className="own-overview-account-person">
-				<div className="own-overview-account-name">
-					<Title
-						text={ownCard.name}
-						size={4}
-						element="p"
-					/>
-					<p className="body is-small own-overview-account-handle">{`${ownCard.discordHandle} · ${ownCard.card.rankLabel}`}</p>
-				</div>
-				<Button
-					value="Bewerken"
-					variant="outline"
-					url={OWN_DETAILS_URL}
-				/>
-			</div>
-			<FactList
-				items={[
-					{
-						label: 'Lid sinds',
-						value: ownCard.memberSince,
-					},
-					{
-						label: 'Foto op je kaart',
-						value: CARD_PHOTO_LABELS[ownCard.cardPhoto],
-					},
-					...(ownCard.card.favoriteAnime
-						? [{
-							label: 'Favoriete anime',
-							value: ownCard.card.favoriteAnime,
-						}]
-						: []),
-					{
-						label: 'Rang',
-						value: ownCard.card.rankLabel,
-					},
-				]}
-			/>
-			<Hint
-				icon="discord"
-				text="Naam, Discord-naam en rang komen uit Discord."
-			/>
 			<ListItem
 				title="Meldingen"
 				value={isPushOn ? 'Push aan' : 'Push uit'}
 				icon="bell"
-				trailingIcon="arrow-right"
+				trailingIcon="chevron-right"
 				url={NOTIFICATION_SETTINGS_URL}
 			/>
 			<DownloadOwnData title="Download je gegevens" />
@@ -168,6 +178,40 @@ const OwnAccountCard = ({ ownCard }: OwnAccountCardProps) => {
 		</Card>
 	);
 };
+
+type OwnAccountProps = {
+	// The member's card, with their name, Discord name, rank, photo choice and favourite anime.
+	ownCard: OwnCard;
+};
+
+// "Account": your details, and beside them on a laptop (under them on a tablet and a phone) your settings.
+const OwnAccount = ({ ownCard }: OwnAccountProps) => (
+	<section className="own-overview-account">
+		<Title
+			text="Account"
+			size={4}
+			element="h2"
+		/>
+		<Columns>
+			<Column
+				span={{
+					default: 12,
+					desktop: 8,
+				}}
+			>
+				<OwnProfileCard ownCard={ownCard} />
+			</Column>
+			<Column
+				span={{
+					default: 12,
+					desktop: 4,
+				}}
+			>
+				<OwnSettingsCard />
+			</Column>
+		</Columns>
+	</section>
+);
 
 const OwnOverviewPage = () => {
 	const { own, openCard } = useDashboard();
@@ -184,52 +228,47 @@ const OwnOverviewPage = () => {
 					const isFine = getStandingTag(ownCard.standing, 'Alles in orde').tone === 'good';
 
 					return (
-						<Columns>
-							{!isFine && (
-								<>
-									<Column
-										span={{
-											default: 12,
-											desktop: 4,
-										}}
-									>
-										<OwnStatus />
-									</Column>
-									<Column
-										span={{
-											default: 12,
-											desktop: 8,
-										}}
-									>
-										<OwnReasonsCard ownCard={ownCard} />
-									</Column>
-								</>
-							)}
-							<Column
-								span={{
-									default: 12,
-									desktop: 4,
-								}}
-							>
-								<SupporterTier support={ownCard.support} />
-							</Column>
-							<Column
-								span={{
-									default: 12,
-									desktop: 8,
-								}}
-							>
-								<BadgeStamps />
-							</Column>
-							<Column
-								span={{
-									default: 12,
-									desktop: 8,
-								}}
-							>
-								<OwnAccountCard ownCard={ownCard} />
-							</Column>
-						</Columns>
+						<>
+							<Columns>
+								{!isFine && (
+									<>
+										<Column
+											span={{
+												default: 12,
+												desktop: 4,
+											}}
+										>
+											<OwnStatus />
+										</Column>
+										<Column
+											span={{
+												default: 12,
+												desktop: 8,
+											}}
+										>
+											<OwnReasonsCard ownCard={ownCard} />
+										</Column>
+									</>
+								)}
+								<Column
+									span={{
+										default: 12,
+										desktop: 4,
+									}}
+								>
+									<SupporterTier support={ownCard.support} />
+								</Column>
+								<Column
+									span={{
+										default: 12,
+										desktop: 8,
+									}}
+								>
+									<BadgeStamps />
+								</Column>
+							</Columns>
+							<OwnAccount ownCard={ownCard} />
+						</>
 					);
 				}}
 			</DashboardPage>

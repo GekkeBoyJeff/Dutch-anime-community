@@ -7,6 +7,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { formatDate, formatDaysWithMonth, formatShortDay } from '@/lib/formatDates';
+import type { StampTone } from '@/materials/components/Stamp/Stamp';
 
 // One badge, in the words its stamps show.
 export type OwnBadge = {
@@ -14,8 +15,10 @@ export type OwnBadge = {
 	eventId: number;
 	// The short name of its convention: "DCC".
 	shortName: string;
-	// The short name with the con's year, on a small stamp: "DCC’25".
-	shortNameWithYear: string;
+	// The con's year in short, under the short name on a small stamp: "’25".
+	shortYear: string;
+	// The colour of its stamp, the same on every screen.
+	tone: StampTone;
 	// Which edition, with its year: "Winter ’25"; only the year when the con's name says no more than its
 	// convention's: "2026".
 	edition: string;
@@ -74,6 +77,22 @@ const getEdition = (eventName: string, conventionName: string): string => {
 	return eventName.slice(conventionName.length).replace(/\s*\d{4}$/, '').trim();
 };
 
+// The colour of a badge's stamp: purple, yellow and green in turn from the oldest badge on, so a badge keeps its colour
+// when a newer one comes.
+const getStampTone = (index: number): StampTone => {
+	const place = index % 3;
+
+	if (place === 0) {
+		return 'purple';
+	}
+
+	if (place === 1) {
+		return 'yellow';
+	}
+
+	return 'green';
+};
+
 // "DCC winter", or the short name alone when the con has no edition of its own.
 const getBadgeName = (shortName: string, edition: string): string => (edition ? `${shortName} ${edition.toLowerCase()}` : shortName);
 
@@ -86,7 +105,7 @@ const loadOwnBadges = async (): Promise<OwnBadges> => {
 	]);
 	// my_badges() gives the newest first; the stamps stand the oldest first.
 	const oldestFirst = badgesResult.data.toReversed();
-	const items = oldestFirst.map((row) => {
+	const items = oldestFirst.map((row, index) => {
 		const edition = getEdition(row.event_name, row.convention_name);
 		// scanned_on is the day in the Netherlands, as the database writes a date: "2025-12-14".
 		const year = row.scanned_on.slice(0, 4);
@@ -95,7 +114,8 @@ const loadOwnBadges = async (): Promise<OwnBadges> => {
 		return {
 			eventId: row.event_id,
 			shortName: row.short_name,
-			shortNameWithYear: `${row.short_name}${shortYear}`,
+			shortYear,
+			tone: getStampTone(index),
 			edition: edition ? `${edition.charAt(0).toUpperCase()}${edition.slice(1)} ${shortYear}` : year,
 			name: getBadgeName(row.short_name, edition),
 			scannedOn: formatShortDay(row.scanned_on),

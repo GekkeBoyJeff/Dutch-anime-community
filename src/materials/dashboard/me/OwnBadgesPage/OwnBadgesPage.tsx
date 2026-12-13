@@ -122,6 +122,7 @@ const OwnBadgeYear = ({ year, items, next }: OwnBadgeYearProps) => (
 						text={badge.edition}
 						title={badge.name}
 						sub={formatDate(badge.scannedOnDate, 'shortDay')}
+						tone={badge.tone}
 					/>
 				</Column>
 			))}

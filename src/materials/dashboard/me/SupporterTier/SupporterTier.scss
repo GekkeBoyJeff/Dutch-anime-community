@@ -1,83 +1,153 @@
 .supporter-tier {
-	position: relative;
+	--card-padding: #{spacing(m)} #{spacing(l)} #{spacing(l)} #{spacing(m)};
+	--card-content-gap: #{spacing(l)};
 
 	.supporter-tier-row {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: spacing(l);
+		gap: spacing(m);
+
+		.supporter-tier-icon {
+			display: flex;
+			flex: none;
+			align-items: center;
+			justify-content: center;
+			inline-size: 2.875rem;
+			aspect-ratio: 1;
+			border-radius: $rounded-s;
+			background-color: $control;
+			box-shadow: $control-shadow;
+			color: $tint-yellow-text;
+			font-size: 1.25rem;
+
+			&[data-colorset='dark'] {
+				background-color: $background;
+				box-shadow: none;
+				color: $primary-text;
+			}
+		}
 
 		.supporter-tier-text {
 			display: flex;
+			flex: 1;
 			flex-direction: column;
-			gap: spacing(xs);
 			min-inline-size: 0;
 
-			.supporter-tier-title .interactive {
-				&::after {
-					content: '';
-					position: absolute;
-					inset: 0;
-				}
+			.supporter-tier-title {
+				font-weight: $weight-medium;
 
-				&:focus-visible {
-					outline: none;
+				.interactive {
+					&::after {
+						content: '';
+						position: absolute;
+						inset: 0;
+						border-radius: $rounded-s;
+					}
+
+					&:focus-visible {
+						outline: none;
+
+						&::after {
+							@include focus-outline;
+						}
+					}
 				}
 			}
 
 			.supporter-tier-sub {
-				color: $color-secondary;
+				color: $color-tertiary;
 			}
 		}
 
 		> .icon {
-			flex: none;
 			color: $color-tertiary;
-			transition:
-				color $speed-fast $ease,
-				transform $speed $ease;
 		}
 	}
 
 	.supporter-tier-path {
+		--supporter-tier-dot: 1rem;
+
 		display: flex;
-		gap: spacing(xs);
 
 		.supporter-tier-step {
+			position: relative;
 			display: flex;
 			flex: 1;
 			flex-direction: column;
-			padding-block-start: spacing(s);
-			border-block-start: $line-strong solid $border-strong;
+			align-items: center;
+			text-align: center;
+
+			&:not(:first-child)::before {
+				content: '';
+				position: absolute;
+				inset-block-start: calc((var(--supporter-tier-dot) - #{$line-strong}) / 2);
+				inset-inline-end: 50%;
+				inline-size: 100%;
+				block-size: $line-strong;
+				background-color: $border-strong;
+			}
+
+			.supporter-tier-dot {
+				position: relative;
+				z-index: $z-base;
+				inline-size: var(--supporter-tier-dot);
+				aspect-ratio: 1;
+				border-radius: $rounded-full;
+				background-color: $background;
+				box-shadow: inset 0 0 0 $line-strong $border-strong;
+			}
 
 			.supporter-tier-name {
+				margin-block-start: spacing(s);
 				font-weight: $weight-medium;
+				color: $color-tertiary;
 			}
 
 			.supporter-tier-amount {
-				color: $color-secondary;
+				@include type(caption);
+				font-weight: $weight-regular;
+				color: $color-tertiary;
 			}
 
 			&.is-reached {
-				border-block-start-color: $action;
+				&::before {
+					background-color: $primary-text;
+				}
+
+				.supporter-tier-dot {
+					background-color: $primary-text;
+					box-shadow: none;
+				}
+
+				.supporter-tier-name {
+					color: $color-secondary;
+				}
+			}
+
+			&.is-own {
+				.supporter-tier-dot {
+					background-color: $background;
+					box-shadow: inset 0 0 0 0.3125rem $primary-text;
+				}
+
+				.supporter-tier-name {
+					color: $color;
+				}
+
+				.supporter-tier-amount {
+					color: $color-secondary;
+				}
 			}
 		}
 	}
 
 	@media (hover: hover) {
 		&:has(.supporter-tier-title .interactive:hover) {
-			box-shadow:
-				inset 0 0 0 $line $border-strong,
-				$card-shadow-hover;
-
 			.supporter-tier-row > .icon {
+				--icon-translate: 0.1875rem 0;
+
 				color: $color;
-				transform: translateX(0.1875rem);
 			}
 		}
-	}
-
-	&:has(.supporter-tier-title .interactive:focus-visible) {
-		@include focus-outline;
 	}
 }

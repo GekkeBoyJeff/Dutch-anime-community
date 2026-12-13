@@ -1,6 +1,6 @@
 // SupporterTier is the card "Supporter" on "Jij": your supporter tier and since when you give, over the three tiers as a
-// path that is gold up to yours, or "Steun DAC" and the total the first tier starts at when you have none. The whole
-// card leads to "Jij › Supporter".
+// path of dots that is gold up to yours, or "Steun DAC" and the total the first tier starts at when you have none. The
+// whole card leads to "Jij › Supporter".
 
 import type { OwnSupport } from '@/data/me/ownCard';
 import { classNames } from '@/lib/classNames';
@@ -39,12 +39,19 @@ const SupporterTier = ({ support }: SupporterTierProps) => {
 
 	return (
 		<Card
+			variant="inset"
 			title="Supporter"
 			className="supporter-tier"
 		>
 			<div className="supporter-tier-row">
+				<span
+					className="supporter-tier-icon"
+					data-colorset={ownTier ? 'dark' : undefined}
+				>
+					<Icon name="heart" />
+				</span>
 				<div className="supporter-tier-text">
-					<p className="title is-h4 supporter-tier-title">
+					<p className="body supporter-tier-title">
 						<Interactive
 							url={OWN_SUPPORT_URL}
 							value={lines.title}
@@ -64,11 +71,16 @@ const SupporterTier = ({ support }: SupporterTierProps) => {
 						className={classNames(
 							'supporter-tier-step',
 							ownTier && tier.fromCents <= ownTier.fromCents && 'is-reached',
+							tier.id === support.tier && 'is-own',
 						)}
 						aria-current={tier.id === support.tier ? 'step' : undefined}
 					>
+						<span
+							className="supporter-tier-dot"
+							aria-hidden="true"
+						/>
 						<span className="body is-small supporter-tier-name">{tier.name}</span>
-						<span className="body is-small supporter-tier-amount">{formatEuros(tier.fromCents)}</span>
+						<span className="supporter-tier-amount">{formatEuros(tier.fromCents)}</span>
 					</li>
 				))}
 			</ol>

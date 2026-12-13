@@ -8,7 +8,7 @@ const meta: Meta<typeof FactList> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'Short facts, each a label with what it says: the programme of an event, what is good to know before you go, or who Amelia is. The variant end-value puts each value at the end of its line, for the sums on Geld.',
+				component: 'Short facts, each a label with what it says: the programme of an event, what is good to know before you go, or who Amelia is. The variant end-value puts each value at the end of its line, for the sums on Geld; grid puts the facts two by two, each label above its value, for a member\'s own details on Jij.',
 			},
 		},
 	},
@@ -65,6 +65,30 @@ export const EndValue: Story = {
 			{
 				label: 'Declaraties te betalen',
 				value: '€ 42,50',
+			},
+		],
+	},
+};
+
+export const Grid: Story = {
+	args: {
+		variant: 'grid',
+		items: [
+			{
+				label: 'Lid sinds',
+				value: 'Januari 2024',
+			},
+			{
+				label: 'Foto op je kaart',
+				value: 'Discord-foto',
+			},
+			{
+				label: 'Favoriete anime',
+				value: 'Frieren',
+			},
+			{
+				label: 'Rang',
+				value: 'Lid',
 			},
 		],
 	},

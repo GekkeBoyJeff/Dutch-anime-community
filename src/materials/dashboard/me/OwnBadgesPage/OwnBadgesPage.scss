@@ -1,14 +1,6 @@
 .own-badges {
 	display: contents;
 
-	.stamp {
-		--stamp-size: 4.5rem;
-
-		@include bp(tablet) {
-			--stamp-size: 7rem;
-		}
-	}
-
 	.own-badges-year {
 		display: flex;
 		flex-direction: column;
