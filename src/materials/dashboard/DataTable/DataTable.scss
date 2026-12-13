@@ -16,6 +16,22 @@
 			color: $color-secondary;
 			text-align: start;
 			@include type(caption);
+
+			> .interactive {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(xs);
+				border-radius: $rounded-xs;
+				color: inherit;
+
+				&:hover {
+					color: $color;
+				}
+			}
+
+			&[aria-sort] {
+				color: $color;
+			}
 		}
 	}
 
@@ -25,6 +41,10 @@
 
 		&:hover {
 			background: $hover;
+		}
+
+		&.is-summary {
+			color: $color-secondary;
 		}
 
 		&:first-child {
@@ -120,10 +140,13 @@
 						min-inline-size: 0;
 						overflow-wrap: anywhere;
 
-						> .interactive {
+						> .interactive,
+						.data-table-label {
 							color: $color;
 							font-weight: $weight-medium;
+						}
 
+						> .interactive {
 							&::after {
 								content: '';
 								position: absolute;
@@ -183,6 +206,28 @@
 			.data-table-faces {
 				display: inline-flex;
 				gap: spacing(xs);
+			}
+		}
+	}
+
+	.data-table-foot {
+		padding: spacing(m);
+		border-block-start: $line solid $border;
+
+		@include bp(tablet) {
+			padding-inline: spacing(l);
+		}
+
+		.data-table-pager {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: spacing(s);
+
+			.data-table-range {
+				margin-inline-end: spacing(s);
+				color: $color-secondary;
+				font-variant-numeric: tabular-nums;
 			}
 		}
 	}

@@ -201,22 +201,34 @@ export const formatDaySpan = (startsAt: Date, endsAt: Date): string => {
 	return `${formatDate(startsAt, 'shortWeekday')} ${joiner} ${formatDate(endsAt, 'shortWeekday')}`;
 };
 
+// How formatDaysWithMonth writes the days: with the whole month ('long'), or with a short month and the year
+// ('shortWithYear', for a table of editions over the years).
+type DaysLook = 'long' | 'shortWithYear';
+
 // The dates from one day to another with their month: "12 – 13 juni" in one month, "30 mei – 1 juni" across two,
 // "12 juni" for one day, as the days of an event read wherever they are written out: Cons, an event's own page, its
-// costs in "Geld" and an event to choose for a post. formatDaySpan names only the weekdays ("za en zo"), as the lists
+// costs in "Geld" and an event to choose for a post. With 'shortWithYear': "12 – 13 jun 2027", "30 mei – 1 jun 2027",
+// and across two years "30 dec 2026 – 1 jan 2027". formatDaySpan names only the weekdays ("za en zo"), as the lists
 // write them.
-export const formatDaysWithMonth = (startsAt: Date | string, endsAt: Date | string): string => {
+export const formatDaysWithMonth = (startsAt: Date | string, endsAt: Date | string, look: DaysLook = 'long'): string => {
 	const firstDay = getDutchDay(startsAt);
 	const lastDay = getDutchDay(endsAt);
+	const isWithYear = look === 'shortWithYear';
+	const lastShape: DateShape = isWithYear ? 'shortDayWithYear' : 'day';
 
 	if (firstDay === lastDay) {
-		return formatDate(startsAt, 'day');
+		return formatDate(startsAt, lastShape);
 	}
 
-	const isSameMonth = firstDay.slice(0, 7) === lastDay.slice(0, 7);
-	const start = isSameMonth ? formatDate(startsAt, 'dayNumber') : formatDate(startsAt, 'day');
+	let firstShape: DateShape = isWithYear ? 'shortDay' : 'day';
 
-	return `${start} – ${formatDate(endsAt, 'day')}`;
+	if (firstDay.slice(0, 7) === lastDay.slice(0, 7)) {
+		firstShape = 'dayNumber';
+	} else if (isWithYear && firstDay.slice(0, 4) !== lastDay.slice(0, 4)) {
+		firstShape = 'shortDayWithYear';
+	}
+
+	return `${formatDate(startsAt, firstShape)} – ${formatDate(endsAt, lastShape)}`;
 };
 
 // "10:00 – 12:00".

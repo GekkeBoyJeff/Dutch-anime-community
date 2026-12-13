@@ -10,6 +10,8 @@ import { loadConsPeople } from '@/data/cons/consPeople';
 import type { ConsPerson } from '@/data/cons/consPeople';
 import { loadConventionDocuments } from '@/data/cons/documents';
 import type { ConventionDocument } from '@/data/cons/documents';
+import { loadEditionNumbers } from '@/data/cons/editions';
+import type { EditionNumbers } from '@/data/cons/editions';
 import { loadPracticalParts } from '@/data/cons/practicalParts';
 import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
 import { getSupabase } from '@/data/supabase';
@@ -29,8 +31,12 @@ export type ConventionEdition = {
 	days: string;
 	startsAt: string;
 	endsAt: string;
+	// Whether it is over, so what the system counts of it is final.
+	isPast: boolean;
 	// Where DAC stands: "F12". Defaults to none.
 	stand?: string;
+	// What the system counts of it. Defaults to none: not counted (the list of Cons), or no Cons to see them.
+	numbers?: EditionNumbers;
 };
 
 // A convention as the list of Cons shows it.
@@ -118,6 +124,7 @@ const getEditionName = (eventName: string, conventionName: string): string => {
 
 // The editions of a convention, oldest first.
 const toConventionEditions = (row: ConventionRow): ConventionEdition[] => {
+	const now = Date.now();
 	const editions = row.con_editions.map((edition): ConventionEdition => {
 		const endsAt = edition.events.ends_at ?? edition.events.starts_at;
 
@@ -127,6 +134,7 @@ const toConventionEditions = (row: ConventionRow): ConventionEdition[] => {
 			days: formatDaysWithMonth(edition.events.starts_at, endsAt),
 			startsAt: edition.events.starts_at,
 			endsAt,
+			isPast: new Date(endsAt).getTime() < now,
 			stand: edition.stand ?? undefined,
 		};
 	});
@@ -135,11 +143,7 @@ const toConventionEditions = (row: ConventionRow): ConventionEdition[] => {
 };
 
 // The first of these editions that has not ended yet.
-const findNextEdition = (editions: ConventionEdition[]): ConventionEdition | undefined => {
-	const now = Date.now();
-
-	return editions.find((edition) => new Date(edition.endsAt).getTime() >= now);
-};
+const findNextEdition = (editions: ConventionEdition[]): ConventionEdition | undefined => editions.find((edition) => !edition.isPast);
 
 // A row of the convention's contacts as someone at the con, or nothing when it is a member of DAC (it has no name of its
 // own). Returned as a list, so a flatMap keeps only the people at the con.
@@ -213,7 +217,7 @@ export const conventionsQuery = () => queryOptions({
 
 const loadConvention = async (conventionId: number): Promise<LoadedConvention | null> => {
 	const supabase = getSupabase();
-	const [{ data: row }, { data: contacts }, { data: agreements }, practicalParts] = await Promise.all([
+	const [{ data: row }, { data: contacts }, { data: agreements }, practicalParts, numbers] = await Promise.all([
 		selectConventions().eq('id', conventionId).maybeSingle().throwOnError(),
 		supabase.from('convention_contacts').select('*').eq('convention_id', conventionId).order('created_at').throwOnError(),
 		supabase
@@ -223,13 +227,17 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 			.order('created_at', { ascending: false })
 			.throwOnError(),
 		loadPracticalParts(conventionId),
+		loadEditionNumbers(conventionId),
 	]);
 
 	if (!row) {
 		return null;
 	}
 
-	const editions = toConventionEditions(row);
+	const editions = toConventionEditions(row).map((edition) => ({
+		...edition,
+		numbers: numbers.get(edition.eventId),
+	}));
 	const [people, documents] = await Promise.all([
 		loadConsPeople([
 			row.contact_member_id,
@@ -260,9 +268,9 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 	};
 };
 
-// One convention with its editions, the people at the con and the members of DAC around it, what was agreed, its
-// Praktisch and the documents of its editions, for its page and each of its tabs; null when it does not exist or this
-// member may not see it.
+// One convention with its editions and what the system counts of each, the people at the con and the members of DAC
+// around it, what was agreed, its Praktisch and the documents of its editions, for its page and each of its tabs; null
+// when it does not exist or this member may not see it.
 export const conventionQuery = (conventionId: number) => queryOptions({
 	queryKey: ['cons', conventionId],
 	queryFn: () => loadConvention(conventionId),

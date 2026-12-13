@@ -2837,6 +2837,15 @@ export type Database = {
           name: string
         }[]
       }
+      convention_edition_numbers: {
+        Args: { target_convention: number }
+        Returns: {
+          costs_cents: number
+          event_id: number
+          scanned_members: number
+          staff_count: number
+        }[]
+      }
       count_own_mail_closings: { Args: never; Returns: number }
       count_staff: { Args: never; Returns: number }
       create_con_survey: { Args: { target_event: number }; Returns: number }

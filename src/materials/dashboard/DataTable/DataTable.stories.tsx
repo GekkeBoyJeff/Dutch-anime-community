@@ -1,7 +1,9 @@
-// Storybook stories for DataTable: a list of members with their faces (Default) and a list of tickets with an icon,
-// the faces of who was in it and a ⋯ menu (Tickets).
+// Storybook stories for DataTable: a list of members with their faces (Default), a list of tickets with an icon,
+// the faces of who was in it and a ⋯ menu (Tickets), and the editions of a con sorted by a heading, with their average
+// above them and pages under them (Editions).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import DataTable from './DataTable';
 
@@ -12,7 +14,7 @@ const meta: Meta<typeof DataTable> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A list of records as a table: the header, then one row per item whose name links the whole row. Every cell is data of one kind (a name, text, a tag, a person or faces), so it looks the same on every page. Below the tablet width the header and the detail columns hide, and the name shows its summary line.',
+				component: 'A list of records as a table: the header, then one row per item whose name links the whole row. Every cell is data of one kind (a name, text, a tag, a person or faces), so it looks the same on every page. Below the tablet width the header and the detail columns hide, and the name shows its summary line. A page may let the headings sort the rows, put a row such as an average above them, and show the rows a page at a time with ‹ and ›; it sorts the rows itself.',
 			},
 		},
 	},
@@ -196,5 +198,138 @@ export const Tickets: Story = {
 				],
 			},
 		],
+	},
+};
+
+export const Editions: Story = {
+	args: {
+		columns: [
+			{
+				heading: 'Editie',
+			},
+			{
+				heading: 'Staff',
+				isDetail: true,
+			},
+			{
+				heading: 'Gescande leden',
+				isDetail: true,
+			},
+			{
+				heading: 'Kosten',
+				isDetail: true,
+				isNowrap: true,
+			},
+		],
+		summaryRow: {
+			id: 'average',
+			cells: [
+				{
+					kind: 'title',
+					value: 'Gemiddeld',
+					sub: '2 edities',
+					summary: '2 edities · 12 staff · 570 gescand · € 533,00',
+				},
+				{
+					kind: 'text',
+					value: '12',
+				},
+				{
+					kind: 'text',
+					value: '570',
+				},
+				{
+					kind: 'text',
+					value: '€ 533,00',
+				},
+			],
+		},
+		items: [
+			{
+				id: 3,
+				cells: [
+					{
+						kind: 'title',
+						value: 'Zomer 2027',
+						url: '/dashboard/evenementen/evenement/?id=3',
+						sub: '12 – 13 jun 2027',
+						summary: '12 – 13 jun 2027 · 9 staff · komt eraan',
+					},
+					{
+						kind: 'text',
+						value: '9',
+					},
+					{
+						kind: 'text',
+						value: 'Komt eraan',
+						tone: 'quiet',
+					},
+					{
+						kind: 'text',
+						value: '—',
+						tone: 'quiet',
+					},
+				],
+			},
+			{
+				id: 2,
+				cells: [
+					{
+						kind: 'title',
+						value: 'Winter 2026',
+						url: '/dashboard/evenementen/evenement/?id=2',
+						sub: '21 – 22 nov 2026',
+						summary: '21 – 22 nov 2026 · 10 staff · 601 gescand · € 545,00',
+					},
+					{
+						kind: 'text',
+						value: '10',
+					},
+					{
+						kind: 'text',
+						value: '601',
+					},
+					{
+						kind: 'text',
+						value: '€ 545,00',
+					},
+				],
+			},
+			{
+				id: 1,
+				cells: [
+					{
+						kind: 'title',
+						value: 'Zomer 2026',
+						url: '/dashboard/evenementen/evenement/?id=1',
+						sub: '13 – 14 jun 2026',
+						summary: '13 – 14 jun 2026 · 14 staff · 538 gescand · € 520,00',
+					},
+					{
+						kind: 'text',
+						value: '14',
+					},
+					{
+						kind: 'text',
+						value: '538',
+					},
+					{
+						kind: 'text',
+						value: '€ 520,00',
+					},
+				],
+			},
+		],
+		sort: {
+			column: 0,
+			direction: 'descending',
+		},
+		onSortChange: fn(),
+		pages: {
+			page: 1,
+			pageSize: 10,
+			itemName: 'edities',
+			onPageChange: fn(),
+		},
 	},
 };
