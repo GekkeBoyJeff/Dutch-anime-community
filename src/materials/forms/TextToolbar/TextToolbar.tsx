@@ -44,10 +44,17 @@ export type TextToolbarProps = {
 	onLinkOpenChange: (isOpen: boolean) => void;
 	// Called after bold, italic or a link changed the text, so the field reads its HTML back.
 	onChange: () => void;
+	// The addresses a link may have, the same rule the field cleans its HTML with, so "Toevoegen" never puts in a link
+	// the field would drop. Defaults to LINK_ADDRESS_PATTERN.
+	linkPattern?: RegExp;
+	// The grey example in "Adres", which shows what kind of address a link may have. Defaults to "https://… of /agenda":
+	// a web page or a page of this site.
+	linkPlaceholder?: string;
 };
 
 // The addresses a link in an editable text may have: a web page, an e-mail address or a page of this site. A field
-// cleans its HTML with the same rule, so a javascript: link, which would run code when clicked, never gets in.
+// cleans its HTML with the same rule, or with a narrower one it gives the bar as linkPattern, so a javascript: link,
+// which would run code when clicked, never gets in.
 export const LINK_ADDRESS_PATTERN = /^(?:https?:|mailto:|\/)/i;
 
 // The gap between "Link" and its popup, in pixels (Base UI places the popup in pixels): spacing(s).
@@ -103,10 +110,18 @@ const createLinkDraft = (): TextToolbarLinkDraft => {
 };
 
 // The address as a link takes it: a web address typed without https:// ("discord.com/users/…") gets it in front.
-const toLinkAddress = (typed: string): string => {
-	const address = typed.trim();
+// Undefined when nothing is typed, or when the address is not one the field allows (linkPattern): "/agenda" in a field
+// for web pages and e-mail addresses only.
+const toLinkAddress = (typed: string, linkPattern: RegExp): string | undefined => {
+	const trimmed = typed.trim();
 
-	return LINK_ADDRESS_PATTERN.test(address) ? address : `https://${address}`;
+	if (trimmed === '') {
+		return undefined;
+	}
+
+	const address = LINK_ADDRESS_PATTERN.test(trimmed) ? trimmed : `https://${trimmed}`;
+
+	return linkPattern.test(address) ? address : undefined;
 };
 
 // Puts the link where the selection was: on the selected words while the text is still theirs, so bold inside them
@@ -134,6 +149,8 @@ const insertLink = (target: TextToolbarLinkTarget, text: string, url: string) =>
 type TextToolbarLinkFieldsProps = {
 	// The link being written.
 	link: TextToolbarLinkDraft;
+	// The grey example in "Adres".
+	placeholder: string;
 	// Called with the link as its fields change.
 	onLinkChange: (link: TextToolbarLinkDraft) => void;
 };
@@ -141,6 +158,7 @@ type TextToolbarLinkFieldsProps = {
 // The two fields of a link, "Tekst" and "Adres": the same in the popup under the button and in the sheet on a phone.
 const TextToolbarLinkFields = ({
 	link,
+	placeholder,
 	onLinkChange,
 }: TextToolbarLinkFieldsProps) => (
 	<>
@@ -158,7 +176,7 @@ const TextToolbarLinkFields = ({
 			<TextInput
 				size="small"
 				inputMode="url"
-				placeholder="https://… of /agenda"
+				placeholder={placeholder}
 				value={link.address}
 				onChange={(event) => onLinkChange({
 					...link,
@@ -177,6 +195,8 @@ const TextToolbar = ({
 	isLinkOpen,
 	onLinkOpenChange,
 	onChange,
+	linkPattern = LINK_ADDRESS_PATTERN,
+	linkPlaceholder = 'https://… of /agenda',
 }: TextToolbarProps) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [wasLinkOpen, setWasLinkOpen] = useState(false);
@@ -186,7 +206,8 @@ const TextToolbar = ({
 	});
 	const startItems = items.filter((item) => item.position === 'start');
 	const endItems = items.filter((item) => item.position !== 'start');
-	const isLinkComplete = Boolean(link.target) && link.text.trim() !== '' && link.address.trim() !== '';
+	const linkAddress = toLinkAddress(link.address, linkPattern);
+	const isLinkComplete = Boolean(link.target) && link.text.trim() !== '' && linkAddress !== undefined;
 
 	// The fields open from "Link" or from the field itself (a "/" menu), so the selection is read in the render in which
 	// they open, while it is still in the text: React's pattern for state that follows a prop, set during the render.
@@ -204,11 +225,11 @@ const TextToolbar = ({
 	};
 
 	const handleAddLink = () => {
-		if (!link.target) {
+		if (!link.target || !linkAddress) {
 			return;
 		}
 
-		insertLink(link.target, link.text, toLinkAddress(link.address));
+		insertLink(link.target, link.text, linkAddress);
 		onChange();
 		onLinkOpenChange(false);
 	};
@@ -309,6 +330,7 @@ const TextToolbar = ({
 				>
 					<TextToolbarLinkFields
 						link={link}
+						placeholder={linkPlaceholder}
 						onLinkChange={setLink}
 					/>
 				</Modal>
@@ -333,6 +355,7 @@ const TextToolbar = ({
 							/>
 							<TextToolbarLinkFields
 								link={link}
+								placeholder={linkPlaceholder}
 								onLinkChange={setLink}
 							/>
 							<div className="text-toolbar-link-actions">

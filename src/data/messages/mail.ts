@@ -5,7 +5,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { ANSWER_COLUMNS, toAnswerItem } from '@/data/messages/messages';
+import { ANSWER_COLUMNS, loadAnswerWriters, toAnswerItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
@@ -46,6 +46,8 @@ const loadMail = async (ownMemberId: number) => {
 	]);
 
 	const addresses = new Map(mailboxResult.data.map((mailbox) => [mailbox.id, mailbox.address]));
+	const answers = conversationResult.data.flatMap((conversation) => conversation.messages.filter((message) => message.direction === 'out'));
+	const writers = await loadAnswerWriters(answers, ownMemberId);
 	const conversations: MailConversation[] = conversationResult.data.flatMap(({ messages, ...conversation }) => {
 		const sortedMessages = messages.toSorted((first, second) => first.sent_or_received_at.localeCompare(second.sent_or_received_at));
 		const address = addresses.get(conversation.mailbox_id);
@@ -63,7 +65,7 @@ const loadMail = async (ownMemberId: number) => {
 			isUnread: sortedMessages.some((message) => message.direction === 'in' && message.read_at === null),
 			items: sortedMessages.map((message): ConversationItem => {
 				if (message.direction === 'out') {
-					return toAnswerItem(message, ownMemberId);
+					return toAnswerItem(message, ownMemberId, writers);
 				}
 
 				return {
@@ -85,8 +87,8 @@ const loadMail = async (ownMemberId: number) => {
 };
 
 // The mailboxes and their newest conversations, each as its bubbles: the mails that came in with their files, and the
-// answers of DAC, oldest first. The page's choice of mailbox, its views and its search work on these in the browser;
-// the signed-in member's id tells which answers are "Jij".
+// answers of DAC with who wrote them, oldest first. The page's choice of mailbox, its views and its search work on these
+// in the browser; the signed-in member's id tells which answers are "Jij".
 export const mailQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'mail'],
 	queryFn: () => loadMail(ownMemberId),

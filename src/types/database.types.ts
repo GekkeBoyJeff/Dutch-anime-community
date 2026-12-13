@@ -943,6 +943,35 @@ export type Database = {
           },
         ]
       }
+      mail_closings: {
+        Row: {
+          body: string
+          id: number
+          is_used: boolean
+          member_id: number | null
+        }
+        Insert: {
+          body: string
+          id?: never
+          is_used?: boolean
+          member_id?: number | null
+        }
+        Update: {
+          body?: string
+          id?: never
+          is_used?: boolean
+          member_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_closings_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: true
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mail_conversations: {
         Row: {
           archived_at: string | null
@@ -1025,6 +1054,7 @@ export type Database = {
       mail_messages: {
         Row: {
           body: string
+          closing: string | null
           conversation_id: number
           created_at: string
           direction: Database["public"]["Enums"]["mail_direction"]
@@ -1052,6 +1082,7 @@ export type Database = {
         }
         Insert: {
           body?: string
+          closing?: string | null
           conversation_id: number
           created_at?: string
           direction: Database["public"]["Enums"]["mail_direction"]
@@ -1079,6 +1110,7 @@ export type Database = {
         }
         Update: {
           body?: string
+          closing?: string | null
           conversation_id?: number
           created_at?: string
           direction?: Database["public"]["Enums"]["mail_direction"]
@@ -2805,6 +2837,7 @@ export type Database = {
           name: string
         }[]
       }
+      count_own_mail_closings: { Args: never; Returns: number }
       count_staff: { Args: never; Returns: number }
       create_con_survey: { Args: { target_event: number }; Returns: number }
       decide_withdrawal: {
@@ -2872,6 +2905,13 @@ export type Database = {
           became_red: boolean
           suggests_ban: boolean
           warn_id: number
+        }[]
+      }
+      list_answer_writers: {
+        Args: { member_ids: number[] }
+        Returns: {
+          id: number
+          name: string
         }[]
       }
       list_cons_editors: {
@@ -3011,6 +3051,7 @@ export type Database = {
       reply_to_message: {
         Args: {
           body?: string
+          closing?: string
           conversation_id?: number
           form_message_id?: number
         }

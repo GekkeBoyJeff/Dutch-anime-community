@@ -1,0 +1,276 @@
+'use client';
+
+// RichTextField is a few lines of text with bold, italic and links to a web page or an e-mail address, under a
+// TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, such as the name of whoever answers: the
+// field shows it as a chip and stores it as its text ("{name}"). On a phone the bar stands on the keyboard while the
+// field has focus, with "Klaar" to close it.
+
+// 'use client' makes this component also run in the browser: the browser holds the text while someone types, and the
+// component follows the keyboard there.
+
+import DOMPurify from 'isomorphic-dompurify';
+import type { ClipboardEvent, KeyboardEvent, MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+import Button from '@/materials/basics/Button/Button';
+import TextToolbar from '@/materials/forms/TextToolbar/TextToolbar';
+import type { TextToolbarItem } from '@/materials/forms/TextToolbar/TextToolbar';
+
+// A stand-in the text may hold, put in by a tool of its own.
+export type RichTextToken = {
+	// The text of its chip in the field, and of its tool ("Naam").
+	value: string;
+	// What it stands for in the stored HTML ("{name}").
+	text: string;
+};
+
+export type RichTextFieldProps = {
+	// The text as simple HTML (<p>, <br>, <strong>, <em>, <a>), each token as its text.
+	value: string;
+	// Called with the cleaned HTML after every change; empty when no text is left.
+	onValueChange: (html: string) => void;
+	// The name a screen reader reads out for the text ("Afsluiting").
+	ariaLabel: string;
+	// The stand-ins the text may hold, each with a tool at the start of the bar that puts it in. Defaults to none.
+	tokens?: RichTextToken[];
+};
+
+// What the text may hold: lines, paragraphs, bold, italic and links, and no styles, pictures or scripts. Bold and
+// italic in both spellings, because the browser's own commands make <b> and <i>.
+const ALLOWED_TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'a'];
+
+// The addresses a link in the text may have: a web page over https or an e-mail address. The text leaves the site (it
+// goes out in a mail), so a page of this site ("/agenda") would lead nowhere, and a javascript: link never gets in. The
+// bar's link fields take the same rule, and mail-sync cleans what it sends with it too.
+const LINK_PATTERN = /^(?:https:|mailto:)/i;
+
+// The class of a token's chip, by which the field finds it again when it reads its text back.
+const TOKEN_CLASS = 'rich-text-field-token';
+
+// The HTML cleaned: only the tags above, and only a link to an address of LINK_PATTERN; a link to any other address
+// keeps its words.
+const cleanHtml = (html: string): string => DOMPurify.sanitize(html, {
+	ALLOWED_TAGS,
+	ALLOWED_ATTR: ['href'],
+	ALLOWED_URI_REGEXP: LINK_PATTERN,
+});
+
+// A token's chip: one piece the cursor steps over, which keeps what it stands for.
+const createTokenChip = (token: RichTextToken): HTMLElement => {
+	const chip = document.createElement('span');
+
+	chip.className = TOKEN_CLASS;
+	chip.contentEditable = 'false';
+	chip.dataset.token = token.text;
+	chip.textContent = token.value;
+
+	return chip;
+};
+
+// The text pieces of an element, in reading order.
+const findTextNodes = (root: HTMLElement): Text[] => {
+	const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+	const nodes: Text[] = [];
+
+	while (walker.nextNode()) {
+		nodes.push(walker.currentNode as Text);
+	}
+
+	return nodes;
+};
+
+// The stored HTML as the field shows it: cleaned, with every token's text as its chip. Only the text is searched, so a
+// token's text inside an address stays as it is. The HTML is read in a document of its own, where nothing runs.
+const toFieldHtml = (html: string, tokens: RichTextToken[]): string => {
+	const body = new DOMParser().parseFromString(cleanHtml(html), 'text/html').body;
+
+	for (const token of tokens) {
+		for (const node of findTextNodes(body)) {
+			const parts = node.data.split(token.text);
+
+			if (parts.length > 1) {
+				node.replaceWith(...parts.flatMap((part, index) => (index === 0 ? [part] : [createTokenChip(token), part])));
+			}
+		}
+	}
+
+	return body.innerHTML;
+};
+
+// The field's HTML as it is stored: each chip back to the text it stands for, cleaned, without the line breaks a
+// browser leaves at the end; empty when no text is left.
+const readFieldHtml = (element: HTMLElement): string => {
+	const copy = element.cloneNode(true) as HTMLElement;
+
+	for (const chip of copy.querySelectorAll<HTMLElement>(`.${TOKEN_CLASS}`)) {
+		chip.replaceWith(chip.dataset.token ?? '');
+	}
+
+	if ((copy.textContent ?? '').trim() === '') {
+		return '';
+	}
+
+	return cleanHtml(copy.innerHTML).replace(/(?:<br>)+$/, '');
+};
+
+const RichTextField = ({
+	value,
+	onValueChange,
+	ariaLabel,
+	tokens = [],
+}: RichTextFieldProps) => {
+	const root = useRef<HTMLDivElement>(null);
+	const editable = useRef<HTMLDivElement>(null);
+	// The HTML last handed up, which tells a value the page set apart from what was typed here.
+	const sentValue = useRef(value);
+	// The text is set once; after that the browser holds it while someone types, and it is read back from there.
+	const [initialHtml] = useState(() => toFieldHtml(value, tokens));
+	const [isLinkOpen, setIsLinkOpen] = useState(false);
+
+	// Reads the text back and hands it up.
+	const sendHtml = () => {
+		const element = editable.current;
+
+		if (!element) {
+			return;
+		}
+
+		const html = readFieldHtml(element);
+
+		sentValue.current = html;
+		onValueChange(html);
+	};
+
+	// A value the page sets (a text put back) replaces what the field shows; what was typed here is there already.
+	useEffect(() => {
+		const element = editable.current;
+
+		if (!element || value === sentValue.current) {
+			return;
+		}
+
+		element.innerHTML = toFieldHtml(value, tokens);
+		sentValue.current = value;
+	}, [value, tokens]);
+
+	// A phone's keyboard covers the bottom of the page without making the page shorter, so the bar stands on it at the
+	// height the visible part of the page lost (--rich-text-field-keyboard-inset, read while the field has focus).
+	useEffect(() => {
+		const viewport = window.visualViewport;
+
+		if (!viewport) {
+			return;
+		}
+
+		const handleViewportChange = () => {
+			const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+
+			root.current?.style.setProperty('--rich-text-field-keyboard-inset', `${inset}px`);
+		};
+
+		handleViewportChange();
+		viewport.addEventListener('resize', handleViewportChange);
+		viewport.addEventListener('scroll', handleViewportChange);
+
+		return () => {
+			viewport.removeEventListener('resize', handleViewportChange);
+			viewport.removeEventListener('scroll', handleViewportChange);
+		};
+	}, []);
+
+	// A tool acts on the selection, so a press on the bar while the text has none puts the cursor at the end of the text
+	// first. The link's fields open in a portal, whose presses React still passes through here: those are left alone.
+	const handleBarMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+		const element = editable.current;
+		const selection = window.getSelection();
+		const isOnBar = event.currentTarget.contains(event.target as Node);
+
+		if (!element || !selection || !isOnBar || element.contains(selection.anchorNode)) {
+			return;
+		}
+
+		element.focus();
+		selection.selectAllChildren(element);
+		selection.collapseToEnd();
+	};
+
+	const handleInsertToken = (token: RichTextToken) => {
+		document.execCommand('insertHTML', false, createTokenChip(token).outerHTML);
+		sendHtml();
+	};
+
+	// Enter starts a new line, the same in every browser (some would start a <div>, which the cleaning takes out).
+	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (event.key !== 'Enter') {
+			return;
+		}
+
+		event.preventDefault();
+		document.execCommand('insertLineBreak');
+	};
+
+	// Pasted text comes in plain, line by line, so no styles from another site come along.
+	const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
+		event.preventDefault();
+
+		const lines = event.clipboardData.getData('text/plain').split(/\r?\n/);
+
+		lines.forEach((line, index) => {
+			if (index > 0) {
+				document.execCommand('insertLineBreak');
+			}
+
+			document.execCommand('insertText', false, line);
+		});
+	};
+
+	const tokenTools: TextToolbarItem[] = tokens.map((token) => ({
+		value: token.value,
+		position: 'start',
+		onClick: () => handleInsertToken(token),
+	}));
+
+	return (
+		<div
+			ref={root}
+			className="rich-text-field"
+		>
+			<div
+				className="rich-text-field-bar"
+				onMouseDownCapture={handleBarMouseDown}
+			>
+				<TextToolbar
+					items={tokenTools}
+					linkPattern={LINK_PATTERN}
+					linkPlaceholder="https://… of mailto:…"
+					isLinkOpen={isLinkOpen}
+					onLinkOpenChange={setIsLinkOpen}
+					onChange={sendHtml}
+				/>
+				<Button
+					variant="secondary"
+					size="small"
+					value="Klaar"
+					onMouseDown={(event) => event.preventDefault()}
+					onClick={() => editable.current?.blur()}
+				/>
+			</div>
+			<div
+				ref={editable}
+				className="rich-text-field-text"
+				contentEditable
+				suppressContentEditableWarning
+				role="textbox"
+				aria-multiline="true"
+				aria-label={ariaLabel}
+				// The text is set once, cleaned (toFieldHtml); after that the browser holds it while someone types.
+				dangerouslySetInnerHTML={{ __html: initialHtml }}
+				onInput={sendHtml}
+				onKeyDown={handleKeyDown}
+				onPaste={handlePaste}
+			/>
+		</div>
+	);
+};
+
+export default RichTextField;

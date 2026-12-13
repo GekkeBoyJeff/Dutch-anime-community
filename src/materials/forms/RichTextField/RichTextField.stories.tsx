@@ -1,0 +1,36 @@
+// Storybook stories for RichTextField: a closing with a chip for the name of whoever answers (Default).
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
+
+import RichTextField from './RichTextField';
+
+const meta: Meta<typeof RichTextField> = {
+	title: 'Forms/RichTextField',
+	component: RichTextField,
+	parameters: {
+		layout: 'padded',
+		docs: {
+			description: {
+				component: 'A few lines of text with bold, italic and links to a web page or an e-mail address, under a TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, shown as a chip and stored as its text. On a phone the bar stands on the keyboard while the field has focus, with "Klaar" to close it.',
+			},
+		},
+	},
+	args: {
+		value: '<p>Groetjes,<br>{name}<br><strong>Dutch Anime Community</strong><br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
+		ariaLabel: 'Afsluiting',
+		tokens: [
+			{
+				value: 'Naam',
+				text: '{name}',
+			},
+		],
+		onValueChange: fn(),
+	},
+};
+
+export default meta;
+
+type Story = StoryObj<typeof RichTextField>;
+
+export const Default: Story = {};

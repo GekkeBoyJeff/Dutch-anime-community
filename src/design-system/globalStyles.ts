@@ -58,6 +58,7 @@ import '@/materials/forms/RadioGroup/RadioGroup.scss';
 import '@/materials/forms/Switch/Switch.scss';
 import '@/materials/forms/TextArea/TextArea.scss';
 import '@/materials/forms/TextToolbar/TextToolbar.scss';
+import '@/materials/forms/RichTextField/RichTextField.scss';
 import '@/materials/forms/FieldWithButton/FieldWithButton.scss';
 
 // Components: pieces built from basics.

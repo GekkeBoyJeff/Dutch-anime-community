@@ -1,11 +1,23 @@
-// Storybook stories for MessageConversation: an open mail conversation with a file, and answers that went out, wait for
-// mail-sync and were refused, with "Opnieuw versturen" (Default), and an open form of the site that is in the archive,
-// sent by a member whose Discord name it gives, with the name, the Discord name and its fields above the message (Form).
+// Storybook stories for MessageConversation: an open mail conversation with a file, and answers with their closing that
+// went out (one by someone else in the team, with their name), wait for mail-sync and were refused, with "Opnieuw
+// versturen" (Default), and an open form of the site that is in the archive, sent by a member whose Discord name it
+// gives, with the name, the Discord name and its fields above the message (Form). Mock Service Worker answers the
+// closing that the answer field shows under what is typed.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import MessageConversation from './MessageConversation';
+
+// DAC's closing, which goes under the answers of member 1, the story dashboard, as the closings table gives it.
+const MAIL_CLOSINGS = [
+	{
+		member_id: null,
+		body: '<p>Groetjes,<br>{name}<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
+		is_used: true,
+	},
+];
 
 const meta: Meta<typeof MessageConversation> = {
 	title: 'Dashboard/Messages/MessageConversation',
@@ -13,9 +25,12 @@ const meta: Meta<typeof MessageConversation> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		msw: [
+			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
+		],
 		docs: {
 			description: {
-				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, the button to archive it and a ⋯ menu, and the member who sent it when they are known; what they sent on the left and the answers of DAC on the right, with how far sending got and "Opnieuw versturen" for one the mail server refused; and the field to answer at the bottom, which sends the answer itself.',
+				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, the button to archive it and a ⋯ menu, and the member who sent it when they are known; what they sent on the left and the answers of DAC on the right, with who wrote them, their closing in short, how far sending got and "Opnieuw versturen" for one the mail server refused; and the field to answer at the bottom, with the closing that goes along in grey, which sends the answer itself.',
 			},
 		},
 	},
@@ -65,9 +80,10 @@ const meta: Meta<typeof MessageConversation> = {
 			{
 				key: 'answer-502',
 				answerId: 502,
-				author: 'DAC',
+				author: 'Second Member',
 				at: '2026-12-08T17:05:00Z',
 				text: 'Zeker! Wij denken aan plek B12, bij de ingang van de tweede hal.',
+				closing: 'Groetjes,\nSecond Member · Dutch Anime Community',
 				state: 'sent',
 			},
 			{
@@ -174,6 +190,7 @@ export const Form: Story = {
 				author: 'Jij',
 				at: '2026-12-10T13:02:00Z',
 				text: 'Wat leuk! We zetten je op zaterdag in het rooster en sturen je de tijden.',
+				closing: 'Groetjes,\nName Surname · Dutch Anime Community',
 				state: 'sent',
 			},
 		],
