@@ -4,6 +4,7 @@
 
 import { getStoredAgeNote, getStoredContribution } from '@/data/events/eventDraft';
 import type { EventDraft } from '@/data/events/eventDraft';
+import { getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate, formatDaySpan, parseDutchDateTime } from '@/lib/formatDates';
 import DateTile from '@/materials/basics/DateTile/DateTile';
@@ -128,8 +129,6 @@ const EventPreview = ({
 }: EventPreviewProps) => {
 	const { kind } = draft;
 	const isCon = kind === 'con';
-	// Without a photo the event shows the placeholder picture of its kind.
-	const placeholderName = kind === 'online' ? 'online' : 'creative';
 	const startsAt = draft.date ? parseDutchDateTime(`${draft.date}T${draft.startTime || '00:00'}`) : undefined;
 	const endsAt = draft.lastDate ? parseDutchDateTime(`${draft.lastDate}T12:00`) : undefined;
 	const isConOverDays = isCon && startsAt && endsAt && startsAt.toDateString() !== endsAt.toDateString();
@@ -157,7 +156,7 @@ const EventPreview = ({
 					/>
 				) : (
 					<PhotoPlaceholder
-						name={placeholderName}
+						name={getEventPlaceholder(kind)}
 						ratio="16by10"
 					/>
 				)}

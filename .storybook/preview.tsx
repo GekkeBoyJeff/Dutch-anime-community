@@ -73,6 +73,37 @@ const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 const STORY_DASHBOARD = buildStoryDashboard([]);
 const STORY_WEB_DEVELOPER_DASHBOARD = buildStoryDashboard(['web_developer']);
 
+// The dashboard as a member without an internal role sees it: Start, "Evenementen" to read, and "Jij", with the access
+// the database gives the rank of member.
+const STORY_MEMBER_DASHBOARD: DashboardValue = {
+	...STORY_DASHBOARD,
+	...buildViewerMap({
+		access: {
+			start: 'edit',
+			events: 'read',
+			cons: 'none',
+			apps: 'none',
+			members: 'none',
+			money: 'none',
+			content: 'none',
+			messages: 'none',
+			manage: 'none',
+			me: 'edit',
+		},
+		rank: 'member',
+		hasInternalRole: false,
+		canUseMail: false,
+		isWebDeveloper: false,
+	}),
+	own: {
+		...STORY_DASHBOARD.own,
+		rankLabel: 'Lid',
+		rank: 'member',
+		isOyabun: false,
+		teamGroup: undefined,
+	},
+};
+
 // Puts the site's font and the colour theme picked in the toolbar on the story's page, the same way
 // the root layout of the app does.
 const withSiteStyles: Decorator = (Story, context) => {
@@ -131,13 +162,22 @@ const withQueryCache: Decorator = (Story) => {
 };
 
 // `dashboard: true` gives a part what the dashboard's layout hands to every page besides its cache: the dashboard
-// (useDashboard). `dashboard: 'web-developer'` gives the same as a web developer, for a page only a web developer sees.
+// (useDashboard). `dashboard: 'web-developer'` gives the same as a web developer, for a page only a web developer sees,
+// and `dashboard: 'member'` the dashboard of a member without an internal role, for a page that differs for them.
 const withDashboard: Decorator = (Story, context) => {
 	if (!context.parameters.dashboard) {
 		return <Story />;
 	}
 
-	const dashboard = context.parameters.dashboard === 'web-developer' ? STORY_WEB_DEVELOPER_DASHBOARD : STORY_DASHBOARD;
+	let dashboard = STORY_DASHBOARD;
+
+	if (context.parameters.dashboard === 'web-developer') {
+		dashboard = STORY_WEB_DEVELOPER_DASHBOARD;
+	}
+
+	if (context.parameters.dashboard === 'member') {
+		dashboard = STORY_MEMBER_DASHBOARD;
+	}
 
 	return (
 		<DashboardContext.Provider value={dashboard}>

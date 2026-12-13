@@ -1,5 +1,6 @@
-// Storybook stories for SupporterTier: the card "Supporter" of a member who gave € 9,00 in all, Kaikei since March 2025
-// (Default), and of a member who never gave, "Steun DAC" with the path still open (NoDonation).
+// Storybook stories for SupporterTier: the card "Supporter" on "Jij" of a member who gave € 9,00 in all, Kaikei since
+// March 2025, with the tiers as a path (Default), and of a member who never gave, "Steun DAC" with the path still open
+// (NoDonation); and the same card on "Start", only the row (Row).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -12,7 +13,7 @@ const meta: Meta<typeof SupporterTier> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The card "Supporter" on "Jij": your supporter tier and since when you give, over the three tiers as a path that is gold up to yours, or "Steun DAC" without one. The whole card leads to "Jij › Supporter".',
+				component: 'The card "Supporter" on "Jij" and "Start": your supporter tier and since when you give, or "Steun DAC" without one, as a row that leads to "Jij › Supporter"; on "Jij" the three tiers stand under it as a path that is gold up to yours (`layout="path"`), on "Start" only the row (`layout="row"`).',
 			},
 		},
 	},
@@ -38,5 +39,11 @@ export const NoDonation: Story = {
 			totalCents: 0,
 			mayBeOnThankYouWall: false,
 		},
+	},
+};
+
+export const Row: Story = {
+	args: {
+		layout: 'row',
 	},
 };

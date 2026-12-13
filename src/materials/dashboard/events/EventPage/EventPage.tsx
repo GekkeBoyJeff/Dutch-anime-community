@@ -20,6 +20,8 @@ import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
 import { buildEditEventUrl, buildEventPageUrl, buildScannerUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import type { EventPart } from '@/lib/events/buildEventUrls';
 import { findRosterGaps } from '@/lib/events/calculateRoster';
+import { formatEventPlace } from '@/lib/events/eventKinds';
+import { formatEventDateLine } from '@/lib/events/formatEventDateLine';
 import { formatDate, formatDaysWithMonth, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import Column from '@/materials/basics/Column/Column';
@@ -60,16 +62,11 @@ const formatDateLine = (loaded: LoadedEvent, edition: LoadedConEdition | null, i
 		return formatDaysWithMonth(firstDay.date, lastDay.date);
 	}
 
-	const start = formatDate(loaded.startsAt, 'time');
-
 	if (isTeam) {
-		return `${formatDate(loaded.startsAt, 'day')} · ${start}`;
+		return `${formatDate(loaded.startsAt, 'day')} · ${formatDate(loaded.startsAt, 'time')}`;
 	}
 
-	const day = formatDate(loaded.startsAt, 'shortWeekdayShortDay');
-	const times = loaded.endsAt ? `${start} – ${formatDate(loaded.endsAt, 'time')}` : start;
-
-	return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${times}`;
+	return formatEventDateLine(loaded.startsAt, loaded.endsAt);
 };
 
 // Where it is. The exact address shows once the viewer may read it (a spot, or the event team); until then a meetup
@@ -78,7 +75,7 @@ const formatPlaceLine = (loaded: LoadedEvent, address: string | undefined): stri
 	const { event } = loaded;
 
 	if (event.kind === 'online') {
-		return `Online · ${event.place ?? ''}`;
+		return formatEventPlace(event.kind, event.place);
 	}
 
 	if (address) {

@@ -21,10 +21,13 @@
 			--media-radius: #{$rounded-s};
 		}
 
-		.tag {
+		.event-card-tags {
 			position: absolute;
 			inset-block-start: spacing(m);
 			inset-inline-start: spacing(m);
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
 		}
 	}
 
@@ -58,6 +61,10 @@
 
 		.meta {
 			margin-block: spacing(l) spacing(xl);
+		}
+
+		> .tag {
+			align-self: flex-start;
 		}
 
 		.event-card-foot {

@@ -1,10 +1,6 @@
 .badge-stamps {
 	--card-padding: #{spacing(m)} #{spacing(l)} #{spacing(m)} #{spacing(m)};
 
-	@include bp(desktop) {
-		--card-padding: #{spacing(xl)} #{spacing(l)};
-	}
-
 	.link {
 		@include bp(desktop, true) {
 			display: none;
@@ -35,71 +31,30 @@
 		@include bp(desktop, true) {
 			display: none;
 		}
-	}
-
-	.badge-stamps-summary {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-
-		@include bp(desktop) {
-			display: none;
-		}
-
-		.badge-stamps-row {
-			display: flex;
-			flex: none;
-
-			.badge-stamps-place + .badge-stamps-place {
-				margin-inline-start: -0.625rem;
-			}
-		}
 
 		.badge-stamps-lines {
-			flex: 1;
-			min-inline-size: 0;
+			display: flex;
+			flex-direction: column;
 
-			.badge-stamps-total .interactive {
-				&::after {
-					content: '';
-					position: absolute;
-					inset: 0;
-					border-radius: $rounded-s;
-				}
-
-				&:focus-visible {
-					outline: none;
-
-					&::after {
-						@include focus-outline;
-					}
-				}
+			.badge-stamps-total {
+				font-weight: $weight-medium;
 			}
-		}
 
-		> .icon {
-			color: $color-tertiary;
-		}
-
-		@media (hover: hover) {
-			&:has(.badge-stamps-total .interactive:hover) > .icon {
-				--icon-translate: 0.1875rem 0;
-
-				color: $color;
+			.badge-stamps-next {
+				color: $color-tertiary;
 			}
 		}
 	}
 
-	.badge-stamps-lines {
-		display: flex;
-		flex-direction: column;
-
-		.badge-stamps-total {
-			font-weight: $weight-medium;
+	&.is-stamps {
+		@include bp(desktop) {
+			--card-padding: #{spacing(xl)} #{spacing(l)};
 		}
 
-		.badge-stamps-next {
-			color: $color-tertiary;
+		.summary-row {
+			@include bp(desktop) {
+				display: none;
+			}
 		}
 	}
 }

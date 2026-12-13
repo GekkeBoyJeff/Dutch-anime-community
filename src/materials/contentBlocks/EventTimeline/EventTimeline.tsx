@@ -9,6 +9,7 @@ import { useState } from 'react';
 
 import { useWhoGoes } from '@/data/events/useWhoGoes';
 import type { WhoGoes } from '@/data/events/whoGoes';
+import { countDaysBetween, formatDaysUntil } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -36,43 +37,23 @@ export type EventTimelineProps = {
 
 const KINDS: EventRowsKind[] = ['online', 'meetup', 'con'];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 // The slug of an event from its address: '/events/spelletjesmiddag/' gives 'spelletjesmiddag'.
 const getSlugFromUrl = (url?: string): string => url?.split('/').filter(Boolean).at(-1) ?? '';
 
-// How long until a day, in whole days of the visitor's calendar: 'vandaag', 'morgen', 'over 7 dagen'. Counted in the
-// browser, so it is right on any day, not only on the day the site was built.
-const formatCountdown = (startsAt: Date, now: Date): string | undefined => {
-	const startDay = new Date(startsAt.getFullYear(), startsAt.getMonth(), startsAt.getDate());
-	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-	const days = Math.round((startDay.getTime() - today.getTime()) / DAY_MS);
-
-	if (days < 0) {
-		return undefined;
-	}
-
-	if (days === 0) {
-		return 'vandaag';
-	}
-
-	if (days === 1) {
-		return 'morgen';
-	}
-
-	return `over ${days} dagen`;
-};
-
-// An event with what has loaded live put over it: the places left and the countdown.
+// An event with what has loaded live put over it: the places left and the countdown ('vandaag', 'morgen', 'over 7
+// dagen'), counted in the browser, so it is right on any day, not only on the day the site was built. An event whose
+// day has passed since the build gets no countdown.
 const addPlacesAndCountdown = (event: EventRowsItem, live?: WhoGoes): EventRowsItem => {
 	if (!live) {
 		return event;
 	}
 
+	const now = new Date();
+
 	return {
 		...event,
 		placesLeft: live.placesLeft,
-		countdown: formatCountdown(live.startsAt, new Date()),
+		countdown: countDaysBetween(now, live.startsAt) < 0 ? undefined : formatDaysUntil(live.startsAt, now),
 	};
 };
 

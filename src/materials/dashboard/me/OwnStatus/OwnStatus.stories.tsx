@@ -1,5 +1,5 @@
-// Storybook stories for OwnStatus: "Je status" for a member in good standing, with a link to the house rules
-// (Default), with a warn that counts, with a link to "Jij" (Warned), and when loading the card fails (Failed). Mock
+// Storybook stories for OwnStatus: "Je status" for a member in good standing, a row that leads to the house rules
+// (Default), with a warn that counts, a row that leads to "Jij" (Warned), and when loading the card fails (Failed). Mock
 // Service Worker answers the card: the member's row, the secret behind the QR code, their warns, ban and what they gave
 // on Ko-fi, and their visits to the stand.
 
@@ -48,7 +48,7 @@ const meta: Meta<typeof OwnStatus> = {
 		],
 		docs: {
 			description: {
-				component: '"Je status" on "Start" and "Jij": where you stand with the house rules, as a pill with one line under it. In order it links to the house rules; with a warn or a ban to "Jij", where "Waarom" says why.',
+				component: '"Je status" on "Start" and "Jij": where you stand with the house rules, as one row. In order it leads to the house rules; with a warn or a ban to "Jij", where "Waarom" says why.',
 			},
 			story: {
 				inline: false,

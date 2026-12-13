@@ -1,21 +1,30 @@
 // BadgeStamps is the card "Badges": a stamp for every con where your card was scanned at the DAC stand, with the next
-// con dashed and "Alles" to the page with all your badges, or, below the laptop width, a row of small stamps with how
-// many and the next chance that leads to that page. It loads the badges itself and shows nothing in the card while
-// they load.
+// con dashed and "Alles" to the page with all your badges, or a row of small stamps with how many and the next chance
+// that leads to that page. It loads the badges itself and shows nothing in the card while they load.
 
 import { useQuery } from '@tanstack/react-query';
 
 import { ownBadgesQuery } from '@/data/me/ownBadges';
 import type { OwnBadges } from '@/data/me/ownBadges';
+import { classNames } from '@/lib/classNames';
 import { OWN_BADGES_URL } from '@/lib/me/buildOwnUrls';
-import Icon from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import Card from '@/materials/components/Card/Card';
 import Stamp from '@/materials/components/Stamp/Stamp';
+import type { StampProps } from '@/materials/components/Stamp/Stamp';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
+import SummaryRow from '@/materials/dashboard/SummaryRow/SummaryRow';
+
+// How the badges show: 'stamps' large from the laptop width up and as the row of small stamps below it (Jij), 'row'
+// the row of small stamps at every width (Start).
+type BadgeStampsLayout = 'stamps' | 'row';
+
+export type BadgeStampsProps = {
+	// How the badges show (see BadgeStampsLayout). Defaults to 'stamps'.
+	layout?: BadgeStampsLayout;
+};
 
 // The empty circles in the row of small stamps before the first badge.
-const EMPTY_PLACES = [1, 2, 3];
+const EMPTY_STAMPS: StampProps[] = [{}, {}, {}];
 
 // The two lines beside the stamps: how many badges and the next chance ("3 badges", "Volgende kans: Dutch Comic Con,
 // 21 nov"), or without one where to get the first.
@@ -36,16 +45,26 @@ const getBadgeLines = ({ items, next }: OwnBadges) => {
 type BadgeStampsContentProps = {
 	// The member's badges and the next con.
 	badges: OwnBadges;
+	// How the badges show.
+	layout: BadgeStampsLayout;
 };
 
 // What the card holds once the badges have loaded.
-const BadgeStampsContent = ({ badges }: BadgeStampsContentProps) => {
+const BadgeStampsContent = ({
+	badges,
+	layout,
+}: BadgeStampsContentProps) => {
 	const { items, next } = badges;
 	const lines = getBadgeLines(badges);
+	const smallStamps = items.map((badge) => ({
+		value: badge.shortName,
+		text: badge.shortYear,
+		tone: badge.tone,
+	}));
 
 	return (
 		<>
-			{items.length > 0 ? (
+			{layout === 'stamps' && items.length > 0 && (
 				<ul className="badge-stamps-stamps">
 					{items.map((badge) => (
 						<li
@@ -76,7 +95,8 @@ const BadgeStampsContent = ({ badges }: BadgeStampsContentProps) => {
 						</li>
 					)}
 				</ul>
-			) : (
+			)}
+			{layout === 'stamps' && items.length === 0 && (
 				<div className="badge-stamps-empty">
 					{next && (
 						<Stamp
@@ -93,50 +113,17 @@ const BadgeStampsContent = ({ badges }: BadgeStampsContentProps) => {
 					</div>
 				</div>
 			)}
-			<div className="badge-stamps-summary">
-				<ul
-					className="badge-stamps-row"
-					aria-hidden="true"
-				>
-					{items.length > 0
-						? items.map((badge) => (
-							<li
-								key={badge.eventId}
-								className="badge-stamps-place"
-							>
-								<Stamp
-									value={badge.shortName}
-									text={badge.shortYear}
-									tone={badge.tone}
-									size="s"
-								/>
-							</li>
-						))
-						: EMPTY_PLACES.map((place) => (
-							<li
-								key={place}
-								className="badge-stamps-place"
-							>
-								<Stamp size="s" />
-							</li>
-						))}
-				</ul>
-				<div className="badge-stamps-lines">
-					<p className="body badge-stamps-total">
-						<Interactive
-							url={OWN_BADGES_URL}
-							value={lines.title}
-						/>
-					</p>
-					{lines.sub && <p className="body is-small badge-stamps-next">{lines.sub}</p>}
-				</div>
-				<Icon name="chevron-right" />
-			</div>
+			<SummaryRow
+				title={lines.title}
+				sub={lines.sub}
+				url={OWN_BADGES_URL}
+				stamps={items.length > 0 ? smallStamps : EMPTY_STAMPS}
+			/>
 		</>
 	);
 };
 
-const BadgeStamps = () => {
+const BadgeStamps = ({ layout = 'stamps' }: BadgeStampsProps) => {
 	const badges = useQuery(ownBadgesQuery());
 	const hasBadges = (badges.data?.items.length ?? 0) > 0;
 
@@ -144,19 +131,24 @@ const BadgeStamps = () => {
 		<Card
 			variant="inset"
 			title="Badges"
-			link={hasBadges
+			link={layout === 'stamps' && hasBadges
 				? {
 					value: 'Alles',
 					url: OWN_BADGES_URL,
 				}
 				: undefined}
-			className="badge-stamps"
+			className={classNames('badge-stamps', `is-${layout}`)}
 		>
 			<QueryContent
 				query={badges}
 				failedText="Je badges zijn niet geladen."
 			>
-				{(loaded) => <BadgeStampsContent badges={loaded} />}
+				{(loaded) => (
+					<BadgeStampsContent
+						badges={loaded}
+						layout={layout}
+					/>
+				)}
 			</QueryContent>
 		</Card>
 	);

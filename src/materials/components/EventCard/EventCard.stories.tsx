@@ -9,7 +9,7 @@ const meta: Meta<typeof EventCard> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'One event in an agenda: a photo with the cost as a tag, the date, what happens, time and place, who hosts it and "In je agenda". With a url the whole card is the link. An event without a photo shows its `placeholder` (PhotoPlaceholder) instead.',
+				component: 'One event in an agenda: a photo with how soon it is and the cost as tags, the date, what happens, time and place, who comes, who hosts it and "In je agenda". With a url the whole card is the link. An event without a photo shows its `placeholder` (PhotoPlaceholder) instead. The site\'s agenda shows the date and the cost (Default); "Op de planning" on Start shows how soon it is and who comes (WithStatus).',
 			},
 		},
 	},
@@ -36,5 +36,20 @@ export const Default: Story = {
 		hostAvatarUrl: '/media/demo-avatar.jpg',
 		url: '/agenda',
 		calendarUrl: '/agenda',
+	},
+};
+
+export const WithStatus: Story = {
+	args: {
+		title: 'Spelletjesmiddag',
+		countdown: 'Over 10 dagen',
+		timeLabel: 'Zo 29 nov · 13:00 – 18:00',
+		placeLabel: 'Den Haag',
+		placeholder: 'creative',
+		status: {
+			value: 'Aangemeld',
+			tone: 'good',
+		},
+		url: '/dashboard/evenementen/evenement/?id=21',
 	},
 };

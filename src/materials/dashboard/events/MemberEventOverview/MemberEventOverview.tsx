@@ -2,6 +2,7 @@
 // who comes and "Goed om te weten" on the right, and the programme under it.
 
 import type { EventDetails, LoadedEvent } from '@/data/events/events';
+import { getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatContribution } from '@/lib/events/formatContribution';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -112,8 +113,6 @@ const MemberEventOverview = ({
 	const { loaded, programme, people, names, address } = details;
 	const { event } = loaded;
 	const goodToKnow = buildGoodToKnow(event);
-	// Without a photo the event shows the placeholder picture of its kind.
-	const placeholderName = event.kind === 'online' ? 'online' : 'creative';
 
 	return (
 		<Columns className="member-event-overview">
@@ -133,7 +132,7 @@ const MemberEventOverview = ({
 					/>
 				) : (
 					<PhotoPlaceholder
-						name={placeholderName}
+						name={getEventPlaceholder(event.kind)}
 						ratio="16by10"
 					/>
 				)}

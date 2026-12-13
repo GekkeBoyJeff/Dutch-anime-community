@@ -50,12 +50,12 @@ const OwnSignupsPage = () => {
 							{ownEvents.length === 0 && (
 								<EmptyState
 									amelia="waving"
-									title="Nog nergens aangemeld"
-									text="Kijk in het overzicht wat er komt."
+									title="Je bent nog nergens voor aangemeld"
+									text="Meld je aan voor een meetup of watchparty, dan staat hij hier en bovenaan Start."
 									action={{
 										value: 'Naar het overzicht',
 										url: EVENTS_URL,
-										variant: 'outline',
+										variant: 'tertiary',
 									}}
 								/>
 							)}

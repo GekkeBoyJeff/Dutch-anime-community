@@ -1,9 +1,9 @@
 // The events as the dashboard shows them: every event the signed-in member may see, with their own place on its list
-// and, for a con, how many staff it has and how many blocks are short, as an item of EventList; and one event as its
-// page shows it, publishing it and deleting it. Which events come back is decided by RLS on events (a draft only for
-// the event team); the people on an event's list come through event_people(), because a member may not read the members
-// table, and the exact address only for those with a spot and the event team (RLS). The event team publishes and
-// deletes; every save about events loads everything under 'events' again.
+// and, for a con, how many staff it has and how many blocks are short, as an item of EventList or a card of Start; and
+// one event as its page shows it, publishing it and deleting it. Which events come back is decided by RLS on events (a
+// draft only for the event team); the people on an event's list come through event_people(), because a member may not
+// read the members table, and the exact address only for those with a spot and the event team (RLS). The event team
+// publishes and deletes; every save about events loads everything under 'events' again.
 
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -15,6 +15,11 @@ import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { formatEventPlace, getEventPlaceholder } from '@/lib/events/eventKinds';
+import { formatEventDateLine } from '@/lib/events/formatEventDateLine';
+import { formatDate, formatDaysUntil, formatDaysWithMonth } from '@/lib/formatDates';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
+import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
 import type { SignupPerson } from '@/materials/dashboard/events/SignupList/SignupList';
@@ -205,6 +210,26 @@ export const eventsQuery = (ownMemberId: number) => queryOptions({
 	queryFn: () => loadEvents(ownMemberId),
 });
 
+// The member's own place on a list they wait on: an offered spot with how long they have to take it ("Er is een plek
+// voor je · nog 23 uur", rounded up, so the last hour still says "nog 1 uur"), or their number on the waiting list
+// ("Wachtlijst · plek 3"). Undefined with a spot or without a place on the list.
+const formatWaitingPlace = (loaded: LoadedEvent): string | undefined => {
+	if (loaded.ownStatus === 'offered' && loaded.ownOfferExpiresAt) {
+		const hoursLeft = Math.max(Math.ceil((loaded.ownOfferExpiresAt.getTime() - Date.now()) / HOUR_IN_MS), 1);
+
+		return `Er is een plek voor je · nog ${hoursLeft} uur`;
+	}
+
+	if (loaded.ownStatus === 'waitlist') {
+		return `Wachtlijst · plek ${loaded.ownPlace}`;
+	}
+
+	return undefined;
+};
+
+// A full event: "Vol · 3 op de wachtlijst", or "Vol" when nobody waits.
+const formatFull = (waiting: number): string => (waiting > 0 ? `Vol · ${waiting} op de wachtlijst` : 'Vol');
+
 // The line about who comes, and the bar for an event with a limit.
 type EventStatus = {
 	status?: EventListItem['status'];
@@ -276,22 +301,12 @@ const buildEventStatus = (loaded: LoadedEvent, isOwnList: boolean): EventStatus 
 		};
 	}
 
-	if (loaded.ownStatus === 'offered' && loaded.ownOfferExpiresAt) {
-		// Rounded up, so the last hour still says "nog 1 uur" instead of "nog 0 uur".
-		const hoursLeft = Math.max(Math.ceil((loaded.ownOfferExpiresAt.getTime() - Date.now()) / HOUR_IN_MS), 1);
+	const waitingPlace = formatWaitingPlace(loaded);
 
+	if (waitingPlace) {
 		return {
 			status: {
-				text: `Er is een plek voor je · nog ${hoursLeft} uur`,
-				tone: 'warning',
-			},
-		};
-	}
-
-	if (loaded.ownStatus === 'waitlist') {
-		return {
-			status: {
-				text: `Wachtlijst · plek ${loaded.ownPlace}`,
+				text: waitingPlace,
 				tone: 'warning',
 			},
 		};
@@ -309,7 +324,7 @@ const buildEventStatus = (loaded: LoadedEvent, isOwnList: boolean): EventStatus 
 	if (loaded.isFull) {
 		return {
 			status: {
-				text: waiting > 0 ? `Vol · ${waiting} op de wachtlijst` : 'Vol',
+				text: formatFull(waiting),
 				tone: 'warning',
 			},
 			filled,
@@ -349,6 +364,80 @@ export const toEventListItem = (loaded: LoadedEvent, isOwnList: boolean, actions
 		url: buildEventPageUrl(event.id),
 		actions,
 		...buildEventStatus(loaded, isOwnList),
+	};
+};
+
+// Who comes, as the pill on a card under "Op de planning" on Start: the member's own place first ("Aangemeld",
+// "Wachtlijst · plek 3"), at a con the stand ("Kom langs bij de stand", not for its own staff, who have their shift),
+// otherwise how many come ("23 aangemeld") or how many spots are left ("Nog 5 plekken", "Vol · 3 op de wachtlijst").
+const buildEventCardStatus = (loaded: LoadedEvent): TagProps | undefined => {
+	const { event, signedUp, waiting } = loaded;
+
+	if (event.kind === 'con') {
+		return loaded.isOwnStaff ? undefined : { value: 'Kom langs bij de stand' };
+	}
+
+	if (loaded.ownStatus === 'signed_up') {
+		return {
+			value: 'Aangemeld',
+			tone: 'good',
+		};
+	}
+
+	const waitingPlace = formatWaitingPlace(loaded);
+
+	if (waitingPlace) {
+		return {
+			value: waitingPlace,
+			tone: 'yellow',
+		};
+	}
+
+	if (loaded.isFull) {
+		return {
+			value: formatFull(waiting),
+			tone: 'yellow',
+		};
+	}
+
+	if (event.signup_limit === null) {
+		return {
+			value: `${signedUp} aangemeld`,
+			icon: 'users',
+		};
+	}
+
+	// An offered spot counts as taken, as it does in sign_up().
+	const spotsLeft = event.signup_limit - signedUp - loaded.offered;
+
+	return { value: spotsLeft === 1 ? 'Nog 1 plek' : `Nog ${spotsLeft} plekken` };
+};
+
+// One coming event as a card under "Op de planning" on Start: how soon ("Over 10 dagen"), when ("Zo 29 nov · 13:00 –
+// 18:00", every week "Elke donderdag · 20:00", for a con its days "21 – 22 november"), where, its photo or the picture
+// of its kind, and who comes. `now` is the moment the page shows.
+export const toEventCard = (loaded: LoadedEvent, now: Date): EventCardProps => {
+	const { event, startsAt, endsAt } = loaded;
+	const countdown = formatDaysUntil(startsAt, now);
+	let timeLabel: string;
+
+	if (event.kind === 'con') {
+		timeLabel = formatDaysWithMonth(startsAt, endsAt ?? startsAt);
+	} else if (event.is_weekly) {
+		timeLabel = `Elke ${formatDate(startsAt, 'weekday')} · ${formatDate(startsAt, 'time')}`;
+	} else {
+		timeLabel = formatEventDateLine(startsAt, endsAt);
+	}
+
+	return {
+		title: event.name,
+		countdown: `${countdown.charAt(0).toUpperCase()}${countdown.slice(1)}`,
+		timeLabel,
+		placeLabel: formatEventPlace(event.kind, event.place),
+		media: loaded.photoUrl ? { src: loaded.photoUrl } : undefined,
+		placeholder: getEventPlaceholder(event.kind),
+		url: buildEventPageUrl(event.id),
+		status: buildEventCardStatus(loaded),
 	};
 };
 
