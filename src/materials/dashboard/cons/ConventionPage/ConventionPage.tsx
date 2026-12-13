@@ -148,7 +148,10 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, context: Conv
 	return {
 		currentPath: buildConventionUrl(convention.id, context.part),
 		title: convention.name,
-		letterMark: { value: convention.short_name },
+		letterMark: {
+			value: convention.short_name,
+			tone: convention.colour,
+		},
 		tag: {
 			value: kind.label,
 			tone: kind.tone,
@@ -194,6 +197,7 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, context: Conv
 const toConventionDraft = ({ convention }: LoadedConvention): ConventionDraft => ({
 	name: convention.name,
 	shortName: convention.short_name,
+	colour: convention.colour,
 	kind: convention.kind,
 	place: convention.place,
 	editionsPerYear: convention.editions_per_year,

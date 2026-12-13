@@ -430,6 +430,7 @@ export type Database = {
       conventions: {
         Row: {
           address: string | null
+          colour: Database["public"]["Enums"]["convention_colour"]
           contact_member_id: number | null
           created_at: string
           editions_per_year: number
@@ -442,6 +443,7 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          colour?: Database["public"]["Enums"]["convention_colour"]
           contact_member_id?: number | null
           created_at?: string
           editions_per_year?: number
@@ -454,6 +456,7 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          colour?: Database["public"]["Enums"]["convention_colour"]
           contact_member_id?: number | null
           created_at?: string
           editions_per_year?: number
@@ -3038,6 +3041,7 @@ export type Database = {
       my_badges: {
         Args: never
         Returns: {
+          colour: Database["public"]["Enums"]["convention_colour"]
           convention_name: string
           event_id: number
           event_name: string
@@ -3056,6 +3060,7 @@ export type Database = {
       my_next_con: {
         Args: never
         Returns: {
+          colour: Database["public"]["Enums"]["convention_colour"]
           convention_name: string
           ends_at: string
           event_id: number
@@ -3319,6 +3324,15 @@ export type Database = {
     Enums: {
       access: "none" | "read" | "edit"
       card_photo: "discord" | "amelia"
+      convention_colour:
+        | "plum"
+        | "purple"
+        | "blue"
+        | "teal"
+        | "green"
+        | "yellow"
+        | "orange"
+        | "red"
       convention_kind: "sales" | "events" | "cosplay"
       cost_category:
         | "print"
@@ -3539,6 +3553,16 @@ export const Constants = {
     Enums: {
       access: ["none", "read", "edit"],
       card_photo: ["discord", "amelia"],
+      convention_colour: [
+        "plum",
+        "purple",
+        "blue",
+        "teal",
+        "green",
+        "yellow",
+        "orange",
+        "red",
+      ],
       convention_kind: ["sales", "events", "cosplay"],
       cost_category: [
         "print",

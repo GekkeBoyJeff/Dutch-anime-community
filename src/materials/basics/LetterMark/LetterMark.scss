@@ -8,12 +8,17 @@
 	block-size: var(--letter-mark-size);
 	padding-inline: spacing(xs);
 	border-radius: $rounded-xs;
-	background-color: $color;
-	color: $background;
+	color: $on-tint;
 	@include type-size(caption);
 	font-weight: $weight-medium;
 	line-height: 1;
 	white-space: nowrap;
+
+	@each $tint in $tints {
+		&.is-#{$tint} {
+			background-color: var(--tint-#{$tint}-text);
+		}
+	}
 
 	&.is-32 {
 		--letter-mark-size: 2rem;

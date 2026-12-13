@@ -48,6 +48,8 @@ export type ListedConvention = {
 	name: string;
 	// Its short name, in its mark: "DCC".
 	shortName: string;
+	// The colour of its mark.
+	colour: Enums<'convention_colour'>;
 	kind: Enums<'convention_kind'>;
 	place: string;
 	// How many editions it had and has, of those this member may see.
@@ -199,6 +201,7 @@ export const toListedConvention = (row: ConventionRow, people: Map<number, ConsP
 		id: row.id,
 		name: row.name,
 		shortName: row.short_name,
+		colour: row.colour,
 		kind: row.kind,
 		place: row.place,
 		editionCount: editions.length,
@@ -303,6 +306,7 @@ export const loadConsEditors = async (): Promise<ConsEditor[]> => {
 const toConventionColumns = (draft: ConventionDraft) => ({
 	name: draft.name.trim(),
 	short_name: draft.shortName.trim(),
+	colour: draft.colour,
 	kind: draft.kind,
 	place: draft.place.trim(),
 	editions_per_year: draft.editionsPerYear,

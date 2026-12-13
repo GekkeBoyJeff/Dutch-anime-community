@@ -5,6 +5,7 @@
 	--stamp-text-size: 0.53125rem;
 	--stamp-ring: #{$color-tertiary};
 	--stamp-fill: #{$tag};
+	--stamp-dash: #{$border-strong};
 	--stamp-outline: 0 0 transparent;
 
 	display: flex;
@@ -73,19 +74,12 @@
 		}
 	}
 
-	&.is-purple {
-		--stamp-ring: #{$tint-purple-text};
-		--stamp-fill: #{$tint-purple};
-	}
-
-	&.is-yellow {
-		--stamp-ring: #{$tint-yellow-text};
-		--stamp-fill: #{$tint-yellow};
-	}
-
-	&.is-green {
-		--stamp-ring: #{$tint-green-text};
-		--stamp-fill: #{$tint-green};
+	@each $tint in $tints {
+		&.is-#{$tint} {
+			--stamp-ring: var(--tint-#{$tint}-text);
+			--stamp-fill: var(--tint-#{$tint});
+			--stamp-dash: var(--tint-#{$tint}-text);
+		}
 	}
 
 	&.is-m {
@@ -114,7 +108,7 @@
 
 	&.is-upcoming {
 		.stamp-circle {
-			border: $line-strong dashed $border-strong;
+			border: $line-strong dashed var(--stamp-dash);
 			background-color: $background;
 			box-shadow: var(--stamp-outline);
 			color: $color-tertiary;

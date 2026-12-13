@@ -1,0 +1,18 @@
+.convention-dialog {
+	.convention-dialog-colours {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+
+		.interactive {
+			display: flex;
+			border-radius: $rounded-xs;
+
+			&[aria-pressed='true'] {
+				box-shadow:
+					0 0 0 $line-strong $background,
+					0 0 0 calc(2 * #{$line-strong}) $selected;
+			}
+		}
+	}
+}

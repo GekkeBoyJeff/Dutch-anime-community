@@ -363,7 +363,10 @@ export const Conventions: Story = {
 						url: '/dashboard/cons/conventie/?id=1',
 						sub: 'Jaarbeurs Utrecht',
 						summary: 'Verkoop · Jaarbeurs Utrecht · Zomer 2027 · 12 – 13 juni · 9 edities · sinds 2023',
-						letterMark: { value: 'DCC' },
+						letterMark: {
+							value: 'DCC',
+							tone: 'plum',
+						},
 					},
 					{
 						kind: 'tag',
@@ -389,7 +392,10 @@ export const Conventions: Story = {
 						url: '/dashboard/cons/conventie/?id=2',
 						sub: 'World Forum, Den Haag',
 						summary: 'Events · World Forum, Den Haag · Mei 2027 · 7 – 9 mei · 4 edities · sinds 2023',
-						letterMark: { value: 'AC' },
+						letterMark: {
+							value: 'AC',
+							tone: 'purple',
+						},
 					},
 					{
 						kind: 'tag',

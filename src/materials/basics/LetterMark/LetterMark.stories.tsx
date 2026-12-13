@@ -1,8 +1,9 @@
-// Storybook stories for LetterMark: a con's short name in its dark square.
+// Storybook stories for LetterMark: a con's short name in the square of its colour. Every colour a convention can have
+// is in the tone control.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import LetterMark from './LetterMark';
+import LetterMark, { LETTER_MARK_TONES } from './LetterMark';
 import type { LetterMarkSize } from './LetterMark';
 
 // The three sizes, smallest first, for the size control.
@@ -14,11 +15,15 @@ const meta: Meta<typeof LetterMark> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'The short name of something without a picture, such as a con, in a dark rounded square beside its full name.',
+				component: 'The short name of something without a picture, such as a con, in a rounded square of its colour beside its full name. The colour is one of the tints of the design system.',
 			},
 		},
 	},
 	argTypes: {
+		tone: {
+			control: 'inline-radio',
+			options: LETTER_MARK_TONES,
+		},
 		size: {
 			control: 'inline-radio',
 			options: SIZES,
@@ -33,6 +38,7 @@ type Story = StoryObj<typeof LetterMark>;
 export const Default: Story = {
 	args: {
 		value: 'DCC',
+		tone: 'plum',
 		size: 40,
 	},
 };
