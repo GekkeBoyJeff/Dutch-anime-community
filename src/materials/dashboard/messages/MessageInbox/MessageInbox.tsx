@@ -1,12 +1,12 @@
 // MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": the views (everything in the inbox,
 // the inbox per topic, and the archive) with their counts and a search above the list, and the open conversation beside
-// it. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says
-// which one is open.
+// it. On a computer the list and the conversation fill the rest of the screen's height, each scrolling on its own. On a
+// phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is
+// open, and the conversation then fills the screen above the tab bar.
 
 import { classNames } from '@/lib/classNames';
 import { TOPICS } from '@/lib/messages/messageTopics';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
-import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -45,9 +45,7 @@ export type MessageInboxProps = {
 	hasOpen: boolean;
 	// The page of the inbox, where a conversation opens with ?id=.
 	pageUrl: string;
-	// The button back to the list on a phone and a tablet ("Formulieren").
-	backLabel: string;
-	// The conversation open beside the list. Defaults to none.
+	// The conversation open beside the list, with its way back to the list on a phone and a tablet. Defaults to none.
 	conversation?: MessageConversationProps;
 };
 
@@ -97,7 +95,6 @@ const MessageInbox = ({
 	openId,
 	hasOpen,
 	pageUrl,
-	backLabel,
 	conversation,
 }: MessageInboxProps) => (
 	<div className={classNames('message-inbox', hasOpen && 'has-open')}>
@@ -136,12 +133,6 @@ const MessageInbox = ({
 					}}
 					className="message-inbox-open"
 				>
-					<Button
-						value={backLabel}
-						icon="arrow-left"
-						variant="secondary"
-						url={pageUrl}
-					/>
 					{conversation && (
 						<MessageConversation
 							key={openId}

@@ -30,11 +30,15 @@ const meta: Meta<typeof MessageConversation> = {
 		],
 		docs: {
 			description: {
-				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, the button to archive it and a ⋯ menu, and the member who sent it when they are known; what they sent on the left and the answers of DAC on the right, with who wrote them, their closing in short, how far sending got and "Opnieuw versturen" for one the mail server refused; and the field to answer at the bottom, with the closing that goes along in grey, which sends the answer itself.',
+				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, the button to archive it and a ⋯ menu; the chat, which opens at its newest message, with the member who sent it when they are known, what they sent on the left in white and the answers of DAC on the right in the dark, with who wrote them, their closing in short, how far sending got and "Opnieuw versturen" for one the mail server refused; and the field to answer at the bottom, with the closing that goes along in grey, which sends the answer itself. Below the desktop width the way back to the list stands above it, and on a phone the ⋯ menu beside it.',
 			},
 		},
 	},
 	args: {
+		back: {
+			value: 'Mail',
+			url: '/dashboard/berichten/mail/',
+		},
 		topic: 'cons',
 		place: 'Mail op contact@example.com',
 		title: '[Cons] Standplaats op Voorbeeldcon 2027',
@@ -44,7 +48,7 @@ const meta: Meta<typeof MessageConversation> = {
 		action: {
 			value: 'Archiveren',
 			icon: 'archive',
-			variant: 'secondary',
+			variant: 'outline',
 			onClick: fn(),
 		},
 		menuLabel: 'Meer acties voor [Cons] Standplaats op Voorbeeldcon 2027',
@@ -152,7 +156,7 @@ export const Form: Story = {
 		action: {
 			value: 'Terug naar de inbox',
 			icon: 'arrow-left',
-			variant: 'secondary',
+			variant: 'outline',
 			onClick: fn(),
 		},
 		menuLabel: 'Meer acties voor het bericht van Name Surname',

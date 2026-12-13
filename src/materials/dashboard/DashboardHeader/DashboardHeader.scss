@@ -3,6 +3,12 @@
 	flex-direction: column;
 	gap: spacing(m);
 
+	@include bp(desktop, true) {
+		&.is-hidden {
+			display: none;
+		}
+	}
+
 	.dashboard-header-trail {
 		display: flex;
 		align-items: center;

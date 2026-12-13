@@ -119,6 +119,8 @@ const FormsPage = () => {
 			<DashboardPage
 				// The open form keeps the room in the tab bar for its answer field.
 				actions={openedFromUrl ? undefined : [CLOSING_HEADER_ACTION]}
+				// On a phone and a tablet the open form is a page of its own, with its own way back to the list.
+				isDesktopOnly={openedFromUrl !== undefined}
 				query={forms}
 				failedText="De formulieren zijn niet geladen."
 			>
@@ -149,9 +151,12 @@ const FormsPage = () => {
 						openId={open?.id}
 						hasOpen={openedFromUrl !== undefined}
 						pageUrl={FORMS_URL}
-						backLabel="Formulieren"
 						conversation={open && {
 							...buildFormActions(open),
+							back: {
+								value: 'Formulieren',
+								url: FORMS_URL,
+							},
 							topic: open.topic,
 							place: `Formulier op ${open.page}`,
 							archivedAt: open.archived_at ?? undefined,
