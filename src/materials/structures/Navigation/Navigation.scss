@@ -289,12 +289,23 @@
 				gap: spacing(m);
 			}
 
-			.link {
+			.navigation-sign-in {
 				display: none;
 
 				@include bp(desktop) {
-					display: inline;
+					display: inline-grid;
 					margin-inline-end: spacing(m);
+				}
+
+				.link {
+					grid-area: 1 / 1;
+					justify-self: end;
+				}
+
+				.navigation-sign-in-reserve {
+					grid-area: 1 / 1;
+					font-weight: $weight-medium;
+					visibility: hidden;
 				}
 			}
 

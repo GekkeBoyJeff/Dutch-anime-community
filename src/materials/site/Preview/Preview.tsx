@@ -16,6 +16,7 @@ import { useBlockDrag } from '@/hooks/content/useBlockDrag';
 import { useEditorEvents } from '@/hooks/content/useEditorEvents';
 import { useEditorMarks, type ScrollRequest } from '@/hooks/content/useEditorMarks';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { SignedInContext } from '@/hooks/useIsSignedIn';
 import { buildPostSitePath } from '@/lib/content/buildContentUrls';
 import type { PageBlock } from '@/lib/content/pageVersion';
 import { tellEditor, type EditorMarks, type EditorMessage } from '@/lib/content/previewMessages';
@@ -159,35 +160,41 @@ const Preview = () => {
 		frame = buildPageFrame(frameData.pages, POST_PATH, frameData.teamFaces);
 	}
 
+	// The editor is signed in, but the preview shows the menu bar as a visitor who is not sees it: with "Inloggen", so
+	// a change to it shows here.
 	if (content?.kind === 'page') {
 		return (
-			<SiteFrame
-				navigation={frame?.navigation}
-				footer={frame?.footer}
-			>
-				<PageBlocks items={pageFills ? fillPreviewBlocks(visibleBlocks, pageFills) : visibleBlocks} />
-				{frameDrag && (
-					<PreviewDragLabel
-						value={frameDrag.label}
-						x={frameDrag.x}
-						y={frameDrag.y}
-					/>
-				)}
-			</SiteFrame>
+			<SignedInContext.Provider value={false}>
+				<SiteFrame
+					navigation={frame?.navigation}
+					footer={frame?.footer}
+				>
+					<PageBlocks items={pageFills ? fillPreviewBlocks(visibleBlocks, pageFills) : visibleBlocks} />
+					{frameDrag && (
+						<PreviewDragLabel
+							value={frameDrag.label}
+							x={frameDrag.x}
+							y={frameDrag.y}
+						/>
+					)}
+				</SiteFrame>
+			</SignedInContext.Provider>
 		);
 	}
 
 	if (content?.kind === 'post') {
 		return (
-			<SiteFrame
-				navigation={frame?.navigation}
-				footer={frame?.footer}
-			>
-				<Article
-					post={content.post}
-					morePosts={[]}
-				/>
-			</SiteFrame>
+			<SignedInContext.Provider value={false}>
+				<SiteFrame
+					navigation={frame?.navigation}
+					footer={frame?.footer}
+				>
+					<Article
+						post={content.post}
+						morePosts={[]}
+					/>
+				</SiteFrame>
+			</SignedInContext.Provider>
 		);
 	}
 

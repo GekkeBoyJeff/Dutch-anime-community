@@ -48,6 +48,7 @@ export type SiteNavigation = {
 	brand: NavBrand;
 	items?: SiteNavItem[];
 	login?: NavLink;
+	dashboard?: NavLink;
 	support?: NavLink;
 	action?: NavLink;
 };
@@ -141,6 +142,7 @@ export const buildNavigation = (navigation: SiteNavigation, teamFaces: AvatarPro
 		brand: navigation.brand,
 		items,
 		login: navigation.login,
+		dashboard: navigation.dashboard,
 		support: navigation.support,
 		action: navigation.action,
 	};
