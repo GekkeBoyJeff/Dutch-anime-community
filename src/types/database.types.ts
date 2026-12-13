@@ -3102,6 +3102,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_convention_practical: {
+        Args: {
+          convention_address: string
+          parts: Json
+          target_convention: number
+        }
+        Returns: undefined
+      }
       set_mailbox_holders: {
         Args: { holder_ids: number[]; target_mailbox_id: number }
         Returns: undefined

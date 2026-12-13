@@ -10,7 +10,8 @@ import ConventionOverview from './ConventionOverview';
 // Next year, so the edition then is still to come whenever the story is opened.
 const NEXT_YEAR = new Date().getFullYear() + 1;
 
-// A convention as its page loads it: two editions, three people at the con and a member of DAC, and what was agreed.
+// A convention as its page loads it: two editions, three people at the con and a member of DAC, what was agreed, and
+// nothing in Praktisch yet.
 export const LOADED_CONVENTION: LoadedConvention = {
 	convention: {
 		id: 1,
@@ -117,6 +118,7 @@ export const LOADED_CONVENTION: LoadedConvention = {
 			},
 		},
 	],
+	practicalParts: [],
 };
 
 const meta: Meta<typeof ConventionOverview> = {

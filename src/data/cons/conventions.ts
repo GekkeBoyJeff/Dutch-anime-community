@@ -1,12 +1,14 @@
 // The conventions of "Cons": the list, one convention with what its tabs show, and making, changing and removing one. Whoever has Cons reads them, and with edit access changes them (RLS); the event team reads the
 // conventions too, and the editions of a convention are the cons under Evenementen that this member may see. The
-// members a page names come from consPeople.ts.
+// members a page names come from consPeople.ts, and the parts of its Praktisch from practicalParts.ts.
 
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import { loadConsPeople } from '@/data/cons/consPeople';
 import type { ConsPerson } from '@/data/cons/consPeople';
+import { loadPracticalParts } from '@/data/cons/practicalParts';
+import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
@@ -90,6 +92,8 @@ export type LoadedConvention = {
 	members: ConventionMember[];
 	// What was agreed, newest first.
 	agreements: ConventionAgreement[];
+	// The parts of its Praktisch, in their order.
+	practicalParts: LoadedPracticalPart[];
 };
 
 // A convention with its editions, each with its event; RLS leaves out the editions whose event this member may not see
@@ -204,7 +208,7 @@ export const conventionsQuery = () => queryOptions({
 
 const loadConvention = async (conventionId: number): Promise<LoadedConvention | null> => {
 	const supabase = getSupabase();
-	const [{ data: row }, { data: contacts }, { data: agreements }] = await Promise.all([
+	const [{ data: row }, { data: contacts }, { data: agreements }, practicalParts] = await Promise.all([
 		selectConventions().eq('id', conventionId).maybeSingle().throwOnError(),
 		supabase.from('convention_contacts').select('*').eq('convention_id', conventionId).order('created_at').throwOnError(),
 		supabase
@@ -213,6 +217,7 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 			.eq('convention_id', conventionId)
 			.order('created_at', { ascending: false })
 			.throwOnError(),
+		loadPracticalParts(conventionId),
 	]);
 
 	if (!row) {
@@ -242,11 +247,12 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 			createdAt: agreement.created_at,
 			writer: agreement.written_by === null ? undefined : people.get(agreement.written_by),
 		})),
+		practicalParts,
 	};
 };
 
-// One convention with its editions, the people at the con and the members of DAC around it, and what was agreed, for
-// its page and each of its tabs; null when it does not exist or this member may not see it.
+// One convention with its editions, the people at the con and the members of DAC around it, what was agreed and its
+// Praktisch, for its page and each of its tabs; null when it does not exist or this member may not see it.
 export const conventionQuery = (conventionId: number) => queryOptions({
 	queryKey: ['cons', conventionId],
 	queryFn: () => loadConvention(conventionId),
