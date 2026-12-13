@@ -15,6 +15,7 @@ import type { AnimationEvent, KeyboardEvent, PointerEvent, ReactNode } from 'rea
 import { classNames } from '@/lib/classNames';
 import { canUseWebGL, createCardScene, startCardLoop, VIEW_DISTANCE } from '@/lib/members/createCardScene';
 import type { CardMotion, CardScene } from '@/lib/members/createCardScene';
+import { SUPPORTER_TIERS } from '@/lib/money/supporterTiers';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -127,13 +128,6 @@ export type MemberCardProps = {
 const SIDE_LABELS: Record<MemberCardSide, string> = {
 	front: 'Voorkant',
 	back: 'Achterkant',
-};
-
-// The tier names the card writes when the consumer gives none.
-const TIER_LABELS: Record<MemberCardTier, string> = {
-	shatei: 'Shatei',
-	kaikei: 'Kaikei',
-	kyoudai: 'Kyoudai',
 };
 
 // The colours and lines of each rank come from a colorset, so the text on a dark card is light and on a light card
@@ -507,6 +501,8 @@ const MemberCard = ({
 	const draggedRef = useRef(false);
 
 	const isMetal = METAL_RANKS.includes(rank) || Boolean(tier);
+	// The name the card writes at the foot when the consumer gives none.
+	const tierName = SUPPORTER_TIERS.find((supporterTier) => supporterTier.id === tier)?.name;
 
 	// A change of tier while the card is on screen is animated. `previousTier` is the rim the card had before: it stays
 	// under the new rim while that flows round the card, or fades out when there is no new tier, and goes once that
@@ -873,7 +869,7 @@ const MemberCard = ({
 								isEmpty={isEmpty}
 								teamGroup={teamGroup}
 								visits={visits}
-								tierLabel={tier && (tierLabel ?? TIER_LABELS[tier])}
+								tierLabel={tier && (tierLabel ?? tierName)}
 								size={size}
 							/>
 						</CardFace>

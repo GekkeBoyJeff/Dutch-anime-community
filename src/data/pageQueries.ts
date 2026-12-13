@@ -91,6 +91,7 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/jij/declaraties/nieuw/': (client, params, own) => client.prefetchQuery(claimFormQuery(params.get('opnieuw') ? Number(params.get('opnieuw')) : undefined, own.id)),
 	'/dashboard/jij/gegevens/': (client, _params, own) => client.prefetchQuery(ownDetailsQuery(own.id)),
 	'/dashboard/jij/meldingen/': (client) => client.prefetchQuery(pushChoicesQuery()),
+	'/dashboard/jij/supporter/': (client, _params, own) => client.prefetchQuery(ownCardQuery(own)),
 	'/dashboard/leden/': (client) => client.prefetchQuery(memberCountsQuery()),
 	'/dashboard/leden/bans/': (client) => client.prefetchQuery(bansQuery()),
 	'/dashboard/leden/lid/': (client, params) => client.prefetchQuery(dossierQuery(getId(params))),

@@ -1,13 +1,12 @@
 'use client';
 
 // OwnDetailsPage is "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your
-// card, your favourite anime, the photo on your card, whether the site shows you at the events you go to, your name on
-// the Thank you wall once you gave, and in the team a few words for the back of your card and your own banner at its
-// top, on Het team), downloading everything DAC keeps about you, and deleting your account. "Opslaan" is in the header
-// once your details have loaded, which below the desktop width makes it the button in the tab bar; Enter in a field
-// saves too. The database decides what may change: a column grant lets a member update only these fields of their own
-// members row (RLS), never their rank or Discord ID, and a trigger refuses their name on the Thank you wall when they
-// never gave.
+// card, your favourite anime, the photo on your card, whether the site shows you at the events you go to, and in the
+// team a few words for the back of your card and your own banner at its top, on Het team), downloading everything DAC
+// keeps about you, and deleting your account. "Opslaan" is in the header once your details have loaded, which below
+// the desktop width makes it the button in the tab bar; Enter in a field saves too. The database decides what may
+// change: a column grant lets a member update only these fields of their own members row (RLS), never their rank or
+// Discord ID.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -45,8 +44,6 @@ type OwnDetailsFormProps = {
 	name: string;
 	// Shows "Over jou" and the banner, for someone in the team.
 	isInTeam: boolean;
-	// Lets the member switch their name on for the Thank you wall: only who gave on Ko-fi.
-	canBeOnThankYouWall: boolean;
 	// Takes a change to the form.
 	onChange: (change: Partial<OwnProfile>) => void;
 	// Saves the form (Enter in a field).
@@ -54,13 +51,11 @@ type OwnDetailsFormProps = {
 };
 
 // The form of "Jij › Gegevens": the name on your card, your favourite anime, a few words and your banner for someone in
-// the team, the photo on your card, whether the site shows that you go to an event, and your name on the Thank you
-// wall.
+// the team, the photo on your card, and whether the site shows that you go to an event.
 const OwnDetailsForm = ({
 	profile,
 	name,
 	isInTeam,
-	canBeOnThankYouWall,
 	onChange,
 	onSubmit,
 }: OwnDetailsFormProps) => {
@@ -68,7 +63,6 @@ const OwnDetailsForm = ({
 	const handleFavouriteAnimeChange = (event: ChangeEvent<HTMLInputElement>) => onChange({ favouriteAnime: event.target.value });
 	const handleCardPhotoChange = (value: string) => onChange({ cardPhoto: value as Enums<'card_photo'> });
 	const handleWhoGoesChange = (checked: boolean) => onChange({ isShownInWhoGoes: checked });
-	const handleThankYouWallChange = (checked: boolean) => onChange({ isOnThankYouWall: checked });
 	const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => onChange({ about: event.target.value });
 	// A banner just picked shows at once (picking one is choosing to show it); without one there is nothing to show.
 	const handleBannerChange = (banner?: PickedImage) => onChange({
@@ -76,10 +70,6 @@ const OwnDetailsForm = ({
 		isBannerShown: banner !== undefined,
 	});
 	const handleBannerShownChange = (checked: boolean) => onChange({ isBannerShown: checked });
-	// Only who gave on Ko-fi may switch their name on for the Thank you wall (the database refuses it otherwise), but a
-	// name that is on can always be switched off, also when its Ko-fi name was linked to someone else. The switch stays
-	// here until it moves to the supporter page under Jij.
-	const isThankYouWallDisabled = !canBeOnThankYouWall && !profile.isOnThankYouWall;
 
 	return (
 		<Form onSubmit={onSubmit}>
@@ -147,13 +137,6 @@ const OwnDetailsForm = ({
 				description="Je voornaam en foto op de site, bij events waar je je voor aanmeldt"
 				checked={profile.isShownInWhoGoes}
 				onCheckedChange={handleWhoGoesChange}
-			/>
-			<Switch
-				label="Je naam op de Thank you-muur"
-				description={isThankYouWallDisabled ? 'Kan als je DAC steunt via Ko-fi' : 'Op de site, bij iedereen die DAC steunt'}
-				checked={profile.isOnThankYouWall}
-				disabled={isThankYouWallDisabled}
-				onCheckedChange={handleThankYouWallChange}
 			/>
 			<Hint
 				icon="discord"
@@ -246,7 +229,6 @@ const OwnDetailsPage = () => {
 									profile={profile}
 									name={loadedDetails.name}
 									isInTeam={isInTeam}
-									canBeOnThankYouWall={loadedDetails.canBeOnThankYouWall}
 									onChange={updateProfile}
 									onSubmit={() => handleSave(loadedDetails)}
 								/>

@@ -1,0 +1,132 @@
+.own-support {
+	display: contents;
+
+	.own-support-summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(xl);
+
+		.own-support-summary-text {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+			max-inline-size: $measure;
+		}
+
+		> .media {
+			flex: none;
+			inline-size: 8rem;
+
+			@include bp(desktop, true) {
+				display: none;
+			}
+		}
+	}
+
+	.own-support-threshold {
+		color: $color-secondary;
+
+		@include bp(tablet) {
+			display: none;
+		}
+	}
+
+	.card {
+		.segmented-control {
+			align-self: flex-start;
+
+			@include bp(tablet) {
+				display: none;
+			}
+		}
+
+		.button {
+			align-self: flex-start;
+		}
+	}
+
+	.own-support-perks {
+		inline-size: 100%;
+		border-collapse: collapse;
+
+		.own-support-perks-head {
+			@include bp(tablet, true) {
+				display: none;
+			}
+		}
+
+		.own-support-perks-tier {
+			padding: spacing(s) spacing(m);
+			text-align: center;
+			vertical-align: middle;
+
+			@include bp(tablet, true) {
+				padding-inline-end: 0;
+				text-align: end;
+
+				&.is-hidden {
+					display: none;
+				}
+			}
+
+			@include bp(tablet) {
+				inline-size: 8rem;
+
+				&.is-own {
+					background-color: $card;
+				}
+			}
+
+			.own-support-perks-name {
+				display: block;
+				font-weight: $weight-medium;
+			}
+
+			.own-support-perks-amount {
+				display: block;
+				color: $color-secondary;
+				@include type(small);
+			}
+
+			.tag {
+				margin-block-start: spacing(xs);
+			}
+
+			.own-support-perks-from {
+				color: $color-tertiary;
+				@include type(small);
+				white-space: nowrap;
+
+				@include bp(tablet) {
+					display: none;
+				}
+			}
+		}
+
+		.own-support-perks-group {
+			padding-block: spacing(l) spacing(xs);
+			color: $color-secondary;
+			@include type(small);
+			font-weight: $weight-medium;
+			text-align: start;
+		}
+
+		.own-support-perks-row {
+			border-block-start: $line solid $border;
+
+			.own-support-perks-perk {
+				padding-block: spacing(s);
+				font-weight: $weight-regular;
+				text-align: start;
+
+				.switch {
+					--switch-label-weight: #{$weight-regular};
+					min-block-size: 0;
+					padding-block: 0;
+					border-block: 0;
+				}
+			}
+		}
+	}
+}
