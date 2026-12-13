@@ -92,6 +92,7 @@ import '@/materials/dashboard/events/StaffTab/StaffTab.scss';
 import '@/materials/dashboard/events/RosterTab/RosterTab.scss';
 import '@/materials/dashboard/events/AfterCon/AfterCon.scss';
 import '@/materials/dashboard/events/EventCosts/EventCosts.scss';
+import '@/materials/dashboard/cons/ConventionPicker/ConventionPicker.scss';
 import '@/materials/dashboard/events/PlanEventPage/PlanEventPage.scss';
 import '@/materials/dashboard/events/OwnBlocksPage/OwnBlocksPage.scss';
 import '@/materials/dashboard/events/OwnSignupsPage/OwnSignupsPage.scss';

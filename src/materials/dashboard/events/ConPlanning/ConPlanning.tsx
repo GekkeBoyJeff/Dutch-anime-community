@@ -42,8 +42,11 @@ type StaffDraft = PickedStaff & {
 	id?: number;
 };
 
-// The con's part of the form: its days, its staff, the roster settings and what staff needs to know on the day.
+// The con's part of the form: which convention it is an edition of, its days, its staff, the roster settings and what
+// staff needs to know on the day.
 export type ConDraft = {
+	// The convention it is an edition of; null for a one-off con ("Geen conventie").
+	conventionId: number | null;
 	// The days with their opening hours.
 	days: ConDayDraft[];
 	// Who helps at the stand.

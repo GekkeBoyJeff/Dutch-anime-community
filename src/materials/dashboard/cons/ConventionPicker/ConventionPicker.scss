@@ -1,0 +1,9 @@
+.convention-picker {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	.convention-picker-question {
+		color: $color-secondary;
+	}
+}

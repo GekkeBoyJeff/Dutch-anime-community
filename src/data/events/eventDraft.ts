@@ -1,5 +1,5 @@
 // The form that plans an event or changes one ("Plannen"): loading it from an event, and saving it. The event team
-// plans (RLS); a con also saves its days, roster settings and staff.
+// plans (RLS); a con also saves its convention, days, roster settings and staff.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -87,8 +87,10 @@ export const EMPTY_EVENT_DRAFT: EventDraft = {
 	isOtherAge: false,
 };
 
-// The con's part of the form of a new con: blocks of 2 hours, 3 to 6 people per block, and nothing else filled in.
+// The con's part of the form of a new con: no convention ("Geen conventie"), blocks of 2 hours, 3 to 6 people per
+// block, and nothing else filled in.
 export const EMPTY_CON_DRAFT: ConDraft = {
+	conventionId: null,
 	days: [],
 	staff: [],
 	blockMinutes: 120,
@@ -172,6 +174,7 @@ const loadConDraft = async (eventId: number): Promise<ConDraft> => {
 	const settings = settingsResult.data;
 
 	return {
+		conventionId: settings.convention_id,
 		days: daysResult.data.map((day) => ({
 			id: day.id,
 			day: day.day,
@@ -356,14 +359,16 @@ const saveStaff = async (eventId: number, draft: ConDraft, saved: ConDraft | und
 	await supabase.from('staff').insert(added.map((person) => toStaffRow(eventId, person))).throwOnError();
 };
 
-// Saves the con's settings, days and staff, and makes the blocks of every day whose hours or block length changed.
-// The database refuses new blocks for a day where people already stand (generate_blocks); that error comes back.
-// `isCopy` is true for a copy ("Dupliceren"): its days and staff are new rows, not the original's.
+// Saves the con's convention, settings, days and staff, and makes the blocks of every day whose hours or block length
+// changed. The database refuses new blocks for a day where people already stand (generate_blocks); that error comes
+// back. `isCopy` is true for a copy ("Dupliceren"): its days and staff are new rows, not the original's. A copy keeps
+// the original's convention, because its form starts from the original's con draft.
 const saveConDraft = async (eventId: number, draft: ConDraft, saved: ConDraft | undefined, isCopy: boolean) => {
 	const supabase = getSupabase();
 	await supabase
 		.from('con_editions')
 		.update({
+			convention_id: draft.conventionId,
 			block_minutes: draft.blockMinutes,
 			min_per_block: draft.minPerBlock ?? 1,
 			max_per_block: draft.maxPerBlock ?? draft.minPerBlock ?? 1,
@@ -558,5 +563,6 @@ export const useSaveEventDraft = () => useSave({
 	failure: (error) => (error.message.startsWith('generate_blocks: people stand')
 		? 'Op die dag staan al mensen in het rooster. Haal ze eerst uit hun blokken, dan kun je de tijden of de bloklengte veranderen.'
 		: 'Opslaan lukte niet. Probeer het opnieuw.'),
-	refresh: [['events'], ['money']],
+	// A con's convention is saved with it, and Cons lists each convention's editions, so 'cons' loads again too.
+	refresh: [['events'], ['money'], ['cons']],
 });

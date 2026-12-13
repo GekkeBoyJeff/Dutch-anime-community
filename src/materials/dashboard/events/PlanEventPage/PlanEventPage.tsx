@@ -1,8 +1,9 @@
 'use client';
 
 // PlanEventPage is "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change
-// one, ?kopie= to start from a copy): the event form, with beside it how the event will look on the site and what is
-// still needed to publish. Only the event team gets here; the database refuses anyone else.
+// one, ?kopie= to start from a copy, ?conventie= for a new con of that convention): the event form, with beside it how
+// the event will look on the site and what is still needed to publish. Only the event team gets here; the database
+// refuses anyone else.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -26,6 +27,7 @@ import Divider from '@/materials/basics/Divider/Divider';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
+import ConventionPicker from '@/materials/dashboard/cons/ConventionPicker/ConventionPicker';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -124,6 +126,28 @@ const findMissingFields = (draft: EventDraft): MissingEventFields => ({
 	whenAndWhere: !draft.name.trim() || !draft.date || !draft.startTime || !draft.place.trim(),
 	photo: draft.kind !== 'online' && !draft.photo,
 });
+
+// The form of a new event before anything is typed: a con of one convention when its address names that convention
+// (?conventie=), else the empty form.
+const buildNewEventForm = (conventionId: number | undefined) => {
+	if (!conventionId) {
+		return {
+			draft: EMPTY_EVENT_DRAFT,
+			conDraft: EMPTY_CON_DRAFT,
+		};
+	}
+
+	return {
+		draft: {
+			...EMPTY_EVENT_DRAFT,
+			kind: 'con' as const,
+		},
+		conDraft: {
+			...EMPTY_CON_DRAFT,
+			conventionId,
+		},
+	};
+};
 
 // The header: "Nieuw evenement", or the event's name with its step. Changing a published event is a step under its page,
 // so the header shows "Aanpassen" under it.
@@ -619,8 +643,8 @@ type PlanEventFormProps = {
 	onDelete: () => void;
 };
 
-// The form itself, in one card: its sections one under the other, a con's own part instead of "Aanmelden", and for an
-// event that exists "Evenement verwijderen" at the bottom.
+// The form itself, in one card: its sections one under the other, for a con its convention and its own part instead of
+// "Aanmelden", and for an event that exists "Evenement verwijderen" at the bottom.
 const PlanEventForm = ({
 	draft,
 	conDraft,
@@ -635,6 +659,26 @@ const PlanEventForm = ({
 			isExisting={existing !== undefined}
 			onChange={onChange}
 		/>
+
+		{draft.kind === 'con' && (
+			<>
+				<Divider />
+				<section className="plan-event-section">
+					<Title
+						value="Conventie"
+						size={4}
+						element="h2"
+					/>
+					<ConventionPicker
+						value={conDraft.conventionId}
+						onValueChange={(conventionId) => onConDraftChange({
+							...conDraft,
+							conventionId,
+						})}
+					/>
+				</section>
+			</>
+		)}
 
 		<Divider />
 
@@ -708,6 +752,7 @@ const PlanEventPage = () => {
 	const searchParams = useSearchParams();
 	const editId = Number(searchParams.get('id')) || undefined;
 	const copyId = Number(searchParams.get('kopie')) || undefined;
+	const newForm = buildNewEventForm(Number(searchParams.get('conventie')) || undefined);
 	const { modules, own, setMenuPath } = useDashboard();
 	const canEdit = hasEditAccess(modules, 'events');
 	const deleteEvent = useDeleteEvent();
@@ -727,9 +772,10 @@ const PlanEventPage = () => {
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const start = plan.data ?? undefined;
 	const source = start?.source;
-	// Until the event has loaded the form is empty; the header shows no buttons then.
-	const draft = changedDraft ?? start?.draft ?? EMPTY_EVENT_DRAFT;
-	const conDraft = changedConDraft ?? source?.conDraft ?? EMPTY_CON_DRAFT;
+	// Until something is typed the form shows the event it starts from, or for a new event its new form; until the event
+	// has loaded the header shows no buttons.
+	const draft = changedDraft ?? (start?.source ? start.draft : newForm.draft);
+	const conDraft = changedConDraft ?? source?.conDraft ?? newForm.conDraft;
 	// What is being saved, from the save until the browser has moved on to the event or to "Concepten".
 	const savingStatus = save.isPending || save.isSuccess ? save.variables?.status : undefined;
 
