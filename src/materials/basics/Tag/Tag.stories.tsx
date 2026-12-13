@@ -34,7 +34,7 @@ export const Purple: Story = {
 
 export const Butter: Story = {
 	args: {
-		value: 'Verkoop',
+		value: 'Stand',
 		tone: 'butter',
 	},
 };

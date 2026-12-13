@@ -1,10 +1,10 @@
 // Storybook stories for DashboardHeader: the header of a detail (Default), of a module's page (Page), of a page with a
 // search beside its title and facts under it (PageWithSearch), of a detail inside a detail with its parent in the
 // breadcrumb (DetailInADetail), of a draft with two buttons (SeveralActions), of a convention with its short name
-// before its title (Convention), the member's name on the page colour that "Jij" opens with (Hero), and only the
-// breadcrumb, for a page whose content names it (Breadcrumb). Below the desktop width the header puts its buttons in the
-// tab bar, which only the dashboard's frame draws, so a header on its own shows them on a desktop; DashboardShell's
-// story WithActions shows them in the tab bar.
+// before its title and what DAC does there as tags among its facts (Convention), the member's name on the page colour
+// that "Jij" opens with (Hero), and only the breadcrumb, for a page whose content names it (Breadcrumb). Below the
+// desktop width the header puts its buttons in the tab bar, which only the dashboard's frame draws, so a header on its
+// own shows them on a desktop; DashboardShell's story WithActions shows them in the tab bar.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -263,11 +263,15 @@ export const Convention: Story = {
 			value: 'DCC',
 			tone: 'plum',
 		},
-		tag: {
-			value: 'Verkoop',
-			tone: 'yellow',
-		},
 		facts: [
+			{
+				text: 'Stand',
+				tone: 'butter',
+			},
+			{
+				text: 'Events',
+				tone: 'purple',
+			},
 			{
 				text: 'Jaarbeurs Utrecht',
 				icon: 'map-pin',

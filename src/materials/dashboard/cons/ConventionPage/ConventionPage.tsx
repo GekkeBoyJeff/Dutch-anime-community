@@ -1,7 +1,7 @@
 'use client';
 
-// ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its short name, kind, place, how often it comes
-// back and its site in the header, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie", and
+// ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its short name, what DAC does there, its place,
+// how often it comes back and its site in the header, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie", and
 // under it its tabs "Overzicht", "Contacten", "Praktisch", "Documenten", "Edities" and, for whoever may change Cons,
 // "Mail" (&deel=), with someone at the con opened over them (&contact=). It is one static page for every convention,
 // because the site is a static export.
@@ -18,7 +18,7 @@ import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildConventionUrl, CONS_URL } from '@/lib/cons/buildConsUrls';
 import type { ConventionPart } from '@/lib/cons/buildConsUrls';
-import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
+import { CONVENTION_ACTIVITIES, getConventionActivities } from '@/lib/cons/conventionActivities';
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
 import { STAFF_TAG } from '@/lib/cons/staffTag';
 import { hasEditAccess } from '@/lib/dashboardModules';
@@ -117,17 +117,21 @@ const buildConventionActions = (loaded: LoadedConvention, {
 	];
 };
 
-// The header: "Conventie" until the convention has loaded, or when it does not exist; then its short name, name and kind, where it
-// is, how often it comes back and its site, its buttons, and the tabs with the number of people at the con, of
-// documents, of editions and, for whoever may change Cons, of its mail.
+// The header: "Conventie" until the convention has loaded, or when it does not exist; then its short name and name,
+// what DAC does there as tags, where it is, how often it comes back and its site, its buttons, and the tabs with the
+// number of people at the con, of documents, of editions and, for whoever may change Cons, of its mail.
 const getConventionHeader = (loaded: LoadedConvention | undefined, context: ConventionHeaderContext): DashboardPageHeader => {
 	if (!loaded) {
 		return { title: 'Conventie' };
 	}
 
 	const { convention } = loaded;
-	const kind = CONVENTION_KINDS[convention.kind];
+	const activityFacts: MetaItem[] = getConventionActivities(convention).map((activity) => ({
+		text: CONVENTION_ACTIVITIES[activity].label,
+		tone: CONVENTION_ACTIVITIES[activity].tone,
+	}));
 	const facts: MetaItem[] = [
+		...activityFacts,
 		{
 			icon: 'map-pin',
 			text: convention.place,
@@ -151,10 +155,6 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, context: Conv
 		letterMark: {
 			value: convention.short_name,
 			tone: convention.colour,
-		},
-		tag: {
-			value: kind.label,
-			tone: kind.tone,
 		},
 		facts,
 		actions: buildConventionActions(loaded, context),
@@ -198,7 +198,7 @@ const toConventionDraft = ({ convention }: LoadedConvention): ConventionDraft =>
 	name: convention.name,
 	shortName: convention.short_name,
 	colour: convention.colour,
-	kind: convention.kind,
+	activities: getConventionActivities(convention),
 	place: convention.place,
 	editionsPerYear: convention.editions_per_year,
 	website: convention.website ?? '',

@@ -13,7 +13,7 @@ const meta: Meta<typeof ConventionContactDialog> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: '"Contact toevoegen" and "Contact aanpassen" under a convention\'s "Contacten": the name of someone at the con, their role there, their organisation, e-mail, phone and a note. A name and a role are needed.',
+				component: '"Contact toevoegen" and "Contact aanpassen" under a convention\'s "Contacten": the name of someone at the con, their role there out of a list (Standhouders, Programma en panels, Pers, Facturen), their organisation, e-mail, phone and a note, one field under the other. A name and a role are needed.',
 			},
 			story: {
 				inline: false,

@@ -22,10 +22,10 @@ values
 	('68000000000000002', 'd8000000-0000-4000-8000-000000000002', 'Other Member', 'badge_other', 'member'),
 	('68000000000000003', 'd8000000-0000-4000-8000-000000000003', 'Cons Manager', 'badge_cons', 'event_manager');
 
-insert into public.conventions (name, short_name, kind, place)
+insert into public.conventions (name, short_name, has_stand, has_events, place)
 values
-	('Dutch Comic Con pgtap', 'DCC', 'sales', 'Jaarbeurs Utrecht'),
-	('Heroes Made in Asia pgtap', 'HMIA', 'sales', 'Breda');
+	('Dutch Comic Con pgtap', 'DCC', true, false, 'Jaarbeurs Utrecht'),
+	('Heroes Made in Asia pgtap', 'HMIA', true, false, 'Breda');
 
 -- The cons and meetups, each starting the given number of hours from now and lasting eight hours, or until the given
 -- end.
@@ -219,7 +219,7 @@ select ok(has_function_privilege('authenticated', 'public.my_next_con()', 'execu
 
 select pg_temp.sign_in('badge_cons');
 select throws_ok(
-	$$ insert into public.conventions (name, kind, place) values ('Elfia pgtap', 'cosplay', 'Haarzuilens') $$,
+	$$ insert into public.conventions (name, has_stand, has_events, place) values ('Elfia pgtap', false, true, 'Haarzuilens') $$,
 	'23502',
 	null,
 	'a convention needs a short name'
@@ -249,7 +249,7 @@ select lives_ok(
 
 select pg_temp.sign_in('badge_member');
 select throws_ok(
-	$$ insert into public.conventions (name, short_name, kind, place) values ('Elfia pgtap', 'Elfia', 'cosplay', 'Haarzuilens') $$,
+	$$ insert into public.conventions (name, short_name, has_stand, has_events, place) values ('Elfia pgtap', 'Elfia', false, true, 'Haarzuilens') $$,
 	'42501',
 	null,
 	'a member without Cons makes no convention'

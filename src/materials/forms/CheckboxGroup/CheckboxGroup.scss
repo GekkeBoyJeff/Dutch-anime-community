@@ -6,4 +6,14 @@
 	&.is-row {
 		gap: spacing(s);
 	}
+
+	&.is-divided {
+		gap: 0;
+		border-block-start: $line solid $border;
+
+		.checkbox-field {
+			padding-block: spacing(m);
+			border-block-end: $line solid $border;
+		}
+	}
 }

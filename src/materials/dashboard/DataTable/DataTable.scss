@@ -74,12 +74,12 @@
 		}
 
 		.data-table-cell {
-			padding: spacing(m);
+			padding: var(--data-table-cell-padding, #{spacing(m)});
 			border-block-start: $line solid $border;
 			vertical-align: middle;
 
 			@include bp(tablet) {
-				padding-inline: spacing(l);
+				padding-inline: var(--data-table-cell-padding, #{spacing(l)});
 			}
 
 			@include bp(tablet, true) {
@@ -188,6 +188,20 @@
 								display: none;
 							}
 						}
+
+						.data-table-highlight {
+							color: $color;
+							@include type(caption);
+							font-weight: $weight-regular;
+
+							@include bp(tablet) {
+								display: none;
+							}
+
+							.data-table-note {
+								color: $color-secondary;
+							}
+						}
 					}
 				}
 			}
@@ -204,6 +218,23 @@
 				padding-inline-start: 0;
 				color: $color-tertiary;
 				text-align: end;
+			}
+
+			.data-table-lines {
+				display: flex;
+				flex-direction: column;
+
+				.data-table-lines-sub {
+					color: $color-secondary;
+					@include type(caption);
+					font-weight: $weight-regular;
+				}
+			}
+
+			.data-table-tags {
+				display: inline-flex;
+				flex-wrap: wrap;
+				gap: spacing(s);
 			}
 
 			.data-table-person {

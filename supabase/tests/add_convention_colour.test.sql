@@ -20,8 +20,8 @@ values
 	('69000000000000001', 'd9000000-0000-4000-8000-000000000001', 'Colour Member', 'colour_member', 'member'),
 	('69000000000000002', 'd9000000-0000-4000-8000-000000000002', 'Colour Cons', 'colour_cons', 'event_manager');
 
-insert into public.conventions (name, short_name, kind, place, colour)
-values ('Heroes Made in Asia pgtap', 'HMIA', 'sales', 'Breda', 'red');
+insert into public.conventions (name, short_name, has_stand, has_events, place, colour)
+values ('Heroes Made in Asia pgtap', 'HMIA', true, false, 'Breda', 'red');
 
 -- The cons, each starting the given number of hours from now and lasting eight hours.
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
@@ -106,7 +106,7 @@ $$;
 select pg_temp.sign_in('colour_cons');
 
 select lives_ok(
-	$$ insert into public.conventions (name, short_name, kind, place) values ('Elfia pgtap', 'EL', 'cosplay', 'Haarzuilens') $$,
+	$$ insert into public.conventions (name, short_name, has_stand, has_events, place) values ('Elfia pgtap', 'EL', false, true, 'Haarzuilens') $$,
 	'Cons makes a convention without picking a colour'
 );
 select is(
@@ -115,7 +115,7 @@ select is(
 	'a convention without a picked colour is plum'
 );
 select lives_ok(
-	$$ insert into public.conventions (name, short_name, kind, place, colour) values ('Castlefest pgtap', 'CF', 'events', 'Lisse', 'teal') $$,
+	$$ insert into public.conventions (name, short_name, has_stand, has_events, place, colour) values ('Castlefest pgtap', 'CF', false, true, 'Lisse', 'teal') $$,
 	'Cons picks the colour of a new convention'
 );
 select is(

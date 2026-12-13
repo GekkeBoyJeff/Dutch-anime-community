@@ -35,8 +35,8 @@ select id, 'treasurer' from public.members where discord_handle = 'cc_reader';
 
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
 
-insert into public.conventions (name, short_name, kind, place)
-values ('Contacts pgtap', 'CP', 'sales', 'Jaarbeurs Utrecht');
+insert into public.conventions (name, short_name, has_stand, has_events, place)
+values ('Contacts pgtap', 'CP', true, false, 'Jaarbeurs Utrecht');
 
 -- Someone at the con with every way to reach them, and the manager as the member of DAC who does the panels.
 insert into public.convention_contacts (convention_id, name, role, organisation, email, phone, note)

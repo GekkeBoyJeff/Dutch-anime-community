@@ -18,5 +18,9 @@
 			@include type(small);
 			color: $color;
 		}
+
+		&.is-tag + .is-tag {
+			margin-inline-start: calc(-1 * #{spacing(s)});
+		}
 	}
 }

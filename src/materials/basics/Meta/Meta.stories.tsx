@@ -56,3 +56,27 @@ export const WithLink: Story = {
 		],
 	},
 };
+
+// Facts that are tags, before the others: what DAC does at a con, then where it is and how often it comes back.
+export const WithTags: Story = {
+	args: {
+		items: [
+			{
+				text: 'Stand',
+				tone: 'butter',
+			},
+			{
+				text: 'Events',
+				tone: 'purple',
+			},
+			{
+				icon: 'map-pin',
+				text: 'Jaarbeurs Utrecht',
+			},
+			{
+				icon: 'calendar',
+				text: '2 keer per jaar',
+			},
+		],
+	},
+};

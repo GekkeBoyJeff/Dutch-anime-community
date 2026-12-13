@@ -434,8 +434,9 @@ export type Database = {
           contact_member_id: number | null
           created_at: string
           editions_per_year: number
+          has_events: boolean
+          has_stand: boolean
           id: number
-          kind: Database["public"]["Enums"]["convention_kind"]
           name: string
           place: string
           short_name: string
@@ -447,8 +448,9 @@ export type Database = {
           contact_member_id?: number | null
           created_at?: string
           editions_per_year?: number
+          has_events?: boolean
+          has_stand?: boolean
           id?: never
-          kind: Database["public"]["Enums"]["convention_kind"]
           name: string
           place: string
           short_name: string
@@ -460,8 +462,9 @@ export type Database = {
           contact_member_id?: number | null
           created_at?: string
           editions_per_year?: number
+          has_events?: boolean
+          has_stand?: boolean
           id?: never
-          kind?: Database["public"]["Enums"]["convention_kind"]
           name?: string
           place?: string
           short_name?: string
@@ -3335,7 +3338,6 @@ export type Database = {
         | "yellow"
         | "orange"
         | "red"
-      convention_kind: "sales" | "events" | "cosplay"
       cost_category:
         | "print"
         | "material"
@@ -3565,7 +3567,6 @@ export const Constants = {
         "orange",
         "red",
       ],
-      convention_kind: ["sales", "events", "cosplay"],
       cost_category: [
         "print",
         "material",

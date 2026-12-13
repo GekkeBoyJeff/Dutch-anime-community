@@ -17,6 +17,8 @@ import { loadPracticalParts } from '@/data/cons/practicalParts';
 import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { getConventionActivities } from '@/lib/cons/conventionActivities';
+import type { ConventionActivity } from '@/lib/cons/conventionActivities';
 import { getEditionName } from '@/lib/cons/getEditionName';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
 import type { ConventionAgreement } from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
@@ -28,7 +30,8 @@ import type { Enums, Tables } from '@/types/database.types';
 export type ConventionEdition = {
 	// The event of the edition, to open it under Evenementen.
 	eventId: number;
-	// Its name without the convention's in front: "Zomer 2027" for "Dutch Comic Con Zomer 2027".
+	// Its name without the convention's in front: "Zomer 2027" for "Dutch Comic Con Zomer 2027", and "Mei 2027" for
+	// "AnimeCon 2027" (getEditionName).
 	name: string;
 	// Its days: "12 – 13 juni".
 	days: string;
@@ -50,7 +53,8 @@ export type ListedConvention = {
 	shortName: string;
 	// The colour of its mark.
 	colour: Enums<'convention_colour'>;
-	kind: Enums<'convention_kind'>;
+	// What DAC does there: a stand, events or both.
+	activities: ConventionActivity[];
 	place: string;
 	// How many editions it had and has, of those this member may see.
 	editionCount: number;
@@ -134,7 +138,7 @@ const toConventionEditions = (row: ConventionRow): ConventionEdition[] => {
 
 		return {
 			eventId: edition.events.id,
-			name: getEditionName(edition.events.name, row.name),
+			name: getEditionName(edition.events.name, row.name, edition.events.starts_at),
 			days: formatDaysWithMonth(edition.events.starts_at, endsAt),
 			startsAt: edition.events.starts_at,
 			endsAt,
@@ -202,7 +206,7 @@ export const toListedConvention = (row: ConventionRow, people: Map<number, ConsP
 		name: row.name,
 		shortName: row.short_name,
 		colour: row.colour,
-		kind: row.kind,
+		activities: getConventionActivities(row),
 		place: row.place,
 		editionCount: editions.length,
 		firstYear: firstEdition && formatDate(firstEdition.startsAt, 'year'),
@@ -307,7 +311,8 @@ const toConventionColumns = (draft: ConventionDraft) => ({
 	name: draft.name.trim(),
 	short_name: draft.shortName.trim(),
 	colour: draft.colour,
-	kind: draft.kind,
+	has_stand: draft.activities.includes('stand'),
+	has_events: draft.activities.includes('events'),
 	place: draft.place.trim(),
 	editions_per_year: draft.editionsPerYear,
 	website: draft.website.trim() || null,

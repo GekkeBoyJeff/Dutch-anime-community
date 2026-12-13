@@ -1,5 +1,5 @@
-// Storybook stories for ConsPage: "Cons" with four conventions of each kind, with and without a next edition, as the
-// conventions table answers with their editions (Default), without any convention (Empty), and when loading fails
+// Storybook stories for ConsPage: "Cons" with four conventions, with a stand, events or both, and with and without a
+// next edition, as the conventions table answers with their editions (Default), without any convention (Empty), and when loading fails
 // (Failed). Mock Service Worker answers the page's requests.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -29,7 +29,8 @@ export const CONVENTIONS = [
 		name: 'AnimeCon',
 		short_name: 'AnimeCon',
 		colour: 'purple',
-		kind: 'events',
+		has_stand: false,
+		has_events: true,
 		place: 'World Forum, Den Haag',
 		address: null,
 		editions_per_year: 1,
@@ -46,7 +47,8 @@ export const CONVENTIONS = [
 		name: 'Dutch Comic Con',
 		short_name: 'DCC',
 		colour: 'plum',
-		kind: 'sales',
+		has_stand: true,
+		has_events: true,
 		place: 'Jaarbeurs Utrecht',
 		address: 'Jaarbeursplein 6, Utrecht',
 		editions_per_year: 2,
@@ -63,7 +65,8 @@ export const CONVENTIONS = [
 		name: 'Elfia',
 		short_name: 'Elfia',
 		colour: 'green',
-		kind: 'cosplay',
+		has_stand: true,
+		has_events: false,
 		place: 'Kasteel de Haar, Haarzuilens',
 		address: null,
 		editions_per_year: 1,
@@ -79,7 +82,8 @@ export const CONVENTIONS = [
 		name: 'Fantasy Fest',
 		short_name: 'FF',
 		colour: 'plum',
-		kind: 'cosplay',
+		has_stand: true,
+		has_events: false,
 		place: 'Ahoy, Rotterdam',
 		address: null,
 		editions_per_year: 1,
@@ -123,7 +127,7 @@ const meta: Meta<typeof ConsPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Cons": every convention DAC goes to, with its kind, its next edition, how many editions it had and who at DAC keeps the contact; a search and a filter per kind. "Nieuwe conventie" makes one and opens it.',
+				component: '"Cons": every convention DAC goes to, with what DAC does there (a stand, events or both), its next edition, how many editions it had and who at DAC keeps the contact; a search and a filter on what DAC does, where a convention with both counts under both. "Nieuwe conventie" makes one and opens it.',
 			},
 			story: {
 				inline: false,

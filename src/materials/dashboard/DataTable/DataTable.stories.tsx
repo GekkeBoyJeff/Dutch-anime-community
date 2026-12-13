@@ -1,7 +1,7 @@
 // Storybook stories for DataTable: a list of members with their faces (Default), a list of tickets with an icon,
 // the faces of who was in it and a ⋯ menu (Tickets), the editions of a con sorted by a heading, with their average
-// above them, a chevron at the end of each and pages under them (Editions), and conventions with their short names
-// (Conventions).
+// above them, a chevron at the end of each and pages under them (Editions), and conventions with their short names,
+// what DAC does there as tags, a count over the year it began and a chevron at the end of each row (Conventions).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -15,7 +15,7 @@ const meta: Meta<typeof DataTable> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A list of records as a table: the header, then one row per item whose name links the whole row. Every cell is data of one kind (a name, text, a tag, a person or faces), so it looks the same on every page. Below the tablet width the header and the detail columns hide, and the name shows its summary line. A page may let the headings sort the rows (a chevron marks the column), put a row such as an average above them on the colour of a card, end each row that opens in an icon such as a chevron, and show the rows a page at a time, with which rows show on the left and ‹ and › on the right; it sorts the rows itself.',
+				component: 'A list of records as a table: the header, then one row per item whose name links the whole row. Every cell is data of one kind (a name, text with an optional line under it, a tag or a few, a person or faces), so it looks the same on every page. Below the tablet width the header and the detail columns hide, and the name shows its summary lines. A page may let the headings sort the rows (a chevron marks the column), put a row such as an average above them on the colour of a card, end each row that opens in an icon such as a chevron, and show the rows a page at a time, with which rows show on the left and ‹ and › on the right; it sorts the rows itself.',
 			},
 		},
 	},
@@ -338,12 +338,13 @@ export const Editions: Story = {
 
 export const Conventions: Story = {
 	args: {
+		trailingIcon: 'chevron-right',
 		columns: [
 			{
 				heading: 'Conventie',
 			},
 			{
-				heading: 'Soort',
+				heading: 'Wat DAC doet',
 				isDetail: true,
 			},
 			{
@@ -364,16 +365,28 @@ export const Conventions: Story = {
 						value: 'Dutch Comic Con',
 						url: '/dashboard/cons/conventie/?id=1',
 						sub: 'Jaarbeurs Utrecht',
-						summary: 'Verkoop · Jaarbeurs Utrecht · Zomer 2027 · 12 – 13 juni · 9 edities · sinds 2023',
+						summary: 'Stand en events · Jaarbeurs Utrecht',
+						summaryHighlight: {
+							value: 'Zomer 2027 · 12 – 13 juni',
+							note: '9 edities',
+						},
 						letterMark: {
 							value: 'DCC',
 							tone: 'plum',
 						},
 					},
 					{
-						kind: 'tag',
-						value: 'Verkoop',
-						tone: 'yellow',
+						kind: 'tags',
+						items: [
+							{
+								value: 'Stand',
+								tone: 'butter',
+							},
+							{
+								value: 'Events',
+								tone: 'purple',
+							},
+						],
 					},
 					{
 						kind: 'text',
@@ -381,7 +394,8 @@ export const Conventions: Story = {
 					},
 					{
 						kind: 'text',
-						value: '9 edities · sinds 2023',
+						value: '9 edities',
+						sub: 'sinds 2023',
 					},
 				],
 			},
@@ -393,16 +407,24 @@ export const Conventions: Story = {
 						value: 'AnimeCon',
 						url: '/dashboard/cons/conventie/?id=2',
 						sub: 'World Forum, Den Haag',
-						summary: 'Events · World Forum, Den Haag · Mei 2027 · 7 – 9 mei · 4 edities · sinds 2023',
+						summary: 'Events · World Forum, Den Haag',
+						summaryHighlight: {
+							value: 'Mei 2027 · 7 – 9 mei',
+							note: '4 edities',
+						},
 						letterMark: {
 							value: 'AC',
 							tone: 'purple',
 						},
 					},
 					{
-						kind: 'tag',
-						value: 'Events',
-						tone: 'purple',
+						kind: 'tags',
+						items: [
+							{
+								value: 'Events',
+								tone: 'purple',
+							},
+						],
 					},
 					{
 						kind: 'text',
@@ -410,7 +432,8 @@ export const Conventions: Story = {
 					},
 					{
 						kind: 'text',
-						value: '4 edities · sinds 2023',
+						value: '4 edities',
+						sub: 'sinds 2023',
 					},
 				],
 			},

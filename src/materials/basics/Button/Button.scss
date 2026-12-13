@@ -113,6 +113,13 @@
 			background-color: $status-error-text;
 			box-shadow: none;
 		}
+
+		&:disabled,
+		&[aria-disabled='true']:not(.is-pending) {
+			background-color: $status-error-border;
+			color: $on-danger;
+			opacity: $disabled-opacity;
+		}
 	}
 
 	&.is-dashed {

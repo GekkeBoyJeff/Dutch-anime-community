@@ -1,0 +1,40 @@
+.delete-convention-dialog {
+	.delete-convention-dialog-points {
+		border-block-start: $line solid $border;
+
+		.delete-convention-dialog-point {
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(m);
+			padding-block: spacing(m);
+			border-block-end: $line solid $border;
+
+			.delete-convention-dialog-icon {
+				display: flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				inline-size: 2.125rem;
+				block-size: 2.125rem;
+				border-radius: $rounded-s;
+				background-color: $status-success;
+				color: $status-success-text;
+
+				&.is-gone {
+					background-color: $status-error;
+					color: $status-error-text;
+				}
+			}
+
+			.delete-convention-dialog-text {
+				color: $color-secondary;
+				@include type(small);
+
+				.delete-convention-dialog-lead {
+					color: $color;
+					font-weight: $weight-semibold;
+				}
+			}
+		}
+	}
+}

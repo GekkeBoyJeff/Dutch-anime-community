@@ -49,8 +49,8 @@ cross join public.members as member
 where mailbox.address = 'pgtap-cm-info@dutchanimecommunity.nl' and member.discord_handle in ('cm_head', 'cm_yakuza');
 
 -- Its mail comes from a whole domain and one address, and from the e-mail of a contact typed with capitals.
-insert into public.conventions (name, short_name, kind, place)
-values ('Pgtap Mail Con', 'PMC', 'sales', 'Utrecht');
+insert into public.conventions (name, short_name, has_stand, has_events, place)
+values ('Pgtap Mail Con', 'PMC', true, false, 'Utrecht');
 
 insert into public.convention_mail_addresses (convention_id, address)
 select convention.id, entry
@@ -64,8 +64,8 @@ where name = 'Pgtap Mail Con';
 
 -- A second convention with a domain and a contact of its own, whose mail must stay out of the first one's list, and the
 -- other way round.
-insert into public.conventions (name, short_name, kind, place)
-values ('Pgtap Second Con', 'PSC', 'cosplay', 'Den Haag');
+insert into public.conventions (name, short_name, has_stand, has_events, place)
+values ('Pgtap Second Con', 'PSC', false, true, 'Den Haag');
 
 insert into public.convention_mail_addresses (convention_id, address)
 select id, '@pgtap-second.example'

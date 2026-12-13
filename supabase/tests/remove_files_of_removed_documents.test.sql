@@ -37,10 +37,10 @@ from (
 		('pgtap-documents-loose', 'published', 'Losse con', 90)
 ) as seeded (slug, status, name, offset_days);
 
-insert into public.conventions (name, short_name, kind, place)
+insert into public.conventions (name, short_name, has_stand, has_events, place)
 values
-	('Con A pgtap documents', 'CA', 'sales', 'Jaarbeurs Utrecht'),
-	('Con B pgtap documents', 'CB', 'events', 'World Forum, Den Haag');
+	('Con A pgtap documents', 'CA', true, false, 'Jaarbeurs Utrecht'),
+	('Con B pgtap documents', 'CB', false, true, 'World Forum, Den Haag');
 
 create function pg_temp.event_id(event_slug text)
 returns bigint

@@ -32,6 +32,9 @@ export type CheckboxGroupProps = {
 	disabled?: boolean;
 	// The look of every checkbox: boxes with a label, or selectable rows (see CheckboxVariant). Defaults to default.
 	variant?: CheckboxVariant;
+	// Draws a line above, between and below the checkboxes, so they read as one list of rows, such as what DAC does at
+	// a con. Defaults to false.
+	isDivided?: boolean;
 	// Accessible name for the group; use this or aria-labelledby.
 	ariaLabel?: string;
 	// The id of a visible heading that names the group; use this or ariaLabel.
@@ -46,6 +49,7 @@ const CheckboxGroup = ({
 	onValueChange,
 	disabled,
 	variant = 'default',
+	isDivided = false,
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
 	className,
@@ -57,7 +61,7 @@ const CheckboxGroup = ({
 
 	return (
 		<BaseCheckboxGroup
-			className={classNames('checkbox-group', `is-${variant}`, className)}
+			className={classNames('checkbox-group', `is-${variant}`, isDivided && 'is-divided', className)}
 			value={value}
 			onValueChange={onValueChange}
 			disabled={disabled}

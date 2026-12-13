@@ -1,12 +1,12 @@
 // ConventionContactDialog is the dialog "Contact toevoegen" and "Contact aanpassen" under a convention's "Contacten":
-// the name of someone at the con, their role there, who they work for, how to reach them and a note. This dialog only
-// asks; the part around it saves.
+// the name of someone at the con, their role there out of a fixed list, who they work for, how to reach them and a
+// note, one field under the other. This dialog only asks; the part around it saves.
 
 import { useState } from 'react';
 
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
-import FieldRow from '@/materials/forms/FieldRow/FieldRow';
+import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -33,6 +33,9 @@ export type ConventionContactDialogProps = {
 	onConfirm: (draft: ConventionContactDraft) => void;
 };
 
+// The roles someone at a con can have, under "Rol bij de con".
+const ROLES = ['Standhouders', 'Programma en panels', 'Pers', 'Facturen'];
+
 // What a new contact starts with.
 const NEW_CONTACT: ConventionContactDraft = {
 	name: '',
@@ -53,13 +56,15 @@ const ConventionContactDialog = ({
 }: ConventionContactDialogProps) => {
 	const [draft, setDraft] = useState<ConventionContactDraft>(contact ?? NEW_CONTACT);
 	const isNew = contact === undefined;
+	// A role that is not in the list stays as its own option, so opening and saving a contact never changes its role.
+	const roles = contact && !ROLES.includes(contact.role) ? [...ROLES, contact.role] : ROLES;
 
 	return (
 		<Modal
 			open
 			onClose={onClose}
 			title={isNew ? 'Contact toevoegen' : 'Contact aanpassen'}
-			text={`Bij ${conventionName}.`}
+			text={`Bij ${conventionName}. Mail van dit adres komt ook onder Mail.`}
 			confirmLabel={isNew ? 'Toevoegen' : 'Opslaan'}
 			isConfirmDisabled={!draft.name.trim() || !draft.role.trim()}
 			isConfirmPending={isPending}
@@ -75,56 +80,52 @@ const ConventionContactDialog = ({
 					})}
 				/>
 			</Field>
-			<FieldRow>
-				<Field label="Rol bij de con">
-					<TextInput
-						value={draft.role}
-						placeholder="Bijv. Standhouders"
-						maxLength={100}
-						onChange={(change) => setDraft({
-							...draft,
-							role: change.target.value,
-						})}
-					/>
-				</Field>
-				<Field label="Organisatie">
-					<TextInput
-						value={draft.organisation}
-						placeholder="Mag leeg"
-						maxLength={100}
-						onChange={(change) => setDraft({
-							...draft,
-							organisation: change.target.value,
-						})}
-					/>
-				</Field>
-			</FieldRow>
-			<FieldRow>
-				<Field label="E-mail">
-					<TextInput
-						type="email"
-						value={draft.email}
-						placeholder="Mag leeg"
-						maxLength={200}
-						onChange={(change) => setDraft({
-							...draft,
-							email: change.target.value,
-						})}
-					/>
-				</Field>
-				<Field label="Telefoon">
-					<TextInput
-						type="tel"
-						value={draft.phone}
-						placeholder="Mag leeg"
-						maxLength={40}
-						onChange={(change) => setDraft({
-							...draft,
-							phone: change.target.value,
-						})}
-					/>
-				</Field>
-			</FieldRow>
+			<Field label="Rol bij de con">
+				<Select
+					value={draft.role || null}
+					placeholder="Kies een rol"
+					items={roles.map((role) => ({ value: role }))}
+					onValueChange={(value) => setDraft({
+						...draft,
+						role: value ?? '',
+					})}
+				/>
+			</Field>
+			<Field label="Organisatie">
+				<TextInput
+					value={draft.organisation}
+					placeholder="Mag leeg"
+					maxLength={100}
+					onChange={(change) => setDraft({
+						...draft,
+						organisation: change.target.value,
+					})}
+				/>
+			</Field>
+			<Field label="E-mail">
+				<TextInput
+					type="email"
+					value={draft.email}
+					placeholder="Mag leeg"
+					maxLength={200}
+					onChange={(change) => setDraft({
+						...draft,
+						email: change.target.value,
+					})}
+				/>
+			</Field>
+			<Field label="Telefoon">
+				<TextInput
+					type="tel"
+					value={draft.phone}
+					placeholder="Mag leeg"
+					maxLength={40}
+					onChange={(change) => setDraft({
+						...draft,
+						phone: change.target.value,
+					})}
+				/>
+			</Field>
 			<Field label="Notitie">
 				<TextArea
 					rows={2}

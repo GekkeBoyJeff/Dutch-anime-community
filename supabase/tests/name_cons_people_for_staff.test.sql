@@ -77,10 +77,10 @@ from (
 		('pgtap-staff-names-b', 'Con B', 60)
 ) as seeded (slug, name, offset_days);
 
-insert into public.conventions (name, short_name, kind, place, contact_member_id)
+insert into public.conventions (name, short_name, has_stand, has_events, place, contact_member_id)
 values
-	('Con A staff names', 'CA', 'sales', 'Jaarbeurs Utrecht', pg_temp.member_id('sn_keeper_a')),
-	('Con B staff names', 'CB', 'events', 'World Forum, Den Haag', pg_temp.member_id('sn_keeper_b'));
+	('Con A staff names', 'CA', true, false, 'Jaarbeurs Utrecht', pg_temp.member_id('sn_keeper_a')),
+	('Con B staff names', 'CB', false, true, 'World Forum, Den Haag', pg_temp.member_id('sn_keeper_b'));
 
 update public.con_editions set convention_id = pg_temp.convention_id('Con A staff names')
 where event_id = pg_temp.event_id('pgtap-staff-names-a');
