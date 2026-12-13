@@ -1,7 +1,7 @@
 .notifications-panel {
 	position: fixed;
 	inset-block: spacing(m);
-	inset-inline-start: calc(#{panel-width(sidebar)} + #{spacing(s)});
+	inset-inline-start: calc(var(--dashboard-menu-start, 0px) + #{panel-width(sidebar)} + #{spacing(s)});
 	z-index: $z-overlay;
 	display: flex;
 	flex-direction: column;
