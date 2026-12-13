@@ -39,6 +39,7 @@ Ambiguous words stay out of the table but follow it too: "concept" is `draft`, "
 | bijlage | attachment |
 | blokken | blocks |
 | concepten | drafts |
+| conventie | convention |
 | declaratie | claim |
 | declaraties | claims |
 | enquete | survey |

@@ -1,0 +1,141 @@
+// Storybook stories for ConventionPage: one convention with its next edition, two people at the con and what was agreed,
+// as its tables answer (Default), a convention that does not exist (Missing), and when loading fails (Failed). Mock
+// Service Worker answers the page's requests, and in Default also who may keep the contact, for "Aanpassen".
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
+
+import { CONS_PEOPLE, CONVENTIONS } from '@/materials/dashboard/cons/ConsPage/ConsPage.stories';
+
+import ConventionPage from './ConventionPage';
+
+// The people around the convention, as convention_contacts gives them: two at the con and one member of DAC.
+const CONTACTS = [
+	{
+		id: 1,
+		convention_id: 1,
+		member_id: null,
+		name: 'Name Surname',
+		role: 'Standhouders',
+		organisation: 'Jaarbeurs',
+		email: 'events@example.com',
+		phone: '030 123 45 67',
+		note: 'Over de stand, stroom en de opbouw',
+		added_by: 1,
+		created_at: '2026-10-03T12:00:00Z',
+	},
+	{
+		id: 2,
+		convention_id: 1,
+		member_id: null,
+		name: 'Another Name',
+		role: 'Programma en panels',
+		organisation: 'Dutch Comic Con',
+		email: 'programma@example.com',
+		phone: null,
+		note: null,
+		added_by: 1,
+		created_at: '2026-10-04T12:00:00Z',
+	},
+	{
+		id: 3,
+		convention_id: 1,
+		member_id: 2,
+		name: null,
+		role: 'Panels en facturen',
+		organisation: null,
+		email: null,
+		phone: null,
+		note: null,
+		added_by: 1,
+		created_at: '2026-10-05T12:00:00Z',
+	},
+];
+
+// What was agreed, newest first, as convention_agreements gives it.
+const AGREEMENTS = [
+	{
+		id: 2,
+		convention_id: 1,
+		text: 'Gebeld: stroom bestellen kan tot 16 december, daarna kost het het dubbele.',
+		written_by: 1,
+		created_at: '2026-12-04T15:00:00Z',
+	},
+	{
+		id: 1,
+		convention_id: 1,
+		text: 'Stand F12 aangemeld; halve prijs blijft, als we weer twee panels geven.',
+		written_by: 2,
+		created_at: '2026-12-02T11:00:00Z',
+	},
+];
+
+// Who may keep the contact, as list_cons_editors() gives them, for "Aanpassen".
+const EDITORS = [
+	{
+		member_id: 1,
+		name: 'Name Surname',
+	},
+	{
+		member_id: 2,
+		name: 'Other Name',
+	},
+];
+
+const meta: Meta<typeof ConventionPage> = {
+	title: 'Dashboard/Cons/ConventionPage',
+	component: ConventionPage,
+	parameters: {
+		layout: 'padded',
+		dashboard: true,
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/cons/conventie/',
+				query: { id: '1' },
+			},
+		},
+		msw: [
+			http.get('*/rest/v1/conventions', () => HttpResponse.json(CONVENTIONS.filter((convention) => convention.id === 1))),
+			http.get('*/rest/v1/convention_contacts', () => HttpResponse.json(CONTACTS)),
+			http.get('*/rest/v1/convention_agreements', () => HttpResponse.json(AGREEMENTS)),
+			http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
+			http.post('*/rest/v1/rpc/list_cons_editors', () => HttpResponse.json(EDITORS)),
+		],
+		docs: {
+			description: {
+				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its "Overzicht": the next edition, what was agreed last, who at DAC keeps the contact and the people at the con.',
+			},
+			story: {
+				inline: false,
+				height: '48rem',
+			},
+		},
+	},
+};
+
+export default meta;
+
+type Story = StoryObj<typeof ConventionPage>;
+
+export const Default: Story = {};
+
+export const Missing: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { id: '99' },
+			},
+		},
+		msw: [
+			http.get('*/rest/v1/conventions', () => HttpResponse.json([])),
+			http.get('*/rest/v1/convention_contacts', () => HttpResponse.json([])),
+			http.get('*/rest/v1/convention_agreements', () => HttpResponse.json([])),
+		],
+	},
+};
+
+export const Failed: Story = {
+	parameters: {
+		msw: [],
+	},
+};

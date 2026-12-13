@@ -97,6 +97,7 @@ import '@/materials/dashboard/events/OwnBlocksPage/OwnBlocksPage.scss';
 import '@/materials/dashboard/events/OwnSignupsPage/OwnSignupsPage.scss';
 import '@/materials/dashboard/events/PackingPage/PackingPage.scss';
 import '@/materials/dashboard/events/BadgeScanPage/BadgeScanPage.scss';
+import '@/materials/dashboard/cons/ConventionOverview/ConventionOverview.scss';
 import '@/materials/dashboard/start/NextShiftCard/NextShiftCard.scss';
 import '@/materials/dashboard/start/LeadersStart/LeadersStart.scss';
 import '@/materials/dashboard/start/ConDay/ConDay.scss';

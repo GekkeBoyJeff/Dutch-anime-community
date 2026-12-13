@@ -2787,6 +2787,14 @@ export type Database = {
           staff_id: number
         }[]
       }
+      cons_people: {
+        Args: { member_ids: number[] }
+        Returns: {
+          avatar_url: string
+          member_id: number
+          name: string
+        }[]
+      }
       content_people: {
         Args: { member_ids: number[] }
         Returns: {
@@ -2852,6 +2860,13 @@ export type Database = {
           became_red: boolean
           suggests_ban: boolean
           warn_id: number
+        }[]
+      }
+      list_cons_editors: {
+        Args: never
+        Returns: {
+          member_id: number
+          name: string
         }[]
       }
       list_expired_files: {

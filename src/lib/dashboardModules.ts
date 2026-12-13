@@ -8,6 +8,7 @@
 
 import { AUDIT_LOG_URL, INTERNAL_ROLES_URL, LINKS_URL, ROLES_URL } from '@/lib/access/buildAccessUrls';
 import { APPS_URL } from '@/lib/apps/buildAppsUrls';
+import { CONS_URL } from '@/lib/cons/buildConsUrls';
 import { MEDIA_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import { DRAFT_EVENTS_URL, EVENTS_URL, OWN_SIGNUPS_URL, PLAN_EVENT_URL, SCANNER_URL } from '@/lib/events/buildEventUrls';
 import { NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/me/buildOwnUrls';
@@ -45,7 +46,7 @@ export type ModulePage = {
 	otherUrls?: string[];
 };
 
-// One module of the dashboard (Start, Evenementen, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
+// One module of the dashboard (Start, Evenementen, Cons, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
 export type DashboardModule = {
 	// The module as the database names it ('money'), to find it by.
 	key: ModuleKey;
@@ -57,7 +58,7 @@ export type DashboardModule = {
 	url: string;
 	// What the signed-in member may do in it (see Access). A module with 'none' is left out of the menu.
 	access: Access;
-	// Its pages, in menu order. Start and Apps have none: an empty list.
+	// Its pages, in menu order. Start, Cons and Apps have none: an empty list.
 	pages: ModulePage[];
 	// Whether something new waits in it for the viewer, shown as a red dot on its row and its tab: for a member, a
 	// notification about one of their events that they have not opened yet (src/data/menuCounts.ts). Defaults to false.
@@ -100,9 +101,9 @@ export const findPlace = (modules: DashboardModule[], currentPath: string): Dash
 
 	for (const dashboardModule of modules) {
 		const { pages } = dashboardModule;
-		// A module without pages (Start, Apps) counts as one page, at the module's own url, and an address under it (a
-		// tool that opens from Apps) as its detail. Start claims only its own url: it is at /dashboard/, the start of
-		// every path, and would otherwise claim them all.
+		// A module without pages (Start, Cons, Apps) counts as one page, at the module's own url, and an address under it
+		// (a convention, a tool that opens from Apps) as its detail. Start claims only its own url: it is at /dashboard/,
+		// the start of every path, and would otherwise claim them all.
 		if (pages.length === 0) {
 			const isUnderModule = dashboardModule.url !== DASHBOARD_URL && path.startsWith(dashboardModule.url);
 			const isOwnPath = path === dashboardModule.url || isUnderModule;
@@ -231,9 +232,9 @@ const MODERATION_RANKS: Rank[] = ['trial_yakuza', 'yakuza', 'head_yakuza', 'oyab
 // does not give them: it means that someone may hold a mailbox.
 const canUseForms = (viewer: Viewer): boolean => viewer.rank === 'oyabun';
 
-// The modules in menu order. Start has no pages. A module opens on its first page, so that page has the module's
-// url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static export.
-// The roles of "Beheer › Rollen" read it too: what each role may do, and a role's row per module.
+// The modules in menu order. Start, Cons and Apps have no pages. A module opens on its first page, so that page has the
+// module's url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static
+// export. The roles of "Beheer › Rollen" read it too: what each role may do, and a role's row per module.
 export const MODULES: ModuleEntry[] = [
 	{
 		key: 'start',
@@ -272,6 +273,14 @@ export const MODULES: ModuleEntry[] = [
 			},
 		],
 		fullScreenUrls: [SCANNER_URL],
+	},
+	{
+		key: 'cons',
+		label: 'Cons',
+		description: 'Conventies, contacten, Praktisch, edities',
+		icon: 'ticket',
+		url: CONS_URL,
+		pages: [],
 	},
 	{
 		key: 'apps',

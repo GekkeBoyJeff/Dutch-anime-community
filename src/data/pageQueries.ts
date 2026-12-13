@@ -16,6 +16,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { auditLogQuery } from '@/data/access/auditLog';
 import { internalRolesQuery } from '@/data/access/internalRoles';
 import { roleQuery, rolesQuery } from '@/data/access/roles';
+import { conventionQuery, conventionsQuery } from '@/data/cons/conventions';
 import { mediaWithEventsQuery } from '@/data/content/media';
 import { postQuery, postsQuery } from '@/data/content/posts';
 import { sitePagesQuery } from '@/data/content/sitePages';
@@ -60,6 +61,8 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/berichten/': (client, _params, own) => client.prefetchQuery(formsQuery(own.id)),
 	'/dashboard/berichten/mail/': (client, _params, own) => client.prefetchQuery(mailQuery(own.id)),
 	'/dashboard/berichten/mailboxen/': (client) => client.prefetchQuery(mailboxesQuery()),
+	'/dashboard/cons/': (client) => client.prefetchQuery(conventionsQuery()),
+	'/dashboard/cons/conventie/': (client, params) => client.prefetchQuery(conventionQuery(getId(params))),
 	'/dashboard/evenementen/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
 	'/dashboard/evenementen/aanmeldingen/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
 	'/dashboard/evenementen/concepten/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),

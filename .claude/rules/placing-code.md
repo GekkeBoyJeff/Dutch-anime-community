@@ -55,6 +55,7 @@ themselves.
 | --- | --- | --- |
 | `access` | who may open and change what, internal roles, the audit log | Beheer |
 | `apps` | the Apps overview | Apps |
+| `cons` | the conventions DAC goes to: their contacts, what was agreed, Praktisch, their documents, which editions are theirs | Cons |
 | `content` | site pages and their versions, the page editor, posts, media, thanks, site links, the site's frame and navigation | Inhoud |
 | `events` | events, con editions and their days, blocks, roster, programme, packing, sign-ups, staff, scans, an event's costs, who goes | Evenementen |
 | `me` | the signed-in member: the viewer, own details, own claims, own events, own card, the account, push, the session | Jij, the layout, sign-in |
