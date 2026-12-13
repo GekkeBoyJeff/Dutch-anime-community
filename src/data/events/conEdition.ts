@@ -1,7 +1,8 @@
-// One edition of a con as its pages show it: its settings (its row in con_editions), its days with their blocks, its
-// staff with who stands where, the requests to step out of a block, and the packing list. The staff, the roster and
-// the packing list come back only for the event team and the con's own staff (RLS and con_staff()); for anyone else
-// those lists are empty. Every save about a con loads everything under 'events' again.
+// One edition of a con as its pages show it: its settings (its row in con_editions) and the name of its convention, its
+// days with their blocks, its staff with who stands where, the requests to step out of a block, and the packing list.
+// The staff, the roster and the packing list come back only for the event team and the con's own staff (RLS and
+// con_staff()); for anyone else those lists are empty, and so is the convention's name (RLS on conventions). Every
+// save about a con loads everything under 'events' again.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -62,6 +63,9 @@ export type ConEditionDay = {
 export type LoadedConEdition = {
 	loaded: LoadedEvent;
 	settings: ConEditionSettings;
+	// The name of the convention it is an edition of: "Dutch Comic Con". Defaults to none: no convention, or one this
+	// member may not read.
+	conventionName?: string;
 	days: ConEditionDay[];
 	staff: ConEditionStaff[];
 	// Whether someone can come on a day: `${staffId}:${dayId}` → true or false. No entry: they said nothing yet.
@@ -80,7 +84,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 	const supabase = getSupabase();
 	const [events, settingsResult, daysResult, staffResult, staffDaysResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
 		loadEvents(ownMemberId, eventId),
-		supabase.from('con_editions').select('*').eq('event_id', eventId).maybeSingle().throwOnError(),
+		supabase.from('con_editions').select('*, conventions (name)').eq('event_id', eventId).maybeSingle().throwOnError(),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
 		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
 		supabase
@@ -110,6 +114,8 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		return undefined;
 	}
 
+	// The convention comes back beside the settings, so the settings are the row without it.
+	const { conventions: convention, ...settings } = settingsResult.data;
 	const now = new Date();
 	const staffByBlock = new Map<number, number[]>();
 
@@ -153,7 +159,8 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 
 	return {
 		loaded,
-		settings: settingsResult.data,
+		settings,
+		conventionName: convention?.name,
 		days,
 		staff,
 		canCome: new Map(staffDaysResult.data.map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),

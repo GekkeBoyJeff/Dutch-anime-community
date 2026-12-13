@@ -1,5 +1,6 @@
 // NextShiftCard is "Je volgende shift" before a con: when it is, at which con and stand, and the way to the roster and
-// "Mijn blokken". A member's, the event team's and the yakuza's Start show it; the Oyabun's does not.
+// "Mijn blokken", and for a con that is an edition of a convention to its "Praktisch" ("Goed om te weten"). A member's,
+// the event team's and the yakuza's Start show it; the Oyabun's does not.
 
 import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { buildEventPageUrl, buildMyBlocksUrl } from '@/lib/events/buildEventUrls';
@@ -7,6 +8,7 @@ import type { OwnShift } from '@/lib/events/calculateRoster';
 import { countDaysBetween, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
+import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
 
 // The member's first shift still to come, over all their cons.
 export type UpcomingShift = {
@@ -70,6 +72,7 @@ const NextShiftCard = ({
 					url={buildMyBlocksUrl(loaded.event.id)}
 				/>
 			</div>
+			{settings.convention_id !== null && <ConPracticalRow eventId={loaded.event.id} />}
 		</div>
 	);
 };

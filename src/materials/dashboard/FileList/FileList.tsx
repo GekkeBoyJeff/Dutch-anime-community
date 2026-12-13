@@ -1,6 +1,8 @@
 // FileList is files as rows: each with its name as the button that opens it, a line under it (its size, who added it
-// and when), a tag and a ⋯ menu, such as the documents of a convention or the files that came with a mail.
+// and when), a tag, a button that saves it and a ⋯ menu, such as the documents of a convention or the files that came
+// with a mail.
 
+import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -20,6 +22,8 @@ export type FileListItem = {
 	tag?: TagProps;
 	// Opens the file.
 	onOpen: () => void;
+	// Saves the file, from a round button with an arrow down at the end of the row. Defaults to none: no button.
+	onDownload?: () => void;
 	// The ⋯ menu at the end of the row. Defaults to none.
 	actions?: MenuItem[];
 };
@@ -45,6 +49,14 @@ const FileList = ({ items }: FileListProps) => (
 					{file.sub && <span className="body is-caption file-list-sub">{file.sub}</span>}
 				</span>
 				{file.tag && <Tag {...file.tag} />}
+				{file.onDownload && (
+					<Button
+						variant="outline"
+						icon="download"
+						ariaLabel={`${file.name} downloaden`}
+						onClick={file.onDownload}
+					/>
+				)}
 				{file.actions && (
 					<Menu
 						triggerLabel={`Meer acties voor ${file.name}`}

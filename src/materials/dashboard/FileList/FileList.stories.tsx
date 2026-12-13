@@ -1,5 +1,5 @@
 // Storybook stories for FileList: three documents of a con, each with its size, who uploaded it and when, two marked for
-// the staff, with a ⋯ menu (Default).
+// the staff, with a button that saves it and a ⋯ menu (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -11,8 +11,8 @@ import FileList from './FileList';
 // The ⋯ menu of a document.
 const ACTIONS: MenuItem[] = [
 	{
-		label: 'Downloaden',
-		icon: 'download',
+		label: 'Naam wijzigen',
+		icon: 'edit',
 		onClick: fn(),
 	},
 	{
@@ -30,7 +30,7 @@ const meta: Meta<typeof FileList> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'Files as rows: each with its name as the button that opens it, a line under it (its size, who added it and when), a tag and a ⋯ menu, such as the documents of a convention or the files that came with a mail.',
+				component: 'Files as rows: each with its name as the button that opens it, a line under it (its size, who added it and when), a tag, a button that saves it and a ⋯ menu, such as the documents of a convention or the files that came with a mail.',
 			},
 		},
 	},
@@ -46,6 +46,7 @@ const meta: Meta<typeof FileList> = {
 					icon: 'eye',
 				},
 				onOpen: fn(),
+				onDownload: fn(),
 				actions: ACTIONS,
 			},
 			{
@@ -58,6 +59,7 @@ const meta: Meta<typeof FileList> = {
 					icon: 'eye',
 				},
 				onOpen: fn(),
+				onDownload: fn(),
 				actions: ACTIONS,
 			},
 			{
@@ -65,6 +67,7 @@ const meta: Meta<typeof FileList> = {
 				name: 'Contract stand F12.pdf',
 				sub: '210 kB · Other · 2 dec',
 				onOpen: fn(),
+				onDownload: fn(),
 				actions: ACTIONS,
 			},
 		],

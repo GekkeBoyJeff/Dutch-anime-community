@@ -50,7 +50,8 @@ export type ConventionDocumentsProps = {
 const ALL_EDITIONS = 'all';
 
 // The row of a document, here and under "Bestanden" on the "Overzicht": its name opens the file, the line under it
-// says how large it is and who uploaded it when ("2,4 MB · Name · 4 dec"), and a tag says when its staff reads it.
+// says how large it is and who uploaded it when ("2,4 MB · Name · 4 dec"), a tag says when its staff reads it, and the
+// button at its end saves the file.
 export const buildConventionDocumentItem = (document: ConventionDocument, actions?: MenuItem[]): FileListItem => ({
 	key: String(document.id),
 	name: document.name,
@@ -61,6 +62,7 @@ export const buildConventionDocumentItem = (document: ConventionDocument, action
 	].filter(Boolean).join(' · '),
 	tag: document.isForStaff ? STAFF_TAG : undefined,
 	onOpen: () => openConventionDocument(document),
+	onDownload: () => downloadConventionDocument(document),
 	actions,
 });
 
@@ -181,12 +183,12 @@ type ConventionDocumentsCardProps = {
 	convention: LoadedConvention;
 	// The editions with the documents that are chosen and found, newest edition first.
 	groups: ConventionDocumentGroup[];
-	// Shows every item of a document's ⋯ menu; without it only "Downloaden".
+	// Gives each document its ⋯ menu; without it a document only opens and saves.
 	canEdit: boolean;
 };
 
-// The card with a heading and a count per edition, and its documents under it, each with its ⋯ menu: "Downloaden",
-// and with edit access "Naam wijzigen", "Naar een andere editie" (when there is another), "Staff ziet dit" and
+// The card with a heading and a count per edition, and its documents under it, each with a button that saves it and,
+// with edit access, its ⋯ menu: "Naam wijzigen", "Naar een andere editie" (when there is another), "Staff ziet dit" and
 // "Verwijderen".
 const ConventionDocumentsCard = ({
 	convention,
@@ -200,27 +202,22 @@ const ConventionDocumentsCard = ({
 	const [request, setRequest] = useState<ConventionDocumentRequest>();
 	const close = { onSuccess: () => setRequest(undefined) };
 
-	const buildDocumentMenu = (document: ConventionDocument, edition: ConventionEdition): MenuItem[] => {
-		const items: MenuItem[] = [
-			{
-				label: 'Downloaden',
-				icon: 'download',
-				onClick: () => downloadConventionDocument(document),
-			},
-		];
-
+	// The ⋯ menu of a document, for whoever may change Cons; none without edit access.
+	const buildDocumentMenu = (document: ConventionDocument, edition: ConventionEdition): MenuItem[] | undefined => {
 		if (!canEdit) {
-			return items;
+			return undefined;
 		}
 
-		items.push({
-			label: 'Naam wijzigen',
-			icon: 'edit',
-			onClick: () => setRequest({
-				document,
-				kind: 'rename',
-			}),
-		});
+		const items: MenuItem[] = [
+			{
+				label: 'Naam wijzigen',
+				icon: 'edit',
+				onClick: () => setRequest({
+					document,
+					kind: 'rename',
+				}),
+			},
+		];
 
 		if (convention.editions.length > 1) {
 			items.push({

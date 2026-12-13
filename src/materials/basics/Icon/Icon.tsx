@@ -22,6 +22,7 @@ import {
 	CalendarPlus,
 	Camera,
 	CameraOff,
+	Car,
 	Check,
 	ChevronDown,
 	ChevronLeft,
@@ -32,6 +33,7 @@ import {
 	CircleCheck,
 	Clock,
 	Copy,
+	DoorOpen,
 	Download,
 	Ellipsis,
 	Eraser,
@@ -42,6 +44,7 @@ import {
 	Film,
 	Flag,
 	Gamepad2,
+	Gem,
 	Globe,
 	GripVertical,
 	Hash,
@@ -71,6 +74,7 @@ import {
 	Pause,
 	Pencil,
 	Play,
+	PlugZap,
 	Plus,
 	Presentation,
 	Redo2,
@@ -195,6 +199,8 @@ const ICONS = {
 	'calendar-plus': CalendarPlus,
 	camera: Camera,
 	'camera-off': CameraOff,
+	// Parking and travel to a con.
+	car: Car,
 	chat: MessageSquare,
 	check: Check,
 	'chevron-down': ChevronDown,
@@ -206,6 +212,8 @@ const ICONS = {
 	close: X,
 	copy: Copy,
 	discord: DiscordLogo,
+	// The way in to a con.
+	door: DoorOpen,
 	dots: Ellipsis,
 	download: Download,
 	edit: Pencil,
@@ -221,6 +229,8 @@ const ICONS = {
 	film: Film,
 	flag: Flag,
 	gamepad: Gamepad2,
+	// Something agreed with a con.
+	gem: Gem,
 	// On the public site, for publishing something there.
 	globe: Globe,
 	// The handle you drag a row by.
@@ -258,6 +268,8 @@ const ICONS = {
 	// Stops something that moves by itself; play sets it going again.
 	pause: Pause,
 	play: Play,
+	// A stand and its power.
+	plug: PlugZap,
 	plus: Plus,
 	// Turns the member card around.
 	rotate: RefreshCw,

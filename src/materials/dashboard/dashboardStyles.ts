@@ -114,6 +114,7 @@ import '@/materials/dashboard/cons/ConventionOverview/ConventionOverview.scss';
 import '@/materials/dashboard/cons/ConventionPractical/ConventionPractical.scss';
 import '@/materials/dashboard/cons/ConventionPracticalEditor/ConventionPracticalEditor.scss';
 import '@/materials/dashboard/cons/NewConventionEditionDialog/NewConventionEditionDialog.scss';
+import '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow.scss';
 import '@/materials/dashboard/start/NextShiftCard/NextShiftCard.scss';
 import '@/materials/dashboard/start/LeadersStart/LeadersStart.scss';
 import '@/materials/dashboard/start/ConDay/ConDay.scss';

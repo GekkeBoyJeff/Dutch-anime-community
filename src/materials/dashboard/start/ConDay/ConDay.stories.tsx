@@ -1,6 +1,7 @@
 // Storybook stories for ConDay: "Start" on a con day for someone on the staff whose shift is on now, with the con on
-// top, "Jouw shift" and today's roster (Default); the same day for the event team, with the numbers, what to arrange
-// and the plan of the day (EventTeam); and the end of the viewer's day, with what goes home and what they did (DayDone).
+// top, "Jouw shift" and today's roster (Default); the same at a con that is an edition of a convention, with "Goed om te
+// weten" under the shift (AtConvention); the same day for the event team, with the numbers, what to arrange and the plan
+// of the day (EventTeam); and the end of the viewer's day, with what goes home and what they did (DayDone).
 // The con day is today, so the times are counted from the moment the story opens.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -226,6 +227,18 @@ export default meta;
 type Story = StoryObj<typeof ConDay>;
 
 export const Default: Story = {};
+
+export const AtConvention: Story = {
+	args: {
+		edition: {
+			...CON_TODAY,
+			settings: {
+				...CON_TODAY.settings,
+				convention_id: 1,
+			},
+		},
+	},
+};
 
 export const EventTeam: Story = {
 	args: {

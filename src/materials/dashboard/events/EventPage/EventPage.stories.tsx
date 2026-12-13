@@ -1,12 +1,13 @@
 // Storybook stories for EventPage, as the event team sees it: the con of today on each of its tabs, "Overzicht"
 // (Default), "Programma" (Programme), "Staff" (Staff), "Rooster" with a request to get out of a block (Roster),
-// "Kosten" (Costs), "Na afloop" (AfterCon) and its survey (Survey); the full meetup on "Overzicht" (Meetup), on its day
-// with "Kaart scannen" (MeetupToday) and on "Aanmeldingen" (Signups); a draft on "Overzicht" (Draft) and "Programma"
-// (DraftProgramme); an event that does not exist (Missing); and the page when loading fails (Failed). The story
-// dashboard is on the event team, so a member's own view of an event shows in the stories of SignUpCard. Mock Service
-// Worker answers the events, the con with its day, staff, roster and packing list, the programme, the people and
-// sign-ups, the costs, the numbers after the con and its survey. Never press "Publiceren" in its dialog, or a button
-// that saves on a tab (see the stories of each part).
+// "Kosten" (Costs), "Na afloop" (AfterCon) and its survey (Survey), and as an edition of Dutch Comic Con on
+// "Praktisch" (Practical); the full meetup on "Overzicht" (Meetup), on its day with "Kaart scannen" (MeetupToday) and on
+// "Aanmeldingen" (Signups); a draft on "Overzicht" (Draft) and "Programma" (DraftProgramme); an event that does not
+// exist (Missing); and the page when loading fails (Failed). The story dashboard is on the event team, so a member's own
+// view of an event shows in the stories of SignUpCard. Mock Service Worker answers the events, the con with its day,
+// staff, roster and packing list, the programme, the people and sign-ups, the costs, the numbers after the con, its
+// survey and its convention's Praktisch. Never press "Publiceren" in its dialog, or a button that saves on a tab (see
+// the stories of each part).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -14,6 +15,7 @@ import { http, HttpResponse } from 'msw/http';
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { HOST_SEARCH_ANSWERS } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog.stories';
 import { AFTER_CON_ANSWERS } from '@/materials/dashboard/events/AfterCon/AfterCon.stories';
+import { EDITION_PRACTICAL_ANSWERS } from '@/materials/dashboard/events/ConPractical/ConPractical.stories';
 import { COST_ANSWERS, PREVIOUS_CON } from '@/materials/dashboard/events/EventCosts/EventCosts.stories';
 import { PROGRAMME } from '@/materials/dashboard/events/ProgrammeCard/ProgrammeCard.stories';
 import { ROSTER_REQUEST } from '@/materials/dashboard/events/RosterTab/RosterTab.stories';
@@ -216,10 +218,11 @@ const EVENT_CON: LoadedConEdition = {
 };
 
 // What a con's pages ask for it, answered from the con as the pages show it: its settings (one object for the plan
-// form's .single(), otherwise a list), its days with their blocks, its staff (con_staff()), who said which day they
-// cannot come, who stands in which block, the open requests, the packing list and the phase of the roster. The events
-// list asks its staff, its settings and its blocks with how many stand in them, to count its staff and gaps. A row of
-// the staff, the roster or the requests comes with the event its staff row belongs to (staff!inner (event_id)).
+// form's .single(), otherwise a list; with the name of its convention when the page asks for it), its days with their
+// blocks, its staff (con_staff()), who said which day they cannot come, who stands in which block, the open requests,
+// the packing list and the phase of the roster. The events list asks its staff, its settings and its blocks with how
+// many stand in them, to count its staff and gaps. A row of the staff, the roster or the requests comes with the event
+// its staff row belongs to (staff!inner (event_id)).
 export const buildConAnswers = (edition: LoadedConEdition) => {
 	const eventId = edition.loaded.event.id;
 	const blocks = edition.days.flatMap((day) => day.blocks);
@@ -268,8 +271,16 @@ export const buildConAnswers = (edition: LoadedConEdition) => {
 	return [
 		http.get('*/rest/v1/con_editions', ({ request }) => {
 			const isOneObject = request.headers.get('accept')?.includes('vnd.pgrst.object') ?? false;
+			const isConventionAsked = new URL(request.url).searchParams.get('select')?.includes('conventions') ?? false;
+			const convention = edition.conventionName ? { name: edition.conventionName } : null;
+			const row = isConventionAsked
+				? {
+					...edition.settings,
+					conventions: convention,
+				}
+				: edition.settings;
 
-			return HttpResponse.json(isOneObject ? edition.settings : [edition.settings]);
+			return HttpResponse.json(isOneObject ? row : [row]);
 		}),
 		http.get('*/rest/v1/con_edition_days', () => HttpResponse.json(dayRows)),
 		http.post('*/rest/v1/rpc/con_staff', () => HttpResponse.json(staffRows)),
@@ -491,6 +502,31 @@ export const Survey: Story = {
 			},
 		},
 		msw: [...CON_SURVEY_ANSWERS, ...EVENT_ANSWERS],
+	},
+};
+
+export const Practical: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '3',
+					deel: 'praktisch',
+				},
+			},
+		},
+		msw: [
+			...buildConAnswers({
+				...EVENT_CON,
+				settings: {
+					...EVENT_CON.settings,
+					convention_id: 1,
+				},
+				conventionName: 'Dutch Comic Con',
+			}),
+			...EDITION_PRACTICAL_ANSWERS,
+			...EVENT_ANSWERS,
+		],
 	},
 };
 

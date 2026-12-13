@@ -201,10 +201,11 @@ const toConventionDraft = ({ convention }: LoadedConvention): ConventionDraft =>
 	contactMemberId: convention.contact_member_id,
 });
 
-// A part of Praktisch as its card shows it, with "Staff ziet dit" when the staff reads it.
+// A part of Praktisch as it is shown, with "Staff ziet dit" when the staff reads it.
 const toPracticalItem = (part: LoadedPracticalPart): PracticalPart => ({
 	id: part.id,
 	title: part.title,
+	icon: part.icon,
 	facts: part.facts,
 	tag: part.isForStaff ? STAFF_TAG : undefined,
 });
@@ -224,7 +225,7 @@ type PracticalTabProps = {
 	onEdit: () => void;
 };
 
-// "Praktisch" as it is read: where the con is and each part as a card, with "Aanpassen" for whoever may change Cons.
+// "Praktisch" as it is read: where the con is and each part with its icon, with "Aanpassen" for who may change Cons.
 const PracticalTab = ({
 	convention,
 	canEdit,

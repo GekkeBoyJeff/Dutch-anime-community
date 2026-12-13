@@ -1,10 +1,12 @@
-// The members of DAC whom the pages of Cons name (who keeps the contact with a convention, who wrote down what was
-// agreed), as Cons shows them. Only Leden may read the members table and an event manager has Cons without Leden, so
-// their names and photos come through cons_people(), which gives them to whoever has Cons.
+// The members of DAC whom the pages about a convention name (who keeps the contact with it, who wrote down what was
+// agreed, who changed its Praktisch last), as Cons and an edition's "Praktisch" show them. Only Leden may read the
+// members table and an event manager has Cons without Leden, so their names and photos come through cons_people(),
+// which gives them to whoever has Cons. The staff of an edition and the event team without Cons get only who keeps the
+// contact with a convention they may read and who changed a part of its Praktisch for the staff.
 
 import { getSupabase } from '@/data/supabase';
 
-// A member of DAC as the pages of Cons name them: who keeps the contact, who wrote down what was agreed.
+// A member of DAC as the pages about a convention name them: who keeps the contact, who wrote down what was agreed.
 export type ConsPerson = {
 	name: string;
 	avatarUrl?: string;

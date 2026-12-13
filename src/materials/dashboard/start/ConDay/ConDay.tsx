@@ -21,6 +21,7 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
+import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
 import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 import type { ConTask } from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 import Roster from '@/materials/dashboard/Roster/Roster';
@@ -300,7 +301,8 @@ type OwnShiftCardProps = {
 	now: Date;
 };
 
-// "Jouw shift": when it is, where the stand and the staff entrance are, whether it is on, and the scanner.
+// "Jouw shift": when it is, where the stand and the staff entrance are, whether it is on, the scanner, and for a con
+// that is an edition of a convention the way to its "Praktisch" ("Goed om te weten").
 const OwnShiftCard = ({
 	edition,
 	shift,
@@ -334,6 +336,7 @@ const OwnShiftCard = ({
 					url={buildScannerUrl(loaded.event.id)}
 					isWide
 				/>
+				{settings.convention_id !== null && <ConPracticalRow eventId={loaded.event.id} />}
 			</div>
 		</Card>
 	);

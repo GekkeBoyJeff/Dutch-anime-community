@@ -1,0 +1,12 @@
+.con-practical-row {
+	align-self: stretch;
+	inline-size: auto;
+	margin-block: spacing(s) calc(-1 * #{$card-padding});
+	margin-inline: calc(-1 * #{$card-padding});
+	padding-inline: $card-padding;
+	border-block-start: $line solid $border;
+	border-start-start-radius: 0;
+	border-start-end-radius: 0;
+	border-end-start-radius: $card-radius;
+	border-end-end-radius: $card-radius;
+}

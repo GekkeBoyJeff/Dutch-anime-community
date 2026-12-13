@@ -84,8 +84,8 @@ export const loadConventionDocuments = async (eventIds: number[]): Promise<Conve
 	}));
 };
 
-// Saves a document's file under its own name: "Downloaden" in its ⋯ menu, and a click on a file a tab cannot show. A
-// toast says when it could not.
+// Saves a document's file under its own name: the button at the end of its row, and a click on a file a tab cannot
+// show. A toast says when it could not.
 export const downloadConventionDocument = async (document: ConventionDocument): Promise<void> => {
 	try {
 		const { data } = await getSupabase().storage.from(CONVENTION_DOCUMENTS_BUCKET).throwOnError().download(document.storagePath);

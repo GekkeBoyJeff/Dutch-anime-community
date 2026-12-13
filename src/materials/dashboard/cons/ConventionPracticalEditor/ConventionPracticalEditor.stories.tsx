@@ -13,7 +13,7 @@ const meta: Meta<typeof ConventionPracticalEditor> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The form of a convention\'s "Praktisch": a bar that says the change holds for every edition, with "Annuleren" and "Opslaan", the address, and each part with its title, "Staff ziet dit" and its lines. "Opslaan" waits until every part has a title.',
+				component: 'The form of a convention\'s "Praktisch": a bar that says the change holds for every edition, with "Annuleren" and "Opslaan", the address, and each part with its icon, its title, "Staff ziet dit" and its lines. "Opslaan" waits until every part has a title.',
 			},
 		},
 	},
@@ -25,6 +25,7 @@ const meta: Meta<typeof ConventionPracticalEditor> = {
 				{
 					id: 1,
 					title: 'Staff en polsbandjes',
+					icon: 'door',
 					isForStaff: true,
 					facts: [
 						{
@@ -40,6 +41,7 @@ const meta: Meta<typeof ConventionPracticalEditor> = {
 				{
 					id: 2,
 					title: 'Afspraken',
+					icon: 'gem',
 					isForStaff: false,
 					facts: [
 						{

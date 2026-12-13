@@ -1,20 +1,25 @@
 // ListItem is one row of a list, such as an evening that happens on Discord every week: an icon in a small square, a
 // title with a line under it, and at the end a short text and an icon, such as an arrow when it leads somewhere. On hover and keyboard
-// focus the row gets a card background and shadow, so you see what you are about to press.
-// A consumer can set --list-item-icon-size and --list-item-icon-background on the row for another square around the
-// icon (auto and transparent: the icon on its own); otherwise the square keeps its own size and the tag colour.
+// focus the row gets a card background and shadow, so you see what you are about to press. The quiet variant is a
+// smaller row with the icon on its own, for a row at the foot of a card or in a list of settings.
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
+// How a row looks: 'default', the icon in a small square and the title in an item's size; 'quiet', the icon on its own
+// and the title and its line a size smaller.
+export type ListItemVariant = 'default' | 'quiet';
+
 export type ListItemProps = {
+	// How the row looks (see ListItemVariant). Defaults to 'default'.
+	variant?: ListItemVariant;
 	// The name of the thing: 'Gamenight'.
 	title: string;
 	// One line under the title, usually when and where: 'Elke woensdag · 20:30 · Discord'.
 	sub?: string;
-	// The icon in a small square at the start of the row. Defaults to none.
+	// The icon at the start of the row, in a small square unless the row is quiet. Defaults to none.
 	icon?: IconName;
 	// A short text at the end of the row, before the trailing icon, such as how many have it: '24 mensen'. Defaults to
 	// none.
@@ -64,6 +69,7 @@ const ListItemContent = ({
 };
 
 const ListItem = ({
+	variant = 'default',
 	url,
 	onClick,
 	isDanger = false,
@@ -71,7 +77,13 @@ const ListItem = ({
 	...content
 }: ListItemProps) => {
 	const isInteractive = Boolean(url || onClick);
-	const rootClassName = classNames('list-item', isInteractive && 'is-interactive', isDanger && 'is-danger', className);
+	const rootClassName = classNames(
+		'list-item',
+		variant !== 'default' && `is-${variant}`,
+		isInteractive && 'is-interactive',
+		isDanger && 'is-danger',
+		className,
+	);
 
 	if (isInteractive) {
 		return (

@@ -7,10 +7,22 @@
 		gap: spacing(m) spacing(l);
 	}
 
-	.convention-practical-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: spacing(s);
+	.convention-practical-part {
+		.convention-practical-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			padding-block-end: spacing(s);
+			border-block-end: $line solid $border-strong;
+
+			> .icon {
+				flex: none;
+				color: $color-secondary;
+			}
+
+			.tag {
+				margin-inline-start: auto;
+			}
+		}
 	}
 }
