@@ -1,5 +1,6 @@
-// Storybook stories for SegmentedControl: filters with counts (Default), a switch between days (Days), and the compact
-// size of a narrow panel, whose choices go on to a second line (Compact).
+// Storybook stories for SegmentedControl: filters with counts (Default), a switch between days (Days), the compact
+// size of a narrow panel, whose choices go on to a second line (Compact), and choices with a line under the word, the
+// supporter tiers with the amount each starts at (Tiers).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -12,7 +13,7 @@ const meta: Meta<typeof SegmentedControl> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The one control for filtering a list or switching between days: a track with the chosen choice as a white pill, each with an optional count.',
+				component: 'The one control for filtering a list or switching between days: a track with the chosen choice as a white pill, each with an optional count or a line under the word.',
 			},
 		},
 	},
@@ -84,6 +85,30 @@ export const Compact: Story = {
 			{
 				value: 'invite',
 				label: 'Uitnodiging',
+			},
+		],
+	},
+};
+
+export const Tiers: Story = {
+	args: {
+		ariaLabel: 'Niveau',
+		value: 'kaikei',
+		items: [
+			{
+				value: 'shatei',
+				label: 'Shatei',
+				sub: '€ 5,00',
+			},
+			{
+				value: 'kaikei',
+				label: 'Kaikei',
+				sub: '€ 7,50',
+			},
+			{
+				value: 'kyoudai',
+				label: 'Kyoudai',
+				sub: '€ 12,50',
 			},
 		],
 	},

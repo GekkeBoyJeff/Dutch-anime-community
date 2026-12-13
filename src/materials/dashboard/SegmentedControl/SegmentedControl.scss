@@ -59,10 +59,16 @@
 				background-color: $selected;
 				color: $on-selected;
 
-				.segmented-control-count {
+				.segmented-control-count,
+				.segmented-control-sub {
 					color: $on-selected;
 				}
 			}
+		}
+
+		&:has(.segmented-control-sub) {
+			flex-direction: column;
+			gap: 0;
 		}
 
 		.segmented-control-count {
@@ -76,6 +82,12 @@
 				opacity: 0;
 				translate: 0 -0.25rem;
 			}
+		}
+
+		.segmented-control-sub {
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
 		}
 
 		&:disabled {

@@ -1,14 +1,30 @@
 .own-badges {
 	display: contents;
 
-	.own-badges-hint {
-		color: $color-secondary;
+	.stamp {
+		--stamp-size: 4.5rem;
+
+		@include bp(tablet) {
+			--stamp-size: 7rem;
+		}
 	}
 
-	.own-badges-stamps {
+	.own-badges-year {
 		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(xl) spacing(l);
+		flex-direction: column;
+		gap: spacing(m);
+
+		.own-badges-year-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(m);
+
+			.own-badges-year-hint {
+				color: $color-tertiary;
+				text-align: end;
+			}
+		}
 	}
 
 	.own-badges-next-column {
@@ -18,11 +34,11 @@
 	.own-badges-next {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
 		gap: spacing(xs);
 
-		.own-badges-next-name {
-			font-weight: $weight-medium;
+		.own-badges-next-label {
+			color: $status-warning-text;
+			@include type(caption);
 		}
 
 		.own-badges-next-when {
