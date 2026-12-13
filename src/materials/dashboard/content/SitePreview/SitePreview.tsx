@@ -151,8 +151,13 @@ const SitePreview = ({
 	const size: PreviewDeviceSize = device === 'screen' ? { width: space.width } : DEVICE_SIZES[device];
 	const { width, height } = size;
 	const zoom = getPreviewZoom(size, space);
+	// The page loads once the frame has its size: laid out without a width, it takes the smallest file of every picture,
+	// and Safari loads no larger one when the frame grows.
+	const frameSrc = space.width > 0 ? src : undefined;
 
-	// Measures the space the frame has, so it can be zoomed to fit it, also when the window or a panel changes size.
+	// Measures the space the frame has, so it can be zoomed to fit it, also when the window or a panel changes size. A
+	// hidden holder (the editor's preview on a phone until a block is opened) measures nothing; the frame keeps its last
+	// size, so the page in it is never laid out without a width.
 	useEffect(() => {
 		const holder = holderRef.current;
 
@@ -161,7 +166,7 @@ const SitePreview = ({
 		}
 
 		const observer = new ResizeObserver(([entry]) => {
-			if (!entry) {
+			if (!entry || entry.contentRect.width === 0) {
 				return;
 			}
 
@@ -304,7 +309,7 @@ const SitePreview = ({
 		>
 			<iframe
 				ref={frameRef}
-				src={src}
+				src={frameSrc}
 				title={title}
 				className="site-preview-frame"
 				// Width, height and zoom follow the space the frame has; no class can know them.
