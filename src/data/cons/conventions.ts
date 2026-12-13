@@ -16,6 +16,7 @@ import { loadPracticalParts } from '@/data/cons/practicalParts';
 import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { getEditionName } from '@/lib/cons/getEditionName';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
 import type { ConventionAgreement } from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
 import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
@@ -43,6 +44,8 @@ export type ConventionEdition = {
 export type ListedConvention = {
 	id: number;
 	name: string;
+	// Its short name, in its mark: "DCC".
+	shortName: string;
 	kind: Enums<'convention_kind'>;
 	place: string;
 	// How many editions it had and has, of those this member may see.
@@ -108,19 +111,11 @@ export type LoadedConvention = {
 };
 
 // A convention with its editions, each with its event; RLS leaves out the editions whose event this member may not see
-// (a draft, without edit access to Evenementen).
-const selectConventions = () => getSupabase().from('conventions').select('*, con_editions (stand, events (id, name, starts_at, ends_at))');
+// (a draft, without edit access to Evenementen). The list of Cons, a convention's page and the dashboard search all
+// start from it.
+export const selectConventions = () => getSupabase().from('conventions').select('*, con_editions (stand, events (id, name, starts_at, ends_at))');
 
 type ConventionRow = QueryData<ReturnType<typeof selectConventions>>[number];
-
-// "Zomer 2027" for the edition "Dutch Comic Con Zomer 2027" of Dutch Comic Con, whose name already stands above it. An
-// edition named otherwise keeps its whole name.
-const getEditionName = (eventName: string, conventionName: string): string => {
-	const rest = eventName.slice(conventionName.length).trim();
-	const isNamedAfterConvention = eventName.toLowerCase().startsWith(conventionName.toLowerCase());
-
-	return isNamedAfterConvention && rest ? rest : eventName;
-};
 
 // The editions of a convention, oldest first.
 const toConventionEditions = (row: ConventionRow): ConventionEdition[] => {
@@ -187,25 +182,30 @@ const toConventionMember = (row: Tables<'convention_contacts'>, people: Map<numb
 	}];
 };
 
+// A convention from selectConventions() as the list of Cons and the dashboard search show it, with who keeps the
+// contact from the names cons_people() gave.
+export const toListedConvention = (row: ConventionRow, people: Map<number, ConsPerson>): ListedConvention => {
+	const editions = toConventionEditions(row);
+	const firstEdition = editions[0];
+
+	return {
+		id: row.id,
+		name: row.name,
+		shortName: row.short_name,
+		kind: row.kind,
+		place: row.place,
+		editionCount: editions.length,
+		firstYear: firstEdition && formatDate(firstEdition.startsAt, 'year'),
+		nextEdition: findNextEdition(editions),
+		contact: row.contact_member_id === null ? undefined : people.get(row.contact_member_id),
+	};
+};
+
 const loadConventions = async (): Promise<ListedConvention[]> => {
 	const { data } = await selectConventions().order('name').throwOnError();
 	const people = await loadConsPeople(data.map((row) => row.contact_member_id));
 
-	return data.map((row) => {
-		const editions = toConventionEditions(row);
-		const firstEdition = editions[0];
-
-		return {
-			id: row.id,
-			name: row.name,
-			kind: row.kind,
-			place: row.place,
-			editionCount: editions.length,
-			firstYear: firstEdition && formatDate(firstEdition.startsAt, 'year'),
-			nextEdition: findNextEdition(editions),
-			contact: row.contact_member_id === null ? undefined : people.get(row.contact_member_id),
-		};
-	});
+	return data.map((row) => toListedConvention(row, people));
 };
 
 // Every convention, by name, for "Cons" and for the "Conventie" section of the event form. The event team without Cons

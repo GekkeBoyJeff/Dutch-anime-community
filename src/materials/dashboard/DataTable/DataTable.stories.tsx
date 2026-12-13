@@ -1,6 +1,6 @@
 // Storybook stories for DataTable: a list of members with their faces (Default), a list of tickets with an icon,
-// the faces of who was in it and a ⋯ menu (Tickets), and the editions of a con sorted by a heading, with their average
-// above them and pages under them (Editions).
+// the faces of who was in it and a ⋯ menu (Tickets), the editions of a con sorted by a heading, with their average
+// above them and pages under them (Editions), and conventions with their short names (Conventions).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -331,5 +331,81 @@ export const Editions: Story = {
 			itemName: 'edities',
 			onPageChange: fn(),
 		},
+	},
+};
+
+export const Conventions: Story = {
+	args: {
+		columns: [
+			{
+				heading: 'Conventie',
+			},
+			{
+				heading: 'Soort',
+				isDetail: true,
+			},
+			{
+				heading: 'Volgende editie',
+				isDetail: true,
+			},
+			{
+				heading: 'Edities',
+				isDetail: true,
+			},
+		],
+		items: [
+			{
+				id: 1,
+				cells: [
+					{
+						kind: 'title',
+						value: 'Dutch Comic Con',
+						url: '/dashboard/cons/conventie/?id=1',
+						sub: 'Jaarbeurs Utrecht',
+						summary: 'Verkoop · Jaarbeurs Utrecht · Zomer 2027 · 12 – 13 juni · 9 edities · sinds 2023',
+						letterMark: { value: 'DCC' },
+					},
+					{
+						kind: 'tag',
+						value: 'Verkoop',
+						tone: 'yellow',
+					},
+					{
+						kind: 'text',
+						value: 'Zomer 2027 · 12 – 13 juni',
+					},
+					{
+						kind: 'text',
+						value: '9 edities · sinds 2023',
+					},
+				],
+			},
+			{
+				id: 2,
+				cells: [
+					{
+						kind: 'title',
+						value: 'AnimeCon',
+						url: '/dashboard/cons/conventie/?id=2',
+						sub: 'World Forum, Den Haag',
+						summary: 'Events · World Forum, Den Haag · Mei 2027 · 7 – 9 mei · 4 edities · sinds 2023',
+						letterMark: { value: 'AC' },
+					},
+					{
+						kind: 'tag',
+						value: 'Events',
+						tone: 'purple',
+					},
+					{
+						kind: 'text',
+						value: 'Mei 2027 · 7 – 9 mei',
+					},
+					{
+						kind: 'text',
+						value: '4 edities · sinds 2023',
+					},
+				],
+			},
+		],
 	},
 };

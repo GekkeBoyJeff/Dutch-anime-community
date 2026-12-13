@@ -49,8 +49,8 @@ const formatEditionCount = (convention: ListedConvention): string | undefined =>
 	return `${convention.editionCount} edities · sinds ${convention.firstYear}`;
 };
 
-// One convention as a row: its name over its place, its kind, its next edition, its editions and who keeps the contact.
-// On a phone the line under the name says all of it.
+// One convention as a row: its mark and its name over its place, its kind, its next edition, its editions and who keeps
+// the contact. On a phone the line under the name says all of it.
 const toConventionRow = (convention: ListedConvention): DataTableItem => {
 	const kind = CONVENTION_KINDS[convention.kind];
 	const nextEdition = formatNextEdition(convention);
@@ -65,7 +65,7 @@ const toConventionRow = (convention: ListedConvention): DataTableItem => {
 				url: buildConventionUrl(convention.id),
 				sub: convention.place,
 				summary: [kind.label, convention.place, nextEdition ?? 'Nog niet gepland', editionCount].filter(Boolean).join(' · '),
-				icon: 'ticket',
+				letterMark: { value: convention.shortName },
 			},
 			{
 				kind: 'tag',

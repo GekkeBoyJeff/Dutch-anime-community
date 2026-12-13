@@ -1,10 +1,10 @@
 // DataTable is a list of records as a table: a header row, then one row per item, each cell one kind of data (a title,
 // text, a tag, a person or faces); a title cell links the whole row. Below the tablet width the header row and the
 // detail columns hide, the title shows its summary line, and a row without a title stacks its cells.
-// Each kind draws existing components (a title Interactive, Icon and Avatar; a tag Tag; a person and faces Avatar), so
-// DataTable only places them and a kind looks the same in every table. A page may also let its headings sort the rows,
-// put a row such as an average above them, and show the rows a page at a time with ‹ and › under the table; it sorts the
-// rows itself.
+// Each kind draws existing components (a title Interactive, Icon, Avatar and LetterMark; a tag Tag; a person and faces
+// Avatar), so DataTable only places them and a kind looks the same in every table. A page may also let its headings
+// sort the rows, put a row such as an average above them, and show the rows a page at a time with ‹ and › under the
+// table; it sorts the rows itself.
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -13,6 +13,8 @@ import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import LetterMark from '@/materials/basics/LetterMark/LetterMark';
+import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagTone } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
@@ -45,6 +47,9 @@ type DataTableTitleCell = {
 	icon?: IconName;
 	// A face before the name. Defaults to none.
 	avatar?: AvatarProps;
+	// For something without a picture, such as a con: its short name ('DCC') in a dark square before the name; the table
+	// sets its size. Defaults to none.
+	letterMark?: LetterMarkProps;
 };
 
 // A line of text: a date, a count, a reason.
@@ -141,7 +146,7 @@ type DataTableTitleProps = {
 	cell: DataTableTitleCell;
 };
 
-// The contents of a title cell: the icon or face, the name as the row's link, and the lines under it.
+// The contents of a title cell: the icon, face or short name, the name as the row's link, and the lines under it.
 const DataTableTitle = ({ cell }: DataTableTitleProps) => {
 	return (
 		<span className="data-table-name">
@@ -155,6 +160,12 @@ const DataTableTitle = ({ cell }: DataTableTitleProps) => {
 					src={cell.avatar.src}
 					name={cell.avatar.name}
 					alt={cell.avatar.alt}
+					size={40}
+				/>
+			)}
+			{cell.letterMark && (
+				<LetterMark
+					{...cell.letterMark}
 					size={40}
 				/>
 			)}
