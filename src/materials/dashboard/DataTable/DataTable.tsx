@@ -2,11 +2,14 @@
 // text, a tag, a person or faces); a title cell links the whole row. Below the tablet width the header row and the
 // detail columns hide, the title shows its summary line, and a row without a title stacks its cells.
 // Each kind draws existing components (a title Interactive, Icon and Avatar; a tag Tag; a person and faces Avatar), so
-// DataTable only places them and a kind looks the same in every table.
+// DataTable only places them and a kind looks the same in every table. A page may also let its headings sort the rows,
+// put a row such as an average above them, and show the rows a page at a time with ‹ and › under the table; it sorts the
+// rows itself.
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
+import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -17,7 +20,7 @@ import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 
 // One column of the table.
-type DataTableColumn = {
+export type DataTableColumn = {
 	// The text in the header row: 'Naam'.
 	heading: string;
 	// Hidden below the tablet width, where the name's summary line stands in for it. Defaults to false.
@@ -31,8 +34,8 @@ type DataTableTitleCell = {
 	kind: 'title';
 	// The name: 'Contact'.
 	value: string;
-	// Where the row leads.
-	url: string;
+	// Where the row leads. Defaults to none: the name is plain text, as in the summary row.
+	url?: string;
 	// A line under the name: '@name_surname'. Defaults to none.
 	sub?: string;
 	// The line under the name below the tablet width, in place of the sub, standing in for the detail columns:
@@ -92,11 +95,41 @@ export type DataTableItem = {
 	actions?: MenuItem[];
 };
 
+// Which column the rows are sorted by, and which way: ascending is A to Z, the lowest number or the earliest date first.
+export type DataTableSort = {
+	// The column's place in `columns`, from 0.
+	column: number;
+	direction: 'ascending' | 'descending';
+};
+
+// The rows split over pages: which page shows, and the line under the table that says which rows these are.
+type DataTablePages = {
+	// The page that shows, from 1.
+	page: number;
+	// How many rows one page holds.
+	pageSize: number;
+	// What the rows are, in the plural, for the line under the table: 'edities' in "1 – 9 van 9 edities".
+	itemName: string;
+	// Called with the page to show, when ‹ or › is pressed.
+	onPageChange: (page: number) => void;
+};
+
 export type DataTableProps = {
 	// The columns, in order.
 	columns: DataTableColumn[];
-	// The rows, in order.
+	// The rows, in order; with `pages`, all of them, of which the table shows one page.
 	items: DataTableItem[];
+	// A row above the rows that is never sorted with them, such as an average or a total; its title cell has no url.
+	// Defaults to none.
+	summaryRow?: DataTableItem;
+	// The column the rows are sorted by, marked in its heading; the page sorts `items` itself. Defaults to none.
+	sort?: DataTableSort;
+	// Makes every heading a button that sorts by its column, and is called with the new sort: the same column turns the
+	// other way, another column starts ascending. Defaults to none: the headings are plain text.
+	onSortChange?: (sort: DataTableSort) => void;
+	// Shows the rows a page at a time, with the line "1 – 10 van 23 edities" and ‹ and › under the table; the summary row
+	// stays above every page. Defaults to none: every row shows.
+	pages?: DataTablePages;
 };
 
 // Whether a row has a ⋯ menu: actions, at least one. A type guard (`item is …`), so where it is true TypeScript knows
@@ -126,10 +159,13 @@ const DataTableTitle = ({ cell }: DataTableTitleProps) => {
 				/>
 			)}
 			<span className="data-table-text">
-				<Interactive
-					url={cell.url}
-					value={cell.value}
-				/>
+				{cell.url && (
+					<Interactive
+						url={cell.url}
+						value={cell.value}
+					/>
+				)}
+				{!cell.url && <span className="data-table-label">{cell.value}</span>}
 				{cell.sub && <span className={classNames('data-table-sub', cell.summary && 'is-hidden')}>{cell.sub}</span>}
 				{cell.summary && <span className="data-table-summary">{cell.summary}</span>}
 			</span>
@@ -200,6 +236,8 @@ type DataTableRowProps = {
 	columns: DataTableColumn[];
 	// Whether any row of the table has a ⋯ menu, so every row keeps a cell for it.
 	hasActions: boolean;
+	// Whether this is the summary row above the others. Defaults to false.
+	isSummary?: boolean;
 };
 
 // One row: a cell per column, and the cell of the ⋯ menu. A row without a title cell stacks its cells on a phone.
@@ -207,11 +245,12 @@ const DataTableRow = ({
 	item,
 	columns,
 	hasActions,
+	isSummary = false,
 }: DataTableRowProps) => {
 	const titleCell = item.cells.find((cell): cell is DataTableTitleCell => cell?.kind === 'title');
 
 	return (
-		<tr className={classNames('data-table-row', !titleCell && 'is-stacked')}>
+		<tr className={classNames('data-table-row', !titleCell && 'is-stacked', isSummary && 'is-summary')}>
 			{columns.map((column, place) => {
 				const cell = item.cells[place];
 
@@ -244,25 +283,100 @@ const DataTableRow = ({
 	);
 };
 
+// The sort after a heading is pressed: the column it is sorted by turns the other way, another column starts ascending.
+const getNextSort = (sort: DataTableSort | undefined, column: number): DataTableSort => {
+	if (sort?.column === column && sort.direction === 'ascending') {
+		return {
+			column,
+			direction: 'descending',
+		};
+	}
+
+	return {
+		column,
+		direction: 'ascending',
+	};
+};
+
+type DataTablePagerProps = {
+	// The pages of the table.
+	pages: DataTablePages;
+	// How many rows all pages hold together.
+	total: number;
+};
+
+// The line under the table: which rows show of how many, and ‹ and › to the page before and after, each off at its end.
+const DataTablePager = ({
+	pages,
+	total,
+}: DataTablePagerProps) => {
+	const first = (pages.page - 1) * pages.pageSize + 1;
+	const last = Math.min(pages.page * pages.pageSize, total);
+
+	return (
+		<div className="data-table-pager">
+			<span
+				className="data-table-range"
+				// A screen reader says which rows show after ‹ or ›, as the rows change without a new page.
+				aria-live="polite"
+			>
+				{`${first} – ${last} van ${total} ${pages.itemName}`}
+			</span>
+			<Button
+				variant="outline"
+				size="compact"
+				icon="chevron-left"
+				ariaLabel="Vorige pagina"
+				disabled={pages.page <= 1}
+				onClick={() => pages.onPageChange(pages.page - 1)}
+			/>
+			<Button
+				variant="outline"
+				size="compact"
+				icon="chevron-right"
+				ariaLabel="Volgende pagina"
+				disabled={last >= total}
+				onClick={() => pages.onPageChange(pages.page + 1)}
+			/>
+		</div>
+	);
+};
+
 const DataTable = ({
 	columns,
 	items,
+	summaryRow,
+	sort,
+	onSortChange,
+	pages,
 }: DataTableProps) => {
 	const hasActions = items.some(hasItemActions);
+	const visibleItems = pages ? items.slice((pages.page - 1) * pages.pageSize, pages.page * pages.pageSize) : items;
 
 	return (
 		<table className="data-table">
 			<thead className="data-table-head">
 				<tr>
-					{columns.map((column) => (
-						<th
-							key={column.heading}
-							scope="col"
-							className="data-table-heading"
-						>
-							{column.heading}
-						</th>
-					))}
+					{columns.map((column, place) => {
+						const direction = sort?.column === place ? sort.direction : undefined;
+
+						return (
+							<th
+								key={column.heading}
+								scope="col"
+								className="data-table-heading"
+								aria-sort={direction}
+							>
+								{onSortChange && (
+									<Interactive onClick={() => onSortChange(getNextSort(sort, place))}>
+										{column.heading}
+										{direction && <Icon name={direction === 'ascending' ? 'arrow-up' : 'arrow-down'} />}
+									</Interactive>
+								)}
+								{!onSortChange && column.heading}
+							</th>
+						);
+					})}
 					{hasActions && (
 						<th
 							scope="col"
@@ -274,7 +388,15 @@ const DataTable = ({
 				</tr>
 			</thead>
 			<tbody>
-				{items.map((item) => (
+				{summaryRow && (
+					<DataTableRow
+						item={summaryRow}
+						columns={columns}
+						hasActions={hasActions}
+						isSummary
+					/>
+				)}
+				{visibleItems.map((item) => (
 					<DataTableRow
 						key={item.id}
 						item={item}
@@ -283,6 +405,21 @@ const DataTable = ({
 					/>
 				))}
 			</tbody>
+			{pages && (
+				<tfoot>
+					<tr>
+						<td
+							colSpan={columns.length + (hasActions ? 1 : 0)}
+							className="data-table-foot"
+						>
+							<DataTablePager
+								pages={pages}
+								total={items.length}
+							/>
+						</td>
+					</tr>
+				</tfoot>
+			)}
 		</table>
 	);
 };

@@ -1,9 +1,9 @@
 'use client';
 
 // ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its kind, place, how often it comes back and its
-// site in the header, with "Aanpassen" and "Verwijderen", and under it its tabs "Overzicht", "Contacten", "Praktisch"
-// and "Documenten" (&deel=), with someone at the con opened over them (&contact=). It is one static page for every
-// convention, because the site is a static export.
+// site in the header, with "Aanpassen" and "Verwijderen", and under it its tabs "Overzicht", "Contacten", "Praktisch",
+// "Documenten" and "Edities" (&deel=), with someone at the con opened over them (&contact=). It is one static page for
+// every convention, because the site is a static export.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -28,6 +28,7 @@ import ConventionContactSheet from '@/materials/dashboard/cons/ConventionContact
 import ConventionDialog from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import ConventionDocuments from '@/materials/dashboard/cons/ConventionDocuments/ConventionDocuments';
+import ConventionEditions from '@/materials/dashboard/cons/ConventionEditions/ConventionEditions';
 import ConventionOverview from '@/materials/dashboard/cons/ConventionOverview/ConventionOverview';
 import ConventionPractical from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
 import type { PracticalPart } from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
@@ -38,7 +39,7 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 // The tabs that &deel= can name; without one the page shows "Overzicht".
-const PARTS: ConventionPart[] = ['contacten', 'praktisch', 'documenten'];
+const PARTS: ConventionPart[] = ['contacten', 'praktisch', 'documenten', 'edities'];
 
 // What the convention's header needs besides the convention.
 type ConventionHeaderContext = {
@@ -50,7 +51,7 @@ type ConventionHeaderContext = {
 
 // The header: "Conventie" until the convention has loaded, or when it does not exist; then its name and kind, where it
 // is, how often it comes back and its site, with "Verwijderen" and "Aanpassen" except while Praktisch is changed, and
-// the tabs with the number of people at the con and of documents.
+// the tabs with the number of people at the con, of documents and of editions.
 const getConventionHeader = (loaded: LoadedConvention | undefined, {
 	part,
 	isEditing,
@@ -122,6 +123,11 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, {
 				label: 'Documenten',
 				url: buildConventionUrl(convention.id, 'documenten'),
 				count: loaded.documents.length || undefined,
+			},
+			{
+				label: 'Edities',
+				url: buildConventionUrl(convention.id, 'edities'),
+				count: loaded.editions.length || undefined,
 			},
 		],
 	};
@@ -296,6 +302,8 @@ const ConventionPage = () => {
 					)}
 
 					{part === 'documenten' && <ConventionDocuments convention={loaded} />}
+
+					{part === 'edities' && <ConventionEditions convention={loaded} />}
 
 					{openContact && (
 						<ConventionContactSheet

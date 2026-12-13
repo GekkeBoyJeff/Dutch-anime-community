@@ -1,9 +1,9 @@
-// Storybook stories for ConventionPage: one convention with its next edition, two people at the con, a member of DAC,
-// what was agreed, three parts of Praktisch and three documents, as its tables answer, on its "Overzicht" (Default), its
-// tab "Contacten" (Contacts), its tab "Praktisch" (Practical) and its tab "Documenten" (Documents); a convention that
-// does not exist (Missing), and when loading fails (Failed). Mock Service Worker answers the page's requests, who may
-// keep the contact, for "Aanpassen" and "Iemand van DAC", a line written down under "Wat er is afgesproken", and
-// "Opslaan" on Praktisch.
+// Storybook stories for ConventionPage: one convention with its next and its last edition and their numbers, two people
+// at the con, a member of DAC, what was agreed, three parts of Praktisch and three documents, as its tables answer, on
+// its "Overzicht" (Default), its tab "Contacten" (Contacts), its tab "Praktisch" (Practical), its tab "Documenten"
+// (Documents) and its tab "Edities" (Editions); a convention that does not exist (Missing), and when loading fails
+// (Failed). Mock Service Worker answers the page's requests, who may keep the contact, for "Aanpassen" and "Iemand van
+// DAC", a line written down under "Wat er is afgesproken", and "Opslaan" on Praktisch.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -152,6 +152,23 @@ const DOCUMENTS = [
 	},
 ];
 
+// What the system counts of each edition, as convention_edition_numbers() gives it: the last one is over, the next one
+// has its staff and no costs yet.
+const EDITION_NUMBERS = [
+	{
+		event_id: 11,
+		staff_count: 10,
+		scanned_members: 601,
+		costs_cents: 54500,
+	},
+	{
+		event_id: 12,
+		staff_count: 9,
+		scanned_members: 0,
+		costs_cents: null,
+	},
+];
+
 // Who may keep the contact, as list_cons_editors() gives them, for "Aanpassen".
 const EDITORS = [
 	{
@@ -183,13 +200,14 @@ const meta: Meta<typeof ConventionPage> = {
 			http.get('*/rest/v1/convention_practical_parts', () => HttpResponse.json(PRACTICAL_PARTS)),
 			http.get('*/rest/v1/convention_documents', () => HttpResponse.json(DOCUMENTS)),
 			http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
+			http.post('*/rest/v1/rpc/convention_edition_numbers', () => HttpResponse.json(EDITION_NUMBERS)),
 			http.post('*/rest/v1/rpc/list_cons_editors', () => HttpResponse.json(EDITORS)),
 			http.post('*/rest/v1/convention_agreements', () => new HttpResponse(null, { status: 201 })),
 			http.post('*/rest/v1/rpc/set_convention_practical', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
-				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its tabs: the "Overzicht" (the next edition with its files, what was agreed last, who at DAC keeps the contact and the people at the con), "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there), "Praktisch" (where the con is and its parts, each marked when the staff reads it, changed all at once under "Aanpassen") and "Documenten" (the documents of its editions). Someone at the con opens over the tab, from its address (&contact=).',
+				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its tabs: the "Overzicht" (the next edition with its files, what was agreed last, who at DAC keeps the contact, the people at the con and the numbers of the last edition), "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there), "Praktisch" (where the con is and its parts, each marked when the staff reads it, changed all at once under "Aanpassen"), "Documenten" (the documents of its editions) and "Edities" (what the system counts of each edition). Someone at the con opens over the tab, from its address (&contact=).',
 			},
 			story: {
 				inline: false,
@@ -244,6 +262,19 @@ export const Documents: Story = {
 	},
 };
 
+export const Editions: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '1',
+					deel: 'edities',
+				},
+			},
+		},
+	},
+};
+
 export const Missing: Story = {
 	parameters: {
 		nextjs: {
@@ -256,6 +287,7 @@ export const Missing: Story = {
 			http.get('*/rest/v1/convention_contacts', () => HttpResponse.json([])),
 			http.get('*/rest/v1/convention_agreements', () => HttpResponse.json([])),
 			http.get('*/rest/v1/convention_practical_parts', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/convention_edition_numbers', () => HttpResponse.json([])),
 		],
 	},
 };

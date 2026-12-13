@@ -1,5 +1,6 @@
 // Storybook stories for ConventionOverview: the "Overzicht" of a convention with its next edition and its files, what was
-// agreed, who at DAC keeps the contact and three people at the con, each opening their contact (Default).
+// agreed, who at DAC keeps the contact, three people at the con, each opening their contact, and the numbers of its last
+// edition (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -10,8 +11,8 @@ import ConventionOverview from './ConventionOverview';
 // Next year, so the edition then is still to come whenever the story is opened.
 const NEXT_YEAR = new Date().getFullYear() + 1;
 
-// A convention as its page loads it: two editions, three people at the con and a member of DAC, what was agreed, nothing
-// in Praktisch yet, and three documents.
+// A convention as its page loads it: two editions with their numbers, three people at the con and a member of DAC, what
+// was agreed, nothing in Praktisch yet, and three documents.
 export const LOADED_CONVENTION: LoadedConvention = {
 	convention: {
 		id: 1,
@@ -36,7 +37,13 @@ export const LOADED_CONVENTION: LoadedConvention = {
 			days: '12 – 13 december',
 			startsAt: `${NEXT_YEAR - 2}-12-12T08:00:00Z`,
 			endsAt: `${NEXT_YEAR - 2}-12-13T17:00:00Z`,
+			isPast: true,
 			stand: 'F12',
+			numbers: {
+				staffCount: 10,
+				scannedMembers: 601,
+				costsCents: 54500,
+			},
 		},
 		{
 			eventId: 12,
@@ -44,7 +51,12 @@ export const LOADED_CONVENTION: LoadedConvention = {
 			days: '12 – 13 juni',
 			startsAt: `${NEXT_YEAR}-06-12T08:00:00Z`,
 			endsAt: `${NEXT_YEAR}-06-13T17:00:00Z`,
+			isPast: false,
 			stand: 'F12',
+			numbers: {
+				staffCount: 9,
+				scannedMembers: 0,
+			},
 		},
 	],
 	nextEdition: {
@@ -53,7 +65,12 @@ export const LOADED_CONVENTION: LoadedConvention = {
 		days: '12 – 13 juni',
 		startsAt: `${NEXT_YEAR}-06-12T08:00:00Z`,
 		endsAt: `${NEXT_YEAR}-06-13T17:00:00Z`,
+		isPast: false,
 		stand: 'F12',
+		numbers: {
+			staffCount: 9,
+			scannedMembers: 0,
+		},
 	},
 	people: [
 		{
@@ -167,7 +184,7 @@ const meta: Meta<typeof ConventionOverview> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The "Overzicht" of a convention: its next edition with the files of that edition and what was agreed last, and beside them who at DAC keeps the contact and the people at the con, each opening their contact, with a button to mail and to call them.',
+				component: 'The "Overzicht" of a convention: its next edition with the files of that edition and what was agreed last, and beside them who at DAC keeps the contact, the people at the con, each opening their contact, with a button to mail and to call them, and what the system counted of the last edition that is over.',
 			},
 		},
 	},

@@ -1,11 +1,12 @@
 // ConventionOverview is the "Overzicht" of a convention: its next edition with the files of that edition and what was
-// agreed last, and beside them who at DAC keeps the contact and the people at the con, each opening their contact, with
-// a button to mail and to call them.
+// agreed last, and beside them who at DAC keeps the contact, the people at the con, each opening their contact, with a
+// button to mail and to call them, and what the system counted of the last edition that is over.
 
-import type { ConventionContact, LoadedConvention } from '@/data/cons/conventions';
+import type { ConventionContact, ConventionEdition, LoadedConvention } from '@/data/cons/conventions';
 import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/cons/buildConsUrls';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { formatEuros } from '@/lib/formatEuros';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -18,6 +19,8 @@ import ConventionAgreements from '@/materials/dashboard/cons/ConventionAgreement
 import { buildContactKeeperItem } from '@/materials/dashboard/cons/ConventionContacts/ConventionContacts';
 import { buildConventionDocumentItem } from '@/materials/dashboard/cons/ConventionDocuments/ConventionDocuments';
 import FileList from '@/materials/dashboard/FileList/FileList';
+import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
+import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
 import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 
@@ -49,6 +52,44 @@ const buildEditionFacts = (days: string, stand: string | undefined): MetaItem[] 
 	}
 
 	return facts;
+};
+
+const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
+
+// What the system counted of an edition that is over, a tile each: the members scanned and the staff, its costs when
+// any are booked, and its stand when it is known.
+const buildEditionTiles = (edition: ConventionEdition): NumberTileProps[] => {
+	const tiles: NumberTileProps[] = [];
+	const { numbers } = edition;
+
+	if (numbers) {
+		tiles.push(
+			{
+				label: 'Gescande leden',
+				value: COUNT_FORMAT.format(numbers.scannedMembers),
+			},
+			{
+				label: 'Staff',
+				value: COUNT_FORMAT.format(numbers.staffCount),
+			},
+		);
+	}
+
+	if (numbers?.costsCents !== undefined) {
+		tiles.push({
+			label: 'Kosten',
+			value: formatEuros(numbers.costsCents),
+		});
+	}
+
+	if (edition.stand) {
+		tiles.push({
+			label: 'Stand',
+			value: edition.stand,
+		});
+	}
+
+	return tiles;
 };
 
 // The row of someone at the con: it opens their contact over the "Overzicht", with a button to mail and one to call
@@ -88,6 +129,7 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 	const { nextEdition, contact, people } = convention;
 	const conventionId = convention.convention.id;
 	const nextDocuments = convention.documents.filter((document) => document.eventId === nextEdition?.eventId);
+	const previousEdition = convention.editions.findLast((edition) => edition.isPast);
 
 	return (
 		<Columns className="convention-overview">
@@ -173,6 +215,31 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 					>
 						{people.length > 0 && <PeopleList items={people.map((person) => buildPersonItem(person, conventionId))} />}
 						{people.length === 0 && <p className="body is-small">Nog geen contacten bij de con.</p>}
+					</Card>
+					<Card
+						variant="outline"
+						title={previousEdition ? `Vorige keer · ${previousEdition.name}` : 'Vorige keer'}
+						link={previousEdition && {
+							value: 'Edities',
+							url: buildConventionUrl(conventionId, 'edities'),
+						}}
+					>
+						{previousEdition && (
+							<Columns>
+								{buildEditionTiles(previousEdition).map((tile) => (
+									<Column
+										key={tile.label}
+										span={6}
+									>
+										<NumberTile
+											label={tile.label}
+											value={tile.value}
+										/>
+									</Column>
+								))}
+							</Columns>
+						)}
+						{!previousEdition && <p className="body is-small">Nog geen editie geweest.</p>}
 					</Card>
 				</Stack>
 			</Column>
