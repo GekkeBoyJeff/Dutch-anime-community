@@ -406,7 +406,7 @@ const EventPage = () => {
 	// The event once it has loaded; undefined while it loads, when it failed, or when there is no such event.
 	const eventDetails = details.data ?? undefined;
 
-	// A member has no bell: opening the event reads the notifications that lead to it, so the dot on "Evenementen" goes.
+	// A member has no bell: opening the event reads the notifications about it, so the dot on "Evenementen" goes.
 	// They may be unread whatever the menu shows: a push opens this page before the menu's dot has loaded.
 	useMarkReadOnOpen(eventDetails ? eventId : undefined, !hasNotificationList, markEventNotificationsRead);
 

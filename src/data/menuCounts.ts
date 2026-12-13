@@ -10,7 +10,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
-import { DRAFT_EVENTS_URL, EVENT_PAGE_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
+import { DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { getStartOfWeek } from '@/lib/getStartOfWeek';
 import { TICKETS_URL } from '@/lib/members/buildMemberUrls';
 import { FORMS_URL, MAIL_URL } from '@/lib/messages/buildMessageUrls';
@@ -92,18 +92,18 @@ const SOURCES: MenuCountSource[] = [
 			head: true,
 		}).is('archived_at', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null).throwOnError(),
 	},
-	// A member's notifications that lead to an event's page (private.event_page_url()) and are not read yet: the push
-	// opened the event, or it came while they were away. Opening that event reads them (useMarkEventNotificationsRead),
-	// which refreshes ['notifications']. The event pages are details of "Overzicht", so the dot goes on "Evenementen". A
-	// link to a part of an event (&deel=) is left out: opening the event reads only the notifications that lead to the
-	// event itself, and a dot that nothing takes away would stay.
+	// A member's notifications about an event that are not read yet: the push opened the event, or it came while they
+	// were away. Opening that event reads them (useMarkEventNotificationsRead), which refreshes ['notifications']. The
+	// inner join counts only those whose event (notifications.event_id) RLS still lets the member see, so a deleted or
+	// unpublished event leaves no dot that nothing can take away. The event pages are details of "Overzicht", so the dot
+	// goes on "Evenementen".
 	{
 		url: EVENTS_URL,
 		queryKey: ['notifications', 'events'],
-		countRows: () => getSupabase().from('notifications').select('id', {
+		countRows: () => getSupabase().from('notifications').select('id, events!inner (id)', {
 			count: 'exact',
 			head: true,
-		}).is('read_at', null).like('href', `${EVENT_PAGE_URL}?id=%`).not('href', 'like', '%&%').throwOnError(),
+		}).is('read_at', null).throwOnError(),
 		isDot: true,
 	},
 ];

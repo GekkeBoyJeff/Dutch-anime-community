@@ -8,7 +8,6 @@ import { useEffect, useEffectEvent } from 'react';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { countDaysAgo, formatWhen } from '@/lib/formatDates';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
@@ -48,7 +47,8 @@ const formatAgo = (createdAt: string, now: Date): string => {
 };
 
 // The unread ones, newest first, shaped as rows for NotificationList. A notification goes once it is read: it leaves
-// the list, and the nightly clean-up deletes it (migration remove_old_personal_data).
+// the list, and the nightly clean-up deletes it, as it deletes every notification 30 days after it came, read or not
+// (migration remove_old_notifications).
 const loadNotifications = async (): Promise<NotificationListItem[]> => {
 	const { data } = await getSupabase()
 		.from('notifications')
@@ -79,16 +79,16 @@ export const notificationsQuery = () => queryOptions({
 	queryFn: loadNotifications,
 });
 
-// Which of the member's unread notifications a save marks read: those with these ids, or those that lead to this
-// address. Without either, all of them.
+// Which of the member's unread notifications a save marks read: those with these ids, or those about this event.
+// Without either, all of them.
 type NotificationFilter = {
 	ids?: number[];
-	href?: string;
+	eventId?: number;
 };
 
 // Marks the unread notifications that match the filter read. Without a filter on the member: RLS already keeps it to
 // their own.
-const markRead = ({ ids, href }: NotificationFilter) => {
+const markRead = ({ ids, eventId }: NotificationFilter) => {
 	let unread = getSupabase()
 		.from('notifications')
 		.update({ read_at: new Date().toISOString() })
@@ -98,8 +98,8 @@ const markRead = ({ ids, href }: NotificationFilter) => {
 		unread = unread.in('id', ids);
 	}
 
-	if (href) {
-		unread = unread.eq('href', href);
+	if (eventId !== undefined) {
+		unread = unread.eq('event_id', eventId);
 	}
 
 	return unread.throwOnError();
@@ -115,11 +115,10 @@ export const useMarkNotificationsRead = () => useSave({
 	refresh: [notificationsQuery().queryKey],
 });
 
-// Marks read the notifications that lead to one event's page, when a member opens that event: a member has no bell, so
-// the dot on "Evenementen" stays until then (src/data/menuCounts.ts). The database writes that page into a
-// notification as its link (private.event_page_url()), the address buildEventPageUrl() builds.
+// Marks read the notifications about one event (notifications.event_id), when a member opens that event: a member has
+// no bell, so the dot on "Evenementen" stays until then (src/data/menuCounts.ts).
 export const useMarkEventNotificationsRead = () => useSave({
-	save: (eventId: number) => markRead({ href: buildEventPageUrl(eventId) }),
+	save: (eventId: number) => markRead({ eventId }),
 	refresh: [notificationsQuery().queryKey],
 });
 

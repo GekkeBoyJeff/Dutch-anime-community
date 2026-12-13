@@ -1591,6 +1591,7 @@ export type Database = {
         Row: {
           body: string | null
           created_at: string
+          event_id: number | null
           href: string | null
           id: number
           kind: Database["public"]["Enums"]["notification_kind"]
@@ -1601,6 +1602,7 @@ export type Database = {
         Insert: {
           body?: string | null
           created_at?: string
+          event_id?: number | null
           href?: string | null
           id?: never
           kind: Database["public"]["Enums"]["notification_kind"]
@@ -1611,6 +1613,7 @@ export type Database = {
         Update: {
           body?: string | null
           created_at?: string
+          event_id?: number | null
           href?: string | null
           id?: never
           kind?: Database["public"]["Enums"]["notification_kind"]
@@ -1619,6 +1622,13 @@ export type Database = {
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "notifications_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notifications_member_id_fkey"
             columns: ["member_id"]

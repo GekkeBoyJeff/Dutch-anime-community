@@ -2,8 +2,7 @@
 // of its parts and on the site, its blocks, its packing list and its scanner.
 // Why: the menu, lists, cards and the pages themselves link to the same places, so each address is built once. The
 // database writes an event's page into its notifications as well (private.event_page_url(), and the "Rooster" part in
-// request_withdrawal()), and a con's blocks (private.my_blocks_url()), in the same shape; a member's dot on
-// "Evenementen" finds the notifications about an event by that address (src/data/menuCounts.ts).
+// request_withdrawal()), and a con's blocks (private.my_blocks_url()), in the same shape.
 // Use: buildEventPageUrl(event.id), buildEventPageUrl(event.id, 'rooster'), buildEditEventUrl(event.id),
 // buildEventSitePath(event.slug)
 
@@ -28,13 +27,10 @@ export const buildCopyEventUrl = (id: number): string => `${PLAN_EVENT_URL}?kopi
 // A part of an event's page, as &deel= in its address says it; "overzicht" is the page without one.
 export type EventPart = 'overzicht' | 'programma' | 'aanmeldingen' | 'staff' | 'rooster' | 'kosten' | 'na-afloop' | 'enquete';
 
-// The one static page of every event in the dashboard, which reads ?id= and &deel=, because the site is a static export
-// and the events are made after it is built.
-export const EVENT_PAGE_URL = '/dashboard/evenementen/evenement/';
-
-// The address of an event's page in the dashboard, or of one of its parts.
+// The address of an event's page in the dashboard, or of one of its parts. It is one static page that reads ?id= and
+// &deel=, because the site is a static export and the events are made after it is built.
 export const buildEventPageUrl = (id: number, part: EventPart = 'overzicht'): string => {
-	const url = `${EVENT_PAGE_URL}?id=${id}`;
+	const url = `/dashboard/evenementen/evenement/?id=${id}`;
 
 	return part === 'overzicht' ? url : `${url}&deel=${part}`;
 };
