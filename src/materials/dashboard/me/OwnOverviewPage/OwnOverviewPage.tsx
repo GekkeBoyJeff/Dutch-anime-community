@@ -2,8 +2,8 @@
 
 // OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your own member card in a CardPanel (its CardStage lets you
 // tilt and turn it to the QR code that is scanned at the DAC stand), your status (in order, or your warns and ban with
-// why) and the coming events you signed up for ("Je evenementen", which OwnEvents loads itself). The card comes from
-// loadOwnCard(), which "Start" uses too.
+// why), your badges (which BadgeStamps loads itself) and the coming events you signed up for ("Je evenementen", which
+// OwnEvents loads itself). The card comes from loadOwnCard(), which "Start" uses too.
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -22,6 +22,7 @@ import Card from '@/materials/components/Card/Card';
 import CardPanel from '@/materials/components/CardPanel/CardPanel';
 import FactList from '@/materials/components/FactList/FactList';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import BadgeStamps from '@/materials/dashboard/me/BadgeStamps/BadgeStamps';
 import OwnEvents from '@/materials/dashboard/me/OwnEvents/OwnEvents';
 import StandingHistory from '@/materials/dashboard/me/StandingHistory/StandingHistory';
 import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
@@ -145,6 +146,7 @@ const OwnOverviewPage = () => {
 									status={status}
 								/>
 								{!isFine && <OwnReasonsCard ownCard={ownCard} />}
+								<BadgeStamps />
 								<OwnEvents />
 							</Stack>
 						</Column>
