@@ -89,6 +89,7 @@ import '@/materials/components/QuoteCard/QuoteCard.scss';
 import '@/materials/components/ScrollProgress/ScrollProgress.scss';
 import '@/materials/components/SectionHead/SectionHead.scss';
 import '@/materials/components/SlidingRow/SlidingRow.scss';
+import '@/materials/components/Stamp/Stamp.scss';
 import '@/materials/components/StepPicture/StepPicture.scss';
 import '@/materials/components/Steps/Steps.scss';
 import '@/materials/components/VideoLightbox/VideoLightbox.scss';

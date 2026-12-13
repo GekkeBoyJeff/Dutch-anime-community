@@ -1,0 +1,68 @@
+.stamp {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: spacing(s);
+	color: $color;
+	text-align: center;
+
+	.stamp-circle {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		inline-size: 6rem;
+		aspect-ratio: 1;
+		border: $line-strong solid $border-strong;
+		border-radius: $rounded-full;
+		background-color: $tag;
+
+		.stamp-label,
+		.stamp-text {
+			@include type(caption);
+			color: $color-secondary;
+		}
+
+		.stamp-value {
+			@include type-size(title-3);
+			font-weight: $weight-medium;
+			line-height: 1;
+		}
+	}
+
+	.stamp-caption {
+		display: flex;
+		flex-direction: column;
+
+		.stamp-title,
+		.stamp-sub {
+			@include type(small);
+		}
+
+		.stamp-title {
+			font-weight: $weight-medium;
+		}
+
+		.stamp-sub {
+			color: $color-secondary;
+		}
+	}
+
+	&.is-upcoming {
+		.stamp-circle {
+			border-style: dashed;
+			background-color: transparent;
+		}
+	}
+
+	&.is-s {
+		.stamp-circle {
+			inline-size: 4rem;
+
+			.stamp-value {
+				@include type(caption);
+			}
+		}
+	}
+}
