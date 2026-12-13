@@ -1,6 +1,7 @@
-// Storybook stories for FormsPage: "Berichten › Formulieren" with four forms, the newest open beside the list (Default),
-// one form opened from the address with ?id=, which a phone and a tablet show on its own (OpenedFromAddress), without
-// any form (Empty), and the page when loading fails (Failed). Mock Service Worker answers the forms with their answers.
+// Storybook stories for FormsPage: "Berichten › Formulieren" with four forms, one of them in the archive, the newest
+// open beside the list (Default), one form opened from the address with ?id=, which a phone and a tablet show on its
+// own, with an answer the mail server refused (OpenedFromAddress), without any form (Empty), and the page when loading
+// fails (Failed). Mock Service Worker answers the forms with their answers, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -57,6 +58,14 @@ const FORMS = [
 				created_at: '2026-12-08T10:05:00Z',
 				sent_at: '2026-12-08T10:06:00Z',
 				send_error: null,
+				sent_by: 1,
+			},
+			{
+				id: 506,
+				body: 'Zaterdag 13 maart past ons. Zullen we volgende week even bellen?',
+				created_at: '2026-12-09T14:31:00Z',
+				sent_at: null,
+				send_error: '550 Mailbox unavailable',
 				sent_by: 1,
 			},
 		],
@@ -122,10 +131,11 @@ const meta: Meta<typeof FormsPage> = {
 		},
 		msw: [
 			http.get('*/rest/v1/form_messages', () => HttpResponse.json(FORMS)),
+			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer.',
+				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
 			},
 			story: {
 				inline: false,

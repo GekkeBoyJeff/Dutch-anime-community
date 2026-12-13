@@ -2984,6 +2984,7 @@ export type Database = {
         Args: { chosen_blocks: number[]; reason?: string }
         Returns: number
       }
+      resend_answer: { Args: { answer_id: number }; Returns: undefined }
       reset_mail_folder: {
         Args: { new_uid_validity: string; target_folder_id: number }
         Returns: undefined

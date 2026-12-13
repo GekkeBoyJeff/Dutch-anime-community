@@ -2,10 +2,10 @@
 	.message-conversation-head {
 		display: flex;
 		align-items: flex-start;
-		justify-content: space-between;
 		gap: spacing(m);
 
 		.message-conversation-place {
+			flex: 1;
 			display: flex;
 			flex-wrap: wrap;
 			align-items: center;
@@ -99,7 +99,21 @@
 			}
 
 			.message-conversation-meta {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(s);
 				color: $color-secondary;
+
+				&.is-failed {
+					color: $status-error-text;
+				}
+
+				> .button {
+					@include bp(desktop, true) {
+						min-block-size: $tap-target;
+					}
+				}
 			}
 		}
 	}

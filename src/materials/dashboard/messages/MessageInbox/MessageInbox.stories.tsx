@@ -103,10 +103,17 @@ const meta: Meta<typeof MessageInbox> = {
 		backLabel: 'Formulieren',
 		conversation: {
 			topic: 'help_mee',
-			place: 'formulier op /help-mee',
+			place: 'Formulier op /help-mee',
 			title: 'Helpen bij de stand',
 			contactName: 'Name Surname',
 			contactAddress: 'naam@example.com',
+			action: {
+				value: 'Archiveren',
+				icon: 'archive',
+				iconPosition: 'start',
+				variant: 'secondary',
+				onClick: fn(),
+			},
 			menuLabel: 'Meer acties voor het bericht van Name Surname',
 			menuItems: [
 				{
@@ -115,8 +122,9 @@ const meta: Meta<typeof MessageInbox> = {
 					onClick: fn(),
 				},
 				{
-					label: 'Archiveren',
-					icon: 'archive',
+					label: 'Verwijderen',
+					icon: 'trash',
+					isDanger: true,
 					onClick: fn(),
 				},
 			],
@@ -127,7 +135,12 @@ const meta: Meta<typeof MessageInbox> = {
 					at: '2026-12-10T11:40:00Z',
 					text: 'Ik wil graag een dag meehelpen bij de stand. Op zaterdag kan ik de hele dag.',
 					state: 'received',
+					via: 'via het formulier',
 					facts: [
+						{
+							label: 'Naam',
+							value: 'Name Surname',
+						},
 						{
 							label: 'Leeftijd',
 							value: '19',

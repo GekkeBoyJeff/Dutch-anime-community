@@ -50,9 +50,16 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 					at: form.created_at,
 					text: message,
 					state: 'received',
-					// The column is jsonb, so the generated types call it Json; submit_form_message() only ever stores a
-					// list of {label, value}, in the order of the form.
-					facts: fields as Fact[],
+					via: 'via het formulier',
+					// The name they gave comes first. The column is jsonb, so the generated types call it Json;
+					// submit_form_message() only ever stores a list of {label, value}, in the order of the form.
+					facts: [
+						{
+							label: 'Naam',
+							value: form.name,
+						},
+						...(fields as Fact[]),
+					],
 				},
 				...sortedAnswers.map((answer) => toAnswerItem(answer, ownMemberId)),
 			],
@@ -60,8 +67,8 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 	});
 };
 
-// The newest forms, each as the bubbles of its conversation: the form with its fields, then the answers already
-// written to it. The signed-in member's id tells which answers are "Jij".
+// The newest forms, each as the bubbles of its conversation: the form with the name and its fields, then the answers
+// already written to it. The signed-in member's id tells which answers are "Jij".
 export const formsQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'forms'],
 	queryFn: () => loadForms(ownMemberId),

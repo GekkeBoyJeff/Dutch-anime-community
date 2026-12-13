@@ -1,7 +1,8 @@
-// Storybook stories for MailPage: "Berichten › Mail" with two mailboxes and three conversations, the newest open beside
-// the list (Default), one conversation opened from the address with ?id=, which a phone and a tablet show on its own
-// (OpenedFromAddress), a mailbox without mail (Empty), and the page when loading fails (Failed). Mock Service Worker
-// answers the mailboxes and the conversations with their mails and files.
+// Storybook stories for MailPage: "Berichten › Mail" with two mailboxes and three conversations, one of them in the
+// archive, the newest open beside the list (Default), one conversation opened from the address with ?id=, which a phone
+// and a tablet show on its own, with an answer the mail server refused (OpenedFromAddress), a mailbox without mail
+// (Empty), and the page when loading fails (Failed). Mock Service Worker answers the mailboxes and the conversations
+// with their mails and files, deleting one, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -62,7 +63,7 @@ const CONVERSATIONS = [
 		subject: 'Vraag over sponsoring',
 		contact_address: 'tweede@example.com',
 		contact_name: 'Second Name',
-		last_message_at: '2026-12-07T10:20:00Z',
+		last_message_at: '2026-12-07T10:25:00Z',
 		archived_at: null,
 		messages: [
 			{
@@ -92,6 +93,21 @@ const CONVERSATIONS = [
 				from_address: 'partners@example.com',
 				from_name: null,
 				sent_or_received_at: '2026-12-07T10:20:00Z',
+				read_at: null,
+				attachments: [],
+			},
+			{
+				id: 797,
+				body: 'Zou dinsdag om 14:00 schikken?',
+				created_at: '2026-12-07T10:25:00Z',
+				sent_at: null,
+				send_error: '550 Mailbox unavailable',
+				sent_by: 1,
+				direction: 'out',
+				topic: null,
+				from_address: 'partners@example.com',
+				from_name: null,
+				sent_or_received_at: '2026-12-07T10:25:00Z',
 				read_at: null,
 				attachments: [],
 			},
@@ -155,10 +171,11 @@ const meta: Meta<typeof MailPage> = {
 			http.get('*/rest/v1/mailboxes', () => HttpResponse.json(MAILBOXES)),
 			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json(CONVERSATIONS)),
 			http.delete('*/rest/v1/mail_conversations', () => new HttpResponse(null, { status: 204 })),
+			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Mail": the mailboxes of DAC as chats, one per conversation, with a choice of mailbox for whoever may use more than one, views per topic and an archive, and the open conversation beside the list with its files and the field to answer. Its ⋯ menu deletes a conversation after a confirmation.',
+				component: '"Berichten › Mail": the mailboxes of DAC as chats, one per conversation, with a choice of mailbox for whoever may use more than one, views per topic and an archive, and the open conversation beside the list with its files and the field to answer. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; its ⋯ menu deletes a conversation after a confirmation; an answer the mail server refused has "Opnieuw versturen".',
 			},
 			story: {
 				inline: false,

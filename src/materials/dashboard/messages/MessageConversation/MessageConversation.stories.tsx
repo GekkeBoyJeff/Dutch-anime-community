@@ -1,5 +1,6 @@
 // Storybook stories for MessageConversation: an open mail conversation with a file, and answers that went out, wait for
-// mail-sync and were refused (Default), and an open form of the site, with its fields above the message (Form).
+// mail-sync and were refused, with "Opnieuw versturen" (Default), and an open form of the site that is in the archive,
+// with the name and its fields above the message (Form).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -14,20 +15,23 @@ const meta: Meta<typeof MessageConversation> = {
 		dashboard: true,
 		docs: {
 			description: {
-				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, and a ⋯ menu; what they sent on the left and the answers of DAC on the right, with how far sending got; and the field to answer at the bottom, which sends the answer itself.',
+				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, the button to archive it and a ⋯ menu; what they sent on the left and the answers of DAC on the right, with how far sending got and "Opnieuw versturen" for one the mail server refused; and the field to answer at the bottom, which sends the answer itself.',
 			},
 		},
 	},
 	args: {
-		tag: {
-			value: 'Mail',
-			icon: 'mail',
-		},
 		topic: 'cons',
-		place: 'contact@example.com',
+		place: 'Mail op contact@example.com',
 		title: '[Cons] Standplaats op Voorbeeldcon 2027',
 		contactName: 'Voorbeeldcon',
 		contactAddress: 'organisatie@example.com',
+		action: {
+			value: 'Archiveren',
+			icon: 'archive',
+			iconPosition: 'start',
+			variant: 'secondary',
+			onClick: fn(),
+		},
 		menuLabel: 'Meer acties voor [Cons] Standplaats op Voorbeeldcon 2027',
 		menuItems: [
 			{
@@ -36,8 +40,9 @@ const meta: Meta<typeof MessageConversation> = {
 				onClick: fn(),
 			},
 			{
-				label: 'Archiveren',
-				icon: 'archive',
+				label: 'Verwijderen',
+				icon: 'trash',
+				isDanger: true,
 				onClick: fn(),
 			},
 		],
@@ -59,6 +64,7 @@ const meta: Meta<typeof MessageConversation> = {
 			},
 			{
 				key: 'answer-502',
+				answerId: 502,
 				author: 'DAC',
 				at: '2026-12-08T17:05:00Z',
 				text: 'Zeker! Wij denken aan plek B12, bij de ingang van de tweede hal.',
@@ -66,6 +72,7 @@ const meta: Meta<typeof MessageConversation> = {
 			},
 			{
 				key: 'answer-503',
+				answerId: 503,
 				author: 'Jij',
 				at: '2026-12-09T09:12:00Z',
 				text: 'Kunnen we ook een stroompunt krijgen voor de tekenwedstrijd?',
@@ -73,6 +80,7 @@ const meta: Meta<typeof MessageConversation> = {
 			},
 			{
 				key: 'answer-504',
+				answerId: 504,
 				author: 'Jij',
 				at: '2026-12-09T09:20:00Z',
 				text: 'Kunnen we ook een stroompunt krijgen voor de tekenwedstrijd?',
@@ -94,22 +102,24 @@ export const Default: Story = {};
 
 export const Form: Story = {
 	args: {
-		tag: undefined,
 		topic: 'help_mee',
-		place: 'formulier op /help-mee',
+		place: 'Formulier op /help-mee',
+		archivedAt: '2026-12-11T09:00:00Z',
 		title: 'Helpen bij de stand',
 		contactName: 'Name Surname',
 		contactAddress: 'naam@example.com',
+		action: {
+			value: 'Terug naar de inbox',
+			icon: 'arrow-left',
+			iconPosition: 'start',
+			variant: 'secondary',
+			onClick: fn(),
+		},
 		menuLabel: 'Meer acties voor het bericht van Name Surname',
 		menuItems: [
 			{
 				label: 'Markeren als ongelezen',
 				icon: 'mail',
-				onClick: fn(),
-			},
-			{
-				label: 'Archiveren',
-				icon: 'archive',
 				onClick: fn(),
 			},
 			{
@@ -126,7 +136,12 @@ export const Form: Story = {
 				at: '2026-12-10T11:40:00Z',
 				text: 'Ik wil graag een dag meehelpen bij de stand. Op zaterdag kan ik de hele dag.',
 				state: 'received',
+				via: 'via het formulier',
 				facts: [
+					{
+						label: 'Naam',
+						value: 'Name Surname',
+					},
 					{
 						label: 'Leeftijd',
 						value: '19',
@@ -139,6 +154,7 @@ export const Form: Story = {
 			},
 			{
 				key: 'answer-510',
+				answerId: 510,
 				author: 'Jij',
 				at: '2026-12-10T13:02:00Z',
 				text: 'Wat leuk! We zetten je op zaterdag in het rooster en sturen je de tijden.',
