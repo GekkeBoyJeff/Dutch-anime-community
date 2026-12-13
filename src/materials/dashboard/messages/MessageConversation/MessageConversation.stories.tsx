@@ -1,6 +1,6 @@
 // Storybook stories for MessageConversation: an open mail conversation with a file, and answers that went out, wait for
 // mail-sync and were refused, with "Opnieuw versturen" (Default), and an open form of the site that is in the archive,
-// with the name and its fields above the message (Form).
+// sent by a member whose Discord name it gives, with the name, the Discord name and its fields above the message (Form).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -15,7 +15,7 @@ const meta: Meta<typeof MessageConversation> = {
 		dashboard: true,
 		docs: {
 			description: {
-				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, the button to archive it and a ⋯ menu; what they sent on the left and the answers of DAC on the right, with how far sending got and "Opnieuw versturen" for one the mail server refused; and the field to answer at the bottom, which sends the answer itself.',
+				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, the button to archive it and a ⋯ menu, and the member who sent it when they are known; what they sent on the left and the answers of DAC on the right, with how far sending got and "Opnieuw versturen" for one the mail server refused; and the field to answer at the bottom, which sends the answer itself.',
 			},
 		},
 	},
@@ -108,6 +108,18 @@ export const Form: Story = {
 		title: 'Helpen bij de stand',
 		contactName: 'Name Surname',
 		contactAddress: 'naam@example.com',
+		member: {
+			key: 'member',
+			name: 'Name Surname',
+			sub: 'Lid sinds 2025 · @name.surname',
+			actions: [
+				{
+					value: 'Bekijk in Leden',
+					url: '/dashboard/leden/lid/?id=7',
+					variant: 'secondary',
+				},
+			],
+		},
 		action: {
 			value: 'Terug naar de inbox',
 			icon: 'arrow-left',
@@ -141,6 +153,10 @@ export const Form: Story = {
 					{
 						label: 'Naam',
 						value: 'Name Surname',
+					},
+					{
+						label: 'Discord',
+						value: '@name.surname',
 					},
 					{
 						label: 'Leeftijd',

@@ -3,12 +3,14 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { loadMembersByHandle } from '@/data/members/memberSearches';
 import { ANSWER_COLUMNS, toAnswerItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import type { ConversationItem } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 
 // A form as the page shows it.
 export type FormMessage = {
@@ -23,6 +25,8 @@ export type FormMessage = {
 	read_at: string | null;
 	// When it was put in the archive, out of the inbox.
 	archived_at: string | null;
+	// The member whose Discord name the form gave, exactly. Undefined when it gave none, or one no member has.
+	member?: PeopleListItem;
 	// The form itself, then the answers, oldest first.
 	items: ConversationItem[];
 };
@@ -33,16 +37,19 @@ const FORM_LIMIT = 500;
 const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 	const { data } = await getSupabase()
 		.from('form_messages')
-		.select(`id, created_at, topic, page, name, email, subject, message, fields, read_at, archived_at, answers:mail_messages (${ANSWER_COLUMNS})`)
+		.select(`id, created_at, topic, page, name, email, discord_handle, subject, message, fields, read_at, archived_at, answers:mail_messages (${ANSWER_COLUMNS})`)
 		.order('created_at', { ascending: false })
 		.limit(FORM_LIMIT)
 		.throwOnError();
+	const handles = new Set(data.map((form) => form.discord_handle).filter((handle) => handle !== null));
+	const members = await loadMembersByHandle([...handles]);
 
-	return data.map(({ message, fields, answers, ...form }) => {
+	return data.map(({ message, fields, answers, discord_handle: handle, ...form }) => {
 		const sortedAnswers = answers.toSorted((first, second) => first.created_at.localeCompare(second.created_at));
 
 		return {
 			...form,
+			member: handle ? members.get(handle) : undefined,
 			items: [
 				{
 					key: 'form',
@@ -51,13 +58,18 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 					text: message,
 					state: 'received',
 					via: 'via het formulier',
-					// The name they gave comes first. The column is jsonb, so the generated types call it Json;
-					// submit_form_message() only ever stores a list of {label, value}, in the order of the form.
+					// The name they gave comes first, then their Discord name. The column is jsonb, so the generated
+					// types call it Json; submit_form_message() only ever stores a list of {label, value}, in the
+					// order of the form.
 					facts: [
 						{
 							label: 'Naam',
 							value: form.name,
 						},
+						...(handle ? [{
+							label: 'Discord',
+							value: `@${handle}`,
+						}] : []),
 						...(fields as Fact[]),
 					],
 				},
@@ -68,7 +80,8 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 };
 
 // The newest forms, each as the bubbles of its conversation: the form with the name and its fields, then the answers
-// already written to it. The signed-in member's id tells which answers are "Jij".
+// already written to it; and, for a form whose Discord name is a member's, that member's line. The signed-in member's
+// id tells which answers are "Jij".
 export const formsQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'forms'],
 	queryFn: () => loadForms(ownMemberId),

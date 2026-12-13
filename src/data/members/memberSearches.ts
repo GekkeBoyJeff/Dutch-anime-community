@@ -4,7 +4,9 @@
 // "Geld › Inkomsten" through search_money_members(), which only Geld with edit access may call; and "Staff toevoegen"
 // and the host of a programme part through search_hosts(), which answers only the event team. Neither Geld nor the
 // event team may read the members table. "Zoek op gebruikersnaam" in "Kaart scannen" goes through search_visitors(),
-// which answers only whoever may scan at that con today.
+// which answers only whoever may scan at that con today. Who sent a form in "Berichten › Formulieren" is looked up by
+// the Discord name they gave, through the policy "Beheer reads every member": the forms are the Oyabun's, who always
+// has Beheer.
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
@@ -13,6 +15,9 @@ import { selectLinkedMembers, toLinkedMember } from '@/data/members/dossier';
 import { getSupabase } from '@/data/supabase';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
+import { formatDate } from '@/lib/formatDates';
+import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
+import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 
 // A member a search found.
 export type FoundMember = {
@@ -184,4 +189,41 @@ export const linkedMemberSearchQuery = (query: string, exceptId: number) => {
 		queryFn: () => searchMembers(search, exceptId),
 		placeholderData: keepPreviousData,
 	});
+};
+
+// The members in the Discord server whose Discord name is exactly one of `handles`, by that name, each as the line of
+// who sent a form in "Berichten › Formulieren": their face and their name in Leden, since when they are a member
+// (when they joined the server, or else when the dashboard first knew them) and their Discord name, and the way to
+// their dossier. It comes from the member's own row, so it follows their profile. No names, no call.
+export const loadMembersByHandle = async (handles: string[]): Promise<Map<string, PeopleListItem>> => {
+	const members = new Map<string, PeopleListItem>();
+
+	if (handles.length === 0) {
+		return members;
+	}
+
+	const { data } = await getSupabase()
+		.from('members')
+		.select('id, display_name, discord_name, discord_handle, discord_avatar_url, joined_at, created_at')
+		.in('discord_handle', handles)
+		.eq('in_server', true)
+		.throwOnError();
+
+	for (const member of data) {
+		members.set(member.discord_handle, {
+			key: 'member',
+			avatar: { src: member.discord_avatar_url ?? undefined },
+			name: member.display_name ?? member.discord_name,
+			sub: `Lid sinds ${formatDate(member.joined_at ?? member.created_at, 'year')} · @${member.discord_handle}`,
+			actions: [
+				{
+					value: 'Bekijk in Leden',
+					url: buildDossierUrl(member.id),
+					variant: 'secondary',
+				},
+			],
+		});
+	}
+
+	return members;
 };

@@ -35,6 +35,7 @@ export const NEW_FORM_ROW = {
 	...NEW_FORM,
 	page: '/help-mee',
 	email: 'naam@example.com',
+	discord_handle: null,
 	subject: 'Helpen bij de stand',
 	fields: [],
 	read_at: null,

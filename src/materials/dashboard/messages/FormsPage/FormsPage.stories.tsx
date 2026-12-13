@@ -1,7 +1,8 @@
 // Storybook stories for FormsPage: "Berichten › Formulieren" with four forms, one of them in the archive, the newest
-// open beside the list (Default), one form opened from the address with ?id=, which a phone and a tablet show on its
-// own, with an answer the mail server refused (OpenedFromAddress), without any form (Empty), and the page when loading
-// fails (Failed). Mock Service Worker answers the forms with their answers, and "Opnieuw versturen".
+// open beside the list, sent by a member whose Discord name it gives (Default), one form opened from the address with
+// ?id=, which a phone and a tablet show on its own, with a Discord name no member has and an answer the mail server
+// refused (OpenedFromAddress), without any form (Empty), and the page when loading fails (Failed). Mock Service Worker
+// answers the forms with their answers, the member who has a form's Discord name, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -18,6 +19,7 @@ const FORMS = [
 		page: '/help-mee',
 		name: 'Name Surname',
 		email: 'naam@example.com',
+		discord_handle: 'name.surname',
 		subject: 'Helpen bij de stand',
 		message: 'Ik wil graag een dag meehelpen bij de stand. Op zaterdag kan ik de hele dag.',
 		fields: [
@@ -41,6 +43,7 @@ const FORMS = [
 		page: '/partners',
 		name: 'Second Name',
 		email: 'tweede@example.com',
+		discord_handle: 'second.name',
 		subject: 'Samenwerking voor een meetup',
 		message: 'Wij organiseren in maart een anime-avond en zoeken een community om mee samen te werken.',
 		fields: [
@@ -77,6 +80,7 @@ const FORMS = [
 		page: '/pers',
 		name: 'Third Name',
 		email: 'derde@example.com',
+		discord_handle: null,
 		subject: 'Interview voor de schoolkrant',
 		message: 'Mag ik iemand van DAC interviewen over cosplay voor onze schoolkrant?',
 		fields: [],
@@ -100,6 +104,7 @@ const FORMS = [
 		page: '/contact',
 		name: 'Fourth Name',
 		email: 'vierde@example.com',
+		discord_handle: null,
 		subject: 'Vraag over lid worden',
 		message: 'Moet ik lid zijn van de Discord om naar een meetup te komen?',
 		fields: [],
@@ -118,6 +123,20 @@ const FORMS = [
 	},
 ];
 
+// The member whose Discord name the newest form gives, as the members table gives them; no member has the name of the
+// second form.
+const SENDERS = [
+	{
+		id: 7,
+		display_name: 'Name Surname',
+		discord_name: 'Name',
+		discord_handle: 'name.surname',
+		discord_avatar_url: null,
+		joined_at: '2025-03-14T18:00:00Z',
+		created_at: '2025-03-14T18:00:00Z',
+	},
+];
+
 const meta: Meta<typeof FormsPage> = {
 	title: 'Dashboard/Messages/FormsPage',
 	component: FormsPage,
@@ -131,11 +150,12 @@ const meta: Meta<typeof FormsPage> = {
 		},
 		msw: [
 			http.get('*/rest/v1/form_messages', () => HttpResponse.json(FORMS)),
+			http.get('*/rest/v1/members', () => HttpResponse.json(SENDERS)),
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
+				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. A form whose Discord name is a member\'s shows that member under the address, with since when they are a member and "Bekijk in Leden". "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
 			},
 			story: {
 				inline: false,
