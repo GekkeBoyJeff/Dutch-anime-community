@@ -1,11 +1,12 @@
 // Storybook stories for OwnOverviewPage: "Jij › Overzicht" of a member in good standing, with their card and their
 // events (Default), of a member with a yellow warn and a red one that two yellows became (Warned), of a banned member
 // (Banned), and the page when loading the card fails (Failed). Mock Service Worker answers the card, its warns and ban,
-// and the events of "Je evenementen".
+// the badges and the next con, and the events of "Je evenementen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { BADGES, NEXT_CON } from '@/materials/dashboard/me/BadgeStamps/BadgeStamps.stories';
 import { EVENTS, SIGNUPS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.stories';
 
 import OwnOverviewPage from './OwnOverviewPage';
@@ -32,7 +33,8 @@ const countScans = () => new HttpResponse(null, {
 });
 
 // What every story with a card answers alike: the row, the secret behind the QR code, what the member gave (Kaikei, as
-// my_support() gives it with .single(): one object), the scans and the events of "Je evenementen".
+// my_support() gives it with .single(): one object), the scans, the badges with the next con, and the events of "Je
+// evenementen".
 const CARD_ANSWERS = [
 	http.get('*/rest/v1/members', () => HttpResponse.json(OWN_MEMBER)),
 	http.post('*/rest/v1/rpc/my_card_token', () => HttpResponse.json('story-card-token')),
@@ -43,6 +45,8 @@ const CARD_ANSWERS = [
 		may_be_on_thank_you_wall: true,
 	})),
 	http.head('*/rest/v1/scans', countScans),
+	http.post('*/rest/v1/rpc/my_badges', () => HttpResponse.json(BADGES)),
+	http.post('*/rest/v1/rpc/my_next_con', () => HttpResponse.json(NEXT_CON)),
 	http.get('*/rest/v1/events', () => HttpResponse.json(EVENTS)),
 	http.get('*/rest/v1/signups', () => HttpResponse.json(SIGNUPS)),
 ];
@@ -114,7 +118,7 @@ const meta: Meta<typeof OwnOverviewPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Jij › Overzicht": your own member card, which you can tilt and turn to the QR code that is scanned at the DAC stand, and your status: in order, or your warns and ban with why. Below it the coming events you signed up for or wait for.',
+				component: '"Jij › Overzicht": your own member card, which you can tilt and turn to the QR code that is scanned at the DAC stand, and your status: in order, or your warns and ban with why. Below it your badges and the coming events you signed up for or wait for.',
 			},
 			story: {
 				inline: false,

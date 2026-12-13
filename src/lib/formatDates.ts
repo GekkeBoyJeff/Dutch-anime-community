@@ -156,12 +156,21 @@ export const countDaysBetween = (from: Date | string, to: Date | string): number
 // How many days in the Netherlands a moment was before now: 0 today, 1 yesterday.
 export const countDaysAgo = (value: Date | string, now = new Date()): number => countDaysBetween(value, now);
 
+// A day, short and with its year only when that is not this year's: "5 mrt", or "5 mrt 2025" in another year.
+export const formatShortDay = (value: Date | string): string => {
+	if (formatDate(value, 'year') === formatDate(new Date(), 'year')) {
+		return formatDate(value, 'shortDay');
+	}
+
+	return formatDate(value, 'shortDayWithYear');
+};
+
 // How formatWhen writes today and yesterday: "Vandaag 09:07" and "Gisteren 18:02" ('dayTime'), "Vandaag" and
 // "Gisteren" ('day'), or "09:07" and "Gisteren" ('time', for a list of messages).
 type WhenLook = 'dayTime' | 'day' | 'time';
 
 // When something happened, as the lists write it: today and yesterday in the look asked for, before that "5 mrt" or,
-// in another year, "5 mrt 2025".
+// in another year, "5 mrt 2025" (formatShortDay).
 export const formatWhen = (value: Date | string, look: WhenLook): string => {
 	const days = countDaysAgo(value);
 
@@ -179,11 +188,7 @@ export const formatWhen = (value: Date | string, look: WhenLook): string => {
 		return `Gisteren${time}`;
 	}
 
-	if (formatDate(value, 'year') === formatDate(new Date(), 'year')) {
-		return formatDate(value, 'shortDay');
-	}
-
-	return formatDate(value, 'shortDayWithYear');
+	return formatShortDay(value);
 };
 
 // "Zaterdag" from "zaterdag": the start of a line or a label.

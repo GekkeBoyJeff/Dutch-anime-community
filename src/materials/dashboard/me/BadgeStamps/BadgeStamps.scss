@@ -1,0 +1,53 @@
+.badge-stamps {
+	.badge-stamps-stamps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(xl) spacing(l);
+
+		@include bp(desktop, true) {
+			display: none;
+		}
+	}
+
+	.badge-stamps-summary {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+
+		@include bp(desktop) {
+			display: none;
+		}
+
+		.badge-stamps-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+		}
+	}
+
+	.badge-stamps-empty {
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+
+		.stamp {
+			@include bp(desktop, true) {
+				display: none;
+			}
+		}
+	}
+
+	.badge-stamps-lines {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+
+		.badge-stamps-total {
+			font-weight: $weight-medium;
+		}
+
+		.badge-stamps-next {
+			color: $color-secondary;
+		}
+	}
+}

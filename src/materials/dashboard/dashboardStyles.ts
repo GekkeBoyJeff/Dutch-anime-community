@@ -60,6 +60,7 @@ import '@/materials/dashboard/money/YearOverview/YearOverview.scss';
 import '@/materials/dashboard/money/ClaimsPage/ClaimsPage.scss';
 import '@/materials/dashboard/money/ClaimPage/ClaimPage.scss';
 import '@/materials/dashboard/money/IncomesPage/IncomesPage.scss';
+import '@/materials/dashboard/me/BadgeStamps/BadgeStamps.scss';
 import '@/materials/dashboard/me/StandingHistory/StandingHistory.scss';
 import '@/materials/dashboard/me/BannerField/BannerField.scss';
 import '@/materials/dashboard/me/DeleteAccount/DeleteAccount.scss';
