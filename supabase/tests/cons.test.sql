@@ -53,10 +53,10 @@ from (
 		('pgtap-cons-loose', 'Losse con', 90)
 ) as seeded (slug, name, offset_days);
 
-insert into public.conventions (name, kind, place, contact_member_id)
+insert into public.conventions (name, short_name, kind, place, contact_member_id)
 values
-	('Con A pgtap', 'sales', 'Jaarbeurs Utrecht', (select id from public.members where discord_handle = 'cs_manager')),
-	('Con B pgtap', 'events', 'World Forum, Den Haag', null);
+	('Con A pgtap', 'CA', 'sales', 'Jaarbeurs Utrecht', (select id from public.members where discord_handle = 'cs_manager')),
+	('Con B pgtap', 'CB', 'events', 'World Forum, Den Haag', null);
 
 create function pg_temp.event_id(event_slug text)
 returns bigint
@@ -206,7 +206,7 @@ select is((select count(*)::int from public.conventions), 0, 'a member reads no 
 
 select pg_temp.sign_in('cs_manager');
 select lives_ok(
-	$$ insert into public.conventions (name, kind, place) values ('Con C pgtap', 'cosplay', 'Keukenhof, Lisse') $$,
+	$$ insert into public.conventions (name, short_name, kind, place) values ('Con C pgtap', 'CC', 'cosplay', 'Keukenhof, Lisse') $$,
 	'Cons makes a convention'
 );
 select is(
@@ -215,7 +215,7 @@ select is(
 	'whoever makes it keeps the contact'
 );
 select throws_ok(
-	$$ insert into public.conventions (name, kind, place) values ('con c PGTAP', 'cosplay', 'Keukenhof, Lisse') $$,
+	$$ insert into public.conventions (name, short_name, kind, place) values ('con c PGTAP', 'CC', 'cosplay', 'Keukenhof, Lisse') $$,
 	'23505',
 	null,
 	'a name is taken whatever its capitals'
@@ -233,7 +233,7 @@ select lives_ok(
 
 select pg_temp.sign_in('cs_reader');
 select throws_ok(
-	$$ insert into public.conventions (name, kind, place) values ('Con D pgtap', 'sales', 'Ahoy') $$,
+	$$ insert into public.conventions (name, short_name, kind, place) values ('Con D pgtap', 'CD', 'sales', 'Ahoy') $$,
 	'42501',
 	null,
 	'read access to Cons makes no convention'
@@ -241,7 +241,7 @@ select throws_ok(
 
 select pg_temp.sign_in('cs_yakuza');
 select throws_ok(
-	$$ insert into public.conventions (name, kind, place) values ('Con D pgtap', 'sales', 'Ahoy') $$,
+	$$ insert into public.conventions (name, short_name, kind, place) values ('Con D pgtap', 'CD', 'sales', 'Ahoy') $$,
 	'42501',
 	null,
 	'the event team without Cons makes no convention'

@@ -13,7 +13,7 @@ const meta: Meta<typeof ConventionDialog> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: '"Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, kind, place, how often it comes back and its site; when it is changed also who at DAC keeps the contact, chosen from who may change Cons.',
+				component: '"Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, short name, kind, place, how often it comes back and its site; when it is changed also who at DAC keeps the contact, chosen from who may change Cons.',
 			},
 			story: {
 				inline: false,
@@ -38,6 +38,7 @@ export const Edit: Story = {
 	args: {
 		convention: {
 			name: 'Dutch Comic Con',
+			shortName: 'DCC',
 			kind: 'sales',
 			place: 'Jaarbeurs Utrecht',
 			editionsPerYear: 2,

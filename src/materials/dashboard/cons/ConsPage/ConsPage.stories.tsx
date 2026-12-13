@@ -27,6 +27,7 @@ export const CONVENTIONS = [
 	{
 		id: 2,
 		name: 'AnimeCon',
+		short_name: 'AnimeCon',
 		kind: 'events',
 		place: 'World Forum, Den Haag',
 		address: null,
@@ -43,6 +44,7 @@ export const CONVENTIONS = [
 	{
 		id: 1,
 		name: 'Dutch Comic Con',
+		short_name: 'DCC',
 		kind: 'sales',
 		place: 'Jaarbeurs Utrecht',
 		address: 'Jaarbeursplein 6, Utrecht',
@@ -59,6 +61,7 @@ export const CONVENTIONS = [
 	{
 		id: 3,
 		name: 'Elfia',
+		short_name: 'Elfia',
 		kind: 'cosplay',
 		place: 'Kasteel de Haar, Haarzuilens',
 		address: null,
@@ -74,6 +77,7 @@ export const CONVENTIONS = [
 	{
 		id: 4,
 		name: 'Fantasy Fest',
+		short_name: 'FF',
 		kind: 'cosplay',
 		place: 'Ahoy, Rotterdam',
 		address: null,

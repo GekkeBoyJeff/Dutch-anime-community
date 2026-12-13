@@ -1,6 +1,6 @@
 // ConventionDialog is the dialog "Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, its
-// kind, where it is, how often it comes back and its site, and when it is changed also who at DAC keeps the contact.
-// A new convention is kept by whoever makes it. This dialog only asks; the page saves.
+// short name, its kind, where it is, how often it comes back and its site, and when it is changed also who at DAC keeps
+// the contact. A new convention is kept by whoever makes it. This dialog only asks; the page saves.
 
 import { useState } from 'react';
 
@@ -18,6 +18,8 @@ import type { Enums } from '@/types/database.types';
 // A convention as the dialog hands it back: what was typed and chosen.
 export type ConventionDraft = {
 	name: string;
+	// The short name on a member's badge ("DCC"), at most 12 characters.
+	shortName: string;
 	kind: Enums<'convention_kind'>;
 	place: string;
 	// How often it comes back: 1 to 4 times a year.
@@ -58,6 +60,7 @@ const EDITIONS_PER_YEAR = [1, 2, 3, 4];
 // What a new convention starts with.
 const NEW_CONVENTION: ConventionDraft = {
 	name: '',
+	shortName: '',
 	kind: 'sales',
 	place: '',
 	editionsPerYear: 1,
@@ -96,7 +99,7 @@ const ConventionDialog = ({
 			title={isNew ? 'Nieuwe conventie' : 'Conventie aanpassen'}
 			text={isNew ? 'Jij wordt het contact bij DAC.' : `Geldt voor alle edities van ${convention.name}.`}
 			confirmLabel={isNew ? 'Maken' : 'Opslaan'}
-			isConfirmDisabled={!draft.name.trim() || !draft.place.trim()}
+			isConfirmDisabled={!draft.name.trim() || !draft.shortName.trim() || !draft.place.trim()}
 			isConfirmPending={isPending}
 			onConfirm={() => onConfirm(draft)}
 		>
@@ -107,6 +110,20 @@ const ConventionDialog = ({
 					onChange={(change) => setDraft({
 						...draft,
 						name: change.target.value,
+					})}
+				/>
+			</Field>
+			<Field
+				label="Afkorting"
+				description="Op de badges van leden"
+			>
+				<TextInput
+					value={draft.shortName}
+					placeholder="Bijv. DCC"
+					maxLength={12}
+					onChange={(change) => setDraft({
+						...draft,
+						shortName: change.target.value,
 					})}
 				/>
 			</Field>

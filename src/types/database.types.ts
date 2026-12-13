@@ -412,6 +412,7 @@ export type Database = {
           mail_addresses: string[]
           name: string
           place: string
+          short_name: string
           website: string | null
         }
         Insert: {
@@ -424,6 +425,7 @@ export type Database = {
           mail_addresses?: string[]
           name: string
           place: string
+          short_name: string
           website?: string | null
         }
         Update: {
@@ -436,6 +438,7 @@ export type Database = {
           mail_addresses?: string[]
           name?: string
           place?: string
+          short_name?: string
           website?: string | null
         }
         Relationships: [
@@ -2918,6 +2921,16 @@ export type Database = {
           module: Database["public"]["Enums"]["dashboard_module"]
         }[]
       }
+      my_badges: {
+        Args: never
+        Returns: {
+          convention_name: string
+          event_id: number
+          event_name: string
+          scanned_on: string
+          short_name: string
+        }[]
+      }
       my_ban: {
         Args: never
         Returns: {
@@ -2926,6 +2939,18 @@ export type Database = {
         }[]
       }
       my_card_token: { Args: never; Returns: string }
+      my_next_con: {
+        Args: never
+        Returns: {
+          convention_name: string
+          ends_at: string
+          event_id: number
+          event_name: string
+          place: string
+          short_name: string
+          starts_at: string
+        }[]
+      }
       my_role_access: {
         Args: never
         Returns: {
