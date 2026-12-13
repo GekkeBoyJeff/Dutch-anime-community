@@ -19,6 +19,10 @@
 			max(#{spacing(s)}, env(safe-area-inset-right))
 			spacing(5xl)
 			max(#{spacing(s)}, env(safe-area-inset-left));
+
+		@media (max-height: $short-screen-height) {
+			padding-block-end: max(#{spacing(s)}, env(safe-area-inset-bottom));
+		}
 	}
 
 	&.is-empty {
@@ -244,6 +248,10 @@
 					inset-block-end: 0;
 					margin-block-start: auto;
 					background-color: $card;
+
+					@media (max-height: $short-screen-height) {
+						padding: spacing(s);
+					}
 				}
 			}
 		}
@@ -297,6 +305,41 @@
 
 					.page-editor-right {
 						max-block-size: 55%;
+					}
+				}
+			}
+		}
+
+		@media (max-height: $short-screen-height) {
+			@include bp(desktop, true) {
+				&,
+				&.is-block-preview {
+					.page-editor-backdrop {
+						display: none;
+					}
+
+					> .columns {
+						.page-editor-left {
+							display: none;
+						}
+
+						.page-editor-middle {
+							display: flex;
+							grid-column: 1 / 8;
+							block-size: auto;
+
+							.site-preview {
+								padding: spacing(s);
+							}
+						}
+
+						.page-editor-right {
+							position: static;
+							grid-column: 8 / -1;
+							max-block-size: none;
+							border-radius: $section-radius;
+							box-shadow: none;
+						}
 					}
 				}
 			}

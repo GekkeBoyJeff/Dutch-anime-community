@@ -6,6 +6,12 @@
 	gap: spacing(m);
 	padding-block: spacing(m);
 
+	@include bp(desktop, true) {
+		@media (max-height: $short-screen-height) {
+			padding-block: spacing(xs);
+		}
+	}
+
 	.page-editor-bar-page {
 		display: flex;
 		flex: 1 1 0;
@@ -124,6 +130,16 @@
 
 				> * {
 					flex: 1;
+				}
+
+				@media (max-height: $short-screen-height) {
+					position: static;
+					padding: 0;
+					background-color: transparent;
+
+					> * {
+						flex: none;
+					}
 				}
 			}
 		}
