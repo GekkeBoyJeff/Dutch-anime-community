@@ -1,11 +1,10 @@
 // LeadersStart is "Start" for the yakuza and the Oyabun: on top of what the event team sees, what they can arrange.
-// Which version shows follows the access per module (StartPage), never a rank name. It loads what its blocks show
-// itself, from the queries of their subjects, and shows nothing while they load.
+// Which version shows follows the access per module (StartPage), never a rank name. Start loads what its blocks show
+// together with the rest of its first screen (useLeadersStart) and passes it in as `data`.
 
 import type { LoadedEvent } from '@/data/events/events';
 import type { ClaimRow } from '@/data/money/claims';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
-import { useLeadersStart } from '@/data/start/leadersStart';
 import type { LeadersStartData } from '@/data/start/leadersStart';
 import type { MembersWish } from '@/data/surveys/surveys';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -36,7 +35,6 @@ import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
 import type { AnswerBar } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
-import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import EventsCard from '@/materials/dashboard/start/EventsCard/EventsCard';
 import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
@@ -709,9 +707,11 @@ export type LeadersAccess = {
 };
 
 export type LeadersStartProps = {
-	// Which modules the viewer may open: each block is only loaded with access to its module, and access to "Berichten ›
-	// Formulieren" (canOpenMessages), which only the Oyabun has, makes the version with the four numbers.
+	// Which modules the viewer may open: access to "Berichten › Formulieren" (canOpenMessages), which only the Oyabun has,
+	// makes the version with the four numbers.
 	access: LeadersAccess;
+	// What the blocks show (useLeadersStart): a block without access to its module is undefined.
+	data: LeadersStartData;
 	// The coming events, in the order they happen.
 	events: LoadedEvent[];
 	// The member's next shift, for the yakuza. Defaults to none.
@@ -727,43 +727,34 @@ export type LeadersStartProps = {
 
 const LeadersStart = ({
 	access,
+	data,
 	events,
 	upcoming,
 	now,
 	canEditEvents,
 	isPhone,
 }: LeadersStartProps) => {
-	const { own, openSearch } = useDashboard();
-	const leaders = useLeadersStart(access, events, own.id);
+	const { openSearch } = useDashboard();
+
+	if (access.canOpenMessages) {
+		return (
+			<OyabunStart
+				data={data}
+				events={events}
+				isPhone={isPhone}
+			/>
+		);
+	}
 
 	return (
-		<QueryContent
-			query={leaders}
-			failedText="Start is niet geladen."
-		>
-			{(data) => {
-				if (access.canOpenMessages) {
-					return (
-						<OyabunStart
-							data={data}
-							events={events}
-							isPhone={isPhone}
-						/>
-					);
-				}
-
-				return (
-					<YakuzaStart
-						data={data}
-						events={events}
-						upcoming={upcoming}
-						now={now}
-						canEditEvents={canEditEvents}
-						onSearchMember={openSearch}
-					/>
-				);
-			}}
-		</QueryContent>
+		<YakuzaStart
+			data={data}
+			events={events}
+			upcoming={upcoming}
+			now={now}
+			canEditEvents={canEditEvents}
+			onSearchMember={openSearch}
+		/>
 	);
 };
 
