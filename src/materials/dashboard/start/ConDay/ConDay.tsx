@@ -1,7 +1,7 @@
 // ConDay is "Start" on a con day, for someone on the con's staff: the shift is the page. On top the con and how far the
 // day is; under it the viewer's shift and today's roster, or for the event team what to arrange and the plan of the day.
 
-import type { ConventionBlock, ConventionDay, LoadedConvention } from '@/data/events/convention';
+import type { ConEditionBlock, ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { useTickTakeHomeItem } from '@/data/events/packing';
 import { classNames } from '@/lib/classNames';
 import { buildEventPageUrl, buildPackingUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
@@ -43,8 +43,8 @@ export type TodayScans = {
 
 // A con whose day is today, with that day and what was scanned so far.
 export type ConToday = {
-	convention: LoadedConvention;
-	day: ConventionDay;
+	edition: LoadedConEdition;
+	day: ConEditionDay;
 	scans: TodayScans;
 };
 
@@ -75,8 +75,8 @@ const formatDuration = (minutes: number): string => {
 
 // When the viewer is back at the stand on a later day of the con: "morgen weer om 10:00", "zondag weer om 12:00".
 // Undefined when they have no shift left.
-const formatBackAgain = (convention: LoadedConvention, today: ConventionDay, now: Date): string | undefined => {
-	const shift = findNextOwnShift(convention, now);
+const formatBackAgain = (edition: LoadedConEdition, today: ConEditionDay, now: Date): string | undefined => {
+	const shift = findNextOwnShift(edition, now);
 
 	if (!shift || shift.day.id === today.id) {
 		return undefined;
@@ -91,7 +91,7 @@ const formatBackAgain = (convention: LoadedConvention, today: ConventionDay, now
 // The line under the con's name, and how far the day is: before the doors open, while open, or after closing. The
 // day runs from the start of its first block to the end of its last. When the viewer's own day is done, the line says
 // how long the stand is still open and when they are back.
-const buildDayStatus = (today: ConventionDay, now: Date, isDone: boolean, backAgain?: string) => {
+const buildDayStatus = (today: ConEditionDay, now: Date, isDone: boolean, backAgain?: string) => {
 	const opensAt = today.blocks[0]?.startsAt;
 	const closesAt = today.blocks.at(-1)?.endsAt;
 
@@ -166,8 +166,8 @@ const ConDayNumbers = ({
 );
 
 // The words above the con's name: which day of the con it is, or that the viewer's day is done.
-const formatKicker = (convention: LoadedConvention, today: ConventionDay, isDone: boolean): string => {
-	const { days } = convention;
+const formatKicker = (edition: LoadedConEdition, today: ConEditionDay, isDone: boolean): string => {
+	const { days } = edition;
 	const dayNumber = days.findIndex((day) => day.id === today.id) + 1;
 
 	if (isDone) {
@@ -207,9 +207,9 @@ const ConDayHeroArt = ({ photoUrl }: ConDayHeroArtProps) => (
 
 type ConDayHeroProps = {
 	// The con of today.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// Today among the con's days.
-	today: ConventionDay;
+	today: ConEditionDay;
 	// Today's scans, for the numbers of the event team.
 	scans: TodayScans;
 	// Whether the viewer plans events: then the hero shows the numbers we can count.
@@ -227,7 +227,7 @@ type ConDayHeroProps = {
 // is, and for the event team the numbers we can count. Amelia waves beside it; from a tablet up the con's photo stands
 // tilted behind her.
 const ConDayHero = ({
-	convention,
+	edition,
 	today,
 	scans,
 	canEditEvents,
@@ -235,8 +235,8 @@ const ConDayHero = ({
 	isDone,
 	now,
 }: ConDayHeroProps) => {
-	const { loaded, settings } = convention;
-	const dayStatus = buildDayStatus(today, now, isDone, formatBackAgain(convention, today, now));
+	const { loaded, settings } = edition;
+	const dayStatus = buildDayStatus(today, now, isDone, formatBackAgain(edition, today, now));
 	const blockNow = today.blocks.find((block) => block.hasStarted && !block.isOver);
 
 	return (
@@ -253,7 +253,7 @@ const ConDayHero = ({
 							weekday={formatWeekday(today, true)}
 						/>
 						<p className="body is-small con-day-hero-when-text">
-							<strong className="con-day-hero-kicker">{formatKicker(convention, today, isDone)}</strong>
+							<strong className="con-day-hero-kicker">{formatKicker(edition, today, isDone)}</strong>
 							<span>{[loaded.event.place, settings.stand && `stand ${settings.stand}`].filter(Boolean).join(' · ')}</span>
 						</p>
 					</div>
@@ -293,7 +293,7 @@ const ConDayHero = ({
 
 type OwnShiftCardProps = {
 	// The con of today, for the stand, the staff entrance and the scanner.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// The viewer's shift today, on now or still to come.
 	shift: OwnShift;
 	// The moment the page shows.
@@ -302,11 +302,11 @@ type OwnShiftCardProps = {
 
 // "Jouw shift": when it is, where the stand and the staff entrance are, whether it is on, and the scanner.
 const OwnShiftCard = ({
-	convention,
+	edition,
 	shift,
 	now,
 }: OwnShiftCardProps) => {
-	const { settings, loaded } = convention;
+	const { settings, loaded } = edition;
 	const isOn = shift.startsAt <= now;
 
 	return (
@@ -341,18 +341,18 @@ const OwnShiftCard = ({
 
 type TakeHomeCardProps = {
 	// The con of today, whose loaded data the tick goes into.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// The things the viewer brought, which go home with them.
-	items: LoadedConvention['packing'];
+	items: LoadedConEdition['packing'];
 };
 
 // "Mee naar huis" at the end of the viewer's day: the things they brought, to tick once they are back in their bag.
 // The tick shows at once and is saved in the background (is_taken_home).
 const TakeHomeCard = ({
-	convention,
+	edition,
 	items,
 }: TakeHomeCardProps) => {
-	const tickItem = useTickTakeHomeItem(convention.loaded.event.id, convention.loaded.ownMemberId);
+	const tickItem = useTickTakeHomeItem(edition.loaded.event.id, edition.loaded.ownMemberId);
 
 	return (
 		<Card title="Mee naar huis">
@@ -420,9 +420,9 @@ const TasksCard = ({ items }: TasksCardProps) => (
 );
 
 // The names of who stands in a block, the viewer first as "Jij": "Jij, Daan en Fleur".
-const formatStaffNames = (convention: LoadedConvention, block: ConventionBlock | undefined): string | undefined => {
+const formatStaffNames = (edition: LoadedConEdition, block: ConEditionBlock | undefined): string | undefined => {
 	const people = (block?.staffIds ?? [])
-		.map((staffId) => convention.staff.find((person) => person.id === staffId))
+		.map((staffId) => edition.staff.find((person) => person.id === staffId))
 		.filter((person) => person !== undefined);
 	const sorted = people.toSorted((first, second) => Number(second.isMe) - Number(first.isMe));
 	const names = sorted.map((person) => (person.isMe ? 'Jij' : person.name));
@@ -432,10 +432,10 @@ const formatStaffNames = (convention: LoadedConvention, block: ConventionBlock |
 
 // The step "Opbouw" on the day of the con's setup time, named after whoever stands in the first block. It is "Nu" from
 // the setup time and done once the doors open.
-const buildSetupStep = (convention: LoadedConvention, today: ConventionDay, setupAt: Date, opensAt: Date, now: Date): TimelineStep => {
+const buildSetupStep = (edition: LoadedConEdition, today: ConEditionDay, setupAt: Date, opensAt: Date, now: Date): TimelineStep => {
 	const step: TimelineStep = {
 		title: `${formatDate(setupAt, 'time')} · Opbouw`,
-		sub: formatStaffNames(convention, today.blocks[0]),
+		sub: formatStaffNames(edition, today.blocks[0]),
 		state: 'next',
 		icon: 'clock',
 	};
@@ -453,7 +453,7 @@ const buildSetupStep = (convention: LoadedConvention, today: ConventionDay, setu
 };
 
 // The step "Open": "Nu" while the doors are open, done once they close.
-const buildOpenStep = (today: ConventionDay, opensAt: Date, closesAt: Date, now: Date): TimelineStep => {
+const buildOpenStep = (today: ConEditionDay, opensAt: Date, closesAt: Date, now: Date): TimelineStep => {
 	const step: TimelineStep = {
 		title: `${today.opensAt} · Open`,
 		state: 'next',
@@ -473,10 +473,10 @@ const buildOpenStep = (today: ConventionDay, opensAt: Date, closesAt: Date, now:
 };
 
 // The step "Dicht en afbouw", named after whoever stands in the last block. It is "Nu" from closing time.
-const buildCloseStep = (convention: LoadedConvention, today: ConventionDay, closesAt: Date, now: Date): TimelineStep => {
+const buildCloseStep = (edition: LoadedConEdition, today: ConEditionDay, closesAt: Date, now: Date): TimelineStep => {
 	const step: TimelineStep = {
 		title: `${today.closesAt} · Dicht en afbouw`,
-		sub: formatStaffNames(convention, today.blocks.at(-1)),
+		sub: formatStaffNames(edition, today.blocks.at(-1)),
 		state: 'next',
 		icon: 'archive',
 	};
@@ -493,10 +493,10 @@ const buildCloseStep = (convention: LoadedConvention, today: ConventionDay, clos
 // The steps of the day for "De dag": setting up (only on the day of the con's setup time), opening and closing with
 // breaking down. A step that is over is done, the one going on is "Nu", one to come names who does it: whoever stands
 // in the first block sets up, whoever stands in the last breaks down.
-const buildDayPlan = (convention: LoadedConvention, today: ConventionDay, now: Date): TimelineStep[] => {
+const buildDayPlan = (edition: LoadedConEdition, today: ConEditionDay, now: Date): TimelineStep[] => {
 	const opensAt = today.blocks[0]?.startsAt;
 	const closesAt = today.blocks.at(-1)?.endsAt;
-	const setupAt = convention.settings.setup_at ? new Date(convention.settings.setup_at) : undefined;
+	const setupAt = edition.settings.setup_at ? new Date(edition.settings.setup_at) : undefined;
 
 	if (!opensAt || !closesAt) {
 		return [];
@@ -505,20 +505,20 @@ const buildDayPlan = (convention: LoadedConvention, today: ConventionDay, now: D
 	const steps: TimelineStep[] = [];
 
 	if (setupAt && getDutchDay(setupAt) === today.day) {
-		steps.push(buildSetupStep(convention, today, setupAt, opensAt, now));
+		steps.push(buildSetupStep(edition, today, setupAt, opensAt, now));
 	}
 
 	steps.push(buildOpenStep(today, opensAt, closesAt, now));
-	steps.push(buildCloseStep(convention, today, closesAt, now));
+	steps.push(buildCloseStep(edition, today, closesAt, now));
 
 	return steps;
 };
 
 type TodayRosterProps = {
 	// The con of today, with its staff.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// Today among the con's days.
-	today: ConventionDay;
+	today: ConEditionDay;
 	// Whether the viewer plans events: the title then names the weekday.
 	canEditEvents: boolean;
 	// Whether the screen is a phone: for the event team only the blocks of now then, as "Nu op de stand".
@@ -528,7 +528,7 @@ type TodayRosterProps = {
 // "Vandaag op de stand": today's roster across the page, with the way to the whole roster. Nothing when no block is
 // left to show.
 const TodayRoster = ({
-	convention,
+	edition,
 	today,
 	canEditEvents,
 	isPhone,
@@ -536,7 +536,7 @@ const TodayRoster = ({
 	const isShortRoster = canEditEvents && isPhone;
 	const rosterBlocks = isShortRoster ? today.blocks.filter((block) => !block.isOver).slice(0, PHONE_BLOCKS) : today.blocks;
 	const todayRoster = buildRosterDays({
-		...convention,
+		...edition,
 		days: [{
 			...today,
 			blocks: rosterBlocks,
@@ -560,7 +560,7 @@ const TodayRoster = ({
 				title={rosterTitle}
 				link={{
 					value: 'Rooster',
-					url: buildEventPageUrl(convention.loaded.event.id, 'rooster'),
+					url: buildEventPageUrl(edition.loaded.event.id, 'rooster'),
 				}}
 			>
 				<Roster
@@ -577,21 +577,21 @@ const TodayRoster = ({
 
 type DayDoneCardsProps = {
 	// The con of today, with what the viewer brought.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// Today among the con's days.
-	today: ConventionDay;
+	today: ConEditionDay;
 	// Today's scans, for "Jij vandaag".
 	scans: TodayScans;
 };
 
 // The viewer's day once it is done: what goes home with them, and what they did.
 const DayDoneCards = ({
-	convention,
+	edition,
 	today,
 	scans,
 }: DayDoneCardsProps) => {
-	const ownItems = convention.packing.filter((item) => item.staff_id === convention.ownStaffId);
-	const ownMinutes = convention.ownStaffId === undefined ? 0 : buildStaffDay(convention, convention.ownStaffId, today).minutes;
+	const ownItems = edition.packing.filter((item) => item.staff_id === edition.ownStaffId);
+	const ownMinutes = edition.ownStaffId === undefined ? 0 : buildStaffDay(edition, edition.ownStaffId, today).minutes;
 
 	return (
 		<>
@@ -603,7 +603,7 @@ const DayDoneCards = ({
 					}}
 				>
 					<TakeHomeCard
-						convention={convention}
+						edition={edition}
 						items={ownItems}
 					/>
 				</Column>
@@ -625,9 +625,9 @@ const DayDoneCards = ({
 
 type EventTeamDayProps = {
 	// The con of today, for what to arrange and the plan of the day.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// Today among the con's days.
-	today: ConventionDay;
+	today: ConEditionDay;
 	// Whether the screen is a phone: what to arrange then comes first.
 	isPhone: boolean;
 	// The moment the page shows.
@@ -637,7 +637,7 @@ type EventTeamDayProps = {
 // What the event team sees under the roster: what to arrange today, and the plan of the day with the way to the
 // packing list.
 const EventTeamDay = ({
-	convention,
+	edition,
 	today,
 	isPhone,
 	now,
@@ -650,7 +650,7 @@ const EventTeamDay = ({
 			}}
 			className="is-first"
 		>
-			<TasksCard items={findConTasks(convention, isPhone)} />
+			<TasksCard items={findConTasks(edition, isPhone)} />
 		</Column>
 		<Column
 			span={{
@@ -662,10 +662,10 @@ const EventTeamDay = ({
 				title="De dag"
 				link={{
 					value: 'Meenemen',
-					url: buildPackingUrl(convention.loaded.event.id),
+					url: buildPackingUrl(edition.loaded.event.id),
 				}}
 			>
-				<Timeline items={buildDayPlan(convention, today, now)} />
+				<Timeline items={buildDayPlan(edition, today, now)} />
 			</Card>
 		</Column>
 	</>
@@ -673,9 +673,9 @@ const EventTeamDay = ({
 
 export type ConDayProps = {
 	// The con of today, which the viewer is on the staff of.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// Today among the con's days.
-	today: ConventionDay;
+	today: ConEditionDay;
 	// Today's scans, for the numbers of the event team and "Jij vandaag".
 	scans: TodayScans;
 	// Whether the viewer plans events (edit access to "Evenementen"): then the numbers and what to arrange, instead of
@@ -691,15 +691,15 @@ export type ConDayProps = {
 // they did. The event team sees the numbers we can count (cards scanned, first times, who stands there by the roster),
 // the roster, what to arrange today and the plan of the day.
 const ConDay = ({
-	convention,
+	edition,
 	today,
 	scans,
 	canEditEvents,
 	isPhone,
 	now,
 }: ConDayProps) => {
-	const isDone = !canEditEvents && isOwnDayDone(convention, today, now);
-	const nextShift = findNextOwnShift(convention, now);
+	const isDone = !canEditEvents && isOwnDayDone(edition, today, now);
+	const nextShift = findNextOwnShift(edition, now);
 	// The viewer's own shift, when it is today and their day is not done yet; the event team sees no shift of its own.
 	const shiftToday = !isDone && !canEditEvents && nextShift?.day.id === today.id ? nextShift : undefined;
 
@@ -710,7 +710,7 @@ const ConDay = ({
 				className="con-day-hero-column"
 			>
 				<ConDayHero
-					convention={convention}
+					edition={edition}
 					today={today}
 					scans={scans}
 					canEditEvents={canEditEvents}
@@ -722,7 +722,7 @@ const ConDay = ({
 
 			{isDone && (
 				<DayDoneCards
-					convention={convention}
+					edition={edition}
 					today={today}
 					scans={scans}
 				/>
@@ -736,7 +736,7 @@ const ConDay = ({
 					}}
 				>
 					<OwnShiftCard
-						convention={convention}
+						edition={edition}
 						shift={shiftToday}
 						now={now}
 					/>
@@ -745,7 +745,7 @@ const ConDay = ({
 
 			{!isDone && (
 				<TodayRoster
-					convention={convention}
+					edition={edition}
 					today={today}
 					canEditEvents={canEditEvents}
 					isPhone={isPhone}
@@ -754,7 +754,7 @@ const ConDay = ({
 
 			{canEditEvents && (
 				<EventTeamDay
-					convention={convention}
+					edition={edition}
 					today={today}
 					isPhone={isPhone}
 					now={now}

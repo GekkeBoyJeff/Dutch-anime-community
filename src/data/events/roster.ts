@@ -2,17 +2,17 @@
 // the event team's answer. The database functions (assign_to_block, choose_blocks, request_withdrawal,
 // decide_withdrawal) check who may do it and whether a block is full or begun.
 
-import type { ConventionBlock, ConventionDay, ConventionStaff, ConventionWithdrawal } from '@/data/events/convention';
+import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal } from '@/data/events/conEdition';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 
 // The block, who goes in it, and its day, for the toast.
 type BlockAssignment = {
-	block: ConventionBlock;
-	person: ConventionStaff;
+	block: ConEditionBlock;
+	person: ConEditionStaff;
 	// The day the block is on. Defaults to none: the toast leaves the weekday out.
-	day?: ConventionDay;
+	day?: ConEditionDay;
 };
 
 const assignToBlock = async ({ block, person }: BlockAssignment): Promise<void> => {
@@ -44,7 +44,7 @@ type RosterReopening = {
 
 const reopenRoster = async ({ eventId, until }: RosterReopening): Promise<void> => {
 	await getSupabase()
-		.from('conventions')
+		.from('con_editions')
 		.update({ signup_closes_at: until.toISOString() })
 		.eq('event_id', eventId)
 		.throwOnError();
@@ -60,7 +60,7 @@ export const useReopenRoster = () => useSave({
 
 // What the viewer chose for one day.
 type BlockChoice = {
-	day: ConventionDay;
+	day: ConEditionDay;
 	canCome: boolean;
 	// The blocks they take that day; none are saved when they cannot come.
 	blockIds: Set<number>;
@@ -129,7 +129,7 @@ export const useRequestWithdrawal = () => useSave({
 
 // The request, what was decided, and who asked, for the toast.
 type WithdrawalDecision = {
-	request: ConventionWithdrawal;
+	request: ConEditionWithdrawal;
 	// True to take the person out of the roster, false to leave them in.
 	isRemoved: boolean;
 	// Their name. Defaults to none: the toast says "Deze persoon".

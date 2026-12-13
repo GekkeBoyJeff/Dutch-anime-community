@@ -11,7 +11,7 @@ import { VISITOR_SEARCH_ANSWERS } from '@/materials/dashboard/events/ScanVisitor
 
 import BadgeScanPage from './BadgeScanPage';
 
-// The con with a day today, as convention_days answers with its event.
+// The con with a day today, as con_edition_days answers with its event.
 const TODAY = [
 	{
 		id: 11,
@@ -93,7 +93,7 @@ const meta: Meta<typeof BadgeScanPage> = {
 			},
 		},
 		msw: [
-			http.get('*/rest/v1/convention_days', () => HttpResponse.json(TODAY)),
+			http.get('*/rest/v1/con_edition_days', () => HttpResponse.json(TODAY)),
 			http.post('*/rest/v1/rpc/con_scans', () => HttpResponse.json(SCANS)),
 			http.post('*/rest/v1/rpc/scan_member', () => HttpResponse.json(COUNTED)),
 			...VISITOR_SEARCH_ANSWERS,
@@ -118,14 +118,14 @@ export const Default: Story = {};
 
 export const NoConToday: Story = {
 	parameters: {
-		msw: [http.get('*/rest/v1/convention_days', () => HttpResponse.json([]))],
+		msw: [http.get('*/rest/v1/con_edition_days', () => HttpResponse.json([]))],
 	},
 };
 
 export const CannotScan: Story = {
 	parameters: {
 		msw: [
-			http.get('*/rest/v1/convention_days', () => HttpResponse.json(TODAY)),
+			http.get('*/rest/v1/con_edition_days', () => HttpResponse.json(TODAY)),
 			http.post('*/rest/v1/rpc/con_scans', () => HttpResponse.json({
 				code: '42501',
 				message: 'con_scans: scanning is for whoever may use Apps or is on the con\'s staff',

@@ -100,7 +100,7 @@ values
 	(pg_temp.event_id('pgtap-clean-no-end'), pg_temp.member_id('cl_fresh'), 'signed_up'),
 	(pg_temp.event_id('pgtap-clean-weekly'), pg_temp.member_id('cl_fresh'), 'signed_up');
 
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, starts_at::date, '10:00', '17:00' from public.events where slug in ('pgtap-clean-con-past', 'pgtap-clean-con-inside');
 
 insert into public.staff (event_id, member_id)
@@ -119,7 +119,7 @@ from (
 		('pgtap-clean-con-inside', 'cl_gone', now() - interval '1 month')
 ) as person (slug, handle, scanned_at)
 join public.events as event on event.slug = person.slug
-join public.convention_days as day on day.event_id = event.id;
+join public.con_edition_days as day on day.event_id = event.id;
 
 -- Surveys: one closed a year and a day ago, one a day less than a year ago, each with an answer from an account, one
 -- with a Discord name, and who took part; the second also answered by the member who will be forgotten.

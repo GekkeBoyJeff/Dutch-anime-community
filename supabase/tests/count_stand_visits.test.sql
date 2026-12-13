@@ -24,7 +24,7 @@ values
 	('pgtap-visits-coming', 'con', 'published', 'Dutch Comic Con winter', now() + interval '10 days', now() + interval '11 days', 'Utrecht'),
 	('pgtap-visits-concept', 'con', 'concept', 'Een con in de planning', now() - interval '60 days', now() - interval '59 days', null);
 
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, (starts_at at time zone 'Europe/Amsterdam')::date, '10:00', '17:00'
 from public.events
 where slug like 'pgtap-visits-%';
@@ -32,7 +32,7 @@ where slug like 'pgtap-visits-%';
 -- Three cards scanned at the con that is over, one at the concept.
 insert into public.scans (event_id, day_id, member_id, is_first_visit)
 select day.event_id, day.id, member.id, true
-from public.convention_days as day
+from public.con_edition_days as day
 join public.events as event on event.id = day.event_id
 cross join public.members as member
 where (event.slug = 'pgtap-visits-past' and member.discord_handle in ('visits_member_2', 'visits_member_3', 'visits_member_4'))

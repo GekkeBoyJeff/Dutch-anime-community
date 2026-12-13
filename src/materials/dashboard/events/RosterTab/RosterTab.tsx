@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 
-import type { ConventionBlock, ConventionDay, ConventionSettings, ConventionWithdrawal, LoadedConvention, RosterPhase } from '@/data/events/convention';
+import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionWithdrawal, LoadedConEdition, RosterPhase } from '@/data/events/conEdition';
 import { useAssignToBlock, useDecideWithdrawal, useReopenRoster } from '@/data/events/roster';
 import { buildMyBlocksUrl, buildPackingUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterDays, buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
@@ -29,7 +29,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 
 export type RosterTabProps = {
 	// The con with its roster.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// Whether the viewer is on the event team: then the phase strip, filling gaps and deciding requests.
 	canEdit: boolean;
 	// The name of the con's contact person, whom staff asks to get out of the roster. Defaults to none: the notice then
@@ -49,11 +49,11 @@ const formatFixedSince = (closesAt: string): string => {
 };
 
 // The day a block is on.
-const findBlockDay = (days: ConventionDay[], block: ConventionBlock): ConventionDay | undefined => days.find((day) => day.id === block.dayId);
+const findBlockDay = (days: ConEditionDay[], block: ConEditionBlock): ConEditionDay | undefined => days.find((day) => day.id === block.dayId);
 
 // What taking someone out of their blocks leaves: enough people, or how many short, and who would stand alone.
-const buildWithdrawalWarning = (convention: LoadedConvention, request: ConventionWithdrawal, requestBlocks: ConventionBlock[]): string => {
-	const { settings, staff } = convention;
+const buildWithdrawalWarning = (edition: LoadedConEdition, request: ConEditionWithdrawal, requestBlocks: ConEditionBlock[]): string => {
+	const { settings, staff } = edition;
 	let worstShort = 0;
 	let leftAlone: string | undefined;
 
@@ -78,20 +78,20 @@ const buildWithdrawalWarning = (convention: LoadedConvention, request: Conventio
 
 type RequestPanelProps = {
 	// The con, for its staff, its blocks and the minimum per block.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// The request "Ik kan toch niet" to decide.
-	request: ConventionWithdrawal;
+	request: ConEditionWithdrawal;
 	// Called with true to take the person out of the roster, with false to leave them in.
 	onDecide: (isRemoved: boolean) => void;
 };
 
 // The panel beside the roster for a request: who asks, for which block, why, and the gap it would leave.
 const RequestPanel = ({
-	convention,
+	edition,
 	request,
 	onDecide,
 }: RequestPanelProps) => {
-	const { days, staff } = convention;
+	const { days, staff } = edition;
 	const blocks = days.flatMap((day) => day.blocks);
 	const person = staff.find((item) => item.id === request.staff_id);
 	const startsAt = new Date(request.starts_at);
@@ -130,7 +130,7 @@ const RequestPanel = ({
 			{request.reason && <Quote text={request.reason} />}
 			<Alert
 				variant="warning"
-				value={buildWithdrawalWarning(convention, request, requestBlocks)}
+				value={buildWithdrawalWarning(edition, request, requestBlocks)}
 			/>
 			<div className="roster-tab-panel-actions">
 				<Button
@@ -150,16 +150,16 @@ const RequestPanel = ({
 // Who from the staff could fill a gap, with what they do that day: those standing right before or after it first ("een
 // blok langer"), then those with other blocks that day, then those with none. Only who is not in the block yet and can
 // come that day.
-const findGapCandidates = (convention: LoadedConvention, gapBlock: ConventionBlock, day: ConventionDay | undefined) => {
+const findGapCandidates = (edition: LoadedConEdition, gapBlock: ConEditionBlock, day: ConEditionDay | undefined) => {
 	const dayBlocks = day?.blocks ?? [];
-	const candidates = convention.staff.filter((person) => !gapBlock.staffIds.includes(person.id) && convention.canCome.get(`${person.id}:${gapBlock.dayId}`) !== false);
+	const candidates = edition.staff.filter((person) => !gapBlock.staffIds.includes(person.id) && edition.canCome.get(`${person.id}:${gapBlock.dayId}`) !== false);
 	const unsortedCandidates = candidates.map((person) => {
 		const own = dayBlocks.filter((block) => block.staffIds.includes(person.id));
 		const isNext = own.some((block) => block.endsAt.getTime() === gapBlock.startsAt.getTime() || block.startsAt.getTime() === gapBlock.endsAt.getTime());
 		let description = `Nog niets op ${day ? formatWeekday(day).toLowerCase() : 'die dag'}`;
 
 		if (day && own.length > 0) {
-			description = `Staat er ${buildStaffDay(convention, person.id, day).text}${isNext ? ' · een blok langer' : ''}`;
+			description = `Staat er ${buildStaffDay(edition, person.id, day).text}${isNext ? ' · een blok langer' : ''}`;
 		}
 
 		// Standing right before or after the gap first, then other blocks that day, then none.
@@ -178,9 +178,9 @@ const findGapCandidates = (convention: LoadedConvention, gapBlock: ConventionBlo
 
 type GapPanelProps = {
 	// The con, for its staff, who can come which day, and the minimum per block.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// The block that is short of people.
-	gapBlock: ConventionBlock;
+	gapBlock: ConEditionBlock;
 	// The id of the staff member chosen to fill it, as text. Defaults to none chosen.
 	chosenStaffId?: string;
 	// Called when another staff member is chosen.
@@ -192,15 +192,15 @@ type GapPanelProps = {
 // The panel beside the roster for a gap: who stands there now, and who from the staff could, those who stand right
 // before or after first ("een blok langer").
 const GapPanel = ({
-	convention,
+	edition,
 	gapBlock,
 	chosenStaffId,
 	onChosenStaffChange,
 	onAssign,
 }: GapPanelProps) => {
-	const { settings, staff } = convention;
-	const day = findBlockDay(convention.days, gapBlock);
-	const sortedCandidates = findGapCandidates(convention, gapBlock, day);
+	const { settings, staff } = edition;
+	const day = findBlockDay(edition.days, gapBlock);
+	const sortedCandidates = findGapCandidates(edition, gapBlock, day);
 
 	return (
 		<>
@@ -262,7 +262,7 @@ const GapPanel = ({
 
 type RosterPhaseStripProps = {
 	// The con's roster settings: until when staff sign up, and the block length and limits.
-	settings: ConventionSettings;
+	settings: ConEditionSettings;
 	// Where the roster stands: open, fixed, or the con day itself.
 	phase: RosterPhase;
 	// Called by "Weer openzetten", which a fixed roster shows.
@@ -325,7 +325,7 @@ const RosterPhaseStrip = ({
 
 // The notice above the roster for the con's staff: until when they choose their own blocks, that it is the con day, or
 // that the roster is fixed and whom to ask to get out.
-const buildStaffNotice = (settings: ConventionSettings, phase: RosterPhase, contactName: string | undefined): RosterNoticeProps => {
+const buildStaffNotice = (settings: ConEditionSettings, phase: RosterPhase, contactName: string | undefined): RosterNoticeProps => {
 	const notice: RosterNoticeProps = {
 		icon: phase === 'open' ? 'clock' : 'lock',
 		title: 'Het rooster staat vast',
@@ -424,13 +424,13 @@ const NoDaysNote = () => <p className="body is-small">Nog geen dagen. Zet de dag
 
 type TeamRosterProps = {
 	// The con with its roster and the open requests.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 };
 
 // The roster as the event team runs it: the phase strip, the first gap, the roster with the panel beside it that
 // decides a request or fills a gap, "Inplannen" for the first gap, and "Weer openzetten". It opens on the first request.
-const TeamRoster = ({ convention }: TeamRosterProps) => {
-	const { loaded, settings, days, staff, withdrawals, phase } = convention;
+const TeamRoster = ({ edition }: TeamRosterProps) => {
+	const { loaded, settings, days, staff, withdrawals, phase } = edition;
 	const decideWithdrawal = useDecideWithdrawal();
 	const assignToBlock = useAssignToBlock();
 	const reopenRoster = useReopenRoster();
@@ -450,7 +450,7 @@ const TeamRoster = ({ convention }: TeamRosterProps) => {
 	const firstGap = blocks.find((block) => countShortBy(block, settings) > 0);
 	const firstGapDay = firstGap ? findBlockDay(days, firstGap) : undefined;
 
-	const handleAdd = (block: ConventionBlock) => {
+	const handleAdd = (block: ConEditionBlock) => {
 		setSelection({
 			kind: 'gap',
 			blockId: block.id,
@@ -520,7 +520,7 @@ const TeamRoster = ({ convention }: TeamRosterProps) => {
 							desktop: hasPanel ? 8 : 12,
 						}}
 					>
-						<Roster items={buildRosterDays(convention, gapBlock?.id, newEntries, handleAdd)} />
+						<Roster items={buildRosterDays(edition, gapBlock?.id, newEntries, handleAdd)} />
 					</Column>
 					{hasPanel && (
 						<Column
@@ -533,14 +533,14 @@ const TeamRoster = ({ convention }: TeamRosterProps) => {
 							<Card variant="outline">
 								{request && (
 									<RequestPanel
-										convention={convention}
+										edition={edition}
 										request={request}
 										onDecide={handleDecide}
 									/>
 								)}
 								{gapBlock && (
 									<GapPanel
-										convention={convention}
+										edition={edition}
 										gapBlock={gapBlock}
 										chosenStaffId={chosenStaff}
 										onChosenStaffChange={setChosenStaff}
@@ -573,7 +573,7 @@ const TeamRoster = ({ convention }: TeamRosterProps) => {
 
 type StaffRosterProps = {
 	// The con with its roster.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// The name of the con's contact person, whom staff asks to get out of the roster. Defaults to none: "het event-team".
 	contactName?: string;
 };
@@ -581,10 +581,10 @@ type StaffRosterProps = {
 // The roster as someone on the staff reads it: the notice about the phase, the roster with their own blocks in gold,
 // and the ways on to the scanner, "Mijn blokken" and "Meenemen".
 const StaffRoster = ({
-	convention,
+	edition,
 	contactName,
 }: StaffRosterProps) => {
-	const { loaded, settings, days, phase } = convention;
+	const { loaded, settings, days, phase } = edition;
 	const isConToday = days.some((day) => day.day === getDutchDay(new Date()));
 
 	return (
@@ -596,12 +596,12 @@ const StaffRoster = ({
 			{days.length > 0 && (
 				<Columns>
 					<Column span={12}>
-						<Roster items={buildRosterDays(convention, undefined, new Set())} />
+						<Roster items={buildRosterDays(edition, undefined, new Set())} />
 					</Column>
 				</Columns>
 			)}
 
-			{convention.ownStaffId !== undefined && (
+			{edition.ownStaffId !== undefined && (
 				<StaffRosterActions
 					eventId={loaded.event.id}
 					isConToday={isConToday}
@@ -612,15 +612,15 @@ const StaffRoster = ({
 };
 
 const RosterTab = ({
-	convention,
+	edition,
 	canEdit,
 	contactName,
 }: RosterTabProps) => (
 	<div className="roster-tab">
-		{canEdit && <TeamRoster convention={convention} />}
+		{canEdit && <TeamRoster edition={edition} />}
 		{!canEdit && (
 			<StaffRoster
-				convention={convention}
+				edition={edition}
 				contactName={contactName}
 			/>
 		)}

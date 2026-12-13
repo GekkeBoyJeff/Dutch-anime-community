@@ -35,7 +35,7 @@ values
 	('pgtap-shift-con', 'con', 'published', 'Con vandaag', now() - interval '1 hour', now() + interval '8 hours', 'Jaarbeurs Utrecht'),
 	('pgtap-shift-concept', 'con', 'concept', 'Con in concept', now() - interval '1 hour', now() + interval '8 hours', 'Jaarbeurs Utrecht');
 
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, (now() at time zone 'Europe/Amsterdam')::date, '10:00', '18:00'
 from public.events
 where slug in ('pgtap-shift-con', 'pgtap-shift-concept');
@@ -53,7 +53,7 @@ from (
 		('pgtap-shift-concept', now() + interval '20 minutes', now() + interval '140 minutes')
 ) as seeded (slug, starts_at, ends_at)
 join public.events as event on event.slug = seeded.slug
-join public.convention_days as day on day.event_id = event.id;
+join public.con_edition_days as day on day.event_id = event.id;
 
 insert into public.staff (event_id, member_id, name)
 select event.id, member.id, seeded.name
@@ -88,7 +88,7 @@ language sql
 as $$
 	select block.id
 	from public.blocks as block
-	join public.convention_days as day on day.id = block.day_id
+	join public.con_edition_days as day on day.id = block.day_id
 	join public.events as event on event.id = day.event_id and event.slug = event_slug
 	order by block.starts_at
 	offset number - 1

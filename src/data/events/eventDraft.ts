@@ -141,8 +141,8 @@ const toMomentField = (value: string | null): string => {
 const loadConDraft = async (eventId: number): Promise<ConDraft> => {
 	const supabase = getSupabase();
 	const [settingsResult, daysResult, staffResult] = await Promise.all([
-		supabase.from('conventions').select('*').eq('event_id', eventId).single().throwOnError(),
-		supabase.from('convention_days').select('*').eq('event_id', eventId).order('day').throwOnError(),
+		supabase.from('con_editions').select('*').eq('event_id', eventId).single().throwOnError(),
+		supabase.from('con_edition_days').select('*').eq('event_id', eventId).order('day').throwOnError(),
 		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
 	]);
 
@@ -339,7 +339,7 @@ const saveStaff = async (eventId: number, draft: ConDraft, saved: ConDraft | und
 const saveConDraft = async (eventId: number, draft: ConDraft, saved: ConDraft | undefined, isCopy: boolean) => {
 	const supabase = getSupabase();
 	await supabase
-		.from('conventions')
+		.from('con_editions')
 		.update({
 			block_minutes: draft.blockMinutes,
 			min_per_block: draft.minPerBlock ?? 1,
@@ -360,7 +360,7 @@ const saveConDraft = async (eventId: number, draft: ConDraft, saved: ConDraft | 
 	const isNewLength = saved !== undefined && saved.blockMinutes !== draft.blockMinutes;
 
 	if (removedIds.length > 0) {
-		await supabase.from('convention_days').delete().in('id', removedIds).throwOnError();
+		await supabase.from('con_edition_days').delete().in('id', removedIds).throwOnError();
 	}
 
 	for (const day of draft.days) {
@@ -373,7 +373,7 @@ const saveConDraft = async (eventId: number, draft: ConDraft, saved: ConDraft | 
 
 		if (dayId === undefined) {
 			const { data } = await supabase
-				.from('convention_days')
+				.from('con_edition_days')
 				.insert({
 					event_id: eventId,
 					day: day.day,
@@ -387,7 +387,7 @@ const saveConDraft = async (eventId: number, draft: ConDraft, saved: ConDraft | 
 			dayId = data.id;
 		} else if (before && (before.day !== day.day || before.opensAt !== day.opensAt || before.closesAt !== day.closesAt)) {
 			await supabase
-				.from('convention_days')
+				.from('con_edition_days')
 				.update({
 					day: day.day,
 					opens_at: day.opensAt,

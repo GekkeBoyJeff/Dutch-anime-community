@@ -40,19 +40,19 @@ values
 	('pgtap-scan-later', 'con', 'published', 'Con later', now() + interval '30 days', now() + interval '30 days 8 hours', 'Utrecht'),
 	('pgtap-scan-meetup', 'meetup', 'published', 'Meetup vandaag', now(), now() + interval '4 hours', 'Utrecht');
 
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select event.id, (now() at time zone 'Europe/Amsterdam')::date + offset_days, '10:00', '17:00'
 from public.events as event
 cross join (values (-1), (0)) as days (offset_days)
 where event.slug in ('pgtap-scan-today', 'pgtap-scan-concept');
 
 -- A meetup never has days of its own; one is added here as the owner, to show the scanner still refuses it.
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, (now() at time zone 'Europe/Amsterdam')::date, '10:00', '17:00'
 from public.events
 where slug = 'pgtap-scan-meetup';
 
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, (starts_at at time zone 'Europe/Amsterdam')::date, '10:00', '17:00'
 from public.events
 where slug = 'pgtap-scan-later';
@@ -66,7 +66,7 @@ where event.slug = 'pgtap-scan-today' and member.discord_handle = 'sc_crew';
 -- Visitor two was counted yesterday.
 insert into public.scans (event_id, day_id, member_id, is_first_visit, scanned_at)
 select con_day.event_id, con_day.id, member.id, true, now() - interval '1 day'
-from public.convention_days as con_day
+from public.con_edition_days as con_day
 join public.events as event on event.id = con_day.event_id
 cross join public.members as member
 where event.slug = 'pgtap-scan-today'

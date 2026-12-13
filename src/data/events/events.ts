@@ -8,8 +8,8 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
-import { conventionQuery } from '@/data/events/convention';
-import type { LoadedConvention } from '@/data/events/convention';
+import { conEditionQuery } from '@/data/events/conEdition';
+import type { LoadedConEdition } from '@/data/events/conEdition';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/data/events/eventPhotos';
 import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
@@ -76,11 +76,11 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [staffResult, settingsResult, blocksResult] = await Promise.all([
 		supabase.from('staff').select('event_id, member_id').in('event_id', eventIds).throwOnError(),
-		supabase.from('conventions').select('event_id, min_per_block').in('event_id', eventIds).throwOnError(),
+		supabase.from('con_editions').select('event_id, min_per_block').in('event_id', eventIds).throwOnError(),
 		supabase
 			.from('blocks')
-			.select('starts_at, convention_days!inner (event_id), roster_entries (count)')
-			.in('convention_days.event_id', eventIds)
+			.select('starts_at, con_edition_days!inner (event_id), roster_entries (count)')
+			.in('con_edition_days.event_id', eventIds)
 			.throwOnError(),
 	]);
 
@@ -102,7 +102,7 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 		for (const block of blocksResult.data) {
 			const standing = block.roster_entries[0]?.count ?? 0;
 
-			if (block.convention_days.event_id !== eventId || new Date(block.starts_at) <= now) {
+			if (block.con_edition_days.event_id !== eventId || new Date(block.starts_at) <= now) {
 				continue;
 			}
 
@@ -362,7 +362,7 @@ export type EventDetails = {
 	// The exact address, only for those with a spot and the event team.
 	address?: string;
 	// For a con: its days, staff, roster and packing list. Null for any other event.
-	convention: LoadedConvention | null;
+	edition: LoadedConEdition | null;
 };
 
 // The event's kind comes first: a con is loaded with its con (which holds the event), any other event on its own, so
@@ -381,8 +381,8 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 		return null;
 	}
 
-	const convention = kindResult.data.kind === 'con' ? await client.query(conventionQuery(eventId, ownMemberId)) : null;
-	const loaded = convention ? convention.loaded : (await loadEvents(ownMemberId, eventId))[0];
+	const edition = kindResult.data.kind === 'con' ? await client.query(conEditionQuery(eventId, ownMemberId)) : null;
+	const loaded = edition ? edition.loaded : (await loadEvents(ownMemberId, eventId))[0];
 
 	if (!loaded) {
 		return null;
@@ -409,12 +409,12 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 		people,
 		names: new Map(peopleResult.data.map((person) => [person.member_id, person.name])),
 		address: addressResult.data?.address,
-		convention,
+		edition,
 	};
 };
 
 // One event as its page shows it, for a member the event and the sign-up and for the event team its tabs; null when
-// there is no such event or the viewer may not see it. A con comes from conventionQuery, which "Meenemen", "Mijn
+// there is no such event or the viewer may not see it. A con comes from conEditionQuery, which "Meenemen", "Mijn
 // blokken" and the scanner share, so every save about events loads both again.
 export const eventDetailsQuery = (eventId: number, ownMemberId: number) => queryOptions({
 	queryKey: ['events', eventId, 'details'],

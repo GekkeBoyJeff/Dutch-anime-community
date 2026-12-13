@@ -4,14 +4,14 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { ConventionStaff } from '@/data/events/convention';
+import type { ConEditionStaff } from '@/data/events/conEdition';
 import { HOST_SEARCH_ANSWERS } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog.stories';
 import { CON_TODAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 
 import StaffTab from './StaffTab';
 
 // Someone on the staff without an account, as just a name: no member id, handle, photo or rank, and no blocks yet.
-export const STAND_FRIEND: ConventionStaff = {
+export const STAND_FRIEND: ConEditionStaff = {
 	id: 14,
 	name: 'Stand Friend',
 	isMe: false,
@@ -38,7 +38,7 @@ const meta: Meta<typeof StaffTab> = {
 		},
 	},
 	args: {
-		convention: {
+		edition: {
 			...CON_TODAY,
 			staff: [...CON_TODAY.staff, STAND_FRIEND],
 		},

@@ -51,7 +51,7 @@ const meta: Meta<typeof MemberEventOverview> = {
 			programme: PROGRAMME,
 			people: MEETUP_PEOPLE,
 			names: HOST_NAMES,
-			convention: null,
+			edition: null,
 		},
 		onSignUpSheetChange: fn(),
 	},

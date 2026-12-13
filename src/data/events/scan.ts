@@ -64,7 +64,7 @@ const isRefused = (error: unknown): boolean => (error as Partial<PostgrestError>
 const loadBadgeScan = async (eventId: number | undefined): Promise<BadgeScan> => {
 	const supabase = getSupabase();
 	const daysQuery = supabase
-		.from('convention_days')
+		.from('con_edition_days')
 		.select('id, event_id, event:events!inner (name)')
 		.eq('day', getDutchDay(new Date()))
 		.eq('event.kind', 'con')

@@ -1,7 +1,7 @@
 // The staff of a con: adding someone and taking them out. A staff row holds a member or a name, never both (a check
 // constraint on the staff table); the event team changes it (RLS).
 
-import type { ConventionStaff } from '@/data/events/convention';
+import type { ConEditionStaff } from '@/data/events/conEdition';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { PickedStaff } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
@@ -35,7 +35,7 @@ export const useAddStaff = () => useSave({
 	refresh: [['events']],
 });
 
-const removeStaff = async (person: ConventionStaff): Promise<void> => {
+const removeStaff = async (person: ConEditionStaff): Promise<void> => {
 	await getSupabase().from('staff').delete().eq('id', person.id).throwOnError();
 };
 

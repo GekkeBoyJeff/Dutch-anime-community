@@ -5,8 +5,8 @@
 
 import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 
-import { conventionQuery } from '@/data/events/convention';
-import type { LoadedConvention } from '@/data/events/convention';
+import { conEditionQuery } from '@/data/events/conEdition';
+import type { LoadedConEdition } from '@/data/events/conEdition';
 import { eventsQuery } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { todayScansQuery } from '@/data/events/scan';
@@ -35,7 +35,7 @@ const NEW_ROLE_DAYS = 14;
 // them.
 export type StartFrame = {
 	events: LoadedEvent[];
-	conventions: LoadedConvention[];
+	editions: LoadedConEdition[];
 	conToday?: ConToday;
 	// "Nieuw voor jou": the modules a new internal role opened.
 	newModuleKeys: QueryContentQuery<ModuleKey[]>;
@@ -47,13 +47,13 @@ export type StartFrame = {
 const selectComingEvents = (events: LoadedEvent[]): LoadedEvent[] => events.filter((loaded) => !loaded.isPast);
 
 // The con among the member's cons whose day is today, with that day; undefined on any other day.
-const findConDay = (conventions: LoadedConvention[], today: string) => {
-	for (const convention of conventions) {
-		const day = convention.days.find((item) => item.day === today);
+const findConDay = (editions: LoadedConEdition[], today: string) => {
+	for (const edition of editions) {
+		const day = edition.days.find((item) => item.day === today);
 
 		if (day) {
 			return {
-				convention,
+				edition,
 				day,
 			};
 		}
@@ -112,11 +112,11 @@ export const useStartFrame = (own: OwnMember, leadersAccess: LeadersAccess | und
 		select: selectComingEvents,
 	});
 	const ownCons = (events.data ?? []).filter((loaded) => loaded.isOwnStaff);
-	const conventionResults = useQueries({ queries: ownCons.map((loaded) => conventionQuery(loaded.event.id, own.id)) });
+	const editionResults = useQueries({ queries: ownCons.map((loaded) => conEditionQuery(loaded.event.id, own.id)) });
 	// A con the member may not see (anymore) comes back null.
-	const loadedConventions = conventionResults.map((result) => result.data);
-	const conventions = loadedConventions.filter((convention) => convention !== undefined && convention !== null);
-	const conDay = findConDay(conventions, getDutchDay(new Date()));
+	const loadedEditions = editionResults.map((result) => result.data);
+	const editions = loadedEditions.filter((edition) => edition !== undefined && edition !== null);
+	const conDay = findConDay(editions, getDutchDay(new Date()));
 	// Today's scans are only asked for on a con day: a list of that one day, or of none.
 	const scanDays = conDay ? [conDay.day] : [];
 	const scanResults = useQueries({ queries: scanDays.map((day) => todayScansQuery(day.id, own.id)) });
@@ -128,9 +128,9 @@ export const useStartFrame = (own: OwnMember, leadersAccess: LeadersAccess | und
 	const paidClaims = useQuery(paidClaimsQuery(own.id));
 
 	// Built from what has loaded so far; combineQueries passes it on once every query has, and every part has answered.
-	return combineQueries([events, ...conventionResults, ...scanResults], {
+	return combineQueries([events, ...editionResults, ...scanResults], {
 		events: events.data ?? [],
-		conventions,
+		editions,
 		conToday: conDay && scans && {
 			...conDay,
 			scans,

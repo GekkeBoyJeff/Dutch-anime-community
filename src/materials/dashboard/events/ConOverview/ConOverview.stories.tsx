@@ -20,7 +20,7 @@ const meta: Meta<typeof ConOverview> = {
 		},
 	},
 	args: {
-		convention: CON_TODAY,
+		edition: CON_TODAY,
 		contactName: 'Name Surname',
 	},
 };

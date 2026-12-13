@@ -1,7 +1,7 @@
 // NextShiftCard is "Je volgende shift" before a con: when it is, at which con and stand, and the way to the roster and
 // "Mijn blokken". A member's, the event team's and the yakuza's Start show it; the Oyabun's does not.
 
-import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
+import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { buildEventPageUrl, buildMyBlocksUrl } from '@/lib/events/buildEventUrls';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { countDaysBetween, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
@@ -11,7 +11,7 @@ import Title from '@/materials/basics/Title/Title';
 // The member's first shift still to come, over all their cons.
 export type UpcomingShift = {
 	// The con the shift is at.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// The shift itself: its day and times.
 	shift: OwnShift;
 };
@@ -24,7 +24,7 @@ export type NextShiftCardProps = {
 };
 
 // How far a con day is from today: "vandaag", "morgen" or "over 2 dagen".
-const formatDaysUntil = (day: ConventionDay, now: Date): string => {
+const formatDaysUntil = (day: ConEditionDay, now: Date): string => {
 	const days = countDaysBetween(now, day.day);
 
 	if (days <= 0) {
@@ -42,8 +42,8 @@ const NextShiftCard = ({
 	upcoming,
 	now,
 }: NextShiftCardProps) => {
-	const { convention, shift } = upcoming;
-	const { loaded, settings } = convention;
+	const { edition, shift } = upcoming;
+	const { loaded, settings } = edition;
 	const weekday = formatWeekday(shift.day, true);
 
 	return (
