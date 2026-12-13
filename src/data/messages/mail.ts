@@ -1,11 +1,11 @@
 // The mail of "Berichten › Mail": the mailboxes the signed-in member may use, their conversations as chats, marking one
 // read, and deleting one. RLS gives whoever holds a mailbox and the web developers only the mailboxes they may use. The
 // Edge Function mail-sync keeps them in step with the mailboxes on the mail server every minute, both ways, and the
-// database puts each mail in its conversation.
+// database puts each mail in its conversation. The conversation of a form lives in "Formulieren" (forms.ts), not here.
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { ANSWER_COLUMNS, loadAnswerWriters, toAnswerItem } from '@/data/messages/messages';
+import { CONVERSATION_MAIL_COLUMNS, loadAnswerWriters, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
@@ -39,7 +39,8 @@ const loadMail = async (ownMemberId: number) => {
 		supabase.from('mailboxes').select('id, address').order('address').throwOnError(),
 		supabase
 			.from('mail_conversations')
-			.select(`id, mailbox_id, subject, contact_address, contact_name, last_message_at, archived_at, messages:mail_messages (${ANSWER_COLUMNS}, direction, topic, from_address, from_name, sent_or_received_at, read_at, attachments:mail_attachments (id, file_name, content_type, size_bytes))`)
+			.select(`id, mailbox_id, subject, contact_address, contact_name, last_message_at, archived_at, messages:mail_messages (${CONVERSATION_MAIL_COLUMNS}, topic, read_at)`)
+			.is('form_message_id', null)
 			.order('last_message_at', { ascending: false })
 			.limit(CONVERSATION_LIMIT)
 			.throwOnError(),
@@ -52,7 +53,7 @@ const loadMail = async (ownMemberId: number) => {
 		const sortedMessages = messages.toSorted((first, second) => first.sent_or_received_at.localeCompare(second.sent_or_received_at));
 		const address = addresses.get(conversation.mailbox_id);
 
-		// The conversation of a form holds only its answers until they reply by mail; "Formulieren" shows those. RLS
+		// A conversation without a mail that came in holds only answers to a form that is gone: nothing to show. RLS
 		// gives a conversation only with its mailbox, so the address is always there.
 		if (!address || !sortedMessages.some((message) => message.direction === 'in')) {
 			return [];
@@ -63,20 +64,7 @@ const loadMail = async (ownMemberId: number) => {
 			address,
 			topic: sortedMessages[0]?.topic ?? null,
 			isUnread: sortedMessages.some((message) => message.direction === 'in' && message.read_at === null),
-			items: sortedMessages.map((message): ConversationItem => {
-				if (message.direction === 'out') {
-					return toAnswerItem(message, ownMemberId, writers);
-				}
-
-				return {
-					key: `mail-${message.id}`,
-					author: message.from_name ?? message.from_address,
-					at: message.sent_or_received_at,
-					text: message.body,
-					state: 'received',
-					attachments: message.attachments,
-				};
-			}),
+			items: sortedMessages.map((message) => (message.direction === 'out' ? toAnswerItem(message, ownMemberId, writers) : toReceivedMailItem(message))),
 		}];
 	});
 

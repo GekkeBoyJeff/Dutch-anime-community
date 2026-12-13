@@ -1,7 +1,7 @@
 // What: opens a file that came with a mail: a PDF, a picture or plain text in a new tab, anything else saved as a
 // download. The Edge Function mail-attachment fetches it from the mailbox on the spot; a toast says when it could not.
-// Why: a file's name in a mail of an open conversation in "Berichten › Mail" opens it. The file is kept nowhere else:
-// it stays in the mailbox, and its row only says where.
+// Why: a file's name in a mail of an open conversation in "Berichten" (a form's or a mail's) opens it. The file is kept
+// nowhere else: it stays in the mailbox, and its row only says where.
 // Use: onClick={() => openAttachment(attachment)}
 
 import { FunctionsHttpError } from '@supabase/supabase-js';

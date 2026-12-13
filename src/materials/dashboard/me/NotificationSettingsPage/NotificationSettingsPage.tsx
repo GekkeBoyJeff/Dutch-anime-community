@@ -10,7 +10,7 @@ import { pushChoicesQuery, useSavePushChoice, useSubscribeToPush } from '@/data/
 import { useDashboard } from '@/hooks/useDashboard';
 import { isClosedToViewer } from '@/lib/dashboardModules';
 import { getMeHeader } from '@/lib/me/getMeHeader';
-import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
+import { FORMS_URL, MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -52,7 +52,7 @@ const KINDS: KindRow[] = [
 	{
 		kind: 'mail',
 		label: 'Mail',
-		description: 'Nieuwe mail in je mailbox',
+		description: 'Nieuwe mail, ook antwoorden op een formulier',
 	},
 ];
 
@@ -61,9 +61,10 @@ const NotificationSettingsPage = () => {
 	const choices = useQuery(pushChoicesQuery());
 	const savePushChoice = useSavePushChoice();
 	const subscribe = useSubscribeToPush();
-	// Only who may open "Berichten › Mail" hears about new mail.
-	const canUseMail = !isClosedToViewer(dashboard, MAIL_URL);
-	const visibleKinds = KINDS.filter((item) => item.kind !== 'mail' || canUseMail);
+	// Only who may open "Berichten › Mail" or "Berichten › Formulieren" hears about new mail: that of their mailboxes, and
+	// what a visitor writes back by mail to a form.
+	const canReadMail = !isClosedToViewer(dashboard, MAIL_URL) || !isClosedToViewer(dashboard, FORMS_URL);
+	const visibleKinds = KINDS.filter((item) => item.kind !== 'mail' || canReadMail);
 
 	return (
 		<DashboardPage

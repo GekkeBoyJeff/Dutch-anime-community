@@ -573,8 +573,8 @@ select is(
 select pg_temp.sign_in('mb_oyabun');
 select is(
 	(select count(*) from public.mail_messages where message_id = '<helper-1@pgtap.invalid>'),
-	0::bigint,
-	'Berichten does not read that reply: it is mail of contact@'
+	1::bigint,
+	'the Oyabun reads that reply: it is in the conversation of the form (migration link_conversations_to_forms)'
 );
 select public.reply_to_message((select id from public.form_messages where email = 'helper@pgtap.invalid'), null, 'Graag!');
 select results_eq(

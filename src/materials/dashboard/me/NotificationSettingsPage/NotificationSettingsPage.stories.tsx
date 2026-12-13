@@ -40,7 +40,7 @@ const meta: Meta<typeof NotificationSettingsPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Jij › Meldingen": which kinds of notification you get as a push, each on or off and saved at once, and turning push on for the phone or browser you are using. "Mail" shows only for who may open "Berichten › Mail".',
+				component: '"Jij › Meldingen": which kinds of notification you get as a push, each on or off and saved at once, and turning push on for the phone or browser you are using. "Mail" shows only for who may open "Berichten › Mail" or "Berichten › Formulieren": new mail, and what a visitor writes back by mail to a form.',
 			},
 			story: {
 				inline: false,

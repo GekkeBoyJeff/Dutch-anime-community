@@ -30,7 +30,7 @@ export const NEW_FORM: NewForm = {
 	created_at: '2026-12-10T19:30:00Z',
 };
 
-// The same form as "Berichten › Formulieren" loads it, with every column it reads and no answers yet.
+// The same form as "Berichten › Formulieren" loads it, with every column it reads and no conversation yet.
 export const NEW_FORM_ROW = {
 	...NEW_FORM,
 	page: '/help-mee',
@@ -40,7 +40,7 @@ export const NEW_FORM_ROW = {
 	fields: [],
 	read_at: null,
 	archived_at: null,
-	answers: [],
+	conversation: null,
 };
 
 // The claim to pay as "Geld › Declaraties" loads it, with the name of its event.
