@@ -47,6 +47,38 @@ export const Default: Story = {
 	},
 };
 
+export const Pills: Story = {
+	args: {
+		ariaLabel: 'Welke formulieren',
+		value: 'inbox',
+		variant: 'pills',
+		items: [
+			{
+				value: 'inbox',
+				label: 'Alle',
+				count: 6,
+			},
+			{
+				value: 'help_mee',
+				label: 'Help mee',
+				count: 2,
+			},
+			{
+				value: 'contact',
+				label: 'Contact',
+				count: 0,
+			},
+			{
+				value: 'archive',
+				label: 'Archief',
+				icon: 'archive',
+				count: 14,
+				isApart: true,
+			},
+		],
+	},
+};
+
 export const Days: Story = {
 	args: {
 		ariaLabel: 'Dag',

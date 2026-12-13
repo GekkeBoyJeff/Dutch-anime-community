@@ -25,6 +25,10 @@
 		&:has(> .dashboard-header.has-bottom-actions) {
 			padding-block-end: spacing(4xl);
 		}
+
+		&:has(> .dashboard-header.has-search) {
+			gap: spacing(m);
+		}
 	}
 
 	:root[data-page-transition-phase] & {

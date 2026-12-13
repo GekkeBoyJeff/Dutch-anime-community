@@ -1,6 +1,7 @@
 // The mailboxes as "Berichten › Mailboxen" manages them, for the web developers alone: RLS shows them every mailbox
-// with its holders, set_mailbox_holders() lets only them choose who holds one, and list_mailbox_holders() gives the
-// members who may hold a mailbox (Bewerken on Berichten) with only their name.
+// with its holders and its conversations, set_mailbox_holders() lets only them choose who holds one, and
+// list_mailbox_holders() gives the members who may hold a mailbox (Bewerken on Berichten) with their name, Discord
+// photo and rank.
 
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
@@ -16,9 +17,27 @@ const selectMailboxes = () => getSupabase()
 
 const selectPossibleHolders = () => getSupabase().rpc('list_mailbox_holders');
 
+// The conversations in the inbox of every mailbox, each with the mails that came in to it and whether they were read,
+// the same conversations "Berichten › Mail" lists and its count in the menu counts: the inner join leaves out a
+// conversation without a mail that came in. A form's conversation is left out: it lives in "Formulieren".
+const selectInboxConversations = () => getSupabase()
+	.from('mail_conversations')
+	.select('mailbox_id, mail_messages!inner (read_at)')
+	.is('archived_at', null)
+	.is('form_message_id', null)
+	.eq('mail_messages.direction', 'in');
+
 // A mailbox with who holds it (holders, empty for nobody) and how mail-sync last did: last_synced_at is null when it
 // never got through, paused_until and last_error say until when it skips the mailbox after a failed sign-in, and why.
-export type ManagedMailbox = QueryData<ReturnType<typeof selectMailboxes>>[number];
+type MailboxRow = QueryData<ReturnType<typeof selectMailboxes>>[number];
+
+// A mailbox as "Mailboxen" shows it: the stored mailbox, and what is in its inbox.
+export type ManagedMailbox = MailboxRow & {
+	// How many conversations are in its inbox, as "Berichten › Mail" lists them.
+	inboxCount: number;
+	// How many of those have mail that came in and nobody opened yet.
+	newCount: number;
+};
 
 // A member a mailbox can go to: someone who may hold a mailbox.
 export type PossibleMailboxHolder = QueryData<ReturnType<typeof selectPossibleHolders>>[number];
@@ -30,18 +49,30 @@ type MailboxAssignment = {
 };
 
 const loadMailboxes = async () => {
-	const [mailboxResult, possibleHolderResult] = await Promise.all([
+	const [mailboxResult, possibleHolderResult, conversationResult] = await Promise.all([
 		selectMailboxes().throwOnError(),
 		selectPossibleHolders().throwOnError(),
+		selectInboxConversations().throwOnError(),
 	]);
+	const mailboxes: ManagedMailbox[] = mailboxResult.data.map((mailbox) => {
+		const conversations = conversationResult.data.filter((conversation) => conversation.mailbox_id === mailbox.id);
+		const newConversations = conversations.filter((conversation) => conversation.mail_messages.some((mail) => mail.read_at === null));
+
+		return {
+			...mailbox,
+			inboxCount: conversations.length,
+			newCount: newConversations.length,
+		};
+	});
 
 	return {
-		mailboxes: mailboxResult.data,
+		mailboxes,
 		possibleHolders: possibleHolderResult.data,
 	};
 };
 
-// Every mailbox with who holds it and how mail-sync last did, and the members a mailbox can go to.
+// Every mailbox with who holds it, how mail-sync last did and what is in its inbox, and the members a mailbox can go
+// to.
 export const mailboxesQuery = () => queryOptions({
 	queryKey: ['messages', 'mailboxes'],
 	queryFn: loadMailboxes,

@@ -10,6 +10,21 @@
 		}
 	}
 
+	.filter-bar-divider {
+		display: none;
+		inline-size: $line;
+		block-size: 1.5rem;
+		background-color: $border-strong;
+
+		@include bp(tablet) {
+			display: block;
+		}
+	}
+
+	> .segmented-control {
+		flex: 1 1 auto;
+	}
+
 	> .text-input {
 		order: -1;
 

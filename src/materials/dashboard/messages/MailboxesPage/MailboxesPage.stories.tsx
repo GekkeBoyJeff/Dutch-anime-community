@@ -1,7 +1,8 @@
-// Storybook stories for MailboxesPage: "Berichten › Mailboxen" with four mailboxes, one with one holder, one with two,
-// one whose sign-in fails, and one without a holder that was never fetched (Default), and the page when loading fails
-// (Failed). Mock Service Worker answers the mailboxes with their holders, the members a mailbox can go to, and saving
-// the holders chosen in the dialog.
+// Storybook stories for MailboxesPage: "Berichten › Mailboxen" with four mailboxes, the one the answers to forms go out
+// from with one holder, one with two holders and conversations in its inbox, one whose sign-in fails, and one without a
+// holder that was never fetched (Default), and the page when loading fails (Failed). Mock Service Worker answers the
+// mailboxes with their holders, the conversations in their inboxes, the members a mailbox can go to, and saving the
+// holders chosen in the dialog.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -13,7 +14,7 @@ import MailboxesPage from './MailboxesPage';
 const MAILBOXES = [
 	{
 		id: 1,
-		address: 'contact@example.com',
+		address: 'contact@dutchanimecommunity.nl',
 		last_synced_at: '2026-12-10T19:58:00Z',
 		paused_until: null,
 		last_error: null,
@@ -60,19 +61,46 @@ const MAILBOXES = [
 	},
 ];
 
-// The members who may hold a mailbox, as list_mailbox_holders() gives them.
+// The conversations in the inboxes, as mail_conversations gives them with the mails that came in: two in info@, one
+// of them with mail nobody read yet.
+const INBOX_CONVERSATIONS = [
+	{
+		mailbox_id: 2,
+		mail_messages: [
+			{
+				read_at: null,
+			},
+		],
+	},
+	{
+		mailbox_id: 2,
+		mail_messages: [
+			{
+				read_at: '2026-12-10T12:00:00Z',
+			},
+		],
+	},
+];
+
+// The members who may hold a mailbox, as list_mailbox_holders() gives them, one with a Discord photo.
 const POSSIBLE_HOLDERS = [
 	{
 		id: 1,
 		name: 'Name Surname',
+		avatar_url: '/media/demo-avatar.jpg',
+		rank: 'oyabun',
 	},
 	{
 		id: 2,
 		name: 'Second Member',
+		avatar_url: null,
+		rank: 'head_yakuza',
 	},
 	{
 		id: 3,
 		name: 'Third Member',
+		avatar_url: null,
+		rank: 'yakuza',
 	},
 ];
 
@@ -90,12 +118,13 @@ const meta: Meta<typeof MailboxesPage> = {
 		},
 		msw: [
 			http.get('*/rest/v1/mailboxes', () => HttpResponse.json(MAILBOXES)),
+			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json(INBOX_CONVERSATIONS)),
 			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json(POSSIBLE_HOLDERS)),
 			http.post('*/rest/v1/rpc/set_mailbox_holders', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Mailboxen", for the web developers: who holds each mailbox of DAC (one or more members, or nobody), when mail-sync last fetched it, and whether signing in to it fails. The holders of a mailbox are chosen in a dialog with a tick per member who may hold one.',
+				component: '"Berichten › Mailboxen", for the web developers: who holds each mailbox of DAC (one or more members, or nobody), how mail-sync last did with it and what is in its inbox, and beside them how mail-sync is doing and how it works. The holders of a mailbox are chosen in a dialog with a tick per member who may hold one.',
 			},
 			story: {
 				inline: false,

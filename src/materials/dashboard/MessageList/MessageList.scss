@@ -1,19 +1,23 @@
 .message-list {
-	overflow: hidden;
-	border-radius: $card-radius;
-	box-shadow: inset 0 0 0 $line $border;
+	display: flex;
+	flex-direction: column;
 
 	.message-list-row {
-		& + .message-list-row {
-			border-block-start: $line solid $border;
+		@include bp(desktop, true) {
+			border-block-end: $line solid $border;
 		}
 
 		> .interactive {
+			position: relative;
 			display: flex;
-			flex-direction: column;
-			gap: spacing(xs);
-			padding: spacing(m) spacing(l);
+			align-items: flex-start;
+			gap: spacing(m);
+			padding: spacing(m) spacing(m) spacing(m) spacing(l);
 			color: $color;
+
+			@include bp(desktop) {
+				border-radius: $rounded-s;
+			}
 
 			@include interactive {
 				background: $hover;
@@ -24,62 +28,89 @@
 			}
 
 			&[aria-current='true'] {
-				background: var(--message-list-selected-background, #{$hover});
+				background: $background;
+				box-shadow: var(--message-list-selected-ring, inset 0 0 0 #{$line-strong} #{$selected});
 			}
 
-			.message-list-row-top,
-			.message-list-row-bottom {
+			.message-list-row-text {
 				display: flex;
-				align-items: center;
-				gap: spacing(s);
+				flex: 1;
+				flex-direction: column;
+				align-items: flex-start;
 				min-inline-size: 0;
-			}
 
-			.message-list-row-top {
-				justify-content: space-between;
-
-				.message-list-row-sender {
+				.message-list-row-top {
 					display: flex;
-					align-items: center;
+					align-items: baseline;
 					gap: spacing(s);
-					font-weight: $weight-medium;
+					inline-size: 100%;
+
+					.message-list-row-sender {
+						flex: 1;
+						min-inline-size: 0;
+						overflow: hidden;
+						font-weight: $weight-medium;
+						white-space: nowrap;
+						text-overflow: ellipsis;
+					}
+
+					.message-list-row-time {
+						flex: none;
+						color: $color-tertiary;
+						font-weight: $weight-regular;
+					}
 				}
 
-				.message-list-row-time {
-					color: $color-secondary;
-				}
-			}
-
-			.message-list-row-title {
-				overflow: hidden;
-				white-space: nowrap;
-				text-overflow: ellipsis;
-			}
-
-			.message-list-row-bottom {
-				> * {
-					flex: none;
-				}
-
-				> .message-list-row-preview {
-					flex: 1;
+				.message-list-row-title,
+				.message-list-row-preview {
+					inline-size: 100%;
 					overflow: hidden;
-					color: $color-secondary;
 					white-space: nowrap;
 					text-overflow: ellipsis;
+				}
+
+				.message-list-row-preview {
+					color: $color-tertiary;
+					font-weight: $weight-regular;
+				}
+
+				.message-list-row-tags {
+					display: flex;
+					flex-wrap: wrap;
+					gap: spacing(s);
+					margin-block-start: spacing(s);
 				}
 			}
 		}
 
 		&.is-new {
 			> .interactive {
-				.message-list-row-top {
-					.message-list-row-sender::before {
-						content: '';
-						inline-size: spacing(xs);
-						block-size: spacing(xs);
-						border-radius: $rounded-full;
-						background: $tint-purple-text;
+				&::before {
+					content: '';
+					position: absolute;
+					inset-block-start: calc(#{spacing(m)} + 1.25rem);
+					inset-inline-start: spacing(xs);
+					inline-size: 0.375rem;
+					block-size: 0.375rem;
+					border-radius: $rounded-full;
+					background: $status-warning-dot;
+					translate: 0 -50%;
+				}
+
+				.message-list-row-text {
+					.message-list-row-top {
+						.message-list-row-sender {
+							font-weight: $weight-semibold;
+						}
+
+						.message-list-row-time {
+							color: $color;
+							font-weight: $weight-semibold;
+						}
+					}
+
+					.message-list-row-title {
+						font-weight: $weight-semibold;
 					}
 				}
 			}

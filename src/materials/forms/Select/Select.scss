@@ -46,6 +46,24 @@
 			color: $color-tertiary;
 		}
 	}
+
+	&:where(.is-chip) {
+		justify-content: flex-start;
+		padding: spacing(m);
+		border-radius: $rounded-xs;
+		background-color: $tag;
+		box-shadow: none;
+		@include type(small);
+		font-weight: $weight-semibold;
+
+		@include bp(tablet) {
+			padding-block: spacing(s);
+		}
+
+		.select-value {
+			flex: none;
+		}
+	}
 }
 
 .select-positioner {

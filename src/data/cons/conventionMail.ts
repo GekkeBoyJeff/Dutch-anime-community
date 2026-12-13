@@ -8,11 +8,12 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatWhen } from '@/lib/formatDates';
 import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
+import { removeTopicMarker } from '@/lib/messages/messageTopics';
 import { NO_SUBJECT } from '@/lib/messages/noSubject';
 import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 
 // The convention's newest mail, at most 50, newest first, a row each: who it is with, its subject and the start of its
-// newest mail, its mailbox as a tag and when. Who may use a conversation's mailbox gets the start of the mail and a link
+// newest mail (the subject without its [Topic], as "Berichten" writes it), its mailbox as a tag and when. Who may use a conversation's mailbox gets the start of the mail and a link
 // to it in "Berichten › Mail", with an arrow; for anyone else a row shows its subject and does not open. The
 // convention's own loader calls it, so the tab's count and "Laatste mail" come with the page.
 export const loadConventionMail = async (conventionId: number): Promise<PeopleListItem[]> => {
@@ -26,7 +27,7 @@ export const loadConventionMail = async (conventionId: number): Promise<PeopleLi
 			key: String(conversation.conversation_id),
 			avatar: { name: sender },
 			name: sender,
-			sub: [conversation.subject || NO_SUBJECT, conversation.preview].filter(Boolean).join(' · '),
+			sub: [removeTopicMarker(conversation.subject) || NO_SUBJECT, conversation.preview].filter(Boolean).join(' · '),
 			url,
 			tag: {
 				value: conversation.mailbox_name,

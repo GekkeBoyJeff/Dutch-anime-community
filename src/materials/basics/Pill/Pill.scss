@@ -13,6 +13,26 @@
 	line-height: 1;
 	white-space: nowrap;
 
+	.icon {
+		margin-inline-end: spacing(s);
+		color: $color-tertiary;
+	}
+
+	.pill-count {
+		margin-inline-start: spacing(s);
+		color: $color-tertiary;
+		@include type(caption);
+		line-height: 1;
+		transition:
+			opacity $speed-fast $ease,
+			translate $speed-fast $ease;
+
+		@starting-style {
+			opacity: 0;
+			translate: 0 -0.25rem;
+		}
+	}
+
 	&:not(.is-active) {
 		@include interactive {
 			box-shadow: $control-shadow-hover;
@@ -22,10 +42,19 @@
 
 	@include press;
 
+	&.is-empty {
+		color: $color-tertiary;
+	}
+
 	&.is-active {
 		background-color: $selected;
 		box-shadow: none;
 		color: $on-selected;
+
+		.icon,
+		.pill-count {
+			color: $on-selected;
+		}
 	}
 
 	&:disabled,

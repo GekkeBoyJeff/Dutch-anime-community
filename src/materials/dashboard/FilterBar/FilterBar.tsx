@@ -1,7 +1,8 @@
 // FilterBar is the row above a dashboard list or overview that chooses what it shows: a choice (such as the mailbox),
-// the filters with their counts, a search and one button at its end. On a phone the search comes first and the button
-// last, each at full width; from a tablet up the filters stand on the left and the search and the button on the right.
-// The search is the dashboard's small field (46 high), as high as the dashboard's buttons.
+// the filters with their counts as a row of pills, a search and one button at its end. On a phone the search comes
+// first and the button last, each at full width, and the pills scroll sideways; from a tablet up the filters stand on
+// the left and the search and the button on the right, and a short upright line parts the choice from the filters. The
+// search is the dashboard's small field (46 high), as high as the dashboard's buttons.
 
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Button from '@/materials/basics/Button/Button';
@@ -46,7 +47,18 @@ const FilterBar = <Value extends string>({
 				{...choice}
 			/>
 		)}
-		{filters && <SegmentedControl {...filters} />}
+		{choice && filters && (
+			<span
+				className="filter-bar-divider"
+				aria-hidden="true"
+			/>
+		)}
+		{filters && (
+			<SegmentedControl
+				{...filters}
+				variant="pills"
+			/>
+		)}
 		{search && (
 			<TextInput
 				type="search"

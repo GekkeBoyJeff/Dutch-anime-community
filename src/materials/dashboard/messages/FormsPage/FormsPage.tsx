@@ -19,6 +19,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
+import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
@@ -26,13 +27,11 @@ import type { ConversationActions } from '@/materials/dashboard/messages/Message
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
-// The mailbox every answer to a form goes out from (reply_to_message()).
-const FORMS_MAILBOX_ADDRESS = 'contact@dutchanimecommunity.nl';
-
 // The views (the inbox, per topic, and the archive) with counts, the list, and the open form beside it as a chat: the
 // form with its fields as the first bubble, the answers beside it, what they wrote back by mail with its files, and the
-// field to answer. A reply by mail puts the form at the top of the list, with its time and text, unread and back in the
-// inbox. On a phone and a tablet the list and the open form are each the whole page: ?id= says which form is open.
+// field to answer. The header says how many forms are in the inbox and holds the search over them. A reply by mail puts
+// the form at the top of the list, with its time and text, unread and back in the inbox. On a phone and a tablet the
+// list and the open form are each the whole page: ?id= says which form is open, and its page has no header.
 const FormsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -48,7 +47,7 @@ const FormsPage = () => {
 	const idInUrl = Number(searchParams.get('id'));
 
 	const all = forms.data ?? [];
-	const views = sortIntoViews(all, filter);
+	const views = sortIntoViews(all, filter, (form) => form.read_at === null);
 	const visibleForms = views.chosen.filter((form) => {
 		const texts = form.items.map((item) => item.text).join(' ');
 		const facts = form.items.flatMap((item) => item.facts ?? []);
@@ -121,6 +120,13 @@ const FormsPage = () => {
 				actions={openedFromUrl ? undefined : [CLOSING_HEADER_ACTION]}
 				// On a phone and a tablet the open form is a page of its own, with its own way back to the list.
 				isDesktopOnly={openedFromUrl !== undefined}
+				facts={forms.data ? views.facts : undefined}
+				search={{
+					value: query,
+					placeholder: 'Zoek in formulieren',
+					ariaLabel: 'Zoek in de formulieren op naam, e-mail, onderwerp of tekst',
+					onValueChange: setQuery,
+				}}
 				query={forms}
 				failedText="De formulieren zijn niet geladen."
 			>
@@ -132,16 +138,11 @@ const FormsPage = () => {
 							ariaLabel: 'Welke formulieren',
 							onValueChange: setFilter,
 						}}
-						search={{
-							value: query,
-							placeholder: 'Zoek in berichten',
-							ariaLabel: 'Zoek in de formulieren op naam, e-mail, onderwerp of tekst',
-							onValueChange: setQuery,
-						}}
 						emptyText={query.trim() ? `Geen bericht gevonden voor "${query.trim()}".` : 'Hier staat nog geen formulier.'}
 						items={visibleForms.map((form) => ({
 							id: form.id,
 							sender: form.name,
+							avatar: form.member?.avatar,
 							at: form.newestReceived.at,
 							title: form.subject,
 							topic: form.topic,

@@ -1,11 +1,12 @@
-// SegmentedControl is one track with a few choices, the chosen one white on it ("Alles 6 · Help mee 1 · Partners 1"). It
-// is the dashboard's one control for filtering a list, for switching between days and for one choice out of a few, so
-// such a choice always looks the same.
+// SegmentedControl is a few choices of which one is chosen ("Alles 6 · Help mee 1 · Partners 1"): one track with the
+// chosen one white on it, or a row of Pills with the chosen one in ink. It is the dashboard's one control for filtering
+// a list, for switching between days and for one choice out of a few, so such a choice always looks the same.
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Pill from '@/materials/basics/Pill/Pill';
 
 // One choice in the control.
 export type SegmentedControlItem<Value extends string> = {
@@ -15,10 +16,14 @@ export type SegmentedControlItem<Value extends string> = {
 	label: string;
 	// How many things the choice shows, after the word ("Alles 6"). Defaults to none: no count.
 	count?: number;
-	// A short line under the word, such as the amount a supporter tier starts at ("€ 5,00"). Defaults to none.
+	// A short line under the word in the track, such as the amount a supporter tier starts at ("€ 5,00"). Defaults to
+	// none.
 	sub?: string;
 	// An icon before the word. Defaults to none.
 	icon?: IconName;
+	// Sets the choice apart at the far end of a row of pills, such as "Archief" after the topics; on a phone it follows
+	// the others. Defaults to false.
+	isApart?: boolean;
 };
 
 export type SegmentedControlProps<Value extends string> = {
@@ -32,6 +37,8 @@ export type SegmentedControlProps<Value extends string> = {
 	onValueChange: (value: Value) => void;
 	// How big the control is (see SegmentedControlSize). Defaults to default.
 	size?: SegmentedControlSize;
+	// How the choices look (see SegmentedControlVariant). Defaults to track.
+	variant?: SegmentedControlVariant;
 	// Locks every choice, for someone who may only look. Defaults to false.
 	disabled?: boolean;
 };
@@ -40,6 +47,11 @@ export type SegmentedControlProps<Value extends string> = {
 // square corners, the full width, and choices that go on to a second line instead of scrolling: for a narrow panel full
 // of fields, such as the page editor's).
 export type SegmentedControlSize = 'default' | 'compact';
+
+// How the choices look: track (one round track, the chosen choice white on it: a switch between days or between two
+// views of a page) or pills (a row of Pills, the filter pills above a list, with the chosen one in ink). On a phone the
+// pills scroll sideways when they have no room.
+export type SegmentedControlVariant = 'track' | 'pills';
 
 const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
 
@@ -51,6 +63,7 @@ const SegmentedControl = <Value extends string>({
 	ariaLabel,
 	onValueChange,
 	size = 'default',
+	variant = 'track',
 	disabled = false,
 }: SegmentedControlProps<Value>) => {
 	// The fill of the chosen choice is one marker that slides to the choice that is pressed, in a browser that can place
@@ -58,18 +71,34 @@ const SegmentedControl = <Value extends string>({
 	// its own fill, because its choices wrap onto a second line, and so does a locked control, whose choice cannot
 	// change: there the fill fades with its choice, as every choice does. The track is the marker's containing block, so
 	// the marker finds the chosen choice of its own control, also with several controls on one page; it comes first, so
-	// the choices are drawn over it.
-	const hasMarker = size === 'default' && !disabled;
+	// the choices are drawn over it. Each pill paints its own fill, so a row of pills has no marker.
+	const hasMarker = variant === 'track' && size === 'default' && !disabled;
 
 	return (
 		<div
-			className={classNames('segmented-control', size !== 'default' && `is-${size}`)}
+			className={classNames('segmented-control', size !== 'default' && `is-${size}`, variant !== 'track' && `is-${variant}`)}
 			role="group"
 			aria-label={ariaLabel}
 		>
 			{hasMarker && <span className="segmented-control-marker" />}
 			{items.map((item) => {
 				const isChosen = item.value === value;
+
+				if (variant === 'pills') {
+					return (
+						<Pill
+							key={item.value}
+							value={item.label}
+							icon={item.icon}
+							count={item.count}
+							isCountApart
+							isActive={isChosen}
+							disabled={disabled}
+							className={item.isApart ? 'is-apart' : undefined}
+							onClick={() => onValueChange(item.value)}
+						/>
+					);
+				}
 
 				return (
 					<Interactive

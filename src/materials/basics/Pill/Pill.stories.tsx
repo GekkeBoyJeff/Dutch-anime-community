@@ -9,7 +9,7 @@ const meta: Meta<typeof Pill> = {
 		docs: {
 			description: {
 				component:
-					'A filter pill, one of a row of choices above a list such as the agenda. The chosen one (`active`) fills in; a count is written after the text.',
+					'A filter pill, one of a row of choices above a list such as the agenda or the views above the forms. The chosen one (`active`) fills in; an icon can stand before the text, and a count after it, after a dot or apart in a smaller grey (`isCountApart`).',
 			},
 		},
 	},
@@ -22,5 +22,7 @@ type Story = StoryObj<typeof Pill>;
 export const Default: Story = {
 	args: {
 		value: 'Meetups',
+		count: 4,
 	},
 };
+

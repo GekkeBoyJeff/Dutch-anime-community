@@ -11,7 +11,8 @@
 // one picture while the panel stays; it is at least as tall as what the panel leaves free, so a page can fill the
 // screen (the inbox of "Berichten"). Below the desktop width, when its header puts buttons in the tab bar, whose card
 // then grows a row taller, it keeps room for that row at its foot, on top of the panel's room for the tab bar, so the
-// end of the page never stays under the card.
+// end of the page never stays under the card; and when its header ends in a search, which stands there under the
+// title and the tabs, the page follows closer under it, as the list it searches.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
