@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import { formatDate } from '@/lib/formatDates';
+import { formatDaysWithMonth } from '@/lib/formatDates';
 import { MEDIA } from '@/materials/dashboard/content/MediaPage/MediaPage.stories';
 import { NEWS_POST, PARTNER_POST, PARTNERSHIP_ROW, THANK_YOU_POST } from '@/materials/dashboard/content/PostPage/PostPage.stories';
 import { EVENTS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.stories';
@@ -15,12 +15,12 @@ import { CON_EVENT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 import PostSettings from './PostSettings';
 import type { EventOption } from './PostSettings';
 
-// The events a post can be about, as the post's loader names them with their day: the meetup far ahead and the con of
+// The events a post can be about, as the post's loader names them with their days: the meetup far ahead and the con of
 // today.
 const EVENT_OPTIONS: EventOption[] = [EVENTS[1], CON_EVENT.event].map((event) => ({
 	id: event.id,
 	name: event.name,
-	label: `${event.name} · ${formatDate(event.starts_at, 'shortDay')}`,
+	label: `${event.name} · ${formatDaysWithMonth(event.starts_at, event.ends_at ?? event.starts_at)}`,
 }));
 
 const meta: Meta<typeof PostSettings> = {

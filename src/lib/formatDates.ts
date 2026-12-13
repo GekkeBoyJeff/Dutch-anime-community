@@ -197,7 +197,9 @@ export const formatDaySpan = (startsAt: Date, endsAt: Date): string => {
 };
 
 // The dates from one day to another with their month: "12 – 13 juni" in one month, "30 mei – 1 juni" across two,
-// "12 juni" for one day, as Cons writes the days of an edition. formatDaySpan names only the weekdays ("za en zo").
+// "12 juni" for one day, as the days of an event read wherever they are written out: Cons, an event's own page, its
+// costs in "Geld" and an event to choose for a post. formatDaySpan names only the weekdays ("za en zo"), as the lists
+// write them.
 export const formatDaysWithMonth = (startsAt: Date | string, endsAt: Date | string): string => {
 	const firstDay = getDutchDay(startsAt);
 	const lastDay = getDutchDay(endsAt);
