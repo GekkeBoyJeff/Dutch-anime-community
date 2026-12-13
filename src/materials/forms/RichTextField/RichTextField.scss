@@ -15,8 +15,16 @@
 	}
 
 	.rich-text-field-text {
-		@include field-control;
+		color: $color;
+		@include type(body);
 		overflow-wrap: anywhere;
+		outline: none;
+
+		&.is-empty::before {
+			content: attr(data-placeholder);
+			color: $color-tertiary;
+			pointer-events: none;
+		}
 
 		a {
 			text-decoration: underline;
@@ -27,6 +35,12 @@
 			border-radius: $rounded-xs;
 			background-color: $tag;
 			font-weight: $weight-medium;
+		}
+	}
+
+	&.is-field {
+		.rich-text-field-text {
+			@include field-control;
 		}
 	}
 

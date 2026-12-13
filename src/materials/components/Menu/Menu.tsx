@@ -2,8 +2,9 @@
 
 // Menu is a short list that opens from one element, the round ⋯ button or the one put in it: actions, links or a
 // choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a setting that is on or off
-// shows a switch ("Staff ziet dit"); a choice ticks the picked item (the access of a role in "Beheer"); a choice of
-// colours shows them as a grid of round swatches.
+// shows a switch ("Staff ziet dit"); a choice ticks the picked item (the access of a role in "Beheer"), may have a small
+// heading above it, and actions after it below a line (the closing of an answer in "Berichten"); a choice of colours
+// shows them as a grid of round swatches.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -53,6 +54,11 @@ export type MenuProps = {
 	items: MenuItem[];
 	// Makes the menu a choice: the label of the picked item, which gets a tick ("Lezen").
 	value?: string;
+	// For a choice: a small heading above its items, which says what is chosen ("Afsluiting van dit antwoord"). Defaults
+	// to none.
+	heading?: string;
+	// For a choice: actions and links after its items, below a line ("Aanpassen in deze mail"). Defaults to none.
+	actions?: MenuItem[];
 	// The one element that opens the menu, such as a cell of a table: Base UI gives it the menu's behaviour. Defaults
 	// to the round ⋯ button.
 	children?: ReactElement;
@@ -79,6 +85,8 @@ type MenuItemContentProps = {
 };
 
 type MenuChoiceProps = {
+	// The small heading above the items. Defaults to none.
+	heading?: string;
 	// The items to choose from, top to bottom.
 	items: MenuItem[];
 	// The label of the picked item, which gets a tick.
@@ -97,6 +105,10 @@ type MenuListProps = {
 	items: MenuItem[];
 	// The label of the picked item, for a choice. Leave it out for a menu of actions or pages.
 	value?: string;
+	// For a choice: the small heading above it.
+	heading?: string;
+	// For a choice: the actions after it, below a line.
+	actions?: MenuItem[];
 	// Called with the label of the item picked in a choice.
 	onValueChange?: (value: string) => void;
 	// Where the list opens along its trigger.
@@ -150,8 +162,9 @@ const MenuItemContent = ({ item }: MenuItemContentProps) => {
 	);
 };
 
-// The items of a choice: picking one ticks it and closes the menu.
+// The items of a choice: picking one ticks it and closes the menu. Base UI ties the heading to the choice as its name.
 const MenuChoice = ({
+	heading,
 	items,
 	value,
 	onValueChange,
@@ -161,6 +174,9 @@ const MenuChoice = ({
 		value={value}
 		onValueChange={(next) => onValueChange?.(next as string)}
 	>
+		{heading && (
+			<BaseMenu.GroupLabel className="menu-heading">{heading}</BaseMenu.GroupLabel>
+		)}
 		{items.map((item) => (
 			<BaseMenu.RadioItem
 				key={item.label}
@@ -248,6 +264,8 @@ const MenuActions = ({ items }: MenuActionsProps) => (
 const MenuList = ({
 	items,
 	value,
+	heading,
+	actions,
 	onValueChange,
 	align,
 	isAtPointer,
@@ -268,15 +286,21 @@ const MenuList = ({
 					className={classNames('menu', hasSwatches && 'has-swatches')}
 					data-colorset="white"
 				>
-					{value !== undefined ? (
+					{value !== undefined && (
 						<MenuChoice
+							heading={heading}
 							items={items}
 							value={value}
 							onValueChange={onValueChange}
 						/>
-					) : (
-						<MenuActions items={items} />
 					)}
+					{value !== undefined && actions && (
+						<>
+							<BaseMenu.Separator className="menu-separator" />
+							<MenuActions items={actions} />
+						</>
+					)}
+					{value === undefined && <MenuActions items={items} />}
 				</BaseMenu.Popup>
 			</BaseMenu.Positioner>
 		</BaseMenu.Portal>
@@ -288,6 +312,8 @@ const MenuList = ({
 const Menu = ({
 	items,
 	value,
+	heading,
+	actions,
 	children,
 	triggerLabel = 'Meer acties',
 	open,
@@ -324,6 +350,8 @@ const Menu = ({
 			<MenuList
 				items={items}
 				value={value}
+				heading={heading}
+				actions={actions}
 				onValueChange={onValueChange}
 				align={align}
 				isAtPointer={isAtPointer}

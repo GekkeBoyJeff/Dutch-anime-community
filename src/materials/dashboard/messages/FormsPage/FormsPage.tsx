@@ -26,6 +26,9 @@ import type { ConversationActions } from '@/materials/dashboard/messages/Message
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
+// The mailbox every answer to a form goes out from (reply_to_message()).
+const FORMS_MAILBOX_ADDRESS = 'contact@dutchanimecommunity.nl';
+
 // The views (the inbox, per topic, and the archive) with counts, the list, and the open form beside it as a chat: the
 // form with its fields as the first bubble, the answers beside it, what they wrote back by mail with its files, and the
 // field to answer. A reply by mail puts the form at the top of the list, with its time and text, unread and back in the
@@ -155,6 +158,7 @@ const FormsPage = () => {
 							title: open.subject,
 							contactName: open.name,
 							contactAddress: open.email,
+							mailboxAddress: FORMS_MAILBOX_ADDRESS,
 							member: open.member,
 							menuLabel: `Meer acties voor het bericht van ${open.name}`,
 							items: open.items,

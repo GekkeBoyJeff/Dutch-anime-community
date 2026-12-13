@@ -20,6 +20,11 @@
 		&.is-italic {
 			font-style: italic;
 		}
+
+		&.is-icon {
+			padding: spacing(s);
+			color: $color-secondary;
+		}
 	}
 }
 

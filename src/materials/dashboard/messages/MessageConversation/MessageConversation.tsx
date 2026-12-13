@@ -1,21 +1,15 @@
 // MessageConversation is an open conversation in "Berichten", as a chat: on top what it is and where it came in, its
 // subject and who it is with, the button to archive it and a ⋯ menu, and the member who sent it when they are known;
-// what they sent on the left and the answers of DAC on the right, with who wrote them, their closing, how far sending
-// got and a way to send a refused one again; and the field to answer, with the closing that goes under it, always at
-// the bottom. "Formulieren" and "Mail" both show their conversations with it.
+// what they sent on the left and the answers of DAC on the right, with who wrote them, their formatting, closing and
+// files, how far sending got and a way to send a refused one again; and the field to answer always at the bottom
+// (MessageAnswerField). "Formulieren" and "Mail" both show their conversations with it.
 
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-
-import { closingsQuery } from '@/data/messages/closings';
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
-import { useResendAnswer, useSendReply } from '@/data/messages/messages';
+import { useResendAnswer } from '@/data/messages/messages';
 import { openAttachment } from '@/data/messages/openAttachment';
-import { useDashboard } from '@/hooks/useDashboard';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatFileSize } from '@/lib/formatFileSize';
-import { fillClosing, getAnswerClosing, summarizeClosing } from '@/lib/messages/fillClosing';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -29,12 +23,12 @@ import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import FileList from '@/materials/dashboard/FileList/FileList';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
+import MessageAnswerField from '@/materials/dashboard/messages/MessageAnswerField/MessageAnswerField';
 import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
-import FieldWithButton from '@/materials/forms/FieldWithButton/FieldWithButton';
-import TextArea from '@/materials/forms/TextArea/TextArea';
 
-// A file that came with a mail. It stays in the mailbox until it is opened (openAttachment).
+// A file that came with a mail or went with an answer. It stays in the mailbox until it is opened (openAttachment);
+// the file of an answer that is not sent yet waits in the bucket mail-answer-files.
 export type ConversationAttachment = {
 	// The file's row, to open it from the mailbox.
 	id: number;
@@ -44,6 +38,8 @@ export type ConversationAttachment = {
 	content_type: string;
 	// How large it is, shown under its name.
 	size_bytes: number;
+	// Where it is in the bucket while its answer is not in Sent yet; null for a file in the mailbox.
+	storage_path: string | null;
 };
 
 // What a bubble is: something they sent, or an answer of DAC that waits for mail-sync, went out, or was refused by the
@@ -65,6 +61,8 @@ export type ConversationItem = {
 	via?: string;
 	// What they or DAC wrote, as typed.
 	text: string;
+	// What DAC wrote with its bold, italic and links, shown in place of the text. Defaults to none: the text as typed.
+	html?: string;
 	// The closing an answer went out with, in short: its first line, and the next ones on a second line. Defaults to
 	// none.
 	closing?: string;
@@ -72,7 +70,7 @@ export type ConversationItem = {
 	state: ConversationItemState;
 	// The fields of a form, above its message. Defaults to none.
 	facts?: Fact[];
-	// The files that came with a mail. Defaults to none.
+	// The files that came with a mail or went with an answer. Defaults to none.
 	attachments?: ConversationAttachment[];
 };
 
@@ -90,6 +88,8 @@ export type MessageConversationProps = {
 	contactName?: string;
 	// The address of who it is with, where an answer goes.
 	contactAddress: string;
+	// The address of the mailbox an answer goes out from: the conversation's, or contact@ for a form.
+	mailboxAddress: string;
 	// The member who sent it, under the address: their face, name, since when they are a member, and the way to their
 	// dossier. Defaults to none.
 	member?: PeopleListItem;
@@ -103,13 +103,6 @@ export type MessageConversationProps = {
 	items: ConversationItem[];
 	// What an answer goes to; the field sends it itself.
 	target: MessageTarget;
-};
-
-type ConversationAnswerProps = {
-	// What the answer goes to.
-	target: MessageTarget;
-	// The address it goes to, for a screen reader.
-	contactAddress: string;
 };
 
 // What an answer's line under the bubble says about it.
@@ -173,60 +166,6 @@ const formatItemMeta = (item: ConversationItem): string => {
 	const parts = [item.author, formatDate(item.at, 'time'), item.via, STATE_LABELS[item.state]];
 
 	return parts.filter(Boolean).join(' · ');
-};
-
-// The field at the bottom, with in grey under it the closing that goes along (in short on a phone): the member's own
-// when they chose it on "Berichten › Afsluiting", else DAC's, with their name. "Versturen" is off while nothing is
-// typed or the closing still loads, and shows a spinner while the answer is sent; when the closings did not load, the
-// answer goes without one. What is typed goes once the answer is stored, and the page then shows it as a bubble.
-const ConversationAnswer = ({
-	target,
-	contactAddress,
-}: ConversationAnswerProps) => {
-	const { own } = useDashboard();
-	const closings = useQuery(closingsQuery(own.isWebDeveloper));
-	const sendReply = useSendReply();
-	const [body, setBody] = useState('');
-	const closing = closings.data ? fillClosing(getAnswerClosing(closings.data.everyone, closings.data.own), own.name) : null;
-
-	const handleSend = () => sendReply.mutate({
-		target,
-		body: body.trim(),
-		closing,
-	}, {
-		onSuccess: () => setBody(''),
-	});
-
-	return (
-		<FieldWithButton
-			action={{
-				value: 'Versturen',
-				icon: 'send',
-				disabled: body.trim() === '' || closings.isPending,
-				isPending: sendReply.isPending,
-				onClick: handleSend,
-			}}
-		>
-			<div className="message-conversation-answer">
-				<TextArea
-					rows={2}
-					placeholder="Schrijf een antwoord"
-					aria-label={`Antwoord aan ${contactAddress}`}
-					value={body}
-					onChange={(change) => setBody(change.target.value)}
-				/>
-				{closing && (
-					<>
-						<Content
-							value={closing}
-							size="small"
-						/>
-						<p className="body is-small message-conversation-answer-summary">{summarizeClosing(closing)}</p>
-					</>
-				)}
-			</div>
-		</FieldWithButton>
-	);
 };
 
 type ConversationHeadProps = {
@@ -309,7 +248,13 @@ const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
 								variant="strong-value"
 							/>
 						)}
-						{item.text && <p className="body message-conversation-text">{item.text}</p>}
+						{item.html && (
+							<Content
+								value={item.html}
+								size="standard"
+							/>
+						)}
+						{!item.html && item.text && <p className="body message-conversation-text">{item.text}</p>}
 						{item.closing && <p className="body is-caption message-conversation-closing">{item.closing}</p>}
 						{item.attachments && item.attachments.length > 0 && (
 							<FileList
@@ -339,6 +284,7 @@ const MessageConversation = ({
 	title,
 	contactName,
 	contactAddress,
+	mailboxAddress,
 	member,
 	action,
 	menuLabel,
@@ -370,9 +316,11 @@ const MessageConversation = ({
 
 		<ConversationBubbles items={items} />
 
-		<ConversationAnswer
+		<MessageAnswerField
 			target={target}
 			contactAddress={contactAddress}
+			contactName={contactName}
+			mailboxAddress={mailboxAddress}
 		/>
 	</Card>
 );

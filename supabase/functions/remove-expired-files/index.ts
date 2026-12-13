@@ -6,7 +6,9 @@
 // - banners in the folder of a member without a site account (bucket card-banners), so a forgotten member's banner does
 //   not stay at its public address;
 // - files of a convention's documents that no document points at any more, older than a day (bucket
-//   convention-documents): their document went with its convention or its edition, which SQL cannot pass on to Storage.
+//   convention-documents): their document went with its convention or its edition, which SQL cannot pass on to Storage;
+// - uploads for an answer from "Berichten" that no file of an answer points at, older than a day (bucket
+//   mail-answer-files): an answer that was never stored, or a file mail-sync put in Sent but could not remove.
 // list_expired_files() names them, read from storage.objects, so a night that failed halfway finds the rest again. Then
 // clear_removed_receipts() clears every receipt path past its period whose file is gone, also one a failed night left.
 //

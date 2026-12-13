@@ -8,8 +8,9 @@
 //      server said as the base for the next run;
 //   4. brings onto the server what the dashboard changed: read and unread, archiving, and the conversations deleted with
 //      "Verwijderen" or by the nightly clean-up, whose mail goes to the server's Trash (dashboardChanges.ts);
-//   5. puts each sent answer in Sent, and once a day moves mail older than two years the dashboard does not keep to
-//      Trash. Trash empties itself on the server after 30 days.
+//   5. puts each sent answer in Sent, where its files become parts of that mail and leave the Storage bucket
+//      mail-answer-files, and once a day moves mail older than two years the dashboard does not keep to Trash. Trash
+//      empties itself on the server after 30 days.
 // The database puts every mail in its conversation and tells whoever holds the mailbox (migration
 // create_mailboxes_and_conversations). A file stays in the mailbox: mail-attachment fetches it when someone opens it.
 //
@@ -42,7 +43,7 @@ import type { ImapFlow } from 'npm:imapflow@2.10.0';
 
 import { isLoginFailure, isPaused, readMailAccounts, withMailServer } from '../_shared/mailServer.ts';
 import type { MailAccount, MailSettings } from '../_shared/mailServer.ts';
-import { copyAnswersToSent, sendWaitingAnswers } from './answers.ts';
+import { copyAnswersToSent, moveSentAnswerFiles, sendWaitingAnswers } from './answers.ts';
 import { pushDashboardChanges, sweepOldMail } from './dashboardChanges.ts';
 import { findChangedFolders, loadFolders, saveFolderBase } from './folders.ts';
 import type { Mailbox, SupabaseAdmin } from './folders.ts';
@@ -152,6 +153,8 @@ const syncWithServer = (admin: SupabaseAdmin, mailbox: Mailbox, settings: MailSe
 	await pushDashboardChanges(admin, client, mailbox.id, folders);
 
 	const appended = await copyAnswersToSent(admin, client, mailbox.id, folders.sent, settings.user);
+
+	await moveSentAnswerFiles(admin, mailbox.id, settings.user);
 	const swept = await sweepOldMail(admin, client, mailbox, folders);
 
 	return {

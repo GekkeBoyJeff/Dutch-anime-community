@@ -914,24 +914,27 @@ export type Database = {
           file_name: string
           id: number
           mail_message_id: number
-          part: string
+          part: string | null
           size_bytes: number
+          storage_path: string | null
         }
         Insert: {
           content_type: string
           file_name: string
           id?: never
           mail_message_id: number
-          part: string
+          part?: string | null
           size_bytes: number
+          storage_path?: string | null
         }
         Update: {
           content_type?: string
           file_name?: string
           id?: never
           mail_message_id?: number
-          part?: string
+          part?: string | null
           size_bytes?: number
+          storage_path?: string | null
         }
         Relationships: [
           {
@@ -1073,6 +1076,7 @@ export type Database = {
           from_address: string
           from_name: string | null
           has_no_sent_copy: boolean
+          html: string | null
           id: number
           imap_uid: number | null
           in_reply_to: string | null
@@ -1101,6 +1105,7 @@ export type Database = {
           from_address: string
           from_name?: string | null
           has_no_sent_copy?: boolean
+          html?: string | null
           id?: never
           imap_uid?: number | null
           in_reply_to?: string | null
@@ -1129,6 +1134,7 @@ export type Database = {
           from_address?: string
           from_name?: string | null
           has_no_sent_copy?: boolean
+          html?: string | null
           id?: never
           imap_uid?: number | null
           in_reply_to?: string | null
@@ -3082,7 +3088,9 @@ export type Database = {
           body?: string
           closing?: string
           conversation_id?: number
+          files?: Json
           form_message_id?: number
+          html?: string
         }
         Returns: number
       }

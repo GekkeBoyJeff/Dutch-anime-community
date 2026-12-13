@@ -1,8 +1,8 @@
 // Storybook stories for MessageConversation: an open mail conversation with a file, and answers with their closing that
-// went out (one by someone else in the team, with their name), wait for mail-sync and were refused, with "Opnieuw
-// versturen" (Default), and an open form of the site that is in the archive, sent by a member whose Discord name it
-// gives, with the name, the Discord name and its fields above the message (Form). Mock Service Worker answers the
-// closing that the answer field shows under what is typed.
+// went out (one by someone else in the team, with their name), wait for mail-sync with their formatting and a file, and
+// were refused, with "Opnieuw versturen" (Default), and an open form of the site that is in the archive, sent by a member
+// whose Discord name it gives, with the name, the Discord name and its fields above the message (Form). Mock Service
+// Worker answers the closing that the answer field shows under what is typed.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -40,6 +40,7 @@ const meta: Meta<typeof MessageConversation> = {
 		title: '[Cons] Standplaats op Voorbeeldcon 2027',
 		contactName: 'Voorbeeldcon',
 		contactAddress: 'organisatie@example.com',
+		mailboxAddress: 'contact@example.com',
 		action: {
 			value: 'Archiveren',
 			icon: 'archive',
@@ -74,6 +75,7 @@ const meta: Meta<typeof MessageConversation> = {
 						file_name: 'plattegrond-voorbeeldcon.pdf',
 						content_type: 'application/pdf',
 						size_bytes: 482000,
+						storage_path: null,
 					},
 				],
 			},
@@ -99,8 +101,19 @@ const meta: Meta<typeof MessageConversation> = {
 				answerId: 504,
 				author: 'Jij',
 				at: '2026-12-09T09:20:00Z',
-				text: 'Kunnen we ook een stroompunt krijgen voor de tekenwedstrijd?',
+				text: 'Kunnen we ook een stroompunt krijgen voor de tekenwedstrijd? De opstelling staat in de bijlage.',
+				html: 'Kunnen we ook een <strong>stroompunt</strong> krijgen voor de tekenwedstrijd? De opstelling staat in de bijlage.',
+				closing: 'Groetjes,\nName Surname · Dutch Anime Community',
 				state: 'waiting',
+				attachments: [
+					{
+						id: 42,
+						file_name: 'opstelling-tekenwedstrijd.pdf',
+						content_type: 'application/pdf',
+						size_bytes: 96000,
+						storage_path: '1/4f0c2a6e-8d1b-4b7e-9a51-2f6c0d3e7a10.pdf',
+					},
+				],
 			},
 		],
 		target: {
@@ -124,6 +137,7 @@ export const Form: Story = {
 		title: 'Helpen bij de stand',
 		contactName: 'Name Surname',
 		contactAddress: 'naam@example.com',
+		mailboxAddress: 'contact@dutchanimecommunity.nl',
 		member: {
 			key: 'member',
 			name: 'Name Surname',

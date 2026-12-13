@@ -1,8 +1,8 @@
 'use client';
 
-// TextToolbar is the bar of text tools above an editable text: bold, italic and a link, with any tools the field adds.
-// "Link" opens the fields of a link under the button, on a phone a sheet from the bottom, with the selected words
-// filled in.
+// TextToolbar is the bar of text tools for an editable text: bold, italic and a link, with any tools the field adds, as
+// words or as icons. "Link" opens the fields of a link under the button, on a phone a sheet from the bottom, with the
+// selected words filled in. It works on the editable text that holds the selection, so one bar can serve several.
 
 // 'use client' makes this component also run in the browser: Base UI keeps the bar's keyboard focus and the link's
 // popup there, and the component reads the screen's width and the selection there.
@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Button from '@/materials/basics/Button/Button';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
@@ -23,8 +24,10 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // One tool the field adds to the bar, such as "Tussenkop".
 export type TextToolbarItem = {
-	// The name of the tool, shown as its text.
+	// The name of the tool, shown as its text, or with an icon read out by a screen reader.
 	value: string;
+	// The icon shown instead of the name, for a tool a picture says better ("Afbeelding"). Defaults to none: the name.
+	icon?: IconName;
 	// Whether the tool is switched on now, for a tool that switches ("Lijst" while the cursor is in a list). Leave it
 	// out for a tool that does something once.
 	isPressed?: boolean;
@@ -34,16 +37,24 @@ export type TextToolbarItem = {
 	onClick: () => void;
 };
 
+// How bold, italic and "Link" show: as words ("B", "I", "Link") or as icons.
+type TextToolbarVariant = 'text' | 'icon';
+
 export type TextToolbarProps = {
 	// The tools the field adds, in order. Defaults to none.
 	items?: TextToolbarItem[];
+	// How bold, italic and "Link" show: as words ('text') or as icons ('icon'), for a bar of icons such as the one under
+	// an answer in "Berichten". Defaults to 'text'.
+	variant?: TextToolbarVariant;
 	// Whether the fields of a link are open. The field keeps track of it, so it can open them from somewhere else too
 	// (a "/" menu).
 	isLinkOpen: boolean;
 	// Called with whether the fields of a link open or close.
 	onLinkOpenChange: (isOpen: boolean) => void;
-	// Called after bold, italic or a link changed the text, so the field reads its HTML back.
-	onChange: () => void;
+	// Called after bold, italic or a link changed the text, so the field reads its HTML back. Defaults to none: a bar that
+	// serves several texts leaves it to each text, which reads itself back on the input event the browser fires for
+	// these changes too (a plain RichTextField).
+	onChange?: () => void;
 	// The addresses a link may have, the same rule the field cleans its HTML with, so "Toevoegen" never puts in a link
 	// the field would drop. Defaults to LINK_ADDRESS_PATTERN.
 	linkPattern?: RegExp;
@@ -59,6 +70,42 @@ export const LINK_ADDRESS_PATTERN = /^(?:https?:|mailto:|\/)/i;
 
 // The gap between "Link" and its popup, in pixels (Base UI places the popup in pixels): spacing(s).
 const SIDE_OFFSET = 8;
+
+// How one of the bar's own tools shows: its word, or its icon with the word as the name a screen reader reads out.
+type TextToolbarTool = {
+	value: string;
+	icon?: IconName;
+	ariaLabel?: string;
+};
+
+// Bold, italic and "Link" in each variant.
+const FORMAT_TOOLS: Record<TextToolbarVariant, Record<'bold' | 'italic' | 'link', TextToolbarTool>> = {
+	text: {
+		bold: {
+			value: 'B',
+			ariaLabel: 'Vet',
+		},
+		italic: {
+			value: 'I',
+			ariaLabel: 'Schuin',
+		},
+		link: { value: 'Link' },
+	},
+	icon: {
+		bold: {
+			value: 'Vet',
+			icon: 'bold',
+		},
+		italic: {
+			value: 'Schuin',
+			icon: 'italic',
+		},
+		link: {
+			value: 'Link',
+			icon: 'link',
+		},
+	},
+};
 
 // Where a link goes: the editable element and the selection in it when the link's fields opened.
 type TextToolbarLinkTarget = {
@@ -192,6 +239,7 @@ const TextToolbarLinkFields = ({
 // with the text typed there.
 const TextToolbar = ({
 	items = [],
+	variant = 'text',
 	isLinkOpen,
 	onLinkOpenChange,
 	onChange,
@@ -204,6 +252,7 @@ const TextToolbar = ({
 		text: '',
 		address: '',
 	});
+	const tools = FORMAT_TOOLS[variant];
 	const startItems = items.filter((item) => item.position === 'start');
 	const endItems = items.filter((item) => item.position !== 'start');
 	const linkAddress = toLinkAddress(link.address, linkPattern);
@@ -221,7 +270,7 @@ const TextToolbar = ({
 
 	const handleFormat = (command: 'bold' | 'italic') => {
 		document.execCommand(command);
-		onChange();
+		onChange?.();
 	};
 
 	const handleAddLink = () => {
@@ -230,7 +279,7 @@ const TextToolbar = ({
 		}
 
 		insertLink(link.target, link.text, linkAddress);
-		onChange();
+		onChange?.();
 		onLinkOpenChange(false);
 	};
 
@@ -251,6 +300,7 @@ const TextToolbar = ({
 						render={(
 							<Interactive
 								value={item.value}
+								icon={item.icon}
 								ariaPressed={item.isPressed}
 								onMouseDown={keepSelection}
 								onClick={item.onClick}
@@ -261,8 +311,9 @@ const TextToolbar = ({
 				<Toolbar.Button
 					render={(
 						<Interactive
-							value="B"
-							ariaLabel="Vet"
+							value={tools.bold.value}
+							icon={tools.bold.icon}
+							ariaLabel={tools.bold.ariaLabel}
 							onMouseDown={keepSelection}
 							onClick={() => handleFormat('bold')}
 						/>
@@ -272,8 +323,9 @@ const TextToolbar = ({
 					render={(
 						<Interactive
 							className="is-italic"
-							value="I"
-							ariaLabel="Schuin"
+							value={tools.italic.value}
+							icon={tools.italic.icon}
+							ariaLabel={tools.italic.ariaLabel}
 							onMouseDown={keepSelection}
 							onClick={() => handleFormat('italic')}
 						/>
@@ -283,7 +335,8 @@ const TextToolbar = ({
 					<Toolbar.Button
 						render={(
 							<Interactive
-								value="Link"
+								value={tools.link.value}
+								icon={tools.link.icon}
 								ariaExpanded={isLinkOpen}
 								onMouseDown={keepSelection}
 								onClick={() => onLinkOpenChange(true)}
@@ -296,7 +349,8 @@ const TextToolbar = ({
 							<Popover.Trigger
 								render={(
 									<Interactive
-										value="Link"
+										value={tools.link.value}
+										icon={tools.link.icon}
 										onMouseDown={keepSelection}
 									/>
 								)}
@@ -310,6 +364,7 @@ const TextToolbar = ({
 						render={(
 							<Interactive
 								value={item.value}
+								icon={item.icon}
 								ariaPressed={item.isPressed}
 								onMouseDown={keepSelection}
 								onClick={item.onClick}

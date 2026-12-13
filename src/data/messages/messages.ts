@@ -1,13 +1,16 @@
-// What "Formulieren" and "Mail" both do with an open form or conversation: answering it, sending a refused answer
-// again, putting it in the archive or back, marking it unread, and showing a mail as a bubble, an answer with who wrote
-// it and its closing. Whoever may read the form or conversation may do this (RLS on form_messages, mail_conversations
-// and mail_messages; reply_to_message(), resend_answer() and list_answer_writers() check the same).
+// What "Formulieren" and "Mail" both do with an open form or conversation: answering it with formatting and files,
+// sending a refused answer again, putting it in the archive or back, marking it unread, and showing a mail as a bubble,
+// an answer with who wrote it, its closing and its files. Whoever may read the form or conversation may do this (RLS on
+// form_messages, mail_conversations and mail_messages; reply_to_message(), resend_answer() and list_answer_writers()
+// check the same). The files of an answer wait in the private Storage bucket mail-answer-files, in a folder of the
+// member who answers, until mail-sync has sent the answer and put it in Sent.
 
 import type { QueryData } from '@supabase/supabase-js';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { summarizeClosing } from '@/lib/messages/fillClosing';
+import { toPlainText } from '@/lib/messages/toPlainText';
 import type { ConversationItem, ConversationItemState } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // What a menu item does.
@@ -26,19 +29,27 @@ type MessageChangeRequest = {
 	title: string;
 };
 
-// An answer as the field sends it, with the closing under it as it goes out (the name filled in), or null for none.
+// An answer as the field sends it: its HTML, the closing under it as it goes out (the name filled in) or null for none,
+// and the files chosen for it. The files go into the folder of the member who answers.
 type NewReply = {
 	target: MessageTarget;
-	body: string;
+	ownMemberId: number;
+	html: string;
 	closing: string | null;
+	files: File[];
 };
 
+// The private bucket that holds the files of an answer until mail-sync has put it in Sent. Every upload and download
+// names it through this one constant, because storage.from() does not check the name.
+export const ANSWER_FILES_BUCKET = 'mail-answer-files' as const;
+
 // The columns an answer needs.
-const ANSWER_COLUMNS = 'id, body, closing, created_at, sent_at, send_error, sent_by';
+const ANSWER_COLUMNS = 'id, body, html, closing, created_at, sent_at, send_error, sent_by';
 
 // The columns of every mail in a conversation: what an answer needs, and for a mail that came in who sent it, when, and
-// its files. Both loaders nest them under mail_messages.
-export const CONVERSATION_MAIL_COLUMNS = `${ANSWER_COLUMNS}, direction, from_address, from_name, sent_or_received_at, attachments:mail_attachments (id, file_name, content_type, size_bytes)` as const;
+// its files; an answer has files too, which wait in the bucket (storage_path) until it is in Sent. Both loaders nest
+// them under mail_messages.
+export const CONVERSATION_MAIL_COLUMNS = `${ANSWER_COLUMNS}, direction, from_address, from_name, sent_or_received_at, attachments:mail_attachments (id, file_name, content_type, size_bytes, storage_path)` as const;
 
 const selectConversationMail = () => getSupabase().from('mail_messages').select(CONVERSATION_MAIL_COLUMNS);
 
@@ -84,8 +95,8 @@ const findAnswerAuthor = (answer: ConversationMailRow, ownMemberId: number, writ
 	return writerName ?? 'DAC';
 };
 
-// An answer of DAC as a bubble: who wrote it (loadAnswerWriters gives the names of the others), its closing in short,
-// and how far sending got.
+// An answer of DAC as a bubble: who wrote it (loadAnswerWriters gives the names of the others), its text with its
+// formatting, its closing in short, its files, and how far sending got.
 export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => {
 	let state: ConversationItemState = 'waiting';
 
@@ -103,7 +114,9 @@ export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, w
 		author: findAnswerAuthor(answer, ownMemberId, writers),
 		at: answer.created_at,
 		text: answer.body,
+		html: answer.html ?? undefined,
 		closing: answer.closing ? summarizeClosing(answer.closing) : undefined,
+		attachments: answer.attachments,
 		state,
 	};
 };
@@ -170,22 +183,55 @@ export const useChangeMessage = () => {
 	});
 };
 
-// Stores an answer with its closing through reply_to_message(): the answer field at the bottom of every open
-// conversation. The database puts it in its conversation, from the conversation's mailbox (a form's from contact@), and
-// marks what it answers read; the Edge Function mail-sync then sends it over SMTP within a minute, with the closing and
-// DAC's logo under it. The bubble that says "Wordt verstuurd" is the only sign it worked.
+// Uploads the files chosen for an answer into the member's own folder of the bucket, each under a random name with its
+// extension, and returns where each one is with its own name, which the answer keeps. An upload of an answer that is
+// then not stored goes with the nightly clean-up.
+const uploadAnswerFiles = async (ownMemberId: number, files: File[]) => {
+	const uploaded = [];
+
+	for (const file of files) {
+		const extension = file.name.includes('.') ? `.${file.name.split('.').pop()?.toLowerCase()}` : '';
+		const path = `${ownMemberId}/${crypto.randomUUID()}${extension}`;
+
+		await getSupabase()
+			.storage
+			.from(ANSWER_FILES_BUCKET)
+			.throwOnError()
+			.upload(path, file, { contentType: file.type || 'application/octet-stream' });
+		uploaded.push({
+			path,
+			file_name: file.name,
+		});
+	}
+
+	return uploaded;
+};
+
+// Stores an answer with its formatting, its closing and its files through reply_to_message(): the answer field at the
+// bottom of every open conversation. The files are uploaded first. The database puts the answer in its conversation,
+// from the conversation's mailbox (a form's from contact@), and marks what it answers read; the Edge Function mail-sync
+// then sends it over SMTP within a minute, with its files, and the closing and DAC's logo under it. The bubble that says
+// "Wordt verstuurd" is the only sign it worked.
 export const useSendReply = () => useSave({
-	save: ({ target, body, closing }: NewReply) => getSupabase().rpc('reply_to_message', target.kind === 'form'
-		? {
-			form_message_id: target.id,
-			body,
+	save: async ({ target, ownMemberId, html, closing, files }: NewReply) => {
+		const uploaded = await uploadAnswerFiles(ownMemberId, files);
+		const answer = {
+			body: toPlainText(html).trim(),
+			html,
 			closing: closing ?? undefined,
-		}
-		: {
-			conversation_id: target.id,
-			body,
-			closing: closing ?? undefined,
-		}).throwOnError(),
+			files: uploaded,
+		};
+
+		await getSupabase().rpc('reply_to_message', target.kind === 'form'
+			? {
+				...answer,
+				form_message_id: target.id,
+			}
+			: {
+				...answer,
+				conversation_id: target.id,
+			}).throwOnError();
+	},
 	failure: 'Niet verstuurd. Probeer het opnieuw.',
 	refresh: [['messages']],
 });

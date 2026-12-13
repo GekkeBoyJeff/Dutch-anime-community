@@ -185,6 +185,7 @@ const MailPage = () => {
 							title: open.subject || NO_SUBJECT,
 							contactName: open.contact_name ?? undefined,
 							contactAddress: open.contact_address,
+							mailboxAddress: open.address,
 							menuLabel: `Meer acties voor ${open.subject || 'dit gesprek'}`,
 							items: open.items,
 							target: {

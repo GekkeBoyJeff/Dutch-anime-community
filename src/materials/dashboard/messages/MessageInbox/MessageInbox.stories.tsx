@@ -121,6 +121,7 @@ const meta: Meta<typeof MessageInbox> = {
 			title: 'Helpen bij de stand',
 			contactName: 'Name Surname',
 			contactAddress: 'naam@example.com',
+			mailboxAddress: 'contact@dutchanimecommunity.nl',
 			action: {
 				value: 'Archiveren',
 				icon: 'archive',

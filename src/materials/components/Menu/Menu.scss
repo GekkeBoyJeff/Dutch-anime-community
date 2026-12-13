@@ -14,6 +14,18 @@
 	transform-origin: var(--transform-origin);
 	@include popup-enter-exit(0.96, $duration: $speed-fast);
 
+	.menu-heading {
+		padding: spacing(s) spacing(s) spacing(xs);
+		color: $color-secondary;
+		@include type(caption);
+		font-weight: $weight-medium;
+	}
+
+	.menu-separator {
+		margin: spacing(xs) spacing(s);
+		border-block-start: $line solid $border;
+	}
+
 	.menu-item {
 		display: flex;
 		align-items: center;
