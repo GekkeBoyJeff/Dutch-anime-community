@@ -21,6 +21,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Pill from '@/materials/basics/Pill/Pill';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
+import Spinner from '@/materials/basics/Spinner/Spinner';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -80,6 +81,9 @@ export type DashboardSearchProps = {
 	value: string;
 	// What was found for the query, only what the member's rank may open. Defaults to none.
 	items?: SearchResult[];
+	// Whether what was typed is still being looked up: "Zoeken…" with a spinner stands above the results, and "Niets
+	// gevonden" waits until it is done. Defaults to false.
+	isSearching?: boolean;
 	// Called with the query on every keystroke, to find new results.
 	onValueChange: (value: string) => void;
 	// Called when it wants to open or close: ⌘K, Escape, the esc key in the field, or a click beside it.
@@ -215,6 +219,7 @@ const DashboardSearch = ({
 	open,
 	value,
 	items = [],
+	isSearching = false,
 	onValueChange,
 	onOpenChange,
 }: DashboardSearchProps) => {
@@ -298,12 +303,27 @@ const DashboardSearch = ({
 
 				<div className="dashboard-search-body">
 					<Command.List className="dashboard-search-list">
-						<Command.Empty>
-							<EmptyState
-								icon="search"
-								text={`Niets gevonden voor “${value}”.`}
-							/>
-						</Command.Empty>
+						{isSearching && (
+							<div className="dashboard-search-loading">
+								<Spinner ariaLabel="Zoeken" />
+								<span
+									className="body is-small"
+									// The spinner already tells a screen reader that it is searching; the word is for the eye.
+									aria-hidden="true"
+								>
+									Zoeken…
+								</span>
+							</div>
+						)}
+
+						{!isSearching && (
+							<Command.Empty>
+								<EmptyState
+									icon="search"
+									text={`Niets gevonden voor “${value}”.`}
+								/>
+							</Command.Empty>
+						)}
 
 						{groups.map((group) => (
 							<Command.Group
