@@ -14,15 +14,16 @@ export type WhoGoes = {
 	placesLeft?: number;
 	// When it starts, for "over 7 dagen".
 	startsAt: Date;
-	// The first who go and turned their name on: their first name and the photo on their card (Amelia without one).
+	// The first who go and chose to show it: their first name and the photo on their card (Amelia without one).
 	faces: {
 		name: string;
 		src?: string;
 	}[];
 };
 
-// Who goes to these events, by slug. who_goes() tells only what anyone may see: a name only when its member turned it
-// on. An empty list asks nothing and gives an empty map.
+// Who goes to these events, by slug. who_goes() tells only what anyone may see: a name only when its member chose to
+// show that they go ("Laat zien dat je gaat" under "Jij › Gegevens"). An empty list asks nothing and gives an empty
+// map.
 export const loadWhoGoes = async (supabase: SupabaseClient<Database>, slugs: string[]): Promise<Map<string, WhoGoes>> => {
 	const bySlug = new Map<string, WhoGoes>();
 

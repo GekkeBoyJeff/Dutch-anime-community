@@ -13,7 +13,7 @@ const meta: Meta<typeof SupporterList> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The thank-you section: the names of everyone who gave or helped and chose to show their name, in lines under one big word, with the legend and a note under it.',
+				component: 'The thank-you section: the names of everyone who gave and chose to show their name, in lines under one big word, with the legend and a note under it.',
 			},
 		},
 	},
@@ -137,35 +137,19 @@ const meta: Meta<typeof SupporterList> = {
 			},
 			{
 				name: 'Name Surname',
-				kind: 'helper',
+				kind: 'donor',
 			},
 			{
 				name: 'Name Surname',
-				kind: 'helper',
+				kind: 'donor',
 			},
 			{
 				name: 'Name Surname',
-				kind: 'helper',
+				kind: 'donor',
 			},
 			{
 				name: 'Name Surname',
-				kind: 'helper',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'helper',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'helper',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'helper',
-			},
-			{
-				name: 'Name Surname',
-				kind: 'helper',
+				kind: 'donor',
 			},
 		],
 		anonymousCount: 7,

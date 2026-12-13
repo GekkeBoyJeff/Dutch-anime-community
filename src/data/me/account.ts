@@ -38,7 +38,7 @@ export const downloadOwnData = async (memberId: number) => {
 	const [member, internalRoles, notificationPreferences, notifications, pushSubscriptions] = await Promise.all([
 		supabase
 			.from('members')
-			.select('id, discord_id, discord_name, discord_handle, discord_avatar_url, rank, in_server, display_name, favourite_anime, card_photo, show_on_thank_you_wall, about, card_banner_path, shows_card_banner, created_at')
+			.select('id, discord_id, discord_name, discord_handle, discord_avatar_url, rank, in_server, display_name, favourite_anime, card_photo, show_on_thank_you_wall, shows_in_who_goes, about, card_banner_path, shows_card_banner, created_at')
 			.eq('id', memberId)
 			.single()
 			.throwOnError(),

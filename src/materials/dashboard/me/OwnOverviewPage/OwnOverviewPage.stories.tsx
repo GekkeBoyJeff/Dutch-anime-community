@@ -31,12 +31,17 @@ const countScans = () => new HttpResponse(null, {
 	},
 });
 
-// What every story with a card answers alike: the row, the secret behind the QR code, the supporter tier, the scans and
-// the events of "Je evenementen".
+// What every story with a card answers alike: the row, the secret behind the QR code, what the member gave (Kaikei, as
+// my_support() gives it with .single(): one object), the scans and the events of "Je evenementen".
 const CARD_ANSWERS = [
 	http.get('*/rest/v1/members', () => HttpResponse.json(OWN_MEMBER)),
 	http.post('*/rest/v1/rpc/my_card_token', () => HttpResponse.json('story-card-token')),
-	http.post('*/rest/v1/rpc/my_supporter_tier', () => HttpResponse.json('kaikei')),
+	http.post('*/rest/v1/rpc/my_support', () => HttpResponse.json({
+		tier: 'kaikei',
+		since: '2025-03-02',
+		total_cents: 900,
+		may_be_on_thank_you_wall: true,
+	})),
 	http.head('*/rest/v1/scans', countScans),
 	http.get('*/rest/v1/events', () => HttpResponse.json(EVENTS)),
 	http.get('*/rest/v1/signups', () => HttpResponse.json(SIGNUPS)),
