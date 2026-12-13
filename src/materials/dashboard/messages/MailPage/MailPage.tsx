@@ -1,7 +1,9 @@
 'use client';
 
 // MailPage is "Berichten › Mail", at /dashboard/berichten/mail/: the mailboxes of DAC as chats, one per conversation,
-// for whoever holds a mailbox and for the web developers, with a choice of mailbox for whoever may use more than one.
+// for whoever holds a mailbox and for the web developers, with a choice of mailbox for whoever may use more than one,
+// who then also sees in the list which mailbox each conversation came in at. The header says how many conversations
+// are in the inbox and holds the search over them.
 // The Edge Function mail-sync keeps it in step with the mailboxes every minute, both ways (reading, archiving,
 // deleting), and sends the answers. Mail is not forwarded from here.
 
@@ -27,6 +29,7 @@ import { buildConversationActions } from '@/materials/dashboard/messages/Message
 import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
+import type { SelectOption } from '@/materials/forms/Select/Select';
 
 // The choice of mailbox that shows all of them.
 const ALL_MAILBOXES = 'all';
@@ -47,22 +50,25 @@ const MailPage = () => {
 	const idInUrl = Number(searchParams.get('id'));
 
 	const mailboxes = mail.data?.mailboxes ?? [];
+	const hasMailboxChoice = mailboxes.length > 1;
 	// The choice above the list, for whoever may use more than one mailbox.
-	const mailboxItems = [
+	const mailboxItems: SelectOption[] = [
 		{
 			value: ALL_MAILBOXES,
 			label: 'Alle mailboxen',
+			icon: 'at-sign',
 		},
-		...mailboxes.map((mailbox) => ({
+		...mailboxes.map((mailbox): SelectOption => ({
 			value: String(mailbox.id),
 			label: mailbox.address,
+			icon: 'at-sign',
 		})),
 	];
 	const all = mail.data?.conversations ?? [];
 	const inMailbox = all.filter((conversation) => mailboxId === ALL_MAILBOXES || String(conversation.mailbox_id) === mailboxId);
 	// The views sort on the [Topic] in the subject of a conversation's first mail, plus "Archief" for what was put
 	// away.
-	const views = sortIntoViews(inMailbox, filter);
+	const views = sortIntoViews(inMailbox, filter, (conversation) => conversation.isUnread);
 	const visibleConversations = views.chosen.filter((conversation) => matchesSearch(
 		[conversation.contact_name, conversation.contact_address, conversation.subject, ...conversation.items.map((item) => item.text)],
 		query,
@@ -138,14 +144,22 @@ const MailPage = () => {
 				actions={openedFromUrl ? undefined : [CLOSING_HEADER_ACTION]}
 				// On a phone and a tablet the open conversation is a page of its own, with its own way back to the list.
 				isDesktopOnly={openedFromUrl !== undefined}
+				facts={mail.data ? views.facts : undefined}
+				search={{
+					value: query,
+					placeholder: 'Zoek in de mail',
+					ariaLabel: 'Zoek in de mail op afzender, onderwerp of tekst',
+					onValueChange: setQuery,
+				}}
 				query={mail}
 				failedText="De mail is niet geladen."
 			>
 				{() => (
 					<MessageInbox
-						choice={mailboxes.length > 1
+						choice={hasMailboxChoice
 							? {
 								ariaLabel: 'Welke mailbox',
+								variant: 'chip',
 								items: mailboxItems,
 								value: mailboxId,
 								onValueChange: handleMailboxChange,
@@ -157,12 +171,6 @@ const MailPage = () => {
 							ariaLabel: 'Welke mail',
 							onValueChange: setFilter,
 						}}
-						search={{
-							value: query,
-							placeholder: 'Zoek in de mail',
-							ariaLabel: 'Zoek in de mail op afzender, onderwerp of tekst',
-							onValueChange: setQuery,
-						}}
 						emptyText={query.trim() ? `Geen mail gevonden voor "${query.trim()}".` : 'Hier staat geen mail.'}
 						items={visibleConversations.map((conversation) => ({
 							id: conversation.id,
@@ -170,6 +178,7 @@ const MailPage = () => {
 							at: conversation.last_message_at,
 							title: conversation.subject || NO_SUBJECT,
 							topic: conversation.topic,
+							mailbox: hasMailboxChoice ? conversation.address.split('@')[0] : undefined,
 							preview: conversation.items.at(-1)?.text ?? '',
 							isNew: conversation.isUnread,
 						}))}

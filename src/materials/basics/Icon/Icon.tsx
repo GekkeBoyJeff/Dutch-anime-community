@@ -54,6 +54,7 @@ import {
 	Home,
 	IdCard,
 	Image,
+	Inbox,
 	Info,
 	Italic,
 	Layers,
@@ -248,6 +249,8 @@ const ICONS = {
 	home: Home,
 	'id-card': IdCard,
 	image: Image,
+	// The mail that is not put away yet, such as the forms in the inbox.
+	inbox: Inbox,
 	info: Info,
 	instagram: InstagramLogo,
 	// Makes the selected words italic.

@@ -27,10 +27,14 @@ const PREVIEW_MEMBERS = [
 	{
 		id: 1,
 		name: 'Name Surname',
+		avatar_url: null,
+		rank: 'oyabun',
 	},
 	{
 		id: 2,
 		name: 'Second Member',
+		avatar_url: null,
+		rank: 'yakuza',
 	},
 ];
 
@@ -58,7 +62,7 @@ const meta: Meta<typeof MailClosingPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Afsluiting": the closing under every answer from Berichten. "Voor iedereen" is DAC\'s closing, which only a web developer changes, with the chip "Naam" for the name of who answers; under "Alleen jij" a member chooses DAC\'s closing or writes their own. Beside it, the end of a mail as the other person gets it, with the name filled in and DAC\'s logo, which is always under a closing.',
+				component: '"Berichten › Afsluiting": the closing under every answer from Berichten. "Voor iedereen" is DAC\'s closing, which only a web developer changes, with the chip "Naam" for the name of who answers; under "Alleen jij" a member chooses DAC\'s closing or writes their own. The settings stand in a narrow column without cards; beside them, on a cream panel, the mail as the other person gets it, with the name filled in and DAC\'s logo, which is always under a closing.',
 			},
 			story: {
 				inline: false,

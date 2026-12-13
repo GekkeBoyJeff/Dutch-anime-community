@@ -1,11 +1,11 @@
 'use client';
 
 // DashboardHeader is the same header on every page of the dashboard, so it always says where you are: on a detail a way
-// back and the breadcrumb, then the title with its facts, the actions and the tabs of a detail. It reads the same
-// modules and path as DashboardMenu (through findPlace), so the two can never say different things. Below the desktop
-// width it puts its buttons in the tab bar at the bottom instead (useTabBarSlot). A page that opens with a name or a
-// greeting has it on the page colour above its white panel instead, and a page whose content names itself has only the
-// breadcrumb (DashboardHeaderVariant).
+// back and the breadcrumb, then the title with its facts, the actions, a search over the page and the tabs of a detail.
+// It reads the same modules and path as DashboardMenu (through findPlace), so the two can never say different things.
+// Below the desktop width it puts its buttons in the tab bar at the bottom instead (useTabBarSlot). A page that opens
+// with a name or a greeting has it on the page colour above its white panel instead, and a page whose content names
+// itself has only the breadcrumb (DashboardHeaderVariant).
 
 import { createPortal } from 'react-dom';
 
@@ -31,6 +31,8 @@ import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Tabs from '@/materials/components/Tabs/Tabs';
+import type { FilterBarSearch } from '@/materials/dashboard/FilterBar/FilterBar';
+import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // One part of a detail, shown as a tab under the title ("Rooster").
 export type HeaderTab = {
@@ -102,6 +104,9 @@ export type DashboardHeaderProps = {
 	actions?: HeaderAction[];
 	// The parts of a detail, as tabs under the title ("Overzicht", "Programma", "Rooster" …). Defaults to none.
 	tabs?: HeaderTab[];
+	// A search over the page, such as the forms of "Berichten › Formulieren": on a desktop at the right of the title,
+	// below it under the title and the tabs, at full width. Only the default header has one. Defaults to none.
+	search?: FilterBarSearch;
 	// A page that is the viewer's own inside a module they only read, such as their own blocks at a con or signing up
 	// for an event: it shows no "Alleen lezen" and does show the actions, because there they do change things.
 	// Defaults to false.
@@ -256,6 +261,7 @@ const DashboardHeader = ({
 	letterMark,
 	actions = [],
 	tabs = [],
+	search,
 	isOwn = false,
 	variant = 'default',
 	isDesktopOnly = false,
@@ -276,10 +282,13 @@ const DashboardHeader = ({
 	const hasInlineActions = wideActions.some((action) => action.mobilePlace === 'inline');
 	const hasBottomActions = hasActions && bottomActions.length > 0;
 	// A module's pages are tabs under the title below the desktop width (the menu lists them on a desktop), except a
-	// page that is in the menu only.
+	// page that is in the menu only. Such a page has no tab to mark, so there it shows its own title and, below the
+	// desktop width, a button back that names the module it goes to.
 	const tabPages = pages.filter((item) => !item.isMenuOnly);
-	const hasModuleTabs = tabs.length === 0 && !isDetail && tabPages.length > 1;
-	// Where the pages are tabs, the title is the module and the tab marks the page; on a desktop it is the page.
+	const isMenuOnlyPage = !isDetail && page?.isMenuOnly === true;
+	const hasModuleTabs = tabs.length === 0 && !isDetail && !isMenuOnlyPage && tabPages.length > 1;
+	// Where the pages are tabs, the title is the module and the tab marks the page; on a desktop it is the page. The facts
+	// are about the page, so they show only where its title does.
 	const hasModuleTitle = hasModuleTabs && !title;
 	// The breadcrumb stands only above a detail: a module's own page says where you are with its title and the menu (below
 	// the desktop width with its tabs). The first page of a module is where the module itself opens, so on a detail under
@@ -345,11 +354,28 @@ const DashboardHeader = ({
 	}
 
 	return (
-		<header className={classNames('dashboard-header', hasBottomActions && 'has-bottom-actions', isDesktopOnly && 'is-hidden')}>
+		<header
+			className={classNames(
+				'dashboard-header',
+				hasBottomActions && 'has-bottom-actions',
+				isDesktopOnly && 'is-hidden',
+				search && 'has-search',
+				hasModuleTitle && 'has-module-title',
+			)}
+		>
 			{trail.length > 0 && (
 				<HeaderTrail
 					items={trail}
 					backUrl={backUrl}
+				/>
+			)}
+			{isMenuOnlyPage && module && (
+				<Button
+					variant="outline"
+					icon="arrow-left"
+					value={module.label}
+					url={module.url}
+					className="is-hidden"
 				/>
 			)}
 
@@ -438,6 +464,18 @@ const DashboardHeader = ({
 					value={tabPages.findIndex((item) => item === page)}
 					ariaLabel={module?.label}
 					className="is-hidden"
+				/>
+			)}
+
+			{search && (
+				<TextInput
+					type="search"
+					icon="search"
+					size="small"
+					placeholder={search.placeholder}
+					aria-label={search.ariaLabel}
+					value={search.value}
+					onChange={(change) => search.onValueChange(change.target.value)}
 				/>
 			)}
 		</header>

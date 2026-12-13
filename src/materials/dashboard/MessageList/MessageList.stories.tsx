@@ -1,4 +1,5 @@
-// Storybook stories for MessageList: three messages, one of them new and one open beside the list.
+// Storybook stories for MessageList: three messages, one of them new, one open beside the list, and one from a member
+// with a photo; the others show Amelia.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -12,7 +13,7 @@ const meta: Meta<typeof MessageList> = {
 		column: 4,
 		docs: {
 			description: {
-				component: 'The list of Berichten › Formulieren and Mail: per message the sender and the time, the subject, and the topic as a tag with the start of the text. A row opens the message beside the list.',
+				component: 'The list of Berichten › Formulieren and Mail: per message the face and the name of the sender, the time, the subject, the start of the text, and the topic and the mailbox as tags under it. A row opens the message beside the list.',
 			},
 		},
 	},
@@ -30,6 +31,9 @@ export const Default: Story = {
 			{
 				id: 1,
 				sender: 'Name Surname',
+				avatar: {
+					src: '/media/demo-avatar.jpg',
+				},
 				at: '2026-11-24T10:42:00+01:00',
 				title: 'Ik wil graag helpen op de stand',
 				topic: 'help_mee',
@@ -42,6 +46,7 @@ export const Default: Story = {
 				at: '2026-11-21T16:05:00+01:00',
 				title: 'Standplaats Dutch Comic Con winter',
 				topic: 'cons',
+				mailbox: 'cons',
 				preview: 'In de bijlage vind je de plattegrond met jullie plek.',
 				isNew: false,
 			},

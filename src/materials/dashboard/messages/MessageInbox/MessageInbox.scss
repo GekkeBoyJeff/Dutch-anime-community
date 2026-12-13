@@ -13,7 +13,7 @@
 		}
 
 		&:not(.has-open) {
-			--message-list-selected-background: none;
+			--message-list-selected-ring: none;
 
 			flex: none;
 		}

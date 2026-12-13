@@ -3005,8 +3005,10 @@ export type Database = {
       list_mailbox_holders: {
         Args: never
         Returns: {
+          avatar_url: string
           id: number
           name: string
+          rank: Database["public"]["Enums"]["member_rank"]
         }[]
       }
       mark_expense_claims_paid: {

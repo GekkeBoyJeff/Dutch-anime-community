@@ -219,7 +219,7 @@ select results_eq(
 select results_eq(
 	format($$ select name from public.list_mailbox_holders() where id = %s $$, pg_temp.member_id('mb_holder')),
 	$$ values ('Name Surname 1') $$,
-	'with only their name'
+	'with their name'
 );
 
 select is(

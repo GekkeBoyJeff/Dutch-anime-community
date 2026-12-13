@@ -2,8 +2,9 @@
 
 // MailClosingPage is "Berichten › Afsluiting", at /dashboard/berichten/afsluiting/: the closing under every answer from
 // Berichten. "Voor iedereen" is DAC's closing, which only the web developers change; under "Alleen jij" a member
-// chooses DAC's or writes their own. Beside it, the end of a mail as the other person gets it, with the name filled in
-// and DAC's logo, which is always under a closing and cannot be changed.
+// chooses DAC's or writes their own. The settings stand in a narrow column without cards; beside them, on a cream
+// panel, the mail as the other person gets it, with the name filled in and DAC's logo, which is always under a closing
+// and cannot be changed.
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -11,24 +12,24 @@ import { useState } from 'react';
 import type { OwnMember } from '@/data/me/viewer';
 import { closingsQuery, useSaveMailClosings } from '@/data/messages/closings';
 import type { LoadedMailClosings } from '@/data/messages/closings';
-import type { PossibleMailboxHolder } from '@/data/messages/mailboxes';
 import { useDashboard } from '@/hooks/useDashboard';
 import { CLOSING_NAME, fillClosing, summarizeClosing } from '@/lib/messages/fillClosing';
+import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Content from '@/materials/basics/Content/Content';
+import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import Stack from '@/materials/basics/Stack/Stack';
+import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
-import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
 import type { RichTextToken } from '@/materials/forms/RichTextField/RichTextField';
 import Select from '@/materials/forms/Select/Select';
-import type { SelectProps } from '@/materials/forms/Select/Select';
+import type { SelectOption, SelectProps } from '@/materials/forms/Select/Select';
 
 // Which closing the page shows: DAC's, for everyone, or the member's own.
 type MailClosingScope = 'everyone' | 'own';
@@ -61,17 +62,22 @@ const toMailClosingDraft = (loaded: LoadedMailClosings): MailClosingDraft => ({
 
 // The members whose name can fill in DAC's closing in the preview ("Bekijk als"), the member first when they are not
 // one of them.
-const buildPreviewMembers = (loaded: LoadedMailClosings, own: OwnMember): PossibleMailboxHolder[] => {
+const buildPreviewChoices = (loaded: LoadedMailClosings, own: OwnMember): SelectOption[] => {
+	const choices = loaded.previewMembers.map((member) => ({
+		value: String(member.id),
+		label: member.name,
+	}));
+
 	if (loaded.previewMembers.some((member) => member.id === own.id)) {
-		return loaded.previewMembers;
+		return choices;
 	}
 
 	return [
 		{
-			id: own.id,
-			name: own.name,
+			value: String(own.id),
+			label: own.name,
 		},
-		...loaded.previewMembers,
+		...choices,
 	];
 };
 
@@ -88,21 +94,24 @@ const formatOwnClosingCount = (count: number): string => {
 	return `${count} mensen hebben bij Alleen jij een eigen afsluiting.`;
 };
 
-// DAC's logo under a closing, which nobody can change or take out.
+// DAC's logo under a closing, which nobody can change or take out, and a line that says so.
 const MailClosingLogo = () => (
 	<div className="mail-closing-logo">
 		<Media
 			variant="plain"
 			src="/media/dac-logo.svg"
 			alt="Logo van de Dutch Anime Community"
-			size={48}
+			size={32}
 			ratio="1by1"
 		/>
-		<p className="body is-small mail-closing-logo-text">Staat altijd onder elke afsluiting en kan niet weg</p>
+		<p className="body is-caption mail-closing-logo-text">
+			<Icon name="lock" />
+			Staat altijd onder elke afsluiting en kan niet weg
+		</p>
 	</div>
 );
 
-type EveryoneClosingCardsProps = {
+type EveryoneClosingProps = {
 	// DAC's closing as it stands on the page, with {name}.
 	closing: string;
 	// The signed-in member's name, which fills in the closing for whoever may not change it.
@@ -117,15 +126,26 @@ type EveryoneClosingCardsProps = {
 
 // "Voor iedereen": DAC's closing, written by a web developer and read by everyone else with their own name in it, and
 // where the name comes from.
-const EveryoneClosingCards = ({
+const EveryoneClosing = ({
 	closing,
 	name,
 	canChange,
 	ownClosingCount,
 	onChange,
-}: EveryoneClosingCardsProps) => (
-	<Stack>
-		<Card title="De afsluiting voor iedereen">
+}: EveryoneClosingProps) => (
+	<>
+		<section className="mail-closing-section">
+			<Title
+				text="De afsluiting voor iedereen"
+				size="caption"
+				element="h2"
+			/>
+			{!canChange && (
+				<p className="body is-small mail-closing-note">
+					<Icon name="lock" />
+					{`Alleen web-developers passen deze aan. Naam wordt bij jou ${name}.`}
+				</p>
+			)}
 			{canChange ? (
 				<RichTextField
 					value={closing}
@@ -140,23 +160,31 @@ const EveryoneClosingCards = ({
 				/>
 			)}
 			<MailClosingLogo />
-			{!canChange && (
-				<p className="body is-small mail-closing-note">{`Alleen web-developers passen deze aan. Naam wordt bij jou ${name}.`}</p>
-			)}
-		</Card>
-		<Card title="Naam wordt">
-			<Content
-				value="<ol><li><strong>Weergavenaam</strong> uit Jij › Gegevens</li><li><strong>Discord-naam</strong> als er geen weergavenaam is</li></ol>"
-				size="small"
+		</section>
+		<section className="mail-closing-section">
+			<Title
+				text="Naam wordt"
+				size="caption"
+				element="h2"
 			/>
-			{ownClosingCount !== null && (
-				<p className="body is-small mail-closing-note">{formatOwnClosingCount(ownClosingCount)}</p>
-			)}
-		</Card>
-	</Stack>
+			<ol className="mail-closing-name-steps">
+				<li className="body is-small mail-closing-name-step">
+					<strong className="mail-closing-name-term">Weergavenaam</strong>
+					<span className="mail-closing-name-source">uit Jij › Gegevens</span>
+				</li>
+				<li className="body is-small mail-closing-name-step">
+					<strong className="mail-closing-name-term">Discord-naam</strong>
+					<span className="mail-closing-name-source">als er geen weergavenaam is</span>
+				</li>
+			</ol>
+		</section>
+		{ownClosingCount !== null && (
+			<p className="body is-small mail-closing-count">{formatOwnClosingCount(ownClosingCount)}</p>
+		)}
+	</>
 );
 
-type OwnClosingCardsProps = {
+type OwnClosingProps = {
 	// DAC's closing with the member's name, in short, beside "Die van DAC".
 	everyoneSummary: string;
 	// Their own closing as it stands on the page, with {name}.
@@ -172,16 +200,21 @@ type OwnClosingCardsProps = {
 };
 
 // "Alleen jij": the choice between DAC's closing and the member's own, and their own while they chose it.
-const OwnClosingCards = ({
+const OwnClosing = ({
 	everyoneSummary,
 	ownBody,
 	isOwnUsed,
 	hasStoredOwn,
 	onUsedChange,
 	onOwnChange,
-}: OwnClosingCardsProps) => (
-	<Stack>
-		<Card title="Welke afsluiting krijg jij">
+}: OwnClosingProps) => (
+	<>
+		<section className="mail-closing-section">
+			<Title
+				text="Welke afsluiting krijg jij"
+				size="caption"
+				element="h2"
+			/>
 			<RadioGroup
 				ariaLabel="Welke afsluiting krijg jij"
 				variant="card"
@@ -201,11 +234,19 @@ const OwnClosingCards = ({
 				onValueChange={(value) => onUsedChange(value === 'own')}
 			/>
 			{!isOwnUsed && hasStoredOwn && (
-				<p className="body is-small mail-closing-note">Je eigen afsluiting blijft bewaard. Kies Mijn eigen om hem weer te gebruiken.</p>
+				<p className="body is-small mail-closing-note">
+					<Icon name="info" />
+					Je eigen afsluiting blijft bewaard. Kies Mijn eigen om hem weer te gebruiken.
+				</p>
 			)}
-		</Card>
+		</section>
 		{isOwnUsed && (
-			<Card title="Jouw afsluiting">
+			<section className="mail-closing-section">
+				<Title
+					text="Jouw afsluiting"
+					size="caption"
+					element="h2"
+				/>
 				<RichTextField
 					value={ownBody}
 					ariaLabel="Jouw afsluiting"
@@ -213,9 +254,9 @@ const OwnClosingCards = ({
 					onValueChange={onOwnChange}
 				/>
 				<MailClosingLogo />
-			</Card>
+			</section>
 		)}
-	</Stack>
+	</>
 );
 
 type MailClosingPreviewProps = {
@@ -225,48 +266,76 @@ type MailClosingPreviewProps = {
 	viewAs?: SelectProps;
 };
 
-// The end of a mail as the other person gets it: a short answer, the closing and DAC's logo under it.
+// The mail as the other person gets it, on a cream panel: who it is from, a short answer, and under it the closing
+// with DAC's logo.
 const MailClosingPreview = ({
 	closing,
 	viewAs,
 }: MailClosingPreviewProps) => (
-	<Card title="Zo krijgt Lisa een antwoord">
-		{viewAs && (
-			<Field label="Bekijk als">
-				<Select
-					size="small"
-					value={viewAs.value}
-					items={viewAs.items}
-					onValueChange={viewAs.onValueChange}
+	<section
+		className="mail-closing-preview"
+		aria-label="Zo krijgt Lisa een antwoord"
+	>
+		<div className="mail-closing-preview-head">
+			<p className="body is-caption mail-closing-preview-title">
+				<Icon name="eye" />
+				Zo krijgt Lisa een antwoord
+			</p>
+			{viewAs && (
+				<div className="mail-closing-preview-view-as">
+					<span className="body is-caption mail-closing-preview-view-as-label">Bekijk als</span>
+					<Select
+						size="compact"
+						ariaLabel="Bekijk als"
+						value={viewAs.value}
+						items={viewAs.items}
+						onValueChange={viewAs.onValueChange}
+					/>
+				</div>
+			)}
+		</div>
+		<article className="mail-closing-mail">
+			<div className="mail-closing-mail-from">
+				<Media
+					variant="plain"
+					src="/media/dac-logo.svg"
+					alt=""
+					size={40}
+					ratio="1by1"
 				/>
-			</Field>
-		)}
-		<div className="mail-closing-mail">
-			<p className="body is-small mail-closing-mail-meta">Van Dutch Anime Community · contact@dutchanimecommunity.nl</p>
+				<div className="mail-closing-mail-sender">
+					<p className="body is-small mail-closing-mail-sender-name">Dutch Anime Community</p>
+					<p className="body is-caption mail-closing-mail-meta">{FORMS_MAILBOX_ADDRESS}</p>
+				</div>
+				<p className="body is-caption mail-closing-mail-meta">14:31</p>
+			</div>
 			<Title
-				value="Re: Samen een avond organiseren?"
+				text="Re: Samen een avond organiseren?"
 				size={4}
 				element="h3"
 			/>
-			<p className="body is-small mail-closing-mail-meta">Aan Lisa Jansen</p>
+			<p className="body is-caption mail-closing-mail-meta">Aan Lisa Jansen</p>
 			<Content
 				value="<p>Hoi Lisa,</p><p>Zaterdag 13 maart past ons. Zullen we volgende week even bellen over de quizavond?</p>"
 				size="standard"
+				className="mail-closing-mail-text"
 			/>
-			<Content
-				value={closing}
-				size="standard"
-				className="mail-closing-mail-closing"
-			/>
-			<Media
-				variant="plain"
-				src="/media/dac-logo.svg"
-				alt="Logo van de Dutch Anime Community"
-				size={64}
-				ratio="1by1"
-			/>
-		</div>
-	</Card>
+			<div className="mail-closing-mail-closing">
+				<Tag value="Afsluiting" />
+				<Content
+					value={closing}
+					size="standard"
+				/>
+				<Media
+					variant="plain"
+					src="/media/dac-logo.svg"
+					alt="Logo van de Dutch Anime Community"
+					size={32}
+					ratio="1by1"
+				/>
+			</div>
+		</article>
+	</section>
 );
 
 const MailClosingPage = () => {
@@ -313,11 +382,14 @@ const MailClosingPage = () => {
 	return (
 		<div className="mail-closing">
 			<DashboardPage
+				facts={[{
+					icon: 'edit',
+					text: 'Wat onder elk antwoord uit Berichten staat',
+				}]}
 				actions={canSave && loaded
 					? [
 						{
 							value: 'Opslaan',
-							icon: 'check',
 							disabled: !draft || hasEmptyClosing,
 							isPending: save.isPending,
 							onClick: () => handleSave(loaded),
@@ -329,12 +401,12 @@ const MailClosingPage = () => {
 			>
 				{(loadedClosings) => {
 					const shown = draft ?? toMailClosingDraft(loadedClosings);
-					const previewMembers = buildPreviewMembers(loadedClosings, own);
-					const previewMember = previewMembers.find((member) => String(member.id) === previewMemberId);
+					const previewChoices = buildPreviewChoices(loadedClosings, own);
+					const previewChoice = previewChoices.find((choice) => choice.value === previewMemberId);
 					// Only a web developer looks at DAC's closing as someone else gets it: list_mailbox_holders() answers
 					// only them.
 					const isViewingAs = scope === 'everyone' && own.isWebDeveloper;
-					const previewName = isViewingAs && previewMember ? previewMember.name : own.name;
+					const previewName = isViewingAs && previewChoice?.label ? previewChoice.label : own.name;
 					// Under "Alleen jij" the mail ends in the closing the member's answers get.
 					const previewClosing = scope === 'own' && shown.isOwnUsed ? shown.ownBody : shown.everyone;
 
@@ -345,32 +417,33 @@ const MailClosingPage = () => {
 					});
 
 					return (
-						<>
-							<p className="body mail-closing-intro">Wat onder elk antwoord uit Berichten staat</p>
-							<SegmentedControl
-								ariaLabel="Welke afsluiting"
-								value={scope}
-								items={[
-									{
-										value: 'everyone',
-										label: 'Voor iedereen',
-									},
-									{
-										value: 'own',
-										label: 'Alleen jij',
-									},
-								]}
-								onValueChange={setScope}
-							/>
-							<Columns>
-								<Column
-									span={{
-										default: 12,
-										desktop: 7,
-									}}
-								>
+						<Columns>
+							<Column
+								span={{
+									default: 12,
+									desktop: 5,
+								}}
+							>
+								<Stack>
+									<SegmentedControl
+										ariaLabel="Welke afsluiting"
+										value={scope}
+										items={[
+											{
+												value: 'everyone',
+												label: 'Voor iedereen',
+												icon: 'users',
+											},
+											{
+												value: 'own',
+												label: 'Alleen jij',
+												icon: 'user',
+											},
+										]}
+										onValueChange={setScope}
+									/>
 									{scope === 'everyone' ? (
-										<EveryoneClosingCards
+										<EveryoneClosing
 											closing={shown.everyone}
 											name={own.name}
 											canChange={own.isWebDeveloper}
@@ -378,7 +451,7 @@ const MailClosingPage = () => {
 											onChange={(everyone) => updateDraft({ everyone })}
 										/>
 									) : (
-										<OwnClosingCards
+										<OwnClosing
 											everyoneSummary={summarizeClosing(fillClosing(shown.everyone, own.name))}
 											ownBody={shown.ownBody}
 											isOwnUsed={shown.isOwnUsed}
@@ -387,29 +460,26 @@ const MailClosingPage = () => {
 											onOwnChange={(ownBody) => updateDraft({ ownBody })}
 										/>
 									)}
-								</Column>
-								<Column
-									span={{
-										default: 12,
-										desktop: 5,
-									}}
-								>
-									<MailClosingPreview
-										closing={fillClosing(previewClosing, previewName)}
-										viewAs={isViewingAs
-											? {
-												value: previewMemberId ?? String(own.id),
-												items: previewMembers.map((member) => ({
-													value: String(member.id),
-													label: member.name,
-												})),
-												onValueChange: setPreviewMemberId,
-											}
-											: undefined}
-									/>
-								</Column>
-							</Columns>
-						</>
+								</Stack>
+							</Column>
+							<Column
+								span={{
+									default: 12,
+									desktop: 7,
+								}}
+							>
+								<MailClosingPreview
+									closing={fillClosing(previewClosing, previewName)}
+									viewAs={isViewingAs
+										? {
+											value: previewMemberId ?? String(own.id),
+											items: previewChoices,
+											onValueChange: setPreviewMemberId,
+										}
+										: undefined}
+								/>
+							</Column>
+						</Columns>
 					);
 				}}
 			</DashboardPage>

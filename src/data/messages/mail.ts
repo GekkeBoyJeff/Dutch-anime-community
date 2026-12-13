@@ -8,6 +8,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { CONVERSATION_MAIL_COLUMNS, loadAnswerWriters, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { removeTopicMarker } from '@/lib/messages/messageTopics';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 import type { ConversationItem } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
@@ -17,6 +18,7 @@ export type MailConversation = {
 	mailbox_id: number;
 	// The address of its mailbox.
 	address: string;
+	// The subject without its [Topic], which the topic's tag shows.
 	subject: string;
 	contact_address: string;
 	contact_name: string | null;
@@ -61,6 +63,7 @@ const loadMail = async (ownMemberId: number) => {
 
 		return [{
 			...conversation,
+			subject: removeTopicMarker(conversation.subject),
 			address,
 			topic: sortedMessages[0]?.topic ?? null,
 			isUnread: sortedMessages.some((message) => message.direction === 'in' && message.read_at === null),

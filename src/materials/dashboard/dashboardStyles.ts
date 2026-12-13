@@ -52,6 +52,7 @@ import '@/materials/dashboard/messages/MessageAnswerField/MessageAnswerField.scs
 import '@/materials/dashboard/messages/MessageConversation/MessageConversation.scss';
 import '@/materials/dashboard/messages/MessageInbox/MessageInbox.scss';
 import '@/materials/dashboard/messages/MailClosingPage/MailClosingPage.scss';
+import '@/materials/dashboard/messages/MailboxesPage/MailboxesPage.scss';
 import '@/materials/dashboard/apps/AppCard/AppCard.scss';
 import '@/materials/dashboard/apps/AppsPage/AppsPage.scss';
 import '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel.scss';

@@ -28,7 +28,7 @@ const meta: Meta<typeof MessageInbox> = {
 		],
 		docs: {
 			description: {
-				component: 'The inbox of "Berichten › Formulieren" and "Berichten › Mail": the views (the inbox, the inbox per topic, and the archive) with their counts and a search above the list, and the open conversation beside it. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is open (`hasOpen`).',
+				component: 'The inbox of "Berichten › Formulieren" and "Berichten › Mail": the views (the inbox, the inbox per topic, and the archive apart at the end) with their counts above the list, and the open conversation beside it; the search stands in the page header. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is open (`hasOpen`).',
 			},
 		},
 	},
@@ -68,17 +68,13 @@ const meta: Meta<typeof MessageInbox> = {
 				{
 					value: 'archive',
 					label: 'Archief',
+					icon: 'archive',
 					count: 1,
+					isApart: true,
 				},
 			],
 			value: 'inbox',
 			ariaLabel: 'Welke formulieren',
-			onValueChange: fn(),
-		},
-		search: {
-			value: '',
-			placeholder: 'Zoek in berichten',
-			ariaLabel: 'Zoek in de formulieren op naam, e-mail, onderwerp of tekst',
 			onValueChange: fn(),
 		},
 		emptyText: 'Hier staat nog geen formulier.',

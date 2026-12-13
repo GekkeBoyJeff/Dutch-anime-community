@@ -41,7 +41,7 @@ const meta: Meta<typeof MessageConversation> = {
 		},
 		topic: 'cons',
 		place: 'Mail op contact@example.com',
-		title: '[Cons] Standplaats op Voorbeeldcon 2027',
+		title: 'Standplaats op Voorbeeldcon 2027',
 		contactName: 'Voorbeeldcon',
 		contactAddress: 'organisatie@example.com',
 		mailboxAddress: 'contact@example.com',

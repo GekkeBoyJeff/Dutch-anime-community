@@ -1,0 +1,197 @@
+.mailboxes {
+	--mailboxes-icon-size: 2.375rem;
+
+	display: contents;
+
+	@include bp(tablet) {
+		--mailboxes-icon-size: 2.75rem;
+	}
+
+	.mailboxes-list {
+		border-radius: $card-radius;
+		box-shadow: inset 0 0 0 $line $border-strong;
+
+		.mailboxes-row {
+			padding: spacing(l);
+
+			@include bp(tablet) {
+				padding: spacing(xl);
+			}
+
+			& + .mailboxes-row {
+				border-block-start: $line solid $border;
+			}
+
+			.mailboxes-row-main {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: spacing(m);
+
+				@include bp(tablet) {
+					flex-wrap: nowrap;
+				}
+
+				.mailboxes-row-icon {
+					display: grid;
+					flex: none;
+					place-items: center;
+					inline-size: var(--mailboxes-icon-size);
+					block-size: var(--mailboxes-icon-size);
+					border-radius: $rounded-s;
+					background-color: $tag;
+					color: $color-secondary;
+				}
+
+				.mailboxes-row-text {
+					flex: 1;
+					min-inline-size: 0;
+
+					.mailboxes-row-address {
+						font-weight: $weight-medium;
+						overflow-wrap: anywhere;
+					}
+
+					.mailboxes-row-status {
+						display: flex;
+						align-items: baseline;
+						gap: spacing(s);
+						margin-block-start: spacing(xs);
+						color: $color-secondary;
+
+						&::before {
+							content: '';
+							flex: none;
+							inline-size: 0.4375rem;
+							block-size: 0.4375rem;
+							border-radius: $rounded-full;
+							background-color: $color-tertiary;
+						}
+
+						&.is-good::before {
+							background-color: $status-success-dot;
+						}
+
+						&.is-failed {
+							color: $status-error-text;
+
+							&::before {
+								background-color: $status-error-dot;
+							}
+						}
+					}
+
+					.mailboxes-row-inbox {
+						color: $color-tertiary;
+						font-weight: $weight-regular;
+					}
+				}
+
+				.mailboxes-row-holders {
+					display: flex;
+					flex: 1 0 100%;
+					align-items: center;
+					gap: spacing(m);
+					margin-inline-start: calc(var(--mailboxes-icon-size) + #{spacing(m)});
+
+					@include bp(tablet) {
+						flex: none;
+						margin-inline-start: 0;
+					}
+
+					.mailboxes-row-holders-label {
+						color: $color-tertiary;
+						font-weight: $weight-regular;
+
+						@include bp(tablet, true) {
+							display: none;
+						}
+					}
+
+					.interactive {
+						display: flex;
+						flex: 1;
+						align-items: center;
+						gap: spacing(m);
+						min-inline-size: 0;
+						padding: spacing(s) spacing(m);
+						border-radius: $rounded-field;
+						background-color: $control;
+						box-shadow: $control-shadow;
+						color: $color;
+						text-align: start;
+
+						@include bp(tablet) {
+							flex: none;
+							inline-size: 16.25rem;
+						}
+
+						@include interactive {
+							box-shadow: $control-shadow-hover;
+						}
+
+						.mailboxes-row-holders-nobody {
+							display: grid;
+							flex: none;
+							place-items: center;
+							inline-size: 1.5rem;
+							block-size: 1.5rem;
+							border-radius: $rounded-full;
+							background-color: $tag;
+							color: $color-tertiary;
+						}
+
+						.mailboxes-row-holders-faces {
+							display: flex;
+							flex: none;
+
+							.avatar + .avatar {
+								margin-inline-start: calc(-1 * #{spacing(s)});
+							}
+						}
+
+						.mailboxes-row-holders-text {
+							display: flex;
+							flex: 1;
+							flex-direction: column;
+							min-inline-size: 0;
+
+							.mailboxes-row-holders-names,
+							.mailboxes-row-holders-sub {
+								overflow: hidden;
+								white-space: nowrap;
+								text-overflow: ellipsis;
+							}
+
+							.mailboxes-row-holders-names {
+								font-weight: $weight-medium;
+							}
+
+							.mailboxes-row-holders-sub {
+								color: $color-tertiary;
+								font-weight: $weight-regular;
+							}
+						}
+
+						> .icon {
+							flex: none;
+							color: $color-tertiary;
+						}
+					}
+				}
+			}
+
+			> .alert {
+				margin-block-start: spacing(m);
+
+				@include bp(tablet) {
+					margin-inline-start: calc(var(--mailboxes-icon-size) + #{spacing(m)});
+				}
+			}
+		}
+	}
+
+	.mailboxes-note {
+		color: $color-secondary;
+	}
+}

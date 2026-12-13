@@ -38,6 +38,10 @@ export type SelectProps = {
 	// default (52 high), small (46 high, the dashboard's forms) or compact (36 high, a narrow panel full of fields), the
 	// same as TextInput. Defaults to default.
 	size?: TextInputSize;
+	// How the select looks: field (the box of a text field) or chip (a cream chip without a line, the chosen option
+	// heavier with the arrow right after it, 36 high from the tablet width up and 44 below it, where a thumb needs that:
+	// a choice above a list, such as the mailbox on "Berichten › Mail"; it takes no size). Defaults to field.
+	variant?: 'field' | 'chip';
 	// Text shown while nothing is chosen. Defaults to none.
 	placeholder?: string;
 	// The chosen value, or null while nothing is chosen.
@@ -69,6 +73,7 @@ const getOptionLabel = (option: SelectOption) => {
 const Select = ({
 	items = [],
 	size = 'default',
+	variant = 'field',
 	placeholder,
 	value,
 	onValueChange,
@@ -146,7 +151,7 @@ const Select = ({
 			required={required}
 		>
 			<BaseSelect.Trigger
-				className={classNames('select', size !== 'default' && `is-${size}`, className)}
+				className={classNames('select', size !== 'default' && `is-${size}`, variant !== 'field' && `is-${variant}`, className)}
 				aria-label={ariaLabel}
 			>
 				<BaseSelect.Value

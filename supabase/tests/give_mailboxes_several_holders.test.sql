@@ -40,6 +40,9 @@ from (
 insert into public.member_internal_roles (member_id, internal_role)
 select id, 'web_developer' from public.members where discord_handle = 'gh_developer';
 
+-- One of them has a Discord photo, which the list of who may hold a mailbox gives with their rank.
+update public.members set discord_avatar_url = 'https://pgtap.invalid/gh-yakuza.webp' where discord_handle = 'gh_yakuza';
+
 -- Mailbox a has two holders, b has none, and c only one whose account was removed.
 insert into public.mailboxes (address)
 values
@@ -206,9 +209,14 @@ select is(
 
 select pg_temp.sign_in('gh_developer');
 select results_eq(
-	$$ select pg_temp.handle(id) from public.list_mailbox_holders() where pg_temp.handle(id) like 'gh\_%' order by 1 $$,
-	$$ values ('gh_developer'), ('gh_head'), ('gh_other_yakuza'), ('gh_oyabun'), ('gh_yakuza') $$,
-	'a web developer lists them to choose from'
+	$$ select pg_temp.handle(id), name, avatar_url, rank::text from public.list_mailbox_holders() where pg_temp.handle(id) like 'gh\_%' order by 1 $$,
+	$$ values
+		('gh_developer', 'Name Surname 4', null::text, 'member'),
+		('gh_head', 'Name Surname 2', null, 'head_yakuza'),
+		('gh_other_yakuza', 'Name Surname 3', null, 'yakuza'),
+		('gh_oyabun', 'Name Surname 5', null, 'oyabun'),
+		('gh_yakuza', 'Name Surname 1', 'https://pgtap.invalid/gh-yakuza.webp', 'yakuza') $$,
+	'a web developer lists them to choose from, each with their name, Discord photo and rank in their own column'
 );
 select pg_temp.sign_out();
 
