@@ -106,6 +106,7 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, {
 // The convention as "Aanpassen" starts: as it is saved.
 const toConventionDraft = ({ convention }: LoadedConvention): ConventionDraft => ({
 	name: convention.name,
+	shortName: convention.short_name,
 	kind: convention.kind,
 	place: convention.place,
 	editionsPerYear: convention.editions_per_year,

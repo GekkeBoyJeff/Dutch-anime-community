@@ -273,6 +273,7 @@ export const loadConsEditors = async (): Promise<ConsEditor[]> => {
 // The columns "Nieuwe conventie" and "Aanpassen" both save, as the database keeps them: an empty site is none.
 const toConventionColumns = (draft: ConventionDraft) => ({
 	name: draft.name.trim(),
+	short_name: draft.shortName.trim(),
 	kind: draft.kind,
 	place: draft.place.trim(),
 	editions_per_year: draft.editionsPerYear,
