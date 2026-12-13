@@ -4,7 +4,7 @@
 	overflow: hidden;
 
 	border-radius: $card-radius;
-	background-color: $background;
+	background-color: var(--card-background, #{$background});
 	color: $color;
 	box-shadow: inset 0 0 0 $line $border, $card-shadow;
 

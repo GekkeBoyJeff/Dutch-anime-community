@@ -1,12 +1,15 @@
 // Storybook stories for DashboardPage: the "Meldingen" page in its frame, with its notifications loaded (Default); the
-// same page with its header on the page colour above the white panel, as "Jij" opens with the member's name (Hero); and
-// with only the breadcrumb, for a page whose content names it (Breadcrumb). The query's status and data are in the
+// same page with its header on the page colour above the white panel, as "Jij" opens with the member's name (Hero);
+// with a greeting there and part of the page under it on the page colour, as a member's Start has (HeroWithContent);
+// and with only the breadcrumb, for a page whose content names it (Breadcrumb). The query's status and data are in the
 // controls: without data and with status 'pending' it shows the shape of a page after 0.3 s; with status 'error' the
 // retry; with data null and a `missing` that empty state under the header.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
+import ListItem from '@/materials/basics/ListItem/ListItem';
+import Card from '@/materials/components/Card/Card';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
 
@@ -29,7 +32,7 @@ const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<NotificationListIt
 		},
 		docs: {
 			description: {
-				component: 'The frame of a dashboard page, in its white panel: its header (in the look `hero` on the page colour above the panel), and under it the page once its data has loaded (its sections, and the cards in their columns and stacks, enter as a wave in reading order), the shape of a page after 0.3 s while the first load runs, the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist. A page without data (Apps) passes no query, and the frame shows it at once.',
+				component: 'The frame of a dashboard page, in its white panel: its header (in the look `hero` on the page colour above the panel, with what the page puts under it there, `heroContent`, given the same data), and under it the page once its data has loaded (its sections, and the cards in their columns and stacks, enter as a wave in reading order), the shape of a page after 0.3 s while the first load runs, the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist. A page without data (Apps) passes no query, and the frame shows it at once.',
 			},
 		},
 	},
@@ -104,6 +107,51 @@ export const Hero: Story = {
 			},
 		],
 	},
+};
+
+export const HeroWithContent: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/',
+			},
+		},
+	},
+	args: {
+		variant: 'hero',
+		title: 'Hoi Name',
+		facts: [
+			{ text: 'Donderdag 19 november' },
+		],
+	},
+	// What the hero holds is JSX, given the same data as the page, so the render puts the newest notification there in a
+	// card; everything else comes from args.
+	render: (args) => (
+		<DashboardPage
+			{...args}
+			heroContent={(items: NotificationListItem[]) => (
+				<Card title="Nieuwste melding">
+					{items.slice(0, 1).map((item) => (
+						<ListItem
+							key={item.id}
+							title={item.title}
+							sub={item.when}
+							icon={item.icon}
+							url={item.url}
+							trailingIcon="arrow-right"
+						/>
+					))}
+				</Card>
+			)}
+		>
+			{(items: NotificationListItem[]) => (
+				<NotificationList
+					items={items}
+					onItemOpen={fn()}
+				/>
+			)}
+		</DashboardPage>
+	),
 };
 
 export const Breadcrumb: Story = {

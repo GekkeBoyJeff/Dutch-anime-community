@@ -4,39 +4,10 @@
 }
 
 .dashboard-page {
-	--enter-animation: dashboard-page-enter #{$speed} #{$ease} backwards;
-
-	display: flex;
-	flex-grow: 1;
-	flex-direction: column;
-	gap: spacing(2xl);
-
-	@include children-enter-in-turn(dashboard-page, $first-child: 2);
-
-	&:not(:has(> .dashboard-header)) {
-		@include children-enter-in-turn(dashboard-page);
-	}
+	display: contents;
 
 	@media (prefers-reduced-motion: no-preference) {
 		--enter-step: 0.04s;
-	}
-
-	@include bp(desktop, true) {
-		&:has(> .dashboard-header.has-bottom-actions) {
-			padding-block-end: spacing(4xl);
-		}
-
-		&:has(> .dashboard-header.has-search) {
-			gap: spacing(m);
-		}
-	}
-
-	:root[data-page-transition-phase] & {
-		pointer-events: none;
-	}
-
-	:root[data-page-transition-phase='old'] & {
-		view-transition-name: dashboard-page;
 	}
 
 	:root[data-page-transition]:not([data-page-transition-phase='old']) & {
@@ -61,25 +32,83 @@
 		view-transition-name: dashboard-subject-picture;
 	}
 
-	> .dashboard-header {
-		:root[data-page-transition]:not([data-page-transition-phase='old']) & {
-			animation: dashboard-page-fade-in $speed-fast $ease var(--enter-delay) backwards;
+	.dashboard-page-hero {
+		--enter-animation: dashboard-page-enter #{$speed} #{$ease} backwards;
+		--card-background: #{$card};
+
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xl);
+
+		@include children-enter-in-turn(dashboard-page-hero, $first-child: 2);
+
+		@include bp(tablet) {
+			gap: spacing(2xl);
 		}
 
-		:root:is([data-page-transition='forward'], [data-page-transition='back']):not([data-page-transition-phase='old']) & {
-			@include bp(desktop, true) {
-				animation: none;
+		:root[data-page-transition-phase] & {
+			view-transition-name: dashboard-hero;
+		}
+
+		> :not(.dashboard-header) {
+			@include bp(tablet, true) {
+				margin-inline: spacing(l);
+			}
+		}
+	}
+
+	.dashboard-page-body {
+		--enter-animation: dashboard-page-enter #{$speed} #{$ease} backwards;
+
+		display: flex;
+		flex-grow: 1;
+		flex-direction: column;
+		gap: spacing(2xl);
+
+		@include children-enter-in-turn(dashboard-page-body, $first-child: 2);
+
+		&:not(:has(> .dashboard-header)) {
+			@include children-enter-in-turn(dashboard-page-body);
+		}
+
+		@include bp(desktop, true) {
+			&:has(> .dashboard-header.has-bottom-actions) {
+				padding-block-end: spacing(4xl);
+			}
+
+			&:has(> .dashboard-header.has-search) {
+				gap: spacing(m);
 			}
 		}
 
-		:root[data-page-transition-phase='old']:is([data-page-transition='forward'], [data-page-transition='back']) & {
-			@include bp(desktop, true) {
-				view-transition-name: dashboard-header;
-			}
+		:root[data-page-transition-phase] & {
+			pointer-events: none;
 		}
 
-		:root[data-page-transition-phase]:is([data-page-transition='forward'], [data-page-transition='back']) & {
-			--tabs-marker-name: dashboard-tabs-marker;
+		:root[data-page-transition-phase='old'] & {
+			view-transition-name: dashboard-page;
+		}
+
+		> .dashboard-header {
+			:root[data-page-transition]:not([data-page-transition-phase='old']) & {
+				animation: dashboard-page-fade-in $speed-fast $ease var(--enter-delay) backwards;
+			}
+
+			:root:is([data-page-transition='forward'], [data-page-transition='back']):not([data-page-transition-phase='old']) & {
+				@include bp(desktop, true) {
+					animation: none;
+				}
+			}
+
+			:root[data-page-transition-phase='old']:is([data-page-transition='forward'], [data-page-transition='back']) & {
+				@include bp(desktop, true) {
+					view-transition-name: dashboard-header;
+				}
+			}
+
+			:root[data-page-transition-phase]:is([data-page-transition='forward'], [data-page-transition='back']) & {
+				--tabs-marker-name: dashboard-tabs-marker;
+			}
 		}
 	}
 

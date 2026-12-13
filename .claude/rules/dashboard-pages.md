@@ -77,7 +77,9 @@ restates a function's own `return`.
 has loaded, or the same "niet geladen" with a retry when loading failed (`failedText`), all in the page's white panel
 (`DashboardPanel`); the dashboard's frame (`DashboardShell`) only gives that panel its place. The page passes its query
 as `useQuery` gives it, its header's props (`title`, `tabs`, `actions` …), and the page itself as `children`, given
-the data. A page never draws its own loading or failure, and never passes `modules` or `ownModule` to a header, nor the
+the data. A page whose header has the look `hero` may also pass `heroContent`, given the same data, for what stands on
+the page colour under that header; the frame draws it there once the data has loaded, and the shape of a page there
+while the first load runs. A page never draws its own loading or failure, and never passes `modules` or `ownModule` to a header, nor the
 path, except as below. Everything a page shows is in its `children`: nothing beside `DashboardPage` stands in the
 panel.
 
@@ -111,7 +113,9 @@ panel.
 - **A header on the page colour, or only a breadcrumb**: the header's `variant` (`DashboardHeaderVariant`). `'hero'`
   stands on the page colour above the white panel, with the title large and heavy (Title's `headline`), its facts as
   one line and its buttons under them, for a page that opens with the member's name or a greeting ("Jij › Overzicht").
-  `'breadcrumb'` shows only the way back and the breadcrumb, for a page whose own content names it ("Jij › Supporter",
+  What the page puts on the page colour under it comes in as `heroContent` (a member's Start: the next shift, "Te doen"
+  and "Op de planning"); a standard card there is white (`--card-background`), and its cards enter in reading order
+  like the panel's. `'breadcrumb'` shows only the way back and the breadcrumb, for a page whose own content names it ("Jij › Supporter",
   whose dark block says "Supporter"); its title is then only read out, as the page's heading.
 - **A header that depends on the loaded data** (a detail's title, its tag, its buttons) comes from one
   `get…Header(data)`, spread into the frame the same way, instead of a ternary on the data per prop. It sits in the

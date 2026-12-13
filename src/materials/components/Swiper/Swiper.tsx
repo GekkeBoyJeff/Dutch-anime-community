@@ -25,8 +25,8 @@ import type { SectionHeadLink } from '@/materials/components/SectionHead/Section
 export type SwiperProps = {
 	// The slides: each child is one slide.
 	children: ReactNode;
-	// The title in the head, an h2 in the size of an item's title, as a card's head has it: "Op de planning". Defaults to
-	// none: no head, and the buttons stand under the row.
+	// The title in the head, an h2 in the look of the heading of a part of a page, as an inset card's head has it: "Op
+	// de planning". Defaults to none: no head, and the buttons stand under the row.
 	title?: string;
 	// A text link with an arrow in the head, beside the title, to the rest of what the row shows ("Alles"). Defaults to
 	// none.
@@ -151,7 +151,7 @@ const Swiper = ({
 				<div className="swiper-head">
 					<Title
 						text={title}
-						size={4}
+						size="part"
 						element="h2"
 					/>
 					<div className="swiper-head-end">

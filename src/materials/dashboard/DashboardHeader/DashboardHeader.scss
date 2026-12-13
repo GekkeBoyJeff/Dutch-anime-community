@@ -181,10 +181,6 @@
 		padding: spacing(s) spacing(l) 0;
 		overflow-wrap: anywhere;
 
-		:root[data-page-transition-phase] & {
-			view-transition-name: dashboard-hero;
-		}
-
 		@include bp(tablet) {
 			padding-inline: 0;
 		}

@@ -47,8 +47,9 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    menu's behaviour.
    CameraScreen holds what its camera shows, and Viewfinder what stands under its frame while the camera is off.
    A frame that draws its content from a query's data (DashboardPage, QueryContent) takes it as
-   `children: (data) => ReactNode`; DashboardPage without a query takes the page as plain `children`
-   (`dashboard-pages.md`, "One query per frame").
+   `children: (data) => ReactNode`; a hero page's frame (DashboardPage with the header's look `hero`) also takes what
+   stands on the page colour under that header as a second `heroContent: (data) => ReactNode`; DashboardPage without a
+   query takes the page as plain `children` (`dashboard-pages.md`, "One query per frame").
 9. **Every picture or video goes through Media**, a logo too (`variant="plain"`), so loading, `alt`, sizes and any later
    optimisation live in one place. Never a bare `<img>`: ESLint (`no-img-element`) fails on it. The component that draws
    a Media sets its `size`, `ratio` and `crop`, because they tell the browser which width of the photo to load.

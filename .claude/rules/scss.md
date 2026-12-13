@@ -21,7 +21,7 @@ gets that style. So the SCSS is nested as deep as the component's markup goes, a
    className="media-tiles">`), because it has no element of its own. A part's own name says what the part is (`con-day`,
    `media-tiles`, `person`), and a part with a folder of its own has its own root, also when one page shows it
    (`.leaders-start`); a second name for the page itself (`start-page`) is not a part: those elements take
-   the page's prefix, in the page component or in a part inside its file (`MemberStart` in `StartPage.tsx`). A page we
+   the page's prefix, in the page component or in a part inside its file (`MemberStatusRow` in `StartPage.tsx`, class `.start-own`). A page we
    build in code with styles of its own has one main class, its own English name (the name of its page component without
    "Page": `PackingPage` → `.packing`, never the Dutch folder `meenemen`), on its own outermost element; in the
    dashboard that is a wrapper with `display: contents`, because the page's frame, DashboardPage, lays out the page.

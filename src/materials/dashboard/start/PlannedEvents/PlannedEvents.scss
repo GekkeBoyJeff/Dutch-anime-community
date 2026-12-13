@@ -7,6 +7,10 @@
 		--swiper-slide-size: 85%;
 		--swiper-off-opacity: 1;
 
+		@include bp(tablet, true) {
+			--swiper-bleed: #{spacing(l)};
+		}
+
 		@include bp(tablet) {
 			--swiper-slide-size: 44%;
 		}
