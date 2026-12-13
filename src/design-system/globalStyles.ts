@@ -78,6 +78,8 @@ import '@/materials/components/EventRows/EventRows.scss';
 import '@/materials/components/FactList/FactList.scss';
 import '@/materials/components/PostCard/PostCard.scss';
 import '@/materials/components/Menu/Menu.scss';
+import '@/materials/components/MenuFeatured/MenuFeatured.scss';
+import '@/materials/components/MenuPanel/MenuPanel.scss';
 import '@/materials/components/Modal/Modal.scss';
 import '@/materials/components/Moment/Moment.scss';
 import '@/materials/components/Note/Note.scss';

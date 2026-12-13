@@ -7,15 +7,17 @@
 // Use: const navigation = buildNavigation(stored, teamFaces, '/events/dcc/2025', '/agenda');
 
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import type { NavBrand, NavFeatured, NavigationProps, NavItem, NavLink, NavMenuLink } from '@/materials/structures/Navigation/Navigation';
+import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
+import type { MenuPanelItem, MenuPanelPage } from '@/materials/components/MenuPanel/MenuPanel';
+import type { NavBrand, NavigationProps, NavLink } from '@/materials/structures/Navigation/Navigation';
 
-// The card beside a menu as stored: what Navigation shows (see NavFeatured), and whether it gets the team's faces.
-type SiteNavFeatured = NavFeatured & {
+// The card beside a menu as stored: what Navigation shows (see MenuFeaturedProps), and whether it gets the team's faces.
+type SiteNavFeatured = MenuFeaturedProps & {
 	// Shows the first faces of Het team on the card (loadTeamFaces in src/data/members/team.ts). Defaults to no faces.
 	hasTeamFaces?: boolean;
 };
 
-// A link in an item's menu as stored (see NavMenuLink). A link that was just added in the editor has no name or address
+// A link in an item's menu as stored (see MenuPanelPage). A link that was just added in the editor has no name or address
 // yet.
 type SiteNavMenuLink = {
 	// The page name, e.g. "Regels en veiligheid".
@@ -26,7 +28,7 @@ type SiteNavMenuLink = {
 	url?: string;
 };
 
-// An item of the menu bar as stored (see NavItem). An item that was just added has no name or address yet.
+// An item of the menu bar as stored (see MenuPanelItem). An item that was just added has no name or address yet.
 type SiteNavItem = {
 	// The name in the bar, e.g. "Agenda".
 	value?: string;
@@ -66,7 +68,7 @@ const isOnOrAbove = (url: string, path: string): boolean => {
 };
 
 // The card as Navigation shows it: without the stored choice, and with the team's faces when it asks for them.
-const buildFeatured = ({ hasTeamFaces, ...featured }: SiteNavFeatured, teamFaces: AvatarProps[]): NavFeatured => {
+const buildFeatured = ({ hasTeamFaces, ...featured }: SiteNavFeatured, teamFaces: AvatarProps[]): MenuFeaturedProps => {
 	if (!hasTeamFaces || teamFaces.length === 0) {
 		return featured;
 	}
@@ -79,8 +81,8 @@ const buildFeatured = ({ hasTeamFaces, ...featured }: SiteNavFeatured, teamFaces
 
 // The links of an item's menu that have a name and an address, each marked current when the page is at its address or
 // under it.
-const buildMenuLinks = (links: SiteNavMenuLink[], path: string): NavMenuLink[] => {
-	const built: NavMenuLink[] = [];
+const buildMenuLinks = (links: SiteNavMenuLink[], path: string): MenuPanelPage[] => {
+	const built: MenuPanelPage[] = [];
 
 	for (const link of links) {
 		if (!link.value || !link.url) {
@@ -99,7 +101,7 @@ const buildMenuLinks = (links: SiteNavMenuLink[], path: string): NavMenuLink[] =
 };
 
 export const buildNavigation = (navigation: SiteNavigation, teamFaces: AvatarProps[], path: string, activeMenuUrl?: string): NavigationProps => {
-	const items: NavItem[] = [];
+	const items: MenuPanelItem[] = [];
 
 	for (const item of navigation.items ?? []) {
 		if (!item.value || !item.url) {
