@@ -1,9 +1,13 @@
 // PeopleList is people as rows: each with their face, a name and a line under it, and at the end a tag that says where
-// they stand or a button to act on them, such as the waiting list of a meetup, who has a role, or who brings what.
+// they stand or buttons to act on them, such as the waiting list of a meetup, who has a role, or the people at a con.
+// A row can open what it is about.
 
+import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 
@@ -11,16 +15,18 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 export type PeopleListItem = {
 	// A key that stays the same for this row.
 	key: string;
-	// The address of the face. Defaults to none: Amelia shows.
-	avatarUrl?: string;
+	// The face (see Avatar): a photo, or the letters of a name for someone without one. Defaults to none: Amelia shows.
+	avatar?: AvatarProps;
 	// The name, or the thing the row is about ("Tafelkleed").
 	name: string;
 	// A line under the name ("Bij Daan"). Defaults to none.
 	sub?: string;
+	// Where the row leads: its name is the link, and the whole row opens it. Defaults to none.
+	url?: string;
 	// The tag at the end of the row ("Plek 2", "Ingepakt"). Defaults to none.
 	tag?: TagProps;
-	// A button at the end of the row, instead of a tag ("Tellen"). Defaults to none.
-	action?: ButtonProps;
+	// Buttons at the end of the row, instead of a tag ("Tellen", or an icon to mail and one to call). Defaults to none.
+	actions?: ButtonProps[];
 };
 
 export type PeopleListProps = {
@@ -34,24 +40,34 @@ const PeopleList = ({ items }: PeopleListProps) => (
 		{items.map((person) => (
 			<li
 				key={person.key}
-				className="people-list-item"
+				className={classNames('people-list-item', person.url && 'has-link')}
 			>
 				<Avatar
-					src={person.avatarUrl}
+					src={person.avatar?.src}
+					name={person.avatar?.name}
+					alt={person.avatar?.alt}
 					size={32}
 				/>
 				<span className="people-list-name">
-					{!person.sub && person.name}
-					{person.sub && <span className="body is-small">{person.name}</span>}
+					<span className={person.sub ? 'body is-small' : undefined}>
+						{person.url && (
+							<Interactive
+								url={person.url}
+								value={person.name}
+							/>
+						)}
+						{!person.url && person.name}
+					</span>
 					{person.sub && <span className="body is-caption people-list-sub">{person.sub}</span>}
 				</span>
 				{person.tag && <Tag {...person.tag} />}
-				{person.action && (
+				{person.actions?.map((action) => (
 					<Button
+						key={action.value ?? action.ariaLabel}
 						size="compact"
-						{...person.action}
+						{...action}
 					/>
-				)}
+				))}
 			</li>
 		))}
 	</ul>

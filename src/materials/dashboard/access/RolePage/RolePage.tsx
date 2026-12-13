@@ -124,7 +124,7 @@ const RoleChangeCard = ({ item }: RoleChangeCardProps) => (
 						key: String(item.id),
 						name: item.who,
 						sub: `${item.what} · ${formatWhen(item.createdAt, 'day').toLowerCase()}`,
-						avatarUrl: item.whoAvatarUrl,
+						avatar: { src: item.whoAvatarUrl },
 					},
 				]}
 			/>

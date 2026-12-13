@@ -1,6 +1,7 @@
-// Storybook stories for ConventionPage: one convention with its next edition, two people at the con and what was agreed,
-// as its tables answer (Default), a convention that does not exist (Missing), and when loading fails (Failed). Mock
-// Service Worker answers the page's requests, and in Default also who may keep the contact, for "Aanpassen".
+// Storybook stories for ConventionPage: one convention with its next edition, two people at the con, a member of DAC and
+// what was agreed, as its tables answer, on its "Overzicht" (Default) and its tab "Contacten" (Contacts); a convention
+// that does not exist (Missing), and when loading fails (Failed). Mock Service Worker answers the page's requests, and
+// also who may keep the contact, for "Aanpassen" and "Iemand van DAC".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -103,7 +104,7 @@ const meta: Meta<typeof ConventionPage> = {
 		],
 		docs: {
 			description: {
-				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its "Overzicht": the next edition, what was agreed last, who at DAC keeps the contact and the people at the con.',
+				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its tabs: the "Overzicht" (the next edition, what was agreed last, who at DAC keeps the contact and the people at the con) and "Contacten" (the people at the con and the members of DAC around it). Someone at the con opens over the tab, from its address (&contact=).',
 			},
 			story: {
 				inline: false,
@@ -118,6 +119,19 @@ export default meta;
 type Story = StoryObj<typeof ConventionPage>;
 
 export const Default: Story = {};
+
+export const Contacts: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '1',
+					deel: 'contacten',
+				},
+			},
+		},
+	},
+};
 
 export const Missing: Story = {
 	parameters: {

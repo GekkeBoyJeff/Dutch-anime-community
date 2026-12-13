@@ -358,7 +358,7 @@ const TodayList = ({
 				<PeopleList
 					items={foundScans.map((scan) => ({
 						key: String(scan.member_id),
-						avatarUrl: scan.photo_url ?? undefined,
+						avatar: { src: scan.photo_url ?? undefined },
 						name: scan.name,
 						sub: scan.handle ? `@${scan.handle} · ${formatDate(scan.scanned_at, 'time')}` : formatDate(scan.scanned_at, 'time'),
 						tag: {

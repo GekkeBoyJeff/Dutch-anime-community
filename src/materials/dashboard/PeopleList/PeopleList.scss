@@ -12,11 +12,40 @@
 			border-block-start: $line solid $border;
 		}
 
+		&.has-link {
+			position: relative;
+
+			.tag,
+			.button {
+				position: relative;
+				z-index: $z-base;
+			}
+		}
+
 		.people-list-name {
 			display: flex;
 			flex: 1;
 			flex-direction: column;
 			font-weight: $weight-medium;
+
+			.interactive {
+				color: $color;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
+
+				&:focus-visible {
+					outline: none;
+
+					&::after {
+						border-radius: $rounded-s;
+						@include focus-outline;
+					}
+				}
+			}
 
 			.people-list-sub {
 				color: $color-secondary;

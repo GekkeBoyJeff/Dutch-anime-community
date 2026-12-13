@@ -29,30 +29,4 @@
 			}
 		}
 	}
-
-	.convention-overview-person {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-		padding-block: spacing(s);
-
-		& + .convention-overview-person {
-			border-block-start: $line solid $border;
-		}
-
-		.convention-overview-person-text {
-			display: flex;
-			flex: 1;
-			flex-direction: column;
-			min-inline-size: 0;
-
-			.convention-overview-person-name {
-				font-weight: $weight-medium;
-			}
-
-			.convention-overview-person-sub {
-				color: $color-secondary;
-			}
-		}
-	}
 }

@@ -70,7 +70,7 @@ const DeleteConventionDialog = ({
 			<ListItem
 				icon="trash"
 				title="Dit gaat weg"
-				sub={describeWhatGoes(convention.contacts.length)}
+				sub={describeWhatGoes(convention.people.length)}
 			/>
 			<ListItem
 				icon="mail"

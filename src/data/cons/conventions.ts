@@ -1,5 +1,4 @@
-// The conventions of "Cons": the list, one convention with what its "Overzicht" shows, and making, changing and
-// removing one. Whoever has Cons reads them, and with edit access changes them (RLS); the event team reads the
+// The conventions of "Cons": the list, one convention with what its tabs show, and making, changing and removing one. Whoever has Cons reads them, and with edit access changes them (RLS); the event team reads the
 // conventions too, and the editions of a convention are the cons under Evenementen that this member may see. The
 // members a page names come from consPeople.ts.
 
@@ -44,6 +43,37 @@ export type ListedConvention = {
 	contact?: ConsPerson;
 };
 
+// Someone at the con, as "Contacten", the "Overzicht" and their own sheet show them.
+export type ConventionContact = {
+	id: number;
+	name: string;
+	// Their role at the con: "Standhouders".
+	role: string;
+	// Who they work for: "Jaarbeurs". Defaults to none.
+	organisation?: string;
+	// Defaults to none.
+	email?: string;
+	// As it was typed: "030 123 45 67". Defaults to none.
+	phone?: string;
+	// "Belt liever dan dat ze mailt". Defaults to none.
+	note?: string;
+	createdAt: string;
+	// Who at DAC added them. Defaults to none: a member who is gone.
+	addedBy?: ConsPerson;
+};
+
+// A member of DAC with what they do for this con, under "Bij DAC".
+export type ConventionMember = {
+	// Their row among the convention's contacts.
+	id: number;
+	memberId: number;
+	name: string;
+	// Defaults to none: Amelia shows.
+	avatarUrl?: string;
+	// What they do for DAC at this con: "Panels en facturen".
+	role: string;
+};
+
 // One line of what was agreed with the con, with who wrote it down.
 export type ConventionAgreement = {
 	id: number;
@@ -62,9 +92,10 @@ export type LoadedConvention = {
 	editions: ConventionEdition[];
 	// The first edition that has not ended. Defaults to none: nothing planned.
 	nextEdition?: ConventionEdition;
-	// The people around it: someone at the con (with a name), or a member of DAC (with a member id), in the order they
-	// were added.
-	contacts: Tables<'convention_contacts'>[];
+	// The people at the con, in the order they were added.
+	people: ConventionContact[];
+	// The members of DAC with what they do for this con, in the order they were added.
+	members: ConventionMember[];
 	// What was agreed, newest first.
 	agreements: ConventionAgreement[];
 };
@@ -107,6 +138,48 @@ const findNextEdition = (editions: ConventionEdition[]): ConventionEdition | und
 	const now = Date.now();
 
 	return editions.find((edition) => new Date(edition.endsAt).getTime() >= now);
+};
+
+// A row of the convention's contacts as someone at the con, or nothing when it is a member of DAC (it has no name of its
+// own). Returned as a list, so a flatMap keeps only the people at the con.
+const toConventionContact = (row: Tables<'convention_contacts'>, people: Map<number, ConsPerson>): ConventionContact[] => {
+	if (row.name === null) {
+		return [];
+	}
+
+	return [{
+		id: row.id,
+		name: row.name,
+		role: row.role,
+		organisation: row.organisation ?? undefined,
+		email: row.email ?? undefined,
+		phone: row.phone ?? undefined,
+		note: row.note ?? undefined,
+		createdAt: row.created_at,
+		addedBy: row.added_by === null ? undefined : people.get(row.added_by),
+	}];
+};
+
+// A row of the convention's contacts as a member of DAC with their name and face, or nothing when it is someone at the
+// con. cons_people() leaves out an id it does not know, and so does this.
+const toConventionMember = (row: Tables<'convention_contacts'>, people: Map<number, ConsPerson>): ConventionMember[] => {
+	if (row.member_id === null) {
+		return [];
+	}
+
+	const person = people.get(row.member_id);
+
+	if (!person) {
+		return [];
+	}
+
+	return [{
+		id: row.id,
+		memberId: row.member_id,
+		name: person.name,
+		avatarUrl: person.avatarUrl,
+		role: row.role,
+	}];
 };
 
 const loadConventions = async (): Promise<ListedConvention[]> => {
@@ -153,7 +226,12 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 		return null;
 	}
 
-	const people = await loadConsPeople([row.contact_member_id, ...agreements.map((agreement) => agreement.written_by)]);
+	const people = await loadConsPeople([
+		row.contact_member_id,
+		...contacts.map((contact) => contact.member_id),
+		...contacts.map((contact) => contact.added_by),
+		...agreements.map((agreement) => agreement.written_by),
+	]);
 	const editions = toConventionEditions(row);
 	// The editions come back shaped beside it, so the convention is its row without them.
 	const { con_editions: _editions, ...convention } = row;
@@ -163,7 +241,8 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 		contact: row.contact_member_id === null ? undefined : people.get(row.contact_member_id),
 		editions,
 		nextEdition: findNextEdition(editions),
-		contacts,
+		people: contacts.flatMap((contact) => toConventionContact(contact, people)),
+		members: contacts.flatMap((contact) => toConventionMember(contact, people)),
 		agreements: agreements.map((agreement) => ({
 			id: agreement.id,
 			text: agreement.text,
@@ -173,15 +252,15 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 	};
 };
 
-// One convention with its editions, the people around it and what was agreed, for its page; null when it does not
-// exist or this member may not see it.
+// One convention with its editions, the people at the con and the members of DAC around it, and what was agreed, for
+// its page and each of its tabs; null when it does not exist or this member may not see it.
 export const conventionQuery = (conventionId: number) => queryOptions({
 	queryKey: ['cons', conventionId],
 	queryFn: () => loadConvention(conventionId),
 });
 
-// The members who may change Cons, through list_cons_editors(), for "Bij DAC" in "Aanpassen". Loaded when "Aanpassen"
-// is pressed, so the dialog does not change while it is open.
+// The members who may change Cons, through list_cons_editors(), for "Bij DAC" in "Aanpassen" and for "Iemand van DAC"
+// under "Contacten". Loaded when the button is pressed, so the dialog does not change while it is open.
 export const loadConsEditors = async (): Promise<ConsEditor[]> => {
 	const { data } = await getSupabase().rpc('list_cons_editors').throwOnError();
 

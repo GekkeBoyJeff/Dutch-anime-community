@@ -287,7 +287,7 @@ const RolePanel = ({
 					key: String(holder.memberId),
 					name: holder.name,
 					sub: `Sinds ${formatWhen(holder.grantedAt, 'day').toLowerCase()}`,
-					avatarUrl: holder.avatarUrl,
+					avatar: { src: holder.avatarUrl },
 				}))}
 			/>
 		</div>

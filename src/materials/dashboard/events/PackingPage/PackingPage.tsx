@@ -189,7 +189,7 @@ const OthersPackingCard = ({
 
 		return {
 			key: String(item.id),
-			avatarUrl: bringer?.avatarUrl,
+			avatar: { src: bringer?.avatarUrl },
 			name: item.name,
 			sub: `Bij ${bringer?.name ?? 'iemand'}`,
 			tag: toPackingTag(item.is_packed),

@@ -1,5 +1,5 @@
 // Storybook stories for ConventionOverview: the "Overzicht" of a convention with its next edition, what was agreed, who
-// at DAC keeps the contact and two people at the con (Default).
+// at DAC keeps the contact and three people at the con, each opening their contact (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -10,7 +10,7 @@ import ConventionOverview from './ConventionOverview';
 // Next year, so the edition then is still to come whenever the story is opened.
 const NEXT_YEAR = new Date().getFullYear() + 1;
 
-// A convention as its page loads it: two editions, the people around it and what was agreed.
+// A convention as its page loads it: two editions, three people at the con and a member of DAC, and what was agreed.
 export const LOADED_CONVENTION: LoadedConvention = {
 	convention: {
 		id: 1,
@@ -53,32 +53,49 @@ export const LOADED_CONVENTION: LoadedConvention = {
 		endsAt: `${NEXT_YEAR}-06-13T17:00:00Z`,
 		stand: 'F12',
 	},
-	contacts: [
+	people: [
 		{
 			id: 1,
-			convention_id: 1,
-			member_id: null,
 			name: 'Name Surname',
 			role: 'Standhouders',
 			organisation: 'Jaarbeurs',
 			email: 'events@example.com',
 			phone: '030 123 45 67',
-			note: null,
-			added_by: 1,
-			created_at: '2026-10-03T12:00:00Z',
+			note: 'Over de stand, stroom en de opbouw',
+			createdAt: '2026-10-03T12:00:00Z',
+			addedBy: {
+				name: 'Name Surname',
+			},
 		},
 		{
 			id: 2,
-			convention_id: 1,
-			member_id: null,
 			name: 'Another Name',
 			role: 'Programma en panels',
 			organisation: 'Dutch Comic Con',
 			email: 'programma@example.com',
-			phone: null,
-			note: null,
-			added_by: 1,
-			created_at: '2026-10-04T12:00:00Z',
+			phone: '06 12 34 56 78',
+			note: 'Belt liever dan dat ze mailt',
+			createdAt: '2026-10-04T12:00:00Z',
+			addedBy: {
+				name: 'Name Surname',
+			},
+		},
+		{
+			id: 4,
+			name: 'Facturen',
+			role: 'Facturen',
+			organisation: 'Easyfairs',
+			email: 'facturen@example.com',
+			note: 'Factuurnummer altijd vermelden',
+			createdAt: '2026-10-06T12:00:00Z',
+		},
+	],
+	members: [
+		{
+			id: 3,
+			memberId: 2,
+			name: 'Other Name',
+			role: 'Panels en facturen',
 		},
 	],
 	agreements: [
@@ -109,7 +126,7 @@ const meta: Meta<typeof ConventionOverview> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The "Overzicht" of a convention: its next edition and what was agreed last, and beside them who at DAC keeps the contact and the people at the con, each with a button to call or mail them.',
+				component: 'The "Overzicht" of a convention: its next edition and what was agreed last, and beside them who at DAC keeps the contact and the people at the con, each opening their contact, with a button to mail and to call them.',
 			},
 		},
 	},
