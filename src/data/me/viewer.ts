@@ -115,10 +115,10 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 	};
 };
 
-// The signed-in member and their map, for the layout; null without a session. It loads once, when the dashboard opens,
-// and never by itself after that (staleTime 'static'): the layout keeps it while you move between pages, and only its
-// "Opnieuw proberen" loads it again. A save that refreshes ['me'] passes it by too: refetchQueries skips a static
-// query.
+// The signed-in member and their map, for the layout; null without a session. It loads once, when the dashboard opens
+// (behind its copy from the device, loadViewerAfterRestore in src/data/dashboardCache.ts), and never by itself after
+// that (staleTime 'static'): the layout keeps it while you move between pages, and only its "Opnieuw proberen" loads it
+// again. A save that refreshes ['me'] passes it by too: refetchQueries skips a static query.
 export const viewerQuery = () => queryOptions({
 	queryKey: ['me', 'viewer'],
 	queryFn: loadViewer,

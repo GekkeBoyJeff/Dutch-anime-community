@@ -210,6 +210,9 @@ export const searchResultsQuery = (typed: string, map: ViewerMap) => {
 		// A save elsewhere (a warn, a ban) changes what a result shows, and no save refreshes the search: the same text
 		// shows its last results at once and loads them again behind them.
 		staleTime: 0,
+		// Every text typed is an entry of its own: it is forgotten 5 minutes after its results leave the screen, not after
+		// the dashboard's day, so old searches do not pile up in the cache and in its copy on the device.
+		gcTime: 5 * 60 * 1000,
 		placeholderData: keepPreviousData,
 	});
 };

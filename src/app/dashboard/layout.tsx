@@ -3,17 +3,20 @@
 // DashboardLayout holds every page of the dashboard, at /dashboard/…: it loads who you are and what you may open, sends
 // you to sign in without a session, and puts the page in the dashboard's frame (DashboardShell), with the search (⌘K),
 // the bell's notifications and the transition from one page to the next (usePageTransition). As a Next.js layout it
-// stays on screen while you move between dashboard pages, so your access is loaded only once.
+// stays on screen while you move between dashboard pages, so your access is loaded only once. It opens with the data
+// it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it.
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/materials/dashboard/dashboardStyles';
 
-import { QueryClientProvider, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { createQueryClient } from '@/data/createQueryClient';
+import { DASHBOARD_CACHE_OPTIONS, forgetDashboardCopy, KEPT_FOR, loadViewerAfterRestore } from '@/data/dashboardCache';
 import { followSignOut, signOutEverywhere } from '@/data/me/session';
 import { viewerQuery } from '@/data/me/viewer';
 import type { LoadedViewer, OwnMember } from '@/data/me/viewer';
@@ -25,6 +28,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { PagePrefetchContext } from '@/hooks/usePagePrefetch';
 import { PageTransitionContext, useCreatePageTransition } from '@/hooks/usePageTransition';
 import type { StartPageTransition } from '@/hooks/usePageTransition';
+import { usePrefetchModules } from '@/hooks/usePrefetchModules';
 import {
 	isClosedToViewer,
 	isFullScreenPage,
@@ -175,8 +179,9 @@ const useDashboardValue = ({
 	}, [readyMap, readyOwn, counts, openSearch, setMenuPath]);
 };
 
-// Makes the function that fetches the data of a page ahead when a link to it is pointed at or gets the focus, which the
-// links read through usePagePrefetch. It depends only on who is signed in, so it stays the same for the whole visit,
+// Makes the function that fetches the data of a page ahead when the pointer rests on a link to it, a finger touches it
+// or it gets the focus, which the links read through usePagePrefetch; usePrefetchModules calls it too, for the first
+// page of each module. It depends only on who is signed in, so it stays the same for the whole visit,
 // and the links that read it do not render again when the counts change. The map of every page's query
 // (src/data/pageQueries.ts) loads on the first ask, so the dashboard's first page does not wait for the data files of
 // all the others.
@@ -193,29 +198,30 @@ const useCreatePagePrefetch = (readyMap?: ViewerMap, readyOwn?: OwnMember) => {
 };
 
 // Sends you to /login/ with ?terug= (Dutch for "back") without a session, and when you sign out here or in another tab,
-// so you return here after signing in.
+// so you return here after signing in. The member's data leaves the device with them.
 const useSessionCheck = (viewer: LoadedViewer | null | undefined) => {
 	const router = useRouter();
 
-	const sendToLogin = useCallback(() => {
+	const leaveDashboard = useCallback(() => {
 		const returnPath = `${window.location.pathname}${window.location.search}`;
 
+		forgetDashboardCopy();
 		router.replace(`/login/?terug=${encodeURIComponent(returnPath)}`);
 	}, [router]);
 
 	// Without a session there is nothing to show: the dashboard sends you to sign in.
 	useEffect(() => {
 		if (viewer === null) {
-			sendToLogin();
+			leaveDashboard();
 		}
-	}, [viewer, sendToLogin]);
+	}, [viewer, leaveDashboard]);
 
 	// Signing out, here or in another tab, leaves the dashboard.
 	useEffect(() => {
-		const { data: listener } = followSignOut(sendToLogin);
+		const { data: listener } = followSignOut(leaveDashboard);
 
 		return () => listener.subscription.unsubscribe();
-	}, [sendToLogin]);
+	}, [leaveDashboard]);
 };
 
 type DashboardProvidersProps = {
@@ -291,12 +297,14 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	const { startPageTransition, finishPageUpdate } = useCreatePageTransition(readyMap);
 
 	useSessionCheck(loaded.data);
+	usePrefetchModules(readyMap, prefetchPage);
 
 	const handleOpenNotifications = () => setIsNotificationsOpen(true);
 	const handleSignOut = () => signOutEverywhere();
 
-	// While "Opnieuw proberen" loads, the screen stays empty, as on the first load.
-	if (loaded.isError && !loaded.isFetching) {
+	// While "Opnieuw proberen" loads, the screen stays empty, as on the first load. Who you are from the device stays on
+	// screen when loading them again behind it fails, as a page keeps its data.
+	if (!loaded.data && loaded.isError && !loaded.isFetching) {
 		return (
 			<DashboardShell
 				status="error"
@@ -375,16 +383,22 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 // One cache (TanStack Query) for the data of every dashboard page, around the frame, so a page you come back to shows
 // what it loaded before at once. It lives as long as the layout: signing out leaves the dashboard, and the cache with it.
 // That is why it is a cache of its own inside the root layout's (QueryCacheProvider), which lasts the whole visit.
+// PersistQueryClientProvider first restores its copy on the device; until then every query waits, so the frame shows
+// its loading shape as on a first load, and then the last-known data at once.
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 	// useState keeps the same cache when the layout renders again.
-	const [queryClient] = useState(createQueryClient);
+	const [queryClient] = useState(() => createQueryClient(KEPT_FOR));
 
 	return (
-		<QueryClientProvider client={queryClient}>
+		<PersistQueryClientProvider
+			client={queryClient}
+			persistOptions={DASHBOARD_CACHE_OPTIONS}
+			onSuccess={() => loadViewerAfterRestore(queryClient)}
+		>
 			<SignedInDashboard>
 				{children}
 			</SignedInDashboard>
-		</QueryClientProvider>
+		</PersistQueryClientProvider>
 	);
 };
 

@@ -2,9 +2,10 @@
 
 // Interactive is the one definition of "something you can click": it picks the right element (<button>, <Link> or <a>)
 // from the url, refuses unsafe links and gives a small vibration on phones that support it. A link to a page of this
-// site asks for that page's data ahead when the pointer rests on it or it gets the focus (usePagePrefetch), and in the
-// dashboard opens that page with the page transition (usePageTransition). It has no layout of its own: Button, Link,
-// Pill and the rows, tiles and chips built on it give it theirs; only an icon on its own is centred.
+// site asks for that page's data ahead when the pointer rests on it, a finger touches it or it gets the focus
+// (usePagePrefetch), and in the dashboard opens that page with the page transition (usePageTransition). It has no
+// layout of its own: Button, Link, Pill and the rows, tiles and chips built on it give it theirs; only an icon on its
+// own is centred.
 
 // 'use client' makes this component also run in the browser: it handles clicks and vibrates the phone (useHaptics).
 
@@ -64,8 +65,8 @@ export type InteractiveProps = {
 // passes one to find the trigger on the page.
 type InteractiveElementProps = InteractiveProps & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLButtonElement | HTMLAnchorElement> };
 
-// How long the pointer rests on a link before its page's data is fetched ahead: long enough that moving across a list
-// asks nothing.
+// How long a mouse or pen rests on a link before its page's data is fetched ahead: long enough that moving across a list
+// asks nothing. A finger asks the moment it touches the link, because a phone has no pointer that rests.
 const PREFETCH_DELAY_MS = 100;
 
 // Whether an address may become a link: a path on this site, http(s), mailto: or tel:. Anything else
@@ -180,7 +181,20 @@ const Interactive = ({
 	// (rest), so they are called too.
 	const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
 		rest.onPointerEnter?.(event);
+
+		if (event.pointerType === 'touch') {
+			return;
+		}
+
 		prefetchTimer.current = window.setTimeout(() => prefetchPage(href), PREFETCH_DELAY_MS);
+	};
+
+	const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+		rest.onPointerDown?.(event);
+
+		if (event.pointerType === 'touch') {
+			prefetchPage(href);
+		}
 	};
 
 	const handlePointerLeave = (event: PointerEvent<HTMLElement>) => {
@@ -224,6 +238,7 @@ const Interactive = ({
 			onClick={handleLinkClick}
 			{...rest}
 			onPointerEnter={handlePointerEnter}
+			onPointerDown={handlePointerDown}
 			onPointerLeave={handlePointerLeave}
 			onFocus={handleFocus}
 			onNavigate={handleNavigate}

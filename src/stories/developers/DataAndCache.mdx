@@ -51,8 +51,10 @@ the subjects:
 
 The root layout has a cache around every page (`src/app/QueryCacheProvider.tsx`), which the screens outside the
 dashboard read; the dashboard's layout keeps one of its own inside it (`src/app/dashboard/layout.tsx`), so a member's
-data leaves with them when they sign out. Both come from `createQueryClient()` (`src/data/createQueryClient.ts`). How
-long data stays fresh, what happens when a load fails, and when a query may choose other options:
+data leaves with them when they sign out. The dashboard's cache is also kept on the device
+(`src/data/dashboardCache.ts`), so the app opens with the data it showed last time and loads it again behind it. Both
+come from `createQueryClient()` (`src/data/createQueryClient.ts`). How long data stays fresh, what happens when a load
+fails, and when a query may choose other options:
 [`dashboard-pages.md`, "The cache"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-cache).
 
 ## Fetching ahead
@@ -61,7 +63,8 @@ A dashboard page whose data is already in the cache opens with it at once. So a 
 leads to before it is clicked:
 
 1. `Interactive`, inside every Button and Link, calls the function of `usePagePrefetch()` with its address when the
-   pointer rests on it for a moment, or when it gets the focus.
+   pointer rests on it for a moment, the moment a finger touches it, or when it gets the focus. A moment after the
+   dashboard has opened, `usePrefetchModules` calls it for the first page of each module in the menu.
 2. The dashboard's layout provides that function: it looks the address up in `PAGE_PREFETCHES`
    (`src/data/pageQueries.ts`) and fetches the query that page passes to `DashboardPage`, with the same arguments.
 3. `prefetchQuery` loads nothing while the cached data is still fresh, and nothing is fetched for a page closed to the
