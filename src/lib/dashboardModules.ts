@@ -56,6 +56,9 @@ export type DashboardModule = {
 	access: Access;
 	// Its pages, in menu order. Start and Apps have none: an empty list.
 	pages: ModulePage[];
+	// Whether something new waits in it for the viewer, shown as a red dot on its row and its tab: for a member, a
+	// notification about one of their events that they have not opened yet (src/data/menuCounts.ts). Defaults to false.
+	hasNews?: boolean;
 };
 
 // A link at the foot of the menu, under Help.
@@ -162,11 +165,14 @@ export const RANK_LABELS: Record<Rank, string> = {
 };
 
 // Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, the forms of
-// Berichten too), and what the rest of Berichten depends on: whether they may use a mailbox and whether they are a web
-// developer.
+// Berichten too), whether they hold an internal role, and what the rest of Berichten depends on: whether they may use
+// a mailbox and whether they are a web developer.
 export type Viewer = {
 	access: Record<ModuleKey, Access>;
 	rank: Rank;
+	// Whether they hold at least one internal role (editor, treasurer, web developer), which gives access on top of the
+	// rank.
+	hasInternalRole: boolean;
 	// Whether they may use at least one mailbox: one they hold while Bewerken on Berichten lets them, or every mailbox as
 	// a web developer.
 	canUseMail: boolean;
@@ -205,6 +211,11 @@ export type ViewerMap = {
 	ownModule: DashboardModule;
 	help: DashboardLink[];
 	allModules: DashboardModule[];
+	// Whether the viewer has the list of their notifications, behind the bell: everyone with a rank above Lid or an
+	// internal role, the two things the database works their access out from. A Lid without a role has none: their
+	// notifications are about their own events, and each one's push opens that event. The menu gives them the button to
+	// their own card in its place, and a red dot on "Evenementen" until they open the event a notification is about.
+	hasNotificationList: boolean;
 };
 
 // Tickets are conversations with the moderators, so only the moderation ranks see them; an editor or a treasurer
@@ -494,6 +505,7 @@ export const buildViewerMap = (viewer: Viewer): ViewerMap => ({
 	// The handbook is for the moderators, so Help shows for those with access to Leden.
 	help: viewer.access.members === 'none' ? [] : [HANDBOOK_PAGE],
 	allModules: [...MODULES, OWN_MODULE].map((entry) => toDashboardModule(entry, viewer, true)),
+	hasNotificationList: viewer.rank !== 'member' || viewer.hasInternalRole,
 });
 
 // The viewer's modules with these keys (as my_access() and the database name them), in menu order. A key the viewer

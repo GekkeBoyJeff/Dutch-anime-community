@@ -194,7 +194,7 @@ export const notificationsQuery = () => queryOptions({
 // Marks one notification read when it is opened, or all of them ("Alles gelezen") with undefined; they leave the list
 // at once.
 export const useMarkNotificationsRead = () => useSave({
-	save: (id?: number) => markRead(id === undefined ? undefined : [id]),
+	save: (id?: number) => markRead({ ids: id === undefined ? undefined : [id] }),
 	failure: (_error, id) => (id === undefined
 		? 'Je meldingen staan nog op ongelezen. Probeer het opnieuw.'
 		: 'Deze melding staat nog op ongelezen.'),

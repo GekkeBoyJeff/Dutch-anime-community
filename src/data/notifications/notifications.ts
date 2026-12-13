@@ -1,13 +1,14 @@
 // The signed-in member's notifications: the bell's panel (NotificationsPanel) and the "Meldingen" page
 // (NotificationsPage) both show them and mark them read, so they share one query and its cache: what one loaded, the
-// other shows at once. The other modules write notifications from the database; RLS lets a member read only their own,
-// and change only their read_at.
+// other shows at once. A member has no bell: the event a notification is about reads it when it opens. The other
+// modules write notifications from the database; RLS lets a member read only their own, and change only their read_at.
 
 import { queryOptions } from '@tanstack/react-query';
 import { useEffect, useEffectEvent } from 'react';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { countDaysAgo, formatWhen } from '@/lib/formatDates';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
@@ -78,24 +79,47 @@ export const notificationsQuery = () => queryOptions({
 	queryFn: loadNotifications,
 });
 
-// Marks these notifications read, or all of them with undefined. Without a filter on the member: RLS already keeps it
-// to their own.
-const markRead = (ids?: number[]) => {
-	const unread = getSupabase()
+// Which of the member's unread notifications a save marks read: those with these ids, or those that lead to this
+// address. Without either, all of them.
+type NotificationFilter = {
+	ids?: number[];
+	href?: string;
+};
+
+// Marks the unread notifications that match the filter read. Without a filter on the member: RLS already keeps it to
+// their own.
+const markRead = ({ ids, href }: NotificationFilter) => {
+	let unread = getSupabase()
 		.from('notifications')
 		.update({ read_at: new Date().toISOString() })
 		.is('read_at', null);
 
-	return (ids === undefined ? unread : unread.in('id', ids)).throwOnError();
+	if (ids) {
+		unread = unread.in('id', ids);
+	}
+
+	if (href) {
+		unread = unread.eq('href', href);
+	}
+
+	return unread.throwOnError();
 };
 
 // Marks one notification read when it is opened, or all of them ("Alles gelezen") with undefined; they leave the list
 // at once.
 export const useMarkNotificationsRead = () => useSave({
-	save: (id?: number) => markRead(id === undefined ? undefined : [id]),
+	save: (id?: number) => markRead({ ids: id === undefined ? undefined : [id] }),
 	failure: (_error, id) => (id === undefined
 		? 'Je meldingen staan nog op ongelezen. Probeer het opnieuw.'
 		: 'Deze melding staat nog op ongelezen.'),
+	refresh: [notificationsQuery().queryKey],
+});
+
+// Marks read the notifications that lead to one event's page, when a member opens that event: a member has no bell, so
+// the dot on "Evenementen" stays until then (src/data/menuCounts.ts). The database writes that page into a
+// notification as its link (private.event_page_url()), the address buildEventPageUrl() builds.
+export const useMarkEventNotificationsRead = () => useSave({
+	save: (eventId: number) => markRead({ href: buildEventPageUrl(eventId) }),
 	refresh: [notificationsQuery().queryKey],
 });
 
@@ -104,7 +128,7 @@ export const useMarkNotificationsRead = () => useSave({
 // while they are on screen: the bell's panel keeps them in the cache while it is closed.
 export const useMarkShownNotificationsRead = (items: NotificationListItem[] | undefined) => {
 	const markShown = useSave({
-		save: (ids: number[]) => markRead(ids),
+		save: (ids: number[]) => markRead({ ids }),
 		refresh: [],
 	});
 	const shownIds = (items ?? []).filter((item) => !item.url).map((item) => item.id);

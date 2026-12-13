@@ -136,6 +136,13 @@
 				}
 			}
 
+			.menu-panel-news {
+				inline-size: 0.5rem;
+				aspect-ratio: 1;
+				border-radius: $rounded-full;
+				background-color: $status-error-dot;
+			}
+
 			.menu-panel-row-description {
 				display: -webkit-box;
 				grid-column: 1;

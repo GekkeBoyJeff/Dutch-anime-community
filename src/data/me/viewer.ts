@@ -109,6 +109,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 		map: buildViewerMap({
 			access,
 			rank: row.rank,
+			hasInternalRole: roles.length > 0,
 			canUseMail: (mailboxResult.count ?? 0) > 0,
 			isWebDeveloper,
 		}),

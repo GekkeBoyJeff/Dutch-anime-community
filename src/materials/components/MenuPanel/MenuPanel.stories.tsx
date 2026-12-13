@@ -1,6 +1,6 @@
 // Storybook stories for MenuPanel: the phone and tablet menu, once with the site's pages and a group with a featured
-// block, once with the dashboard's modules, the counts of their pages and a sign-out button at the foot, whose pages
-// unfold under their row on a tablet too (the layout 'list').
+// block, once with the dashboard's modules, the counts of their pages, the dot of a module with news and a sign-out
+// button at the foot, whose pages unfold under their row on a tablet too (the layout 'list').
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -121,6 +121,23 @@ export const Counts: Story = {
 			{
 				value: 'Start',
 				url: '/dashboard/',
+			},
+			{
+				value: 'Evenementen',
+				url: '/dashboard/evenementen/',
+				hasNews: true,
+				menu: {
+					items: [
+						{
+							value: 'Overzicht',
+							url: '/dashboard/evenementen/',
+						},
+						{
+							value: 'Mijn aanmeldingen',
+							url: '/dashboard/evenementen/aanmeldingen/',
+						},
+					],
+				},
 			},
 			{
 				value: 'Leden',

@@ -1,12 +1,14 @@
 // What: marks what the address opens (?id=) as read, once per opening, through the page's own save.
-// Why: "Formulieren" and "Mail" both mark a form or a conversation you open as read, so its dot goes. An effect on the
-// opened id, because it also opens from the address (a notification, Start) without a click on the page; one marked
-// unread again stays unread while it stays open.
+// Why: "Formulieren" and "Mail" both mark a form or a conversation you open as read, so its dot goes, and an event's
+// page the notifications about it for a member, so the dot on "Evenementen" goes. An effect on the opened id, because
+// it also opens from the address (a notification, Start) without a click on the page; one marked unread again stays
+// unread while it stays open. Whether to mark it is the page's to say: a form or a conversation only while it is
+// unread, an event for every member.
 // Use: useMarkReadOnOpen(openedFromUrl?.id, isOpenedUnread, markFormRead);
 
 import { useEffect, useRef } from 'react';
 
-export const useMarkReadOnOpen = (openedId: number | undefined, isUnread: boolean, markRead: (id: number) => void) => {
+export const useMarkReadOnOpen = (openedId: number | undefined, shouldMark: boolean, markRead: (id: number) => void) => {
 	// The id whose opening was handled.
 	const handledOpenedId = useRef<number>(undefined);
 
@@ -22,8 +24,8 @@ export const useMarkReadOnOpen = (openedId: number | undefined, isUnread: boolea
 
 		handledOpenedId.current = openedId;
 
-		if (isUnread) {
+		if (shouldMark) {
 			markRead(openedId);
 		}
-	}, [openedId, isUnread, markRead]);
+	}, [openedId, shouldMark, markRead]);
 };

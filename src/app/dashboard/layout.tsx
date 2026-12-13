@@ -2,9 +2,10 @@
 
 // DashboardLayout holds every page of the dashboard, at /dashboard/…: it loads who you are and what you may open, sends
 // you to sign in without a session, and puts the page in the dashboard's frame (DashboardShell), with the search (⌘K),
-// the bell's notifications and the transition from one page to the next (usePageTransition). As a Next.js layout it
-// stays on screen while you move between dashboard pages, so your access is loaded only once. It opens with the data
-// it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it.
+// the bell's notifications (for a member their own card instead) and the transition from one page to the next
+// (usePageTransition). As a Next.js layout it stays on screen while you move between dashboard pages, so your access
+// is loaded only once. It opens with the data it showed last time on this device (src/data/dashboardCache.ts) and
+// loads it again behind it.
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/materials/dashboard/dashboardStyles';
@@ -17,10 +18,12 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExte
 
 import { createQueryClient } from '@/data/createQueryClient';
 import { DASHBOARD_CACHE_OPTIONS, forgetDashboardCopy, KEPT_FOR, loadViewerAfterRestore } from '@/data/dashboardCache';
+import { ownCardQuery } from '@/data/me/ownCard';
 import { followSignOut, signOutEverywhere } from '@/data/me/session';
 import { viewerQuery } from '@/data/me/viewer';
 import type { LoadedViewer, OwnMember } from '@/data/me/viewer';
-import { getCountsByUrl, menuCountQueries } from '@/data/menuCounts';
+import { getMenuCounts, menuCountQueries } from '@/data/menuCounts';
+import type { MenuCounts } from '@/data/menuCounts';
 import { searchResultsQuery } from '@/data/search';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
@@ -36,6 +39,9 @@ import {
 } from '@/lib/dashboardModules';
 import type { DashboardModule, ViewerMap } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
+import { notify } from '@/lib/notify';
+import CardViewer from '@/materials/components/CardViewer/CardViewer';
+import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCard';
 import Notification from '@/materials/components/Notification/Notification';
 import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
@@ -50,12 +56,13 @@ type DashboardLayoutProps = {
 // How long after the last key the search asks the database.
 const SEARCH_DELAY = 250;
 
-// The modules with the counts beside their pages.
-const addPageCounts = (modules: DashboardModule[], counts: Record<string, number>): DashboardModule[] => modules.map((module) => ({
+// The modules with the counts beside their pages, and a dot on a module that holds a page counted as a dot.
+const addMenuCounts = (modules: DashboardModule[], counts: MenuCounts): DashboardModule[] => modules.map((module) => ({
 	...module,
+	hasNews: module.pages.some((page) => counts.dots.includes(page.url)),
 	pages: module.pages.map((page) => ({
 		...page,
-		count: counts[page.url],
+		count: counts.numbers[page.url],
 	})),
 }));
 
@@ -158,7 +165,7 @@ const useDashboardValue = ({
 	// again each minute (menuCounts.ts), so what changed elsewhere, such as a new mail, shows within a minute.
 	const counts = useQueries({
 		queries: readyMap ? menuCountQueries(readyMap) : [],
-		combine: getCountsByUrl,
+		combine: getMenuCounts,
 	});
 
 	// What every page gets from useDashboard(): the viewer's map with the counts beside the pages, so the tabs of a
@@ -172,7 +179,7 @@ const useDashboardValue = ({
 		return {
 			...readyMap,
 			own: readyOwn,
-			modules: addPageCounts(readyMap.modules, counts),
+			modules: addMenuCounts(readyMap.modules, counts),
 			openSearch,
 			setMenuPath,
 		};
@@ -222,6 +229,44 @@ const useSessionCheck = (viewer: LoadedViewer | null | undefined) => {
 
 		return () => listener.subscription.unsubscribe();
 	}, [leaveDashboard]);
+};
+
+// The member's own card over the page, which the button in the bell's place opens for a member from any page: the card
+// Jij and Start show (ownCardQuery), on the full screen. What the cache holds shows at once, and loads again behind it
+// when it is old; without it the card loads first, and a toast says when that fails. The view keeps the card it opened
+// with.
+const useOwnCardViewer = (own?: OwnMember) => {
+	const queryClient = useQueryClient();
+	const [card, setCard] = useState<MemberCardProps>();
+	const [isOpen, setIsOpen] = useState(false);
+
+	const open = async () => {
+		if (!own) {
+			return;
+		}
+
+		try {
+			const loaded = await queryClient.ensureQueryData({
+				...ownCardQuery(own),
+				revalidateIfStale: true,
+			});
+
+			setCard(loaded.card);
+			setIsOpen(true);
+		} catch {
+			notify({
+				type: 'error',
+				title: 'Je kaart is niet geladen. Probeer het opnieuw.',
+			});
+		}
+	};
+
+	return {
+		card,
+		isOpen,
+		open,
+		setIsOpen,
+	};
 };
 
 type DashboardProvidersProps = {
@@ -275,7 +320,7 @@ const PageCommit = ({ onCommit }: PageCommitProps) => {
 };
 
 // The dashboard around the open page: the frame in the state of the load of who you are (DashboardShell), or a
-// full-screen tool on its own, with the search, the bell's panel and the toasts beside it.
+// full-screen tool on its own, with the search, the bell's panel (for a member their card) and the toasts beside it.
 const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	const pathname = usePathname();
 	const loaded = useQuery(viewerQuery());
@@ -295,6 +340,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	});
 	const prefetchPage = useCreatePagePrefetch(readyMap, readyOwn);
 	const { startPageTransition, finishPageUpdate } = useCreatePageTransition(readyMap);
+	const ownCardViewer = useOwnCardViewer(readyOwn);
 
 	useSessionCheck(loaded.data);
 	usePrefetchModules(readyMap, prefetchPage);
@@ -352,9 +398,11 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 					member,
 					currentPath: menuPath,
 					help: dashboard.help,
+					hasNotificationList: dashboard.hasNotificationList,
 					onSignOut: handleSignOut,
 					onOpenSearch: dashboard.openSearch,
 					onOpenNotifications: handleOpenNotifications,
+					onOpenCard: ownCardViewer.open,
 				}}
 				isOnline={isOnline}
 				isClosed={isClosed}
@@ -368,6 +416,15 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 				open={isNotificationsOpen}
 				onOpenChange={setIsNotificationsOpen}
 			/>
+
+			{ownCardViewer.card && (
+				<CardViewer
+					open={ownCardViewer.isOpen}
+					items={[{ card: ownCardViewer.card }]}
+					canTurn
+					onOpenChange={ownCardViewer.setIsOpen}
+				/>
+			)}
 
 			<Notification />
 

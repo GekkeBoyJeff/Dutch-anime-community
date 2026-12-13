@@ -49,6 +49,7 @@ const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 			me: 'edit',
 		},
 		rank: 'oyabun',
+		hasInternalRole: roles.length > 0,
 		canUseMail: true,
 		isWebDeveloper: roles.includes('web_developer'),
 	}),

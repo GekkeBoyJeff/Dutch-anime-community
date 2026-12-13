@@ -18,6 +18,7 @@ import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import MenuFeatured from '@/materials/components/MenuFeatured/MenuFeatured';
 import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
 
@@ -58,6 +59,8 @@ export type MenuPanelItem = {
 	// Whether this row is the current one. A plain row is then marked and read out as the current page; a group's row
 	// only while you are on the group's own address. Defaults to false.
 	isActive?: boolean;
+	// Whether something new waits under this row: a red dot at its end, read out as "nieuws". Defaults to false.
+	hasNews?: boolean;
 };
 
 export type MenuPanelProps = {
@@ -210,6 +213,11 @@ const MenuPanelRow = ({
 					ariaCurrent={isActive ? 'page' : undefined}
 				>
 					<MenuPanelLabel value={item.value} />
+					{item.hasNews && (
+						<span className="menu-panel-news">
+							<VisuallyHidden value="nieuws" />
+						</span>
+					)}
 					{item.text && <span className="body is-small menu-panel-row-description">{item.text}</span>}
 				</Interactive>
 				{menu && (
