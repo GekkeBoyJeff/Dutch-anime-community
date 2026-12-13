@@ -30,9 +30,11 @@ import { withSupabase } from 'npm:@supabase/server@1.9.2';
 import { isLoginFailure, isPaused, readMailAccounts, withFolder, withMailServer } from '../_shared/mailServer.ts';
 import type { MailSettings } from '../_shared/mailServer.ts';
 
-// A file as the caller's client finds it: where it is in its mail, that mail's IMAP number and the folder it is in.
+// A file as the caller's client finds it: where it is in its mail, that mail's IMAP number and the folder it is in. The
+// file of an answer has no part until mail-sync has put the answer in Sent; until then the dashboard opens it from the
+// bucket mail-answer-files itself.
 type FoundAttachment = {
-	part: string;
+	part: string | null;
 	mail: {
 		imap_uid: number | null;
 		folder_id: number | null;
@@ -90,9 +92,11 @@ export default {
 		}
 
 		const { imap_uid: uid, folder_id: folderId } = attachment.mail;
+		const { part } = attachment;
 
-		// No number or no folder: the mail is not on the server, so there is nothing to ask it for.
-		if (uid === null || folderId === null) {
+		// No number or no folder: the mail is not on the server; no part: the file is not in the mail on the server yet.
+		// Either way there is nothing to ask the server for.
+		if (uid === null || folderId === null || part === null) {
 			return statusResponse('gone', 404);
 		}
 
@@ -133,7 +137,7 @@ export default {
 			}, {
 				path: folder.path,
 				uid_validity: folder.uid_validity,
-			}, uid, attachment.part);
+			}, uid, part);
 
 			if (!content) {
 				return statusResponse('gone', 404);

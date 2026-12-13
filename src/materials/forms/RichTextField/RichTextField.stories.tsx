@@ -1,4 +1,5 @@
-// Storybook stories for RichTextField: a closing with a chip for the name of whoever answers (Default).
+// Storybook stories for RichTextField: a closing with a chip for the name of whoever answers (Default), and an empty
+// answer as plain text, without a box or a bar, with its grey text (Plain).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -12,7 +13,7 @@ const meta: Meta<typeof RichTextField> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A few lines of text with bold, italic and links to a web page or an e-mail address, under a TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, shown as a chip and stored as its text. On a phone the bar stands on the keyboard while the field has focus, with "Klaar" to close it.',
+				component: 'A few lines of text with bold, italic and links to a web page or an e-mail address, under a TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, shown as a chip and stored as its text. On a phone the bar stands on the keyboard while the field has focus, with "Klaar" to close it. Plain, it is only the text, without a box or a bar, for a field that draws one TextToolbar for several texts.',
 			},
 		},
 	},
@@ -34,3 +35,13 @@ export default meta;
 type Story = StoryObj<typeof RichTextField>;
 
 export const Default: Story = {};
+
+export const Plain: Story = {
+	args: {
+		value: '',
+		ariaLabel: 'Antwoord aan naam@example.com',
+		placeholder: 'Schrijf een antwoord aan Name',
+		tokens: [],
+		variant: 'plain',
+	},
+};

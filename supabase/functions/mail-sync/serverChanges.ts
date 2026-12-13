@@ -106,6 +106,16 @@ const updateMail = async (admin: SupabaseAdmin, ids: number[], change: Record<st
 	}
 };
 
+// The files of a parsed mail, each with where it is in the mail as IMAP numbers the parts ('2', or '1.2' inside another
+// part). A picture shown inside the text of the mail is not a file of its own. A mail that is not multipart is one
+// part, which IMAP numbers 1. Also what answers.ts reads from the copy of an answer in Sent.
+export const findMailFiles = (parsed: Awaited<ReturnType<typeof simpleParser>>) => parsed.attachments
+	.filter((attachment) => attachment.contentDisposition !== 'inline')
+	.map((attachment) => ({
+		attachment,
+		part: attachment.partId ?? '1',
+	}));
+
 // Stores one new mail from the inbox where it is on the server, then a row for each file that came with it. A mail
 // read in webmail before it got here comes in read.
 const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFolder, mail: ListedMail, source: Buffer) => {
@@ -143,20 +153,18 @@ const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFol
 		throw error;
 	}
 
-	// A picture shown inside the text of the mail is not a file of its own.
-	const files = parsed.attachments.filter((attachment) => attachment.contentDisposition !== 'inline');
+	const files = findMailFiles(parsed);
 
 	if (!stored || files.length === 0) {
 		return;
 	}
 
-	const { error: rowError } = await admin.from('mail_attachments').insert(files.map((attachment, index) => ({
+	const { error: rowError } = await admin.from('mail_attachments').insert(files.map(({ attachment, part }, index) => ({
 		mail_message_id: stored.id,
 		file_name: (attachment.filename ?? `bijlage-${index + 1}`).slice(0, 300),
 		content_type: attachment.contentType.slice(0, 200),
 		size_bytes: attachment.size,
-		// A mail that is not multipart is one part, which IMAP numbers 1.
-		part: attachment.partId ?? '1',
+		part,
 	})));
 
 	if (rowError) {

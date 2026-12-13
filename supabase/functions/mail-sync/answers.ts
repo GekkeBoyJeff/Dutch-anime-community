@@ -1,16 +1,21 @@
 // What: the team's answers: sending the ones written in "Berichten" over SMTP, and putting each sent answer in the
-// mailbox's Sent folder (IMAP APPEND), as any mail client does. An answer with a closing goes out as text and as HTML:
-// the answer, the closing with its bold, italic and links, and DAC's logo under it; one without a closing as text only.
+// mailbox's Sent folder (IMAP APPEND), as any mail client does. An answer with formatting or a closing goes out as text
+// and as HTML: the answer with its bold, italic and links, the closing, and DAC's logo under the closing; one with
+// neither as text only. Its files go along as attachments, from the Storage bucket mail-answer-files, until the answer
+// is in Sent: from then on each file is a part of the mail there, which mail-attachment opens like the file of any mail,
+// and it leaves the bucket.
 // Why: an answer must be in the mailbox too, so webmail shows the whole conversation. Its Message-ID and date are fixed
 // before it is sent, and the mail is built from the stored row both times, so what lands in Sent is the mail that
-// went out, also when a later run puts in Sent an answer an earlier run sent. The closing comes from the browser, so it
-// is cleaned here again before it goes out under DAC's name.
+// went out, also when a later run puts in Sent an answer an earlier run sent. The answer's HTML and its closing come
+// from the browser, so they are cleaned here again before they go out under DAC's name.
 // Use: const { sent, failed } = await sendWaitingAnswers(admin, mailbox.id, settings);
 // const appended = await copyAnswersToSent(admin, client, mailbox.id, folders.sent, settings.user);
+// await moveSentAnswerFiles(admin, mailbox.id, settings.user);
 
-import type { Buffer } from 'node:buffer';
+import { Buffer } from 'node:buffer';
 
 import type { ImapFlow } from 'npm:imapflow@2.10.0';
+import { simpleParser } from 'npm:mailparser@3.14.1';
 import nodemailer from 'npm:nodemailer@10.3.1';
 import MailComposer from 'npm:nodemailer@10.3.1/lib/mail-composer';
 import sanitizeHtml from 'npm:sanitize-html@2.18.2';
@@ -18,21 +23,37 @@ import sanitizeHtml from 'npm:sanitize-html@2.18.2';
 import type { MailSettings } from '../_shared/mailServer.ts';
 import { DAC_LOGO_PNG } from './dacLogo.ts';
 import type { MailFolder, SupabaseAdmin } from './folders.ts';
+import { findMailFiles } from './serverChanges.ts';
+
+// A file of an answer: in the bucket (storage_path) until the answer is in Sent.
+type AnswerFile = {
+	id: number;
+	file_name: string;
+	content_type: string;
+	storage_path: string | null;
+};
 
 type Answer = {
 	id: number;
 	to_address: string;
 	subject: string;
+	// The answer as plain text.
 	body: string;
+	// The answer with its formatting, a little HTML; null for an answer of plain text.
+	html: string | null;
 	// The closing as it went out, a little HTML with the name filled in; null for none.
 	closing: string | null;
 	in_reply_to: string | null;
 	reference_ids: string[];
 	message_id: string | null;
 	sent_or_received_at: string;
+	files: AnswerFile[];
 };
 
-const ANSWER_COLUMNS = 'id, to_address, subject, body, closing, in_reply_to, reference_ids, message_id, sent_or_received_at';
+const ANSWER_COLUMNS = 'id, to_address, subject, body, html, closing, in_reply_to, reference_ids, message_id, sent_or_received_at, files:mail_attachments (id, file_name, content_type, storage_path)';
+
+// The private bucket that holds the files of the answers not in Sent yet.
+const ANSWER_FILES_BUCKET = 'mail-answer-files';
 
 // How many answers one run sends, and puts in Sent, per mailbox; the rest follows a minute later.
 const BATCH_SIZE = 25;
@@ -42,16 +63,17 @@ const BATCH_SIZE = 25;
 const LOGO_CID = 'dac-logo@dutchanimecommunity.nl';
 const LOGO_HTML = `<p><img src="cid:${LOGO_CID}" alt="Dutch Anime Community" width="64" height="64"></p>`;
 
-// What a closing may hold in the mail: lines, bold, italic, and links to a web page over https or an e-mail address,
-// the same as the closing's field in the dashboard lets through. A link to any other address keeps its words without
-// the link; anything else goes.
-const CLOSING_TAGS = ['p', 'br', 'strong', 'em', 'b', 'i', 'a'];
+// What an answer and its closing may hold in the mail: lines, bold, italic, and links to a web page over https or an
+// e-mail address, the same as their fields in the dashboard let through. A link to any other address keeps its words
+// without the link; anything else goes.
+const MAIL_TAGS = ['p', 'br', 'strong', 'em', 'b', 'i', 'a'];
 const LINK_PATTERN = /^(?:https:|mailto:)/i;
 
-// The closing as HTML that is safe to send: only the tags above, and only an href of LINK_PATTERN. sanitize-html lets
-// a relative address ("/agenda") through, which leads nowhere in a mail, so a link without an allowed address loses it.
-const cleanClosing = (closing: string): string => sanitizeHtml(closing, {
-	allowedTags: CLOSING_TAGS,
+// An answer or a closing as HTML that is safe to send: only the tags above, and only an href of LINK_PATTERN.
+// sanitize-html lets a relative address ("/agenda") through, which leads nowhere in a mail, so a link without an allowed
+// address loses it.
+const cleanMailHtml = (html: string): string => sanitizeHtml(html, {
+	allowedTags: MAIL_TAGS,
 	allowedAttributes: { a: ['href'] },
 	allowedSchemes: ['https', 'mailto'],
 	allowProtocolRelative: false,
@@ -84,31 +106,76 @@ const textToHtml = (text: string): string => {
 	return paragraphs.map((paragraph) => `<p>${paragraph.replaceAll('\n', '<br>')}</p>`).join('');
 };
 
-// The whole mail of an answer as it goes out and as it is kept in Sent. Without a closing it is the answer as text;
-// with one, a text part (the answer, a blank line, the closing) and an HTML part (the answer, the cleaned closing and
-// DAC's logo, which travels inside the mail).
-const buildAnswer = (answer: Answer & { message_id: string }, from: string): Promise<Buffer> => {
+// One file of an answer as an attachment of its mail. Always as a file of its own (a mail as a file, message/rfc822,
+// would otherwise go inside the text), so the parts of the copy in Sent are found again.
+const toMailFile = (file: AnswerFile, content: Buffer) => ({
+	filename: file.file_name,
+	content,
+	contentType: file.content_type,
+	contentDisposition: 'attachment' as const,
+});
+
+// The files of an answer, oldest first, as attachments of its mail: each downloaded from the bucket. A file that is not
+// in the bucket any more cannot go along, so the answer does not go out without it.
+const loadAnswerFiles = async (admin: SupabaseAdmin, answer: Answer) => {
+	const files = answer.files.toSorted((first, second) => first.id - second.id);
+	const attachments = [];
+
+	for (const file of files) {
+		if (!file.storage_path) {
+			throw new Error(`File ${file.id} of answer ${answer.id} is not in the bucket`);
+		}
+
+		const { data, error } = await admin.storage.from(ANSWER_FILES_BUCKET).download(file.storage_path);
+
+		if (error) {
+			throw error;
+		}
+
+		attachments.push(toMailFile(file, Buffer.from(await data.arrayBuffer())));
+	}
+
+	return attachments;
+};
+
+// The whole mail of an answer, with the files given. An answer of plain text without a closing is text only; otherwise
+// a text part (the answer, a blank line, the closing) and an HTML part (the answer with its formatting, or its text as
+// HTML; the cleaned closing and DAC's logo, which travels inside the mail). Its files go along as attachments either
+// way.
+const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof toMailFile>[]): Promise<Buffer> => {
 	const headers = {
 		from: `Dutch Anime Community <${from}>`,
 		to: answer.to_address,
 		subject: answer.subject,
 		inReplyTo: answer.in_reply_to ?? undefined,
 		references: answer.reference_ids.length > 0 ? answer.reference_ids : undefined,
-		messageId: answer.message_id,
+		messageId: answer.message_id ?? undefined,
 		date: new Date(answer.sent_or_received_at),
 	};
+
+	if (!answer.html && !answer.closing) {
+		return new MailComposer({
+			...headers,
+			text: answer.body,
+			attachments: files,
+		}).compile().build();
+	}
+
+	const answerHtml = answer.html ? cleanMailHtml(answer.html) : textToHtml(answer.body);
 
 	if (!answer.closing) {
 		return new MailComposer({
 			...headers,
 			text: answer.body,
+			html: `<!DOCTYPE html><html><body>${answerHtml}</body></html>`,
+			attachments: files,
 		}).compile().build();
 	}
 
 	return new MailComposer({
 		...headers,
 		text: `${answer.body}\n\n${closingToText(answer.closing)}`,
-		html: `<!DOCTYPE html><html><body>${textToHtml(answer.body)}${cleanClosing(answer.closing)}${LOGO_HTML}</body></html>`,
+		html: `<!DOCTYPE html><html><body>${answerHtml}${cleanMailHtml(answer.closing)}${LOGO_HTML}</body></html>`,
 		attachments: [
 			{
 				filename: 'dac-logo.png',
@@ -116,8 +183,27 @@ const buildAnswer = (answer: Answer & { message_id: string }, from: string): Pro
 				encoding: 'base64',
 				cid: LOGO_CID,
 			},
+			...files,
 		],
 	}).compile().build();
+};
+
+// The whole mail of an answer as it goes out and as it is kept in Sent, its files downloaded from the bucket.
+const buildAnswer = async (admin: SupabaseAdmin, answer: Answer, from: string): Promise<Buffer> => composeAnswer(answer, from, await loadAnswerFiles(admin, answer));
+
+// Where each file of an answer is in its mail, as IMAP numbers the parts, oldest file first. The mail is built again
+// with a byte in place of each file: where a part sits depends on the parts before it, never on their bytes, so this
+// also works for a file that already left the bucket. The DAC logo is a picture inside the text, not a file.
+const findAnswerFileParts = async (answer: Answer, from: string): Promise<string[]> => {
+	const files = answer.files.toSorted((first, second) => first.id - second.id);
+	const standIns = files.map((file) => toMailFile(file, Buffer.from([0])));
+	const mailFiles = findMailFiles(await simpleParser(await composeAnswer(answer, from, standIns)));
+
+	if (mailFiles.length !== files.length) {
+		throw new Error(`The mail of answer ${answer.id} holds ${mailFiles.length} files, not ${files.length}`);
+	}
+
+	return mailFiles.map((mailFile) => mailFile.part);
 };
 
 // Gives an answer its own Message-ID and stores it before it is sent, so a run that stops halfway still knows it.
@@ -193,7 +279,7 @@ export const sendWaitingAnswers = async (admin: SupabaseAdmin, mailboxId: number
 						from: settings.user,
 						to: [answer.to_address],
 					},
-					raw: await buildAnswer(answer, settings.user),
+					raw: await buildAnswer(admin, answer, settings.user),
 				});
 				const { error: updateError } = await admin
 					.from('mail_messages')
@@ -223,8 +309,9 @@ export const sendWaitingAnswers = async (admin: SupabaseAdmin, mailboxId: number
 	};
 };
 
-// Puts every sent answer that is not in Sent yet there, read, under the date it was written, and stores its place.
-// Answers sent before mail-sync kept them in Sent never go there (has_no_sent_copy). Returns how many it put there.
+// Puts every sent answer that is not in Sent yet there, read, under the date it was written, and stores its place; its
+// files are from then on parts of that copy. Answers sent before mail-sync kept them in Sent never go there
+// (has_no_sent_copy). Returns how many it put there.
 export const copyAnswersToSent = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: number, sentFolder: MailFolder, from: string): Promise<number> => {
 	const { data, error } = await admin
 		.from('mail_messages')
@@ -244,7 +331,7 @@ export const copyAnswersToSent = async (admin: SupabaseAdmin, client: ImapFlow, 
 
 	for (const waiting of data) {
 		const answer = await fixMessageId(admin, waiting, from);
-		const result = await client.append(sentFolder.path, await buildAnswer(answer, from), ['\\Seen'], new Date(answer.sent_or_received_at));
+		const result = await client.append(sentFolder.path, await buildAnswer(admin, answer, from), ['\\Seen'], new Date(answer.sent_or_received_at));
 
 		// UIDPLUS gives the answer's UID in Sent; mail-sync checks the server offers it before a run.
 		if (!result || result.uid === undefined) {
@@ -265,4 +352,56 @@ export const copyAnswersToSent = async (admin: SupabaseAdmin, client: ImapFlow, 
 	}
 
 	return data.length;
+};
+
+// Every answer in Sent with a file still in the bucket: each such file becomes the part of the copy in Sent that holds
+// it, so mail-attachment opens it from the mailbox like the file of any mail, and it leaves the bucket. A pass of its
+// own after copyAnswersToSent, so a run that stops between the copy and this is picked up by the next one. A file whose
+// removal failed has no row any more, and the nightly clean-up removes it (list_expired_files).
+export const moveSentAnswerFiles = async (admin: SupabaseAdmin, mailboxId: number, from: string) => {
+	const { data, error } = await admin
+		.from('mail_messages')
+		.select(`${ANSWER_COLUMNS}, waiting:mail_attachments!inner (id)`)
+		.eq('mailbox_id', mailboxId)
+		.eq('direction', 'out')
+		.not('folder_id', 'is', null)
+		.not('waiting.storage_path', 'is', null)
+		.limit(BATCH_SIZE)
+		.returns<Answer[]>();
+
+	if (error) {
+		throw error;
+	}
+
+	for (const answer of data) {
+		const files = answer.files.toSorted((first, second) => first.id - second.id);
+		const parts = await findAnswerFileParts(answer, from);
+		const paths: string[] = [];
+
+		for (const [index, file] of files.entries()) {
+			if (!file.storage_path) {
+				continue;
+			}
+
+			const { error: updateError } = await admin
+				.from('mail_attachments')
+				.update({
+					part: parts[index],
+					storage_path: null,
+				})
+				.eq('id', file.id);
+
+			if (updateError) {
+				throw updateError;
+			}
+
+			paths.push(file.storage_path);
+		}
+
+		const { error: removeError } = await admin.storage.from(ANSWER_FILES_BUCKET).remove(paths);
+
+		if (removeError) {
+			throw removeError;
+		}
+	}
 };

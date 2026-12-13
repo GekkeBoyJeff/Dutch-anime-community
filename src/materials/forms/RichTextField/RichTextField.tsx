@@ -3,7 +3,8 @@
 // RichTextField is a few lines of text with bold, italic and links to a web page or an e-mail address, under a
 // TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, such as the name of whoever answers: the
 // field shows it as a chip and stores it as its text ("{name}"). On a phone the bar stands on the keyboard while the
-// field has focus, with "Klaar" to close it.
+// field has focus, with "Klaar" to close it. Plain, it is only the text, without a box or a bar, for a field that draws
+// one bar for several texts (the answer in "Berichten", with its closing).
 
 // 'use client' makes this component also run in the browser: the browser holds the text while someone types, and the
 // component follows the keyboard there.
@@ -12,6 +13,7 @@ import DOMPurify from 'isomorphic-dompurify';
 import type { ClipboardEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
+import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import TextToolbar from '@/materials/forms/TextToolbar/TextToolbar';
 import type { TextToolbarItem } from '@/materials/forms/TextToolbar/TextToolbar';
@@ -33,6 +35,13 @@ export type RichTextFieldProps = {
 	ariaLabel: string;
 	// The stand-ins the text may hold, each with a tool at the start of the bar that puts it in. Defaults to none.
 	tokens?: RichTextToken[];
+	// The grey text shown while nothing is typed ("Schrijf een antwoord aan Anouk"). Defaults to none.
+	placeholder?: string;
+	// 'field': the text in a box under its own bar. 'plain': only the text, without a box or a bar; the field around it
+	// draws a TextToolbar with RICH_TEXT_LINK_PATTERN, which works on whichever text holds the selection. The text then
+	// reads itself back on the input event, which the browser also fires when the bar makes words bold or italic or
+	// adds a link (document.execCommand), so the bar needs no onChange. Defaults to 'field'.
+	variant?: 'field' | 'plain';
 };
 
 // What the text may hold: lines, paragraphs, bold, italic and links, and no styles, pictures or scripts. Bold and
@@ -41,8 +50,12 @@ const ALLOWED_TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'a'];
 
 // The addresses a link in the text may have: a web page over https or an e-mail address. The text leaves the site (it
 // goes out in a mail), so a page of this site ("/agenda") would lead nowhere, and a javascript: link never gets in. The
-// bar's link fields take the same rule, and mail-sync cleans what it sends with it too.
-const LINK_PATTERN = /^(?:https:|mailto:)/i;
+// bar's link fields take the same rule, also a bar a plain field's consumer draws, and mail-sync cleans what it sends
+// with it too.
+export const RICH_TEXT_LINK_PATTERN = /^(?:https:|mailto:)/i;
+
+// The grey example in the link's "Adres", which shows the addresses above.
+export const RICH_TEXT_LINK_PLACEHOLDER = 'https://… of mailto:…';
 
 // The class of a token's chip, by which the field finds it again when it reads its text back.
 const TOKEN_CLASS = 'rich-text-field-token';
@@ -52,7 +65,7 @@ const TOKEN_CLASS = 'rich-text-field-token';
 const cleanHtml = (html: string): string => DOMPurify.sanitize(html, {
 	ALLOWED_TAGS,
 	ALLOWED_ATTR: ['href'],
-	ALLOWED_URI_REGEXP: LINK_PATTERN,
+	ALLOWED_URI_REGEXP: RICH_TEXT_LINK_PATTERN,
 });
 
 // A token's chip: one piece the cursor steps over, which keeps what it stands for.
@@ -118,6 +131,8 @@ const RichTextField = ({
 	onValueChange,
 	ariaLabel,
 	tokens = [],
+	placeholder,
+	variant = 'field',
 }: RichTextFieldProps) => {
 	const root = useRef<HTMLDivElement>(null);
 	const editable = useRef<HTMLDivElement>(null);
@@ -158,7 +173,7 @@ const RichTextField = ({
 	useEffect(() => {
 		const viewport = window.visualViewport;
 
-		if (!viewport) {
+		if (!viewport || variant === 'plain') {
 			return;
 		}
 
@@ -176,7 +191,7 @@ const RichTextField = ({
 			viewport.removeEventListener('resize', handleViewportChange);
 			viewport.removeEventListener('scroll', handleViewportChange);
 		};
-	}, []);
+	}, [variant]);
 
 	// A tool acts on the selection, so a press on the bar while the text has none puts the cursor at the end of the text
 	// first. The link's fields open in a portal, whose presses React still passes through here: those are left alone.
@@ -233,36 +248,41 @@ const RichTextField = ({
 	return (
 		<div
 			ref={root}
-			className="rich-text-field"
+			className={classNames('rich-text-field', `is-${variant}`)}
 		>
-			<div
-				className="rich-text-field-bar"
-				onMouseDownCapture={handleBarMouseDown}
-			>
-				<TextToolbar
-					items={tokenTools}
-					linkPattern={LINK_PATTERN}
-					linkPlaceholder="https://… of mailto:…"
-					isLinkOpen={isLinkOpen}
-					onLinkOpenChange={setIsLinkOpen}
-					onChange={sendHtml}
-				/>
-				<Button
-					variant="secondary"
-					size="small"
-					value="Klaar"
-					onMouseDown={(event) => event.preventDefault()}
-					onClick={() => editable.current?.blur()}
-				/>
-			</div>
+			{variant === 'field' && (
+				<div
+					className="rich-text-field-bar"
+					onMouseDownCapture={handleBarMouseDown}
+				>
+					<TextToolbar
+						items={tokenTools}
+						linkPattern={RICH_TEXT_LINK_PATTERN}
+						linkPlaceholder={RICH_TEXT_LINK_PLACEHOLDER}
+						isLinkOpen={isLinkOpen}
+						onLinkOpenChange={setIsLinkOpen}
+						onChange={sendHtml}
+					/>
+					<Button
+						variant="secondary"
+						size="small"
+						value="Klaar"
+						onMouseDown={(event) => event.preventDefault()}
+						onClick={() => editable.current?.blur()}
+					/>
+				</div>
+			)}
 			<div
 				ref={editable}
-				className="rich-text-field-text"
+				className={classNames('rich-text-field-text', value === '' && 'is-empty')}
 				contentEditable
 				suppressContentEditableWarning
 				role="textbox"
 				aria-multiline="true"
 				aria-label={ariaLabel}
+				aria-placeholder={placeholder}
+				// An editable element has no placeholder of its own: the stylesheet shows this one while the text is empty.
+				data-placeholder={placeholder}
 				// The text is set once, cleaned (toFieldHtml); after that the browser holds it while someone types.
 				dangerouslySetInnerHTML={{ __html: initialHtml }}
 				onInput={sendHtml}

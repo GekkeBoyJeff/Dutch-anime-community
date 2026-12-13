@@ -14,6 +14,7 @@ import {
 	ArrowUpRight,
 	Ban,
 	Bell,
+	Bold,
 	Book,
 	Brush,
 	Calendar,
@@ -49,6 +50,7 @@ import {
 	IdCard,
 	Image,
 	Info,
+	Italic,
 	Layers,
 	LayoutGrid,
 	Link,
@@ -64,6 +66,7 @@ import {
 	Minus,
 	Monitor,
 	PaintBucket,
+	Paperclip,
 	Pause,
 	Pencil,
 	Play,
@@ -181,6 +184,8 @@ const ICONS = {
 	'arrow-up-right': ArrowUpRight,
 	ban: Ban,
 	bell: Bell,
+	// Makes the selected words bold.
+	bold: Bold,
 	book: Book,
 	brush: Brush,
 	calendar: Calendar,
@@ -228,6 +233,8 @@ const ICONS = {
 	image: Image,
 	info: Info,
 	instagram: InstagramLogo,
+	// Makes the selected words italic.
+	italic: Italic,
 	layers: Layers,
 	// The apps of the dashboard: tools in a grid.
 	'layout-grid': LayoutGrid,
@@ -243,6 +250,8 @@ const ICONS = {
 	// A computer, a tablet and a phone: the screen a preview is shown on.
 	monitor: Monitor,
 	'paint-bucket': PaintBucket,
+	// Adds a file to a message.
+	paperclip: Paperclip,
 	// Stops something that moves by itself; play sets it going again.
 	pause: Pause,
 	play: Play,
