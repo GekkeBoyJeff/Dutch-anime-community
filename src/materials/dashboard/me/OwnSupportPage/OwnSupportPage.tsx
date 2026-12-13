@@ -292,7 +292,7 @@ const SupporterPerkTable = ({
 );
 
 // "Wat je krijgt": what the tiers get in Discord and as recognition, one tier at a time on a phone and side by side from
-// the tablet up, then the button to Ko-fi: the main button for who does not give yet, and an outline for a supporter,
+// the tablet up, then the button to Ko-fi: the dark button for who does not give yet, and an outline for a supporter,
 // who can give again to raise their total.
 const SupporterPerks = (props: SupporterPerksProps) => (
 	<div className="own-support-perks">
@@ -305,7 +305,7 @@ const SupporterPerks = (props: SupporterPerksProps) => (
 		<SupporterPerkTable {...props} />
 		<Button
 			value="Steun via Ko-fi"
-			variant={props.ownTier ? 'outline' : 'primary'}
+			variant={props.ownTier ? 'outline' : 'tertiary'}
 			icon="arrow-up-right"
 			iconPosition="start"
 			url={KOFI_URL}

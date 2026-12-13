@@ -55,6 +55,17 @@
 		background-color: $control;
 	}
 
+	&.is-tertiary {
+		background-color: $color;
+		box-shadow: none;
+		color: $background;
+
+		@include interactive {
+			background-color: color-mix(in srgb, $color 88%, $background);
+			box-shadow: none;
+		}
+	}
+
 	&.is-outline {
 		background-color: transparent;
 		box-shadow: inset 0 0 0 $line $border-strong;
