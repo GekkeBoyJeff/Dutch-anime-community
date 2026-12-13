@@ -27,8 +27,9 @@ import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/Mess
 import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
 // The views (the inbox, per topic, and the archive) with counts, the list, and the open form beside it as a chat: the
-// form with its fields as the first bubble, the answers beside it, and the field to answer. On a phone and a tablet the
-// list and the open form are each the whole page: ?id= says which form is open.
+// form with its fields as the first bubble, the answers beside it, what they wrote back by mail with its files, and the
+// field to answer. A reply by mail puts the form at the top of the list, with its time and text, unread and back in the
+// inbox. On a phone and a tablet the list and the open form are each the whole page: ?id= says which form is open.
 const FormsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -136,10 +137,10 @@ const FormsPage = () => {
 						items={visibleForms.map((form) => ({
 							id: form.id,
 							sender: form.name,
-							at: form.created_at,
+							at: form.newestReceived.at,
 							title: form.subject,
 							topic: form.topic,
-							preview: form.items[0]?.text ?? '',
+							preview: form.newestReceived.text,
 							isNew: form.read_at === null,
 						}))}
 						openId={open?.id}

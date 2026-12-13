@@ -1,7 +1,7 @@
 // What "Formulieren" and "Mail" both do with an open form or conversation: answering it, sending a refused answer
-// again, putting it in the archive or back, marking it unread, and showing an answer as a bubble with who wrote it and
-// its closing. Whoever may read the form or conversation may do this (RLS on form_messages, mail_conversations and
-// mail_messages; reply_to_message(), resend_answer() and list_answer_writers() check the same).
+// again, putting it in the archive or back, marking it unread, and showing a mail as a bubble, an answer with who wrote
+// it and its closing. Whoever may read the form or conversation may do this (RLS on form_messages, mail_conversations
+// and mail_messages; reply_to_message(), resend_answer() and list_answer_writers() check the same).
 
 import type { QueryData } from '@supabase/supabase-js';
 
@@ -33,13 +33,17 @@ type NewReply = {
 	closing: string | null;
 };
 
-// The columns an answer needs; both loaders nest them under mail_messages.
-export const ANSWER_COLUMNS = 'id, body, closing, created_at, sent_at, send_error, sent_by';
+// The columns an answer needs.
+const ANSWER_COLUMNS = 'id, body, closing, created_at, sent_at, send_error, sent_by';
 
-const selectAnswers = () => getSupabase().from('mail_messages').select(ANSWER_COLUMNS);
+// The columns of every mail in a conversation: what an answer needs, and for a mail that came in who sent it, when, and
+// its files. Both loaders nest them under mail_messages.
+export const CONVERSATION_MAIL_COLUMNS = `${ANSWER_COLUMNS}, direction, from_address, from_name, sent_or_received_at, attachments:mail_attachments (id, file_name, content_type, size_bytes)` as const;
 
-// An answer as both loaders select it.
-type AnswerRow = QueryData<ReturnType<typeof selectAnswers>>[number];
+const selectConversationMail = () => getSupabase().from('mail_messages').select(CONVERSATION_MAIL_COLUMNS);
+
+// A mail of a conversation as both loaders select it.
+export type ConversationMailRow = QueryData<ReturnType<typeof selectConversationMail>>[number];
 
 // What the toast says once a change other than archiving is saved, and when a change was not saved.
 const DONE_TEXTS: Record<'unarchive' | 'unread', string> = {
@@ -50,7 +54,7 @@ const CHANGE_FAILURE = 'Dat lukte niet. Probeer het opnieuw.';
 
 // The names of who wrote the answers the signed-in member did not write, by member id, from list_answer_writers(): a
 // holder or web developer may not read the members table. Empty when the member wrote all of them, without asking.
-export const loadAnswerWriters = async (answers: AnswerRow[], ownMemberId: number): Promise<Map<number, string>> => {
+export const loadAnswerWriters = async (answers: ConversationMailRow[], ownMemberId: number): Promise<Map<number, string>> => {
 	const writerIds = new Set<number>();
 
 	for (const answer of answers) {
@@ -70,7 +74,7 @@ export const loadAnswerWriters = async (answers: AnswerRow[], ownMemberId: numbe
 
 // Who wrote an answer, under its bubble: "Jij" for the signed-in member, the name of someone else in the team, or "DAC"
 // when the answer has no writer any more.
-const findAnswerAuthor = (answer: AnswerRow, ownMemberId: number, writers: Map<number, string>): string => {
+const findAnswerAuthor = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): string => {
 	if (answer.sent_by === ownMemberId) {
 		return 'Jij';
 	}
@@ -82,7 +86,7 @@ const findAnswerAuthor = (answer: AnswerRow, ownMemberId: number, writers: Map<n
 
 // An answer of DAC as a bubble: who wrote it (loadAnswerWriters gives the names of the others), its closing in short,
 // and how far sending got.
-export const toAnswerItem = (answer: AnswerRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => {
+export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => {
 	let state: ConversationItemState = 'waiting';
 
 	if (answer.sent_at) {
@@ -103,6 +107,16 @@ export const toAnswerItem = (answer: AnswerRow, ownMemberId: number, writers: Ma
 		state,
 	};
 };
+
+// A mail that came in as a bubble: who sent it, when, what they wrote, and the files that came with it.
+export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem => ({
+	key: `mail-${mail.id}`,
+	author: mail.from_name ?? mail.from_address,
+	at: mail.sent_or_received_at,
+	text: mail.body,
+	state: 'received',
+	attachments: mail.attachments,
+});
 
 // A form keeps both on its own row. A conversation is in the archive on its own row, and unread while a mail that came
 // in to it is.

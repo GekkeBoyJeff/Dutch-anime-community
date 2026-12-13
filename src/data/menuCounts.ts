@@ -83,14 +83,15 @@ const SOURCES: MenuCountSource[] = [
 			head: true,
 		}).is('read_at', null).is('archived_at', null).throwOnError(),
 	},
-	// Conversations still in the inbox (not archived) with a mail that came in and is not opened yet.
+	// Conversations still in the inbox (not archived) with a mail that came in and is not opened yet; not those of a
+	// form, which "Formulieren" counts as its form.
 	{
 		url: MAIL_URL,
 		queryKey: ['messages', 'mail'],
 		countRows: () => getSupabase().from('mail_conversations').select('id, mail_messages!inner (id)', {
 			count: 'exact',
 			head: true,
-		}).is('archived_at', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null).throwOnError(),
+		}).is('archived_at', null).is('form_message_id', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null).throwOnError(),
 	},
 	// A member's notifications about an event that are not read yet: the push opened the event, or it came while they
 	// were away. Opening that event reads them (useMarkEventNotificationsRead), which refreshes ['notifications']. The

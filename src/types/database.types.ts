@@ -977,6 +977,7 @@ export type Database = {
           archived_at: string | null
           contact_address: string
           contact_name: string | null
+          form_message_id: number | null
           id: number
           last_message_at: string
           mailbox_id: number
@@ -986,6 +987,7 @@ export type Database = {
           archived_at?: string | null
           contact_address: string
           contact_name?: string | null
+          form_message_id?: number | null
           id?: never
           last_message_at?: string
           mailbox_id: number
@@ -995,12 +997,20 @@ export type Database = {
           archived_at?: string | null
           contact_address?: string
           contact_name?: string | null
+          form_message_id?: number | null
           id?: never
           last_message_at?: string
           mailbox_id?: number
           subject?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "mail_conversations_form_message_id_fkey"
+            columns: ["form_message_id"]
+            isOneToOne: true
+            referencedRelation: "form_messages"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "mail_conversations_mailbox_id_fkey"
             columns: ["mailbox_id"]

@@ -1,17 +1,18 @@
 // Storybook stories for FormsPage: "Berichten › Formulieren" with four forms, one of them in the archive, the newest
-// open beside the list, sent by a member whose Discord name it gives (Default), one form opened from the address with
-// ?id=, which a phone and a tablet show on its own, with a Discord name no member has and an answer the mail server
-// refused (OpenedFromAddress), without any form (Empty), and the page when loading fails (Failed). Mock Service Worker
-// answers the forms with their answers and who wrote them, the member who has a form's Discord name, the closing under
-// the answer field, and "Opnieuw versturen".
+// open beside the list, sent by a member whose Discord name it gives (Default); one form opened from the address with
+// ?id=, which a phone and a tablet show on its own, with a Discord name no member has, an answer the mail server refused
+// and what the sender wrote back by mail with a file (OpenedFromAddress); without any form (Empty); and the page when
+// loading fails (Failed). Mock Service Worker answers the forms with their conversations and who wrote the answers, the
+// member who has a form's Discord name, the closing under the answer field, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import FormsPage from './FormsPage';
 
-// The forms, newest first, as the table of forms gives them with the answers DAC wrote to each and the closing each
-// went out with. Answers by member 1, the story dashboard, show as "Jij"; those by member 2 with their name.
+// The forms, newest first, as the table of forms gives them with the conversation of each: the answers DAC wrote
+// ('out', with the closing each went out with) and what the sender wrote back by mail ('in', with its files). Answers by
+// member 1, the story dashboard, show as "Jij"; those by member 2 with their name.
 const FORMS = [
 	{
 		id: 31,
@@ -35,7 +36,7 @@ const FORMS = [
 		],
 		read_at: null,
 		archived_at: null,
-		answers: [],
+		conversation: null,
 	},
 	{
 		id: 30,
@@ -53,28 +54,61 @@ const FORMS = [
 				value: 'Voorbeeld Events',
 			},
 		],
-		read_at: '2026-12-08T10:00:00Z',
+		read_at: null,
 		archived_at: null,
-		answers: [
-			{
-				id: 501,
-				body: 'Leuk! Wat voor avond hebben jullie in gedachten, en waar?',
-				closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
-				created_at: '2026-12-08T10:05:00Z',
-				sent_at: '2026-12-08T10:06:00Z',
-				send_error: null,
-				sent_by: 1,
-			},
-			{
-				id: 506,
-				body: 'Zaterdag 13 maart past ons. Zullen we volgende week even bellen?',
-				closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
-				created_at: '2026-12-09T14:31:00Z',
-				sent_at: null,
-				send_error: '550 Mailbox unavailable',
-				sent_by: 1,
-			},
-		],
+		conversation: {
+			mails: [
+				{
+					id: 501,
+					body: 'Leuk! Wat voor avond hebben jullie in gedachten, en waar?',
+					closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
+					created_at: '2026-12-08T10:05:00Z',
+					sent_at: '2026-12-08T10:06:00Z',
+					send_error: null,
+					sent_by: 1,
+					direction: 'out',
+					from_address: 'contact@example.com',
+					from_name: null,
+					sent_or_received_at: '2026-12-08T10:05:00Z',
+					attachments: [],
+				},
+				{
+					id: 506,
+					body: 'Zaterdag 13 maart past ons. Zullen we volgende week even bellen?',
+					closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
+					created_at: '2026-12-09T14:31:00Z',
+					sent_at: null,
+					send_error: '550 Mailbox unavailable',
+					sent_by: 1,
+					direction: 'out',
+					from_address: 'contact@example.com',
+					from_name: null,
+					sent_or_received_at: '2026-12-09T14:31:00Z',
+					attachments: [],
+				},
+				{
+					id: 512,
+					body: 'Vrijdagen en zaterdagen in maart. We dachten aan een quizavond met hapjes. Hierbij de plattegrond van de zaal.',
+					closing: null,
+					created_at: '2026-12-10T10:12:30Z',
+					sent_at: null,
+					send_error: null,
+					sent_by: null,
+					direction: 'in',
+					from_address: 'tweede@example.com',
+					from_name: 'Second Name',
+					sent_or_received_at: '2026-12-10T10:12:00Z',
+					attachments: [
+						{
+							id: 61,
+							file_name: 'plattegrond-zaal.pdf',
+							content_type: 'application/pdf',
+							size_bytes: 240000,
+						},
+					],
+				},
+			],
+		},
 	},
 	{
 		id: 29,
@@ -89,17 +123,24 @@ const FORMS = [
 		fields: [],
 		read_at: '2026-12-06T08:30:00Z',
 		archived_at: null,
-		answers: [
-			{
-				id: 498,
-				body: 'Natuurlijk. Schikt een gesprek via Discord volgende week?',
-				closing: '<p>Groetjes,<br>Second Member<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
-				created_at: '2026-12-06T08:45:00Z',
-				sent_at: null,
-				send_error: null,
-				sent_by: 2,
-			},
-		],
+		conversation: {
+			mails: [
+				{
+					id: 498,
+					body: 'Natuurlijk. Schikt een gesprek via Discord volgende week?',
+					closing: '<p>Groetjes,<br>Second Member<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
+					created_at: '2026-12-06T08:45:00Z',
+					sent_at: null,
+					send_error: null,
+					sent_by: 2,
+					direction: 'out',
+					from_address: 'contact@example.com',
+					from_name: null,
+					sent_or_received_at: '2026-12-06T08:45:00Z',
+					attachments: [],
+				},
+			],
+		},
 	},
 	{
 		id: 27,
@@ -114,17 +155,24 @@ const FORMS = [
 		fields: [],
 		read_at: '2026-11-18T18:00:00Z',
 		archived_at: '2026-11-19T09:00:00Z',
-		answers: [
-			{
-				id: 470,
-				body: 'Nee hoor, iedereen is welkom. In de Discord hoor je wel als eerste wanneer de volgende is.',
-				closing: null,
-				created_at: '2026-11-18T18:05:00Z',
-				sent_at: '2026-11-18T18:06:00Z',
-				send_error: null,
-				sent_by: 2,
-			},
-		],
+		conversation: {
+			mails: [
+				{
+					id: 470,
+					body: 'Nee hoor, iedereen is welkom. In de Discord hoor je wel als eerste wanneer de volgende is.',
+					closing: null,
+					created_at: '2026-11-18T18:05:00Z',
+					sent_at: '2026-11-18T18:06:00Z',
+					send_error: null,
+					sent_by: 2,
+					direction: 'out',
+					from_address: 'contact@example.com',
+					from_name: null,
+					sent_or_received_at: '2026-11-18T18:05:00Z',
+					attachments: [],
+				},
+			],
+		},
 	},
 ];
 
@@ -179,7 +227,7 @@ const meta: Meta<typeof FormsPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. A form whose Discord name is a member\'s shows that member under the address, with since when they are a member and "Bekijk in Leden". "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
+				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. A form whose Discord name is a member\'s shows that member under the address, with since when they are a member and "Bekijk in Leden". What the sender writes back by mail joins the chat with its files ("per mail") and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
 			},
 			story: {
 				inline: false,

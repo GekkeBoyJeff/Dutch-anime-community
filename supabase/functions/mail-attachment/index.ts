@@ -1,12 +1,16 @@
 // Edge Function mail-attachment: hands one file of a mail to the dashboard, straight from the mailbox. Opening a file
-// in "Berichten › Mail" calls it with the file's id. It signs in to the mailbox of that mail over IMAP, opens the
-// mail's folder read-only and fetches only that part of the mail, by the mail's IMAP number (mail_messages.imap_uid) and
-// the file's part (mail_attachments.part). Nothing is kept: the file stays in the mailbox, and its row only says where
-// it is. An IMAP number belongs to one version of a folder (its UIDVALIDITY): when the server rebuilt the folder since
-// mail-sync stored the number, the answer is gone, so it can never hand over a part of a different mail.
+// in "Berichten" (in a mail, or in a reply to a form) calls it with the file's id. It signs in to the mailbox of that
+// mail over IMAP, opens the mail's folder read-only and fetches only that part of the mail, by the mail's IMAP number
+// (mail_messages.imap_uid) and the file's part (mail_attachments.part). Nothing is kept: the file stays in the mailbox,
+// and its row only says where it is. An IMAP number belongs to one version of a folder (its UIDVALIDITY): when the
+// server rebuilt the folder since mail-sync stored the number, the answer is gone, so it can never hand over a part of a
+// different mail.
 //
-// Who may: the caller's own session token (auth: 'user'), and the file is looked up with the caller's own client, so
-// RLS (private.can_use_mailbox) decides: whoever may use the mailbox finds its files, anyone else finds nothing.
+// Who may: the caller's own session token (auth: 'user'), and the file and its mail are looked up with the caller's own
+// client, so RLS decides: whoever may use the mailbox finds its files (private.can_use_mailbox), the Oyabun those of a
+// form's conversation (private.can_use_forms), anyone else nothing. Where that mail is on the server (its folder and its
+// mailbox's sign-in state) is mail-sync's bookkeeping, which the Oyabun may not read: it is looked up with the secret key,
+// only once the caller found the file.
 //
 // Its secrets are mail-sync's: MAIL_HOST and, per mailbox, MAIL_ADDRESS_n with MAIL_PASSWORD_n.
 //
@@ -26,19 +30,22 @@ import { withSupabase } from 'npm:@supabase/server@1.9.2';
 import { isLoginFailure, isPaused, readMailAccounts, withFolder, withMailServer } from '../_shared/mailServer.ts';
 import type { MailSettings } from '../_shared/mailServer.ts';
 
-// A file as the caller's client finds it: where it is in its mail, the folder that mail is in, and its mailbox.
-type AttachmentLocation = {
+// A file as the caller's client finds it: where it is in its mail, that mail's IMAP number and the folder it is in.
+type FoundAttachment = {
 	part: string;
 	mail: {
 		imap_uid: number | null;
-		folder: {
-			path: string;
-			uid_validity: string | null;
-		} | null;
-		mailbox: {
-			address: string;
-			paused_until: string | null;
-		};
+		folder_id: number | null;
+	};
+};
+
+// A mail's folder as mail-sync keeps it, with its mailbox.
+type MailFolderLocation = {
+	path: string;
+	uid_validity: string | null;
+	mailbox: {
+		address: string;
+		paused_until: string | null;
 	};
 };
 
@@ -59,7 +66,8 @@ const fetchPart = (settings: MailSettings, folder: { path: string; uid_validity:
 export default {
 	// auth: 'user': only a signed-in member may call this, with their own session token. withSupabase checks that token
 	// before this code runs, answers the browser's CORS preflight, and hands over ctx.supabase, the client as that
-	// member, so RLS applies to the lookup below.
+	// member, so RLS applies to the lookup of the file, and ctx.supabaseAdmin, the client with the secret key, for where
+	// its mail is on the server.
 	fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
 		const { attachment_id: attachmentId } = await req.json().catch(() => ({}));
 
@@ -69,9 +77,9 @@ export default {
 
 		const { data: attachment, error } = await ctx.supabase
 			.from('mail_attachments')
-			.select('part, mail:mail_messages (imap_uid, folder:mail_folders!mail_messages_folder_fkey (path, uid_validity), mailbox:mailboxes (address, paused_until))')
+			.select('part, mail:mail_messages (imap_uid, folder_id)')
 			.eq('id', attachmentId)
-			.maybeSingle<AttachmentLocation>();
+			.maybeSingle<FoundAttachment>();
 
 		if (error) {
 			return Response.json({ status: 'error', message: error.message }, { status: 500 });
@@ -81,12 +89,29 @@ export default {
 			return statusResponse('not_found', 404);
 		}
 
-		const { imap_uid: uid, folder, mailbox } = attachment.mail;
+		const { imap_uid: uid, folder_id: folderId } = attachment.mail;
 
-		// No number, or a folder whose version mail-sync has not read yet: there is nothing to ask the server for.
-		if (uid === null || !folder?.uid_validity) {
+		// No number or no folder: the mail is not on the server, so there is nothing to ask it for.
+		if (uid === null || folderId === null) {
 			return statusResponse('gone', 404);
 		}
+
+		const { data: folder, error: folderError } = await ctx.supabaseAdmin
+			.from('mail_folders')
+			.select('path, uid_validity, mailbox:mailboxes (address, paused_until)')
+			.eq('id', folderId)
+			.single<MailFolderLocation>();
+
+		if (folderError || !folder) {
+			return Response.json({ status: 'error', message: folderError?.message }, { status: 500 });
+		}
+
+		// A folder whose version mail-sync has not read yet: its number cannot be trusted.
+		if (!folder.uid_validity) {
+			return statusResponse('gone', 404);
+		}
+
+		const { mailbox } = folder;
 
 		// While mail-sync pauses the mailbox after a refused sign-in, this does not try either.
 		if (isPaused(mailbox)) {
