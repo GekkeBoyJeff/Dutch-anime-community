@@ -21,9 +21,9 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import EventPeopleList from '@/materials/dashboard/events/EventPeopleList/EventPeopleList';
-import type { EventPerson } from '@/materials/dashboard/events/EventPeopleList/EventPeopleList';
 import Hint from '@/materials/dashboard/Hint/Hint';
+import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
+import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
@@ -184,7 +184,7 @@ const OthersPackingCard = ({
 	items,
 	staff,
 }: OthersPackingCardProps) => {
-	const people: EventPerson[] = items.map((item) => {
+	const people: PeopleListItem[] = items.map((item) => {
 		const bringer = staff.find((person) => person.id === item.staff_id);
 
 		return {
@@ -202,7 +202,7 @@ const OthersPackingCard = ({
 			title="Bij de anderen"
 			className="is-hidden"
 		>
-			<EventPeopleList items={people} />
+			<PeopleList items={people} />
 		</Card>
 	);
 };

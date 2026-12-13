@@ -110,8 +110,9 @@ field), look for a component that draws it (the skill component-docs), in the ti
    adding a prop"). With one place, go on.
 3. Something else already draws it by hand in another place: make it one tier component, with a story, and use it in
    both.
-4. Nothing like it exists: draw it in the subject's component. A one-off (the roles matrix, the busiest-hours chart) is
-   not a tier component, and neither is a part that only fills a component with data (`TicketRows` fills DataTable).
+4. Nothing like it exists: draw it in the subject's component. A one-off (a role's row per module, the busiest-hours
+   chart) is not a tier component, and neither is a part that only fills a component with data (`TicketRows` fills
+   DataTable).
 
 A shape any screen can fill with props is a tier component. What is written for one subject's screens lives in that
 subject's folder, and another subject imports it there. No tool checks step 3: look before drawing, and the review of

@@ -1,82 +1,146 @@
 // The access table: per module and per rank or internal role, one cell with "Bewerken", "Lezen" or no access.
 // Everyone with access to "Beheer" reads it; save_module_access() lets only edit access to "Beheer" change it, refuses
 // a cell that may not change (private.fixed_access()), whatever the screen shows, and writes each change in the log.
+// Who keeps access through another rank or role when a cell is lowered is counted here in the browser, from the
+// loaded cells and holders, the way private.member_access_level() counts a member's access in the database.
 
-import { queryOptions } from '@tanstack/react-query';
-
+import type { LoadedInternalRoles } from '@/data/access/internalRoles';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { getHighestAccess } from '@/lib/access/getHighestAccess';
+import type { InternalRole } from '@/lib/access/internalRoles';
+import { ACCESS_ORDER, getModuleLabel } from '@/lib/dashboardModules';
+import type { Access } from '@/lib/dashboardModules';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import type { AccessChange } from '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog';
+import type { RoleHolder } from '@/materials/dashboard/access/InternalRolesPage/InternalRolesPage';
+import type { AccessChange, AccessKeeper } from '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog';
 import type { Tables } from '@/types/database.types';
 
 // One cell of the access table: a rank's or an internal role's access to one module.
 export type AccessCell = Tables<'module_access'>;
 
-// Who one change affects: their count and the first few faces.
+// Who one change affects: how many get the new access, or lose what is taken away, the first few of their faces, and
+// who keeps what is taken away through another rank or role.
 export type AffectedMembers = {
 	count: number;
 	people: AvatarProps[];
+	kept: AccessKeeper[];
 };
 
 // How many faces the dialog before "Opslaan" shows per change.
 const FACES = 5;
 
-// Every cell of the table; "Interne rollen" loads it inside its own loader.
+// Every cell of the table, for the pages of "Beheer › Rollen" and "Interne rollen", inside their own loaders.
 export const loadAccessCells = async () => {
 	const { data } = await getSupabase().from('module_access').select('*').throwOnError();
 
 	return data;
 };
 
-// The table on "Beheer › Rollen".
-export const accessCellsQuery = () => queryOptions({
-	queryKey: ['access', 'cells'],
-	queryFn: loadAccessCells,
-});
+// A member with an internal role, with all the roles they hold.
+type HeldRoles = {
+	holder: RoleHolder;
+	roles: InternalRole[];
+};
 
-const toPerson = (member: { discord_avatar_url: string | null }): AvatarProps => ({
-	src: member.discord_avatar_url ?? undefined,
-});
+// The members with an internal role that a cell reaches, once each with every role they hold: those of its rank, or
+// those who hold its role.
+const findReachedHolders = (cell: AccessCell, holders: RoleHolder[]): HeldRoles[] => {
+	const reached = new Map<number, HeldRoles>();
 
-// Who a change of one cell affects, for the dialog before "Opslaan": a rank's cell everyone with an account and that
-// rank, an internal role's cell everyone with that role. The page awaits it when you click.
-export const loadAffectedMembers = async (cell: AccessCell): Promise<AffectedMembers> => {
-	const supabase = getSupabase();
+	for (const holder of holders) {
+		const roles = holders.filter((held) => held.memberId === holder.memberId).map((held) => held.role);
+		const isOfRole = cell.internal_role !== null && roles.includes(cell.internal_role);
+		const isReached = cell.rank ? holder.rank === cell.rank : isOfRole;
+
+		if (isReached && !reached.has(holder.memberId)) {
+			reached.set(holder.memberId, {
+				holder,
+				roles,
+			});
+		}
+	}
+
+	return [...reached.values()];
+};
+
+// Who keeps more than a lowered cell will give, through their other rank or roles, for "… houdt het, via Redacteur":
+// their access without this cell, as private.member_access_level() would count it after the change.
+const findKeepers = (cell: AccessCell, to: Access, roles: LoadedInternalRoles): Map<number, AccessKeeper> => {
+	const keepers = new Map<number, AccessKeeper>();
+
+	for (const reached of findReachedHolders(cell, roles.holders)) {
+		// A rank's cell leaves the member's internal roles; a role's cell leaves their rank and their other roles.
+		const other = cell.rank
+			? getHighestAccess(roles.cells, cell.module, { roles: reached.roles })
+			: getHighestAccess(roles.cells, cell.module, {
+				rank: reached.holder.rank,
+				roles: reached.roles.filter((role) => role !== cell.internal_role),
+			});
+
+		if (ACCESS_ORDER.indexOf(other.access) > ACCESS_ORDER.indexOf(to)) {
+			keepers.set(reached.holder.memberId, {
+				name: reached.holder.name,
+				via: other.via,
+				access: other.access,
+			});
+		}
+	}
+
+	return keepers;
+};
+
+// Who a change of one cell to `to` affects, for the dialog before "Opslaan" on a role's page: a rank's cell everyone
+// with that rank, an internal role's cell everyone with that role. When access is taken away, those who keep it through
+// another rank or role are counted apart. `roles` is who holds which internal role and the access table, as the page
+// loaded them. The page awaits it when you click.
+export const loadAffectedMembers = async (cell: AccessCell, to: Access, roles: LoadedInternalRoles): Promise<AffectedMembers> => {
+	const isLowered = ACCESS_ORDER.indexOf(to) < ACCESS_ORDER.indexOf(cell.access);
+	const keepers = isLowered ? findKeepers(cell, to, roles) : new Map<number, AccessKeeper>();
+	const kept = [...keepers.values()];
 
 	if (cell.rank) {
-		const { data, count } = await supabase
+		// A few more faces than shown, so the faces of those who keep it can be left out.
+		const { data, count } = await getSupabase()
 			.from('members')
-			.select('discord_avatar_url', { count: 'exact' })
+			.select('id, discord_avatar_url', { count: 'exact' })
 			.eq('rank', cell.rank)
-			.not('auth_user_id', 'is', null)
-			.limit(FACES)
+			.limit(FACES + keepers.size)
 			.throwOnError();
+		const losing = data.filter((member) => !keepers.has(member.id));
 
 		return {
-			count: count ?? 0,
-			people: data.map(toPerson),
+			count: (count ?? 0) - keepers.size,
+			people: losing.slice(0, FACES).map((member) => ({ src: member.discord_avatar_url ?? undefined })),
+			kept,
 		};
 	}
 
-	if (!cell.internal_role) {
-		throw new Error('A cell of the access table has a rank or an internal role.');
-	}
-
-	const { data, count } = await supabase
-		.from('member_internal_roles')
-		.select('member:members!member_internal_roles_member_id_fkey(discord_avatar_url)', { count: 'exact' })
-		.eq('internal_role', cell.internal_role)
-		.limit(FACES)
-		.throwOnError();
+	const reached = findReachedHolders(cell, roles.holders).filter((held) => !keepers.has(held.holder.memberId));
 
 	return {
-		count: count ?? 0,
-		people: data.map((held) => toPerson(held.member)),
+		count: reached.length,
+		people: reached.slice(0, FACES).map((held) => ({ src: held.holder.avatarUrl })),
+		kept,
 	};
 };
 
-// Saves the changed cells together: "Opslaan" in the dialog on "Beheer › Rollen". The table, what a role gives on
+// What a role does with a module after one saved change, in the toast: "bewerkt nu Inhoud".
+const describeSavedAccess = (change: AccessChange): string => {
+	const moduleLabel = getModuleLabel(change.cell.module);
+
+	if (change.to === 'edit') {
+		return `${change.name} bewerkt nu ${moduleLabel}.`;
+	}
+
+	if (change.to === 'read') {
+		return `${change.name} leest nu ${moduleLabel}.`;
+	}
+
+	return `${change.name} ziet ${moduleLabel} nu niet meer.`;
+};
+
+// Saves the changed cells together: "Opslaan" in the dialog on a role's page. The roles, what a role gives on
 // "Interne rollen" and the log all change, so everything under 'access' loads again.
 export const useSaveAccess = () => useSave({
 	save: (changes: AccessChange[]) => getSupabase().rpc('save_module_access', {
@@ -85,7 +149,11 @@ export const useSaveAccess = () => useSave({
 			access: change.to,
 		})),
 	}).throwOnError(),
-	success: 'Toegang opgeslagen. Het geldt meteen.',
+	success: (changes) => {
+		const [change] = changes;
+
+		return changes.length === 1 && change ? `Opgeslagen. ${describeSavedAccess(change)}` : 'Toegang opgeslagen. Het geldt meteen.';
+	},
 	failure: 'Niet opgeslagen. Probeer het opnieuw.',
 	refresh: [['access']],
 });

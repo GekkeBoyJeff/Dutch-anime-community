@@ -1,7 +1,7 @@
-// The audit log: every step of every module as "Beheer › Logboek" lists it, and the one loader both log pages read
-// ("Leden › Logboek" asks loadLogSteps for its own module). The database writes the log itself (triggers), names each
-// step's module, and nobody can change it; RLS shows the whole log to anyone with access to "Beheer", and the steps of
-// its own module to "Leden".
+// The audit log: every step of every module as "Beheer › Logboek" lists it, the one loader both log pages read
+// ("Leden › Logboek" asks loadLogSteps for its own module), and the newest change of a role's access for its page. The
+// database writes the log itself (triggers), names each step's module, and nobody can change it; RLS shows the whole
+// log to anyone with access to "Beheer", and the steps of its own module to "Leden".
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -9,7 +9,7 @@ import { getLogPerson, loadLogPeople } from '@/data/members/logPeople';
 import type { LogPerson } from '@/data/members/logPeople';
 import { getSupabase } from '@/data/supabase';
 import { getDetailText } from '@/lib/access/getDetailText';
-import type { InternalRole } from '@/lib/access/internalRoles';
+import type { InternalRole, RoleKey } from '@/lib/access/internalRoles';
 import { ACCESS_LABELS, getRoleLabel } from '@/lib/access/internalRoles';
 import { getModuleLabel, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
@@ -36,15 +36,21 @@ const AMELIA: LogPerson = { name: 'Amelia' };
 // A step without a member other than an unban was done in the database itself, such as a migration.
 const DATABASE: LogPerson = { name: 'Database' };
 
-// The rank or role and the module of a changed cell: "Yakuza: Geld van Bewerken naar Lezen".
-const describeCellChange = (details: unknown): string => {
-	const rank = getDetailText(details, 'rank');
-	const holder = rank ? RANK_LABELS[rank as Rank] : getRoleLabel(getDetailText(details, 'internal_role') as InternalRole);
+// The module of a changed cell, from which access to which: "Geld van Bewerken naar Lezen".
+const describeAccessChange = (details: unknown): string => {
 	const moduleLabel = getModuleLabel(getDetailText(details, 'module') as ModuleKey);
 	const from = ACCESS_LABELS[getDetailText(details, 'from') as Access];
 	const to = ACCESS_LABELS[getDetailText(details, 'to') as Access];
 
-	return `${holder}: ${moduleLabel} van ${from} naar ${to}`;
+	return `${moduleLabel} van ${from} naar ${to}`;
+};
+
+// The rank or role and the module of a changed cell: "Yakuza: Geld van Bewerken naar Lezen".
+const describeCellChange = (details: unknown): string => {
+	const rank = getDetailText(details, 'rank');
+	const holder = rank ? RANK_LABELS[rank as Rank] : getRoleLabel(getDetailText(details, 'internal_role') as InternalRole);
+
+	return `${holder}: ${describeAccessChange(details)}`;
 };
 
 // One step as a short Dutch sentence ("Gaf Kiwi de interne rol Redacteur"), naming the member it is about and the
@@ -129,6 +135,37 @@ export const loadLogSteps = async (module?: ModuleKey): Promise<LogStep[]> => {
 			moduleKey: step.module,
 		};
 	});
+};
+
+// The newest change of one rank's or internal role's access, for "Laatst aangepast" on its page in "Beheer › Rollen":
+// who made it, which module it changed from which access to which, and when; undefined when it never changed. The
+// database writes the rank or the role of each changed cell in the step's details (log_module_access_change).
+export const loadLastAccessChange = async (column: 'rank' | 'internal_role', role: RoleKey): Promise<AuditLogItem | undefined> => {
+	const { data: steps } = await getSupabase()
+		.from('audit_log')
+		.select('id, created_at, actor_member_id, subject_member_id, details')
+		.eq('action', 'module_access_changed')
+		.eq(`details->>${column}`, role)
+		.order('created_at', { ascending: false })
+		.order('id', { ascending: false })
+		.limit(1)
+		.throwOnError();
+	const [step] = steps;
+
+	if (!step) {
+		return undefined;
+	}
+
+	const people = await loadLogPeople(steps);
+	const actor = step.actor_member_id ? getLogPerson(people, step.actor_member_id) : DATABASE;
+
+	return {
+		id: step.id,
+		createdAt: step.created_at,
+		who: actor.name,
+		whoAvatarUrl: actor.avatarUrl,
+		what: describeAccessChange(step.details),
+	};
 };
 
 // Every step, with its module's name for the column "Module".

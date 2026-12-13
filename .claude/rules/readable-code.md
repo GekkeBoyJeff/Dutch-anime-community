@@ -70,6 +70,7 @@ Ambiguous words stay out of the table but follow it too: "concept" is `draft`, "
 | plannen | plan |
 | programma | programme |
 | resultaten | results |
+| rol | role |
 | rollen | roles |
 | scannen | badge-scan |
 | scherm | screen |

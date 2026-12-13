@@ -8,7 +8,7 @@ const meta: Meta<typeof ListItem> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'One row of a list: an icon, a title with a line under it, and an arrow when the row leads somewhere.',
+				component: 'One row of a list: an icon, a title with a line under it, and at the end a short text (value) and an icon, such as an arrow when the row leads somewhere.',
 			},
 		},
 	},

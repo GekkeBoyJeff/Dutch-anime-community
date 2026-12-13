@@ -37,8 +37,8 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import CameraScreen from '@/materials/dashboard/CameraScreen/CameraScreen';
-import EventPeopleList from '@/materials/dashboard/events/EventPeopleList/EventPeopleList';
 import ScanVisitorDialog from '@/materials/dashboard/events/ScanVisitorDialog/ScanVisitorDialog';
+import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
 import type { ViewfinderTone } from '@/materials/dashboard/Viewfinder/Viewfinder';
@@ -329,7 +329,7 @@ const TodayList = ({
 				onChange={(change) => onQueryChange(change.target.value)}
 			/>
 			{foundScans.length > 0 ? (
-				<EventPeopleList
+				<PeopleList
 					items={foundScans.map((scan) => ({
 						key: String(scan.member_id),
 						avatarUrl: scan.photo_url ?? undefined,

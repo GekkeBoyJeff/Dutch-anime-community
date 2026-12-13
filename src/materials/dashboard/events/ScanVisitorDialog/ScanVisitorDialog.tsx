@@ -11,7 +11,7 @@ import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import { formatDate } from '@/lib/formatDates';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
-import EventPeopleList from '@/materials/dashboard/events/EventPeopleList/EventPeopleList';
+import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -97,7 +97,7 @@ const ScanVisitorDialog = ({
 					onRetry={search.retry}
 				/>
 			)}
-			{visitors.length > 0 && <EventPeopleList items={visitors} />}
+			{visitors.length > 0 && <PeopleList items={visitors} />}
 			{search.status === 'none' && <p className="body is-small">Niemand gevonden.</p>}
 		</Modal>
 	);

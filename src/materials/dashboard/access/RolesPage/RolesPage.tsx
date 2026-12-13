@@ -1,376 +1,77 @@
 'use client';
 
-// RolesPage is "Beheer › Rollen", at /dashboard/beheer/: the access table. Per module (rows) and per rank or internal
-// role (columns) one cell says "Bewerken", "Lezen" or nothing. A saved change works at once: the database asks this
-// table on every request, and the menu reads it on the next load.
+// RolesPage is "Beheer › Rollen", at /dashboard/beheer/: every role, the seven ranks from Discord and the three internal
+// roles, each with what it may do in one line and how many people have it. A role opens its own page (RolePage), where
+// its access per module changes.
 
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 
-import type { AccessCell } from '@/data/access/access';
-import { accessCellsQuery, loadAffectedMembers, useSaveAccess } from '@/data/access/access';
-import { useDashboard } from '@/hooks/useDashboard';
-import type { InternalRole } from '@/lib/access/internalRoles';
-import { ACCESS_LABELS, INTERNAL_ROLES } from '@/lib/access/internalRoles';
-import { classNames } from '@/lib/classNames';
-import { getModuleLabel, MODULES, RANK_LABELS } from '@/lib/dashboardModules';
-import type { Access, Rank } from '@/lib/dashboardModules';
-import { notify } from '@/lib/notify';
-import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import { rolesQuery } from '@/data/access/roles';
+import ListItem from '@/materials/basics/ListItem/ListItem';
+import type { ListItemProps } from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
-import Menu from '@/materials/components/Menu/Menu';
-import SaveAccessDialog from '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog';
-import type { AccessChange } from '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import Hint from '@/materials/dashboard/Hint/Hint';
 
-// One column: a rank from Discord or an internal role.
-type AccessColumn = {
-	key: string;
-	label: string;
-	internalRole?: InternalRole;
+type RoleGroupProps = {
+	// The name of the group ("Rangen uit Discord").
+	title: string;
+	// The roles in it, in order, each as its row.
+	items: ListItemProps[];
 };
 
-// The ranks first (the order of RANK_LABELS, "Lid" to "Oyabun"), then the internal roles.
-const COLUMNS: AccessColumn[] = [
-	...(Object.keys(RANK_LABELS) as Rank[]).map((rank) => ({
-		key: rank,
-		label: RANK_LABELS[rank],
-	})),
-	...INTERNAL_ROLES.map((role) => ({
-		key: role.key,
-		// A soft hyphen (\u00AD) lets the long header break as "Penning-meester", so all eleven columns fit on a desktop.
-		label: role.key === 'treasurer' ? 'Penning\u00ADmeester' : role.label,
-		internalRole: role.key,
-	})),
-];
-
-const ACCESS_ICONS: Record<Access, IconName | undefined> = {
-	edit: 'success',
-	read: 'eye',
-	none: undefined,
-};
-
-// The choices of a cell, top to bottom.
-const ACCESS_CHOICES: Access[] = ['edit', 'read', 'none'];
-
-const findColumn = (cell: AccessCell): AccessColumn | undefined => COLUMNS.find((column) => column.key === (cell.rank ?? cell.internal_role));
-
-// One access level as the table shows it: a tick and "Bewerken", an eye and "Lezen", or a dash.
-const AccessValue = ({ access }: { access: Access }) => {
-	const icon = ACCESS_ICONS[access];
-
-	if (!icon) {
-		return (
-			<span className="roles-access is-none">
-				<span aria-hidden="true">—</span>
-				<VisuallyHidden value={ACCESS_LABELS.none} />
-			</span>
-		);
-	}
-
-	return (
-		<span className={`roles-access is-${access}`}>
-			<Icon name={icon} />
-			{ACCESS_LABELS[access]}
-		</span>
-	);
-};
-
-type AccessTableProps = {
-	// Every cell of the table, as loaded.
-	items: AccessCell[];
-	// Turns every cell that may change into a choice.
-	isEditing: boolean;
-	// The access a cell shows: the one chosen while editing, or the saved one.
-	getCellAccess: (cell: AccessCell) => Access;
-	// Why a cell cannot change, or undefined when it can.
-	findLockReason: (cell: AccessCell) => string | undefined;
-	// Takes the choice made in a cell's menu.
-	onChoose: (cell: AccessCell, label: string) => void;
-};
-
-// The access table: a row per module and a column per rank or internal role; it scrolls sideways when it does not fit.
-const AccessTable = ({
+// One group of roles under its name and how many there are.
+const RoleGroup = ({
+	title,
 	items,
-	isEditing,
-	getCellAccess,
-	findLockReason,
-	onChoose,
-}: AccessTableProps) => (
-	<div
-		className="roles-scroll"
-		role="region"
-		aria-label="Toegang per module"
-		tabIndex={0}
-	>
-		<table className={classNames('roles-table', isEditing && 'is-editing')}>
-			<thead>
-				<tr className="roles-table-head">
-					<th
-						scope="col"
-						className="roles-table-cell"
-					>
-						Module
-					</th>
-					{COLUMNS.map((column) => (
-						<th
-							key={column.key}
-							scope="col"
-							className={classNames('roles-table-cell', column.internalRole && 'is-role')}
-						>
-							<span className="roles-column-name">{column.label}</span>
-							<span className="roles-column-source">{column.internalRole ? 'Intern' : 'Discord'}</span>
-						</th>
-					))}
-				</tr>
-			</thead>
-			<tbody>
-				{MODULES.map((module) => (
-					<tr
-						key={module.key}
-						className="roles-table-row"
-					>
-						<th
-							scope="row"
-							className="roles-table-cell"
-						>
-							<span className="roles-module">
-								<Icon name={module.icon} />
-								{module.label}
-							</span>
-						</th>
-						{COLUMNS.map((column) => {
-							const cell = items.find((item) => item.module === module.key
-								&& (item.rank ?? item.internal_role) === column.key);
-
-							if (!cell) {
-								return (
-									<td
-										key={column.key}
-										className="roles-table-cell"
-									/>
-								);
-							}
-
-							const access = getCellAccess(cell);
-							const lockReason = findLockReason(cell);
-
-							return (
-								<td
-									key={column.key}
-									className={classNames('roles-table-cell', column.internalRole && 'is-role', `is-${access}`)}
-								>
-									{(!isEditing || lockReason) && (
-										<span
-											className="roles-cell"
-											title={isEditing ? lockReason : undefined}
-										>
-											<AccessValue access={access} />
-											{isEditing && lockReason && <VisuallyHidden value={lockReason} />}
-										</span>
-									)}
-									{isEditing && !lockReason && (
-										<Menu
-											items={ACCESS_CHOICES.map((choice) => ({
-												label: ACCESS_LABELS[choice],
-												icon: ACCESS_ICONS[choice],
-											}))}
-											value={ACCESS_LABELS[access]}
-											onValueChange={(label) => onChoose(cell, label)}
-										>
-											<Interactive ariaLabel={`${column.label} · ${module.label}: ${ACCESS_LABELS[access]}`}>
-												{access === 'none' ? '—' : ACCESS_LABELS[access]}
-												<Icon name="chevron-down" />
-											</Interactive>
-										</Menu>
-									)}
-								</td>
-							);
-						})}
-					</tr>
-				))}
-			</tbody>
-		</table>
+}: RoleGroupProps) => (
+	<div className="roles-group">
+		<h2 className="title is-caption roles-group-title">
+			{title}
+			<span className="roles-group-count">{items.length}</span>
+		</h2>
+		<ul className="roles-list">
+			{items.map((item) => (
+				<li
+					key={item.url}
+					className="roles-list-row"
+				>
+					<ListItem
+						title={item.title}
+						sub={item.sub}
+						value={item.value}
+						trailingIcon="chevron-right"
+						url={item.url}
+					/>
+				</li>
+			))}
+		</ul>
 	</div>
 );
 
-// "Aanpassen" turns every cell that may change into a choice; "Opslaan" first shows a dialog with who each change
-// affects, then saves all changes together through save_module_access(). The cells that never change (Start and Jij
-// for everyone, the Oyabun's Beheer, your own Beheer, and the Web-developer column for anyone but the Oyabun) stay plain
-// text, with the reason in their tooltip and in the line under the table. The database refuses them too; the screen
-// only explains it.
 const RolesPage = () => {
-	const { own } = useDashboard();
-	const accessCells = useQuery(accessCellsQuery());
-	const saveAccess = useSaveAccess();
-	const [isEditing, setIsEditing] = useState(false);
-	// The changed cells while editing: cell id → new access.
-	const [draft, setDraft] = useState<Record<number, Access>>({});
-	// The changes in the save dialog, once "Opslaan" has loaded who they affect.
-	const [pendingChanges, setPendingChanges] = useState<AccessChange[]>();
-
-	const cells = accessCells.data ?? [];
-	const getCellAccess = (cell: AccessCell): Access => draft[cell.id] ?? cell.access;
-	const isOwnCell = (cell: AccessCell): boolean => cell.rank === own.rank
-		|| (cell.internal_role !== null && own.roles.includes(cell.internal_role));
-	// The Beheer cells that give the viewer edit access now: the last one of them stays.
-	const ownManageCells = cells.filter((cell) => cell.module === 'manage' && isOwnCell(cell) && getCellAccess(cell) === 'edit');
-
-	// Why a cell cannot change, or undefined when it can. The same rules as private.fixed_access() and
-	// save_module_access() in the database, which refuse these changes whatever the screen shows.
-	const findLockReason = (cell: AccessCell): string | undefined => {
-		if (cell.module === 'start' || cell.module === 'me') {
-			return 'Start en Jij heeft iedereen.';
-		}
-
-		if (cell.module === 'manage' && cell.rank === 'oyabun') {
-			return 'De Oyabun houdt altijd Beheer.';
-		}
-
-		// Only the Oyabun gives the web-developer role, so only the Oyabun changes what it opens.
-		if (cell.internal_role === 'web_developer' && own.rank !== 'oyabun') {
-			return 'Alleen de Oyabun past Web-developer aan.';
-		}
-
-		if (ownManageCells.length === 1 && ownManageCells[0]?.id === cell.id) {
-			return 'Je eigen toegang tot Beheer haal je niet weg.';
-		}
-
-		return undefined;
-	};
-
-	const changedCells = cells.filter((cell) => draft[cell.id] !== undefined && draft[cell.id] !== cell.access);
-
-	const handleStartEditing = () => setIsEditing(true);
-
-	const handleCancel = () => {
-		setDraft({});
-		setIsEditing(false);
-	};
-
-	const handleChoose = (cell: AccessCell, label: string) => {
-		const access = ACCESS_CHOICES.find((choice) => ACCESS_LABELS[choice] === label) ?? cell.access;
-
-		setDraft((current) => ({
-			...current,
-			[cell.id]: access,
-		}));
-	};
-
-	// "Opslaan": without changes it only leaves editing; with changes it first loads who they affect, so the dialog
-	// opens with them.
-	const handleOpenSave = async () => {
-		if (changedCells.length === 0) {
-			setIsEditing(false);
-			return;
-		}
-
-		try {
-			const changes = await Promise.all(changedCells.map(async (cell) => ({
-				cell,
-				name: `${findColumn(cell)?.label} · ${getModuleLabel(cell.module)}`,
-				to: getCellAccess(cell),
-				affected: await loadAffectedMembers(cell),
-			})));
-
-			setPendingChanges(changes);
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Niet geladen wie dit raakt. Probeer het opnieuw.',
-			});
-		}
-	};
-
-	const handleSave = () => {
-		if (!pendingChanges) {
-			return;
-		}
-
-		saveAccess.mutate(pendingChanges, {
-			onSuccess: () => {
-				setPendingChanges(undefined);
-				setDraft({});
-				setIsEditing(false);
-			},
-		});
-	};
+	const roles = useQuery(rolesQuery());
 
 	return (
 		<div className="roles">
 			<DashboardPage
-				actions={isEditing
-					? [
-						{
-							value: 'Annuleren',
-							variant: 'outline',
-							icon: 'close',
-							onClick: handleCancel,
-						},
-						{
-							value: 'Opslaan',
-							variant: 'primary',
-							icon: 'check',
-							onClick: handleOpenSave,
-						},
-					]
-					: [
-						{
-							value: 'Aanpassen',
-							variant: 'outline',
-							icon: 'edit',
-							disabled: !accessCells.data,
-							onClick: handleStartEditing,
-						},
-					]}
-				query={accessCells}
+				query={roles}
 				failedText="De rollen zijn niet geladen."
 			>
-				{(loadedCells) => (
+				{(loaded) => (
 					<>
-						<div className="roles-stack">
-							<Card variant="outline">
-								<div className="roles-legend">
-									<ul className="roles-legend-levels">
-										<li><AccessValue access="edit" /></li>
-										<li><AccessValue access="read" /></li>
-										<li className="roles-access is-none">— Geen toegang</li>
-									</ul>
-									<p className="body is-small roles-legend-note">Jij en Start heeft iedereen</p>
-								</div>
-
-								<AccessTable
-									items={loadedCells}
-									isEditing={isEditing}
-									getCellAccess={getCellAccess}
-									findLockReason={findLockReason}
-									onChoose={handleChoose}
-								/>
-							</Card>
-
-							{isEditing && (
-								<Hint
-									icon="lock"
-									text={own.isOyabun
-										? 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, en Beheer houden de Oyabun en jijzelf.'
-										: 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, Beheer houden de Oyabun en jijzelf, en Web-developer past alleen de Oyabun aan.'}
-								/>
-							)}
-							<p className="body is-small roles-note">
-								Rangen komen uit Discord en wisselen vanzelf. Interne rollen geef je hier, onder Interne rollen.
-							</p>
-						</div>
-
-						<SaveAccessDialog
-							items={pendingChanges}
-							isPending={saveAccess.isPending}
-							onClose={() => setPendingChanges(undefined)}
-							onConfirm={handleSave}
-						/>
+						<Card variant="outline">
+							<RoleGroup
+								title="Rangen uit Discord"
+								items={loaded.ranks}
+							/>
+							<RoleGroup
+								title="Interne rollen"
+								items={loaded.internalRoles}
+							/>
+						</Card>
+						<p className="body is-small roles-note">
+							Rangen komen uit Discord en wisselen vanzelf. Interne rollen geef je onder Interne rollen. Jij en Start heeft iedereen.
+						</p>
 					</>
 				)}
 			</DashboardPage>

@@ -13,9 +13,9 @@
 
 import type { QueryClient } from '@tanstack/react-query';
 
-import { accessCellsQuery } from '@/data/access/access';
 import { auditLogQuery } from '@/data/access/auditLog';
 import { internalRolesQuery } from '@/data/access/internalRoles';
+import { roleQuery, rolesQuery } from '@/data/access/roles';
 import { mediaWithEventsQuery } from '@/data/content/media';
 import { postQuery, postsQuery } from '@/data/content/posts';
 import { sitePagesQuery } from '@/data/content/sitePages';
@@ -53,9 +53,10 @@ const getId = (params: URLSearchParams): number => Number(params.get('id'));
 
 const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
-	'/dashboard/beheer/': (client) => client.prefetchQuery(accessCellsQuery()),
+	'/dashboard/beheer/': (client) => client.prefetchQuery(rolesQuery()),
 	'/dashboard/beheer/interne-rollen/': (client) => client.prefetchQuery(internalRolesQuery()),
 	'/dashboard/beheer/logboek/': (client) => client.prefetchQuery(auditLogQuery()),
+	'/dashboard/beheer/rol/': (client, params) => client.prefetchQuery(roleQuery(params.get('id') ?? '')),
 	'/dashboard/berichten/': (client, _params, own) => client.prefetchQuery(formsQuery(own.id)),
 	'/dashboard/berichten/mail/': (client, _params, own) => client.prefetchQuery(mailQuery(own.id)),
 	'/dashboard/berichten/mailboxen/': (client) => client.prefetchQuery(mailboxesQuery()),

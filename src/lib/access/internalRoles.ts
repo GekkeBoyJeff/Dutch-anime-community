@@ -1,14 +1,19 @@
-// What: the Dutch words for the internal roles (name, icon, what each one gives) and the access levels.
-// Why: "Rollen", "Interne rollen", "Logboek" and the line under your name in the menu all write them, so they say the
-// same thing everywhere. A rank's name comes from RANK_LABELS in src/lib/dashboardModules.ts.
+// What: the internal roles (as the database names them, and their Dutch name, icon and what each one gives), a role of
+// Beheer as a rank or an internal role, and the Dutch words for the access levels.
+// Why: "Rollen", a role's page, "Interne rollen", "Logboek" and the line under your name in the menu all write them, so
+// they say the same thing everywhere. A rank's name comes from RANK_LABELS in src/lib/dashboardModules.ts.
 // Use: const label = getRoleLabel(holder.role); or ACCESS_LABELS[access] → "Bewerken".
 
-import type { Access } from '@/lib/dashboardModules';
+import type { Access, Rank } from '@/lib/dashboardModules';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Database } from '@/types/database.types';
 
 // An internal role as the database names it ('treasurer' for "Penningmeester").
 export type InternalRole = Database['public']['Enums']['internal_role'];
+
+// A role of "Beheer › Rollen" as its page's ?id= names it: a rank from Discord ('yakuza') or an internal role
+// ('editor'). The two never share a name.
+export type RoleKey = Rank | InternalRole;
 
 // One internal role as Beheer shows it.
 type InternalRoleEntry = {
@@ -50,7 +55,7 @@ export const INTERNAL_ROLES: InternalRoleEntry[] = [
 // The name of one internal role ("Redacteur").
 export const getRoleLabel = (role: InternalRole): string => INTERNAL_ROLES.find((entry) => entry.key === role)?.label ?? role;
 
-// The access levels as the access table on "Rollen" writes them.
+// The access levels as Beheer writes them.
 export const ACCESS_LABELS: Record<Access, string> = {
 	edit: 'Bewerken',
 	read: 'Lezen',
