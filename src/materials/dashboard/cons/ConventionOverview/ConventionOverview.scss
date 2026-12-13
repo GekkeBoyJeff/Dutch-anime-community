@@ -4,29 +4,4 @@
 		flex-direction: column;
 		gap: spacing(xs);
 	}
-
-	.convention-overview-agreements {
-		.convention-overview-agreement {
-			display: flex;
-			align-items: flex-start;
-			gap: spacing(m);
-			padding-block: spacing(m);
-
-			& + .convention-overview-agreement {
-				border-block-start: $line solid $border;
-			}
-
-			.convention-overview-agreement-text {
-				display: flex;
-				flex: 1;
-				flex-direction: column;
-				gap: spacing(xs);
-				min-inline-size: 0;
-
-				.convention-overview-agreement-meta {
-					color: $color-secondary;
-				}
-			}
-		}
-	}
 }

@@ -23,6 +23,7 @@ import type { Fact } from '@/materials/components/FactList/FactList';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
+import FieldWithButton from '@/materials/forms/FieldWithButton/FieldWithButton';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
 // A file that came with a mail. It stays in the mailbox until it is opened (openAttachment).
@@ -182,7 +183,15 @@ const ConversationAnswer = ({
 	});
 
 	return (
-		<div className="message-conversation-answer">
+		<FieldWithButton
+			action={{
+				value: 'Versturen',
+				icon: 'send',
+				disabled: body.trim() === '',
+				isPending: sendReply.isPending,
+				onClick: handleSend,
+			}}
+		>
 			<TextArea
 				rows={2}
 				placeholder="Schrijf een antwoord"
@@ -190,14 +199,7 @@ const ConversationAnswer = ({
 				value={body}
 				onChange={(change) => setBody(change.target.value)}
 			/>
-			<Button
-				value="Versturen"
-				icon="send"
-				disabled={body.trim() === ''}
-				isPending={sendReply.isPending}
-				onClick={handleSend}
-			/>
-		</div>
+		</FieldWithButton>
 	);
 };
 

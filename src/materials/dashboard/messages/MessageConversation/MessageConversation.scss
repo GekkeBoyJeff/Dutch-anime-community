@@ -118,33 +118,16 @@
 		}
 	}
 
-	.message-conversation-answer {
+	.field-with-button {
 		position: sticky;
 		inset-block-end: calc($tab-bar-clearance - spacing(5xl));
 		z-index: $z-sticky;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: flex-end;
-		gap: spacing(m);
 		padding-block: spacing(l);
 		border-block-start: $line solid $border;
 		background-color: $background;
 
-		@include bp(tablet) {
-			flex-wrap: nowrap;
-		}
-
 		@include bp(desktop) {
 			inset-block-end: 0;
-		}
-
-		> .text-area {
-			flex: 1 1 100%;
-
-			@include bp(tablet) {
-				flex-basis: 0;
-			}
 		}
 	}
 }

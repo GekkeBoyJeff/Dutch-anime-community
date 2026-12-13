@@ -1,0 +1,34 @@
+.convention-agreements {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xs);
+
+	.convention-agreements-list {
+		.convention-agreements-line {
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(m);
+			padding-block: spacing(m);
+
+			& + .convention-agreements-line {
+				border-block-start: $line solid $border;
+			}
+
+			.convention-agreements-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				gap: spacing(xs);
+				min-inline-size: 0;
+
+				.convention-agreements-meta {
+					color: $color-secondary;
+				}
+
+				.convention-agreements-value {
+					white-space: pre-line;
+				}
+			}
+		}
+	}
+}

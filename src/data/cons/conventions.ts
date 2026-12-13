@@ -10,6 +10,7 @@ import type { ConsPerson } from '@/data/cons/consPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
+import type { ConventionAgreement } from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
 import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import type { Enums, Tables } from '@/types/database.types';
 
@@ -72,15 +73,6 @@ export type ConventionMember = {
 	avatarUrl?: string;
 	// What they do for DAC at this con: "Panels en facturen".
 	role: string;
-};
-
-// One line of what was agreed with the con, with who wrote it down.
-export type ConventionAgreement = {
-	id: number;
-	text: string;
-	createdAt: string;
-	// Who wrote it down. Defaults to none: a member who is gone.
-	writer?: ConsPerson;
 };
 
 // One convention with what its page shows.

@@ -1,7 +1,7 @@
 // Storybook stories for ConventionPage: one convention with its next edition, two people at the con, a member of DAC and
 // what was agreed, as its tables answer, on its "Overzicht" (Default) and its tab "Contacten" (Contacts); a convention
-// that does not exist (Missing), and when loading fails (Failed). Mock Service Worker answers the page's requests, and
-// also who may keep the contact, for "Aanpassen" and "Iemand van DAC".
+// that does not exist (Missing), and when loading fails (Failed). Mock Service Worker answers the page's requests, who
+// may keep the contact, for "Aanpassen" and "Iemand van DAC", and a line written down under "Wat er is afgesproken".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -101,10 +101,11 @@ const meta: Meta<typeof ConventionPage> = {
 			http.get('*/rest/v1/convention_agreements', () => HttpResponse.json(AGREEMENTS)),
 			http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
 			http.post('*/rest/v1/rpc/list_cons_editors', () => HttpResponse.json(EDITORS)),
+			http.post('*/rest/v1/convention_agreements', () => new HttpResponse(null, { status: 201 })),
 		],
 		docs: {
 			description: {
-				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its tabs: the "Overzicht" (the next edition, what was agreed last, who at DAC keeps the contact and the people at the con) and "Contacten" (the people at the con and the members of DAC around it). Someone at the con opens over the tab, from its address (&contact=).',
+				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its tabs: the "Overzicht" (the next edition, what was agreed last, who at DAC keeps the contact and the people at the con) and "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there). Someone at the con opens over the tab, from its address (&contact=).',
 			},
 			story: {
 				inline: false,

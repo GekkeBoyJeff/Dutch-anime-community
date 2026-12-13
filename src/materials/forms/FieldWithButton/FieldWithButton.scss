@@ -1,0 +1,19 @@
+.field-with-button {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: flex-end;
+	gap: spacing(m);
+
+	@include bp(tablet) {
+		flex-wrap: nowrap;
+	}
+
+	> .text-area {
+		flex: 1 1 100%;
+
+		@include bp(tablet) {
+			flex-basis: 0;
+		}
+	}
+}

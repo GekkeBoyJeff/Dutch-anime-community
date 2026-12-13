@@ -6,9 +6,6 @@ import type { ConventionContact, LoadedConvention } from '@/data/cons/convention
 import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/cons/buildConsUrls';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
-import { formatWhen } from '@/lib/formatDates';
-import { getFirstName } from '@/lib/members/getFirstName';
-import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -17,6 +14,7 @@ import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
+import ConventionAgreements from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
 import { buildContactKeeperItem } from '@/materials/dashboard/cons/ConventionContacts/ConventionContacts';
 import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
@@ -84,7 +82,6 @@ const buildPersonItem = (person: ConventionContact, conventionId: number): Peopl
 const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 	const { nextEdition, contact, people } = convention;
 	const conventionId = convention.convention.id;
-	const agreements = convention.agreements.slice(0, AGREEMENTS_SHOWN);
 
 	return (
 		<Columns className="convention-overview">
@@ -118,29 +115,12 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 					<Card
 						variant="outline"
 						title="Laatst afgesproken"
+						link={{
+							value: 'Contacten',
+							url: buildConventionUrl(conventionId, 'contacten'),
+						}}
 					>
-						{agreements.length > 0 && (
-							<ul className="convention-overview-agreements">
-								{agreements.map((agreement) => (
-									<li
-										key={agreement.id}
-										className="convention-overview-agreement"
-									>
-										<Avatar
-											src={agreement.writer?.avatarUrl}
-											size={32}
-										/>
-										<span className="convention-overview-agreement-text">
-											<span className="body is-caption convention-overview-agreement-meta">
-												{[agreement.writer && getFirstName(agreement.writer.name), formatWhen(agreement.createdAt, 'day')].filter(Boolean).join(' · ')}
-											</span>
-											<span className="body is-small">{agreement.text}</span>
-										</span>
-									</li>
-								))}
-							</ul>
-						)}
-						{agreements.length === 0 && <p className="body is-small">Nog niets afgesproken.</p>}
+						<ConventionAgreements items={convention.agreements.slice(0, AGREEMENTS_SHOWN)} />
 					</Card>
 				</Stack>
 			</Column>

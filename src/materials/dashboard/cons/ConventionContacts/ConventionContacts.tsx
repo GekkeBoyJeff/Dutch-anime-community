@@ -1,6 +1,7 @@
 // ConventionContacts is the tab "Contacten" of a convention: the people at the con with their role, how to reach them
-// and a note, and under them who at DAC keeps the contact and the members with what they do for this con. With edit
-// access to Cons they are added, changed and removed here.
+// and a note, under them who at DAC keeps the contact and the members with what they do for this con, and then what was
+// agreed with the con. With edit access to Cons they are added, changed and removed here, and what was agreed is
+// written down here.
 
 import { useState } from 'react';
 
@@ -22,6 +23,7 @@ import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
+import ConventionAgreements from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
 import ConventionContactDialog from '@/materials/dashboard/cons/ConventionContactDialog/ConventionContactDialog';
 import type { ConventionContactDraft } from '@/materials/dashboard/cons/ConventionContactDialog/ConventionContactDialog';
 import type { ConsEditor } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
@@ -35,9 +37,12 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 export type ConventionContactsProps = {
-	// The convention with the people around it, as its page loaded it.
+	// The convention with the people around it and what was agreed, as its page loaded it.
 	convention: LoadedConvention;
 };
+
+// How many lines of what was agreed show, newest first, until "Alles" shows the rest.
+const AGREEMENTS_SHOWN = 5;
 
 // The row of who at DAC keeps the contact with the organisation, under "Bij DAC" here and on the "Overzicht".
 export const buildContactKeeperItem = (keeper: ConsPerson): PeopleListItem => ({
@@ -420,6 +425,8 @@ const ConventionMembersCard = ({
 const ConventionContacts = ({ convention }: ConventionContactsProps) => {
 	const { modules } = useDashboard();
 	const canEdit = hasEditAccess(modules, 'cons');
+	const [isEveryAgreementShown, setIsEveryAgreementShown] = useState(false);
+	const hasHiddenAgreements = !isEveryAgreementShown && convention.agreements.length > AGREEMENTS_SHOWN;
 
 	return (
 		<Stack>
@@ -431,6 +438,21 @@ const ConventionContacts = ({ convention }: ConventionContactsProps) => {
 				convention={convention}
 				canEdit={canEdit}
 			/>
+			<Card
+				variant="outline"
+				title="Wat er is afgesproken"
+				action={hasHiddenAgreements
+					? {
+						value: 'Alles',
+						onClick: () => setIsEveryAgreementShown(true),
+					}
+					: undefined}
+			>
+				<ConventionAgreements
+					items={hasHiddenAgreements ? convention.agreements.slice(0, AGREEMENTS_SHOWN) : convention.agreements}
+					conventionId={canEdit ? convention.convention.id : undefined}
+				/>
+			</Card>
 			<Hint
 				icon="lock"
 				text="Alleen wie Cons mag zien, ziet deze gegevens. Staff ziet ze niet."
