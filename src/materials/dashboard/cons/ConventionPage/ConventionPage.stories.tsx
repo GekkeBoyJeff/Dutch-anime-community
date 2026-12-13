@@ -1,8 +1,9 @@
 // Storybook stories for ConventionPage: one convention with its next edition, two people at the con, a member of DAC,
-// what was agreed and three parts of Praktisch, as its tables answer, on its "Overzicht" (Default), its tab "Contacten"
-// (Contacts) and its tab "Praktisch" (Practical); a convention that does not exist (Missing), and when loading fails
-// (Failed). Mock Service Worker answers the page's requests, who may keep the contact, for "Aanpassen" and "Iemand van
-// DAC", a line written down under "Wat er is afgesproken", and "Opslaan" on Praktisch.
+// what was agreed, three parts of Praktisch and three documents, as its tables answer, on its "Overzicht" (Default), its
+// tab "Contacten" (Contacts), its tab "Praktisch" (Practical) and its tab "Documenten" (Documents); a convention that
+// does not exist (Missing), and when loading fails (Failed). Mock Service Worker answers the page's requests, who may
+// keep the contact, for "Aanpassen" and "Iemand van DAC", a line written down under "Wat er is afgesproken", and
+// "Opslaan" on Praktisch.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -117,6 +118,40 @@ const PRACTICAL_PARTS = [
 	},
 ];
 
+// The documents of the two editions, newest first, as convention_documents gives them.
+const DOCUMENTS = [
+	{
+		id: 3,
+		event_id: 12,
+		name: 'Handleiding standhouders.pdf',
+		storage_path: '12/handleiding.pdf',
+		size_bytes: 2400000,
+		is_for_staff: true,
+		uploaded_by: 1,
+		created_at: '2026-12-04T10:00:00Z',
+	},
+	{
+		id: 2,
+		event_id: 12,
+		name: 'Plattegrond hal 7.pdf',
+		storage_path: '12/plattegrond.pdf',
+		size_bytes: 880000,
+		is_for_staff: true,
+		uploaded_by: 1,
+		created_at: '2026-12-04T09:00:00Z',
+	},
+	{
+		id: 1,
+		event_id: 11,
+		name: 'Factuur standplaats.pdf',
+		storage_path: '11/factuur.pdf',
+		size_bytes: 96000,
+		is_for_staff: false,
+		uploaded_by: 2,
+		created_at: '2026-11-18T09:00:00Z',
+	},
+];
+
 // Who may keep the contact, as list_cons_editors() gives them, for "Aanpassen".
 const EDITORS = [
 	{
@@ -146,6 +181,7 @@ const meta: Meta<typeof ConventionPage> = {
 			http.get('*/rest/v1/convention_contacts', () => HttpResponse.json(CONTACTS)),
 			http.get('*/rest/v1/convention_agreements', () => HttpResponse.json(AGREEMENTS)),
 			http.get('*/rest/v1/convention_practical_parts', () => HttpResponse.json(PRACTICAL_PARTS)),
+			http.get('*/rest/v1/convention_documents', () => HttpResponse.json(DOCUMENTS)),
 			http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
 			http.post('*/rest/v1/rpc/list_cons_editors', () => HttpResponse.json(EDITORS)),
 			http.post('*/rest/v1/convention_agreements', () => new HttpResponse(null, { status: 201 })),
@@ -153,7 +189,7 @@ const meta: Meta<typeof ConventionPage> = {
 		],
 		docs: {
 			description: {
-				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its tabs: the "Overzicht" (the next edition, what was agreed last, who at DAC keeps the contact and the people at the con), "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there) and "Praktisch" (where the con is and its parts, each marked when the staff reads it, changed all at once under "Aanpassen"). Someone at the con opens over the tab, from its address (&contact=).',
+				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its tabs: the "Overzicht" (the next edition with its files, what was agreed last, who at DAC keeps the contact and the people at the con), "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there), "Praktisch" (where the con is and its parts, each marked when the staff reads it, changed all at once under "Aanpassen") and "Documenten" (the documents of its editions). Someone at the con opens over the tab, from its address (&contact=).',
 			},
 			story: {
 				inline: false,
@@ -189,6 +225,19 @@ export const Practical: Story = {
 				query: {
 					id: '1',
 					deel: 'praktisch',
+				},
+			},
+		},
+	},
+};
+
+export const Documents: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '1',
+					deel: 'documenten',
 				},
 			},
 		},

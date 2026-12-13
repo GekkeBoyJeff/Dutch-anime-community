@@ -1,8 +1,9 @@
 'use client';
 
 // Menu is a short list that opens from one element, the round ⋯ button or the one put in it: actions, links or a
-// choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a choice ticks the picked item
-// (the access of a role in "Beheer"); a choice of colours shows them as a grid of round swatches.
+// choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a setting that is on or off
+// shows a switch ("Staff ziet dit"); a choice ticks the picked item (the access of a role in "Beheer"); a choice of
+// colours shows them as a grid of round swatches.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -27,8 +28,13 @@ export type MenuItem = {
 	// whose items have one lays them out as a grid of swatches. The text is then only read out by screen readers. Leave
 	// it out for anything else.
 	color?: string;
+	// A line under the text on what the item does ("Bij Praktisch van Zomer 2027"). Defaults to none.
+	description?: string;
 	// How many things wait behind the item, beside its name ("Concepten 1"). Leave it out when nothing waits.
 	count?: number;
+	// Makes the item a setting that is on or off, with a switch at its end that shows which; choosing it calls
+	// onClick, which flips the setting. The menu stays open, so the switch is seen to move. Defaults to none: an action.
+	checked?: boolean;
 	// Shows the item in red, for the last item when it removes something ("Verwijderen").
 	isDanger?: boolean;
 	// Shows the item greyed out and not clickable, such as "Omlaag" on the last row. Defaults to false.
@@ -119,7 +125,13 @@ const MenuItemContent = ({ item }: MenuItemContentProps) => {
 			{item.icon && (
 				<Icon name={item.icon} />
 			)}
-			{item.label}
+			{item.description === undefined && item.label}
+			{item.description !== undefined && (
+				<span className="menu-item-text">
+					{item.label}
+					<span className="menu-item-description">{item.description}</span>
+				</span>
+			)}
 			{typeof item.count === 'number' && (
 				<Tag
 					value={String(item.count)}
@@ -167,11 +179,39 @@ const MenuChoice = ({
 	</BaseMenu.RadioGroup>
 );
 
-// The items of a menu of actions and links: a link goes to its page, an action calls its onClick.
+// The items of a menu of actions and links: a link goes to its page, an action calls its onClick, and a setting flips
+// its switch.
 const MenuActions = ({ items }: MenuActionsProps) => (
 	<>
 		{items.map((item) => {
-			const className = classNames('menu-item', item.isDanger && 'is-danger');
+			const className = classNames('menu-item', item.isDanger && 'is-danger', item.checked !== undefined && 'has-switch');
+
+			if (item.checked !== undefined) {
+				// Base UI's checkbox item has the menuitemcheckbox role, so a screen reader says whether it is on.
+				return (
+					<BaseMenu.CheckboxItem
+						key={item.label}
+						label={item.label}
+						checked={item.checked}
+						disabled={item.disabled}
+						className={className}
+						onClick={item.onClick}
+					>
+						<MenuItemContent item={item} />
+						<span
+							className="menu-item-switch"
+							// Marked the way Base UI marks the track and thumb of Switch, so both share one look.
+							data-checked={item.checked ? '' : undefined}
+							aria-hidden="true"
+						>
+							<span
+								className="menu-item-switch-thumb"
+								data-checked={item.checked ? '' : undefined}
+							/>
+						</span>
+					</BaseMenu.CheckboxItem>
+				);
+			}
 
 			if (item.url) {
 				// A link item leaves its menu open after a click (Base UI's default); a menu that stays on screen while

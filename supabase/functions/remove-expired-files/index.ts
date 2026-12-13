@@ -4,7 +4,9 @@
 // removes:
 // - receipts of paid or rejected claims and of costs, two years after their money year (bucket receipts);
 // - banners in the folder of a member without a site account (bucket card-banners), so a forgotten member's banner does
-//   not stay at its public address.
+//   not stay at its public address;
+// - files of a convention's documents that no document points at any more, older than a day (bucket
+//   convention-documents): their document went with its convention or its edition, which SQL cannot pass on to Storage.
 // list_expired_files() names them, read from storage.objects, so a night that failed halfway finds the rest again. Then
 // clear_removed_receipts() clears every receipt path past its period whose file is gone, also one a failed night left.
 //

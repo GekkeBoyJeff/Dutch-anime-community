@@ -1,0 +1,43 @@
+.file-list {
+	display: flex;
+	flex-direction: column;
+
+	.file-list-item {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(m);
+
+		& + .file-list-item {
+			border-block-start: $line solid $border;
+		}
+
+		> .icon {
+			flex: none;
+			color: $color-tertiary;
+		}
+
+		.file-list-name {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.interactive {
+				color: $color;
+				font-weight: $weight-medium;
+				text-align: start;
+				overflow-wrap: anywhere;
+				@include type-size(small);
+
+				@include interactive {
+					text-decoration: underline;
+				}
+			}
+
+			.file-list-sub {
+				color: $color-secondary;
+			}
+		}
+	}
+}

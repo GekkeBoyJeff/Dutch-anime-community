@@ -11,18 +11,18 @@ import { useResendAnswer, useSendReply } from '@/data/messages/messages';
 import { openAttachment } from '@/data/messages/openAttachment';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
+import { formatFileSize } from '@/lib/formatFileSize';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
+import FileList from '@/materials/dashboard/FileList/FileList';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
@@ -37,7 +37,7 @@ export type ConversationAttachment = {
 	file_name: string;
 	// What kind of file it is, as the mail gave it.
 	content_type: string;
-	// How large it is, shown in kilobytes beside its name.
+	// How large it is, shown under its name.
 	size_bytes: number;
 };
 
@@ -110,12 +110,6 @@ const STATE_LABELS: Record<ConversationItemState, string> = {
 	sent: 'Verstuurd',
 	failed: 'Niet verstuurd',
 };
-
-const SIZE_FORMAT = new Intl.NumberFormat('nl-NL', {
-	style: 'unit',
-	unit: 'kilobyte',
-	maximumFractionDigits: 0,
-});
 
 // The button beside the head and the items of the ⋯ menu, as buildConversationActions makes them.
 export type ConversationActions = {
@@ -243,32 +237,6 @@ const ConversationHead = ({
 	</div>
 );
 
-type ConversationAttachmentsProps = {
-	// The files that came with a mail.
-	items: ConversationAttachment[];
-};
-
-// The attachments of a bubble, each opening from the mailbox, with its size.
-const ConversationAttachments = ({ items }: ConversationAttachmentsProps) => (
-	<ul className="message-conversation-attachments">
-		{items.map((attachment) => (
-			<li
-				key={attachment.id}
-				className="message-conversation-attachment"
-			>
-				<Icon name="file" />
-				<Interactive
-					value={attachment.file_name}
-					onClick={() => openAttachment(attachment)}
-				/>
-				<span className="body is-caption message-conversation-attachment-size">
-					{SIZE_FORMAT.format(attachment.size_bytes / 1000)}
-				</span>
-			</li>
-		))}
-	</ul>
-);
-
 type ConversationResendProps = {
 	// The row of the refused answer.
 	answerId: number;
@@ -316,7 +284,16 @@ const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
 							/>
 						)}
 						{item.text && <p className="body message-conversation-text">{item.text}</p>}
-						{item.attachments && item.attachments.length > 0 && <ConversationAttachments items={item.attachments} />}
+						{item.attachments && item.attachments.length > 0 && (
+							<FileList
+								items={item.attachments.map((attachment) => ({
+									key: String(attachment.id),
+									name: attachment.file_name,
+									sub: formatFileSize(attachment.size_bytes),
+									onOpen: () => openAttachment(attachment),
+								}))}
+							/>
+						)}
 					</div>
 					<p className={classNames('body is-caption message-conversation-meta', item.state === 'failed' && 'is-failed')}>
 						{formatItemMeta(item)}

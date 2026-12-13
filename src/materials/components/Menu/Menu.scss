@@ -48,9 +48,36 @@
 			margin-inline-start: auto;
 		}
 
+		.menu-item-text {
+			display: flex;
+			flex-direction: column;
+
+			.menu-item-description {
+				color: $color-tertiary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+		}
+
+		.menu-item-switch {
+			--switch-width: 2rem;
+			--switch-thumb-size: 1rem;
+			block-size: 1.5rem;
+			margin-inline-start: auto;
+			@include switch-control('.menu-item-switch-thumb');
+		}
+
 		&[data-highlighted],
 		&[data-checked] {
 			background-color: $hover;
+		}
+
+		&.has-switch {
+			gap: spacing(l);
+
+			&[data-checked]:not([data-highlighted]) {
+				background-color: transparent;
+			}
 		}
 
 		&.is-danger {

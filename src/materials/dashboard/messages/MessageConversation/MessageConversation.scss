@@ -66,36 +66,6 @@
 					white-space: pre-wrap;
 					overflow-wrap: anywhere;
 				}
-
-				.message-conversation-attachments {
-					display: flex;
-					flex-direction: column;
-					gap: spacing(s);
-
-					.message-conversation-attachment {
-						display: flex;
-						flex-wrap: wrap;
-						align-items: center;
-						gap: spacing(s);
-
-						> .interactive {
-							color: $color;
-							font-weight: $weight-medium;
-							text-align: start;
-							overflow-wrap: anywhere;
-							@include type-size(small);
-
-							@include interactive {
-								text-decoration: underline;
-							}
-						}
-
-						.message-conversation-attachment-size {
-							color: $color-secondary;
-							white-space: nowrap;
-						}
-					}
-				}
 			}
 
 			.message-conversation-meta {

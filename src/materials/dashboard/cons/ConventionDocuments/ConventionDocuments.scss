@@ -1,0 +1,17 @@
+.convention-documents {
+	.card {
+		--card-content-gap: #{spacing(xl)};
+	}
+
+	.convention-documents-group {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+
+		.convention-documents-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+		}
+	}
+}

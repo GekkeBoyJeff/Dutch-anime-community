@@ -1,6 +1,6 @@
-// ConventionOverview is the "Overzicht" of a convention: its next edition and what was agreed last, and beside them who
-// at DAC keeps the contact and the people at the con, each opening their contact, with a button to mail and to call
-// them.
+// ConventionOverview is the "Overzicht" of a convention: its next edition with the files of that edition and what was
+// agreed last, and beside them who at DAC keeps the contact and the people at the con, each opening their contact, with
+// a button to mail and to call them.
 
 import type { ConventionContact, LoadedConvention } from '@/data/cons/conventions';
 import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
@@ -16,6 +16,8 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import ConventionAgreements from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
 import { buildContactKeeperItem } from '@/materials/dashboard/cons/ConventionContacts/ConventionContacts';
+import { buildConventionDocumentItem } from '@/materials/dashboard/cons/ConventionDocuments/ConventionDocuments';
+import FileList from '@/materials/dashboard/FileList/FileList';
 import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 
@@ -26,6 +28,9 @@ export type ConventionOverviewProps = {
 
 // How many lines of what was agreed show, newest first.
 const AGREEMENTS_SHOWN = 3;
+
+// How many files of the next edition show, newest first.
+const DOCUMENTS_SHOWN = 3;
 
 // The facts of the next edition: its days, and its stand when it is known.
 const buildEditionFacts = (days: string, stand: string | undefined): MetaItem[] => {
@@ -82,6 +87,7 @@ const buildPersonItem = (person: ConventionContact, conventionId: number): Peopl
 const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 	const { nextEdition, contact, people } = convention;
 	const conventionId = convention.convention.id;
+	const nextDocuments = convention.documents.filter((document) => document.eventId === nextEdition?.eventId);
 
 	return (
 		<Columns className="convention-overview">
@@ -112,6 +118,23 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 						)}
 						{!nextEdition && <p className="body is-small">Nog niet gepland.</p>}
 					</Card>
+					{nextEdition && (
+						<Card
+							variant="outline"
+							title={`Bestanden van ${nextEdition.name}`}
+							link={nextDocuments.length > 0
+								? {
+									value: `Alle ${nextDocuments.length}`,
+									url: buildConventionUrl(conventionId, 'documenten'),
+								}
+								: undefined}
+						>
+							{nextDocuments.length > 0 && (
+								<FileList items={nextDocuments.slice(0, DOCUMENTS_SHOWN).map((document) => buildConventionDocumentItem(document))} />
+							)}
+							{nextDocuments.length === 0 && <p className="body is-small">Nog geen bestanden.</p>}
+						</Card>
+					)}
 					<Card
 						variant="outline"
 						title="Laatst afgesproken"

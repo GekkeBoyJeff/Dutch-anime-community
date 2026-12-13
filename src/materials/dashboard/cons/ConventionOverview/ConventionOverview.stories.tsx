@@ -1,5 +1,5 @@
-// Storybook stories for ConventionOverview: the "Overzicht" of a convention with its next edition, what was agreed, who
-// at DAC keeps the contact and three people at the con, each opening their contact (Default).
+// Storybook stories for ConventionOverview: the "Overzicht" of a convention with its next edition and its files, what was
+// agreed, who at DAC keeps the contact and three people at the con, each opening their contact (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -10,8 +10,8 @@ import ConventionOverview from './ConventionOverview';
 // Next year, so the edition then is still to come whenever the story is opened.
 const NEXT_YEAR = new Date().getFullYear() + 1;
 
-// A convention as its page loads it: two editions, three people at the con and a member of DAC, what was agreed, and
-// nothing in Praktisch yet.
+// A convention as its page loads it: two editions, three people at the con and a member of DAC, what was agreed, nothing
+// in Praktisch yet, and three documents.
 export const LOADED_CONVENTION: LoadedConvention = {
 	convention: {
 		id: 1,
@@ -119,6 +119,44 @@ export const LOADED_CONVENTION: LoadedConvention = {
 		},
 	],
 	practicalParts: [],
+	documents: [
+		{
+			id: 3,
+			eventId: 12,
+			name: `Handleiding standhouders ${NEXT_YEAR}.pdf`,
+			storagePath: '12/handleiding.pdf',
+			sizeBytes: 2400000,
+			isForStaff: true,
+			createdAt: '2026-12-04T10:00:00Z',
+			uploadedBy: {
+				name: 'Name Surname',
+			},
+		},
+		{
+			id: 2,
+			eventId: 12,
+			name: 'Plattegrond hal 7.pdf',
+			storagePath: '12/plattegrond.pdf',
+			sizeBytes: 880000,
+			isForStaff: true,
+			createdAt: '2026-12-04T09:00:00Z',
+			uploadedBy: {
+				name: 'Name Surname',
+			},
+		},
+		{
+			id: 1,
+			eventId: 11,
+			name: 'Factuur standplaats.pdf',
+			storagePath: '11/factuur.pdf',
+			sizeBytes: 96000,
+			isForStaff: false,
+			createdAt: '2026-11-18T09:00:00Z',
+			uploadedBy: {
+				name: 'Other Name',
+			},
+		},
+	],
 };
 
 const meta: Meta<typeof ConventionOverview> = {
@@ -129,7 +167,7 @@ const meta: Meta<typeof ConventionOverview> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The "Overzicht" of a convention: its next edition and what was agreed last, and beside them who at DAC keeps the contact and the people at the con, each opening their contact, with a button to mail and to call them.',
+				component: 'The "Overzicht" of a convention: its next edition with the files of that edition and what was agreed last, and beside them who at DAC keeps the contact and the people at the con, each opening their contact, with a button to mail and to call them.',
 			},
 		},
 	},
