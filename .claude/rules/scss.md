@@ -78,6 +78,7 @@ The build puts `src/design-system/_tokens.scss` and `_interactions.scss` in fron
 | Tool | What it does, and what it is always used for |
 | --- | --- |
 | `spacing(step)` | one step of the scale: `xs` 4, `s` 8, `m` 12, `l` 16, `xl` 24, `2xl` 32, `3xl` 48, `4xl` 64, `5xl` 96, `6xl` 128 px. Every padding, margin, gap and the offset of a positioned part (`inset`, `inset-block-start` …) |
+| `page-margin(side)` | the room between a page's frame and the edge of the screen on one side (`top`, `right`, `bottom`, `left`): the page margin of this width (`--page-margin` in `base.scss`), or the phone's safe area there when that is larger. The site's frame (SiteFrame) and the dashboard's (DashboardShell) take it for the room between their white panel and the screen, so the panel stands in the same place in both; the menu below the desktop width (MenuPanel) takes it at its sides |
 | `@include type(step)` | a whole type step (size, line height, weight, tracking): `jumbo`, `display`, `title-1` … `title-4`, `body-large`, `body`, `small`, `caption`. The phone size below the tablet width, the desktop size from there (the four largest steps have a tablet size of their own). Or the `body` classes in the markup (`body is-small`); a heading's look through Title |
 | `@include type-size(step)` | only the font size of a step, for text that keeps its own line height and weight |
 | `@include bp(name)` | a media query, mobile first (below) |
