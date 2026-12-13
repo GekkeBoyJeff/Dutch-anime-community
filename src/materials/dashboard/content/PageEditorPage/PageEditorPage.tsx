@@ -915,8 +915,8 @@ const PageEditor = ({
 	const selectedPart = [navigationPart, footerPart].find((part) => part.block.id === selectedPartId);
 	const previewDevice = isBelowDesktop ? 'screen' : device;
 	// The block whose fields are open on a phone, shown alone above them while you type. Not the menu bar or the footer:
-	// they are no block of their own.
-	const blockPreview = isPhone && choice.isSheetOpen && choice.panel === 'block' ? selected : undefined;
+	// they are no block of their own. With only the page shown (the eye), it is the whole page.
+	const blockPreview = isPhone && choice.isSheetOpen && choice.panel === 'block' && !isPageOnly ? selected : undefined;
 	const changes = findLiveChanges(page, history.value);
 	const hasChanges = autosave.openVersionId !== undefined && changes.length > 0;
 	const liveSince = getLiveSince(page);

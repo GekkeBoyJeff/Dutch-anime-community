@@ -312,7 +312,7 @@
 
 		@media (max-height: $short-screen-height) {
 			@include bp(desktop, true) {
-				&,
+				&:not(.is-page-only),
 				&.is-block-preview {
 					.page-editor-backdrop {
 						display: none;
@@ -340,6 +340,20 @@
 							border-radius: $section-radius;
 							box-shadow: none;
 						}
+					}
+				}
+			}
+		}
+
+		&.is-page-only {
+			@include bp(desktop, true) {
+				.page-editor-backdrop {
+					display: none;
+				}
+
+				> .columns {
+					.page-editor-right {
+						display: none;
 					}
 				}
 			}
