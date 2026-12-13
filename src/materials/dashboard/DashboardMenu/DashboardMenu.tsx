@@ -5,7 +5,7 @@
 // screen: a column on a desktop (Sidebar), a rail of icons on a tablet (Rail), and on a phone a bar at the top and a
 // floating row of icons at the bottom (PhoneTabs), with in its middle a picker of every page (PagePicker).
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { DASHBOARD_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
@@ -149,6 +149,10 @@ type PickerModuleProps = {
 	isCurrent: boolean;
 	// The page you are on, marked among the pages.
 	currentPage?: ModulePage;
+	// Whether its pages are unfolded under it.
+	isOpen: boolean;
+	// Called by its chevron, to unfold or fold its pages.
+	onToggle: () => void;
 	// Called when the module or one of its pages is chosen, to close the picker.
 	onChoose: () => void;
 	// Signs the member out; with it the pages end with "Uitloggen" (under "Jij"). Defaults to none.
@@ -461,42 +465,64 @@ const PhoneTab = ({
 	</Interactive>
 );
 
-// One module in the picker on a phone: its name, which leads to it, and all its pages under it, as in the column on a
-// desktop. A module without pages is marked itself while you are in it; otherwise the page you are on is.
+// One module in the picker on a phone: its name, which leads to it, and a chevron that unfolds its pages under it. A
+// module without pages is marked itself while you are in it; otherwise the page you are on is. Folded pages stay in
+// the sheet so they can slide open, but inert, so the keyboard and a screen reader skip them.
 const PickerModule = ({
 	module,
 	isCurrent,
 	currentPage,
+	isOpen,
+	onToggle,
 	onChoose,
 	onSignOut,
 }: PickerModuleProps) => {
+	const pagesId = useId();
 	const hasPages = module.pages.length > 0;
 
 	return (
-		<div className="dashboard-menu-picker-module">
-			<Interactive
-				url={module.url}
-				ariaCurrent={isCurrent && !hasPages ? 'page' : undefined}
-				onClick={onChoose}
-			>
-				<Icon name={module.icon} />
-				{module.label}
-			</Interactive>
+		<div className={classNames('dashboard-menu-picker-module', isOpen && 'is-open')}>
+			<div className="dashboard-menu-picker-head">
+				<Interactive
+					url={module.url}
+					ariaCurrent={isCurrent && !hasPages ? 'page' : undefined}
+					onClick={onChoose}
+				>
+					<span className="dashboard-menu-picker-label">{module.label}</span>
+				</Interactive>
+				{hasPages && (
+					<Interactive
+						icon="chevron-down"
+						value={`Pagina’s onder ${module.label}`}
+						ariaExpanded={isOpen}
+						aria-controls={pagesId}
+						className="dashboard-menu-picker-toggle"
+						onClick={onToggle}
+					/>
+				)}
+			</div>
 			{hasPages && (
-				<PageLinks
-					pages={module.pages}
-					currentPage={currentPage}
-					onSignOut={onSignOut}
-					onChoose={onChoose}
-				/>
+				<div
+					id={pagesId}
+					className="dashboard-menu-picker-pages"
+					inert={!isOpen}
+				>
+					<PageLinks
+						pages={module.pages}
+						currentPage={currentPage}
+						onSignOut={onSignOut}
+						onChoose={onChoose}
+					/>
+				</div>
 			)}
 		</div>
 	);
 };
 
-// The place in the middle of the row of tabs on a phone: a tap opens every module the member may open with all its
-// pages, and "Jij" with "Uitloggen" at the end, in a sheet that rises from the bottom (Modal on a phone). Choosing one
-// leads there and closes the sheet.
+// The place in the middle of the row of tabs on a phone: a tap opens every module the member may open, and "Jij" with
+// "Uitloggen" at the end, in a sheet that rises from the bottom (Modal on a phone), as the site's menu on a phone: one
+// row per module, whose chevron unfolds its pages in place, one module at a time; the module you are in opens with
+// them unfolded. Choosing one leads there and closes the sheet.
 const PagePicker = ({
 	modules,
 	ownModule,
@@ -505,9 +531,16 @@ const PagePicker = ({
 	onSignOut,
 }: PagePickerProps) => {
 	const [isOpen, setIsOpen] = useState(false);
+	// The module whose pages are unfolded; none when every module is folded.
+	const [openModuleUrl, setOpenModuleUrl] = useState<string>();
 
 	const handleOpen = () => {
+		setOpenModuleUrl(place.module?.url);
 		setIsOpen(true);
+	};
+
+	const handleToggle = (url: string) => {
+		setOpenModuleUrl(url === openModuleUrl ? undefined : url);
 	};
 
 	const handleClose = () => {
@@ -540,6 +573,8 @@ const PagePicker = ({
 						module={module}
 						isCurrent={module === place.module}
 						currentPage={place.page}
+						isOpen={module.url === openModuleUrl}
+						onToggle={() => handleToggle(module.url)}
 						onChoose={handleClose}
 					/>
 				))}
@@ -547,6 +582,8 @@ const PagePicker = ({
 					module={ownModule}
 					isCurrent={ownModule === place.module}
 					currentPage={place.page}
+					isOpen={ownModule.url === openModuleUrl}
+					onToggle={() => handleToggle(ownModule.url)}
 					onChoose={handleClose}
 					onSignOut={handleSignOut}
 				/>
