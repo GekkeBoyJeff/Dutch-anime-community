@@ -18,6 +18,7 @@ const { settings } = CON_TODAY;
 // The con of today in the form, as the plan form fills it in from the saved con: its day, its staff, its roster
 // settings and the facts of the day. Signing up stays open until the con begins, and the setting up has no time yet.
 export const CON_DRAFT: ConDraft = {
+	conventionId: settings.convention_id,
 	days: CON_TODAY.days.map((day) => ({
 		id: day.id,
 		day: day.day,

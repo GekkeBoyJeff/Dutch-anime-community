@@ -195,7 +195,8 @@ const loadConventions = async (): Promise<ListedConvention[]> => {
 	});
 };
 
-// Every convention, by name, for "Cons".
+// Every convention, by name, for "Cons" and for the "Conventie" section of the event form. The event team without Cons
+// gets them without who keeps the contact: cons_people() gives it no names.
 export const conventionsQuery = () => queryOptions({
 	queryKey: ['cons', 'list'],
 	queryFn: loadConventions,
