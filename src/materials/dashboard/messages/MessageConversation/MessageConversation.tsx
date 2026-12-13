@@ -1,21 +1,21 @@
 // MessageConversation is an open conversation in "Berichten", as a chat: on top what it is and where it came in, its
-// subject and who it is with, and a ⋯ menu; what they sent on the left and the answers of DAC on the right, with how far
-// sending got; and the field to answer, always at the bottom. "Formulieren" and "Mail" both show their conversations
-// with it.
+// subject and who it is with, the button to archive it and a ⋯ menu; what they sent on the left and the answers of DAC
+// on the right, with how far sending got and a way to send a refused one again; and the field to answer, always at the
+// bottom. "Formulieren" and "Mail" both show their conversations with it.
 
 import { useState } from 'react';
 
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
-import { useSendReply } from '@/data/messages/messages';
+import { useResendAnswer, useSendReply } from '@/data/messages/messages';
 import { openAttachment } from '@/data/messages/openAttachment';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
@@ -45,10 +45,14 @@ export type ConversationItemState = 'received' | 'waiting' | 'sent' | 'failed';
 export type ConversationItem = {
 	// Unique in the conversation.
 	key: string;
+	// The row of an answer, to send it again when the mail server refused it. Defaults to none: something they sent.
+	answerId?: number;
 	// Who wrote it, under the bubble: their name or address, "Jij", or "DAC" for an answer of someone else in the team.
 	author: string;
 	// When it came in or was written, as ISO text.
 	at: string;
+	// How it came in, after the time under the bubble ("via het formulier"). Defaults to none.
+	via?: string;
 	// What they or DAC wrote, as typed.
 	text: string;
 	// Something they sent sits on the left; an answer sits on the right and says how far sending got.
@@ -60,21 +64,24 @@ export type ConversationItem = {
 };
 
 export type MessageConversationProps = {
-	// The tag at the start of the line on top, such as "Mail". Defaults to none.
-	tag?: TagProps;
-	// Its topic, as a tag on that line. Null when it has none.
+	// Its topic, as a tag at the start of the line on top. Null when it has none.
 	topic: MessageTopic | null;
-	// Where it came in: the address of the mailbox, or "formulier op /contact".
+	// Where it came in: "Formulier op /contact", or "Mail op" and the address of the mailbox.
 	place: string;
+	// When it was put in the archive, as ISO text: the line on top then ends in "gearchiveerd op" and the day. Defaults
+	// to none: it is in the inbox.
+	archivedAt?: string;
 	// The subject: the title, and the card's name for a screen reader.
 	title: string;
 	// The name of who it is with, before their address under the subject. Defaults to none: only the address.
 	contactName?: string;
 	// The address of who it is with, where an answer goes.
 	contactAddress: string;
+	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions). Defaults to none.
+	action?: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
-	// The choices of the ⋯ menu, such as "Archiveren" (buildChangeItems).
+	// The choices of the ⋯ menu, such as "Markeren als ongelezen" (buildConversationActions).
 	menuItems: MenuItem[];
 	// The bubbles, oldest first.
 	items: ConversationItem[];
@@ -103,39 +110,57 @@ const SIZE_FORMAT = new Intl.NumberFormat('nl-NL', {
 	maximumFractionDigits: 0,
 });
 
-// The items of the ⋯ menu that a form and a mail conversation share: unread again, and into the archive or back to the
-// inbox. The page saves the change on its own rows.
-export const buildChangeItems = (isArchived: boolean, onChange: (change: MessageChange) => void): MenuItem[] => {
+// The button beside the head and the items of the ⋯ menu, as buildConversationActions makes them.
+export type ConversationActions = {
+	action?: ButtonProps;
+	menuItems: MenuItem[];
+};
+
+// The button and the ⋯ menu that a form and a mail conversation share: "Archiveren" (or "Terug naar de inbox" in the
+// archive) as a button beside the head, and "Markeren als ongelezen" in the ⋯ menu. A phone has no room for the button,
+// so there both are in the ⋯ menu. The page saves the change on its own rows and adds its own items after these.
+export const buildConversationActions = (
+	isArchived: boolean,
+	isPhone: boolean,
+	onChange: (change: MessageChange) => void,
+): ConversationActions => {
 	const unreadItem: MenuItem = {
 		label: 'Markeren als ongelezen',
 		icon: 'mail',
 		onClick: () => onChange('unread'),
 	};
+	const archiveChange: MessageChange = isArchived ? 'unarchive' : 'archive';
+	const archiveLabel = isArchived ? 'Terug naar de inbox' : 'Archiveren';
+	const archiveIcon: IconName = isArchived ? 'arrow-left' : 'archive';
 
-	if (isArchived) {
-		return [
-			unreadItem,
-			{
-				label: 'Terug naar de inbox',
-				icon: 'arrow-left',
-				onClick: () => onChange('unarchive'),
-			},
-		];
+	if (isPhone) {
+		return {
+			menuItems: [
+				unreadItem,
+				{
+					label: archiveLabel,
+					icon: archiveIcon,
+					onClick: () => onChange(archiveChange),
+				},
+			],
+		};
 	}
 
-	return [
-		unreadItem,
-		{
-			label: 'Archiveren',
-			icon: 'archive',
-			onClick: () => onChange('archive'),
+	return {
+		action: {
+			value: archiveLabel,
+			icon: archiveIcon,
+			iconPosition: 'start',
+			variant: 'secondary',
+			onClick: () => onChange(archiveChange),
 		},
-	];
+		menuItems: [unreadItem],
+	};
 };
 
-// The line under a bubble: who wrote it and when, and for an answer how far sending got.
+// The line under a bubble: who wrote it and when, how it came in, and for an answer how far sending got.
 const formatItemMeta = (item: ConversationItem): string => {
-	const parts = [item.author, formatDate(item.at, 'time'), STATE_LABELS[item.state]];
+	const parts = [item.author, formatDate(item.at, 'time'), item.via, STATE_LABELS[item.state]];
 
 	return parts.filter(Boolean).join(' · ');
 };
@@ -177,38 +202,32 @@ const ConversationAnswer = ({
 };
 
 type ConversationHeadProps = {
-	// The tag at the start of the line, such as "Mail". Defaults to none.
-	tag?: TagProps;
-	// Its topic, as a tag on that line. Null when it has none.
+	// Its topic, as a tag at the start of the line. Null when it has none.
 	topic: MessageTopic | null;
-	// Where it came in: the address of the mailbox, or "formulier op /contact".
+	// Where it came in, and when it went into the archive.
 	place: string;
+	// The button beside the line, such as "Archiveren". Defaults to none.
+	action?: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
 	// The choices of the ⋯ menu.
 	menuItems: MenuItem[];
 };
 
-// The line on top: what the conversation is and where it came in, and the ⋯ menu.
+// The line on top: what the conversation is about and where it came in, then the button and the ⋯ menu.
 const ConversationHead = ({
-	tag,
 	topic,
 	place,
+	action,
 	menuLabel,
 	menuItems,
 }: ConversationHeadProps) => (
 	<div className="message-conversation-head">
 		<p className="body is-small message-conversation-place">
-			{tag && (
-				<Tag
-					value={tag.value}
-					icon={tag.icon}
-					tone={tag.tone}
-				/>
-			)}
 			{topic && <TopicTag topic={topic} />}
 			<span>{place}</span>
 		</p>
+		{action && <Button {...action} />}
 		<Menu
 			triggerLabel={menuLabel}
 			items={menuItems}
@@ -242,6 +261,26 @@ const ConversationAttachments = ({ items }: ConversationAttachmentsProps) => (
 	</ul>
 );
 
+type ConversationResendProps = {
+	// The row of the refused answer.
+	answerId: number;
+};
+
+// "Opnieuw versturen" after the line of an answer the mail server refused. Once that is saved the conversation loads
+// again and the line says "Wordt verstuurd", until mail-sync has sent it, within a minute.
+const ConversationResend = ({ answerId }: ConversationResendProps) => {
+	const resendAnswer = useResendAnswer();
+
+	return (
+		<Button
+			value="Opnieuw versturen"
+			variant="text"
+			isPending={resendAnswer.isPending}
+			onClick={() => resendAnswer.mutate(answerId)}
+		/>
+	);
+};
+
 type ConversationBubblesProps = {
 	// The bubbles, oldest first.
 	items: ConversationItem[];
@@ -271,7 +310,10 @@ const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
 						{item.text && <p className="body message-conversation-text">{item.text}</p>}
 						{item.attachments && item.attachments.length > 0 && <ConversationAttachments items={item.attachments} />}
 					</div>
-					<p className="body is-caption message-conversation-meta">{formatItemMeta(item)}</p>
+					<p className={classNames('body is-caption message-conversation-meta', item.state === 'failed' && 'is-failed')}>
+						{formatItemMeta(item)}
+						{item.state === 'failed' && item.answerId !== undefined && <ConversationResend answerId={item.answerId} />}
+					</p>
 				</li>
 			))}
 		</ol>
@@ -279,12 +321,13 @@ const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
 };
 
 const MessageConversation = ({
-	tag,
 	topic,
 	place,
+	archivedAt,
 	title,
 	contactName,
 	contactAddress,
+	action,
 	menuLabel,
 	menuItems,
 	items,
@@ -296,9 +339,9 @@ const MessageConversation = ({
 		className="message-conversation"
 	>
 		<ConversationHead
-			tag={tag}
 			topic={topic}
-			place={place}
+			place={archivedAt ? `${place} · gearchiveerd op ${formatDate(archivedAt, 'shortDay')}` : place}
+			action={action}
 			menuLabel={menuLabel}
 			menuItems={menuItems}
 		/>
@@ -308,7 +351,7 @@ const MessageConversation = ({
 			element="h2"
 		/>
 		<p className="body is-small message-conversation-contact">
-			{contactName ? `Met ${contactName} · ${contactAddress}` : `Met ${contactAddress}`}
+			{contactName ? `${contactName} · ${contactAddress}` : contactAddress}
 		</p>
 
 		<ConversationBubbles items={items} />

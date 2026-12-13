@@ -1,6 +1,7 @@
-// What "Formulieren" and "Mail" both do with an open form or conversation: answering it, putting it in the archive or
-// back, marking it unread, and showing an answer as a bubble. Whoever may read the form or conversation may do this
-// (RLS on form_messages, mail_conversations and mail_messages; reply_to_message() checks the same).
+// What "Formulieren" and "Mail" both do with an open form or conversation: answering it, sending a refused answer
+// again, putting it in the archive or back, marking it unread, and showing an answer as a bubble. Whoever may read the
+// form or conversation may do this (RLS on form_messages, mail_conversations and mail_messages; reply_to_message() and
+// resend_answer() check the same).
 
 import type { QueryData } from '@supabase/supabase-js';
 
@@ -17,10 +18,11 @@ export type MessageTarget = {
 	id: number;
 };
 
-// The change, and the form or conversation it is for.
+// The change, the form or conversation it is for, and its subject, which the toast after archiving names.
 type MessageChangeRequest = {
 	change: MessageChange;
 	target: MessageTarget;
+	title: string;
 };
 
 // An answer as the field sends it.
@@ -37,12 +39,12 @@ const selectAnswers = () => getSupabase().from('mail_messages').select(ANSWER_CO
 // An answer as both loaders select it.
 type AnswerRow = QueryData<ReturnType<typeof selectAnswers>>[number];
 
-// What the toast says once a change is saved.
-const DONE_TEXTS: Record<MessageChange, string> = {
-	archive: 'Gearchiveerd.',
+// What the toast says once a change other than archiving is saved, and when a change was not saved.
+const DONE_TEXTS: Record<'unarchive' | 'unread', string> = {
 	unarchive: 'Terug in de inbox.',
 	unread: 'Staat weer als ongelezen.',
 };
+const CHANGE_FAILURE = 'Dat lukte niet. Probeer het opnieuw.';
 
 // An answer of DAC as a bubble: "Jij" when the signed-in member wrote it, "DAC" when someone else in the team did,
 // with how far sending got.
@@ -59,6 +61,7 @@ export const toAnswerItem = (answer: AnswerRow, ownMemberId: number): Conversati
 
 	return {
 		key: `answer-${answer.id}`,
+		answerId: answer.id,
 		author: answer.sent_by === ownMemberId ? 'Jij' : 'DAC',
 		at: answer.created_at,
 		text: answer.body,
@@ -87,14 +90,36 @@ const saveChange = ({ change, target }: MessageChangeRequest) => {
 	return supabase.from('mail_conversations').update({ archived_at: archivedAt }).eq('id', target.id).throwOnError();
 };
 
-// Puts a form or conversation in the archive, takes it back to the inbox, or marks it unread again: the ⋯ menu of an
-// open form or conversation.
-export const useChangeMessage = () => useSave({
-	save: saveChange,
-	success: ({ change }) => DONE_TEXTS[change],
-	failure: 'Dat lukte niet. Probeer het opnieuw.',
-	refresh: [['messages']],
-});
+// Puts a form or conversation in the archive, takes it back to the inbox, or marks it unread again: "Archiveren" or
+// "Terug naar de inbox" beside the head of an open form or conversation, and its ⋯ menu. The toast after archiving
+// names the subject and has "Ongedaan maken", which takes it back to the inbox.
+export const useChangeMessage = () => {
+	const undoArchive = useSave({
+		save: saveChange,
+		success: DONE_TEXTS.unarchive,
+		failure: CHANGE_FAILURE,
+		refresh: [['messages']],
+	});
+
+	return useSave({
+		save: saveChange,
+		success: (request) => {
+			if (request.change !== 'archive') {
+				return DONE_TEXTS[request.change];
+			}
+
+			return {
+				title: `Gearchiveerd: ${request.title}`,
+				onUndo: () => undoArchive.mutate({
+					...request,
+					change: 'unarchive',
+				}),
+			};
+		},
+		failure: CHANGE_FAILURE,
+		refresh: [['messages']],
+	});
+};
 
 // Stores an answer through reply_to_message(): the answer field at the bottom of every open conversation. The database
 // puts it in its conversation, from the conversation's mailbox (a form's from contact@), and marks what it answers read;
@@ -111,5 +136,14 @@ export const useSendReply = () => useSave({
 			body,
 		}).throwOnError(),
 	failure: 'Niet verstuurd. Probeer het opnieuw.',
+	refresh: [['messages']],
+});
+
+// Sends an answer the mail server refused again: "Opnieuw versturen" under its bubble. resend_answer() clears its error,
+// so mail-sync sends the same mail within a minute, under the same Message-ID and date; the bubble then says "Wordt
+// verstuurd" again, the only sign it worked.
+export const useResendAnswer = () => useSave({
+	save: (answerId: number) => getSupabase().rpc('resend_answer', { answer_id: answerId }).throwOnError(),
+	failure: 'Opnieuw versturen lukte niet. Probeer het opnieuw.',
 	refresh: [['messages']],
 });

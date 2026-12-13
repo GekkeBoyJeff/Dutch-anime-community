@@ -11,14 +11,17 @@ import { useState } from 'react';
 import { formsQuery, useDeleteForm, useMarkFormRead } from '@/data/messages/forms';
 import type { FormMessage } from '@/data/messages/forms';
 import { useChangeMessage } from '@/data/messages/messages';
+import type { MessageChange } from '@/data/messages/messages';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import { buildChangeItems } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
@@ -29,6 +32,7 @@ const FormsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { own } = useDashboard();
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const forms = useQuery(formsQuery(own.id));
 	const { mutate: markFormRead } = useMarkFormRead();
 	const changeMessage = useChangeMessage();
@@ -53,23 +57,44 @@ const FormsPage = () => {
 
 	useMarkReadOnOpen(openedFromUrl?.id, openedFromUrl?.read_at === null, markFormRead);
 
-	// The ⋯ menu of the open form: unread again, into the archive or back to the inbox, and removing it (spam, or someone
-	// who asks).
-	const buildFormMenuItems = (form: FormMessage): MenuItem[] => [
-		...buildChangeItems(form.archived_at !== null, (change) => changeMessage.mutate({
-			change,
-			target: {
-				kind: 'form',
-				id: form.id,
-			},
-		})),
-		{
-			label: 'Verwijderen',
-			icon: 'trash',
-			isDanger: true,
-			onClick: () => setFormToDelete(form),
+	// A form put in the archive leaves the address, out of the inbox: on a computer the first form of the list then opens
+	// beside it, on a phone and a tablet the list shows again.
+	const handleChange = (form: FormMessage, change: MessageChange) => changeMessage.mutate({
+		change,
+		target: {
+			kind: 'form',
+			id: form.id,
 		},
-	];
+		title: form.subject,
+	}, {
+		onSuccess: () => {
+			if (change === 'archive') {
+				router.replace(FORMS_URL);
+			}
+		},
+	});
+
+	// The button and the ⋯ menu of the open form: into the archive or back to the inbox, unread again, and removing it
+	// (spam, or someone who asks).
+	const buildFormActions = (form: FormMessage): ConversationActions => {
+		const { action, menuItems } = buildConversationActions(form.archived_at !== null, isPhone, (change) => handleChange(form, change));
+
+		return {
+			action: action && {
+				...action,
+				isPending: changeMessage.isPending,
+			},
+			menuItems: [
+				...menuItems,
+				{
+					label: 'Verwijderen',
+					icon: 'trash',
+					isDanger: true,
+					onClick: () => setFormToDelete(form),
+				},
+			],
+		};
+	};
 
 	const handleDelete = () => {
 		if (!formToDelete) {
@@ -119,13 +144,14 @@ const FormsPage = () => {
 						pageUrl={FORMS_URL}
 						backLabel="Formulieren"
 						conversation={open && {
+							...buildFormActions(open),
 							topic: open.topic,
-							place: `formulier op ${open.page}`,
+							place: `Formulier op ${open.page}`,
+							archivedAt: open.archived_at ?? undefined,
 							title: open.subject,
 							contactName: open.name,
 							contactAddress: open.email,
 							menuLabel: `Meer acties voor het bericht van ${open.name}`,
-							menuItems: buildFormMenuItems(open),
 							items: open.items,
 							target: {
 								kind: 'form',
@@ -140,7 +166,7 @@ const FormsPage = () => {
 				open={formToDelete !== undefined}
 				onClose={() => setFormToDelete(undefined)}
 				title="Bericht verwijderen?"
-				text={`Het bericht van ${formToDelete?.name ?? ''} verdwijnt uit Berichten. Dit kan niet terug.`}
+				text={`Het bericht van ${formToDelete?.name ?? ''} verdwijnt uit Berichten, met de antwoorden. Dit kan niet terug.`}
 				variant="danger"
 				confirmLabel="Verwijderen"
 				isConfirmPending={deleteForm.isPending}

@@ -12,13 +12,17 @@ import { useState } from 'react';
 import { mailQuery, useDeleteConversation, useMarkMailRead } from '@/data/messages/mail';
 import type { MailConversation } from '@/data/messages/mail';
 import { useChangeMessage } from '@/data/messages/messages';
+import type { MessageChange } from '@/data/messages/messages';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import { buildChangeItems } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
@@ -32,6 +36,7 @@ const MailPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { own } = useDashboard();
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const mail = useQuery(mailQuery(own.id));
 	const changeMessage = useChangeMessage();
 	const { mutate: markMailRead } = useMarkMailRead();
@@ -73,6 +78,45 @@ const MailPage = () => {
 		if (value) {
 			setMailboxId(value);
 		}
+	};
+
+	// A conversation put in the archive leaves the address, out of the inbox: on a computer the first conversation of the
+	// list then opens beside it, on a phone and a tablet the list shows again.
+	const handleChange = (conversation: MailConversation, change: MessageChange) => changeMessage.mutate({
+		change,
+		target: {
+			kind: 'conversation',
+			id: conversation.id,
+		},
+		title: conversation.subject || NO_SUBJECT,
+	}, {
+		onSuccess: () => {
+			if (change === 'archive') {
+				router.replace(MAIL_URL);
+			}
+		},
+	});
+
+	// The button and the ⋯ menu of the open conversation: into the archive or back to the inbox, unread again, and
+	// deleting it.
+	const buildMailActions = (conversation: MailConversation): ConversationActions => {
+		const { action, menuItems } = buildConversationActions(conversation.archived_at !== null, isPhone, (change) => handleChange(conversation, change));
+
+		return {
+			action: action && {
+				...action,
+				isPending: changeMessage.isPending,
+			},
+			menuItems: [
+				...menuItems,
+				{
+					label: 'Verwijderen',
+					icon: 'trash',
+					isDanger: true,
+					onClick: () => setConversationToDelete(conversation),
+				},
+			],
+		};
 	};
 
 	const handleDelete = () => {
@@ -131,31 +175,14 @@ const MailPage = () => {
 						pageUrl={MAIL_URL}
 						backLabel="Mail"
 						conversation={open && {
-							tag: {
-								value: 'Mail',
-								icon: 'mail',
-							},
+							...buildMailActions(open),
 							topic: open.topic,
-							place: open.address,
+							place: `Mail op ${open.address}`,
+							archivedAt: open.archived_at ?? undefined,
 							title: open.subject || NO_SUBJECT,
 							contactName: open.contact_name ?? undefined,
 							contactAddress: open.contact_address,
 							menuLabel: `Meer acties voor ${open.subject || 'dit gesprek'}`,
-							menuItems: [
-								...buildChangeItems(open.archived_at !== null, (change) => changeMessage.mutate({
-									change,
-									target: {
-										kind: 'conversation',
-										id: open.id,
-									},
-								})),
-								{
-									label: 'Verwijderen',
-									icon: 'trash',
-									isDanger: true,
-									onClick: () => setConversationToDelete(open),
-								},
-							],
 							items: open.items,
 							target: {
 								kind: 'conversation',
