@@ -1,13 +1,14 @@
 -- pgTAP tests for the mailboxes and their conversations (migration create_mailboxes_and_conversations): who reads a
--- mailbox and its mail (the holder of rank yakuza or higher, every web developer; not a holder who dropped below
--- yakuza, not Berichten, not other members, not anon); that only a web developer gives a mailbox away, and only to a
--- yakuza or higher; how a mail that comes in finds its conversation, and who hears about it; that an answer goes out
--- from the conversation's mailbox in the same thread; the answers to forms; and who reads the files of a mail.
--- Everything runs in one transaction that is rolled back at the end; it makes its own people, mailboxes and mail.
+-- mailbox and its mail (its holder while they may hold one, every web developer; not a holder who dropped below
+-- yakuza, not the Oyabun without a mailbox, not other members, not anon); how a mail that comes in finds its
+-- conversation, and who hears about it; that an answer goes out from the conversation's mailbox in the same thread; the
+-- answers to forms; and who reads the files of a mail. Who sets the holders, and several holders of one mailbox, are in
+-- give_mailboxes_several_holders.test.sql. Everything runs in one transaction that is rolled back at the end; it makes
+-- its own people, mailboxes and mail.
 
 begin;
 
-select plan(64);
+select plan(59);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
@@ -37,11 +38,22 @@ insert into public.member_internal_roles (member_id, internal_role)
 select id, 'web_developer' from public.members where discord_handle = 'mb_developer';
 
 -- Mailbox a is held by a yakuza, b by a yakuza who drops below it further on, c by nobody.
-insert into public.mailboxes (address, member_id)
+insert into public.mailboxes (address)
 values
-	('pgtap-a@dutchanimecommunity.nl', (select id from public.members where discord_handle = 'mb_holder')),
-	('pgtap-b@dutchanimecommunity.nl', (select id from public.members where discord_handle = 'mb_dropped')),
-	('pgtap-c@dutchanimecommunity.nl', null);
+	('pgtap-a@dutchanimecommunity.nl'),
+	('pgtap-b@dutchanimecommunity.nl'),
+	('pgtap-c@dutchanimecommunity.nl');
+
+insert into public.mailbox_holders (mailbox_id, member_id)
+values
+	(
+		(select id from public.mailboxes where address = 'pgtap-a@dutchanimecommunity.nl'),
+		(select id from public.members where discord_handle = 'mb_holder')
+	),
+	(
+		(select id from public.mailboxes where address = 'pgtap-b@dutchanimecommunity.nl'),
+		(select id from public.members where discord_handle = 'mb_dropped')
+	);
 
 -- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
 create function pg_temp.sign_in(handle text)
@@ -161,7 +173,7 @@ $$;
 
 
 -- ---------------------------------------------------------------------------------------------------
--- 1. The mailboxes: who reads them, who gives them away
+-- 1. The mailboxes: who reads them
 -- ---------------------------------------------------------------------------------------------------
 
 select ok(
@@ -197,10 +209,11 @@ select results_eq(
 		pg_temp.member_id('mb_head_yakuza'), pg_temp.member_id('mb_oyabun'), pg_temp.member_id('mb_member')
 	),
 	format(
-		$$ values (%s::bigint), (%s::bigint), (%s::bigint), (%s::bigint) $$,
-		pg_temp.member_id('mb_holder'), pg_temp.member_id('mb_dropped'), pg_temp.member_id('mb_head_yakuza'), pg_temp.member_id('mb_oyabun')
+		$$ values (%s::bigint), (%s::bigint), (%s::bigint), (%s::bigint), (%s::bigint) $$,
+		pg_temp.member_id('mb_holder'), pg_temp.member_id('mb_dropped'), pg_temp.member_id('mb_developer'),
+		pg_temp.member_id('mb_head_yakuza'), pg_temp.member_id('mb_oyabun')
 	),
-	'a web developer lists the members of rank yakuza or higher, to give a mailbox to'
+	'a web developer lists the members who may hold a mailbox (yakuza and higher, and the web developers), to give one to'
 );
 
 select results_eq(
@@ -245,23 +258,6 @@ select throws_ok(
 
 select pg_temp.sign_in('mb_developer');
 
-select lives_ok(
-	format($$ update public.mailboxes set member_id = %s where id = %s $$, pg_temp.member_id('mb_head_yakuza'), pg_temp.mailbox_id('c')),
-	'a web developer gives a mailbox to a hoofd yakuza'
-);
-
-select throws_ok(
-	format($$ update public.mailboxes set member_id = %s where id = %s $$, pg_temp.member_id('mb_member'), pg_temp.mailbox_id('c')),
-	'42501',
-	null,
-	'but not to a member below yakuza'
-);
-
-select lives_ok(
-	format($$ update public.mailboxes set member_id = null where id = %s $$, pg_temp.mailbox_id('c')),
-	'a web developer takes a mailbox away'
-);
-
 select throws_ok(
 	format($$ update public.mailboxes set address = 'anders@dutchanimecommunity.nl' where id = %s $$, pg_temp.mailbox_id('c')),
 	'42501',
@@ -269,25 +265,7 @@ select throws_ok(
 	'nobody changes the address of a mailbox'
 );
 
-select pg_temp.sign_in('mb_oyabun');
-update public.mailboxes set member_id = pg_temp.member_id('mb_oyabun') where id = pg_temp.mailbox_id('a');
-select pg_temp.sign_in('mb_holder');
-update public.mailboxes set member_id = pg_temp.member_id('mb_head_yakuza') where id = pg_temp.mailbox_id('a');
-select pg_temp.sign_out();
-select is(
-	(select member_id from public.mailboxes where id = pg_temp.mailbox_id('a')),
-	pg_temp.member_id('mb_holder'),
-	'neither the Oyabun nor the holder gives a mailbox away'
-);
-
 select pg_temp.as_mail_sync();
-select throws_ok(
-	format($$ update public.mailboxes set member_id = null where id = %s $$, pg_temp.mailbox_id('a')),
-	'42501',
-	null,
-	'mail-sync does not change who holds a mailbox'
-);
-
 select lives_ok(
 	format($$ update public.mailboxes set last_uid = 5, last_synced_at = now() where id = %s $$, pg_temp.mailbox_id('a')),
 	'mail-sync keeps how far it fetched'

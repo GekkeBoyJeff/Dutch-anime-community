@@ -30,10 +30,16 @@ from (
 ) as person (number, handle, rank);
 
 -- Mailbox a is held by the yakuza, b by nobody.
-insert into public.mailboxes (address, member_id)
+insert into public.mailboxes (address)
 values
-	('pgtap-sync-a@dutchanimecommunity.nl', (select id from public.members where discord_handle = 'ms_holder')),
-	('pgtap-sync-b@dutchanimecommunity.nl', null);
+	('pgtap-sync-a@dutchanimecommunity.nl'),
+	('pgtap-sync-b@dutchanimecommunity.nl');
+
+insert into public.mailbox_holders (mailbox_id, member_id)
+values (
+	(select id from public.mailboxes where address = 'pgtap-sync-a@dutchanimecommunity.nl'),
+	(select id from public.members where discord_handle = 'ms_holder')
+);
 
 -- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
 create function pg_temp.sign_in(handle text)
