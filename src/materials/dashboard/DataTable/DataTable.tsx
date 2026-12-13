@@ -3,9 +3,11 @@
 // detail columns hide, the title shows its summary line, and a row without a title stacks its cells.
 // Each kind draws existing components (a title Interactive, Icon, Avatar and LetterMark; a text with an address
 // Link; a tag Tag; a person and faces Avatar), so DataTable only places them and a kind looks the same in every
-// table. A consumer can set --data-table-frame (none) for a table without the line around it; not set, the line shows. A page may also let its headings
-// sort the rows, put a row such as an average above them, and show the rows a page at a time with ‹ and › under the
-// table; it sorts the rows itself.
+// table. A consumer can set --data-table-frame (none) for a table without the line around it; not set, the line shows.
+// A page may also let its headings sort the rows (a chevron marks the column and its direction), put a row such as an
+// average above them on the colour of a card, end every row that leads somewhere in an icon such as a chevron, and show
+// the rows a page at a time, with which rows show on the left under the table and ‹ and › on the right; it sorts the
+// rows itself.
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -140,6 +142,9 @@ export type DataTableProps = {
 	// Shows the rows a page at a time, with the line "1 – 10 van 23 edities" and ‹ and › under the table; the summary row
 	// stays above every page. Defaults to none: every row shows.
 	pages?: DataTablePages;
+	// An icon at the end of every row whose title links, such as 'chevron-right', to say that the row opens. Defaults to
+	// none.
+	trailingIcon?: IconName;
 };
 
 // Whether a row has a ⋯ menu: actions, at least one. A type guard (`item is …`), so where it is true TypeScript knows
@@ -261,15 +266,19 @@ type DataTableRowProps = {
 	columns: DataTableColumn[];
 	// Whether any row of the table has a ⋯ menu, so every row keeps a cell for it.
 	hasActions: boolean;
+	// The table's icon at the end of a row that links (see DataTableProps). Defaults to none: no cell for it.
+	trailingIcon?: IconName;
 	// Whether this is the summary row above the others. Defaults to false.
 	isSummary?: boolean;
 };
 
-// One row: a cell per column, and the cell of the ⋯ menu. A row without a title cell stacks its cells on a phone.
+// One row: a cell per column, the cell of the ⋯ menu and the cell of the icon at its end. A row without a title cell
+// stacks its cells on a phone.
 const DataTableRow = ({
 	item,
 	columns,
 	hasActions,
+	trailingIcon,
 	isSummary = false,
 }: DataTableRowProps) => {
 	const titleCell = item.cells.find((cell): cell is DataTableTitleCell => cell?.kind === 'title');
@@ -302,6 +311,11 @@ const DataTableRow = ({
 							items={item.actions}
 						/>
 					)}
+				</td>
+			)}
+			{trailingIcon && (
+				<td className="data-table-cell is-trail">
+					{titleCell?.url && <Icon name={trailingIcon} />}
 				</td>
 			)}
 		</tr>
@@ -374,8 +388,11 @@ const DataTable = ({
 	sort,
 	onSortChange,
 	pages,
+	trailingIcon,
 }: DataTableProps) => {
 	const hasActions = items.some(hasItemActions);
+	// The cells the columns do not count: the ⋯ menu's and the icon's at the end of a row.
+	const extraCellCount = Number(hasActions) + Number(Boolean(trailingIcon));
 	const visibleItems = pages ? items.slice((pages.page - 1) * pages.pageSize, pages.page * pages.pageSize) : items;
 
 	return (
@@ -395,7 +412,7 @@ const DataTable = ({
 								{onSortChange && (
 									<Interactive onClick={() => onSortChange(getNextSort(sort, place))}>
 										{column.heading}
-										{direction && <Icon name={direction === 'ascending' ? 'arrow-up' : 'arrow-down'} />}
+										{direction && <Icon name={direction === 'ascending' ? 'chevron-up' : 'chevron-down'} />}
 									</Interactive>
 								)}
 								{!onSortChange && column.heading}
@@ -410,6 +427,12 @@ const DataTable = ({
 							<VisuallyHidden value="Acties" />
 						</th>
 					)}
+					{trailingIcon && (
+						<td
+							className="data-table-heading"
+							aria-hidden="true"
+						/>
+					)}
 				</tr>
 			</thead>
 			<tbody>
@@ -418,6 +441,7 @@ const DataTable = ({
 						item={summaryRow}
 						columns={columns}
 						hasActions={hasActions}
+						trailingIcon={trailingIcon}
 						isSummary
 					/>
 				)}
@@ -427,6 +451,7 @@ const DataTable = ({
 						item={item}
 						columns={columns}
 						hasActions={hasActions}
+						trailingIcon={trailingIcon}
 					/>
 				))}
 			</tbody>
@@ -434,7 +459,7 @@ const DataTable = ({
 				<tfoot>
 					<tr>
 						<td
-							colSpan={columns.length + (hasActions ? 1 : 0)}
+							colSpan={columns.length + extraCellCount}
 							className="data-table-foot"
 						>
 							<DataTablePager

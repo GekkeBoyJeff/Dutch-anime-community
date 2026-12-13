@@ -12,9 +12,23 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 // glass, dark: a tag on top of a photo, light or dark.
 // good, yellow, red, expired: a status, with a dot: all in order (or live), a yellow warning (or something to
 // check), a red warning or a ban, and something that is over or not open (also a draft).
+// good-text: the green of good as words only, without a surface or a dot, at the end of a row or a heading: "Staff ziet
+// dit" on what the staff reads.
 // count: a small number, such as how many things wait behind a tab.
 // ink: in the colour of the text, with the surface's colour on it: "Bot" beside a name in a chat.
-export type TagTone = 'default' | 'purple' | 'butter' | 'glass' | 'dark' | 'good' | 'yellow' | 'red' | 'expired' | 'count' | 'ink';
+export type TagTone =
+	| 'default'
+	| 'purple'
+	| 'butter'
+	| 'glass'
+	| 'dark'
+	| 'good'
+	| 'good-text'
+	| 'yellow'
+	| 'red'
+	| 'expired'
+	| 'count'
+	| 'ink';
 
 // How large a tag is: default (30 high), or small (as high as its caption text, in capitals) beside a name.
 export type TagSize = 'default' | 'small';

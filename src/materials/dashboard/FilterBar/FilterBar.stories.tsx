@@ -1,5 +1,6 @@
 // Storybook stories for FilterBar: filters with a search (Default), filters only (FiltersOnly), a mailbox choice before
-// them (WithChoice) and a button at the end (WithAction).
+// them (WithChoice), a search with a choice of edition beside it and no filters (SearchFirst), a button at the end
+// (WithAction) and filters with a line on how the list works before a button (WithHint).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -13,7 +14,7 @@ const meta: Meta<typeof FilterBar> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The row above a dashboard list or overview that chooses what it shows: a choice, the filters with their counts, a search and one button. On a phone the search comes first at full width; from a tablet up the filters stand on the left and the search on the right.',
+				component: 'The row above a dashboard list or overview that chooses what it shows: a choice, the filters with their counts, a search, a short line on how the list works and one button. On a phone the search comes first at full width; from a tablet up the filters stand on the left and the search, the line and the button on the right. Without filters the search leads, with the choice beside it.',
 			},
 		},
 	},
@@ -109,6 +110,36 @@ export const WithChoice: Story = {
 	},
 };
 
+export const SearchFirst: Story = {
+	args: {
+		filters: undefined,
+		choice: {
+			variant: 'chip',
+			ariaLabel: 'Welke editie',
+			value: 'all',
+			onValueChange: fn(),
+			items: [
+				{
+					value: 'all',
+					label: 'Alle edities',
+					icon: 'calendar',
+				},
+				{
+					value: 'summer-2027',
+					label: 'Zomer 2027',
+					icon: 'calendar',
+				},
+			],
+		},
+		search: {
+			value: '',
+			placeholder: 'Zoek in documenten',
+			ariaLabel: 'Zoek in de documenten',
+			onValueChange: fn(),
+		},
+	},
+};
+
 export const WithAction: Story = {
 	args: {
 		action: {
@@ -122,6 +153,41 @@ export const WithAction: Story = {
 			placeholder: 'Zoek in de staff',
 			ariaLabel: 'Zoek in de staff',
 			onValueChange: fn(),
+		},
+	},
+};
+
+export const WithHint: Story = {
+	args: {
+		search: undefined,
+		filters: {
+			ariaLabel: 'Welke edities',
+			value: 'all',
+			onValueChange: fn(),
+			items: [
+				{
+					value: 'all',
+					label: 'Alle',
+					count: 9,
+				},
+				{
+					value: 'Zomer',
+					label: 'Zomer',
+					count: 5,
+				},
+				{
+					value: 'Winter',
+					label: 'Winter',
+					count: 4,
+				},
+			],
+		},
+		hint: 'Klik een kop om te sorteren · gescande leden: één keer per lid per dag',
+		action: {
+			value: 'Bestaande con koppelen',
+			variant: 'outline',
+			icon: 'link',
+			onClick: fn(),
 		},
 	},
 };

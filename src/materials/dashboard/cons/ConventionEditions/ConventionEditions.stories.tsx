@@ -209,7 +209,7 @@ const meta: Meta<typeof ConventionEditions> = {
 		],
 		docs: {
 			description: {
-				component: 'The tab "Edities" of a convention: its editions as a table of what the system counts of each (the stand, the staff, the members scanned there and the costs), with their average on top, sorting by every column, ten per page and a filter per kind of edition. Whoever may change Cons and Evenementen links cons that are already under Evenementen to it here.',
+				component: 'The tab "Edities" of a convention: its editions as a table, without a line around it, of what the system counts of each (the stand, the staff, the members scanned there, "Komt eraan" as a tag for one still to come, and the costs), with their average on top, a chevron at the end of each edition, sorting by every column, ten per page and a filter per group of editions, the group of the newest edition first, on one row with a line on how to sort. Whoever may change Cons and Evenementen links cons that are already under Evenementen to it here.',
 			},
 			story: {
 				inline: false,

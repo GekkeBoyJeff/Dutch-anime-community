@@ -8,7 +8,7 @@ const meta: Meta<typeof FactList> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'Short facts, each a label with what it says: the programme of an event, what is good to know before you go, or who Amelia is. The variant end-value puts each value at the end of its line, for the sums on Geld; grid puts the facts two by two, each label above its value, for a member\'s own details on Jij.',
+				component: 'Short facts, each a label with what it says: the programme of an event, what is good to know before you go, or who Amelia is. The variant end-value puts each value at the end of its line, for the sums on Geld; grid puts the facts two by two, each label above its value, for a member\'s own details on Jij; label-column writes them in small type in a label column of one width, for what to know about a con.',
 			},
 		},
 	},
@@ -89,6 +89,26 @@ export const Grid: Story = {
 			{
 				label: 'Rang',
 				value: 'Lid',
+			},
+		],
+	},
+};
+
+export const LabelColumn: Story = {
+	args: {
+		variant: 'label-column',
+		items: [
+			{
+				label: 'Ingang',
+				value: 'Hal 7, ingang voor standhouders aan de noordkant',
+			},
+			{
+				label: 'Polsbandjes',
+				value: '6 voor de stand; ophalen bij de infostand tijdens de opbouw',
+			},
+			{
+				label: 'Namen doorgeven',
+				value: 'Voor 1 juni, via het portaal',
 			},
 		],
 	},

@@ -241,7 +241,8 @@ const PracticalTab = ({
 		<>
 			<ConventionPractical
 				icon="map-pin"
-				text={[place, address].filter(Boolean).join(' · ')}
+				title={place}
+				text={address ?? undefined}
 				action={canEdit
 					? {
 						value: 'Aanpassen',

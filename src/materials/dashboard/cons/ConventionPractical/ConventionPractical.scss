@@ -5,6 +5,22 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: spacing(m) spacing(l);
+
+		.convention-practical-source {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			color: $color-secondary;
+
+			> .icon {
+				flex: none;
+			}
+
+			.convention-practical-place {
+				color: $color;
+				font-weight: $weight-semibold;
+			}
+		}
 	}
 
 	.convention-practical-part {
@@ -12,8 +28,12 @@
 			display: flex;
 			align-items: center;
 			gap: spacing(s);
-			padding-block-end: spacing(s);
-			border-block-end: $line solid $border-strong;
+			@include type-size(caption);
+
+			@include bp(tablet) {
+				padding-block-end: spacing(s);
+				@include type-size(body);
+			}
 
 			> .icon {
 				flex: none;
@@ -22,6 +42,10 @@
 
 			.tag {
 				margin-inline-start: auto;
+
+				@include bp(tablet, true) {
+					display: none;
+				}
 			}
 		}
 	}

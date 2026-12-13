@@ -99,6 +99,15 @@ export const TextDanger: Story = {
 	},
 };
 
+export const TextStrong: Story = {
+	args: {
+		value: 'Regel',
+		variant: 'text-strong',
+		icon: 'plus',
+		iconPosition: 'start',
+	},
+};
+
 export const Small: Story = {
 	args: {
 		value: 'Opslaan',

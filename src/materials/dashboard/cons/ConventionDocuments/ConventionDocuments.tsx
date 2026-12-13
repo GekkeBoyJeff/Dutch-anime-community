@@ -1,7 +1,7 @@
 // ConventionDocuments is the tab "Documenten" of a convention: the documents of its editions under the name of each
-// edition, newest edition first, searched by name and narrowed to one edition, each opening its file. With edit access
-// to Cons a file is uploaded here, and in a document's ⋯ menu it is renamed, moved to another edition, marked for the
-// staff or removed.
+// edition in small grey capitals with their count, newest edition first, searched by name and narrowed to one edition,
+// each opening its file. With edit access to Cons a file is uploaded here, from a slim bar above the list, and in a
+// document's ⋯ menu it is renamed, moved to another edition, marked for the staff or removed.
 
 import { useState } from 'react';
 
@@ -26,9 +26,7 @@ import { formatFileSize } from '@/lib/formatFileSize';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Stack from '@/materials/basics/Stack/Stack';
-import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
-import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
@@ -39,6 +37,7 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import Select from '@/materials/forms/Select/Select';
+import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 export type ConventionDocumentsProps = {
@@ -166,7 +165,7 @@ const ConventionDocumentEditionDialog = ({
 	);
 };
 
-// The documents of one edition, as the card shows them under its name.
+// The documents of one edition, as the list shows them under its name.
 type ConventionDocumentGroup = {
 	edition: ConventionEdition;
 	documents: ConventionDocument[];
@@ -178,7 +177,7 @@ type ConventionDocumentRequest = {
 	kind: 'rename' | 'move';
 };
 
-type ConventionDocumentsCardProps = {
+type ConventionDocumentGroupsProps = {
 	// The convention, for its editions and to know whether it has documents at all.
 	convention: LoadedConvention;
 	// The editions with the documents that are chosen and found, newest edition first.
@@ -187,14 +186,14 @@ type ConventionDocumentsCardProps = {
 	canEdit: boolean;
 };
 
-// The card with a heading and a count per edition, and its documents under it, each with a button that saves it and,
-// with edit access, its ⋯ menu: "Naam wijzigen", "Naar een andere editie" (when there is another), "Staff ziet dit" and
-// "Verwijderen".
-const ConventionDocumentsCard = ({
+// The editions, each with its name in small grey capitals and its count, and its documents under it, each with a button
+// that saves it and, with edit access, its ⋯ menu: "Naam wijzigen", "Naar een andere editie" (when there is another),
+// "Staff ziet dit" and "Verwijderen". They stand in the tab's Stack, so each edition enters in its turn.
+const ConventionDocumentGroups = ({
 	convention,
 	groups,
 	canEdit,
-}: ConventionDocumentsCardProps) => {
+}: ConventionDocumentGroupsProps) => {
 	const rename = useRenameConventionDocument();
 	const move = useMoveConventionDocument();
 	const remove = useRemoveConventionDocument();
@@ -254,32 +253,24 @@ const ConventionDocumentsCard = ({
 
 	return (
 		<>
-			<Card
-				variant="outline"
-				ariaLabel="Documenten"
-			>
-				{groups.map(({ edition, documents }) => (
-					<div
-						key={edition.eventId}
-						className="convention-documents-group"
-					>
-						<div className="convention-documents-head">
-							<Title
-								text={edition.name}
-								size={4}
-								element="h2"
-							/>
-							<Tag
-								value={String(documents.length)}
-								tone="count"
-							/>
-						</div>
-						<FileList items={documents.map((document) => buildConventionDocumentItem(document, buildDocumentMenu(document, edition)))} />
+			{groups.map(({ edition, documents }) => (
+				<section
+					key={edition.eventId}
+					className="convention-documents-group"
+				>
+					<div className="convention-documents-head">
+						<Title
+							text={edition.name}
+							size="caption-caps"
+							element="h2"
+						/>
+						<span className="body is-caption convention-documents-count">{documents.length}</span>
 					</div>
-				))}
-				{groups.length === 0 && convention.documents.length === 0 && <p className="body is-small">Nog geen documenten.</p>}
-				{groups.length === 0 && convention.documents.length > 0 && <p className="body is-small">Geen document gevonden.</p>}
-			</Card>
+					<FileList items={documents.map((document) => buildConventionDocumentItem(document, buildDocumentMenu(document, edition)))} />
+				</section>
+			))}
+			{groups.length === 0 && convention.documents.length === 0 && <p className="body is-small">Nog geen documenten.</p>}
+			{groups.length === 0 && convention.documents.length > 0 && <p className="body is-small">Geen document gevonden.</p>}
 
 			{request?.kind === 'rename' && (
 				<ConventionDocumentNameDialog
@@ -341,16 +332,19 @@ const ConventionDocuments = ({ convention }: ConventionDocumentsProps) => {
 		<Stack className="convention-documents">
 			<FilterBar
 				choice={{
+					variant: 'chip',
 					ariaLabel: 'Welke editie',
 					value: choice,
 					items: [
 						{
 							value: ALL_EDITIONS,
 							label: 'Alle edities',
+							icon: 'calendar',
 						},
-						...newestEditions.map((edition) => ({
+						...newestEditions.map((edition): SelectOption => ({
 							value: String(edition.eventId),
 							label: edition.name,
+							icon: 'calendar',
 						})),
 					],
 					onValueChange: (value) => setChoice(value ?? ALL_EDITIONS),
@@ -364,7 +358,9 @@ const ConventionDocuments = ({ convention }: ConventionDocumentsProps) => {
 			/>
 			{canEdit && (
 				<FileUpload
-					label="Sleep een bestand hierheen of kies een bestand"
+					variant="bar"
+					label="Sleep een bestand hierheen"
+					buttonLabel="kies een bestand"
 					description={`Naar ${uploadEdition.name} · PDF, Word of een foto, tot 10 MB`}
 					accept={CONVENTION_DOCUMENT_TYPES}
 					maxSize={CONVENTION_DOCUMENT_MAX_SIZE}
@@ -375,13 +371,13 @@ const ConventionDocuments = ({ convention }: ConventionDocumentsProps) => {
 					})}
 				/>
 			)}
-			<ConventionDocumentsCard
+			<ConventionDocumentGroups
 				convention={convention}
 				groups={groups}
 				canEdit={canEdit}
 			/>
 			<Hint
-				icon="users"
+				icon="eye"
 				text="Staff ziet wat bij hun editie hoort en Staff ziet dit heeft, zoals de plattegrond."
 			/>
 		</Stack>

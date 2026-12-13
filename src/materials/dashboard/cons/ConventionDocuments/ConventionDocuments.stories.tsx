@@ -24,7 +24,7 @@ const meta: Meta<typeof ConventionDocuments> = {
 		],
 		docs: {
 			description: {
-				component: 'The tab "Documenten" of a convention: the documents of its editions under the name of each edition, newest edition first, searched by name and narrowed to one edition, each opening its file. With edit access to Cons a file is uploaded here, to the edition chosen or else the next one, and in a document\'s ⋯ menu it is renamed, moved to another edition, marked for the staff or removed.',
+				component: 'The tab "Documenten" of a convention: the documents of its editions under the name of each edition in small grey capitals with their count, newest edition first, searched by name and narrowed to one edition, each opening its file. With edit access to Cons a file is uploaded here from a slim bar above the list, to the edition chosen or else the next one, and in a document\'s ⋯ menu it is renamed, moved to another edition, marked for the staff or removed.',
 			},
 			story: {
 				inline: false,

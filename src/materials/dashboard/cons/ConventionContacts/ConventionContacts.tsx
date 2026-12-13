@@ -260,6 +260,7 @@ const ConventionPeopleCard = ({ convention }: ConventionPeopleCardProps) => {
 				title="Mensen bij de con"
 				action={{
 					value: 'Contact toevoegen',
+					variant: 'text-strong',
 					icon: 'plus',
 					onClick: () => setContactRequest({}),
 				}}
@@ -443,7 +444,7 @@ const ConventionMembersBand = ({
 					)}
 					{canEdit && (
 						<Button
-							variant="text"
+							variant="text-strong"
 							value="Iemand van DAC"
 							icon="plus"
 							onClick={handleAdd}

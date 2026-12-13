@@ -56,6 +56,41 @@
 		}
 	}
 
+	&.is-bar {
+		.file-upload-dropzone {
+			flex-direction: row;
+			gap: spacing(m);
+			padding: spacing(l);
+			border: $line dashed $border-strong;
+			border-radius: $rounded-s;
+			background-color: transparent;
+			color: $color-secondary;
+			text-align: start;
+			@include type(small);
+
+			.icon {
+				flex: none;
+				@include type-size(body-large);
+				color: $color-secondary;
+			}
+
+			.file-upload-line {
+				min-inline-size: 0;
+
+				.file-upload-prompt {
+					color: $color;
+					font-weight: $weight-semibold;
+				}
+
+				.file-upload-link {
+					color: $color;
+					text-decoration: underline;
+					text-underline-offset: 0.1875rem;
+				}
+			}
+		}
+	}
+
 	&:not(.is-disabled, .is-invalid) {
 		.file-upload-dropzone {
 			@media (hover: hover) {

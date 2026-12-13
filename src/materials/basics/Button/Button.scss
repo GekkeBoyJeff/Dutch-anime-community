@@ -129,7 +129,8 @@
 	}
 
 	&.is-text,
-	&.is-text-danger {
+	&.is-text-danger,
+	&.is-text-strong {
 		padding: spacing(xs) spacing(s);
 		border-radius: $rounded-xs;
 		box-shadow: none;
@@ -148,6 +149,15 @@
 		@include interactive {
 			background-color: $hover;
 			color: $color;
+		}
+	}
+
+	&.is-text-strong {
+		color: $color;
+		font-weight: $weight-semibold;
+
+		@include interactive {
+			background-color: $hover;
 		}
 	}
 

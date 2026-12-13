@@ -1,6 +1,7 @@
 // ConventionPractical is a convention's "Praktisch" as it is read: a line on top that says where the con is or where
 // Praktisch comes from, with one button at its end, and under it the parts in two columns, each with its icon, its
-// title, a tag at the end of the title and its lines.
+// title, a tag at the end of the title and its lines. On a phone the parts are one list, under small grey capitals,
+// without their tags.
 
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -8,7 +9,6 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Meta from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -26,16 +26,19 @@ export type PracticalPart = {
 	icon: IconName;
 	// Its lines: "Auto" with "P1 Jaarbeurs; parkeerkaart nodig".
 	facts: Fact[];
-	// At the end of the title, such as "Staff ziet dit" for a part the staff reads. Defaults to none.
+	// At the end of the title from a tablet up, such as "Staff ziet dit" for a part the staff reads. Defaults to none.
 	tag?: TagProps;
 };
 
 export type ConventionPracticalProps = {
 	// The icon in front of the line on top.
 	icon: IconName;
-	// The line on top: "Jaarbeurs Utrecht · Jaarbeursplein 6, Utrecht".
-	text: string;
-	// One button at the end of the line on top, such as "Aanpassen", drawn small and outlined. Defaults to none.
+	// The start of the line on top, in bold: where the con is, "Jaarbeurs Utrecht". Defaults to none.
+	title?: string;
+	// The rest of the line on top, after the title: its address, "Jaarbeursplein 6, Utrecht", or where Praktisch comes
+	// from, "Van Dutch Comic Con · bijgewerkt door Fleur op 4 dec". Defaults to none.
+	text?: string;
+	// One button at the end of the line on top, such as "Aanpassen", drawn outlined. Defaults to none.
 	action?: ButtonProps;
 	// The parts, in their order: the first half in the left column, the rest in the right one, and on a phone one
 	// under the other. With none, only the line on top shows.
@@ -44,6 +47,7 @@ export type ConventionPracticalProps = {
 
 const ConventionPractical = ({
 	icon,
+	title,
 	text,
 	action,
 	items,
@@ -55,19 +59,18 @@ const ConventionPractical = ({
 	return (
 		<Stack className="convention-practical">
 			<div className="convention-practical-top">
-				<Meta
-					items={[
-						{
-							icon,
-							text,
-						},
-					]}
-				/>
+				<p className="body is-small convention-practical-source">
+					<Icon name={icon} />
+					<span>
+						{title && <strong className="convention-practical-place">{title}</strong>}
+						{title && text && ' · '}
+						{text}
+					</span>
+				</p>
 				{action && (
 					<Button
 						{...action}
 						variant="outline"
-						size="small"
 					/>
 				)}
 			</div>
@@ -91,13 +94,13 @@ const ConventionPractical = ({
 											<Icon name={part.icon} />
 											<Title
 												text={part.title}
-												size={4}
+												size="section"
 												element="h2"
 											/>
 											{part.tag && <Tag {...part.tag} />}
 										</div>
 										<FactList
-											variant="strong-value"
+											variant="label-column"
 											items={part.facts}
 										/>
 									</section>
