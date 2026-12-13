@@ -124,8 +124,11 @@ const ModalBody = ({
 
 // On a phone the dialog is a sheet from the bottom (Base UI's Drawer): a finger drags it down to close it, it opens
 // with the focus on the sheet so the keyboard waits for a tap, and it rises above the keyboard while a field is typed
-// in. From the tablet up it is a dialog in the middle, which a mouse drag must never close. A modal starts closed, so
-// on the built site the switch to the sheet after loading changes nothing on screen.
+// in. Its colour reaches on below its bottom edge (a shadow of the sheet's own background, which neither scrolls nor
+// shows beside the sheet): a phone's keyboard can leave gaps around it, such as the floating, rounded keyboard of iOS
+// 26, and through them the sheet is seen instead of the page. From the tablet up it is a dialog in the middle, which a
+// mouse drag must never close. A modal starts closed, so on the built site the switch to the sheet after loading
+// changes nothing on screen.
 const Modal = (props: ModalProps) => {
 	const {
 		open,
