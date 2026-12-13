@@ -318,7 +318,7 @@ select is(
 		join public.members as member on member.id = notification.member_id
 		where member.discord_handle = 'manage_yakuza' and notification.kind = 'internal_roles'
 	),
-	'Je bent nu redacteur · Name gaf je de rol Redacteur. Je ziet nu Inhoud en Beheer.',
+	'Je bent nu redacteur · Name gaf je de rol Redacteur. Je ziet nu Cons, Inhoud en Beheer.',
 	'a new role sends a notification naming what it adds (a yakuza already plans events; the editor role reads Beheer here)'
 );
 select is(

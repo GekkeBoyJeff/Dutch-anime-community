@@ -195,7 +195,8 @@ select set_eq(
 	$$,
 	array['current_member_id', 'current_rank', 'access_level', 'can_read_tickets', 'is_con_staff', 'can_see_con',
 		'is_web_developer', 'are_survey_items_valid', 'is_page_address', 'can_delete_notes', 'is_in_team',
-		'may_hold_mailbox', 'can_use_mailbox', 'is_receipt_used', 'is_pictionary_picture_used', 'find_media_uses'],
+		'may_hold_mailbox', 'can_use_mailbox', 'is_receipt_used', 'is_pictionary_picture_used', 'find_media_uses',
+		'are_mail_addresses_valid', 'is_convention_staff'],
 	'authenticated executes only the private helpers that policies and checks call'
 );
 
@@ -205,59 +206,59 @@ select set_eq(
 -- ---------------------------------------------------------------------------------------------------
 
 select is(pg_temp.access_of('member'),
-	'{"start": "edit", "events": "read", "apps": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
 	'member: Start and Jij, Evenementen read');
 
 select is(pg_temp.access_of('stand_staff'),
-	'{"start": "edit", "events": "read", "apps": "edit", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "edit", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
 	'stand-staff: Apps on top of what a member has');
 
 select is(pg_temp.access_of('event_manager'),
-	'{"start": "edit", "events": "edit", "apps": "edit", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
-	'event manager: Evenementen edit');
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
+	'event manager: Evenementen and Cons edit');
 
 select is(pg_temp.access_of('trial_yakuza'),
-	'{"start": "edit", "events": "edit", "apps": "edit", "members": "edit", "money": "none", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "none", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
 	'trial yakuza: the same as a yakuza');
 
 select is(pg_temp.access_of('yakuza'),
-	'{"start": "edit", "events": "edit", "apps": "edit", "members": "edit", "money": "none", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "none", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
 	'yakuza: Evenementen and Leden edit, Inhoud read, no Geld');
 
 select is(pg_temp.access_of('head_yakuza'),
-	'{"start": "edit", "events": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "none", "manage": "edit", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "none", "manage": "edit", "me": "edit"}',
 	'head yakuza: everything except Berichten');
 
 select is(pg_temp.access_of('oyabun'),
-	'{"start": "edit", "events": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
 	'oyabun: everything');
 
 select is(pg_temp.access_of('member_editor'),
-	'{"start": "edit", "events": "edit", "apps": "none", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
-	'member + editor: Evenementen and Inhoud edit');
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "none", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
+	'member + editor: Evenementen, Cons and Inhoud edit');
 
 select is(pg_temp.access_of('member_treasurer'),
-	'{"start": "edit", "events": "read", "apps": "none", "members": "none", "money": "edit", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "none", "members": "none", "money": "edit", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
 	'member + treasurer: Geld edit');
 
 select is(pg_temp.access_of('member_web_developer'),
-	'{"start": "edit", "events": "read", "apps": "none", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
 	'member + web developer: Inhoud edit');
 
 select is(pg_temp.access_of('stand_staff_editor'),
-	'{"start": "edit", "events": "edit", "apps": "edit", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
-	'stand-staff + editor: Evenementen and Inhoud edit');
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
+	'stand-staff + editor: Evenementen, Cons and Inhoud edit');
 
 select is(pg_temp.access_of('yakuza_treasurer'),
-	'{"start": "edit", "events": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
 	'yakuza + treasurer: Geld edit on top of the yakuza access');
 
 select is(pg_temp.access_of('stand_staff_web_developer'),
-	'{"start": "edit", "events": "read", "apps": "edit", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "edit", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
 	'stand-staff + web developer: Inhoud edit, Evenementen still read');
 
 select is(pg_temp.access_of('oyabun_editor'),
-	'{"start": "edit", "events": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
 	'oyabun + editor: a role never lowers access');
 
 select is(
@@ -265,7 +266,7 @@ select is(
 		select jsonb_object_agg(dashboard.module, private.access_level(dashboard.module))
 		from unnest(enum_range(null::public.dashboard_module)) as dashboard (module)
 	),
-	'{"start": "none", "events": "none", "apps": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "none"}',
+	'{"start": "none", "events": "none", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "none"}',
 	'nobody signed in: no access anywhere'
 );
 
@@ -274,14 +275,14 @@ select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000
 set local role authenticated;
 select is(
 	(select jsonb_object_agg(module, access) from public.my_access()),
-	'{"start": "none", "events": "none", "apps": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "none"}',
+	'{"start": "none", "events": "none", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "none"}',
 	'signed in without a members row: no access anywhere'
 );
 
 select pg_temp.sign_in('yakuza_treasurer');
 select is(
 	(select jsonb_object_agg(module, access) from public.my_access()),
-	'{"start": "edit", "events": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
 	'my_access() returns the same as access_level for every module'
 );
 select pg_temp.sign_out();
@@ -672,7 +673,7 @@ select throws_ok(
 	null,
 	'nobody changes the access table from the browser yet, not even the oyabun'
 );
-select is((select count(*)::int from public.module_access), 90, 'Beheer reads the whole access table');
+select is((select count(*)::int from public.module_access), 100, 'Beheer reads the whole access table');
 
 select pg_temp.sign_in('yakuza');
 select is((select count(*)::int from public.module_access), 0, 'without Beheer the access table is not readable');

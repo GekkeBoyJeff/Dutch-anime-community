@@ -39,6 +39,7 @@ const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 		access: {
 			start: 'edit',
 			events: 'edit',
+			cons: 'edit',
 			apps: 'edit',
 			members: 'edit',
 			money: 'edit',
