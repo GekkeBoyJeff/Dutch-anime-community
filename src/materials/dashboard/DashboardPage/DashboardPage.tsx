@@ -8,7 +8,8 @@
 // them, fade in and rise a little, each next section, cell or card a moment later (DashboardPage.scss), so every page
 // waits and appears the same way. A page without data passes no query and shows at once. Its root, in the panel, lays
 // out the header and the page in a column, so the page transition (usePageTransition) can take the page on screen as
-// one picture while the panel stays. Below the desktop width, when its header puts buttons in the tab bar, whose card
+// one picture while the panel stays; it is at least as tall as what the panel leaves free, so a page can fill the
+// screen (the inbox of "Berichten"). Below the desktop width, when its header puts buttons in the tab bar, whose card
 // then grows a row taller, it keeps room for that row at its foot, on top of the panel's room for the tab bar, so the
 // end of the page never stays under the card.
 

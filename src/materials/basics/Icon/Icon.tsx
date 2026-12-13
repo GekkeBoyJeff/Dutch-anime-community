@@ -24,6 +24,7 @@ import {
 	CameraOff,
 	Car,
 	Check,
+	CheckCheck,
 	ChevronDown,
 	ChevronLeft,
 	ChevronRight,
@@ -204,6 +205,8 @@ const ICONS = {
 	car: Car,
 	chat: MessageSquare,
 	check: Check,
+	// A message that went out, such as an answer the mail server took.
+	'check-check': CheckCheck,
 	'chevron-down': ChevronDown,
 	'chevron-left': ChevronLeft,
 	'chevron-right': ChevronRight,

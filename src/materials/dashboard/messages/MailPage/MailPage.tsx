@@ -136,6 +136,8 @@ const MailPage = () => {
 			<DashboardPage
 				// The open conversation keeps the room in the tab bar for its answer field.
 				actions={openedFromUrl ? undefined : [CLOSING_HEADER_ACTION]}
+				// On a phone and a tablet the open conversation is a page of its own, with its own way back to the list.
+				isDesktopOnly={openedFromUrl !== undefined}
 				query={mail}
 				failedText="De mail is niet geladen."
 			>
@@ -174,9 +176,12 @@ const MailPage = () => {
 						openId={open?.id}
 						hasOpen={openedFromUrl !== undefined}
 						pageUrl={MAIL_URL}
-						backLabel="Mail"
 						conversation={open && {
 							...buildMailActions(open),
+							back: {
+								value: 'Mail',
+								url: MAIL_URL,
+							},
 							topic: open.topic,
 							place: `Mail op ${open.address}`,
 							archivedAt: open.archived_at ?? undefined,

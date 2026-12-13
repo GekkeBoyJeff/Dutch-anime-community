@@ -108,6 +108,9 @@ export type DashboardHeaderProps = {
 	isOwn?: boolean;
 	// How the header looks and where it stands (see DashboardHeaderVariant). Defaults to 'default'.
 	variant?: DashboardHeaderVariant;
+	// Shows the header only from the desktop width up, for a page that below it is one part on a screen of its own,
+	// with its own way back, such as an open conversation in "Berichten". Defaults to false.
+	isDesktopOnly?: boolean;
 };
 
 // The props of the Button itself: an action without where it goes below the desktop width.
@@ -255,6 +258,7 @@ const DashboardHeader = ({
 	tabs = [],
 	isOwn = false,
 	variant = 'default',
+	isDesktopOnly = false,
 }: DashboardHeaderProps) => {
 	const tabBarSlot = useTabBarSlot();
 	const { module, page, isDetail } = findPlace([...modules, ownModule], currentPath);
@@ -341,7 +345,7 @@ const DashboardHeader = ({
 	}
 
 	return (
-		<header className={classNames('dashboard-header', hasBottomActions && 'has-bottom-actions')}>
+		<header className={classNames('dashboard-header', hasBottomActions && 'has-bottom-actions', isDesktopOnly && 'is-hidden')}>
 			{trail.length > 0 && (
 				<HeaderTrail
 					items={trail}

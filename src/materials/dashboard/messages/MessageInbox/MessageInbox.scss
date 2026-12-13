@@ -1,7 +1,9 @@
 .message-inbox {
 	display: flex;
+	flex: 1 1 0;
 	flex-direction: column;
 	gap: $group-gap;
+	min-block-size: 28rem;
 
 	@include bp(desktop, true) {
 		&.has-open .filter-bar,
@@ -12,16 +14,27 @@
 
 		&:not(.has-open) {
 			--message-list-selected-background: none;
+
+			flex: none;
+		}
+	}
+
+	> .columns {
+		flex: auto;
+		min-block-size: 0;
+	}
+
+	.message-inbox-list {
+		@include bp(desktop) {
+			overflow-y: auto;
 		}
 	}
 
 	.message-inbox-open {
-		> .button {
-			margin-block-end: spacing(l);
+		min-block-size: 0;
 
-			@include bp(desktop) {
-				display: none;
-			}
+		> .message-conversation {
+			block-size: 100%;
 		}
 	}
 }

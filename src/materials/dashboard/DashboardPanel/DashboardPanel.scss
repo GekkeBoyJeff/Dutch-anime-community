@@ -1,17 +1,22 @@
 .dashboard-panel {
+	--dashboard-panel-padding-inline: #{spacing(l)};
+
 	display: flex;
 	flex-direction: column;
-	padding: spacing(xl) spacing(l) spacing(5xl);
+	padding: spacing(xl) var(--dashboard-panel-padding-inline) spacing(5xl);
 	border-start-start-radius: var(--panel-radius);
 	border-start-end-radius: var(--panel-radius);
 
 	@include bp(tablet) {
+		--dashboard-panel-padding-inline: #{spacing(2xl)};
+
 		padding-block-start: spacing(2xl);
-		padding-inline: spacing(2xl);
 	}
 
 	@include bp(desktop) {
-		padding: spacing(3xl) spacing(3xl) spacing(4xl);
+		--dashboard-panel-padding-inline: #{spacing(3xl)};
+
+		padding-block: spacing(3xl) spacing(4xl);
 		border-radius: var(--panel-radius);
 	}
 }

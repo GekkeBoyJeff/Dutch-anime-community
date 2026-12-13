@@ -114,8 +114,11 @@ const meta: Meta<typeof MessageInbox> = {
 		openId: 31,
 		hasOpen: false,
 		pageUrl: '/dashboard/berichten/',
-		backLabel: 'Formulieren',
 		conversation: {
+			back: {
+				value: 'Formulieren',
+				url: '/dashboard/berichten/',
+			},
 			topic: 'help_mee',
 			place: 'Formulier op /help-mee',
 			title: 'Helpen bij de stand',
@@ -125,7 +128,7 @@ const meta: Meta<typeof MessageInbox> = {
 			action: {
 				value: 'Archiveren',
 				icon: 'archive',
-				variant: 'secondary',
+				variant: 'outline',
 				onClick: fn(),
 			},
 			menuLabel: 'Meer acties voor het bericht van Name Surname',
