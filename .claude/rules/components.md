@@ -166,8 +166,8 @@ row whose link opens that detail; when there is no such pair, both fade with the
 No list or page says anything about it: a row or card that opens a detail is a stretched link (an absolutely placed
 `::after` over a placed box) or the link itself, with at most one Avatar or Media. Nothing else is in the picture: the root has no picture of its
 own (`view-transition-name: none`) and the overlay lets taps through, so the menu and the bars can be tapped
-throughout. The phone's tab bar and the toasts are named in their own stylesheets and held still
-above the leaving page; like the new page, they cannot be tapped while the transition runs, which ends at the latest
+throughout. The tab bar at the bottom (on a phone and a tablet) and the toasts are named in their own stylesheets and
+held still above the leaving page; like the new page, they cannot be tapped while the transition runs, which ends at the latest
 when the new page is shown or after `UPDATE_TIMEOUT_MS` (usePageTransition), whichever comes first. There is no
 transition for a part of a detail (`&deel=`), a link in a dialog or a menu (the search, the notifications), the
 browser's back and forward, a full-screen tool, under "reduce motion" or without view transitions in the browser: the
@@ -179,7 +179,7 @@ A control's feedback (a press, a toggle, a popup opening and closing, a toast, t
 enters, leaves or moves) is built once, in the shared component that draws that control; a page adds none of its own.
 Movement uses only `opacity` and the transform properties (`transform`, `translate`, `scale`, `rotate`), never a
 property that moves other content, and stops under `prefers-reduced-motion`; movement made in JavaScript respects it
-too. A marker that CSS anchor positioning places on the chosen item (SegmentedControl, Tabs, the phone's row of tabs in
+too. A marker that CSS anchor positioning places on the chosen item (SegmentedControl, Tabs, the tab bar at the bottom in
 DashboardMenu) moves by its inset, which the anchor sets; it is absolutely placed, so it moves nothing else. For rows that leave or move, which CSS cannot
 animate, the owner allowed the small library `@formkit/auto-animate`, through one function, `animateListRows`
 (`src/lib`), on the element whose direct children are the rows; besides fading and sliding the rows, it eases the

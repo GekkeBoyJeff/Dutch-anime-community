@@ -6,7 +6,7 @@
 	pointer-events: none;
 	view-transition-name: notification;
 
-	@include bp(tablet, true) {
+	@include bp(desktop, true) {
 		inset-block-end: spacing(5xl);
 	}
 

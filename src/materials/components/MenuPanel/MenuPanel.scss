@@ -13,6 +13,58 @@
 
 	@include bp(tablet) {
 		--menu-panel-row-inset: #{spacing(xl)};
+
+		&.is-columns {
+			.menu-panel-content {
+				display: grid;
+				grid-template-areas:
+					'list group'
+					'foot group';
+				grid-template-columns: 1fr 1fr;
+				grid-template-rows: minmax(0, 1fr) auto;
+
+				.menu-panel-list {
+					grid-area: list;
+					padding-block: spacing(l) 0;
+					border-inline-end: $line solid $border;
+
+					.menu-panel-row {
+						.menu-panel-row-head {
+							.menu-panel-row-toggle {
+								display: none;
+							}
+
+							.menu-panel-row-select {
+								display: inline-flex;
+							}
+						}
+
+						.menu-panel-row-menu {
+							display: none;
+						}
+					}
+				}
+
+				.menu-panel-group {
+					grid-area: group;
+					display: flex;
+					flex-direction: column;
+					padding: spacing(xl);
+					overflow-y: auto;
+					animation: menu-panel-rise $speed $ease both;
+
+					@media (prefers-reduced-motion: reduce) {
+						animation: none;
+					}
+				}
+
+				.menu-panel-foot {
+					grid-area: foot;
+					padding-block-end: max(var(--menu-panel-row-inset), env(safe-area-inset-bottom));
+					border-inline-end: $line solid $border;
+				}
+			}
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -27,15 +79,6 @@
 		border-radius: var(--panel-radius);
 		background-color: $background;
 		overflow: hidden;
-
-		@include bp(tablet) {
-			display: grid;
-			grid-template-areas:
-				'list group'
-				'foot group';
-			grid-template-columns: 1fr 1fr;
-			grid-template-rows: minmax(0, 1fr) auto;
-		}
 
 		.menu-panel-row-link {
 			display: grid;
@@ -125,12 +168,6 @@
 			padding-block: spacing(s);
 			overflow-y: auto;
 
-			@include bp(tablet) {
-				grid-area: list;
-				padding-block: spacing(l) 0;
-				border-inline-end: $line solid $border;
-			}
-
 			.menu-panel-row {
 				position: relative;
 				animation: menu-panel-rise $speed $ease both;
@@ -189,10 +226,6 @@
 					}
 
 					.menu-panel-row-toggle {
-						@include bp(tablet) {
-							display: none;
-						}
-
 						.icon {
 							transition: rotate $speed $ease;
 
@@ -211,9 +244,7 @@
 					}
 
 					.menu-panel-row-select {
-						@include bp(tablet, true) {
-							display: none;
-						}
+						display: none;
 
 						&[aria-pressed='true'] {
 							color: $color;
@@ -225,10 +256,6 @@
 					display: grid;
 					grid-template-rows: 0fr;
 					transition: grid-template-rows $speed $ease $speed-fast * 0.5;
-
-					@include bp(tablet) {
-						display: none;
-					}
 
 					@media (prefers-reduced-motion: reduce) {
 						transition: none;
@@ -265,19 +292,6 @@
 			--menu-panel-row-inset: 0rem;
 			display: none;
 
-			@include bp(tablet) {
-				grid-area: group;
-				display: flex;
-				flex-direction: column;
-				padding: spacing(xl);
-				overflow-y: auto;
-				animation: menu-panel-rise $speed $ease both;
-			}
-
-			@media (prefers-reduced-motion: reduce) {
-				animation: none;
-			}
-
 			.menu-panel-group-caption {
 				color: $color-tertiary;
 			}
@@ -298,12 +312,6 @@
 			padding: spacing(m) var(--menu-panel-row-inset) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
 			animation: menu-panel-rise $speed $ease both;
 			animation-delay: $speed-fast * 1.4;
-
-			@include bp(tablet) {
-				grid-area: foot;
-				padding-block-end: max(var(--menu-panel-row-inset), env(safe-area-inset-bottom));
-				border-inline-end: $line solid $border;
-			}
 
 			@media (prefers-reduced-motion: reduce) {
 				animation: none;

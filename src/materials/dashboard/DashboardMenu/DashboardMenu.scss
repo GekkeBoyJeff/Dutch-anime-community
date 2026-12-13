@@ -222,77 +222,15 @@
 		}
 	}
 
-	.dashboard-menu-rail {
-		display: none;
-		flex-direction: column;
-		align-items: center;
-		gap: spacing(xs);
-		inline-size: panel-width(rail);
-		min-block-size: 100%;
-		padding: spacing(l) spacing(s);
-		background-color: $background;
-
-		> .media {
-			inline-size: var(--dashboard-menu-logo);
-			block-size: var(--dashboard-menu-logo);
-			flex: none;
-			margin-block-end: spacing(m);
-		}
-
-		@include bp(tablet) {
-			display: flex;
-		}
-
-		@include bp(desktop) {
-			display: none;
-		}
-
-		> .interactive {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			gap: spacing(xs);
-			inline-size: 100%;
-			padding: spacing(m) 0 spacing(s);
-			border-radius: $rounded-s;
-			color: $color-secondary;
-			@include type(caption);
-			text-align: center;
-
-			.icon {
-				font-size: 1.5rem;
-				color: $color-tertiary;
-			}
-
-			@include interactive {
-				background-color: $hover;
-				color: $color;
-			}
-
-			&[aria-current] {
-				background-color: $card;
-				color: $color;
-
-				.icon {
-					color: $color;
-				}
-			}
-
-			&.is-member {
-				margin-block-start: auto;
-			}
-		}
-	}
-
 	.dashboard-menu-bar {
 		display: flex;
 		align-items: center;
 		gap: spacing(s);
-		padding-block: spacing(l);
-		padding-inline: spacing(m);
+		margin: var(--page-margin);
+		padding: spacing(s) spacing(xs);
 		background-color: $background;
 
-		@include bp(tablet) {
+		@include bp(desktop) {
 			display: none;
 		}
 
@@ -324,6 +262,12 @@
 		position: fixed;
 		inset-inline: calc(#{$phone-menu-inset} + #{$phone-menu-height} + #{spacing(s)});
 		inset-block-end: max(#{$phone-menu-inset}, env(safe-area-inset-bottom));
+
+		@include bp(tablet) {
+			inset-inline: 0;
+			max-inline-size: 30rem;
+			margin-inline: auto;
+		}
 		z-index: $z-sticky;
 		display: flex;
 		block-size: $phone-menu-height;
@@ -335,7 +279,7 @@
 		user-select: none;
 		-webkit-touch-callout: none;
 
-		@include bp(tablet) {
+		@include bp(desktop) {
 			display: none;
 		}
 
@@ -403,7 +347,7 @@
 		z-index: $z-sticky + 1;
 		padding-block-end: calc(max(#{$phone-menu-inset}, env(safe-area-inset-bottom)) + #{$phone-menu-height} + var(--page-margin));
 
-		@include bp(tablet) {
+		@include bp(desktop) {
 			display: none;
 		}
 	}

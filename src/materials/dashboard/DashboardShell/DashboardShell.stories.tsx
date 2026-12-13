@@ -1,6 +1,6 @@
 // Storybook story for DashboardShell: the dashboard's frame with its menu and a page in the white panel. Its state, the
-// network and whether the page is closed to the viewer are in the controls; resize the canvas to see the rail and the
-// phone bars.
+// network and whether the page is closed to the viewer are in the controls; resize the canvas to a phone or a tablet to
+// see the bars at the top and the bottom.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -23,7 +23,7 @@ const meta: Meta<typeof DashboardShell> = {
 				height: '40rem',
 			},
 			description: {
-				component: 'The frame around every page of the dashboard: the menu with the modules you may open, and the open page in the white panel beside it. On a phone only the white panel scrolls. Without a network a banner says so; a page closed to the viewer says it does not exist. Before it knows who you are, the frame is empty, or says in the panel that it did not load.',
+				component: 'The frame around every page of the dashboard: the menu with the modules you may open, and the open page in the white panel beside it. On a phone and a tablet only the white panel scrolls, between the bar at the top and the tab bar at the bottom. Without a network a banner says so; a page closed to the viewer says it does not exist. Before it knows who you are, the frame is empty, or says in the panel that it did not load.',
 			},
 		},
 	},

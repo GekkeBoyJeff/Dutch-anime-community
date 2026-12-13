@@ -118,8 +118,11 @@
 		background-color: $background;
 
 		@include bp(tablet) {
-			inset-block-end: 0;
 			flex-wrap: nowrap;
+		}
+
+		@include bp(desktop) {
+			inset-block-end: 0;
 		}
 
 		> .text-area {

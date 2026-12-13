@@ -1,9 +1,9 @@
 'use client';
 
 // MenuPanel is the phone and tablet menu that takes the place of the page under a top bar: every page a row in a white
-// panel, the pages of a group unfolding under its row on a phone and in a second column on a tablet, and a foot with
-// buttons that stays put while the rows scroll. It unfolds from under the bar with its rows rising in turn, and closing
-// plays that backwards.
+// panel, the pages of a group unfolding under its row on a phone and, in the layout with columns, in a second column on
+// a tablet, and a foot with buttons that stays put while the rows scroll. It unfolds from under the bar with its rows
+// rising in turn, and closing plays that backwards.
 
 // 'use client' makes this component also run in the browser: whether it is folding away and which group is open are
 // React state, and it reads the current address (usePathname) to close when the visitor goes to another page. It
@@ -40,7 +40,7 @@ export type MenuPanelPage = {
 export type MenuPanelGroup = {
 	// The pages, in order.
 	items: MenuPanelPage[];
-	// The highlighted block beside the pages, in the second column on a tablet. Defaults to none.
+	// The highlighted block beside the pages, in the second column on a tablet (the layout 'columns'). Defaults to none.
 	featured?: MenuFeaturedProps;
 };
 
@@ -52,8 +52,8 @@ export type MenuPanelItem = {
 	text?: string;
 	// Where the page is. A row with a group is a page too: its name goes there.
 	url: string;
-	// The pages under this one: in place under its row on a phone, in the second column on a tablet. Defaults to none:
-	// the row is a plain link.
+	// The pages under this one: in place under its row, or in the second column on a tablet (the layout 'columns').
+	// Defaults to none: the row is a plain link.
 	menu?: MenuPanelGroup;
 	// Whether this row is the current one. A plain row is then marked and read out as the current page; a group's row
 	// only while you are on the group's own address. Defaults to false.
@@ -71,6 +71,9 @@ export type MenuPanelProps = {
 	items: MenuPanelItem[];
 	// The buttons at the foot, e.g. "Inloggen". Defaults to none.
 	actions?: ButtonProps[];
+	// Where a group's pages show on a tablet: in a second column beside the rows ('columns'), or unfolding under their
+	// row, as on a phone ('list'). Defaults to 'columns'.
+	layout?: 'columns' | 'list';
 };
 
 type MenuPanelLabelProps = {
@@ -94,9 +97,9 @@ type MenuPanelRowProps = {
 	pagesId: string;
 	// The id of the second column on a tablet, which its other chevron fills.
 	groupId: string;
-	// Whether its pages are unfolded under it (a phone).
+	// Whether its pages are unfolded under it (one column).
 	isOpen: boolean;
-	// Whether its pages fill the second column (a tablet).
+	// Whether its pages fill the second column (the layout 'columns' on a tablet).
 	isSelected: boolean;
 	// Unfolds or folds its pages.
 	onToggle: () => void;
@@ -137,7 +140,7 @@ const MenuPanelLabel = ({ value }: MenuPanelLabelProps) => {
 	return <span className={classNames('menu-panel-label', pending && 'is-pending')}>{value}</span>;
 };
 
-// The pages of a group: under its row on a phone, in the second column on a tablet.
+// The pages of a group: under its row, or in the second column (the layout 'columns' on a tablet).
 const MenuPanelPages = ({ items, onLinkClick }: MenuPanelPagesProps) => {
 	return (
 		<ul className="menu-panel-pages">
@@ -167,8 +170,8 @@ const MenuPanelPages = ({ items, onLinkClick }: MenuPanelPagesProps) => {
 	);
 };
 
-// One row of the panel: the page's name, and for a group a chevron that unfolds its pages under the row (a phone) and
-// one that puts them in the second column (a tablet), with the pages themselves.
+// One row of the panel: the page's name, and for a group a chevron that unfolds its pages under the row (one column)
+// and one that puts them in the second column (the layout 'columns' on a tablet), with the pages themselves.
 const MenuPanelRow = ({
 	item,
 	index,
@@ -247,17 +250,17 @@ const MenuPanelRow = ({
 	);
 };
 
-// The white panel: the rows, a group's pages under its row on a phone or in a second column on a tablet, and the foot
-// with the buttons.
+// The white panel: the rows, a group's pages under its row or in a second column (the layout 'columns' on a tablet),
+// and the foot with the buttons.
 const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps) => {
 	const baseId = useId();
 	// The panel is drawn anew each time the menu opens, so these are where it starts: with the group of the page you are
-	// on already open, so you see where you are. On a tablet the second column always shows a group: without one of your
-	// own, the first.
+	// on already open, so you see where you are. The second column (the layout 'columns' on a tablet) always shows a
+	// group: without one of your own, the first.
 	const currentGroup = items.find((item) => item.menu?.items.some((page) => page.isActive));
 	const firstGroup = items.find((item) => item.menu);
-	// A group opens in place on a phone (openRow) and fills the second column on a tablet (selectedGroup). Both are kept,
-	// and the stylesheet shows the one that belongs to the screen width.
+	// A group opens in place (openRow) and fills the second column (selectedGroup). Both are kept, and the stylesheet
+	// shows the one that belongs to the layout and the screen width.
 	const [openRow, setOpenRow] = useState(currentGroup?.value ?? null);
 	const [selectedGroup, setSelectedGroup] = useState((currentGroup ?? firstGroup)?.value ?? null);
 	const [isListCut, setIsListCut] = useState(false);
@@ -269,8 +272,8 @@ const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps
 
 	const handleToggleRow = (label: string) => setOpenRow(openRow === label ? null : label);
 
-	// With a mouse, resting on a group's row selects it for the second column. On a phone there is no second column, so
-	// this shows nothing there.
+	// With a mouse, resting on a group's row selects it for the second column. Without a second column this shows
+	// nothing.
 	const handleGroupPointerEnter = (event: ReactPointerEvent<HTMLElement>, label: string) => {
 		if (event.pointerType !== 'mouse') {
 			return;
@@ -292,7 +295,7 @@ const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps
 		}
 	};
 
-	// On a phone the foot of the menu stays put and the list scrolls above it; while the list runs on under the foot,
+	// In one column the foot of the menu stays put and the list scrolls above it; while the list runs on under the foot,
 	// the foot gets a soft edge. It is measured when the menu opens and when a group starts opening or closing (before
 	// the browser paints, so the edge never blinks), when the list scrolls, and when a group has finished opening or
 	// closing, because only then does the list have its full height.
@@ -425,6 +428,7 @@ const MenuPanel = ({
 	onClose,
 	items,
 	actions = [],
+	layout = 'columns',
 }: MenuPanelProps) => {
 	const pathname = usePathname();
 	const [isShown, setIsShown] = useState(open);
@@ -499,7 +503,7 @@ const MenuPanel = ({
 		<div
 			ref={panelRef}
 			id={id}
-			className={classNames('menu-panel', isClosing && 'is-closing')}
+			className={classNames('menu-panel', layout === 'columns' && 'is-columns', isClosing && 'is-closing')}
 			onAnimationEnd={handleAnimationEnd}
 		>
 			<MenuPanelContent

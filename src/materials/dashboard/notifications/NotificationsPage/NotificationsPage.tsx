@@ -1,7 +1,7 @@
 'use client';
 
 // NotificationsPage is "Meldingen", at /dashboard/meldingen/: your notifications as a page of their own, where the bell
-// on a phone leads (a tablet and a computer open them in NotificationsPanel, beside the menu). Which kinds you get as a
+// on a phone and a tablet leads (a computer opens them in NotificationsPanel, beside the menu). Which kinds you get as a
 // push is set in "Jij › Meldingen".
 
 import { useQuery } from '@tanstack/react-query';
