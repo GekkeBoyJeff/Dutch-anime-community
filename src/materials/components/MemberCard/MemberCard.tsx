@@ -101,9 +101,6 @@ export type MemberCardProps = {
 	// drag it, tap it, press the arrow keys or the switch below it. Only where the card itself is the subject.
 	// Defaults to false.
 	isInteractive?: boolean;
-	// Called by a tap or click on an interactive card in place of turning it, such as opening the card in the large
-	// view on a phone. Dragging, the arrow keys and the switch below still turn it. Leave it out and a tap turns the card.
-	onTap?: () => void;
 	// Lets an interactive card turn round: by dragging, a tap, the arrow keys and the switch. Off, it only tilts towards
 	// the pointer with the light over it, for a card that is not the visitor's own: its back is the member's scan code.
 	// Defaults to true.
@@ -111,7 +108,7 @@ export type MemberCardProps = {
 	// The angle in degrees an interactive card swings in from when it appears: 90 or -90 starts it on its edge, and the
 	// spring of a turn brings it to its front. Without 3D it is there at once. Defaults to none.
 	turnIn?: number;
-	// Shows "Voorkant" and "Achterkant" under an interactive card, as in the large view and on "Jij". Without it the card itself
+	// Shows "Voorkant" and "Achterkant" under an interactive card, as in the large view. Without it the card itself
 	// is the stop for the keyboard (the arrow keys turn it). Defaults to false.
 	hasSideSwitch?: boolean;
 	// A short line under an interactive card that says it can be turned, e.g. "Sleep om je kaart te draaien".
@@ -461,7 +458,6 @@ const MemberCard = ({
 	isEmpty = false,
 	size = 'l',
 	isInteractive = false,
-	onTap,
 	canTurn = true,
 	turnIn,
 	hasSideSwitch = false,
@@ -768,12 +764,6 @@ const MemberCard = ({
 	const handleCardClick = () => {
 		if (draggedRef.current) {
 			draggedRef.current = false;
-
-			return;
-		}
-
-		if (onTap) {
-			onTap();
 
 			return;
 		}

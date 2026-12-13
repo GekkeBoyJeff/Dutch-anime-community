@@ -1,0 +1,29 @@
+.own-overview {
+	display: contents;
+
+	.supporter-tier {
+		@include bp(desktop, true) {
+			--card-head-display: none;
+		}
+	}
+
+	.own-overview-account {
+		.own-overview-account-person {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(l);
+
+			.own-overview-account-name {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+				min-inline-size: 0;
+
+				.own-overview-account-handle {
+					color: $color-secondary;
+				}
+			}
+		}
+	}
+}

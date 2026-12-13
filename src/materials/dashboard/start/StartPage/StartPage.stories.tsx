@@ -9,7 +9,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { EVENTS, SIGNUPS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.stories';
+import { EVENTS, SIGNUPS } from '@/materials/dashboard/events/EventPage/EventPage.stories';
 import { OWN_MEMBER } from '@/materials/dashboard/me/OwnOverviewPage/OwnOverviewPage.stories';
 import { MONEY_PEOPLE } from '@/materials/dashboard/money/CostsPage/CostsPage.stories';
 import {

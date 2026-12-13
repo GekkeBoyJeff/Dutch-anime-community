@@ -32,7 +32,7 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    `open` out, because Base UI keeps it; a page that opens or closes it itself passes both. Modal has no trigger of its
    own: the page opens it by setting `open`, so it reports only a close, as `onClose`, and so does every dialog built
    on it. A dialog that also draws the button that opens it follows the menu: `open` + `onOpenChange` when the page
-   closes it too (DownloadOwnData), neither when it keeps them itself (DeleteAccount).
+   closes it too, neither when it keeps them itself (DeleteAccount, DownloadOwnData).
 7. **Fixed Dutch words live in the code**, not in props. A label prop with a default nobody overrides (`closeLabel`,
    `translations`) serves a need that does not exist.
 8. **Content comes in as data, never as markup.** A text is a string (`title`, `text`, `value`), a link
@@ -147,8 +147,8 @@ other component shows its own spinner, skeleton or entering movement for these. 
 shows a spinner with "Zoeken…" while what was typed is looked up, in place of the results of the text typed before.
 A dashboard page enters as a wave in reading order. DashboardPage sets the entrance on its root (`--enter-animation`,
 and `--enter-step`, 40 ms, only when the system allows motion) and, with the mixin `children-enter-in-turn`, passes it
-to its sections and to what the Columns, Column and Stack in the page hold; OwnCardStatus, whose root lays out nothing,
-passes it to its two cards with the same mixin. A card's turn (`--enter-turn`) is its section's place plus its cell's
+to its sections and to what the Columns, Column and Stack in the page hold.
+A card's turn (`--enter-turn`) is its section's place plus its cell's
 place plus its own place, up to the eighth, so cards in neighbouring cells can share a turn. Each layout piece copies
 its own turn to `--<name>-enter-turn` for its children to add to, because a custom property cannot be computed from
 itself; so never place a Stack after another child inside a Stack (its turns would fall back to 0). A layout piece

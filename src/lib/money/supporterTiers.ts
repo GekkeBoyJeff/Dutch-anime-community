@@ -40,8 +40,8 @@ const KYOUDAI: SupporterTier = {
 	fromCents: 1250,
 };
 
-// The tiers from small to large.
-export const SUPPORTER_TIERS: SupporterTier[] = [SHATEI, KAIKEI, KYOUDAI];
+// The tiers from small to large. As a fixed list of three, so the first tier is always there.
+export const SUPPORTER_TIERS = [SHATEI, KAIKEI, KYOUDAI] as const;
 
 // What the tiers get, in two groups, in the order "Jij › Supporter" lists them.
 export const SUPPORTER_PERKS: { title: string; items: SupporterPerk[] }[] = [

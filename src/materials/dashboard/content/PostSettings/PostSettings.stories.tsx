@@ -9,7 +9,7 @@ import { fn } from 'storybook/test';
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { MEDIA } from '@/materials/dashboard/content/MediaPage/MediaPage.stories';
 import { NEWS_POST, PARTNER_POST, PARTNERSHIP_ROW, THANK_YOU_POST } from '@/materials/dashboard/content/PostPage/PostPage.stories';
-import { EVENTS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.stories';
+import { EVENTS } from '@/materials/dashboard/events/EventPage/EventPage.stories';
 import { CON_EVENT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 
 import PostSettings from './PostSettings';

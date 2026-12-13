@@ -123,7 +123,7 @@ export const useStartFrame = (own: OwnMember, leadersAccess: LeadersAccess | und
 	const scans = scanResults[0]?.data;
 	const newModuleKeys = useQuery(newModuleKeysQuery());
 	const leaders = useLeadersStart(leadersAccess, events.data ?? [], own.id);
-	// "Je kaart" and "Te doen" read these themselves; the frame only waits for them.
+	// "Je status" and "Te doen" read these themselves; the frame only waits for them.
 	const ownCard = useQuery(ownCardQuery(own));
 	const paidClaims = useQuery(paidClaimsQuery(own.id));
 

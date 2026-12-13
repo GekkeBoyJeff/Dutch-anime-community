@@ -59,12 +59,14 @@ const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 		handle: '@namesurname',
 		rankLabel: 'Oyabun',
 		rank: 'oyabun',
+		joinedAt: '2023-01-20T12:00:00Z',
 		roles,
 		isOyabun: true,
 		isWebDeveloper: roles.includes('web_developer'),
 		teamGroup: 'leadership',
 	},
 	openSearch: () => {},
+	openCard: () => {},
 	setMenuPath: () => {},
 });
 

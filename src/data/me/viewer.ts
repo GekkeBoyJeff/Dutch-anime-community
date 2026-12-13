@@ -28,6 +28,8 @@ export type OwnMember = {
 	rankLabel: string;
 	// Their rank as the database names it ('yakuza').
 	rank: Rank;
+	// When they became a member: the moment their members row was made, for "Lid sinds" under "Jij".
+	joinedAt: string;
 	// Their internal roles ('web_developer'); most members have none.
 	roles: InternalRole[];
 	// Whether they are the Oyabun, the rank that alone gives and takes the role of web developer.
@@ -60,7 +62,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 	const [memberResult, accessResult, mailboxResult] = await Promise.all([
 		supabase
 			.from('members')
-			.select('id, display_name, discord_name, discord_handle, discord_avatar_url, rank')
+			.select('id, display_name, discord_name, discord_handle, discord_avatar_url, rank, created_at')
 			.eq('auth_user_id', session.user.id)
 			.single()
 			.throwOnError(),
@@ -100,6 +102,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			handle: `@${row.discord_handle}`,
 			rankLabel,
 			rank: row.rank,
+			joinedAt: row.created_at,
 			roles,
 			isOyabun: row.rank === 'oyabun',
 			isWebDeveloper,

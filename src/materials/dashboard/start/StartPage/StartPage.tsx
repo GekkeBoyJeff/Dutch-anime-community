@@ -34,6 +34,7 @@ import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
+import OwnStatus from '@/materials/dashboard/me/OwnStatus/OwnStatus';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import ConDay from '@/materials/dashboard/start/ConDay/ConDay';
 import type { ConToday } from '@/materials/dashboard/start/ConDay/ConDay';
@@ -42,7 +43,6 @@ import LeadersStart from '@/materials/dashboard/start/LeadersStart/LeadersStart'
 import type { LeadersAccess } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
-import OwnCardStatus from '@/materials/dashboard/start/OwnCardStatus/OwnCardStatus';
 import TodoCard from '@/materials/dashboard/start/TodoCard/TodoCard';
 
 // The member's first shift still to come over all their cons, or undefined without one.
@@ -195,8 +195,7 @@ type OwnColumnProps = {
 	isHiddenOnPhone?: boolean;
 };
 
-// The member's own things, on the right on a desktop: their next shift with what to do before it, their card, which
-// tilts, turns and opens on the full screen as under "Jij", and their status.
+// The member's own things, on the right on a desktop: their next shift with what to do before it, and their status.
 const OwnColumn = ({
 	upcoming,
 	hasTodo,
@@ -218,7 +217,7 @@ const OwnColumn = ({
 				/>
 			)}
 			{hasTodo && <TodoCard edition={upcoming?.edition} />}
-			<OwnCardStatus />
+			<OwnStatus />
 		</Stack>
 	</Column>
 );
@@ -271,8 +270,8 @@ type MemberStartProps = {
 	now: Date;
 };
 
-// Start for a member: their next shift and what to do before it, their next event, their card and status, and the
-// agenda. On a phone, with a shift coming, the shift comes first and the next event and the own column stay away.
+// Start for a member: their next shift and what to do before it, their next event, their status, and the agenda. On a
+// phone, with a shift coming, the shift comes first and the next event and the own column stay away.
 const MemberStart = ({
 	events,
 	upcoming,
@@ -326,9 +325,9 @@ const MemberStart = ({
 	);
 };
 
-// A member sees their next event, the agenda, their card and their status; whoever plans events (edit access to
-// "Evenementen") sees the coming events with the drafts and how many signed up, beside their card and status. With
-// access to "Leden" (the yakuza) and to "Berichten" (the Oyabun) Start becomes LeadersStart: what they can arrange.
+// A member sees their next event, the agenda and their status; whoever plans events (edit access to "Evenementen") sees
+// the coming events with the drafts and how many signed up, beside their status. With access to "Leden" (the yakuza)
+// and to "Berichten" (the Oyabun) Start becomes LeadersStart: what they can arrange.
 // Someone on a con's staff sees their next shift and what to do before it ("Te doen"); on the con day itself the shift
 // is the page (ConDay). The events and cons come from the same queries as "Evenementen", so the numbers agree.
 const StartPage = () => {
@@ -351,7 +350,7 @@ const StartPage = () => {
 		}
 		: undefined;
 	const frame = useStartFrame(own, leadersAccess);
-	// The card "Jij" shows, which "Je kaart" reads too, for the name in the header.
+	// The card "Jij" shows, which "Je status" reads too, for the name in the header.
 	const ownCard = useQuery(ownCardQuery(own));
 	const now = new Date();
 	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.

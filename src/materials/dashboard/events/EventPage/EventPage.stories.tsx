@@ -18,7 +18,6 @@ import { COST_ANSWERS, PREVIOUS_CON } from '@/materials/dashboard/events/EventCo
 import { PROGRAMME } from '@/materials/dashboard/events/ProgrammeCard/ProgrammeCard.stories';
 import { ROSTER_REQUEST } from '@/materials/dashboard/events/RosterTab/RosterTab.stories';
 import { STAND_FRIEND } from '@/materials/dashboard/events/StaffTab/StaffTab.stories';
-import { EVENTS, SIGNUPS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.stories';
 import { CON_EVENT, CON_TODAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 import { CON_SURVEY_ANSWERS } from '@/materials/dashboard/surveys/ConSurvey/ConSurvey.stories';
 import type { Tables } from '@/types/database.types';
@@ -26,6 +25,98 @@ import type { Tables } from '@/types/database.types';
 import EventPage from './EventPage';
 
 const THIS_YEAR = new Date().getFullYear();
+
+// The events list, as the events table gives it (every column): a weekly evening that shows at its next time, so it
+// stays to come, and a meetup far ahead for the same reason, which asks € 3 at the door. Neither is a con, so no staff
+// or roster is asked for, and neither has a photo, so no picture is asked from storage. `as const` keeps each kind and
+// status as the word it is, so a story can take the meetup as an event row. Start, a post's settings and the sign-up
+// card answer with them too.
+export const EVENTS = [
+	{
+		id: 1,
+		name: 'Gamenight',
+		slug: 'gamenight',
+		kind: 'online',
+		status: 'published',
+		starts_at: '2026-01-07T20:30:00+01:00',
+		ends_at: '2026-01-07T23:00:00+01:00',
+		is_weekly: true,
+		place: 'Discord',
+		photo_path: null,
+		short_description: 'Samen spelen in de voice-kanalen.',
+		description: null,
+		signup_limit: null,
+		has_waitlist: false,
+		contribution: null,
+		contribution_cents: null,
+		age_note: null,
+		bring_along: null,
+		created_at: '2025-12-01T12:00:00Z',
+		created_by: 2,
+	},
+	{
+		id: 2,
+		name: 'Meetup Utrecht',
+		slug: 'meetup-utrecht',
+		kind: 'meetup',
+		status: 'published',
+		starts_at: '2099-03-14T13:00:00+01:00',
+		ends_at: '2099-03-14T18:00:00+01:00',
+		is_weekly: false,
+		place: 'Utrecht Centraal',
+		photo_path: null,
+		short_description: 'Een middag anime-quiz en bordspellen.',
+		description: null,
+		signup_limit: 2,
+		has_waitlist: true,
+		contribution: 'aan de deur',
+		contribution_cents: 300,
+		age_note: null,
+		bring_along: null,
+		created_at: '2026-11-20T12:00:00Z',
+		created_by: 2,
+	},
+] as const;
+
+// The sign-ups, oldest first, as the signups table gives them. The story dashboard is member 1: signed up for the
+// evening, and second on the waiting list of the full meetup.
+export const SIGNUPS = [
+	{
+		event_id: 1,
+		member_id: 1,
+		status: 'signed_up',
+		created_at: '2026-11-02T19:00:00Z',
+		offer_expires_at: null,
+	},
+	{
+		event_id: 2,
+		member_id: 2,
+		status: 'signed_up',
+		created_at: '2026-11-21T10:00:00Z',
+		offer_expires_at: null,
+	},
+	{
+		event_id: 2,
+		member_id: 3,
+		status: 'signed_up',
+		created_at: '2026-11-21T11:00:00Z',
+		offer_expires_at: null,
+	},
+	{
+		event_id: 2,
+		member_id: 4,
+		status: 'waitlist',
+		created_at: '2026-11-22T09:00:00Z',
+		offer_expires_at: null,
+	},
+	{
+		event_id: 2,
+		member_id: 1,
+		status: 'waitlist',
+		created_at: '2026-11-23T20:00:00Z',
+		offer_expires_at: null,
+	},
+];
 
 const HOUR = 60 * 60 * 1000;
 
@@ -284,6 +375,8 @@ const meta: Meta<typeof EventPage> = {
 	component: EventPage,
 	// The rows and answers are shared data, not stories: the other pages of "Evenementen" load the same events and con.
 	excludeStories: [
+		'EVENTS',
+		'SIGNUPS',
 		'EVENT_ROWS',
 		'SIGNUP_ROWS',
 		'buildConAnswers',
