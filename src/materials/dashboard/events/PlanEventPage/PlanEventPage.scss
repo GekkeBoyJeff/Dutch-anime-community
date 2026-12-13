@@ -19,22 +19,15 @@
 				color: $color-secondary;
 			}
 
+			.segmented-control {
+				align-self: flex-start;
+			}
+
 			&.is-delete {
 				flex-direction: row;
 				flex-wrap: wrap;
 				align-items: center;
 				justify-content: space-between;
-			}
-
-			.plan-event-choice {
-				display: flex;
-				flex-direction: column;
-				align-items: flex-start;
-				gap: spacing(s);
-
-				.plan-event-choice-label {
-					font-weight: $weight-medium;
-				}
 			}
 		}
 	}

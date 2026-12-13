@@ -39,7 +39,7 @@ const meta: Meta<typeof MemberEventOverview> = {
 					description: 'We beginnen met een quiz over de anime van dit seizoen en spelen daarna bordspellen.',
 					signup_limit: 4,
 					bring_along: 'Een spel dat je graag speelt',
-					age_note: 'Vanaf 16 jaar',
+					age_note: '18+',
 				},
 				signedUp: 3,
 				offered: 1,

@@ -38,10 +38,20 @@ export type EventDraft = {
 	contribution: string;
 	// The contribution as one amount in euros, the price visitors see; null when it is no fixed amount.
 	contributionEuros: number | null;
+	// "Meenemen": what visitors bring themselves.
 	bringAlong: string;
-	ageNote: string;
+	// "Leeftijd": the youngest age that may come, 16 for everyone; null while the field under "Ouder" is empty.
+	minimumAge: number | null;
+	// Whether the age is typed in under "Ouder" instead of picked from the ages in EVENT_AGES.
+	isOtherAge: boolean;
 	photo?: PickedImage;
 };
+
+// Everyone at DAC is 16 or older, so an event for everyone is for 16 and up, and the event's page names no age.
+const EVERYONE_AGE = 16;
+
+// The ages "Leeftijd" offers to pick, youngest first. Any other age is typed in under "Ouder".
+export const EVENT_AGES = [EVERYONE_AGE, 18, 21, 24];
 
 // The saved event the form starts from, for a copy ("Dupliceren") or a change ("Aanpassen").
 export type EventDraftSource = {
@@ -73,7 +83,8 @@ export const EMPTY_EVENT_DRAFT: EventDraft = {
 	contribution: '',
 	contributionEuros: null,
 	bringAlong: '',
-	ageNote: '',
+	minimumAge: EVERYONE_AGE,
+	isOtherAge: false,
 };
 
 // The con's part of the form of a new con: blocks of 2 hours, 3 to 6 people per block, and nothing else filled in.
@@ -89,6 +100,18 @@ export const EMPTY_CON_DRAFT: ConDraft = {
 	stand: '',
 	isConTicketNeeded: false,
 	ticketUrl: '',
+};
+
+// "Leeftijd" in the form, from the age as it is stored ("18+"). A text typed before the age was a choice ("Vanaf 18
+// jaar") counts by its first number; without a number, or with 16 or younger, the event is for everyone.
+const readStoredAge = (ageNote: string | null) => {
+	const age = Number(ageNote?.match(/\d+/)?.[0] ?? EVERYONE_AGE);
+	const minimumAge = age > EVERYONE_AGE ? age : EVERYONE_AGE;
+
+	return {
+		minimumAge,
+		isOtherAge: !EVENT_AGES.includes(minimumAge),
+	};
 };
 
 // The form filled in from an existing event. For a weekly event this is its first time, not its next.
@@ -117,7 +140,7 @@ const buildEventDraft = (source: EventDraftSource): EventDraft => {
 		contribution: event.contribution ?? '',
 		contributionEuros: event.contribution_cents === null ? null : event.contribution_cents / 100,
 		bringAlong: event.bring_along ?? '',
-		ageNote: event.age_note ?? '',
+		...readStoredAge(event.age_note),
 		photo: event.photo_path
 			? {
 				path: event.photo_path,
@@ -434,6 +457,16 @@ export const getStoredContribution = (draft: EventDraft) => {
 	};
 };
 
+// The age as it is stored, and as the event's page and the form's preview show it under "Goed om te weten": "18+", or
+// null for an event for everyone, which names no age.
+export const getStoredAgeNote = (draft: EventDraft): string | null => {
+	if (draft.minimumAge === null || draft.minimumAge <= EVERYONE_AGE) {
+		return null;
+	}
+
+	return `${draft.minimumAge}+`;
+};
+
 // The event that changes: the source, unless the form copies it.
 const findEditedEvent = (source: EventDraftSource | undefined, isCopy: boolean) => (isCopy ? undefined : source?.loaded);
 
@@ -463,7 +496,7 @@ const saveEventDraft = async ({
 		has_waitlist: draft.hasWaitlist,
 		...getStoredContribution(draft),
 		bring_along: draft.bringAlong.trim() || null,
-		age_note: draft.ageNote.trim() || null,
+		age_note: getStoredAgeNote(draft),
 	};
 	let eventId = editId;
 

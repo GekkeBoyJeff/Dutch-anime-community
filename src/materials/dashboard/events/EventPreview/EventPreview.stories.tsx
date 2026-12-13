@@ -42,7 +42,7 @@ const meta: Meta<typeof EventPreview> = {
 			contribution: MEETUP.event.contribution ?? '',
 			contributionEuros: MEETUP.event.contribution_cents === null ? null : MEETUP.event.contribution_cents / 100,
 			bringAlong: 'Een spel dat je graag speelt',
-			ageNote: 'Vanaf 16 jaar',
+			minimumAge: 18,
 		},
 		conDraft: EMPTY_CON_DRAFT,
 		isPublished: false,
