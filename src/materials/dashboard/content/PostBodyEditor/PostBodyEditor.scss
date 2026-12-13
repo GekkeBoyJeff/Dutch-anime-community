@@ -4,32 +4,11 @@
 	gap: spacing(l);
 	inline-size: 100%;
 
-	.post-body-editor-bar {
+	> .text-toolbar {
 		position: sticky;
 		inset-block-start: spacing(l);
 		z-index: $z-base;
-		display: flex;
 		align-self: flex-start;
-		gap: spacing(xs);
-		padding: spacing(xs);
-		border-radius: $rounded-s;
-		background-color: $background;
-
-		> .interactive {
-			padding: spacing(s) spacing(m);
-			border-radius: $rounded-xs;
-			color: $color;
-			font-weight: $weight-medium;
-			@include type(small);
-
-			&[aria-pressed='true'] {
-				background-color: $hover;
-			}
-
-			&.is-italic {
-				font-style: italic;
-			}
-		}
 	}
 
 	.post-body-editor-text {

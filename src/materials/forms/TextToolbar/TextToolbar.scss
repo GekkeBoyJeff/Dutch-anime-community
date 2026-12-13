@@ -1,0 +1,49 @@
+.text-toolbar {
+	display: flex;
+	gap: spacing(xs);
+	padding: spacing(xs);
+	border-radius: $rounded-s;
+	background-color: $background;
+
+	> .interactive {
+		padding: spacing(s) spacing(m);
+		border-radius: $rounded-xs;
+		color: $color;
+		font-weight: $weight-medium;
+		@include type(small);
+
+		&[aria-pressed='true'],
+		&[data-popup-open] {
+			background-color: $hover;
+		}
+
+		&.is-italic {
+			font-style: italic;
+		}
+	}
+}
+
+.text-toolbar-link {
+	z-index: $z-popover;
+
+	.text-toolbar-link-popup {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+		inline-size: panel-width(s);
+		padding: spacing(l);
+		border-radius: $rounded-s;
+		background-color: $background;
+		box-shadow: $shadow-large;
+		color: $color;
+		outline: none;
+		transform-origin: var(--transform-origin);
+		@include popup-enter-exit(0.96, $duration: $speed-fast);
+
+		.text-toolbar-link-actions {
+			display: flex;
+			justify-content: flex-end;
+			gap: spacing(s);
+		}
+	}
+}
