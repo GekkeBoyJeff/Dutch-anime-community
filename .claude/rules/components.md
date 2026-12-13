@@ -134,12 +134,13 @@ A story shows what the component *is*; everything that changes through props is 
 How a screen waits and moves is built once, where every page or picture already passes through: `DashboardPage` (the
 wait before a page's data is there, the page entering, and the move from one page to the next), `Media` (a picture
 fading in once it has loaded), `Avatar` (a face drawn at once from the cache), `Link`/`Interactive` (fetching a page's
-data ahead when the pointer rests on it or a finger touches it) and `Viewfinder` (a camera: its frame and the text under it entering, the frame
-opening from the small, dim frame of a camera that is off and breathing while the camera starts, and the live picture
-fading in once it plays: a stream, which Media does not show). The other entering movements are those of "Kaart scannen"
-(`BadgeScanPage`): the bar that slides in after a scan, so the scanner's answer is noticed without the frame moving, and
-its tabs rising in once its camera is on; and in `ToolBar`, each of the bar's own round buttons fades and grows in when
-it is drawn. No other component shows its own spinner, skeleton or entering movement for these.
+data ahead when the pointer rests on it or a finger touches it) and `Viewfinder` (a camera: its frame and the text under
+it entering, the frame opening from the small, dim frame of a camera that is off and breathing with a spinner while the
+camera starts, and the live picture fading in, as the spinner fades out, once it has played a moment without changing
+size: a stream, which Media does not show). The other entering movements are those of "Kaart scannen" (`BadgeScanPage`):
+the bar that slides in after a scan, so the scanner's answer is noticed without the frame moving, and its tabs rising in
+once its camera is on; and in `ToolBar`, each of the bar's own round buttons fades and grows in when it is drawn. No
+other component shows its own spinner, skeleton or entering movement for these.
 A dashboard page enters as a wave in reading order. DashboardPage sets the entrance on its root (`--enter-animation`,
 and `--enter-step`, 40 ms, only when the system allows motion) and, with the mixin `children-enter-in-turn`, passes it
 to its sections and to what the Columns, Column and Stack in the page hold; OwnCardStatus, whose root lays out nothing,
