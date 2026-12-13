@@ -378,10 +378,26 @@ const BadgeScanPage = () => {
 
 	// Without a con there is nothing to count, but the camera still reads a card, to say so (no event today).
 	const isOpenForScanning = scanner.isSuccess && (canScan || !event);
+	// While the con of today loads, the scanner already stands as it will once loaded for a con you may scan, so when
+	// the data arrives only its words and numbers change and nothing moves.
+	const isScannerVisible = scanner.isPending || isOpenForScanning;
+	// The parts of a con's day ("Vandaag", the phone's tabs) stand in their place while it loads, empty or invisible;
+	// without a con they go.
+	const hasEventParts = scanner.isPending || event !== undefined;
 	// "Opnieuw proberen" asks the browser again, also while it still reports the camera as refused.
 	const isBlocked = isRefused || (permission === 'denied' && !isStartAsked);
-	const isCameraOn = isOpenForScanning && !isBlocked && (permission === 'granted' || isStartAsked);
+	// The browser and the member let the camera start: it was allowed before, or "Camera aanzetten" was tapped. It
+	// starts only once the data says this con may be scanned.
+	const isCameraAllowed = !isBlocked && (permission === 'granted' || isStartAsked);
+	const isCameraOn = isOpenForScanning && isCameraAllowed;
+	// Until the browser has said whether the camera is allowed (a moment after the page opens), the frame shows the
+	// camera starting, as for whoever allowed it before; it turns to how to allow it only when the browser will ask.
+	const isCameraExpected = isCameraAllowed || permission === undefined;
 	const cameraIcon = isBlocked ? 'camera-off' : 'camera';
+	const canSearch = event !== undefined && canScan && isCameraOn;
+	// The search sits in the bar while the camera is on; while the scanner loads for a camera that will start, it stands
+	// there already, disabled, so the bar does not change when the data arrives.
+	const hasSearchAction = canSearch || (scanner.isPending && isCameraExpected);
 	// The camera stops while the whole card or the search is open, and on a phone while "Vandaag" is shown.
 	const isScanning = isCameraOn && !openResult && !isSearchOpen && !(isPhone && tab === 'today');
 	const todayScans = (scanner.data?.scans ?? []).filter((scan) => scan.day_id === event?.dayId);
@@ -456,7 +472,7 @@ const BadgeScanPage = () => {
 	};
 
 	// The pill says what the scans count for: on a phone and a tablet with today's count, on a computer beside "Vandaag",
-	// which shows the counts itself.
+	// which shows the counts itself. While the con of today loads it keeps its row in the bar.
 	let pill: TagProps = { value: 'Geen evenement vandaag' };
 
 	if (waitingCount > 0) {
@@ -464,6 +480,8 @@ const BadgeScanPage = () => {
 			value: `Geen internet · ${waitingCount} wachten`,
 			tone: 'yellow',
 		};
+	} else if (scanner.isPending) {
+		pill = { value: 'Laden…' };
 	} else if (event && isFilledByCamera) {
 		pill = { value: `${event.name} · ${todayScans.length} vandaag` };
 	} else if (event) {
@@ -481,14 +499,15 @@ const BadgeScanPage = () => {
 		<CameraScreen
 			title="Kaart scannen"
 			onClose={handleClose}
-			action={event && canScan && isCameraOn
+			action={hasSearchAction
 				? {
 					icon: 'user-search',
 					ariaLabel: 'Zoek op gebruikersnaam',
+					disabled: !canSearch,
 					onClick: () => setIsSearchOpen(true),
 				}
 				: undefined}
-			tag={isOpenForScanning ? pill : undefined}
+			tag={isScannerVisible ? pill : undefined}
 			className="badge-scan"
 		>
 			{scanner.isError && (
@@ -506,7 +525,7 @@ const BadgeScanPage = () => {
 				/>
 			)}
 
-			{isOpenForScanning && (
+			{isScannerVisible && (
 				<>
 					<div className="badge-scan-body">
 						<div className={classNames('badge-scan-camera', tab === 'today' && 'is-hidden')}>
@@ -525,7 +544,7 @@ const BadgeScanPage = () => {
 							<Viewfinder
 								videoRef={videoRef}
 								hint={hint}
-								icon={isCameraOn ? undefined : cameraIcon}
+								icon={isCameraExpected ? undefined : cameraIcon}
 								tone={tone}
 							>
 								<CameraHelp
@@ -541,21 +560,23 @@ const BadgeScanPage = () => {
 								/>
 							)}
 						</div>
-						{event && (
+						{hasEventParts && (
 							<section
 								className={classNames('badge-scan-today', tab === 'scan' && 'is-hidden')}
 								data-colorset="white"
 							>
-								<TodayList
-									scans={todayScans}
-									conCount={scanner.data?.scans.length ?? 0}
-									query={query}
-									onQueryChange={setQuery}
-								/>
+								{event && (
+									<TodayList
+										scans={todayScans}
+										conCount={scanner.data?.scans.length ?? 0}
+										query={query}
+										onQueryChange={setQuery}
+									/>
+								)}
 							</section>
 						)}
 					</div>
-					{event && (
+					{hasEventParts && (
 						<div className={classNames('badge-scan-tabs', !isCameraOn && 'is-invisible')}>
 							<SegmentedControl
 								items={[
