@@ -4,7 +4,7 @@
 // card, your favourite anime, the photo on your card, your name on the Thank you wall on the site, and in the team a
 // few words for the back of your card and your own banner at its top, on Het team), downloading everything DAC keeps
 // about you, and deleting your account. "Opslaan" is in the header once your details have loaded, which below the
-// desktop width makes it the button above the tab bar; Enter in a field saves too. The database decides what may
+// desktop width makes it the button in the tab bar; Enter in a field saves too. The database decides what may
 // change: a column grant lets a member update only these fields of their own members row (RLS), never their rank or
 // Discord ID.
 

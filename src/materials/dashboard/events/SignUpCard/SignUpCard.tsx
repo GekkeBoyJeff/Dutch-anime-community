@@ -21,7 +21,7 @@ import type { Tables } from '@/types/database.types';
 // or the question before cancelling.
 export type SignUpSheet = 'sign-up' | 'full' | 'take' | 'signed-up' | 'cancel';
 
-// Where the viewer stands with an event's sign-up, which decides what the card and the page's button above the tab bar
+// Where the viewer stands with an event's sign-up, which decides what the card and the page's button in the tab bar
 // show: a draft or a past event takes none, then the viewer's own place on its list, or for someone not on it whether
 // signing up is closed (full without a waiting list) or open (a spot left, or a waiting list to join).
 export type SignUpState = 'draft' | 'past' | 'signed_up' | 'waitlist' | 'offered' | 'closed' | 'open';
@@ -53,7 +53,7 @@ export type SignUpCardProps = {
 	address?: string;
 	// The programme, for the notes in the calendar.
 	programme: Tables<'programme_items'>[];
-	// The sheet that is open. The page keeps it, because below the desktop width its button above the tab bar opens the
+	// The sheet that is open. The page keeps it, because below the desktop width its button in the tab bar opens the
 	// same sheets. Defaults to none: no sheet open.
 	sheet?: SignUpSheet;
 	// Called with the sheet to open, or undefined to close it.
@@ -249,7 +249,7 @@ const SignUpSheets = ({
 // Signing up asks no questions, only shows the contribution as a reminder; when it is full, it offers the waiting list.
 // A free spot is offered to the first who waits, who has 24 hours to take it (take_offered_spot) or let it go; until
 // then it counts as taken. When the team chose no waiting list, a full event just says so. Below the desktop width the
-// button to sign up, take the spot or cancel is the page's button above the tab bar instead, so the card leaves it out
+// button to sign up, take the spot or cancel is the page's button in the tab bar instead, so the card leaves it out
 // there, and is not shown at all when that button is all it has.
 const SignUpCard = ({
 	loadedEvent,

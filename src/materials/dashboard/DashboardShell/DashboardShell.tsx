@@ -1,14 +1,19 @@
+'use client';
+
 // DashboardShell is the frame around every page of the dashboard: the menu with the modules you may open, and the open
 // page in the white panel beside it, under a banner without a network, or "Deze pagina bestaat niet" for a page closed
 // to you. On a phone and a tablet the frame stands still and only the white panel scrolls, so the top bar and the
-// tab bar at the bottom stay in place. Until the dashboard knows who you are, the frame has no menu: it is empty while
-// that loads, and says in the panel, with a retry, when it did not load.
+// tab bar at the bottom stay in place. It hands the open page's header the place at the top of the tab bar for its
+// buttons (useTabBarSlot). Until the dashboard knows who you are, the frame has no menu: it is empty while that loads,
+// and says in the panel, with a retry, when it did not load.
 // While the frame is on the page, base.scss gives the body the page colour, which Safari on a phone takes for its status
 // bar, and lets no page of the dashboard, a full-screen tool's included, be zoomed by pinching: iOS Safari ignores a
 // viewport that forbids zooming, so that is CSS touch-action, which still lets every page scroll.
 
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 
+import { TabBarSlotContext } from '@/hooks/useTabBarSlot';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import Alert from '@/materials/basics/Alert/Alert';
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
@@ -49,6 +54,10 @@ type DashboardShellSuccess = {
 export type DashboardShellProps = DashboardShellPending | DashboardShellError | DashboardShellSuccess;
 
 const DashboardShell = (props: DashboardShellProps) => {
+	// The element at the top of the tab bar for the open page's buttons. The tab bar gives it once it is on screen, so on
+	// the first render there is none yet, and the header puts its buttons there on the next.
+	const [tabBarSlot, setTabBarSlot] = useState<HTMLElement | null>(null);
+
 	if (props.status === 'pending') {
 		return <div className="dashboard-shell" />;
 	}
@@ -79,32 +88,37 @@ const DashboardShell = (props: DashboardShellProps) => {
 	return (
 		<div className="dashboard-shell">
 			<StatusBarFill />
-			<DashboardMenu {...menu} />
+			<DashboardMenu
+				{...menu}
+				tabBarSlotRef={setTabBarSlot}
+			/>
 
-			<main
-				className="dashboard-shell-panel"
-				data-colorset="white"
-			>
-				{!isOnline && (
-					<Alert
-						variant="warning"
-						value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
-					/>
-				)}
-				{isClosed && (
-					<EmptyState
-						size="page"
-						amelia="peeking"
-						title="Deze pagina bestaat niet"
-						text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
-						action={{
-							value: 'Naar Start',
-							url: DASHBOARD_URL,
-						}}
-					/>
-				)}
-				{!isClosed && children}
-			</main>
+			<TabBarSlotContext.Provider value={tabBarSlot}>
+				<main
+					className="dashboard-shell-panel"
+					data-colorset="white"
+				>
+					{!isOnline && (
+						<Alert
+							variant="warning"
+							value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
+						/>
+					)}
+					{isClosed && (
+						<EmptyState
+							size="page"
+							amelia="peeking"
+							title="Deze pagina bestaat niet"
+							text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
+							action={{
+								value: 'Naar Start',
+								url: DASHBOARD_URL,
+							}}
+						/>
+					)}
+					{!isClosed && children}
+				</main>
+			</TabBarSlotContext.Provider>
 		</div>
 	);
 };

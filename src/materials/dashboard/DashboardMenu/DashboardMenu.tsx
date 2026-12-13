@@ -2,11 +2,12 @@
 
 // DashboardMenu is the dashboard's one menu, which always says where you are: a module, and the pages of the one you
 // are in, never more levels. Both of its forms are in the HTML, and the stylesheet shows the one that fits the screen:
-// a column on a desktop (Sidebar), and below the desktop width a bar at the top like the site's (TopBar) and a
-// floating row of icons at the bottom (TabBar), whose middle tab opens every module and page in the menu (MenuPanel)
-// under the top bar, in place of the page. Beside the logo (desktop) and in the top bar sits the bell, or for a member,
-// who has no list of notifications, the button to their own card.
+// a column on a desktop (Sidebar), and below the desktop width a bar at the top like the site's (TopBar) and a card at
+// the bottom (TabBar) with a row of icons, whose middle tab opens every module and page in the menu (MenuPanel) under
+// the top bar, in place of the page, and above them the open page's buttons. Beside the logo (desktop) and in the top
+// bar sits the bell, or for a member, who has no list of notifications, the button to their own card.
 
+import type { Ref } from 'react';
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -60,6 +61,9 @@ export type DashboardMenuProps = {
 	onOpenNotifications: () => void;
 	// Called by the card button that a member has in place of the bell, to open their card over the page.
 	onOpenCard: () => void;
+	// Gets the element at the top of the tab bar's card where the open page's header puts its buttons below the desktop
+	// width (DashboardShell keeps it for the header). Leave it out where no page is shown, as in a story of the menu.
+	tabBarSlotRef?: Ref<HTMLDivElement>;
 };
 
 type PageLinksProps = {
@@ -129,6 +133,8 @@ type TabBarProps = {
 	place: DashboardPlace;
 	// Signs the member out, from "Uitloggen" at the foot of the menu.
 	onSignOut: () => void;
+	// Gets the element for the open page's buttons, at the top of the card. Defaults to none.
+	tabBarSlotRef?: Ref<HTMLDivElement>;
 };
 
 type TabBarItemProps = {
@@ -265,7 +271,12 @@ const Sidebar = ({
 	const isOwnModuleCurrent = place.module === ownModule;
 
 	return (
-		<div className="dashboard-menu-sidebar">
+		<nav
+			className="dashboard-menu-sidebar"
+			// The sidebar and the tabs are each the dashboard's navigation, and only one shows at a time; the page's own
+			// buttons in the tab bar's card stay outside both, so a screen reader does not hear them as part of the menu.
+			aria-label="Dashboard"
+		>
 			<div className="dashboard-menu-brand">
 				<MenuLogo />
 				<p className="dashboard-menu-name">
@@ -355,7 +366,7 @@ const Sidebar = ({
 					/>
 				)}
 			</div>
-		</div>
+		</nav>
 	);
 };
 
@@ -454,24 +465,28 @@ const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPane
 	};
 };
 
-// The floating row of tabs at the bottom on a phone and a tablet: the first two modules, in the middle the tab that
-// opens the menu of every module and page, the third module and "Jij". On a phone it spans the screen within the bar's
-// margin, on a tablet it is centred and at most 30rem wide; a page's own buttons float just above it at the same width
-// (DashboardHeader), so it is as wide on every page, with or without them. The block
-// that marks your tab is one marker that slides to the tab marked current, in a browser that can place it on that tab
-// (CSS anchor positioning); elsewhere that tab paints its own block. The row is the marker's containing block, so no
-// tab moves; the marker comes first, so the tabs are drawn over it. It has a view-transition name, so the page
-// transition (usePageTransition) draws it above the page that leaves and holds it still.
+// The card at the bottom on a phone and a tablet. Its row of tabs holds the first two modules, in the middle the tab
+// that opens the menu of every module and page, the third module and "Jij". On a phone it spans the screen within the
+// bar's margin, on a tablet it is centred and at most 30rem wide. The block that marks your tab is one marker that
+// slides to the tab marked current, in a browser that can place it on that tab (CSS anchor positioning); elsewhere that
+// tab paints its own block. The row is the marker's containing block, so no tab moves; the marker comes first, so the
+// tabs are drawn over it.
+// On a page with buttons of its own, its header puts them in the element above the row (DashboardHeader), and the card
+// grows upward to hold them as a second row, as wide as the tabs; on a page without, it shrinks back to the tabs. That
+// row keeps its height while it shrinks, after the buttons are gone. The card has a view-transition name, so the page
+// transition (usePageTransition) draws it, with the page's buttons, above the page that leaves and holds it still.
 // The menu is the site's menu below the desktop width (MenuPanel): it takes the place of the page under the top bar,
 // with every module as a row whose pages unfold in place, on a tablet too, "Jij" last and "Uitloggen" at its foot. It
-// sits beside the row of tabs, in the dashboard's menu, because it starts where that element ends, which below the
-// desktop width is the top bar's bottom; the row of tabs stays above it.
+// sits beside the card, in the dashboard's menu, because it starts where that element ends, which below the desktop
+// width is the top bar's bottom; the card stays above it, and the page's buttons fold away while it is open, as the
+// page itself is out of sight.
 const TabBar = ({
 	modules,
 	ownModule,
 	member,
 	place,
 	onSignOut,
+	tabBarSlotRef,
 }: TabBarProps) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	// The menu's tab takes the middle of the five places, between the first two modules and the third, before "Jij".
@@ -500,39 +515,49 @@ const TabBar = ({
 				]}
 			/>
 			<div
-				className="dashboard-menu-tabs"
+				className="dashboard-menu-tab-bar"
 				data-colorset="white"
 			>
-				{place.module !== undefined && (
-					<span className="dashboard-menu-tabs-marker" />
-				)}
-				{modulesBeforeMenu.map((module) => (
-					<TabBarItem
-						key={module.url}
-						module={module}
-						isCurrent={module === place.module}
-					/>
-				))}
-				<Interactive
-					icon={isMenuOpen ? 'close' : 'menu'}
-					ariaLabel={isMenuOpen ? 'Sluiten' : 'Menu'}
-					ariaExpanded={isMenuOpen}
-					aria-controls={MENU_PANEL_ID}
-					ariaCurrent={isMenuTabCurrent ? 'location' : undefined}
-					onClick={() => setIsMenuOpen(!isMenuOpen)}
+				<div
+					// The open page's header puts its buttons in here through a portal, so it has no children of its own.
+					ref={tabBarSlotRef}
+					className="dashboard-menu-actions"
 				/>
-				{modulesAfterMenu.map((module) => (
-					<TabBarItem
-						key={module.url}
-						module={module}
-						isCurrent={module === place.module}
+				<nav
+					className="dashboard-menu-tabs"
+					aria-label="Dashboard"
+				>
+					{place.module !== undefined && (
+						<span className="dashboard-menu-tabs-marker" />
+					)}
+					{modulesBeforeMenu.map((module) => (
+						<TabBarItem
+							key={module.url}
+							module={module}
+							isCurrent={module === place.module}
+						/>
+					))}
+					<Interactive
+						icon={isMenuOpen ? 'close' : 'menu'}
+						ariaLabel={isMenuOpen ? 'Sluiten' : 'Menu'}
+						ariaExpanded={isMenuOpen}
+						aria-controls={MENU_PANEL_ID}
+						ariaCurrent={isMenuTabCurrent ? 'location' : undefined}
+						onClick={() => setIsMenuOpen(!isMenuOpen)}
 					/>
-				))}
-				<TabBarItem
-					module={ownModule}
-					isCurrent={place.module === ownModule}
-					avatar={{ src: member.avatarUrl }}
-				/>
+					{modulesAfterMenu.map((module) => (
+						<TabBarItem
+							key={module.url}
+							module={module}
+							isCurrent={module === place.module}
+						/>
+					))}
+					<TabBarItem
+						module={ownModule}
+						isCurrent={place.module === ownModule}
+						avatar={{ src: member.avatarUrl }}
+					/>
+				</nav>
 			</div>
 		</>
 	);
@@ -549,15 +574,15 @@ const DashboardMenu = ({
 	onOpenSearch,
 	onOpenNotifications,
 	onOpenCard,
+	tabBarSlotRef,
 }: DashboardMenuProps) => {
 	// A module you have no access to is not in the menu: a link to it would only lead to "no access".
 	const visibleModules = modules.filter((module) => module.access !== 'none');
 	const place = findPlace([...visibleModules, ownModule], currentPath);
 
 	return (
-		<nav
+		<div
 			className="dashboard-menu"
-			aria-label="Dashboard"
 			data-colorset="secondary"
 		>
 			<Sidebar
@@ -584,8 +609,9 @@ const DashboardMenu = ({
 				member={member}
 				place={place}
 				onSignOut={onSignOut}
+				tabBarSlotRef={tabBarSlotRef}
 			/>
-		</nav>
+		</div>
 	);
 };
 

@@ -1,7 +1,13 @@
+'use client';
+
 // DashboardHeader is the same header on every page of the dashboard, so it always says where you are: a way back, the
 // breadcrumb, the title with its facts, the actions and the tabs of a detail. It reads the same modules and path as
-// DashboardMenu (through findPlace), so the two can never say different things.
+// DashboardMenu (through findPlace), so the two can never say different things. Below the desktop width it puts its
+// buttons in the tab bar at the bottom instead (useTabBarSlot).
 
+import { createPortal } from 'react-dom';
+
+import { useTabBarSlot } from '@/hooks/useTabBarSlot';
 import { classNames } from '@/lib/classNames';
 import { findPlace } from '@/lib/dashboardModules';
 import type { DashboardModule } from '@/lib/dashboardModules';
@@ -32,7 +38,7 @@ export type HeaderTab = {
 };
 
 // Where a button of the header goes below the desktop width, where the tab bar is (on a phone and a tablet): in the
-// row that floats just above the tab bar ('bottom'), or in the header, under the title on a phone and beside it on a
+// row at the top of the tab bar's card ('bottom'), or in the header, under the title on a phone and beside it on a
 // tablet ('inline').
 export type HeaderActionPlace = 'bottom' | 'inline';
 
@@ -72,7 +78,7 @@ export type DashboardHeaderProps = {
 	avatar?: AvatarProps;
 	// The buttons on the right, the main one last. They only show with edit access to the module (or on a page that is
 	// the viewer's own, see isOwn); with read access the header says "Alleen lezen" instead. Below the desktop width
-	// each goes where its mobilePlace says, by default in the row just above the tab bar. Defaults to none.
+	// each goes where its mobilePlace says, by default in the row at the top of the tab bar. Defaults to none.
 	actions?: HeaderAction[];
 	// The parts of a detail, as tabs under the title ("Overzicht", "Programma", "Rooster" …). Defaults to none.
 	tabs?: HeaderTab[];
@@ -97,13 +103,13 @@ const getMenuItem = (action: HeaderAction): MenuItem => ({
 });
 
 type BottomActionsProps = {
-	// The actions that float above the tab bar, the main one last.
+	// The actions in the row at the top of the tab bar, the main one last.
 	actions: HeaderAction[];
 };
 
-// Below the desktop width the actions float just above the tab bar, as wide as it, where a thumb reaches them. The main
-// one, the last, is a wide button with its words; the others are in a ⋯ menu beside it, so the row stays one button
-// high however many there are.
+// Below the desktop width the actions are the top row of the tab bar's card, above its tabs, where a thumb reaches
+// them. The main one, the last, is a wide button with its words; the others are in a ⋯ menu beside it, so the row
+// stays one button high however many there are.
 const BottomActions = ({ actions }: BottomActionsProps) => {
 	const mainAction = actions.at(-1);
 	const otherActions = actions.slice(0, -1);
@@ -112,8 +118,8 @@ const BottomActions = ({ actions }: BottomActionsProps) => {
 		return null;
 	}
 
-	// The page scrolls under the row, so a button that is only a line gets the white fill of a control instead, or the
-	// page would show through it.
+	// A button that is only a line would be the faintest thing in the bar, so it gets the fill of a control, as the ⋯
+	// beside it has.
 	const mainVariant = mainAction.variant === 'outline' ? 'secondary' : mainAction.variant;
 
 	return (
@@ -145,6 +151,7 @@ const DashboardHeader = ({
 	tabs = [],
 	isOwn = false,
 }: DashboardHeaderProps) => {
+	const tabBarSlot = useTabBarSlot();
 	const { module, page, isDetail } = findPlace([...modules, ownModule], currentPath);
 	const pages = module?.pages ?? [];
 	// The way back leads one level up: to the detail a detail belongs to, else to the list.
@@ -153,8 +160,8 @@ const DashboardHeader = ({
 	// Buttons are only for those who may change the module, or the page. Hiding them protects nothing; the database
 	// does that.
 	const hasActions = (module?.access === 'edit' || isOwn) && actions.length > 0;
-	// The header holds every action on a desktop, and below the desktop width only the inline ones; the rest float
-	// above the tab bar there.
+	// The header holds every action on a desktop, and below the desktop width only the inline ones; the rest are in the
+	// tab bar there.
 	const wideActions = actions.filter((action) => !action.isMobileOnly);
 	const bottomActions = actions.filter((action) => action.mobilePlace !== 'inline');
 	const hasInlineActions = wideActions.some((action) => action.mobilePlace === 'inline');
@@ -276,8 +283,9 @@ const DashboardHeader = ({
 				)}
 			</div>
 
-			{hasBottomActions && (
-				<BottomActions actions={bottomActions} />
+			{hasBottomActions && tabBarSlot && createPortal(
+				<BottomActions actions={bottomActions} />,
+				tabBarSlot,
 			)}
 
 			{tabs.length > 0 && (
