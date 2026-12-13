@@ -85,7 +85,10 @@ path, except as below.
   another element enters as one. A page that needs two things at once
   loads them in one loader; a page whose data is made of queries other pages already hold (Start: the events list, the
   member's cons, today's scans) reads them in one hook in its data file (`useStartFrame`) and combines them with
-  `combineQueries` (`src/lib/combineQueries.ts`), so it shares their cache instead of loading a bundle of its own. A
+  `combineQueries` (`src/lib/combineQueries.ts`), so it shares their cache instead of loading a bundle of its own.
+  Parts of its first screen that show their own failure in their place start in that same hook and are passed to
+  `combineQueries` as the parts it waits for (not fails with), so the page loads in one round and enters at once; the
+  page draws the parts it places itself from the frame's data, and a part deeper down reads the same query itself. A
   part that shows data of its own ("Je evenementen" on "Jij › Overzicht") reads its own query with `useQuery(xQuery())`
   in its own file and draws it inside `QueryContent`, DashboardPage's lower half: nothing while it loads, an
   `InlineError` with a retry when that fails. A part that shows something in the meantime (a receipt's file name), keeps

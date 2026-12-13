@@ -18,8 +18,8 @@ import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { membersWishQuery } from '@/data/surveys/surveys';
 import type { MembersWish } from '@/data/surveys/surveys';
 import { combineQueries } from '@/lib/combineQueries';
+import type { CombinedQuery } from '@/lib/combineQueries';
 import { isPaidLately } from '@/lib/start/isPaidLately';
-import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 import type { ClaimToPay, LeadersAccess, NewForm, OwnThing } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 
 export type LeadersStartData = {
@@ -100,32 +100,38 @@ const buildOwnThings = (claims: ClaimRow[], hosting: { event_id: number; starts_
 	return things;
 };
 
-// The parts for LeadersStart, side by side; a part without access is not asked for and stays undefined. Pending until
-// every part asked for is there, failed when one failed; the retry loads the failed ones again. `events` are the coming
-// events Start shows, for the parts of the programme the member hosts.
-export const useLeadersStart = (access: LeadersAccess, events: LoadedEvent[], ownMemberId: number): QueryContentQuery<LeadersStartData> => {
+// The parts for LeadersStart, side by side, which Start's frame starts together with its own queries; a part without
+// access is not asked for and stays undefined, and without `access` (a member who is not a leader) none is. Pending
+// until every part asked for is there, failed when one failed; the retry loads the failed ones again. `events` are the
+// coming events Start shows, for the parts of the programme the member hosts.
+export const useLeadersStart = (access: LeadersAccess | undefined, events: LoadedEvent[], ownMemberId: number): CombinedQuery<LeadersStartData> => {
+	const isLeader = access !== undefined;
 	const memberNumbers = useQuery({
 		...memberNumbersQuery(),
-		enabled: access.canOpenMembers,
+		enabled: isLeader && access.canOpenMembers,
 	});
 	const claimsToPay = useQuery({
 		...claimsQuery(),
 		select: (data) => toClaimsToPay(data.claims, data.people),
-		enabled: access.canOpenMoney,
+		enabled: isLeader && access.canOpenMoney,
 	});
 	const newForms = useQuery({
 		...formsQuery(ownMemberId),
 		select: selectNewForms,
-		enabled: access.canOpenMessages,
+		enabled: isLeader && access.canOpenMessages,
 	});
 	const ownClaims = useQuery({
 		...ownClaimsQuery(ownMemberId),
 		select: selectOwnThingClaims,
+		enabled: isLeader,
 	});
-	const hosting = useQuery(hostedProgrammeQuery(ownMemberId));
+	const hosting = useQuery({
+		...hostedProgrammeQuery(ownMemberId),
+		enabled: isLeader,
+	});
 	const wish = useQuery({
 		...membersWishQuery(),
-		enabled: access.canOpenContent,
+		enabled: isLeader && access.canOpenContent,
 	});
 
 	// Built from what has loaded so far; combineQueries passes it on once every part asked for has.

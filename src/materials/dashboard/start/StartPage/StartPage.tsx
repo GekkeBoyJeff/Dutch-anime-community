@@ -2,8 +2,8 @@
 
 // StartPage is "Start", at /dashboard/: "what do I need to do now?". Everyone gets their own version, built from blocks
 // that follow their access: a member's, an event planner's, the yakuza's and the Oyabun's (LeadersStart), and on a con
-// day the shift of someone on the con's staff (ConDay). The frame waits for what decides the page's shape (the coming
-// events and the member's cons); every other block reads the query of its own subject and shows once that has loaded.
+// day the shift of someone on the con's staff (ConDay). The page loads in one round and enters at once
+// (useStartFrame).
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -11,7 +11,7 @@ import type { LoadedConvention } from '@/data/events/convention';
 import type { LoadedEvent } from '@/data/events/events';
 import { toEventListItem } from '@/data/events/events';
 import { ownCardQuery } from '@/data/me/ownCard';
-import { newModuleKeysQuery, paidClaimsQuery, useStartFrame } from '@/data/start/start';
+import { useStartFrame } from '@/data/start/start';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -350,13 +350,9 @@ const StartPage = () => {
 			canOpenContent: getModuleAccess(modules, 'content') !== 'none',
 		}
 		: undefined;
-	const frame = useStartFrame(own);
+	const frame = useStartFrame(own, leadersAccess);
 	// The card "Jij" shows, which "Je kaart" reads too, for the name in the header.
 	const ownCard = useQuery(ownCardQuery(own));
-	// Starts loading the member's claims together with the frame, so "Te doen" and a leader's "Van jou", which read the
-	// same claims, find them in the cache instead of waiting for the frame first.
-	useQuery(paidClaimsQuery(own.id));
-	const newModuleKeys = useQuery(newModuleKeysQuery());
 	const now = new Date();
 	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.
 	const canEditEvents = hasEditAccess(modules, 'events');
@@ -368,7 +364,7 @@ const StartPage = () => {
 				query={frame}
 				failedText="Start is niet geladen."
 			>
-				{({ events, conventions, conToday }) => {
+				{({ events, conventions, conToday, newModuleKeys, leaders }) => {
 					const upcoming = findFirstShift(conventions, now);
 
 					// On a con day the shift is the page.
@@ -400,14 +396,22 @@ const StartPage = () => {
 								}}
 							</QueryContent>
 							{leadersAccess && (
-								<LeadersStart
-									access={leadersAccess}
-									events={events}
-									upcoming={upcoming}
-									now={now}
-									canEditEvents={canEditEvents}
-									isPhone={isPhone}
-								/>
+								<QueryContent
+									query={leaders}
+									failedText="Start is niet geladen."
+								>
+									{(data) => (
+										<LeadersStart
+											access={leadersAccess}
+											data={data}
+											events={events}
+											upcoming={upcoming}
+											now={now}
+											canEditEvents={canEditEvents}
+											isPhone={isPhone}
+										/>
+									)}
+								</QueryContent>
 							)}
 							{!leadersAccess && canEditEvents && (
 								<EventTeamStart
