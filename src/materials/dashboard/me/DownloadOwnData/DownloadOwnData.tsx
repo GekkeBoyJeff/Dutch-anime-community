@@ -42,7 +42,7 @@ const DownloadOwnData = ({
 				title={title}
 				sub={sub}
 				icon="download"
-				trailingIcon="arrow-right"
+				trailingIcon="chevron-right"
 				onClick={() => setIsOpen(true)}
 			/>
 			<Modal

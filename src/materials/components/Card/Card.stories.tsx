@@ -11,14 +11,14 @@ const meta: Meta<typeof Card> = {
 		docs: {
 			description: {
 				component:
-					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard and `outline`.',
+					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard, `outline`, and `inset` with the head above a surface in the card colour.',
 			},
 		},
 	},
 	argTypes: {
 		variant: {
 			control: 'inline-radio',
-			options: [undefined, 'outline'],
+			options: [undefined, 'outline', 'inset'],
 		},
 	},
 	args: {
@@ -53,6 +53,17 @@ export const Outline: Story = {
 		action: {
 			value: 'Onderdeel toevoegen',
 			icon: 'plus',
+		},
+	},
+};
+
+export const Inset: Story = {
+	args: {
+		variant: 'inset',
+		title: 'Badges',
+		link: {
+			value: 'Alles',
+			url: '/dashboard/jij/badges/',
 		},
 	},
 };

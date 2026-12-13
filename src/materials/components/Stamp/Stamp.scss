@@ -1,4 +1,12 @@
 .stamp {
+	--stamp-size: 4.5rem;
+	--stamp-band: 0.3125rem;
+	--stamp-value-size: 1rem;
+	--stamp-text-size: 0.53125rem;
+	--stamp-ring: #{$color-tertiary};
+	--stamp-fill: #{$tag};
+	--stamp-outline: 0 0 transparent;
+
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -6,28 +14,44 @@
 	color: $color;
 	text-align: center;
 
+	@include bp(tablet) {
+		--stamp-size: 7rem;
+		--stamp-band: 0.4375rem;
+		--stamp-value-size: 1.5rem;
+		--stamp-text-size: 0.625rem;
+	}
+
 	.stamp-circle {
 		display: flex;
 		flex: none;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		inline-size: var(--stamp-size, 6rem);
+		gap: spacing(xs);
+		inline-size: var(--stamp-size);
 		aspect-ratio: 1;
-		border: $line-strong solid $border-strong;
 		border-radius: $rounded-full;
-		background-color: $tag;
+		background-color: var(--stamp-fill);
+		box-shadow:
+			var(--stamp-outline),
+			inset 0 0 0 $line var(--stamp-ring),
+			inset 0 0 0 var(--stamp-band) var(--stamp-fill),
+			inset 0 0 0 calc(var(--stamp-band) + #{$line}) var(--stamp-ring);
+		color: var(--stamp-ring);
+		line-height: 1;
 
 		.stamp-label,
 		.stamp-text {
-			@include type(caption);
-			color: $color-secondary;
+			font-size: var(--stamp-text-size);
+			font-weight: $weight-medium;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
 		}
 
 		.stamp-value {
-			@include type-size(title-3);
+			font-size: var(--stamp-value-size);
 			font-weight: $weight-medium;
-			line-height: 1;
+			letter-spacing: -0.01em;
 		}
 	}
 
@@ -49,20 +73,70 @@
 		}
 	}
 
-	&.is-upcoming {
-		.stamp-circle {
-			border-style: dashed;
-			background-color: transparent;
-		}
+	&.is-purple {
+		--stamp-ring: #{$tint-purple-text};
+		--stamp-fill: #{$tint-purple};
+	}
+
+	&.is-yellow {
+		--stamp-ring: #{$tint-yellow-text};
+		--stamp-fill: #{$tint-yellow};
+	}
+
+	&.is-green {
+		--stamp-ring: #{$tint-green-text};
+		--stamp-fill: #{$tint-green};
+	}
+
+	&.is-m {
+		--stamp-size: 4.875rem;
+		--stamp-band: 0.3125rem;
+		--stamp-value-size: 1rem;
+		--stamp-text-size: 0.53125rem;
 	}
 
 	&.is-s {
+		--stamp-size: 2.875rem;
+		--stamp-band: 0.21875rem;
+		--stamp-value-size: 0.65625rem;
+		--stamp-text-size: 0.5625rem;
+		--stamp-outline: 0 0 0 #{$line-strong} #{$card};
+
 		.stamp-circle {
-			inline-size: 4rem;
+			gap: 0;
+
+			.stamp-text {
+				letter-spacing: 0;
+				text-transform: none;
+			}
+		}
+	}
+
+	&.is-upcoming {
+		.stamp-circle {
+			border: $line-strong dashed $border-strong;
+			background-color: $background;
+			box-shadow: var(--stamp-outline);
+			color: $color-tertiary;
 
 			.stamp-value {
-				@include type(caption);
+				color: $color-secondary;
 			}
+		}
+
+		.stamp-caption {
+			.stamp-title {
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	&.is-empty {
+		.stamp-circle {
+			background-color: $background;
+			box-shadow:
+				var(--stamp-outline),
+				inset 0 0 0 $line-strong $border-strong;
 		}
 	}
 }

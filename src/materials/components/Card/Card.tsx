@@ -3,7 +3,8 @@
 // so cards side by side end level.
 // A consumer can set --card-padding on the card for other space inside it, --card-content-gap for other space between
 // the things it holds, and --card-head-display (none) to hide the head at a width where the page does not want it;
-// otherwise the design system's card padding and Card's own gap apply, and the head shows.
+// otherwise the design system's card padding and Card's own gap apply, and the head shows. In the inset card the
+// surface is the positioning context of what it holds, so a link stretched over it covers the surface, not the head.
 
 import type { ReactNode } from 'react';
 
@@ -16,8 +17,9 @@ import type { SectionHeadLink } from '@/materials/components/SectionHead/Section
 
 export type CardProps = {
 	// The surface. Leave it out for the standard card, filled and with a shadow; 'outline' is only a thin line around
-	// it, with no fill or shadow of its own.
-	variant?: 'outline';
+	// it, with no fill or shadow of its own; 'inset' puts the head above the surface instead of in it, and fills the
+	// surface with the colorset's card colour (cream on white), with a thin line around it.
+	variant?: 'outline' | 'inset';
 	// The title in the head, an h2 in the size of an item's title. Defaults to none.
 	title?: string;
 	// A text link with an arrow on the right of the head, to where the card's subject continues ("Agenda"). A card has

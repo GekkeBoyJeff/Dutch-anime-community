@@ -13,10 +13,10 @@
 		flex: none;
 		align-items: center;
 		justify-content: center;
-		inline-size: spacing(3xl);
-		block-size: spacing(3xl);
+		inline-size: var(--list-item-icon-size, #{spacing(3xl)});
+		block-size: var(--list-item-icon-size, #{spacing(3xl)});
 		border-radius: $rounded-s;
-		background-color: $tag;
+		background-color: var(--list-item-icon-background, #{$tag});
 		color: $color;
 		font-size: spacing(xl);
 	}
@@ -56,6 +56,15 @@
 		@include interactive {
 			background-color: $hover;
 			box-shadow: $card-shadow;
+		}
+	}
+
+	&.is-danger {
+		color: $status-error-text;
+
+		.list-item-icon {
+			background-color: var(--list-item-icon-background, #{$status-error});
+			color: $status-error-text;
 		}
 	}
 }

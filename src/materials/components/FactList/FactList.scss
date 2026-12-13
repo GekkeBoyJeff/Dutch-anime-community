@@ -56,7 +56,6 @@
 		}
 	}
 
-
 	&.is-end-value {
 		.fact-list-row {
 			display: flex;
@@ -98,6 +97,34 @@
 				&.is-negative {
 					color: $status-error-text;
 				}
+			}
+		}
+	}
+
+	&.is-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: spacing(m);
+
+		.fact-list-row {
+			display: flex;
+			flex-direction: column;
+			grid-column: auto;
+			padding-block: 0;
+			border-block-start: 0;
+
+			&:last-child {
+				border-block-end: 0;
+			}
+
+			.fact-list-label {
+				@include type(caption);
+				font-weight: $weight-regular;
+				color: $color-tertiary;
+			}
+
+			.fact-list-value {
+				font-weight: $weight-medium;
+				color: $color;
 			}
 		}
 	}

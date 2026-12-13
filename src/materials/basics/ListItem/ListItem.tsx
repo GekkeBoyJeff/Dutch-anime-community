@@ -1,6 +1,8 @@
 // ListItem is one row of a list, such as an evening that happens on Discord every week: an icon in a small square, a
 // title with a line under it, and at the end a short text and an icon, such as an arrow when it leads somewhere. On hover and keyboard
 // focus the row gets a card background and shadow, so you see what you are about to press.
+// A consumer can set --list-item-icon-size and --list-item-icon-background on the row for another square around the
+// icon (auto and transparent: the icon on its own); otherwise the square keeps its own size and the tag colour.
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -23,6 +25,8 @@ export type ListItemProps = {
 	url?: string;
 	// What happens when the row is pressed, when it is a button instead of a link.
 	onClick?: () => void;
+	// Shows the row in red, for a row that removes something for good ('Account verwijderen'). Defaults to false.
+	isDanger?: boolean;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
@@ -62,11 +66,12 @@ const ListItemContent = ({
 const ListItem = ({
 	url,
 	onClick,
+	isDanger = false,
 	className,
 	...content
 }: ListItemProps) => {
 	const isInteractive = Boolean(url || onClick);
-	const rootClassName = classNames('list-item', isInteractive && 'is-interactive', className);
+	const rootClassName = classNames('list-item', isInteractive && 'is-interactive', isDanger && 'is-danger', className);
 
 	if (isInteractive) {
 		return (

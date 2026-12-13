@@ -99,8 +99,9 @@ const DeleteAccount = ({
 				title={title}
 				sub={sub}
 				icon="trash"
-				trailingIcon="arrow-right"
+				trailingIcon="chevron-right"
 				onClick={handleOpen}
+				isDanger
 			/>
 			<Modal
 				open={isOpen}

@@ -1,27 +1,29 @@
 .badge-stamps {
-	.badge-stamps-stamps {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(xl) spacing(l);
+	--card-padding: #{spacing(m)} #{spacing(l)} #{spacing(m)} #{spacing(m)};
 
+	@include bp(desktop) {
+		--card-padding: #{spacing(xl)} #{spacing(l)};
+	}
+
+	.link {
 		@include bp(desktop, true) {
 			display: none;
 		}
 	}
 
-	.badge-stamps-summary {
+	.badge-stamps-stamps {
 		display: flex;
-		flex-direction: column;
-		gap: spacing(m);
+		flex-wrap: wrap;
+		row-gap: spacing(l);
 
-		@include bp(desktop) {
+		@include bp(desktop, true) {
 			display: none;
 		}
 
-		.badge-stamps-row {
+		.badge-stamps-stamp {
 			display: flex;
-			flex-wrap: wrap;
-			gap: spacing(s);
+			flex: 1 0 25%;
+			justify-content: center;
 		}
 	}
 
@@ -30,9 +32,60 @@
 		align-items: center;
 		gap: spacing(l);
 
-		.stamp {
-			@include bp(desktop, true) {
-				display: none;
+		@include bp(desktop, true) {
+			display: none;
+		}
+	}
+
+	.badge-stamps-summary {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+
+		@include bp(desktop) {
+			display: none;
+		}
+
+		.badge-stamps-row {
+			display: flex;
+			flex: none;
+
+			.badge-stamps-place + .badge-stamps-place {
+				margin-inline-start: -0.625rem;
+			}
+		}
+
+		.badge-stamps-lines {
+			flex: 1;
+			min-inline-size: 0;
+
+			.badge-stamps-total .interactive {
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+					border-radius: $rounded-s;
+				}
+
+				&:focus-visible {
+					outline: none;
+
+					&::after {
+						@include focus-outline;
+					}
+				}
+			}
+		}
+
+		> .icon {
+			color: $color-tertiary;
+		}
+
+		@media (hover: hover) {
+			&:has(.badge-stamps-total .interactive:hover) > .icon {
+				--icon-translate: 0.1875rem 0;
+
+				color: $color;
 			}
 		}
 	}
@@ -40,14 +93,13 @@
 	.badge-stamps-lines {
 		display: flex;
 		flex-direction: column;
-		gap: spacing(xs);
 
 		.badge-stamps-total {
 			font-weight: $weight-medium;
 		}
 
 		.badge-stamps-next {
-			color: $color-secondary;
+			color: $color-tertiary;
 		}
 	}
 }
