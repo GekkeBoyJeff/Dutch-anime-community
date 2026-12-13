@@ -15,10 +15,6 @@ import { viewerQuery } from '@/data/me/viewer';
 // as long, so a page restored from the copy is still there when it is opened (createQueryClient).
 export const KEPT_FOR = 24 * 60 * 60 * 1000;
 
-// How long a change waits before the copy is written. Loading a page changes the cache several times in a row (asked,
-// loading, loaded), so the copy is written at most once a second, with the cache as it is by then.
-const WRITE_DELAY = 1000;
-
 // A database of its own in IndexedDB, so forgetting the copy touches nothing else. It opens on the first read or write,
 // in the browser; the build never reaches it.
 const deviceStore = createStore('dac-dashboard-cache', 'copies');
@@ -33,8 +29,11 @@ type DashboardCopy = {
 	client: PersistedClient;
 };
 
-// The cache waiting to be written, while WRITE_DELAY runs.
+// The newest cache, waiting to be written once the page is hidden, and the Auth user id of the member the dashboard
+// opened for (restoreClient), whose cache it is. A member who signs out on the site leaves no dashboard to forget it,
+// so the id keeps their cache from being written for whoever signs in next.
 let waitingClient: PersistedClient | undefined;
+let waitingUserId: string | undefined;
 
 // The Auth user id of the member signed in on this device; none without a session.
 const getSignedInUserId = async () => {
@@ -43,17 +42,23 @@ const getSignedInUserId = async () => {
 	return data.session?.user.id;
 };
 
-// Writes the waiting cache, for the member signed in at that moment. IndexedDB keeps what it is given as it is (a
-// structured clone), so a Map in a page's data (the people of "Inhoud › Pagina’s") comes back a Map.
+// Writes the waiting cache, only while the member whose cache it is is still signed in. IndexedDB keeps what it is
+// given as it is (a structured clone), so a Map in a page's data (the people of "Inhoud › Pagina’s") comes back a Map.
 const writeWaitingClient = async () => {
 	const client = waitingClient;
+	const clientUserId = waitingUserId;
 
 	waitingClient = undefined;
 
+	// Nothing waits: Auth is not asked, so hiding the page costs nothing.
+	if (!client) {
+		return;
+	}
+
 	const userId = await getSignedInUserId();
 
-	// Forgotten or signed out in the meantime: there is nobody to keep it for.
-	if (!client || !userId) {
+	// Forgotten, signed out or signed in as someone else in the meantime: the cache is not theirs to keep.
+	if (!userId || userId !== clientUserId) {
 		return;
 	}
 
@@ -65,23 +70,34 @@ const writeWaitingClient = async () => {
 	await set(COPY_KEY, copy, deviceStore);
 };
 
+// Writes the waiting cache when the page is hidden: the app goes to the background, the screen locks, another tab
+// opens, or the tab closes. Writing copies the whole cache on the main thread at once, which during use would make a
+// page's entrance stutter; the copy is read only when the dashboard opens again, and leaving the app hides it first.
+const writeWhenHidden = () => {
+	if (document.visibilityState === 'hidden') {
+		writeWaitingClient();
+	}
+};
+
 const devicePersister: Persister = {
+	// TanStack Query calls this on every change to the cache; it is written once the page is hidden.
 	persistClient: (client) => {
-		const isWriteWaiting = waitingClient !== undefined;
-
 		waitingClient = client;
-
-		if (!isWriteWaiting) {
-			setTimeout(writeWaitingClient, WRITE_DELAY);
-		}
 	},
 	// Only the member who wrote the copy gets it back. Another member's copy is not read, and their own first write
-	// replaces it.
+	// replaces it. A cache still waiting is written first, for its own member: the dashboard was left for the site and
+	// opened again without the page being hidden in between, and that cache is newer than the copy. Restoring runs once
+	// per opening, in the browser, so the listener that writes on hiding is added here (adding it again changes nothing).
 	restoreClient: async () => {
+		await writeWaitingClient();
+
 		const [userId, copy] = await Promise.all([
 			getSignedInUserId(),
 			get<DashboardCopy>(COPY_KEY, deviceStore),
 		]);
+
+		waitingUserId = userId;
+		document.addEventListener('visibilitychange', writeWhenHidden);
 
 		if (!copy || copy.userId !== userId) {
 			return undefined;
@@ -91,6 +107,7 @@ const devicePersister: Persister = {
 	},
 	removeClient: () => {
 		waitingClient = undefined;
+		waitingUserId = undefined;
 
 		return del(COPY_KEY, deviceStore);
 	},
@@ -141,5 +158,5 @@ export const loadViewerAfterRestore = (queryClient: QueryClient) => {
 
 // Removes the copy from the device when the member's session ends: signing out here or in another tab, a session found
 // gone (the dashboard's layout), and a deleted account (AccountDeletedPage). The cache in memory goes with the layout,
-// and a write still waiting finds no session and writes nothing.
+// and a cache still waiting is dropped with the member it belonged to, so it is never written.
 export const forgetDashboardCopy = () => devicePersister.removeClient();

@@ -183,8 +183,10 @@ property that moves other content, and stops under `prefers-reduced-motion`; mov
 too. A marker that CSS anchor positioning places on the chosen item (SegmentedControl, Tabs, the tab bar at the bottom in
 DashboardMenu) moves by its inset, which the anchor sets; it is absolutely placed, so it moves nothing else. For rows that leave or move, which CSS cannot
 animate, the owner allowed the small library `@formkit/auto-animate`, through one function, `animateListRows`
-(`src/lib`), on the element whose direct children are the rows; besides fading and sliding the rows, it eases the
-list's own height while rows come and go, so what stands below follows instead of jumping.
+(`src/lib`), on the element whose direct children are the rows, and on one level of a list only: the level whose rows
+come and go (in EventList's timeline the days, not the months or a day's events as well), because each list it is on
+keeps measuring its rows. Besides fading and sliding the rows, it eases the list's own height while rows come and go,
+so what stands below follows instead of jumping.
 
 ## Done when
 

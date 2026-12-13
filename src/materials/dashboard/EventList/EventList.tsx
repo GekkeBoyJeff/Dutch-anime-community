@@ -284,13 +284,11 @@ const EventList = ({
 		);
 	}
 
-	// The months, a month's days and a day's events each glide as a list of their own; a month's days have an element of
-	// their own, because the month itself is a row of the timeline.
+	// Only a month's days glide (animateListRows), in an element of their own beside the month's title: an event comes or
+	// goes with its day, as a day seldom holds two. The months and a day's events do not glide as well, because every
+	// list animateListRows is on keeps measuring its rows.
 	return (
-		<div
-			ref={animateListRows}
-			className="event-list is-timeline"
-		>
+		<div className="event-list is-timeline">
 			{groupByMonth(items).map((month) => (
 				<section
 					key={month.key}
@@ -311,10 +309,7 @@ const EventList = ({
 									<span className="event-list-date-day">{`${formatDate(day.date, 'dayNumber')} ${formatShortMonth(day.date)}`}</span>
 									<span className="event-list-date-weekday">{capitalize(formatDate(day.date, 'weekday'))}</span>
 								</p>
-								<ul
-									ref={animateListRows}
-									className="event-list-items"
-								>
+								<ul className="event-list-items">
 									{day.items.map((item) => (
 										<li key={item.id}>
 											<EventRow item={item} />
