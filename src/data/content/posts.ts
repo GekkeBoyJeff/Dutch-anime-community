@@ -25,6 +25,9 @@ export type PostListRow = {
 	date: string;
 };
 
+// The title a post without one goes by in the dashboard's lists.
+export const UNTITLED_POST = 'Zonder titel';
+
 const loadPosts = async (): Promise<PostListRow[]> => {
 	const { data } = await getSupabase()
 		.from('posts')
@@ -62,7 +65,7 @@ const loadPosts = async (): Promise<PostListRow[]> => {
 
 		return {
 			id: post.id,
-			title: post.title || 'Zonder titel',
+			title: post.title || UNTITLED_POST,
 			kind,
 			status,
 			date: formatWhen(post.published_at ?? post.updated_at, 'dayTime'),

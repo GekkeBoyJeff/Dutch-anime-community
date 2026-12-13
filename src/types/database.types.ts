@@ -2587,6 +2587,14 @@ export type Database = {
         Args: { target_claims: number[] }
         Returns: number
       }
+      media_uses: {
+        Args: { target_media: number }
+        Returns: {
+          id: number
+          kind: string
+          title: string
+        }[]
+      }
       money_people: {
         Args: { member_ids: number[] }
         Returns: {
