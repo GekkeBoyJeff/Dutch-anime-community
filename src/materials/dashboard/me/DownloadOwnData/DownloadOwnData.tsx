@@ -1,42 +1,58 @@
-// DownloadOwnData is "Download wat we van je hebben" under "Jij › Gegevens": the row that opens the dialog, and the
-// dialog that asks before the page makes the file and puts it in your downloads (downloadOwnData).
+// DownloadOwnData is the row that downloads what DAC keeps about you, under "Jij › Gegevens" and "Jij › Overzicht", with
+// the dialog it opens, which asks before it makes the file and puts it in your downloads (downloadOwnData).
 
+import { useState } from 'react';
+
+import { downloadOwnData } from '@/data/me/account';
+import { useDashboard } from '@/hooks/useDashboard';
+import { notify } from '@/lib/notify';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 
 export type DownloadOwnDataProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// Called with the new state when the row opens the dialog or the dialog closes.
-	onOpenChange: (open: boolean) => void;
-	// Makes the file and puts it in the downloads.
-	onConfirm: () => void;
+	// The row's title: 'Download wat we van je hebben'.
+	title: string;
+	// One line under the title, about what the file holds. Defaults to none.
+	sub?: string;
 };
 
 const DownloadOwnData = ({
-	open,
-	onOpenChange,
-	onConfirm,
+	title,
+	sub,
 }: DownloadOwnDataProps) => {
-	const handleOpen = () => onOpenChange(true);
+	const { own } = useDashboard();
+	const [isOpen, setIsOpen] = useState(false);
+
+	// Makes the file and closes the dialog; when that fails the dialog stays open and a toast says so.
+	const handleDownload = async () => {
+		try {
+			await downloadOwnData(own.id);
+			setIsOpen(false);
+		} catch {
+			notify({
+				type: 'error',
+				title: 'Het bestand is niet gemaakt. Probeer het nog eens.',
+			});
+		}
+	};
 
 	return (
 		<>
 			<ListItem
-				title="Download wat we van je hebben"
-				sub="Een bestand met je kaart, je gegevens en je meldingen"
+				title={title}
+				sub={sub}
 				icon="download"
 				trailingIcon="arrow-right"
-				onClick={handleOpen}
+				onClick={() => setIsOpen(true)}
 			/>
 			<Modal
-				open={open}
+				open={isOpen}
 				title="Je gegevens downloaden"
 				text="Je krijgt een bestand met je kaart, je gegevens en je meldingen. Het staat meteen in je downloads."
 				confirmLabel="Downloaden"
 				confirmIcon="download"
-				onConfirm={onConfirm}
-				onClose={() => onOpenChange(false)}
+				onConfirm={handleDownload}
+				onClose={() => setIsOpen(false)}
 			/>
 		</>
 	);

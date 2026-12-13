@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import type { LoadedEvent } from '@/data/events/events';
-import { EVENTS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.stories';
+import { EVENTS } from '@/materials/dashboard/events/EventPage/EventPage.stories';
 
 import SignUpCard from './SignUpCard';
 

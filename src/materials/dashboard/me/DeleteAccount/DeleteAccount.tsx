@@ -1,9 +1,13 @@
-// DeleteAccount is "Account verwijderen" under "Jij › Gegevens": the row that opens the dialog, and the dialog that says
-// what goes and what stays before you type VERWIJDEREN. The page deletes the account (useDeleteAccount).
+// DeleteAccount is "Account verwijderen" under "Jij › Gegevens" and "Jij › Overzicht": the row that opens the dialog,
+// and the dialog that says what goes and what stays before you type VERWIJDEREN, then deletes the account
+// (useDeleteAccount) and leads to /account-verwijderd/.
 
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
+import { useDeleteAccount } from '@/data/me/account';
+import { useDashboard } from '@/hooks/useDashboard';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/basics/ListItem/ListItem';
@@ -27,10 +31,10 @@ const WHAT_STAYS = [
 ];
 
 export type DeleteAccountProps = {
-	// Whether the account is being deleted, or is gone: the button in the dialog shows a spinner then.
-	isDeleting: boolean;
-	// Deletes the account, once VERWIJDEREN is typed.
-	onConfirm: () => void;
+	// The row's title: 'Account verwijderen'.
+	title: string;
+	// One line under the title, about what goes. Defaults to none.
+	sub?: string;
 };
 
 type DeleteAccountListProps = {
@@ -65,11 +69,16 @@ const DeleteAccountList = ({
 );
 
 const DeleteAccount = ({
-	isDeleting,
-	onConfirm,
+	title,
+	sub,
 }: DeleteAccountProps) => {
+	const { own } = useDashboard();
+	const router = useRouter();
+	const deleteAccount = useDeleteAccount();
 	const [isOpen, setIsOpen] = useState(false);
 	const [typed, setTyped] = useState('');
+	// Once the account is gone the button keeps its spinner, while the browser moves on to /account-verwijderd/.
+	const isDeleting = deleteAccount.isPending || deleteAccount.isSuccess;
 
 	const handleOpen = () => {
 		setTyped('');
@@ -80,11 +89,15 @@ const DeleteAccount = ({
 		setTyped(event.target.value);
 	};
 
+	const handleDelete = () => deleteAccount.mutate(own.id, {
+		onSuccess: () => router.replace('/account-verwijderd/'),
+	});
+
 	return (
 		<>
 			<ListItem
-				title="Account verwijderen"
-				sub="Alles gaat weg, behalve warns en notities"
+				title={title}
+				sub={sub}
 				icon="trash"
 				trailingIcon="arrow-right"
 				onClick={handleOpen}
@@ -97,7 +110,7 @@ const DeleteAccount = ({
 				confirmLabel="Account verwijderen"
 				isConfirmDisabled={typed !== CONFIRM_WORD}
 				isConfirmPending={isDeleting}
-				onConfirm={onConfirm}
+				onConfirm={handleDelete}
 				onClose={() => setIsOpen(false)}
 				className="delete-account"
 			>

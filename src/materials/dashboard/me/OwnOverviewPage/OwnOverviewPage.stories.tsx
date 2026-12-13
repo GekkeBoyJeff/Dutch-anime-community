@@ -1,13 +1,13 @@
-// Storybook stories for OwnOverviewPage: "Jij › Overzicht" of a member in good standing, with their card and their
-// events (Default), of a member with a yellow warn and a red one that two yellows became (Warned), of a banned member
-// (Banned), and the page when loading the card fails (Failed). Mock Service Worker answers the card, its warns and ban,
-// the badges and the next con, and the events of "Je evenementen".
+// Storybook stories for OwnOverviewPage: "Jij › Overzicht" of a Kaikei supporter in good standing with three badges
+// (Default), of a member who never gave and has no badge yet (NoDonation), of a member with a yellow warn and a red one
+// that two yellows became (Warned), of a banned member (Banned), and the page when loading the card fails (Failed).
+// Mock Service Worker answers the card, its warns and ban, what the member gave, and the badges with the next con. The
+// story dashboard's member joined in 2023, so "Lid sinds deze week" of a new member does not show here.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { BADGES, NEXT_CON } from '@/materials/dashboard/me/BadgeStamps/BadgeStamps.stories';
-import { EVENTS, SIGNUPS } from '@/materials/dashboard/me/OwnEvents/OwnEvents.stories';
 
 import OwnOverviewPage from './OwnOverviewPage';
 
@@ -18,10 +18,10 @@ export const OWN_MEMBER = {
 	discord_handle: 'namesurname',
 	display_name: null,
 	favourite_anime: 'Frieren',
+	card_photo: 'discord',
 	card_photo_url: null,
 	show_on_thank_you_wall: false,
 	rank: 'oyabun',
-	created_at: '2023-01-20T12:00:00Z',
 };
 
 // The card is scanned at the stand on three con days. A count is a HEAD request: the database says how many in the
@@ -34,23 +34,24 @@ export const countScans = () => new HttpResponse(null, {
 	},
 });
 
-// What every story with a card answers alike: the row, the secret behind the QR code, what the member gave (Kaikei, as
-// my_support() gives it with .single(): one object), the scans, the badges with the next con, and the events of "Je
-// evenementen".
+// What every story with a card answers alike: the row, the secret behind the QR code, the scans and the next con.
 const CARD_ANSWERS = [
 	http.get('*/rest/v1/members', () => HttpResponse.json(OWN_MEMBER)),
 	http.post('*/rest/v1/rpc/my_card_token', () => HttpResponse.json('story-card-token')),
+	http.head('*/rest/v1/scans', countScans),
+	http.post('*/rest/v1/rpc/my_next_con', () => HttpResponse.json(NEXT_CON)),
+];
+
+// A Kaikei supporter since March 2025, € 9,00 in all, as my_support() gives it with .single(): one object; with their
+// three badges.
+const SUPPORTER_ANSWERS = [
 	http.post('*/rest/v1/rpc/my_support', () => HttpResponse.json({
 		tier: 'kaikei',
 		since: '2025-03-02',
 		total_cents: 900,
 		may_be_on_thank_you_wall: true,
 	})),
-	http.head('*/rest/v1/scans', countScans),
 	http.post('*/rest/v1/rpc/my_badges', () => HttpResponse.json(BADGES)),
-	http.post('*/rest/v1/rpc/my_next_con', () => HttpResponse.json(NEXT_CON)),
-	http.get('*/rest/v1/events', () => HttpResponse.json(EVENTS)),
-	http.get('*/rest/v1/signups', () => HttpResponse.json(SIGNUPS)),
 ];
 
 // A red warn that two yellows became, and a yellow one after it, as my_warns() gives them; the two yellows it replaced
@@ -115,16 +116,17 @@ const meta: Meta<typeof OwnOverviewPage> = {
 		},
 		msw: [
 			...CARD_ANSWERS,
+			...SUPPORTER_ANSWERS,
 			http.post('*/rest/v1/rpc/my_warns', () => HttpResponse.json([])),
 			http.post('*/rest/v1/rpc/my_ban', () => HttpResponse.json([])),
 		],
 		docs: {
 			description: {
-				component: '"Jij › Overzicht": your own member card, which you can tilt and turn to the QR code that is scanned at the DAC stand, and your status: in order, or your warns and ban with why. Below it your badges and the coming events you signed up for or wait for.',
+				component: '"Jij › Overzicht": your supporter tier, your badges and your account: your details with "Bewerken", whether pushes come, downloading your data, signing out and deleting your account. With a warn or a ban your status and why stand on top. "Kaart tonen" in the header opens your card on the full screen.',
 			},
 			story: {
 				inline: false,
-				height: '52rem',
+				height: '60rem',
 			},
 		},
 	},
@@ -136,10 +138,28 @@ type Story = StoryObj<typeof OwnOverviewPage>;
 
 export const Default: Story = {};
 
+export const NoDonation: Story = {
+	parameters: {
+		msw: [
+			...CARD_ANSWERS,
+			http.post('*/rest/v1/rpc/my_support', () => HttpResponse.json({
+				tier: null,
+				since: null,
+				total_cents: 0,
+				may_be_on_thank_you_wall: false,
+			})),
+			http.post('*/rest/v1/rpc/my_badges', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/my_warns', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/my_ban', () => HttpResponse.json([])),
+		],
+	},
+};
+
 export const Warned: Story = {
 	parameters: {
 		msw: [
 			...CARD_ANSWERS,
+			...SUPPORTER_ANSWERS,
 			http.post('*/rest/v1/rpc/my_warns', () => HttpResponse.json(WARNS)),
 			http.post('*/rest/v1/rpc/my_ban', () => HttpResponse.json([])),
 		],
@@ -150,6 +170,7 @@ export const Banned: Story = {
 	parameters: {
 		msw: [
 			...CARD_ANSWERS,
+			...SUPPORTER_ANSWERS,
 			http.post('*/rest/v1/rpc/my_warns', () => HttpResponse.json(WARNS)),
 			http.post('*/rest/v1/rpc/my_ban', () => HttpResponse.json([BAN])),
 		],

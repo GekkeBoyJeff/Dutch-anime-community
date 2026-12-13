@@ -71,7 +71,6 @@ import '@/materials/components/AvatarStack/AvatarStack.scss';
 import '@/materials/components/Card/Card.scss';
 import '@/materials/components/CardStage/CardStage.scss';
 import '@/materials/components/CardViewer/CardViewer.scss';
-import '@/materials/components/CardPanel/CardPanel.scss';
 import '@/materials/components/ChatMessage/ChatMessage.scss';
 import '@/materials/components/Chat/Chat.scss';
 import '@/materials/components/CookieConsent/CookieConsent.scss';

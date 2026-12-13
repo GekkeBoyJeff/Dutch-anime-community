@@ -154,6 +154,8 @@ type DashboardValueSource = {
 	readyOwn?: OwnMember;
 	// Opens the search (⌘K).
 	openSearch: () => void;
+	// Opens the member's own card on the full screen.
+	openCard: () => void;
 	// Tells the menu which page to mark.
 	setMenuPath: (path: string) => void;
 };
@@ -164,6 +166,7 @@ const useDashboardValue = ({
 	readyMap,
 	readyOwn,
 	openSearch,
+	openCard,
 	setMenuPath,
 }: DashboardValueSource) => {
 	// The counts beside the pages in the menu. A save refreshes the count of its own page at once, and every count loads
@@ -174,8 +177,8 @@ const useDashboardValue = ({
 	});
 
 	// What every page gets from useDashboard(): the viewer's map with the counts beside the pages, so the tabs of a
-	// module on a tablet and a phone show the same counts as the menu, and the search. useMemo keeps the same object
-	// until the map or the counts change, so the pages that read it do not render again for nothing.
+	// module on a tablet and a phone show the same counts as the menu, the search and the card. useMemo keeps the same
+	// object until the map or the counts change, so the pages that read it do not render again for nothing.
 	return useMemo<DashboardValue | undefined>(() => {
 		if (!readyMap || !readyOwn) {
 			return undefined;
@@ -186,9 +189,10 @@ const useDashboardValue = ({
 			own: readyOwn,
 			modules: addMenuCounts(readyMap.modules, counts),
 			openSearch,
+			openCard,
 			setMenuPath,
 		};
-	}, [readyMap, readyOwn, counts, openSearch, setMenuPath]);
+	}, [readyMap, readyOwn, counts, openSearch, openCard, setMenuPath]);
 };
 
 // Makes the function that fetches the data of a page ahead when the pointer rests on a link to it, a finger touches it
@@ -236,16 +240,17 @@ const useSessionCheck = (viewer: LoadedViewer | null | undefined) => {
 	}, [leaveDashboard]);
 };
 
-// The member's own card over the page, which the button in the bell's place opens for a member from any page: the card
-// Jij and Start show (ownCardQuery), on the full screen. What the cache holds shows at once, and loads again behind it
-// when it is old; without it the card loads first, and a toast says when that fails. The view keeps the card it opened
-// with.
+// The member's own card over the page, which the button in the bell's place opens for a member from any page, and
+// "Kaart tonen" on "Jij" (useDashboard's openCard): the card Jij and Start show (ownCardQuery), on the full screen. What
+// the cache holds shows at once, and loads again behind it when it is old; without it the card loads first, and a toast
+// says when that fails. The view keeps the card it opened with.
 const useOwnCardViewer = (own?: OwnMember) => {
 	const queryClient = useQueryClient();
 	const [card, setCard] = useState<MemberCardProps>();
 	const [isOpen, setIsOpen] = useState(false);
 
-	const open = async () => {
+	// useCallback keeps the function the same between renders, so the value pages read (useDashboard) stays the same too.
+	const open = useCallback(async () => {
 		if (!own) {
 			return;
 		}
@@ -264,7 +269,7 @@ const useOwnCardViewer = (own?: OwnMember) => {
 				title: 'Je kaart is niet geladen. Probeer het opnieuw.',
 			});
 		}
-	};
+	}, [own, queryClient]);
 
 	return {
 		card,
@@ -337,15 +342,16 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	// useCallback keeps the function the same between renders, so the value pages read stays the same too.
 	const openSearch = useCallback(() => setIsSearchOpen(true), []);
 	const { menuPath, setMenuPath } = useMenuPath(pathname);
+	const ownCardViewer = useOwnCardViewer(readyOwn);
 	const dashboard = useDashboardValue({
 		readyMap,
 		readyOwn,
 		openSearch,
+		openCard: ownCardViewer.open,
 		setMenuPath,
 	});
 	const prefetchPage = useCreatePagePrefetch(readyMap, readyOwn);
 	const { startPageTransition, finishPageUpdate } = useCreatePageTransition(readyMap);
-	const ownCardViewer = useOwnCardViewer(readyOwn);
 
 	useSessionCheck(loaded.data);
 	usePrefetchModules(readyMap, prefetchPage);
@@ -407,7 +413,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 					onSignOut: handleSignOut,
 					onOpenSearch: dashboard.openSearch,
 					onOpenNotifications: handleOpenNotifications,
-					onOpenCard: ownCardViewer.open,
+					onOpenCard: dashboard.openCard,
 				}}
 				isOnline={isOnline}
 				isClosed={isClosed}

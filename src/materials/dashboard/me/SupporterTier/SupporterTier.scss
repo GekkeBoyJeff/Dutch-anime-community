@@ -1,0 +1,83 @@
+.supporter-tier {
+	position: relative;
+
+	.supporter-tier-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
+
+		.supporter-tier-text {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.supporter-tier-title .interactive {
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
+
+				&:focus-visible {
+					outline: none;
+				}
+			}
+
+			.supporter-tier-sub {
+				color: $color-secondary;
+			}
+		}
+
+		> .icon {
+			flex: none;
+			color: $color-tertiary;
+			transition:
+				color $speed-fast $ease,
+				transform $speed $ease;
+		}
+	}
+
+	.supporter-tier-path {
+		display: flex;
+		gap: spacing(xs);
+
+		.supporter-tier-step {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			padding-block-start: spacing(s);
+			border-block-start: $line-strong solid $border-strong;
+
+			.supporter-tier-name {
+				font-weight: $weight-medium;
+			}
+
+			.supporter-tier-amount {
+				color: $color-secondary;
+			}
+
+			&.is-reached {
+				border-block-start-color: $action;
+			}
+		}
+	}
+
+	@media (hover: hover) {
+		&:has(.supporter-tier-title .interactive:hover) {
+			box-shadow:
+				inset 0 0 0 $line $border-strong,
+				$card-shadow-hover;
+
+			.supporter-tier-row > .icon {
+				color: $color;
+				transform: translateX(0.1875rem);
+			}
+		}
+	}
+
+	&:has(.supporter-tier-title .interactive:focus-visible) {
+		@include focus-outline;
+	}
+}

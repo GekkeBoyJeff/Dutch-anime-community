@@ -1,79 +1,63 @@
 'use client';
 
-// OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your own member card in a CardPanel (its CardStage lets you
-// tilt and turn it to the QR code that is scanned at the DAC stand), your status (in order, or your warns and ban with
-// why), your badges (which BadgeStamps loads itself) and the coming events you signed up for ("Je evenementen", which
-// OwnEvents loads itself). The card comes from loadOwnCard(), which "Start" uses too.
+// OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your supporter tier, your badges (which BadgeStamps loads
+// itself) and your account: your details with "Bewerken", whether pushes come, downloading your data, signing out and
+// deleting your account. With a warn or a ban, your status and why stand on top. "Kaart tonen" in the header opens your
+// card on the full screen, as the card button does. The card comes from loadOwnCard(), which "Start" uses too.
 
 import { useQuery } from '@tanstack/react-query';
 
 import { ownCardQuery } from '@/data/me/ownCard';
 import type { OwnCard } from '@/data/me/ownCard';
+import { signOutEverywhere } from '@/data/me/session';
+import type { OwnMember } from '@/data/me/viewer';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate } from '@/lib/formatDates';
+import { NOTIFICATION_SETTINGS_URL, OWN_DETAILS_URL } from '@/lib/me/buildOwnUrls';
+import { CARD_PHOTO_LABELS } from '@/lib/me/cardPhotoLabels';
 import { getMeHeader } from '@/lib/me/getMeHeader';
 import { getStandingTag } from '@/lib/members/getStanding';
-import type { StandingTag } from '@/lib/members/getStanding';
+import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Stack from '@/materials/basics/Stack/Stack';
-import Tag from '@/materials/basics/Tag/Tag';
+import ListItem from '@/materials/basics/ListItem/ListItem';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
-import CardPanel from '@/materials/components/CardPanel/CardPanel';
 import FactList from '@/materials/components/FactList/FactList';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
+import Hint from '@/materials/dashboard/Hint/Hint';
 import BadgeStamps from '@/materials/dashboard/me/BadgeStamps/BadgeStamps';
-import OwnEvents from '@/materials/dashboard/me/OwnEvents/OwnEvents';
+import DeleteAccount from '@/materials/dashboard/me/DeleteAccount/DeleteAccount';
+import DownloadOwnData from '@/materials/dashboard/me/DownloadOwnData/DownloadOwnData';
+import OwnStatus from '@/materials/dashboard/me/OwnStatus/OwnStatus';
 import StandingHistory from '@/materials/dashboard/me/StandingHistory/StandingHistory';
-import WarnStatus from '@/materials/dashboard/WarnStatus/WarnStatus';
+import SupporterTier from '@/materials/dashboard/me/SupporterTier/SupporterTier';
 
-type OwnStatusCardProps = {
-	// The member's card, with their warns that count and since when they are a member.
-	ownCard: OwnCard;
-	// Where they stand, as a tag: "Alles in orde", or their warns or ban.
-	status: StandingTag;
-};
+// How long someone counts as new: "Lid sinds deze week".
+const NEW_MEMBER_MS = 7 * 24 * 60 * 60 * 1000;
 
-// The card "Status": "Alles in orde", or the warns that count with the rule, and since when they are a member.
-const OwnStatusCard = ({
-	ownCard,
-	status,
-}: OwnStatusCardProps) => {
-	const isFine = status.tone === 'good';
+// The header: Jij's own, but under the name since when you are a member ("Lid sinds 2024", or "Lid sinds deze week"
+// in your first seven days) before your Discord name, and "Kaart tonen", which on a phone stands under the name.
+const getOwnOverviewHeader = (own: OwnMember, openCard: () => void, now: Date): DashboardPageHeader => {
+	const isNew = now.getTime() - new Date(own.joinedAt).getTime() < NEW_MEMBER_MS;
+	const since = isNew ? 'deze week' : formatDate(own.joinedAt, 'year');
 
-	return (
-		<Card title="Status">
-			{isFine && (
-				<Tag
-					value={status.value}
-					tone={status.tone}
-					isPill
-				/>
-			)}
-			{!isFine && (
-				<WarnStatus
-					status={status.value}
-					tone={status.tone}
-					yellow={ownCard.standing.yellow}
-					red={ownCard.standing.red}
-				/>
-			)}
-			<FactList
-				items={[
-					...(isFine
-						? [{
-							label: 'Warns',
-							value: 'Geen',
-						}]
-						: []),
-					{
-						label: 'Lid sinds',
-						value: ownCard.memberSince,
-					},
-				]}
-			/>
-		</Card>
-	);
+	return {
+		...getMeHeader(own),
+		facts: [
+			{ text: `Lid sinds ${since}` },
+			{ text: own.handle },
+		],
+		actions: [
+			{
+				value: 'Kaart tonen',
+				icon: 'id-card',
+				mobilePlace: 'inline',
+				onClick: openCard,
+			},
+		],
+	};
 };
 
 type OwnReasonsCardProps = {
@@ -107,53 +91,149 @@ const OwnReasonsCard = ({ ownCard }: OwnReasonsCardProps) => (
 	</Card>
 );
 
+type OwnAccountCardProps = {
+	// The member's card, with their name, Discord name, rank, photo choice and favourite anime.
+	ownCard: OwnCard;
+};
+
+// The card "Account": your name and Discord name with "Bewerken" to "Jij › Gegevens", what Discord and your choices say
+// about you, and the rows for your notifications, your data, signing out and deleting your account.
+const OwnAccountCard = ({ ownCard }: OwnAccountCardProps) => {
+	// Whether this browser lets the dashboard send pushes; whether this device's subscription is stored is not checked.
+	const isPushOn = 'Notification' in window && Notification.permission === 'granted';
+
+	// Ends every session of the account; the dashboard's layout follows the sign-out to the login page.
+	const handleSignOut = () => signOutEverywhere();
+
+	return (
+		<Card
+			title="Account"
+			className="own-overview-account"
+		>
+			<div className="own-overview-account-person">
+				<div className="own-overview-account-name">
+					<Title
+						text={ownCard.name}
+						size={4}
+						element="p"
+					/>
+					<p className="body is-small own-overview-account-handle">{`${ownCard.discordHandle} · ${ownCard.card.rankLabel}`}</p>
+				</div>
+				<Button
+					value="Bewerken"
+					variant="outline"
+					url={OWN_DETAILS_URL}
+				/>
+			</div>
+			<FactList
+				items={[
+					{
+						label: 'Lid sinds',
+						value: ownCard.memberSince,
+					},
+					{
+						label: 'Foto op je kaart',
+						value: CARD_PHOTO_LABELS[ownCard.cardPhoto],
+					},
+					...(ownCard.card.favoriteAnime
+						? [{
+							label: 'Favoriete anime',
+							value: ownCard.card.favoriteAnime,
+						}]
+						: []),
+					{
+						label: 'Rang',
+						value: ownCard.card.rankLabel,
+					},
+				]}
+			/>
+			<Hint
+				icon="discord"
+				text="Naam, Discord-naam en rang komen uit Discord."
+			/>
+			<ListItem
+				title="Meldingen"
+				value={isPushOn ? 'Push aan' : 'Push uit'}
+				icon="bell"
+				trailingIcon="arrow-right"
+				url={NOTIFICATION_SETTINGS_URL}
+			/>
+			<DownloadOwnData title="Download je gegevens" />
+			<ListItem
+				title="Uitloggen"
+				icon="logout"
+				onClick={handleSignOut}
+			/>
+			<DeleteAccount title="Account verwijderen" />
+		</Card>
+	);
+};
+
 const OwnOverviewPage = () => {
-	const { own } = useDashboard();
+	const { own, openCard } = useDashboard();
 	const card = useQuery(ownCardQuery(own));
 
 	return (
-		<DashboardPage
-			{...getMeHeader(own)}
-			query={card}
-			failedText="Je kaart is niet geladen."
-		>
-			{(ownCard) => {
-				const status = getStandingTag(ownCard.standing, 'Alles in orde');
-				const isFine = status.tone === 'good';
+		<div className="own-overview">
+			<DashboardPage
+				{...getOwnOverviewHeader(own, openCard, new Date())}
+				query={card}
+				failedText="Je kaart is niet geladen."
+			>
+				{(ownCard) => {
+					const isFine = getStandingTag(ownCard.standing, 'Alles in orde').tone === 'good';
 
-				return (
-					<Columns>
-						<Column
-							span={{
-								default: 12,
-								desktop: 5,
-							}}
-						>
-							<CardPanel
-								card={ownCard.card}
-								hasSideSwitch
-							/>
-						</Column>
-						<Column
-							span={{
-								default: 12,
-								desktop: 7,
-							}}
-						>
-							<Stack>
-								<OwnStatusCard
-									ownCard={ownCard}
-									status={status}
-								/>
-								{!isFine && <OwnReasonsCard ownCard={ownCard} />}
+					return (
+						<Columns>
+							{!isFine && (
+								<>
+									<Column
+										span={{
+											default: 12,
+											desktop: 4,
+										}}
+									>
+										<OwnStatus />
+									</Column>
+									<Column
+										span={{
+											default: 12,
+											desktop: 8,
+										}}
+									>
+										<OwnReasonsCard ownCard={ownCard} />
+									</Column>
+								</>
+							)}
+							<Column
+								span={{
+									default: 12,
+									desktop: 4,
+								}}
+							>
+								<SupporterTier support={ownCard.support} />
+							</Column>
+							<Column
+								span={{
+									default: 12,
+									desktop: 8,
+								}}
+							>
 								<BadgeStamps />
-								<OwnEvents />
-							</Stack>
-						</Column>
-					</Columns>
-				);
-			}}
-		</DashboardPage>
+							</Column>
+							<Column
+								span={{
+									default: 12,
+									desktop: 8,
+								}}
+							>
+								<OwnAccountCard ownCard={ownCard} />
+							</Column>
+						</Columns>
+					);
+				}}
+			</DashboardPage>
+		</div>
 	);
 };
 

@@ -9,17 +9,15 @@
 // Discord ID.
 
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
-import { downloadOwnData, useDeleteAccount } from '@/data/me/account';
 import { ownDetailsQuery, useSaveOwnDetails } from '@/data/me/ownDetails';
 import type { OwnDetails, OwnProfile } from '@/data/me/ownDetails';
 import type { PickedImage } from '@/data/uploadImage';
 import { useDashboard } from '@/hooks/useDashboard';
+import { CARD_PHOTO_LABELS } from '@/lib/me/cardPhotoLabels';
 import { getMeHeader } from '@/lib/me/getMeHeader';
-import { notify } from '@/lib/notify';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -110,13 +108,13 @@ const OwnDetailsForm = ({
 					items={[
 						{
 							value: 'discord',
-							label: 'Discord-foto',
+							label: CARD_PHOTO_LABELS.discord,
 							description: 'Past zich aan',
 							icon: 'discord',
 						},
 						{
 							value: 'amelia',
-							label: 'Amelia',
+							label: CARD_PHOTO_LABELS.amelia,
 							description: 'Je foto blijft verborgen',
 							icon: 'image',
 						},
@@ -150,14 +148,9 @@ const OwnDetailsPage = () => {
 	const { own } = useDashboard();
 	const details = useQuery(ownDetailsQuery(own.id));
 	const save = useSaveOwnDetails();
-	const router = useRouter();
-	const deleteAccount = useDeleteAccount();
 	// What the member typed, over the loaded details: undefined until they change something.
 	const [draft, setDraft] = useState<OwnProfile>();
-	const [isDownloadOpen, setIsDownloadOpen] = useState(false);
 	const loaded = details.data;
-	// Once the account is gone the button keeps its spinner, while the browser moves on to /account-verwijderd/.
-	const isDeleting = deleteAccount.isPending || deleteAccount.isSuccess;
 	// Only someone in the team has a card on Het team, with a few words of theirs on the back and, if they like, their
 	// own banner at the top.
 	const isInTeam = own.teamGroup !== undefined;
@@ -176,22 +169,6 @@ const OwnDetailsPage = () => {
 			onSuccess: () => setDraft(undefined),
 		});
 	};
-
-	const handleDownload = async () => {
-		try {
-			await downloadOwnData(own.id);
-			setIsDownloadOpen(false);
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Het bestand is niet gemaakt. Probeer het nog eens.',
-			});
-		}
-	};
-
-	const handleDeleteAccount = () => deleteAccount.mutate(own.id, {
-		onSuccess: () => router.replace('/account-verwijderd/'),
-	});
 
 	return (
 		<div className="own-details">
@@ -242,13 +219,12 @@ const OwnDetailsPage = () => {
 							>
 								<Card title="Je gegevens">
 									<DownloadOwnData
-										open={isDownloadOpen}
-										onOpenChange={setIsDownloadOpen}
-										onConfirm={handleDownload}
+										title="Download wat we van je hebben"
+										sub="Een bestand met je kaart, je gegevens en je meldingen"
 									/>
 									<DeleteAccount
-										isDeleting={isDeleting}
-										onConfirm={handleDeleteAccount}
+										title="Account verwijderen"
+										sub="Alles gaat weg, behalve warns en notities"
 									/>
 								</Card>
 							</Column>
