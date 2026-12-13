@@ -1,11 +1,13 @@
 // ConventionDialog is the dialog "Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, its
 // short name, its kind, where it is, how often it comes back and its site, and when it is changed also who at DAC keeps
-// the contact. A new convention is kept by whoever makes it. This dialog only asks; the page saves.
+// the contact and "Conventie verwijderen". A new convention is kept by whoever makes it. This dialog only asks; the page
+// saves.
 
 import { useState } from 'react';
 
 import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
+import Button from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
@@ -47,6 +49,9 @@ export type ConventionDialogProps = {
 	onClose: () => void;
 	// Saves what was typed and chosen.
 	onConfirm: (draft: ConventionDraft) => void;
+	// Opens the dialog that removes the convention, from "Conventie verwijderen" at the foot. Defaults to none: a new
+	// convention.
+	onDelete?: () => void;
 };
 
 // The kinds as choice cards, and how often a convention can come back.
@@ -74,6 +79,7 @@ const ConventionDialog = ({
 	isPending,
 	onClose,
 	onConfirm,
+	onDelete,
 }: ConventionDialogProps) => {
 	const [draft, setDraft] = useState<ConventionDraft>(convention ?? NEW_CONVENTION);
 	const isNew = convention === undefined;
@@ -192,6 +198,17 @@ const ConventionDialog = ({
 						})}
 					/>
 				</Field>
+			)}
+			{onDelete && (
+				<div>
+					<Button
+						variant="text-danger"
+						icon="trash"
+						iconPosition="start"
+						value="Conventie verwijderen"
+						onClick={onDelete}
+					/>
+				</div>
 			)}
 		</Modal>
 	);

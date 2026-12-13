@@ -151,7 +151,7 @@ const SendPageDialog = ({
 		>
 			<Title
 				text="Wat er verandert"
-				size="caption"
+				size="caption-caps"
 				element="h3"
 			/>
 			<PageDiff items={changes} />

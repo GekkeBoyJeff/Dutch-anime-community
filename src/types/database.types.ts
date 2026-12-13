@@ -2859,6 +2859,16 @@ export type Database = {
       count_own_mail_closings: { Args: never; Returns: number }
       count_staff: { Args: never; Returns: number }
       create_con_survey: { Args: { target_event: number }; Returns: number }
+      create_convention_edition: {
+        Args: {
+          edition_name: string
+          edition_slug: string
+          first_day: string
+          last_day: string
+          source_edition: number
+        }
+        Returns: number
+      }
       decide_withdrawal: {
         Args: { remove: boolean; target_withdrawal: number }
         Returns: undefined

@@ -24,6 +24,10 @@ export const PLAN_EVENT_URL = '/dashboard/evenementen/plannen/';
 export const buildEditEventUrl = (id: number): string => `${PLAN_EVENT_URL}?id=${id}`;
 export const buildCopyEventUrl = (id: number): string => `${PLAN_EVENT_URL}?kopie=${id}`;
 
+// The plan form for a new con that is an edition of a convention: "Nieuwe editie" of a convention without an edition
+// to take over from.
+export const buildPlanConUrl = (conventionId: number): string => `${PLAN_EVENT_URL}?conventie=${conventionId}`;
+
 // A part of an event's page, as &deel= in its address says it; "overzicht" is the page without one.
 export type EventPart = 'overzicht' | 'programma' | 'aanmeldingen' | 'staff' | 'rooster' | 'kosten' | 'na-afloop' | 'enquete';
 

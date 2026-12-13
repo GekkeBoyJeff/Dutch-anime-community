@@ -1,16 +1,17 @@
 'use client';
 
 // ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its kind, place, how often it comes back and its
-// site in the header, with "Aanpassen" and "Verwijderen", and under it its tabs "Overzicht", "Contacten", "Praktisch",
-// "Documenten" and "Edities" (&deel=), with someone at the con opened over them (&contact=). It is one static page for
-// every convention, because the site is a static export.
+// site in the header, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie", and under it its
+// tabs "Overzicht", "Contacten", "Praktisch", "Documenten" and "Edities" (&deel=), with someone at the con opened over
+// them (&contact=). It is one static page for every convention, because the site is a static export.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { conventionQuery, loadConsEditors, useChangeConvention, useRemoveConvention } from '@/data/cons/conventions';
-import type { LoadedConvention } from '@/data/cons/conventions';
+import type { ConventionEdition, LoadedConvention } from '@/data/cons/conventions';
+import { loadLatestConventionEdition, useCreateConventionEdition } from '@/data/cons/editions';
 import { useSaveConventionPractical } from '@/data/cons/practicalParts';
 import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -20,6 +21,7 @@ import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
 import { STAFF_TAG } from '@/lib/cons/staffTag';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { buildEditEventUrl, buildPlanConUrl } from '@/lib/events/buildEventUrls';
 import { notify } from '@/lib/notify';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -35,6 +37,12 @@ import type { PracticalPart } from '@/materials/dashboard/cons/ConventionPractic
 import ConventionPracticalEditor from '@/materials/dashboard/cons/ConventionPracticalEditor/ConventionPracticalEditor';
 import type { PracticalDraft } from '@/materials/dashboard/cons/ConventionPracticalEditor/ConventionPracticalEditor';
 import DeleteConventionDialog from '@/materials/dashboard/cons/DeleteConventionDialog/DeleteConventionDialog';
+import NewConventionEditionDialog from '@/materials/dashboard/cons/NewConventionEditionDialog/NewConventionEditionDialog';
+import type {
+	LatestConventionEdition,
+	NewConventionEditionDraft,
+} from '@/materials/dashboard/cons/NewConventionEditionDialog/NewConventionEditionDialog';
+import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
@@ -44,22 +52,70 @@ const PARTS: ConventionPart[] = ['contacten', 'praktisch', 'documenten', 'editie
 // What the convention's header needs besides the convention.
 type ConventionHeaderContext = {
 	part: ConventionPart;
-	canEdit: boolean;
 	isEditing: boolean;
+	// Shows "Nieuwe editie": the edition is a con under Evenementen, so it also takes edit access to Evenementen.
+	canCreateEdition: boolean;
 	onEdit: () => void;
-	onDelete: () => void;
+	// Opens "Nieuwe editie" with what it takes over from the latest edition.
+	onCreateEdition: (latest: ConventionEdition) => void;
+};
+
+// "Nieuwe editie": the dialog that takes over the latest edition, or without an edition the plan form of a new con of
+// this convention.
+const buildNewEditionAction = (loaded: LoadedConvention, onCreateEdition: (latest: ConventionEdition) => void): HeaderAction => {
+	const latest = loaded.editions.at(-1);
+
+	if (!latest) {
+		return {
+			value: 'Nieuwe editie',
+			icon: 'calendar-plus',
+			url: buildPlanConUrl(loaded.convention.id),
+		};
+	}
+
+	return {
+		value: 'Nieuwe editie',
+		icon: 'calendar-plus',
+		onClick: () => onCreateEdition(latest),
+	};
+};
+
+// The header's buttons, none while Praktisch is changed: "Aanpassen", and for whoever may also change Evenementen
+// "Nieuwe editie" as the main button, with "Aanpassen" stepping back beside it. The header shows them only to whoever
+// may change Cons.
+const buildConventionActions = (loaded: LoadedConvention, {
+	isEditing,
+	canCreateEdition,
+	onEdit,
+	onCreateEdition,
+}: ConventionHeaderContext): HeaderAction[] | undefined => {
+	const editAction: HeaderAction = {
+		value: 'Aanpassen',
+		icon: 'edit',
+		onClick: onEdit,
+	};
+
+	if (isEditing) {
+		return undefined;
+	}
+
+	if (!canCreateEdition) {
+		return [editAction];
+	}
+
+	return [
+		{
+			...editAction,
+			variant: 'outline',
+		},
+		buildNewEditionAction(loaded, onCreateEdition),
+	];
 };
 
 // The header: "Conventie" until the convention has loaded, or when it does not exist; then its name and kind, where it
-// is, how often it comes back and its site, with "Verwijderen" and "Aanpassen" for whoever may change Cons except while
-// Praktisch is changed, and the tabs with the number of people at the con, of documents and of editions.
-const getConventionHeader = (loaded: LoadedConvention | undefined, {
-	part,
-	canEdit,
-	isEditing,
-	onEdit,
-	onDelete,
-}: ConventionHeaderContext): DashboardPageHeader => {
+// is, how often it comes back and its site, its buttons, and the tabs with the number of people at the con, of
+// documents and of editions.
+const getConventionHeader = (loaded: LoadedConvention | undefined, context: ConventionHeaderContext): DashboardPageHeader => {
 	if (!loaded) {
 		return { title: 'Conventie' };
 	}
@@ -85,28 +141,14 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, {
 	}
 
 	return {
-		currentPath: buildConventionUrl(convention.id, part),
+		currentPath: buildConventionUrl(convention.id, context.part),
 		title: convention.name,
 		tag: {
 			value: kind.label,
 			tone: kind.tone,
 		},
 		facts,
-		actions: canEdit && !isEditing
-			? [
-				{
-					value: 'Verwijderen',
-					variant: 'text-danger',
-					icon: 'trash',
-					onClick: onDelete,
-				},
-				{
-					value: 'Aanpassen',
-					icon: 'edit',
-					onClick: onEdit,
-				},
-			]
-			: undefined,
+		actions: buildConventionActions(loaded, context),
 		tabs: [
 			{
 				label: 'Overzicht',
@@ -202,9 +244,11 @@ const PracticalTab = ({
 	);
 };
 
-// "Aanpassen" first loads who may keep the contact, so the dialog opens with that choice and does not change while it
-// is open. After "Verwijderen" the page goes back to the list. Praktisch's form keeps what was typed while another tab
-// is open, until it is saved or cancelled.
+// "Aanpassen" first loads who may keep the contact, and "Nieuwe editie" what it takes over from the latest edition, so
+// each dialog opens with what it shows and does not change while it is open. "Conventie verwijderen" in "Aanpassen"
+// closes it and asks again in its own dialog; after that the page goes back to the list, and after "Nieuwe editie" to the
+// new edition's plan form. Praktisch's form keeps what was typed while another
+// tab is open, until it is saved or cancelled.
 const ConventionPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();
@@ -219,12 +263,15 @@ const ConventionPage = () => {
 	const change = useChangeConvention();
 	const remove = useRemoveConvention();
 	const savePractical = useSaveConventionPractical();
+	const createEdition = useCreateConventionEdition();
 	// The members "Bij DAC" offers; the dialog "Aanpassen" is open while they are here.
 	const [editors, setEditors] = useState<ConsEditor[]>();
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [isPracticalEditing, setIsPracticalEditing] = useState(false);
 	// What was typed in Praktisch's form; none until something is, so the form shows Praktisch as it is saved.
 	const [practicalDraft, setPracticalDraft] = useState<PracticalDraft>();
+	// What "Nieuwe editie" takes over from the latest edition; the dialog is open while it is here.
+	const [latestEdition, setLatestEdition] = useState<LatestConventionEdition>();
 
 	const handleEdit = async () => {
 		try {
@@ -237,12 +284,35 @@ const ConventionPage = () => {
 		}
 	};
 
+	const handleCreateEditionOpen = async (latest: ConventionEdition) => {
+		try {
+			setLatestEdition(await loadLatestConventionEdition(latest));
+		} catch {
+			notify({
+				type: 'error',
+				title: 'Niet geladen wat de nieuwe editie overneemt. Probeer het opnieuw.',
+			});
+		}
+	};
+
+	const handleCreateEdition = (source: LatestConventionEdition, draft: NewConventionEditionDraft) => createEdition.mutate({
+		source,
+		draft,
+	}, {
+		onSuccess: (eventId) => router.push(buildEditEventUrl(eventId)),
+	});
+
 	const handleChange = (draft: ConventionDraft) => change.mutate({
 		conventionId,
 		draft,
 	}, {
 		onSuccess: () => setEditors(undefined),
 	});
+
+	const handleDeleteOpen = () => {
+		setEditors(undefined);
+		setIsDeleteOpen(true);
+	};
 
 	const handleRemove = (loaded: LoadedConvention) => remove.mutate(loaded.convention, {
 		onSuccess: () => router.push(CONS_URL),
@@ -264,10 +334,10 @@ const ConventionPage = () => {
 		<DashboardPage
 			{...getConventionHeader(convention.data ?? undefined, {
 				part,
-				canEdit,
 				isEditing: part === 'praktisch' && isPracticalEditing,
+				canCreateEdition: hasEditAccess(modules, 'events'),
 				onEdit: handleEdit,
-				onDelete: () => setIsDeleteOpen(true),
+				onCreateEdition: handleCreateEditionOpen,
 			})}
 			query={convention}
 			failedText="De conventie is niet geladen."
@@ -323,6 +393,17 @@ const ConventionPage = () => {
 							isPending={change.isPending}
 							onClose={() => setEditors(undefined)}
 							onConfirm={handleChange}
+							onDelete={handleDeleteOpen}
+						/>
+					)}
+
+					{latestEdition && (
+						<NewConventionEditionDialog
+							conventionName={loaded.convention.name}
+							latestEdition={latestEdition}
+							isPending={createEdition.isPending}
+							onClose={() => setLatestEdition(undefined)}
+							onConfirm={(draft) => handleCreateEdition(latestEdition, draft)}
 						/>
 					)}
 

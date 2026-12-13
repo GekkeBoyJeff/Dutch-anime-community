@@ -8,6 +8,7 @@ import { formatEuros } from '@/lib/formatEuros';
 import { getFileName } from '@/lib/getFileName';
 import { isPicture } from '@/lib/isPicture';
 import Media from '@/materials/basics/Media/Media';
+import Title from '@/materials/basics/Title/Title';
 import PrintHead from '@/materials/dashboard/PrintHead/PrintHead';
 
 export type ClaimsPrintProps = {
@@ -43,7 +44,10 @@ const ClaimsPrint = ({
 		<div className="claims-print">
 			<section className="claims-print-page">
 				<PrintHead text={`Declaraties te betalen · ${formatDate(new Date(), 'dayWithYear')}`} />
-				<p className="claims-print-label body is-caption">{`${items.length} ${items.length === 1 ? 'declaratie' : 'declaraties'}`}</p>
+				<Title
+					text={`${items.length} ${items.length === 1 ? 'declaratie' : 'declaraties'}`}
+					size="caption-caps"
+				/>
 				<table className="claims-print-table body is-small">
 					<tbody>
 						{items.map((claim) => (

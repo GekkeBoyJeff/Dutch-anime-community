@@ -281,33 +281,44 @@ const storePhoto = async (photo: PickedImage | undefined, isCopy: boolean): Prom
 	return storePickedImage(EVENT_PHOTO_BUCKET, photo);
 };
 
-// Adds a new event under the first free address: "samen-naar-de-bios", else "-2", "-3" … A taken address is refused
-// by the unique slug (error 23505), and the next one is tried.
-const insertEvent = async (values: TablesInsert<'events'>): Promise<number> => {
-	const base = makeSlug(values.name);
+// Makes a new event under the first free address from its name: `insert` is tried with "samen-naar-de-bios", else
+// "-2", "-3" … A taken address is refused by the unique slug (error 23505), and the next one is tried. Returns the new
+// event's id, which `insert` returns. The plan form adds an event through it, and so does "Nieuwe editie" on a
+// convention.
+export const insertUnderFreeSlug = async (name: string, insert: (slug: string) => Promise<number>): Promise<number> => {
+	const base = makeSlug(name);
 
 	for (let attempt = 1; attempt <= 20; attempt += 1) {
 		const slug = attempt === 1 ? base : `${base}-${attempt}`;
-		const { data, error } = await getSupabase()
-			.from('events')
-			.insert({
-				...values,
-				slug,
-			})
-			.select('id')
-			.single();
 
-		if (!error) {
-			return data.id;
-		}
+		try {
+			return await insert(slug);
+		} catch (error) {
+			const isSlugTaken = error instanceof Error && 'code' in error && error.code === '23505';
 
-		if (error.code !== '23505') {
-			throw error;
+			if (!isSlugTaken) {
+				throw error;
+			}
 		}
 	}
 
 	throw new Error('No free address for this event.');
 };
+
+// Adds a new event under the first free address.
+const insertEvent = (values: TablesInsert<'events'>): Promise<number> => insertUnderFreeSlug(values.name, async (slug) => {
+	const { data } = await getSupabase()
+		.from('events')
+		.insert({
+			...values,
+			slug,
+		})
+		.select('id')
+		.single()
+		.throwOnError();
+
+	return data.id;
+});
 
 // Makes the address match the form: added, changed or taken away. The address has its own table, so RLS can show it
 // only to those with a spot.
