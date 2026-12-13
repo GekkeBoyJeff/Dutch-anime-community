@@ -8,7 +8,7 @@
 export const CONS_URL = '/dashboard/cons/';
 
 // A tab of a convention's page, as &deel= in its address says it; "overzicht" is the page without one.
-export type ConventionPart = 'overzicht' | 'contacten';
+export type ConventionPart = 'overzicht' | 'contacten' | 'praktisch';
 
 // The page of one convention, or one of its tabs. It is one static page that reads ?id= and &deel=, because the site is
 // a static export and the conventions are made after it is built.

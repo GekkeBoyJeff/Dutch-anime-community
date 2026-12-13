@@ -1,9 +1,9 @@
 'use client';
 
 // ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its kind, place, how often it comes back and its
-// site in the header, with "Aanpassen" and "Verwijderen", and under it its tabs "Overzicht" and "Contacten" (&deel=),
-// with someone at the con opened over them (&contact=). It is one static page for every convention, because the site
-// is a static export.
+// site in the header, with "Aanpassen" and "Verwijderen", and under it its tabs "Overzicht", "Contacten" and
+// "Praktisch" (&deel=), with someone at the con opened over them (&contact=). It is one static page for every
+// convention, because the site is a static export.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -11,36 +11,48 @@ import { useState } from 'react';
 
 import { conventionQuery, loadConsEditors, useChangeConvention, useRemoveConvention } from '@/data/cons/conventions';
 import type { LoadedConvention } from '@/data/cons/conventions';
+import { useSaveConventionPractical } from '@/data/cons/practicalParts';
+import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
+import { useDashboard } from '@/hooks/useDashboard';
 import { buildConventionUrl, CONS_URL } from '@/lib/cons/buildConsUrls';
 import type { ConventionPart } from '@/lib/cons/buildConsUrls';
 import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
+import { hasEditAccess } from '@/lib/dashboardModules';
 import { notify } from '@/lib/notify';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import ConventionContacts from '@/materials/dashboard/cons/ConventionContacts/ConventionContacts';
 import ConventionContactSheet from '@/materials/dashboard/cons/ConventionContactSheet/ConventionContactSheet';
 import ConventionDialog from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import ConventionOverview from '@/materials/dashboard/cons/ConventionOverview/ConventionOverview';
+import ConventionPractical from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
+import type { PracticalPart } from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
+import ConventionPracticalEditor from '@/materials/dashboard/cons/ConventionPracticalEditor/ConventionPracticalEditor';
+import type { PracticalDraft } from '@/materials/dashboard/cons/ConventionPracticalEditor/ConventionPracticalEditor';
 import DeleteConventionDialog from '@/materials/dashboard/cons/DeleteConventionDialog/DeleteConventionDialog';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 // The tabs that &deel= can name; without one the page shows "Overzicht".
-const PARTS: ConventionPart[] = ['contacten'];
+const PARTS: ConventionPart[] = ['contacten', 'praktisch'];
 
 // What the convention's header needs besides the convention.
 type ConventionHeaderContext = {
 	part: ConventionPart;
+	isEditing: boolean;
 	onEdit: () => void;
 	onDelete: () => void;
 };
 
 // The header: "Conventie" until the convention has loaded, or when it does not exist; then its name and kind, where it
-// is, how often it comes back and its site, with "Verwijderen" and "Aanpassen", and the tabs with the number of people
-// at the con.
+// is, how often it comes back and its site, with "Verwijderen" and "Aanpassen" except while Praktisch is changed, and
+// the tabs with the number of people at the con.
 const getConventionHeader = (loaded: LoadedConvention | undefined, {
 	part,
+	isEditing,
 	onEdit,
 	onDelete,
 }: ConventionHeaderContext): DashboardPageHeader => {
@@ -76,19 +88,21 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, {
 			tone: kind.tone,
 		},
 		facts,
-		actions: [
-			{
-				value: 'Verwijderen',
-				variant: 'text-danger',
-				icon: 'trash',
-				onClick: onDelete,
-			},
-			{
-				value: 'Aanpassen',
-				icon: 'edit',
-				onClick: onEdit,
-			},
-		],
+		actions: isEditing
+			? undefined
+			: [
+				{
+					value: 'Verwijderen',
+					variant: 'text-danger',
+					icon: 'trash',
+					onClick: onDelete,
+				},
+				{
+					value: 'Aanpassen',
+					icon: 'edit',
+					onClick: onEdit,
+				},
+			],
 		tabs: [
 			{
 				label: 'Overzicht',
@@ -98,6 +112,10 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, {
 				label: 'Contacten',
 				url: buildConventionUrl(convention.id, 'contacten'),
 				count: loaded.people.length || undefined,
+			},
+			{
+				label: 'Praktisch',
+				url: buildConventionUrl(convention.id, 'praktisch'),
 			},
 		],
 	};
@@ -114,11 +132,76 @@ const toConventionDraft = ({ convention }: LoadedConvention): ConventionDraft =>
 	contactMemberId: convention.contact_member_id,
 });
 
+// The tag beside a part of Praktisch that the staff of the editions reads.
+const STAFF_TAG: TagProps = {
+	value: 'Staff ziet dit',
+	tone: 'good',
+	icon: 'eye',
+};
+
+// A part of Praktisch as its card shows it, with "Staff ziet dit" when the staff reads it.
+const toPracticalItem = (part: LoadedPracticalPart): PracticalPart => ({
+	id: part.id,
+	title: part.title,
+	facts: part.facts,
+	tag: part.isForStaff ? STAFF_TAG : undefined,
+});
+
+// Praktisch as "Aanpassen" starts it: as it is saved.
+const toPracticalDraft = ({ convention, practicalParts }: LoadedConvention): PracticalDraft => ({
+	address: convention.address ?? '',
+	parts: practicalParts,
+});
+
+type PracticalTabProps = {
+	// The convention with its place, address and the parts of its Praktisch.
+	convention: LoadedConvention;
+	// Shows "Aanpassen".
+	canEdit: boolean;
+	// Opens the form of Praktisch.
+	onEdit: () => void;
+};
+
+// "Praktisch" as it is read: where the con is and each part as a card, with "Aanpassen" for whoever may change Cons.
+const PracticalTab = ({
+	convention,
+	canEdit,
+	onEdit,
+}: PracticalTabProps) => {
+	const { place, address } = convention.convention;
+
+	return (
+		<>
+			<ConventionPractical
+				icon="map-pin"
+				text={[place, address].filter(Boolean).join(' · ')}
+				action={canEdit
+					? {
+						value: 'Aanpassen',
+						icon: 'edit',
+						onClick: onEdit,
+					}
+					: undefined}
+				items={convention.practicalParts.map(toPracticalItem)}
+			/>
+			{convention.practicalParts.length === 0 && (
+				<EmptyState
+					icon="info"
+					title="Nog niets praktisch"
+					text="Zet hier de ingang, de polsbandjes, parkeren en de regels van de con. Het geldt voor elke editie."
+				/>
+			)}
+		</>
+	);
+};
+
 // "Aanpassen" first loads who may keep the contact, so the dialog opens with that choice and does not change while it
-// is open. After "Verwijderen" the page goes back to the list.
+// is open. After "Verwijderen" the page goes back to the list. Praktisch's form keeps what was typed while another tab
+// is open, until it is saved or cancelled.
 const ConventionPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();
+	const { modules } = useDashboard();
 	const conventionId = Number(searchParams.get('id'));
 	const part: ConventionPart = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
 	const openContactId = Number(searchParams.get('contact'));
@@ -127,9 +210,13 @@ const ConventionPage = () => {
 	const openContact = convention.data?.people.find((person) => person.id === openContactId);
 	const change = useChangeConvention();
 	const remove = useRemoveConvention();
+	const savePractical = useSaveConventionPractical();
 	// The members "Bij DAC" offers; the dialog "Aanpassen" is open while they are here.
 	const [editors, setEditors] = useState<ConsEditor[]>();
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isPracticalEditing, setIsPracticalEditing] = useState(false);
+	// What was typed in Praktisch's form; none until something is, so the form shows Praktisch as it is saved.
+	const [practicalDraft, setPracticalDraft] = useState<PracticalDraft>();
 
 	const handleEdit = async () => {
 		try {
@@ -153,10 +240,23 @@ const ConventionPage = () => {
 		onSuccess: () => router.push(CONS_URL),
 	});
 
+	const stopPracticalEditing = () => {
+		setPracticalDraft(undefined);
+		setIsPracticalEditing(false);
+	};
+
+	const handleSavePractical = (loaded: LoadedConvention) => savePractical.mutate({
+		conventionId,
+		draft: practicalDraft ?? toPracticalDraft(loaded),
+	}, {
+		onSuccess: stopPracticalEditing,
+	});
+
 	return (
 		<DashboardPage
 			{...getConventionHeader(convention.data ?? undefined, {
 				part,
+				isEditing: part === 'praktisch' && isPracticalEditing,
 				onEdit: handleEdit,
 				onDelete: () => setIsDeleteOpen(true),
 			})}
@@ -176,6 +276,25 @@ const ConventionPage = () => {
 					{part === 'overzicht' && <ConventionOverview convention={loaded} />}
 
 					{part === 'contacten' && <ConventionContacts convention={loaded} />}
+
+					{part === 'praktisch' && !isPracticalEditing && (
+						<PracticalTab
+							convention={loaded}
+							canEdit={hasEditAccess(modules, 'cons')}
+							onEdit={() => setIsPracticalEditing(true)}
+						/>
+					)}
+
+					{part === 'praktisch' && isPracticalEditing && (
+						<ConventionPracticalEditor
+							conventionName={loaded.convention.name}
+							value={practicalDraft ?? toPracticalDraft(loaded)}
+							isPending={savePractical.isPending}
+							onValueChange={setPracticalDraft}
+							onCancel={stopPracticalEditing}
+							onSave={() => handleSavePractical(loaded)}
+						/>
+					)}
 
 					{openContact && (
 						<ConventionContactSheet

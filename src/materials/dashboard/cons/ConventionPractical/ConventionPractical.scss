@@ -1,0 +1,16 @@
+.convention-practical {
+	.convention-practical-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m) spacing(l);
+	}
+
+	.convention-practical-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(s);
+	}
+}

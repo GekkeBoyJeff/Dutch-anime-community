@@ -1,0 +1,40 @@
+.convention-practical-editor {
+	> .field {
+		max-inline-size: 32rem;
+	}
+
+	.convention-practical-editor-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m) spacing(l);
+
+		.convention-practical-editor-actions {
+			display: flex;
+			gap: spacing(s);
+		}
+	}
+
+	.convention-practical-editor-line {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+
+		.field-row {
+			flex: 1;
+			gap: spacing(s);
+		}
+
+		.convention-practical-editor-label {
+			flex: 0 1 10rem;
+		}
+	}
+
+	.convention-practical-editor-part-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: spacing(s);
+	}
+}
