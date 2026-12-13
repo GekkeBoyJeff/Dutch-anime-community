@@ -209,6 +209,10 @@ $spacing: (
 	@error 'Unknown spacing step: #{$step}';
 }
 
+@function page-margin($side) {
+	@return max(var(--page-margin), env(safe-area-inset-#{$side}));
+}
+
 $tab-bar-height: 3.5rem;
 $tab-bar-inset: spacing(m);
 $tab-bar-clearance: calc(max($tab-bar-inset, env(safe-area-inset-bottom)) + $tab-bar-height);

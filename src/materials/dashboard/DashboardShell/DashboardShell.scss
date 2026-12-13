@@ -2,12 +2,12 @@
 	display: grid;
 	grid-template-rows: auto 1fr;
 	min-block-size: 100dvh;
-	padding-block-start: env(safe-area-inset-top);
-	padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 	background-color: $page;
 
 	@include bp(desktop, true) {
 		block-size: 100dvh;
+		padding-block-start: page-margin(top);
+		padding-inline: page-margin(left) page-margin(right);
 	}
 
 	@include bp(desktop) {
@@ -20,6 +20,7 @@
 			position: sticky;
 			inset-block-start: 0;
 			block-size: 100dvh;
+			padding-block-start: env(safe-area-inset-top);
 			overflow-y: auto;
 			scrollbar-width: none;
 		}
@@ -32,7 +33,6 @@
 		flex-direction: column;
 		gap: spacing(2xl);
 		min-inline-size: 0;
-		margin-inline: spacing(s);
 		padding: spacing(xl) spacing(l) spacing(5xl);
 		border-start-start-radius: var(--panel-radius);
 		border-start-end-radius: var(--panel-radius);
@@ -47,13 +47,16 @@
 		@include bp(tablet) {
 			--grid-gap: #{spacing(xl)};
 
-			margin-inline: spacing(m);
 			padding-block-start: spacing(2xl);
 			padding-inline: spacing(2xl);
 		}
 
 		@include bp(desktop) {
-			margin: spacing(m) spacing(m) spacing(m) 0;
+			grid-column: 2;
+			justify-self: center;
+			inline-size: calc(100% - 2 * var(--page-margin));
+			max-inline-size: var(--page-size);
+			margin-block: page-margin(top) page-margin(bottom);
 			padding: spacing(3xl) spacing(3xl) spacing(4xl);
 			border-radius: var(--panel-radius);
 		}

@@ -239,7 +239,7 @@
 		display: flex;
 		align-items: center;
 		gap: spacing(s);
-		margin: var(--page-margin);
+		margin-block-end: var(--page-margin);
 		padding: spacing(s) spacing(xs);
 		background-color: $background;
 
