@@ -1,63 +1,89 @@
 // Storybook stories for BadgeScanPage: "Kaart scannen" on the day of a con, opened from Apps, with the day's visitors
-// beside or under the camera (Default); on a day without a con (NoConToday); for someone who may not scan there
-// (CannotScan); and when loading fails (Failed). The camera itself waits behind "Camera aanzetten" until a visitor of
-// Storybook asks for it, so no story asks the browser for the camera on its own. Mock Service Worker answers the con of
-// today, its scans, the visitor search and counting a visitor found by name.
+// beside or under the camera (Default); on the day of a meetup (Meetup); on a day without a con or a meetup
+// (NoEventToday); for someone who may not scan there (CannotScan); and when loading fails (Failed). The camera itself
+// waits behind "Camera aanzetten" until a visitor of Storybook asks for it, so no story asks the browser for the camera
+// on its own. Mock Service Worker answers the con or the meetup of today, its scans, the visitor search and counting a
+// visitor found by name. The scans are of today, so "Vandaag" lists them whenever the story is opened.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { VISITOR_SEARCH_ANSWERS } from '@/materials/dashboard/events/ScanVisitorDialog/ScanVisitorDialog.stories';
 
 import BadgeScanPage from './BadgeScanPage';
 
+const DAY = 24 * 60 * 60 * 1000;
+
+const TODAY = getDutchDay(new Date());
+const YESTERDAY = getDutchDay(new Date(Date.now() - DAY));
+
+// The moment of a time on a day, Dutch time, as the database gives it.
+const buildScannedAt = (day: string, time: string): string => parseDutchDateTime(`${day}T${time}`).toISOString();
+
 // The con with a day today, as con_edition_days answers with its event.
-const TODAY = [
+const CON_DAYS = [
 	{
-		id: 11,
-		event_id: 7,
-		event: { name: 'Dutch Comic Con winter' },
+		event: {
+			id: 7,
+			name: 'Dutch Comic Con winter',
+			kind: 'con',
+		},
 	},
 ];
 
-// Four visitors counted today, newest first, and one yesterday.
-const SCANS = [
+// The meetup of today, as the events table answers.
+const MEETUPS = [
+	{
+		id: 12,
+		name: 'Picknick in het park',
+		kind: 'meetup',
+	},
+];
+
+// Four visitors counted today, newest first, as event_scans() gives them.
+const TODAY_SCANS = [
 	{
 		member_id: 2,
-		day_id: 11,
-		scanned_at: '2027-01-30T10:42:00Z',
+		scanned_on: TODAY,
+		scanned_at: buildScannedAt(TODAY, '11:42'),
 		name: 'Second Member',
 		handle: 'second.member',
 		photo_url: null,
 	},
 	{
 		member_id: 4,
-		day_id: 11,
-		scanned_at: '2027-01-30T10:38:00Z',
+		scanned_on: TODAY,
+		scanned_at: buildScannedAt(TODAY, '11:38'),
 		name: 'Fourth Member',
 		handle: 'fourth.member',
 		photo_url: null,
 	},
 	{
 		member_id: 5,
-		day_id: 11,
-		scanned_at: '2027-01-30T10:31:00Z',
+		scanned_on: TODAY,
+		scanned_at: buildScannedAt(TODAY, '11:31'),
 		name: 'Fifth Member',
 		handle: 'fifth.member',
 		photo_url: null,
 	},
 	{
 		member_id: 6,
-		day_id: 11,
-		scanned_at: '2027-01-30T10:24:00Z',
+		scanned_on: TODAY,
+		scanned_at: buildScannedAt(TODAY, '11:24'),
 		name: 'Sixth Member',
 		handle: 'sixth.member',
 		photo_url: null,
 	},
+];
+
+// The con's scans: those of today, and one of yesterday.
+const SCANS = [
+	...TODAY_SCANS,
 	{
 		member_id: 8,
-		day_id: 10,
-		scanned_at: '2027-01-29T14:12:00Z',
+		scanned_on: YESTERDAY,
+		scanned_at: buildScannedAt(YESTERDAY, '15:12'),
 		name: 'Eighth Member',
 		handle: 'eighth.member',
 		photo_url: null,
@@ -69,8 +95,8 @@ const SCANS = [
 const COUNTED = {
 	is_counted: true,
 	member_id: 3,
-	day_id: 11,
-	scanned_at: '2027-01-30T10:45:00Z',
+	scanned_on: TODAY,
+	scanned_at: buildScannedAt(TODAY, '11:45'),
 	visits: 5,
 	name: 'Third Member',
 	handle: 'third.member',
@@ -93,14 +119,15 @@ const meta: Meta<typeof BadgeScanPage> = {
 			},
 		},
 		msw: [
-			http.get('*/rest/v1/con_edition_days', () => HttpResponse.json(TODAY)),
-			http.post('*/rest/v1/rpc/con_scans', () => HttpResponse.json(SCANS)),
+			http.get('*/rest/v1/con_edition_days', () => HttpResponse.json(CON_DAYS)),
+			http.get('*/rest/v1/events', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/event_scans', () => HttpResponse.json(SCANS)),
 			http.post('*/rest/v1/rpc/scan_member', () => HttpResponse.json(COUNTED)),
 			...VISITOR_SEARCH_ANSWERS,
 		],
 		docs: {
 			description: {
-				component: '"Kaart scannen", for whoever may use Apps and the con\'s own staff, on a day of a con: the camera over the whole screen, a bar after each scan, and "Vandaag" with the day\'s visitors (beside the camera on a laptop, under it on a tablet, as a tab on a phone). A visitor counts once per con; one whose card will not scan is found by their username.',
+				component: '"Kaart scannen", for whoever may use Apps, a con\'s own staff and the event team at a meetup, on the day of a con or a meetup: the camera over the whole screen, a bar after each scan, and "Vandaag" with the day\'s visitors (beside the camera on a laptop, under it on a tablet, as a tab on a phone). A visitor counts once per event; one whose card will not scan is found by their username.',
 			},
 			story: {
 				inline: false,
@@ -116,19 +143,35 @@ type Story = StoryObj<typeof BadgeScanPage>;
 
 export const Default: Story = {};
 
-export const NoConToday: Story = {
+export const Meetup: Story = {
 	parameters: {
-		msw: [http.get('*/rest/v1/con_edition_days', () => HttpResponse.json([]))],
+		msw: [
+			http.get('*/rest/v1/con_edition_days', () => HttpResponse.json([])),
+			http.get('*/rest/v1/events', () => HttpResponse.json(MEETUPS)),
+			http.post('*/rest/v1/rpc/event_scans', () => HttpResponse.json(TODAY_SCANS)),
+			http.post('*/rest/v1/rpc/scan_member', () => HttpResponse.json(COUNTED)),
+			...VISITOR_SEARCH_ANSWERS,
+		],
+	},
+};
+
+export const NoEventToday: Story = {
+	parameters: {
+		msw: [
+			http.get('*/rest/v1/con_edition_days', () => HttpResponse.json([])),
+			http.get('*/rest/v1/events', () => HttpResponse.json([])),
+		],
 	},
 };
 
 export const CannotScan: Story = {
 	parameters: {
 		msw: [
-			http.get('*/rest/v1/con_edition_days', () => HttpResponse.json(TODAY)),
-			http.post('*/rest/v1/rpc/con_scans', () => HttpResponse.json({
+			http.get('*/rest/v1/con_edition_days', () => HttpResponse.json(CON_DAYS)),
+			http.get('*/rest/v1/events', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/event_scans', () => HttpResponse.json({
 				code: '42501',
-				message: 'con_scans: scanning is for whoever may use Apps or is on the con\'s staff',
+				message: 'event_scans: scanning is for whoever may scan at this event (private.can_scan), on its day',
 			}, { status: 403 })),
 		],
 	},

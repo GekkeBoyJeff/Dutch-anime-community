@@ -10,15 +10,15 @@ import { useState } from 'react';
 
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { eventDetailsQuery, usePublishEvent } from '@/data/events/events';
-import type { EventDetails, LoadedEvent } from '@/data/events/events';
+import type { EventDetails, EventRow, LoadedEvent } from '@/data/events/events';
 import { useMarkEventNotificationsRead } from '@/data/notifications/notifications';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
-import { buildEditEventUrl, buildEventPageUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
+import { buildEditEventUrl, buildEventPageUrl, buildScannerUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import type { EventPart } from '@/lib/events/buildEventUrls';
 import { findRosterGaps } from '@/lib/events/calculateRoster';
-import { formatDate } from '@/lib/formatDates';
+import { formatDate, getDutchDay } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -250,10 +250,32 @@ const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: Sig
 	}
 };
 
+// "Kaart scannen" on the day of a published meetup, for its event team, as a con's staff has it under the con's
+// roster. A meetup is on from the day it starts to the day it ends, in the Netherlands, as can_scan() in the database
+// says. Undefined on any other day, and for any other event.
+const buildScanAction = (event: EventRow): HeaderAction | undefined => {
+	const today = getDutchDay(new Date());
+	const isMeetupToday = event.kind === 'meetup'
+		&& event.status === 'published'
+		&& getDutchDay(event.starts_at) <= today
+		&& today <= getDutchDay(event.ends_at ?? event.starts_at);
+
+	if (!isMeetupToday) {
+		return undefined;
+	}
+
+	return {
+		value: 'Kaart scannen',
+		icon: 'scan-line',
+		url: buildScannerUrl(event.id),
+	};
+};
+
 // The header's buttons. Below the desktop width the button to sign up or cancel floats above the tab bar, only on the
-// "Overzicht", where the sign-up card is; a computer has it in that card. The event team gets "Aanpassen", and
-// "Publiceren" for a draft. The last button is the wide one on a phone and the others go under ⋯, so signing up comes
-// after "Aanpassen": on a phone the team signs up as easily as any member.
+// "Overzicht", where the sign-up card is; a computer has it in that card. The event team gets "Aanpassen", "Kaart
+// scannen" on the day of a published meetup, and "Publiceren" for a draft. The last button is the wide one on a phone and
+// the others go under ⋯, so signing up comes after the team's buttons: on a phone the team signs up as easily as any
+// member.
 const buildActions = ({ loaded, edition }: EventDetails, {
 	part,
 	canEdit,
@@ -275,6 +297,12 @@ const buildActions = ({ loaded, edition }: EventDetails, {
 			icon: 'edit',
 			url: buildEditEventUrl(event.id),
 		});
+	}
+
+	const scanAction = canEdit ? buildScanAction(event) : undefined;
+
+	if (scanAction) {
+		actions.push(scanAction);
 	}
 
 	if (signUpAction) {
@@ -388,7 +416,7 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 
 // A member sees the photo, what it is, the programme, who comes and "Goed om te weten". The event team gets its own
 // "Overzicht" (how full, the day, where it is shared, or what a draft still needs), the tabs "Programma",
-// "Aanmeldingen" and "Kosten", the button "Aanpassen", and "Publiceren" for a draft.
+// "Aanmeldingen" and "Kosten", the button "Aanpassen", "Publiceren" for a draft, and "Kaart scannen" on a meetup's day.
 const EventPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));

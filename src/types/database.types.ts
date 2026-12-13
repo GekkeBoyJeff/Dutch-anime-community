@@ -2185,31 +2185,34 @@ export type Database = {
       }
       scans: {
         Row: {
-          day_id: number
+          day_id: number | null
           event_id: number
           id: number
           is_first_visit: boolean
           member_id: number | null
           scanned_at: string
           scanned_by: number | null
+          scanned_on: string
         }
         Insert: {
-          day_id: number
+          day_id?: number | null
           event_id: number
           id?: never
           is_first_visit: boolean
           member_id?: number | null
           scanned_at?: string
           scanned_by?: number | null
+          scanned_on?: string
         }
         Update: {
-          day_id?: number
+          day_id?: number | null
           event_id?: number
           id?: never
           is_first_visit?: boolean
           member_id?: number | null
           scanned_at?: string
           scanned_by?: number | null
+          scanned_on?: string
         }
         Relationships: [
           {
@@ -2765,17 +2768,6 @@ export type Database = {
       }
       clear_removed_receipts: { Args: never; Returns: number }
       close_survey: { Args: { target_survey: number }; Returns: undefined }
-      con_scans: {
-        Args: { target_event: number }
-        Returns: {
-          day_id: number
-          handle: string
-          member_id: number
-          name: string
-          photo_url: string
-          scanned_at: string
-        }[]
-      }
       con_staff: {
         Args: { target_event: number }
         Returns: {
@@ -2847,6 +2839,17 @@ export type Database = {
           member_id: number
           name: string
           rank: Database["public"]["Enums"]["member_rank"]
+        }[]
+      }
+      event_scans: {
+        Args: { target_event: number }
+        Returns: {
+          handle: string
+          member_id: number
+          name: string
+          photo_url: string
+          scanned_at: string
+          scanned_on: string
         }[]
       }
       generate_blocks: { Args: { target_day: number }; Returns: number }
@@ -3227,7 +3230,7 @@ export type Database = {
       card_scan: {
         is_counted: boolean | null
         member_id: number | null
-        day_id: number | null
+        scanned_on: string | null
         scanned_at: string | null
         visits: number | null
         name: string | null

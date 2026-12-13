@@ -1,11 +1,12 @@
 // Storybook stories for EventPage, as the event team sees it: the con of today on each of its tabs, "Overzicht"
 // (Default), "Programma" (Programme), "Staff" (Staff), "Rooster" with a request to get out of a block (Roster),
-// "Kosten" (Costs), "Na afloop" (AfterCon) and its survey (Survey); the full meetup on "Overzicht" (Meetup) and
-// "Aanmeldingen" (Signups); a draft on "Overzicht" (Draft) and "Programma" (DraftProgramme); an event that does not
-// exist (Missing); and the page when loading fails (Failed). The story dashboard is on the event team, so a member's own
-// view of an event shows in the stories of SignUpCard. Mock Service Worker answers the events, the con with its day,
-// staff, roster and packing list, the programme, the people and sign-ups, the costs, the numbers after the con and its
-// survey. Never press "Publiceren" in its dialog, or a button that saves on a tab (see the stories of each part).
+// "Kosten" (Costs), "Na afloop" (AfterCon) and its survey (Survey); the full meetup on "Overzicht" (Meetup), on its day
+// with "Kaart scannen" (MeetupToday) and on "Aanmeldingen" (Signups); a draft on "Overzicht" (Draft) and "Programma"
+// (DraftProgramme); an event that does not exist (Missing); and the page when loading fails (Failed). The story
+// dashboard is on the event team, so a member's own view of an event shows in the stories of SignUpCard. Mock Service
+// Worker answers the events, the con with its day, staff, roster and packing list, the programme, the people and
+// sign-ups, the costs, the numbers after the con and its survey. Never press "Publiceren" in its dialog, or a button
+// that saves on a tab (see the stories of each part).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -25,6 +26,8 @@ import type { Tables } from '@/types/database.types';
 import EventPage from './EventPage';
 
 const THIS_YEAR = new Date().getFullYear();
+
+const HOUR = 60 * 60 * 1000;
 
 // A meetup still being planned, far ahead and without a photo, so it cannot be published yet.
 const DRAFT_ROW: Tables<'events'> = {
@@ -72,6 +75,14 @@ const PICNIC_ROW: Tables<'events'> = {
 	bring_along: null,
 	created_at: `${THIS_YEAR - 1}-12-01T12:00:00Z`,
 	created_by: 2,
+};
+
+// The full meetup of the events list on today, from an hour ago until three hours from now: its event team scans
+// members' cards there.
+const MEETUP_TODAY_ROW: Tables<'events'> = {
+	...EVENTS[1],
+	starts_at: new Date(Date.now() - HOUR).toISOString(),
+	ends_at: new Date(Date.now() + 3 * HOUR).toISOString(),
 };
 
 // Every event the pages of "Evenementen" load, as the events table gives them: the weekly evening and the meetup of the
@@ -397,6 +408,22 @@ export const Meetup: Story = {
 				query: { id: '2' },
 			},
 		},
+	},
+};
+
+export const MeetupToday: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { id: '2' },
+			},
+		},
+		msw: [
+			http.get('*/rest/v1/events', () => HttpResponse.json([MEETUP_TODAY_ROW])),
+			...EVENT_ANSWERS,
+			...COST_ANSWERS,
+			...AFTER_CON_ANSWERS,
+		],
 	},
 };
 

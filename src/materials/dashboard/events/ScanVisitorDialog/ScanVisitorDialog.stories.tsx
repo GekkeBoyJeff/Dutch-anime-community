@@ -38,7 +38,7 @@ const meta: Meta<typeof ScanVisitorDialog> = {
 		msw: VISITOR_SEARCH_ANSWERS,
 		docs: {
 			description: {
-				component: '"Zoek een bezoeker" in "Kaart scannen": a visitor whose card will not scan, found by their username and counted with the "Tellen" on their row. A visitor already counted at this con shows when instead.',
+				component: '"Zoek een bezoeker" in "Kaart scannen": a visitor whose card will not scan, found by their username and counted with the "Tellen" on their row. A visitor already counted at this event shows when instead.',
 			},
 			story: {
 				inline: false,
@@ -52,7 +52,7 @@ const meta: Meta<typeof ScanVisitorDialog> = {
 		scans: [
 			{
 				member_id: 2,
-				day_id: 11,
+				scanned_on: '2027-01-30',
 				scanned_at: '2027-01-30T10:42:00Z',
 				name: 'Second Member',
 				handle: 'second.member',

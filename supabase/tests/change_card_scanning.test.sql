@@ -1,8 +1,8 @@
 -- pgTAP tests for scanning cards (migration change_card_scanning): who may scan at a con (whoever may use Apps, and the
--- con's own staff of any rank; nobody else, and nobody on a day that is not the con's, at a concept or at an event that
--- is not a con); that a visitor counts once per con, also when counted on an earlier day; counting a visitor found by
--- name; the con's scans with names, newest first; and the search for a visitor by handle, with their name and handle
--- (migration show_visitor_faces_in_search).
+-- con's own staff of any rank; nobody else, and nobody on a day that is not the con's, at a concept or at an online
+-- event); that a visitor counts once per con, also when counted on an earlier day; counting a visitor found by name; the
+-- con's scans with names, newest first; and the search for a visitor by handle, with their name and handle (migration
+-- show_visitor_faces_in_search).
 -- Everything runs in one transaction that is rolled back at the end; it makes its own people, cons and scans.
 
 begin;
@@ -32,13 +32,13 @@ from (
 insert into public.members (discord_id, discord_name, discord_handle, rank)
 values ('79000000000000009', 'Name Surname 9', 'sc_visitor_none', 'member');
 
--- A con with a day yesterday and one today, a concept con today, and a con next month.
+-- A con with a day yesterday and one today, a concept con today, a con next month, and an online event today.
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values
 	('pgtap-scan-today', 'con', 'published', 'Con vandaag', now() - interval '1 day', now() + interval '8 hours', 'Utrecht'),
 	('pgtap-scan-concept', 'con', 'concept', 'Con in de planning', now(), now() + interval '8 hours', 'Utrecht'),
 	('pgtap-scan-later', 'con', 'published', 'Con later', now() + interval '30 days', now() + interval '30 days 8 hours', 'Utrecht'),
-	('pgtap-scan-meetup', 'meetup', 'published', 'Meetup vandaag', now(), now() + interval '4 hours', 'Utrecht');
+	('pgtap-scan-online', 'online', 'published', 'Online vandaag', now(), now() + interval '4 hours', 'Discord');
 
 insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select event.id, (now() at time zone 'Europe/Amsterdam')::date + offset_days, '10:00', '17:00'
@@ -46,11 +46,11 @@ from public.events as event
 cross join (values (-1), (0)) as days (offset_days)
 where event.slug in ('pgtap-scan-today', 'pgtap-scan-concept');
 
--- A meetup never has days of its own; one is added here as the owner, to show the scanner still refuses it.
+-- An online event never has days of its own; one is added here as the owner, to show the scanner still refuses it.
 insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, (now() at time zone 'Europe/Amsterdam')::date, '10:00', '17:00'
 from public.events
-where slug = 'pgtap-scan-meetup';
+where slug = 'pgtap-scan-online';
 
 insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, (starts_at at time zone 'Europe/Amsterdam')::date, '10:00', '17:00'
@@ -147,10 +147,10 @@ select throws_ok(
 );
 
 select throws_ok(
-	format('select * from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-scan-meetup'), pg_temp.card_of('sc_member')),
+	format('select * from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-scan-online'), pg_temp.card_of('sc_member')),
 	'42501',
 	null,
-	'nobody scans at an event that is not a con'
+	'nobody scans at an online event'
 );
 
 select pg_temp.sign_in('sc_crew');
@@ -168,7 +168,7 @@ select throws_ok(
 );
 
 select throws_ok(
-	format('select * from public.con_scans(%s)', pg_temp.event_id('pgtap-scan-today')),
+	format('select * from public.event_scans(%s)', pg_temp.event_id('pgtap-scan-today')),
 	'42501',
 	null,
 	'nor read the con''s scans'
@@ -259,26 +259,26 @@ select throws_ok(
 
 select pg_temp.sign_in('sc_stand');
 select is(
-	(select count(*)::int from public.con_scans(pg_temp.event_id('pgtap-scan-today'))),
+	(select count(*)::int from public.event_scans(pg_temp.event_id('pgtap-scan-today'))),
 	4,
 	'whoever may scan reads every scan of the con'
 );
 
 select is(
-	(select handle from public.con_scans(pg_temp.event_id('pgtap-scan-today')) limit 1),
+	(select handle from public.event_scans(pg_temp.event_id('pgtap-scan-today')) limit 1),
 	'sc_member',
 	'newest first, with the visitor''s handle'
 );
 
 select is(
-	(select handle from public.con_scans(pg_temp.event_id('pgtap-scan-today')) offset 3 limit 1),
+	(select handle from public.event_scans(pg_temp.event_id('pgtap-scan-today')) offset 3 limit 1),
 	'sc_visitor_two',
 	'the visitor of yesterday last'
 );
 
 reset role;
 select ok(
-	not has_function_privilege('anon', 'public.con_scans(bigint)', 'execute')
+	not has_function_privilege('anon', 'public.event_scans(bigint)', 'execute')
 		and not has_function_privilege('anon', 'public.scan_member(bigint, bigint)', 'execute'),
 	'someone signed out cannot call them'
 );
