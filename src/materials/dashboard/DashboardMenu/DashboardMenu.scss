@@ -10,6 +10,14 @@
 		font-weight: $weight-medium;
 	}
 
+	.dashboard-menu-news {
+		inline-size: 0.5rem;
+		aspect-ratio: 1;
+		flex: none;
+		border-radius: $rounded-full;
+		background-color: $status-error-dot;
+	}
+
 	.dashboard-menu-sidebar {
 		display: none;
 		flex-direction: column;
@@ -109,6 +117,10 @@
 
 						.icon {
 							color: $color-tertiary;
+						}
+
+						.dashboard-menu-news {
+							margin-inline: auto spacing(xs);
 						}
 
 						@include interactive {
@@ -299,6 +311,7 @@
 		}
 
 		> .interactive {
+			--dashboard-menu-tab-icon: 1.5rem;
 			position: relative;
 			display: flex;
 			flex: 1 1 0;
@@ -307,7 +320,7 @@
 			min-inline-size: 0;
 			border-radius: $rounded-full;
 			color: $color-tertiary;
-			font-size: 1.5rem;
+			font-size: var(--dashboard-menu-tab-icon);
 			-webkit-user-drag: none;
 
 			@include interactive {
@@ -320,6 +333,13 @@
 				pointer-events: none;
 			}
 
+			.dashboard-menu-news {
+				position: absolute;
+				inset-block-start: calc(50% - var(--dashboard-menu-tab-icon) / 2);
+				inset-inline-start: calc(50% + var(--dashboard-menu-tab-icon) / 2 - #{spacing(xs)});
+				box-shadow: 0 0 0 $ring $background;
+			}
+
 			&[aria-current] {
 				anchor-name: --dashboard-menu-tab;
 				color: $color;
@@ -330,6 +350,10 @@
 
 				.avatar {
 					box-shadow: 0 0 0 $ring $color;
+				}
+
+				.dashboard-menu-news {
+					box-shadow: 0 0 0 $ring $tag;
 				}
 			}
 

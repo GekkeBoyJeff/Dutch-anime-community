@@ -1,5 +1,5 @@
--- pgTAP tests for the clean-up of personal data past its period (migrations remove_old_personal_data and
--- keep_moderation_while_in_server): who may run it, that nothing can block it, the database rules it relies on, every
+-- pgTAP tests for the clean-up of personal data past its period (migrations remove_old_personal_data,
+-- keep_moderation_while_in_server and remove_old_notifications): who may run it, that nothing can block it, the database rules it relies on, every
 -- rule with a row a day inside its period that stays and one past it that goes or loses its member, the two ways a
 -- member leaves, the files for remove-expired-files, the counts a run returns, and that a second run changes nothing.
 -- The job runs the way pg_cron runs it: as the database owner, with nobody signed in. Everything runs in one
@@ -288,11 +288,14 @@ values
 	(pg_temp.member_id('cl_left_long'), pg_temp.member_id('cl_left_long_b'), 'fight', 'Pgtap beide weg', (select id from public.tickets where number = 'pgtap-clean-1'), pg_temp.member_id('cl_moderator'), now() - interval '8 years'),
 	(pg_temp.member_id('cl_left_long'), pg_temp.member_id('cl_in_server'), 'fight', 'Pgtap een in server', null, pg_temp.member_id('cl_moderator'), now() - interval '8 years');
 
--- Notifications, read and unread; the hourly counters; audit steps three years and two years minus a minute old.
-insert into public.notifications (member_id, kind, title, read_at)
+-- Notifications: read, unread, and unread a day past and a day inside their 30 days; the hourly counters; audit steps
+-- three years and two years minus a minute old.
+insert into public.notifications (member_id, kind, title, read_at, created_at)
 values
-	(pg_temp.member_id('cl_fresh'), 'events', 'Pgtap gelezen', now()),
-	(pg_temp.member_id('cl_fresh'), 'events', 'Pgtap ongelezen', null);
+	(pg_temp.member_id('cl_fresh'), 'events', 'Pgtap gelezen', now(), now()),
+	(pg_temp.member_id('cl_fresh'), 'events', 'Pgtap ongelezen', null, now()),
+	(pg_temp.member_id('cl_fresh'), 'events', 'Pgtap ongelezen oud', null, pg_temp.past('30 days')),
+	(pg_temp.member_id('cl_fresh'), 'events', 'Pgtap ongelezen bijna oud', null, pg_temp.inside('30 days'));
 
 insert into private.form_submissions_by_ip (ip_hash, created_at)
 values (repeat('a', 64), now() - interval '2 hours'), (repeat('b', 64), now());
@@ -415,7 +418,7 @@ select is(
 		'site_accounts', 1, 'forgotten_members', 6, 'scans', 1, 'waiting_list', 1, 'signups', 2, 'staff', 1,
 		'survey_answers', 2, 'survey_participants', 1, 'form_messages', 1, 'mail_conversations', 1,
 		'kofi_names_on_incomes', 1, 'kofi_links', 1, 'bank_details', 4, 'claims', 3, 'warns', 2, 'bans', 1, 'notes', 1,
-		'tickets', 1, 'member_links', 1, 'notifications', 1, 'form_counters', 1, 'survey_counters', 1, 'member_rows', 2,
+		'tickets', 1, 'member_links', 1, 'notifications', 2, 'form_counters', 1, 'survey_counters', 1, 'member_rows', 2,
 		'audit_steps', 1
 	),
 	'the run says how many rows each rule changed'
@@ -632,9 +635,9 @@ select results_eq(
 -- ---------------------------------------------------------------------------------------------------
 
 select results_eq(
-	$$ select title from public.notifications where title like 'Pgtap %' $$,
-	$$ values ('Pgtap ongelezen') $$,
-	'a notification goes once it is read'
+	$$ select title from public.notifications where title like 'Pgtap %' order by title $$,
+	$$ values ('Pgtap ongelezen'), ('Pgtap ongelezen bijna oud') $$,
+	'a notification goes once it is read, and unread after 30 days; one a day younger stays'
 );
 select results_eq(
 	$$

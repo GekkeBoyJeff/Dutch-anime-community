@@ -11,7 +11,9 @@ import { useState } from 'react';
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { eventDetailsQuery, usePublishEvent } from '@/data/events/events';
 import type { EventDetails, LoadedEvent } from '@/data/events/events';
+import { useMarkEventNotificationsRead } from '@/data/notifications/notifications';
 import { useDashboard } from '@/hooks/useDashboard';
+import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
 import { buildEditEventUrl, buildEventPageUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import type { EventPart } from '@/lib/events/buildEventUrls';
@@ -390,9 +392,10 @@ const EventPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
 	const part: EventPart = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
-	const { modules, own } = useDashboard();
+	const { modules, own, hasNotificationList } = useDashboard();
 	const details = useQuery(eventDetailsQuery(eventId, own.id));
 	const publish = usePublishEvent();
+	const { mutate: markEventNotificationsRead } = useMarkEventNotificationsRead();
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [signUpSheet, setSignUpSheet] = useState<SignUpSheet>();
 	const canEdit = hasEditAccess(modules, 'events');
@@ -402,6 +405,10 @@ const EventPage = () => {
 	const canEditMoney = hasEditAccess(modules, 'money');
 	// The event once it has loaded; undefined while it loads, when it failed, or when there is no such event.
 	const eventDetails = details.data ?? undefined;
+
+	// A member has no bell: opening the event reads the notifications about it, so the dot on "Evenementen" goes.
+	// They may be unread whatever the menu shows: a push opens this page before the menu's dot has loaded.
+	useMarkReadOnOpen(eventDetails ? eventId : undefined, !hasNotificationList, markEventNotificationsRead);
 
 	// The con's survey is a page of its own inside the con, with its own header.
 	if (part === 'enquete' && eventDetails?.edition && canOpenContent) {

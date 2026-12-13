@@ -174,7 +174,8 @@ From `src/data/notifications/notifications.ts`, shortened:
 
 ```ts
 // The unread ones, newest first, shaped as rows for NotificationList. A notification goes once it is read: it leaves
-// the list, and the nightly clean-up deletes it (migration remove_old_personal_data).
+// the list, and the nightly clean-up deletes it, as it deletes every notification 30 days after it came, read or not
+// (migration remove_old_notifications).
 const loadNotifications = async (): Promise<NotificationListItem[]> => {
 	const { data } = await getSupabase()
 		.from('notifications')
@@ -194,7 +195,7 @@ export const notificationsQuery = () => queryOptions({
 // Marks one notification read when it is opened, or all of them ("Alles gelezen") with undefined; they leave the list
 // at once.
 export const useMarkNotificationsRead = () => useSave({
-	save: (id?: number) => markRead(id === undefined ? undefined : [id]),
+	save: (id?: number) => markRead({ ids: id === undefined ? undefined : [id] }),
 	failure: (_error, id) => (id === undefined
 		? 'Je meldingen staan nog op ongelezen. Probeer het opnieuw.'
 		: 'Deze melding staat nog op ongelezen.'),

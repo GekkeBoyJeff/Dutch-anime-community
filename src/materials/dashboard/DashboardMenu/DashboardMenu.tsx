@@ -4,7 +4,8 @@
 // are in, never more levels. Both of its forms are in the HTML, and the stylesheet shows the one that fits the screen:
 // a column on a desktop (Sidebar), and below the desktop width a bar at the top like the site's (TopBar) and a
 // floating row of icons at the bottom (TabBar), whose middle tab opens every module and page in the menu (MenuPanel)
-// under the top bar, in place of the page.
+// under the top bar, in place of the page. Beside the logo (desktop) and in the top bar sits the bell, or for a member,
+// who has no list of notifications, the button to their own card.
 
 import { useState } from 'react';
 
@@ -20,6 +21,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import MenuPanel from '@/materials/components/MenuPanel/MenuPanel';
 import type { MenuPanelItem } from '@/materials/components/MenuPanel/MenuPanel';
 import UserChip from '@/materials/components/UserChip/UserChip';
@@ -46,6 +48,9 @@ export type DashboardMenuProps = {
 	currentPath: string;
 	// The links under "Help" at the foot of the menu ("Handboek"). With none, there is no "Help".
 	help: DashboardLink[];
+	// Whether whoever is signed in has the list of their notifications, behind the bell. A member has none
+	// (ViewerMap.hasNotificationList), and gets the button to their own card in its place.
+	hasNotificationList: boolean;
 	// Signs the member out, from "Uitloggen" under the pages of "Jij" (below the desktop width at the foot of the menu).
 	onSignOut: () => void;
 	// Called by the search field (desktop) or the search button (tablet and phone), to open the search.
@@ -53,6 +58,8 @@ export type DashboardMenuProps = {
 	// Called by the bell beside the logo on a desktop, to open the notifications panel. Below the desktop width the bell
 	// leads to "Meldingen".
 	onOpenNotifications: () => void;
+	// Called by the card button that a member has in place of the bell, to open their card over the page.
+	onOpenCard: () => void;
 };
 
 type PageLinksProps = {
@@ -69,6 +76,8 @@ type SidebarRowProps = {
 	item: DashboardLink;
 	// Whether you are in it: the row is then a white block, with its pages under it.
 	isCurrent: boolean;
+	// Whether something new waits in the module: a red dot at the end of the row. Defaults to false.
+	hasNews?: boolean;
 	// The pages that open under the row while you are in it. Defaults to none: the row itself is then the page marked.
 	pages?: ModulePage[];
 	// The page you are on, marked among the pages.
@@ -88,17 +97,25 @@ type SidebarProps = {
 	place: DashboardPlace;
 	// The links under "Help". With none, there is no "Help".
 	help: DashboardLink[];
+	// Whether the bell stands beside the logo; otherwise the card button.
+	hasNotificationList: boolean;
 	// Signs the member out, from "Uitloggen" under the pages of "Jij".
 	onSignOut: () => void;
 	// Called by the search field.
 	onOpenSearch: () => void;
 	// Called by the bell beside the logo.
 	onOpenNotifications: () => void;
+	// Called by the card button beside the logo.
+	onOpenCard: () => void;
 };
 
 type TopBarProps = {
+	// Whether the bell stands beside the search; otherwise the card button.
+	hasNotificationList: boolean;
 	// Called by the search button.
 	onOpenSearch: () => void;
+	// Called by the card button.
+	onOpenCard: () => void;
 };
 
 type TabBarProps = {
@@ -131,6 +148,12 @@ const LOGO_URL = '/media/dac-logo-cutout.svg';
 
 // The id of the menu the tab bar opens, for the aria-controls of the tab that opens it.
 const MENU_PANEL_ID = 'dashboard-menu-panel';
+
+// What a screen reader reads for the red dot on a module where something new waits.
+const NEWS_LABEL = 'nieuws';
+
+// The name of the round button that opens a member's own card, in place of the bell.
+const CARD_LABEL = 'Je kaart';
 
 // The pages of the open module, as links under its name, and under "Jij" the way to sign out. The page you are on
 // is marked.
@@ -190,6 +213,7 @@ const MenuLogo = () => (
 const SidebarRow = ({
 	item,
 	isCurrent,
+	hasNews = false,
 	pages = [],
 	currentPage,
 }: SidebarRowProps) => {
@@ -206,6 +230,11 @@ const SidebarRow = ({
 			>
 				<Icon name={item.icon} />
 				{item.label}
+				{hasNews && (
+					<span className="dashboard-menu-news">
+						<VisuallyHidden value={NEWS_LABEL} />
+					</span>
+				)}
 			</Interactive>
 			{isCurrent && hasPages && (
 				<PageLinks
@@ -217,9 +246,10 @@ const SidebarRow = ({
 	);
 };
 
-// The column on a desktop: the logo and the bell, the search, the modules, "Help", the way back to the site and the
-// member's name. The module you are in opens as one white block with its pages; in "Jij" its pages open under the name.
-// Only the modules and "Help" scroll, so the member's name stays in view however many modules there are.
+// The column on a desktop: the logo and the bell (for a member the card button), the search, the modules, "Help", the
+// way back to the site and the member's name. The module you are in opens as one white block with its pages; in "Jij"
+// its pages open under the name. Only the modules and "Help" scroll, so the member's name stays in view however many
+// modules there are.
 const Sidebar = ({
 	modules,
 	ownModule,
@@ -227,9 +257,11 @@ const Sidebar = ({
 	currentPath,
 	place,
 	help,
+	hasNotificationList,
 	onSignOut,
 	onOpenSearch,
 	onOpenNotifications,
+	onOpenCard,
 }: SidebarProps) => {
 	const isOwnModuleCurrent = place.module === ownModule;
 
@@ -241,12 +273,21 @@ const Sidebar = ({
 					{BRAND_NAME}
 					<span className="dashboard-menu-place">{BRAND_PLACE}</span>
 				</p>
-				<Button
-					variant="secondary"
-					icon="bell"
-					ariaLabel="Meldingen"
-					onClick={onOpenNotifications}
-				/>
+				{hasNotificationList ? (
+					<Button
+						variant="secondary"
+						icon="bell"
+						ariaLabel="Meldingen"
+						onClick={onOpenNotifications}
+					/>
+				) : (
+					<Button
+						variant="secondary"
+						icon="id-card"
+						ariaLabel={CARD_LABEL}
+						onClick={onOpenCard}
+					/>
+				)}
 			</div>
 
 			<Interactive
@@ -265,6 +306,7 @@ const Sidebar = ({
 							key={module.url}
 							item={module}
 							isCurrent={module === place.module}
+							hasNews={module.hasNews}
 							pages={module.pages}
 							currentPage={place.page}
 						/>
@@ -318,10 +360,14 @@ const Sidebar = ({
 	);
 };
 
-// The bar at the top on a phone and a tablet: the logo with the name, the search and the bell. It has the measures of
-// the site's bar (Navigation) at both widths, so the page starts at the same height: the same room above, below and
-// beside it, the name on two lines, and round buttons as tall as a button with words.
-const TopBar = ({ onOpenSearch }: TopBarProps) => {
+// The bar at the top on a phone and a tablet: the logo with the name, the search and the bell (for a member the card
+// button). It has the measures of the site's bar (Navigation) at both widths, so the page starts at the same height: the
+// same room above, below and beside it, the name on two lines, and round buttons as tall as a button with words.
+const TopBar = ({
+	hasNotificationList,
+	onOpenSearch,
+	onOpenCard,
+}: TopBarProps) => {
 	return (
 		<div className="dashboard-menu-bar">
 			<Interactive
@@ -337,18 +383,27 @@ const TopBar = ({ onOpenSearch }: TopBarProps) => {
 				ariaLabel="Zoeken"
 				onClick={onOpenSearch}
 			/>
-			<Button
-				variant="secondary"
-				icon="bell"
-				ariaLabel="Meldingen"
-				url={NOTIFICATIONS_URL}
-			/>
+			{hasNotificationList ? (
+				<Button
+					variant="secondary"
+					icon="bell"
+					ariaLabel="Meldingen"
+					url={NOTIFICATIONS_URL}
+				/>
+			) : (
+				<Button
+					variant="secondary"
+					icon="id-card"
+					ariaLabel={CARD_LABEL}
+					onClick={onOpenCard}
+				/>
+			)}
 		</div>
 	);
 };
 
 // One tab of the row at the bottom on a phone and a tablet: a tap leads to its module, also on the tab you are on. The
-// pages of every module are in the menu.
+// pages of every module are in the menu. A module where something new waits has a red dot on its icon.
 const TabBarItem = ({
 	module,
 	isCurrent,
@@ -356,17 +411,19 @@ const TabBarItem = ({
 }: TabBarItemProps) => (
 	<Interactive
 		url={module.url}
-		icon={avatar ? undefined : module.icon}
-		ariaLabel={module.label}
+		ariaLabel={module.hasNews ? `${module.label}, ${NEWS_LABEL}` : module.label}
 		// 'location': the tab stands for the module you are in, also on a page under it.
 		ariaCurrent={isCurrent ? 'location' : undefined}
 	>
-		{avatar && (
+		{avatar ? (
 			<Avatar
 				src={avatar.src}
 				size={24}
 			/>
+		) : (
+			<Icon name={module.icon} />
 		)}
+		{module.hasNews && <span className="dashboard-menu-news" />}
 	</Interactive>
 );
 
@@ -379,12 +436,14 @@ const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPane
 			value: module.label,
 			url: module.url,
 			isActive: module === place.module,
+			hasNews: module.hasNews,
 		};
 	}
 
 	return {
 		value: module.label,
 		url: module.url,
+		hasNews: module.hasNews,
 		menu: {
 			items: module.pages.map((page) => ({
 				value: page.label,
@@ -487,9 +546,11 @@ const DashboardMenu = ({
 	member,
 	currentPath,
 	help,
+	hasNotificationList,
 	onSignOut,
 	onOpenSearch,
 	onOpenNotifications,
+	onOpenCard,
 }: DashboardMenuProps) => {
 	// A module you have no access to is not in the menu: a link to it would only lead to "no access".
 	const visibleModules = modules.filter((module) => module.access !== 'none');
@@ -508,11 +569,17 @@ const DashboardMenu = ({
 				currentPath={currentPath}
 				place={place}
 				help={help}
+				hasNotificationList={hasNotificationList}
 				onSignOut={onSignOut}
 				onOpenSearch={onOpenSearch}
 				onOpenNotifications={onOpenNotifications}
+				onOpenCard={onOpenCard}
 			/>
-			<TopBar onOpenSearch={onOpenSearch} />
+			<TopBar
+				hasNotificationList={hasNotificationList}
+				onOpenSearch={onOpenSearch}
+				onOpenCard={onOpenCard}
+			/>
 			<TabBar
 				modules={visibleModules}
 				ownModule={ownModule}
