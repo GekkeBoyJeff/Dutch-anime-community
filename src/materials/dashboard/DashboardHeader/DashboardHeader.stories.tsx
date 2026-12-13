@@ -1,10 +1,12 @@
 // Storybook stories for DashboardHeader: the header of a detail (Default), of a module's page (Page), of a detail
-// inside a detail with its parent in the breadcrumb (DetailInADetail), of a draft with two buttons (SeveralActions), and
-// of a convention with its short name before its title (Convention).
-// Below the desktop width the header puts its buttons in the tab bar, which only the dashboard's frame draws, so a
-// header on its own shows them on a desktop; DashboardShell's story WithActions shows them in the tab bar.
+// inside a detail with its parent in the breadcrumb (DetailInADetail), of a draft with two buttons (SeveralActions),
+// of a convention with its short name before its title (Convention), the member's name on the page colour that "Jij"
+// opens with (Hero), and only the breadcrumb, for a page whose content names it (Breadcrumb). Below the desktop width
+// the header puts its buttons in the tab bar, which only the dashboard's frame draws, so a header on its own shows them
+// on a desktop; DashboardShell's story WithActions shows them in the tab bar.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import DashboardHeader from './DashboardHeader';
 
@@ -15,7 +17,7 @@ const meta: Meta<typeof DashboardHeader> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The header of every dashboard page: back, the breadcrumb, the title with its facts, the actions (only with edit access) and the tabs of a detail. Below the desktop width (on a phone and a tablet) the actions are the top row of the tab bar\'s card at the bottom: the main one, the last, as a wide button with its words, and the others in a ⋯ menu beside it; an action placed inline stays in the header. Only the dashboard\'s frame draws the tab bar, so DashboardShell\'s story WithActions shows that row. It reads the same modules as the menu.',
+				component: 'The header of every dashboard page: back, the breadcrumb, the title with its facts, the actions (only with edit access) and the tabs of a detail. Below the desktop width (on a phone and a tablet) the actions are the top row of the tab bar\'s card at the bottom: the main one, the last, as a wide button with its words, and the others in a ⋯ menu beside it; an action placed inline stays in the header. Only the dashboard\'s frame draws the tab bar, so DashboardShell\'s story WithActions shows that row. It reads the same modules as the menu. In the look `hero` it stands on the page colour above the white panel: the title large and heavy, its facts as one line and its buttons under them at every width; in the look `breadcrumb` it shows only the way back and the breadcrumb, and its title is only read out.',
 			},
 		},
 	},
@@ -297,5 +299,39 @@ export const Convention: Story = {
 				count: 9,
 			},
 		],
+	},
+};
+
+// On the page colour, where the dashboard's frame puts a page, as the header stands there.
+export const Hero: Story = {
+	parameters: {
+		dashboardFrame: true,
+	},
+	args: {
+		currentPath: '/dashboard/jij/',
+		variant: 'hero',
+		title: 'Name Surname',
+		facts: [
+			{ text: 'Lid sinds 2024' },
+			{ text: '@namesurname' },
+		],
+		actions: [
+			{
+				value: 'Kaart tonen',
+				variant: 'tertiary',
+				size: 'small',
+				icon: 'id-card',
+				iconPosition: 'start',
+				onClick: fn(),
+			},
+		],
+	},
+};
+
+export const Breadcrumb: Story = {
+	args: {
+		currentPath: '/dashboard/jij/supporter/',
+		variant: 'breadcrumb',
+		title: 'Supporter',
 	},
 };

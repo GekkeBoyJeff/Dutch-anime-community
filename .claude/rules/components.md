@@ -42,8 +42,9 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    simple HTML (an editor's text, a title with a `<br>`), which the component shows through Content (running text) or
    Title (a heading), the two places that clean and render HTML. The exception is a component whose job is to hold
    other components (Section, Container, Columns, Column, Stack, Card, Form, Field, FieldSet, Swiper, Modal,
-   PrintSheet): it takes them as `children`, its only prop that takes markup, so it can hold whatever a page puts in it.
-   Menu takes the one element that opens it as `children`, because Base UI gives that element the menu's behaviour.
+   PrintSheet, DashboardPanel): it takes them as `children`, its only prop that takes markup, so it can hold whatever a
+   page puts in it. Menu takes the one element that opens it as `children`, because Base UI gives that element the
+   menu's behaviour.
    CameraScreen holds what its camera shows, and Viewfinder what stands under its frame while the camera is off.
    A frame that draws its content from a query's data (DashboardPage, QueryContent) takes it as
    `children: (data) => ReactNode`; DashboardPage without a query takes the page as plain `children`
@@ -114,7 +115,9 @@ A story shows what the component *is*; everything that changes through props is 
   takes `children` (rule 8) is the exception: its story puts a few in with `render`, and every other prop still comes
   from `args`.
 - An environment (on a photo, on a dark surface) comes from a parameter and the shared `withSetting` decorator in
-  `.storybook/preview.tsx`; a new environment goes there, never in a story.
+  `.storybook/preview.tsx`; a new environment goes there, never in a story. A story of something that draws a whole
+  dashboard page (it brings its own white panel, DashboardPanel) or a header on the page colour stands where the
+  dashboard's frame puts a page, `dashboardFrame: true`, instead of in a section of the site's frame.
 - `Default`, plus one story for each variant that looks really different (a card layout next to a row layout).
 - No theme stories (`Dark`, `Light`, `OnDark`, `isDarkTheme`, a `colorset` arg): Storybook has its own colorset switch.
 - No state stories (`Hover`, `Active`, `Focus`, `Disabled`, `Empty`, `Loading`, `Error`, `Open`, `ReadOnly`). You see

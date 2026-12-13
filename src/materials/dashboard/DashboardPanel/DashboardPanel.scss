@@ -1,0 +1,17 @@
+.dashboard-panel {
+	display: flex;
+	flex-direction: column;
+	padding: spacing(xl) spacing(l) spacing(5xl);
+	border-start-start-radius: var(--panel-radius);
+	border-start-end-radius: var(--panel-radius);
+
+	@include bp(tablet) {
+		padding-block-start: spacing(2xl);
+		padding-inline: spacing(2xl);
+	}
+
+	@include bp(desktop) {
+		padding: spacing(3xl) spacing(3xl) spacing(4xl);
+		border-radius: var(--panel-radius);
+	}
+}

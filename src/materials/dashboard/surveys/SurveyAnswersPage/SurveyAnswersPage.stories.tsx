@@ -49,6 +49,7 @@ const meta: Meta<typeof SurveyAnswersPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/inhoud/enquetes/enquete/antwoorden/',

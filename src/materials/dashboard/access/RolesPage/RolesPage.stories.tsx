@@ -112,6 +112,7 @@ const meta: Meta<typeof RolesPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/beheer/',

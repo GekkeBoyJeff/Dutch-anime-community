@@ -213,6 +213,7 @@ const meta: Meta<typeof FormsPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/berichten/',

@@ -232,6 +232,11 @@
 	}
 }
 
+@mixin dot-grid($color) {
+	background-image: radial-gradient(circle, $color $line, transparent $line-strong);
+	background-size: 1rem 1rem;
+}
+
 @mixin soft-lines($size) {
 	&::before {
 		content: '';

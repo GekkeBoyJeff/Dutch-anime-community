@@ -2,9 +2,9 @@
 
 // OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your supporter tier beside your badges (which BadgeStamps
 // loads itself), and under "Account" your details with "Bewerken" beside the rows for whether pushes come, downloading
-// your data, signing out and deleting your account. With a warn or a ban, your status and why stand on top. "Kaart
-// tonen" in the header opens your card on the full screen, as the card button does. The card comes from loadOwnCard(),
-// which "Start" uses too.
+// your data, signing out and deleting your account. With a warn or a ban, your status and why stand on top. Your name
+// stands large on the page colour above the page, with "Kaart tonen" under it, which opens your card on the full
+// screen, as the card button does. The card comes from loadOwnCard(), which "Start" uses too.
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -38,14 +38,15 @@ import SupporterTier from '@/materials/dashboard/me/SupporterTier/SupporterTier'
 // How long someone counts as new: "Lid sinds deze week".
 const NEW_MEMBER_MS = 7 * 24 * 60 * 60 * 1000;
 
-// The header: Jij's own, but under the name since when you are a member ("Lid sinds 2024", or "Lid sinds deze week"
-// in your first seven days) before your Discord name, and "Kaart tonen", which on a phone stands under the name.
+// The header: Jij's own name on the page colour above the page, with under it since when you are a member ("Lid sinds
+// 2024", or "Lid sinds deze week" in your first seven days) before your Discord name, and "Kaart tonen".
 const getOwnOverviewHeader = (own: OwnMember, openCard: () => void, now: Date): DashboardPageHeader => {
 	const isNew = now.getTime() - new Date(own.joinedAt).getTime() < NEW_MEMBER_MS;
 	const since = isNew ? 'deze week' : formatDate(own.joinedAt, 'year');
 
 	return {
 		...getMeHeader(own),
+		variant: 'hero',
 		facts: [
 			{ text: `Lid sinds ${since}` },
 			{ text: own.handle },
@@ -54,8 +55,9 @@ const getOwnOverviewHeader = (own: OwnMember, openCard: () => void, now: Date): 
 			{
 				value: 'Kaart tonen',
 				variant: 'tertiary',
+				size: 'small',
 				icon: 'id-card',
-				mobilePlace: 'inline',
+				iconPosition: 'start',
 				onClick: openCard,
 			},
 		],

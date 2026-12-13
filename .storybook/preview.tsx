@@ -250,6 +250,20 @@ const PAGE_LEVEL_GROUPS = ['ContentBlocks/', 'Structures/', 'Site/'];
 // (`siteFrame: false`: the dashboard's frame, and the screens of the site that draw their own: the preview, the survey
 // page, the page after deleting an account).
 const withSiteFrame: Decorator = (Story, context) => {
+	// A dashboard page brings its own white panel (DashboardPanel), with its header on the page colour above it or in it,
+	// so its story stands where the dashboard's frame puts a page (`dashboardFrame: true`): on the page colour, with the
+	// page margin around it, instead of in a section of the site's frame, whose padding would come on top of the panel's.
+	if (context.viewMode === 'story' && context.parameters.dashboardFrame) {
+		return (
+			<div
+				className="story-dashboard-frame"
+				data-colorset="secondary"
+			>
+				<Story />
+			</div>
+		);
+	}
+
 	const isFramed = context.viewMode === 'story'
 		&& context.component !== SiteFrame
 		&& !context.parameters.fullScreenTool

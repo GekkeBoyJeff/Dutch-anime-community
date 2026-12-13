@@ -66,26 +66,34 @@ const isTransitionShown = (kind: PageTransition, link: HTMLElement): boolean => 
 	return kind !== 'none' && !isMotionReduced && 'startViewTransition' in document && !link.closest(OVERLAY_SELECTOR) && !isMenuOpen;
 };
 
-// The part of the page that the panel shows, as the clip of the old page's picture. A picture is never cut off by a
-// parent that scrolls, so on a phone and a tablet, where the panel scrolls, the whole page would show over the bar at
-// the top and below the screen. On a desktop the window scrolls, and the clip only follows the panel's edges.
-const getPageClip = (page: Element, panel: Element): string => {
-	const pageBox = page.getBoundingClientRect();
-	const panelBox = panel.getBoundingClientRect();
+// The part of an element of the page that the frame's main shows, as the clip of the element's picture when it leaves.
+// A picture is never cut off by a parent that scrolls, so on a phone and a tablet, where the main scrolls, the whole
+// page would show over the bar at the top and below the screen. On a desktop the window scrolls, and the clip only
+// follows the main's edges.
+const getClipInMain = (element: Element, main: Element): string => {
+	const elementBox = element.getBoundingClientRect();
+	const mainBox = main.getBoundingClientRect();
 
-	return `inset(${panelBox.top - pageBox.top}px ${pageBox.right - panelBox.right}px ${pageBox.bottom - panelBox.bottom}px ${panelBox.left - pageBox.left}px)`;
+	return `inset(${mainBox.top - elementBox.top}px ${elementBox.right - mainBox.right}px ${elementBox.bottom - mainBox.bottom}px ${mainBox.left - elementBox.left}px)`;
 };
 
-// Gets the page on screen ready for its picture. The kind stays on <html> until the next navigation, because the new
-// page's wave reads it, and taking it off while the wave still runs would make the wave jump. The phase "old" names
-// the page for the picture that leaves; the update turns it into "new" once the picture is taken.
+// Gets the page on screen ready for its picture, and its header on the page colour when it has one ('hero', which
+// stands above the page's white panel and so leaves as a picture of its own). The kind stays on <html> until the next
+// navigation, because the new page's wave reads it, and taking it off while the wave still runs would make the wave
+// jump. The phase "old" names the page for the picture that leaves; the update turns it into "new" once the picture is
+// taken.
 const markOldPage = (kind: PageTransition) => {
 	const root = document.documentElement;
 	const page = document.querySelector('.dashboard-page');
-	const panel = page?.closest('.dashboard-shell-panel');
+	const hero = document.querySelector('.dashboard-header.is-hero');
+	const main = page?.closest('.dashboard-shell-main');
 
-	if (page && panel) {
-		root.style.setProperty('--dashboard-page-clip', getPageClip(page, panel));
+	if (page && main) {
+		root.style.setProperty('--dashboard-page-clip', getClipInMain(page, main));
+	}
+
+	if (hero && main) {
+		root.style.setProperty('--dashboard-hero-clip', getClipInMain(hero, main));
 	}
 
 	root.dataset.pageTransition = kind;
@@ -109,19 +117,19 @@ const getLinkBox = (link: HTMLElement): HTMLElement => {
 	return box ?? link;
 };
 
-// Whether a box shows whole, inside the window and inside the panel, which scrolls on a phone and a tablet. Its picture
-// is never cut off by the panel, so a box scrolled partly out of it would show over the bar at the top.
+// Whether a box shows whole, inside the window and inside the frame's main, which scrolls on a phone and a tablet. Its
+// picture is never cut off by the main, so a box scrolled partly out of it would show over the bar at the top.
 const isShownWhole = (box: HTMLElement): boolean => {
-	const panel = box.closest('.dashboard-shell-panel');
+	const main = box.closest('.dashboard-shell-main');
 
-	if (!panel) {
+	if (!main) {
 		return false;
 	}
 
 	const boxRect = box.getBoundingClientRect();
-	const panelRect = panel.getBoundingClientRect();
+	const mainRect = main.getBoundingClientRect();
 
-	return boxRect.top >= Math.max(panelRect.top, 0) && boxRect.bottom <= Math.min(panelRect.bottom, window.innerHeight);
+	return boxRect.top >= Math.max(mainRect.top, 0) && boxRect.bottom <= Math.min(mainRect.bottom, window.innerHeight);
 };
 
 const isRowSized = (box: HTMLElement): boolean => box.getBoundingClientRect().height <= window.innerHeight * SUBJECT_MAX_SHARE;
@@ -318,6 +326,7 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 			if (currentTransition.current === transition) {
 				delete document.documentElement.dataset.pageTransitionPhase;
 				document.documentElement.style.removeProperty('--dashboard-page-clip');
+				document.documentElement.style.removeProperty('--dashboard-hero-clip');
 				clearSubjects();
 			}
 		});

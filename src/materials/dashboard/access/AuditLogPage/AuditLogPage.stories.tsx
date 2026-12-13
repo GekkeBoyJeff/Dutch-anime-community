@@ -139,6 +139,7 @@ const meta: Meta<typeof AuditLogPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/beheer/logboek/',

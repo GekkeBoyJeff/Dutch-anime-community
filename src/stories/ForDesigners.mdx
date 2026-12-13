@@ -62,10 +62,10 @@ colour".
 
 ## Type
 
-One typeface, [Geist](https://vercel.com/font), in three weights: 300 for large type, 400 to read, 500 for labels and
-names. Type comes in **steps**: each step is a size, a line height, a weight and a letter spacing together, with a size
-for a phone and a larger one from the tablet width up (the four largest steps also have a size of their own on a
-tablet). These are the steps, at the width of this window:
+One typeface, [Geist](https://vercel.com/font), in four weights: 300 for large type, 400 to read, 500 for labels and
+names, 600 for the headline. Type comes in **steps**: each step is a size, a line height, a weight and a letter spacing
+together, with a size for a phone and a larger one from the tablet width up (the five largest steps also have a size of
+their own on a tablet). These are the steps, at the width of this window:
 
 <div className={`sb-unstyled docs-type-steps ${defaultFont.className}`}>
 	<Title
@@ -76,6 +76,11 @@ tablet). These are the steps, at the width of this window:
 	<Title
 		value="Display"
 		size="display"
+		element="p"
+	/>
+	<Title
+		value="Headline"
+		size="headline"
 		element="p"
 	/>
 	<Title
@@ -108,9 +113,10 @@ tablet). These are the steps, at the width of this window:
 	<p className="body is-small">Small: a hint, a date, the line under a name.</p>
 </div>
 
-- **Jumbo** is a single big word, such as a thank you; **display** is the largest title, once per page; **title 1** to
-  **title 4** go from the title of a section to the title of an item or a name; **caption** is the small title over a
-  group of fields or choices; **body large**, **body** and **small** are running text.
+- **Jumbo** is a single big word, such as a thank you; **display** is the largest title, once per page; **headline** is
+  as large as title 1 but heavy, for the name or greeting a dashboard page opens with or the big word of a dark block;
+  **title 1** to **title 4** go from the title of a section to the title of an item or a name; **caption** is the
+  small title over a group of fields or choices; **body large**, **body** and **small** are running text.
 - How big a heading looks and which heading it is are chosen apart: a second-level heading can have the look of title 4.
   So a design names the step, never a size in pixels.
 - In the code a heading is `<Title size={1} … />`, and running text has the class `body is-small`; a stylesheet takes

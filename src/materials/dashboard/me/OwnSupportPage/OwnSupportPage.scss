@@ -16,6 +16,16 @@
 			padding: spacing(2xl);
 		}
 
+		.own-support-summary-name {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+
+			.own-support-summary-label {
+				color: $color-secondary;
+			}
+		}
+
 		.own-support-summary-steps {
 			display: flex;
 			gap: spacing(xs);

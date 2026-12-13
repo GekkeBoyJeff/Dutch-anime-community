@@ -68,6 +68,7 @@ const meta: Meta<typeof InternalRolesPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/beheer/interne-rollen/',

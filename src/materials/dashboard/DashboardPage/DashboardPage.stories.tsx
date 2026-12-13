@@ -1,6 +1,8 @@
-// Storybook story for DashboardPage: the "Meldingen" page in its frame, with its notifications loaded (Default). The
-// query's status and data are in the controls: without data and with status 'pending' it shows the shape of a page
-// after 0.3 s; with status 'error' the retry; with data null and a `missing` that empty state under the header.
+// Storybook stories for DashboardPage: the "Meldingen" page in its frame, with its notifications loaded (Default); the
+// same page with its header on the page colour above the white panel, as "Jij" opens with the member's name (Hero); and
+// with only the breadcrumb, for a page whose content names it (Breadcrumb). The query's status and data are in the
+// controls: without data and with status 'pending' it shows the shape of a page after 0.3 s; with status 'error' the
+// retry; with data null and a `missing` that empty state under the header.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -19,6 +21,7 @@ const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<NotificationListIt
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/meldingen/',
@@ -26,7 +29,7 @@ const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<NotificationListIt
 		},
 		docs: {
 			description: {
-				component: 'The frame of a dashboard page: its header, and under it the page once its data has loaded (its sections, and the cards in their columns and stacks, enter as a wave in reading order), the shape of a page after 0.3 s while the first load runs, the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist. A page without data (Apps) passes no query, and the frame shows it at once.',
+				component: 'The frame of a dashboard page, in its white panel: its header (in the look `hero` on the page colour above the panel), and under it the page once its data has loaded (its sections, and the cards in their columns and stacks, enter as a wave in reading order), the shape of a page after 0.3 s while the first load runs, the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist. A page without data (Apps) passes no query, and the frame shows it at once.',
 			},
 		},
 	},
@@ -76,3 +79,45 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Hero: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/jij/',
+			},
+		},
+	},
+	args: {
+		variant: 'hero',
+		title: 'Name Surname',
+		facts: [
+			{ text: 'Lid sinds 2024' },
+			{ text: '@namesurname' },
+		],
+		actions: [
+			{
+				value: 'Kaart tonen',
+				variant: 'tertiary',
+				size: 'small',
+				icon: 'id-card',
+				iconPosition: 'start',
+				onClick: fn(),
+			},
+		],
+	},
+};
+
+export const Breadcrumb: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/jij/supporter/',
+			},
+		},
+	},
+	args: {
+		variant: 'breadcrumb',
+		title: 'Supporter',
+	},
+};

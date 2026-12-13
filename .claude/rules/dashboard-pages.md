@@ -74,10 +74,12 @@ restates a function's own `return`.
 ## The frame: DashboardPage
 
 `DashboardPage` draws the header with the modules from the layout and the address, and under it the page once its data
-has loaded, or the same "niet geladen" with a retry when loading failed (`failedText`). The page passes its query as
-`useQuery` gives it, its header's props (`title`, `tabs`, `actions` …), and the page itself as `children`, given the
-data. A page never draws its own loading or failure, and never passes `modules` or `ownModule` to a header, nor the
-path, except as below.
+has loaded, or the same "niet geladen" with a retry when loading failed (`failedText`), all in the page's white panel
+(`DashboardPanel`); the dashboard's frame (`DashboardShell`) only gives that panel its place. The page passes its query
+as `useQuery` gives it, its header's props (`title`, `tabs`, `actions` …), and the page itself as `children`, given
+the data. A page never draws its own loading or failure, and never passes `modules` or `ownModule` to a header, nor the
+path, except as below. Everything a page shows is in its `children`: nothing beside `DashboardPage` stands in the
+panel.
 
 - **One query per frame**: the page's main query, the data it cannot show without. A page without data (Apps, a page
   whose screen is not built yet) passes no query, and the page itself as plain `children`, which the frame shows at
@@ -106,6 +108,11 @@ path, except as below.
 - **The same header on every page of a module** comes from one helper in `src/lib/<subject>/`, spread into the frame
   beside the page's own `actions`: `<DashboardPage {...getMeHeader(own)} actions={…}>` on every page in the menu of
   "Jij" (a detail such as one claim has its own title).
+- **A header on the page colour, or only a breadcrumb**: the header's `variant` (`DashboardHeaderVariant`). `'hero'`
+  stands on the page colour above the white panel, with the title large and heavy (Title's `headline`), its facts as
+  one line and its buttons under them, for a page that opens with the member's name or a greeting ("Jij › Overzicht").
+  `'breadcrumb'` shows only the way back and the breadcrumb, for a page whose own content names it ("Jij › Supporter",
+  whose dark block says "Supporter"); its title is then only read out, as the page's heading.
 - **A header that depends on the loaded data** (a detail's title, its tag, its buttons) comes from one
   `get…Header(data)`, spread into the frame the same way, instead of a ternary on the data per prop. It sits in the
   page component's own file (`getTicketHeader`), or in `src/lib/<subject>/` when several pages use it.

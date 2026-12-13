@@ -1,13 +1,17 @@
 'use client';
 
-// DashboardShell is the frame around every page of the dashboard: the menu with the modules you may open, and the open
-// page in the white panel beside it, under a banner without a network, or "Deze pagina bestaat niet" for a page closed
-// to you. The white panel is the site's (SiteFrame) at every screen width: the same page margin from the screen's
-// edges, the same corners and at most the same width; on a desktop the menu stands to its left, and with no bar above
-// it the panel runs from the top. On a phone and a tablet the frame stands still and only the white panel scrolls, so
-// the top bar and the tab bar at the bottom stay in place. It hands the open page's header the place at the top of the
-// tab bar for its buttons (useTabBarSlot). Until the dashboard knows who you are, the frame has no menu: it is empty
-// while that loads, and says in the panel, with a retry, when it did not load.
+// DashboardShell is the frame around every page of the dashboard: the menu with the modules you may open, and beside it
+// the place of the open page, under a banner without a network, or "Deze pagina bestaat niet" for a page closed to you.
+// That place is the site's panel (SiteFrame) at every screen width: the same page margin from the screen's edges, the
+// same corners and at most the same width; on a desktop the menu stands to its left, and with no bar above it the place
+// runs from the top. The page brings its own white panel (DashboardPage draws a DashboardPanel), so a page's header can
+// stand on the page colour above it; the frame's own messages stand in one too. The place itself has the colorset of
+// the page colour (Crème), so what stands on it beside the white panel (that header, the offline banner) reads its
+// roles. On a phone and a tablet the frame
+// stands still and only that place scrolls, so the top bar and the tab bar at the bottom stay in place. It hands the
+// open page's header the place at the top of the tab bar for its buttons (useTabBarSlot). Until the dashboard knows who
+// you are, the frame has no menu: it is empty while that loads, and says in the panel, with a retry, when it did not
+// load.
 // While the frame is on the page, base.scss gives the body the page colour, which Safari on a phone takes for its status
 // bar, and lets no page of the dashboard, a full-screen tool's included, be zoomed by pinching: iOS Safari ignores a
 // viewport that forbids zooming, so that is CSS touch-action, which still lets every page scroll.
@@ -23,6 +27,7 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardMenu from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 import type { DashboardMenuProps } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
+import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 
 // While who you are loads, and on the way to sign in.
 type DashboardShellPending = {
@@ -40,7 +45,7 @@ type DashboardShellError = {
 
 // Once who you are has loaded.
 type DashboardShellSuccess = {
-	// Which state the frame is in: the menu, and the open page in the white panel beside it.
+	// Which state the frame is in: the menu, and the open page beside it.
 	status: 'success';
 	// The menu: the modules with their counts, "Jij", who is signed in, the page it marks and what its buttons do.
 	menu: DashboardMenuProps;
@@ -48,7 +53,7 @@ type DashboardShellSuccess = {
 	isOnline: boolean;
 	// Whether the open page is closed to the viewer: then the panel says it does not exist instead of showing it.
 	isClosed: boolean;
-	// The page that is open.
+	// The page that is open, in its own white panel (DashboardPage).
 	children: ReactNode;
 };
 
@@ -68,13 +73,15 @@ const DashboardShell = (props: DashboardShellProps) => {
 		return (
 			<div className="dashboard-shell">
 				<main
-					className="dashboard-shell-panel"
-					data-colorset="white"
+					className="dashboard-shell-main"
+					data-colorset="secondary"
 				>
-					<InlineError
-						text="Je gegevens zijn niet geladen. Het dashboard kan pas open als we weten wat je mag."
-						onRetry={props.onRetry}
-					/>
+					<DashboardPanel>
+						<InlineError
+							text="Je gegevens zijn niet geladen. Het dashboard kan pas open als we weten wat je mag."
+							onRetry={props.onRetry}
+						/>
+					</DashboardPanel>
 				</main>
 			</div>
 		);
@@ -97,8 +104,8 @@ const DashboardShell = (props: DashboardShellProps) => {
 
 			<TabBarSlotContext.Provider value={tabBarSlot}>
 				<main
-					className="dashboard-shell-panel"
-					data-colorset="white"
+					className="dashboard-shell-main"
+					data-colorset="secondary"
 				>
 					{!isOnline && (
 						<Alert
@@ -107,16 +114,18 @@ const DashboardShell = (props: DashboardShellProps) => {
 						/>
 					)}
 					{isClosed && (
-						<EmptyState
-							size="page"
-							amelia="peeking"
-							title="Deze pagina bestaat niet"
-							text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
-							action={{
-								value: 'Naar Start',
-								url: DASHBOARD_URL,
-							}}
-						/>
+						<DashboardPanel>
+							<EmptyState
+								size="page"
+								amelia="peeking"
+								title="Deze pagina bestaat niet"
+								text="Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff."
+								action={{
+									value: 'Naar Start',
+									url: DASHBOARD_URL,
+								}}
+							/>
+						</DashboardPanel>
 					)}
 					{!isClosed && children}
 				</main>

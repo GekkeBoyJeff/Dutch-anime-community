@@ -15,6 +15,7 @@ const meta: Meta<typeof NewClaimPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/jij/declaraties/nieuw/',

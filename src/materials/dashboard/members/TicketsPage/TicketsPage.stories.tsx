@@ -83,6 +83,7 @@ const meta: Meta<typeof TicketsPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/leden/tickets/',

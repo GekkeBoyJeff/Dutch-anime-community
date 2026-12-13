@@ -23,6 +23,7 @@ const meta: Meta<typeof EventMoneyPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/geld/evenement/',

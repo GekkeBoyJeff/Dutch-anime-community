@@ -143,7 +143,6 @@
 					inset: 0;
 					z-index: -1;
 					background: var(--member-card-pattern);
-					background-size: var(--member-card-pattern-size, auto);
 					opacity: var(--member-card-pattern-opacity, 1);
 					mask-image: linear-gradient(to bottom, $color 30%, transparent 64%);
 				}
@@ -509,8 +508,9 @@
 		.member-card-body {
 			.member-card-turn {
 				.member-card-face {
-					--member-card-pattern: radial-gradient(circle, #{$border-strong} #{$line}, transparent #{$line-strong});
-					--member-card-pattern-size: 1rem 1rem;
+					.member-card-pattern {
+						@include dot-grid($border-strong);
+					}
 				}
 			}
 		}

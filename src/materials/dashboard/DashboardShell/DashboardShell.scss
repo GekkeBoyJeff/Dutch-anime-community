@@ -26,18 +26,15 @@
 		}
 	}
 
-	.dashboard-shell-panel {
+	.dashboard-shell-main {
 		--grid-gap: #{spacing(l)};
 
 		display: flex;
 		flex-direction: column;
 		gap: spacing(2xl);
 		min-inline-size: 0;
-		padding: spacing(xl) spacing(l) spacing(5xl);
 		border-start-start-radius: var(--panel-radius);
 		border-start-end-radius: var(--panel-radius);
-		background-color: $background;
-		color: $color;
 
 		@include bp(desktop, true) {
 			overflow-y: auto;
@@ -46,9 +43,6 @@
 
 		@include bp(tablet) {
 			--grid-gap: #{spacing(xl)};
-
-			padding-block-start: spacing(2xl);
-			padding-inline: spacing(2xl);
 		}
 
 		@include bp(desktop) {
@@ -57,8 +51,10 @@
 			inline-size: calc(100% - 2 * var(--page-margin));
 			max-inline-size: var(--page-size);
 			margin-block: page-margin(top) page-margin(bottom);
-			padding: spacing(3xl) spacing(3xl) spacing(4xl);
-			border-radius: var(--panel-radius);
+		}
+
+		.dashboard-panel {
+			flex: 1 0 auto;
 		}
 	}
 }

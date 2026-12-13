@@ -215,6 +215,7 @@ const meta: Meta<typeof DossierPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/leden/lid/',

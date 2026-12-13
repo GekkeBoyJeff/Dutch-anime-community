@@ -46,6 +46,7 @@ const meta: Meta<typeof MailClosingPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/berichten/afsluiting/',

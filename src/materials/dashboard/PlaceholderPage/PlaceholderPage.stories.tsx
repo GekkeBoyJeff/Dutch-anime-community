@@ -12,6 +12,7 @@ const meta: Meta<typeof PlaceholderPage> = {
 		layout: 'padded',
 		// PlaceholderPage reads the modules from the dashboard's layout and its place from the address (usePathname).
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: { pathname: '/dashboard/beheer/koppelingen/' },
 		},

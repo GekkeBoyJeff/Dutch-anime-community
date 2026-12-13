@@ -168,6 +168,10 @@ h6 {
 		@include type(display);
 	}
 
+	&.is-headline {
+		@include type(headline);
+	}
+
 	&.is-h1 {
 		@include type(title-1);
 	}

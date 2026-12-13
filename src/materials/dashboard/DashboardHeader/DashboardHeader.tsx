@@ -3,7 +3,9 @@
 // DashboardHeader is the same header on every page of the dashboard, so it always says where you are: a way back, the
 // breadcrumb, the title with its facts, the actions and the tabs of a detail. It reads the same modules and path as
 // DashboardMenu (through findPlace), so the two can never say different things. Below the desktop width it puts its
-// buttons in the tab bar at the bottom instead (useTabBarSlot).
+// buttons in the tab bar at the bottom instead (useTabBarSlot). A page that opens with a name or a greeting has it on
+// the page colour above its white panel instead, and a page whose content names itself has only the breadcrumb
+// (DashboardHeaderVariant).
 
 import { createPortal } from 'react-dom';
 
@@ -25,6 +27,7 @@ import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Tabs from '@/materials/components/Tabs/Tabs';
@@ -52,6 +55,18 @@ export type HeaderAction = ButtonProps & {
 	// post, which a computer shows beside the editor. Defaults to false.
 	isMobileOnly?: boolean;
 };
+
+// How the header looks and where it stands:
+// default: at the top of the page's white panel: the way back and the breadcrumb, the title with its facts, the
+// actions and the tabs.
+// hero: on the page colour above the white panel (DashboardPage places it there), for a page that opens with the
+// member's name or a greeting: the title large and heavy, its facts as one line joined by a dot (without their icons),
+// and the actions under them, in the header at every width, with gold dots and DAC's logo faint behind it at the
+// right. It has no breadcrumb, tag, photo, face or tabs.
+// breadcrumb: at the top of the white panel, only the way back and the breadcrumb, for a page whose content names it
+// itself (a dark block with the page's word in it): the title is only read out, as the page's heading. It has no
+// facts, tag, photo, face, actions or tabs.
+export type DashboardHeaderVariant = 'default' | 'hero' | 'breadcrumb';
 
 export type DashboardHeaderProps = {
 	// The same modules the menu gets, so the header and the menu always agree on where you are.
@@ -91,6 +106,8 @@ export type DashboardHeaderProps = {
 	// for an event: it shows no "Alleen lezen" and does show the actions, because there they do change things.
 	// Defaults to false.
 	isOwn?: boolean;
+	// How the header looks and where it stands (see DashboardHeaderVariant). Defaults to 'default'.
+	variant?: DashboardHeaderVariant;
 };
 
 // The props of the Button itself: an action without where it goes below the desktop width.
@@ -106,6 +123,84 @@ const getMenuItem = (action: HeaderAction): MenuItem => ({
 	url: action.url,
 	onClick: action.onClick,
 });
+
+type HeaderTrailProps = {
+	// The steps of the breadcrumb, the last one the page you are on.
+	items: Crumb[];
+	// Where the way back leads, on a detail. Defaults to none: a page that is not a detail has no way back.
+	backUrl?: string;
+};
+
+// The way back, on a detail, and the breadcrumb.
+const HeaderTrail = ({
+	items,
+	backUrl,
+}: HeaderTrailProps) => (
+	<div className="dashboard-header-trail">
+		{backUrl && (
+			<Button
+				variant="outline"
+				icon="arrow-left"
+				ariaLabel="Terug"
+				url={backUrl}
+			/>
+		)}
+		<Breadcrumb items={items} />
+	</div>
+);
+
+type HeroHeaderProps = {
+	// The title: the member's name, or a greeting.
+	title?: string;
+	// The facts under the title, as one line.
+	facts: MetaItem[];
+	// The buttons under the facts, from left to right; none for who may not change the page.
+	actions: HeaderAction[];
+};
+
+// The header on the page colour above the white panel ('hero'): the title large and heavy, its facts as one line
+// joined by a dot, and the buttons under them, with a field of gold dots and DAC's logo, faint, behind it at the right.
+// It reads the roles of the page colour from the frame's place it stands in (DashboardShell).
+const HeroHeader = ({
+	title,
+	facts,
+	actions,
+}: HeroHeaderProps) => (
+	<header className="dashboard-header is-hero">
+		<div className="dashboard-header-art">
+			<Media
+				variant="plain"
+				src="/media/dac-logo-cutout.svg"
+				alt=""
+				size={{
+					default: 280,
+					tablet: 320,
+					desktop: 420,
+				}}
+				ratio="1by1"
+				mode="fit"
+			/>
+		</div>
+		<Title
+			text={title}
+			size="headline"
+			element="h1"
+		/>
+		{facts.length > 0 && (
+			<p className="body dashboard-header-facts">{facts.map((fact) => fact.text).join(' · ')}</p>
+		)}
+		{actions.length > 0 && (
+			<div className="dashboard-header-actions">
+				{actions.map((action) => (
+					<Button
+						key={action.value}
+						{...getButtonProps(action)}
+					/>
+				))}
+			</div>
+		)}
+	</header>
+);
 
 type BottomActionsProps = {
 	// The actions in the row at the top of the tab bar, the main one last.
@@ -156,6 +251,7 @@ const DashboardHeader = ({
 	actions = [],
 	tabs = [],
 	isOwn = false,
+	variant = 'default',
 }: DashboardHeaderProps) => {
 	const tabBarSlot = useTabBarSlot();
 	const { module, page, isDetail } = findPlace([...modules, ownModule], currentPath);
@@ -210,23 +306,46 @@ const DashboardHeader = ({
 
 	// The last step is the page you are on, so it is not a link.
 	const trail = crumbs.map((crumb, index) => (index === crumbs.length - 1 ? { value: crumb.value } : crumb));
+	const trailBackUrl = isDetail ? backUrl : undefined;
 	// The tab whose url is the current path is marked; without one, the first.
 	const currentTab = Math.max(tabs.findIndex((tab) => tab.url === currentPath), 0);
+	const pageTitle = title ?? page?.label ?? module?.label;
+
+	if (variant === 'hero') {
+		return (
+			<HeroHeader
+				title={pageTitle}
+				facts={facts}
+				actions={hasActions ? actions : []}
+			/>
+		);
+	}
+
+	if (variant === 'breadcrumb') {
+		return (
+			<header className="dashboard-header">
+				{trail.length > 0 && (
+					<HeaderTrail
+						items={trail}
+						backUrl={trailBackUrl}
+					/>
+				)}
+				<Title
+					text={pageTitle}
+					element="h1"
+					className="sr-only"
+				/>
+			</header>
+		);
+	}
 
 	return (
 		<header className={classNames('dashboard-header', hasBottomActions && 'has-bottom-actions')}>
 			{trail.length > 0 && (
-				<div className="dashboard-header-trail">
-					{isDetail && backUrl && (
-						<Button
-							variant="outline"
-							icon="arrow-left"
-							ariaLabel="Terug"
-							url={backUrl}
-						/>
-					)}
-					<Breadcrumb items={trail} />
-				</div>
+				<HeaderTrail
+					items={trail}
+					backUrl={trailBackUrl}
+				/>
 			)}
 
 			<div className="dashboard-header-main">
@@ -260,7 +379,7 @@ const DashboardHeader = ({
 										<span className="dashboard-header-module-title">{module?.label}</span>
 									</>
 								)}
-								{!hasModuleTitle && (title ?? page?.label ?? module?.label)}
+								{!hasModuleTitle && pageTitle}
 							</h1>
 							{tag && (
 								<Tag
