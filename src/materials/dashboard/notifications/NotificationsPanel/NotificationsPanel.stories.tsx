@@ -22,7 +22,7 @@ const meta: Meta<typeof NotificationsPanel> = {
 		],
 		docs: {
 			description: {
-				component: 'The bell\'s panel beside the menu, on a tablet and a computer: the member\'s notifications, "Alles gelezen" while some are new, and the way to what they get in "Jij › Meldingen". It loads the notifications once it opens.',
+				component: 'The bell\'s panel beside the menu, on a computer: the member\'s notifications, "Alles gelezen" while some are new, and the way to what they get in "Jij › Meldingen". It loads the notifications once it opens.',
 			},
 			story: {
 				inline: false,

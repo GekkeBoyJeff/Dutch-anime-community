@@ -175,7 +175,8 @@ already says it, leave the comment out.
 - **No nested ternaries**, and no two ternaries in one line: give each part a name.
 - **No chain of more than two array methods**: name the in-between (`const people = …; const sortedPeople = …`).
 - **Return early** instead of nesting `if`s. A function of more than about 40 lines gets split or simplified: first
-  inside the same file (`Sidebar`, `Rail`, `PhoneBar`), a new file only when loading or saving is mixed with rendering.
+  inside the same file (`Sidebar`, `PhoneBar`, `PhoneTabs`), a new file only when loading or saving is mixed with
+  rendering.
 - **Plain types:** `type`, never `interface`; no `Pick`, `Omit` or conditional types unless nothing simpler exists.
 - **No Zod** unless data comes from outside and must be checked (a form, an API answer).
 

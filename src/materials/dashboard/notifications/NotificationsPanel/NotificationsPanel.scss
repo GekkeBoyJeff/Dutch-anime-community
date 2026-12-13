@@ -1,23 +1,18 @@
 .notifications-panel {
 	position: fixed;
 	inset-block: spacing(m);
-	inset-inline-start: calc(#{panel-width(rail)} + #{spacing(s)});
+	inset-inline-start: calc(#{panel-width(sidebar)} + #{spacing(s)});
 	z-index: $z-overlay;
 	display: flex;
 	flex-direction: column;
 	gap: spacing(m);
 	inline-size: panel-width(s);
-	max-inline-size: calc(100vw - #{panel-width(rail)} - #{spacing(xl)});
 	padding: spacing(xl);
 	border-radius: $rounded-m;
 	background-color: $background;
 	box-shadow: $shadow-xlarge;
 	color: $color;
 	@include popup-enter-exit(0.96);
-
-	@include bp(desktop) {
-		inset-inline-start: calc(#{panel-width(sidebar)} + #{spacing(s)});
-	}
 
 	.notifications-panel-head {
 		display: flex;

@@ -73,7 +73,7 @@ const meta: Meta<typeof NotificationsPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Meldingen": your notifications as a page of their own, where the bell on a phone leads; opening one counts as reading it. A tablet and a computer open them in the bell\'s panel instead.',
+				component: '"Meldingen": your notifications as a page of their own, where the bell on a phone and a tablet leads; opening one counts as reading it. A computer opens them in the bell\'s panel instead.',
 			},
 			story: {
 				inline: false,

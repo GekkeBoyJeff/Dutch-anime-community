@@ -1,5 +1,5 @@
-// Storybook stories for DashboardMenu: the whole menu with a few modules, "Jij" and "Help"; resize the canvas to see
-// the rail and the phone bars.
+// Storybook stories for DashboardMenu: the whole menu with a few modules, "Jij" and "Help"; resize the canvas to a
+// phone or a tablet to see the bars at the top and the bottom.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -182,7 +182,7 @@ const meta: Meta<typeof DashboardMenu> = {
 		column: 2,
 		docs: {
 			description: {
-				component: 'The one menu of the dashboard: the module you are in opens as a white block with its pages, your name opens Jij. A rail of modules on a tablet; on a phone a tab bar, whose middle tab opens every module and page in MenuPanel, under the bar at the top.',
+				component: 'The one menu of the dashboard: the module you are in opens as a white block with its pages, your name opens Jij. On a phone and a tablet the site\'s phone bar at the top and a tab bar at the bottom, whose middle tab opens every module and page in MenuPanel, under the bar at the top.',
 			},
 		},
 	},

@@ -6,17 +6,17 @@
 	padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 	background-color: $page;
 
-	@include bp(tablet, true) {
+	@include bp(desktop, true) {
 		block-size: 100dvh;
 	}
 
-	@include bp(tablet) {
+	@include bp(desktop) {
 		grid-template-columns: auto minmax(0, 1fr);
 		grid-template-rows: none;
 	}
 
 	> .dashboard-menu {
-		@include bp(tablet) {
+		@include bp(desktop) {
 			position: sticky;
 			inset-block-start: 0;
 			block-size: 100dvh;
@@ -39,7 +39,7 @@
 		background-color: $background;
 		color: $color;
 
-		@include bp(tablet, true) {
+		@include bp(desktop, true) {
 			overflow-y: auto;
 			overscroll-behavior: contain;
 		}
@@ -47,13 +47,15 @@
 		@include bp(tablet) {
 			--grid-gap: #{spacing(xl)};
 
-			margin: spacing(m) spacing(m) spacing(m) 0;
-			padding: spacing(2xl) spacing(2xl) spacing(4xl);
-			border-radius: var(--panel-radius);
+			margin-inline: spacing(m);
+			padding-block-start: spacing(2xl);
+			padding-inline: spacing(2xl);
 		}
 
 		@include bp(desktop) {
+			margin: spacing(m) spacing(m) spacing(m) 0;
 			padding: spacing(3xl) spacing(3xl) spacing(4xl);
+			border-radius: var(--panel-radius);
 		}
 	}
 }

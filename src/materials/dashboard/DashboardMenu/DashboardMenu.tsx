@@ -1,8 +1,8 @@
 'use client';
 
 // DashboardMenu is the dashboard's one menu, which always says where you are: a module, and the pages of the one you
-// are in, never more levels. All four of its forms are in the HTML, and the stylesheet shows the one that fits the
-// screen: a column on a desktop (Sidebar), a rail of icons on a tablet (Rail), and on a phone a bar at the top and a
+// are in, never more levels. Both of its forms are in the HTML, and the stylesheet shows the one that fits the screen:
+// a column on a desktop (Sidebar), and on a phone and a tablet the site's phone bar at the top (PhoneBar) and a
 // floating row of icons at the bottom (PhoneTabs), whose middle tab opens every module and page in the phone's menu
 // (MenuPanel) under the bar, in place of the page.
 
@@ -35,8 +35,8 @@ export type DashboardMember = {
 };
 
 export type DashboardMenuProps = {
-	// The modules, in menu order. The ones without access are left out; on a phone the first, second and fourth get a
-	// tab, and every one is in the menu that the middle tab opens.
+	// The modules, in menu order. The ones without access are left out; below the desktop width the first, second and
+	// fourth get a tab, and every one is in the menu that the middle tab opens.
 	modules: DashboardModule[];
 	// "Jij", the member's own module: their card, declarations, notifications and details. It opens from their name.
 	ownModule: DashboardModule;
@@ -46,11 +46,12 @@ export type DashboardMenuProps = {
 	currentPath: string;
 	// The links under "Help" at the foot of the menu ("Handboek"). With none, there is no "Help".
 	help: DashboardLink[];
-	// Signs the member out, from "Uitloggen" under the pages of "Jij" (on a phone at the foot of the menu).
+	// Signs the member out, from "Uitloggen" under the pages of "Jij" (below the desktop width at the foot of the menu).
 	onSignOut: () => void;
 	// Called by the search field (desktop) or the search button (tablet and phone), to open the search.
 	onOpenSearch: () => void;
-	// Called by the bell beside the logo (desktop) and in the rail (tablet), to open the notifications panel.
+	// Called by the bell beside the logo on a desktop, to open the notifications panel. Below the desktop width the bell
+	// leads to "Meldingen".
 	onOpenNotifications: () => void;
 };
 
@@ -92,21 +93,6 @@ type SidebarProps = {
 	// Called by the search field.
 	onOpenSearch: () => void;
 	// Called by the bell beside the logo.
-	onOpenNotifications: () => void;
-};
-
-type RailProps = {
-	// The modules the member may open, in menu order.
-	modules: DashboardModule[];
-	// "Jij", the last item, with the member's photo.
-	ownModule: DashboardModule;
-	// Who is signed in.
-	member: DashboardMember;
-	// Where the page on screen is: its module is marked.
-	place: DashboardPlace;
-	// Called by "Zoeken".
-	onOpenSearch: () => void;
-	// Called by "Meldingen".
 	onOpenNotifications: () => void;
 };
 
@@ -187,7 +173,7 @@ const PageLinks = ({
 	);
 };
 
-// The logo of DAC, at the top of the column, the rail and the bar.
+// The logo of DAC, at the top of the column and the bar.
 const MenuLogo = () => (
 	<Media
 		variant="plain"
@@ -332,62 +318,9 @@ const Sidebar = ({
 	);
 };
 
-// The rail on a tablet: the logo, "Zoeken" and "Meldingen", then every module as an icon with its name, and "Jij" with
-// the member's photo. The pages of a module are tabs under the page title there (in DashboardHeader).
-const Rail = ({
-	modules,
-	ownModule,
-	member,
-	place,
-	onOpenSearch,
-	onOpenNotifications,
-}: RailProps) => {
-	const isOwnModuleCurrent = place.module === ownModule;
-
-	return (
-		<div className="dashboard-menu-rail">
-			<MenuLogo />
-			<Interactive onClick={onOpenSearch}>
-				<Icon name="search" />
-				Zoeken
-			</Interactive>
-			<Interactive onClick={onOpenNotifications}>
-				<Icon name="bell" />
-				Meldingen
-			</Interactive>
-			{modules.map((module) => {
-				const isCurrent = module === place.module;
-
-				return (
-					<Interactive
-						key={module.url}
-						url={module.url}
-						// 'location': the icon stands for the module you are in, here and on the phone's tabs.
-						ariaCurrent={isCurrent ? 'location' : undefined}
-					>
-						<Icon name={module.icon} />
-						{module.label}
-					</Interactive>
-				);
-			})}
-			<Interactive
-				url={ownModule.url}
-				ariaCurrent={isOwnModuleCurrent ? 'location' : undefined}
-				className="is-member"
-			>
-				<Avatar
-					src={member.avatarUrl}
-					size={24}
-				/>
-				{ownModule.label}
-			</Interactive>
-		</div>
-	);
-};
-
-// The bar at the top on a phone: the logo with the name, the search and the bell. It has the measures of the site's bar
-// (Navigation), so the page starts at the same height: the same room above and below, the name on two lines, and round
-// buttons as tall as a button with words.
+// The bar at the top on a phone and a tablet: the logo with the name, the search and the bell. It has the measures of
+// the site's bar (Navigation) at both widths, so the page starts at the same height: the same room above, below and
+// beside it, the name on two lines, and round buttons as tall as a button with words.
 const PhoneBar = ({ onOpenSearch }: PhoneBarProps) => {
 	return (
 		<div className="dashboard-menu-bar">
@@ -414,8 +347,8 @@ const PhoneBar = ({ onOpenSearch }: PhoneBarProps) => {
 	);
 };
 
-// One tab of the row at the bottom on a phone: a tap leads to its module, also on the tab you are on. The pages of
-// every module are in the menu.
+// One tab of the row at the bottom on a phone and a tablet: a tap leads to its module, also on the tab you are on. The
+// pages of every module are in the menu.
 const PhoneTab = ({
 	module,
 	isCurrent,
@@ -425,6 +358,7 @@ const PhoneTab = ({
 		url={module.url}
 		icon={avatar ? undefined : module.icon}
 		ariaLabel={module.label}
+		// 'location': the tab stands for the module you are in, also on a page under it.
 		ariaCurrent={isCurrent ? 'location' : undefined}
 	>
 		{avatar && (
@@ -462,17 +396,17 @@ const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPane
 	};
 };
 
-// The floating row of tabs at the bottom on a phone: the first two modules, in the middle the tab that opens the menu
-// of every module and page, the fourth module and "Jij". It leaves the room of DashboardHeader's round button on both
-// sides, so it is centred and as wide on every page, with or without that button. The block that marks your tab is one
-// marker that slides to the tab marked current, in a browser that can place it on that tab (CSS anchor positioning);
-// elsewhere that tab paints its own block. The row is the marker's containing block, so no tab moves; the marker comes
-// first, so the tabs are drawn over it. It has a view-transition name, so the page transition (usePageTransition) draws
-// it above the page that leaves and holds it still.
+// The floating row of tabs at the bottom on a phone and a tablet: the first two modules, in the middle the tab that
+// opens the menu of every module and page, the fourth module and "Jij". It leaves the room of DashboardHeader's round
+// button (on a phone) on both sides, so it is centred and as wide on every page, with or without that button. The block
+// that marks your tab is one marker that slides to the tab marked current, in a browser that can place it on that tab
+// (CSS anchor positioning); elsewhere that tab paints its own block. The row is the marker's containing block, so no
+// tab moves; the marker comes first, so the tabs are drawn over it. It has a view-transition name, so the page
+// transition (usePageTransition) draws it above the page that leaves and holds it still.
 // The menu is the site's phone menu (MenuPanel): it takes the place of the page under the bar at the top, with every
-// module as a row whose pages unfold in place, "Jij" last and "Uitloggen" at its foot. It sits beside the row of tabs,
-// in the dashboard's menu, because it starts where that element ends, which on a phone is the bar's bottom; the row of
-// tabs stays above it.
+// module as a row whose pages unfold in place, on a tablet too, "Jij" last and "Uitloggen" at its foot. It sits beside
+// the row of tabs, in the dashboard's menu, because it starts where that element ends, which below the desktop width is
+// the bar's bottom; the row of tabs stays above it.
 const PhoneTabs = ({
 	modules,
 	ownModule,
@@ -498,6 +432,7 @@ const PhoneTabs = ({
 				open={isMenuOpen}
 				onClose={() => setIsMenuOpen(false)}
 				items={menuItems}
+				layout="list"
 				actions={[
 					{
 						value: 'Uitloggen',
@@ -573,14 +508,6 @@ const DashboardMenu = ({
 				place={place}
 				help={help}
 				onSignOut={onSignOut}
-				onOpenSearch={onOpenSearch}
-				onOpenNotifications={onOpenNotifications}
-			/>
-			<Rail
-				modules={visibleModules}
-				ownModule={ownModule}
-				member={member}
-				place={place}
 				onOpenSearch={onOpenSearch}
 				onOpenNotifications={onOpenNotifications}
 			/>

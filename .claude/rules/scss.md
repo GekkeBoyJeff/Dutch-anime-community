@@ -170,7 +170,7 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
   dashboard page's cards enter through `children-enter-in-turn` (`components.md`, "Loading and movement"). The page
   transition is `DashboardPage.scss`'s: its names, and its `::view-transition-*` pseudo-elements, which hang on
   `<html>` and so keep a root of their own after the main class (`:root[data-page-transition-phase]`); an element of
-  another component that it holds still is named in that component's own stylesheet (the phone's tab bar, the toasts),
+  another component that it holds still is named in that component's own stylesheet (the tab bar at the bottom, the toasts),
   or through a handle the component reads (`--tabs-marker-name`).
 
 ## Type, layout and colour
