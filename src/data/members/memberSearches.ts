@@ -125,7 +125,7 @@ export const hostSearchQuery = (query: string) => {
 
 // Up to ten members with an account whose handle holds what was typed, with their name, handle and the photo on their
 // card, for "Zoek een bezoeker" in "Kaart scannen", through search_visitors(), which answers only whoever may scan at
-// that con today. A search of fewer than two letters finds nobody.
+// that event today. A search of fewer than two letters finds nobody.
 const searchVisitors = async (eventId: number, search: string) => {
 	if (search.length < MIN_SEARCH_LENGTH) {
 		return [];

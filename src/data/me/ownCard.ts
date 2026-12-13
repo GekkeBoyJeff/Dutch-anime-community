@@ -55,8 +55,8 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 		supabase.rpc('my_ban').throwOnError(),
 		// The supporter tier (Geld): from the total someone ever gave on Ko-fi, which a member may not read themselves.
 		supabase.rpc('my_supporter_tier').throwOnError(),
-		// Every scan is one visit to the stand: a card counts at most once per con. RLS lets a member read their
-		// own scans; head: true only counts them, without loading the rows.
+		// Every scan is one visit, to the stand of a con or to a meetup: a card counts at most once per event. RLS lets
+		// a member read their own scans; head: true only counts them, without loading the rows.
 		supabase
 			.from('scans')
 			.select('id', {

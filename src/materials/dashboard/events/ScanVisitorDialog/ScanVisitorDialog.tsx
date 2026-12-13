@@ -1,11 +1,11 @@
 // ScanVisitorDialog is "Zoek een bezoeker" in "Kaart scannen": a visitor whose card will not scan is found by the
 // username under its QR code, each with their face, and counted with the "Tellen" on their row. A visitor already
-// counted at this con shows when instead. It only says whom to count; the scanner counts them, as a scan of the card
+// counted at this event shows when instead. It only says whom to count; the scanner counts them, as a scan of the card
 // would.
 
 import { useState } from 'react';
 
-import type { ConScan } from '@/data/events/scan';
+import type { EventScan } from '@/data/events/scan';
 import { visitorSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import { formatDate } from '@/lib/formatDates';
@@ -18,10 +18,10 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 export type ScanVisitorDialogProps = {
 	// Whether the dialog is open.
 	open: boolean;
-	// The con the visitor is counted at.
+	// The con or meetup the visitor is counted at.
 	eventId: number;
-	// The con's scans: a visitor among them shows "Geteld 11:42" instead of "Tellen".
-	scans: ConScan[];
+	// The event's scans: a visitor among them shows "Geteld 11:42" instead of "Tellen".
+	scans: EventScan[];
 	// Called with the member to count.
 	onConfirm: (memberId: number) => void;
 	// Closes the dialog without counting.

@@ -1,18 +1,19 @@
 'use client';
 
 // BadgeScanPage is "Kaart scannen", at /dashboard/evenementen/scannen/: the camera over the whole screen, for whoever
-// may use Apps and for the con's own staff, on a day of a con. Opened from Apps it counts for the con of today, from a
-// con's page (?id=) for that con. Every card it reads counts a visit, once per con: a bar at the top says what the scan
-// did while the camera reads on, and tapping a counted bar shows the visitor's whole card. "Vandaag" lists the day's
-// visitors: beside the camera on a laptop, under it on a tablet, as a second tab on a phone. A visitor whose card will
-// not scan is found by their username. Without internet a scan waits in the tab and counts as soon as it is back.
+// may use Apps, for a con's own staff and for the event team at a meetup, on the day of a con or a meetup. Opened from
+// Apps it counts for the con of today, else the meetup of today; from an event's page (?id=) for that event. Every card
+// it reads counts a visit, once per event: a bar at the top says what the scan did while the camera reads on, and
+// tapping a counted bar shows the visitor's whole card. "Vandaag" lists the day's visitors: beside the camera on a
+// laptop, under it on a tablet, as a second tab on a phone. A visitor whose card will not scan is found by their
+// username. Without internet a scan waits in the tab and counts as soon as it is back.
 
 import { onlineManager, useMutationState, useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { badgeScanQuery, isUnknownCard, SCAN_MUTATION_KEY, useScanVisitor } from '@/data/events/scan';
-import type { ConScan, ScanResult } from '@/data/events/scan';
+import type { BadgeScanEvent, EventScan, ScanResult } from '@/data/events/scan';
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useCameraPermission } from '@/hooks/useCameraPermission';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -87,8 +88,24 @@ const NOTICE_TEXTS = {
 	},
 } satisfies Record<string, { icon: IconName; title: string; text: string; tone: ViewfinderTone }>;
 
-// What the last scan did, as the bar at the top says it: the scan's answer, or what went wrong without one.
-type ScanNotice = { result: ScanResult } | { kind: keyof typeof NOTICE_TEXTS };
+// What the last scan did, as the bar at the top says it: the scan's answer with the event it counted at, or what went
+// wrong without one.
+type ScanNotice = { result: ScanResult; event: BadgeScanEvent } | { kind: keyof typeof NOTICE_TEXTS };
+
+// The scanner's words that differ by the kind of event: the event in a sentence, what a visitor's visits are (a meetup
+// has no stand), and who may scan there.
+const KIND_TEXTS: Record<BadgeScanEvent['kind'], { thisEvent: string; visits: string; whoScans: string }> = {
+	con: {
+		thisEvent: 'deze con',
+		visits: 'keer bij de DAC-stand',
+		whoScans: 'Kaart scannen is voor wie Apps mag gebruiken en voor de staff van de con.',
+	},
+	meetup: {
+		thisEvent: 'deze meetup',
+		visits: 'keer bij DAC',
+		whoScans: 'Kaart scannen is voor wie Apps mag gebruiken en voor het event-team.',
+	},
+};
 
 // The colour of the frame's corners and of the bar for what the last scan did: green when it counts, red when there was
 // nothing to count, yellow while looking or when it did not count again.
@@ -111,7 +128,7 @@ type ScanBarProps = {
 	onOpen: (result: ScanResult) => void;
 };
 
-// The bar at the top after a scan: the visitor with "+1 bezoek" or when they were counted at this con, or what went
+// The bar at the top after a scan: the visitor with "+1 bezoek" or when they were counted at this event, or what went
 // wrong. A bar with a visitor opens their whole card.
 const ScanBar = ({
 	notice,
@@ -120,10 +137,10 @@ const ScanBar = ({
 	const className = classNames('badge-scan-bar', `is-${getScanTone(notice)}`);
 
 	if ('result' in notice) {
-		const { result } = notice;
-		const title = result.is_counted ? `+1 bezoek · ${result.name}` : `Al gescand op deze con · ${result.name}`;
+		const { result, event } = notice;
+		const title = result.is_counted ? `+1 bezoek · ${result.name}` : `Al gescand op ${KIND_TEXTS[event.kind].thisEvent} · ${result.name}`;
 		const text = result.is_counted
-			? `${result.visits}e keer bij de DAC-stand`
+			? `${result.visits}e ${KIND_TEXTS[event.kind].visits}`
 			: `${formatDate(result.scanned_at, 'weekday')} om ${formatDate(result.scanned_at, 'time')}. Een kaart telt één keer per evenement.`;
 
 		return (
@@ -163,17 +180,17 @@ const ScanBar = ({
 type ScanResultSheetProps = {
 	// What the scan counted: the visitor's card, whether the visit counts, and whether they are banned.
 	result: ScanResult;
-	// The con the visit counts for, in the line under "Geteld om 11:42".
-	eventName: string;
+	// The event the visit counts for: its kind in the title, its name in the line under "Geteld om 11:42".
+	event: BadgeScanEvent;
 	// Called by "Verder scannen": the sheet closes.
 	onNext: () => void;
 };
 
-// The visitor's whole card under the camera, from the bar: "+1 bezoek" or when they were counted at this con, when it
-// counted, and for a banned member that they are banned (the visit counts anyway).
+// The visitor's whole card under the camera, from the bar: "+1 bezoek" or when they were counted at this event, when
+// it counted, and for a banned member that they are banned (the visit counts anyway).
 const ScanResultSheet = ({
 	result,
-	eventName,
+	event,
 	onNext,
 }: ScanResultSheetProps) => (
 	<section
@@ -182,7 +199,7 @@ const ScanResultSheet = ({
 		aria-live="polite"
 	>
 		<Title
-			value={result.is_counted ? '+1 bezoek' : 'Al gescand op deze con'}
+			value={result.is_counted ? '+1 bezoek' : `Al gescand op ${KIND_TEXTS[event.kind].thisEvent}`}
 			size={3}
 			element="h2"
 		/>
@@ -204,7 +221,7 @@ const ScanResultSheet = ({
 						? `Geteld om ${formatDate(result.scanned_at, 'time')}`
 						: `Geteld op ${formatDate(result.scanned_at, 'weekday')} om ${formatDate(result.scanned_at, 'time')}`}
 				</span>
-				<span className="body is-small">{`Voor ${eventName}. Een kaart telt één keer per evenement.`}</span>
+				<span className="body is-small">{`Voor ${event.name}. Een kaart telt één keer per evenement.`}</span>
 			</span>
 		</div>
 		{result.is_banned && (
@@ -291,20 +308,23 @@ const CameraHelp = ({
 };
 
 type TodayListProps = {
-	// The con's scans of today, newest first.
-	scans: ConScan[];
-	// How many visitors the con counted on all its days.
-	conCount: number;
+	// The event the scanner counts for, named beside its count.
+	event: BadgeScanEvent;
+	// The event's scans of today, newest first.
+	scans: EventScan[];
+	// How many visitors the event counted on all its days.
+	eventCount: number;
 	// What is typed in the search.
 	query: string;
 	// Called with what is typed in the search.
 	onQueryChange: (query: string) => void;
 };
 
-// "Vandaag": the day's visitors, newest first, with how many came today and at the whole con, and a search.
+// "Vandaag": the day's visitors, newest first, with how many came today and at the whole event, and a search.
 const TodayList = ({
+	event,
 	scans,
-	conCount,
+	eventCount,
 	query,
 	onQueryChange,
 }: TodayListProps) => {
@@ -319,7 +339,7 @@ const TodayList = ({
 					size={4}
 					element="h2"
 				/>
-				<span className="body is-small badge-scan-today-count">{`${scans.length} vandaag · ${conCount} deze con`}</span>
+				<span className="body is-small badge-scan-today-count">{`${scans.length} vandaag · ${eventCount} ${KIND_TEXTS[event.kind].thisEvent}`}</span>
 			</div>
 			<TextInput
 				icon="search"
@@ -376,18 +396,18 @@ const BadgeScanPage = () => {
 	const [query, setQuery] = useState('');
 	const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-	// Without a con there is nothing to count, but the camera still reads a card, to say so (no event today).
+	// Without an event there is nothing to count, but the camera still reads a card, to say so (no event today).
 	const isOpenForScanning = scanner.isSuccess && (canScan || !event);
-	// While the con of today loads, the scanner already stands as it will once loaded for a con you may scan, so when
-	// the data arrives only its words and numbers change and nothing moves.
+	// While the event of today loads, the scanner already stands as it will once loaded for an event you may scan, so
+	// when the data arrives only its words and numbers change and nothing moves.
 	const isScannerVisible = scanner.isPending || isOpenForScanning;
-	// The parts of a con's day ("Vandaag", the phone's tabs) stand in their place while it loads, empty or invisible;
-	// without a con they go.
+	// The parts of an event's day ("Vandaag", the phone's tabs) stand in their place while it loads, empty or invisible;
+	// without an event they go.
 	const hasEventParts = scanner.isPending || event !== undefined;
 	// "Opnieuw proberen" asks the browser again, also while it still reports the camera as refused.
 	const isBlocked = isRefused || (permission === 'denied' && !isStartAsked);
 	// The browser and the member let the camera start: it was allowed before, or "Camera aanzetten" was tapped. It
-	// starts only once the data says this con may be scanned.
+	// starts only once the data says this event may be scanned.
 	const isCameraAllowed = !isBlocked && (permission === 'granted' || isStartAsked);
 	const isCameraOn = isOpenForScanning && isCameraAllowed;
 	// Until the browser has said whether the camera is allowed (a moment after the page opens), the frame shows the
@@ -400,7 +420,7 @@ const BadgeScanPage = () => {
 	const hasSearchAction = canSearch || (scanner.isPending && isCameraExpected);
 	// The camera stops while the whole card or the search is open, and on a phone while "Vandaag" is shown.
 	const isScanning = isCameraOn && !openResult && !isSearchOpen && !(isPhone && tab === 'today');
-	const todayScans = (scanner.data?.scans ?? []).filter((scan) => scan.day_id === event?.dayId);
+	const todayScans = (scanner.data?.scans ?? []).filter((scan) => scan.scanned_on === event?.day);
 	const tone = getScanTone(notice);
 	const hint = tone === 'good' ? 'Houd de volgende kaart in het kader' : 'Houd de QR-code van de kaart in het kader';
 
@@ -409,8 +429,8 @@ const BadgeScanPage = () => {
 		setNoticeCount((shown) => shown + 1);
 	};
 
-	// Counts a visitor at today's con. Without internet the save waits for it (TanStack Query pauses it) and the bar says
-	// so at once; what it answers later, useScanVisitor says. Online the bar shows the newest scan's answer.
+	// Counts a visitor at today's event. Without internet the save waits for it (TanStack Query pauses it) and the bar
+	// says so at once; what it answers later, useScanVisitor says. Online the bar shows the newest scan's answer.
 	const count = (visitor: { card: string } | { memberId: number }) => {
 		if (!event) {
 			return;
@@ -429,7 +449,10 @@ const BadgeScanPage = () => {
 			eventId: event.id,
 			...visitor,
 		}, {
-			onSuccess: (result) => showNotice({ result }),
+			onSuccess: (result) => showNotice({
+				result,
+				event,
+			}),
 			onError: (error) => showNotice({ kind: isUnknownCard(error) ? 'unknown-card' : 'failed' }),
 		});
 	};
@@ -460,19 +483,24 @@ const BadgeScanPage = () => {
 		count({ memberId });
 	};
 
-	// Back to where the scanner was opened from. Opened straight from a link, there is no page to go back to: the con's
-	// roster for a con's scanner, Apps otherwise.
+	// Back to where the scanner was opened from. Opened straight from a link, there is no page to go back to: a meetup's
+	// page for a meetup's scanner, the con's roster for a con's, Apps otherwise.
 	const handleClose = () => {
 		if (window.history.length > 1) {
 			router.back();
 			return;
 		}
 
-		router.push(eventIdInUrl ? buildEventPageUrl(eventIdInUrl, 'rooster') : APPS_URL);
+		if (!eventIdInUrl) {
+			router.push(APPS_URL);
+			return;
+		}
+
+		router.push(buildEventPageUrl(eventIdInUrl, event?.kind === 'meetup' ? 'overzicht' : 'rooster'));
 	};
 
 	// The pill says what the scans count for: on a phone and a tablet with today's count, on a computer beside "Vandaag",
-	// which shows the counts itself. While the con of today loads it keeps its row in the bar.
+	// which shows the counts itself. While the event of today loads it keeps its row in the bar.
 	let pill: TagProps = { value: 'Geen evenement vandaag' };
 
 	if (waitingCount > 0) {
@@ -521,7 +549,7 @@ const BadgeScanPage = () => {
 				<EmptyState
 					icon="lock"
 					title="Scannen kan hier niet"
-					text="Kaart scannen is voor wie Apps mag gebruiken en voor de staff van de con."
+					text={KIND_TEXTS[event.kind].whoScans}
 				/>
 			)}
 
@@ -567,8 +595,9 @@ const BadgeScanPage = () => {
 							>
 								{event && (
 									<TodayList
+										event={event}
 										scans={todayScans}
-										conCount={scanner.data?.scans.length ?? 0}
+										eventCount={scanner.data?.scans.length ?? 0}
 										query={query}
 										onQueryChange={setQuery}
 									/>
@@ -603,7 +632,7 @@ const BadgeScanPage = () => {
 			{openResult && event && (
 				<ScanResultSheet
 					result={openResult}
-					eventName={event.name}
+					event={event}
 					onNext={() => setOpenResult(undefined)}
 				/>
 			)}
