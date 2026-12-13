@@ -31,18 +31,18 @@ export type HeaderTab = {
 	count?: number;
 };
 
-// Where a button of the header goes on a phone: in the round button at the bottom of the screen, beside the tab bar
-// ('bottom'), in the header under the title ('inline'), or nowhere ('hidden'), for a button the phone does without or
-// shows in another way.
-export type HeaderActionPlace = 'bottom' | 'inline' | 'hidden';
+// Where a button of the header goes below the desktop width, where the tab bar is (on a phone and a tablet): in the
+// row that floats just above the tab bar ('bottom'), or in the header, under the title on a phone and beside it on a
+// tablet ('inline').
+export type HeaderActionPlace = 'bottom' | 'inline';
 
-// One button of the header: everything a Button takes, plus where it goes on a phone.
+// One button of the header: everything a Button takes, plus where it goes below the desktop width.
 export type HeaderAction = ButtonProps & {
-	// Where the button goes on a phone (see HeaderActionPlace). Defaults to 'bottom'.
-	phonePlace?: HeaderActionPlace;
-	// Only a phone shows the button, for one a computer does not need, such as "Instellingen" for a post, which a
-	// computer shows beside the editor. Defaults to false.
-	isPhoneOnly?: boolean;
+	// Where the button goes below the desktop width (see HeaderActionPlace). Defaults to 'bottom'.
+	mobilePlace?: HeaderActionPlace;
+	// Shows the button only below the desktop width, for one a computer does not need, such as "Instellingen" for a
+	// post, which a computer shows beside the editor. Defaults to false.
+	isMobileOnly?: boolean;
 };
 
 export type DashboardHeaderProps = {
@@ -71,8 +71,8 @@ export type DashboardHeaderProps = {
 	// out for any other page.
 	avatar?: AvatarProps;
 	// The buttons on the right, the main one last. They only show with edit access to the module (or on a page that is
-	// the viewer's own, see isOwn); with read access the header says "Alleen lezen" instead. On a phone each goes where
-	// its phonePlace says, by default the round button at the bottom, which shows its icon. Defaults to none.
+	// the viewer's own, see isOwn); with read access the header says "Alleen lezen" instead. Below the desktop width
+	// each goes where its mobilePlace says, by default in the row just above the tab bar. Defaults to none.
 	actions?: HeaderAction[];
 	// The parts of a detail, as tabs under the title ("Overzicht", "Programma", "Rooster" …). Defaults to none.
 	tabs?: HeaderTab[];
@@ -82,12 +82,12 @@ export type DashboardHeaderProps = {
 	isOwn?: boolean;
 };
 
-// The props of the Button itself: an action without where it goes on a phone.
-const getButtonProps = ({ phonePlace, isPhoneOnly, ...button }: HeaderAction): ButtonProps => button;
+// The props of the Button itself: an action without where it goes below the desktop width.
+const getButtonProps = ({ mobilePlace, isMobileOnly, ...button }: HeaderAction): ButtonProps => button;
 
-// An action as a tile in the panel the round button opens: its name, its icon, red when it removes something. A tile
-// has no spinner, so an action whose save runs is off there until it is done.
-const getActionTile = (action: HeaderAction): MenuItem => ({
+// An action as an item of the ⋯ menu beside the main button: its name, its icon, red when it removes something. An
+// item has no spinner, so an action whose save runs is off there until it is done.
+const getMenuItem = (action: HeaderAction): MenuItem => ({
 	label: action.value ?? action.ariaLabel ?? '',
 	icon: action.icon,
 	isDanger: action.variant === 'danger' || action.variant === 'text-danger',
@@ -96,41 +96,37 @@ const getActionTile = (action: HeaderAction): MenuItem => ({
 	onClick: action.onClick,
 });
 
-type PhoneActionsProps = {
-	// The actions that go to the round button, at least one.
+type BottomActionsProps = {
+	// The actions that float above the tab bar, the main one last.
 	actions: HeaderAction[];
 };
 
-// On a phone the actions move to a round button at the bottom right, beside the tab bar, where a thumb reaches them.
-// With one action it is that action, shown by its icon; with more it is a + that opens them as tiles and turns into a ×
-// while they are open.
-const PhoneActions = ({ actions }: PhoneActionsProps) => {
-	const [action] = actions;
+// Below the desktop width the actions float just above the tab bar, as wide as it, where a thumb reaches them. The main
+// one, the last, is a wide button with its words; the others are in a ⋯ menu beside it, so the row stays one button
+// high however many there are.
+const BottomActions = ({ actions }: BottomActionsProps) => {
+	const mainAction = actions.at(-1);
+	const otherActions = actions.slice(0, -1);
 
-	if (action && actions.length === 1) {
-		return (
-			<Button
-				icon={action.icon}
-				ariaLabel={action.value ?? action.ariaLabel}
-				url={action.url}
-				target={action.target}
-				disabled={action.disabled}
-				isPending={action.isPending}
-				onClick={action.onClick}
-			/>
-		);
+	if (!mainAction) {
+		return null;
 	}
 
+	// The page scrolls under the row, so a button that is only a line gets the white fill of a control instead, or the
+	// page would show through it.
+	const mainVariant = mainAction.variant === 'outline' ? 'secondary' : mainAction.variant;
+
 	return (
-		<Menu
-			items={actions.map(getActionTile)}
-			layout="tiles"
-		>
+		<div className="dashboard-header-bottom">
 			<Button
-				icon="plus"
-				ariaLabel="Acties"
+				{...getButtonProps(mainAction)}
+				variant={mainVariant}
+				isWide
 			/>
-		</Menu>
+			{otherActions.length > 0 && (
+				<Menu items={otherActions.map(getMenuItem)} />
+			)}
+		</div>
 	);
 };
 
@@ -157,9 +153,11 @@ const DashboardHeader = ({
 	// Buttons are only for those who may change the module, or the page. Hiding them protects nothing; the database
 	// does that.
 	const hasActions = (module?.access === 'edit' || isOwn) && actions.length > 0;
-	const wideActions = actions.filter((action) => !action.isPhoneOnly);
-	const bottomActions = actions.filter((action) => (action.phonePlace ?? 'bottom') === 'bottom');
-	const hasInlineOnPhone = wideActions.some((action) => action.phonePlace === 'inline');
+	// The header holds every action on a desktop, and below the desktop width only the inline ones; the rest float
+	// above the tab bar there.
+	const wideActions = actions.filter((action) => !action.isMobileOnly);
+	const bottomActions = actions.filter((action) => action.mobilePlace !== 'inline');
+	const hasInlineActions = wideActions.some((action) => action.mobilePlace === 'inline');
 	const hasBottomActions = hasActions && bottomActions.length > 0;
 	// The first page of a module is where the module itself opens. On a detail under it the module's name already
 	// leads there, so the page is not named twice ("Leden › Name Surname", not "Leden › Iedereen › Name Surname"); on
@@ -203,7 +201,7 @@ const DashboardHeader = ({
 	const currentTab = Math.max(tabs.findIndex((tab) => tab.url === currentPath), 0);
 
 	return (
-		<header className="dashboard-header">
+		<header className={classNames('dashboard-header', hasBottomActions && 'has-bottom-actions')}>
 			{trail.length > 0 && (
 				<div className="dashboard-header-trail">
 					{isDetail && backUrl && (
@@ -266,12 +264,12 @@ const DashboardHeader = ({
 				</div>
 
 				{hasActions && wideActions.length > 0 && (
-					<div className={classNames('dashboard-header-actions', !hasInlineOnPhone && 'is-hidden')}>
+					<div className={classNames('dashboard-header-actions', !hasInlineActions && 'is-hidden')}>
 						{wideActions.map((action) => (
 							<Button
 								key={action.value}
 								{...getButtonProps(action)}
-								className={classNames(action.className, action.phonePlace !== 'inline' && 'is-hidden')}
+								className={classNames(action.className, action.mobilePlace !== 'inline' && 'is-hidden')}
 							/>
 						))}
 					</div>
@@ -279,9 +277,7 @@ const DashboardHeader = ({
 			</div>
 
 			{hasBottomActions && (
-				<div className="dashboard-header-bottom">
-					<PhoneActions actions={bottomActions} />
-				</div>
+				<BottomActions actions={bottomActions} />
 			)}
 
 			{tabs.length > 0 && (

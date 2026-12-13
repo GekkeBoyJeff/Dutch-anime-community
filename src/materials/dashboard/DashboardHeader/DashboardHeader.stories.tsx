@@ -1,5 +1,7 @@
-// Storybook stories for DashboardHeader: the header of a detail (Default), of a module's page (Page), and of a detail
-// inside a detail with its parent in the breadcrumb (DetailInADetail).
+// Storybook stories for DashboardHeader: the header of a detail (Default), of a module's page (Page), of a detail
+// inside a detail with its parent in the breadcrumb (DetailInADetail), and of a draft with two buttons, which below the
+// desktop width float above the tab bar as the main one with the other in a ⋯ menu (SeveralActions). On the Docs page
+// each story runs in a frame of its own, so the buttons that float at the bottom of the screen stay in their story.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -12,7 +14,11 @@ const meta: Meta<typeof DashboardHeader> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The header of every dashboard page: back, the breadcrumb, the title with its facts, the actions (only with edit access) and the tabs of a detail. It reads the same modules as the menu.',
+				component: 'The header of every dashboard page: back, the breadcrumb, the title with its facts, the actions (only with edit access) and the tabs of a detail. Below the desktop width (on a phone and a tablet) the actions float just above the tab bar, as wide as it: the main one, the last, with its words, and the others in a ⋯ menu beside it; an action placed inline stays in the header. It reads the same modules as the menu.',
+			},
+			story: {
+				inline: false,
+				height: '24rem',
 			},
 		},
 	},
@@ -183,6 +189,42 @@ export const DetailInADetail: Story = {
 				variant: 'outline',
 				icon: 'download',
 				iconPosition: 'end',
+			},
+		],
+	},
+};
+
+export const SeveralActions: Story = {
+	args: {
+		currentPath: '/dashboard/evenementen/evenement/?id=kerst-watchparty',
+		title: 'Kerst-watchparty',
+		parent: {
+			value: 'Concepten',
+			url: '/dashboard/evenementen/concepten/',
+		},
+		facts: [
+			{
+				text: 'Zaterdag 19 december · 20:00',
+				icon: 'calendar',
+			},
+			{
+				text: 'Online · Discord',
+				icon: 'map-pin',
+			},
+		],
+		tag: {
+			value: 'Concept',
+			tone: 'yellow',
+		},
+		actions: [
+			{
+				value: 'Aanpassen',
+				variant: 'outline',
+				icon: 'edit',
+			},
+			{
+				value: 'Publiceren',
+				icon: 'globe',
 			},
 		],
 	},

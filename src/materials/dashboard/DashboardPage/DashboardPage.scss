@@ -16,6 +16,12 @@
 		--enter-step: 0.04s;
 	}
 
+	@include bp(desktop, true) {
+		&:has(> .dashboard-header.has-bottom-actions) {
+			padding-block-end: spacing(4xl);
+		}
+	}
+
 	:root[data-page-transition-phase] & {
 		pointer-events: none;
 	}

@@ -260,12 +260,12 @@
 
 	.dashboard-menu-tabs {
 		position: fixed;
-		inset-inline: calc(#{$tab-bar-inset} + #{$tab-bar-height} + #{spacing(s)});
+		inset-inline: $tab-bar-inset;
 		inset-block-end: max(#{$tab-bar-inset}, env(safe-area-inset-bottom));
 
 		@include bp(tablet) {
 			inset-inline: 0;
-			max-inline-size: 30rem;
+			max-inline-size: $tab-bar-max-width;
 			margin-inline: auto;
 		}
 		z-index: $z-sticky;
@@ -345,7 +345,7 @@
 
 	.menu-panel {
 		z-index: $z-sticky + 1;
-		padding-block-end: calc(max(#{$tab-bar-inset}, env(safe-area-inset-bottom)) + #{$tab-bar-height} + var(--page-margin));
+		padding-block-end: calc($tab-bar-clearance + var(--page-margin));
 
 		@include bp(desktop) {
 			display: none;

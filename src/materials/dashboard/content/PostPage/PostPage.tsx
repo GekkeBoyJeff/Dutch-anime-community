@@ -487,8 +487,8 @@ const PublishPostDialog = ({
 };
 
 // The post is written in its order on the site: the photo, the tag, the title, the short description, the text, and
-// for a thank-you post the figures, photos and staff of its event. Beside it (in a sheet on a phone) from whom, the
-// event or the partner, and a paid partnership. The editors publish posts themselves; "Geschreven door" and the date
+// for a thank-you post the figures, photos and staff of its event. Beside it (in a sheet below the desktop width) from
+// whom, the event or the partner, and a paid partnership. The editors publish posts themselves; "Geschreven door" and the date
 // come from publishing.
 const PostPage = () => {
 	const searchParams = useSearchParams();
@@ -632,9 +632,6 @@ const PostPage = () => {
 						variant: 'outline',
 						icon: 'eye',
 						iconPosition: 'end',
-						// On a phone the round button holds only "Instellingen" and "Publiceren"; "Voorbeeld" is for a
-						// computer.
-						phonePlace: 'hidden',
 						onClick: async () => {
 							await flushSave();
 							setIsPreviewOpen(true);
@@ -645,8 +642,8 @@ const PostPage = () => {
 						variant: 'outline',
 						icon: 'list',
 						iconPosition: 'end',
-						// A computer shows the settings beside the post; a phone opens them in a sheet.
-						isPhoneOnly: true,
+						// A computer shows the settings beside the post; below the desktop width they open in a sheet.
+						isMobileOnly: true,
 						onClick: () => setIsSettingsOpen(true),
 					},
 					{

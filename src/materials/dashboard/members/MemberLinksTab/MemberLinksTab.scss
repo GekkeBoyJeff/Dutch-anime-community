@@ -1,11 +1,11 @@
 .member-links-tab {
 	.member-links-tab-main {
-		@include bp(tablet, true) {
+		@include bp(desktop, true) {
 			--card-head-display: none;
 		}
 
 		> .hint {
-			@include bp(tablet) {
+			@include bp(desktop) {
 				display: none;
 			}
 		}
@@ -52,7 +52,7 @@
 	}
 
 	> .column {
-		@include bp(tablet, true) {
+		@include bp(desktop, true) {
 			&.is-hidden {
 				display: none;
 			}

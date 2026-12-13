@@ -67,7 +67,7 @@
 		}
 	}
 
-	&.is-tiles {
+	&.has-swatches {
 		display: flex;
 		flex-wrap: wrap;
 		gap: spacing(xs);
@@ -77,11 +77,6 @@
 		padding: spacing(s);
 		border-radius: $rounded-m;
 
-		&[data-starting-style],
-		&[data-ending-style] {
-			transform: translateY(spacing(s));
-		}
-
 		.menu-choice {
 			display: flex;
 			flex-wrap: wrap;
@@ -90,30 +85,16 @@
 		}
 
 		.menu-item {
-			$last-staggered-tile: 12;
 			position: relative;
-			flex: 0 0 calc((100% - 2 * #{spacing(xs)}) / 3);
+			flex: 0 0 calc((100% - 5 * #{spacing(xs)}) / 6);
 			flex-direction: column;
 			justify-content: center;
 			gap: spacing(xs);
-			min-block-size: 5rem;
-			padding: spacing(m) spacing(xs);
+			padding: spacing(xs);
 			border-radius: $rounded-s;
-			@include type(caption);
-			text-align: center;
-			white-space: normal;
 			transition:
-				opacity $speed-fast $ease,
-				transform $speed-fast $ease,
 				scale $speed-fast $ease,
 				background-color $speed-fast $ease;
-
-			@for $index from 2 through $last-staggered-tile {
-				&:nth-child(#{$index}) {
-					$enter-delay: $speed-fast * 0.125 * ($index - 1);
-					transition-delay: $enter-delay, $enter-delay, 0s, 0s;
-				}
-			}
 
 			@media (prefers-reduced-motion: reduce) {
 				transition: none;
@@ -123,52 +104,28 @@
 				scale: 1.05;
 			}
 
-			> .icon {
-				font-size: 1.5rem;
+			.menu-item-swatch {
+				inline-size: 100%;
+				aspect-ratio: 1;
+				border-radius: $rounded-full;
+				box-shadow: inset 0 0 0 $line $border-strong;
 			}
 
-			> .tag {
-				position: absolute;
-				inset-block-start: spacing(xs);
-				inset-inline-end: spacing(xs);
+			.menu-item-tick {
+				display: none;
 			}
 
-			&.has-swatch {
-				flex-basis: calc((100% - 5 * #{spacing(xs)}) / 6);
-				min-block-size: 0;
-				padding: spacing(xs);
-				transition-delay: 0s;
+			&[data-checked]:not([data-highlighted]) {
+				background-color: transparent;
+			}
 
+			&[data-checked] {
 				.menu-item-swatch {
-					inline-size: 100%;
-					aspect-ratio: 1;
-					border-radius: $rounded-full;
-					box-shadow: inset 0 0 0 $line $border-strong;
+					box-shadow:
+						inset 0 0 0 $line $border-strong,
+						0 0 0 $line-strong $background,
+						0 0 0 calc(2 * #{$line-strong}) $selected;
 				}
-
-				.menu-item-tick {
-					display: none;
-				}
-
-				&[data-checked]:not([data-highlighted]) {
-					background-color: transparent;
-				}
-
-				&[data-checked] {
-					.menu-item-swatch {
-						box-shadow:
-							inset 0 0 0 $line $border-strong,
-							0 0 0 $line-strong $background,
-							0 0 0 calc(2 * #{$line-strong}) $selected;
-					}
-				}
-			}
-		}
-
-		&[data-starting-style] {
-			.menu-item {
-				opacity: 0;
-				transform: translateY(spacing(xs));
 			}
 		}
 	}

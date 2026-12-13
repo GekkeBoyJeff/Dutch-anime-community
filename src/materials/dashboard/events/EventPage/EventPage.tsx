@@ -208,7 +208,7 @@ type EventActionsContext = {
 	onPublishOpen: () => void;
 };
 
-// The round button at the bottom of a phone that opens a sheet of the sign-up card: "Plek nemen", "Afmelden", "Van de
+// The button above the tab bar (below the desktop width) that opens a sheet of the sign-up card: "Plek nemen", "Afmelden", "Van de
 // wachtlijst af" or "Aanmelden". Undefined when the viewer has nothing to do: a draft or a past event, or full without a
 // waiting list, so nobody can sign up.
 const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: SignUpSheet) => void): HeaderAction | undefined => {
@@ -217,7 +217,7 @@ const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: Sig
 			return {
 				value: 'Plek nemen',
 				icon: 'plus',
-				isPhoneOnly: true,
+				isMobileOnly: true,
 				onClick: () => onSignUpSheetChange('take'),
 			};
 		case 'signed_up':
@@ -225,7 +225,7 @@ const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: Sig
 				value: 'Afmelden',
 				variant: 'outline',
 				icon: 'close',
-				isPhoneOnly: true,
+				isMobileOnly: true,
 				onClick: () => onSignUpSheetChange('cancel'),
 			};
 		case 'waitlist':
@@ -233,14 +233,14 @@ const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: Sig
 				value: 'Van de wachtlijst af',
 				variant: 'outline',
 				icon: 'close',
-				isPhoneOnly: true,
+				isMobileOnly: true,
 				onClick: () => onSignUpSheetChange('cancel'),
 			};
 		case 'open':
 			return {
 				value: 'Aanmelden',
 				icon: 'calendar-plus',
-				isPhoneOnly: true,
+				isMobileOnly: true,
 				onClick: () => onSignUpSheetChange(loaded.isFull ? 'full' : 'sign-up'),
 			};
 		default:
@@ -248,7 +248,7 @@ const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: Sig
 	}
 };
 
-// The header's buttons. On a phone the button to sign up or cancel is in the round button at the bottom, only on the
+// The header's buttons. Below the desktop width the button to sign up or cancel floats above the tab bar, only on the
 // "Overzicht", where the sign-up card is; a computer has it in that card. The event team gets "Aanpassen", and
 // "Publiceren" for a draft.
 const buildActions = ({ loaded, edition }: EventDetails, {

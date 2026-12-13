@@ -196,7 +196,6 @@ const DrawingColors = ({
 			<Menu
 				items={PEN_COLORS}
 				value={currentColor?.label}
-				layout="tiles"
 				onValueChange={onColorPick}
 			>
 				<Interactive

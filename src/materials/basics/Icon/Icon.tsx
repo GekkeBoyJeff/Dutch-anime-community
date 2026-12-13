@@ -2,8 +2,8 @@
 // readers), takes the text colour and scales with the font size, so the button or link around it carries the
 // accessible name.
 // An icon that another component draws (the icon of a Button) can be moved by setting --icon-translate (a distance,
-// such as 0.125rem 0), turned by setting --icon-rotate (an angle), both to and back in a short transition, or animated
-// by setting --icon-animation (an animation) on that component; none set, the icon does not move.
+// such as 0.125rem 0), to and back in a short transition, or animated by setting --icon-animation (an animation) on
+// that component; none set, the icon does not move.
 
 import {
 	Archive,
