@@ -18,7 +18,7 @@ export type FileListItem = {
 	name: string;
 	// A line under the name ("880 kB · Name · 4 dec"). Defaults to none.
 	sub?: string;
-	// A tag after the name ("Staff ziet dit"). Defaults to none.
+	// A tag after the name ("Staff ziet dit"), from a tablet up: on a phone the name needs that room. Defaults to none.
 	tag?: TagProps;
 	// Opens the file.
 	onOpen: () => void;

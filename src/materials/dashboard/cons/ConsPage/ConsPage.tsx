@@ -1,8 +1,8 @@
 'use client';
 
 // ConsPage is "Cons", at /dashboard/cons/: every convention DAC goes to, with its kind, its place, its next edition, how
-// many editions it had and who at DAC keeps the contact, with a search and a filter per kind. A row opens the
-// convention; "Nieuwe conventie" makes one and opens it.
+// many editions it had and who at DAC keeps the contact, with a search and, from a tablet up, a filter per kind. A row
+// opens the convention; "Nieuwe conventie" makes one and opens it.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -10,7 +10,9 @@ import { useState } from 'react';
 
 import { conventionsQuery, useCreateConvention } from '@/data/cons/conventions';
 import type { ListedConvention } from '@/data/cons/conventions';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildConventionUrl } from '@/lib/cons/buildConsUrls';
 import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
 import { hasEditAccess } from '@/lib/dashboardModules';
@@ -109,6 +111,8 @@ const toConventionRow = (convention: ListedConvention): DataTableItem => {
 const ConsPage = () => {
 	const router = useRouter();
 	const { modules } = useDashboard();
+	// On a phone the list has only its search above it, and without a filter it shows every kind.
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const conventions = useQuery(conventionsQuery());
 	const create = useCreateConvention();
 	const [filter, setFilter] = useState<ConventionFilter>('all');
@@ -150,13 +154,13 @@ const ConsPage = () => {
 						);
 					}
 
-					const ofKind = filter === 'all' ? all : all.filter((convention) => convention.kind === filter);
+					const ofKind = filter === 'all' || isPhone ? all : all.filter((convention) => convention.kind === filter);
 					const visibleConventions = ofKind.filter((convention) => matchesSearch([convention.name, convention.place], search));
 
 					return (
 						<>
 							<FilterBar
-								filters={{
+								filters={isPhone ? undefined : {
 									items: [
 										{
 											value: 'all',

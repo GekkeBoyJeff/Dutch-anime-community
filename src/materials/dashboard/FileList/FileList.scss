@@ -24,10 +24,11 @@
 			min-inline-size: 0;
 
 			.interactive {
+				overflow: hidden;
 				color: $color;
 				font-weight: $weight-medium;
 				text-align: start;
-				overflow-wrap: anywhere;
+				text-overflow: ellipsis;
 				@include type-size(small);
 
 				@include interactive {
@@ -37,6 +38,12 @@
 
 			.file-list-sub {
 				color: $color-secondary;
+			}
+		}
+
+		.tag {
+			@include bp(tablet, true) {
+				display: none;
 			}
 		}
 

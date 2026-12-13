@@ -425,6 +425,7 @@ $card-viewer-surface-change: $speed * 1.5;
 			min-block-size: calc(var(--card-viewer-current-face) + #{spacing(xs)} * 2);
 			padding: spacing(xs) spacing(l);
 			overflow-x: auto;
+			scroll-behavior: smooth;
 			scrollbar-width: none;
 			mask-image: linear-gradient(90deg, transparent, $color spacing(l), $color calc(100% - #{spacing(l)}), transparent);
 
