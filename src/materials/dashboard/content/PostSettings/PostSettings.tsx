@@ -21,7 +21,7 @@ export type PartnershipDraft = {
 	liveUntil: string;
 };
 
-// An event to pick: its name, and its name with its date ("Dutch Comic Con winter · 21 en 22 nov").
+// An event to pick: its name, and its name with its days ("Dutch Comic Con winter · 21 – 22 november").
 export type EventOption = {
 	id: number;
 	name: string;

@@ -11,7 +11,7 @@ import { loadStaff } from '@/data/content/thanks';
 import { eventChoicesQuery } from '@/data/events/eventChoices';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { formatDate, formatWhen, getDutchDay } from '@/lib/formatDates';
+import { formatDate, formatDaysWithMonth, formatWhen } from '@/lib/formatDates';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { EventOption, PartnershipDraft } from '@/materials/dashboard/content/PostSettings/PostSettings';
 import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
@@ -110,18 +110,8 @@ export type LoadedPost = {
 	staff: ContentPerson[];
 };
 
-// An event as a choice: its name and its days ("Dutch Comic Con winter · 21 en 22 nov").
-const formatEventLabel = (name: string, startsAt: string, endsAt: string | null): string => {
-	const start = new Date(startsAt);
-	const end = endsAt ? new Date(endsAt) : start;
-	const startDay = formatDate(start, 'shortDay');
-
-	if (getDutchDay(start) === getDutchDay(end)) {
-		return `${name} · ${startDay}`;
-	}
-
-	return `${name} · ${formatDate(start, 'dayNumber')} en ${formatDate(end, 'shortDay')}`;
-};
+// An event as a choice: its name and its days ("Dutch Comic Con winter · 21 – 22 november").
+const formatEventLabel = (name: string, startsAt: string, endsAt: string | null): string => `${name} · ${formatDaysWithMonth(startsAt, endsAt ?? startsAt)}`;
 
 const loadPost = async (postId: number, ownMemberId: number, client: QueryClient): Promise<LoadedPost | null> => {
 	const supabase = getSupabase();

@@ -18,7 +18,7 @@ import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
 import { buildEditEventUrl, buildEventPageUrl, buildScannerUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import type { EventPart } from '@/lib/events/buildEventUrls';
 import { findRosterGaps } from '@/lib/events/calculateRoster';
-import { formatDate, getDutchDay } from '@/lib/formatDates';
+import { formatDate, formatDaysWithMonth, getDutchDay } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -45,33 +45,14 @@ import ConSurvey from '@/materials/dashboard/surveys/ConSurvey/ConSurvey';
 // own.
 const PARTS: EventPart[] = ['programma', 'aanmeldingen', 'staff', 'rooster', 'kosten', 'na-afloop', 'enquete'];
 
-// The days of a con under its title: "21 november", "21 en 22 november", "12 t/m 14 maart".
-const formatConDates = (edition: LoadedConEdition): string | undefined => {
-	const first = edition.days[0];
-	const last = edition.days.at(-1);
-
-	if (!first || !last) {
-		return undefined;
-	}
-
-	if (first === last) {
-		return formatDate(first.date, 'day');
-	}
-
-	const isSameMonth = first.day.slice(0, 7) === last.day.slice(0, 7);
-	const start = isSameMonth ? formatDate(first.date, 'dayNumber') : formatDate(first.date, 'day');
-	const joiner = edition.days.length === 2 ? 'en' : 't/m';
-
-	return `${start} ${joiner} ${formatDate(last.date, 'day')}`;
-};
-
 // The date under the title. A member reads the day of the week and until when ("Zo 29 nov · 13:00 – 18:00"); the event
-// team the date and the start ("6 december · 14:30"); a con its days.
+// team the date and the start ("6 december · 14:30"); a con its days ("12 – 13 juni"), once it has any.
 const formatDateLine = (loaded: LoadedEvent, edition: LoadedConEdition | null, isTeam: boolean): string => {
-	const conDates = edition && formatConDates(edition);
+	const firstDay = edition?.days[0];
+	const lastDay = edition?.days.at(-1);
 
-	if (conDates) {
-		return conDates;
+	if (firstDay && lastDay) {
+		return formatDaysWithMonth(firstDay.date, lastDay.date);
 	}
 
 	const start = formatDate(loaded.startsAt, 'time');

@@ -13,9 +13,8 @@ import type { CostRow } from '@/data/money/costs';
 import { toCostRow, useRemoveCost, useSaveCost } from '@/data/money/costs';
 import { moneyEventCostsQuery } from '@/data/money/costsOfYear';
 import type { LoadedMoneyEventCosts } from '@/data/money/costsOfYear';
-import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
-import { formatDate, getDutchDay } from '@/lib/formatDates';
+import { formatDaysWithMonth } from '@/lib/formatDates';
 import { COSTS_URL } from '@/lib/money/buildMoneyUrls';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -25,24 +24,6 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import Hint from '@/materials/dashboard/Hint/Hint';
 import CostDrawer from '@/materials/dashboard/money/CostDrawer/CostDrawer';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
-
-// The days of an event: "21 november", or "21 en 22 november" for a con over two days, and "30 november en
-// 1 december" when it crosses a month. A longer event reads "21 tot en met 23 november".
-const formatEventDays = (event: MoneyEvent): string => {
-	const first = event.startsAt;
-	const last = event.endsAt ?? event.startsAt;
-
-	if (getDutchDay(first) === getDutchDay(last)) {
-		return formatDate(first, 'day');
-	}
-
-	const dayAfterFirst = new Date(first.getTime() + 24 * 60 * 60 * 1000);
-	const joiner = getDutchDay(dayAfterFirst) === getDutchDay(last) ? 'en' : 'tot en met';
-	const isSameMonth = getDutchDay(first).slice(0, 7) === getDutchDay(last).slice(0, 7);
-	const firstText = isSameMonth ? formatDate(first, 'dayNumber') : formatDate(first, 'day');
-
-	return `${firstText} ${joiner} ${formatDate(last, 'day')}`;
-};
 
 // The header: "Kosten" until the event has loaded (undefined), then its name, photo, days and kind. "Kosten toevoegen"
 // shows unless the event does not exist (null).
@@ -72,7 +53,7 @@ const getEventCostsHeader = (loaded: LoadedMoneyEventCosts | null | undefined, o
 		media: event.photoUrl ? { src: event.photoUrl } : undefined,
 		facts: [
 			{
-				text: formatEventDays(event),
+				text: formatDaysWithMonth(event.startsAt, event.endsAt ?? event.startsAt),
 				icon: 'calendar',
 			},
 		],
