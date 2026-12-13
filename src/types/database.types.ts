@@ -1457,6 +1457,7 @@ export type Database = {
           rank_synced_at: string | null
           show_on_thank_you_wall: boolean
           shows_card_banner: boolean
+          shows_in_who_goes: boolean
         }
         Insert: {
           about?: string | null
@@ -1481,6 +1482,7 @@ export type Database = {
           rank_synced_at?: string | null
           show_on_thank_you_wall?: boolean
           shows_card_banner?: boolean
+          shows_in_who_goes?: boolean
         }
         Update: {
           about?: string | null
@@ -1505,6 +1507,7 @@ export type Database = {
           rank_synced_at?: string | null
           show_on_thank_you_wall?: boolean
           shows_card_banner?: boolean
+          shows_in_who_goes?: boolean
         }
         Relationships: []
       }
@@ -2932,9 +2935,14 @@ export type Database = {
           module: Database["public"]["Enums"]["dashboard_module"]
         }[]
       }
-      my_supporter_tier: {
+      my_support: {
         Args: never
-        Returns: Database["public"]["Enums"]["supporter_tier"]
+        Returns: {
+          may_be_on_thank_you_wall: boolean
+          since: string
+          tier: Database["public"]["Enums"]["supporter_tier"]
+          total_cents: number
+        }[]
       }
       my_warns: {
         Args: never

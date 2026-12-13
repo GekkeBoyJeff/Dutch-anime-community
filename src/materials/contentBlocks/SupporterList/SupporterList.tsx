@@ -1,7 +1,7 @@
-// SupporterList is the "Lijst van supporters" block: the names of everyone who gave to DAC or helped at the stand or a
-// meetup, in lines under one big word, as on Steun DAC. A dot before each name shows the metal of their supporter tier,
-// or a ring for a helper; higher tiers come first and are written larger. Members turn their own name on or off under
-// Jij, so the list is whoever chose to be on it.
+// SupporterList is the "Lijst van supporters" block: the names of everyone who gave to DAC, in lines under one big
+// word, as on Steun DAC. A dot before each name shows the metal of their supporter tier; higher tiers come first and
+// are written larger, and who gave less than the first tier comes last, without a dot. Members who gave turn their own
+// name on or off under Jij, so the list is whoever chose to be on it.
 
 import { classNames } from '@/lib/classNames';
 import Column from '@/materials/basics/Column/Column';
@@ -12,22 +12,22 @@ import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import type { MemberCardTier } from '@/materials/components/MemberCard/MemberCard';
 
-// What someone did for DAC: gave (and so reached a supporter tier), or helped at the stand or a meetup.
-export type SupporterKind = MemberCardTier | 'helper';
+// What someone gave to DAC: enough for a supporter tier, or less ('donor', without a dot).
+export type SupporterKind = MemberCardTier | 'donor';
 
 // One name under the big word.
 export type SupporterPerson = {
 	// The name as the member chose to show it.
 	name: string;
-	// Whether they gave (their tier) or helped (see SupporterKind).
+	// Their supporter tier from everything they gave, or 'donor' below the first (see SupporterKind).
 	kind: SupporterKind;
 };
 
-// One line of the legend under the names: a kind and its name on screen.
+// One line of the legend under the names: a tier and its name on screen.
 export type SupporterLegendItem = {
-	// Which kind this line explains; its dot looks like the dots of that kind.
-	kind: SupporterKind;
-	// The name: 'Kyoudai', or 'Helpt mee' for a helper.
+	// Which tier this line explains; its dot looks like the dots of that tier.
+	kind: MemberCardTier;
+	// The name: 'Kyoudai'.
 	name: string;
 };
 
@@ -41,16 +41,15 @@ export type SupporterListProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// Everyone who gave or helped and chose to show their name, in the order they are shown: the highest tier first,
-	// then the helpers. loadSupporters fills it. Defaults to none.
+	// Everyone who gave and chose to show their name, in the order they are shown: the highest tier first, then who
+	// gave less than the first tier. loadSupporters fills it. Defaults to none.
 	items?: SupporterPerson[];
-	// The legend under the names, what each dot means, from the highest tier down and then the helpers. Defaults to
-	// none.
+	// The legend under the names, what each dot means, from the highest tier down. Defaults to none.
 	legend?: SupporterLegendItem[];
 	// The line under the legend: who is on it, and where you turn your own name on or off.
 	note?: string;
-	// How many gave or helped but did not turn their name on (loadSupporters counts them). They are counted in one
-	// sentence after the note. Defaults to 0.
+	// How many gave but did not turn their name on (loadSupporters counts them). They are counted in one sentence after
+	// the note. Defaults to 0.
 	anonymousCount?: number;
 };
 
@@ -107,10 +106,12 @@ const SupporterList = ({
 											key={index}
 											className={classNames('supporter-list-item', `is-${person.kind}`)}
 										>
-											<span
-												className="supporter-list-dot"
-												aria-hidden="true"
-											/>
+											{person.kind !== 'donor' && (
+												<span
+													className="supporter-list-dot"
+													aria-hidden="true"
+												/>
+											)}
 											{person.name}
 										</li>
 									))}

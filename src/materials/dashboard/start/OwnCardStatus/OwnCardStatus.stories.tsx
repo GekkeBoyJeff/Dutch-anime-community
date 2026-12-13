@@ -1,6 +1,6 @@
 // Storybook stories for OwnCardStatus: "Je kaart" and "Je status" on "Start" for a member in good standing (Default),
 // and when loading the card fails (Failed). Mock Service Worker answers the card: the member's row, the secret behind
-// the QR code, their warns, ban and supporter tier, and their visits to the stand.
+// the QR code, their warns, ban and what they gave on Ko-fi, and their visits to the stand.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -21,7 +21,12 @@ const meta: Meta<typeof OwnCardStatus> = {
 			http.post('*/rest/v1/rpc/my_card_token', () => HttpResponse.json('story-card-token')),
 			http.post('*/rest/v1/rpc/my_warns', () => HttpResponse.json([])),
 			http.post('*/rest/v1/rpc/my_ban', () => HttpResponse.json([])),
-			http.post('*/rest/v1/rpc/my_supporter_tier', () => HttpResponse.json(null)),
+			http.post('*/rest/v1/rpc/my_support', () => HttpResponse.json({
+				tier: null,
+				since: null,
+				total_cents: 0,
+				may_be_on_thank_you_wall: false,
+			})),
 			http.head('*/rest/v1/scans', () => answerCount(3)),
 		],
 		docs: {

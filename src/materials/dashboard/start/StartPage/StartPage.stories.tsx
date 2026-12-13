@@ -41,7 +41,12 @@ const meta: Meta<typeof StartPage> = {
 			http.post('*/rest/v1/rpc/my_card_token', () => HttpResponse.json('story-card-token')),
 			http.post('*/rest/v1/rpc/my_warns', () => HttpResponse.json([])),
 			http.post('*/rest/v1/rpc/my_ban', () => HttpResponse.json([])),
-			http.post('*/rest/v1/rpc/my_supporter_tier', () => HttpResponse.json(null)),
+			http.post('*/rest/v1/rpc/my_support', () => HttpResponse.json({
+				tier: null,
+				since: null,
+				total_cents: 0,
+				may_be_on_thank_you_wall: false,
+			})),
 			http.post('*/rest/v1/rpc/my_role_access', () => HttpResponse.json([])),
 			http.get('*/rest/v1/events', () => HttpResponse.json(EVENTS)),
 			http.get('*/rest/v1/signups', () => HttpResponse.json(SIGNUPS)),

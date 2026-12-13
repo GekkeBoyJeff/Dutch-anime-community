@@ -1,6 +1,7 @@
-// Storybook stories for OwnDetailsPage: "Jij › Gegevens" of a member in the team, with the form filled in from their own
-// row, "Over jou" and their banner, and the card "Je gegevens" (Default), and the page when loading fails (Failed). Mock
-// Service Worker answers the row and the banner's picture.
+// Storybook stories for OwnDetailsPage: "Jij › Gegevens" of a member in the team who gave on Ko-fi, with the form
+// filled in from their own row, "Over jou" and their banner, and the card "Je gegevens" (Default), of a member who
+// never gave, whose switch for the Thank you wall is off and cannot be switched on (WithoutDonation), and the page
+// when loading fails (Failed). Mock Service Worker answers the row, what the member gave and the banner's picture.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -16,9 +17,19 @@ const DETAILS = {
 	favourite_anime: 'Frieren',
 	card_photo: 'discord',
 	show_on_thank_you_wall: true,
+	shows_in_who_goes: true,
 	about: 'Regelt de stand op de cons en houdt de Discord gezellig.',
 	card_banner_path: '1/banner.webp',
 	shows_card_banner: true,
+};
+
+// What the member gave on Ko-fi, as my_support() gives it with .single(): one object. Kaikei, so they may have their
+// name on the Thank you wall.
+const SUPPORT = {
+	tier: 'kaikei',
+	since: '2025-03-02',
+	total_cents: 900,
+	may_be_on_thank_you_wall: true,
 };
 
 // The banner's picture, which the bucket's public address answers with: a drawn banner, so no picture is fetched from
@@ -38,13 +49,14 @@ const meta: Meta<typeof OwnDetailsPage> = {
 		},
 		msw: [
 			http.get('*/rest/v1/members', () => HttpResponse.json(DETAILS)),
+			http.post('*/rest/v1/rpc/my_support', () => HttpResponse.json(SUPPORT)),
 			http.get('*/storage/v1/object/public/card-banners/*', () => HttpResponse.text(BANNER, {
 				headers: { 'content-type': 'image/svg+xml' },
 			})),
 		],
 		docs: {
 			description: {
-				component: '"Jij › Gegevens": what you can change about yourself (the name on your card, your favourite anime, the photo on your card, your name on the Thank you wall; in the team also a few words for the back of your card and your own banner), downloading everything DAC keeps about you, and deleting your account. "Opslaan" is in the header; Enter in a field saves too.',
+				component: '"Jij › Gegevens": what you can change about yourself (the name on your card, your favourite anime, the photo on your card, whether the site shows that you go to an event, your name on the Thank you wall once you gave; in the team also a few words for the back of your card and your own banner), downloading everything DAC keeps about you, and deleting your account. "Opslaan" is in the header; Enter in a field saves too.',
 			},
 			story: {
 				inline: false,
@@ -59,6 +71,26 @@ export default meta;
 type Story = StoryObj<typeof OwnDetailsPage>;
 
 export const Default: Story = {};
+
+export const WithoutDonation: Story = {
+	parameters: {
+		msw: [
+			http.get('*/rest/v1/members', () => HttpResponse.json({
+				...DETAILS,
+				show_on_thank_you_wall: false,
+			})),
+			http.post('*/rest/v1/rpc/my_support', () => HttpResponse.json({
+				tier: null,
+				since: null,
+				total_cents: 0,
+				may_be_on_thank_you_wall: false,
+			})),
+			http.get('*/storage/v1/object/public/card-banners/*', () => HttpResponse.text(BANNER, {
+				headers: { 'content-type': 'image/svg+xml' },
+			})),
+		],
+	},
+};
 
 export const Failed: Story = {
 	parameters: {

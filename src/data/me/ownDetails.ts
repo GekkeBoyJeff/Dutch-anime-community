@@ -1,6 +1,7 @@
 // The signed-in member's own row as "Jij › Gegevens" shows and changes it: their name, card, banner and choices. RLS
 // lets a member change only their own row and only these columns; a banner goes into their own folder of the bucket
-// card-banners, the only one its policy lets them write.
+// card-banners, the only one its policy lets them write. Their name goes on the Thank you wall only when they gave:
+// the database refuses switching it on otherwise, and my_support() says whether they may.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -17,6 +18,8 @@ export type OwnProfile = {
 	favouriteAnime: string;
 	cardPhoto: Enums<'card_photo'>;
 	isOnThankYouWall: boolean;
+	// Whether the site shows their first name and card photo at the events they signed up for.
+	isShownInWhoGoes: boolean;
 	about: string;
 	// The banner of their team card: the one in card-banners, or a file just picked. Defaults to none.
 	banner?: PickedImage;
@@ -28,6 +31,8 @@ export type OwnDetails = {
 	// The name their card shows: the display name, or the Discord name without one.
 	name: string;
 	profile: OwnProfile;
+	// Whether they may switch their name on for the Thank you wall: only who gave on Ko-fi.
+	canBeOnThankYouWall: boolean;
 	// The path of the banner the row points at now, so a save knows which banner it replaces. Null without one.
 	savedBannerPath: string | null;
 };
@@ -45,13 +50,18 @@ const toCardBanner = (path: string | null): PickedImage | undefined => {
 };
 
 const loadOwnDetails = async (memberId: number): Promise<OwnDetails> => {
-	const { data } = await getSupabase()
-		.from('members')
-		.select('discord_name, display_name, favourite_anime, card_photo, show_on_thank_you_wall, about, card_banner_path, shows_card_banner')
-		// Filtered on the member's own id: with access to "Leden" the same select would return every member.
-		.eq('id', memberId)
-		.single()
-		.throwOnError();
+	const supabase = getSupabase();
+	const [{ data }, { data: support }] = await Promise.all([
+		supabase
+			.from('members')
+			.select('discord_name, display_name, favourite_anime, card_photo, show_on_thank_you_wall, shows_in_who_goes, about, card_banner_path, shows_card_banner')
+			// Filtered on the member's own id: with access to "Leden" the same select would return every member.
+			.eq('id', memberId)
+			.single()
+			.throwOnError(),
+		// What they gave on Ko-fi (Geld), which a member may not read themselves: always one row.
+		supabase.rpc('my_support').single().throwOnError(),
+	]);
 
 	return {
 		name: data.display_name ?? data.discord_name,
@@ -60,10 +70,12 @@ const loadOwnDetails = async (memberId: number): Promise<OwnDetails> => {
 			favouriteAnime: data.favourite_anime ?? '',
 			cardPhoto: data.card_photo,
 			isOnThankYouWall: data.show_on_thank_you_wall,
+			isShownInWhoGoes: data.shows_in_who_goes,
 			about: data.about ?? '',
 			banner: toCardBanner(data.card_banner_path),
 			isBannerShown: data.shows_card_banner,
 		},
+		canBeOnThankYouWall: support.may_be_on_thank_you_wall,
 		savedBannerPath: data.card_banner_path,
 	};
 };
@@ -98,6 +110,7 @@ const saveOwnDetails = async ({ memberId, profile, savedBannerPath }: OwnDetails
 				favourite_anime: profile.favouriteAnime.trim() || null,
 				card_photo: profile.cardPhoto,
 				show_on_thank_you_wall: profile.isOnThankYouWall,
+				shows_in_who_goes: profile.isShownInWhoGoes,
 				about: profile.about.trim() || null,
 				card_banner_path: bannerPath,
 				shows_card_banner: profile.isBannerShown,

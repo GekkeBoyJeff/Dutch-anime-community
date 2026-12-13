@@ -1,8 +1,8 @@
 -- pgTAP tests for who goes to an event (migration show_who_goes): anyone may ask; the count is who signed up, not the
--- waiting list; the places left count a freed place that was offered as taken; only who turned their name on is shown,
--- by first name and in the order they signed up, at most five; a concept is never returned; the photo is the one on
--- their card, never the Discord photo of someone who chose Amelia (migration one_rule_for_member_photos). Everything
--- runs in one transaction that is rolled back at the end.
+-- waiting list; the places left count a freed place that was offered as taken; only who chose to show that they go
+-- (migration only_supporters_on_thank_you_wall) is shown, by first name and in the order they signed up, at most five;
+-- a concept is never returned; the photo is the one on their card, never the Discord photo of someone who chose Amelia
+-- (migration one_rule_for_member_photos). Everything runs in one transaction that is rolled back at the end.
 
 begin;
 
@@ -12,9 +12,9 @@ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('d6000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-goes-' || number || '@test.invalid', '{"provider": "email"}', '{}'
 from generate_series(1, 9) as number;
 
--- 1 to 6 turned their name on, 7 did not, 8 is on the waiting list, 9 was offered a freed place. Everyone has a Discord
--- photo; 2 chose Amelia for their card.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, discord_avatar_url, display_name, card_photo, rank, show_on_thank_you_wall)
+-- 1 to 6 chose to show that they go, 7 did not, 8 is on the waiting list, 9 was offered a freed place. Everyone has a
+-- Discord photo; 2 chose Amelia for their card.
+insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, discord_avatar_url, display_name, card_photo, rank, shows_in_who_goes)
 select
 	'6600000000000000' || number,
 	('d6000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid,
@@ -65,7 +65,7 @@ select is(
 );
 select ok(
 	(select not ('Person7' = any (face_names)) from public.who_goes(array['pgtap-goes-meetup'])),
-	'who did not turn their name on is counted but never named'
+	'who did not choose to show it is counted but never named'
 );
 select is(
 	(select cardinality(face_photos) from public.who_goes(array['pgtap-goes-meetup'])),
