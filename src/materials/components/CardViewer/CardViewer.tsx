@@ -11,6 +11,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useState } from 'react';
 import type { AnimationEvent, KeyboardEvent } from 'react';
 
+import { centerInRow } from '@/lib/centerInRow';
 import { classNames } from '@/lib/classNames';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -132,28 +133,6 @@ const fitCardToStage = (stage: HTMLDivElement | null) => {
 	return () => observer.disconnect();
 };
 
-// Keeps the face of the card that shows in the middle of the row of faces when the row is wider than the screen (a
-// large team on a phone). It scrolls only the row: scrollIntoView would also scroll every box around it that can
-// scroll, and once the row is at its end, it moves the whole view sideways. React calls this when that face becomes the
-// current one.
-const scrollFaceIntoView = (face: HTMLButtonElement | null) => {
-	const row = face?.parentElement;
-
-	if (!face || !row) {
-		return;
-	}
-
-	const faceBox = face.getBoundingClientRect();
-	const rowBox = row.getBoundingClientRect();
-	// How far the middle of the face is from the middle of the row.
-	const distance = faceBox.left + faceBox.width / 2 - (rowBox.left + rowBox.width / 2);
-
-	row.scrollBy({
-		left: distance,
-		behavior: 'smooth',
-	});
-};
-
 // What stands beside the card: the person's role and group, their name and handle, and what they do in the team.
 const CardViewerText = ({
 	item,
@@ -197,7 +176,8 @@ const CardViewerText = ({
 	);
 };
 
-// The row under the card when there are several: the arrows, and between them a face for every card.
+// The row under the card when there are several: the arrows, and between them a face for every card. When the row is
+// wider than the screen (a large team on a phone), the face of the card on screen stays in its middle.
 const CardViewerSteps = ({
 	items,
 	value,
@@ -220,7 +200,7 @@ const CardViewerSteps = ({
 			{items.map((face, index) => (
 				<Interactive
 					key={`${face.card.handle}-${index}`}
-					ref={index === value ? scrollFaceIntoView : undefined}
+					ref={index === value ? centerInRow : undefined}
 					ariaLabel={face.card.name}
 					ariaCurrent={index === value ? 'step' : undefined}
 					onClick={() => onFaceClick(index)}

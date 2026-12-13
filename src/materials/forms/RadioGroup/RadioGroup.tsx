@@ -46,7 +46,8 @@ export type RadioGroupProps = {
 	isHorizontal?: boolean;
 	// The look of every choice (see RadioGroupVariant); defaults to default.
 	variant?: RadioGroupVariant;
-	// Puts cards side by side, this many per row at every width; defaults to one card per row.
+	// Puts cards side by side, this many per row from a tablet up; on a phone three stand under each other and four two by
+	// two. Defaults to one card per row.
 	columns?: 2 | 3 | 4;
 	// Disables every choice in the group; defaults to false.
 	disabled?: boolean;
@@ -58,11 +59,18 @@ export type RadioGroupProps = {
 	className?: string;
 };
 
-// How many of the twelve grid columns one card spans, per number of cards in a row.
+// How many of the twelve grid columns one card spans, per number of cards in a row. On a phone three or four cards side
+// by side leave a word of the label less room than it needs beside the dot in the corner, so there they wrap.
 const COLUMN_SPAN = {
 	2: 6,
-	3: 4,
-	4: 3,
+	3: {
+		default: 12,
+		tablet: 4,
+	},
+	4: {
+		default: 6,
+		tablet: 3,
+	},
 } as const;
 
 const RadioGroup = ({
