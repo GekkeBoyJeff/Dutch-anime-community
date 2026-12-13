@@ -11,7 +11,7 @@
 	}
 
 	@include bp(desktop) {
-		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-columns: panel-width(sidebar) minmax(0, 1fr);
 		grid-template-rows: none;
 	}
 
@@ -46,11 +46,14 @@
 		}
 
 		@include bp(desktop) {
+			--dashboard-shell-frame: min(var(--page-size), 100% + #{panel-width(sidebar)} - #{page-margin(left)} - #{page-margin(right)});
+			--dashboard-shell-start: max(var(--page-margin), #{page-margin(left)} + (100% + #{panel-width(sidebar)} - #{page-margin(left)} - #{page-margin(right)} - var(--dashboard-shell-frame)) / 2 - #{panel-width(sidebar)});
+
 			grid-column: 2;
-			justify-self: center;
-			inline-size: calc(100% - 2 * var(--page-margin));
-			max-inline-size: var(--page-size);
+			justify-self: start;
+			inline-size: min(var(--dashboard-shell-frame), 100% - var(--dashboard-shell-start) - #{page-margin(right)});
 			margin-block: page-margin(top) page-margin(bottom);
+			margin-inline-start: var(--dashboard-shell-start);
 		}
 
 		.dashboard-panel {
