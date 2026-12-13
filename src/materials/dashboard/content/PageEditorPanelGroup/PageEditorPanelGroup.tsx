@@ -24,7 +24,7 @@ const PageEditorPanelGroup = ({
 			{title && (
 				<Title
 					text={title}
-					size="caption"
+					size="caption-caps"
 					element="h3"
 				/>
 			)}

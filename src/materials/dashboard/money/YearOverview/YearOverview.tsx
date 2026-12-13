@@ -16,6 +16,7 @@ import { INCOME_KINDS } from '@/lib/money/incomeKinds';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
@@ -108,17 +109,26 @@ const YearOverviewPrint = ({
 	>
 		<section className="year-overview-print-page">
 			<PrintHead text={`Jaaroverzicht ${overview.year}`} />
-			<p className="year-overview-print-label body is-caption">Kosten, per evenement</p>
+			<Title
+				text="Kosten, per evenement"
+				size="caption-caps"
+			/>
 			<FactList
 				variant="end-value"
 				items={buildLineFacts(costLines, overview.paidCents)}
 			/>
-			<p className="year-overview-print-label body is-caption">Inkomsten</p>
+			<Title
+				text="Inkomsten"
+				size="caption-caps"
+			/>
 			<FactList
 				variant="end-value"
 				items={buildLineFacts(incomeLines, overview.receivedCents)}
 			/>
-			<p className="year-overview-print-label body is-caption">Resultaat</p>
+			<Title
+				text="Resultaat"
+				size="caption-caps"
+			/>
 			<FactList
 				variant="end-value"
 				items={[

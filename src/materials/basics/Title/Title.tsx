@@ -8,7 +8,7 @@ import type { ElementType } from 'react';
 import { classNames } from '@/lib/classNames';
 
 // How big a title looks (see TitleProps).
-type TitleSize = 'jumbo' | 'display' | 1 | 2 | 3 | 4 | 'caption';
+type TitleSize = 'jumbo' | 'display' | 1 | 2 | 3 | 4 | 'caption' | 'caption-caps';
 
 export type TitleProps = {
 	// The editor's text. May contain a little HTML, such as an <em> or a <br>, which Title cleans. Use this or text.
@@ -17,11 +17,12 @@ export type TitleProps = {
 	// this or value.
 	text?: string;
 	// How big it looks: 'jumbo' (a single big word, such as Thank you), 'display' (the largest title, once per page),
-	// then 1 (section titles) to 4 (item titles and names), and 'caption' (the small title over a group of fields or
-	// choices). Defaults to 2.
+	// then 1 (section titles) to 4 (item titles and names), 'caption' (the small title over a group of fields or
+	// choices) and 'caption-caps' (the same size in grey capitals, over a list or a group of options in a panel or a
+	// dialog). Defaults to 2.
 	size?: TitleSize;
 	// The HTML element. Defaults to the heading that matches the size (size 3 gives an <h3>, display and jumbo an
-	// <h1>, a caption a <p>), so you can make an <h2> look like an h4, or give a <p> the look of a heading.
+	// <h1>, a caption of either kind a <p>), so you can make an <h2> look like an h4, or give a <p> the look of a heading.
 	element?: ElementType;
 	// The element's id, for an anchor or an aria-labelledby. Defaults to none.
 	id?: string;
@@ -30,7 +31,7 @@ export type TitleProps = {
 };
 
 // The element a size is when none is given: the page's <h1> for jumbo and display, the heading of its level for 1 to 4,
-// and a <p> for a caption, which has no level of its own.
+// and a <p> for a caption of either kind, which has no level of its own.
 const DEFAULT_ELEMENTS: Record<TitleSize, 'h1' | 'h2' | 'h3' | 'h4' | 'p'> = {
 	jumbo: 'h1',
 	display: 'h1',
@@ -39,6 +40,7 @@ const DEFAULT_ELEMENTS: Record<TitleSize, 'h1' | 'h2' | 'h3' | 'h4' | 'p'> = {
 	3: 'h3',
 	4: 'h4',
 	caption: 'p',
+	'caption-caps': 'p',
 };
 
 const Title = ({

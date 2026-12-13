@@ -3,7 +3,8 @@
 // its "Overzicht" (Default), its tab "Contacten" (Contacts), its tab "Praktisch" (Practical), its tab "Documenten"
 // (Documents) and its tab "Edities" (Editions); a convention that does not exist (Missing), and when loading fails
 // (Failed). Mock Service Worker answers the page's requests, who may keep the contact, for "Aanpassen" and "Iemand van
-// DAC", a line written down under "Wat er is afgesproken", and "Opslaan" on Praktisch.
+// DAC", a line written down under "Wat er is afgesproken", "Opslaan" on Praktisch, and what "Nieuwe editie" takes over
+// from the latest edition and "Editie maken".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -169,6 +170,17 @@ const EDITION_NUMBERS = [
 	},
 ];
 
+// What "Nieuwe editie" takes over from the latest edition, as con_editions gives the columns it asks for; asked for
+// as a list ("Bestaande con koppelen"), every con already has a convention.
+const LATEST_EDITION_SETTINGS = {
+	stand: 'F12',
+	staff_entrance: 'hal 7 noord',
+	ticket_url: 'example.com/tickets',
+	block_minutes: 120,
+	min_per_block: 3,
+	max_per_block: 6,
+};
+
 // Who may keep the contact, as list_cons_editors() gives them, for "Aanpassen".
 const EDITORS = [
 	{
@@ -204,10 +216,16 @@ const meta: Meta<typeof ConventionPage> = {
 			http.post('*/rest/v1/rpc/list_cons_editors', () => HttpResponse.json(EDITORS)),
 			http.post('*/rest/v1/convention_agreements', () => new HttpResponse(null, { status: 201 })),
 			http.post('*/rest/v1/rpc/set_convention_practical', () => new HttpResponse(null, { status: 204 })),
+			http.get('*/rest/v1/con_editions', ({ request }) => {
+				const isOneObject = request.headers.get('accept')?.includes('vnd.pgrst.object') ?? false;
+
+				return HttpResponse.json(isOneObject ? LATEST_EDITION_SETTINGS : []);
+			}),
+			http.post('*/rest/v1/rpc/create_convention_edition', () => HttpResponse.json(13)),
 		],
 		docs: {
 			description: {
-				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" and "Verwijderen", and its tabs: the "Overzicht" (the next edition with its files, what was agreed last, who at DAC keeps the contact, the people at the con and the numbers of the last edition), "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there), "Praktisch" (where the con is and its parts, each marked when the staff reads it, changed all at once under "Aanpassen"), "Documenten" (the documents of its editions) and "Edities" (what the system counts of each edition). Someone at the con opens over the tab, from its address (&contact=).',
+				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie" (which takes over the latest edition\'s stand, ticket link and blocks), and its tabs: the "Overzicht" (the next edition with its files, what was agreed last, who at DAC keeps the contact, the people at the con and the numbers of the last edition), "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there), "Praktisch" (where the con is and its parts, each marked when the staff reads it, changed all at once under "Aanpassen"), "Documenten" (the documents of its editions) and "Edities" (what the system counts of each edition). Someone at the con opens over the tab, from its address (&contact=).',
 			},
 			story: {
 				inline: false,

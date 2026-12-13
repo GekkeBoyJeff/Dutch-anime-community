@@ -78,7 +78,7 @@ const AddBlockOptions = ({
 					>
 						<Title
 							text={label}
-							size="caption"
+							size="caption-caps"
 							element="h3"
 						/>
 						<div className="add-block-dialog-options">

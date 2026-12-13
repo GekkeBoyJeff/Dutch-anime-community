@@ -13,10 +13,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: spacing(l);
-
-		.year-overview-print-label {
-			color: $color-secondary;
-			text-transform: uppercase;
-		}
 	}
 }

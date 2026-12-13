@@ -187,6 +187,12 @@ h6 {
 	&.is-caption {
 		@include type(caption);
 	}
+
+	&.is-caption-caps {
+		@include type(caption);
+		color: $color-secondary;
+		text-transform: uppercase;
+	}
 }
 
 .body {
