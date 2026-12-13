@@ -1,6 +1,7 @@
 // Storybook stories for DataTable: a list of members with their faces (Default), a list of tickets with an icon,
 // the faces of who was in it and a ⋯ menu (Tickets), the editions of a con sorted by a heading, with their average
-// above them and pages under them (Editions), and conventions with their short names (Conventions).
+// above them, a chevron at the end of each and pages under them (Editions), and conventions with their short names
+// (Conventions).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -14,7 +15,7 @@ const meta: Meta<typeof DataTable> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A list of records as a table: the header, then one row per item whose name links the whole row. Every cell is data of one kind (a name, text, a tag, a person or faces), so it looks the same on every page. Below the tablet width the header and the detail columns hide, and the name shows its summary line. A page may let the headings sort the rows, put a row such as an average above them, and show the rows a page at a time with ‹ and ›; it sorts the rows itself.',
+				component: 'A list of records as a table: the header, then one row per item whose name links the whole row. Every cell is data of one kind (a name, text, a tag, a person or faces), so it looks the same on every page. Below the tablet width the header and the detail columns hide, and the name shows its summary line. A page may let the headings sort the rows (a chevron marks the column), put a row such as an average above them on the colour of a card, end each row that opens in an icon such as a chevron, and show the rows a page at a time, with which rows show on the left and ‹ and › on the right; it sorts the rows itself.',
 			},
 		},
 	},
@@ -253,16 +254,16 @@ export const Editions: Story = {
 						value: 'Zomer 2027',
 						url: '/dashboard/evenementen/evenement/?id=3',
 						sub: '12 – 13 jun 2027',
-						summary: '12 – 13 jun 2027 · 9 staff · komt eraan',
+						summary: '12 – 13 jun 2027 · 9 staff · Komt eraan',
 					},
 					{
 						kind: 'text',
 						value: '9',
 					},
 					{
-						kind: 'text',
+						kind: 'tag',
 						value: 'Komt eraan',
-						tone: 'quiet',
+						tone: 'purple',
 					},
 					{
 						kind: 'text',
@@ -331,6 +332,7 @@ export const Editions: Story = {
 			itemName: 'edities',
 			onPageChange: fn(),
 		},
+		trailingIcon: 'chevron-right',
 	},
 };
 

@@ -6,6 +6,6 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 
 export const STAFF_TAG: TagProps = {
 	value: 'Staff ziet dit',
-	tone: 'good',
+	tone: 'good-text',
 	icon: 'eye',
 };

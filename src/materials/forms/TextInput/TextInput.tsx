@@ -5,7 +5,9 @@
 // the <input> itself. A date or time field opens the browser's calendar or clock when it is clicked, and can still be
 // typed in.
 // A consumer can hide the browser's own picker button of a date or time field with --text-input-picker-display: none;
-// not set, the browser shows it as it always does.
+// not set, the browser shows it as it always does. A consumer can take away the field's line at rest and on hover with
+// --field-control-shadow: none and --field-control-shadow-hover: none, for a title or a label typed in place; not set,
+// the line shows. Keyboard focus and an error keep their ring either way.
 
 // 'use client' makes this component also run in the browser: Base UI's input reads the Field around it through React
 // context, which Next.js allows only there.

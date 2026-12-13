@@ -1,17 +1,18 @@
 // ConventionPracticalEditor is the form of a convention's "Praktisch": a bar that says the change holds for every
-// edition, with "Annuleren" and "Opslaan", then the convention's address and each part with its icon, its title, whether
-// the staff reads it, and its lines, each a label with what it says.
+// edition, with "Annuleren" and "Opslaan", then the convention's address and each part as it reads, without a frame: its
+// icon and its title in bold with "Staff ziet dit" beside them, and its lines, each a label in grey with what it says in
+// a field. The title and the labels are typed in place; a part's ⋯ menu chooses its icon and takes it away.
 
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Icon from '@/materials/basics/Icon/Icon';
 import Meta from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
-import Card from '@/materials/components/Card/Card';
 import type { Fact } from '@/materials/components/FactList/FactList';
+import Menu from '@/materials/components/Menu/Menu';
+import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Field from '@/materials/forms/Field/Field';
-import FieldRow from '@/materials/forms/FieldRow/FieldRow';
-import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { Constants } from '@/types/database.types';
@@ -80,9 +81,9 @@ const ICON_LABELS: Record<Enums<'practical_part_icon'>, string> = {
 	warning: 'Regels',
 };
 
-// The icons a part can have, in the order the database lists them, each with its word.
-const ICON_ITEMS = Constants.public.Enums.practical_part_icon.map((icon) => ({
-	value: icon,
+// The icons a part can have, in the order the database lists them, each with its word, as the choice in a part's ⋯
+// menu.
+const ICON_ITEMS: MenuItem[] = Constants.public.Enums.practical_part_icon.map((icon) => ({
 	label: ICON_LABELS[icon],
 	icon,
 }));
@@ -98,8 +99,9 @@ type PracticalPartFieldsProps = {
 	onRemove: () => void;
 };
 
-// The card of one part: its icon and title, "Staff ziet dit", each line as a label and what it says with a button that
-// takes the line away, and under them "Regel" and "Onderdeel weghalen".
+// One part: its icon, its title typed in place, "Staff ziet dit" and its ⋯ menu on one row, then each line as a label
+// typed in place beside a field with what it says, and "Regel" under them. A line left empty is not saved, so emptying
+// a line takes it away.
 const PracticalPartFields = ({
 	part,
 	number,
@@ -111,9 +113,9 @@ const PracticalPartFields = ({
 		facts: part.facts.with(index, line),
 	});
 
-	// The choice hands back a plain string; only an icon of the set goes into the part.
-	const handleIconChange = (value: string | null) => {
-		const icon = Constants.public.Enums.practical_part_icon.find((item) => item === value);
+	// The menu hands back the word of the icon chosen; only an icon of the set goes into the part.
+	const handleIconChange = (label: string) => {
+		const icon = Constants.public.Enums.practical_part_icon.find((item) => ICON_LABELS[item] === label);
 
 		if (icon) {
 			onChange({
@@ -124,20 +126,12 @@ const PracticalPartFields = ({
 	};
 
 	return (
-		<Card
-			variant="outline"
-			ariaLabel={part.title || `Onderdeel ${number}`}
+		<section
+			className="convention-practical-editor-part"
+			aria-label={part.title || `Onderdeel ${number}`}
 		>
-			<FieldRow>
-				<Field className="convention-practical-editor-icon">
-					<Select
-						size="small"
-						ariaLabel={`Icoon van onderdeel ${number}`}
-						items={ICON_ITEMS}
-						value={part.icon}
-						onValueChange={handleIconChange}
-					/>
-				</Field>
+			<div className="convention-practical-editor-head">
+				<Icon name={part.icon} />
 				<Field
 					error="Een onderdeel heeft een titel nodig."
 					isInvalid={part.title.trim() === ''}
@@ -154,82 +148,72 @@ const PracticalPartFields = ({
 						})}
 					/>
 				</Field>
-			</FieldRow>
-			<Switch
-				size="compact"
-				label="Staff ziet dit"
-				checked={part.isForStaff}
-				onCheckedChange={(isForStaff) => onChange({
-					...part,
-					isForStaff,
-				})}
-			/>
+				<Switch
+					size="compact"
+					label="Staff ziet dit"
+					checked={part.isForStaff}
+					onCheckedChange={(isForStaff) => onChange({
+						...part,
+						isForStaff,
+					})}
+				/>
+				<Menu
+					triggerLabel={`Meer voor onderdeel ${number}`}
+					heading="Icoon"
+					items={ICON_ITEMS}
+					value={ICON_LABELS[part.icon]}
+					onValueChange={handleIconChange}
+					actions={[
+						{
+							label: 'Onderdeel weghalen',
+							icon: 'trash',
+							isDanger: true,
+							onClick: onRemove,
+						},
+					]}
+				/>
+			</div>
 			{part.facts.map((fact, index) => (
 				<div
 					// Lines have no id of their own; their place in the part is what the fields change.
 					key={index}
 					className="convention-practical-editor-line"
 				>
-					<FieldRow>
-						<Field className="convention-practical-editor-label">
-							<TextInput
-								size="small"
-								aria-label={`Regel ${index + 1}: waarover`}
-								value={fact.label}
-								placeholder="Bijv. Auto"
-								onChange={(change) => changeLine(index, {
-									...fact,
-									label: change.target.value,
-								})}
-							/>
-						</Field>
-						<Field>
-							<TextInput
-								size="small"
-								aria-label={`Regel ${index + 1}: wat er staat`}
-								value={fact.value}
-								placeholder="Bijv. P1, parkeerkaart nodig"
-								onChange={(change) => changeLine(index, {
-									...fact,
-									value: change.target.value,
-								})}
-							/>
-						</Field>
-					</FieldRow>
-					<Button
-						variant="text"
+					<TextInput
 						size="small"
-						icon="close"
-						ariaLabel={`Regel ${index + 1} weghalen`}
-						onClick={() => onChange({
-							...part,
-							facts: part.facts.toSpliced(index, 1),
+						className="convention-practical-editor-label"
+						aria-label={`Regel ${index + 1}: waarover`}
+						value={fact.label}
+						placeholder="Bijv. Auto"
+						onChange={(change) => changeLine(index, {
+							...fact,
+							label: change.target.value,
+						})}
+					/>
+					<TextInput
+						size="small"
+						aria-label={`Regel ${index + 1}: wat er staat`}
+						value={fact.value}
+						placeholder="Bijv. P1, parkeerkaart nodig"
+						onChange={(change) => changeLine(index, {
+							...fact,
+							value: change.target.value,
 						})}
 					/>
 				</div>
 			))}
-			<div className="convention-practical-editor-part-actions">
-				{part.facts.length < MAX_LINES && (
-					<Button
-						value="Regel"
-						variant="text"
-						size="small"
-						icon="plus"
-						onClick={() => onChange({
-							...part,
-							facts: [...part.facts, EMPTY_LINE],
-						})}
-					/>
-				)}
+			{part.facts.length < MAX_LINES && (
 				<Button
-					value="Onderdeel weghalen"
-					variant="text-danger"
-					size="small"
-					icon="trash"
-					onClick={onRemove}
+					value="Regel"
+					variant="text-strong"
+					icon="plus"
+					onClick={() => onChange({
+						...part,
+						facts: [...part.facts, EMPTY_LINE],
+					})}
 				/>
-			</div>
-		</Card>
+			)}
+		</section>
 	);
 };
 
@@ -259,12 +243,10 @@ const ConventionPracticalEditor = ({
 					<Button
 						value="Annuleren"
 						variant="outline"
-						size="small"
 						onClick={onCancel}
 					/>
 					<Button
 						value="Opslaan"
-						size="small"
 						disabled={!isComplete}
 						isPending={isPending}
 						onClick={onSave}
@@ -315,7 +297,7 @@ const ConventionPracticalEditor = ({
 			)}
 			<Button
 				value="Onderdeel toevoegen"
-				variant="dashed"
+				variant="text-strong"
 				icon="plus"
 				onClick={() => onValueChange({
 					...value,

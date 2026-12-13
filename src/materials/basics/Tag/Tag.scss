@@ -50,6 +50,14 @@
 		}
 	}
 
+	&.is-good-text {
+		gap: spacing(xs);
+		padding: 0;
+		background-color: transparent;
+		color: $status-success-text;
+		font-weight: $weight-semibold;
+	}
+
 	&.is-yellow {
 		background-color: $status-warning;
 		color: $status-warning-text;

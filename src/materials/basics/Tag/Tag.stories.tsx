@@ -56,6 +56,14 @@ export const Good: Story = {
 	},
 };
 
+export const GoodText: Story = {
+	args: {
+		value: 'Staff ziet dit',
+		tone: 'good-text',
+		icon: 'eye',
+	},
+};
+
 export const Pill: Story = {
 	args: {
 		value: 'Live',

@@ -1,11 +1,13 @@
 // FilterBar is the row above a dashboard list or overview that chooses what it shows: a choice (such as the mailbox),
-// the filters with their counts as a row of pills, a search and one button at its end. On a phone the search comes
-// first and the button last, each at full width, and the pills scroll sideways; from a tablet up the filters stand on
-// the left and the search and the button on the right, and a short upright line parts the choice from the filters. The
-// search is the dashboard's small field (46 high), as high as the dashboard's buttons.
+// the filters with their counts as a row of pills, a search, a short line on how the list works and one button at its
+// end. On a phone the search comes first and the button last, each at full width, and the pills scroll sideways; from a
+// tablet up the filters stand on the left and the search, the line and the button on the right, and a short upright
+// line parts the choice from the filters. Without filters the search leads, with the choice beside it. The search is
+// the dashboard's small field (46 high), as high as the dashboard's buttons.
 
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Button from '@/materials/basics/Button/Button';
+import Hint from '@/materials/dashboard/Hint/Hint';
 import type { SegmentedControlProps } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import type { SelectProps } from '@/materials/forms/Select/Select';
@@ -31,6 +33,8 @@ export type FilterBarProps<Value extends string> = {
 	filters?: SegmentedControlProps<Value>;
 	// The search over the list. Defaults to none.
 	search?: FilterBarSearch;
+	// A short line on how the list works, before the button ("Klik een kop om te sorteren"). Defaults to none.
+	hint?: string;
 	// One button at the end of the bar, such as "Staff toevoegen". Defaults to none.
 	action?: ButtonProps;
 };
@@ -39,6 +43,7 @@ const FilterBar = <Value extends string>({
 	choice,
 	filters,
 	search,
+	hint,
 	action,
 }: FilterBarProps<Value>) => (
 	<div className="filter-bar">
@@ -70,6 +75,7 @@ const FilterBar = <Value extends string>({
 				onChange={(change) => search.onValueChange(change.target.value)}
 			/>
 		)}
+		{hint && <Hint text={hint} />}
 		{action && (
 			<Button
 				{...action}

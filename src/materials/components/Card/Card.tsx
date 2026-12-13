@@ -10,25 +10,29 @@ import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
+import type { ButtonProps, ButtonVariant } from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
+
+// The surfaces a card can have (see CardProps).
+type CardVariant = 'outline' | 'inset' | 'plain';
 
 export type CardProps = {
 	// The surface. Leave it out for the standard card, filled and with a shadow; 'outline' is only a thin line around
 	// it, with no fill or shadow of its own; 'inset' puts the head above the surface instead of in it, and fills the
 	// surface with the colorset's card colour (cream on white), with a thin line around it; 'plain' has no surface at
 	// all, for a page that is drawn without cards: a small heading, in grey capitals on a phone, over what it holds.
-	variant?: 'outline' | 'inset' | 'plain';
+	variant?: CardVariant;
 	// The title in the head, an h2 in the size of an item's title. Defaults to none.
 	title?: string;
 	// A text link with an arrow on the right of the head, to where the card's subject continues ("Agenda"). A card has
 	// a link or an action, not both. Defaults to none.
 	link?: SectionHeadLink;
 	// One button on the right of the head ("Exporteren"). Card draws it as an outline button: small with a word, round
-	// with only an icon, which then needs an ariaLabel; the plain card as a text button. A card has a link or an action,
-	// not both. Defaults to none.
+	// with only an icon, which then needs an ariaLabel; the plain card as a text button, or as a strong one when the
+	// action asks for 'text-strong' (adding one more, "Contact toevoegen"). A card has a link or an action, not both.
+	// Defaults to none.
 	action?: ButtonProps;
 	// The name a screen reader reads for the card. Defaults to its title; a card whose heading sits in what it holds
 	// passes that heading's text.
@@ -37,6 +41,15 @@ export type CardProps = {
 	children?: ReactNode;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
+};
+
+// How the head's button looks: outlined on a surface; on the plain card a text button, strong when it adds one more.
+const getActionVariant = (cardVariant: CardVariant | undefined, action: ButtonProps): ButtonVariant => {
+	if (cardVariant !== 'plain') {
+		return 'outline';
+	}
+
+	return action.variant === 'text-strong' ? 'text-strong' : 'text';
 };
 
 const Card = ({
@@ -76,7 +89,7 @@ const Card = ({
 					{action && (
 						<Button
 							{...action}
-							variant={variant === 'plain' ? 'text' : 'outline'}
+							variant={getActionVariant(variant, action)}
 						/>
 					)}
 				</div>

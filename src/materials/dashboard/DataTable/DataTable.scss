@@ -44,7 +44,7 @@
 		}
 
 		&.is-summary {
-			color: $color-secondary;
+			background-color: $card;
 		}
 
 		&:first-child {
@@ -199,6 +199,13 @@
 				text-align: end;
 			}
 
+			&.is-trail {
+				inline-size: 1%;
+				padding-inline-start: 0;
+				color: $color-tertiary;
+				text-align: end;
+			}
+
 			.data-table-person {
 				display: inline-flex;
 				align-items: center;
@@ -226,11 +233,10 @@
 		.data-table-pager {
 			display: flex;
 			align-items: center;
-			justify-content: flex-end;
 			gap: spacing(s);
 
 			.data-table-range {
-				margin-inline-end: spacing(s);
+				margin-inline-end: auto;
 				color: $color-secondary;
 				font-variant-numeric: tabular-nums;
 			}

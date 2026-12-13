@@ -9,7 +9,7 @@ const meta: Meta<typeof FileUpload> = {
 		docs: {
 			description: {
 				component:
-					'A drop area for files over a real file input. Files of the wrong type or size are refused and named.',
+					'A drop area for files over a real file input: a block with its words in the middle, or one slim line above a list. Files of the wrong type or size are refused and named.',
 			},
 		},
 	},
@@ -35,5 +35,16 @@ export const WithButton: Story = {
 		description: 'Een foto of pdf, hooguit 10 MB',
 		buttonLabel: 'Kies een bestand',
 		accept: 'image/*,application/pdf',
+	},
+};
+
+// One slim line above a list of files, read as one sentence.
+export const Bar: Story = {
+	args: {
+		variant: 'bar',
+		label: 'Sleep een bestand hierheen',
+		buttonLabel: 'kies een bestand',
+		description: 'PDF, Word of een foto, tot 10 MB',
+		accept: '.pdf,.doc,.docx,image/*',
 	},
 };

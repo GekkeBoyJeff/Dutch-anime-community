@@ -1,7 +1,7 @@
-// ConventionEditions is the tab "Edities" of a convention: its editions as a table of what the system counts of each
-// (the stand, the staff, the members scanned there and the costs), with their average on top, sorting by every column,
-// ten per page and a filter per kind of edition ("Zomer", "Winter"). Whoever may change Cons and Evenementen links cons
-// that are already under Evenementen to it here.
+// ConventionEditions is the tab "Edities" of a convention: its editions as a table, without a line around it, of what
+// the system counts of each (the stand, the staff, the members scanned there and the costs), with their average on top,
+// sorting by every column, ten per page and a filter per group of editions ("Zomer", "Winter"), the group of the newest
+// edition first. Whoever may change Cons and Evenementen links cons that are already under Evenementen to it here.
 
 import { useState } from 'react';
 
@@ -21,7 +21,6 @@ import type { UnlinkedConEdition } from '@/materials/dashboard/cons/LinkConEditi
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableColumn, DataTableItem, DataTableSort } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import Hint from '@/materials/dashboard/Hint/Hint';
 
 export type ConventionEditionsProps = {
 	// The convention with its editions and what the system counts of each, as its page loaded it.
@@ -84,7 +83,7 @@ const EDITION_COLUMNS: EditionColumn[] = [
 	},
 ];
 
-// The kind of an edition: its name without the year, "Zomer" for "Zomer 2027"; empty for an edition named only by its
+// The group of an edition: its name without the year, "Zomer" for "Zomer 2027"; empty for an edition named only by its
 // year.
 const getEditionGroup = (edition: ConventionEdition): string => edition.name.replace(/\s*\d{4}$/, '');
 
@@ -119,12 +118,12 @@ const sortEditions = (editions: ConventionEdition[], sort: DataTableSort): Conve
 // A count as the table writes it ("1.204"), or none.
 const formatCount = (count: number | undefined): string | undefined => (count === undefined ? undefined : COUNT_FORMAT.format(count));
 
-// A value in its column or, when there is none, the empty text ("—", "Komt eraan") in the quiet colour.
-const buildValueCell = (value: string | undefined, emptyValue = '—') => {
+// A value in its column or, when there is none, "—" in the quiet colour.
+const buildValueCell = (value: string | undefined) => {
 	if (value === undefined) {
 		return {
 			kind: 'text' as const,
-			value: emptyValue,
+			value: '—',
 			tone: 'quiet' as const,
 		};
 	}
@@ -135,12 +134,30 @@ const buildValueCell = (value: string | undefined, emptyValue = '—') => {
 	};
 };
 
+// What an edition that is still to come says where its scanned members will stand.
+const UPCOMING = 'Komt eraan';
+
+// The cell of the members scanned at an edition: their number once it is over, a tag "Komt eraan" while it is still to
+// come.
+const buildScannedCell = (edition: ConventionEdition, scanned: string | undefined) => {
+	if (!edition.isPast) {
+		return {
+			kind: 'tag' as const,
+			value: UPCOMING,
+			tone: 'purple' as const,
+		};
+	}
+
+	return buildValueCell(scanned);
+};
+
 // The row of an edition: its name and days as the link to it under Evenementen, then its stand, staff, scanned members
 // ("Komt eraan" while it is still to come) and costs; on a phone the numbers stand under the name instead.
 const buildEditionRow = (edition: ConventionEdition): DataTableItem => {
 	const days = formatDaysWithMonth(edition.startsAt, edition.endsAt, 'shortWithYear');
 	const staff = formatCount(edition.numbers?.staffCount);
 	const scanned = formatCount(getScannedMembers(edition));
+	const scannedFact = edition.isPast ? scanned && `${scanned} gescand` : UPCOMING;
 	const costsCents = edition.numbers?.costsCents;
 	const costs = costsCents === undefined ? undefined : formatEuros(costsCents);
 
@@ -152,11 +169,11 @@ const buildEditionRow = (edition: ConventionEdition): DataTableItem => {
 				value: edition.name,
 				url: buildEventPageUrl(edition.eventId),
 				sub: days,
-				summary: [days, staff && `${staff} staff`, scanned && `${scanned} gescand`, costs].filter(Boolean).join(' · '),
+				summary: [days, staff && `${staff} staff`, scannedFact, costs].filter(Boolean).join(' · '),
 			},
 			buildValueCell(edition.stand),
 			buildValueCell(staff),
-			buildValueCell(scanned, edition.isPast ? '—' : 'Komt eraan'),
+			buildScannedCell(edition, scanned),
 			buildValueCell(costs),
 		],
 	};
@@ -220,7 +237,9 @@ const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 	const { editions } = convention;
 	// Linking changes the con under Evenementen, so it needs both.
 	const canLink = hasEditAccess(modules, 'cons') && hasEditAccess(modules, 'events');
-	const groups = [...new Set(editions.map(getEditionGroup).filter(Boolean))];
+	// The groups in the order of their newest edition: "Zomer" before "Winter" when the newest edition is in summer.
+	const newestGroups = editions.toReversed().map(getEditionGroup);
+	const groups = [...new Set(newestGroups)].filter(Boolean);
 	const visibleEditions = group === ALL_EDITIONS ? editions : editions.filter((edition) => getEditionGroup(edition) === group);
 	const sortedEditions = sortEditions(visibleEditions, sort);
 
@@ -272,32 +291,30 @@ const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 				/>
 			)}
 			{editions.length > 0 && (
-				<Stack>
-					{(groups.length > 1 || linkAction) && (
-						<FilterBar
-							filters={groups.length > 1
-								? {
-									ariaLabel: 'Welke edities',
-									value: group,
-									onValueChange: handleGroupChange,
-									items: [
-										{
-											value: ALL_EDITIONS,
-											label: 'Alle',
-											count: editions.length,
-										},
-										...groups.map((name) => ({
-											value: name,
-											label: name,
-											count: editions.filter((edition) => getEditionGroup(edition) === name).length,
-										})),
-									],
-								}
-								: undefined}
-							action={linkAction}
-						/>
-					)}
-					<Hint text="Klik een kop om te sorteren · gescande leden: één keer per lid per dag" />
+				<Stack className="convention-editions">
+					<FilterBar
+						filters={groups.length > 1
+							? {
+								ariaLabel: 'Welke edities',
+								value: group,
+								onValueChange: handleGroupChange,
+								items: [
+									{
+										value: ALL_EDITIONS,
+										label: 'Alle',
+										count: editions.length,
+									},
+									...groups.map((name) => ({
+										value: name,
+										label: name,
+										count: editions.filter((edition) => getEditionGroup(edition) === name).length,
+									})),
+								],
+							}
+							: undefined}
+						hint="Klik een kop om te sorteren · gescande leden: één keer per lid per dag"
+						action={linkAction}
+					/>
 					<DataTable
 						columns={EDITION_COLUMNS}
 						items={sortedEditions.map(buildEditionRow)}
@@ -310,6 +327,7 @@ const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 							itemName: 'edities',
 							onPageChange: setPage,
 						}}
+						trailingIcon="chevron-right"
 					/>
 				</Stack>
 			)}

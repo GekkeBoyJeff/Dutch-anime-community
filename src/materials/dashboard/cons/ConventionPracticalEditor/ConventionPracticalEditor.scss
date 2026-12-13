@@ -16,29 +16,61 @@
 		}
 	}
 
-	.convention-practical-editor-icon {
-		flex: 0 1 10rem;
-	}
-
-	.convention-practical-editor-line {
+	.convention-practical-editor-part {
 		display: flex;
-		align-items: center;
+		flex-direction: column;
+		align-items: flex-start;
 		gap: spacing(s);
 
-		.field-row {
-			flex: 1;
-			gap: spacing(s);
+		.convention-practical-editor-head {
+			display: flex;
+			align-items: center;
+			align-self: stretch;
+			gap: spacing(s) spacing(m);
+
+			> .icon {
+				flex: none;
+				color: $color-secondary;
+			}
+
+			> .field {
+				flex: 1;
+				min-inline-size: 0;
+
+				.text-input {
+					--field-control-shadow: none;
+					--field-control-shadow-hover: none;
+
+					padding-inline: spacing(xs);
+					font-weight: $weight-semibold;
+				}
+			}
+
+			> .switch,
+			> .button {
+				flex: none;
+			}
 		}
 
-		.convention-practical-editor-label {
-			flex: 0 1 10rem;
+		.convention-practical-editor-line {
+			display: flex;
+			align-items: center;
+			align-self: stretch;
+			gap: spacing(m);
+
+			.convention-practical-editor-label {
+				--field-control-shadow: none;
+				--field-control-shadow-hover: none;
+
+				flex: 0 0 7rem;
+				padding-inline: spacing(xs);
+				color: $color-secondary;
+				@include type(small);
+			}
 		}
 	}
 
-	.convention-practical-editor-part-actions {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: spacing(s);
+	> .button {
+		align-self: flex-start;
 	}
 }

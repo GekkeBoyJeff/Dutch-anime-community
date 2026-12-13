@@ -13,7 +13,7 @@ const meta: Meta<typeof ConventionPracticalEditor> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The form of a convention\'s "Praktisch": a bar that says the change holds for every edition, with "Annuleren" and "Opslaan", the address, and each part with its icon, its title, "Staff ziet dit" and its lines. "Opslaan" waits until every part has a title.',
+				component: 'The form of a convention\'s "Praktisch": a bar that says the change holds for every edition, with "Annuleren" and "Opslaan", the address, and each part as it reads, without a frame: its icon and its title in bold with "Staff ziet dit" and a ⋯ menu (its icon, "Onderdeel weghalen") beside them, and its lines, each a grey label with what it says in a field. The title and the labels are typed in place; an emptied line is not saved. "Opslaan" waits until every part has a title.',
 			},
 		},
 	},
