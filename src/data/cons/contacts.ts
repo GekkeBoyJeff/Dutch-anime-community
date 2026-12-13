@@ -1,0 +1,122 @@
+// The people around a convention, under its tab "Contacten": someone at the con (a name, role, organisation, e-mail,
+// phone and a note), and the members of DAC with what they do for this con: adding, changing and removing them. They
+// load with the convention (conventions.ts). Only Cons reads them, and only with edit access changes them (RLS); the
+// staff of an edition never sees them. Whoever adds someone is noted by the column's default.
+
+import type { ConventionContact, ConventionMember } from '@/data/cons/conventions';
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
+import type { ConventionContactDraft } from '@/materials/dashboard/cons/ConventionContactDialog/ConventionContactDialog';
+import type { ConsEditor } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
+
+// Someone at the con to add, and the convention they are at.
+type NewConventionContact = {
+	conventionId: number;
+	draft: ConventionContactDraft;
+};
+
+// What was typed for a contact in "Aanpassen".
+type ConventionContactChange = {
+	contactId: number;
+	draft: ConventionContactDraft;
+};
+
+// A member of DAC to add, with what they do for the convention.
+type NewConventionMember = {
+	conventionId: number;
+	member: ConsEditor;
+	role: string;
+};
+
+// The new role of a member of DAC at the convention.
+type ConventionMemberChange = {
+	member: ConventionMember;
+	role: string;
+};
+
+// The columns "Contact toevoegen" and "Aanpassen" both save, as the database keeps them: an empty field is none.
+const toContactColumns = (draft: ConventionContactDraft) => ({
+	name: draft.name.trim(),
+	role: draft.role.trim(),
+	organisation: draft.organisation.trim() || null,
+	email: draft.email.trim() || null,
+	phone: draft.phone.trim() || null,
+	note: draft.note.trim() || null,
+});
+
+// The toast when a contact was not saved: the database refuses an e-mail address that does not look like one (23514),
+// or something else failed. The dialog keeps the other checks (a name and a role, their lengths) from being broken.
+const describeContactFailure = (error: Error): string => {
+	if ('code' in error && error.code === '23514') {
+		return 'Het e-mailadres klopt niet.';
+	}
+
+	return 'Opslaan lukte niet. Probeer het opnieuw.';
+};
+
+// "Contact toevoegen" under "Contacten".
+export const useAddConventionContact = () => useSave({
+	save: ({ conventionId, draft }: NewConventionContact) => getSupabase()
+		.from('convention_contacts')
+		.insert({
+			convention_id: conventionId,
+			...toContactColumns(draft),
+		})
+		.throwOnError(),
+	success: ({ draft }) => `${draft.name.trim()} staat bij de contacten.`,
+	failure: describeContactFailure,
+	refresh: [['cons']],
+});
+
+// "Aanpassen" in the ⋯ menu of a contact.
+export const useChangeConventionContact = () => useSave({
+	save: ({ contactId, draft }: ConventionContactChange) => getSupabase()
+		.from('convention_contacts')
+		.update(toContactColumns(draft))
+		.eq('id', contactId)
+		.throwOnError(),
+	success: 'Opgeslagen.',
+	failure: describeContactFailure,
+	refresh: [['cons']],
+});
+
+// Takes someone off the convention's contacts: "Verwijderen" in the ⋯ menu of someone at the con, and "Weghalen" beside
+// a member under "Bij DAC", who stays a member, only not for this con. Both are one row of the convention's contacts.
+export const useRemoveConventionContact = () => useSave({
+	save: (contact: ConventionContact | ConventionMember) => getSupabase()
+		.from('convention_contacts')
+		.delete()
+		.eq('id', contact.id)
+		.throwOnError(),
+	success: (contact) => `${contact.name} is weggehaald.`,
+	failure: 'Weghalen lukte niet. Probeer het opnieuw.',
+	refresh: [['cons']],
+});
+
+// "Iemand van DAC" under "Bij DAC": a member who may change Cons, with what they do for this con. The database keeps a
+// member once per convention; the dialog offers only who is not on the list yet.
+export const useAddConventionMember = () => useSave({
+	save: ({ conventionId, member, role }: NewConventionMember) => getSupabase()
+		.from('convention_contacts')
+		.insert({
+			convention_id: conventionId,
+			member_id: member.memberId,
+			role: role.trim(),
+		})
+		.throwOnError(),
+	success: ({ member }) => `${member.name} staat onder Bij DAC.`,
+	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	refresh: [['cons']],
+});
+
+// "Aanpassen" beside a member under "Bij DAC": what they do for this con.
+export const useChangeConventionMember = () => useSave({
+	save: ({ member, role }: ConventionMemberChange) => getSupabase()
+		.from('convention_contacts')
+		.update({ role: role.trim() })
+		.eq('id', member.id)
+		.throwOnError(),
+	success: 'Opgeslagen.',
+	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	refresh: [['cons']],
+});

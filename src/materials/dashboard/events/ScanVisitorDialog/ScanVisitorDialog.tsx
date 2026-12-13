@@ -56,7 +56,7 @@ const ScanVisitorDialog = ({
 
 		return {
 			key: String(visitor.memberId),
-			avatarUrl: visitor.photoUrl,
+			avatar: { src: visitor.photoUrl },
 			name: visitor.name,
 			sub: `@${visitor.handle}`,
 			tag: counted
@@ -66,12 +66,12 @@ const ScanVisitorDialog = ({
 					isPill: true,
 				}
 				: undefined,
-			action: counted
+			actions: counted
 				? undefined
-				: {
+				: [{
 					value: 'Tellen',
 					onClick: () => onConfirm(visitor.memberId),
-				},
+				}],
 		};
 	});
 

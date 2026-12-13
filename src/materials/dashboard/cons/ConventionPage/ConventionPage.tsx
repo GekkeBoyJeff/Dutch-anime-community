@@ -1,8 +1,9 @@
 'use client';
 
 // ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its kind, place, how often it comes back and its
-// site in the header, with "Aanpassen" and "Verwijderen", and under it its "Overzicht". It is one static page for every
-// convention, because the site is a static export.
+// site in the header, with "Aanpassen" and "Verwijderen", and under it its tabs "Overzicht" and "Contacten" (&deel=),
+// with someone at the con opened over them (&contact=). It is one static page for every convention, because the site
+// is a static export.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,11 +11,14 @@ import { useState } from 'react';
 
 import { conventionQuery, loadConsEditors, useChangeConvention, useRemoveConvention } from '@/data/cons/conventions';
 import type { LoadedConvention } from '@/data/cons/conventions';
-import { CONS_URL } from '@/lib/cons/buildConsUrls';
+import { buildConventionUrl, CONS_URL } from '@/lib/cons/buildConsUrls';
+import type { ConventionPart } from '@/lib/cons/buildConsUrls';
 import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
 import { notify } from '@/lib/notify';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
+import ConventionContacts from '@/materials/dashboard/cons/ConventionContacts/ConventionContacts';
+import ConventionContactSheet from '@/materials/dashboard/cons/ConventionContactSheet/ConventionContactSheet';
 import ConventionDialog from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import ConventionOverview from '@/materials/dashboard/cons/ConventionOverview/ConventionOverview';
@@ -22,15 +26,24 @@ import DeleteConventionDialog from '@/materials/dashboard/cons/DeleteConventionD
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
+// The tabs that &deel= can name; without one the page shows "Overzicht".
+const PARTS: ConventionPart[] = ['contacten'];
+
 // What the convention's header needs besides the convention.
 type ConventionHeaderContext = {
+	part: ConventionPart;
 	onEdit: () => void;
 	onDelete: () => void;
 };
 
 // The header: "Conventie" until the convention has loaded, or when it does not exist; then its name and kind, where it
-// is, how often it comes back and its site, with "Verwijderen" and "Aanpassen".
-const getConventionHeader = (loaded: LoadedConvention | undefined, { onEdit, onDelete }: ConventionHeaderContext): DashboardPageHeader => {
+// is, how often it comes back and its site, with "Verwijderen" and "Aanpassen", and the tabs with the number of people
+// at the con.
+const getConventionHeader = (loaded: LoadedConvention | undefined, {
+	part,
+	onEdit,
+	onDelete,
+}: ConventionHeaderContext): DashboardPageHeader => {
 	if (!loaded) {
 		return { title: 'Conventie' };
 	}
@@ -56,6 +69,7 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, { onEdit, onD
 	}
 
 	return {
+		currentPath: buildConventionUrl(convention.id, part),
 		title: convention.name,
 		tag: {
 			value: kind.label,
@@ -73,6 +87,17 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, { onEdit, onD
 				value: 'Aanpassen',
 				icon: 'edit',
 				onClick: onEdit,
+			},
+		],
+		tabs: [
+			{
+				label: 'Overzicht',
+				url: buildConventionUrl(convention.id),
+			},
+			{
+				label: 'Contacten',
+				url: buildConventionUrl(convention.id, 'contacten'),
+				count: loaded.people.length || undefined,
 			},
 		],
 	};
@@ -94,7 +119,11 @@ const ConventionPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();
 	const conventionId = Number(searchParams.get('id'));
+	const part: ConventionPart = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
+	const openContactId = Number(searchParams.get('contact'));
 	const convention = useQuery(conventionQuery(conventionId));
+	// The person at the con opened over the tab; none when the address names nobody, or someone who was removed.
+	const openContact = convention.data?.people.find((person) => person.id === openContactId);
 	const change = useChangeConvention();
 	const remove = useRemoveConvention();
 	// The members "Bij DAC" offers; the dialog "Aanpassen" is open while they are here.
@@ -126,6 +155,7 @@ const ConventionPage = () => {
 	return (
 		<DashboardPage
 			{...getConventionHeader(convention.data ?? undefined, {
+				part,
 				onEdit: handleEdit,
 				onDelete: () => setIsDeleteOpen(true),
 			})}
@@ -142,7 +172,16 @@ const ConventionPage = () => {
 		>
 			{(loaded) => (
 				<>
-					<ConventionOverview convention={loaded} />
+					{part === 'overzicht' && <ConventionOverview convention={loaded} />}
+
+					{part === 'contacten' && <ConventionContacts convention={loaded} />}
+
+					{openContact && (
+						<ConventionContactSheet
+							contact={openContact}
+							onClose={() => router.replace(buildConventionUrl(conventionId, part), { scroll: false })}
+						/>
+					)}
 
 					{editors && (
 						<ConventionDialog

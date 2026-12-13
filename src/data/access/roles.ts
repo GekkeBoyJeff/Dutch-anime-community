@@ -167,7 +167,7 @@ const findRolePeople = (role: InternalRole, holders: RoleHolder[]) => {
 		people: roleHolders.slice(0, PEOPLE_SHOWN).map((held): PeopleListItem => ({
 			key: String(held.memberId),
 			name: held.name,
-			avatarUrl: held.avatarUrl,
+			avatar: { src: held.avatarUrl },
 			sub: `${RANK_LABELS[held.rank]} in Discord`,
 		})),
 	};
@@ -189,7 +189,7 @@ const loadRole = async (key: string): Promise<LoadedRole | null> => {
 			people: rankPeople.members.map((member): PeopleListItem => ({
 				key: String(member.id),
 				name: member.name,
-				avatarUrl: member.avatarUrl,
+				avatar: { src: member.avatarUrl },
 				sub: describeOtherRoles(member.id, roles.holders),
 			})),
 			key,

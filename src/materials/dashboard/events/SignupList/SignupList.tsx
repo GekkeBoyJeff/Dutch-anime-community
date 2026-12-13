@@ -78,7 +78,7 @@ const WaitingListCard = ({
 }: WaitingListCardProps) => {
 	const offeredPeople: PeopleListItem[] = offered.map((person) => ({
 		key: String(person.id),
-		avatarUrl: person.avatarUrl,
+		avatar: { src: person.avatarUrl },
 		name: person.name,
 		tag: {
 			value: 'Plek aangeboden',
@@ -88,7 +88,7 @@ const WaitingListCard = ({
 	}));
 	const waitingPeople: PeopleListItem[] = waiting.map((person, index) => ({
 		key: String(person.id),
-		avatarUrl: person.avatarUrl,
+		avatar: { src: person.avatarUrl },
 		name: person.name,
 		tag: {
 			value: `Plek ${index + 1}`,

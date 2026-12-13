@@ -1,6 +1,7 @@
 // Storybook stories for PeopleList: the waiting list of a meetup, names with a tag (Default), what others bring to a
-// con, things with who brings them (WithLine), and visitors found in the scanner, each counted or with "Tellen"
-// (WithButton).
+// con, things with who brings them (WithLine), visitors found in the scanner, each counted or with "Tellen"
+// (WithButton), and the people at a con, each opening their contact, with their initials and a button to mail and to
+// call them (WithLink).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -14,7 +15,7 @@ const meta: Meta<typeof PeopleList> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'People as rows: a face, a name, a line under it, and a tag that says where they stand or a button to act on them.',
+				component: 'People as rows: a face, a name, a line under it, and a tag that says where they stand or buttons to act on them. A row can open what it is about.',
 			},
 		},
 	},
@@ -102,10 +103,55 @@ export const WithButton: Story = {
 				key: '6',
 				name: 'Third Member',
 				sub: '@third.member',
-				action: {
-					value: 'Tellen',
-					onClick: fn(),
-				},
+				actions: [
+					{
+						value: 'Tellen',
+						onClick: fn(),
+					},
+				],
+			},
+		],
+	},
+};
+
+export const WithLink: Story = {
+	args: {
+		items: [
+			{
+				key: '1',
+				avatar: { name: 'Name Surname' },
+				name: 'Name Surname',
+				sub: 'Standhouders · Jaarbeurs',
+				url: '/dashboard/cons/conventie/?id=1&contact=1',
+				actions: [
+					{
+						variant: 'outline',
+						icon: 'mail',
+						ariaLabel: 'Name Surname mailen',
+						url: 'mailto:events@example.com',
+					},
+					{
+						variant: 'outline',
+						icon: 'smartphone',
+						ariaLabel: 'Name Surname bellen',
+						url: 'tel:0301234567',
+					},
+				],
+			},
+			{
+				key: '2',
+				avatar: { name: 'Another Name' },
+				name: 'Another Name',
+				sub: 'Programma en panels · Dutch Comic Con',
+				url: '/dashboard/cons/conventie/?id=1&contact=2',
+				actions: [
+					{
+						variant: 'outline',
+						icon: 'mail',
+						ariaLabel: 'Another Name mailen',
+						url: 'mailto:programma@example.com',
+					},
+				],
 			},
 		],
 	},
