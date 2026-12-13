@@ -1,0 +1,49 @@
+.menu-featured {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: spacing(xl);
+	padding: spacing(xl);
+	border-radius: $rounded-s;
+	background-color: $card;
+
+	> .media {
+		inline-size: 6rem;
+		margin-block-start: calc(-1 * #{spacing(s)});
+		margin-inline-start: calc(-1 * #{spacing(s)});
+	}
+
+	.menu-featured-faces {
+		display: flex;
+		flex: none;
+
+		.avatar {
+			box-shadow: 0 0 0 $avatar-ring $card;
+
+			+ .avatar {
+				margin-inline-start: calc(-1 * #{spacing(s)});
+			}
+		}
+	}
+
+	.menu-featured-text {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(xs);
+		min-inline-size: 0;
+
+		.menu-featured-caption {
+			color: $color-tertiary;
+		}
+
+		.menu-featured-description {
+			color: $color-secondary;
+		}
+
+		.link {
+			margin-block-start: spacing(l);
+		}
+	}
+}

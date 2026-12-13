@@ -31,8 +31,8 @@ export const usePageTransition = () => useContext(PageTransitionContext);
 const UPDATE_TIMEOUT_MS = 500;
 
 // A link in a dialog or a menu navigates without the transition: the browser draws the picture of the old page above
-// everything, so the dialog or menu that closes would vanish under it.
-const OVERLAY_SELECTOR = '[role="dialog"], [role="menu"]';
+// everything, so the dialog or menu that closes would vanish under it. The phone's menu (MenuPanel) is a menu too.
+const OVERLAY_SELECTOR = '[role="dialog"], [role="menu"], .menu-panel';
 
 // A face (Avatar, which draws its photo through Media) or a photo (Media).
 const PICTURE_SELECTOR = '.avatar, .media:not(.avatar .media)';
@@ -52,11 +52,13 @@ type PageTransitionSubject = {
 type PageTransitionPhase = 'old' | 'new';
 
 // Whether a move gets the transition: not when it stays on its page, under "reduce motion", in a browser without view
-// transitions (it then shows the new page at once, with its wave), or from a link in a dialog or a menu.
+// transitions (it then shows the new page at once, with its wave), from a link in a dialog or a menu, or while the
+// phone's menu is open: a tab or the bell beside it leads away too, and the old page's picture would cover the menu.
 const isTransitionShown = (kind: PageTransition, link: HTMLElement): boolean => {
 	const isMotionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const isMenuOpen = document.querySelector('.menu-panel') !== null;
 
-	return kind !== 'none' && !isMotionReduced && 'startViewTransition' in document && !link.closest(OVERLAY_SELECTOR);
+	return kind !== 'none' && !isMotionReduced && 'startViewTransition' in document && !link.closest(OVERLAY_SELECTOR) && !isMenuOpen;
 };
 
 // The part of the page that the panel shows, as the clip of the old page's picture. A picture is never cut off by a
