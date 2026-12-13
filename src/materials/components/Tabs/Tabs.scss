@@ -12,6 +12,7 @@
 		scrollbar-width: none;
 
 		@include bp(desktop, true) {
+			padding-inline-end: spacing(3xl);
 			mask-image: linear-gradient(to right, $color calc(100% - #{spacing(3xl)}), transparent);
 		}
 
