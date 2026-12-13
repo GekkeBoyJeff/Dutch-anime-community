@@ -57,6 +57,7 @@ import '@/materials/forms/NumberField/NumberField.scss';
 import '@/materials/forms/RadioGroup/RadioGroup.scss';
 import '@/materials/forms/Switch/Switch.scss';
 import '@/materials/forms/TextArea/TextArea.scss';
+import '@/materials/forms/TextToolbar/TextToolbar.scss';
 
 // Components: pieces built from basics.
 import '@/materials/components/Accordion/Accordion.scss';

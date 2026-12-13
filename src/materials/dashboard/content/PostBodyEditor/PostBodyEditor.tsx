@@ -9,6 +9,7 @@ import { useRef, useState } from 'react';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import TextToolbar, { LINK_ADDRESS_PATTERN } from '@/materials/forms/TextToolbar/TextToolbar';
 
 export type PostBodyEditorProps = {
 	// The text as simple HTML (<h2>, <p>, <ul>, <blockquote>, <strong>, <em>, <a>), as it is stored and shown on the site.
@@ -97,7 +98,7 @@ const parseParagraphs = (html: string): PostParagraph[] => {
 	const clean = DOMPurify.sanitize(html, {
 		ALLOWED_TAGS,
 		ALLOWED_ATTR: ['href'],
-		ALLOWED_URI_REGEXP: /^(?:https?:|\/)/i,
+		ALLOWED_URI_REGEXP: LINK_ADDRESS_PATTERN,
 	});
 	const body = new DOMParser().parseFromString(clean, 'text/html').body;
 	const paragraphs: PostParagraph[] = [];
@@ -151,66 +152,6 @@ const convertParagraphHtml = (element: HTMLElement | undefined, from: PostParagr
 	return to === 'list' ? `<li>${element.innerHTML}</li>` : element.innerHTML;
 };
 
-type PostBodyToolbarProps = {
-	// The kind of the paragraph the cursor is in, which marks "Tussenkop" or "Lijst". Defaults to none.
-	current?: PostParagraphType;
-	// Called with the kind the paragraph turns into: back to a paragraph when it already is that kind.
-	onChangeType: (type: PostParagraphType) => void;
-	// Called with the browser's command for the selected words: bold or italic.
-	onFormat: (command: 'bold' | 'italic') => void;
-	// Called by "Link".
-	onAddLink: () => void;
-};
-
-// The bar above the text: "Tussenkop", bold, italic, "Link" and "Lijst". A press keeps the focus and the selection in
-// the text, which pressing a tool would otherwise take away.
-const PostBodyToolbar = ({
-	current,
-	onChangeType,
-	onFormat,
-	onAddLink,
-}: PostBodyToolbarProps) => {
-	return (
-		<div
-			className="post-body-editor-bar"
-			role="toolbar"
-			aria-label="Opmaak"
-			data-colorset="dark"
-		>
-			<Interactive
-				value="Tussenkop"
-				ariaPressed={current === 'heading'}
-				onMouseDown={(event) => event.preventDefault()}
-				onClick={() => onChangeType(current === 'heading' ? 'paragraph' : 'heading')}
-			/>
-			<Interactive
-				value="B"
-				ariaLabel="Vet"
-				onMouseDown={(event) => event.preventDefault()}
-				onClick={() => onFormat('bold')}
-			/>
-			<Interactive
-				className="is-italic"
-				value="I"
-				ariaLabel="Schuin"
-				onMouseDown={(event) => event.preventDefault()}
-				onClick={() => onFormat('italic')}
-			/>
-			<Interactive
-				value="Link"
-				onMouseDown={(event) => event.preventDefault()}
-				onClick={onAddLink}
-			/>
-			<Interactive
-				value="Lijst"
-				ariaPressed={current === 'list'}
-				onMouseDown={(event) => event.preventDefault()}
-				onClick={() => onChangeType(current === 'list' ? 'paragraph' : 'list')}
-			/>
-		</div>
-	);
-};
-
 type PostBodyInsertMenuProps = {
 	// What "/" offers, filtered by what follows the slash.
 	items: PostInsertOption[];
@@ -260,6 +201,7 @@ const PostBodyEditor = ({
 	const [paragraphs, setParagraphs] = useState<PostParagraph[]>(() => parseParagraphs(value));
 	const [currentId, setCurrentId] = useState<string>();
 	const [slash, setSlash] = useState<{ id: string; query: string }>();
+	const [isLinkOpen, setIsLinkOpen] = useState(false);
 	const elements = useRef(new Map<string, HTMLElement>());
 
 	// Reads every paragraph back from the browser and hands the HTML up. Empty paragraphs are left out.
@@ -306,17 +248,6 @@ const PostBodyEditor = ({
 		}
 	};
 
-	// document.execCommand is old, but still the one browser call that turns the selected words into a link (or bold or
-	// italic) and keeps the browser's own undo working.
-	const handleAddLink = () => {
-		const url = window.prompt('Link naar (https://… of /agenda)');
-
-		if (url && /^(https?:\/\/|\/)/.test(url)) {
-			document.execCommand('createLink', false, url);
-			sendHtml();
-		}
-	};
-
 	const handleInput = (paragraph: PostParagraph) => {
 		const text = elements.current.get(paragraph.id)?.textContent ?? '';
 
@@ -340,10 +271,11 @@ const PostBodyEditor = ({
 			element.innerHTML = '';
 		}
 
+		// "Link" opens the bar's link fields on the emptied line, where the cursor is.
 		if (type === 'link') {
 			setSlash(undefined);
 			element?.focus();
-			handleAddLink();
+			setIsLinkOpen(true);
 
 			return;
 		}
@@ -394,17 +326,33 @@ const PostBodyEditor = ({
 	const current = paragraphs.find((paragraph) => paragraph.id === currentId);
 	const insertOptions = INSERT_OPTIONS.filter((option) => option.label.toLowerCase().startsWith(slash?.query ?? ''));
 
+	// "Tussenkop" and "Lijst" turn the paragraph with the cursor into that kind, or back into a paragraph when it is one.
+	const handleToggleType = (type: 'heading' | 'list') => {
+		if (current) {
+			changeType(current.id, current.type === type ? 'paragraph' : type);
+		}
+	};
+
 	return (
 		<div className="post-body-editor">
 			{isEditable && (
-				<PostBodyToolbar
-					current={current?.type}
-					onChangeType={(type) => current && changeType(current.id, type)}
-					onFormat={(command) => {
-						document.execCommand(command);
-						sendHtml();
-					}}
-					onAddLink={handleAddLink}
+				<TextToolbar
+					items={[
+						{
+							value: 'Tussenkop',
+							isPressed: current?.type === 'heading',
+							position: 'start',
+							onClick: () => handleToggleType('heading'),
+						},
+						{
+							value: 'Lijst',
+							isPressed: current?.type === 'list',
+							onClick: () => handleToggleType('list'),
+						},
+					]}
+					isLinkOpen={isLinkOpen}
+					onLinkOpenChange={setIsLinkOpen}
+					onChange={() => sendHtml()}
 				/>
 			)}
 
