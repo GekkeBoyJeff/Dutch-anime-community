@@ -123,7 +123,6 @@ const PostsPage = () => {
 					{
 						value: 'Nieuwe post',
 						icon: 'plus',
-						iconPosition: 'end',
 						onClick: () => {
 							setNewKind('news');
 							setIsNewOpen(true);

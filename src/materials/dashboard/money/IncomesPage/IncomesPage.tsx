@@ -165,7 +165,6 @@ const IncomesPage = () => {
 						value: 'Inkomsten toevoegen',
 						variant: 'outline',
 						icon: 'plus',
-						iconPosition: 'end',
 						onClick: () => setDialog({ kind: 'income' }),
 					},
 				]}

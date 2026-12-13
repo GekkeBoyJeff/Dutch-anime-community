@@ -360,7 +360,6 @@ const BlockList = ({
 					size="compact"
 					value="Blok toevoegen"
 					icon="plus"
-					iconPosition="start"
 					isWide
 					onClick={onAdd}
 				/>

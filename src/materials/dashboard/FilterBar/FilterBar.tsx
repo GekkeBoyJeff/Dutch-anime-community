@@ -1,6 +1,7 @@
 // FilterBar is the row above a dashboard list or overview that chooses what it shows: a choice (such as the mailbox),
 // the filters with their counts, a search and one button at its end. On a phone the search comes first and the button
 // last, each at full width; from a tablet up the filters stand on the left and the search and the button on the right.
+// The search is the dashboard's small field (46 high), as high as the dashboard's buttons.
 
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Button from '@/materials/basics/Button/Button';
@@ -50,6 +51,7 @@ const FilterBar = <Value extends string>({
 			<TextInput
 				type="search"
 				icon="search"
+				size="small"
 				placeholder={search.placeholder}
 				aria-label={search.ariaLabel}
 				value={search.value}

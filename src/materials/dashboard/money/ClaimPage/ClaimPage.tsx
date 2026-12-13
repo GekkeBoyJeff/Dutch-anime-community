@@ -92,7 +92,6 @@ const getClaimActions = (claim: MoneyClaim | undefined, context: ClaimActionCont
 		actions.push({
 			value: 'Op betaald zetten',
 			icon: 'check',
-			iconPosition: 'end',
 			isPending: context.isPaying,
 			onClick: context.onPay,
 		});

@@ -21,7 +21,7 @@ export const CONVENTION_KINDS: Record<Enums<'convention_kind'>, ConventionKind> 
 	sales: {
 		label: 'Verkoop',
 		description: 'Focus op de stand',
-		tone: 'yellow',
+		tone: 'butter',
 	},
 	events: {
 		label: 'Events',
@@ -31,6 +31,6 @@ export const CONVENTION_KINDS: Record<Enums<'convention_kind'>, ConventionKind> 
 	cosplay: {
 		label: 'Cosplay',
 		description: 'Een plek om af te spreken, de fotobooth',
-		tone: 'good',
+		tone: 'default',
 	},
 };

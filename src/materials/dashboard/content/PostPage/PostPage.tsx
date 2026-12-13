@@ -174,7 +174,6 @@ const PostCoverPhoto = ({
 					variant="secondary"
 					value={photoPath ? 'Andere foto' : 'Kies een foto'}
 					icon="image"
-					iconPosition="end"
 					onClick={onPick}
 				/>
 			)}
@@ -252,7 +251,6 @@ const PostThanksNames = ({
 						<Button
 							variant="dashed"
 							icon="plus"
-							iconPosition="start"
 							value="Iemand toevoegen"
 							onClick={() => setIsAddingName(true)}
 						/>
@@ -631,7 +629,6 @@ const PostPage = () => {
 						value: 'Voorbeeld',
 						variant: 'outline',
 						icon: 'eye',
-						iconPosition: 'end',
 						onClick: async () => {
 							await flushSave();
 							setIsPreviewOpen(true);
@@ -641,7 +638,6 @@ const PostPage = () => {
 						value: 'Instellingen',
 						variant: 'outline',
 						icon: 'list',
-						iconPosition: 'end',
 						// A computer shows the settings beside the post; below the desktop width they open in a sheet.
 						isMobileOnly: true,
 						onClick: () => setIsSettingsOpen(true),

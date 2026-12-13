@@ -139,7 +139,6 @@ const MessageInbox = ({
 					<Button
 						value={backLabel}
 						icon="arrow-left"
-						iconPosition="start"
 						variant="secondary"
 						url={pageUrl}
 					/>

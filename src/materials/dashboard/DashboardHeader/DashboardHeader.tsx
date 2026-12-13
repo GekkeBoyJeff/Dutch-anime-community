@@ -1,11 +1,11 @@
 'use client';
 
-// DashboardHeader is the same header on every page of the dashboard, so it always says where you are: a way back, the
-// breadcrumb, the title with its facts, the actions and the tabs of a detail. It reads the same modules and path as
-// DashboardMenu (through findPlace), so the two can never say different things. Below the desktop width it puts its
-// buttons in the tab bar at the bottom instead (useTabBarSlot). A page that opens with a name or a greeting has it on
-// the page colour above its white panel instead, and a page whose content names itself has only the breadcrumb
-// (DashboardHeaderVariant).
+// DashboardHeader is the same header on every page of the dashboard, so it always says where you are: on a detail a way
+// back and the breadcrumb, then the title with its facts, the actions and the tabs of a detail. It reads the same
+// modules and path as DashboardMenu (through findPlace), so the two can never say different things. Below the desktop
+// width it puts its buttons in the tab bar at the bottom instead (useTabBarSlot). A page that opens with a name or a
+// greeting has it on the page colour above its white panel instead, and a page whose content names itself has only the
+// breadcrumb (DashboardHeaderVariant).
 
 import { createPortal } from 'react-dom';
 
@@ -127,11 +127,11 @@ const getMenuItem = (action: HeaderAction): MenuItem => ({
 type HeaderTrailProps = {
 	// The steps of the breadcrumb, the last one the page you are on.
 	items: Crumb[];
-	// Where the way back leads, on a detail. Defaults to none: a page that is not a detail has no way back.
+	// Where the way back leads. Defaults to none.
 	backUrl?: string;
 };
 
-// The way back, on a detail, and the breadcrumb.
+// The way back and the breadcrumb, which stand only above a detail.
 const HeaderTrail = ({
 	items,
 	backUrl,
@@ -145,7 +145,10 @@ const HeaderTrail = ({
 				url={backUrl}
 			/>
 		)}
-		<Breadcrumb items={items} />
+		<Breadcrumb
+			items={items}
+			icon="chevron-right"
+		/>
 	</div>
 );
 
@@ -268,45 +271,43 @@ const DashboardHeader = ({
 	const bottomActions = actions.filter((action) => action.mobilePlace !== 'inline');
 	const hasInlineActions = wideActions.some((action) => action.mobilePlace === 'inline');
 	const hasBottomActions = hasActions && bottomActions.length > 0;
-	// The first page of a module is where the module itself opens. On a detail under it the module's name already
-	// leads there, so the page is not named twice ("Leden › Name Surname", not "Leden › Iedereen › Name Surname"); on
-	// the page itself the breadcrumb does name it ("Inhoud › Pagina’s").
-	const hasPageCrumb = page !== undefined && (!isDetail || page !== pages[0]);
 	// A module's pages are tabs under the title below the desktop width (the menu lists them on a desktop), except a
 	// page that is in the menu only.
 	const tabPages = pages.filter((item) => !item.isMenuOnly);
 	const hasModuleTabs = tabs.length === 0 && !isDetail && tabPages.length > 1;
 	// Where the pages are tabs, the title is the module and the tab marks the page; on a desktop it is the page.
 	const hasModuleTitle = hasModuleTabs && !title;
+	// The breadcrumb stands only above a detail: a module's own page says where you are with its title and the menu (below
+	// the desktop width with its tabs). The first page of a module is where the module itself opens, so on a detail under
+	// it the module's name already leads there and the page is not named twice ("Leden › Name Surname", not
+	// "Leden › Iedereen › Name Surname").
 	const crumbs: Crumb[] = [];
+	const detailName = crumb ?? title;
 
-	if (module && (pages.length > 0 || isDetail)) {
+	if (isDetail && module) {
 		crumbs.push({
 			value: module.label,
 			url: module.url,
 		});
-	}
 
-	if (page && hasPageCrumb) {
-		crumbs.push({
-			value: page.label,
-			url: page.url,
-		});
-	}
+		if (page && page !== pages[0]) {
+			crumbs.push({
+				value: page.label,
+				url: page.url,
+			});
+		}
 
-	if (isDetail && parent) {
-		crumbs.push(parent);
-	}
+		if (parent) {
+			crumbs.push(parent);
+		}
 
-	const detailName = crumb ?? title;
-
-	if (isDetail && detailName) {
-		crumbs.push({ value: detailName });
+		if (detailName) {
+			crumbs.push({ value: detailName });
+		}
 	}
 
 	// The last step is the page you are on, so it is not a link.
 	const trail = crumbs.map((crumb, index) => (index === crumbs.length - 1 ? { value: crumb.value } : crumb));
-	const trailBackUrl = isDetail ? backUrl : undefined;
 	// The tab whose url is the current path is marked; without one, the first.
 	const currentTab = Math.max(tabs.findIndex((tab) => tab.url === currentPath), 0);
 	const pageTitle = title ?? page?.label ?? module?.label;
@@ -327,7 +328,7 @@ const DashboardHeader = ({
 				{trail.length > 0 && (
 					<HeaderTrail
 						items={trail}
-						backUrl={trailBackUrl}
+						backUrl={backUrl}
 					/>
 				)}
 				<Title
@@ -344,7 +345,7 @@ const DashboardHeader = ({
 			{trail.length > 0 && (
 				<HeaderTrail
 					items={trail}
-					backUrl={trailBackUrl}
+					backUrl={backUrl}
 				/>
 			)}
 

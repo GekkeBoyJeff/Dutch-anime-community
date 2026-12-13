@@ -12,6 +12,7 @@ const meta: Meta<typeof PictionarySettingsDialog> = {
 	component: PictionarySettingsDialog,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		docs: {
 			description: {
 				component: 'Anime Pictionary\'s settings, for everyone who plays that day: the time per round, where the player draws (with the "Publieksscherm" to open when it is on this screen, not on a phone), and the event in DAC\'s stamp at the end of a round. A change holds at once; the page keeps it on the device.',

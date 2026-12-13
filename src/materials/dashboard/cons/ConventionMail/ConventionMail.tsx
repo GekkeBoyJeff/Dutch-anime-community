@@ -59,7 +59,6 @@ const ConventionMail = ({ convention }: ConventionMailProps) => {
 					<Button
 						value="Adres"
 						icon="plus"
-						iconPosition="start"
 						variant="text"
 						onClick={() => setTypedAddresses(addresses.join('\n'))}
 					/>

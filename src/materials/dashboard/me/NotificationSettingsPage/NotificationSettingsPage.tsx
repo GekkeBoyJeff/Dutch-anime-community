@@ -101,7 +101,6 @@ const NotificationSettingsPage = () => {
 						<Button
 							variant="outline"
 							icon="bell"
-							iconPosition="start"
 							value="Meldingen aanzetten op dit apparaat"
 							isPending={subscribe.isPending}
 							onClick={() => subscribe.mutate()}

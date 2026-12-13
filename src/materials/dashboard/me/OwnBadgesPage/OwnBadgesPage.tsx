@@ -83,6 +83,7 @@ const OwnNextConCard = ({ next }: OwnNextConCardProps) => (
 				value="Naar het event"
 				variant="outline"
 				icon="arrow-right"
+				iconPosition="end"
 				url={buildEventPageUrl(next.eventId)}
 				isWide
 			/>

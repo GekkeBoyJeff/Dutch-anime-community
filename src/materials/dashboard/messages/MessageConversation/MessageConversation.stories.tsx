@@ -44,7 +44,6 @@ const meta: Meta<typeof MessageConversation> = {
 		action: {
 			value: 'Archiveren',
 			icon: 'archive',
-			iconPosition: 'start',
 			variant: 'secondary',
 			onClick: fn(),
 		},
@@ -153,7 +152,6 @@ export const Form: Story = {
 		action: {
 			value: 'Terug naar de inbox',
 			icon: 'arrow-left',
-			iconPosition: 'start',
 			variant: 'secondary',
 			onClick: fn(),
 		},

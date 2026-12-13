@@ -2,6 +2,8 @@
 // above a title. Steps with a url link back; a last step without one is the page you are on, in the text colour.
 
 import { classNames } from '@/lib/classNames';
+import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
 // One step in the breadcrumb trail.
@@ -15,12 +17,15 @@ export type Crumb = {
 export type BreadcrumbProps = {
 	// The steps, from the top down: "Evenementen", "Dutch Comic Con winter".
 	items: Crumb[];
+	// The icon between two steps, such as chevron-right. Defaults to none: the character ›.
+	icon?: IconName;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
 
 const Breadcrumb = ({
 	items,
+	icon,
 	className,
 }: BreadcrumbProps) => {
 	return (
@@ -57,7 +62,8 @@ const Breadcrumb = ({
 									className="breadcrumb-separator"
 									aria-hidden="true"
 								>
-									›
+									{icon && <Icon name={icon} />}
+									{!icon && '›'}
 								</span>
 							)}
 						</li>

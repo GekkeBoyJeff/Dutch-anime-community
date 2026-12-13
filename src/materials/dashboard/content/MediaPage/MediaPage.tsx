@@ -259,7 +259,6 @@ const MediaDrawer = ({
 							variant="danger"
 							value="Verwijderen"
 							icon="trash"
-							iconPosition="end"
 							isPending={isRemoving}
 							onClick={onRemove}
 						/>

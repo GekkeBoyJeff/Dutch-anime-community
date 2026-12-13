@@ -230,6 +230,7 @@ const toConventionResult = (convention: ListedConvention, contactCount: number):
 				{
 					value: 'Openen',
 					icon: 'arrow-right',
+					iconPosition: 'end',
 					url,
 				},
 			],

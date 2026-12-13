@@ -12,6 +12,7 @@ const meta: Meta<typeof RoundStamp> = {
 	component: RoundStamp,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		docs: {
 			description: {
 				component: 'DAC\'s stamp under the answer of a round of Anime Pictionary: DAC\'s logo beside the event and the day it was played, small on the last screen of the game and large on the "Publieksscherm". Without an event it shows only DAC and the day.',

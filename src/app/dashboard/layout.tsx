@@ -25,6 +25,7 @@ import type { LoadedViewer, OwnMember } from '@/data/me/viewer';
 import { getMenuCounts, menuCountQueries } from '@/data/menuCounts';
 import type { MenuCounts } from '@/data/menuCounts';
 import { searchResultsQuery } from '@/data/search';
+import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -45,7 +46,7 @@ import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCa
 import Notification from '@/materials/components/Notification/Notification';
 import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
-import DashboardShell from '@/materials/dashboard/DashboardShell/DashboardShell';
+import DashboardShell, { DASHBOARD_BUTTONS } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import NotificationsPanel from '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel';
 
 type DashboardLayoutProps = {
@@ -395,55 +396,59 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 		);
 	}
 
+	// The frame and what opens over it (the search, the bell's panel, the card, the toasts) take the dashboard's buttons
+	// (DASHBOARD_BUTTONS); a full-screen tool, returned above, keeps the site's.
 	return (
 		<DashboardProviders
 			dashboard={dashboard}
 			prefetchPage={prefetchPage}
 			startPageTransition={startPageTransition}
 		>
-			<DashboardShell
-				status="success"
-				menu={{
-					modules: dashboard.modules,
-					ownModule: dashboard.ownModule,
-					member,
-					currentPath: menuPath,
-					help: dashboard.help,
-					hasNotificationList: dashboard.hasNotificationList,
-					onSignOut: handleSignOut,
-					onOpenSearch: dashboard.openSearch,
-					onOpenNotifications: handleOpenNotifications,
-					onOpenCard: dashboard.openCard,
-				}}
-				isOnline={isOnline}
-				isClosed={isClosed}
-			>
-				{children}
-			</DashboardShell>
+			<ButtonDefaultsContext.Provider value={DASHBOARD_BUTTONS}>
+				<DashboardShell
+					status="success"
+					menu={{
+						modules: dashboard.modules,
+						ownModule: dashboard.ownModule,
+						member,
+						currentPath: menuPath,
+						help: dashboard.help,
+						hasNotificationList: dashboard.hasNotificationList,
+						onSignOut: handleSignOut,
+						onOpenSearch: dashboard.openSearch,
+						onOpenNotifications: handleOpenNotifications,
+						onOpenCard: dashboard.openCard,
+					}}
+					isOnline={isOnline}
+					isClosed={isClosed}
+				>
+					{children}
+				</DashboardShell>
 
-			<PageCommit onCommit={finishPageUpdate} />
+				<PageCommit onCommit={finishPageUpdate} />
 
-			<NotificationsPanel
-				open={isNotificationsOpen}
-				onOpenChange={setIsNotificationsOpen}
-			/>
-
-			{ownCardViewer.card && (
-				<CardViewer
-					open={ownCardViewer.isOpen}
-					items={[{ card: ownCardViewer.card }]}
-					canTurn
-					onOpenChange={ownCardViewer.setIsOpen}
+				<NotificationsPanel
+					open={isNotificationsOpen}
+					onOpenChange={setIsNotificationsOpen}
 				/>
-			)}
 
-			<Notification />
+				{ownCardViewer.card && (
+					<CardViewer
+						open={ownCardViewer.isOpen}
+						items={[{ card: ownCardViewer.card }]}
+						canTurn
+						onOpenChange={ownCardViewer.setIsOpen}
+					/>
+				)}
 
-			<SearchDialog
-				map={map}
-				open={isSearchOpen}
-				onOpenChange={setIsSearchOpen}
-			/>
+				<Notification />
+
+				<SearchDialog
+					map={map}
+					open={isSearchOpen}
+					onOpenChange={setIsSearchOpen}
+				/>
+			</ButtonDefaultsContext.Provider>
 		</DashboardProviders>
 	);
 };

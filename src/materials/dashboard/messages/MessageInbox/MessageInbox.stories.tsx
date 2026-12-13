@@ -125,7 +125,6 @@ const meta: Meta<typeof MessageInbox> = {
 			action: {
 				value: 'Archiveren',
 				icon: 'archive',
-				iconPosition: 'start',
 				variant: 'secondary',
 				onClick: fn(),
 			},

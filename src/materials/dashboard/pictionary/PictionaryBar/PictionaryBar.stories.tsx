@@ -14,6 +14,7 @@ const meta: Meta<typeof PictionaryBar> = {
 	component: PictionaryBar,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		docs: {
 			description: {
 				component: 'The bar on top of Anime Pictionary: a back arrow to leave what is open, DAC\'s logo with the app\'s name, whether the "Publieksscherm" is connected with a button to open it (when the player draws on this screen), the library (for whoever may change "Apps") and the settings.',

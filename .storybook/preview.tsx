@@ -9,6 +9,7 @@ import { mswLoader } from 'msw-storybook-addon/csf3';
 import { useEffect, useMemo } from 'storybook/preview-api';
 
 import { defaultFont } from '@/design-system/fonts';
+import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import type { InternalRole } from '@/lib/access/internalRoles';
@@ -17,6 +18,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section, { COLORSETS, type Colorset } from '@/materials/basics/Section/Section';
+import { DASHBOARD_BUTTONS } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import './docs.css';
@@ -186,14 +188,32 @@ const withDashboard: Decorator = (Story, context) => {
 	);
 };
 
+// A part of the dashboard has the buttons the dashboard's layout gives its frame (DASHBOARD_BUTTONS): small, with the
+// icon before the words where a button names neither. A part of a full-screen tool (`fullScreenTool: true`) keeps the
+// site's, as the layout draws those tools outside its frame.
+const withDashboardButtons: Decorator = (Story, context) => {
+	const isFramedDashboard = context.title.startsWith('Dashboard/') && !context.parameters.fullScreenTool;
+
+	if (!isFramedDashboard) {
+		return <Story />;
+	}
+
+	return (
+		<ButtonDefaultsContext.Provider value={DASHBOARD_BUTTONS}>
+			<Story />
+		</ButtonDefaultsContext.Provider>
+	);
+};
+
 // A story stays data only: its args are the component's props. When a part only makes sense in a setting,
 // the story asks for that setting with a parameter and this decorator draws it, so no story writes its own
 // wrapper. `onPhoto: true` puts the part on a DAC group photo (for buttons and tags on a photo).
 // `grid: true` puts the story in a 12-column row and tints every Column cell, so spans and offsets show.
 // `column: 4` shows the part as wide as one cell of that many columns on a desktop (6 on a tablet, the full
 // width on a phone), the width a card has on the pages.
-// `fullScreenTool: true` gives a part of a tool that fills the screen (Anime Pictionary) the room it has there: a flex
-// column as high as the story's frame, which the part grows into and measures.
+// `fullScreenTool: true` gives a part of a tool that fills the screen (Anime Pictionary, "Kaart scannen") the room it
+// has there: a flex column as high as the story's frame, which the part grows into and measures, with the site's
+// buttons (withDashboardButtons).
 const withSetting: Decorator = (Story, context) => {
 	if (context.parameters.fullScreenTool) {
 		return (
@@ -346,7 +366,7 @@ const preview: Preview = {
 		colorset: 'white',
 	},
 	loaders: [mswLoader(startStoryWorker)],
-	decorators: [withDashboard, withQueryCache, withSetting, withSiteFrame, withSiteStyles, withImageSizes],
+	decorators: [withDashboard, withDashboardButtons, withQueryCache, withSetting, withSiteFrame, withSiteStyles, withImageSizes],
 };
 
 export default preview;

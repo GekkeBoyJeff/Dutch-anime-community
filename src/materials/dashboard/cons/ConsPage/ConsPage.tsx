@@ -136,7 +136,6 @@ const ConsPage = () => {
 					{
 						value: 'Nieuwe conventie',
 						icon: 'plus',
-						iconPosition: 'end',
 						onClick: () => setIsNewOpen(true),
 					},
 				]}

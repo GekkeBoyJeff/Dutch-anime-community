@@ -10,6 +10,7 @@ const meta: Meta<typeof HintPictures> = {
 	component: HintPictures,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		column: 6,
 		docs: {
 			description: {

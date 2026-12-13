@@ -16,6 +16,7 @@ const meta: Meta<typeof CompactHints> = {
 	component: CompactHints,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		docs: {
 			description: {
 				component: 'The hints over the canvas of Anime Pictionary on a tablet or a phone, where there is no room for tiles: the hint drawn now as a card with its picture and words, beside the buttons to more pictures on Google and to hide the hints, and the others below it as small buttons to draw as well. Hidden, the card shows only its number on stripes.',

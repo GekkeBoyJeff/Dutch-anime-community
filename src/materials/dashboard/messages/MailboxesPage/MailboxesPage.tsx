@@ -81,7 +81,6 @@ const MailboxField = ({
 				<Button
 					variant="outline"
 					icon="users"
-					iconPosition="start"
 					value={holderNames}
 					ariaLabel={`Houders van ${mailbox.address}: ${holderNames}. Kies wie hem houdt.`}
 					onClick={onChoose}

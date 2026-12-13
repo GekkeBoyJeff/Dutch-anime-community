@@ -250,7 +250,6 @@ const ConventionDialog = ({
 					<Button
 						variant="text-danger"
 						icon="trash"
-						iconPosition="start"
 						value="Conventie verwijderen"
 						onClick={onDelete}
 					/>

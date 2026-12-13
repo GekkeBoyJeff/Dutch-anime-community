@@ -19,6 +19,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
+import type { ButtonDefaults } from '@/hooks/useButtonDefaults';
 import { TabBarSlotContext } from '@/hooks/useTabBarSlot';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -59,6 +60,14 @@ type DashboardShellSuccess = {
 
 // Which state the frame is in, with what that state shows.
 export type DashboardShellProps = DashboardShellPending | DashboardShellError | DashboardShellSuccess;
+
+// The buttons of the dashboard: small, with the icon before the words, where a button names no size or side of its own.
+// The dashboard's layout hands them to the frame and to what opens over it (useButtonDefaults), and Storybook to
+// the dashboard's stories; a tool that fills the screen keeps the site's.
+export const DASHBOARD_BUTTONS: ButtonDefaults = {
+	size: 'small',
+	iconPosition: 'start',
+};
 
 const DashboardShell = (props: DashboardShellProps) => {
 	// The element at the top of the tab bar for the open page's buttons. The tab bar gives it once it is on screen, so on

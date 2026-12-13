@@ -215,14 +215,12 @@ const ClaimSelectionBar = ({
 			variant="secondary"
 			value="Exporteren als pdf"
 			icon="download"
-			iconPosition="end"
 			onClick={onExport}
 			className="is-hidden"
 		/>
 		<Button
 			value="Op betaald zetten"
 			icon="check"
-			iconPosition="end"
 			onClick={onPay}
 			className="claims-selection-pay"
 		/>

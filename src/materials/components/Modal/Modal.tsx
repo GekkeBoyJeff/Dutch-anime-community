@@ -113,6 +113,7 @@ const ModalBody = ({
 					variant={variant === 'danger' ? 'danger' : 'primary'}
 					value={confirmLabel}
 					icon={confirmIcon}
+					iconPosition="end"
 					disabled={isConfirmDisabled}
 					isPending={isConfirmPending}
 					onClick={onConfirm}

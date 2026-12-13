@@ -172,6 +172,7 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 									? {
 										value: `Alles uit ${thisYear}`,
 										icon: 'arrow-right',
+										iconPosition: 'end',
 										onClick: () => setIsAllPastShown(true),
 									}
 									: undefined}

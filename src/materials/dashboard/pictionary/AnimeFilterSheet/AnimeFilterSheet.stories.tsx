@@ -14,6 +14,7 @@ const meta: Meta<typeof AnimeFilterSheet> = {
 	component: AnimeFilterSheet,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		docs: {
 			description: {
 				component: 'The filters of the stack of Anime Pictionary on a phone, in a sheet: the kind, a season and any number of genres. The button counts the anime that are left, and only applies the choice when pressed.',

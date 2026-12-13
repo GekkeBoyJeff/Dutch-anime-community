@@ -99,9 +99,7 @@ export const Hero: Story = {
 			{
 				value: 'Kaart tonen',
 				variant: 'tertiary',
-				size: 'small',
 				icon: 'id-card',
-				iconPosition: 'start',
 				onClick: fn(),
 			},
 		],

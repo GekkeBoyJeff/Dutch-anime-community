@@ -291,7 +291,6 @@ const SitePagesPage = () => {
 					{
 						value: 'Nieuwe pagina',
 						icon: 'plus',
-						iconPosition: 'end',
 						onClick: openNewPage,
 					},
 				]

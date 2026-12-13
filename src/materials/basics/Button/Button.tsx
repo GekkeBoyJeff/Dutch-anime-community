@@ -1,10 +1,16 @@
+'use client';
+
 // Button is a button, or a link that looks like one: a word with an optional icon, or only an icon, in one of the looks
 // below. Without a url it is a real <button>; with a url it is a link.
 // A consumer that needs a narrower button sets --button-padding-inline (the space on both sides of the word; not set,
-// the standard and small button keep their own).
+// the standard and small button keep their own). A frame sets the size and the icon side of every button inside it that
+// names none of its own (useButtonDefaults): the dashboard's frame makes them small, with the icon first.
+
+// 'use client' lets the button read the defaults of the frame around it (useButtonDefaults).
 
 import type { HTMLAttributes } from 'react';
 
+import { useButtonDefaults } from '@/hooks/useButtonDefaults';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -39,7 +45,8 @@ export type ButtonVariant =
 
 // How tall a button is:
 // default: 52 high, everywhere on the site.
-// small: 46 high (an icon on its own 40), for a smaller spot of the site, such as the footer or a sign-in card.
+// small: 46 high (an icon on its own 40), for a smaller spot of the site, such as the footer or a sign-in card, and every
+// button with words in the dashboard (useButtonDefaults).
 // compact: 36 high with small type and square corners, without lifting: for a narrow panel full of fields, such as the
 // page editor's. Keyboard focus looks like the pointer on it.
 export type ButtonSize = 'default' | 'small' | 'compact';
@@ -48,9 +55,10 @@ export type ButtonSize = 'default' | 'small' | 'compact';
 export type ButtonProps = InteractiveProps & {
 	// How the button looks (see ButtonVariant). Defaults to primary.
 	variant?: ButtonVariant;
-	// How tall the button is (see ButtonSize). Defaults to default.
+	// How tall the button is (see ButtonSize). Defaults to the frame's size (useButtonDefaults), else default.
 	size?: ButtonSize;
-	// Where the icon goes: start (before the text, as on a back button) or end. Defaults to end.
+	// Where the icon goes: start (before the text, as on a back button) or end. Defaults to the frame's side
+	// (useButtonDefaults), else end. Name it only where a button differs from its frame.
 	// A button with an icon and no `value` becomes a round icon button, which then needs an ariaLabel.
 	iconPosition?: 'start' | 'end';
 	// Stretches the button to the full width of its container. Defaults to false.
@@ -69,25 +77,32 @@ type ButtonElementProps = ButtonProps & HTMLAttributes<HTMLElement> & { children
 // place, so it keeps its colour and its size.
 const Button = ({
 	variant = 'primary',
-	size = 'default',
+	size,
 	icon,
-	iconPosition = 'end',
+	iconPosition,
 	isWide = false,
 	isPending = false,
 	value,
 	className,
 	...rest
 }: ButtonElementProps) => {
+	const defaults = useButtonDefaults();
 	const isIconOnly = Boolean(icon) && !value;
+	// The frame's size reaches only a button with words that takes a size: a text button has none, and an icon on its
+	// own stays as large as a thumb needs.
+	const takesFrameSize = !isIconOnly && variant !== 'text' && variant !== 'text-danger';
+	const frameSize = takesFrameSize ? defaults.size : undefined;
+	const ownSize = size ?? frameSize ?? 'default';
+	const ownIconPosition = iconPosition ?? defaults.iconPosition ?? 'end';
 
 	return (
 		<Interactive
 			className={classNames(
 				'button',
 				`is-${variant}`,
-				size !== 'default' && `is-${size}`,
+				ownSize !== 'default' && `is-${ownSize}`,
 				isIconOnly && 'is-icon-only',
-				!isIconOnly && icon && iconPosition === 'end' && 'is-icon-end',
+				!isIconOnly && icon && ownIconPosition === 'end' && 'is-icon-end',
 				isWide && 'is-wide',
 				isPending && 'is-pending',
 				className,
@@ -95,9 +110,9 @@ const Button = ({
 			isPending={isPending}
 			{...rest}
 		>
-			{icon && iconPosition === 'start' && <Icon name={icon} />}
+			{icon && ownIconPosition === 'start' && <Icon name={icon} />}
 			{value && <span className="button-value">{value}</span>}
-			{icon && iconPosition === 'end' && <Icon name={icon} />}
+			{icon && ownIconPosition === 'end' && <Icon name={icon} />}
 			{isPending && <Spinner ariaLabel="Bezig" />}
 		</Interactive>
 	);

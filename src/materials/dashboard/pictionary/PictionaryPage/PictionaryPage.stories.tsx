@@ -83,6 +83,7 @@ const meta: Meta<typeof PictionaryPage> = {
 	component: PictionaryPage,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		dashboard: true,
 		nextjs: {
 			navigation: {
