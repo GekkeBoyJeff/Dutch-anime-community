@@ -13,7 +13,7 @@ import { MEDIA_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContent
 import { DRAFT_EVENTS_URL, EVENTS_URL, OWN_SIGNUPS_URL, PLAN_EVENT_URL, SCANNER_URL } from '@/lib/events/buildEventUrls';
 import { NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/me/buildOwnUrls';
 import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL, TICKETS_URL } from '@/lib/members/buildMemberUrls';
-import { FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/messages/buildMessageUrls';
+import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/messages/buildMessageUrls';
 import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/money/buildMoneyUrls';
 import { PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { SURVEYS_URL } from '@/lib/surveys/buildSurveyUrls';
@@ -407,6 +407,15 @@ export const MODULES: ModuleEntry[] = [
 				url: MAILBOXES_URL,
 				// Who holds which mailbox is set by the web developers alone.
 				shows: (viewer) => viewer.isWebDeveloper,
+			},
+			{
+				label: 'Afsluiting',
+				icon: 'edit',
+				url: CLOSING_URL,
+				// Everyone who answers forms or mail has a closing under their answers.
+				shows: (viewer) => canUseForms(viewer) || viewer.canUseMail,
+				// Below the desktop width Formulieren and Mail are the tabs, and their pages open it with a button.
+				isMenuOnly: true,
 			},
 		],
 	},

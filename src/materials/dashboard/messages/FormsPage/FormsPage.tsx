@@ -18,6 +18,7 @@ import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
+import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
@@ -112,6 +113,8 @@ const FormsPage = () => {
 	return (
 		<>
 			<DashboardPage
+				// The open form keeps the room in the tab bar for its answer field.
+				actions={openedFromUrl ? undefined : [CLOSING_HEADER_ACTION]}
 				query={forms}
 				failedText="De formulieren zijn niet geladen."
 			>

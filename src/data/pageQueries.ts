@@ -35,6 +35,7 @@ import { dossierQuery } from '@/data/members/dossier';
 import { logQuery } from '@/data/members/log';
 import { memberCountsQuery } from '@/data/members/members';
 import { ticketQuery, ticketsQuery } from '@/data/members/tickets';
+import { closingsQuery } from '@/data/messages/closings';
 import { formsQuery } from '@/data/messages/forms';
 import { mailQuery } from '@/data/messages/mail';
 import { mailboxesQuery } from '@/data/messages/mailboxes';
@@ -60,6 +61,7 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/beheer/logboek/': (client) => client.prefetchQuery(auditLogQuery()),
 	'/dashboard/beheer/rol/': (client, params) => client.prefetchQuery(roleQuery(params.get('id') ?? '')),
 	'/dashboard/berichten/': (client, _params, own) => client.prefetchQuery(formsQuery(own.id)),
+	'/dashboard/berichten/afsluiting/': (client, _params, own) => client.prefetchQuery(closingsQuery(own.isWebDeveloper)),
 	'/dashboard/berichten/mail/': (client, _params, own) => client.prefetchQuery(mailQuery(own.id)),
 	'/dashboard/berichten/mailboxen/': (client) => client.prefetchQuery(mailboxesQuery()),
 	'/dashboard/cons/': (client) => client.prefetchQuery(conventionsQuery()),

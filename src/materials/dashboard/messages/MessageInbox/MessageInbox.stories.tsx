@@ -1,10 +1,21 @@
 // Storybook stories for MessageInbox: the inbox of "Berichten › Formulieren" with three forms in the inbox, one of them
-// not read yet, and one in the archive, the first one open beside the list (Default).
+// not read yet, and one in the archive, the first one open beside the list (Default). Mock Service Worker answers the
+// closing that the answer field of the open form shows.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import MessageInbox from './MessageInbox';
+
+// DAC's closing, which goes under the answers of member 1, the story dashboard, as the closings table gives it.
+const MAIL_CLOSINGS = [
+	{
+		member_id: null,
+		body: '<p>Groetjes,<br>{name}<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
+		is_used: true,
+	},
+];
 
 const meta: Meta<typeof MessageInbox> = {
 	title: 'Dashboard/Messages/MessageInbox',
@@ -12,6 +23,9 @@ const meta: Meta<typeof MessageInbox> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		msw: [
+			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
+		],
 		docs: {
 			description: {
 				component: 'The inbox of "Berichten › Formulieren" and "Berichten › Mail": the views (the inbox, the inbox per topic, and the archive) with their counts and a search above the list, and the open conversation beside it. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is open (`hasOpen`).',

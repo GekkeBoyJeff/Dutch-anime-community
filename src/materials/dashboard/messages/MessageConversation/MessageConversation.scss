@@ -66,6 +66,12 @@
 					white-space: pre-wrap;
 					overflow-wrap: anywhere;
 				}
+
+				.message-conversation-closing {
+					color: $color-secondary;
+					white-space: pre-line;
+					overflow-wrap: anywhere;
+				}
 			}
 
 			.message-conversation-meta {
@@ -84,6 +90,38 @@
 						min-block-size: $tap-target;
 					}
 				}
+			}
+		}
+	}
+
+	.message-conversation-answer {
+		flex: 1 1 100%;
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		min-inline-size: 0;
+
+		@include bp(tablet) {
+			flex-basis: 0;
+		}
+
+		> .content {
+			color: $color-secondary;
+			overflow-wrap: anywhere;
+
+			@include bp(tablet, true) {
+				display: none;
+			}
+		}
+
+		.message-conversation-answer-summary {
+			display: none;
+			color: $color-secondary;
+			white-space: pre-line;
+			overflow-wrap: anywhere;
+
+			@include bp(tablet, true) {
+				display: block;
 			}
 		}
 	}

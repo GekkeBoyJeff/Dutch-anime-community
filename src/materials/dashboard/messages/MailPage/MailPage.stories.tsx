@@ -2,7 +2,8 @@
 // archive, the newest open beside the list (Default), one conversation opened from the address with ?id=, which a phone
 // and a tablet show on its own, with an answer the mail server refused (OpenedFromAddress), a mailbox without mail
 // (Empty), and the page when loading fails (Failed). Mock Service Worker answers the mailboxes and the conversations
-// with their mails and files, deleting one, and "Opnieuw versturen".
+// with their mails and files, who wrote the answers, the closing under the answer field, deleting one, and "Opnieuw
+// versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -22,7 +23,8 @@ const MAILBOXES = [
 ];
 
 // The conversations, newest first, as the conversations table gives them with their mails: what came in ('in', with its
-// files) and the answers of DAC ('out'). Answers by member 1, the story dashboard, show as "Jij".
+// files) and the answers of DAC ('out', with the closing each went out with). Answers by member 1, the story dashboard,
+// show as "Jij"; those by member 2 with their name.
 const CONVERSATIONS = [
 	{
 		id: 12,
@@ -84,6 +86,7 @@ const CONVERSATIONS = [
 			{
 				id: 795,
 				body: 'Wat leuk! Dat mag via mij. Zullen we volgende week even bellen?',
+				closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
 				created_at: '2026-12-07T10:20:00Z',
 				sent_at: '2026-12-07T10:21:00Z',
 				send_error: null,
@@ -99,6 +102,7 @@ const CONVERSATIONS = [
 			{
 				id: 797,
 				body: 'Zou dinsdag om 14:00 schikken?',
+				closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
 				created_at: '2026-12-07T10:25:00Z',
 				sent_at: null,
 				send_error: '550 Mailbox unavailable',
@@ -140,6 +144,7 @@ const CONVERSATIONS = [
 			{
 				id: 762,
 				body: 'Ja, graag. We zetten ze deze week online.',
+				closing: '<p>Groetjes,<br>Second Member<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
 				created_at: '2026-11-24T19:00:00Z',
 				sent_at: null,
 				send_error: 'De mailserver weigerde het bericht.',
@@ -153,6 +158,23 @@ const CONVERSATIONS = [
 				attachments: [],
 			},
 		],
+	},
+];
+
+// DAC's closing, which goes under the answers of member 1, the story dashboard, as the closings table gives it.
+const MAIL_CLOSINGS = [
+	{
+		member_id: null,
+		body: '<p>Groetjes,<br>{name}<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
+		is_used: true,
+	},
+];
+
+// Who wrote the answers that member 1 did not write, as list_answer_writers() gives them.
+const ANSWER_WRITERS = [
+	{
+		id: 2,
+		name: 'Second Member',
 	},
 ];
 
@@ -170,6 +192,8 @@ const meta: Meta<typeof MailPage> = {
 		msw: [
 			http.get('*/rest/v1/mailboxes', () => HttpResponse.json(MAILBOXES)),
 			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json(CONVERSATIONS)),
+			http.post('*/rest/v1/rpc/list_answer_writers', () => HttpResponse.json(ANSWER_WRITERS)),
+			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.delete('*/rest/v1/mail_conversations', () => new HttpResponse(null, { status: 204 })),
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],

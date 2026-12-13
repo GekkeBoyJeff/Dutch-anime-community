@@ -4,7 +4,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { loadMembersByHandle } from '@/data/members/memberSearches';
-import { ANSWER_COLUMNS, toAnswerItem } from '@/data/messages/messages';
+import { ANSWER_COLUMNS, loadAnswerWriters, toAnswerItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
@@ -42,7 +42,10 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 		.limit(FORM_LIMIT)
 		.throwOnError();
 	const handles = new Set(data.map((form) => form.discord_handle).filter((handle) => handle !== null));
-	const members = await loadMembersByHandle([...handles]);
+	const [members, writers] = await Promise.all([
+		loadMembersByHandle([...handles]),
+		loadAnswerWriters(data.flatMap((form) => form.answers), ownMemberId),
+	]);
 
 	return data.map(({ message, fields, answers, discord_handle: handle, ...form }) => {
 		const sortedAnswers = answers.toSorted((first, second) => first.created_at.localeCompare(second.created_at));
@@ -73,15 +76,15 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 						...(fields as Fact[]),
 					],
 				},
-				...sortedAnswers.map((answer) => toAnswerItem(answer, ownMemberId)),
+				...sortedAnswers.map((answer) => toAnswerItem(answer, ownMemberId, writers)),
 			],
 		};
 	});
 };
 
 // The newest forms, each as the bubbles of its conversation: the form with the name and its fields, then the answers
-// already written to it; and, for a form whose Discord name is a member's, that member's line. The signed-in member's
-// id tells which answers are "Jij".
+// already written to it, with who wrote them; and, for a form whose Discord name is a member's, that member's line. The
+// signed-in member's id tells which answers are "Jij".
 export const formsQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'forms'],
 	queryFn: () => loadForms(ownMemberId),

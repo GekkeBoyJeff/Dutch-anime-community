@@ -1,12 +1,13 @@
 // What "Formulieren" and "Mail" both do with an open form or conversation: answering it, sending a refused answer
-// again, putting it in the archive or back, marking it unread, and showing an answer as a bubble. Whoever may read the
-// form or conversation may do this (RLS on form_messages, mail_conversations and mail_messages; reply_to_message() and
-// resend_answer() check the same).
+// again, putting it in the archive or back, marking it unread, and showing an answer as a bubble with who wrote it and
+// its closing. Whoever may read the form or conversation may do this (RLS on form_messages, mail_conversations and
+// mail_messages; reply_to_message(), resend_answer() and list_answer_writers() check the same).
 
 import type { QueryData } from '@supabase/supabase-js';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { summarizeClosing } from '@/lib/messages/fillClosing';
 import type { ConversationItem, ConversationItemState } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // What a menu item does.
@@ -25,14 +26,15 @@ type MessageChangeRequest = {
 	title: string;
 };
 
-// An answer as the field sends it.
+// An answer as the field sends it, with the closing under it as it goes out (the name filled in), or null for none.
 type NewReply = {
 	target: MessageTarget;
 	body: string;
+	closing: string | null;
 };
 
 // The columns an answer needs; both loaders nest them under mail_messages.
-export const ANSWER_COLUMNS = 'id, body, created_at, sent_at, send_error, sent_by';
+export const ANSWER_COLUMNS = 'id, body, closing, created_at, sent_at, send_error, sent_by';
 
 const selectAnswers = () => getSupabase().from('mail_messages').select(ANSWER_COLUMNS);
 
@@ -46,9 +48,41 @@ const DONE_TEXTS: Record<'unarchive' | 'unread', string> = {
 };
 const CHANGE_FAILURE = 'Dat lukte niet. Probeer het opnieuw.';
 
-// An answer of DAC as a bubble: "Jij" when the signed-in member wrote it, "DAC" when someone else in the team did,
-// with how far sending got.
-export const toAnswerItem = (answer: AnswerRow, ownMemberId: number): ConversationItem => {
+// The names of who wrote the answers the signed-in member did not write, by member id, from list_answer_writers(): a
+// holder or web developer may not read the members table. Empty when the member wrote all of them, without asking.
+export const loadAnswerWriters = async (answers: AnswerRow[], ownMemberId: number): Promise<Map<number, string>> => {
+	const writerIds = new Set<number>();
+
+	for (const answer of answers) {
+		if (answer.sent_by !== null && answer.sent_by !== ownMemberId) {
+			writerIds.add(answer.sent_by);
+		}
+	}
+
+	if (writerIds.size === 0) {
+		return new Map();
+	}
+
+	const { data } = await getSupabase().rpc('list_answer_writers', { member_ids: [...writerIds] }).throwOnError();
+
+	return new Map(data.map((writer) => [writer.id, writer.name]));
+};
+
+// Who wrote an answer, under its bubble: "Jij" for the signed-in member, the name of someone else in the team, or "DAC"
+// when the answer has no writer any more.
+const findAnswerAuthor = (answer: AnswerRow, ownMemberId: number, writers: Map<number, string>): string => {
+	if (answer.sent_by === ownMemberId) {
+		return 'Jij';
+	}
+
+	const writerName = answer.sent_by === null ? undefined : writers.get(answer.sent_by);
+
+	return writerName ?? 'DAC';
+};
+
+// An answer of DAC as a bubble: who wrote it (loadAnswerWriters gives the names of the others), its closing in short,
+// and how far sending got.
+export const toAnswerItem = (answer: AnswerRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => {
 	let state: ConversationItemState = 'waiting';
 
 	if (answer.sent_at) {
@@ -62,9 +96,10 @@ export const toAnswerItem = (answer: AnswerRow, ownMemberId: number): Conversati
 	return {
 		key: `answer-${answer.id}`,
 		answerId: answer.id,
-		author: answer.sent_by === ownMemberId ? 'Jij' : 'DAC',
+		author: findAnswerAuthor(answer, ownMemberId, writers),
 		at: answer.created_at,
 		text: answer.body,
+		closing: answer.closing ? summarizeClosing(answer.closing) : undefined,
 		state,
 	};
 };
@@ -121,19 +156,21 @@ export const useChangeMessage = () => {
 	});
 };
 
-// Stores an answer through reply_to_message(): the answer field at the bottom of every open conversation. The database
-// puts it in its conversation, from the conversation's mailbox (a form's from contact@), and marks what it answers read;
-// the Edge Function mail-sync then sends it over SMTP within a minute. The bubble that says "Wordt verstuurd" is the
-// only sign it worked.
+// Stores an answer with its closing through reply_to_message(): the answer field at the bottom of every open
+// conversation. The database puts it in its conversation, from the conversation's mailbox (a form's from contact@), and
+// marks what it answers read; the Edge Function mail-sync then sends it over SMTP within a minute, with the closing and
+// DAC's logo under it. The bubble that says "Wordt verstuurd" is the only sign it worked.
 export const useSendReply = () => useSave({
-	save: ({ target, body }: NewReply) => getSupabase().rpc('reply_to_message', target.kind === 'form'
+	save: ({ target, body, closing }: NewReply) => getSupabase().rpc('reply_to_message', target.kind === 'form'
 		? {
 			form_message_id: target.id,
 			body,
+			closing: closing ?? undefined,
 		}
 		: {
 			conversation_id: target.id,
 			body,
+			closing: closing ?? undefined,
 		}).throwOnError(),
 	failure: 'Niet verstuurd. Probeer het opnieuw.',
 	refresh: [['messages']],

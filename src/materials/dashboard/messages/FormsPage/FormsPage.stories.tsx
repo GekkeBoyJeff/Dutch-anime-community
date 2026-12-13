@@ -2,15 +2,16 @@
 // open beside the list, sent by a member whose Discord name it gives (Default), one form opened from the address with
 // ?id=, which a phone and a tablet show on its own, with a Discord name no member has and an answer the mail server
 // refused (OpenedFromAddress), without any form (Empty), and the page when loading fails (Failed). Mock Service Worker
-// answers the forms with their answers, the member who has a form's Discord name, and "Opnieuw versturen".
+// answers the forms with their answers and who wrote them, the member who has a form's Discord name, the closing under
+// the answer field, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import FormsPage from './FormsPage';
 
-// The forms, newest first, as the table of forms gives them with the answers DAC wrote to each. Answers by member 1,
-// the story dashboard, show as "Jij".
+// The forms, newest first, as the table of forms gives them with the answers DAC wrote to each and the closing each
+// went out with. Answers by member 1, the story dashboard, show as "Jij"; those by member 2 with their name.
 const FORMS = [
 	{
 		id: 31,
@@ -58,6 +59,7 @@ const FORMS = [
 			{
 				id: 501,
 				body: 'Leuk! Wat voor avond hebben jullie in gedachten, en waar?',
+				closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
 				created_at: '2026-12-08T10:05:00Z',
 				sent_at: '2026-12-08T10:06:00Z',
 				send_error: null,
@@ -66,6 +68,7 @@ const FORMS = [
 			{
 				id: 506,
 				body: 'Zaterdag 13 maart past ons. Zullen we volgende week even bellen?',
+				closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
 				created_at: '2026-12-09T14:31:00Z',
 				sent_at: null,
 				send_error: '550 Mailbox unavailable',
@@ -90,6 +93,7 @@ const FORMS = [
 			{
 				id: 498,
 				body: 'Natuurlijk. Schikt een gesprek via Discord volgende week?',
+				closing: '<p>Groetjes,<br>Second Member<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
 				created_at: '2026-12-06T08:45:00Z',
 				sent_at: null,
 				send_error: null,
@@ -114,6 +118,7 @@ const FORMS = [
 			{
 				id: 470,
 				body: 'Nee hoor, iedereen is welkom. In de Discord hoor je wel als eerste wanneer de volgende is.',
+				closing: null,
 				created_at: '2026-11-18T18:05:00Z',
 				sent_at: '2026-11-18T18:06:00Z',
 				send_error: null,
@@ -137,6 +142,23 @@ const SENDERS = [
 	},
 ];
 
+// DAC's closing, which goes under the answers of member 1, the story dashboard, as the closings table gives it.
+const MAIL_CLOSINGS = [
+	{
+		member_id: null,
+		body: '<p>Groetjes,<br>{name}<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
+		is_used: true,
+	},
+];
+
+// Who wrote the answers that member 1 did not write, as list_answer_writers() gives them.
+const ANSWER_WRITERS = [
+	{
+		id: 2,
+		name: 'Second Member',
+	},
+];
+
 const meta: Meta<typeof FormsPage> = {
 	title: 'Dashboard/Messages/FormsPage',
 	component: FormsPage,
@@ -151,6 +173,8 @@ const meta: Meta<typeof FormsPage> = {
 		msw: [
 			http.get('*/rest/v1/form_messages', () => HttpResponse.json(FORMS)),
 			http.get('*/rest/v1/members', () => HttpResponse.json(SENDERS)),
+			http.post('*/rest/v1/rpc/list_answer_writers', () => HttpResponse.json(ANSWER_WRITERS)),
+			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {

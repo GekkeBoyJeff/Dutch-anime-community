@@ -1,0 +1,49 @@
+.mail-closing {
+	display: contents;
+
+	.mail-closing-intro {
+		color: $color-secondary;
+	}
+
+	.mail-closing-logo {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+
+		.media {
+			flex: none;
+			inline-size: 3rem;
+			block-size: 3rem;
+		}
+
+		.mail-closing-logo-text {
+			color: $color-secondary;
+		}
+	}
+
+	.mail-closing-note {
+		color: $color-secondary;
+	}
+
+	.mail-closing-mail {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.mail-closing-mail-meta {
+			color: $color-secondary;
+			overflow-wrap: anywhere;
+		}
+
+		.mail-closing-mail-closing {
+			padding-block-start: spacing(m);
+			border-block-start: $line solid $border;
+			overflow-wrap: anywhere;
+		}
+
+		> .media {
+			inline-size: 4rem;
+			block-size: 4rem;
+		}
+	}
+}

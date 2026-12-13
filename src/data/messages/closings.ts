@@ -1,0 +1,115 @@
+// The closing under every answer from "Berichten": DAC's, the one for everyone, and each member's own. RLS gives DAC's
+// closing to everyone who answers forms or mail and lets only the web developers change it; a member reads and writes
+// only their own. "Berichten › Afsluiting" changes them, and the answer field puts the one that applies under every
+// answer, with the name of who answers filled in (src/lib/messages/fillClosing.ts).
+
+import type { QueryData } from '@supabase/supabase-js';
+import { queryOptions } from '@tanstack/react-query';
+
+import type { PossibleMailboxHolder } from '@/data/messages/mailboxes';
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
+
+const selectClosings = () => getSupabase().from('mail_closings').select('member_id, body, is_used');
+
+// A stored closing: DAC's (member_id null) or the member's own, with whether their answers get it.
+export type MailClosing = QueryData<ReturnType<typeof selectClosings>>[number];
+
+// The closings as "Berichten › Afsluiting" and the answer field show them.
+export type LoadedMailClosings = {
+	// DAC's closing, the one for everyone, with {name}.
+	everyone: string;
+	// The member's own closing; null while they never wrote one.
+	own: MailClosing | null;
+	// For a web developer, how many members' answers get their own closing; null for anyone else.
+	ownClosingCount: number | null;
+	// For a web developer, the members whose name the preview can show ("Bekijk als"); empty for anyone else.
+	previewMembers: PossibleMailboxHolder[];
+};
+
+// What "Opslaan" on "Berichten › Afsluiting" saves: DAC's closing when a web developer changed it, the member's own
+// when they changed it or chose it, or both.
+type MailClosingsChange = {
+	// The member who saves: their own closing is theirs.
+	ownMemberId: number;
+	// DAC's closing, with {name}. Defaults to none: unchanged.
+	everyone?: string;
+	// Their own closing. Defaults to none: unchanged.
+	own?: OwnMailClosingChange;
+};
+
+// A member's own closing as it is saved.
+type OwnMailClosingChange = {
+	body: string;
+	// Whether their answers get it ("Mijn eigen") or DAC's ("Die van DAC").
+	is_used: boolean;
+	// Whether they had one already: it is then changed, else made. A closing never changes hands, so it is never
+	// written over in one go (upsert), which would set its member too.
+	isStored: boolean;
+};
+
+const loadMailClosings = async (isWebDeveloper: boolean): Promise<LoadedMailClosings> => {
+	const supabase = getSupabase();
+	const [closingResult, countResult, memberResult] = await Promise.all([
+		selectClosings().throwOnError(),
+		isWebDeveloper ? supabase.rpc('count_own_mail_closings').throwOnError() : undefined,
+		isWebDeveloper ? supabase.rpc('list_mailbox_holders').throwOnError() : undefined,
+	]);
+	const everyone = closingResult.data.find((closing) => closing.member_id === null);
+
+	// The migration makes DAC's closing, and RLS gives it to everyone who answers; nobody else opens this page or an
+	// answer field.
+	if (!everyone) {
+		throw new Error('The closing for everyone is not readable.');
+	}
+
+	return {
+		everyone: everyone.body,
+		own: closingResult.data.find((closing) => closing.member_id !== null) ?? null,
+		ownClosingCount: countResult?.data ?? null,
+		previewMembers: memberResult?.data ?? [],
+	};
+};
+
+// DAC's closing and the member's own, for "Berichten › Afsluiting" and for the answer field under every open form or
+// conversation; for a web developer also how many use their own and whose name the preview can show. Whether the
+// member is a web developer comes from the layout's viewer.
+export const closingsQuery = (isWebDeveloper: boolean) => queryOptions({
+	queryKey: ['messages', 'closings'],
+	queryFn: () => loadMailClosings(isWebDeveloper),
+});
+
+// DAC's closing changes with a web developer's update (RLS refuses anyone else); the member's own is made the first
+// time and changed after that.
+const saveOwnClosing = (ownMemberId: number, own: OwnMailClosingChange) => {
+	const closings = getSupabase().from('mail_closings');
+
+	if (own.isStored) {
+		return closings.update({
+			body: own.body,
+			is_used: own.is_used,
+		}).eq('member_id', ownMemberId).throwOnError();
+	}
+
+	return closings.insert({
+		member_id: ownMemberId,
+		body: own.body,
+		is_used: own.is_used,
+	}).throwOnError();
+};
+
+// Saves what changed on "Berichten › Afsluiting": DAC's closing, the member's own, or both. Answers written from then on
+// get it; an answer already written keeps the closing it went out with.
+export const useSaveMailClosings = () => useSave({
+	save: ({ ownMemberId, everyone, own }: MailClosingsChange) => Promise.all([
+		everyone === undefined
+			? undefined
+			: getSupabase().from('mail_closings').update({ body: everyone }).is('member_id', null).throwOnError(),
+		own && saveOwnClosing(ownMemberId, own),
+	]),
+	success: 'Opgeslagen.',
+	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	refresh: [['messages', 'closings']],
+	// Two closings are saved side by side, so one may have saved when the other did not.
+	refreshAfterFailure: true,
+});
