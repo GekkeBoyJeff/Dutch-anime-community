@@ -87,7 +87,7 @@ export const contactFormEditor: BlockEditor = {
 		items: [
 			{
 				label: 'Over Discord of je account',
-				value: 'Open een ticket in #help',
+				value: 'Maak een ticket in #contact-staff',
 				note: 'Het snelst. Een yakuza helpt je, meestal dezelfde dag.',
 			},
 			{

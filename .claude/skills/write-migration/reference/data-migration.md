@@ -17,6 +17,15 @@ A page is stored as a list of blocks `{ id, block, props, hidden }` in `public.p
 - **After the merge into develop, check test** (read-only): the number of blocks with the old name is 0, with the new
   name what the old one was, and every `edited_at` is unchanged.
 
+## New words, only when the owner asks
+
+Words are the editors' job, so a migration brings new words onto the site only when the owner asks for it, as for the
+legal texts (`20261214120000_change_legal_pages.sql`) and the way to the team (`20261214121000_change_ticket_wording.sql`).
+Such a migration does what approving in the page editor does: each changed page gets a new live version, and the version
+that was live becomes `replaced`, so "Versies" shows the change and can put the old words back. An open draft gets the
+same change in place, with the version check off. Its header says that it puts words live without an approval, and on
+which pages.
+
 ## The shape
 
 The helper function handles one block, so the update stays short. Examples in the repository:

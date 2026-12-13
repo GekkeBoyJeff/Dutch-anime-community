@@ -1,5 +1,6 @@
 // What: the addresses of "Evenementen", of an event and of the pages about one con: its page in the dashboard with each
-// of its parts and on the site, its blocks, its packing list, and the scanner of a con or a meetup.
+// of its parts and on the site, its blocks, its packing list, and the scanner of a con or a meetup; and the terms for
+// events on the site.
 // Why: the menu, lists, cards and the pages themselves link to the same places, so each address is built once. The
 // database writes an event's page into its notifications as well (private.event_page_url(), and the "Rooster" part in
 // request_withdrawal()), and a con's blocks (private.my_blocks_url()), in the same shape.
@@ -42,6 +43,11 @@ export const buildEventPageUrl = (id: number, part: EventPart = 'overzicht'): st
 // The path of the event's own page on the public site, and its full address, to share and to put in a calendar.
 export const buildEventSitePath = (slug: string): string => `/events/${slug}/`;
 export const buildEventSiteUrl = (slug: string): string => buildSiteUrl(buildEventSitePath(slug));
+
+// "Voorwaarden voor events", a page of the site made in the page editor: what holds when you sign up. Every sign-up
+// button links to it, on an event's page on the site and in the sheet that confirms signing up in the dashboard, so the
+// terms are there before you agree to them.
+export const EVENT_TERMS_URL = '/voorwaarden/';
 
 // "Kaart scannen": the scanner of the members' cards on the day of a con or a meetup, which fills the screen.
 export const SCANNER_URL = '/dashboard/evenementen/scannen/';

@@ -100,9 +100,9 @@ const EventPage = async ({ params }: EventPageProps) => {
 				heading={{
 					label: 'Vragen',
 					title: 'Voor het eerst?',
-					intro: 'Staat je vraag er niet bij? Stel hem in #help op Discord, dan antwoordt iemand van het team.',
+					intro: 'Staat je vraag er niet bij? Maak een ticket in #contact-staff op Discord, dan antwoordt iemand van het team.',
 					link: {
-						value: 'Naar #help op Discord',
+						value: 'Naar #contact-staff op Discord',
 						url: 'https://discord.gg/dutchanimecommunity',
 					},
 				}}

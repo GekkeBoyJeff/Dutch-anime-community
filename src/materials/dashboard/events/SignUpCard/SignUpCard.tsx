@@ -8,11 +8,13 @@ import { useCancelSignup, useSignUp, useTakeOfferedSpot } from '@/data/events/si
 import { classNames } from '@/lib/classNames';
 import { downloadFile } from '@/lib/downloadFile';
 import { buildCalendarFile } from '@/lib/events/buildCalendarFile';
+import { EVENT_TERMS_URL } from '@/lib/events/buildEventUrls';
 import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
+import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
 import Modal from '@/materials/components/Modal/Modal';
 import type { Tables } from '@/types/database.types';
@@ -108,6 +110,18 @@ const ContributionNote = ({ contribution }: ContributionNoteProps) => (
 	</p>
 );
 
+// The terms for events, in the sheets where signing up or joining the waiting list is confirmed, so they are there
+// before you agree to them. They open in a new tab, so the sheet stays.
+const TermsLink = () => (
+	<p className="body is-small">
+		<Link
+			value="Voorwaarden voor events"
+			url={EVENT_TERMS_URL}
+			target="_blank"
+		/>
+	</p>
+);
+
 type SignUpSheetsProps = {
 	// The event, with the viewer's own place on its list.
 	loadedEvent: LoadedEvent;
@@ -193,6 +207,7 @@ const SignUpSheets = ({
 					</span>
 				</p>
 				{contribution && <ContributionNote contribution={contribution} />}
+				<TermsLink />
 			</Modal>
 
 			<Modal
@@ -203,7 +218,9 @@ const SignUpSheets = ({
 				confirmLabel="Op de wachtlijst"
 				isConfirmPending={signUp.isPending}
 				onConfirm={handleSignUp}
-			/>
+			>
+				<TermsLink />
+			</Modal>
 
 			<Modal
 				open={sheet === 'take'}
@@ -246,7 +263,8 @@ const SignUpSheets = ({
 	);
 };
 
-// Signing up asks no questions, only shows the contribution as a reminder; when it is full, it offers the waiting list.
+// Signing up asks no questions, only shows the contribution as a reminder and links to the terms for events; when it is
+// full, it offers the waiting list.
 // A free spot is offered to the first who waits, who has 24 hours to take it (take_offered_spot) or let it go; until
 // then it counts as taken. When the team chose no waiting list, a full event just says so. Below the desktop width the
 // button to sign up, take the spot or cancel is the page's button in the tab bar instead, so the card leaves it out

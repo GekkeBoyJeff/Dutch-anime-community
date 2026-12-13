@@ -44,7 +44,7 @@ export const numberedListEditor: BlockEditor = {
 			},
 			{
 				title: 'Twijfel? Vraag het',
-				text: 'In #help, of meld het in #melden.',
+				text: 'Maak een ticket in #contact-staff, of meld het in #melden.',
 			},
 		],
 	},

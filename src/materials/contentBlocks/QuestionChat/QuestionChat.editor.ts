@@ -51,9 +51,9 @@ export const questionChatEditor: BlockEditor = {
 		],
 		note: {
 			title: 'Staat je vraag er niet bij?',
-			text: 'Stel hem in #help op Discord. Iemand van het team antwoordt.',
+			text: 'Maak een ticket in #contact-staff op Discord. Iemand van het team antwoordt.',
 			action: {
-				value: 'Naar #help',
+				value: 'Naar #contact-staff',
 				url: 'https://discord.gg/dutchanimecommunity',
 			},
 		},
