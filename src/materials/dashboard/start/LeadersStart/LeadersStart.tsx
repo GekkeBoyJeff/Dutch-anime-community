@@ -278,7 +278,6 @@ const QuietWeek = ({
 							value="Nieuw evenement"
 							variant="primary"
 							icon="plus"
-							iconPosition="end"
 							url={PLAN_EVENT_URL}
 						/>
 					)}

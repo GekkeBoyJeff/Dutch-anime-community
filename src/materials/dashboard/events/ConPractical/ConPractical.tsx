@@ -87,6 +87,7 @@ const ConPracticalContent = ({
 					? {
 						value: 'Aanpassen in Cons',
 						icon: 'arrow-up-right',
+						iconPosition: 'end',
 						url: buildConventionUrl(conventionId, 'praktisch'),
 					}
 					: undefined}

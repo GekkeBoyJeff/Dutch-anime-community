@@ -11,6 +11,7 @@ const meta: Meta<typeof HintsHead> = {
 	component: HintsHead,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		column: 8,
 		docs: {
 			description: {

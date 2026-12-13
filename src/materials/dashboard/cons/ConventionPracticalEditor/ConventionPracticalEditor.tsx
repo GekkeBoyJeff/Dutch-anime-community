@@ -215,7 +215,6 @@ const PracticalPartFields = ({
 						variant="text"
 						size="small"
 						icon="plus"
-						iconPosition="start"
 						onClick={() => onChange({
 							...part,
 							facts: [...part.facts, EMPTY_LINE],
@@ -227,7 +226,6 @@ const PracticalPartFields = ({
 					variant="text-danger"
 					size="small"
 					icon="trash"
-					iconPosition="start"
 					onClick={onRemove}
 				/>
 			</div>
@@ -319,7 +317,6 @@ const ConventionPracticalEditor = ({
 				value="Onderdeel toevoegen"
 				variant="dashed"
 				icon="plus"
-				iconPosition="start"
 				onClick={() => onValueChange({
 					...value,
 					parts: [...value.parts, EMPTY_PART],

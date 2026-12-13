@@ -210,7 +210,6 @@ const AnswerClosingSheet = ({
 			<Button
 				value="Aanpassen in deze mail"
 				icon="edit"
-				iconPosition="start"
 				variant="outline"
 				size="small"
 				onClick={onChange}
@@ -392,6 +391,7 @@ const AnswerFieldWide = ({
 				<Button
 					value="Versturen"
 					icon="send"
+					iconPosition="end"
 					size="small"
 					disabled={isSendOff}
 					isPending={isSending}

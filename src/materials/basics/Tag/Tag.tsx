@@ -8,12 +8,13 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 // How a tag looks:
 // default: a fact such as a price, a tier or a date, or a kind ("Meetup") or rank ("Lid"), on the surface's tag colour.
 // purple: a kind or rank that stands out, such as "Con" or "Stand-staff".
+// butter: a kind that stands out beside a purple one, such as "Verkoop" beside "Events", or the topic "Partners".
 // glass, dark: a tag on top of a photo, light or dark.
 // good, yellow, red, expired: a status, with a dot: all in order (or live), a yellow warning (or something to
 // check), a red warning or a ban, and something that is over or not open (also a draft).
 // count: a small number, such as how many things wait behind a tab.
 // ink: in the colour of the text, with the surface's colour on it: "Bot" beside a name in a chat.
-export type TagTone = 'default' | 'purple' | 'glass' | 'dark' | 'good' | 'yellow' | 'red' | 'expired' | 'count' | 'ink';
+export type TagTone = 'default' | 'purple' | 'butter' | 'glass' | 'dark' | 'good' | 'yellow' | 'red' | 'expired' | 'count' | 'ink';
 
 // How large a tag is: default (30 high), or small (as high as its caption text, in capitals) beside a name.
 export type TagSize = 'default' | 'small';

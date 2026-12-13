@@ -14,6 +14,7 @@ const meta: Meta<typeof AnimeLibrary> = {
 	component: AnimeLibrary,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		docs: {
 			description: {
 				component: 'The library of Anime Pictionary, for whoever may change "Apps": the anime without a hand-picked hint with a picture yet, which the stack leaves out, the best known first, and a search through every anime, to give one its hints or change them.',

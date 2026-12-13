@@ -34,7 +34,6 @@ const YearOverviewPage = () => {
 					value: 'Printen of pdf',
 					variant: 'outline',
 					icon: 'download',
-					iconPosition: 'end',
 					disabled: yearOverview.data === undefined,
 					onClick: () => setIsPrinting(true),
 				},

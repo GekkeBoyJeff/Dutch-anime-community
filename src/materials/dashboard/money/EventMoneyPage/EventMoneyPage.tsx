@@ -35,7 +35,6 @@ const getEventCostsHeader = (loaded: LoadedMoneyEventCosts | null | undefined, o
 	const addCost: HeaderAction = {
 		value: 'Kosten toevoegen',
 		icon: 'plus',
-		iconPosition: 'end',
 		onClick: onAddCost,
 	};
 

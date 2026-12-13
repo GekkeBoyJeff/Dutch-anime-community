@@ -231,7 +231,6 @@ const SurveyEditor = ({
 							<Button
 								variant="dashed"
 								icon="plus"
-								iconPosition="start"
 								value="Vraag toevoegen"
 								isWide
 								onClick={() => setQuestionDraft(EMPTY_QUESTION)}

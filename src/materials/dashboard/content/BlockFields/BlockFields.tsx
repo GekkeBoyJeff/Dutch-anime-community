@@ -680,7 +680,6 @@ const LinesField = ({
 						variant="dashed"
 						size="compact"
 						icon="plus"
-						iconPosition="start"
 						value={`${noun} toevoegen`}
 						isWide
 						onClick={() => onChange([...lines, ''])}
@@ -999,7 +998,6 @@ const ListField = ({
 					variant="dashed"
 					size="compact"
 					icon="plus"
-					iconPosition="start"
 					value={`${noun} toevoegen`}
 					isWide
 					onClick={() => {

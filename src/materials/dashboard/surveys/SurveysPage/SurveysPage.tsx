@@ -81,7 +81,6 @@ const SurveysPage = () => {
 				{
 					value: 'Nieuwe enquête',
 					icon: 'plus',
-					iconPosition: 'end',
 					onClick: handleCreate,
 				},
 			]}

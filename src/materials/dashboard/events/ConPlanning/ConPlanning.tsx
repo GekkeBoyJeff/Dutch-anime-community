@@ -510,7 +510,6 @@ const ConStaffSection = ({
 					<Button
 						variant="dashed"
 						icon="plus"
-						iconPosition="start"
 						value="Staff toevoegen"
 						onClick={() => setIsAddStaffOpen(true)}
 					/>

@@ -112,6 +112,7 @@ const meta: Meta<typeof BadgeScanPage> = {
 	component: BadgeScanPage,
 	parameters: {
 		layout: 'fullscreen',
+		fullScreenTool: true,
 		dashboard: true,
 		nextjs: {
 			navigation: {

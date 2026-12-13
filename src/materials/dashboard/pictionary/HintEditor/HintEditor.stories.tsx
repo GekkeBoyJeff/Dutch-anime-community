@@ -162,6 +162,7 @@ const meta: Meta<typeof HintEditor> = {
 	],
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		msw: [
 			http.get(FANDOM_WIKI_SEARCH, () => HttpResponse.json(WIKI_SEARCH_ANSWER)),
 		],

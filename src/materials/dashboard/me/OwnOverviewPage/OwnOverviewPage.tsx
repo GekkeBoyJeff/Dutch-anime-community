@@ -55,9 +55,7 @@ const getOwnOverviewHeader = (own: OwnMember, openCard: () => void, now: Date): 
 			{
 				value: 'Kaart tonen',
 				variant: 'tertiary',
-				size: 'small',
 				icon: 'id-card',
-				iconPosition: 'start',
 				onClick: openCard,
 			},
 		],

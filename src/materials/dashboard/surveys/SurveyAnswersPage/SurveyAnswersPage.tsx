@@ -43,7 +43,6 @@ const getSurveyAnswersHeader = (
 			value: 'Exporteren',
 			variant: 'outline',
 			icon: 'download',
-			iconPosition: 'end',
 			disabled: !loaded,
 			onClick: onExport,
 		},

@@ -23,7 +23,7 @@ export const TOPICS: {
 	{
 		value: 'partners',
 		label: 'Partners',
-		tone: 'yellow',
+		tone: 'butter',
 	},
 	{
 		value: 'contact',

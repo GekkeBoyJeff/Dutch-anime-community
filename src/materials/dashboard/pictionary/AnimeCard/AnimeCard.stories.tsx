@@ -12,6 +12,7 @@ const meta: Meta<typeof AnimeCard> = {
 	component: AnimeCard,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		column: 4,
 		docs: {
 			description: {

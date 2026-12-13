@@ -13,6 +13,7 @@ const meta: Meta<typeof AnimeRow> = {
 	component: AnimeRow,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		column: 6,
 		docs: {
 			description: {

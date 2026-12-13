@@ -35,7 +35,6 @@ const CostsPage = () => {
 				{
 					value: 'Kosten toevoegen',
 					icon: 'plus',
-					iconPosition: 'end',
 					onClick: () => setCostInPanel(null),
 				},
 			]}

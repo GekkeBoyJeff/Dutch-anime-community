@@ -11,6 +11,7 @@ const meta: Meta<typeof ToolBar> = {
 	component: ToolBar,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		docs: {
 			description: {
 				component: 'The bar on top of a full-screen tool for the stand or the podium: a round button that leaves it, DAC\'s logo with the tool\'s name, a pill about its state (under the bar below the computer width) and its own round buttons.',

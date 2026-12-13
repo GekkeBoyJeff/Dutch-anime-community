@@ -14,6 +14,7 @@ const meta: Meta<typeof AnimeResults> = {
 	component: AnimeResults,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		column: 7,
 		docs: {
 			description: {

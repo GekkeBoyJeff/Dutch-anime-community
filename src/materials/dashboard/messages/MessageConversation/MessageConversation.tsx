@@ -153,7 +153,6 @@ export const buildConversationActions = (
 		action: {
 			value: archiveLabel,
 			icon: archiveIcon,
-			iconPosition: 'start',
 			variant: 'secondary',
 			onClick: () => onChange(archiveChange),
 		},

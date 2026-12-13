@@ -207,6 +207,7 @@ const buildEditorActions = ({
 		{
 			value: 'Ter goedkeuring',
 			icon: 'send',
+			iconPosition: 'end',
 			disabled: !hasChanges,
 			onClick: onSend,
 		},

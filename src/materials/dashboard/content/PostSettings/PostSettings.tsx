@@ -163,7 +163,6 @@ const PostFromCard = ({
 							<Button
 								variant="outline"
 								icon="upload"
-								iconPosition="end"
 								value={post.partner_logo_path ? getFileName(post.partner_logo_path) : 'Logo uploaden · svg of png'}
 								disabled={!canEdit}
 								onClick={() => setIsPickingLogo(true)}

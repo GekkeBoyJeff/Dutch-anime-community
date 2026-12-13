@@ -24,6 +24,11 @@
 		color: $tint-purple-text;
 	}
 
+	&.is-butter {
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
+	}
+
 	&.is-glass {
 		background-color: $glass;
 		color: $on-glass;

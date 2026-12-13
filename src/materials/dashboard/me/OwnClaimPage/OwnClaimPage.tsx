@@ -77,7 +77,6 @@ const OwnClaimPage = () => {
 								<Button
 									value="Nieuwe foto en opnieuw indienen"
 									icon="camera"
-									iconPosition="end"
 									url={buildClaimAgainUrl(loaded.claim.id)}
 								/>
 							</div>

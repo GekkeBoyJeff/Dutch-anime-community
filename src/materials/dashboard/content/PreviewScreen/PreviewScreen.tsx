@@ -69,7 +69,6 @@ const PreviewScreen = ({
 						variant="outline"
 						value="Terug naar bewerken"
 						icon="arrow-left"
-						iconPosition="end"
 						onClick={onClose}
 					/>
 					{action && (

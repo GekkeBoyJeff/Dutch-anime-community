@@ -27,6 +27,7 @@ const meta: Meta<typeof HintTile> = {
 	excludeStories: ['ANIME_HINTS'],
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		column: 4,
 		docs: {
 			description: {

@@ -36,7 +36,6 @@ const OwnClaimsPage = () => {
 					{
 						value: 'Nieuwe declaratie',
 						icon: 'plus',
-						iconPosition: 'end',
 						url: NEW_CLAIM_URL,
 					},
 				]}

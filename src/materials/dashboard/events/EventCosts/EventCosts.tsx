@@ -117,7 +117,6 @@ const EventCostOverview = ({
 				<Button
 					value="Kosten toevoegen"
 					icon="plus"
-					iconPosition="end"
 					onClick={onAddCost}
 				/>
 			</Column>

@@ -14,6 +14,7 @@ const meta: Meta<typeof PictionaryScreenPage> = {
 	component: PictionaryScreenPage,
 	parameters: {
 		layout: 'padded',
+		fullScreenTool: true,
 		nextjs: {
 			navigation: {
 				pathname: PICTIONARY_SCREEN_URL,

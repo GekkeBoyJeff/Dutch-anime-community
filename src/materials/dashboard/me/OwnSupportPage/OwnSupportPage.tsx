@@ -328,7 +328,6 @@ const SupporterPerks = (props: SupporterPerksProps) => (
 			value="Steun via Ko-fi"
 			variant={props.ownTier ? 'outline' : 'tertiary'}
 			icon="arrow-up-right"
-			iconPosition="start"
 			url={KOFI_URL}
 			target="_blank"
 		/>

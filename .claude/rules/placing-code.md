@@ -91,7 +91,8 @@ src/app  →  src/materials  →  src/data  →  src/lib
 - **Never import `@/app/…`.** `npm run check` fails on it. A relative path that climbs into another folder of
   `src/app` is the same mistake in disguise; the rule cannot see it, so check it by eye.
 - **`'use client'`** stands on every `…Page` component, on a site screen a server route renders, and on a tier
-  component that holds browser state, as today (the site's build draws the tiers). Never on a hook, a data file, a file
+  component that holds browser state or reads a context (Interactive, Button), as today (the site's build draws the
+  tiers). Never on a hook, a data file, a file
   in `lib`, or a subject component that is not a page: they run in the browser with the page that imports them. `src/data/supabase.ts` has none, because the
   build's server code calls `getBuildSupabase()` and through a `'use client'` file would get a client reference instead
   of the function. `src/lib/getImageUrl.ts` has one, the only file in `lib` that does: it is next/image's loader file,
