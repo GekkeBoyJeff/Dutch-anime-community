@@ -1,12 +1,15 @@
 // The conventions of "Cons": the list, one convention with what its tabs show, and making, changing and removing one. Whoever has Cons reads them, and with edit access changes them (RLS); the event team reads the
 // conventions too, and the editions of a convention are the cons under Evenementen that this member may see. The
-// members a page names come from consPeople.ts, and the parts of its Praktisch from practicalParts.ts.
+// members a page names come from consPeople.ts, the parts of its Praktisch from practicalParts.ts and the documents of
+// its editions from documents.ts.
 
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import { loadConsPeople } from '@/data/cons/consPeople';
 import type { ConsPerson } from '@/data/cons/consPeople';
+import { loadConventionDocuments } from '@/data/cons/documents';
+import type { ConventionDocument } from '@/data/cons/documents';
 import { loadPracticalParts } from '@/data/cons/practicalParts';
 import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
 import { getSupabase } from '@/data/supabase';
@@ -94,6 +97,8 @@ export type LoadedConvention = {
 	agreements: ConventionAgreement[];
 	// The parts of its Praktisch, in their order.
 	practicalParts: LoadedPracticalPart[];
+	// The documents of its editions, newest first.
+	documents: ConventionDocument[];
 };
 
 // A convention with its editions, each with its event; RLS leaves out the editions whose event this member may not see
@@ -224,13 +229,16 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 		return null;
 	}
 
-	const people = await loadConsPeople([
-		row.contact_member_id,
-		...contacts.map((contact) => contact.member_id),
-		...contacts.map((contact) => contact.added_by),
-		...agreements.map((agreement) => agreement.written_by),
-	]);
 	const editions = toConventionEditions(row);
+	const [people, documents] = await Promise.all([
+		loadConsPeople([
+			row.contact_member_id,
+			...contacts.map((contact) => contact.member_id),
+			...contacts.map((contact) => contact.added_by),
+			...agreements.map((agreement) => agreement.written_by),
+		]),
+		loadConventionDocuments(editions.map((edition) => edition.eventId)),
+	]);
 	// The editions come back shaped beside it, so the convention is its row without them.
 	const { con_editions: _editions, ...convention } = row;
 
@@ -248,11 +256,13 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 			writer: agreement.written_by === null ? undefined : people.get(agreement.written_by),
 		})),
 		practicalParts,
+		documents,
 	};
 };
 
-// One convention with its editions, the people at the con and the members of DAC around it, what was agreed and its
-// Praktisch, for its page and each of its tabs; null when it does not exist or this member may not see it.
+// One convention with its editions, the people at the con and the members of DAC around it, what was agreed, its
+// Praktisch and the documents of its editions, for its page and each of its tabs; null when it does not exist or this
+// member may not see it.
 export const conventionQuery = (conventionId: number) => queryOptions({
 	queryKey: ['cons', conventionId],
 	queryFn: () => loadConvention(conventionId),
@@ -322,9 +332,9 @@ export const useChangeConvention = () => useSave({
 	refresh: [['cons']],
 });
 
-// "Verwijderen" on a convention. Its contacts, what was agreed and Praktisch go with it; its editions stay under
-// Evenementen without a convention, each with its documents. Only the list loads again: the page of the convention,
-// which the screen then leaves, would load as "does not exist" first.
+// "Verwijderen" on a convention. Its contacts, what was agreed, Praktisch and the documents of its editions go with it
+// (the database removes their files the next night); its editions stay under Evenementen without a convention. Only the
+// list loads again: the page of the convention, which the screen then leaves, would load as "does not exist" first.
 export const useRemoveConvention = () => useSave({
 	save: (convention: Tables<'conventions'>) => getSupabase().from('conventions').delete().eq('id', convention.id).throwOnError(),
 	success: (convention) => `${convention.name} is verwijderd.`,

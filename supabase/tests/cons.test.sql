@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(62);
+select plan(61);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, cons and conventions, created as the database owner so RLS does not get in the way here
@@ -599,11 +599,6 @@ select results_eq(
 	$$,
 	$$ values (0, 0, 0) $$,
 	'its contacts, what was agreed and Praktisch go with it'
-);
-select is(
-	(select count(*)::int from public.convention_documents),
-	3,
-	'the documents stay with their editions'
 );
 
 

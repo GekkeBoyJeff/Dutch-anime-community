@@ -93,8 +93,9 @@ The build puts `src/design-system/_tokens.scss` and `_interactions.scss` in fron
 `press` (the small shrink while it is pressed), `focus-outline` (the keyboard focus ring Interactive draws, for a ring on
 any other element), `link-underline` (the underline of a text link), `overlay-backdrop` and `popup-enter-exit` (the dim
 layer behind a dialog, and how a popup comes and goes), `children-enter-in-turn` (on a dashboard page, what a layout
-piece holds entering one after another), `field-control` (the look every text field shares) and `soft-lines` (the
-gold lines behind a member card).
+piece holds entering one after another), `field-control` (the look every text field shares), `switch-control` (the
+track and thumb of every switch: Switch and the switch row in Menu) and `soft-lines` (the gold lines behind a member
+card).
 
 - **Logical properties:** `inline-size`, `block-size`, `margin-block`, `padding-inline`, `inset-inline-start` …, not
   `width`, `height`, `margin-top` or `left`. They follow the direction of the text; the physical ones only where no

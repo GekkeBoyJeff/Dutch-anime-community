@@ -1,8 +1,8 @@
 'use client';
 
 // ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its kind, place, how often it comes back and its
-// site in the header, with "Aanpassen" and "Verwijderen", and under it its tabs "Overzicht", "Contacten" and
-// "Praktisch" (&deel=), with someone at the con opened over them (&contact=). It is one static page for every
+// site in the header, with "Aanpassen" and "Verwijderen", and under it its tabs "Overzicht", "Contacten", "Praktisch"
+// and "Documenten" (&deel=), with someone at the con opened over them (&contact=). It is one static page for every
 // convention, because the site is a static export.
 
 import { useQuery } from '@tanstack/react-query';
@@ -18,15 +18,16 @@ import { buildConventionUrl, CONS_URL } from '@/lib/cons/buildConsUrls';
 import type { ConventionPart } from '@/lib/cons/buildConsUrls';
 import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
+import { STAFF_TAG } from '@/lib/cons/staffTag';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { notify } from '@/lib/notify';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import ConventionContacts from '@/materials/dashboard/cons/ConventionContacts/ConventionContacts';
 import ConventionContactSheet from '@/materials/dashboard/cons/ConventionContactSheet/ConventionContactSheet';
 import ConventionDialog from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
+import ConventionDocuments from '@/materials/dashboard/cons/ConventionDocuments/ConventionDocuments';
 import ConventionOverview from '@/materials/dashboard/cons/ConventionOverview/ConventionOverview';
 import ConventionPractical from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
 import type { PracticalPart } from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
@@ -37,7 +38,7 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 // The tabs that &deel= can name; without one the page shows "Overzicht".
-const PARTS: ConventionPart[] = ['contacten', 'praktisch'];
+const PARTS: ConventionPart[] = ['contacten', 'praktisch', 'documenten'];
 
 // What the convention's header needs besides the convention.
 type ConventionHeaderContext = {
@@ -49,7 +50,7 @@ type ConventionHeaderContext = {
 
 // The header: "Conventie" until the convention has loaded, or when it does not exist; then its name and kind, where it
 // is, how often it comes back and its site, with "Verwijderen" and "Aanpassen" except while Praktisch is changed, and
-// the tabs with the number of people at the con.
+// the tabs with the number of people at the con and of documents.
 const getConventionHeader = (loaded: LoadedConvention | undefined, {
 	part,
 	isEditing,
@@ -117,6 +118,11 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, {
 				label: 'Praktisch',
 				url: buildConventionUrl(convention.id, 'praktisch'),
 			},
+			{
+				label: 'Documenten',
+				url: buildConventionUrl(convention.id, 'documenten'),
+				count: loaded.documents.length || undefined,
+			},
 		],
 	};
 };
@@ -131,13 +137,6 @@ const toConventionDraft = ({ convention }: LoadedConvention): ConventionDraft =>
 	website: convention.website ?? '',
 	contactMemberId: convention.contact_member_id,
 });
-
-// The tag beside a part of Praktisch that the staff of the editions reads.
-const STAFF_TAG: TagProps = {
-	value: 'Staff ziet dit',
-	tone: 'good',
-	icon: 'eye',
-};
 
 // A part of Praktisch as its card shows it, with "Staff ziet dit" when the staff reads it.
 const toPracticalItem = (part: LoadedPracticalPart): PracticalPart => ({
@@ -295,6 +294,8 @@ const ConventionPage = () => {
 							onSave={() => handleSavePractical(loaded)}
 						/>
 					)}
+
+					{part === 'documenten' && <ConventionDocuments convention={loaded} />}
 
 					{openContact && (
 						<ConventionContactSheet

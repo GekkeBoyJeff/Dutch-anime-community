@@ -1,10 +1,11 @@
 // DeleteConventionDialog is the dialog "… verwijderen?" on a convention: what stays (its editions under Evenementen, the
-// mail in Berichten) and what goes (its contacts, what was agreed and Praktisch), unlocked by typing its name. This
-// dialog only asks; the page removes the convention.
+// mail in Berichten) and what goes (its contacts, what was agreed, Praktisch and its documents), unlocked by typing its
+// name. This dialog only asks; the page removes the convention.
 
 import { useState } from 'react';
 
 import type { LoadedConvention } from '@/data/cons/conventions';
+import { formatList } from '@/lib/formatList';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
@@ -24,15 +25,22 @@ export type DeleteConventionDialogProps = {
 // "De 9 edities blijven", or for one "De editie blijft".
 const describeEditions = (count: number): string => (count === 1 ? 'De editie blijft' : `De ${count} edities blijven`);
 
-// "De 3 contacten, wat er is afgesproken en Praktisch.": what goes with the convention.
+// "De 3 contacten, wat er is afgesproken, Praktisch en de documenten.": what goes with the convention. The documents are
+// not counted: those of a draft edition go too, and a member without edit access to Evenementen does not see them.
 const describeWhatGoes = (contactCount: number): string => {
-	if (contactCount === 0) {
-		return 'Wat er is afgesproken en Praktisch.';
+	const parts = ['wat er is afgesproken', 'Praktisch', 'de documenten'];
+
+	if (contactCount === 1) {
+		parts.unshift('het contact');
 	}
 
-	const contacts = contactCount === 1 ? 'Het contact' : `De ${contactCount} contacten`;
+	if (contactCount > 1) {
+		parts.unshift(`de ${contactCount} contacten`);
+	}
 
-	return `${contacts}, wat er is afgesproken en Praktisch.`;
+	const sentence = formatList(parts);
+
+	return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
 };
 
 // Typing the name makes sure nobody removes a convention by a slip; its capitals do not matter, as the database keeps
@@ -64,7 +72,7 @@ const DeleteConventionDialog = ({
 				<ListItem
 					icon="check"
 					title={describeEditions(editionCount)}
-					sub="Onder Evenementen, met hun staff, rooster, aanmeldingen en documenten. Ze hebben daarna geen conventie."
+					sub="Onder Evenementen, met hun staff, rooster en aanmeldingen. Ze hebben daarna geen conventie."
 				/>
 			)}
 			<ListItem

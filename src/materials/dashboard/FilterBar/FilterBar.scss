@@ -4,6 +4,12 @@
 	align-items: center;
 	gap: spacing(l);
 
+	> .select {
+		@include bp(tablet) {
+			inline-size: auto;
+		}
+	}
+
 	> .text-input {
 		order: -1;
 

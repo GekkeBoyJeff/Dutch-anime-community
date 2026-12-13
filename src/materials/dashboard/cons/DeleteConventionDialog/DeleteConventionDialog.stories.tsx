@@ -15,7 +15,7 @@ const meta: Meta<typeof DeleteConventionDialog> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'Removing a convention: its editions stay under Evenementen and the mail in Berichten; its contacts, what was agreed and Praktisch go. Typing its name unlocks "Verwijderen".',
+				component: 'Removing a convention: its editions stay under Evenementen and the mail in Berichten; its contacts, what was agreed, Praktisch and its documents go. Typing its name unlocks "Verwijderen".',
 			},
 			story: {
 				inline: false,
