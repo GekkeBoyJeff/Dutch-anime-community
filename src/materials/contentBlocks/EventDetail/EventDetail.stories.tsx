@@ -112,7 +112,7 @@ export const Default: Story = {
 				},
 				{
 					label: 'Leeftijd',
-					value: 'Iedereen, onder de 16 met toestemming van je ouders.',
+					value: '18+',
 				},
 			],
 		},

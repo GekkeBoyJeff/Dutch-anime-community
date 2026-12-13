@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { EMPTY_CON_DRAFT, EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '@/data/events/eventDraft';
+import { EMPTY_CON_DRAFT, EMPTY_EVENT_DRAFT, EVENT_AGES, eventDraftQuery, useSaveEventDraft } from '@/data/events/eventDraft';
 import type { EventDraft } from '@/data/events/eventDraft';
 import { countEventList, useDeleteEvent } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
@@ -91,6 +91,21 @@ const CONTRIBUTIONS = [
 		label: 'Een bijdrage',
 	},
 ];
+
+// "Leeftijd": the ages to pick, then "Ouder" to type one in.
+const AGE_CHOICES = [
+	...EVENT_AGES.map((age) => ({
+		value: String(age),
+		label: `${age}+`,
+	})),
+	{
+		value: 'other',
+		label: 'Ouder',
+	},
+];
+
+// The age typed in under "Ouder" starts one year above the oldest age to pick.
+const OTHER_AGE_MIN = Math.max(...EVENT_AGES) + 1;
 
 const REPEATS = [
 	{
@@ -447,15 +462,14 @@ const EventSignUpSection = ({
 					</Field>
 				</FieldRow>
 			)}
-			<div className="plan-event-choice">
-				<p className="body is-small plan-event-choice-label">Bijdrage</p>
+			<Field label="Bijdrage">
 				<SegmentedControl
 					items={CONTRIBUTIONS}
 					value={draft.hasContribution ? 'contribution' : 'free'}
 					ariaLabel="Bijdrage"
 					onValueChange={(value) => onChange({ hasContribution: value === 'contribution' })}
 				/>
-			</div>
+			</Field>
 			{draft.hasContribution && (
 				<FieldRow>
 					<Field
@@ -486,35 +500,71 @@ const EventSignUpSection = ({
 	);
 };
 
-// "Goed om te weten" (not required): what to bring and for which ages.
+// "Goed om te weten" (not required): what visitors bring, and from which age they may come. An event is for everyone
+// (16+) unless an older age is picked, or typed in under "Ouder".
 const EventGoodToKnowSection = ({
 	draft,
 	onChange,
-}: EventSectionProps) => (
-	<section className="plan-event-section">
-		<h2 className="title is-h4">
-			Goed om te weten
-			<span className="body is-caption plan-event-optional">Niet verplicht</span>
-		</h2>
-		<Field label="Meenemen">
-			<TextInput
-				maxLength={200}
-				value={draft.bringAlong}
-				onChange={(change) => onChange({ bringAlong: change.target.value })}
-			/>
-		</Field>
-		<Field
-			label="Leeftijd"
-			description="Staat op de eventpagina onder Goed om te weten: wat bezoekers zelf meenemen en voor wie het is."
-		>
-			<TextInput
-				maxLength={200}
-				value={draft.ageNote}
-				onChange={(change) => onChange({ ageNote: change.target.value })}
-			/>
-		</Field>
-	</section>
-);
+}: EventSectionProps) => {
+	const handleAgeChange = (value: string) => {
+		if (value !== 'other') {
+			onChange({
+				isOtherAge: false,
+				minimumAge: Number(value),
+			});
+			return;
+		}
+
+		// Pressing "Ouder" again keeps the age typed in.
+		if (!draft.isOtherAge) {
+			onChange({
+				isOtherAge: true,
+				minimumAge: OTHER_AGE_MIN,
+			});
+		}
+	};
+
+	return (
+		<section className="plan-event-section">
+			<h2 className="title is-h4">
+				Goed om te weten
+				<span className="body is-caption plan-event-optional">Niet verplicht</span>
+			</h2>
+			<Field
+				label="Meenemen"
+				description="Wat bezoekers zelf meenemen."
+			>
+				<TextInput
+					maxLength={200}
+					placeholder="Een spel als je wilt; er zijn er genoeg"
+					value={draft.bringAlong}
+					onChange={(change) => onChange({ bringAlong: change.target.value })}
+				/>
+			</Field>
+			<Field
+				label="Leeftijd"
+				description="Iedereen bij DAC is 16+. Een hogere leeftijd staat op de eventpagina."
+			>
+				<SegmentedControl
+					items={AGE_CHOICES}
+					value={draft.isOtherAge ? 'other' : String(draft.minimumAge)}
+					ariaLabel="Leeftijd"
+					onValueChange={handleAgeChange}
+				/>
+			</Field>
+			{draft.isOtherAge && (
+				<Field label="Vanaf welke leeftijd">
+					<NumberField
+						min={OTHER_AGE_MIN}
+						max={99}
+						value={draft.minimumAge}
+						onValueChange={(minimumAge) => onChange({ minimumAge })}
+					/>
+				</Field>
+			)}
+		</section>
+	);
+};
 
 type DeleteEventSectionProps = {
 	// How many are on the event's list, who hear that it is deleted.
