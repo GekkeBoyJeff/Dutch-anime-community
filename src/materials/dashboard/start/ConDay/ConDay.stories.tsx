@@ -117,6 +117,7 @@ export const CON_TODAY: LoadedConEdition = {
 	loaded: CON_EVENT,
 	settings: {
 		event_id: 3,
+		convention_id: null,
 		block_minutes: 120,
 		min_per_block: 2,
 		max_per_block: 4,

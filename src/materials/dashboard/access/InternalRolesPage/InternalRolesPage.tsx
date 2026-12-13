@@ -49,6 +49,7 @@ export type RoleHolder = {
 const MODULE_DESCRIPTIONS: Record<ModuleKey, string> = {
 	start: 'Je eigen startpagina',
 	events: 'Maken, aanpassen, publiceren',
+	cons: 'Conventies, contacten, Praktisch, edities',
 	apps: 'Pictionary en de andere apps voor de stand',
 	members: 'Leden, tickets, bans en het logboek',
 	money: 'Kosten, inkomsten en declaraties',

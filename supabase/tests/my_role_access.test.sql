@@ -41,12 +41,12 @@ begin
 end;
 $$;
 
--- An editor gets what the editor role gives: edit on Evenementen and Inhoud, with when it was given.
+-- An editor gets what the editor role gives: edit on Evenementen, Cons and Inhoud, with when it was given.
 select pg_temp.sign_in('role_editor');
 
 select results_eq(
 	$$ select internal_role::text, module::text, access::text from public.my_role_access() order by module::text $$,
-	$$ values ('editor', 'content', 'edit'), ('editor', 'events', 'edit') $$,
+	$$ values ('editor', 'cons', 'edit'), ('editor', 'content', 'edit'), ('editor', 'events', 'edit') $$,
 	'An editor gets the cells of the editor role'
 );
 

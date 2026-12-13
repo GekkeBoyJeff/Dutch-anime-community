@@ -148,6 +148,7 @@ export type Database = {
       con_editions: {
         Row: {
           block_minutes: number
+          convention_id: number | null
           event_id: number
           max_per_block: number
           min_per_block: number
@@ -160,6 +161,7 @@ export type Database = {
         }
         Insert: {
           block_minutes?: number
+          convention_id?: number | null
           event_id: number
           max_per_block?: number
           min_per_block?: number
@@ -172,6 +174,7 @@ export type Database = {
         }
         Update: {
           block_minutes?: number
+          convention_id?: number | null
           event_id?: number
           max_per_block?: number
           min_per_block?: number
@@ -184,10 +187,263 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "con_editions_convention_id_fkey"
+            columns: ["convention_id"]
+            isOneToOne: false
+            referencedRelation: "conventions"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "con_editions_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: true
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      convention_agreements: {
+        Row: {
+          convention_id: number
+          created_at: string
+          id: number
+          text: string
+          written_by: number | null
+        }
+        Insert: {
+          convention_id: number
+          created_at?: string
+          id?: never
+          text: string
+          written_by?: number | null
+        }
+        Update: {
+          convention_id?: number
+          created_at?: string
+          id?: never
+          text?: string
+          written_by?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convention_agreements_convention_id_fkey"
+            columns: ["convention_id"]
+            isOneToOne: false
+            referencedRelation: "conventions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convention_agreements_written_by_fkey"
+            columns: ["written_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      convention_contacts: {
+        Row: {
+          added_by: number | null
+          convention_id: number
+          created_at: string
+          email: string | null
+          id: number
+          member_id: number | null
+          name: string | null
+          note: string | null
+          organisation: string | null
+          phone: string | null
+          role: string
+        }
+        Insert: {
+          added_by?: number | null
+          convention_id: number
+          created_at?: string
+          email?: string | null
+          id?: never
+          member_id?: number | null
+          name?: string | null
+          note?: string | null
+          organisation?: string | null
+          phone?: string | null
+          role: string
+        }
+        Update: {
+          added_by?: number | null
+          convention_id?: number
+          created_at?: string
+          email?: string | null
+          id?: never
+          member_id?: number | null
+          name?: string | null
+          note?: string | null
+          organisation?: string | null
+          phone?: string | null
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convention_contacts_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convention_contacts_convention_id_fkey"
+            columns: ["convention_id"]
+            isOneToOne: false
+            referencedRelation: "conventions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convention_contacts_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      convention_documents: {
+        Row: {
+          created_at: string
+          event_id: number
+          id: number
+          is_for_staff: boolean
+          name: string
+          size_bytes: number
+          storage_path: string
+          uploaded_by: number | null
+        }
+        Insert: {
+          created_at?: string
+          event_id: number
+          id?: never
+          is_for_staff?: boolean
+          name: string
+          size_bytes: number
+          storage_path: string
+          uploaded_by?: number | null
+        }
+        Update: {
+          created_at?: string
+          event_id?: number
+          id?: never
+          is_for_staff?: boolean
+          name?: string
+          size_bytes?: number
+          storage_path?: string
+          uploaded_by?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convention_documents_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "con_editions"
+            referencedColumns: ["event_id"]
+          },
+          {
+            foreignKeyName: "convention_documents_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      convention_practical_parts: {
+        Row: {
+          convention_id: number
+          facts: Json
+          id: number
+          is_for_staff: boolean
+          position: number
+          title: string
+          updated_at: string
+          updated_by: number | null
+        }
+        Insert: {
+          convention_id: number
+          facts?: Json
+          id?: never
+          is_for_staff?: boolean
+          position?: number
+          title: string
+          updated_at?: string
+          updated_by?: number | null
+        }
+        Update: {
+          convention_id?: number
+          facts?: Json
+          id?: never
+          is_for_staff?: boolean
+          position?: number
+          title?: string
+          updated_at?: string
+          updated_by?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convention_practical_parts_convention_id_fkey"
+            columns: ["convention_id"]
+            isOneToOne: false
+            referencedRelation: "conventions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convention_practical_parts_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conventions: {
+        Row: {
+          address: string | null
+          contact_member_id: number | null
+          created_at: string
+          editions_per_year: number
+          id: number
+          kind: Database["public"]["Enums"]["convention_kind"]
+          mail_addresses: string[]
+          name: string
+          place: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          contact_member_id?: number | null
+          created_at?: string
+          editions_per_year?: number
+          id?: never
+          kind: Database["public"]["Enums"]["convention_kind"]
+          mail_addresses?: string[]
+          name: string
+          place: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          contact_member_id?: number | null
+          created_at?: string
+          editions_per_year?: number
+          id?: never
+          kind?: Database["public"]["Enums"]["convention_kind"]
+          mail_addresses?: string[]
+          name?: string
+          place?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conventions_contact_member_id_fkey"
+            columns: ["contact_member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
             referencedColumns: ["id"]
           },
         ]
@@ -2848,6 +3104,7 @@ export type Database = {
     Enums: {
       access: "none" | "read" | "edit"
       card_photo: "discord" | "amelia"
+      convention_kind: "sales" | "events" | "cosplay"
       cost_category:
         | "print"
         | "material"
@@ -2860,6 +3117,7 @@ export type Database = {
       dashboard_module:
         | "start"
         | "events"
+        | "cons"
         | "apps"
         | "members"
         | "money"
@@ -3058,6 +3316,7 @@ export const Constants = {
     Enums: {
       access: ["none", "read", "edit"],
       card_photo: ["discord", "amelia"],
+      convention_kind: ["sales", "events", "cosplay"],
       cost_category: [
         "print",
         "material",
@@ -3071,6 +3330,7 @@ export const Constants = {
       dashboard_module: [
         "start",
         "events",
+        "cons",
         "apps",
         "members",
         "money",
