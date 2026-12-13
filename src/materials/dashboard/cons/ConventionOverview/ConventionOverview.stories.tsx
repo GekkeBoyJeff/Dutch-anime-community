@@ -226,7 +226,7 @@ const meta: Meta<typeof ConventionOverview> = {
 		dashboard: true,
 		docs: {
 			description: {
-				component: 'The "Overzicht" of a convention: its next edition with the files of that edition and what was agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each opening their contact, with a button to mail and to call them, what the system counted of the last edition that is over, and for whoever may change Cons its newest mail, which opens in Berichten › Mail for whoever may read its mailbox.',
+				component: 'The "Overzicht" of a convention: its next edition with the files of that edition and what was agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each opening their contact, with a button to mail and to call them, what the system counted of the last edition that is over, and for whoever may change Cons its newest mail, which opens in Berichten › Mail for whoever may read its mailbox. The sections stand without cards, the side ones beyond a line; on a phone only the next edition, the people at the con and the files show, in that order.',
 			},
 		},
 	},

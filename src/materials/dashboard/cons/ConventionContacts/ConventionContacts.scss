@@ -1,0 +1,41 @@
+.convention-contacts {
+	.data-table {
+		--data-table-frame: none;
+	}
+
+	.convention-contacts-dac {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(m) spacing(xl);
+
+		.convention-contacts-dac-people {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(m) spacing(xl);
+
+			.convention-contacts-dac-person {
+				display: flex;
+				align-items: center;
+				gap: spacing(s);
+
+				.convention-contacts-dac-text {
+					display: flex;
+					flex-direction: column;
+
+					.convention-contacts-dac-name {
+						font-weight: $weight-medium;
+					}
+
+					.convention-contacts-dac-sub {
+						color: $color-secondary;
+					}
+				}
+			}
+		}
+
+		> .button {
+			margin-inline-start: auto;
+		}
+	}
+}

@@ -74,4 +74,21 @@
 			}
 		}
 	}
+
+	&.is-plain {
+		overflow: visible;
+		border-radius: 0;
+		background-color: transparent;
+		box-shadow: none;
+
+		.card-body {
+			gap: spacing(s);
+			padding: 0;
+
+			.card-head {
+				flex-wrap: wrap;
+				gap: spacing(m);
+			}
+		}
+	}
 }

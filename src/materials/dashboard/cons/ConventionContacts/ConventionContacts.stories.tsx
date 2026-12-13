@@ -41,7 +41,7 @@ const meta: Meta<typeof ConventionContacts> = {
 		],
 		docs: {
 			description: {
-				component: 'The tab "Contacten" of a convention: for whoever may change Cons the people at the con with their role, how to reach them and a note, each opening their contact, then who at DAC keeps the contact and the members with what they do for this con, and what was agreed with the con. With edit access to Cons they are added, changed and removed here, and what was agreed is written down here.',
+				component: 'The tab "Contacten" of a convention: for whoever may change Cons the people at the con with their role, how to reach them and a note, each opening their contact, then who at DAC keeps the contact and the members with what they do for this con side by side in a band, and what was agreed with the con. With edit access to Cons they are added, changed and removed here, and what was agreed is written down here.',
 			},
 			story: {
 				inline: false,

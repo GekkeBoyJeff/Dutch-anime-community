@@ -159,6 +159,12 @@ h6 {
 	font: inherit;
 }
 
+@mixin caption-caps {
+	@include type(caption);
+	color: $color-secondary;
+	text-transform: uppercase;
+}
+
 .title {
 	&.is-jumbo {
 		@include type(jumbo);
@@ -188,14 +194,21 @@ h6 {
 		@include type(title-4);
 	}
 
+	&.is-section {
+		@include type(body);
+		font-weight: $weight-semibold;
+
+		@include bp(tablet, true) {
+			@include caption-caps;
+		}
+	}
+
 	&.is-caption {
 		@include type(caption);
 	}
 
 	&.is-caption-caps {
-		@include type(caption);
-		color: $color-secondary;
-		text-transform: uppercase;
+		@include caption-caps;
 	}
 }
 

@@ -73,6 +73,7 @@ import {
 	Paperclip,
 	Pause,
 	Pencil,
+	Phone,
 	Play,
 	PlugZap,
 	Plus,
@@ -268,6 +269,8 @@ const ICONS = {
 	// Stops something that moves by itself; play sets it going again.
 	pause: Pause,
 	play: Play,
+	// Calls someone: a handset, where smartphone is the device itself.
+	phone: Phone,
 	// A stand and its power.
 	plug: PlugZap,
 	plus: Plus,

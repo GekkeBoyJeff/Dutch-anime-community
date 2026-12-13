@@ -11,14 +11,14 @@ const meta: Meta<typeof Card> = {
 		docs: {
 			description: {
 				component:
-					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard, `outline`, and `inset` with the head above a surface in the card colour.',
+					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard, `outline`, `inset` with the head above a surface in the card colour, and `plain` without a surface, with a small heading (grey capitals on a phone) for a page drawn without cards.',
 			},
 		},
 	},
 	argTypes: {
 		variant: {
 			control: 'inline-radio',
-			options: [undefined, 'outline', 'inset'],
+			options: [undefined, 'outline', 'inset', 'plain'],
 		},
 	},
 	args: {
@@ -64,6 +64,18 @@ export const Inset: Story = {
 		link: {
 			value: 'Alles',
 			url: '/dashboard/jij/badges/',
+		},
+	},
+};
+
+export const Plain: Story = {
+	args: {
+		variant: 'plain',
+		title: 'Mensen bij de con',
+		link: undefined,
+		action: {
+			value: 'Contact toevoegen',
+			icon: 'plus',
 		},
 	},
 };
