@@ -39,7 +39,7 @@ export const Numbered: Story = {
 		items: [
 			{
 				title: 'Meld het in #melden',
-				text: 'Of stuur een ticket met /help. Je mag het ook op de stand tegen iemand van het team zeggen.',
+				text: 'Of maak een ticket in #contact-staff. Je mag het ook op de stand tegen iemand van het team zeggen.',
 				action: {
 					value: 'Naar #melden',
 					url: 'https://discord.gg/dutchanimecommunity',
@@ -77,11 +77,6 @@ export const TwoColumns: Story = {
 				code: '/agenda',
 				title: 'Wat er deze week is',
 				text: 'De watchparty, de gamenight en de volgende meetup.',
-			},
-			{
-				code: '/help',
-				title: 'Hulp van het team',
-				text: 'Opent een ticket. Een yakuza helpt je verder.',
 			},
 			{
 				code: '/knuffel',

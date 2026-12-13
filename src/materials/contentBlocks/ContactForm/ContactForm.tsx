@@ -72,7 +72,7 @@ export type ContactFormContent = {
 export type ContactFormContact = {
 	// What it is for: 'Pers en media'.
 	label: string;
-	// How: 'Open een ticket in #help', 'contact@dutchanimecommunity.nl'.
+	// How: 'Maak een ticket in #contact-staff', 'contact@dutchanimecommunity.nl'.
 	value: string;
 	// Where that leads: a Discord channel, or 'mailto:…'.
 	url?: string;

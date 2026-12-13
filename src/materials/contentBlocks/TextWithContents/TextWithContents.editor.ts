@@ -34,7 +34,7 @@ export const textWithContentsEditor: BlockEditor = {
 			{
 				id: 'contact',
 				title: 'Contact',
-				text: 'Vragen over je gegevens? Open een ticket met /help op Discord of mail <a href="mailto:contact@dutchanimecommunity.nl">contact@dutchanimecommunity.nl</a>.',
+				text: 'Vragen over je gegevens? Maak een ticket in #contact-staff op Discord of mail <a href="mailto:contact@dutchanimecommunity.nl">contact@dutchanimecommunity.nl</a>.',
 			},
 		],
 	},

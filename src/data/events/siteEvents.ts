@@ -13,7 +13,7 @@ import { getEventPhotoUrl } from '@/data/events/eventPhotos';
 import { getBuildSupabase } from '@/data/supabase';
 import { buildEvent } from '@/lib/buildStructuredData';
 import type { StructuredDataNode } from '@/lib/buildStructuredData';
-import { buildEventSitePath } from '@/lib/events/buildEventUrls';
+import { buildEventSitePath, EVENT_TERMS_URL } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
@@ -169,9 +169,15 @@ const buildEventPhoto = (event: EventRow, supabase: SupabaseClient<Database>): E
 	};
 };
 
+// The link under the ticket of an event you sign up for: the terms that hold when you do.
+const TERMS_LINK = {
+	value: 'Voorwaarden voor events',
+	url: EVENT_TERMS_URL,
+};
+
 // What it takes to go, per kind, as the event form sets it: an online evening is free and has no sign-up, a con needs
 // your own con ticket when it costs something, a meetup has "Ik ga". The places left change live, so the page shows
-// the number of places the host set.
+// the number of places the host set. A con and a meetup are signed up for, so their ticket links to the terms.
 const buildEventTicket = (event: EventRow, startTime: string): EventTicket => {
 	if (event.kind === 'online') {
 		return {
@@ -189,6 +195,7 @@ const buildEventTicket = (event: EventRow, startTime: string): EventTicket => {
 			title: event.contribution ? 'Eigen conticket nodig' : 'Gratis',
 			note: event.contribution ? `Het ticket koop je bij ${event.name} zelf. Langskomen bij de stand is gratis.` : undefined,
 			action: { value: 'Ik ga ook' },
+			link: TERMS_LINK,
 		};
 	}
 
@@ -196,6 +203,7 @@ const buildEventTicket = (event: EventRow, startTime: string): EventTicket => {
 		title: event.signup_limit ? `${event.signup_limit} plekken` : 'Iedereen is welkom',
 		note: 'Je meldt je aan met je Discord-account',
 		action: { value: 'Ik ga' },
+		link: TERMS_LINK,
 	};
 };
 
