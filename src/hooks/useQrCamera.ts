@@ -35,8 +35,18 @@ const getBarcodeDetector = () => (window as unknown as { BarcodeDetector?: Barco
 // not need it never download it; the bundler loads it once, however often this is called.
 const loadJsQr = () => import('jsqr');
 
+// The picture the scanner asks the camera for. Without a size a phone's browser films at 640 by 480, which looks blurry
+// on a phone's screen; 1920 by 1080 is sharp there.
+const QR_CAMERA_SIZE: MediaTrackConstraints = {
+	width: { ideal: 1920 },
+	height: { ideal: 1080 },
+};
+// How wide a frame jsQR reads. A card held up fills much of the picture, so a smaller copy still reads it, and jsQR, which
+// runs in the page, stays fast on a full-size picture.
+const READ_WIDTH = 960;
+
 // Makes the reader for this browser. With BarcodeDetector the browser reads the frame itself. Without it the frame is
-// drawn on a canvas and read by jsQR.
+// drawn on a canvas, at most READ_WIDTH wide, and read by jsQR.
 const makeQrReader = async (): Promise<QrReader> => {
 	const Detector = getBarcodeDetector();
 
@@ -55,9 +65,11 @@ const makeQrReader = async (): Promise<QrReader> => {
 			return undefined;
 		}
 
-		canvas.width = video.videoWidth;
-		canvas.height = video.videoHeight;
-		context.drawImage(video, 0, 0);
+		const scale = Math.min(1, READ_WIDTH / video.videoWidth);
+
+		canvas.width = Math.round(video.videoWidth * scale);
+		canvas.height = Math.round(video.videoHeight * scale);
+		context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
 		const frame = context.getImageData(0, 0, canvas.width, canvas.height);
 
@@ -70,8 +82,7 @@ const makeQrReader = async (): Promise<QrReader> => {
 // stop when `isScanning` turns false or the page closes. When the browser refuses the camera, or the reader does not
 // load, `onNoCamera` is called. Returns the ref for the video.
 export const useQrCamera = (isScanning: boolean, onCode: (code: string) => void, onNoCamera: () => void) => {
-	// Any size of the picture reads a QR code, so the scanner asks the camera for nothing more.
-	const videoRef = useBackCamera(isScanning, {}, onNoCamera);
+	const videoRef = useBackCamera(isScanning, QR_CAMERA_SIZE, onNoCamera);
 	// A ref, not state: the timer reads it between frames without a new render, so a slow read never starts twice.
 	const isBusy = useRef(false);
 	// The last code read and when, so a card held in view counts as one read.
