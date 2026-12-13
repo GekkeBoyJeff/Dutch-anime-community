@@ -1,10 +1,13 @@
 // ConventionOverview is the "Overzicht" of a convention: its next edition with the files of that edition and what was
-// agreed last, and beside them who at DAC keeps the contact, the people at the con, each opening their contact, with a
-// button to mail and to call them, and what the system counted of the last edition that is over.
+// agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each
+// opening their contact, with a button to mail and to call them, and what the system counted of the last edition that
+// is over.
 
 import type { ConventionContact, ConventionEdition, LoadedConvention } from '@/data/cons/conventions';
+import { useDashboard } from '@/hooks/useDashboard';
 import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/cons/buildConsUrls';
+import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatEuros } from '@/lib/formatEuros';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -126,6 +129,8 @@ const buildPersonItem = (person: ConventionContact, conventionId: number): Peopl
 };
 
 const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
+	const { modules } = useDashboard();
+	const canEdit = hasEditAccess(modules, 'cons');
 	const { nextEdition, contact, people } = convention;
 	const conventionId = convention.convention.id;
 	const nextDocuments = convention.documents.filter((document) => document.eventId === nextEdition?.eventId);
@@ -203,19 +208,21 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 						{contact && <PeopleList items={[buildContactKeeperItem(contact)]} />}
 						{!contact && <p className="body is-small">Nog niemand.</p>}
 					</Card>
-					<Card
-						variant="outline"
-						title="Contacten"
-						link={people.length > 0
-							? {
-								value: `Alle ${people.length}`,
-								url: buildConventionUrl(conventionId, 'contacten'),
-							}
-							: undefined}
-					>
-						{people.length > 0 && <PeopleList items={people.map((person) => buildPersonItem(person, conventionId))} />}
-						{people.length === 0 && <p className="body is-small">Nog geen contacten bij de con.</p>}
-					</Card>
+					{canEdit && (
+						<Card
+							variant="outline"
+							title="Contacten"
+							link={people.length > 0
+								? {
+									value: `Alle ${people.length}`,
+									url: buildConventionUrl(conventionId, 'contacten'),
+								}
+								: undefined}
+						>
+							{people.length > 0 && <PeopleList items={people.map((person) => buildPersonItem(person, conventionId))} />}
+							{people.length === 0 && <p className="body is-small">Nog geen contacten bij de con.</p>}
+						</Card>
+					)}
 					<Card
 						variant="outline"
 						title={previousEdition ? `Vorige keer · ${previousEdition.name}` : 'Vorige keer'}

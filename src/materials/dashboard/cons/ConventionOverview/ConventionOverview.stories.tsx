@@ -1,6 +1,6 @@
 // Storybook stories for ConventionOverview: the "Overzicht" of a convention with its next edition and its files, what was
 // agreed, who at DAC keeps the contact, three people at the con, each opening their contact, and the numbers of its last
-// edition (Default).
+// edition, as someone who may change Cons sees it (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -182,9 +182,10 @@ const meta: Meta<typeof ConventionOverview> = {
 	excludeStories: ['LOADED_CONVENTION'],
 	parameters: {
 		layout: 'padded',
+		dashboard: true,
 		docs: {
 			description: {
-				component: 'The "Overzicht" of a convention: its next edition with the files of that edition and what was agreed last, and beside them who at DAC keeps the contact, the people at the con, each opening their contact, with a button to mail and to call them, and what the system counted of the last edition that is over.',
+				component: 'The "Overzicht" of a convention: its next edition with the files of that edition and what was agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each opening their contact, with a button to mail and to call them, and what the system counted of the last edition that is over.',
 			},
 		},
 	},

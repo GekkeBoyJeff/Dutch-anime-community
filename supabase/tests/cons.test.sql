@@ -284,8 +284,8 @@ select is(
 -- Contacts
 -- ---------------------------------------------------------------------------------------------------
 
-select pg_temp.sign_in('cs_reader');
-select is((select count(*)::int from public.convention_contacts), 1, 'Cons reads the contacts');
+select pg_temp.sign_in('cs_manager');
+select is((select count(*)::int from public.convention_contacts), 1, 'Cons with edit access reads the contacts');
 
 select pg_temp.sign_in('cs_yakuza');
 select is((select count(*)::int from public.convention_contacts), 0, 'the event team without Cons reads no contacts');
