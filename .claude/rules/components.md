@@ -140,7 +140,8 @@ camera starts, and the live picture fading in, as the spinner fades out, once it
 size: a stream, which Media does not show). The other entering movements are those of "Kaart scannen" (`BadgeScanPage`):
 the bar that slides in after a scan, so the scanner's answer is noticed without the frame moving, and its tabs rising in
 once its camera is on; and in `ToolBar`, each of the bar's own round buttons fades and grows in when it is drawn. No
-other component shows its own spinner, skeleton or entering movement for these.
+other component shows its own spinner, skeleton or entering movement for these. The search (⌘K, `DashboardSearch`)
+shows a spinner with "Zoeken…" while what was typed is looked up, in place of the results of the text typed before.
 A dashboard page enters as a wave in reading order. DashboardPage sets the entrance on its root (`--enter-animation`,
 and `--enter-step`, 40 ms, only when the system allows motion) and, with the mixin `children-enter-in-turn`, passes it
 to its sections and to what the Columns, Column and Stack in the page hold; OwnCardStatus, whose root lays out nothing,

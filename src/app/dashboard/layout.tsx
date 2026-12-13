@@ -103,9 +103,13 @@ const SearchDialog = ({
 		...searchResultsQuery(search, map),
 		enabled: open,
 	});
+	const hasQuery = query.trim() !== '';
+	// What was typed is looked up once the last key has rested and its search has loaded; until then the search shows
+	// that it is looking, never the results of the text typed before.
+	const isSearching = hasQuery && (search !== query || found.isPending);
 	const matchingPages = getSearchablePages(map).filter((page) => matchesSearch([page.label], query));
 	const searchResults: SearchResult[] = [
-		...(query.trim() ? found.data ?? [] : []),
+		...(hasQuery && !isSearching ? found.data ?? [] : []),
 		...matchingPages.map((page) => ({
 			id: page.url,
 			kind: 'page' as const,
@@ -120,6 +124,7 @@ const SearchDialog = ({
 			open={open}
 			value={query}
 			items={searchResults}
+			isSearching={isSearching}
 			onValueChange={setQuery}
 			onOpenChange={onOpenChange}
 		/>

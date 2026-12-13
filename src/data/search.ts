@@ -3,7 +3,7 @@
 // only searches the modules in the viewer's menu, and RLS decides which rows come back, so the search never shows more
 // than the viewer may open.
 
-import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
 
 import { buildMemberNameFilter } from '@/data/members/buildMemberNameFilter';
 import { MEMBER_ROW_COLUMNS } from '@/data/members/members';
@@ -200,7 +200,7 @@ const loadSearchResults = async (query: string, map: ViewerMap): Promise<SearchR
 };
 
 // What matches what was typed, under that text, so the answer to an older search never shows over a newer one. While a
-// new search loads, the results of the last one stay.
+// new search loads it has no results yet, and the search says it is looking instead of showing the last one's.
 export const searchResultsQuery = (typed: string, map: ViewerMap) => {
 	const search = cleanSearch(typed);
 
@@ -213,6 +213,5 @@ export const searchResultsQuery = (typed: string, map: ViewerMap) => {
 		// Every text typed is an entry of its own: it is forgotten 5 minutes after its results leave the screen, not after
 		// the dashboard's day, so old searches do not pile up in the cache and in its copy on the device.
 		gcTime: 5 * 60 * 1000,
-		placeholderData: keepPreviousData,
 	});
 };

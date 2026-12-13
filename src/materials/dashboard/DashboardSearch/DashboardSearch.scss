@@ -115,6 +115,14 @@
 					padding: spacing(xs) spacing(s) spacing(m);
 				}
 
+				.dashboard-search-loading {
+					display: flex;
+					align-items: center;
+					gap: spacing(s);
+					padding: spacing(m);
+					color: $color-secondary;
+				}
+
 				.dashboard-search-group {
 					[cmdk-group-heading] {
 						margin: spacing(m) spacing(m) spacing(xs);
