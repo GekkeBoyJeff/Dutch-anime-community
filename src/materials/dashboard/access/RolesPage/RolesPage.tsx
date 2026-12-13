@@ -200,9 +200,9 @@ const AccessTable = ({
 
 // "Aanpassen" turns every cell that may change into a choice; "Opslaan" first shows a dialog with who each change
 // affects, then saves all changes together through save_module_access(). The cells that never change (Start and Jij
-// for everyone, Berichten for the Oyabun, the Oyabun's Beheer, your own Beheer, and the Web-developer column for anyone
-// but the Oyabun) stay plain text, with the reason in their tooltip and in the line under the table. The database
-// refuses them too; the screen only explains it.
+// for everyone, the Oyabun's Beheer, your own Beheer, and the Web-developer column for anyone but the Oyabun) stay plain
+// text, with the reason in their tooltip and in the line under the table. The database refuses them too; the screen
+// only explains it.
 const RolesPage = () => {
 	const { own } = useDashboard();
 	const accessCells = useQuery(accessCellsQuery());
@@ -225,10 +225,6 @@ const RolesPage = () => {
 	const findLockReason = (cell: AccessCell): string | undefined => {
 		if (cell.module === 'start' || cell.module === 'me') {
 			return 'Start en Jij heeft iedereen.';
-		}
-
-		if (cell.module === 'messages') {
-			return 'Berichten is alleen voor de Oyabun.';
 		}
 
 		if (cell.module === 'manage' && cell.rank === 'oyabun') {
@@ -360,8 +356,8 @@ const RolesPage = () => {
 								<Hint
 									icon="lock"
 									text={own.isOyabun
-										? 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, Berichten alleen de Oyabun, en Beheer houden de Oyabun en jijzelf.'
-										: 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, Berichten alleen de Oyabun, Beheer houden de Oyabun en jijzelf, en Web-developer past alleen de Oyabun aan.'}
+										? 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, en Beheer houden de Oyabun en jijzelf.'
+										: 'Een cel zonder keuze staat vast: Start en Jij heeft iedereen, Beheer houden de Oyabun en jijzelf, en Web-developer past alleen de Oyabun aan.'}
 								/>
 							)}
 							<p className="body is-small roles-note">

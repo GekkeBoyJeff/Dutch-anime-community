@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(83);
+select plan(81);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people: one per rank, one per internal role (on top of the member rank) and the combinations
@@ -195,7 +195,7 @@ select set_eq(
 	$$,
 	array['current_member_id', 'current_rank', 'access_level', 'can_read_tickets', 'is_con_staff', 'can_see_con',
 		'is_web_developer', 'are_survey_items_valid', 'is_page_address', 'can_delete_notes', 'is_in_team',
-		'may_hold_mailbox', 'can_use_mailbox', 'is_receipt_used', 'is_pictionary_picture_used', 'find_media_uses',
+		'may_hold_mailbox', 'can_use_mailbox', 'can_use_forms', 'is_receipt_used', 'is_pictionary_picture_used', 'find_media_uses',
 		'are_mail_addresses_valid', 'is_convention_staff'],
 	'authenticated executes only the private helpers that policies and checks call'
 );
@@ -219,15 +219,15 @@ select is(pg_temp.access_of('event_manager'),
 
 select is(pg_temp.access_of('trial_yakuza'),
 	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "none", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
-	'trial yakuza: the same as a yakuza');
+	'trial yakuza: the same as a yakuza, without Berichten: no mailbox yet');
 
 select is(pg_temp.access_of('yakuza'),
-	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "none", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
-	'yakuza: Evenementen and Leden edit, Inhoud read, no Geld');
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "none", "content": "read", "messages": "edit", "manage": "none", "me": "edit"}',
+	'yakuza: Evenementen, Leden and Berichten edit, Inhoud read, no Geld');
 
 select is(pg_temp.access_of('head_yakuza'),
-	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "none", "manage": "edit", "me": "edit"}',
-	'head yakuza: everything except Berichten');
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
+	'head yakuza: everything');
 
 select is(pg_temp.access_of('oyabun'),
 	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
@@ -242,20 +242,20 @@ select is(pg_temp.access_of('member_treasurer'),
 	'member + treasurer: Geld edit');
 
 select is(pg_temp.access_of('member_web_developer'),
-	'{"start": "edit", "events": "read", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
-	'member + web developer: Inhoud edit');
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "edit", "messages": "edit", "manage": "none", "me": "edit"}',
+	'member + web developer: Inhoud and Berichten edit');
 
 select is(pg_temp.access_of('stand_staff_editor'),
 	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
 	'stand-staff + editor: Evenementen, Cons and Inhoud edit');
 
 select is(pg_temp.access_of('yakuza_treasurer'),
-	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "edit", "manage": "none", "me": "edit"}',
 	'yakuza + treasurer: Geld edit on top of the yakuza access');
 
 select is(pg_temp.access_of('stand_staff_web_developer'),
-	'{"start": "edit", "events": "read", "cons": "none", "apps": "edit", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
-	'stand-staff + web developer: Inhoud edit, Evenementen still read');
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "edit", "members": "none", "money": "none", "content": "edit", "messages": "edit", "manage": "none", "me": "edit"}',
+	'stand-staff + web developer: Inhoud and Berichten edit, Evenementen still read');
 
 select is(pg_temp.access_of('oyabun_editor'),
 	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
@@ -282,7 +282,7 @@ select is(
 select pg_temp.sign_in('yakuza_treasurer');
 select is(
 	(select jsonb_object_agg(module, access) from public.my_access()),
-	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "edit", "manage": "none", "me": "edit"}',
 	'my_access() returns the same as access_level for every module'
 );
 select pg_temp.sign_out();
@@ -621,7 +621,7 @@ select is((select count(*)::int from public.push_subscriptions), 0, 'a member re
 
 
 -- ---------------------------------------------------------------------------------------------------
--- The access table: fixed cells cannot change, whoever tries; only Beheer reads it (10). Last,
+-- The access table: fixed cells cannot change, whoever tries; only Beheer reads it (8). Last,
 -- because one test changes a free cell.
 -- ---------------------------------------------------------------------------------------------------
 
@@ -636,18 +636,6 @@ select throws_ok(
 	'23514',
 	null,
 	'Jij comes from the rank: an internal role cannot get it'
-);
-select throws_ok(
-	$$ update public.module_access set access = 'read' where rank = 'head_yakuza' and module = 'messages' $$,
-	'23514',
-	null,
-	'Berichten stays closed for everyone but the oyabun'
-);
-select throws_ok(
-	$$ update public.module_access set access = 'none' where rank = 'oyabun' and module = 'messages' $$,
-	'23514',
-	null,
-	'the oyabun keeps Berichten'
 );
 select throws_ok(
 	$$ delete from public.module_access where rank = 'yakuza' and module = 'me' $$,

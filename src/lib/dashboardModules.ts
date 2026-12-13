@@ -161,12 +161,14 @@ export const RANK_LABELS: Record<Rank, string> = {
 	oyabun: 'Oyabun',
 };
 
-// Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank), and what
-// Berichten depends on besides its access: whether they may use a mailbox and whether they are a web developer.
+// Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, the forms of
+// Berichten too), and what the rest of Berichten depends on: whether they may use a mailbox and whether they are a web
+// developer.
 export type Viewer = {
 	access: Record<ModuleKey, Access>;
 	rank: Rank;
-	// Whether they may use at least one mailbox: one they hold (from yakuza up), or every mailbox as a web developer.
+	// Whether they may use at least one mailbox: one they hold while Bewerken on Berichten lets them, or every mailbox as
+	// a web developer.
 	canUseMail: boolean;
 	isWebDeveloper: boolean;
 };
@@ -208,6 +210,10 @@ export type ViewerMap = {
 // Tickets are conversations with the moderators, so only the moderation ranks see them; an editor or a treasurer
 // never does through their internal role.
 const MODERATION_RANKS: Rank[] = ['trial_yakuza', 'yakuza', 'head_yakuza', 'oyabun'];
+
+// The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database. Bewerken on Berichten
+// does not give them: it means that someone may hold a mailbox.
+const canUseForms = (viewer: Viewer): boolean => viewer.rank === 'oyabun';
 
 // The modules in menu order. Start has no pages. A module opens on its first page, so that page has the module's
 // url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static export.
@@ -347,15 +353,15 @@ export const MODULES: ModuleEntry[] = [
 		label: 'Berichten',
 		icon: 'mail',
 		url: FORMS_URL,
-		// The forms are Berichten's own; the mail follows the mailboxes. Whoever may use a mailbox opens Berichten for
-		// "Mail", also without access to Berichten.
-		getAccess: (viewer) => (viewer.canUseMail ? 'edit' : viewer.access.messages),
+		// Berichten opens for the forms (the Oyabun) and for the mail of a mailbox someone may use: one they hold, or
+		// every mailbox for a web developer. Bewerken on Berichten without a mailbox leaves it out of the menu.
+		getAccess: (viewer) => (canUseForms(viewer) || viewer.canUseMail ? 'edit' : 'none'),
 		pages: [
 			{
 				label: 'Formulieren',
 				icon: 'chat',
 				url: FORMS_URL,
-				shows: (viewer) => viewer.access.messages !== 'none',
+				shows: canUseForms,
 			},
 			{
 				label: 'Mail',

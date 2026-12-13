@@ -16,8 +16,8 @@ const RANK_ACCESS = {
 	stand_staff: ['edit', 'read', 'edit', 'none', 'none', 'none', 'none', 'none', 'edit'],
 	event_manager: ['edit', 'edit', 'edit', 'none', 'none', 'none', 'none', 'none', 'edit'],
 	trial_yakuza: ['edit', 'edit', 'edit', 'edit', 'none', 'read', 'none', 'none', 'edit'],
-	yakuza: ['edit', 'edit', 'edit', 'edit', 'none', 'read', 'none', 'none', 'edit'],
-	head_yakuza: ['edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'none', 'edit', 'edit'],
+	yakuza: ['edit', 'edit', 'edit', 'edit', 'none', 'read', 'edit', 'none', 'edit'],
+	head_yakuza: ['edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit'],
 	oyabun: ['edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit'],
 };
 
@@ -25,7 +25,7 @@ const RANK_ACCESS = {
 const ROLE_ACCESS = {
 	editor: ['none', 'edit', 'none', 'none', 'none', 'edit', 'none', 'none', 'none'],
 	treasurer: ['none', 'none', 'none', 'none', 'edit', 'none', 'none', 'none', 'none'],
-	web_developer: ['none', 'none', 'none', 'none', 'none', 'edit', 'none', 'none', 'none'],
+	web_developer: ['none', 'none', 'none', 'none', 'none', 'edit', 'edit', 'none', 'none'],
 };
 
 // The cells of one of the tables above as the module_access table gives them: one row per line and module, with the

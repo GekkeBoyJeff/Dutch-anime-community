@@ -1175,6 +1175,36 @@ export type Database = {
           },
         ]
       }
+      mailbox_holders: {
+        Row: {
+          mailbox_id: number
+          member_id: number
+        }
+        Insert: {
+          mailbox_id: number
+          member_id: number
+        }
+        Update: {
+          mailbox_id?: number
+          member_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mailbox_holders_mailbox_id_fkey"
+            columns: ["mailbox_id"]
+            isOneToOne: false
+            referencedRelation: "mailboxes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mailbox_holders_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mailboxes: {
         Row: {
           address: string
@@ -1182,7 +1212,6 @@ export type Database = {
           last_error: string | null
           last_synced_at: string | null
           last_uid: number | null
-          member_id: number | null
           old_mail_swept_on: string | null
           paused_until: string | null
           syncing_until: string | null
@@ -1193,7 +1222,6 @@ export type Database = {
           last_error?: string | null
           last_synced_at?: string | null
           last_uid?: number | null
-          member_id?: number | null
           old_mail_swept_on?: string | null
           paused_until?: string | null
           syncing_until?: string | null
@@ -1204,20 +1232,11 @@ export type Database = {
           last_error?: string | null
           last_synced_at?: string | null
           last_uid?: number | null
-          member_id?: number | null
           old_mail_swept_on?: string | null
           paused_until?: string | null
           syncing_until?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "mailboxes_member_id_fkey"
-            columns: ["member_id"]
-            isOneToOne: false
-            referencedRelation: "members"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       media: {
         Row: {
@@ -3016,6 +3035,10 @@ export type Database = {
           audience: Database["public"]["Enums"]["survey_audience"]
           target_survey: number
         }
+        Returns: undefined
+      }
+      set_mailbox_holders: {
+        Args: { holder_ids: number[]; target_mailbox_id: number }
         Returns: undefined
       }
       sign_up: {
