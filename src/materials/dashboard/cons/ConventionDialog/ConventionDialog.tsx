@@ -1,0 +1,183 @@
+// ConventionDialog is the dialog "Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, its
+// kind, where it is, how often it comes back and its site, and when it is changed also who at DAC keeps the contact.
+// A new convention is kept by whoever makes it. This dialog only asks; the page saves.
+
+import { useState } from 'react';
+
+import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
+import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
+import Modal from '@/materials/components/Modal/Modal';
+import Field from '@/materials/forms/Field/Field';
+import FieldRow from '@/materials/forms/FieldRow/FieldRow';
+import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
+import Select from '@/materials/forms/Select/Select';
+import TextInput from '@/materials/forms/TextInput/TextInput';
+import { Constants } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
+
+// A convention as the dialog hands it back: what was typed and chosen.
+export type ConventionDraft = {
+	name: string;
+	kind: Enums<'convention_kind'>;
+	place: string;
+	// How often it comes back: 1 to 4 times a year.
+	editionsPerYear: number;
+	// Its site as typed; empty for none.
+	website: string;
+	// Who at DAC keeps the contact; null for nobody. A new convention leaves it to the database: whoever makes it.
+	contactMemberId: number | null;
+};
+
+// Someone who may be chosen to keep the contact: a member who may change Cons.
+export type ConsEditor = {
+	memberId: number;
+	name: string;
+};
+
+export type ConventionDialogProps = {
+	// The convention to change, as it is saved. Defaults to none: "Nieuwe conventie".
+	convention?: ConventionDraft;
+	// Who may be chosen under "Bij DAC" when the convention is changed. Defaults to none.
+	editors?: ConsEditor[];
+	// Shows a spinner on the main button while the convention is saved.
+	isPending: boolean;
+	// Closes the dialog without saving.
+	onClose: () => void;
+	// Saves what was typed and chosen.
+	onConfirm: (draft: ConventionDraft) => void;
+};
+
+// The kinds as choice cards, and how often a convention can come back.
+const KIND_ITEMS = Constants.public.Enums.convention_kind.map((kind) => ({
+	value: kind,
+	label: CONVENTION_KINDS[kind].label,
+	description: CONVENTION_KINDS[kind].description,
+}));
+const EDITIONS_PER_YEAR = [1, 2, 3, 4];
+
+// What a new convention starts with.
+const NEW_CONVENTION: ConventionDraft = {
+	name: '',
+	kind: 'sales',
+	place: '',
+	editionsPerYear: 1,
+	website: '',
+	contactMemberId: null,
+};
+
+const ConventionDialog = ({
+	convention,
+	editors = [],
+	isPending,
+	onClose,
+	onConfirm,
+}: ConventionDialogProps) => {
+	const [draft, setDraft] = useState<ConventionDraft>(convention ?? NEW_CONVENTION);
+	const isNew = convention === undefined;
+	// The contact shows only when they may still be chosen; someone who lost Cons stays saved until another is picked.
+	const isContactChoosable = editors.some((editor) => editor.memberId === draft.contactMemberId);
+
+	// The cards hand back a plain string; only a kind of convention goes into the draft.
+	const handleKindChange = (value: string) => {
+		const kind = Constants.public.Enums.convention_kind.find((item) => item === value);
+
+		if (kind) {
+			setDraft({
+				...draft,
+				kind,
+			});
+		}
+	};
+
+	return (
+		<Modal
+			open
+			onClose={onClose}
+			title={isNew ? 'Nieuwe conventie' : 'Conventie aanpassen'}
+			text={isNew ? 'Jij wordt het contact bij DAC.' : `Geldt voor alle edities van ${convention.name}.`}
+			confirmLabel={isNew ? 'Maken' : 'Opslaan'}
+			isConfirmDisabled={!draft.name.trim() || !draft.place.trim()}
+			isConfirmPending={isPending}
+			onConfirm={() => onConfirm(draft)}
+		>
+			<Field label="Naam">
+				<TextInput
+					value={draft.name}
+					maxLength={100}
+					onChange={(change) => setDraft({
+						...draft,
+						name: change.target.value,
+					})}
+				/>
+			</Field>
+			<Field label="Soort">
+				<RadioGroup
+					variant="card"
+					columns={3}
+					ariaLabel="Soort"
+					value={draft.kind}
+					items={KIND_ITEMS}
+					onValueChange={handleKindChange}
+				/>
+			</Field>
+			<FieldRow>
+				<Field label="Waar">
+					<TextInput
+						value={draft.place}
+						placeholder="Bijv. Keukenhof, Lisse"
+						maxLength={200}
+						onChange={(change) => setDraft({
+							...draft,
+							place: change.target.value,
+						})}
+					/>
+				</Field>
+				<Field label="Hoe vaak">
+					<Select
+						value={String(draft.editionsPerYear)}
+						items={EDITIONS_PER_YEAR.map((count) => ({
+							value: String(count),
+							label: formatEditionsPerYear(count),
+						}))}
+						onValueChange={(value) => setDraft({
+							...draft,
+							editionsPerYear: Number(value ?? 1),
+						})}
+					/>
+				</Field>
+			</FieldRow>
+			<Field label="Website">
+				<TextInput
+					value={draft.website}
+					placeholder="Mag leeg"
+					maxLength={300}
+					onChange={(change) => setDraft({
+						...draft,
+						website: change.target.value,
+					})}
+				/>
+			</Field>
+			{!isNew && (
+				<Field
+					label="Bij DAC"
+					description="Te kiezen uit wie Cons mag aanpassen"
+				>
+					<Select
+						value={isContactChoosable ? String(draft.contactMemberId) : null}
+						placeholder="Kies wie het contact houdt"
+						items={editors.map((editor) => ({
+							value: String(editor.memberId),
+							label: editor.name,
+						}))}
+						onValueChange={(value) => setDraft({
+							...draft,
+							contactMemberId: value === null ? null : Number(value),
+						})}
+					/>
+				</Field>
+			)}
+		</Modal>
+	);
+};
+
+export default ConventionDialog;

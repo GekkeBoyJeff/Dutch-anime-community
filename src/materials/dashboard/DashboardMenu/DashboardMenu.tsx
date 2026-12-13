@@ -37,8 +37,8 @@ export type DashboardMember = {
 };
 
 export type DashboardMenuProps = {
-	// The modules, in menu order. The ones without access are left out; below the desktop width the first, second and
-	// fourth get a tab, and every one is in the menu that the middle tab opens.
+	// The modules, in menu order. The ones without access are left out; below the desktop width the first three get a
+	// tab, and every one is in the menu that the middle tab opens.
 	modules: DashboardModule[];
 	// "Jij", the member's own module: their card, declarations, notifications and details. It opens from their name.
 	ownModule: DashboardModule;
@@ -119,8 +119,7 @@ type TopBarProps = {
 };
 
 type TabBarProps = {
-	// The modules the member may open, in menu order: the first, the second and the fourth get a tab, and every one is
-	// in the menu.
+	// The modules the member may open, in menu order: the first three get a tab, and every one is in the menu.
 	modules: DashboardModule[];
 	// "Jij", the last tab, with the member's photo, and the last row of the menu.
 	ownModule: DashboardModule;
@@ -456,7 +455,7 @@ const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPane
 };
 
 // The floating row of tabs at the bottom on a phone and a tablet: the first two modules, in the middle the tab that
-// opens the menu of every module and page, the fourth module and "Jij". On a phone it spans the screen within the bar's
+// opens the menu of every module and page, the third module and "Jij". On a phone it spans the screen within the bar's
 // margin, on a tablet it is centred and at most 30rem wide; a page's own buttons float just above it at the same width
 // (DashboardHeader), so it is as wide on every page, with or without them. The block
 // that marks your tab is one marker that slides to the tab marked current, in a browser that can place it on that tab
@@ -475,11 +474,10 @@ const TabBar = ({
 	onSignOut,
 }: TabBarProps) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
-	// The menu's tab takes the middle of the five places, between the first two modules and the fourth, before "Jij".
-	// The third module, whose place it takes, and the ones after the fourth have no tab: they are reached through the
-	// menu, which holds every module.
+	// The menu's tab takes the middle of the five places, between the first two modules and the third, before "Jij".
+	// The modules after the third have no tab: they are reached through the menu, which holds every module.
 	const modulesBeforeMenu = modules.slice(0, 2);
-	const modulesAfterMenu = modules.slice(3, 4);
+	const modulesAfterMenu = modules.slice(2, 3);
 	const tabModules = [...modulesBeforeMenu, ...modulesAfterMenu, ownModule];
 	// A module without a tab of its own is in the menu, whose tab is then the place marked.
 	const isMenuTabCurrent = place.module !== undefined && !tabModules.includes(place.module);

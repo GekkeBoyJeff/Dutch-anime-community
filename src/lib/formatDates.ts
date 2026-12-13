@@ -196,6 +196,22 @@ export const formatDaySpan = (startsAt: Date, endsAt: Date): string => {
 	return `${formatDate(startsAt, 'shortWeekday')} ${joiner} ${formatDate(endsAt, 'shortWeekday')}`;
 };
 
+// The dates from one day to another with their month: "12 – 13 juni" in one month, "30 mei – 1 juni" across two,
+// "12 juni" for one day, as Cons writes the days of an edition. formatDaySpan names only the weekdays ("za en zo").
+export const formatDaysWithMonth = (startsAt: Date | string, endsAt: Date | string): string => {
+	const firstDay = getDutchDay(startsAt);
+	const lastDay = getDutchDay(endsAt);
+
+	if (firstDay === lastDay) {
+		return formatDate(startsAt, 'day');
+	}
+
+	const isSameMonth = firstDay.slice(0, 7) === lastDay.slice(0, 7);
+	const start = isSameMonth ? formatDate(startsAt, 'dayNumber') : formatDate(startsAt, 'day');
+
+	return `${start} – ${formatDate(endsAt, 'day')}`;
+};
+
 // "10:00 – 12:00".
 export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${formatDate(startsAt, 'time')} – ${formatDate(endsAt, 'time')}`;
 
