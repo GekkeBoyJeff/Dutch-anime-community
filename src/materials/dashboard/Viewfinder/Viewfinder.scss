@@ -107,6 +107,23 @@
 			}
 		}
 
+		.viewfinder-loading {
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-start: 50%;
+			display: flex;
+			color: $color-secondary;
+			font-size: 2rem;
+			opacity: 0;
+			translate: -50% -50%;
+			transition: opacity $speed $ease;
+
+			.spinner {
+				--spinner-color: currentColor;
+				--spinner-track: color-mix(in srgb, currentColor 25%, transparent);
+			}
+		}
+
 		.viewfinder-icon {
 			position: absolute;
 			inset-block-start: calc(var(--viewfinder-frame-height) * 0.175);
@@ -173,6 +190,10 @@
 	&.is-starting .viewfinder-frame {
 		@media (prefers-reduced-motion: no-preference) {
 			animation: viewfinder-breathe 1.2s $ease $speed infinite;
+		}
+
+		.viewfinder-loading {
+			opacity: 1;
 		}
 	}
 
