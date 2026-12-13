@@ -1,5 +1,6 @@
-// What: the addresses of "Jij", the signed-in member's own pages: their card, their claims with the form for a new one,
-// one claim and the form filled in from a rejected claim, their details, and which notifications come as a push.
+// What: the addresses of "Jij", the signed-in member's own pages: their card, their badges, their claims with the form
+// for a new one, one claim and the form filled in from a rejected claim, their details, and which notifications come
+// as a push.
 // Why: the menu, Start, the bell's panel and Jij's own pages link to the same places, so each address is built once. The
 // database writes some of them into notifications as well, in the same shape: the card when a warn is given
 // (give_warn()), and one claim when it is rejected or paid (reject_expense_claim(), mark_expense_claims_paid()).
@@ -13,6 +14,10 @@ export const OWN_CLAIMS_URL = '/dashboard/jij/declaraties/';
 
 // "Nieuwe declaratie": the form for a new claim.
 export const NEW_CLAIM_URL = '/dashboard/jij/declaraties/nieuw/';
+
+// "Jij › Badges": a badge for every con where the member's card was scanned, by year, and the next chance. It is a
+// detail of "Overzicht", so it is not in the menu.
+export const OWN_BADGES_URL = '/dashboard/jij/badges/';
 
 // "Jij › Gegevens": what the member can change about themselves.
 export const OWN_DETAILS_URL = '/dashboard/jij/gegevens/';
