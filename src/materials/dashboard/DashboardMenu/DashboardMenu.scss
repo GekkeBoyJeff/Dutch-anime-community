@@ -1,5 +1,6 @@
 .dashboard-menu {
 	--dashboard-menu-logo: 2.5rem;
+	--dashboard-menu-button: 3.6rem;
 
 	color: $color;
 
@@ -266,102 +267,148 @@
 		}
 
 		> .button {
-			padding: calc((3.6rem - 1em) / 2);
+			padding: calc((var(--dashboard-menu-button) - 1em) / 2);
 		}
 	}
 
-	.dashboard-menu-tabs {
+	.dashboard-menu-tab-bar {
 		position: fixed;
 		inset-inline: $tab-bar-inset;
 		inset-block-end: max(#{$tab-bar-inset}, env(safe-area-inset-bottom));
+		z-index: $z-sticky;
+		view-transition-name: dashboard-tab-bar;
 
 		@include bp(tablet) {
 			inset-inline: 0;
 			max-inline-size: $tab-bar-max-width;
 			margin-inline: auto;
 		}
-		z-index: $z-sticky;
-		display: flex;
-		block-size: $tab-bar-height;
-		view-transition-name: dashboard-tab-bar;
-		padding: spacing(xs);
-		border-radius: $rounded-full;
-		background-color: $background;
-		box-shadow: $shadow-large;
-		user-select: none;
-		-webkit-touch-callout: none;
 
 		@include bp(desktop) {
 			display: none;
 		}
 
-		.dashboard-menu-tabs-marker {
-			display: none;
+		.dashboard-menu-actions {
+			position: relative;
+			block-size: calc(var(--dashboard-menu-button) + #{spacing(xs)});
+			padding: spacing(xs) spacing(xs) 0;
+			transition:
+				opacity $speed-fast $ease,
+				display $speed-fast allow-discrete;
 
-			@supports (anchor-name: --dashboard-menu-tab) {
+			&::before {
+				content: '';
 				position: absolute;
-				display: block;
-				position-anchor: --dashboard-menu-tab;
-				inset-block: anchor(start) anchor(end);
-				inset-inline: anchor(start) anchor(end);
-				border-radius: $rounded-full;
-				background-color: $tag;
-				transition: inset $speed $ease;
+				inset: 0 0 calc($tab-bar-height / -2);
+				z-index: -1;
+				border-start-start-radius: calc($tab-bar-height / 2);
+				border-start-end-radius: calc($tab-bar-height / 2);
+				background-color: $background;
+				box-shadow: $shadow-large;
+				transform-origin: bottom;
+				animation: dashboard-menu-actions-grow $speed $ease backwards;
+				transition: scale $speed-fast $ease;
+			}
+
+			&:empty {
+				display: none;
+				opacity: 0;
+				pointer-events: none;
+
+				&::before {
+					scale: 1 0;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+
+				&::before {
+					animation: none;
+					transition: none;
+				}
 			}
 		}
 
-		> .interactive {
-			--dashboard-menu-tab-icon: 1.5rem;
+		.dashboard-menu-tabs {
 			position: relative;
 			display: flex;
-			flex: 1 1 0;
-			align-items: center;
-			justify-content: center;
-			min-inline-size: 0;
+			block-size: $tab-bar-height;
+			padding: spacing(xs);
 			border-radius: $rounded-full;
-			color: $color-tertiary;
-			font-size: var(--dashboard-menu-tab-icon);
-			-webkit-user-drag: none;
+			background-color: $background;
+			box-shadow: $shadow-large;
+			user-select: none;
+			-webkit-touch-callout: none;
 
-			@include interactive {
-				color: $color;
-			}
+			.dashboard-menu-tabs-marker {
+				display: none;
 
-			@include press;
-
-			.avatar {
-				pointer-events: none;
-			}
-
-			.dashboard-menu-news {
-				position: absolute;
-				inset-block-start: calc(50% - var(--dashboard-menu-tab-icon) / 2);
-				inset-inline-start: calc(50% + var(--dashboard-menu-tab-icon) / 2 - #{spacing(xs)});
-				box-shadow: 0 0 0 $ring $background;
-			}
-
-			&[aria-current] {
-				anchor-name: --dashboard-menu-tab;
-				color: $color;
-
-				@supports not (anchor-name: --dashboard-menu-tab) {
+				@supports (anchor-name: --dashboard-menu-tab) {
+					position: absolute;
+					display: block;
+					position-anchor: --dashboard-menu-tab;
+					inset-block: anchor(start) anchor(end);
+					inset-inline: anchor(start) anchor(end);
+					border-radius: $rounded-full;
 					background-color: $tag;
+					transition: inset $speed $ease;
+				}
+			}
+
+			> .interactive {
+				--dashboard-menu-tab-icon: 1.5rem;
+				position: relative;
+				display: flex;
+				flex: 1 1 0;
+				align-items: center;
+				justify-content: center;
+				min-inline-size: 0;
+				border-radius: $rounded-full;
+				color: $color-tertiary;
+				font-size: var(--dashboard-menu-tab-icon);
+				-webkit-user-drag: none;
+
+				@include interactive {
+					color: $color;
 				}
 
+				@include press;
+
 				.avatar {
-					box-shadow: 0 0 0 $ring $color;
+					pointer-events: none;
 				}
 
 				.dashboard-menu-news {
-					box-shadow: 0 0 0 $ring $tag;
+					position: absolute;
+					inset-block-start: calc(50% - var(--dashboard-menu-tab-icon) / 2);
+					inset-inline-start: calc(50% + var(--dashboard-menu-tab-icon) / 2 - #{spacing(xs)});
+					box-shadow: 0 0 0 $ring $background;
 				}
-			}
 
-			&[aria-expanded='true'] {
-				--icon-animation: dashboard-menu-turn-in #{$speed} #{$ease};
+				&[aria-current] {
+					anchor-name: --dashboard-menu-tab;
+					color: $color;
 
-				@media (prefers-reduced-motion: reduce) {
-					--icon-animation: none;
+					@supports not (anchor-name: --dashboard-menu-tab) {
+						background-color: $tag;
+					}
+
+					.avatar {
+						box-shadow: 0 0 0 $ring $color;
+					}
+
+					.dashboard-menu-news {
+						box-shadow: 0 0 0 $ring $tag;
+					}
+				}
+
+				&[aria-expanded='true'] {
+					--icon-animation: dashboard-menu-turn-in #{$speed} #{$ease};
+
+					@media (prefers-reduced-motion: reduce) {
+						--icon-animation: none;
+					}
 				}
 			}
 		}
@@ -377,21 +424,44 @@
 	}
 
 	&:has(> .menu-panel) {
-		.dashboard-menu-tabs {
+		.dashboard-menu-tab-bar {
 			z-index: $z-sticky + 2;
 		}
 	}
 
-	&:has(> .menu-panel.is-closing) {
-		.dashboard-menu-tabs {
-			> .interactive[aria-expanded] {
-				--icon-animation: dashboard-menu-turn-back #{$speed} #{$ease};
+	&:has(> .menu-panel:not(.is-closing)) {
+		.dashboard-menu-tab-bar {
+			.dashboard-menu-actions {
+				display: none;
+				opacity: 0;
+				pointer-events: none;
 
-				@media (prefers-reduced-motion: reduce) {
-					--icon-animation: none;
+				&::before {
+					scale: 1 0;
 				}
 			}
 		}
+	}
+
+	&:has(> .menu-panel.is-closing) {
+		.dashboard-menu-tab-bar {
+			.dashboard-menu-tabs {
+				> .interactive[aria-expanded] {
+					--icon-animation: dashboard-menu-turn-back #{$speed} #{$ease};
+
+					@media (prefers-reduced-motion: reduce) {
+						--icon-animation: none;
+					}
+				}
+			}
+		}
+	}
+}
+
+@keyframes dashboard-menu-actions-grow {
+	from {
+		opacity: 0;
+		scale: 1 0;
 	}
 }
 

@@ -45,8 +45,8 @@ const KIND_TONES: Record<LinkKind, 'default' | 'yellow' | 'red'> = {
 	other: 'default',
 };
 
-// Below the desktop width only the list shows, with one line under it; "Koppeling toevoegen" then floats above the tab
-// bar (the dossier passes it to the header).
+// Below the desktop width only the list shows, with one line under it; "Koppeling toevoegen" is then the button in the
+// tab bar (the dossier passes it to the header).
 const MemberLinksTab = ({
 	name,
 	items,

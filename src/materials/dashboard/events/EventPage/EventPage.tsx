@@ -210,9 +210,9 @@ type EventActionsContext = {
 	onPublishOpen: () => void;
 };
 
-// The button above the tab bar (below the desktop width) that opens a sheet of the sign-up card: "Plek nemen", "Afmelden", "Van de
-// wachtlijst af" or "Aanmelden". Undefined when the viewer has nothing to do: a draft or a past event, or full without a
-// waiting list, so nobody can sign up.
+// The button in the tab bar (below the desktop width) that opens a sheet of the sign-up card: "Plek nemen",
+// "Afmelden", "Van de wachtlijst af" or "Aanmelden". Undefined when the viewer has nothing to do: a draft or a past
+// event, or full without a waiting list, so nobody can sign up.
 const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: SignUpSheet) => void): HeaderAction | undefined => {
 	switch (getSignUpState(loaded)) {
 		case 'offered':
@@ -271,7 +271,7 @@ const buildScanAction = (event: EventRow): HeaderAction | undefined => {
 	};
 };
 
-// The header's buttons. Below the desktop width the button to sign up or cancel floats above the tab bar, only on the
+// The header's buttons. Below the desktop width the button to sign up or cancel is in the tab bar, only on the
 // "Overzicht", where the sign-up card is; a computer has it in that card. The event team gets "Aanpassen", "Kaart
 // scannen" on the day of a published meetup, and "Publiceren" for a draft. The last button is the wide one on a phone and
 // the others go under ⋯, so signing up comes after the team's buttons: on a phone the team signs up as easily as any

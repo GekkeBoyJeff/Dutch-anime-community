@@ -139,7 +139,9 @@ it entering, the frame opening from the small, dim frame of a camera that is off
 camera starts, and the live picture fading in, as the spinner fades out, once it has played a moment without changing
 size: a stream, which Media does not show). The other entering movements are those of "Kaart scannen" (`BadgeScanPage`):
 the bar that slides in after a scan, so the scanner's answer is noticed without the frame moving, and its tabs rising in
-once its camera is on; and in `ToolBar`, each of the bar's own round buttons fades and grows in when it is drawn. No
+once its camera is on; in `ToolBar`, each of the bar's own round buttons fades and grows in when it is drawn; and the
+tab bar at the bottom (`DashboardMenu`), whose card grows upward when the open page's header puts its buttons in it
+(`DashboardHeader`, through a portal) and shrinks back without them, the buttons fading and rising in as it grows. No
 other component shows its own spinner, skeleton or entering movement for these. The search (⌘K, `DashboardSearch`)
 shows a spinner with "Zoeken…" while what was typed is looked up, in place of the results of the text typed before.
 A dashboard page enters as a wave in reading order. DashboardPage sets the entrance on its root (`--enter-animation`,
@@ -167,8 +169,8 @@ row whose link opens that detail; when there is no such pair, both fade with the
 No list or page says anything about it: a row or card that opens a detail is a stretched link (an absolutely placed
 `::after` over a placed box) or the link itself, with at most one Avatar or Media. Nothing else is in the picture: the root has no picture of its
 own (`view-transition-name: none`) and the overlay lets taps through, so the menu and the bars can be tapped
-throughout. The tab bar at the bottom (on a phone and a tablet) and the toasts are named in their own stylesheets and
-held still above the leaving page; like the new page, they cannot be tapped while the transition runs, which ends at the latest
+throughout. The tab bar at the bottom (on a phone and a tablet), with the page's buttons in its card, and the toasts
+are named in their own stylesheets and held still above the leaving page; like the new page, they cannot be tapped while the transition runs, which ends at the latest
 when the new page is shown or after `UPDATE_TIMEOUT_MS` (usePageTransition), whichever comes first. There is no
 transition for a part of a detail (`&deel=`), a link in a dialog or a menu (the search, the notifications), the
 browser's back and forward, a full-screen tool, under "reduce motion" or without view transitions in the browser: the

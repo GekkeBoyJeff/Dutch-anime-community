@@ -67,8 +67,8 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 	}
 
 	const { member } = dossier;
-	// Below the desktop width "Ban" and "Warn geven" stay in the header. Under "Koppelingen" "Koppeling toevoegen"
-	// floats above the tab bar instead, with "Ban" and "Warn geven" in the ⋯ menu beside it; a computer has that button
+	// Below the desktop width "Ban" and "Warn geven" stay in the header. Under "Koppelingen" "Koppeling toevoegen" is
+	// the button in the tab bar instead, with "Ban" and "Warn geven" in the ⋯ menu beside it; a computer has that button
 	// in the card.
 	const isLinksPart = part === 'koppelingen';
 

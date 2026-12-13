@@ -7,8 +7,9 @@
 // each next section, cell or card a moment later (DashboardPage.scss), so every page waits and appears the same way.
 // A page without data passes no query and shows at once. Its root lays out the header and the page in a column, with
 // the gap of DashboardShell's panel around it, so the page transition (usePageTransition) can take the page on screen
-// as one picture. Below the desktop width, when its header's buttons float above the tab bar, it keeps room for them
-// at its foot, on top of the panel's room for the tab bar, so the end of the page never stays under them.
+// as one picture. Below the desktop width, when its header puts buttons in the tab bar, whose card then grows a row
+// taller, it keeps room for that row at its foot, on top of the panel's room for the tab bar, so the end of the page
+// never stays under the card.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
