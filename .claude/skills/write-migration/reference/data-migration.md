@@ -20,7 +20,7 @@ A page is stored as a list of blocks `{ id, block, props, hidden }` in `public.p
 ## New words, only when the owner asks
 
 Words are the editors' job, so a migration brings new words onto the site only when the owner asks for it, as for the
-legal texts (`20261214120000_change_legal_pages.sql`) and the way to the team (`20261214121000_change_ticket_wording.sql`).
+legal texts (`20261214161000_change_legal_pages.sql`) and the way to the team (`20261214162000_change_ticket_wording.sql`).
 Such a migration does what approving in the page editor does: each changed page gets a new live version, and the version
 that was live becomes `replaced`, so "Versies" shows the change and can put the old words back. An open draft gets the
 same change in place, with the version check off. Its header says that it puts words live without an approval, and on
