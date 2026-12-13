@@ -16,6 +16,7 @@ export const BADGES = [
 		event_name: 'Dutch Comic Con zomer',
 		convention_name: 'Dutch Comic Con',
 		short_name: 'DCC',
+		colour: 'plum',
 		scanned_on: '2026-06-20',
 	},
 	{
@@ -23,6 +24,7 @@ export const BADGES = [
 		event_name: 'Heroes Made in Asia',
 		convention_name: 'Heroes Made in Asia',
 		short_name: 'HMIA',
+		colour: 'red',
 		scanned_on: '2026-03-21',
 	},
 	{
@@ -30,6 +32,7 @@ export const BADGES = [
 		event_name: 'Dutch Comic Con winter',
 		convention_name: 'Dutch Comic Con',
 		short_name: 'DCC',
+		colour: 'plum',
 		scanned_on: '2025-12-14',
 	},
 ];
@@ -41,6 +44,7 @@ export const NEXT_CON = [
 		event_name: 'Dutch Comic Con winter',
 		convention_name: 'Dutch Comic Con',
 		short_name: 'DCC',
+		colour: 'plum',
 		starts_at: '2026-11-21T10:00:00+01:00',
 		ends_at: '2026-11-22T17:00:00+01:00',
 		place: 'Jaarbeurs Utrecht',

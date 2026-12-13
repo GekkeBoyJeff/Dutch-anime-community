@@ -63,7 +63,7 @@ export type SearchResult = {
 	url: string;
 	// For a member: their photo. Without it Amelia shows.
 	avatarUrl?: string;
-	// For a convention: its short name ('DCC') in a dark square, in place of an icon. The search sets its size.
+	// For a convention: its short name ('DCC') in a square of its colour, in place of an icon. The search sets its size.
 	letterMark?: LetterMarkProps;
 	// For anything but a member, someone at a con or a convention: the icon, shown in a small coloured square. Defaults
 	// to a page icon ('file').

@@ -47,8 +47,8 @@ type DataTableTitleCell = {
 	icon?: IconName;
 	// A face before the name. Defaults to none.
 	avatar?: AvatarProps;
-	// For something without a picture, such as a con: its short name ('DCC') in a dark square before the name; the table
-	// sets its size. Defaults to none.
+	// For something without a picture, such as a con: its short name ('DCC') in a square of its colour before the name;
+	// the table sets its size. Defaults to none.
 	letterMark?: LetterMarkProps;
 };
 

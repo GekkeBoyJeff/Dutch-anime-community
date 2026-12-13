@@ -3,13 +3,11 @@
 // empty for a place where a stamp can come.
 
 import { classNames } from '@/lib/classNames';
+import type { LetterMarkTone } from '@/materials/basics/LetterMark/LetterMark';
 
 // The stamp's size: 's' in a row of small stamps (46 px), 'm' in a card (78 px), 'l' on a page of its own (72 px on a
 // phone, 112 px from the tablet up).
 type StampSize = 's' | 'm' | 'l';
-
-// The stamp's colour: its rings and name in the darker shade, its inside in the light one.
-export type StampTone = 'purple' | 'yellow' | 'green';
 
 export type StampProps = {
 	// The short name in the circle: 'DCC'. Leave it out for an empty circle, a place where a stamp can come. Defaults to
@@ -24,9 +22,10 @@ export type StampProps = {
 	title?: string;
 	// One line under the title, usually when: '14 dec 2025'. Defaults to none.
 	sub?: string;
-	// The colour of the rings, the name and the inside (see StampTone). Defaults to none: grey rings on the surface's
-	// tag colour.
-	tone?: StampTone;
+	// The colour of the stamp, one of the colours of a letter mark, so a con's mark and its badges match: its rings and
+	// name in the tint's dark shade, its inside in the light one; a stamp still to come takes it only for its dashed
+	// ring. Defaults to none, for the empty circle.
+	tone?: LetterMarkTone;
 	// Draws the circle dashed and empty, for a stamp that is still to come. Defaults to false.
 	isUpcoming?: boolean;
 	// How large the stamp is (see StampSize). Defaults to 'l'.

@@ -131,6 +131,7 @@ const OwnBadgeYear = ({ year, items, next }: OwnBadgeYearProps) => (
 					<Stamp
 						label="Volgende"
 						value={next.shortName}
+						tone={next.tone}
 						text={next.firstDay}
 						title={next.name}
 						sub={next.days}
@@ -166,6 +167,7 @@ const OwnBadgesContent = ({ badges }: OwnBadgesContentProps) => {
 							<Stamp
 								label="Volgende"
 								value={next.shortName}
+								tone={next.tone}
 								text={next.firstDay}
 								isUpcoming
 							/>

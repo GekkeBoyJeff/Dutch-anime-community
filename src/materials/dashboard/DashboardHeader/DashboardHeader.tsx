@@ -78,8 +78,8 @@ export type DashboardHeaderProps = {
 	// The face of the member the page is about (a member's dossier, Jij): their photo, or Amelia without one. Leave it
 	// out for any other page.
 	avatar?: AvatarProps;
-	// For a detail without a picture, such as a con: its short name ('DCC') in a dark square before the title; the
-	// header sets its size. Leave it out for any other page.
+	// For a detail without a picture, such as a con: its short name ('DCC') in a square of its colour before the title;
+	// the header sets its size. Leave it out for any other page.
 	letterMark?: LetterMarkProps;
 	// The buttons on the right, the main one last. They only show with edit access to the module (or on a page that is
 	// the viewer's own, see isOwn); with read access the header says "Alleen lezen" instead. Below the desktop width

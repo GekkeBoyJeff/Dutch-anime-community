@@ -19,6 +19,7 @@ export const LOADED_CONVENTION: LoadedConvention = {
 		id: 1,
 		name: 'Dutch Comic Con',
 		short_name: 'DCC',
+		colour: 'plum',
 		kind: 'sales',
 		place: 'Jaarbeurs Utrecht',
 		address: 'Jaarbeursplein 6, Utrecht',

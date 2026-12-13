@@ -214,7 +214,10 @@ const toConventionResult = (convention: ListedConvention, contactCount: number):
 		title: convention.name,
 		detail: `${kind} · ${editionCount} · ${convention.place}`,
 		url,
-		letterMark: { value: convention.shortName },
+		letterMark: {
+			value: convention.shortName,
+			tone: convention.colour,
+		},
 		preview: {
 			subtitle: `${kind} · ${convention.place}`,
 			facts,

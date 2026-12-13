@@ -239,7 +239,10 @@ export const Convention: Story = {
 	args: {
 		currentPath: '/dashboard/cons/conventie/?id=1',
 		title: 'Dutch Comic Con',
-		letterMark: { value: 'DCC' },
+		letterMark: {
+			value: 'DCC',
+			tone: 'plum',
+		},
 		tag: {
 			value: 'Verkoop',
 			tone: 'yellow',

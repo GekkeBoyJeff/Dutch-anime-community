@@ -1,13 +1,15 @@
 // ConventionDialog is the dialog "Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, its
-// short name, its kind, where it is, how often it comes back and its site, and when it is changed also who at DAC keeps
-// the contact and "Conventie verwijderen". A new convention is kept by whoever makes it. This dialog only asks; the page
-// saves.
+// short name and colour, its kind, where it is, how often it comes back and its site, and when it is changed also who at
+// DAC keeps the contact and "Conventie verwijderen". A new convention is kept by whoever makes it. This dialog only asks;
+// the page saves.
 
 import { useState } from 'react';
 
 import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
 import Button from '@/materials/basics/Button/Button';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import LetterMark from '@/materials/basics/LetterMark/LetterMark';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
@@ -22,6 +24,8 @@ export type ConventionDraft = {
 	name: string;
 	// The short name on a member's badge ("DCC"), at most 12 characters.
 	shortName: string;
+	// The colour of the square with its short name and of its members' badges.
+	colour: Enums<'convention_colour'>;
 	kind: Enums<'convention_kind'>;
 	place: string;
 	// How often it comes back: 1 to 4 times a year.
@@ -62,10 +66,23 @@ const KIND_ITEMS = Constants.public.Enums.convention_kind.map((kind) => ({
 }));
 const EDITIONS_PER_YEAR = [1, 2, 3, 4];
 
+// The name a screen reader reads for each colour under "Kleur".
+const COLOUR_NAMES: Record<Enums<'convention_colour'>, string> = {
+	plum: 'Plum',
+	purple: 'Paars',
+	blue: 'Blauw',
+	teal: 'Petrol',
+	green: 'Groen',
+	yellow: 'Oker',
+	orange: 'Oranje',
+	red: 'Rood',
+};
+
 // What a new convention starts with.
 const NEW_CONVENTION: ConventionDraft = {
 	name: '',
 	shortName: '',
+	colour: 'plum',
 	kind: 'sales',
 	place: '',
 	editionsPerYear: 1,
@@ -108,6 +125,7 @@ const ConventionDialog = ({
 			isConfirmDisabled={!draft.name.trim() || !draft.shortName.trim() || !draft.place.trim()}
 			isConfirmPending={isPending}
 			onConfirm={() => onConfirm(draft)}
+			className="convention-dialog"
 		>
 			<Field label="Naam">
 				<TextInput
@@ -132,6 +150,34 @@ const ConventionDialog = ({
 						shortName: change.target.value,
 					})}
 				/>
+			</Field>
+			<Field
+				label="Kleur"
+				description="Van de afkorting en de badges van leden"
+			>
+				<div
+					className="convention-dialog-colours"
+					role="group"
+					aria-label="Kleur"
+				>
+					{Constants.public.Enums.convention_colour.map((colour) => (
+						<Interactive
+							key={colour}
+							ariaLabel={COLOUR_NAMES[colour]}
+							ariaPressed={draft.colour === colour}
+							onClick={() => setDraft({
+								...draft,
+								colour,
+							})}
+						>
+							<LetterMark
+								value={draft.shortName}
+								tone={colour}
+								size={32}
+							/>
+						</Interactive>
+					))}
+				</div>
 			</Field>
 			<Field label="Soort">
 				<RadioGroup

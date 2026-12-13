@@ -65,7 +65,10 @@ const toConventionRow = (convention: ListedConvention): DataTableItem => {
 				url: buildConventionUrl(convention.id),
 				sub: convention.place,
 				summary: [kind.label, convention.place, nextEdition ?? 'Nog niet gepland', editionCount].filter(Boolean).join(' · '),
-				letterMark: { value: convention.shortName },
+				letterMark: {
+					value: convention.shortName,
+					tone: convention.colour,
+				},
 			},
 			{
 				kind: 'tag',

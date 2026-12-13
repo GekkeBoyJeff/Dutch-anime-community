@@ -1,5 +1,5 @@
-// Storybook stories for ConventionDialog: "Nieuwe conventie", empty (Default), and "Conventie aanpassen" for a convention
-// that exists, with the choice of who at DAC keeps the contact and "Conventie verwijderen" (Edit).
+// Storybook stories for ConventionDialog: "Nieuwe conventie", empty and plum (Default), and "Conventie aanpassen" for a
+// convention that exists, with its colour, the choice of who at DAC keeps the contact and "Conventie verwijderen" (Edit).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -13,11 +13,11 @@ const meta: Meta<typeof ConventionDialog> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: '"Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, short name, kind, place, how often it comes back and its site; when it is changed also who at DAC keeps the contact, chosen from who may change Cons, and "Conventie verwijderen", which opens the dialog that removes it.',
+				component: '"Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, short name, its colour (a row of its short name in each colour it can have), kind, place, how often it comes back and its site; when it is changed also who at DAC keeps the contact, chosen from who may change Cons, and "Conventie verwijderen", which opens the dialog that removes it.',
 			},
 			story: {
 				inline: false,
-				height: '52rem',
+				height: '58rem',
 			},
 		},
 	},
@@ -39,6 +39,7 @@ export const Edit: Story = {
 		convention: {
 			name: 'Dutch Comic Con',
 			shortName: 'DCC',
+			colour: 'plum',
 			kind: 'sales',
 			place: 'Jaarbeurs Utrecht',
 			editionsPerYear: 2,
