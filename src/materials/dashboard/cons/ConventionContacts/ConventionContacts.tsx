@@ -1,7 +1,7 @@
-// ConventionContacts is the tab "Contacten" of a convention: the people at the con with their role, how to reach them
-// and a note, under them who at DAC keeps the contact and the members with what they do for this con, and then what was
-// agreed with the con. With edit access to Cons they are added, changed and removed here, and what was agreed is
-// written down here.
+// ConventionContacts is the tab "Contacten" of a convention: for whoever may change Cons the people at the con with
+// their role, how to reach them and a note, then who at DAC keeps the contact and the members with what they do for this
+// con, and what was agreed with the con. With edit access to Cons they are added, changed and removed here, and what was
+// agreed is written down here.
 
 import { useState } from 'react';
 
@@ -70,7 +70,7 @@ const buildDetailCell = (value: string | undefined) => {
 
 // The row of someone at the con: their initials, name and organisation as the link to their contact, then their role,
 // e-mail, phone and note; on a phone the role and organisation stand under the name instead.
-const buildContactRow = (contact: ConventionContact, conventionId: number, actions: MenuItem[] | undefined): DataTableItem => ({
+const buildContactRow = (contact: ConventionContact, conventionId: number, actions: MenuItem[]): DataTableItem => ({
 	id: contact.id,
 	cells: [
 		{
@@ -189,16 +189,11 @@ type ContactRequest = {
 type ConventionPeopleCardProps = {
 	// The convention with the people at the con.
 	convention: LoadedConvention;
-	// Shows "Contact toevoegen" and the ⋯ of each row.
-	canEdit: boolean;
 };
 
-// "Mensen bij de con": a row per person, each opening their contact; with "Contact toevoegen", and in the ⋯ of a row
-// "Aanpassen" and "Verwijderen".
-const ConventionPeopleCard = ({
-	convention,
-	canEdit,
-}: ConventionPeopleCardProps) => {
+// "Mensen bij de con", only for whoever may change Cons: a row per person, each opening their contact; with "Contact
+// toevoegen", and in the ⋯ of a row "Aanpassen" and "Verwijderen".
+const ConventionPeopleCard = ({ convention }: ConventionPeopleCardProps) => {
 	const addContact = useAddConventionContact();
 	const changeContact = useChangeConventionContact();
 	const removeContact = useRemoveConventionContact();
@@ -224,38 +219,30 @@ const ConventionPeopleCard = ({
 		}, close);
 	};
 
-	const buildContactMenu = (contact: ConventionContact): MenuItem[] | undefined => {
-		if (!canEdit) {
-			return undefined;
-		}
-
-		return [
-			{
-				label: 'Aanpassen',
-				icon: 'edit',
-				onClick: () => setContactRequest({ contact }),
-			},
-			{
-				label: 'Verwijderen',
-				icon: 'trash',
-				isDanger: true,
-				onClick: () => removeContact.mutate(contact),
-			},
-		];
-	};
+	const buildContactMenu = (contact: ConventionContact): MenuItem[] => [
+		{
+			label: 'Aanpassen',
+			icon: 'edit',
+			onClick: () => setContactRequest({ contact }),
+		},
+		{
+			label: 'Verwijderen',
+			icon: 'trash',
+			isDanger: true,
+			onClick: () => removeContact.mutate(contact),
+		},
+	];
 
 	return (
 		<>
 			<Card
 				variant="outline"
 				title="Mensen bij de con"
-				action={canEdit
-					? {
-						value: 'Contact toevoegen',
-						icon: 'plus',
-						onClick: () => setContactRequest({}),
-					}
-					: undefined}
+				action={{
+					value: 'Contact toevoegen',
+					icon: 'plus',
+					onClick: () => setContactRequest({}),
+				}}
 			>
 				{convention.people.length === 0 && <p className="body is-small">Nog geen contacten bij de con.</p>}
 				{convention.people.length > 0 && (
@@ -430,10 +417,7 @@ const ConventionContacts = ({ convention }: ConventionContactsProps) => {
 
 	return (
 		<Stack>
-			<ConventionPeopleCard
-				convention={convention}
-				canEdit={canEdit}
-			/>
+			{canEdit && <ConventionPeopleCard convention={convention} />}
 			<ConventionMembersCard
 				convention={convention}
 				canEdit={canEdit}
@@ -455,7 +439,7 @@ const ConventionContacts = ({ convention }: ConventionContactsProps) => {
 			</Card>
 			<Hint
 				icon="lock"
-				text="Alleen wie Cons mag zien, ziet deze gegevens. Staff ziet ze niet."
+				text="Alleen wie Cons mag zien, ziet deze gegevens. De mensen bij de con en hoe je ze bereikt, ziet alleen wie Cons mag aanpassen. Staff ziet ze niet."
 			/>
 		</Stack>
 	);

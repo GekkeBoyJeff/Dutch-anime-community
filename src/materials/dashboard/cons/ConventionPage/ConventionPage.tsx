@@ -44,16 +44,18 @@ const PARTS: ConventionPart[] = ['contacten', 'praktisch', 'documenten', 'editie
 // What the convention's header needs besides the convention.
 type ConventionHeaderContext = {
 	part: ConventionPart;
+	canEdit: boolean;
 	isEditing: boolean;
 	onEdit: () => void;
 	onDelete: () => void;
 };
 
 // The header: "Conventie" until the convention has loaded, or when it does not exist; then its name and kind, where it
-// is, how often it comes back and its site, with "Verwijderen" and "Aanpassen" except while Praktisch is changed, and
-// the tabs with the number of people at the con, of documents and of editions.
+// is, how often it comes back and its site, with "Verwijderen" and "Aanpassen" for whoever may change Cons except while
+// Praktisch is changed, and the tabs with the number of people at the con, of documents and of editions.
 const getConventionHeader = (loaded: LoadedConvention | undefined, {
 	part,
+	canEdit,
 	isEditing,
 	onEdit,
 	onDelete,
@@ -90,9 +92,8 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, {
 			tone: kind.tone,
 		},
 		facts,
-		actions: isEditing
-			? undefined
-			: [
+		actions: canEdit && !isEditing
+			? [
 				{
 					value: 'Verwijderen',
 					variant: 'text-danger',
@@ -104,7 +105,8 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, {
 					icon: 'edit',
 					onClick: onEdit,
 				},
-			],
+			]
+			: undefined,
 		tabs: [
 			{
 				label: 'Overzicht',
@@ -207,6 +209,7 @@ const ConventionPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();
 	const { modules } = useDashboard();
+	const canEdit = hasEditAccess(modules, 'cons');
 	const conventionId = Number(searchParams.get('id'));
 	const part: ConventionPart = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
 	const openContactId = Number(searchParams.get('contact'));
@@ -261,6 +264,7 @@ const ConventionPage = () => {
 		<DashboardPage
 			{...getConventionHeader(convention.data ?? undefined, {
 				part,
+				canEdit,
 				isEditing: part === 'praktisch' && isPracticalEditing,
 				onEdit: handleEdit,
 				onDelete: () => setIsDeleteOpen(true),
@@ -285,7 +289,7 @@ const ConventionPage = () => {
 					{part === 'praktisch' && !isPracticalEditing && (
 						<PracticalTab
 							convention={loaded}
-							canEdit={hasEditAccess(modules, 'cons')}
+							canEdit={canEdit}
 							onEdit={() => setIsPracticalEditing(true)}
 						/>
 					)}

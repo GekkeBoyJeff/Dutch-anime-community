@@ -1,7 +1,7 @@
 // The people around a convention, under its tab "Contacten": someone at the con (a name, role, organisation, e-mail,
 // phone and a note), and the members of DAC with what they do for this con: adding, changing and removing them. They
-// load with the convention (conventions.ts). Only Cons reads them, and only with edit access changes them (RLS); the
-// staff of an edition never sees them. Whoever adds someone is noted by the column's default.
+// load with the convention (conventions.ts). Cons with edit access reads and changes them; with read access only the
+// members of DAC (RLS); the staff of an edition never sees them. Whoever adds someone is noted by the column's default.
 
 import type { ConventionContact, ConventionMember } from '@/data/cons/conventions';
 import { getSupabase } from '@/data/supabase';

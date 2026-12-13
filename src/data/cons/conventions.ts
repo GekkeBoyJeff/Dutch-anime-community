@@ -95,7 +95,7 @@ export type LoadedConvention = {
 	editions: ConventionEdition[];
 	// The first edition that has not ended. Defaults to none: nothing planned.
 	nextEdition?: ConventionEdition;
-	// The people at the con, in the order they were added.
+	// The people at the con, in the order they were added; none without edit access to Cons, which RLS leaves out.
 	people: ConventionContact[];
 	// The members of DAC with what they do for this con, in the order they were added.
 	members: ConventionMember[];
