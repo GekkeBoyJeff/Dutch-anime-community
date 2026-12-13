@@ -107,10 +107,6 @@ const OwnClaimsPage = () => {
 									icon="file"
 									title="Nog geen declaraties"
 									text="Betaalde je iets voor DAC? Maak een foto van de bon en dien hem in."
-									action={{
-										value: 'Nieuwe declaratie',
-										url: NEW_CLAIM_URL,
-									}}
 								/>
 							)}
 						</Column>

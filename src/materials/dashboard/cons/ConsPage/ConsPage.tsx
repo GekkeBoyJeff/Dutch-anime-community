@@ -143,13 +143,6 @@ const ConsPage = () => {
 								amelia="peeking"
 								title="Nog geen conventies"
 								text="Maak er een voor elke con waar DAC heen gaat."
-								action={canEdit
-									? {
-										value: 'Nieuwe conventie',
-										icon: 'plus',
-										onClick: () => setIsNewOpen(true),
-									}
-									: undefined}
 							/>
 						);
 					}
