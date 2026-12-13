@@ -13,6 +13,8 @@
 	@include bp(desktop) {
 		grid-template-columns: panel-width(sidebar) minmax(0, 1fr);
 		grid-template-rows: none;
+		column-gap: var(--page-margin);
+		padding-inline: var(--dashboard-menu-start) max(#{page-margin(right)}, 100% - var(--dashboard-menu-start) - #{panel-width(sidebar)} - var(--page-margin) - var(--dashboard-frame-size));
 	}
 
 	> .dashboard-menu {
@@ -46,14 +48,8 @@
 		}
 
 		@include bp(desktop) {
-			--dashboard-shell-frame: min(var(--page-size), 100% + #{panel-width(sidebar)} - #{page-margin(left)} - #{page-margin(right)});
-			--dashboard-shell-start: max(var(--page-margin), #{page-margin(left)} + (100% + #{panel-width(sidebar)} - #{page-margin(left)} - #{page-margin(right)} - var(--dashboard-shell-frame)) / 2 - #{panel-width(sidebar)});
-
 			grid-column: 2;
-			justify-self: start;
-			inline-size: min(var(--dashboard-shell-frame), 100% - var(--dashboard-shell-start) - #{page-margin(right)});
 			margin-block: page-margin(top) page-margin(bottom);
-			margin-inline-start: var(--dashboard-shell-start);
 		}
 
 		.dashboard-panel {

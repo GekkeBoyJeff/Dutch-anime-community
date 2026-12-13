@@ -79,6 +79,11 @@ body:has(.site-frame) {
 
 body:has(.dashboard-shell) {
 	background-color: $page;
+
+	@include bp(desktop) {
+		--dashboard-frame-size: min(var(--page-size), 100% - #{page-margin(left)} - #{page-margin(right)});
+		--dashboard-menu-start: max(0px, #{page-margin(left)} + (100% - #{page-margin(left)} - #{page-margin(right)} - var(--dashboard-frame-size)) / 2 - var(--page-margin) - #{panel-width(sidebar)});
+	}
 }
 
 :where(html:has(.dashboard-shell, .tool-bar), html:has(.dashboard-shell, .tool-bar) *) {
