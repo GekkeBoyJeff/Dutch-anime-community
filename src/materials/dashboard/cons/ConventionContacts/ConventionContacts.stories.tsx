@@ -1,6 +1,6 @@
 // Storybook stories for ConventionContacts: the tab "Contacten" of a convention with three people at the con, who at DAC
-// keeps the contact and a member with what they do for this con, as someone who may change Cons sees it (Default). Mock
-// Service Worker answers its saves, and who may be chosen for "Iemand van DAC".
+// keeps the contact, a member with what they do for this con and two lines of what was agreed, as someone who may change
+// Cons sees it (Default). Mock Service Worker answers its saves, and who may be chosen for "Iemand van DAC".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -36,11 +36,12 @@ const meta: Meta<typeof ConventionContacts> = {
 			http.post('*/rest/v1/convention_contacts', () => new HttpResponse(null, { status: 201 })),
 			http.patch('*/rest/v1/convention_contacts', () => new HttpResponse(null, { status: 204 })),
 			http.delete('*/rest/v1/convention_contacts', () => new HttpResponse(null, { status: 204 })),
+			http.post('*/rest/v1/convention_agreements', () => new HttpResponse(null, { status: 201 })),
 			http.post('*/rest/v1/rpc/list_cons_editors', () => HttpResponse.json(EDITORS)),
 		],
 		docs: {
 			description: {
-				component: 'The tab "Contacten" of a convention: the people at the con with their role, how to reach them and a note, each opening their contact, and under them who at DAC keeps the contact and the members with what they do for this con. With edit access to Cons they are added, changed and removed here.',
+				component: 'The tab "Contacten" of a convention: the people at the con with their role, how to reach them and a note, each opening their contact, under them who at DAC keeps the contact and the members with what they do for this con, and then what was agreed with the con. With edit access to Cons they are added, changed and removed here, and what was agreed is written down here.',
 			},
 			story: {
 				inline: false,
