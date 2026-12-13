@@ -1,9 +1,9 @@
 // What: the sums over a con's roster: how short a block is, which blocks are short, one staff member's day, the roster
 // per day as Roster draws it, and a member's next shift.
 // Why: the con's page, "Mijn blokken" and Start all count the roster the same way.
-// Use: const gaps = findRosterGaps(convention);
+// Use: const gaps = findRosterGaps(edition);
 
-import type { ConventionBlock, ConventionDay, ConventionSettings, LoadedConvention } from '@/data/events/convention';
+import type { ConEditionBlock, ConEditionDay, ConEditionSettings, LoadedConEdition } from '@/data/events/conEdition';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatDayTitle, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import type { PersonChipVariant } from '@/materials/dashboard/PersonChip/PersonChip';
@@ -11,7 +11,7 @@ import type { RosterDay } from '@/materials/dashboard/Roster/Roster';
 
 // How many people a block is short of the minimum: a block that has not started with fewer than the minimum is a gap
 // in the roster. 0 for a block with enough people or one that started.
-export const countShortBy = (block: ConventionBlock, settings: ConventionSettings): number => {
+export const countShortBy = (block: ConEditionBlock, settings: ConEditionSettings): number => {
 	if (block.hasStarted) {
 		return 0;
 	}
@@ -20,12 +20,12 @@ export const countShortBy = (block: ConventionBlock, settings: ConventionSetting
 };
 
 // Every gap in the roster, in time order.
-export const findRosterGaps = (convention: LoadedConvention): ConventionBlock[] => {
-	const gaps: ConventionBlock[] = [];
+export const findRosterGaps = (edition: LoadedConEdition): ConEditionBlock[] => {
+	const gaps: ConEditionBlock[] = [];
 
-	for (const day of convention.days) {
+	for (const day of edition.days) {
 		for (const block of day.blocks) {
-			if (countShortBy(block, convention.settings) > 0) {
+			if (countShortBy(block, edition.settings) > 0) {
 				gaps.push(block);
 			}
 		}
@@ -39,7 +39,7 @@ export type StaffDay = {
 	// The day in words: "10:00 – 14:00", "Hele dag", "Kan niet" or "Nog niets".
 	text: string;
 	// Their blocks that day.
-	blocks: ConventionBlock[];
+	blocks: ConEditionBlock[];
 	// Their blocks joined where one follows the other.
 	stretches: { startsAt: Date; endsAt: Date }[];
 	// Their minutes on the stand that day.
@@ -49,7 +49,7 @@ export type StaffDay = {
 // What someone does on one day, in words, never as a bar per hour: their blocks as times ("10:00 – 14:00", two
 // stretches as "10:00 – 12:00 en 16:00 – 18:00"), "Hele dag" for every block of the day, "Kan niet" when they said so,
 // or "Nog niets". Blocks that follow each other are one stretch.
-export const buildStaffDay = (convention: LoadedConvention, staffId: number, day: ConventionDay): StaffDay => {
+export const buildStaffDay = (edition: LoadedConEdition, staffId: number, day: ConEditionDay): StaffDay => {
 	const blocks = day.blocks.filter((block) => block.staffIds.includes(staffId));
 	const stretches: { startsAt: Date; endsAt: Date }[] = [];
 
@@ -72,7 +72,7 @@ export const buildStaffDay = (convention: LoadedConvention, staffId: number, day
 		text = 'Hele dag';
 	} else if (blocks.length > 0) {
 		text = stretches.map((stretch) => formatTimeSpan(stretch.startsAt, stretch.endsAt)).join(' en ');
-	} else if (convention.canCome.get(`${staffId}:${day.id}`) === false) {
+	} else if (edition.canCome.get(`${staffId}:${day.id}`) === false) {
 		text = 'Kan niet';
 	}
 
@@ -94,21 +94,21 @@ export const buildStaffDay = (convention: LoadedConvention, staffId: number, day
 // gold with "Jij" first, a gap red, the block going on now with a ring and one that is over grey. With `onAdd` a gap
 // gets the chip "Inplannen".
 export const buildRosterDays = (
-	convention: LoadedConvention,
+	edition: LoadedConEdition,
 	selectedBlockId: number | undefined,
 	newEntries: Set<string>,
-	onAdd?: (block: ConventionBlock) => void,
-): RosterDay[] => convention.days.map((day) => ({
+	onAdd?: (block: ConEditionBlock) => void,
+): RosterDay[] => edition.days.map((day) => ({
 	title: formatDayTitle(day),
 	sub: `${day.opensAt} – ${day.closesAt} · ${formatBlockCount(day.blocks.length)}`,
 	label: formatWeekday(day),
 	blocks: day.blocks.map((block) => {
 		const blockStaff = block.staffIds
-			.map((staffId) => convention.staff.find((person) => person.id === staffId))
+			.map((staffId) => edition.staff.find((person) => person.id === staffId))
 			.filter((person) => person !== undefined);
 		// The signed-in member first.
 		const people = blockStaff.toSorted((first, second) => Number(second.isMe) - Number(first.isMe));
-		const shortBy = countShortBy(block, convention.settings);
+		const shortBy = countShortBy(block, edition.settings);
 		let period: 'now' | 'past' | undefined;
 
 		if (block.isOver) {
@@ -146,20 +146,20 @@ export const buildRosterDays = (
 
 // One stretch of blocks the viewer stands in, with its day.
 export type OwnShift = {
-	day: ConventionDay;
+	day: ConEditionDay;
 	startsAt: Date;
 	endsAt: Date;
 };
 
 // The viewer's shift that is going on now or comes first, or undefined when they have none left or are not on the
 // staff. Start shows it before the con ("Je volgende shift") and on the con day ("Jouw shift").
-export const findNextOwnShift = (convention: LoadedConvention, now: Date): OwnShift | undefined => {
-	if (convention.ownStaffId === undefined) {
+export const findNextOwnShift = (edition: LoadedConEdition, now: Date): OwnShift | undefined => {
+	if (edition.ownStaffId === undefined) {
 		return undefined;
 	}
 
-	for (const day of convention.days) {
-		for (const stretch of buildStaffDay(convention, convention.ownStaffId, day).stretches) {
+	for (const day of edition.days) {
+		for (const stretch of buildStaffDay(edition, edition.ownStaffId, day).stretches) {
 			if (stretch.endsAt > now) {
 				return {
 					day,

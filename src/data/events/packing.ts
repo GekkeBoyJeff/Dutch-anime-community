@@ -4,7 +4,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 
-import { conventionQuery } from '@/data/events/convention';
+import { conEditionQuery } from '@/data/events/conEdition';
 import { getSupabase } from '@/data/supabase';
 import { useSave, useSaveSwitch } from '@/data/useSave';
 
@@ -55,12 +55,12 @@ const tickPackingItem = async ({ itemId, isPacked }: PackingTick): Promise<void>
 // with a toast when saving fails.
 export const useTickPackingItem = (eventId: number, ownMemberId: number) => {
 	const queryClient = useQueryClient();
-	const { queryKey } = conventionQuery(eventId, ownMemberId);
+	const { queryKey } = conEditionQuery(eventId, ownMemberId);
 
 	// Puts one tick in the loaded con.
-	const showTick = (itemId: number, isPacked: boolean) => queryClient.setQueryData(queryKey, (convention) => convention && {
-		...convention,
-		packing: convention.packing.map((item) => (item.id === itemId
+	const showTick = (itemId: number, isPacked: boolean) => queryClient.setQueryData(queryKey, (edition) => edition && {
+		...edition,
+		packing: edition.packing.map((item) => (item.id === itemId
 			? {
 				...item,
 				is_packed: isPacked,
@@ -93,12 +93,12 @@ const tickTakeHomeItem = async ({ itemId, isTakenHome }: TakeHomeTick): Promise<
 // once in the loaded con and goes back with a toast when saving fails.
 export const useTickTakeHomeItem = (eventId: number, ownMemberId: number) => {
 	const queryClient = useQueryClient();
-	const { queryKey } = conventionQuery(eventId, ownMemberId);
+	const { queryKey } = conEditionQuery(eventId, ownMemberId);
 
 	// Puts one tick in the loaded con.
-	const showTick = (itemId: number, isTakenHome: boolean) => queryClient.setQueryData(queryKey, (convention) => convention && {
-		...convention,
-		packing: convention.packing.map((item) => (item.id === itemId
+	const showTick = (itemId: number, isTakenHome: boolean) => queryClient.setQueryData(queryKey, (edition) => edition && {
+		...edition,
+		packing: edition.packing.map((item) => (item.id === itemId
 			? {
 				...item,
 				is_taken_home: isTakenHome,

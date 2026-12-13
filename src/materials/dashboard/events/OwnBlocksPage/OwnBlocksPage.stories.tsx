@@ -7,7 +7,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
+import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { buildConAnswers, EVENT_LIST_ANSWERS } from '@/materials/dashboard/events/EventPage/EventPage.stories';
 import { CON_TODAY, TODAY_DAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
@@ -26,7 +26,7 @@ const FIRST_BLOCK_START = parseDutchDateTime(`${COMING_DATE}T10:00`).getTime();
 
 // The day of the con of today, two weeks on: three blocks of two hours from 10:00, none started, with the same people
 // in them. The viewer (staff 11) stands in the second; the third is a person short.
-const COMING_DAY: ConventionDay = {
+const COMING_DAY: ConEditionDay = {
 	...TODAY_DAY,
 	day: COMING_DATE,
 	date: parseDutchDateTime(`${COMING_DATE}T12:00`),
@@ -43,7 +43,7 @@ const COMING_DAY: ConventionDay = {
 
 // The con of today as it was two weeks before: its day still to come, and the staff choosing their own blocks until
 // a week from now.
-export const COMING_CON: LoadedConvention = {
+export const COMING_CON: LoadedConEdition = {
 	...CON_TODAY,
 	settings: {
 		...CON_TODAY.settings,

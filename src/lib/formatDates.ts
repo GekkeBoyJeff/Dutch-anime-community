@@ -5,7 +5,7 @@
 // Use: formatDate(event.starts_at, 'weekdayDay') → "donderdag 5 maart"; formatWhen(ticket.created_at, 'dayTime') →
 // "Gisteren 18:02".
 
-import type { ConventionDay } from '@/data/events/convention';
+import type { ConEditionDay } from '@/data/events/conEdition';
 
 const TIME_ZONE = 'Europe/Amsterdam';
 
@@ -200,10 +200,10 @@ export const formatDaySpan = (startsAt: Date, endsAt: Date): string => {
 export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${formatDate(startsAt, 'time')} – ${formatDate(endsAt, 'time')}`;
 
 // "Zaterdag 21 nov".
-export const formatDayTitle = (day: ConventionDay): string => capitalize(formatDate(day.date, 'weekdayShortDay'));
+export const formatDayTitle = (day: ConEditionDay): string => capitalize(formatDate(day.date, 'weekdayShortDay'));
 
 // "Zaterdag" or, with isShort, "za".
-export const formatWeekday = (day: ConventionDay, isShort = false): string => {
+export const formatWeekday = (day: ConEditionDay, isShort = false): string => {
 	const weekday = formatDate(day.date, 'weekday');
 
 	return isShort ? weekday.slice(0, 2) : capitalize(weekday);

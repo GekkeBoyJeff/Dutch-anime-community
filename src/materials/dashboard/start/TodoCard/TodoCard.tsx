@@ -4,7 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import type { LoadedConvention } from '@/data/events/convention';
+import type { LoadedConEdition } from '@/data/events/conEdition';
 import { paidClaimsQuery } from '@/data/start/start';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildPackingUrl } from '@/lib/events/buildEventUrls';
@@ -17,15 +17,15 @@ import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 
 export type TodoCardProps = {
 	// The con of the member's next shift, for "Meenemen voor zaterdag". Defaults to none: no coming shift.
-	convention?: LoadedConvention;
+	edition?: LoadedConEdition;
 };
 
-const TodoCard = ({ convention }: TodoCardProps) => {
+const TodoCard = ({ edition }: TodoCardProps) => {
 	const { own } = useDashboard();
 	const paidClaims = useQuery(paidClaimsQuery(own.id));
-	const packing = convention ? countOwnPacking(convention) : undefined;
-	const firstDay = convention?.days[0];
-	const hasPacking = convention !== undefined && firstDay !== undefined && packing !== undefined && packing.total > 0;
+	const packing = edition ? countOwnPacking(edition) : undefined;
+	const firstDay = edition?.days[0];
+	const hasPacking = edition !== undefined && firstDay !== undefined && packing !== undefined && packing.total > 0;
 
 	return (
 		<QueryContent
@@ -39,7 +39,7 @@ const TodoCard = ({ convention }: TodoCardProps) => {
 							title={`Meenemen voor ${formatWeekday(firstDay).toLowerCase()}`}
 							sub={`${packing.packed} van ${packing.total} klaar`}
 							icon="list"
-							url={buildPackingUrl(convention.loaded.event.id)}
+							url={buildPackingUrl(edition.loaded.event.id)}
 							trailingIcon="arrow-right"
 						/>
 					)}

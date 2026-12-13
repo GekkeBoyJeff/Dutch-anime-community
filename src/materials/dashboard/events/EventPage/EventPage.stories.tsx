@@ -10,7 +10,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import type { LoadedConvention } from '@/data/events/convention';
+import type { LoadedConEdition } from '@/data/events/conEdition';
 import { HOST_SEARCH_ANSWERS } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog.stories';
 import { AFTER_CON_ANSWERS } from '@/materials/dashboard/events/AfterCon/AfterCon.stories';
 import { COST_ANSWERS, PREVIOUS_CON } from '@/materials/dashboard/events/EventCosts/EventCosts.stories';
@@ -107,7 +107,7 @@ export const SIGNUP_ROWS = [
 
 // The con of today as the pages of "Evenementen" show it: the con of Start, with someone without an account on its
 // staff and Third Member's request to get out of the last block.
-const EVENT_CON: LoadedConvention = {
+const EVENT_CON: LoadedConEdition = {
 	...CON_TODAY,
 	staff: [...CON_TODAY.staff, STAND_FRIEND],
 	withdrawals: [ROSTER_REQUEST],
@@ -118,10 +118,10 @@ const EVENT_CON: LoadedConvention = {
 // cannot come, who stands in which block, the open requests, the packing list and the phase of the roster. The events
 // list asks its staff, its settings and its blocks with how many stand in them, to count its staff and gaps. A row of
 // the staff, the roster or the requests comes with the event its staff row belongs to (staff!inner (event_id)).
-export const buildConAnswers = (convention: LoadedConvention) => {
-	const eventId = convention.loaded.event.id;
-	const blocks = convention.days.flatMap((day) => day.blocks);
-	const dayRows = convention.days.map((day) => ({
+export const buildConAnswers = (edition: LoadedConEdition) => {
+	const eventId = edition.loaded.event.id;
+	const blocks = edition.days.flatMap((day) => day.blocks);
+	const dayRows = edition.days.map((day) => ({
 		id: day.id,
 		event_id: eventId,
 		day: day.day,
@@ -134,7 +134,7 @@ export const buildConAnswers = (convention: LoadedConvention) => {
 			ends_at: block.endsAt.toISOString(),
 		})),
 	}));
-	const staffRows = convention.staff.map((person) => ({
+	const staffRows = edition.staff.map((person) => ({
 		staff_id: person.id,
 		member_id: person.memberId ?? null,
 		name: person.name,
@@ -142,7 +142,7 @@ export const buildConAnswers = (convention: LoadedConvention) => {
 		avatar_url: person.avatarUrl ?? null,
 		rank: person.rank ?? null,
 	}));
-	const staffDayRows = [...convention.canCome].map(([key, canCome]) => {
+	const staffDayRows = [...edition.canCome].map(([key, canCome]) => {
 		const [staffId, dayId] = key.split(':');
 
 		return {
@@ -155,31 +155,31 @@ export const buildConAnswers = (convention: LoadedConvention) => {
 	const entryRows = blocks.flatMap((block) => block.staffIds.map((staffId) => ({
 		block_id: block.id,
 		staff_id: staffId,
-		created_at: convention.loaded.event.created_at,
+		created_at: edition.loaded.event.created_at,
 		staff: { event_id: eventId },
 	})));
-	const withdrawalRows = convention.withdrawals.map((withdrawal) => ({
+	const withdrawalRows = edition.withdrawals.map((withdrawal) => ({
 		...withdrawal,
 		staff: { event_id: eventId },
 	}));
 
 	return [
-		http.get('*/rest/v1/conventions', ({ request }) => {
+		http.get('*/rest/v1/con_editions', ({ request }) => {
 			const isOneObject = request.headers.get('accept')?.includes('vnd.pgrst.object') ?? false;
 
-			return HttpResponse.json(isOneObject ? convention.settings : [convention.settings]);
+			return HttpResponse.json(isOneObject ? edition.settings : [edition.settings]);
 		}),
-		http.get('*/rest/v1/convention_days', () => HttpResponse.json(dayRows)),
+		http.get('*/rest/v1/con_edition_days', () => HttpResponse.json(dayRows)),
 		http.post('*/rest/v1/rpc/con_staff', () => HttpResponse.json(staffRows)),
 		http.get('*/rest/v1/staff_days', () => HttpResponse.json(staffDayRows)),
 		http.get('*/rest/v1/roster_entries', () => HttpResponse.json(entryRows)),
 		http.get('*/rest/v1/roster_withdrawals', () => HttpResponse.json(withdrawalRows)),
-		http.get('*/rest/v1/packing_list', () => HttpResponse.json(convention.packing)),
-		http.post('*/rest/v1/rpc/roster_phase', () => HttpResponse.json(convention.phase)),
+		http.get('*/rest/v1/packing_list', () => HttpResponse.json(edition.packing)),
+		http.post('*/rest/v1/rpc/roster_phase', () => HttpResponse.json(edition.phase)),
 		http.get('*/rest/v1/staff', () => HttpResponse.json(staffRows.map(() => ({ event_id: eventId })))),
 		http.get('*/rest/v1/blocks', () => HttpResponse.json(blocks.map((block) => ({
 			starts_at: block.startsAt.toISOString(),
-			convention_days: { event_id: eventId },
+			con_edition_days: { event_id: eventId },
 			roster_entries: [{ count: block.staffIds.length }],
 		})))),
 	];

@@ -19,7 +19,7 @@ import { internalRolesQuery } from '@/data/access/internalRoles';
 import { mediaWithEventsQuery } from '@/data/content/media';
 import { postQuery, postsQuery } from '@/data/content/posts';
 import { sitePagesQuery } from '@/data/content/sitePages';
-import { conventionQuery } from '@/data/events/convention';
+import { conEditionQuery } from '@/data/events/conEdition';
 import { eventDraftQuery } from '@/data/events/eventDraft';
 import { eventDetailsQuery, eventsQuery } from '@/data/events/events';
 import { badgeScanQuery } from '@/data/events/scan';
@@ -63,8 +63,8 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/evenementen/aanmeldingen/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
 	'/dashboard/evenementen/concepten/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
 	'/dashboard/evenementen/evenement/': (client, params, own) => client.prefetchQuery(eventDetailsQuery(getId(params), own.id)),
-	'/dashboard/evenementen/meenemen/': (client, params, own) => client.prefetchQuery(conventionQuery(getId(params), own.id)),
-	'/dashboard/evenementen/mijn-blokken/': (client, params, own) => client.prefetchQuery(conventionQuery(getId(params), own.id)),
+	'/dashboard/evenementen/meenemen/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
+	'/dashboard/evenementen/mijn-blokken/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
 	'/dashboard/evenementen/plannen/': (client, params, own) => client.prefetchQuery(eventDraftQuery(getId(params) || Number(params.get('kopie')) || undefined, own.id)),
 	// Opened from Apps there is no ?id=: the scanner then counts for the con of today.
 	'/dashboard/evenementen/scannen/': (client, params) => client.prefetchQuery(badgeScanQuery(getId(params) || undefined)),

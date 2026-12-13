@@ -8,7 +8,7 @@ import { useState } from 'react';
 
 import type { LoadedAfterCon } from '@/data/events/afterCon';
 import { afterConQuery } from '@/data/events/afterCon';
-import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
+import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { loadSurveyToSend, useCreateConSurvey } from '@/data/surveys/conSurvey';
 import type { SurveyToSend } from '@/data/surveys/conSurvey';
 import { useSendSurvey } from '@/data/surveys/surveys';
@@ -36,7 +36,7 @@ import type { Enums } from '@/types/database.types';
 
 export type AfterConProps = {
 	// The con with its days.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// Whether the viewer may open "Inhoud": the survey's results and the photos for the thank-you post. Without it those
 	// rows are not there.
 	canOpenContent: boolean;
@@ -80,7 +80,7 @@ type ScanHour = {
 };
 
 // Every hour the stand is open on a day, also an hour without scans, so the bars line up with the clock.
-const buildScanHours = (day: ConventionDay | undefined, perHour: LoadedAfterCon['perHour']): ScanHour[] => {
+const buildScanHours = (day: ConEditionDay | undefined, perHour: LoadedAfterCon['perHour']): ScanHour[] => {
 	const hours: ScanHour[] = [];
 
 	if (!day) {
@@ -188,7 +188,7 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 
 type ScansPerHourCardProps = {
 	// The con's days, for the day switch.
-	days: ConventionDay[];
+	days: ConEditionDay[];
 	// The cards scanned per hour, over all days.
 	perHour: LoadedAfterCon['perHour'];
 };
@@ -280,7 +280,7 @@ type AfterConReportProps = {
 	// The loaded numbers of the con.
 	numbers: LoadedAfterCon;
 	// The con's days, for the day switch of the chart.
-	days: ConventionDay[];
+	days: ConEditionDay[];
 	// The con, for the rows that lead to its "Kosten" and its "Enquête".
 	eventId: number;
 	// Whether the viewer may open "Inhoud": the rows "Enquête" and "Foto's".
@@ -401,20 +401,20 @@ const buildConSurveyAudiences = (staffWithAccount: number): SendSurveyAudience[]
 ];
 
 const AfterCon = ({
-	convention,
+	edition,
 	canOpenContent,
 	canEditContent,
 }: AfterConProps) => {
-	const { days, staff } = convention;
+	const { days, staff } = edition;
 	// Only those with an account can get a push, so the staff count for the survey leaves out names without one.
 	const staffWithAccount = staff.filter((person) => person.memberId !== undefined).length;
-	const afterCon = useQuery(afterConQuery(convention.loaded.event));
+	const afterCon = useQuery(afterConQuery(edition.loaded.event));
 	const createSurvey = useCreateConSurvey();
 	const sendSurvey = useSendSurvey();
 	const [surveyInDialog, setSurveyInDialog] = useState<SurveyToSend>();
 
 	// Makes the survey with the fixed questions (or finds the draft made before) and opens the dialog with it.
-	const handleOpenSurvey = () => createSurvey.mutate(convention.loaded.event.id, {
+	const handleOpenSurvey = () => createSurvey.mutate(edition.loaded.event.id, {
 		onSuccess: async (surveyId) => {
 			try {
 				setSurveyInDialog(await loadSurveyToSend(surveyId));
@@ -448,7 +448,7 @@ const AfterCon = ({
 					<AfterConReport
 						numbers={numbers}
 						days={days}
-						eventId={convention.loaded.event.id}
+						eventId={edition.loaded.event.id}
 						canOpenContent={canOpenContent}
 						canEditContent={canEditContent}
 						onOpenSurvey={handleOpenSurvey}

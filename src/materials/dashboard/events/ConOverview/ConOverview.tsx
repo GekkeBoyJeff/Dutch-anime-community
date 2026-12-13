@@ -2,7 +2,7 @@
 // packed, the facts of the day, what still needs arranging (a gap, a request, things not packed) and the first of the
 // staff. On a phone what to arrange comes first.
 
-import type { LoadedConvention } from '@/data/events/convention';
+import type { LoadedConEdition } from '@/data/events/conEdition';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildEditEventUrl, buildEventPageUrl } from '@/lib/events/buildEventUrls';
@@ -20,7 +20,7 @@ import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 
 export type ConOverviewProps = {
 	// The con with its roster, staff and packing list.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// The name of the contact person (who made the con). Defaults to none: no "Contact" line.
 	contactName?: string;
 };
@@ -37,8 +37,8 @@ const formatSetupLabel = (date: Date): string => {
 
 // "Op de dag": when setting up starts, the opening hours per day, the staff entrance, the stand and the contact, as far
 // as they are filled in.
-const buildOnTheDayFacts = (convention: LoadedConvention, contactName: string | undefined): Fact[] => {
-	const { settings, days } = convention;
+const buildOnTheDayFacts = (edition: LoadedConEdition, contactName: string | undefined): Fact[] => {
+	const { settings, days } = edition;
 	const facts: Fact[] = [];
 
 	if (settings.setup_at) {
@@ -80,9 +80,9 @@ const buildOnTheDayFacts = (convention: LoadedConvention, contactName: string | 
 };
 
 // What someone of the staff does each day of the con, under their name: "Za 10:00 – 14:00 · zo Hele dag".
-const formatStaffDays = (convention: LoadedConvention, staffId: number): string => {
-	const dayTexts = convention.days.map((day, index) => {
-		const text = buildStaffDay(convention, staffId, day).text;
+const formatStaffDays = (edition: LoadedConEdition, staffId: number): string => {
+	const dayTexts = edition.days.map((day, index) => {
+		const text = buildStaffDay(edition, staffId, day).text;
 		const weekday = formatWeekday(day, true);
 
 		return `${index === 0 ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : weekday} ${text}`;
@@ -92,10 +92,10 @@ const formatStaffDays = (convention: LoadedConvention, staffId: number): string 
 };
 
 const ConOverview = ({
-	convention,
+	edition,
 	contactName,
 }: ConOverviewProps) => {
-	const { loaded, settings, days, staff, packing } = convention;
+	const { loaded, settings, days, staff, packing } = edition;
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const eventId = loaded.event.id;
 	const blocks = days.flatMap((day) => day.blocks);
@@ -108,8 +108,8 @@ const ConOverview = ({
 	}
 
 	const packedCount = packing.filter((item) => item.is_packed).length;
-	const tasks = findConTasks(convention, isPhone);
-	const onTheDay = buildOnTheDayFacts(convention, contactName);
+	const tasks = findConTasks(edition, isPhone);
+	const onTheDay = buildOnTheDayFacts(edition, contactName);
 
 	return (
 		<Columns className="con-overview">
@@ -200,7 +200,7 @@ const ConOverview = ({
 							key={person.id}
 							name={person.name}
 							avatarUrl={person.avatarUrl}
-							role={formatStaffDays(convention, person.id)}
+							role={formatStaffDays(edition, person.id)}
 						/>
 					))}
 				</Card>

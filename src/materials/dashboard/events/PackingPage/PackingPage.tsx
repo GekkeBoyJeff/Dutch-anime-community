@@ -8,8 +8,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { conventionQuery } from '@/data/events/convention';
-import type { ConventionStaff } from '@/data/events/convention';
+import { conEditionQuery } from '@/data/events/conEdition';
+import type { ConEditionStaff } from '@/data/events/conEdition';
 import { useAddPackingItem, useRemovePackingItem, useTickPackingItem } from '@/data/events/packing';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
@@ -42,7 +42,7 @@ type PackingTableProps = {
 	// Everything on the list.
 	items: Tables<'packing_list'>[];
 	// The con's staff, for who brings each thing.
-	staff: ConventionStaff[];
+	staff: ConEditionStaff[];
 	// The viewer's own staff id: only their things can be ticked. Defaults to none.
 	ownStaffId?: number;
 	// Whether the viewer is on the event team: then each row can be removed.
@@ -176,7 +176,7 @@ type OthersPackingCardProps = {
 	// The things the others bring.
 	items: Tables<'packing_list'>[];
 	// The con's staff, for who brings each thing.
-	staff: ConventionStaff[];
+	staff: ConEditionStaff[];
 };
 
 // "Bij de anderen" on a phone: what the rest of the staff brings, with who and whether it is packed.
@@ -211,7 +211,7 @@ type AddPackingItemCardProps = {
 	// The con the list belongs to.
 	eventId: number;
 	// The con's staff, to pick who brings the new thing.
-	staff: ConventionStaff[];
+	staff: ConEditionStaff[];
 };
 
 // "Iets toevoegen" for the event team: what, and who brings it. After adding, the name empties and the bringer stays
@@ -282,9 +282,9 @@ const PackingPage = () => {
 	const { modules, own } = useDashboard();
 	const canEdit = hasEditAccess(modules, 'events');
 	const packing = useQuery({
-		...conventionQuery(eventId, own.id),
+		...conEditionQuery(eventId, own.id),
 		// "Meenemen" is for the con's staff and the event team: for anyone else the con counts as missing.
-		select: (convention) => (convention && (convention.ownStaffId !== undefined || canEdit) ? convention : null),
+		select: (edition) => (edition && (edition.ownStaffId !== undefined || canEdit) ? edition : null),
 	});
 	const tickItem = useTickPackingItem(eventId, own.id);
 	const removeItem = useRemovePackingItem();
@@ -320,8 +320,8 @@ const PackingPage = () => {
 					},
 				}}
 			>
-				{(convention) => {
-					const { packing: items, staff, ownStaffId } = convention;
+				{(edition) => {
+					const { packing: items, staff, ownStaffId } = edition;
 					const ownItems = items.filter((item) => item.staff_id === ownStaffId);
 					const others = items.filter((item) => item.staff_id !== ownStaffId);
 

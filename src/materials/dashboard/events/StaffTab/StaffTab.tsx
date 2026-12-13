@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 
-import type { ConventionStaff, LoadedConvention } from '@/data/events/convention';
+import type { ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition';
 import { useAddStaff, useRemoveStaff } from '@/data/events/staff';
 import { classNames } from '@/lib/classNames';
 import { RANK_LABELS } from '@/lib/dashboardModules';
@@ -23,7 +23,7 @@ import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedContro
 
 export type StaffTabProps = {
 	// The con with its staff and roster.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 };
 
 // The filters above the list.
@@ -32,7 +32,7 @@ type StaffFilter = 'all' | 'noBlocks' | 'oneDay' | 'noAccount';
 // One person of the staff with what they do over the con.
 type StaffRowData = {
 	// The person.
-	person: ConventionStaff;
+	person: ConEditionStaff;
 	// What they do each day, in the order of the con's days.
 	perDay: StaffDay[];
 	// Their minutes on the stand over the con.
@@ -46,14 +46,14 @@ type StaffRowData = {
 };
 
 // The day someone can only come on, when every other day they said "Kan niet" ("Alleen zaterdag").
-const findOnlyDay = (convention: LoadedConvention, person: ConventionStaff): string | undefined => {
-	const comingDays = convention.days.filter((day) => convention.canCome.get(`${person.id}:${day.id}`) !== false);
-	const isOff = (dayId: number) => convention.canCome.get(`${person.id}:${dayId}`) === false;
-	const offCount = convention.days.filter((day) => isOff(day.id)).length;
+const findOnlyDay = (edition: LoadedConEdition, person: ConEditionStaff): string | undefined => {
+	const comingDays = edition.days.filter((day) => edition.canCome.get(`${person.id}:${day.id}`) !== false);
+	const isOff = (dayId: number) => edition.canCome.get(`${person.id}:${dayId}`) === false;
+	const offCount = edition.days.filter((day) => isOff(day.id)).length;
 
 	const [onlyDay] = comingDays;
 
-	if (onlyDay && convention.days.length > 1 && comingDays.length === 1 && offCount === convention.days.length - 1) {
+	if (onlyDay && edition.days.length > 1 && comingDays.length === 1 && offCount === edition.days.length - 1) {
 		return `Alleen ${formatWeekday(onlyDay).toLowerCase()}`;
 	}
 
@@ -64,7 +64,7 @@ const findOnlyDay = (convention: LoadedConvention, person: ConventionStaff): str
 const formatHours = (minutes: number): string => `${new Intl.NumberFormat('nl-NL').format(minutes / 60)} uur`;
 
 // Who someone is under their name: their rank, or that they have no account.
-const formatStaffSub = (person: ConventionStaff, isNew: boolean): string => {
+const formatStaffSub = (person: ConEditionStaff, isNew: boolean): string => {
 	if (!person.rank) {
 		return 'Geen account · het event-team deelt in';
 	}
@@ -73,8 +73,8 @@ const formatStaffSub = (person: ConventionStaff, isNew: boolean): string => {
 };
 
 // Every person of the staff with their days, hours and blocks.
-const buildStaffRows = (convention: LoadedConvention): StaffRowData[] => convention.staff.map((person) => {
-	const perDay = convention.days.map((day) => buildStaffDay(convention, person.id, day));
+const buildStaffRows = (edition: LoadedConEdition): StaffRowData[] => edition.staff.map((person) => {
+	const perDay = edition.days.map((day) => buildStaffDay(edition, person.id, day));
 	let minutes = 0;
 	let blockCount = 0;
 
@@ -83,14 +83,14 @@ const buildStaffRows = (convention: LoadedConvention): StaffRowData[] => convent
 		blockCount += day.blocks.length;
 	}
 
-	const hasAnswered = convention.days.some((day) => convention.canCome.has(`${person.id}:${day.id}`));
+	const hasAnswered = edition.days.some((day) => edition.canCome.has(`${person.id}:${day.id}`));
 
 	return {
 		person,
 		perDay,
 		minutes,
 		blockCount,
-		onlyDay: findOnlyDay(convention, person),
+		onlyDay: findOnlyDay(edition, person),
 		isNew: blockCount === 0 && !hasAnswered,
 	};
 });
@@ -138,16 +138,16 @@ const buildStaffFilters = (rows: StaffRowData[]): SegmentedControlItem<StaffFilt
 
 type StaffListProps = {
 	// The con, for its days.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// The people to list, after the filter and the search.
 	items: StaffRowData[];
 	// Called by "Uit de staff" with the person.
-	onRemove: (person: ConventionStaff) => void;
+	onRemove: (person: ConEditionStaff) => void;
 };
 
 // The staff as rows under a head row (from a desktop up): who, what they do each day, their hours, and the ⋯ menu.
 const StaffList = ({
-	convention,
+	edition,
 	items,
 	onRemove,
 }: StaffListProps) => (
@@ -157,7 +157,7 @@ const StaffList = ({
 			aria-hidden="true"
 		>
 			<span className="staff-tab-who">Wie</span>
-			{convention.days.map((day) => (
+			{edition.days.map((day) => (
 				<span
 					key={day.id}
 					className="staff-tab-day"
@@ -190,8 +190,8 @@ const StaffList = ({
 						/>
 					)}
 				</span>
-				{convention.days.map((day, index) => {
-					const perDay = row.perDay[index] ?? buildStaffDay(convention, row.person.id, day);
+				{edition.days.map((day, index) => {
+					const perDay = row.perDay[index] ?? buildStaffDay(edition, row.person.id, day);
 
 					return (
 						<span
@@ -232,15 +232,15 @@ const StaffList = ({
 	</ul>
 );
 
-const StaffTab = ({ convention }: StaffTabProps) => {
-	const { loaded, staff } = convention;
+const StaffTab = ({ edition }: StaffTabProps) => {
+	const { loaded, staff } = edition;
 	const addStaff = useAddStaff();
 	const removeStaff = useRemoveStaff();
 	const [filter, setFilter] = useState<StaffFilter>('all');
 	const [search, setSearch] = useState('');
 	const [isAddOpen, setIsAddOpen] = useState(false);
-	const [leaving, setLeaving] = useState<ConventionStaff>();
-	const rows = buildStaffRows(convention);
+	const [leaving, setLeaving] = useState<ConEditionStaff>();
+	const rows = buildStaffRows(edition);
 	const filtered = rows.filter((row) => matchesSearch([row.person.name], search) && matchesStaffFilter(row, filter));
 
 	const handleRemove = () => {
@@ -278,7 +278,7 @@ const StaffTab = ({ convention }: StaffTabProps) => {
 
 			{filtered.length > 0 && (
 				<StaffList
-					convention={convention}
+					edition={edition}
 					items={filtered}
 					onRemove={setLeaving}
 				/>

@@ -8,8 +8,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { conventionQuery } from '@/data/events/convention';
-import type { ConventionBlock, ConventionDay, ConventionSettings, LoadedConvention } from '@/data/events/convention';
+import { conEditionQuery } from '@/data/events/conEdition';
+import type { ConEditionBlock, ConEditionDay, ConEditionSettings, LoadedConEdition } from '@/data/events/conEdition';
 import { useChooseBlocks, useRequestWithdrawal } from '@/data/events/roster';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildEventPageUrl, EVENTS_URL } from '@/lib/events/buildEventUrls';
@@ -52,12 +52,12 @@ type BlockStretch = {
 };
 
 // What the viewer has chosen on a day so far: from the roster, until they change it.
-const buildShiftDraft = (convention: LoadedConvention, day: ConventionDay): OwnShiftDraft => {
-	const ownId = convention.ownStaffId ?? -1;
+const buildShiftDraft = (edition: LoadedConEdition, day: ConEditionDay): OwnShiftDraft => {
+	const ownId = edition.ownStaffId ?? -1;
 	const blockIds = new Set(day.blocks.filter((block) => block.staffIds.includes(ownId)).map((block) => block.id));
 
 	return {
-		canCome: convention.canCome.get(`${ownId}:${day.id}`) ?? true,
+		canCome: edition.canCome.get(`${ownId}:${day.id}`) ?? true,
 		blockIds,
 	};
 };
@@ -79,7 +79,7 @@ const isShiftDraftChanged = (current: OwnShiftDraft, saved: OwnShiftDraft): bool
 
 // Whether a block can be ticked or unticked now. A block that started is fixed for everyone. Open: any block that is
 // not full, and leaving your own. Fixed: only joining a gap; your own blocks are locked (leaving is a request).
-const canToggleBlock = (block: ConventionBlock, current: OwnShiftDraft, saved: OwnShiftDraft, isOpen: boolean, settings: ConventionSettings): boolean => {
+const canToggleBlock = (block: ConEditionBlock, current: OwnShiftDraft, saved: OwnShiftDraft, isOpen: boolean, settings: ConEditionSettings): boolean => {
 	const isMine = saved.blockIds.has(block.id);
 
 	if (block.hasStarted || !current.canCome) {
@@ -94,7 +94,7 @@ const canToggleBlock = (block: ConventionBlock, current: OwnShiftDraft, saved: O
 };
 
 // The minutes of the blocks the viewer ticked on the day, for "Opslaan · 4 uur op zaterdag".
-const countDraftMinutes = (day: ConventionDay, current: OwnShiftDraft): number => {
+const countDraftMinutes = (day: ConEditionDay, current: OwnShiftDraft): number => {
 	let minutes = 0;
 
 	for (const block of day.blocks) {
@@ -109,14 +109,14 @@ const countDraftMinutes = (day: ConventionDay, current: OwnShiftDraft): number =
 // The day as the roster draws it for the viewer: their own chip ("Jij") first in a block they ticked, a gap only once
 // the roster is fixed, and a box to tick on every block they may change now.
 const buildOwnRosterDay = (
-	convention: LoadedConvention,
-	day: ConventionDay,
+	edition: LoadedConEdition,
+	day: ConEditionDay,
 	current: OwnShiftDraft,
-	canToggle: (block: ConventionBlock) => boolean,
-	onToggle: (block: ConventionBlock, checked: boolean) => void,
+	canToggle: (block: ConEditionBlock) => boolean,
+	onToggle: (block: ConEditionBlock, checked: boolean) => void,
 ): RosterDay => {
-	const { settings, staff, phase } = convention;
-	const ownId = convention.ownStaffId ?? -1;
+	const { settings, staff, phase } = edition;
+	const ownId = edition.ownStaffId ?? -1;
 	const isOpen = phase === 'open';
 	const ownChip = staff.find((person) => person.id === ownId);
 
@@ -167,12 +167,12 @@ const buildOwnRosterDay = (
 };
 
 // The viewer's own stretches of blocks that have not started, per day, for "Ik kan toch niet".
-const findOwnStretches = (convention: LoadedConvention): BlockStretch[] => {
-	const ownId = convention.ownStaffId ?? -1;
+const findOwnStretches = (edition: LoadedConEdition): BlockStretch[] => {
+	const ownId = edition.ownStaffId ?? -1;
 	const stretches: BlockStretch[] = [];
 
-	for (const day of convention.days) {
-		const { stretches: dayStretches, blocks } = buildStaffDay(convention, ownId, day);
+	for (const day of edition.days) {
+		const { stretches: dayStretches, blocks } = buildStaffDay(edition, ownId, day);
 
 		for (const stretch of dayStretches) {
 			const inside = blocks.filter((block) => !block.hasStarted && block.startsAt >= stretch.startsAt && block.endsAt <= stretch.endsAt);
@@ -188,7 +188,7 @@ const findOwnStretches = (convention: LoadedConvention): BlockStretch[] => {
 				label: `${formatWeekday(day)} ${formatTimeSpan(first.startsAt, last.endsAt)}`,
 				description: inside.length === 1 ? 'Eén blok' : `${inside.length} blokken`,
 				blockIds: inside.map((block) => block.id),
-				isAsked: convention.withdrawals.some((request) => new Date(request.starts_at) <= first.startsAt && new Date(request.ends_at) >= last.endsAt),
+				isAsked: edition.withdrawals.some((request) => new Date(request.starts_at) <= first.startsAt && new Date(request.ends_at) >= last.endsAt),
 			});
 		}
 	}
@@ -278,7 +278,7 @@ const WithdrawalDialog = ({
 
 type OwnBlocksDayProps = {
 	// The con, with the viewer on its staff.
-	convention: LoadedConvention;
+	edition: LoadedConEdition;
 	// The day shown, as its place among the con's days.
 	dayIndex: number;
 	// Called with another day from the day switch.
@@ -292,7 +292,7 @@ type OwnBlocksDayProps = {
 // One day of "Mijn blokken": the day switch, the notice about the roster, "Ik kan op <dag>", the blocks to tick, and
 // "Opslaan" or "Ik kan toch niet". Saving while the viewer can come goes on to the roster.
 const OwnBlocksDay = ({
-	convention,
+	edition,
 	dayIndex,
 	onDayIndexChange,
 	draft,
@@ -301,9 +301,9 @@ const OwnBlocksDay = ({
 	const router = useRouter();
 	const chooseBlocks = useChooseBlocks();
 	const [isAskOpen, setIsAskOpen] = useState(false);
-	const { loaded, settings, days, phase, staff } = convention;
+	const { loaded, settings, days, phase, staff } = edition;
 	const day = days[dayIndex];
-	const ownId = convention.ownStaffId ?? -1;
+	const ownId = edition.ownStaffId ?? -1;
 	const isOpen = phase === 'open';
 	const contactName = staff.find((person) => person.memberId === loaded.event.created_by)?.name ?? 'het event-team';
 
@@ -317,8 +317,8 @@ const OwnBlocksDay = ({
 		);
 	}
 
-	const current = draft ?? buildShiftDraft(convention, day);
-	const saved = buildShiftDraft(convention, day);
+	const current = draft ?? buildShiftDraft(edition, day);
+	const saved = buildShiftDraft(edition, day);
 	const weekday = formatWeekday(day).toLowerCase();
 	const ownBlocksSaved = day.blocks.filter((block) => saved.blockIds.has(block.id));
 	const hasOwnFutureBlocks = days.some((item) => item.blocks.some((block) => block.staffIds.includes(ownId) && !block.hasStarted));
@@ -327,7 +327,7 @@ const OwnBlocksDay = ({
 	const hours = new Intl.NumberFormat('nl-NL').format(minutes / 60);
 	const saveLabel = current.canCome && minutes > 0 ? `Opslaan · ${hours} uur op ${weekday}` : 'Opslaan';
 
-	const handleToggle = (block: ConventionBlock, checked: boolean) => {
+	const handleToggle = (block: ConEditionBlock, checked: boolean) => {
 		const blockIds = new Set(current.blockIds);
 
 		if (checked) {
@@ -359,7 +359,7 @@ const OwnBlocksDay = ({
 		onError: () => onDraftChange(undefined),
 	});
 
-	const rosterDay = buildOwnRosterDay(convention, day, current, (block) => canToggleBlock(block, current, saved, isOpen, settings), handleToggle);
+	const rosterDay = buildOwnRosterDay(edition, day, current, (block) => canToggleBlock(block, current, saved, isOpen, settings), handleToggle);
 
 	return (
 		<>
@@ -433,7 +433,7 @@ const OwnBlocksDay = ({
 
 			<WithdrawalDialog
 				open={isAskOpen}
-				stretches={findOwnStretches(convention)}
+				stretches={findOwnStretches(edition)}
 				contactName={contactName}
 				onClose={() => setIsAskOpen(false)}
 				onSent={() => {
@@ -452,9 +452,9 @@ const OwnBlocksPage = () => {
 	const eventId = Number(searchParams.get('id'));
 	const { own } = useDashboard();
 	const ownBlocks = useQuery({
-		...conventionQuery(eventId, own.id),
+		...conEditionQuery(eventId, own.id),
 		// "Mijn blokken" is for the con's staff: for anyone else the con counts as missing.
-		select: (convention) => (convention?.ownStaffId === undefined ? null : convention),
+		select: (edition) => (edition?.ownStaffId === undefined ? null : edition),
 	});
 	const [dayIndex, setDayIndex] = useState(0);
 	const [draft, setDraft] = useState<OwnShiftDraft>();
@@ -485,9 +485,9 @@ const OwnBlocksPage = () => {
 					},
 				}}
 			>
-				{(convention) => (
+				{(edition) => (
 					<OwnBlocksDay
-						convention={convention}
+						edition={edition}
 						dayIndex={dayIndex}
 						onDayIndexChange={setDayIndex}
 						draft={draft}

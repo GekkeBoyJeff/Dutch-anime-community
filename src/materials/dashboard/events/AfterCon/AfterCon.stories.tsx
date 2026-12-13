@@ -62,7 +62,7 @@ const meta: Meta<typeof AfterCon> = {
 		},
 	},
 	args: {
-		convention: CON_TODAY,
+		edition: CON_TODAY,
 		canOpenContent: true,
 		canEditContent: true,
 	},

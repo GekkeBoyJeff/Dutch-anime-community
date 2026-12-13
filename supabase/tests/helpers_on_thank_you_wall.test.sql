@@ -39,12 +39,12 @@ values ('kofi', 'pgtap_wall_kofi', 1300, current_date - 10, 'pgtap-wall-tx-1');
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values ('pgtap-wall-con', 'con', 'published', 'Heroes Made in Asia', now() - interval '1 day', now() + interval '1 day', 'Breda');
 
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, current_date, '00:00', '23:59' from public.events where slug = 'pgtap-wall-con';
 
 insert into public.blocks (day_id, starts_at, ends_at)
 select day.id, block.starts_at, block.starts_at + interval '1 hour'
-from public.convention_days as day
+from public.con_edition_days as day
 join public.events as event on event.id = day.event_id
 cross join (values (now() - interval '2 hours'), (now() + interval '2 hours')) as block (starts_at)
 where event.slug = 'pgtap-wall-con';
@@ -61,7 +61,7 @@ select block.id, staff.id
 from public.staff as staff
 join public.members as member on member.id = staff.member_id
 join public.events as event on event.id = staff.event_id
-join public.convention_days as day on day.event_id = event.id
+join public.con_edition_days as day on day.event_id = event.id
 join public.blocks as block on block.day_id = day.id
 where event.slug = 'pgtap-wall-con'
 	and (block.starts_at <= now()) = (member.discord_handle <> 'wall_future_helper');

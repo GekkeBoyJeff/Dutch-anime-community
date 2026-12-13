@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import type { LoadedConvention } from '@/data/events/convention';
+import type { LoadedConEdition } from '@/data/events/conEdition';
 import { eventDetailsQuery, usePublishEvent } from '@/data/events/events';
 import type { EventDetails, LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -44,9 +44,9 @@ import ConSurvey from '@/materials/dashboard/surveys/ConSurvey/ConSurvey';
 const PARTS: EventPart[] = ['programma', 'aanmeldingen', 'staff', 'rooster', 'kosten', 'na-afloop', 'enquete'];
 
 // The days of a con under its title: "21 november", "21 en 22 november", "12 t/m 14 maart".
-const formatConDates = (convention: LoadedConvention): string | undefined => {
-	const first = convention.days[0];
-	const last = convention.days.at(-1);
+const formatConDates = (edition: LoadedConEdition): string | undefined => {
+	const first = edition.days[0];
+	const last = edition.days.at(-1);
 
 	if (!first || !last) {
 		return undefined;
@@ -58,15 +58,15 @@ const formatConDates = (convention: LoadedConvention): string | undefined => {
 
 	const isSameMonth = first.day.slice(0, 7) === last.day.slice(0, 7);
 	const start = isSameMonth ? formatDate(first.date, 'dayNumber') : formatDate(first.date, 'day');
-	const joiner = convention.days.length === 2 ? 'en' : 't/m';
+	const joiner = edition.days.length === 2 ? 'en' : 't/m';
 
 	return `${start} ${joiner} ${formatDate(last.date, 'day')}`;
 };
 
 // The date under the title. A member reads the day of the week and until when ("Zo 29 nov · 13:00 – 18:00"); the event
 // team the date and the start ("6 december · 14:30"); a con its days.
-const formatDateLine = (loaded: LoadedEvent, convention: LoadedConvention | null, isTeam: boolean): string => {
-	const conDates = convention && formatConDates(convention);
+const formatDateLine = (loaded: LoadedEvent, edition: LoadedConEdition | null, isTeam: boolean): string => {
+	const conDates = edition && formatConDates(edition);
 
 	if (conDates) {
 		return conDates;
@@ -106,7 +106,7 @@ const formatPlaceLine = (loaded: LoadedEvent, address: string | undefined): stri
 
 // The tag beside the title. "Live" is for the event team, who also have drafts; for a member an event that is on
 // needs no tag.
-const buildStatusTag = ({ loaded, convention }: EventDetails, canEdit: boolean): TagProps | undefined => {
+const buildStatusTag = ({ loaded, edition }: EventDetails, canEdit: boolean): TagProps | undefined => {
 	if (loaded.event.status === 'concept') {
 		return { value: 'Concept' };
 	}
@@ -115,7 +115,7 @@ const buildStatusTag = ({ loaded, convention }: EventDetails, canEdit: boolean):
 		return { value: 'Afgelopen' };
 	}
 
-	if (convention) {
+	if (edition) {
 		return {
 			value: 'Con',
 			tone: 'purple',
@@ -136,7 +136,7 @@ const buildStatusTag = ({ loaded, convention }: EventDetails, canEdit: boolean):
 // "Rooster" (with the number of gaps), "Kosten" and "Na afloop"; someone on a con's staff gets the con's "Rooster";
 // anyone else no tabs. Everyone on the event team sees the "Kosten" tab, also without access to "Geld". Changing a
 // cost stays with "Geld".
-const buildTabs = ({ loaded, convention }: EventDetails, canEdit: boolean): HeaderTab[] => {
+const buildTabs = ({ loaded, edition }: EventDetails, canEdit: boolean): HeaderTab[] => {
 	const eventId = loaded.event.id;
 	const overview = {
 		label: 'Overzicht',
@@ -149,10 +149,10 @@ const buildTabs = ({ loaded, convention }: EventDetails, canEdit: boolean): Head
 	const roster = {
 		label: 'Rooster',
 		url: buildEventPageUrl(eventId, 'rooster'),
-		count: convention ? findRosterGaps(convention).length || undefined : undefined,
+		count: edition ? findRosterGaps(edition).length || undefined : undefined,
 	};
 
-	if (convention && canEdit) {
+	if (edition && canEdit) {
 		return [
 			overview,
 			{
@@ -162,7 +162,7 @@ const buildTabs = ({ loaded, convention }: EventDetails, canEdit: boolean): Head
 			{
 				label: 'Staff',
 				url: buildEventPageUrl(eventId, 'staff'),
-				count: convention.staff.length,
+				count: edition.staff.length,
 			},
 			roster,
 			costs,
@@ -173,7 +173,7 @@ const buildTabs = ({ loaded, convention }: EventDetails, canEdit: boolean): Head
 		];
 	}
 
-	if (convention?.ownStaffId !== undefined) {
+	if (edition?.ownStaffId !== undefined) {
 		return [overview, roster];
 	}
 
@@ -251,7 +251,7 @@ const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: Sig
 // The header's buttons. On a phone the button to sign up or cancel is in the round button at the bottom, only on the
 // "Overzicht", where the sign-up card is; a computer has it in that card. The event team gets "Aanpassen", and
 // "Publiceren" for a draft.
-const buildActions = ({ loaded, convention }: EventDetails, {
+const buildActions = ({ loaded, edition }: EventDetails, {
 	part,
 	canEdit,
 	onSignUpSheetChange,
@@ -259,7 +259,7 @@ const buildActions = ({ loaded, convention }: EventDetails, {
 }: EventActionsContext): HeaderAction[] => {
 	const { event } = loaded;
 	const actions: HeaderAction[] = [];
-	const hasSignUpCard = part === 'overzicht' && !(convention && canEdit);
+	const hasSignUpCard = part === 'overzicht' && !(edition && canEdit);
 	const signUpAction = hasSignUpCard ? buildSignUpAction(loaded, onSignUpSheetChange) : undefined;
 	// A draft can be published once it says when and where it is; a meetup or con also needs its photo, which is
 	// the first thing people see in the agenda. An online event without a photo shows Amelia.
@@ -297,7 +297,7 @@ const getEventHeader = (details: EventDetails | undefined, context: EventActions
 		return { title: 'Evenement' };
 	}
 
-	const { loaded, address, convention } = details;
+	const { loaded, address, edition } = details;
 
 	return {
 		currentPath: buildEventPageUrl(loaded.event.id, context.part),
@@ -313,7 +313,7 @@ const getEventHeader = (details: EventDetails | undefined, context: EventActions
 		tag: buildStatusTag(details, context.canEdit),
 		facts: [
 			{
-				text: formatDateLine(loaded, convention, context.canEdit),
+				text: formatDateLine(loaded, edition, context.canEdit),
 				icon: 'calendar',
 			},
 			{
@@ -404,7 +404,7 @@ const EventPage = () => {
 	const eventDetails = details.data ?? undefined;
 
 	// The con's survey is a page of its own inside the con, with its own header.
-	if (part === 'enquete' && eventDetails?.convention && canOpenContent) {
+	if (part === 'enquete' && eventDetails?.edition && canOpenContent) {
 		return (
 			<ConSurvey
 				eventId={eventId}
@@ -433,21 +433,21 @@ const EventPage = () => {
 			}}
 		>
 			{(loadedDetails) => {
-				const { loaded, programme, people, names, address, convention } = loadedDetails;
+				const { loaded, programme, people, names, address, edition } = loadedDetails;
 				const { event } = loaded;
-				const isStaff = convention?.ownStaffId !== undefined;
+				const isStaff = edition?.ownStaffId !== undefined;
 				const contactName = event.created_by ? names.get(event.created_by) : undefined;
 
 				return (
 					<>
-						{part === 'overzicht' && convention && canEdit && (
+						{part === 'overzicht' && edition && canEdit && (
 							<ConOverview
-								convention={convention}
+								edition={edition}
 								contactName={contactName}
 							/>
 						)}
 
-						{part === 'overzicht' && !convention && canEdit && (
+						{part === 'overzicht' && !edition && canEdit && (
 							<EventTeamOverview
 								loadedEvent={loaded}
 								programme={programme}
@@ -477,16 +477,16 @@ const EventPage = () => {
 							/>
 						)}
 
-						{part === 'staff' && convention && canEdit && (
-							<StaffTab convention={convention} />
+						{part === 'staff' && edition && canEdit && (
+							<StaffTab edition={edition} />
 						)}
 
-						{part === 'rooster' && convention && (canEdit || isStaff) && (
+						{part === 'rooster' && edition && (canEdit || isStaff) && (
 							<RosterTab
 								// A new key starts the tab fresh when the requests change, so it opens on the first request
 								// again.
-								key={convention.withdrawals.map((request) => request.id).join()}
-								convention={convention}
+								key={edition.withdrawals.map((request) => request.id).join()}
+								edition={edition}
 								canEdit={canEdit}
 								contactName={contactName}
 							/>
@@ -499,9 +499,9 @@ const EventPage = () => {
 							/>
 						)}
 
-						{part === 'na-afloop' && convention && canEdit && (
+						{part === 'na-afloop' && edition && canEdit && (
 							<AfterCon
-								convention={convention}
+								edition={edition}
 								canOpenContent={canOpenContent}
 								canEditContent={canEditContent}
 							/>

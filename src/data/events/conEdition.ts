@@ -1,7 +1,7 @@
-// One con as its pages show it: its days with their blocks, its staff with who stands where, the requests to step
-// out of a block, and the packing list. The staff, the roster and the packing list come back only for the event team
-// and the con's own staff (RLS and con_staff()); for anyone else those lists are empty. Every save about a con loads
-// everything under 'events' again.
+// One edition of a con as its pages show it: its settings (its row in con_editions), its days with their blocks, its
+// staff with who stands where, the requests to step out of a block, and the packing list. The staff, the roster and
+// the packing list come back only for the event team and the con's own staff (RLS and con_staff()); for anyone else
+// those lists are empty. Every save about a con loads everything under 'events' again.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -11,17 +11,17 @@ import { getSupabase } from '@/data/supabase';
 import { parseDutchDateTime } from '@/lib/formatDates';
 import type { Enums, Tables } from '@/types/database.types';
 
-export type ConventionSettings = Tables<'conventions'>;
+export type ConEditionSettings = Tables<'con_editions'>;
 
 // A request of someone on the staff to be taken out of the roster ("Ik kan toch niet"), as stored.
-export type ConventionWithdrawal = Tables<'roster_withdrawals'>;
+export type ConEditionWithdrawal = Tables<'roster_withdrawals'>;
 
 // The phase of the roster, as roster_phase() in the database says it: open (staff choose), fixed (only a gap can be
 // filled) or on the day (what started is fixed for everyone).
 export type RosterPhase = 'open' | 'fixed' | 'on_the_day';
 
 // Someone on the staff: a member, or someone without an account as just a name.
-export type ConventionStaff = {
+export type ConEditionStaff = {
 	id: number;
 	memberId?: number;
 	name: string;
@@ -33,7 +33,7 @@ export type ConventionStaff = {
 };
 
 // One block of the roster.
-export type ConventionBlock = {
+export type ConEditionBlock = {
 	id: number;
 	dayId: number;
 	startsAt: Date;
@@ -47,7 +47,7 @@ export type ConventionBlock = {
 };
 
 // One day of the con with its opening hours and blocks.
-export type ConventionDay = {
+export type ConEditionDay = {
 	id: number;
 	// The date as the database writes it ("2026-11-21").
 	day: string;
@@ -56,32 +56,32 @@ export type ConventionDay = {
 	// The opening hours in Dutch time ("10:00").
 	opensAt: string;
 	closesAt: string;
-	blocks: ConventionBlock[];
+	blocks: ConEditionBlock[];
 };
 
-export type LoadedConvention = {
+export type LoadedConEdition = {
 	loaded: LoadedEvent;
-	settings: ConventionSettings;
-	days: ConventionDay[];
-	staff: ConventionStaff[];
+	settings: ConEditionSettings;
+	days: ConEditionDay[];
+	staff: ConEditionStaff[];
 	// Whether someone can come on a day: `${staffId}:${dayId}` → true or false. No entry: they said nothing yet.
 	canCome: Map<string, boolean>;
 	// The requests the viewer may see: their own, or all for the event team. Only the open ones.
-	withdrawals: ConventionWithdrawal[];
+	withdrawals: ConEditionWithdrawal[];
 	packing: Tables<'packing_list'>[];
 	phase: RosterPhase;
 	// The viewer's own place on the staff, when they are on it.
 	ownStaffId?: number;
 };
 
-// Loads one con, or undefined when it does not exist, is not a con, or the viewer may not see it. `ownMemberId` is the
-// viewer's member id, from useDashboard().own.
-export const loadConvention = async (eventId: number, ownMemberId: number): Promise<LoadedConvention | undefined> => {
+// Loads one edition, or undefined when it does not exist, is not a con, or the viewer may not see it. `ownMemberId` is
+// the viewer's member id, from useDashboard().own.
+export const loadConEdition = async (eventId: number, ownMemberId: number): Promise<LoadedConEdition | undefined> => {
 	const supabase = getSupabase();
 	const [events, settingsResult, daysResult, staffResult, staffDaysResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
 		loadEvents(ownMemberId, eventId),
-		supabase.from('conventions').select('*').eq('event_id', eventId).maybeSingle().throwOnError(),
-		supabase.from('convention_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
+		supabase.from('con_editions').select('*').eq('event_id', eventId).maybeSingle().throwOnError(),
+		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
 		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
 		supabase
 			.from('staff_days')
@@ -117,7 +117,7 @@ export const loadConvention = async (eventId: number, ownMemberId: number): Prom
 		staffByBlock.set(entry.block_id, [...(staffByBlock.get(entry.block_id) ?? []), entry.staff_id]);
 	}
 
-	const days: ConventionDay[] = daysResult.data.map((day) => ({
+	const days: ConEditionDay[] = daysResult.data.map((day) => ({
 		id: day.id,
 		day: day.day,
 		date: parseDutchDateTime(`${day.day}T12:00`),
@@ -141,7 +141,7 @@ export const loadConvention = async (eventId: number, ownMemberId: number): Prom
 			.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime()),
 	}));
 
-	const staff: ConventionStaff[] = staffResult.data.map((person) => ({
+	const staff: ConEditionStaff[] = staffResult.data.map((person) => ({
 		id: person.staff_id,
 		memberId: person.member_id ?? undefined,
 		name: person.name ?? 'Verwijderd lid',
@@ -164,9 +164,9 @@ export const loadConvention = async (eventId: number, ownMemberId: number): Prom
 	};
 };
 
-// One con under the key ['events', eventId, 'convention'], so every save about events loads it again; null when there
-// is no such con, because a query may not answer undefined. Its pages narrow it with `select` (who may see it).
-export const conventionQuery = (eventId: number, ownMemberId: number) => queryOptions({
-	queryKey: ['events', eventId, 'convention'],
-	queryFn: async () => (await loadConvention(eventId, ownMemberId)) ?? null,
+// One edition under the key ['events', eventId, 'edition'], so every save about events loads it again; null when
+// there is no such con, because a query may not answer undefined. Its pages narrow it with `select` (who may see it).
+export const conEditionQuery = (eventId: number, ownMemberId: number) => queryOptions({
+	queryKey: ['events', eventId, 'edition'],
+	queryFn: async () => (await loadConEdition(eventId, ownMemberId)) ?? null,
 });

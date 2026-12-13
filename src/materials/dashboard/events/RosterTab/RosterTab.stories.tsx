@@ -5,7 +5,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { ConventionWithdrawal } from '@/data/events/convention';
+import type { ConEditionWithdrawal } from '@/data/events/conEdition';
 import { CON_TODAY, OWN_SHIFT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 
 import RosterTab from './RosterTab';
@@ -14,7 +14,7 @@ const HOUR = 60 * 60 * 1000;
 
 // Third Member's request to get out of the last block of the day, which starts when the viewer's shift ends, as
 // roster_withdrawals gives it.
-export const ROSTER_REQUEST: ConventionWithdrawal = {
+export const ROSTER_REQUEST: ConEditionWithdrawal = {
 	id: 71,
 	staff_id: 13,
 	starts_at: OWN_SHIFT.endsAt.toISOString(),
@@ -46,7 +46,7 @@ const meta: Meta<typeof RosterTab> = {
 		},
 	},
 	args: {
-		convention: {
+		edition: {
 			...CON_TODAY,
 			withdrawals: [ROSTER_REQUEST],
 		},
@@ -63,7 +63,7 @@ export const Default: Story = {};
 
 export const Staff: Story = {
 	args: {
-		convention: CON_TODAY,
+		edition: CON_TODAY,
 		canEdit: false,
 	},
 };

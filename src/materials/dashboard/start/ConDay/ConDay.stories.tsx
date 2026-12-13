@@ -5,7 +5,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { ConventionDay, LoadedConvention } from '@/data/events/convention';
+import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import type { LoadedEvent } from '@/data/events/events';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { getDutchDay } from '@/lib/formatDates';
@@ -59,7 +59,7 @@ export const CON_EVENT: LoadedEvent = {
 };
 
 // Today's three blocks: one that is over, one on now and one to come. The viewer (staff 11) stands in the one on now.
-export const TODAY_DAY: ConventionDay = {
+export const TODAY_DAY: ConEditionDay = {
 	id: 31,
 	day: TODAY,
 	date: new Date(NOW),
@@ -104,7 +104,7 @@ export const OWN_SHIFT: OwnShift = {
 };
 
 // The same day with the viewer only in the block that is over: their day is done.
-const DONE_DAY: ConventionDay = {
+const DONE_DAY: ConEditionDay = {
 	...TODAY_DAY,
 	blocks: TODAY_DAY.blocks.map((block) => ({
 		...block,
@@ -112,8 +112,8 @@ const DONE_DAY: ConventionDay = {
 	})),
 };
 
-// The con of today as loadConvention() gives it: its settings, the day, its staff with the viewer, and what they bring.
-export const CON_TODAY: LoadedConvention = {
+// The con of today as loadConEdition() gives it: its settings, the day, its staff with the viewer, and what they bring.
+export const CON_TODAY: LoadedConEdition = {
 	loaded: CON_EVENT,
 	settings: {
 		event_id: 3,
@@ -206,7 +206,7 @@ const meta: Meta<typeof ConDay> = {
 		},
 	},
 	args: {
-		convention: CON_TODAY,
+		edition: CON_TODAY,
 		today: TODAY_DAY,
 		scans: {
 			scanned: 214,
@@ -234,7 +234,7 @@ export const EventTeam: Story = {
 
 export const DayDone: Story = {
 	args: {
-		convention: {
+		edition: {
 			...CON_TODAY,
 			days: [DONE_DAY],
 		},

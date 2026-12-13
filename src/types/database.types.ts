@@ -108,12 +108,12 @@ export type Database = {
             foreignKeyName: "blocks_day_id_fkey"
             columns: ["day_id"]
             isOneToOne: false
-            referencedRelation: "convention_days"
+            referencedRelation: "con_edition_days"
             referencedColumns: ["id"]
           },
         ]
       }
-      convention_days: {
+      con_edition_days: {
         Row: {
           closes_at: string
           day: string
@@ -137,7 +137,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "convention_days_event_id_fkey"
+            foreignKeyName: "con_edition_days_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
@@ -145,7 +145,7 @@ export type Database = {
           },
         ]
       }
-      conventions: {
+      con_editions: {
         Row: {
           block_minutes: number
           event_id: number
@@ -184,7 +184,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "conventions_event_id_fkey"
+            foreignKeyName: "con_editions_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: true
             referencedRelation: "events"
@@ -1931,7 +1931,7 @@ export type Database = {
             foreignKeyName: "scans_day_id_fkey"
             columns: ["day_id"]
             isOneToOne: false
-            referencedRelation: "convention_days"
+            referencedRelation: "con_edition_days"
             referencedColumns: ["id"]
           },
           {
@@ -2069,7 +2069,7 @@ export type Database = {
             foreignKeyName: "staff_days_day_id_fkey"
             columns: ["day_id"]
             isOneToOne: false
-            referencedRelation: "convention_days"
+            referencedRelation: "con_edition_days"
             referencedColumns: ["id"]
           },
           {

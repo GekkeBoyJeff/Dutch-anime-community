@@ -45,12 +45,12 @@ from (values ('11:00', 'Fotobooth'), ('14:00', 'Anime Music Quiz')) as part (sta
 cross join public.events as event
 where event.slug = 'pgtap-con-survey-winter';
 
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, (now() - interval '2 days')::date, '10:00', '18:00' from public.events where slug = 'pgtap-con-survey-winter';
 
 insert into public.scans (event_id, day_id, member_id, is_first_visit)
 select day.event_id, day.id, member.id, true
-from public.convention_days as day
+from public.con_edition_days as day
 join public.events as event on event.id = day.event_id and event.slug = 'pgtap-con-survey-winter'
 cross join public.members as member
 where member.discord_handle = 'cs_scanned';

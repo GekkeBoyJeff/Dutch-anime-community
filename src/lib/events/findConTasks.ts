@@ -2,9 +2,9 @@
 // niet", each gap in the roster with how many people are short, and what is not packed yet.
 // Why: "Start" on a con day ("Te regelen vandaag") and a con's "Overzicht" ("Te regelen") show the same list, so it is
 // worded and counted the same way in both.
-// Use: const tasks = findConTasks(convention, isPhone);
+// Use: const tasks = findConTasks(edition, isPhone);
 
-import type { LoadedConvention } from '@/data/events/convention';
+import type { LoadedConEdition } from '@/data/events/conEdition';
 import { buildEventPageUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { countShortBy, findRosterGaps } from '@/lib/events/calculateRoster';
 import { countDaysAgo, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
@@ -27,12 +27,12 @@ const formatAskedWhen = (createdAt: string): string => {
 
 // The requests, then the gaps, then the packing. On a phone a request leaves out when it was asked, so the row stays
 // short.
-export const findConTasks = (convention: LoadedConvention, isPhone: boolean): ConTask[] => {
-	const eventId = convention.loaded.event.id;
+export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTask[] => {
+	const eventId = edition.loaded.event.id;
 	const tasks: ConTask[] = [];
 
-	for (const request of convention.withdrawals) {
-		const person = convention.staff.find((item) => item.id === request.staff_id);
+	for (const request of edition.withdrawals) {
+		const person = edition.staff.find((item) => item.id === request.staff_id);
 		const startsAt = new Date(request.starts_at);
 		const timeSpan = formatTimeSpan(startsAt, new Date(request.ends_at));
 
@@ -47,9 +47,9 @@ export const findConTasks = (convention: LoadedConvention, isPhone: boolean): Co
 		});
 	}
 
-	for (const block of findRosterGaps(convention)) {
-		const day = convention.days.find((item) => item.id === block.dayId);
-		const shortBy = countShortBy(block, convention.settings);
+	for (const block of findRosterGaps(edition)) {
+		const day = edition.days.find((item) => item.id === block.dayId);
+		const shortBy = countShortBy(block, edition.settings);
 
 		tasks.push({
 			key: `gap-${block.id}`,
@@ -62,7 +62,7 @@ export const findConTasks = (convention: LoadedConvention, isPhone: boolean): Co
 		});
 	}
 
-	const unpacked = convention.packing.filter((item) => !item.is_packed);
+	const unpacked = edition.packing.filter((item) => !item.is_packed);
 
 	if (unpacked.length === 1) {
 		tasks.push({

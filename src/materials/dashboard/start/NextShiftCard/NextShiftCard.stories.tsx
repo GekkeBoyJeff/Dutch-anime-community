@@ -19,7 +19,7 @@ const meta: Meta<typeof NextShiftCard> = {
 	},
 	args: {
 		upcoming: {
-			convention: CON_TODAY,
+			edition: CON_TODAY,
 			shift: OWN_SHIFT,
 		},
 		now: new Date(),

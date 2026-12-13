@@ -7,7 +7,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import type { LoadedConvention } from '@/data/events/convention';
+import type { LoadedConEdition } from '@/data/events/conEdition';
 import type { LoadedEvent } from '@/data/events/events';
 import { toEventListItem } from '@/data/events/events';
 import { ownCardQuery } from '@/data/me/ownCard';
@@ -46,15 +46,15 @@ import OwnCardStatus from '@/materials/dashboard/start/OwnCardStatus/OwnCardStat
 import TodoCard from '@/materials/dashboard/start/TodoCard/TodoCard';
 
 // The member's first shift still to come over all their cons, or undefined without one.
-const findFirstShift = (conventions: LoadedConvention[], now: Date): UpcomingShift | undefined => {
+const findFirstShift = (editions: LoadedConEdition[], now: Date): UpcomingShift | undefined => {
 	let first: UpcomingShift | undefined;
 
-	for (const convention of conventions) {
-		const shift = findNextOwnShift(convention, now);
+	for (const edition of editions) {
+		const shift = findNextOwnShift(edition, now);
 
 		if (shift && (!first || shift.startsAt < first.shift.startsAt)) {
 			first = {
-				convention,
+				edition,
 				shift,
 			};
 		}
@@ -86,7 +86,7 @@ const getStartHeader = (name: string, conToday: ConToday | undefined, canEditEve
 	const firstName = getFirstName(name);
 	let title = isPhone ? `Hoi ${firstName}` : `${getGreeting(now)}, ${firstName}`;
 
-	if (conToday && !canEditEvents && isOwnDayDone(conToday.convention, conToday.day, now)) {
+	if (conToday && !canEditEvents && isOwnDayDone(conToday.edition, conToday.day, now)) {
 		title = `Goed gedaan, ${firstName}!`;
 	} else if (conToday) {
 		title = `Succes vandaag, ${firstName}!`;
@@ -217,7 +217,7 @@ const OwnColumn = ({
 					now={now}
 				/>
 			)}
-			{hasTodo && <TodoCard convention={upcoming?.convention} />}
+			{hasTodo && <TodoCard edition={upcoming?.edition} />}
 			<OwnCardStatus />
 		</Stack>
 	</Column>
@@ -296,7 +296,7 @@ const MemberStart = ({
 							now={now}
 						/>
 					)}
-					<TodoCard convention={upcoming?.convention} />
+					<TodoCard edition={upcoming?.edition} />
 					<NextEventCard
 						next={next}
 						isHiddenOnPhone={upcoming !== undefined}
@@ -364,14 +364,14 @@ const StartPage = () => {
 				query={frame}
 				failedText="Start is niet geladen."
 			>
-				{({ events, conventions, conToday, newModuleKeys, leaders }) => {
-					const upcoming = findFirstShift(conventions, now);
+				{({ events, editions, conToday, newModuleKeys, leaders }) => {
+					const upcoming = findFirstShift(editions, now);
 
 					// On a con day the shift is the page.
 					if (conToday) {
 						return (
 							<ConDay
-								convention={conToday.convention}
+								edition={conToday.edition}
 								today={conToday.day}
 								scans={conToday.scans}
 								canEditEvents={canEditEvents}

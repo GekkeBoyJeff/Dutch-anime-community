@@ -48,15 +48,15 @@ from public.events
 where slug in ('pgtap-site-published', 'pgtap-site-concept');
 
 -- The stand-staff's card was scanned on both days of the con.
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, (starts_at at time zone 'Europe/Amsterdam')::date + offset_days, '10:00', '17:00'
 from public.events
 cross join generate_series(0, 1) as offset_days
 where slug = 'pgtap-site-con';
 
 insert into public.scans (event_id, day_id, member_id, is_first_visit)
-select day.event_id, day.id, member.id, day.day = (select min(day) from public.convention_days where event_id = day.event_id)
-from public.convention_days as day
+select day.event_id, day.id, member.id, day.day = (select min(day) from public.con_edition_days where event_id = day.event_id)
+from public.con_edition_days as day
 join public.events as event on event.id = day.event_id
 cross join public.members as member
 where event.slug = 'pgtap-site-con' and member.discord_handle = 'site_staff';

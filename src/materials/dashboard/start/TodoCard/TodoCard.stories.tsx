@@ -45,7 +45,7 @@ const meta: Meta<typeof TodoCard> = {
 		},
 	},
 	args: {
-		convention: CON_TODAY,
+		edition: CON_TODAY,
 	},
 };
 
