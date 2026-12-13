@@ -39,10 +39,10 @@ join public.members as member on member.discord_handle = given.handle;
 
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
 
-insert into public.conventions (name, short_name, kind, place, address)
+insert into public.conventions (name, short_name, has_stand, has_events, place, address)
 values
-	('Practical A pgtap', 'PA', 'sales', 'Jaarbeurs Utrecht', 'Oud adres 1, Utrecht'),
-	('Practical B pgtap', 'PB', 'events', 'World Forum, Den Haag', null);
+	('Practical A pgtap', 'PA', true, false, 'Jaarbeurs Utrecht', 'Oud adres 1, Utrecht'),
+	('Practical B pgtap', 'PB', false, true, 'World Forum, Den Haag', null);
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values ('pgtap-practical-a1', 'con', 'published', 'Practical A zomer', now() + interval '30 days', now() + interval '31 days', 'Jaarbeurs Utrecht');

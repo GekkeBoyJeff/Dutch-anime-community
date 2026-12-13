@@ -10,6 +10,7 @@
 
 import { Dialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
+import { useRef } from 'react';
 import type { ReactNode } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -137,13 +138,19 @@ const ModalBody = ({
 	</>
 );
 
+// The fields a dialog can open with the focus in, so typing can start at once: a text field, a text area or a select,
+// never a hidden input, such as the ones Base UI keeps beside its checkboxes and selects for a form, or a file input
+// behind its button.
+const FIELD_SELECTOR = '.modal-content :is(input:not([type="hidden"], [hidden], [aria-hidden="true"], [tabindex="-1"], :disabled), textarea:not(:disabled), [role="combobox"])';
+
 // On a phone the dialog is a sheet from the bottom (Base UI's Drawer): a finger drags it down to close it, it opens
 // with the focus on the sheet so the keyboard waits for a tap, and it rises above the keyboard while a field is typed
 // in. Its colour reaches on below its bottom edge (a shadow of the sheet's own background, which neither scrolls nor
 // shows beside the sheet): a phone's keyboard can leave gaps around it, such as the floating, rounded keyboard of iOS
 // 26, and through them the sheet is seen instead of the page. From the tablet up it is a dialog in the middle, which a
 // mouse drag must never close. A modal starts closed, so on the built site the switch to the sheet after loading
-// changes nothing on screen.
+// changes nothing on screen. The dialog and the drawer open with the focus in their first field, or, without one, on
+// the cross.
 const Modal = (props: ModalProps) => {
 	const {
 		open,
@@ -154,6 +161,7 @@ const Modal = (props: ModalProps) => {
 		className,
 	} = props;
 	const isSheet = useMediaQuery(PHONE_QUERY) && !isDrawer;
+	const popupRef = useRef<HTMLDivElement>(null);
 	const popupClassName = classNames(
 		'modal',
 		size === 'wide' && 'is-wide',
@@ -162,6 +170,9 @@ const Modal = (props: ModalProps) => {
 		avatar && 'has-avatar',
 		className,
 	);
+
+	// The first field of what the page put in; without one, true leaves it to Base UI, which picks the cross.
+	const findFirstField = () => popupRef.current?.querySelector<HTMLElement>(FIELD_SELECTOR) ?? true;
 
 	// Base UI reports every change of `open`; with no button of its own that opens it, only a close ever comes in.
 	const handleOpenChange = (isOpen: boolean) => {
@@ -204,8 +215,10 @@ const Modal = (props: ModalProps) => {
 
 				<Dialog.Viewport className="modal-viewport">
 					<Dialog.Popup
+						ref={popupRef}
 						className={popupClassName}
 						data-colorset="white"
+						initialFocus={findFirstField}
 					>
 						<ModalBody {...props} />
 					</Dialog.Popup>

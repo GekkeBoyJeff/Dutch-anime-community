@@ -1,9 +1,11 @@
 // DataTable is a list of records as a table: a header row, then one row per item, each cell one kind of data (a title,
-// text, a tag, a person or faces); a title cell links the whole row. Below the tablet width the header row and the
-// detail columns hide, the title shows its summary line, and a row without a title stacks its cells.
+// text, a tag or a few, a person or faces); a title cell links the whole row. Below the tablet width the header row and
+// the detail columns hide, the title shows its summary lines, and a row without a title stacks its cells.
 // Each kind draws existing components (a title Interactive, Icon, Avatar and LetterMark; a text with an address
 // Link; a tag Tag; a person and faces Avatar), so DataTable only places them and a kind looks the same in every
-// table. A consumer can set --data-table-frame (none) for a table without the line around it; not set, the line shows.
+// table. A consumer can set --data-table-frame (none) for a table without the line around it, and
+// --data-table-cell-padding for the room on every side of each row's cells at every width; not set, the line shows and
+// a cell has 12 px around it, 16 at its sides from the tablet up.
 // A page may also let its headings sort the rows (a chevron marks the column and its direction), put a row such as an
 // average above them on the colour of a card, end every row that leads somewhere in an icon such as a chevron, and show
 // the rows a page at a time, with which rows show on the left under the table and ‹ and › on the right; it sorts the
@@ -20,7 +22,7 @@ import LetterMark from '@/materials/basics/LetterMark/LetterMark';
 import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
 import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagTone } from '@/materials/basics/Tag/Tag';
+import type { TagProps, TagTone } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -35,6 +37,14 @@ export type DataTableColumn = {
 	isNowrap?: boolean;
 };
 
+// A line in the text colour with a note after it in the secondary colour.
+type DataTableHighlight = {
+	// What matters most: 'Zomer 2027 · 12 – 13 juni'.
+	value: string;
+	// What follows it, quieter: '9 edities'. Defaults to none.
+	note?: string;
+};
+
 // The name of the item, as a link: the whole row opens it.
 type DataTableTitleCell = {
 	kind: 'title';
@@ -47,6 +57,9 @@ type DataTableTitleCell = {
 	// The line under the name below the tablet width, in place of the sub, standing in for the detail columns:
 	// 'Nieuws · 3 dec'. Defaults to none.
 	summary?: string;
+	// A second line under the summary below the tablet width, in the text colour, for what matters most in the row:
+	// 'Zomer 2027 · 12 – 13 juni', with its note after it in the secondary colour: '9 edities'. Defaults to none.
+	summaryHighlight?: DataTableHighlight;
 	// An icon in a square before the name, from the tablet width up. Defaults to none.
 	icon?: IconName;
 	// A face before the name. Defaults to none.
@@ -67,6 +80,8 @@ type DataTableTextCell = {
 	// The colour of the text: quiet is the secondary colour, for what matters less ('Twee weken geleden'). Defaults
 	// to the text colour.
 	tone?: 'quiet';
+	// A line under the text in the secondary colour: 'sinds 2023' under '9 edities'. Defaults to none.
+	sub?: string;
 };
 
 // A status or a rank as a Tag pill.
@@ -76,6 +91,13 @@ type DataTableTagCell = {
 	value: string;
 	// The colour of the tag (see Tag). Defaults to default.
 	tone?: TagTone;
+};
+
+// A few tags side by side, such as what DAC does at a con: 'Stand' and 'Events'.
+type DataTableTagsCell = {
+	kind: 'tags';
+	// The tags, in order; each its words, its colour and its icon (see Tag).
+	items: TagProps[];
 };
 
 // One person: their face and their name.
@@ -95,7 +117,7 @@ type DataTableFacesCell = {
 };
 
 // One cell, as data: what kind it is decides how it looks, the same on every page.
-type DataTableCell = DataTableTitleCell | DataTableTextCell | DataTableTagCell | DataTablePersonCell | DataTableFacesCell;
+type DataTableCell = DataTableTitleCell | DataTableTextCell | DataTableTagCell | DataTableTagsCell | DataTablePersonCell | DataTableFacesCell;
 
 // One row of the table.
 export type DataTableItem = {
@@ -189,6 +211,14 @@ const DataTableTitle = ({ cell }: DataTableTitleProps) => {
 				{!cell.url && <span className="data-table-label">{cell.value}</span>}
 				{cell.sub && <span className={classNames('data-table-sub', cell.summary && 'is-hidden')}>{cell.sub}</span>}
 				{cell.summary && <span className="data-table-summary">{cell.summary}</span>}
+				{cell.summaryHighlight && (
+					<span className="data-table-highlight">
+						{cell.summaryHighlight.value}
+						{cell.summaryHighlight.note && (
+							<span className="data-table-note">{` · ${cell.summaryHighlight.note}`}</span>
+						)}
+					</span>
+				)}
 			</span>
 		</span>
 	);
@@ -214,6 +244,15 @@ const DataTableCellContent = ({ cell }: DataTableCellContentProps) => {
 		);
 	}
 
+	if (cell.kind === 'text' && cell.sub) {
+		return (
+			<span className="data-table-lines">
+				{cell.value}
+				<span className="data-table-lines-sub">{cell.sub}</span>
+			</span>
+		);
+	}
+
 	if (cell.kind === 'text') {
 		return cell.value;
 	}
@@ -225,6 +264,22 @@ const DataTableCellContent = ({ cell }: DataTableCellContentProps) => {
 				tone={cell.tone}
 				isPill
 			/>
+		);
+	}
+
+	if (cell.kind === 'tags') {
+		return (
+			<span className="data-table-tags">
+				{cell.items.map((tag) => (
+					<Tag
+						key={tag.value}
+						value={tag.value}
+						tone={tag.tone}
+						icon={tag.icon}
+						isPill
+					/>
+				))}
+			</span>
 		);
 	}
 

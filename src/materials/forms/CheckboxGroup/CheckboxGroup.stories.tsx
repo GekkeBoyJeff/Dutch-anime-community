@@ -68,3 +68,25 @@ export const Rows: Story = {
 		],
 	},
 };
+
+// A list of rows with a line above, between and below them, each with a line under its label, such as what DAC does at
+// a con.
+export const Divided: Story = {
+	args: {
+		ariaLabel: 'Wat DAC er doet',
+		isDivided: true,
+		value: ['events'],
+		items: [
+			{
+				value: 'stand',
+				label: 'Stand',
+				description: 'Een eigen plek op de beursvloer',
+			},
+			{
+				value: 'events',
+				label: 'Events',
+				description: 'Panels, een quiz of een meetup in de zalen',
+			},
+		],
+	},
+};

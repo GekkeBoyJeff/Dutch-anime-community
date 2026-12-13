@@ -1,0 +1,13 @@
+.cons {
+	display: contents;
+
+	.data-table {
+		--data-table-frame: none;
+		--data-table-cell-padding: #{spacing(l)};
+
+		@include bp(tablet, true) {
+			inline-size: calc(100% + 2 * var(--dashboard-panel-padding-inline));
+			margin-inline: calc(-1 * var(--dashboard-panel-padding-inline));
+		}
+	}
+}

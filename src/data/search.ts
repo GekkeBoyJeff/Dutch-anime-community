@@ -14,7 +14,7 @@ import { MEMBER_ROW_COLUMNS } from '@/data/members/members';
 import { getSupabase } from '@/data/supabase';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/cons/buildConsUrls';
-import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
+import { formatConventionActivities } from '@/lib/cons/conventionActivities';
 import { getEditionName } from '@/lib/cons/getEditionName';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
@@ -181,10 +181,10 @@ const loadContactCounts = async (conventionIds: number[]): Promise<Map<number, n
 	return counts;
 };
 
-// A convention as a result: its kind, how many editions and its place, and a preview with its next edition, who at DAC
-// keeps the contact and how many people at the con it has.
+// A convention as a result: what DAC does there, how many editions and its place, and a preview with its next edition,
+// who at DAC keeps the contact and how many people at the con it has.
 const toConventionResult = (convention: ListedConvention, contactCount: number): SearchResult => {
-	const kind = CONVENTION_KINDS[convention.kind].label;
+	const activities = formatConventionActivities(convention.activities);
 	const editionCount = convention.editionCount === 1 ? '1 editie' : `${convention.editionCount} edities`;
 	const url = buildConventionUrl(convention.id);
 	const facts = [
@@ -212,14 +212,14 @@ const toConventionResult = (convention: ListedConvention, contactCount: number):
 		id: `convention-${convention.id}`,
 		kind: 'convention',
 		title: convention.name,
-		detail: `${kind} · ${editionCount} · ${convention.place}`,
+		detail: `${activities} · ${editionCount} · ${convention.place}`,
 		url,
 		letterMark: {
 			value: convention.shortName,
 			tone: convention.colour,
 		},
 		preview: {
-			subtitle: `${kind} · ${convention.place}`,
+			subtitle: `${activities} · ${convention.place}`,
 			facts,
 			actions: [
 				{
@@ -276,7 +276,7 @@ const searchConventionContacts = async (query: string, conventionIds: number[]):
 const searchConventionDocuments = async (query: string, eventIds: number[]): Promise<SearchResult[]> => {
 	const { data } = await getSupabase()
 		.from('convention_documents')
-		.select('id, name, con_editions!inner (events!inner (name), conventions!inner (id, name))')
+		.select('id, name, con_editions!inner (events!inner (name, starts_at), conventions!inner (id, name))')
 		.or(buildNameOrIdFilter(query, 'event_id', eventIds))
 		.order('created_at', { ascending: false })
 		.limit(MAX_CONS)
@@ -289,7 +289,7 @@ const searchConventionDocuments = async (query: string, eventIds: number[]): Pro
 			id: `document-${document.id}`,
 			kind: 'document',
 			title: document.name,
-			detail: `${convention.name} · ${getEditionName(edition.name, convention.name)}`,
+			detail: `${convention.name} · ${getEditionName(edition.name, convention.name, edition.starts_at)}`,
 			url: buildConventionUrl(convention.id, 'documenten'),
 			icon: 'file',
 		};

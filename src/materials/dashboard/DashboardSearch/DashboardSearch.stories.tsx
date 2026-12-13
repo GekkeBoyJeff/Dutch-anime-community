@@ -120,14 +120,14 @@ export const Cons: Story = {
 				id: 'convention-1',
 				kind: 'convention',
 				title: 'Dutch Comic Con',
-				detail: 'Verkoop · 9 edities · Jaarbeurs Utrecht',
+				detail: 'Stand en events · 9 edities · Jaarbeurs Utrecht',
 				letterMark: {
 					value: 'DCC',
 					tone: 'plum',
 				},
 				url: '/dashboard/cons/conventie/?id=1',
 				preview: {
-					subtitle: 'Verkoop · Jaarbeurs Utrecht',
+					subtitle: 'Stand en events · Jaarbeurs Utrecht',
 					facts: [
 						{
 							label: 'Volgende editie',

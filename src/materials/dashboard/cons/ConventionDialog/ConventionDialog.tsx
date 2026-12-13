@@ -1,19 +1,21 @@
 // ConventionDialog is the dialog "Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, its
-// short name and colour, its kind, where it is, how often it comes back and its site, and when it is changed also who at
-// DAC keeps the contact and "Conventie verwijderen". A new convention is kept by whoever makes it. This dialog only asks;
-// the page saves.
+// short name and colour, what DAC does there, where it is, how often it comes back and its site, and when it is changed
+// also who at DAC keeps the contact and "Conventie verwijderen". A new convention is kept by whoever makes it. This
+// dialog only asks; the page saves.
 
 import { useState } from 'react';
 
-import { CONVENTION_KINDS } from '@/lib/cons/conventionKinds';
+import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS } from '@/lib/cons/conventionActivities';
+import type { ConventionActivity } from '@/lib/cons/conventionActivities';
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import LetterMark from '@/materials/basics/LetterMark/LetterMark';
 import Modal from '@/materials/components/Modal/Modal';
+import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
-import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
+import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { Constants } from '@/types/database.types';
@@ -26,7 +28,8 @@ export type ConventionDraft = {
 	shortName: string;
 	// The colour of the square with its short name and of its members' badges.
 	colour: Enums<'convention_colour'>;
-	kind: Enums<'convention_kind'>;
+	// What DAC does there: a stand, events or both. At least one is needed.
+	activities: ConventionActivity[];
 	place: string;
 	// How often it comes back: 1 to 4 times a year.
 	editionsPerYear: number;
@@ -58,11 +61,11 @@ export type ConventionDialogProps = {
 	onDelete?: () => void;
 };
 
-// The kinds as choice cards, and how often a convention can come back.
-const KIND_ITEMS = Constants.public.Enums.convention_kind.map((kind) => ({
-	value: kind,
-	label: CONVENTION_KINDS[kind].label,
-	description: CONVENTION_KINDS[kind].description,
+// What DAC can do there as checkboxes, and how often a convention can come back.
+const ACTIVITY_ITEMS = CONVENTION_ACTIVITY_KEYS.map((activity) => ({
+	value: activity,
+	label: CONVENTION_ACTIVITIES[activity].label,
+	description: CONVENTION_ACTIVITIES[activity].description,
 }));
 const EDITIONS_PER_YEAR = [1, 2, 3, 4];
 
@@ -83,7 +86,7 @@ const NEW_CONVENTION: ConventionDraft = {
 	name: '',
 	shortName: '',
 	colour: 'plum',
-	kind: 'sales',
+	activities: [],
 	place: '',
 	editionsPerYear: 1,
 	website: '',
@@ -103,26 +106,22 @@ const ConventionDialog = ({
 	// The contact shows only when they may still be chosen; someone who lost Cons stays saved until another is picked.
 	const isContactChoosable = editors.some((editor) => editor.memberId === draft.contactMemberId);
 
-	// The cards hand back a plain string; only a kind of convention goes into the draft.
-	const handleKindChange = (value: string) => {
-		const kind = Constants.public.Enums.convention_kind.find((item) => item === value);
-
-		if (kind) {
-			setDraft({
-				...draft,
-				kind,
-			});
-		}
-	};
+	// The checkboxes hand back plain strings; only what DAC can do goes into the draft, in its own order.
+	const handleActivitiesChange = (values: string[]) => setDraft({
+		...draft,
+		activities: CONVENTION_ACTIVITY_KEYS.filter((activity) => values.includes(activity)),
+	});
 
 	return (
 		<Modal
 			open
 			onClose={onClose}
 			title={isNew ? 'Nieuwe conventie' : 'Conventie aanpassen'}
-			text={isNew ? 'Jij wordt het contact bij DAC.' : `Geldt voor alle edities van ${convention.name}.`}
+			text={isNew
+				? 'Jij wordt het contact bij DAC. Contacten, het praktische en edities voeg je daarna toe.'
+				: `Geldt voor alle edities van ${convention.name}.`}
 			confirmLabel={isNew ? 'Maken' : 'Opslaan'}
-			isConfirmDisabled={!draft.name.trim() || !draft.shortName.trim() || !draft.place.trim()}
+			isConfirmDisabled={!draft.name.trim() || !draft.shortName.trim() || draft.activities.length === 0 || !draft.place.trim()}
 			isConfirmPending={isPending}
 			onConfirm={() => onConfirm(draft)}
 			className="convention-dialog"
@@ -179,16 +178,15 @@ const ConventionDialog = ({
 					))}
 				</div>
 			</Field>
-			<Field label="Soort">
-				<RadioGroup
-					variant="card"
-					columns={3}
-					ariaLabel="Soort"
-					value={draft.kind}
-					items={KIND_ITEMS}
-					onValueChange={handleKindChange}
+			<FieldSet legend="Wat DAC er doet">
+				<CheckboxGroup
+					ariaLabel="Wat DAC er doet"
+					isDivided
+					value={draft.activities}
+					items={ACTIVITY_ITEMS}
+					onValueChange={handleActivitiesChange}
 				/>
-			</Field>
+			</FieldSet>
 			<FieldRow>
 				<Field label="Waar">
 					<TextInput

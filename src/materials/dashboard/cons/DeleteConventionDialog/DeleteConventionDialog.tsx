@@ -1,12 +1,15 @@
 // DeleteConventionDialog is the dialog "… verwijderen?" on a convention: what stays (its editions under Evenementen, the
-// mail in Berichten) and what goes (its contacts, what was agreed, Praktisch and its documents), unlocked by typing its
-// name. This dialog only asks; the page removes the convention.
+// mail in Berichten) and what goes (its contacts, what was agreed, Praktisch and its documents), each a sentence beside
+// an icon in the colour of staying or going, unlocked by typing its name. This dialog only asks; the page removes the
+// convention.
 
 import { useState } from 'react';
 
 import type { LoadedConvention } from '@/data/cons/conventions';
+import { classNames } from '@/lib/classNames';
 import { formatList } from '@/lib/formatList';
-import ListItem from '@/materials/basics/ListItem/ListItem';
+import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -22,11 +25,20 @@ export type DeleteConventionDialogProps = {
 	onConfirm: () => void;
 };
 
-// "De 9 edities blijven", or for one "De editie blijft".
-const describeEditions = (count: number): string => (count === 1 ? 'De editie blijft' : `De ${count} edities blijven`);
+// One thing that happens to what the convention holds: its icon, whether it goes or stays, and its sentence, which
+// starts with the words in bold.
+type DeleteConventionPoint = {
+	icon: IconName;
+	isGone: boolean;
+	// The bold start: "De 9 edities blijven".
+	lead: string;
+	// The rest of the sentence: "onder Evenementen, …".
+	text: string;
+};
 
-// "De 3 contacten, wat er is afgesproken, Praktisch en de documenten.": what goes with the convention. The documents are
-// not counted: those of a draft edition go too, and a member without edit access to Evenementen does not see them.
+// "de 3 contacten, wat er is afgesproken, Praktisch en de documenten.": what goes with the convention. The documents
+// are not counted: those of a draft edition go too, and a member without edit access to Evenementen does not see them,
+// so a count could say less goes than does.
 const describeWhatGoes = (contactCount: number): string => {
 	const parts = ['wat er is afgesproken', 'Praktisch', 'de documenten'];
 
@@ -38,9 +50,39 @@ const describeWhatGoes = (contactCount: number): string => {
 		parts.unshift(`de ${contactCount} contacten`);
 	}
 
-	const sentence = formatList(parts);
+	return `${formatList(parts)}.`;
+};
 
-	return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
+// What stays and what goes, in the order the dialog lists them; the editions only when there are any.
+const getPoints = (convention: LoadedConvention): DeleteConventionPoint[] => {
+	const editionCount = convention.editions.length;
+	const points: DeleteConventionPoint[] = [];
+
+	if (editionCount > 0) {
+		points.push({
+			icon: 'calendar',
+			isGone: false,
+			lead: editionCount === 1 ? 'De editie blijft' : `De ${editionCount} edities blijven`,
+			text: 'onder Evenementen, met hun staff, rooster en aanmeldingen. Ze hebben daarna geen conventie.',
+		});
+	}
+
+	points.push(
+		{
+			icon: 'trash',
+			isGone: true,
+			lead: 'Dit gaat weg:',
+			text: describeWhatGoes(convention.people.length),
+		},
+		{
+			icon: 'mail',
+			isGone: false,
+			lead: 'De mail blijft',
+			text: 'in Berichten. Alleen het tabblad Mail verdwijnt.',
+		},
+	);
+
+	return points;
 };
 
 // Typing the name makes sure nobody removes a convention by a slip; its capitals do not matter, as the database keeps
@@ -53,7 +95,6 @@ const DeleteConventionDialog = ({
 }: DeleteConventionDialogProps) => {
 	const [typed, setTyped] = useState('');
 	const { name } = convention.convention;
-	const editionCount = convention.editions.length;
 	const isNameTyped = typed.trim().toLowerCase() === name.toLowerCase();
 
 	return (
@@ -67,24 +108,24 @@ const DeleteConventionDialog = ({
 			isConfirmDisabled={!isNameTyped}
 			isConfirmPending={isPending}
 			onConfirm={onConfirm}
+			className="delete-convention-dialog"
 		>
-			{editionCount > 0 && (
-				<ListItem
-					icon="check"
-					title={describeEditions(editionCount)}
-					sub="Onder Evenementen, met hun staff, rooster en aanmeldingen. Ze hebben daarna geen conventie."
-				/>
-			)}
-			<ListItem
-				icon="trash"
-				title="Dit gaat weg"
-				sub={describeWhatGoes(convention.people.length)}
-			/>
-			<ListItem
-				icon="mail"
-				title="De mail blijft"
-				sub="In Berichten."
-			/>
+			<ul className="delete-convention-dialog-points">
+				{getPoints(convention).map((point) => (
+					<li
+						key={point.lead}
+						className="delete-convention-dialog-point"
+					>
+						<span className={classNames('delete-convention-dialog-icon', point.isGone && 'is-gone')}>
+							<Icon name={point.icon} />
+						</span>
+						<p className="delete-convention-dialog-text">
+							<strong className="delete-convention-dialog-lead">{point.lead}</strong>
+							{` ${point.text}`}
+						</p>
+					</li>
+				))}
+			</ul>
 			<Field label={`Typ ${name} om te bevestigen`}>
 				<TextInput
 					value={typed}

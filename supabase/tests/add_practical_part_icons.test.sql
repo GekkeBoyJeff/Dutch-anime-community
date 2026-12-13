@@ -19,8 +19,8 @@ values
 	('740000000000000001', 'e4000000-0000-4000-8000-000000000001', 'Name Surname 1', 'pi_manager', 'event_manager'),
 	('740000000000000002', null, 'Name Surname 2', 'pi_earlier', 'event_manager');
 
-insert into public.conventions (name, short_name, kind, place)
-values ('Part icons pgtap', 'PI', 'sales', 'Jaarbeurs Utrecht');
+insert into public.conventions (name, short_name, has_stand, has_events, place)
+values ('Part icons pgtap', 'PI', true, false, 'Jaarbeurs Utrecht');
 
 create function pg_temp.convention_id()
 returns bigint

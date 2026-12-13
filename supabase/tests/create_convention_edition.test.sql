@@ -47,8 +47,8 @@ values
 insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, '2027-04-03', '10:00', '17:00' from public.events where slug = 'pgtap-ne-unlinked';
 
-insert into public.conventions (name, short_name, kind, place)
-values ('Con A pgtap new edition', 'CA', 'sales', 'Jaarbeurs, Utrecht');
+insert into public.conventions (name, short_name, has_stand, has_events, place)
+values ('Con A pgtap new edition', 'CA', true, false, 'Jaarbeurs, Utrecht');
 
 create function pg_temp.event_id(event_slug text)
 returns bigint
