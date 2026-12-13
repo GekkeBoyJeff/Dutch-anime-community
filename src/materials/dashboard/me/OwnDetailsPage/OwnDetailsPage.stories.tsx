@@ -31,6 +31,7 @@ const meta: Meta<typeof OwnDetailsPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/jij/gegevens/',

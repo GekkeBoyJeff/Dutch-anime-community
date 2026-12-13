@@ -23,8 +23,7 @@
 	}
 
 	&::after {
-		background-image: radial-gradient(circle, $border-strong $line, transparent $line-strong);
-		background-size: spacing(l) spacing(l);
+		@include dot-grid($border-strong);
 		mask-image: radial-gradient(closest-side, transparent 40%, $color 100%);
 	}
 
@@ -33,7 +32,7 @@
 	}
 
 	&[data-colorset='dark']::after {
-		background-image: radial-gradient(circle, $border $line, transparent $line-strong);
+		@include dot-grid($border);
 	}
 
 	@each $rank in $ranks {

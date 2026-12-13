@@ -18,72 +18,69 @@ import TicketRows from '@/materials/dashboard/members/TicketRows/TicketRows';
 
 type TicketFilter = 'week' | 'all';
 
-// The hint below the list also shows while the tickets load or when they did not load, so it stands after the frame.
 const TicketsPage = () => {
 	const tickets = useQuery(ticketsQuery());
 	const [filter, setFilter] = useState<TicketFilter>('week');
 	const [query, setQuery] = useState('');
 
 	return (
-		<>
-			<DashboardPage
-				query={tickets}
-				failedText="De tickets zijn niet geladen."
-			>
-				{(all) => {
-					const weekStart = getStartOfWeek(new Date());
-					const thisWeek = all.filter((ticket) => new Date(ticket.closedAt) >= weekStart);
-					const visibleTickets = (filter === 'week' ? thisWeek : all).filter((ticket) => matchesSearch(
-						[ticket.number, ticket.subject, ...ticket.people.map((person) => person.name)],
-						query,
-					));
+		<DashboardPage
+			query={tickets}
+			failedText="De tickets zijn niet geladen."
+		>
+			{(all) => {
+				const weekStart = getStartOfWeek(new Date());
+				const thisWeek = all.filter((ticket) => new Date(ticket.closedAt) >= weekStart);
+				const visibleTickets = (filter === 'week' ? thisWeek : all).filter((ticket) => matchesSearch(
+					[ticket.number, ticket.subject, ...ticket.people.map((person) => person.name)],
+					query,
+				));
 
-					return (
-						<>
-							<FilterBar
-								filters={{
-									items: [
-										{
-											value: 'week',
-											label: 'Deze week',
-											count: thisWeek.length,
-										},
-										{
-											value: 'all',
-											label: 'Alles',
-											count: all.length,
-										},
-									],
-									value: filter,
-									ariaLabel: 'Welke tickets',
-									onValueChange: setFilter,
-								}}
-								search={{
-									value: query,
-									placeholder: 'Zoek op naam of onderwerp',
-									ariaLabel: 'Zoek een ticket op naam of onderwerp',
-									onValueChange: setQuery,
-								}}
+				return (
+					<>
+						<FilterBar
+							filters={{
+								items: [
+									{
+										value: 'week',
+										label: 'Deze week',
+										count: thisWeek.length,
+									},
+									{
+										value: 'all',
+										label: 'Alles',
+										count: all.length,
+									},
+								],
+								value: filter,
+								ariaLabel: 'Welke tickets',
+								onValueChange: setFilter,
+							}}
+							search={{
+								value: query,
+								placeholder: 'Zoek op naam of onderwerp',
+								ariaLabel: 'Zoek een ticket op naam of onderwerp',
+								onValueChange: setQuery,
+							}}
+						/>
+
+						{visibleTickets.length === 0 && (
+							<EmptyState
+								amelia="peeking"
+								text={query.trim() ? `Geen ticket gevonden voor "${query.trim()}".` : 'Deze week is er nog geen ticket gesloten.'}
 							/>
+						)}
 
-							{visibleTickets.length === 0 && (
-								<EmptyState
-									amelia="peeking"
-									text={query.trim() ? `Geen ticket gevonden voor "${query.trim()}".` : 'Deze week is er nog geen ticket gesloten.'}
-								/>
-							)}
+						{visibleTickets.length > 0 && <TicketRows items={visibleTickets} />}
 
-							{visibleTickets.length > 0 && <TicketRows items={visibleTickets} />}
-						</>
-					);
-				}}
-			</DashboardPage>
-
-			<Hint
-				icon="discord"
-				text="Amelia zet ze hier zodra Ticket Tool een ticket sluit in Discord. Een ticket maak je dus niet hier."
-			/>
-		</>
+						<Hint
+							icon="discord"
+							text="Amelia zet ze hier zodra Ticket Tool een ticket sluit in Discord. Een ticket maak je dus niet hier."
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

@@ -48,6 +48,7 @@ const meta: Meta<typeof ConSurvey> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/evenementen/evenement/',

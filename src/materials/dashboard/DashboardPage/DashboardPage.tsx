@@ -1,15 +1,16 @@
 'use client';
 
 // DashboardPage is the frame of a dashboard page: its header, and under it the page itself once its data has loaded,
-// or the same "niet geladen" with a retry when loading failed, or what a detail that does not exist shows. While the
-// first load runs, the shape of a page shows after a moment; then the page enters as a wave in reading order: the
-// elements it returns at its top level, and the cards in the Columns and Stacks among them, fade in and rise a little,
-// each next section, cell or card a moment later (DashboardPage.scss), so every page waits and appears the same way.
-// A page without data passes no query and shows at once. Its root lays out the header and the page in a column, with
-// the gap of DashboardShell's panel around it, so the page transition (usePageTransition) can take the page on screen
-// as one picture. Below the desktop width, when its header puts buttons in the tab bar, whose card then grows a row
-// taller, it keeps room for that row at its foot, on top of the panel's room for the tab bar, so the end of the page
-// never stays under the card.
+// or the same "niet geladen" with a retry when loading failed, or what a detail that does not exist shows, all in the
+// page's white panel (DashboardPanel). A header in the look 'hero' stands on the page colour above that panel instead
+// (DashboardHeaderVariant). While the first load runs, the shape of a page shows after a moment; then the page enters
+// as a wave in reading order: the elements it returns at its top level, and the cards in the Columns and Stacks among
+// them, fade in and rise a little, each next section, cell or card a moment later (DashboardPage.scss), so every page
+// waits and appears the same way. A page without data passes no query and shows at once. Its root, in the panel, lays
+// out the header and the page in a column, so the page transition (usePageTransition) can take the page on screen as
+// one picture while the panel stays. Below the desktop width, when its header puts buttons in the tab bar, whose card
+// then grows a row taller, it keeps room for that row at its foot, on top of the panel's room for the tab bar, so the
+// end of the page never stays under the card.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -21,6 +22,7 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardHeaderProps } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 
@@ -71,50 +73,66 @@ const DashboardPage = <T,>({
 }: DashboardPageProps<T>) => {
 	const pathname = usePathname();
 	const { modules, ownModule } = useDashboard();
+	const isHero = header.variant === 'hero';
 
 	return (
-		<div className="dashboard-page">
-			<DashboardHeader
-				modules={modules}
-				ownModule={ownModule}
-				currentPath={currentPath ?? pathname}
-				{...header}
-			/>
+		<>
+			{isHero && (
+				<DashboardHeader
+					modules={modules}
+					ownModule={ownModule}
+					currentPath={currentPath ?? pathname}
+					{...header}
+				/>
+			)}
 
-			{query === undefined && children}
+			<DashboardPanel>
+				<div className="dashboard-page">
+					{!isHero && (
+						<DashboardHeader
+							modules={modules}
+							ownModule={ownModule}
+							currentPath={currentPath ?? pathname}
+							{...header}
+						/>
+					)}
 
-			{query !== undefined && query.data === undefined && query.status === 'pending' && (
-				<div
-					className="dashboard-page-loading"
-					role="status"
-				>
-					<VisuallyHidden value="De pagina laadt." />
-					<Skeleton />
-					<Skeleton />
-					<Skeleton />
+					{query === undefined && children}
+
+					{query !== undefined && query.data === undefined && query.status === 'pending' && (
+						<div
+							className="dashboard-page-loading"
+							role="status"
+						>
+							<VisuallyHidden value="De pagina laadt." />
+							<Skeleton />
+							<Skeleton />
+							<Skeleton />
+						</div>
+					)}
+
+					{query !== undefined && (
+						<QueryContent
+							query={query}
+							failedText={failedText}
+						>
+							{(page) => {
+								if (page === null) {
+									return missing && (
+										<EmptyState
+											amelia="peeking"
+											{...missing}
+										/>
+									);
+								}
+
+								return children(page);
+							}}
+						</QueryContent>
+					)}
 				</div>
-			)}
-
-			{query !== undefined && (
-				<QueryContent
-					query={query}
-					failedText={failedText}
-				>
-					{(page) => {
-						if (page === null) {
-							return missing && (
-								<EmptyState
-									amelia="peeking"
-									{...missing}
-								/>
-							);
-						}
-
-						return children(page);
-					}}
-				</QueryContent>
-			)}
-		</div>
+			</DashboardPanel>
+		</>
 	);
 };
 

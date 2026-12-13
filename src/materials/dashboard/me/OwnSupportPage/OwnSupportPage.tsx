@@ -1,7 +1,8 @@
 'use client';
 
-// OwnSupportPage is "Jij › Supporter", at /dashboard/jij/supporter/: your supporter tier in a dark block, since when you
-// give on Ko-fi and how much in all, or "Steun DAC" with Amelia without a tier; what each tier gets, as a table of the
+// OwnSupportPage is "Jij › Supporter", at /dashboard/jij/supporter/: under only the breadcrumb, a dark block that names
+// the page ("Supporter") with your tier, since when you give on Ko-fi and how much in all, or ("Supporter worden")
+// "Steun DAC" with Amelia without a tier; what each tier gets, as a table of the
 // three tiers side by side from the tablet up and one tier at a time on a phone; the switch for your name on the Thank
 // you wall once you gave; and the button to Ko-fi. It reads the same card as Jij, Start and the card button
 // (ownCardQuery), which holds what my_support() says about you.
@@ -28,14 +29,19 @@ import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedCo
 import Switch from '@/materials/forms/Switch/Switch';
 import type { Enums } from '@/types/database.types';
 
-// The header: "Supporter" for who has a tier, and "Supporter worden" under the crumb "Steun DAC" for who has none.
+// The header: only the breadcrumb, since the dark block names the page. Its title, which is read out as the page's
+// heading, is "Supporter" for who has a tier, and "Supporter worden" under the crumb "Steun DAC" for who has none.
 // While the card loads it says "Supporter".
 const getOwnSupportHeader = (ownCard: OwnCard | undefined): DashboardPageHeader => {
 	if (!ownCard || ownCard.support.tier) {
-		return { title: 'Supporter' };
+		return {
+			variant: 'breadcrumb',
+			title: 'Supporter',
+		};
 	}
 
 	return {
+		variant: 'breadcrumb',
 		title: 'Supporter worden',
 		crumb: 'Steun DAC',
 	};
@@ -46,8 +52,9 @@ type OwnSupportSummaryProps = {
 	support: OwnSupport;
 };
 
-// The dark block on top: your tier in large letters over the three tiers as bars, gold up to yours, and since when you
-// give and how much in all; without a tier "Steun DAC", why, and Amelia waving beside it.
+// The dark block on top: "Supporter" small over your tier in large letters, the three tiers as bars, gold up to yours,
+// and since when you give and how much in all; without a tier "Supporter worden" small over "Steun DAC", why, and
+// Amelia waving beside it.
 const OwnSupportSummary = ({ support }: OwnSupportSummaryProps) => {
 	const ownTier = SUPPORTER_TIERS.find((tier) => tier.id === support.tier);
 
@@ -57,11 +64,18 @@ const OwnSupportSummary = ({ support }: OwnSupportSummaryProps) => {
 				className="own-support-summary"
 				data-colorset="dark"
 			>
-				<Title
-					text="Steun DAC"
-					size={1}
-					element="p"
-				/>
+				<div className="own-support-summary-name">
+					<Title
+						text="Supporter worden"
+						size="caption"
+						className="own-support-summary-label"
+					/>
+					<Title
+						text="Steun DAC"
+						size="headline"
+						element="p"
+					/>
+				</div>
 				<p className="body is-small own-support-summary-text">Met een donatie via Ko-fi houd je DAC draaiende. Je krijgt er iets voor terug in de server.</p>
 				<Media
 					variant="plain"
@@ -86,11 +100,18 @@ const OwnSupportSummary = ({ support }: OwnSupportSummaryProps) => {
 			className="own-support-summary"
 			data-colorset="dark"
 		>
-			<Title
-				text={ownTier.name}
-				size={1}
-				element="p"
-			/>
+			<div className="own-support-summary-name">
+				<Title
+					text="Supporter"
+					size="caption"
+					className="own-support-summary-label"
+				/>
+				<Title
+					text={ownTier.name}
+					size="headline"
+					element="p"
+				/>
+			</div>
 			<span className="own-support-summary-steps">
 				{SUPPORTER_TIERS.map((tier) => (
 					<span

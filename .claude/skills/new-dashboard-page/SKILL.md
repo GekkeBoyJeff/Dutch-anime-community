@@ -27,7 +27,8 @@ where each file goes is in `.claude/rules/placing-code.md`. This skill is the or
 5. **The saves**, each a `useSave` in the file of its topic, as `dashboard-pages.md` says.
 6. **The stylesheet**, only when the page has styles of its own: `<Name>Page.scss` in its folder, listed in
    `dashboardStyles.ts` (`scss.md`), on a wrapper as `dashboard-pages.md` says.
-7. **The story**: the page with its requests answered through `parameters.msw`, and one story per state it draws
-   (`components.md`, "Stories"). Run `/component-docs` and `/write-stories` first (`AGENTS.md`).
+7. **The story**: the page with its requests answered through `parameters.msw`, in the dashboard's frame
+   (`dashboardFrame: true`), and one story per state it draws (`components.md`, "Stories"). Run `/component-docs` and
+   `/write-stories` first (`AGENTS.md`).
 8. **Check.** `npm run check`, then open the page in the dev server: as a member who may edit, one who may only read,
    and one without access (the layout then says the page does not exist). Then the skill review-changes.

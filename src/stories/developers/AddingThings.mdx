@@ -150,11 +150,13 @@ const NotificationsPage = () => {
 };
 ```
 
-Its story answers the one request the page makes; its stories Empty and Failed answer it with nothing and not at all:
+Its story stands in the dashboard's frame (`dashboardFrame`), as the page brings its own white panel, and answers the
+one request the page makes; its stories Empty and Failed answer it with nothing and not at all:
 
 ```tsx
 parameters: {
 	dashboard: true,
+	dashboardFrame: true,
 	msw: [
 		http.get('*/rest/v1/notifications', () => HttpResponse.json(NOTIFICATIONS)),
 	],

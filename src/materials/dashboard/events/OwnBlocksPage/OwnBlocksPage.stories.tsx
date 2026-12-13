@@ -61,6 +61,7 @@ const meta: Meta<typeof OwnBlocksPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/evenementen/mijn-blokken/',

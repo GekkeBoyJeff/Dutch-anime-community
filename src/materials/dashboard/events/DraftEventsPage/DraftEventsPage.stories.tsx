@@ -15,6 +15,7 @@ const meta: Meta<typeof DraftEventsPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/evenementen/concepten/',

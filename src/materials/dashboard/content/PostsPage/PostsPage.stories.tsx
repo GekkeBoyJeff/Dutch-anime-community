@@ -47,6 +47,7 @@ const meta: Meta<typeof PostsPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/inhoud/posts/',

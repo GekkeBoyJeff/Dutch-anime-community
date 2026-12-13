@@ -20,6 +20,7 @@ const meta: Meta<typeof PlanEventPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/evenementen/plannen/',

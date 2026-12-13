@@ -82,6 +82,7 @@ const meta: Meta<typeof MailboxesPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: 'web-developer',
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/berichten/mailboxen/',

@@ -124,6 +124,7 @@ const meta: Meta<typeof MemberLogPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/leden/logboek/',

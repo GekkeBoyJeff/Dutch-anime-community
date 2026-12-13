@@ -109,6 +109,7 @@ const meta: Meta<typeof OwnOverviewPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/jij/',

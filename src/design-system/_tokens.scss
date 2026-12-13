@@ -174,6 +174,7 @@ $short-screen-height: 30rem;
 $type-steps: (
 	jumbo: (4.5rem, 11.5rem, 0.98, 300, -0.05em),
 	display: (2.875rem, 6rem, 0.98, 300, -0.05em),
+	headline: (2.375rem, 4rem, 1, 600, -0.045em),
 	title-1: (2.375rem, 4rem, 1, 300, -0.045em),
 	title-2: (1.875rem, 2.5rem, 1.08, 300, -0.035em),
 	title-3: (1.375rem, 1.625rem, 1.18, 400, -0.025em),
@@ -187,6 +188,7 @@ $type-steps: (
 $type-tablet-sizes: (
 	jumbo: 8.25rem,
 	display: 4rem,
+	headline: 2.875rem,
 	title-1: 2.875rem,
 	title-2: 2rem,
 );

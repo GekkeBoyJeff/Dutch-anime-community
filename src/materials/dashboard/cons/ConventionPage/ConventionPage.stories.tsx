@@ -253,6 +253,7 @@ const meta: Meta<typeof ConventionPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/cons/conventie/',

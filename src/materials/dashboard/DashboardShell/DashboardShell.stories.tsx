@@ -1,5 +1,5 @@
-// Storybook stories for DashboardShell: the dashboard's frame with its menu and a page in the white panel (Default), and
-// with the header of a page with two buttons, which below the desktop width are the top row of the tab bar's card
+// Storybook stories for DashboardShell: the dashboard's frame with its menu and a page in its white panel (Default),
+// and with the header of a page with two buttons, which below the desktop width are the top row of the tab bar's card
 // (WithActions). Its state, the network and whether the page is closed to the viewer are in the controls; resize the
 // canvas to a phone or a tablet to see the bars at the top and the bottom.
 
@@ -9,6 +9,7 @@ import Title from '@/materials/basics/Title/Title';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardHeaderProps } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import { DASHBOARD_MENU } from '@/materials/dashboard/DashboardMenu/DashboardMenu.stories';
+import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 
 import DashboardShell from './DashboardShell';
 
@@ -26,7 +27,7 @@ const meta: Meta<typeof DashboardShell> = {
 				height: '40rem',
 			},
 			description: {
-				component: 'The frame around every page of the dashboard: the menu with the modules you may open, and the open page in the white panel beside it. On a phone and a tablet only the white panel scrolls, between the bar at the top and the tab bar at the bottom, whose card grows a row on a page with buttons of its own: the main one wide, the others in a ⋯ menu beside it. Without a network a banner says so; a page closed to the viewer says it does not exist. Before it knows who you are, the frame is empty, or says in the panel that it did not load.',
+				component: 'The frame around every page of the dashboard: the menu with the modules you may open, and beside it the place of the open page, which brings its own white panel (DashboardPanel) so its header can stand on the page colour above it. On a phone and a tablet only that place scrolls, between the bar at the top and the tab bar at the bottom, whose card grows a row on a page with buttons of its own: the main one wide, the others in a ⋯ menu beside it. Without a network a banner says so; a page closed to the viewer says it does not exist. Before it knows who you are, the frame is empty, or says in the panel that it did not load.',
 			},
 		},
 	},
@@ -36,13 +37,16 @@ const meta: Meta<typeof DashboardShell> = {
 		isOnline: true,
 		isClosed: false,
 	},
-	// The frame holds the page, which is JSX, so the render puts a title in the panel; everything else comes from args.
+	// The frame holds the page, which is JSX, so the render puts a title in a page's white panel; everything else comes
+	// from args.
 	render: (args) => (
 		<DashboardShell {...args}>
-			<Title
-				value="Een pagina in het witte paneel"
-				size={2}
-			/>
+			<DashboardPanel>
+				<Title
+					value="Een pagina in het witte paneel"
+					size={2}
+				/>
+			</DashboardPanel>
 		</DashboardShell>
 	),
 };
@@ -72,7 +76,7 @@ const COSTS_HEADER: DashboardHeaderProps = {
 
 export const Default: Story = {};
 
-// The frame holds a page's header, so the render puts it in the panel; the menu marks the same page.
+// The frame holds a page's header, so the render puts it in a page's white panel; the menu marks the same page.
 export const WithActions: Story = {
 	args: {
 		menu: {
@@ -82,7 +86,9 @@ export const WithActions: Story = {
 	},
 	render: (args) => (
 		<DashboardShell {...args}>
-			<DashboardHeader {...COSTS_HEADER} />
+			<DashboardPanel>
+				<DashboardHeader {...COSTS_HEADER} />
+			</DashboardPanel>
 		</DashboardShell>
 	),
 };

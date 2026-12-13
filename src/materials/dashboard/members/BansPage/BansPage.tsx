@@ -20,120 +20,117 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 
 type BanFilter = 'standing' | 'lifted';
 
-// The hint below the list also shows while the bans load or when they did not load, so it stands after the frame.
 const BansPage = () => {
 	const bans = useQuery(bansQuery());
 	const [filter, setFilter] = useState<BanFilter>('standing');
 	const [query, setQuery] = useState('');
 
 	return (
-		<>
-			<DashboardPage
-				query={bans}
-				failedText="De bans zijn niet geladen."
-			>
-				{(all) => {
-					const standing = all.filter((ban) => !ban.liftedAt);
-					const lifted = all.filter((ban) => ban.liftedAt);
-					const visibleBans = (filter === 'standing' ? standing : lifted)
-						.filter((ban) => matchesSearch([ban.name, ban.handle, ban.reason], query));
+		<DashboardPage
+			query={bans}
+			failedText="De bans zijn niet geladen."
+		>
+			{(all) => {
+				const standing = all.filter((ban) => !ban.liftedAt);
+				const lifted = all.filter((ban) => ban.liftedAt);
+				const visibleBans = (filter === 'standing' ? standing : lifted)
+					.filter((ban) => matchesSearch([ban.name, ban.handle, ban.reason], query));
 
-					return (
-						<>
-							<FilterBar
-								filters={{
-									items: [
-										{
-											value: 'standing',
-											label: 'Gebannen',
-											count: standing.length,
-										},
-										{
-											value: 'lifted',
-											label: 'Opgeheven',
-											count: lifted.length,
-										},
-									],
-									value: filter,
-									ariaLabel: 'Welke bans',
-									onValueChange: setFilter,
-								}}
-								search={{
-									value: query,
-									placeholder: 'Zoek een ban',
-									ariaLabel: 'Zoek een ban',
-									onValueChange: setQuery,
-								}}
+				return (
+					<>
+						<FilterBar
+							filters={{
+								items: [
+									{
+										value: 'standing',
+										label: 'Gebannen',
+										count: standing.length,
+									},
+									{
+										value: 'lifted',
+										label: 'Opgeheven',
+										count: lifted.length,
+									},
+								],
+								value: filter,
+								ariaLabel: 'Welke bans',
+								onValueChange: setFilter,
+							}}
+							search={{
+								value: query,
+								placeholder: 'Zoek een ban',
+								ariaLabel: 'Zoek een ban',
+								onValueChange: setQuery,
+							}}
+						/>
+
+						{visibleBans.length === 0 && (
+							<EmptyState
+								amelia="peeking"
+								text={filter === 'standing' ? 'Niemand is gebannen.' : 'Er is nog geen ban opgeheven.'}
 							/>
+						)}
 
-							{visibleBans.length === 0 && (
-								<EmptyState
-									amelia="peeking"
-									text={filter === 'standing' ? 'Niemand is gebannen.' : 'Er is nog geen ban opgeheven.'}
-								/>
-							)}
-
-							{visibleBans.length > 0 && (
-								<DataTable
-									columns={[
+						{visibleBans.length > 0 && (
+							<DataTable
+								columns={[
+									{
+										heading: 'Wie',
+									},
+									{
+										heading: filter === 'standing' ? 'Sinds' : 'Opgeheven',
+									},
+									{
+										heading: 'Reden',
+										isDetail: true,
+									},
+									{
+										heading: 'Door',
+										isDetail: true,
+									},
+								]}
+								items={visibleBans.map((ban): DataTableItem => ({
+									id: ban.id,
+									cells: [
 										{
-											heading: 'Wie',
+											kind: 'title',
+											value: ban.name,
+											url: buildDossierUrl(ban.memberId),
+											sub: ban.handle,
+											avatar: {
+												src: ban.avatarUrl,
+											},
 										},
 										{
-											heading: filter === 'standing' ? 'Sinds' : 'Opgeheven',
+											kind: 'text',
+											value: formatDate(ban.liftedAt ?? ban.createdAt, 'dayWithYear'),
 										},
 										{
-											heading: 'Reden',
-											isDetail: true,
+											kind: 'text',
+											value: ban.reason,
 										},
-										{
-											heading: 'Door',
-											isDetail: true,
-										},
-									]}
-									items={visibleBans.map((ban): DataTableItem => ({
-										id: ban.id,
-										cells: [
-											{
-												kind: 'title',
-												value: ban.name,
-												url: buildDossierUrl(ban.memberId),
-												sub: ban.handle,
+										ban.bannedBy
+											? {
+												kind: 'person',
+												name: ban.bannedBy,
 												avatar: {
-													src: ban.avatarUrl,
+													src: ban.bannedByAvatarUrl,
 												},
-											},
-											{
-												kind: 'text',
-												value: formatDate(ban.liftedAt ?? ban.createdAt, 'dayWithYear'),
-											},
-											{
-												kind: 'text',
-												value: ban.reason,
-											},
-											ban.bannedBy
-												? {
-													kind: 'person',
-													name: ban.bannedBy,
-													avatar: {
-														src: ban.bannedByAvatarUrl,
-													},
-												}
-												: undefined,
-										],
-									}))}
-								/>
-							)}
-						</>
-					);
-				}}
-			</DashboardPage>
+											}
+											: undefined,
+									],
+								}))}
+							/>
+						)}
 
-			<Hint
-				icon="discord"
-				text="Een unban vraag je aan op de unban-server, niet hier. Heft Discord een ban op, dan zet Amelia hem hier onder Opgeheven."
-			/>
-		</>
+						<Hint
+							icon="discord"
+							text="Een unban vraag je aan op de unban-server, niet hier. Heft Discord een ban op, dan zet Amelia hem hier onder Opgeheven."
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

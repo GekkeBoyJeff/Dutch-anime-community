@@ -70,6 +70,7 @@ const meta: Meta<typeof OwnClaimPage> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/jij/declaraties/declaratie/',

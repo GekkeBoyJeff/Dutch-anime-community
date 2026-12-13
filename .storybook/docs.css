@@ -102,3 +102,29 @@ body:has(#storybook-root > .site-frame) {
 	margin: 0;
 	padding: 0;
 }
+
+/* The setting `dashboardFrame` (preview.tsx): a dashboard page, which brings its own white panel (DashboardPanel), or a
+   header on the page colour stands where the dashboard's frame (DashboardShell) puts a page: on the page colour, with
+   the page margin around it and the frame's gap between a header on the page colour and the panel, which reaches down
+   to the foot of the screen. */
+body:has(#storybook-root > .story-dashboard-frame) {
+	padding: 0;
+}
+
+#storybook-root:has(> .story-dashboard-frame) {
+	inline-size: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+.story-dashboard-frame {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	min-block-size: 100dvh;
+	padding: var(--page-margin);
+}
+
+.story-dashboard-frame .dashboard-panel {
+	flex: 1 0 auto;
+}
