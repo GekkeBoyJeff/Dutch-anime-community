@@ -10,8 +10,8 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import EventPeopleList from '@/materials/dashboard/events/EventPeopleList/EventPeopleList';
-import type { EventPerson } from '@/materials/dashboard/events/EventPeopleList/EventPeopleList';
+import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
+import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import type { Enums } from '@/types/database.types';
 
 // One person on the list, with what event_people gives about them.
@@ -76,7 +76,7 @@ const WaitingListCard = ({
 	offered,
 	waiting,
 }: WaitingListCardProps) => {
-	const offeredPeople: EventPerson[] = offered.map((person) => ({
+	const offeredPeople: PeopleListItem[] = offered.map((person) => ({
 		key: String(person.id),
 		avatarUrl: person.avatarUrl,
 		name: person.name,
@@ -86,7 +86,7 @@ const WaitingListCard = ({
 			isPill: true,
 		},
 	}));
-	const waitingPeople: EventPerson[] = waiting.map((person, index) => ({
+	const waitingPeople: PeopleListItem[] = waiting.map((person, index) => ({
 		key: String(person.id),
 		avatarUrl: person.avatarUrl,
 		name: person.name,
@@ -106,7 +106,7 @@ const WaitingListCard = ({
 
 			{(waiting.length > 0 || offered.length > 0) && (
 				<>
-					<EventPeopleList items={[...offeredPeople, ...waitingPeople]} />
+					<PeopleList items={[...offeredPeople, ...waitingPeople]} />
 					{waiting[0] && (
 						<p className="body is-small">{`Komt er een plek vrij, dan krijgt ${waiting[0].name} 24 uur om hem te nemen.`}</p>
 					)}

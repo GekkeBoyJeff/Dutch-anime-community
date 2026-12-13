@@ -11,11 +11,12 @@ import type { AccessCell } from '@/data/access/access';
 import type { LoadedInternalRoles } from '@/data/access/internalRoles';
 import { internalRolesQuery, useGiveRole, useRemoveRole } from '@/data/access/internalRoles';
 import { useDashboard } from '@/hooks/useDashboard';
+import { getHighestAccess } from '@/lib/access/getHighestAccess';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { INTERNAL_ROLES, getRoleLabel } from '@/lib/access/internalRoles';
 import { classNames } from '@/lib/classNames';
-import { findModule, getModuleLabel, RANK_LABELS, hasEditAccess } from '@/lib/dashboardModules';
-import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
+import { ACCESS_ORDER, findModule, getModuleLabel, RANK_LABELS, hasEditAccess } from '@/lib/dashboardModules';
+import type { Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
@@ -34,6 +35,7 @@ import GiveRoleDialog from '@/materials/dashboard/access/GiveRoleDialog/GiveRole
 import type { RoleGrant } from '@/materials/dashboard/access/GiveRoleDialog/GiveRoleDialog';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
+import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 
 // One role held by one member.
 export type RoleHolder = {
@@ -45,29 +47,12 @@ export type RoleHolder = {
 	grantedAt: string;
 };
 
-// What a module holds, in the panel of a role ("Geeft Bewerken op").
-const MODULE_DESCRIPTIONS: Record<ModuleKey, string> = {
-	start: 'Je eigen startpagina',
-	events: 'Maken, aanpassen, publiceren',
-	cons: 'Conventies, contacten, Praktisch, edities',
-	apps: 'Pictionary en de andere apps voor de stand',
-	members: 'Leden, tickets, bans en het logboek',
-	money: 'Kosten, inkomsten en declaraties',
-	content: 'Pagina’s, posts, media, enquêtes',
-	messages: 'Formulieren en mail',
-	manage: 'Rollen, interne rollen en het logboek',
-	me: 'Je kaart, gegevens en meldingen',
-};
-
 // The colour of a role's tile under "Wat een interne rol geeft"; a role without one keeps the purple tile.
 const TILE_COLOURS: Record<InternalRole, 'yellow' | 'grey' | undefined> = {
 	editor: undefined,
 	treasurer: 'yellow',
 	web_developer: 'grey',
 };
-
-// The order of access, to compare two levels.
-const ACCESS_ORDER: Access[] = ['none', 'read', 'edit'];
 
 // What taking a role away does, in words: "Name kan dan Inhoud en Evenementen alleen nog lezen. Wat Name maakte blijft
 // staan." It compares, per module the role gives, the role's access with what the member keeps through their rank and
@@ -81,23 +66,18 @@ const describeRemoval = (holder: RoleHolder, loaded: LoadedInternalRoles): strin
 	const gone: string[] = [];
 
 	for (const cell of loaded.cells.filter((item) => item.internal_role === holder.role && item.access !== 'none')) {
-		let kept = 0;
+		const kept = getHighestAccess(loaded.cells, cell.module, {
+			rank: holder.rank,
+			roles: otherRoles,
+		}).access;
 
-		for (const other of loaded.cells) {
-			const isTheirs = other.rank === holder.rank || (other.internal_role !== null && otherRoles.includes(other.internal_role));
-
-			if (other.module === cell.module && isTheirs) {
-				kept = Math.max(kept, ACCESS_ORDER.indexOf(other.access));
-			}
-		}
-
-		if (kept >= ACCESS_ORDER.indexOf(cell.access)) {
+		if (ACCESS_ORDER.indexOf(kept) >= ACCESS_ORDER.indexOf(cell.access)) {
 			continue;
 		}
 
 		const label = getModuleLabel(cell.module);
 
-		if (kept === 1) {
+		if (kept === 'read') {
 			onlyRead.push(label);
 		} else {
 			gone.push(label);
@@ -290,7 +270,7 @@ const RolePanel = ({
 								</span>
 								<span className="internal-roles-text">
 									<span className="internal-roles-name">{getModuleLabel(cell.module)}</span>
-									<span className="body is-small internal-roles-sub">{MODULE_DESCRIPTIONS[cell.module]}</span>
+									<span className="body is-small internal-roles-sub">{findModule(cell.module)?.description}</span>
 								</span>
 							</li>
 						))}
@@ -302,23 +282,14 @@ const RolePanel = ({
 		<div className="internal-roles-panel-part">
 			<p className="body is-small internal-roles-panel-label">Wie</p>
 			{holders.length === 0 && <p className="body is-small">Nog niemand.</p>}
-			<ul className="internal-roles-people">
-				{holders.map((holder) => (
-					<li
-						key={holder.memberId}
-						className="internal-roles-people-row"
-					>
-						<Avatar
-							src={holder.avatarUrl}
-							size={32}
-						/>
-						<span className="internal-roles-text">
-							<span className="internal-roles-name">{holder.name}</span>
-							<span className="body is-small internal-roles-sub">{`Sinds ${formatWhen(holder.grantedAt, 'day').toLowerCase()}`}</span>
-						</span>
-					</li>
-				))}
-			</ul>
+			<PeopleList
+				items={holders.map((holder) => ({
+					key: String(holder.memberId),
+					name: holder.name,
+					sub: `Sinds ${formatWhen(holder.grantedAt, 'day').toLowerCase()}`,
+					avatarUrl: holder.avatarUrl,
+				}))}
+			/>
 		</div>
 
 		{canGive && (

@@ -37,6 +37,13 @@
 		}
 	}
 
+	.list-item-value {
+		flex: none;
+		@include type(small);
+		color: $color-secondary;
+		white-space: nowrap;
+	}
+
 	.list-item-trail {
 		display: flex;
 		flex: none;

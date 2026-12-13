@@ -23,6 +23,7 @@ import '@/materials/dashboard/SegmentedControl/SegmentedControl.scss';
 import '@/materials/dashboard/FilterBar/FilterBar.scss';
 import '@/materials/dashboard/NotificationList/NotificationList.scss';
 import '@/materials/dashboard/NumberTile/NumberTile.scss';
+import '@/materials/dashboard/PeopleList/PeopleList.scss';
 import '@/materials/dashboard/PersonChip/PersonChip.scss';
 import '@/materials/dashboard/PrintHead/PrintHead.scss';
 import '@/materials/dashboard/PrintSheet/PrintSheet.scss';
@@ -42,6 +43,7 @@ import '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog.scss
 import '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog.scss';
 import '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog.scss';
 import '@/materials/dashboard/access/RolesPage/RolesPage.scss';
+import '@/materials/dashboard/access/RolePage/RolePage.scss';
 import '@/materials/dashboard/access/InternalRolesPage/InternalRolesPage.scss';
 import '@/materials/dashboard/messages/MessageConversation/MessageConversation.scss';
 import '@/materials/dashboard/messages/MessageInbox/MessageInbox.scss';
@@ -79,7 +81,6 @@ import '@/materials/dashboard/events/EventPublishChecklist/EventPublishChecklist
 import '@/materials/dashboard/events/EventPhotoField/EventPhotoField.scss';
 import '@/materials/dashboard/events/RosterNotice/RosterNotice.scss';
 import '@/materials/dashboard/events/PastEventList/PastEventList.scss';
-import '@/materials/dashboard/events/EventPeopleList/EventPeopleList.scss';
 import '@/materials/dashboard/events/ProgrammeCard/ProgrammeCard.scss';
 import '@/materials/dashboard/events/SignUpCard/SignUpCard.scss';
 import '@/materials/dashboard/events/EventPreview/EventPreview.scss';

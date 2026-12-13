@@ -18,7 +18,9 @@ export type LoadedInternalRoles = {
 	cells: AccessCell[];
 };
 
-const loadInternalRoles = async (): Promise<LoadedInternalRoles> => {
+// Who holds which role, with their rank, and the access table: what "Interne rollen" shows, and what the pages of
+// "Beheer › Rollen" count with (how many have a role, who keeps access through another role).
+export const loadInternalRoles = async (): Promise<LoadedInternalRoles> => {
 	const [holders, cells] = await Promise.all([
 		getSupabase()
 			.from('member_internal_roles')

@@ -1,0 +1,118 @@
+.role {
+	display: contents;
+
+	.role-modules {
+		.role-module {
+			position: relative;
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding-block: spacing(m);
+
+			& + .role-module {
+				border-block-start: $line solid $border;
+			}
+
+			.role-module-tile {
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				padding: spacing(m);
+				border-radius: $rounded-s;
+				background: $tag;
+				color: $color-secondary;
+			}
+
+			.role-module-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+
+				.role-module-name {
+					font-weight: $weight-medium;
+				}
+
+				.role-module-sub {
+					color: $color-secondary;
+
+					.role-module-description {
+						@include bp(tablet, true) {
+							display: none;
+						}
+					}
+				}
+			}
+
+			.role-module-everyone {
+				flex: none;
+				color: $color-secondary;
+			}
+
+			.segmented-control {
+				flex: none;
+
+				@include bp(tablet, true) {
+					display: none;
+				}
+			}
+
+			.role-module-level {
+				display: none;
+				flex: none;
+				font-weight: $weight-medium;
+				white-space: nowrap;
+				@include type(caption);
+
+				@include bp(tablet, true) {
+					display: inline-flex;
+				}
+
+				&.is-edit {
+					color: $status-success-text;
+				}
+
+				&.is-read {
+					color: $tint-purple-text;
+				}
+
+				&.is-none {
+					color: $color-tertiary;
+					font-weight: $weight-regular;
+				}
+			}
+
+			> .icon {
+				display: none;
+				flex: none;
+				color: $color-tertiary;
+
+				@include bp(tablet, true) {
+					display: block;
+				}
+			}
+
+			> .interactive {
+				display: none;
+
+				@include bp(tablet, true) {
+					display: block;
+					position: absolute;
+					inset: 0;
+					border-radius: $rounded-s;
+				}
+			}
+		}
+	}
+
+	.role-empty {
+		color: $color-secondary;
+	}
+
+	.role-last-change {
+		@include bp(tablet, true) {
+			display: none;
+		}
+	}
+}

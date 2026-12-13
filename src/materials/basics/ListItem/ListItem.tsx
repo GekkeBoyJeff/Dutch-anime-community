@@ -1,5 +1,5 @@
 // ListItem is one row of a list, such as an evening that happens on Discord every week: an icon in a small square, a
-// title with a line under it, and an icon at the end, such as an arrow when it leads somewhere. On hover and keyboard
+// title with a line under it, and at the end a short text and an icon, such as an arrow when it leads somewhere. On hover and keyboard
 // focus the row gets a card background and shadow, so you see what you are about to press.
 
 import { classNames } from '@/lib/classNames';
@@ -14,6 +14,9 @@ export type ListItemProps = {
 	sub?: string;
 	// The icon in a small square at the start of the row. Defaults to none.
 	icon?: IconName;
+	// A short text at the end of the row, before the trailing icon, such as how many have it: '24 mensen'. Defaults to
+	// none.
+	value?: string;
 	// An icon at the end of the row, such as 'arrow-right' for a row that leads on to more. Defaults to none.
 	trailingIcon?: IconName;
 	// Where the row goes. The whole row is the link.
@@ -29,6 +32,7 @@ const ListItemContent = ({
 	title,
 	sub,
 	icon,
+	value,
 	trailingIcon,
 }: ListItemProps) => {
 	return (
@@ -43,6 +47,8 @@ const ListItemContent = ({
 				<span className="list-item-title">{title}</span>
 				{sub && <span className="list-item-sub">{sub}</span>}
 			</span>
+
+			{value && <span className="list-item-value">{value}</span>}
 
 			{trailingIcon && (
 				<span className="list-item-trail">

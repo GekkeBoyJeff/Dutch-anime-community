@@ -1,5 +1,5 @@
-// Storybook stories for SaveAccessDialog: two changes of the access table waiting to be saved, one for a rank that
-// affects twelve members and one for an internal role that nobody holds yet (Default).
+// Storybook stories for SaveAccessDialog: a rank that gets more access, reaching three members (Default), and a rank
+// that loses its access to a module, with one member who keeps it through an internal role (TakingAway).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -13,7 +13,7 @@ const meta: Meta<typeof SaveAccessDialog> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The dialog before "Opslaan" on "Beheer › Rollen": every change of the access table, with who it affects (how many, and the first few faces). The page loads who each change affects before it opens the dialog.',
+				component: 'The question before "Opslaan" on a role\'s page: per changed module what the role gets or loses, how many people that reaches with a few of their faces, and who keeps what is taken away through another role. The page loads who each change affects before it opens the dialog.',
 			},
 			story: {
 				inline: false,
@@ -25,38 +25,22 @@ const meta: Meta<typeof SaveAccessDialog> = {
 		items: [
 			{
 				cell: {
-					id: 41,
-					module: 'money',
+					id: 53,
+					module: 'content',
 					rank: 'yakuza',
 					internal_role: null,
-					access: 'none',
+					access: 'read',
 				},
-				name: 'Yakuza · Geld',
-				to: 'read',
+				name: 'Yakuza',
+				to: 'edit',
 				affected: {
-					count: 12,
+					count: 3,
 					people: [
 						{ src: '/media/demo-avatar.jpg' },
 						{},
-						{ src: '/media/demo-avatar.jpg' },
 						{},
-						{ src: '/media/demo-avatar.jpg' },
 					],
-				},
-			},
-			{
-				cell: {
-					id: 87,
-					module: 'members',
-					rank: null,
-					internal_role: 'treasurer',
-					access: 'none',
-				},
-				name: 'Penningmeester · Leden',
-				to: 'read',
-				affected: {
-					count: 0,
-					people: [],
+					kept: [],
 				},
 			},
 		],
@@ -71,3 +55,38 @@ export default meta;
 type Story = StoryObj<typeof SaveAccessDialog>;
 
 export const Default: Story = {};
+
+export const TakingAway: Story = {
+	args: {
+		items: [
+			{
+				cell: {
+					id: 12,
+					module: 'events',
+					rank: 'stand_staff',
+					internal_role: null,
+					access: 'read',
+				},
+				name: 'Stand-staff',
+				to: 'none',
+				affected: {
+					count: 23,
+					people: [
+						{ src: '/media/demo-avatar.jpg' },
+						{},
+						{},
+						{ src: '/media/demo-avatar.jpg' },
+						{},
+					],
+					kept: [
+						{
+							name: 'Name Surname',
+							via: ['Redacteur'],
+							access: 'edit',
+						},
+					],
+				},
+			},
+		],
+	},
+};

@@ -1,20 +1,20 @@
-// Storybook stories for EventPeopleList: the waiting list of a meetup, names with a tag (Default), what others bring
-// to a con, things with who brings them (WithLine), and visitors found in the scanner, each counted or with "Tellen"
+// Storybook stories for PeopleList: the waiting list of a meetup, names with a tag (Default), what others bring to a
+// con, things with who brings them (WithLine), and visitors found in the scanner, each counted or with "Tellen"
 // (WithButton).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import EventPeopleList from './EventPeopleList';
+import PeopleList from './PeopleList';
 
-const meta: Meta<typeof EventPeopleList> = {
-	title: 'Dashboard/Events/EventPeopleList',
-	component: EventPeopleList,
+const meta: Meta<typeof PeopleList> = {
+	title: 'Dashboard/PeopleList',
+	component: PeopleList,
 	parameters: {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'People around an event as rows: a face, a name, a line under it and a tag that says where they stand.',
+				component: 'People as rows: a face, a name, a line under it, and a tag that says where they stand or a button to act on them.',
 			},
 		},
 	},
@@ -22,7 +22,7 @@ const meta: Meta<typeof EventPeopleList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventPeopleList>;
+type Story = StoryObj<typeof PeopleList>;
 
 export const Default: Story = {
 	args: {

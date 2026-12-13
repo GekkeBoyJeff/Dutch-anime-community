@@ -16,34 +16,6 @@
 		}
 	}
 
-	.internal-roles-people {
-		display: flex;
-		flex-direction: column;
-
-		.internal-roles-people-row {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: spacing(m);
-			padding-block: spacing(m);
-
-			& + .internal-roles-people-row {
-				border-block-start: $line solid $border;
-			}
-
-			.internal-roles-text {
-				flex-basis: 50%;
-			}
-
-			.internal-roles-people-actions {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				margin-inline-start: auto;
-			}
-		}
-	}
-
 	.internal-roles-stack {
 		display: flex;
 		flex-direction: column;
@@ -56,11 +28,24 @@
 			}
 
 			.internal-roles-people {
+				display: flex;
+				flex-direction: column;
+
 				.internal-roles-people-row {
+					display: flex;
+					flex-wrap: wrap;
+					align-items: center;
+					gap: spacing(m);
+					padding-block: spacing(m);
+
 					@include bp(tablet, true) {
 						position: relative;
 						flex-wrap: nowrap;
 						padding: spacing(m);
+					}
+
+					& + .internal-roles-people-row {
+						border-block-start: $line solid $border;
 					}
 
 					> .interactive {
@@ -75,6 +60,8 @@
 					}
 
 					.internal-roles-text {
+						flex-basis: 50%;
+
 						@include bp(tablet, true) {
 							flex-basis: 0;
 						}
@@ -89,9 +76,16 @@
 						}
 					}
 
-					.internal-roles-people-actions > .button {
-						@include bp(tablet, true) {
-							display: none;
+					.internal-roles-people-actions {
+						display: flex;
+						align-items: center;
+						gap: spacing(m);
+						margin-inline-start: auto;
+
+						> .button {
+							@include bp(tablet, true) {
+								display: none;
+							}
 						}
 					}
 				}

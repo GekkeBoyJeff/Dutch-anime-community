@@ -23,6 +23,9 @@ import type { Database } from '@/types/database.types';
 // from their rank and internal roles; the database enforces it, the menu only follows it.
 export type Access = 'edit' | 'read' | 'none';
 
+// The access levels from least to most, as the database orders them, to compare two: a lower index is less access.
+export const ACCESS_ORDER: Access[] = ['none', 'read', 'edit'];
+
 // One page of a module, such as Declaraties under Geld.
 export type ModulePage = {
 	// The name in the menu, the breadcrumb and the tabs ("Declaraties").
@@ -191,12 +194,14 @@ type PageEntry = {
 	otherUrls?: string[];
 };
 
-// One module in the map. `getAccess` gives a module whose access is more than its cell in the access table; without
-// it, the access is that cell.
-type ModuleEntry = {
+// One module in the map. `description` says what it holds, under its name on a role's page in Beheer ("Kosten,
+// inkomsten, declaraties, jaaroverzicht"). `getAccess` gives a module whose access is more than its cell in the access
+// table; without it, the access is that cell.
+export type ModuleEntry = {
 	key: ModuleKey;
 	label: string;
 	icon: IconName;
+	description: string;
 	url: string;
 	getAccess?: (viewer: Viewer) => Access;
 	pages: PageEntry[];
@@ -228,12 +233,13 @@ const canUseForms = (viewer: Viewer): boolean => viewer.rank === 'oyabun';
 
 // The modules in menu order. Start has no pages. A module opens on its first page, so that page has the module's
 // url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static export.
-// Beheer › Rollen reads it too, for the rows of the access table.
+// The roles of "Beheer › Rollen" read it too: what each role may do, and a role's row per module.
 export const MODULES: ModuleEntry[] = [
 	{
 		key: 'start',
 		label: 'Start',
 		icon: 'home',
+		description: 'Iedereen heeft Start',
 		url: DASHBOARD_URL,
 		pages: [],
 	},
@@ -241,6 +247,7 @@ export const MODULES: ModuleEntry[] = [
 		key: 'events',
 		label: 'Evenementen',
 		icon: 'calendar',
+		description: 'Evenementen, rooster en staff',
 		url: EVENTS_URL,
 		pages: [
 			{
@@ -270,6 +277,7 @@ export const MODULES: ModuleEntry[] = [
 		key: 'apps',
 		label: 'Apps',
 		icon: 'layout-grid',
+		description: 'Pictionary en de andere apps voor de stand',
 		url: APPS_URL,
 		pages: [],
 		fullScreenUrls: [PICTIONARY_URL, PICTIONARY_SCREEN_URL],
@@ -278,6 +286,7 @@ export const MODULES: ModuleEntry[] = [
 		key: 'members',
 		label: 'Leden',
 		icon: 'users',
+		description: 'Leden, warns, notities, tickets',
 		url: MEMBERS_URL,
 		pages: [
 			{
@@ -307,6 +316,7 @@ export const MODULES: ModuleEntry[] = [
 		key: 'money',
 		label: 'Geld',
 		icon: 'euro',
+		description: 'Kosten, inkomsten, declaraties, jaaroverzicht',
 		url: COSTS_URL,
 		pages: [
 			{
@@ -335,6 +345,7 @@ export const MODULES: ModuleEntry[] = [
 		key: 'content',
 		label: 'Inhoud',
 		icon: 'layers',
+		description: 'Pagina’s, posts, media, enquêtes',
 		url: SITE_PAGES_URL,
 		pages: [
 			{
@@ -363,6 +374,7 @@ export const MODULES: ModuleEntry[] = [
 		key: 'messages',
 		label: 'Berichten',
 		icon: 'mail',
+		description: 'De mail van een mailbox die ze houden',
 		url: FORMS_URL,
 		// Berichten opens for the forms (the Oyabun) and for the mail of a mailbox someone may use: one they hold, or
 		// every mailbox for a web developer. Bewerken on Berichten without a mailbox leaves it out of the menu.
@@ -393,6 +405,7 @@ export const MODULES: ModuleEntry[] = [
 		key: 'manage',
 		label: 'Beheer',
 		icon: 'sliders',
+		description: 'Rollen, interne rollen, logboek, koppelingen',
 		url: ROLES_URL,
 		pages: [
 			{
@@ -433,6 +446,7 @@ const OWN_MODULE: ModuleEntry = {
 	key: 'me',
 	label: 'Jij',
 	icon: 'user',
+	description: 'Je kaart, gegevens en meldingen',
 	url: OWN_CARD_URL,
 	pages: [
 		{

@@ -2,7 +2,7 @@
 	.save-access-dialog-list {
 		display: flex;
 		flex-direction: column;
-		gap: spacing(l);
+		gap: spacing(xl);
 
 		.save-access-dialog-row {
 			display: flex;
@@ -10,24 +10,16 @@
 			gap: spacing(m);
 
 			.save-access-dialog-change {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
+				color: $color-secondary;
 
-				.save-access-dialog-tile {
-					display: inline-flex;
-					flex: none;
-					align-items: center;
-					justify-content: center;
-					padding: spacing(m);
-					border-radius: $rounded-s;
-					background: $tint-purple;
-					color: $tint-purple-text;
+				.save-access-dialog-level {
+					color: $color;
+					font-weight: $weight-medium;
 				}
+			}
 
-				.save-access-dialog-access {
-					color: $color-secondary;
-				}
+			.save-access-dialog-kept {
+				color: $color-secondary;
 			}
 		}
 	}
