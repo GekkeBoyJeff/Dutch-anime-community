@@ -1,10 +1,10 @@
 // Storybook stories for ConventionPage: one convention with its next and its last edition and their numbers, two people
-// at the con, a member of DAC, what was agreed, three parts of Praktisch and three documents, as its tables answer, on
-// its "Overzicht" (Default), its tab "Contacten" (Contacts), its tab "Praktisch" (Practical), its tab "Documenten"
-// (Documents) and its tab "Edities" (Editions); a convention that does not exist (Missing), and when loading fails
-// (Failed). Mock Service Worker answers the page's requests, who may keep the contact, for "Aanpassen" and "Iemand van
-// DAC", a line written down under "Wat er is afgesproken", "Opslaan" on Praktisch, and what "Nieuwe editie" takes over
-// from the latest edition and "Editie maken".
+// at the con, a member of DAC, what was agreed, three parts of Praktisch, three documents and its mail, as its tables
+// and functions answer, on its "Overzicht" (Default), its tab "Contacten" (Contacts), its tab "Praktisch" (Practical),
+// its tab "Documenten" (Documents), its tab "Edities" (Editions) and its tab "Mail" (Mail); a convention that does not
+// exist (Missing), and when loading fails (Failed). Mock Service Worker answers the page's requests, who may keep the
+// contact, for "Aanpassen" and "Iemand van DAC", a line written down under "Wat er is afgesproken", "Opslaan" on
+// Praktisch, what "Nieuwe editie" takes over from the latest edition and "Editie maken", "Aanpassen", and "Adres".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -181,6 +181,48 @@ const LATEST_EDITION_SETTINGS = {
 	max_per_block: 6,
 };
 
+// The convention's mail, as convention_mail() gives it: two in the mailbox info, which the signed-in member holds, and
+// one in cons, which they do not.
+const MAIL = [
+	{
+		conversation_id: 21,
+		mailbox_name: 'info',
+		contact_name: 'Name Surname',
+		contact_address: 'events@example.com',
+		subject: 'Standhuur F12, Comic Con zomer',
+		last_message_at: '2026-12-12T13:05:00Z',
+		preview: 'Ja, vrijdag vanaf 14:00. Meld je bij de ingang van Hal 7.',
+		can_open: true,
+	},
+	{
+		conversation_id: 22,
+		mailbox_name: 'info',
+		contact_name: null,
+		contact_address: 'facturen@example.com',
+		subject: 'Factuur standplaats winter',
+		last_message_at: '2026-11-18T09:30:00Z',
+		preview: 'In de bijlage de factuur voor stand F12 in december.',
+		can_open: true,
+	},
+	{
+		conversation_id: 23,
+		mailbox_name: 'cons',
+		contact_name: 'Another Name',
+		contact_address: 'programma@example.com',
+		subject: 'Panels aanmelden voor de zomer',
+		last_message_at: '2026-10-28T15:00:00Z',
+		preview: null,
+		can_open: false,
+	},
+];
+
+// The convention's addresses and domains for its mail, as convention_mail_addresses gives the column the page asks for.
+const MAIL_ADDRESSES = [
+	{
+		address: '@jaarbeurs.nl',
+	},
+];
+
 // Who may keep the contact, as list_cons_editors() gives them, for "Aanpassen".
 const EDITORS = [
 	{
@@ -211,6 +253,8 @@ const meta: Meta<typeof ConventionPage> = {
 			http.get('*/rest/v1/convention_agreements', () => HttpResponse.json(AGREEMENTS)),
 			http.get('*/rest/v1/convention_practical_parts', () => HttpResponse.json(PRACTICAL_PARTS)),
 			http.get('*/rest/v1/convention_documents', () => HttpResponse.json(DOCUMENTS)),
+			http.post('*/rest/v1/rpc/convention_mail', () => HttpResponse.json(MAIL)),
+			http.get('*/rest/v1/convention_mail_addresses', () => HttpResponse.json(MAIL_ADDRESSES)),
 			http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
 			http.post('*/rest/v1/rpc/convention_edition_numbers', () => HttpResponse.json(EDITION_NUMBERS)),
 			http.post('*/rest/v1/rpc/list_cons_editors', () => HttpResponse.json(EDITORS)),
@@ -222,10 +266,12 @@ const meta: Meta<typeof ConventionPage> = {
 				return HttpResponse.json(isOneObject ? LATEST_EDITION_SETTINGS : []);
 			}),
 			http.post('*/rest/v1/rpc/create_convention_edition', () => HttpResponse.json(13)),
+			http.patch('*/rest/v1/conventions', () => new HttpResponse(null, { status: 204 })),
+			http.post('*/rest/v1/rpc/set_convention_mail_addresses', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
-				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie" (which takes over the latest edition\'s stand, ticket link and blocks), and its tabs: the "Overzicht" (the next edition with its files, what was agreed last, who at DAC keeps the contact, the people at the con and the numbers of the last edition), "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there), "Praktisch" (where the con is and its parts, each marked when the staff reads it, changed all at once under "Aanpassen"), "Documenten" (the documents of its editions) and "Edities" (what the system counts of each edition). Someone at the con opens over the tab, from its address (&contact=).',
+				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie" (which takes over the latest edition\'s stand, ticket link and blocks), and its tabs: the "Overzicht" (the next edition with its files, what was agreed last, who at DAC keeps the contact, the people at the con, the numbers of the last edition and the newest mail), "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there), "Praktisch" (where the con is and its parts, each marked when the staff reads it, changed all at once under "Aanpassen"), "Documenten" (the documents of its editions), "Edities" (what the system counts of each edition) and "Mail" (the mail from its addresses and contacts, which opens in Berichten › Mail). Someone at the con opens over the tab, from its address (&contact=).',
 			},
 			story: {
 				inline: false,
@@ -293,6 +339,19 @@ export const Editions: Story = {
 	},
 };
 
+export const Mail: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '1',
+					deel: 'mail',
+				},
+			},
+		},
+	},
+};
+
 export const Missing: Story = {
 	parameters: {
 		nextjs: {
@@ -306,6 +365,8 @@ export const Missing: Story = {
 			http.get('*/rest/v1/convention_agreements', () => HttpResponse.json([])),
 			http.get('*/rest/v1/convention_practical_parts', () => HttpResponse.json([])),
 			http.post('*/rest/v1/rpc/convention_edition_numbers', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/convention_mail', () => HttpResponse.json([])),
+			http.get('*/rest/v1/convention_mail_addresses', () => HttpResponse.json([])),
 		],
 	},
 };

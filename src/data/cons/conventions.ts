@@ -1,13 +1,14 @@
 // The conventions of "Cons": the list, one convention with what its tabs show, and making, changing and removing one. Whoever has Cons reads them, and with edit access changes them (RLS); the event team reads the
 // conventions too, and the editions of a convention are the cons under Evenementen that this member may see. The
-// members a page names come from consPeople.ts, the parts of its Praktisch from practicalParts.ts and the documents of
-// its editions from documents.ts.
+// members a page names come from consPeople.ts, the parts of its Praktisch from practicalParts.ts, the documents of
+// its editions from documents.ts and its mail from conventionMail.ts.
 
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import { loadConsPeople } from '@/data/cons/consPeople';
 import type { ConsPerson } from '@/data/cons/consPeople';
+import { loadConventionMail, loadConventionMailAddresses } from '@/data/cons/conventionMail';
 import { loadConventionDocuments } from '@/data/cons/documents';
 import type { ConventionDocument } from '@/data/cons/documents';
 import { loadEditionNumbers } from '@/data/cons/editions';
@@ -20,6 +21,7 @@ import { getEditionName } from '@/lib/cons/getEditionName';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
 import type { ConventionAgreement } from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
 import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
+import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import type { Enums, Tables } from '@/types/database.types';
 
 // One edition of a convention: a con under Evenementen.
@@ -108,6 +110,11 @@ export type LoadedConvention = {
 	practicalParts: LoadedPracticalPart[];
 	// The documents of its editions, newest first.
 	documents: ConventionDocument[];
+	// The mail from its addresses and its contacts in DAC's mailboxes, newest first, at most 50; empty for who may not
+	// change Cons.
+	mail: PeopleListItem[];
+	// The addresses and whole domains whose mail belongs to it, in alphabetical order; empty for who may not change Cons.
+	mailAddresses: string[];
 };
 
 // A convention with its editions, each with its event; RLS leaves out the editions whose event this member may not see
@@ -217,7 +224,7 @@ export const conventionsQuery = () => queryOptions({
 
 const loadConvention = async (conventionId: number): Promise<LoadedConvention | null> => {
 	const supabase = getSupabase();
-	const [{ data: row }, { data: contacts }, { data: agreements }, practicalParts, numbers] = await Promise.all([
+	const [{ data: row }, { data: contacts }, { data: agreements }, practicalParts, numbers, mail, mailAddresses] = await Promise.all([
 		selectConventions().eq('id', conventionId).maybeSingle().throwOnError(),
 		supabase.from('convention_contacts').select('*').eq('convention_id', conventionId).order('created_at').throwOnError(),
 		supabase
@@ -228,6 +235,8 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 			.throwOnError(),
 		loadPracticalParts(conventionId),
 		loadEditionNumbers(conventionId),
+		loadConventionMail(conventionId),
+		loadConventionMailAddresses(conventionId),
 	]);
 
 	if (!row) {
@@ -265,12 +274,15 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 		})),
 		practicalParts,
 		documents,
+		mail,
+		mailAddresses,
 	};
 };
 
 // One convention with its editions and what the system counts of each, the people at the con and the members of DAC
-// around it, what was agreed, its Praktisch and the documents of its editions, for its page and each of its tabs; null
-// when it does not exist or this member may not see it.
+// around it, what was agreed, its Praktisch, the documents of its editions and its mail, for its page and each of its
+// tabs; null when it does not exist or this member may not see it. Its mail and its addresses are contact data, which
+// the database gives only to whoever may change Cons: anyone else gets them empty.
 export const conventionQuery = (conventionId: number) => queryOptions({
 	queryKey: ['cons', conventionId],
 	queryFn: () => loadConvention(conventionId),

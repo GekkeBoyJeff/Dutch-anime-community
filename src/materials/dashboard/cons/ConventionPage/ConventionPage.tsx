@@ -2,8 +2,9 @@
 
 // ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its short name, kind, place, how often it comes
 // back and its site in the header, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie", and
-// under it its tabs "Overzicht", "Contacten", "Praktisch", "Documenten" and "Edities" (&deel=), with someone at the con
-// opened over them (&contact=). It is one static page for every convention, because the site is a static export.
+// under it its tabs "Overzicht", "Contacten", "Praktisch", "Documenten", "Edities" and, for whoever may change Cons,
+// "Mail" (&deel=), with someone at the con opened over them (&contact=). It is one static page for every convention,
+// because the site is a static export.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -31,6 +32,7 @@ import ConventionDialog from '@/materials/dashboard/cons/ConventionDialog/Conven
 import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import ConventionDocuments from '@/materials/dashboard/cons/ConventionDocuments/ConventionDocuments';
 import ConventionEditions from '@/materials/dashboard/cons/ConventionEditions/ConventionEditions';
+import ConventionMail from '@/materials/dashboard/cons/ConventionMail/ConventionMail';
 import ConventionOverview from '@/materials/dashboard/cons/ConventionOverview/ConventionOverview';
 import ConventionPractical from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
 import type { PracticalPart } from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
@@ -46,12 +48,15 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
-// The tabs that &deel= can name; without one the page shows "Overzicht".
+// The tabs that &deel= can name; without one the page shows "Overzicht". "Mail" comes after them for who may change
+// Cons only, because it shows who wrote to DAC.
 const PARTS: ConventionPart[] = ['contacten', 'praktisch', 'documenten', 'edities'];
 
 // What the convention's header needs besides the convention.
 type ConventionHeaderContext = {
 	part: ConventionPart;
+	// Shows the tab "Mail": who wrote to DAC is contact data, which only whoever may change Cons sees.
+	canEdit: boolean;
 	isEditing: boolean;
 	// Shows "Nieuwe editie": the edition is a con under Evenementen, so it also takes edit access to Evenementen.
 	canCreateEdition: boolean;
@@ -114,7 +119,7 @@ const buildConventionActions = (loaded: LoadedConvention, {
 
 // The header: "Conventie" until the convention has loaded, or when it does not exist; then its short name, name and kind, where it
 // is, how often it comes back and its site, its buttons, and the tabs with the number of people at the con, of
-// documents and of editions.
+// documents, of editions and, for whoever may change Cons, of its mail.
 const getConventionHeader = (loaded: LoadedConvention | undefined, context: ConventionHeaderContext): DashboardPageHeader => {
 	if (!loaded) {
 		return { title: 'Conventie' };
@@ -174,6 +179,13 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, context: Conv
 				url: buildConventionUrl(convention.id, 'edities'),
 				count: loaded.editions.length || undefined,
 			},
+			...(context.canEdit
+				? [{
+					label: 'Mail',
+					url: buildConventionUrl(convention.id, 'mail'),
+					count: loaded.mail.length || undefined,
+				}]
+				: []),
 		],
 	};
 };
@@ -256,7 +268,8 @@ const ConventionPage = () => {
 	const { modules } = useDashboard();
 	const canEdit = hasEditAccess(modules, 'cons');
 	const conventionId = Number(searchParams.get('id'));
-	const part: ConventionPart = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
+	const parts: ConventionPart[] = canEdit ? [...PARTS, 'mail'] : PARTS;
+	const part: ConventionPart = parts.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
 	const openContactId = Number(searchParams.get('contact'));
 	const convention = useQuery(conventionQuery(conventionId));
 	// The person at the con opened over the tab; none when the address names nobody, or someone who was removed.
@@ -335,6 +348,7 @@ const ConventionPage = () => {
 		<DashboardPage
 			{...getConventionHeader(convention.data ?? undefined, {
 				part,
+				canEdit,
 				isEditing: part === 'praktisch' && isPracticalEditing,
 				canCreateEdition: hasEditAccess(modules, 'events'),
 				onEdit: handleEdit,
@@ -379,6 +393,8 @@ const ConventionPage = () => {
 					{part === 'documenten' && <ConventionDocuments convention={loaded} />}
 
 					{part === 'edities' && <ConventionEditions convention={loaded} />}
+
+					{part === 'mail' && <ConventionMail convention={loaded} />}
 
 					{openContact && (
 						<ConventionContactSheet

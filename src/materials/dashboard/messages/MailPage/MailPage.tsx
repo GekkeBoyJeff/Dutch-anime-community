@@ -20,15 +20,13 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
+import { NO_SUBJECT } from '@/lib/messages/noSubject';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
-
-// What the list, the open conversation and its name for a screen reader show for a conversation without a subject.
-const NO_SUBJECT = '(geen onderwerp)';
 
 // The choice of mailbox that shows all of them.
 const ALL_MAILBOXES = 'all';

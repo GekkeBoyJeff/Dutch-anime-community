@@ -1,6 +1,6 @@
 // Storybook stories for ConventionOverview: the "Overzicht" of a convention with its next edition and its files, what was
-// agreed, who at DAC keeps the contact, three people at the con, each opening their contact, and the numbers of its last
-// edition, as someone who may change Cons sees it (Default).
+// agreed, who at DAC keeps the contact, three people at the con, each opening their contact, the numbers of its last
+// edition and its newest mail, as someone who may change Cons sees it (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -12,7 +12,8 @@ import ConventionOverview from './ConventionOverview';
 const NEXT_YEAR = new Date().getFullYear() + 1;
 
 // A convention as its page loads it: two editions with their numbers, three people at the con and a member of DAC, what
-// was agreed, nothing in Praktisch yet, and three documents.
+// was agreed, nothing in Praktisch yet, three documents, and its mail: two in a mailbox the signed-in member holds, and
+// one in a mailbox they do not.
 export const LOADED_CONVENTION: LoadedConvention = {
 	convention: {
 		id: 1,
@@ -24,7 +25,6 @@ export const LOADED_CONVENTION: LoadedConvention = {
 		editions_per_year: 2,
 		website: 'dutchcomiccon.com',
 		contact_member_id: 1,
-		mail_addresses: ['@jaarbeurs.nl'],
 		created_at: '2026-01-10T12:00:00Z',
 	},
 	contact: {
@@ -174,6 +174,46 @@ export const LOADED_CONVENTION: LoadedConvention = {
 			},
 		},
 	],
+	mail: [
+		{
+			key: '21',
+			avatar: { name: 'Name Surname' },
+			name: 'Name Surname',
+			sub: 'Standhuur F12, Comic Con zomer · Ja, vrijdag vanaf 14:00. Meld je bij de ingang van Hal 7.',
+			url: '/dashboard/berichten/mail/?id=21',
+			tag: {
+				value: 'info',
+				icon: 'at-sign',
+			},
+			value: 'Vandaag',
+			trailingIcon: 'chevron-right',
+		},
+		{
+			key: '22',
+			avatar: { name: 'Facturen' },
+			name: 'Facturen',
+			sub: 'Factuur standplaats winter · In de bijlage de factuur voor stand F12 in december.',
+			url: '/dashboard/berichten/mail/?id=22',
+			tag: {
+				value: 'info',
+				icon: 'at-sign',
+			},
+			value: '18 nov',
+			trailingIcon: 'chevron-right',
+		},
+		{
+			key: '23',
+			avatar: { name: 'Another Name' },
+			name: 'Another Name',
+			sub: 'Panels aanmelden voor de zomer',
+			tag: {
+				value: 'cons',
+				icon: 'at-sign',
+			},
+			value: '28 okt',
+		},
+	],
+	mailAddresses: ['@jaarbeurs.nl'],
 };
 
 const meta: Meta<typeof ConventionOverview> = {
@@ -185,7 +225,7 @@ const meta: Meta<typeof ConventionOverview> = {
 		dashboard: true,
 		docs: {
 			description: {
-				component: 'The "Overzicht" of a convention: its next edition with the files of that edition and what was agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each opening their contact, with a button to mail and to call them, and what the system counted of the last edition that is over.',
+				component: 'The "Overzicht" of a convention: its next edition with the files of that edition and what was agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each opening their contact, with a button to mail and to call them, what the system counted of the last edition that is over, and for whoever may change Cons its newest mail, which opens in Berichten › Mail for whoever may read its mailbox.',
 			},
 		},
 	},

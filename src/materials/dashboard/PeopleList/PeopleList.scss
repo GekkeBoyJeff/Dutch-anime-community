@@ -51,5 +51,17 @@
 				color: $color-secondary;
 			}
 		}
+
+		.people-list-value {
+			flex: none;
+			color: $color-secondary;
+			white-space: nowrap;
+		}
+
+		.people-list-trail {
+			display: inline-flex;
+			flex: none;
+			color: $color-secondary;
+		}
 	}
 }

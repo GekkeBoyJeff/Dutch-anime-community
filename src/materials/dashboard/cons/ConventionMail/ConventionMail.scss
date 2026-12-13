@@ -1,0 +1,23 @@
+.convention-mail {
+	.convention-mail-addresses {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(s) spacing(l);
+		padding: spacing(m) spacing(l);
+		border-radius: $card-radius;
+		background: $card;
+
+		.convention-mail-addresses-text {
+			color: $color-secondary;
+		}
+
+		.convention-mail-addresses-tags {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: spacing(s);
+		}
+	}
+}

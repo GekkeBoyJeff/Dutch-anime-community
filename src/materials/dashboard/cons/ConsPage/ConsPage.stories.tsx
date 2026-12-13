@@ -34,7 +34,6 @@ export const CONVENTIONS = [
 		editions_per_year: 1,
 		website: 'animecon.nl',
 		contact_member_id: 2,
-		mail_addresses: [],
 		created_at: '2026-01-10T12:00:00Z',
 		con_editions: [
 			buildEdition(21, `AnimeCon ${LAST_YEAR}`, `${LAST_YEAR}-05-09T08:00:00Z`, `${LAST_YEAR}-05-11T17:00:00Z`),
@@ -51,7 +50,6 @@ export const CONVENTIONS = [
 		editions_per_year: 2,
 		website: 'dutchcomiccon.com',
 		contact_member_id: 1,
-		mail_addresses: ['@jaarbeurs.nl'],
 		created_at: '2026-01-10T12:00:00Z',
 		con_editions: [
 			buildEdition(11, `Dutch Comic Con Winter ${LAST_YEAR}`, `${LAST_YEAR}-12-12T08:00:00Z`, `${LAST_YEAR}-12-13T17:00:00Z`, 'F12'),
@@ -68,7 +66,6 @@ export const CONVENTIONS = [
 		editions_per_year: 1,
 		website: null,
 		contact_member_id: 2,
-		mail_addresses: [],
 		created_at: '2026-02-01T12:00:00Z',
 		con_editions: [
 			buildEdition(31, `Elfia ${LAST_YEAR}`, `${LAST_YEAR}-04-19T08:00:00Z`, `${LAST_YEAR}-04-20T17:00:00Z`),
@@ -84,7 +81,6 @@ export const CONVENTIONS = [
 		editions_per_year: 1,
 		website: null,
 		contact_member_id: null,
-		mail_addresses: [],
 		created_at: '2026-03-01T12:00:00Z',
 		con_editions: [],
 	},
