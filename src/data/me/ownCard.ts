@@ -1,15 +1,16 @@
-// What: loads the signed-in member's own card: their members row, which RLS lets them read, my_card_token(), the only
-// way to get the secret code behind the QR on the card's back, how often their card was scanned at the DAC stand,
-// where they stand: their warns that count and a ban, through my_warns() and my_ban() (a member may not read the warns
-// and bans tables, which hold everyone's), and their supporter tier through my_support(). Their id and team group come
-// from the dashboard's layout.
-// Why: Jij › Overzicht and Start both show the card, so they load it the same way.
-// Use: const card = useQuery(ownCardQuery(own)); or const card = await loadOwnCard(own);
+// The signed-in member's own card and what they gave: their members row, which RLS lets them read, my_card_token(), the
+// only way to get the secret code behind the QR on the card's back, how often their card was scanned at the DAC stand,
+// where they stand (their warns that count and a ban, through my_warns() and my_ban(): a member may not read the warns
+// and bans tables, which hold everyone's), and their support on Ko-fi through my_support(). Their id and team group
+// come from the dashboard's layout. Jij, Start, the card button and "Jij › Supporter" show it, so they load it the same
+// way. A member changes only their own row (RLS), and the database refuses their name on the Thank you wall when they
+// never gave.
 
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, useQueryClient } from '@tanstack/react-query';
 
 import type { OwnMember } from '@/data/me/viewer';
 import { getSupabase } from '@/data/supabase';
+import { useSaveSwitch } from '@/data/useSave';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { isCounting, getStanding } from '@/lib/members/getStanding';
@@ -26,7 +27,19 @@ export type OwnWarn = {
 	isCombined: boolean;
 };
 
-// What Jij and Start show about the signed-in member.
+// What the signed-in member gave on Ko-fi, from all their donations ever.
+export type OwnSupport = {
+	// Their supporter tier; none below € 5 in total.
+	tier?: MemberCardTier;
+	// The day of their first donation; none without one.
+	since?: string;
+	// Everything they ever gave, in cents: 0 without a donation.
+	totalCents: number;
+	// Whether they may switch their name on for the Thank you wall: who gave anything at all.
+	mayBeOnThankYouWall: boolean;
+};
+
+// What Jij, Start, the card button and "Jij › Supporter" show about the signed-in member.
 export type OwnCard = {
 	name: string;
 	memberSince: string;
@@ -39,6 +52,9 @@ export type OwnCard = {
 		since: string;
 		reason: string;
 	};
+	support: OwnSupport;
+	// Whether their name is on the Thank you wall.
+	isOnThankYouWall: boolean;
 };
 
 export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
@@ -46,7 +62,7 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 	const [memberResult, tokenResult, warnsResult, banResult, supportResult, visitsResult] = await Promise.all([
 		supabase
 			.from('members')
-			.select('discord_name, discord_handle, display_name, favourite_anime, card_photo_url, rank, created_at')
+			.select('discord_name, discord_handle, display_name, favourite_anime, card_photo_url, show_on_thank_you_wall, rank, created_at')
 			// Filtered on the member's own id: with access to Leden the same select would return every member.
 			.eq('id', own.id)
 			.single()
@@ -76,8 +92,10 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 	const rankLabel = RANK_LABELS[row.rank];
 	// "november 2026" with a capital, as the start of a line: "November 2026".
 	const month = formatDate(row.created_at, 'monthWithYear');
-	// The generated type cannot know that a column of a function's result can be empty; below € 5 in total it is.
+	// The generated type cannot know that a column of a function's result can be empty: the tier below € 5 in total,
+	// the first day without a donation.
 	const tier: MemberCardTier | null = supportResult.data.tier;
+	const since: string | null = supportResult.data.since;
 
 	return {
 		name,
@@ -94,6 +112,13 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 			since: ownBan.created_at,
 			reason: ownBan.reason,
 		},
+		support: {
+			tier: tier ?? undefined,
+			since: since ?? undefined,
+			totalCents: supportResult.data.total_cents,
+			mayBeOnThankYouWall: supportResult.data.may_be_on_thank_you_wall,
+		},
+		isOnThankYouWall: row.show_on_thank_you_wall,
 		card: {
 			// The database writes ranks with an underscore (head_yakuza), the card with a hyphen (head-yakuza).
 			rank: row.rank.replace('_', '-') as MemberCardRank,
@@ -119,3 +144,31 @@ export const ownCardQuery = (own: OwnMember) => queryOptions({
 	queryKey: ['me', 'card'],
 	queryFn: () => loadOwnCard(own),
 });
+
+// Switches the member's name on the Thank you wall on or off, on "Jij › Supporter", by itself, without an "Opslaan": the
+// switch moves at once in the loaded card, goes back with a toast when saving fails, and the card loads again after
+// the last of several quick switches. The database refuses switching it on without a donation.
+export const useSaveThankYouWall = (own: OwnMember) => {
+	const queryClient = useQueryClient();
+	const { queryKey } = ownCardQuery(own);
+
+	// Puts the choice in the loaded card.
+	const showChoice = (isOn: boolean) => queryClient.setQueryData(queryKey, (card) => card && {
+		...card,
+		isOnThankYouWall: isOn,
+	});
+
+	return useSaveSwitch({
+		queryKey,
+		mutationKey: [...queryKey, 'thank-you-wall'],
+		save: (isOn: boolean) => getSupabase()
+			.from('members')
+			.update({ show_on_thank_you_wall: isOn })
+			// Filtered on the member's own id: with access to Leden the same update would reach every member.
+			.eq('id', own.id)
+			.throwOnError(),
+		show: (isOn: boolean, isBack) => showChoice(isBack ? !isOn : isOn),
+		failure: 'Je keuze is niet opgeslagen. Probeer het nog eens.',
+		refresh: queryKey,
+	});
+};

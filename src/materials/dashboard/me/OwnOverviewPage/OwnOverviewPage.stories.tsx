@@ -19,13 +19,15 @@ export const OWN_MEMBER = {
 	display_name: null,
 	favourite_anime: 'Frieren',
 	card_photo_url: null,
+	show_on_thank_you_wall: false,
 	rank: 'oyabun',
 	created_at: '2023-01-20T12:00:00Z',
 };
 
 // The card is scanned at the stand on three con days. A count is a HEAD request: the database says how many in the
-// header content-range, which a browser shows a script only when access-control-expose-headers names it.
-const countScans = () => new HttpResponse(null, {
+// header content-range, which a browser shows a script only when access-control-expose-headers names it. The supporter
+// page counts the same scans.
+export const countScans = () => new HttpResponse(null, {
 	headers: {
 		'content-range': '*/3',
 		'access-control-expose-headers': 'content-range',
@@ -101,8 +103,8 @@ const BAN = {
 const meta: Meta<typeof OwnOverviewPage> = {
 	title: 'Dashboard/Me/OwnOverviewPage',
 	component: OwnOverviewPage,
-	// OWN_MEMBER is shared data, not a story.
-	excludeStories: ['OWN_MEMBER'],
+	// OWN_MEMBER and countScans are shared data, not stories.
+	excludeStories: ['OWN_MEMBER', 'countScans'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

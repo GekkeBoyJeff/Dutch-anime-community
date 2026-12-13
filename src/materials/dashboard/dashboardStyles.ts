@@ -66,6 +66,7 @@ import '@/materials/dashboard/me/BannerField/BannerField.scss';
 import '@/materials/dashboard/me/DeleteAccount/DeleteAccount.scss';
 import '@/materials/dashboard/me/ReceiptCamera/ReceiptCamera.scss';
 import '@/materials/dashboard/me/OwnDetailsPage/OwnDetailsPage.scss';
+import '@/materials/dashboard/me/OwnSupportPage/OwnSupportPage.scss';
 import '@/materials/dashboard/me/OwnClaimsPage/OwnClaimsPage.scss';
 import '@/materials/dashboard/me/OwnClaimPage/OwnClaimPage.scss';
 import '@/materials/dashboard/me/NewClaimPage/NewClaimPage.scss';

@@ -16,7 +16,7 @@
 
 		.switch-label {
 			@include type(body);
-			font-weight: $weight-medium;
+			font-weight: var(--switch-label-weight, #{$weight-medium});
 		}
 
 		.switch-description {
