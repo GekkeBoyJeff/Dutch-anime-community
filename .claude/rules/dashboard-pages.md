@@ -139,7 +139,9 @@ shows the saved data without flashing back to the old values. The header's butto
   with the dashboard when they sign out. Both are made by `createQueryClient()` (`src/data/createQueryClient.ts`),
   which holds these defaults.
 - **The dashboard's cache is kept on the device** (`src/data/dashboardCache.ts`, in IndexedDB), so the app opens with
-  the data it showed last time and loads it again behind it. The copy holds the member's Auth user id and comes back
+  the data it showed last time and loads it again behind it. It is written when the page is hidden (the app goes to
+  the background, the tab closes), never while the dashboard is in use, because writing copies the whole cache on the
+  main thread and would make a page's entrance stutter. The copy holds the member's Auth user id and comes back
   only to them, for at most a day, and only in the build that wrote it. It holds the queries that loaded, but none that
   loads once per opening (`staleTime: 'static'`) except the viewer, which is loaded again behind its copy; and no save.
   It is removed when the session ends (`forgetDashboardCopy`: signing out, a session found gone, a deleted account).

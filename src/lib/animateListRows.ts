@@ -1,7 +1,8 @@
 // What: the ref for a list whose rows glide: a new row fades in, a removed row fades out, and the rows around it, or a
 // row moved with "Eerder" or "Later", slide to their new place. It goes on the element whose direct children are the
-// rows; an element that is itself a row of such a list gives its rows an element of their own, or it could not fade out
-// when it leaves.
+// rows, and on one level of a list only: in a list of groups (months, days), the level whose rows come and go. Every
+// list it is on keeps measuring its rows (where each one is, again every two seconds, and after an animation around it
+// ends), so each level more measures the page again.
 // Why: CSS cannot animate a row that React takes away or moves, so the small library auto-animate does it, set up once
 // here so every list of the dashboard moves at the same speed and easing. It leaves the rows a list first appears with
 // as they are, and moves nothing for someone whose system asks for less motion.

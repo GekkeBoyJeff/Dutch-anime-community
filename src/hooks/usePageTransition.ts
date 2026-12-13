@@ -26,9 +26,12 @@ export const PageTransitionContext = createContext<StartPageTransition>(() => fa
 
 export const usePageTransition = () => useContext(PageTransitionContext);
 
-// The longest the screen may stand still while the next page is not there yet (a page that was not fetched ahead):
-// then the transition is skipped, and the page appears as soon as it is there.
-const UPDATE_TIMEOUT_MS = 500;
+// The longest the screen may stand still for the next page. From the picture of the old page until React has drawn the
+// new one, with its data when the cache holds it, the browser shows nothing new. After this time the transition is
+// skipped: the old page stays on screen, live, which looks the same as its picture, and the new page appears with its
+// wave once React has drawn it. So a page that is slow to draw (a long list, a route that has not loaded yet) loses its
+// transition, instead of the screen standing still for up to half a second.
+const UPDATE_TIMEOUT_MS = 150;
 
 // A link in a dialog or a menu navigates without the transition: the browser draws the picture of the old page above
 // everything, so the dialog or menu that closes would vanish under it. The menu of the tab bar (MenuPanel) is a menu

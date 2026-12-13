@@ -44,15 +44,13 @@ const GROUPS = [
 ];
 
 // The rows stand under "Vandaag" and "Eerder": an icon in a small square, what happened with a line under it, and when.
-// Pressing a row opens where it leads and counts as reading it.
+// Pressing a row opens where it leads and counts as reading it. The rows in a group glide (animateListRows), not the
+// groups as well: rows are what comes and goes, when loading again brings new ones and when one that was read leaves.
 const NotificationList = ({
 	items,
 	onItemOpen,
 }: NotificationListProps) => (
-	<div
-		ref={animateListRows}
-		className="notification-list"
-	>
+	<div className="notification-list">
 		{items.length === 0 && (
 			<EmptyState
 				icon="bell"

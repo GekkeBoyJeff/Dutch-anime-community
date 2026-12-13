@@ -153,10 +153,7 @@ const MoneyList = ({
 	}
 
 	return (
-		<div
-			ref={animateListRows}
-			className="money-list"
-		>
+		<div className="money-list">
 			{groupPerMonth(visibleItems).map((group) => (
 				<section
 					key={group.label}
