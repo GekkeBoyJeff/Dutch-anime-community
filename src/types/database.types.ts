@@ -777,6 +777,7 @@ export type Database = {
         Row: {
           archived_at: string | null
           created_at: string
+          discord_handle: string | null
           email: string
           fields: Json
           id: number
@@ -790,6 +791,7 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           created_at?: string
+          discord_handle?: string | null
           email: string
           fields?: Json
           id?: never
@@ -803,6 +805,7 @@ export type Database = {
         Update: {
           archived_at?: string | null
           created_at?: string
+          discord_handle?: string | null
           email?: string
           fields?: Json
           id?: never
@@ -3116,6 +3119,7 @@ export type Database = {
       }
       submit_form_message: {
         Args: {
+          discord_handle?: string
           email: string
           fields?: Json
           message: string

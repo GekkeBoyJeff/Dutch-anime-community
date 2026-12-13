@@ -56,7 +56,8 @@ export type ContactFormField = {
 // What the form holds: its fields as data, the line about your data, and the button. The form sends itself to the
 // Oyabun under Berichten, so its fields must include `name`, `email`, `topic` (a choice whose values are the topics:
 // 'contact', 'cons', 'partners', 'pers', 'help_mee'), `subject` (a line of text, the title of the message in Berichten)
-// and `message`. Any other field (such as Discord) goes along under its label and shows in Berichten as a row of its own.
+// and `message`, and may include `discord_handle` (the sender's Discord name, which Berichten looks up among the
+// members). Any other field goes along under its label and shows in Berichten as a row of its own.
 export type ContactFormContent = {
 	// The fields, in order.
 	fields: ContactFormField[];
@@ -115,7 +116,12 @@ type FormState = 'idle' | 'sending' | 'sent' | 'failed' | 'limited';
 const TOO_MANY_FORMS = 'PT429';
 
 // The fields submit_form_message() takes on their own; every other field is sent in its list of extra fields.
-const OWN_FIELDS = ['name', 'email', 'topic', 'subject', 'message'];
+const OWN_FIELDS = ['name', 'email', 'discord_handle', 'topic', 'subject', 'message'];
+
+// The Discord name, checked in the browser before sending, so a visitor who types their display name hears why
+// instead of the whole form being refused: submit_form_message() takes 2 to 32 letters, digits, "_" and ".", with or
+// without "@" in front. Capitals are allowed here, because the database writes the name in lower case.
+const DISCORD_NAME_PATTERN = '@?[A-Za-z0-9_.]{2,32}';
 
 // The extra fields that were filled in, as the label and value pairs submit_form_message() stores, in the order of the
 // form. An empty field is left out, so Berichten only shows what someone wrote.
@@ -143,11 +149,13 @@ const ContactFormInput = ({
 }: ContactFormInputProps) => {
 	// For a choice: the chosen option, starting from the one the editor set.
 	const [chosen, setChosen] = useState(field.defaultValue ?? null);
+	const isDiscordName = field.name === 'discord_handle';
 
 	return (
 		<Field
 			label={field.label}
 			name={field.name}
+			error={isDiscordName ? 'Je gebruikersnaam op Discord: alleen letters, cijfers, _ en .' : undefined}
 		>
 			{field.kind === 'select' && (
 				<Select
@@ -175,6 +183,7 @@ const ContactFormInput = ({
 					placeholder={field.placeholder}
 					required={field.required}
 					maxLength={field.maxLength}
+					pattern={isDiscordName ? DISCORD_NAME_PATTERN : undefined}
 				/>
 			)}
 		</Field>
@@ -234,6 +243,7 @@ const ContactForm = ({
 				topic: String(values.topic ?? 'contact') as MessageTopic,
 				name: String(values.name ?? ''),
 				email: String(values.email ?? ''),
+				discord_handle: String(values.discord_handle ?? ''),
 				subject: String(values.subject ?? ''),
 				message: String(values.message ?? ''),
 				page: window.location.pathname,

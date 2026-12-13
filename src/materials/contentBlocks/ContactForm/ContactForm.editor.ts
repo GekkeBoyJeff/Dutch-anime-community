@@ -30,6 +30,13 @@ export const contactFormEditor: BlockEditor = {
 					required: true,
 				},
 				{
+					kind: 'text',
+					name: 'discord_handle',
+					label: 'Discord-naam',
+					placeholder: '@naam',
+					maxLength: 33,
+				},
+				{
 					kind: 'select',
 					name: 'topic',
 					label: 'Waar gaat het over?',

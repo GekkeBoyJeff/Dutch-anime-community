@@ -1,7 +1,8 @@
 // MessageConversation is an open conversation in "Berichten", as a chat: on top what it is and where it came in, its
-// subject and who it is with, the button to archive it and a ⋯ menu; what they sent on the left and the answers of DAC
-// on the right, with how far sending got and a way to send a refused one again; and the field to answer, always at the
-// bottom. "Formulieren" and "Mail" both show their conversations with it.
+// subject and who it is with, the button to archive it and a ⋯ menu, and the member who sent it when they are known;
+// what they sent on the left and the answers of DAC on the right, with how far sending got and a way to send a refused
+// one again; and the field to answer, always at the bottom. "Formulieren" and "Mail" both show their conversations with
+// it.
 
 import { useState } from 'react';
 
@@ -23,6 +24,8 @@ import type { Fact } from '@/materials/components/FactList/FactList';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
+import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
+import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import FieldWithButton from '@/materials/forms/FieldWithButton/FieldWithButton';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
@@ -78,6 +81,9 @@ export type MessageConversationProps = {
 	contactName?: string;
 	// The address of who it is with, where an answer goes.
 	contactAddress: string;
+	// The member who sent it, under the address: their face, name, since when they are a member, and the way to their
+	// dossier. Defaults to none.
+	member?: PeopleListItem;
 	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions). Defaults to none.
 	action?: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
@@ -329,6 +335,7 @@ const MessageConversation = ({
 	title,
 	contactName,
 	contactAddress,
+	member,
 	action,
 	menuLabel,
 	menuItems,
@@ -355,6 +362,7 @@ const MessageConversation = ({
 		<p className="body is-small message-conversation-contact">
 			{contactName ? `${contactName} · ${contactAddress}` : contactAddress}
 		</p>
+		{member && <PeopleList items={[member]} />}
 
 		<ConversationBubbles items={items} />
 
