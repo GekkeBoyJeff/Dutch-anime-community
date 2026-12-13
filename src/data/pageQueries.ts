@@ -24,6 +24,7 @@ import { conEditionQuery } from '@/data/events/conEdition';
 import { eventDraftQuery } from '@/data/events/eventDraft';
 import { eventDetailsQuery, eventsQuery } from '@/data/events/events';
 import { badgeScanQuery } from '@/data/events/scan';
+import { ownBadgesQuery } from '@/data/me/ownBadges';
 import { ownCardQuery } from '@/data/me/ownCard';
 import { claimFormQuery, ownClaimQuery, ownClaimsQuery } from '@/data/me/ownClaims';
 import { ownDetailsQuery } from '@/data/me/ownDetails';
@@ -86,6 +87,7 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/inhoud/posts/': (client) => client.prefetchQuery(postsQuery()),
 	'/dashboard/inhoud/posts/post/': (client, params, own) => client.prefetchQuery(postQuery(getId(params), own.id)),
 	'/dashboard/jij/': (client, _params, own) => client.prefetchQuery(ownCardQuery(own)),
+	'/dashboard/jij/badges/': (client) => client.prefetchQuery(ownBadgesQuery()),
 	'/dashboard/jij/declaraties/': (client, _params, own) => client.prefetchQuery(ownClaimsQuery(own.id)),
 	'/dashboard/jij/declaraties/declaratie/': (client, params, own) => client.prefetchQuery(ownClaimQuery(getId(params), own.id)),
 	'/dashboard/jij/declaraties/nieuw/': (client, params, own) => client.prefetchQuery(claimFormQuery(params.get('opnieuw') ? Number(params.get('opnieuw')) : undefined, own.id)),

@@ -71,6 +71,7 @@ import '@/materials/dashboard/me/OwnSupportPage/OwnSupportPage.scss';
 import '@/materials/dashboard/me/OwnClaimsPage/OwnClaimsPage.scss';
 import '@/materials/dashboard/me/OwnClaimPage/OwnClaimPage.scss';
 import '@/materials/dashboard/me/NewClaimPage/NewClaimPage.scss';
+import '@/materials/dashboard/me/OwnBadgesPage/OwnBadgesPage.scss';
 import '@/materials/dashboard/members/MemberLinkDialog/MemberLinkDialog.scss';
 import '@/materials/dashboard/members/MemberHistory/MemberHistory.scss';
 import '@/materials/dashboard/members/MemberOverviewTab/MemberOverviewTab.scss';

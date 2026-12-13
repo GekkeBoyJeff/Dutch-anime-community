@@ -1,0 +1,36 @@
+.own-badges {
+	display: contents;
+
+	.own-badges-hint {
+		color: $color-secondary;
+	}
+
+	.own-badges-stamps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(xl) spacing(l);
+	}
+
+	.own-badges-next-column {
+		align-self: start;
+	}
+
+	.own-badges-next {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(xs);
+
+		.own-badges-next-name {
+			font-weight: $weight-medium;
+		}
+
+		.own-badges-next-when {
+			color: $color-secondary;
+		}
+
+		.button {
+			margin-block-start: spacing(m);
+		}
+	}
+}

@@ -49,7 +49,7 @@ export const NEXT_CON = [
 const meta: Meta<typeof BadgeStamps> = {
 	title: 'Dashboard/Me/BadgeStamps',
 	component: BadgeStamps,
-	// BADGES and NEXT_CON are shared data, not stories: OwnOverviewPage answers with them too.
+	// BADGES and NEXT_CON are shared data, not stories: OwnOverviewPage and OwnBadgesPage answer with them too.
 	excludeStories: ['BADGES', 'NEXT_CON'],
 	parameters: {
 		layout: 'padded',

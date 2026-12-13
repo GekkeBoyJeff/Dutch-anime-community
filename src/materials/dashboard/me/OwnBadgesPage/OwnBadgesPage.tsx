@@ -1,0 +1,205 @@
+'use client';
+
+// OwnBadgesPage is "Jij › Badges", at /dashboard/jij/badges/: a stamp for every con where your card was scanned at the
+// DAC stand, by year with the newest year first, and the next con where you can get one, dashed in its year and as
+// "Volgende kans" with the way to its page. Without a badge yet it says how you get one.
+
+import { useQuery } from '@tanstack/react-query';
+
+import { ownBadgesQuery } from '@/data/me/ownBadges';
+import type { OwnBadge, OwnBadges, OwnNextCon } from '@/data/me/ownBadges';
+import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { formatDate } from '@/lib/formatDates';
+import Button from '@/materials/basics/Button/Button';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Stack from '@/materials/basics/Stack/Stack';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import Stamp from '@/materials/components/Stamp/Stamp';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
+
+// The header: "Badges", and once they have loaded how many cons since when ("3 cons, sinds december 2025"), or where
+// the first badge is to be had.
+const getOwnBadgesHeader = (badges: OwnBadges | undefined): DashboardPageHeader => {
+	if (!badges) {
+		return { title: 'Badges' };
+	}
+
+	const oldest = badges.items[0];
+
+	if (!oldest) {
+		return {
+			title: 'Badges',
+			facts: [{ text: 'Je eerste badge haal je bij de DAC-stand' }],
+		};
+	}
+
+	const cons = badges.items.length === 1 ? '1 con' : `${badges.items.length} cons`;
+
+	return {
+		title: 'Badges',
+		facts: [{ text: `${cons}, sinds ${formatDate(oldest.scannedOnDate, 'monthWithYear')}` }],
+	};
+};
+
+// Every year with a badge or the next con, the newest first, with its badges (the oldest first, as the loader gives
+// them) and the next con when it falls in that year. The next con has not ended, so its year is the newest.
+const groupBadgesByYear = ({ items, next }: OwnBadges) => {
+	const years = new Set(items.map((badge) => badge.year));
+
+	if (next) {
+		years.add(next.year);
+	}
+
+	const newestFirst = [...years].toSorted((first, second) => second.localeCompare(first));
+
+	return newestFirst.map((year) => ({
+		year,
+		items: items.filter((badge) => badge.year === year),
+		next: next?.year === year ? next : undefined,
+	}));
+};
+
+type OwnNextConCardProps = {
+	// The next con where the member can get a badge.
+	next: OwnNextCon;
+};
+
+// "Volgende kans": the next con, its days and its place, and the way to its page.
+const OwnNextConCard = ({ next }: OwnNextConCardProps) => (
+	<Card title="Volgende kans">
+		<div className="own-badges-next">
+			<p className="body own-badges-next-name">{next.eventName}</p>
+			<p className="body is-small own-badges-next-when">{`${next.days} · ${next.place}`}</p>
+			<Button
+				value="Naar het event"
+				variant="outline"
+				url={buildEventPageUrl(next.eventId)}
+			/>
+		</div>
+	</Card>
+);
+
+type OwnBadgeYearCardProps = {
+	// The year: "2026".
+	year: string;
+	// The badges of that year, the oldest first.
+	items: OwnBadge[];
+	// The next con, when it falls in that year. Defaults to none.
+	next?: OwnNextCon;
+};
+
+// One year: a stamp for every badge of it, and the next con dashed after them, with how to get it, when it falls in
+// that year.
+const OwnBadgeYearCard = ({ year, items, next }: OwnBadgeYearCardProps) => (
+	<Card title={year}>
+		{next && <p className="body is-small own-badges-hint">Scan je kaart bij de DAC-stand</p>}
+		<ul className="own-badges-stamps">
+			{items.map((badge) => (
+				<li key={badge.eventId}>
+					<Stamp
+						value={badge.shortName}
+						text={badge.edition}
+						title={badge.name}
+						sub={formatDate(badge.scannedOnDate, 'shortDay')}
+					/>
+				</li>
+			))}
+			{next && (
+				<li>
+					<Stamp
+						label="Volgende"
+						value={next.shortName}
+						text={next.firstDay}
+						title={next.name}
+						sub={next.days}
+						isUpcoming
+					/>
+				</li>
+			)}
+		</ul>
+	</Card>
+);
+
+type OwnBadgesContentProps = {
+	// The member's badges and the next con.
+	badges: OwnBadges;
+};
+
+// The page once the badges have loaded: the years, or how you get your first badge, with the next chance beside them
+// on a laptop and below them on a tablet and a phone.
+const OwnBadgesContent = ({ badges }: OwnBadgesContentProps) => {
+	const { items, next } = badges;
+
+	return (
+		<Columns>
+			<Column
+				span={{
+					default: 12,
+					desktop: next ? 8 : 12,
+				}}
+			>
+				{items.length === 0 ? (
+					<Card ariaLabel="Nog geen badges">
+						{next && (
+							<Stamp
+								label="Volgende"
+								value={next.shortName}
+								text={next.firstDay}
+								isUpcoming
+							/>
+						)}
+						<EmptyState
+							title="Nog geen badges"
+							text="Op elke con waar je je kaart bij de DAC-stand laat scannen, krijg je een badge."
+						/>
+					</Card>
+				) : (
+					<Stack>
+						{groupBadgesByYear(badges).map((badgeYear) => (
+							<OwnBadgeYearCard
+								key={badgeYear.year}
+								year={badgeYear.year}
+								items={badgeYear.items}
+								next={badgeYear.next}
+							/>
+						))}
+					</Stack>
+				)}
+			</Column>
+
+			{next && (
+				<Column
+					span={{
+						default: 12,
+						desktop: 4,
+					}}
+					// Its own height beside the years; level with the card without badges, as the empty page shows it.
+					className={items.length > 0 ? 'own-badges-next-column' : undefined}
+				>
+					<OwnNextConCard next={next} />
+				</Column>
+			)}
+		</Columns>
+	);
+};
+
+const OwnBadgesPage = () => {
+	const badges = useQuery(ownBadgesQuery());
+
+	return (
+		<div className="own-badges">
+			<DashboardPage
+				{...getOwnBadgesHeader(badges.data)}
+				query={badges}
+				failedText="Je badges zijn niet geladen."
+			>
+				{(loaded) => <OwnBadgesContent badges={loaded} />}
+			</DashboardPage>
+		</div>
+	);
+};
+
+export default OwnBadgesPage;

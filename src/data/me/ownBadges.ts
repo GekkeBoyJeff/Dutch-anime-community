@@ -1,7 +1,7 @@
-// The signed-in member's badges, for the card "Badges" on "Jij": one for every con where their card was scanned at the
-// DAC stand, and the next con where they can get one. A member may not read conventions, so both come from functions
-// that give only what a badge shows: my_badges() and my_next_con(). A scan is made at the stand on another device, and
-// nothing here saves.
+// The signed-in member's badges, for the card "Badges" on "Jij" and the page "Jij › Badges": one for every con where
+// their card was scanned at the DAC stand, and the next con where they can get one. A member may not read conventions,
+// so both come from functions that give only what a badge shows: my_badges() and my_next_con(). A scan is made at the
+// stand on another device, and nothing here saves.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -23,10 +23,18 @@ export type OwnBadge = {
 	name: string;
 	// The day the card was first scanned there: "21 mrt" this year, "14 dec 2025" in another.
 	scannedOn: string;
+	// That day as the database writes a date, for the page to write it in its own shapes: "2025-12-14".
+	scannedOnDate: string;
+	// The year of that day, which the page puts the badge under: "2025".
+	year: string;
 };
 
 // The next con where the member can get a badge.
 export type OwnNextCon = {
+	// The con, for "Naar het event".
+	eventId: number;
+	// The con's own name: "Dutch Comic Con winter".
+	eventName: string;
 	// The short name of its convention: "DCC".
 	shortName: string;
 	// The short name with the edition: "DCC winter".
@@ -37,9 +45,13 @@ export type OwnNextCon = {
 	days: string;
 	// Its convention's name, or its own without one: "Dutch Comic Con".
 	conventionName: string;
+	// Where it is: "Jaarbeurs Utrecht".
+	place: string;
+	// The year of its first day, which the page puts its stamp under: "2026".
+	year: string;
 };
 
-// What the card "Badges" shows.
+// What the card "Badges" and the page "Jij › Badges" show.
 export type OwnBadges = {
 	// Every badge, the oldest first, as the stamps stand in a row.
 	items: OwnBadge[];
@@ -87,6 +99,8 @@ const loadOwnBadges = async (): Promise<OwnBadges> => {
 			edition: edition ? `${edition.charAt(0).toUpperCase()}${edition.slice(1)} ${shortYear}` : year,
 			name: getBadgeName(row.short_name, edition),
 			scannedOn: formatShortDay(row.scanned_on),
+			scannedOnDate: row.scanned_on,
+			year,
 		};
 	});
 	const nextRow = nextResult.data;
@@ -98,17 +112,21 @@ const loadOwnBadges = async (): Promise<OwnBadges> => {
 	return {
 		items,
 		next: {
+			eventId: nextRow.event_id,
+			eventName: nextRow.event_name,
 			shortName: nextRow.short_name,
 			name: getBadgeName(nextRow.short_name, getEdition(nextRow.event_name, nextRow.convention_name)),
 			firstDay: formatDate(nextRow.starts_at, 'shortDay'),
 			days: formatDaysWithMonth(nextRow.starts_at, nextRow.ends_at),
 			conventionName: nextRow.convention_name,
+			place: nextRow.place,
+			year: formatDate(nextRow.starts_at, 'year'),
 		},
 	};
 };
 
-// The badges and the next con for the card "Badges" (BadgeStamps), under ['me', 'badges'], so a refresh of everything
-// about the member loads them again too.
+// The badges and the next con for the card "Badges" (BadgeStamps) and the page "Jij › Badges" (OwnBadgesPage), under
+// ['me', 'badges'], so a refresh of everything about the member loads them again too.
 export const ownBadgesQuery = () => queryOptions({
 	queryKey: ['me', 'badges'],
 	queryFn: loadOwnBadges,

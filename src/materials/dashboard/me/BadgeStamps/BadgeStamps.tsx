@@ -1,11 +1,12 @@
 // BadgeStamps is the card "Badges": a stamp for every con where your card was scanned at the DAC stand, with the next
-// con dashed, or, below the laptop width, a row of small stamps with how many and the next chance. It loads the badges
-// itself and shows nothing in the card while they load.
+// con dashed, or, below the laptop width, a row of small stamps with how many and the next chance, and "Alles" to the
+// page with all your badges. It loads the badges itself and shows nothing in the card while they load.
 
 import { useQuery } from '@tanstack/react-query';
 
 import { ownBadgesQuery } from '@/data/me/ownBadges';
 import type { OwnBadges } from '@/data/me/ownBadges';
+import { OWN_BADGES_URL } from '@/lib/me/buildOwnUrls';
 import Card from '@/materials/components/Card/Card';
 import Stamp from '@/materials/components/Stamp/Stamp';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
@@ -92,6 +93,10 @@ const BadgeStamps = () => {
 	return (
 		<Card
 			title="Badges"
+			link={{
+				value: 'Alles',
+				url: OWN_BADGES_URL,
+			}}
 			className="badge-stamps"
 		>
 			<QueryContent
