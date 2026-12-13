@@ -1,8 +1,11 @@
-// What: reads QR codes with the phone's back camera: shows the camera in a video element and hands every code it reads
-// to a callback, until it stops. A code held in view is handed on once, not on every frame.
+// What: reads QR codes with the phone's back camera: shows the camera in a video element and, while it reads, hands
+// every code it reads to a callback. A code held in view is handed on once, not on every frame. The camera films on
+// while it does not read (the scanner shows "Vandaag", the search or a visitor's card), so its picture is there at once
+// when it reads again, instead of starting the camera anew, which takes a phone a second or two; that costs some
+// battery, which is fine for as long as the scanner is open.
 // Why: the badge scanner of a con day reads a member's card this way; the reader and its timer belong with the camera,
 // apart from the screen that shows the result.
-// Use: const videoRef = useQrCamera(isScanning, handleCode, () => setIsRefused(true)); then
+// Use: const videoRef = useQrCamera(isCameraOn, isReading, handleCode, () => setIsRefused(true)); then
 //      <Viewfinder videoRef={videoRef} />
 
 import { useEffect, useEffectEvent, useRef } from 'react';
@@ -77,12 +80,13 @@ const makeQrReader = async (): Promise<QrReader> => {
 	};
 };
 
-// While `isScanning`, the back camera plays in the video (useBackCamera) and every SCAN_INTERVAL one frame goes to the QR
-// reader; a code found goes to `onCode`, trimmed, unless the same code was read less than SAME_CODE_PAUSE ago. Both
-// stop when `isScanning` turns false or the page closes. When the browser refuses the camera, or the reader does not
-// load, `onNoCamera` is called. Returns the ref for the video.
-export const useQrCamera = (isScanning: boolean, onCode: (code: string) => void, onNoCamera: () => void) => {
-	const videoRef = useBackCamera(isScanning, QR_CAMERA_SIZE, onNoCamera);
+// While `isOn`, the back camera plays in the video (useBackCamera); while it also `isReading`, every SCAN_INTERVAL one
+// frame goes to the QR reader, and a code found goes to `onCode`, trimmed, unless the same code was read less than
+// SAME_CODE_PAUSE ago. The reading stops when `isReading` turns false, the camera when `isOn` does, the page is hidden
+// or it closes. When the browser refuses the camera, or the reader does not load, `onNoCamera` is called. Returns the
+// ref for the video.
+export const useQrCamera = (isOn: boolean, isReading: boolean, onCode: (code: string) => void, onNoCamera: () => void) => {
+	const videoRef = useBackCamera(isOn, QR_CAMERA_SIZE, onNoCamera);
 	// A ref, not state: the timer reads it between frames without a new render, so a slow read never starts twice.
 	const isBusy = useRef(false);
 	// The last code read and when, so a card held in view counts as one read.
@@ -100,8 +104,14 @@ export const useQrCamera = (isScanning: boolean, onCode: (code: string) => void,
 	}, []);
 
 	useEffect(() => {
-		if (!isScanning) {
+		if (!isOn || !isReading) {
 			return;
+		}
+
+		// Safari pauses a video it does not show (the camera behind "Vandaag"), while the camera's stream stays live: it
+		// plays on at once.
+		if (videoRef.current?.srcObject && videoRef.current.paused) {
+			void videoRef.current.play();
 		}
 
 		let timer: number | undefined;
@@ -155,7 +165,7 @@ export const useQrCamera = (isScanning: boolean, onCode: (code: string) => void,
 			isStopped = true;
 			window.clearInterval(timer);
 		};
-	}, [isScanning, videoRef]);
+	}, [isOn, isReading, videoRef]);
 
 	return videoRef;
 };

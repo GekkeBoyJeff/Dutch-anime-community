@@ -1,13 +1,28 @@
-// What: plays the phone's back camera in a video element while `isOn`, and stops it when that turns false or the screen
-// closes; a browser without a camera, or that refuses it, calls `onUnavailable`.
+// What: plays the phone's back camera in a video element while `isOn` and the page is on screen, and stops it when
+// either ends or the screen closes; a browser without a camera, or that refuses it, calls `onUnavailable`.
 // Why: the viewfinder for a receipt and the badge scanner of a con day both film with the back camera, so starting it,
 // stopping it and what happens when it is refused are written once.
 // Use: const videoRef = useBackCamera(true, { width: { ideal: 1920 } }, onUnavailable); then <video ref={videoRef} />
 
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from 'react';
+
+// Whether the page is on screen. A page behind another app or tab, or on a locked phone, is hidden: the camera then
+// stops, so its light goes out and no battery goes to a picture nobody sees, and it starts again when the page is back.
+const subscribeToVisibility = (onChange: () => void) => {
+	document.addEventListener('visibilitychange', onChange);
+
+	return () => document.removeEventListener('visibilitychange', onChange);
+};
+const isPageVisible = () => document.visibilityState === 'visible';
+// Without a browser (the static export) there is no page to film.
+const isVisibleOnServer = () => false;
 
 export const useBackCamera = (isOn: boolean, constraints: MediaTrackConstraints, onUnavailable: () => void) => {
 	const videoRef = useRef<HTMLVideoElement>(null);
+	// useSyncExternalStore is React's way to read a value that lives outside React: it renders again when the page is
+	// hidden or shown.
+	const isVisible = useSyncExternalStore(subscribeToVisibility, isPageVisible, isVisibleOnServer);
+	const isFilming = isOn && isVisible;
 	// The latest constraints and onUnavailable, without being a reason to start the camera again: a caller passes new ones
 	// on every render.
 	const requestCamera = useEffectEvent(() => navigator.mediaDevices.getUserMedia({
@@ -20,7 +35,7 @@ export const useBackCamera = (isOn: boolean, constraints: MediaTrackConstraints,
 	const handleUnavailable = useEffectEvent(onUnavailable);
 
 	useEffect(() => {
-		if (!isOn) {
+		if (!isFilming) {
 			return;
 		}
 
@@ -56,7 +71,7 @@ export const useBackCamera = (isOn: boolean, constraints: MediaTrackConstraints,
 			isStopped = true;
 			stream?.getTracks().forEach((track) => track.stop());
 		};
-	}, [isOn]);
+	}, [isFilming]);
 
 	return videoRef;
 };

@@ -23,11 +23,6 @@
 			align-items: center;
 			gap: spacing(l);
 			min-block-size: 0;
-			padding-block-start: spacing(4xl);
-
-			@include bp(tablet) {
-				padding-block-start: spacing(3xl);
-			}
 
 			@include bp(tablet, true) {
 				&.is-hidden {
@@ -37,96 +32,6 @@
 
 			@include bp(desktop) {
 				flex: 3;
-				padding-block-start: 0;
-			}
-
-			.badge-scan-status {
-				position: absolute;
-				inset-inline: 0;
-				inset-block-start: 0;
-				z-index: 1;
-				display: flex;
-				justify-content: center;
-
-				@include bp(desktop) {
-					inset-block-start: spacing(l);
-				}
-
-				.badge-scan-bar {
-					display: flex;
-					align-items: center;
-					gap: spacing(m);
-					inline-size: min(100%, 26rem);
-					padding: spacing(s) spacing(l) spacing(s) spacing(s);
-					border-radius: $rounded-m;
-					text-align: start;
-					box-shadow: $shadow-medium;
-					transition:
-						opacity $speed $ease,
-						transform $speed $ease;
-
-					@starting-style {
-						opacity: 0;
-						transform: translateY(-0.5rem);
-					}
-
-					.avatar {
-						flex: none;
-					}
-
-					.badge-scan-bar-icon {
-						display: flex;
-						flex: none;
-						align-items: center;
-						justify-content: center;
-						inline-size: 2.5rem;
-						aspect-ratio: 1;
-						border-radius: 50%;
-					}
-
-					.badge-scan-bar-text {
-						display: flex;
-						flex-direction: column;
-						min-inline-size: 0;
-
-						.badge-scan-bar-line {
-							color: $color-secondary;
-						}
-					}
-
-					&.is-good {
-						.avatar {
-							box-shadow: 0 0 0 $line-strong $status-success-dot;
-						}
-
-						.badge-scan-bar-icon {
-							background-color: $status-success;
-							color: $status-success-text;
-						}
-					}
-
-					&.is-yellow {
-						.avatar {
-							box-shadow: 0 0 0 $line-strong $status-warning-dot;
-						}
-
-						.badge-scan-bar-icon {
-							background-color: $status-warning;
-							color: $status-warning-text;
-						}
-					}
-
-					&.is-red {
-						.avatar {
-							box-shadow: 0 0 0 $line-strong $status-error-dot;
-						}
-
-						.badge-scan-bar-icon {
-							background-color: $status-error;
-							color: $status-error-text;
-						}
-					}
-				}
 			}
 
 			.badge-scan-help {
@@ -188,7 +93,105 @@
 
 				@include bp(desktop) {
 					position: absolute;
-					inset-block-end: spacing(l);
+					inset-block-start: spacing(l);
+				}
+			}
+
+			.badge-scan-status {
+				position: absolute;
+				inset-inline: 0;
+				inset-block-end: 0;
+				z-index: 1;
+				display: flex;
+				justify-content: center;
+				pointer-events: none;
+
+				@include bp(tablet) {
+					inset-block-end: max(#{spacing(l)}, env(safe-area-inset-bottom));
+				}
+
+				.badge-scan-bar {
+					display: flex;
+					align-items: center;
+					gap: spacing(m);
+					inline-size: min(100%, 26rem);
+					padding: spacing(s) spacing(l) spacing(s) spacing(s);
+					border-radius: $rounded-m;
+					text-align: start;
+					box-shadow: $shadow-medium;
+					pointer-events: auto;
+					transition:
+						opacity $speed $ease,
+						translate $speed $ease,
+						visibility $speed;
+
+					@starting-style {
+						opacity: 0;
+						translate: 0 spacing(s);
+					}
+
+					.avatar {
+						flex: none;
+					}
+
+					.badge-scan-bar-icon {
+						display: flex;
+						flex: none;
+						align-items: center;
+						justify-content: center;
+						inline-size: 2.5rem;
+						aspect-ratio: 1;
+						border-radius: 50%;
+					}
+
+					.badge-scan-bar-text {
+						display: flex;
+						flex-direction: column;
+						min-inline-size: 0;
+
+						.badge-scan-bar-line {
+							color: $color-secondary;
+						}
+					}
+
+					&.is-good {
+						.avatar {
+							box-shadow: 0 0 0 $line-strong $status-success-dot;
+						}
+
+						.badge-scan-bar-icon {
+							background-color: $status-success;
+							color: $status-success-text;
+						}
+					}
+
+					&.is-yellow {
+						.avatar {
+							box-shadow: 0 0 0 $line-strong $status-warning-dot;
+						}
+
+						.badge-scan-bar-icon {
+							background-color: $status-warning;
+							color: $status-warning-text;
+						}
+					}
+
+					&.is-red {
+						.avatar {
+							box-shadow: 0 0 0 $line-strong $status-error-dot;
+						}
+
+						.badge-scan-bar-icon {
+							background-color: $status-error;
+							color: $status-error-text;
+						}
+					}
+
+					&.is-invisible {
+						visibility: hidden;
+						opacity: 0;
+						translate: 0 spacing(s);
+					}
 				}
 			}
 		}

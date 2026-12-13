@@ -3,14 +3,14 @@
 // BadgeScanPage is "Kaart scannen", at /dashboard/evenementen/scannen/: the camera over the whole screen, for whoever
 // may use Apps, for a con's own staff and for the event team at a meetup, on the day of a con or a meetup. Opened from
 // Apps it counts for the con of today, else the meetup of today; from an event's page (?id=) for that event. Every card
-// it reads counts a visit, once per event: a bar at the top says what the scan did while the camera reads on, and
-// tapping a counted bar shows the visitor's whole card. "Vandaag" lists the day's visitors: beside the camera on a
-// laptop, under it on a tablet, as a second tab on a phone. A visitor whose card will not scan is found by their
-// username. Without internet a scan waits in the tab and counts as soon as it is back.
+// it reads counts a visit, once per event: a bar under the frame says for a few seconds what the scan did while the
+// camera reads on, and tapping a counted bar shows the visitor's whole card. "Vandaag" lists the day's visitors: beside
+// the camera on a laptop, under it on a tablet, as a second tab on a phone. A visitor whose card will not scan is found
+// by their username. Without internet a scan waits in the tab and counts as soon as it is back.
 
 import { onlineManager, useMutationState, useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { badgeScanQuery, isUnknownCard, SCAN_MUTATION_KEY, useScanVisitor } from '@/data/events/scan';
 import type { BadgeScanEvent, EventScan, ScanResult } from '@/data/events/scan';
@@ -51,6 +51,9 @@ type ScanTab = 'scan' | 'today';
 // How many faces "Net gescand" shows.
 const RECENT_FACES = 3;
 
+// How long the bar says what a scan did, in milliseconds: time to read its two lines, and gone before the next visitor.
+const NOTICE_SHOWN_MS = 5000;
+
 // The code behind a card's QR: the member's card_token, a UUID.
 const CARD_CODE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -88,8 +91,8 @@ const NOTICE_TEXTS = {
 	},
 } satisfies Record<string, { icon: IconName; title: string; text: string; tone: ViewfinderTone }>;
 
-// What the last scan did, as the bar at the top says it: the scan's answer with the event it counted at, or what went
-// wrong without one.
+// What the last scan did, as the bar under the frame says it: the scan's answer with the event it counted at, or what
+// went wrong without one.
 type ScanNotice = { result: ScanResult; event: BadgeScanEvent } | { kind: keyof typeof NOTICE_TEXTS };
 
 // The scanner's words that differ by the kind of event: the event in a sentence, what a visitor's visits are (a meetup
@@ -124,17 +127,20 @@ const getScanTone = (notice?: ScanNotice): ViewfinderTone => {
 type ScanBarProps = {
 	// What the last scan did.
 	notice: ScanNotice;
+	// Whether the bar still says it; once its time is up it fades out.
+	isShown: boolean;
 	// Opens the visitor's whole card, for a scan with a visitor.
 	onOpen: (result: ScanResult) => void;
 };
 
-// The bar at the top after a scan: the visitor with "+1 bezoek" or when they were counted at this event, or what went
-// wrong. A bar with a visitor opens their whole card.
+// The bar under the frame after a scan: the visitor with "+1 bezoek" or when they were counted at this event, or what
+// went wrong. A bar with a visitor opens their whole card.
 const ScanBar = ({
 	notice,
+	isShown,
 	onOpen,
 }: ScanBarProps) => {
-	const className = classNames('badge-scan-bar', `is-${getScanTone(notice)}`);
+	const className = classNames('badge-scan-bar', `is-${getScanTone(notice)}`, !isShown && 'is-invisible');
 
 	if ('result' in notice) {
 		const { result, event } = notice;
@@ -391,6 +397,7 @@ const BadgeScanPage = () => {
 	const [notice, setNotice] = useState<ScanNotice>();
 	// Counts the notices shown, so each new one is a new bar that slides in, also when it says the same as the last.
 	const [noticeCount, setNoticeCount] = useState(0);
+	const [isNoticeShown, setIsNoticeShown] = useState(false);
 	const [openResult, setOpenResult] = useState<ScanResult>();
 	const [tab, setTab] = useState<ScanTab>('scan');
 	const [query, setQuery] = useState('');
@@ -418,15 +425,39 @@ const BadgeScanPage = () => {
 	// The search sits in the bar while the camera is on; while the scanner loads for a camera that will start, it stands
 	// there already, disabled, so the bar does not change when the data arrives.
 	const hasSearchAction = canSearch || (scanner.isPending && isCameraExpected);
-	// The camera stops while the whole card or the search is open, and on a phone while "Vandaag" is shown.
-	const isScanning = isCameraOn && !openResult && !isSearchOpen && !(isPhone && tab === 'today');
+	// The camera reads no card while the whole card or the search is open, and on a phone while "Vandaag" is shown. It
+	// keeps filming meanwhile, so its picture is there at once when it reads again.
+	const isReading = isCameraOn && !openResult && !isSearchOpen && !(isPhone && tab === 'today');
+	const [wasReading, setWasReading] = useState(isReading);
 	const todayScans = (scanner.data?.scans ?? []).filter((scan) => scan.scanned_on === event?.day);
 	const tone = getScanTone(notice);
 	const hint = tone === 'good' ? 'Houd de volgende kaart in het kader' : 'Houd de QR-code van de kaart in het kader';
 
+	// The bar leaves as soon as the camera stops reading: what it said belongs to the scan before. Setting state during
+	// the render, when the value changed, is React's way to follow a new value without an extra effect.
+	if (isReading !== wasReading) {
+		setWasReading(isReading);
+
+		if (!isReading) {
+			setIsNoticeShown(false);
+		}
+	}
+
+	// The bar leaves by itself NOTICE_SHOWN_MS after a scan; a new scan changes noticeCount, so its time starts again.
+	useEffect(() => {
+		if (!isNoticeShown) {
+			return;
+		}
+
+		const timer = window.setTimeout(() => setIsNoticeShown(false), NOTICE_SHOWN_MS);
+
+		return () => window.clearTimeout(timer);
+	}, [isNoticeShown, noticeCount]);
+
 	const showNotice = (next: ScanNotice) => {
 		setNotice(next);
 		setNoticeCount((shown) => shown + 1);
+		setIsNoticeShown(true);
 	};
 
 	// Counts a visitor at today's event. Without internet the save waits for it (TanStack Query pauses it) and the bar
@@ -471,7 +502,7 @@ const BadgeScanPage = () => {
 		count({ card: code });
 	};
 
-	const videoRef = useQrCamera(isScanning, handleCode, () => setIsRefused(true));
+	const videoRef = useQrCamera(isCameraOn, isReading, handleCode, () => setIsRefused(true));
 
 	const handleStart = () => {
 		setIsRefused(false);
@@ -557,18 +588,6 @@ const BadgeScanPage = () => {
 				<>
 					<div className="badge-scan-body">
 						<div className={classNames('badge-scan-camera', tab === 'today' && 'is-hidden')}>
-							<div
-								className="badge-scan-status"
-								role="status"
-							>
-								{notice && (
-									<ScanBar
-										key={noticeCount}
-										notice={notice}
-										onOpen={setOpenResult}
-									/>
-								)}
-							</div>
 							<Viewfinder
 								videoRef={videoRef}
 								hint={hint}
@@ -587,6 +606,19 @@ const BadgeScanPage = () => {
 									value="Net gescand"
 								/>
 							)}
+							<div
+								className="badge-scan-status"
+								role="status"
+							>
+								{notice && (
+									<ScanBar
+										key={noticeCount}
+										notice={notice}
+										isShown={isNoticeShown}
+										onOpen={setOpenResult}
+									/>
+								)}
+							</div>
 						</div>
 						{hasEventParts && (
 							<section

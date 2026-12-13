@@ -106,7 +106,7 @@
 		overscroll-behavior: contain;
 		border-end-start-radius: 0;
 		border-end-end-radius: 0;
-		box-shadow: none;
+		box-shadow: 0 calc(100vh + #{$rounded-m}) 0 100vh $background;
 		transition: transform $speed $ease;
 
 		&::before {
