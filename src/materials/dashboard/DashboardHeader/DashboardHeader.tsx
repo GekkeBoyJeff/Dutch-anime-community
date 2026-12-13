@@ -17,6 +17,8 @@ import Breadcrumb from '@/materials/basics/Breadcrumb/Breadcrumb';
 import type { Crumb } from '@/materials/basics/Breadcrumb/Breadcrumb';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
+import LetterMark from '@/materials/basics/LetterMark/LetterMark';
+import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import Meta from '@/materials/basics/Meta/Meta';
@@ -76,6 +78,9 @@ export type DashboardHeaderProps = {
 	// The face of the member the page is about (a member's dossier, Jij): their photo, or Amelia without one. Leave it
 	// out for any other page.
 	avatar?: AvatarProps;
+	// For a detail without a picture, such as a con: its short name ('DCC') in a dark square before the title; the
+	// header sets its size. Leave it out for any other page.
+	letterMark?: LetterMarkProps;
 	// The buttons on the right, the main one last. They only show with edit access to the module (or on a page that is
 	// the viewer's own, see isOwn); with read access the header says "Alleen lezen" instead. Below the desktop width
 	// each goes where its mobilePlace says, by default in the row at the top of the tab bar. Defaults to none.
@@ -147,6 +152,7 @@ const DashboardHeader = ({
 	tag,
 	media,
 	avatar,
+	letterMark,
 	actions = [],
 	tabs = [],
 	isOwn = false,
@@ -237,6 +243,12 @@ const DashboardHeader = ({
 						<Avatar
 							src={avatar.src}
 							size={64}
+						/>
+					)}
+					{letterMark && (
+						<LetterMark
+							{...letterMark}
+							size={48}
 						/>
 					)}
 					<div className="dashboard-header-text">

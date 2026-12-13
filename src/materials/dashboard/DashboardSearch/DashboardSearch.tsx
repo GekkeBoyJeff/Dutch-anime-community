@@ -13,12 +13,13 @@ import { useHotkey } from '@/hooks/useHotkey';
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarSize } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import LetterMark from '@/materials/basics/LetterMark/LetterMark';
+import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
 import Pill from '@/materials/basics/Pill/Pill';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Spinner from '@/materials/basics/Spinner/Spinner';
@@ -26,11 +27,9 @@ import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
-// What a result is: a member, an event, a page of the dashboard, or something to do ("Warn geven aan …").
-export type SearchKind = 'member' | 'event' | 'page' | 'action';
-
-// The scope chosen above the results: everything, or one kind.
-export type SearchScope = 'all' | SearchKind;
+// What a result is: a member, an event, a convention, someone at a con, a document of a con, a page of the dashboard,
+// or something to do ("Warn geven aan …").
+export type SearchKind = 'member' | 'event' | 'convention' | 'contact' | 'document' | 'page' | 'action';
 
 // A fact in the preview of a result ("Laatst gezien · Vandaag").
 export type SearchFact = {
@@ -56,7 +55,7 @@ export type SearchResult = {
 	id: string;
 	// What it is (see SearchKind). It decides the group and the scope it is under.
 	kind: SearchKind;
-	// The name ("Name Surname", "Kerst-watchparty", "Warn geven aan Name Surname").
+	// The name ("Name Surname", "Kerst-watchparty", "Warn geven aan Name Surname"). Someone at a con shows its letters.
 	title: string;
 	// One line under the name ("@namesurname · lid sinds maart 2023").
 	detail?: string;
@@ -64,7 +63,10 @@ export type SearchResult = {
 	url: string;
 	// For a member: their photo. Without it Amelia shows.
 	avatarUrl?: string;
-	// For anything else: the icon, shown in a small coloured square. Defaults to a page icon ('file').
+	// For a convention: its short name ('DCC') in a dark square, in place of an icon. The search sets its size.
+	letterMark?: LetterMarkProps;
+	// For anything but a member, someone at a con or a convention: the icon, shown in a small coloured square. Defaults
+	// to a page icon ('file').
 	icon?: IconName;
 	// A status at the end of the row, such as a warn or "Gekoppeld".
 	tag?: TagProps;
@@ -93,8 +95,8 @@ export type DashboardSearchProps = {
 type SearchResultMarkProps = {
 	// The result the mark stands for.
 	result: SearchResult;
-	// How wide a member's photo is drawn, in pixels.
-	size: AvatarSize;
+	// How wide the mark is drawn, in pixels: 32 in the list, 48 in the preview.
+	size: 32 | 48;
 };
 
 type SearchPreviewPanelProps = {
@@ -102,38 +104,83 @@ type SearchPreviewPanelProps = {
 	result: SearchResult;
 };
 
-// One scope above the results, with its name. A kind's name is also the heading of its group.
-type ScopeOption = {
-	scope: SearchScope;
-	label: string;
+// The group of one kind in the results, with its heading.
+type SearchGroup = {
+	kind: SearchKind;
+	heading: string;
 };
 
-// The scopes above the results, in order.
-const SCOPES: ScopeOption[] = [
+// One scope above the results: its name, and the kinds it shows.
+type SearchScope = {
+	label: string;
+	kinds: SearchKind[];
+};
+
+// The groups of the results, in the order they stand.
+const GROUPS: SearchGroup[] = [
 	{
-		scope: 'all',
-		label: 'Alles',
+		kind: 'member',
+		heading: 'Leden',
 	},
 	{
-		scope: 'member',
-		label: 'Leden',
+		kind: 'convention',
+		heading: 'Cons',
 	},
 	{
-		scope: 'event',
-		label: 'Evenementen',
+		kind: 'event',
+		heading: 'Evenementen',
 	},
 	{
-		scope: 'page',
-		label: 'Pagina’s',
+		kind: 'contact',
+		heading: 'Contacten',
 	},
 	{
-		scope: 'action',
-		label: 'Doen',
+		kind: 'document',
+		heading: 'Documenten',
+	},
+	{
+		kind: 'page',
+		heading: 'Pagina’s',
+	},
+	{
+		kind: 'action',
+		heading: 'Doen',
 	},
 ];
 
-// The mark before a result: a member's photo, or for anything else its icon in a small square in the colour of its
-// kind.
+// Everything: the scope the search opens with.
+const ALL_SCOPE: SearchScope = {
+	label: 'Alles',
+	kinds: GROUPS.map((group) => group.kind),
+};
+
+// The scopes above the results, in order: everything, or the kinds of one part of the dashboard.
+const SCOPES: SearchScope[] = [
+	ALL_SCOPE,
+	{
+		label: 'Leden',
+		kinds: ['member'],
+	},
+	{
+		label: 'Evenementen',
+		kinds: ['event'],
+	},
+	{
+		label: 'Cons',
+		kinds: ['convention', 'contact', 'document'],
+	},
+	{
+		label: 'Pagina’s',
+		kinds: ['page'],
+	},
+	{
+		label: 'Doen',
+		kinds: ['action'],
+	},
+];
+
+// The mark before a result: a member's photo, the letters of someone at a con, a convention's short name, or for
+// anything else its icon in a small square in the colour of its kind.
 const SearchResultMark = ({
 	result,
 	size,
@@ -142,6 +189,24 @@ const SearchResultMark = ({
 		return (
 			<Avatar
 				src={result.avatarUrl}
+				size={size}
+			/>
+		);
+	}
+
+	if (result.kind === 'contact') {
+		return (
+			<Avatar
+				name={result.title}
+				size={size}
+			/>
+		);
+	}
+
+	if (result.letterMark) {
+		return (
+			<LetterMark
+				{...result.letterMark}
 				size={size}
 			/>
 		);
@@ -224,7 +289,7 @@ const DashboardSearch = ({
 	onOpenChange,
 }: DashboardSearchProps) => {
 	const router = useRouter();
-	const [scope, setScope] = useState<SearchScope>('all');
+	const [scope, setScope] = useState(ALL_SCOPE);
 	const [chosenId, setChosenId] = useState('');
 
 	const handleClose = useCallback(() => onOpenChange(false), [onOpenChange]);
@@ -237,11 +302,10 @@ const DashboardSearch = ({
 		return null;
 	}
 
-	const visibleResults = items.filter((result) => scope === 'all' || result.kind === scope);
-	const kindScopes = SCOPES.filter((item) => item.scope !== 'all');
-	const allGroups = kindScopes.map((item) => ({
-		label: item.label,
-		results: visibleResults.filter((result) => result.kind === item.scope),
+	const visibleResults = items.filter((result) => scope.kinds.includes(result.kind));
+	const allGroups = GROUPS.map((group) => ({
+		heading: group.heading,
+		results: visibleResults.filter((result) => result.kind === group.kind),
 	}));
 	const groups = allGroups.filter((group) => group.results.length > 0);
 	const chosen = visibleResults.find((result) => result.id === chosenId) ?? visibleResults[0];
@@ -293,10 +357,10 @@ const DashboardSearch = ({
 				<div className="dashboard-search-scopes">
 					{SCOPES.map((item) => (
 						<Pill
-							key={item.scope}
+							key={item.label}
 							value={item.label}
-							isActive={item.scope === scope}
-							onClick={() => setScope(item.scope)}
+							isActive={item === scope}
+							onClick={() => setScope(item)}
 						/>
 					))}
 				</div>
@@ -327,8 +391,8 @@ const DashboardSearch = ({
 
 						{groups.map((group) => (
 							<Command.Group
-								key={group.label}
-								heading={group.label}
+								key={group.heading}
+								heading={group.heading}
 								className="dashboard-search-group"
 							>
 								{group.results.map((result) => (

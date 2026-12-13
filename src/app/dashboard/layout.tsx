@@ -89,9 +89,9 @@ type SearchDialogProps = {
 	onOpenChange: (open: boolean) => void;
 };
 
-// The search (⌘K): the members, events and things to do that match, from the database a moment after the last key, so
-// typing a name is one search, not one per letter; and the pages of the viewer's menu, matched without the database.
-// What was typed stays while the search is closed, and it searches only while it is open.
+// The search (⌘K): the members, events, cons and things to do that match, from the database a moment after the last
+// key, so typing a name is one search, not one per letter; and the pages of the viewer's menu, matched without the
+// database. What was typed stays while the search is closed, and it searches only while it is open.
 const SearchDialog = ({
 	map,
 	open,

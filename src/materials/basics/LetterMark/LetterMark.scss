@@ -1,0 +1,27 @@
+.letter-mark {
+	--letter-mark-size: 2.5rem;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: var(--letter-mark-size);
+	block-size: var(--letter-mark-size);
+	padding-inline: spacing(xs);
+	border-radius: $rounded-xs;
+	background-color: $color;
+	color: $background;
+	@include type-size(caption);
+	font-weight: $weight-medium;
+	line-height: 1;
+	white-space: nowrap;
+
+	&.is-32 {
+		--letter-mark-size: 2rem;
+	}
+
+	&.is-48 {
+		--letter-mark-size: 3rem;
+		border-radius: $rounded-s;
+		@include type-size(body);
+	}
+}

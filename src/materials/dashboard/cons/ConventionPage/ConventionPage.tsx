@@ -1,9 +1,9 @@
 'use client';
 
-// ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its kind, place, how often it comes back and its
-// site in the header, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie", and under it its
-// tabs "Overzicht", "Contacten", "Praktisch", "Documenten" and "Edities" (&deel=), with someone at the con opened over
-// them (&contact=). It is one static page for every convention, because the site is a static export.
+// ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its short name, kind, place, how often it comes
+// back and its site in the header, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie", and
+// under it its tabs "Overzicht", "Contacten", "Praktisch", "Documenten" and "Edities" (&deel=), with someone at the con
+// opened over them (&contact=). It is one static page for every convention, because the site is a static export.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -112,7 +112,7 @@ const buildConventionActions = (loaded: LoadedConvention, {
 	];
 };
 
-// The header: "Conventie" until the convention has loaded, or when it does not exist; then its name and kind, where it
+// The header: "Conventie" until the convention has loaded, or when it does not exist; then its short name, name and kind, where it
 // is, how often it comes back and its site, its buttons, and the tabs with the number of people at the con, of
 // documents and of editions.
 const getConventionHeader = (loaded: LoadedConvention | undefined, context: ConventionHeaderContext): DashboardPageHeader => {
@@ -143,6 +143,7 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, context: Conv
 	return {
 		currentPath: buildConventionUrl(convention.id, context.part),
 		title: convention.name,
+		letterMark: { value: convention.short_name },
 		tag: {
 			value: kind.label,
 			tone: kind.tone,

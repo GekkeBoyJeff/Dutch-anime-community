@@ -1,5 +1,6 @@
 // Storybook stories for DashboardHeader: the header of a detail (Default), of a module's page (Page), of a detail
-// inside a detail with its parent in the breadcrumb (DetailInADetail), and of a draft with two buttons (SeveralActions).
+// inside a detail with its parent in the breadcrumb (DetailInADetail), of a draft with two buttons (SeveralActions), and
+// of a convention with its short name before its title (Convention).
 // Below the desktop width the header puts its buttons in the tab bar, which only the dashboard's frame draws, so a
 // header on its own shows them on a desktop; DashboardShell's story WithActions shows them in the tab bar.
 
@@ -52,6 +53,14 @@ const meta: Meta<typeof DashboardHeader> = {
 						count: 1,
 					},
 				],
+			},
+			{
+				key: 'cons',
+				label: 'Cons',
+				icon: 'ticket',
+				url: '/dashboard/cons/',
+				access: 'edit',
+				pages: [],
 			},
 			{
 				key: 'content',
@@ -221,6 +230,68 @@ export const SeveralActions: Story = {
 			{
 				value: 'Publiceren',
 				icon: 'globe',
+			},
+		],
+	},
+};
+
+export const Convention: Story = {
+	args: {
+		currentPath: '/dashboard/cons/conventie/?id=1',
+		title: 'Dutch Comic Con',
+		letterMark: { value: 'DCC' },
+		tag: {
+			value: 'Verkoop',
+			tone: 'yellow',
+		},
+		facts: [
+			{
+				text: 'Jaarbeurs Utrecht',
+				icon: 'map-pin',
+			},
+			{
+				text: '2 keer per jaar',
+				icon: 'calendar',
+			},
+			{
+				text: 'dutchcomiccon.com',
+				icon: 'globe',
+			},
+		],
+		actions: [
+			{
+				value: 'Verwijderen',
+				variant: 'text-danger',
+				icon: 'trash',
+			},
+			{
+				value: 'Aanpassen',
+				icon: 'edit',
+			},
+		],
+		tabs: [
+			{
+				label: 'Overzicht',
+				url: '/dashboard/cons/conventie/?id=1',
+			},
+			{
+				label: 'Contacten',
+				url: '/dashboard/cons/conventie/?id=1&deel=contacten',
+				count: 3,
+			},
+			{
+				label: 'Praktisch',
+				url: '/dashboard/cons/conventie/?id=1&deel=praktisch',
+			},
+			{
+				label: 'Documenten',
+				url: '/dashboard/cons/conventie/?id=1&deel=documenten',
+				count: 14,
+			},
+			{
+				label: 'Edities',
+				url: '/dashboard/cons/conventie/?id=1&deel=edities',
+				count: 9,
 			},
 		],
 	},
