@@ -32,7 +32,6 @@ $card-viewer-surface-change: $speed * 1.5;
 }
 
 .card-viewer {
-	$short-screen-height: 30rem;
 	position: fixed;
 	inset: 0;
 	z-index: $z-modal;

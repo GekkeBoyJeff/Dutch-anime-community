@@ -51,8 +51,9 @@ export type SitePreviewProps = {
 	// The dragged block's name on the yellow line ("Vragen komt hier"). Defaults to none.
 	dropLabel?: string;
 	// The width the page is laid out at: a computer (1440), a tablet (834) or a phone (390); or 'screen', the width of the
-	// screen the editor itself is used on (a tablet or a phone), so the page looks as it does there and fills the height
-	// of the space. Defaults to computer.
+	// space the frame has, for the editor on a tablet or a phone: the page at its real size, in the layout of that width,
+	// filling the height and scrolling like a page. A frame shrunk to fit is hard to read there, and Safari on an iPhone
+	// does not scroll it well. Defaults to computer.
 	device?: PreviewDevice | 'screen';
 	// What a screen reader calls the frame ("Voorbeeld van Over DAC").
 	title: string;
@@ -146,14 +147,12 @@ const SitePreview = ({
 		width: 0,
 		height: 0,
 	});
-	// The width of the window, which 'screen' lays the page out at. Measured in the browser: the static export has none.
-	const [windowWidth, setWindowWidth] = useState(0);
-	const size: PreviewDeviceSize = device === 'screen' ? { width: windowWidth } : DEVICE_SIZES[device];
+	// 'screen' takes the width of the space itself, so it is never shrunk.
+	const size: PreviewDeviceSize = device === 'screen' ? { width: space.width } : DEVICE_SIZES[device];
 	const { width, height } = size;
 	const zoom = getPreviewZoom(size, space);
 
-	// Measures the space the frame has, so it can be zoomed to fit it, also when the window or a panel changes size; and
-	// the width of the window, which 'screen' lays the page out at.
+	// Measures the space the frame has, so it can be zoomed to fit it, also when the window or a panel changes size.
 	useEffect(() => {
 		const holder = holderRef.current;
 
@@ -170,7 +169,6 @@ const SitePreview = ({
 				width: entry.contentRect.width,
 				height: entry.contentRect.height,
 			});
-			setWindowWidth(window.innerWidth);
 		});
 
 		observer.observe(holder);
