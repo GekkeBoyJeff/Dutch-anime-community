@@ -163,7 +163,7 @@ already says it, leave the comment out.
 | --- | --- |
 | "The frame of every public page: the menu bar on the cream table, the white sheet that holds the page's tiles …" | "The frame around every public page: the menu bar on top, the page in a white panel, and the footer below it." |
 | "Kosten is the whole event team's, also without Geld (decision of 22 November, before V29)." | "Everyone on the event team sees the "Kosten" tab, also without access to "Geld". Changing a cost stays with "Geld"." |
-| "The notifications, under the bell (DS6-90 1.7) and on the phone's notifications page (1.9)." | "The signed-in member's notifications, under the bell and on the phone's "Meldingen" page." |
+| "The notifications, under the bell (DS6-90 1.7) and on the notifications page (1.9)." | "The signed-in member's notifications, under the bell and on the "Meldingen" page." |
 
 ## Code shape
 
@@ -175,7 +175,7 @@ already says it, leave the comment out.
 - **No nested ternaries**, and no two ternaries in one line: give each part a name.
 - **No chain of more than two array methods**: name the in-between (`const people = …; const sortedPeople = …`).
 - **Return early** instead of nesting `if`s. A function of more than about 40 lines gets split or simplified: first
-  inside the same file (`Sidebar`, `PhoneBar`, `PhoneTabs`), a new file only when loading or saving is mixed with
+  inside the same file (`Sidebar`, `TopBar`, `TabBar`), a new file only when loading or saving is mixed with
   rendering.
 - **Plain types:** `type`, never `interface`; no `Pick`, `Omit` or conditional types unless nothing simpler exists.
 - **No Zod** unless data comes from outside and must be checked (a form, an API answer).

@@ -182,7 +182,7 @@ const meta: Meta<typeof DashboardMenu> = {
 		column: 2,
 		docs: {
 			description: {
-				component: 'The one menu of the dashboard: the module you are in opens as a white block with its pages, your name opens Jij. On a phone and a tablet the site\'s phone bar at the top and a tab bar at the bottom, whose middle tab opens every module and page in MenuPanel, under the bar at the top.',
+				component: 'The one menu of the dashboard: the module you are in opens as a white block with its pages, your name opens Jij. Below the desktop width a top bar like the site\'s and a tab bar at the bottom, whose middle tab opens every module and page in MenuPanel, under the top bar.',
 			},
 		},
 	},

@@ -260,8 +260,8 @@
 
 	.dashboard-menu-tabs {
 		position: fixed;
-		inset-inline: calc(#{$phone-menu-inset} + #{$phone-menu-height} + #{spacing(s)});
-		inset-block-end: max(#{$phone-menu-inset}, env(safe-area-inset-bottom));
+		inset-inline: calc(#{$tab-bar-inset} + #{$tab-bar-height} + #{spacing(s)});
+		inset-block-end: max(#{$tab-bar-inset}, env(safe-area-inset-bottom));
 
 		@include bp(tablet) {
 			inset-inline: 0;
@@ -270,7 +270,7 @@
 		}
 		z-index: $z-sticky;
 		display: flex;
-		block-size: $phone-menu-height;
+		block-size: $tab-bar-height;
 		view-transition-name: dashboard-tab-bar;
 		padding: spacing(xs);
 		border-radius: $rounded-full;
@@ -345,7 +345,7 @@
 
 	.menu-panel {
 		z-index: $z-sticky + 1;
-		padding-block-end: calc(max(#{$phone-menu-inset}, env(safe-area-inset-bottom)) + #{$phone-menu-height} + var(--page-margin));
+		padding-block-end: calc(max(#{$tab-bar-inset}, env(safe-area-inset-bottom)) + #{$tab-bar-height} + var(--page-margin));
 
 		@include bp(desktop) {
 			display: none;
