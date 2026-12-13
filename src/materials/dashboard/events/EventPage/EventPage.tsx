@@ -252,7 +252,8 @@ const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: Sig
 
 // The header's buttons. Below the desktop width the button to sign up or cancel floats above the tab bar, only on the
 // "Overzicht", where the sign-up card is; a computer has it in that card. The event team gets "Aanpassen", and
-// "Publiceren" for a draft.
+// "Publiceren" for a draft. The last button is the wide one on a phone and the others go under ⋯, so signing up comes
+// after "Aanpassen": on a phone the team signs up as easily as any member.
 const buildActions = ({ loaded, edition }: EventDetails, {
 	part,
 	canEdit,
@@ -267,10 +268,6 @@ const buildActions = ({ loaded, edition }: EventDetails, {
 	// the first thing people see in the agenda. An online event without a photo shows Amelia.
 	const isReadyToPublish = Boolean(event.place) && (event.kind === 'online' || Boolean(event.photo_path));
 
-	if (signUpAction) {
-		actions.push(signUpAction);
-	}
-
 	if (canEdit) {
 		actions.push({
 			value: 'Aanpassen',
@@ -278,6 +275,10 @@ const buildActions = ({ loaded, edition }: EventDetails, {
 			icon: 'edit',
 			url: buildEditEventUrl(event.id),
 		});
+	}
+
+	if (signUpAction) {
+		actions.push(signUpAction);
 	}
 
 	if (canEdit && event.status === 'concept') {
