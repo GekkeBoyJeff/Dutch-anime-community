@@ -1,15 +1,22 @@
 // The media library of "Inhoud": every photo, uploading, saving what is on one and removing it. "Inhoud › Media" shows
 // the library and "Kies een foto" (MediaPicker) chooses from it, so it loads once for both. Everyone with access to
-// "Inhoud" reads and changes it (RLS); the bucket is public, so the site shows a photo without signing in.
+// "Inhoud" reads and changes it (RLS); the bucket is public, so the site shows a photo without signing in. The database
+// refuses to remove a photo a page or a post still shows, and media_uses() says where it is.
 
+import type { PostgrestError } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { MEDIA_BUCKET } from '@/data/content/mediaPhotos';
+import { UNTITLED_POST } from '@/data/content/posts';
 import { eventChoicesQuery } from '@/data/events/eventChoices';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, uploadImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
+import { buildPageEditorUrl, buildPostUrl, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
+import { findModule } from '@/lib/dashboardModules';
+import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { ListItemProps } from '@/materials/basics/ListItem/ListItem';
 import type { Tables } from '@/types/database.types';
 
 // The photo types the media bucket takes.
@@ -117,19 +124,68 @@ export const useSaveMedia = () => useSave({
 	refresh: [mediaQuery().queryKey],
 });
 
-const removeMedia = async (media: Tables<'media'>): Promise<void> => {
-	await getSupabase().from('media').delete().eq('id', media.id).throwOnError();
+// The icon of a page in the menu of "Inhoud" ("Pagina’s", "Posts"), so a row of a page or a post shows the same one.
+const getContentPageIcon = (url: string): IconName | undefined => findModule('content')?.pages.find((page) => page.url === url)?.icon;
+
+// The pages and posts that show a photo, as rows of the dialog after "Verwijderen": the title, what it is with the icon
+// of "Pagina’s" or "Posts" in the menu of "Inhoud", and the link to its editor.
+const loadMediaUses = async (mediaId: number): Promise<ListItemProps[]> => {
+	const { data } = await getSupabase().rpc('media_uses', { target_media: mediaId }).throwOnError();
+
+	return data.map((use): ListItemProps => {
+		if (use.kind === 'page') {
+			return {
+				title: use.title,
+				sub: 'Pagina',
+				icon: getContentPageIcon(SITE_PAGES_URL),
+				url: buildPageEditorUrl(use.id),
+			};
+		}
+
+		return {
+			title: use.title || UNTITLED_POST,
+			sub: 'Post',
+			icon: getContentPageIcon(POSTS_URL),
+			url: buildPostUrl(use.id),
+		};
+	});
+};
+
+// The code the database refuses with when a page or a post still shows the photo (refuse_removing_used_media): the
+// code of a row that another row still points at.
+const MEDIA_IN_USE = '23503';
+
+// The row goes first and the files after it. While a page or a post shows the photo the database refuses the row, out
+// loud, and the bucket its files, so a refused photo keeps both. A refusal returns the pages and posts that show the
+// photo; when they were all taken out in the meantime it fails like any other error, and trying again works.
+const removeMedia = async (media: Tables<'media'>): Promise<ListItemProps[]> => {
+	try {
+		await getSupabase().from('media').delete().eq('id', media.id).throwOnError();
+	} catch (error) {
+		const isInUse = (error as Partial<PostgrestError>).code === MEDIA_IN_USE;
+		const uses = isInUse ? await loadMediaUses(media.id) : [];
+
+		if (uses.length > 0) {
+			return uses;
+		}
+
+		throw error;
+	}
 
 	if (!media.path.startsWith('/')) {
 		await removeImage(MEDIA_BUCKET, media.path);
 	}
+
+	return [];
 };
 
 // Removes a photo: "Verwijderen" in the drawer of a photo. An uploaded photo's file goes with its widths; a photo of the
-// site itself ("/media/…") is part of the build, so only its row goes.
+// site itself ("/media/…") is part of the build, so only its row goes. A photo a page or a post still shows stays: the
+// save then returns where it is (media_uses()), which the page lists in a dialog instead of a toast, and it returns
+// none once the photo is removed.
 export const useRemoveMedia = () => useSave({
 	save: removeMedia,
-	success: 'Verwijderd uit Media.',
+	success: (_media, uses) => (uses.length === 0 ? 'Verwijderd uit Media.' : undefined),
 	failure: 'Niet verwijderd. Probeer het nog eens.',
 	refresh: [mediaQuery().queryKey],
 });

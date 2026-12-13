@@ -2,7 +2,8 @@
 
 // MediaPage is "Inhoud › Media", at /dashboard/inhoud/media/: the photos the pages and posts of the site use, newest
 // first. Upload adds photos (to an event, so a thank-you post finds the photos of its con); a photo opens in a drawer
-// to say what is on it, change its event or remove it.
+// to say what is on it, change its event or remove it. A photo a page or a post still shows is not removed: a dialog
+// lists where it is.
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -17,6 +18,8 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import ListItem from '@/materials/basics/ListItem/ListItem';
+import type { ListItemProps } from '@/materials/basics/ListItem/ListItem';
 import Media from '@/materials/basics/Media/Media';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -130,9 +133,49 @@ const MediaTiles = ({
 	);
 };
 
+type MediaUsesDialogProps = {
+	// The pages and posts that still show the photo, each a link to its editor. Defaults to none: the dialog is closed.
+	items?: ListItemProps[];
+	// Called when it closes.
+	onClose: () => void;
+};
+
+// The pages and posts that still show a photo, after "Verwijderen" was refused: the photo can go once it is taken out
+// there, so each one links to its editor. It has no buttons of its own: a row leads on, the cross closes it.
+const MediaUsesDialog = ({
+	items,
+	onClose,
+}: MediaUsesDialogProps) => {
+	const count = items?.length ?? 0;
+	const countInWords = count === 1 ? '1 plek' : `${count} plekken`;
+
+	return (
+		<Modal
+			open={items !== undefined}
+			onClose={onClose}
+			title="Nog in gebruik"
+			text={items && `Deze foto staat nog op ${countInWords}. Haal hem daar eerst weg.`}
+		>
+			{items?.map((item) => (
+				<ListItem
+					key={item.url}
+					title={item.title}
+					sub={item.sub}
+					icon={item.icon}
+					url={item.url}
+					trailingIcon="arrow-right"
+				/>
+			))}
+		</Modal>
+	);
+};
+
 type MediaDrawerProps = {
 	// The photo that is open, with what is typed into it. Defaults to none: the drawer is closed.
 	media?: Tables<'media'>;
+	// The pages and posts that still show it, once "Verwijderen" was refused, in a dialog over the drawer. Defaults to
+	// none.
+	uses?: ListItemProps[];
 	// The choices of the event field.
 	eventItems: SelectOption[];
 	// Whether the photo can be changed and removed.
@@ -149,12 +192,15 @@ type MediaDrawerProps = {
 	onSave: () => void;
 	// Called by "Verwijderen".
 	onRemove: () => void;
+	// Called when the dialog with the pages and posts that still show it closes.
+	onUsesClose: () => void;
 };
 
 // One photo in a drawer: the picture whole, what is on it and its event, and "Verwijderen". Without edit access it only
 // shows them, and closes with "Sluiten".
 const MediaDrawer = ({
 	media,
+	uses,
 	eventItems,
 	canEdit,
 	isSaving,
@@ -163,6 +209,7 @@ const MediaDrawer = ({
 	onClose,
 	onSave,
 	onRemove,
+	onUsesClose,
 }: MediaDrawerProps) => {
 	return (
 		<Modal
@@ -217,6 +264,10 @@ const MediaDrawer = ({
 							onClick={onRemove}
 						/>
 					)}
+					<MediaUsesDialog
+						items={uses}
+						onClose={onUsesClose}
+					/>
 				</>
 			)}
 		</Modal>
@@ -234,6 +285,8 @@ const MediaPage = () => {
 	const [uploadEventId, setUploadEventId] = useState('');
 	// The photo open in the drawer, with what is typed into it.
 	const [opened, setOpened] = useState<Tables<'media'>>();
+	// The pages and posts that still show it, once "Verwijderen" was refused.
+	const [uses, setUses] = useState<ListItemProps[]>();
 
 	const handleFiles = (files: File[]) => upload.mutate({
 		files,
@@ -257,14 +310,27 @@ const MediaPage = () => {
 		});
 	};
 
+	// The drawer closes once the photo is removed; a photo a page or a post still shows stays open, with where it is.
 	const handleRemove = () => {
 		if (!opened) {
 			return;
 		}
 
 		removeMedia.mutate(opened, {
-			onSuccess: () => setOpened(undefined),
+			onSuccess: (uses) => {
+				if (uses.length > 0) {
+					setUses(uses);
+					return;
+				}
+
+				setOpened(undefined);
+			},
 		});
+	};
+
+	const handleClose = () => {
+		setOpened(undefined);
+		setUses(undefined);
 	};
 
 	return (
@@ -305,14 +371,16 @@ const MediaPage = () => {
 
 							<MediaDrawer
 								media={opened}
+								uses={uses}
 								eventItems={eventItems}
 								canEdit={canEdit}
 								isSaving={saveMedia.isPending}
 								isRemoving={removeMedia.isPending}
 								onChange={setOpened}
-								onClose={() => setOpened(undefined)}
+								onClose={handleClose}
 								onSave={handleSave}
 								onRemove={handleRemove}
+								onUsesClose={() => setUses(undefined)}
 							/>
 						</>
 					);

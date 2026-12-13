@@ -1,6 +1,8 @@
 // Storybook stories for MediaPage: "Inhoud › Media" with the upload on top and three photos, one of a con (Default), the
 // library without photos (Empty), and the page when loading fails (Failed). Mock Service Worker answers the photos and
-// the events a photo can belong to. A click on a photo opens its drawer, which loads nothing.
+// the events a photo can belong to. A click on a photo opens its drawer, which loads nothing. "Verwijderen" removes the
+// two photos nothing shows; the photo of the con is still on a page and a post, so the database refuses it and the
+// dialog lists where it is.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -43,6 +45,20 @@ export const MEDIA: Tables<'media'>[] = [
 	},
 ];
 
+// Where the photo of the con is used, as media_uses() gives it.
+const MEDIA_USES = [
+	{
+		kind: 'page',
+		id: 4,
+		title: 'Op de con',
+	},
+	{
+		kind: 'post',
+		id: 12,
+		title: 'Bedankt voor Animecon',
+	},
+];
+
 const meta: Meta<typeof MediaPage> = {
 	title: 'Dashboard/Content/MediaPage',
 	component: MediaPage,
@@ -58,10 +74,25 @@ const meta: Meta<typeof MediaPage> = {
 		msw: [
 			http.get('*/rest/v1/media', () => HttpResponse.json(MEDIA)),
 			http.get('*/rest/v1/events', () => HttpResponse.json(EVENT_CHOICES)),
+			// The database refuses to remove the photo of the con (id=eq.3), with the code of a row that is still in use,
+			// and removes the others.
+			http.delete('*/rest/v1/media', ({ request }) => {
+				const isPhotoInUse = new URL(request.url).searchParams.get('id') === 'eq.3';
+
+				if (isPhotoInUse) {
+					return HttpResponse.json({
+						code: '23503',
+						message: 'This photo is still on a page or a post; take it out there first',
+					}, { status: 409 });
+				}
+
+				return new HttpResponse(null, { status: 204 });
+			}),
+			http.post('*/rest/v1/rpc/media_uses', () => HttpResponse.json(MEDIA_USES)),
 		],
 		docs: {
 			description: {
-				component: '"Inhoud › Media": the photos the pages and posts of the site use, newest first, with an upload on top. A photo opens in a drawer to say what is on it, change its event or remove it.',
+				component: '"Inhoud › Media": the photos the pages and posts of the site use, newest first, with an upload on top. A photo opens in a drawer to say what is on it, change its event or remove it; a photo a page or a post still shows is not removed, and a dialog lists where it is.',
 			},
 			story: {
 				inline: false,
