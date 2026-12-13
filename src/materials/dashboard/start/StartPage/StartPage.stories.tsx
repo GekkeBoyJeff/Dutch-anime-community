@@ -1,10 +1,11 @@
 // Storybook stories for StartPage: "Start" as the Oyabun of the story dashboard sees it, with the four numbers, the
-// coming events, the new messages and the claims to pay (Default); a member's Start with what is planned, their own
-// events first, and their status, supporter tier and badges (Member), with nothing signed up (MemberNothingSignedUp),
-// with nothing planned (MemberNothingPlanned) and with a shift at a con in two days on top (MemberWithShift); and the
-// page when loading fails (Failed). Mock Service Worker answers the queries Start reads: the events, the own card and
-// badges, the new roles, the member's claims, and the queries of "Leden", "Geld", "Berichten", "Jij", "Evenementen" and
-// "Inhoud" the leaders' blocks read. The yakuza's version is in LeadersStart's stories and the con day in ConDay's.
+// coming events, the new messages and the claims to pay (Default); a member's Start, greeted on the page colour with
+// what is planned under the greeting, their own events first, and their status, supporter tier and badges in the white
+// panel (Member), with nothing signed up (MemberNothingSignedUp), with nothing planned (MemberNothingPlanned) and with
+// a shift at a con in two days above what is planned (MemberWithShift); and the page when loading fails (Failed). Mock
+// Service Worker answers the queries Start reads: the events, the own card and badges, the new roles, the member's
+// claims, and the queries of "Leden", "Geld", "Berichten", "Jij", "Evenementen" and "Inhoud" the leaders' blocks read.
+// The yakuza's version is in LeadersStart's stories and the con day in ConDay's.
 // The event team's (EventTeamStart in StartPage.tsx) shows only for someone with edit access to "Evenementen" and
 // without access to "Leden", which no story dashboard is.
 

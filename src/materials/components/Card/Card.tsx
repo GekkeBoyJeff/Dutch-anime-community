@@ -2,9 +2,11 @@
 // puts in, on a surface of its own or, plain, without one. Alone in a Column, or alone in a Stack that stands alone in
 // one, it fills the column's height, so cards side by side end level.
 // A consumer can set --card-padding on the card for other space inside it, --card-content-gap for other space between
-// the things it holds, and --card-head-display (none) to hide the head at a width where the page does not want it;
-// otherwise the design system's card padding and Card's own gap apply, and the head shows. In the inset card the
-// surface is the positioning context of what it holds, so a link stretched over it covers the surface, not the head.
+// the things it holds, --card-head-display (none) to hide the head at a width where the page does not want it, and
+// --card-background for another surface of the standard card, such as the colorset's card colour (white) where it
+// stands on the page colour; otherwise the design system's card padding, Card's own gap and the colorset's background
+// apply, and the head shows. In the inset card the surface is the positioning context of what it holds, so a link
+// stretched over it covers the surface, not the head.
 
 import type { ReactNode } from 'react';
 
@@ -13,6 +15,7 @@ import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps, ButtonVariant } from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
+import type { TitleProps } from '@/materials/basics/Title/Title';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
 
 // The surfaces a card can have (see CardProps).
@@ -20,9 +23,10 @@ type CardVariant = 'outline' | 'inset' | 'plain';
 
 export type CardProps = {
 	// The surface. Leave it out for the standard card, filled and with a shadow; 'outline' is only a thin line around
-	// it, with no fill or shadow of its own; 'inset' puts the head above the surface instead of in it, and fills the
-	// surface with the colorset's card colour (cream on white), with a thin line around it; 'plain' has no surface at
-	// all, for a page that is drawn without cards: a small heading, in grey capitals on a phone, over what it holds.
+	// it, with no fill or shadow of its own; 'inset' puts the head above the surface instead of in it, its title
+	// semibold, and fills the surface with the colorset's card colour (cream on white), with a thin line around it;
+	// 'plain' has no surface at all, for a page that is drawn without cards: a small heading, in grey capitals on a
+	// phone, over what it holds.
 	variant?: CardVariant;
 	// The title in the head, an h2 in the size of an item's title. Defaults to none.
 	title?: string;
@@ -52,6 +56,19 @@ const getActionVariant = (cardVariant: CardVariant | undefined, action: ButtonPr
 	return action.variant === 'text-strong' ? 'text-strong' : 'text';
 };
 
+// The look of the title in the head: small over a plain card, semibold over an inset one, an item's title on a card.
+const getHeadSize = (variant: CardVariant | undefined): TitleProps['size'] => {
+	if (variant === 'plain') {
+		return 'section';
+	}
+
+	if (variant === 'inset') {
+		return 'part';
+	}
+
+	return 4;
+};
+
 const Card = ({
 	variant,
 	title,
@@ -75,7 +92,7 @@ const Card = ({
 					{title && (
 						<Title
 							text={title}
-							size={variant === 'plain' ? 'section' : 4}
+							size={getHeadSize(variant)}
 							element="h2"
 						/>
 					)}

@@ -77,15 +77,15 @@ const getClipInMain = (element: Element, main: Element): string => {
 	return `inset(${mainBox.top - elementBox.top}px ${elementBox.right - mainBox.right}px ${elementBox.bottom - mainBox.bottom}px ${mainBox.left - elementBox.left}px)`;
 };
 
-// Gets the page on screen ready for its picture, and its header on the page colour when it has one ('hero', which
-// stands above the page's white panel and so leaves as a picture of its own). The kind stays on <html> until the next
-// navigation, because the new page's wave reads it, and taking it off while the wave still runs would make the wave
-// jump. The phase "old" names the page for the picture that leaves; the update turns it into "new" once the picture is
-// taken.
+// Gets the page on screen ready for its picture, and its part on the page colour when it has one (a 'hero' header and
+// what stands under it, above the page's white panel), which leaves as a picture of its own. The kind stays on <html>
+// until the next navigation, because the new page's wave reads it, and taking it off while the wave still runs would
+// make the wave jump. The phase "old" names the page for the picture that leaves; the update turns it into "new" once
+// the picture is taken.
 const markOldPage = (kind: PageTransition) => {
 	const root = document.documentElement;
-	const page = document.querySelector('.dashboard-page');
-	const hero = document.querySelector('.dashboard-header.is-hero');
+	const page = document.querySelector('.dashboard-page-body');
+	const hero = document.querySelector('.dashboard-page-hero');
 	const main = page?.closest('.dashboard-shell-main');
 
 	if (page && main) {
@@ -147,7 +147,7 @@ const getSubject = (box: HTMLElement): PageTransitionSubject => {
 
 // The detail's header on the page on screen, when it shows whole.
 const findHeaderSubject = (): PageTransitionSubject | undefined => {
-	const header = document.querySelector<HTMLElement>('.dashboard-page > .dashboard-header');
+	const header = document.querySelector<HTMLElement>('.dashboard-page-body > .dashboard-header');
 
 	return header && isShownWhole(header) ? getSubject(header) : undefined;
 };
@@ -191,7 +191,7 @@ const findOldSubject = (kind: PageTransition, link: HTMLElement): PageTransition
 // links back into it. None while the page's data loads, when the header is not the detail's yet and a list has no
 // rows: the row then fades with the page.
 const findNewSubject = (kind: PageTransition, detailUrl: URL): PageTransitionSubject | undefined => {
-	if (document.querySelector('.dashboard-page > .dashboard-page-loading')) {
+	if (document.querySelector('.dashboard-page .dashboard-page-loading')) {
 		return undefined;
 	}
 

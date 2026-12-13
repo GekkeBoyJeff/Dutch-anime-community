@@ -194,6 +194,11 @@ h6 {
 		@include type(title-4);
 	}
 
+	&.is-part {
+		@include type(title-4);
+		font-weight: $weight-semibold;
+	}
+
 	&.is-section {
 		@include type(body);
 		font-weight: $weight-semibold;

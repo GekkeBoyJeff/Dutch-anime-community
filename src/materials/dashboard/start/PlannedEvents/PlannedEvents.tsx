@@ -1,6 +1,6 @@
-// PlannedEvents is "Op de planning" on a member's Start: the coming events as cards in a row you swipe or step through,
-// with "Alles" to every event, or, with nothing planned, one card that says a notification follows and leads to the
-// events the member went to.
+// PlannedEvents is "Op de planning" on a member's Start, on the page colour under the greeting: the coming events as
+// cards in a row you swipe or step through, with "Alles" to every event, or, with nothing planned, one card that says a
+// notification follows and leads to the events the member went to.
 
 import { EVENTS_URL, OWN_SIGNUPS_URL } from '@/lib/events/buildEventUrls';
 import Title from '@/materials/basics/Title/Title';
@@ -36,7 +36,7 @@ const PlannedEvents = ({ items }: PlannedEventsProps) => (
 			<>
 				<Title
 					value="Op de planning"
-					size={4}
+					size="part"
 					element="h2"
 				/>
 				<Card>

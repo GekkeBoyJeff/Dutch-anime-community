@@ -29,6 +29,7 @@ import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import ListItem from '@/materials/basics/ListItem/ListItem';
+import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -97,10 +98,11 @@ type StartViewer = {
 };
 
 // The header: a greeting with today's date ("Donderdag 19 november"). A member is greeted with "Hoi" at every width,
-// and once Start has loaded the date line says how many coming events they have a place on; the others are greeted by
-// the time of day, kept short on a phone. On a con day, once Start has loaded, the page wishes luck, and once the
-// member's own shifts of the day are over, says well done. The name comes from the member's card once it has loaded,
-// which follows a new name at once; the layout's only after reloading.
+// large on the page colour above the white panel ('hero'), and once Start has loaded the date line says how many
+// coming events they have a place on; the others are greeted by the time of day, kept short on a phone, in the panel.
+// On a con day, once Start has loaded, the page wishes luck in the panel, and once the member's own shifts of the day
+// are over, says well done. The name comes from the member's card once it has loaded, which follows a new name at
+// once; the layout's only after reloading.
 const getStartHeader = (name: string, frame: StartFrame | undefined, viewer: StartViewer, now: Date): DashboardPageHeader => {
 	const weekdayDay = formatDate(now, 'weekdayDay');
 	const today = weekdayDay.charAt(0).toUpperCase() + weekdayDay.slice(1);
@@ -127,11 +129,16 @@ const getStartHeader = (name: string, frame: StartFrame | undefined, viewer: Sta
 	}
 
 	const ownEventCount = frame?.events.filter(isOwnEvent).length ?? 0;
-	const going = ownEventCount === 1 ? 'je gaat naar 1 event' : `je gaat naar ${ownEventCount} events`;
+	const facts: MetaItem[] = [{ text: today }];
+
+	if (ownEventCount > 0) {
+		facts.push({ text: ownEventCount === 1 ? 'je gaat naar 1 event' : `je gaat naar ${ownEventCount} events` });
+	}
 
 	return {
 		title,
-		facts: [{ text: ownEventCount > 0 ? `${today} · ${going}` : today }],
+		facts,
+		variant: 'hero',
 	};
 };
 
@@ -244,33 +251,28 @@ const EventTeamStart = ({
 	</Columns>
 );
 
-type MemberStartProps = {
+type MemberComingProps = {
 	// The coming events, in the order they happen.
 	events: LoadedEvent[];
 	// The member's next shift. Defaults to none.
 	upcoming?: UpcomingShift;
-	// What the member gave on Ko-fi, for "Supporter". Defaults to none while their card has not loaded, or when it
-	// failed, which "Je status" beside it says.
-	support?: OwnSupport;
 	// The moment the page shows.
 	now: Date;
 };
 
-// Start for a member: with a shift coming that shift and what to do before it on top, then what is planned with their
-// own events first, and under it their status, supporter tier and badges in the columns of the cards; on a phone only
-// their status.
-const MemberStart = ({
+// What comes for a member, on the page colour under the greeting: with a shift coming that shift and what to do
+// before it on top, then what is planned with their own events first.
+const MemberComing = ({
 	events,
 	upcoming,
-	support,
 	now,
-}: MemberStartProps) => {
+}: MemberComingProps) => {
 	const ownEvents = events.filter(isOwnEvent);
 	const otherEvents = events.filter((loaded) => !isOwnEvent(loaded));
 	const plannedEvents = [...ownEvents, ...otherEvents].slice(0, MAX_PLANNED_EVENTS);
 
 	return (
-		<>
+		<Stack>
 			{upcoming && (
 				<Columns>
 					<Column
@@ -296,47 +298,58 @@ const MemberStart = ({
 			)}
 			{!upcoming && <TodoCard />}
 			<PlannedEvents items={plannedEvents.map((loaded) => toEventCard(loaded, now))} />
-			<Columns className="start-own">
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-				>
-					<OwnStatus />
-				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-					className="is-hidden"
-				>
-					{support && (
-						<SupporterTier
-							support={support}
-							layout="row"
-						/>
-					)}
-				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-					className="is-hidden"
-				>
-					<BadgeStamps layout="row" />
-				</Column>
-			</Columns>
-		</>
+		</Stack>
 	);
 };
 
-// A member sees what is planned, their own events first, with their status, supporter tier and badges; whoever plans
-// events (edit access to "Evenementen") sees the coming events with the drafts and how many signed up, beside their
-// status. With access to "Leden" (the yakuza)
-// and to "Berichten" (the Oyabun) Start becomes LeadersStart: what they can arrange.
+type MemberStatusRowProps = {
+	// What the member gave on Ko-fi, for "Supporter". Defaults to none while their card has not loaded, or when it
+	// failed, which "Je status" beside it says.
+	support?: OwnSupport;
+};
+
+// The member's status, supporter tier and badges, in the white panel in the columns of the cards; on a phone only
+// their status.
+const MemberStatusRow = ({ support }: MemberStatusRowProps) => (
+	<Columns className="start-own">
+		<Column
+			span={{
+				default: 12,
+				desktop: 4,
+			}}
+		>
+			<OwnStatus />
+		</Column>
+		<Column
+			span={{
+				default: 12,
+				desktop: 4,
+			}}
+			className="is-hidden"
+		>
+			{support && (
+				<SupporterTier
+					support={support}
+					layout="row"
+				/>
+			)}
+		</Column>
+		<Column
+			span={{
+				default: 12,
+				desktop: 4,
+			}}
+			className="is-hidden"
+		>
+			<BadgeStamps layout="row" />
+		</Column>
+	</Columns>
+);
+
+// A member is greeted on the page colour above the white panel, with what is planned under the greeting, their own
+// events first, and in the panel their status, supporter tier and badges; whoever plans events (edit access to
+// "Evenementen") sees the coming events with the drafts and how many signed up, beside their status. With access to
+// "Leden" (the yakuza) and to "Berichten" (the Oyabun) Start becomes LeadersStart: what they can arrange.
 // Someone on a con's staff sees their next shift and what to do before it ("Te doen"); on the con day itself the shift
 // is the page (ConDay). The events and cons come from the same queries as "Evenementen", so the numbers agree.
 const StartPage = () => {
@@ -369,13 +382,24 @@ const StartPage = () => {
 		isMember: !leadersAccess && !canEditEvents,
 		isPhone,
 	};
+	const header = getStartHeader(ownCard.data?.name ?? own.name, frame.data, viewer, now);
+
+	// What a member's Start shows on the page colour under the greeting, once Start has loaded.
+	const renderMemberComing = ({ events, editions }: StartFrame) => (
+		<MemberComing
+			events={events}
+			upcoming={findFirstShift(editions, now)}
+			now={now}
+		/>
+	);
 
 	return (
 		<div className="start">
 			<DashboardPage
-				{...getStartHeader(ownCard.data?.name ?? own.name, frame.data, viewer, now)}
+				{...header}
 				query={frame}
 				failedText="Start is niet geladen."
+				heroContent={header.variant === 'hero' ? renderMemberComing : undefined}
 			>
 				{({ events, editions, conToday, newModuleKeys, leaders }) => {
 					const upcoming = findFirstShift(editions, now);
@@ -433,14 +457,7 @@ const StartPage = () => {
 									now={now}
 								/>
 							)}
-							{viewer.isMember && (
-								<MemberStart
-									events={events}
-									upcoming={upcoming}
-									support={ownCard.data?.support}
-									now={now}
-								/>
-							)}
+							{viewer.isMember && <MemberStatusRow support={ownCard.data?.support} />}
 						</>
 					);
 				}}
