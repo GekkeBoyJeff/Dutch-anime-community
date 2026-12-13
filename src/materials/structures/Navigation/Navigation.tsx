@@ -1,19 +1,21 @@
 'use client';
 
 // Navigation is the site's top bar above the page, staying at the top while the page scrolls: the logo and name, the
-// pages, and "Inloggen", "Steun DAC" and "Word lid". On the desktop the pages sit in a white pill (a page with a menu
-// opens it on hover, click, tap, Enter or Space). On a phone and a tablet a white round button with a hamburger opens
-// them in the white panel (MenuPanel), in place of the page; a tablet uses a second column for the pages of one group.
+// pages, and "Inloggen" ("Dashboard" for whoever is signed in), "Steun DAC" and "Word lid". On the desktop the pages
+// sit in a white pill (a page with a menu opens it on hover, click, tap, Enter or Space). On a phone and a tablet a
+// white round button with a hamburger opens them in the white panel (MenuPanel), in place of the page; a tablet uses a
+// second column for the pages of one group.
 
 // 'use client' makes this component also run in the browser: which menu is open is React state, it reads the current
-// address (usePathname) to close a desktop menu when the visitor goes to another page, and the screen width to pick
-// the buttons at the foot of the phone and tablet menu. Which item is current comes in with the data (isActive);
-// whether a link is the very page you are on is read from the address.
+// address (usePathname) to close a desktop menu when the visitor goes to another page, the screen width to pick the
+// buttons at the foot of the phone and tablet menu, and whether the visitor is signed in. Which item is current comes
+// in with the data (isActive); whether a link is the very page you are on is read from the address.
 import { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useIsSignedIn } from '@/hooks/useIsSignedIn';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
@@ -49,6 +51,8 @@ export type NavigationProps = {
 	items?: MenuPanelItem[];
 	// The sign-in link: on the desktop beside the buttons, in the phone and tablet menu at the foot. Defaults to none.
 	login?: NavLink;
+	// The link in the place of the sign-in link for whoever is signed in, e.g. "Dashboard". Defaults to none.
+	dashboard?: NavLink;
 	// The outline button beside the main one, e.g. "Steun DAC"; on a phone it moves to the foot of the menu. Defaults
 	// to none.
 	support?: NavLink;
@@ -275,11 +279,18 @@ const Navigation = ({
 	brand,
 	items = [],
 	login,
+	dashboard,
 	support,
 	action,
 }: NavigationProps) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const isPhone = useMediaQuery(PHONE_QUERY);
+	// Known a moment after the page has drawn, since the page was built for a visitor who is not signed in. The desktop
+	// bar therefore also holds the words of the other link, invisible, so it keeps its width when the two swap. Only
+	// words and no second link, because Next.js loads every link's page ahead once it is on screen.
+	const isSignedIn = useIsSignedIn();
+	const accountLink = isSignedIn ? dashboard : login;
+	const otherAccountLink = isSignedIn ? login : dashboard;
 	// The buttons at the foot of the phone and tablet menu: "Steun DAC" only on a phone, where the bar has no room for
 	// it, and the sign-in link.
 	const menuActions: ButtonProps[] = [];
@@ -292,10 +303,10 @@ const Navigation = ({
 		});
 	}
 
-	if (login) {
+	if (accountLink) {
 		menuActions.push({
-			url: login.url,
-			value: login.value,
+			url: accountLink.url,
+			value: accountLink.value,
 			variant: 'secondary',
 		});
 	}
@@ -332,11 +343,21 @@ const Navigation = ({
 				{items.length > 0 && <NavigationPill items={items} />}
 
 				<div className="navigation-end">
-					{login && (
-						<Link
-							url={login.url}
-							value={login.value}
-						/>
+					{accountLink && (
+						<span className="navigation-sign-in">
+							<Link
+								url={accountLink.url}
+								value={accountLink.value}
+							/>
+							{otherAccountLink && (
+								<span
+									className="navigation-sign-in-reserve"
+									aria-hidden="true"
+								>
+									{otherAccountLink.value}
+								</span>
+							)}
+						</span>
 					)}
 					{support && (
 						<Button

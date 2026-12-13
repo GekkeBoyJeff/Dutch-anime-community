@@ -37,6 +37,13 @@ export const navigationEditor: BlockEditor = {
 				},
 				{
 					kind: 'link',
+					path: 'dashboard',
+					label: 'Als je bent ingelogd',
+					max: 30,
+					hint: 'Staat voor wie al is ingelogd in plaats van "Inloggen".',
+				},
+				{
+					kind: 'link',
 					path: 'support',
 					label: 'Tweede knop',
 					max: 30,
