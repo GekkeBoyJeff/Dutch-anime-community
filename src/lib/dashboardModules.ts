@@ -27,7 +27,7 @@ export type Access = 'edit' | 'read' | 'none';
 export type ModulePage = {
 	// The name in the menu, the breadcrumb and the tabs ("Declaraties").
 	label: string;
-	// The icon of the page, on its tile in the phone's panel of the module's pages.
+	// The icon of the page, beside its name in the search (⌘K).
 	icon: IconName;
 	// Where the page is ("/dashboard/geld/declaraties/"). A detail under it (one declaration) has a longer url that
 	// starts with this one, so the page stays marked while you look at the detail.

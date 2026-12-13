@@ -209,8 +209,8 @@ $spacing: (
 	@error 'Unknown spacing step: #{$step}';
 }
 
-$phone-menu-height: 3.5rem;
-$phone-menu-inset: spacing(m);
+$tab-bar-height: 3.5rem;
+$tab-bar-inset: spacing(m);
 
 @mixin type($step) {
 	@if not map.has-key($type-steps, $step) {

@@ -96,8 +96,8 @@
 
 	.dashboard-header-bottom {
 		position: fixed;
-		inset-inline-end: $phone-menu-inset;
-		inset-block-end: max(#{$phone-menu-inset}, env(safe-area-inset-bottom));
+		inset-inline-end: $tab-bar-inset;
+		inset-block-end: max(#{$tab-bar-inset}, env(safe-area-inset-bottom));
 		z-index: $z-sticky;
 
 		@include bp(tablet) {
@@ -105,8 +105,8 @@
 		}
 
 		.button {
-			inline-size: $phone-menu-height;
-			block-size: $phone-menu-height;
+			inline-size: $tab-bar-height;
+			block-size: $tab-bar-height;
 			box-shadow: $shadow-large;
 
 			&[data-popup-open] {

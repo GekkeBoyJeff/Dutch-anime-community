@@ -2,9 +2,9 @@
 
 // DashboardMenu is the dashboard's one menu, which always says where you are: a module, and the pages of the one you
 // are in, never more levels. Both of its forms are in the HTML, and the stylesheet shows the one that fits the screen:
-// a column on a desktop (Sidebar), and on a phone and a tablet the site's phone bar at the top (PhoneBar) and a
-// floating row of icons at the bottom (PhoneTabs), whose middle tab opens every module and page in the phone's menu
-// (MenuPanel) under the bar, in place of the page.
+// a column on a desktop (Sidebar), and below the desktop width a bar at the top like the site's (TopBar) and a
+// floating row of icons at the bottom (TabBar), whose middle tab opens every module and page in the menu (MenuPanel)
+// under the top bar, in place of the page.
 
 import { useState } from 'react';
 
@@ -96,12 +96,12 @@ type SidebarProps = {
 	onOpenNotifications: () => void;
 };
 
-type PhoneBarProps = {
+type TopBarProps = {
 	// Called by the search button.
 	onOpenSearch: () => void;
 };
 
-type PhoneTabsProps = {
+type TabBarProps = {
 	// The modules the member may open, in menu order: the first, the second and the fourth get a tab, and every one is
 	// in the menu.
 	modules: DashboardModule[];
@@ -115,7 +115,7 @@ type PhoneTabsProps = {
 	onSignOut: () => void;
 };
 
-type PhoneTabProps = {
+type TabBarItemProps = {
 	// The module the tab leads to.
 	module: DashboardModule;
 	// Whether you are in the tab's module: the tab is marked.
@@ -129,8 +129,8 @@ const BRAND_NAME = 'Dutch Anime Community';
 const BRAND_PLACE = 'Dashboard';
 const LOGO_URL = '/media/dac-logo-cutout.svg';
 
-// The id of the phone's menu, for the aria-controls of the tab that opens it.
-const PHONE_MENU_ID = 'dashboard-menu-phone';
+// The id of the menu the tab bar opens, for the aria-controls of the tab that opens it.
+const MENU_PANEL_ID = 'dashboard-menu-panel';
 
 // The pages of the open module, as links under its name, and under "Jij" the way to sign out. The page you are on
 // is marked.
@@ -321,7 +321,7 @@ const Sidebar = ({
 // The bar at the top on a phone and a tablet: the logo with the name, the search and the bell. It has the measures of
 // the site's bar (Navigation) at both widths, so the page starts at the same height: the same room above, below and
 // beside it, the name on two lines, and round buttons as tall as a button with words.
-const PhoneBar = ({ onOpenSearch }: PhoneBarProps) => {
+const TopBar = ({ onOpenSearch }: TopBarProps) => {
 	return (
 		<div className="dashboard-menu-bar">
 			<Interactive
@@ -349,11 +349,11 @@ const PhoneBar = ({ onOpenSearch }: PhoneBarProps) => {
 
 // One tab of the row at the bottom on a phone and a tablet: a tap leads to its module, also on the tab you are on. The
 // pages of every module are in the menu.
-const PhoneTab = ({
+const TabBarItem = ({
 	module,
 	isCurrent,
 	avatar,
-}: PhoneTabProps) => (
+}: TabBarItemProps) => (
 	<Interactive
 		url={module.url}
 		icon={avatar ? undefined : module.icon}
@@ -370,9 +370,9 @@ const PhoneTab = ({
 	</Interactive>
 );
 
-// A module as a row of the phone's menu, with its pages unfolding under it. A module without pages is marked itself
-// while you are in it; otherwise the page you are on is marked, and the module's own row is not, because the module
-// opens at the address of its first page.
+// A module as a row of the menu the tab bar opens, with its pages unfolding under it. A module without pages is marked
+// itself while you are in it; otherwise the page you are on is marked, and the module's own row is not, because the
+// module opens at the address of its first page.
 const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPanelItem => {
 	if (module.pages.length === 0) {
 		return {
@@ -403,17 +403,17 @@ const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPane
 // (CSS anchor positioning); elsewhere that tab paints its own block. The row is the marker's containing block, so no
 // tab moves; the marker comes first, so the tabs are drawn over it. It has a view-transition name, so the page
 // transition (usePageTransition) draws it above the page that leaves and holds it still.
-// The menu is the site's phone menu (MenuPanel): it takes the place of the page under the bar at the top, with every
-// module as a row whose pages unfold in place, on a tablet too, "Jij" last and "Uitloggen" at its foot. It sits beside
-// the row of tabs, in the dashboard's menu, because it starts where that element ends, which below the desktop width is
-// the bar's bottom; the row of tabs stays above it.
-const PhoneTabs = ({
+// The menu is the site's menu below the desktop width (MenuPanel): it takes the place of the page under the top bar,
+// with every module as a row whose pages unfold in place, on a tablet too, "Jij" last and "Uitloggen" at its foot. It
+// sits beside the row of tabs, in the dashboard's menu, because it starts where that element ends, which below the
+// desktop width is the top bar's bottom; the row of tabs stays above it.
+const TabBar = ({
 	modules,
 	ownModule,
 	member,
 	place,
 	onSignOut,
-}: PhoneTabsProps) => {
+}: TabBarProps) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	// The menu's tab takes the middle of the five places, between the first two modules and the fourth, before "Jij".
 	// The third module, whose place it takes, and the ones after the fourth have no tab: they are reached through the
@@ -428,7 +428,7 @@ const PhoneTabs = ({
 	return (
 		<>
 			<MenuPanel
-				id={PHONE_MENU_ID}
+				id={MENU_PANEL_ID}
 				open={isMenuOpen}
 				onClose={() => setIsMenuOpen(false)}
 				items={menuItems}
@@ -449,7 +449,7 @@ const PhoneTabs = ({
 					<span className="dashboard-menu-tabs-marker" />
 				)}
 				{modulesBeforeMenu.map((module) => (
-					<PhoneTab
+					<TabBarItem
 						key={module.url}
 						module={module}
 						isCurrent={module === place.module}
@@ -459,18 +459,18 @@ const PhoneTabs = ({
 					icon={isMenuOpen ? 'close' : 'menu'}
 					ariaLabel={isMenuOpen ? 'Sluiten' : 'Menu'}
 					ariaExpanded={isMenuOpen}
-					aria-controls={PHONE_MENU_ID}
+					aria-controls={MENU_PANEL_ID}
 					ariaCurrent={isMenuTabCurrent ? 'location' : undefined}
 					onClick={() => setIsMenuOpen(!isMenuOpen)}
 				/>
 				{modulesAfterMenu.map((module) => (
-					<PhoneTab
+					<TabBarItem
 						key={module.url}
 						module={module}
 						isCurrent={module === place.module}
 					/>
 				))}
-				<PhoneTab
+				<TabBarItem
 					module={ownModule}
 					isCurrent={place.module === ownModule}
 					avatar={{ src: member.avatarUrl }}
@@ -511,8 +511,8 @@ const DashboardMenu = ({
 				onOpenSearch={onOpenSearch}
 				onOpenNotifications={onOpenNotifications}
 			/>
-			<PhoneBar onOpenSearch={onOpenSearch} />
-			<PhoneTabs
+			<TopBar onOpenSearch={onOpenSearch} />
+			<TabBar
 				modules={visibleModules}
 				ownModule={ownModule}
 				member={member}

@@ -1,4 +1,4 @@
-// NotificationList is the signed-in member's unread notifications, under the bell and on the phone's "Meldingen" page.
+// NotificationList is the signed-in member's unread notifications, under the bell and on the "Meldingen" page.
 
 import { animateListRows } from '@/lib/animateListRows';
 import Icon from '@/materials/basics/Icon/Icon';

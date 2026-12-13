@@ -11,7 +11,7 @@ const meta: Meta<typeof NotificationList> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The unread notifications under the bell and on the phone’s notifications page, grouped under Vandaag and Eerder.',
+				component: 'The unread notifications under the bell and on the notifications page, grouped under Vandaag and Eerder.',
 			},
 		},
 	},

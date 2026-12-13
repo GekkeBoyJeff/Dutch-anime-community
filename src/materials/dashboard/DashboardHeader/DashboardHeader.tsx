@@ -31,7 +31,7 @@ export type HeaderTab = {
 	count?: number;
 };
 
-// Where a button of the header goes on a phone: in the round button at the bottom of the screen, beside the menu
+// Where a button of the header goes on a phone: in the round button at the bottom of the screen, beside the tab bar
 // ('bottom'), in the header under the title ('inline'), or nowhere ('hidden'), for a button the phone does without or
 // shows in another way.
 export type HeaderActionPlace = 'bottom' | 'inline' | 'hidden';
@@ -101,8 +101,8 @@ type PhoneActionsProps = {
 	actions: HeaderAction[];
 };
 
-// On a phone the actions move to a round button at the bottom right, beside the menu, where a thumb reaches them. With
-// one action it is that action, shown by its icon; with more it is a + that opens them as tiles and turns into a ×
+// On a phone the actions move to a round button at the bottom right, beside the tab bar, where a thumb reaches them.
+// With one action it is that action, shown by its icon; with more it is a + that opens them as tiles and turns into a ×
 // while they are open.
 const PhoneActions = ({ actions }: PhoneActionsProps) => {
 	const [action] = actions;
