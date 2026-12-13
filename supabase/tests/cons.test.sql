@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(61);
+select plan(60);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, cons and conventions, created as the database owner so RLS does not get in the way here
@@ -220,15 +220,9 @@ select throws_ok(
 	null,
 	'a name is taken whatever its capitals'
 );
-select throws_ok(
-	$$ update public.conventions set mail_addresses = '{jaarbeurs.nl}' where name = 'Con C pgtap' $$,
-	'23514',
-	null,
-	'a mail address is an address or a whole domain with an @'
-);
 select lives_ok(
-	$$ update public.conventions set mail_addresses = '{@jaarbeurs.nl,pers@example.com}' where name = 'Con C pgtap' $$,
-	'Cons changes a convention, with a domain and an address for its mail'
+	$$ update public.conventions set website = 'dutchcomiccon.com' where name = 'Con C pgtap' $$,
+	'Cons changes a convention'
 );
 
 select pg_temp.sign_in('cs_reader');
@@ -608,14 +602,12 @@ select results_eq(
 
 select results_eq(
 	$$
-		select role,
-			has_function_privilege(role, 'private.are_mail_addresses_valid(text[])', 'execute'),
-			has_function_privilege(role, 'private.is_convention_staff(bigint)', 'execute')
+		select role, has_function_privilege(role, 'private.is_convention_staff(bigint)', 'execute')
 		from (values ('anon'), ('authenticated'), ('service_role')) as caller (role)
 		order by role
 	$$,
-	$$ values ('anon', false, false), ('authenticated', true, true), ('service_role', false, false) $$,
-	'only a signed-in member calls the helpers, which the policies and the check on conventions ask'
+	$$ values ('anon', false), ('authenticated', true), ('service_role', false) $$,
+	'only a signed-in member calls the helper the policies ask'
 );
 
 select * from finish();

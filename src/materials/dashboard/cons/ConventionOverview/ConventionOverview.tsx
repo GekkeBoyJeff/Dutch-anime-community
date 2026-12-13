@@ -1,7 +1,7 @@
 // ConventionOverview is the "Overzicht" of a convention: its next edition with the files of that edition and what was
 // agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each
-// opening their contact, with a button to mail and to call them, and what the system counted of the last edition that
-// is over.
+// opening their contact, with a button to mail and to call them, what the system counted of the last edition that is
+// over, and for whoever may change Cons its newest mail.
 
 import type { ConventionContact, ConventionEdition, LoadedConvention } from '@/data/cons/conventions';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -130,11 +130,13 @@ const buildPersonItem = (person: ConventionContact, conventionId: number): Peopl
 
 const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 	const { modules } = useDashboard();
+	// The people at the con and the newest mail are contact data, which only whoever may change Cons sees.
 	const canEdit = hasEditAccess(modules, 'cons');
 	const { nextEdition, contact, people } = convention;
 	const conventionId = convention.convention.id;
 	const nextDocuments = convention.documents.filter((document) => document.eventId === nextEdition?.eventId);
 	const previousEdition = convention.editions.findLast((edition) => edition.isPast);
+	const latestMail = convention.mail[0];
 
 	return (
 		<Columns className="convention-overview">
@@ -248,6 +250,19 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 						)}
 						{!previousEdition && <p className="body is-small">Nog geen editie geweest.</p>}
 					</Card>
+					{canEdit && (
+						<Card
+							variant="outline"
+							title="Laatste mail"
+							link={{
+								value: 'Mail',
+								url: buildConventionUrl(conventionId, 'mail'),
+							}}
+						>
+							{latestMail && <PeopleList items={[latestMail]} />}
+							{!latestMail && <p className="body is-small">Nog geen mail.</p>}
+						</Card>
+					)}
 				</Stack>
 			</Column>
 		</Columns>

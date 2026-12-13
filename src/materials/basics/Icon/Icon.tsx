@@ -12,6 +12,7 @@ import {
 	ArrowRight,
 	ArrowUp,
 	ArrowUpRight,
+	AtSign,
 	Ban,
 	Bell,
 	Bold,
@@ -182,6 +183,8 @@ const ICONS = {
 	'arrow-right': ArrowRight,
 	'arrow-up': ArrowUp,
 	'arrow-up-right': ArrowUpRight,
+	// A mailbox, such as the one a mail came in at.
+	'at-sign': AtSign,
 	ban: Ban,
 	bell: Bell,
 	// Makes the selected words bold.

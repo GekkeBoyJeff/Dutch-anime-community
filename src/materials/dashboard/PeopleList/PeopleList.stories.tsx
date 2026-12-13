@@ -1,7 +1,7 @@
 // Storybook stories for PeopleList: the waiting list of a meetup, names with a tag (Default), what others bring to a
 // con, things with who brings them (WithLine), visitors found in the scanner, each counted or with "Tellen"
-// (WithButton), and the people at a con, each opening their contact, with their initials and a button to mail and to
-// call them (WithLink).
+// (WithButton), the people at a con, each opening their contact, with their initials and a button to mail and to call
+// them (WithLink), and the mail of a con, each with its mailbox, when it came and an arrow when it opens (WithValue).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -15,7 +15,7 @@ const meta: Meta<typeof PeopleList> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'People as rows: a face, a name, a line under it, and a tag that says where they stand or buttons to act on them. A row can open what it is about.',
+				component: 'People as rows: a face, a name, a line under it, and a tag that says where they stand or buttons to act on them. A row can open what it is about, and end in a short text and an icon, such as the date of a mail and an arrow.',
 			},
 		},
 	},
@@ -152,6 +152,37 @@ export const WithLink: Story = {
 						url: 'mailto:programma@example.com',
 					},
 				],
+			},
+		],
+	},
+};
+
+export const WithValue: Story = {
+	args: {
+		items: [
+			{
+				key: '21',
+				avatar: { name: 'Name Surname' },
+				name: 'Name Surname',
+				sub: 'Standhuur F12, Comic Con zomer · Ja, vrijdag vanaf 14:00. Meld je bij de ingang van Hal 7.',
+				url: '/dashboard/berichten/mail/?id=21',
+				tag: {
+					value: 'info',
+					icon: 'at-sign',
+				},
+				value: 'Vandaag',
+				trailingIcon: 'chevron-right',
+			},
+			{
+				key: '23',
+				avatar: { name: 'Another Name' },
+				name: 'Another Name',
+				sub: 'Panels aanmelden voor de zomer',
+				tag: {
+					value: 'cons',
+					icon: 'at-sign',
+				},
+				value: '28 okt',
 			},
 		],
 	},

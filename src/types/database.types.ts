@@ -353,6 +353,29 @@ export type Database = {
           },
         ]
       }
+      convention_mail_addresses: {
+        Row: {
+          address: string
+          convention_id: number
+        }
+        Insert: {
+          address: string
+          convention_id: number
+        }
+        Update: {
+          address?: string
+          convention_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convention_mail_addresses_convention_id_fkey"
+            columns: ["convention_id"]
+            isOneToOne: false
+            referencedRelation: "conventions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       convention_practical_parts: {
         Row: {
           convention_id: number
@@ -409,7 +432,6 @@ export type Database = {
           editions_per_year: number
           id: number
           kind: Database["public"]["Enums"]["convention_kind"]
-          mail_addresses: string[]
           name: string
           place: string
           short_name: string
@@ -422,7 +444,6 @@ export type Database = {
           editions_per_year?: number
           id?: never
           kind: Database["public"]["Enums"]["convention_kind"]
-          mail_addresses?: string[]
           name: string
           place: string
           short_name: string
@@ -435,7 +456,6 @@ export type Database = {
           editions_per_year?: number
           id?: never
           kind?: Database["public"]["Enums"]["convention_kind"]
-          mail_addresses?: string[]
           name?: string
           place?: string
           short_name?: string
@@ -2862,6 +2882,19 @@ export type Database = {
           staff_count: number
         }[]
       }
+      convention_mail: {
+        Args: { target_convention: number }
+        Returns: {
+          can_open: boolean
+          contact_address: string
+          contact_name: string
+          conversation_id: number
+          last_message_at: string
+          mailbox_name: string
+          preview: string
+          subject: string
+        }[]
+      }
       count_own_mail_closings: { Args: never; Returns: number }
       count_staff: { Args: never; Returns: number }
       create_con_survey: { Args: { target_event: number }; Returns: number }
@@ -3178,6 +3211,10 @@ export type Database = {
           audience: Database["public"]["Enums"]["survey_audience"]
           target_survey: number
         }
+        Returns: undefined
+      }
+      set_convention_mail_addresses: {
+        Args: { addresses: string[]; target_convention: number }
         Returns: undefined
       }
       set_convention_practical: {
