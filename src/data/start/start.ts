@@ -10,6 +10,7 @@ import type { LoadedConEdition } from '@/data/events/conEdition';
 import { eventsQuery } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { todayScansQuery } from '@/data/events/scan';
+import { ownBadgesQuery } from '@/data/me/ownBadges';
 import { ownCardQuery } from '@/data/me/ownCard';
 import { ownClaimsQuery } from '@/data/me/ownClaims';
 import type { OwnMember } from '@/data/me/viewer';
@@ -105,7 +106,8 @@ export const newModuleKeysQuery = () => queryOptions({
 // The frame of "Start", from the queries of "Evenementen": the events still to come, each coming con the member is on
 // the staff of, and on a day of one of them what was scanned (a draft only for the event team, RLS on events). It also
 // starts the parts of the first screen and waits for them (combineQueries): "Nieuw voor jou", the leaders' blocks (with
-// `leadersAccess`, each only with access to its module), and the member's card and claims, which their cards read too.
+// `leadersAccess`, each only with access to its module), and the member's card, badges and claims, which their cards
+// read too.
 export const useStartFrame = (own: OwnMember, leadersAccess: LeadersAccess | undefined): QueryContentQuery<StartFrame> => {
 	const events = useQuery({
 		...eventsQuery(own.id),
@@ -123,8 +125,9 @@ export const useStartFrame = (own: OwnMember, leadersAccess: LeadersAccess | und
 	const scans = scanResults[0]?.data;
 	const newModuleKeys = useQuery(newModuleKeysQuery());
 	const leaders = useLeadersStart(leadersAccess, events.data ?? [], own.id);
-	// "Je status" and "Te doen" read these themselves; the frame only waits for them.
+	// "Je status", "Supporter", "Badges" and "Te doen" read these themselves; the frame only waits for them.
 	const ownCard = useQuery(ownCardQuery(own));
+	const ownBadges = useQuery(ownBadgesQuery());
 	const paidClaims = useQuery(paidClaimsQuery(own.id));
 
 	// Built from what has loaded so far; combineQueries passes it on once every query has, and every part has answered.
@@ -137,5 +140,5 @@ export const useStartFrame = (own: OwnMember, leadersAccess: LeadersAccess | und
 		},
 		newModuleKeys,
 		leaders,
-	}, [newModuleKeys, leaders, ownCard, paidClaims]);
+	}, [newModuleKeys, leaders, ownCard, ownBadges, paidClaims]);
 };

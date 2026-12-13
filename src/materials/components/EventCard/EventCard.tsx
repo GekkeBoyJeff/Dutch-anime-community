@@ -1,6 +1,7 @@
-// EventCard is one event in an agenda: a photo with the cost as a tag, the date, what happens, time and place, who
-// hosts it, and a link to add it to your calendar. It is a card in the card colour of the section around it. With a url
-// the whole card is the link and lifts on hover; the calendar link stays clickable on its own.
+// EventCard is one event in an agenda: a photo with how soon it is and the cost as tags, the date, what happens, time
+// and place, who comes, who hosts it, and a link to add it to your calendar. It is a card in the card colour of the
+// section around it. With a url the whole card is the link and lifts on hover; the calendar link stays clickable on its
+// own.
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -12,6 +13,7 @@ import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
@@ -30,6 +32,11 @@ export type EventCardProps = {
 	placeLabel?: string;
 	// What it costs, shown as a tag on the photo, e.g. "Gratis" or "Eigen conticket".
 	tag?: string;
+	// How soon it is, shown as a tag on the photo before the cost, e.g. "Over 10 dagen". Defaults to none.
+	countdown?: string;
+	// Who comes, as a pill under the time and place: "Aangemeld" (good), "Wachtlijst · plek 3" (yellow) or
+	// "23 aangemeld" with an icon. Defaults to none.
+	status?: TagProps;
 	// The photo at the top. Defaults to none.
 	media?: MediaProps;
 	// What shows at the top when there is no photo (see PhotoPlaceholder): Amelia on a soft colour, or a TV for
@@ -62,6 +69,8 @@ const EventCard = ({
 	timeLabel,
 	placeLabel,
 	tag,
+	countdown,
+	status,
 	media,
 	placeholder,
 	hostLabel,
@@ -102,12 +111,22 @@ const EventCard = ({
 						ratio="16by10"
 					/>
 				)}
-				{tag && (
-					<Tag
-						value={tag}
-						tone="glass"
-						icon="ticket"
-					/>
+				{(countdown || tag) && (
+					<div className="event-card-tags">
+						{countdown && (
+							<Tag
+								value={countdown}
+								tone="glass"
+							/>
+						)}
+						{tag && (
+							<Tag
+								value={tag}
+								tone="glass"
+								icon="ticket"
+							/>
+						)}
+					</div>
 				)}
 			</div>
 
@@ -133,6 +152,14 @@ const EventCard = ({
 				)}
 				{facts.length > 0 && (
 					<Meta items={facts} />
+				)}
+				{status && (
+					<Tag
+						value={status.value}
+						tone={status.tone}
+						icon={status.icon}
+						isPill
+					/>
 				)}
 
 				{(hostLabel || calendarUrl) && (

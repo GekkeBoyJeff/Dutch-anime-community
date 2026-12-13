@@ -123,7 +123,8 @@ A story shows what the component *is*; everything that changes through props is 
   Worker: the story lists the requests its part makes and answers them with rows in the shape the table or function
   gives them, `parameters: { dashboard: true, msw: [http.get('*/rest/v1/members', () => HttpResponse.json(MEMBERS))] }`
   (`http` and `HttpResponse` from `msw/http`; every story has a query cache of its own, `dashboard: true` gives it the
-  dashboard, `dashboard: 'web-developer'` the same as a web developer). It has one story per state its page draws
+  dashboard, `dashboard: 'web-developer'` the same as a web developer, `dashboard: 'member'` a member's without an
+  internal role). It has one story per state its page draws
   (loaded, empty, missing, failed), the one exception to "no state stories": a request the story does not answer is
   refused, and that is the failed state. A story that clicks a save answers that request too; Storybook's Supabase address does not exist, so
   nothing reaches the test project. Its meta also sets `docs: { story: { inline: false, height: '…' } }`: on the Docs

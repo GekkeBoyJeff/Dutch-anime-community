@@ -1,0 +1,22 @@
+.planned-events {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	.swiper {
+		--swiper-slide-size: 85%;
+		--swiper-off-opacity: 1;
+
+		@include bp(tablet) {
+			--swiper-slide-size: 44%;
+		}
+
+		@include bp(desktop) {
+			--swiper-slide-size: calc((100% - 2 * #{$grid-gap}) / 3);
+		}
+	}
+
+	.event-card {
+		inline-size: 100%;
+	}
+}

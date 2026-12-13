@@ -2,10 +2,10 @@
 // "Mijn blokken", and for a con that is an edition of a convention to its "Praktisch" ("Goed om te weten"). A member's,
 // the event team's and the yakuza's Start show it; the Oyabun's does not.
 
-import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
+import type { LoadedConEdition } from '@/data/events/conEdition';
 import { buildEventPageUrl, buildMyBlocksUrl } from '@/lib/events/buildEventUrls';
 import type { OwnShift } from '@/lib/events/calculateRoster';
-import { countDaysBetween, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatDaysUntil, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
@@ -25,21 +25,6 @@ export type NextShiftCardProps = {
 	now: Date;
 };
 
-// How far a con day is from today: "vandaag", "morgen" or "over 2 dagen".
-const formatDaysUntil = (day: ConEditionDay, now: Date): string => {
-	const days = countDaysBetween(now, day.day);
-
-	if (days <= 0) {
-		return 'vandaag';
-	}
-
-	if (days === 1) {
-		return 'morgen';
-	}
-
-	return `over ${days} dagen`;
-};
-
 const NextShiftCard = ({
 	upcoming,
 	now,
@@ -53,7 +38,7 @@ const NextShiftCard = ({
 			className="next-shift-card"
 			data-colorset="primary"
 		>
-			<p className="body is-small next-shift-card-label">{`Je volgende shift · ${formatDaysUntil(shift.day, now)}`}</p>
+			<p className="body is-small next-shift-card-label">{`Je volgende shift · ${formatDaysUntil(shift.day.day, now)}`}</p>
 			<Title
 				value={`${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${formatTimeSpan(shift.startsAt, shift.endsAt)}`}
 				size={2}

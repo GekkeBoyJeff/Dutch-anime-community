@@ -9,9 +9,28 @@
 		gap: spacing(2xl);
 	}
 
+	.swiper-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
+
+		.swiper-head-end {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+
+			.swiper-buttons {
+				@include bp(desktop, true) {
+					display: none;
+				}
+			}
+		}
+	}
+
 	.swiper-viewport {
 		margin-inline-end: calc(-1 * var(--swiper-bleed));
-		overflow: hidden;
+		overflow-x: clip;
 		cursor: grab;
 
 		.swiper-track {
@@ -26,7 +45,7 @@
 				transition: opacity $speed $ease;
 
 				&.is-off {
-					opacity: 0.45;
+					opacity: var(--swiper-off-opacity, 0.45);
 				}
 			}
 		}
@@ -68,11 +87,21 @@
 				}
 			}
 		}
+	}
 
-		.swiper-buttons {
-			display: flex;
-			flex: none;
-			gap: spacing(m);
+	.swiper-buttons {
+		display: flex;
+		flex: none;
+		gap: spacing(m);
+	}
+
+	&.has-head {
+		gap: spacing(m);
+
+		.swiper-controls {
+			@include bp(desktop) {
+				display: none;
+			}
 		}
 	}
 }

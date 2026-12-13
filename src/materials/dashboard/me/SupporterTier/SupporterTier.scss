@@ -1,67 +1,9 @@
 .supporter-tier {
-	--card-padding: #{spacing(m)} #{spacing(l)} #{spacing(l)} #{spacing(m)};
+	--card-padding: #{spacing(m)} #{spacing(l)} #{spacing(m)} #{spacing(m)};
 	--card-content-gap: #{spacing(l)};
 
-	.supporter-tier-row {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-
-		.supporter-tier-icon {
-			display: flex;
-			flex: none;
-			align-items: center;
-			justify-content: center;
-			inline-size: 2.875rem;
-			aspect-ratio: 1;
-			border-radius: $rounded-s;
-			background-color: $control;
-			box-shadow: $control-shadow;
-			color: $tint-yellow-text;
-			font-size: 1.25rem;
-
-			&[data-colorset='dark'] {
-				background-color: $background;
-				box-shadow: none;
-				color: $primary-text;
-			}
-		}
-
-		.supporter-tier-text {
-			display: flex;
-			flex: 1;
-			flex-direction: column;
-			min-inline-size: 0;
-
-			.supporter-tier-title {
-				font-weight: $weight-medium;
-
-				.interactive {
-					&::after {
-						content: '';
-						position: absolute;
-						inset: 0;
-						border-radius: $rounded-s;
-					}
-
-					&:focus-visible {
-						outline: none;
-
-						&::after {
-							@include focus-outline;
-						}
-					}
-				}
-			}
-
-			.supporter-tier-sub {
-				color: $color-tertiary;
-			}
-		}
-
-		> .icon {
-			color: $color-tertiary;
-		}
+	&.is-path {
+		--card-padding: #{spacing(m)} #{spacing(l)} #{spacing(l)} #{spacing(m)};
 	}
 
 	.supporter-tier-path {
@@ -137,16 +79,6 @@
 				.supporter-tier-amount {
 					color: $color-secondary;
 				}
-			}
-		}
-	}
-
-	@media (hover: hover) {
-		&:has(.supporter-tier-title .interactive:hover) {
-			.supporter-tier-row > .icon {
-				--icon-translate: 0.1875rem 0;
-
-				color: $color;
 			}
 		}
 	}

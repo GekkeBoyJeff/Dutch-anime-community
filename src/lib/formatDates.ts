@@ -80,6 +80,12 @@ const DATE_SHAPES = {
 		day: 'numeric',
 		month: 'short',
 	},
+	// "donderdag 5 maart"
+	weekdayDay: {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+	},
 	// "donderdag 5 maart 2026"
 	weekdayDayWithYear: {
 		weekday: 'long',
@@ -155,6 +161,22 @@ export const countDaysBetween = (from: Date | string, to: Date | string): number
 
 // How many days in the Netherlands a moment was before now: 0 today, 1 yesterday.
 export const countDaysAgo = (value: Date | string, now = new Date()): number => countDaysBetween(value, now);
+
+// How far a day in the Netherlands is from today: "vandaag", "morgen" or "over 7 dagen". A day that has already begun
+// reads "vandaag": a con that started yesterday and is not over is on today.
+export const formatDaysUntil = (value: Date | string, now: Date): string => {
+	const days = countDaysBetween(now, value);
+
+	if (days <= 0) {
+		return 'vandaag';
+	}
+
+	if (days === 1) {
+		return 'morgen';
+	}
+
+	return `over ${days} dagen`;
+};
 
 // A day, short and with its year only when that is not this year's: "5 mrt", or "5 mrt 2025" in another year.
 export const formatShortDay = (value: Date | string): string => {

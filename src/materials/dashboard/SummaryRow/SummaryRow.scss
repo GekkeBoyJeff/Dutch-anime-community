@@ -1,0 +1,89 @@
+.summary-row {
+	display: flex;
+	align-items: center;
+	gap: spacing(m);
+
+	.summary-row-icon {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: 2.875rem;
+		aspect-ratio: 1;
+		border-radius: $rounded-s;
+		background-color: $control;
+		box-shadow: $control-shadow;
+		color: $color;
+		font-size: 1.25rem;
+
+		&.is-good {
+			background-color: $status-success;
+			box-shadow: none;
+			color: $status-success-text;
+		}
+
+		&.is-gold {
+			color: $tint-yellow-text;
+		}
+
+		&.is-dark {
+			background-color: $background;
+			box-shadow: none;
+			color: $primary-text;
+		}
+	}
+
+	.summary-row-stamps {
+		display: flex;
+		flex: none;
+
+		.summary-row-stamp + .summary-row-stamp {
+			margin-inline-start: -0.625rem;
+		}
+	}
+
+	.summary-row-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-inline-size: 0;
+
+		.summary-row-title {
+			font-weight: $weight-medium;
+
+			.interactive {
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+					border-radius: $rounded-s;
+				}
+
+				&:focus-visible {
+					outline: none;
+
+					&::after {
+						@include focus-outline;
+					}
+				}
+			}
+		}
+
+		.summary-row-sub {
+			color: $color-tertiary;
+		}
+	}
+
+	> .icon {
+		flex: none;
+		color: $color-tertiary;
+	}
+
+	@media (hover: hover) {
+		&:has(.summary-row-title .interactive:hover) > .icon {
+			--icon-translate: 0.1875rem 0;
+
+			color: $color;
+		}
+	}
+}

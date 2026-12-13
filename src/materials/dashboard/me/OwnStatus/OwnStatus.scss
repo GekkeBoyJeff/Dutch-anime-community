@@ -1,8 +1,3 @@
 .own-status {
-	.own-status-standing {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: spacing(m);
-	}
+	--card-padding: #{spacing(m)} #{spacing(l)} #{spacing(m)} #{spacing(m)};
 }

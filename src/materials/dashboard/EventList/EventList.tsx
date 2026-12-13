@@ -4,7 +4,7 @@
 
 import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';
-import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
+import { EVENT_KIND_LABELS, formatEventPlace, getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatDate, formatDaySpan, getDutchDay } from '@/lib/formatDates';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -116,15 +116,6 @@ const formatRowWhen = (item: EventListItem): string => {
 	return formatDaySpan(start, end);
 };
 
-// Where it is: an online event is always "Online", followed by its channel.
-const formatRowPlace = (item: EventListItem): string | undefined => {
-	if (item.kind === 'online') {
-		return item.place ? `Online · ${item.place}` : 'Online';
-	}
-
-	return item.place;
-};
-
 // Groups the events per month, and within a month per day, keeping their order.
 const groupByMonth = (items: EventListItem[]): EventMonth[] => {
 	const months: EventMonth[] = [];
@@ -172,14 +163,12 @@ const IMAGE_SIZE: MediaSize = {
 const EventRow = ({ item }: { item: EventListItem }) => {
 	const start = new Date(item.startsAt);
 	const when = formatRowWhen(item);
-	const place = formatRowPlace(item);
+	const place = formatEventPlace(item.kind, item.place);
 	const weekly = item.isWeekly ? `Elke ${formatDate(start, 'weekday')}` : undefined;
 	// The short line starts with the kind ("Online"), so the place then leaves its own "Online" out; a weekly event
 	// starts with "Elke donderdag" instead and keeps it.
 	const shortPlace = weekly ? place : item.place;
 	const shortLine = [weekly ?? EVENT_KIND_LABELS[item.kind], when, shortPlace].filter(Boolean).join(' · ');
-	// Without a photo the event shows the placeholder picture of its kind.
-	const placeholderName = item.kind === 'online' ? 'online' : 'creative';
 
 	return (
 		<article className="event-list-row">
@@ -256,7 +245,7 @@ const EventRow = ({ item }: { item: EventListItem }) => {
 				/>
 			) : (
 				<PhotoPlaceholder
-					name={placeholderName}
+					name={getEventPlaceholder(item.kind)}
 					size={IMAGE_SIZE}
 					ratio="4by3"
 				/>

@@ -1,6 +1,7 @@
 // Storybook stories for BadgeStamps: the card "Badges" with three badges and the next con, large from the laptop width
-// up and a row of small stamps below it (Default), without a badge yet (NoBadges), without a badge and without a con
-// planned (NothingPlanned), and when loading fails (Failed). Mock Service Worker answers my_badges() and my_next_con().
+// up and a row of small stamps below it (Default), the row of small stamps at every width as on "Start" (Row), without
+// a badge yet (NoBadges), without a badge and without a con planned (NothingPlanned), and when loading fails (Failed).
+// Mock Service Worker answers my_badges() and my_next_con().
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -60,7 +61,7 @@ const meta: Meta<typeof BadgeStamps> = {
 		],
 		docs: {
 			description: {
-				component: 'The card "Badges": a stamp for every con where your card was scanned at the DAC stand, with the next con dashed, from the laptop width up; below it a row of small stamps with how many there are and the next chance.',
+				component: 'The card "Badges": a stamp for every con where your card was scanned at the DAC stand, with the next con dashed, from the laptop width up; below it a row of small stamps with how many there are and the next chance. With `layout="row"` ("Start") the row shows at every width.',
 			},
 			story: {
 				inline: false,
@@ -75,6 +76,12 @@ export default meta;
 type Story = StoryObj<typeof BadgeStamps>;
 
 export const Default: Story = {};
+
+export const Row: Story = {
+	args: {
+		layout: 'row',
+	},
+};
 
 export const NoBadges: Story = {
 	parameters: {

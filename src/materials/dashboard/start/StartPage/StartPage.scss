@@ -3,26 +3,10 @@
 
 	.start-grid {
 		align-items: start;
+	}
 
-		@include bp(desktop) {
-			&.has-agenda {
-				grid-template-rows: auto 1fr;
-
-				.start-own {
-					grid-row: span 2;
-				}
-			}
-		}
-
-		.start-next-event {
-			@include bp(tablet, true) {
-				&.is-hidden {
-					display: none;
-				}
-			}
-		}
-
-		.start-own {
+	.start-own {
+		.column {
 			@include bp(tablet, true) {
 				&.is-hidden {
 					display: none;
