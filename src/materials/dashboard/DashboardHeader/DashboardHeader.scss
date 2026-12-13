@@ -77,15 +77,21 @@
 			@include bp(tablet, true) {
 				flex-wrap: wrap;
 				inline-size: 100%;
+			}
 
+			@include bp(desktop, true) {
 				&.is-hidden {
 					display: none;
 				}
+			}
 
-				.button {
+			.button {
+				@include bp(tablet, true) {
 					flex: 1 1 0;
 					min-inline-size: max-content;
+				}
 
+				@include bp(desktop, true) {
 					&.is-hidden {
 						display: none;
 					}
@@ -96,22 +102,25 @@
 
 	.dashboard-header-bottom {
 		position: fixed;
-		inset-inline-end: $tab-bar-inset;
-		inset-block-end: max(#{$tab-bar-inset}, env(safe-area-inset-bottom));
+		inset-inline: $tab-bar-inset;
+		inset-block-end: calc($tab-bar-clearance + spacing(m));
 		z-index: $z-sticky;
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
 
 		@include bp(tablet) {
+			inset-inline: 0;
+			max-inline-size: $tab-bar-max-width;
+			margin-inline: auto;
+		}
+
+		@include bp(desktop) {
 			display: none;
 		}
 
-		.button {
-			inline-size: $tab-bar-height;
-			block-size: $tab-bar-height;
+		> .button {
 			box-shadow: $shadow-large;
-
-			&[data-popup-open] {
-				--icon-rotate: 45deg;
-			}
 		}
 	}
 

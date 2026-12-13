@@ -7,7 +7,7 @@
 	border-radius: $card-radius;
 	background-color: $card;
 
-	@include bp(tablet, true) {
+	@include bp(desktop, true) {
 		&.is-hidden {
 			display: none;
 		}
@@ -25,7 +25,7 @@
 	}
 
 	> .button {
-		@include bp(tablet, true) {
+		@include bp(desktop, true) {
 			&.is-hidden {
 				display: none;
 			}

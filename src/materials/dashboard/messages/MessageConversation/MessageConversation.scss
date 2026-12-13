@@ -106,7 +106,7 @@
 
 	.message-conversation-answer {
 		position: sticky;
-		inset-block-end: calc(max(#{$tab-bar-inset}, env(safe-area-inset-bottom)) + #{$tab-bar-height} - #{spacing(5xl)});
+		inset-block-end: calc($tab-bar-clearance - spacing(5xl));
 		z-index: $z-sticky;
 		display: flex;
 		flex-wrap: wrap;

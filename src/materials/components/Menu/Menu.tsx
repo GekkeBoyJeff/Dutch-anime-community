@@ -1,9 +1,8 @@
 'use client';
 
 // Menu is a short list that opens from one element, the round ⋯ button or the one put in it: actions, links or a
-// choice, as rows or as tiles. An action that removes something comes last, in red ("Verwijderen"); a choice ticks the
-// picked item (the access of a role in "Beheer"); tiles are a panel at the bottom of a phone, or with colours a choice
-// of colours.
+// choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a choice ticks the picked item
+// (the access of a role in "Beheer"); a choice of colours shows them as a grid of round swatches.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -24,8 +23,9 @@ export type MenuItem = {
 	label: string;
 	// An icon before the text, or above it as a tile.
 	icon?: IconName;
-	// A colour (#rrggbb), shown as a round swatch in place of the icon and the text, for a choice of colours in a menu
-	// with layout 'tiles'; the text is then only read out by screen readers. Leave it out for anything else.
+	// A colour (#rrggbb), shown as a round swatch in place of the icon and the text, for a choice of colours: a menu
+	// whose items have one lays them out as a grid of swatches. The text is then only read out by screen readers. Leave
+	// it out for anything else.
 	color?: string;
 	// How many things wait behind the item, beside its name ("Concepten 1"). Leave it out when nothing waits.
 	count?: number;
@@ -42,17 +42,11 @@ export type MenuItem = {
 	onClick?: MouseEventHandler<HTMLElement>;
 };
 
-// How the items are laid out: one under the other ('list'), or as tiles with the icon above the name, several in a row
-// ('tiles').
-export type MenuLayout = 'list' | 'tiles';
-
 export type MenuProps = {
 	// The items, top to bottom.
 	items: MenuItem[];
 	// Makes the menu a choice: the label of the picked item, which gets a tick ("Lezen").
 	value?: string;
-	// How the items are laid out (see MenuLayout). Defaults to 'list'.
-	layout?: MenuLayout;
 	// The one element that opens the menu, such as a cell of a table: Base UI gives it the menu's behaviour. Defaults
 	// to the round ⋯ button.
 	children?: ReactElement;
@@ -99,8 +93,6 @@ type MenuListProps = {
 	value?: string;
 	// Called with the label of the item picked in a choice.
 	onValueChange?: (value: string) => void;
-	// How the items are laid out.
-	layout: MenuLayout;
 	// Where the list opens along its trigger.
 	align: 'start' | 'center' | 'end';
 	// Whether the list opens at the pointer, against it.
@@ -164,7 +156,7 @@ const MenuChoice = ({
 				label={item.label}
 				// A choice is done once picked, so it closes; Base UI's default keeps a radio item's menu open.
 				closeOnClick
-				className={classNames('menu-item', item.color && 'has-swatch')}
+				className="menu-item"
 			>
 				<MenuItemContent item={item} />
 				<BaseMenu.RadioItemIndicator className="menu-item-tick">
@@ -179,7 +171,7 @@ const MenuChoice = ({
 const MenuActions = ({ items }: MenuActionsProps) => (
 	<>
 		{items.map((item) => {
-			const className = classNames('menu-item', item.isDanger && 'is-danger', item.color && 'has-swatch');
+			const className = classNames('menu-item', item.isDanger && 'is-danger');
 
 			if (item.url) {
 				// A link item leaves its menu open after a click (Base UI's default); a menu that stays on screen while
@@ -217,42 +209,45 @@ const MenuList = ({
 	items,
 	value,
 	onValueChange,
-	layout,
 	align,
 	isAtPointer,
-}: MenuListProps) => (
-	<BaseMenu.Portal>
-		<BaseMenu.Positioner
-			className="menu-positioner"
-			align={align}
-			sideOffset={isAtPointer ? 0 : SIDE_OFFSET}
-			alignOffset={0}
-			arrowPadding={isAtPointer ? 0 : undefined}
-		>
-			<BaseMenu.Popup
-				className={classNames('menu', layout === 'tiles' && 'is-tiles')}
-				data-colorset="white"
+}: MenuListProps) => {
+	// Colours are a grid of swatches instead of rows.
+	const hasSwatches = items.some((item) => item.color !== undefined);
+
+	return (
+		<BaseMenu.Portal>
+			<BaseMenu.Positioner
+				className="menu-positioner"
+				align={align}
+				sideOffset={isAtPointer ? 0 : SIDE_OFFSET}
+				alignOffset={0}
+				arrowPadding={isAtPointer ? 0 : undefined}
 			>
-				{value !== undefined ? (
-					<MenuChoice
-						items={items}
-						value={value}
-						onValueChange={onValueChange}
-					/>
-				) : (
-					<MenuActions items={items} />
-				)}
-			</BaseMenu.Popup>
-		</BaseMenu.Positioner>
-	</BaseMenu.Portal>
-);
+				<BaseMenu.Popup
+					className={classNames('menu', hasSwatches && 'has-swatches')}
+					data-colorset="white"
+				>
+					{value !== undefined ? (
+						<MenuChoice
+							items={items}
+							value={value}
+							onValueChange={onValueChange}
+						/>
+					) : (
+						<MenuActions items={items} />
+					)}
+				</BaseMenu.Popup>
+			</BaseMenu.Positioner>
+		</BaseMenu.Portal>
+	);
+};
 
 // Base UI's Menu handles arrow-key focus, typing a letter to jump to an item, and keeping the list on the screen: a
 // list that has no room below its trigger, such as one opened from the bottom of a phone, opens above it.
 const Menu = ({
 	items,
 	value,
-	layout = 'list',
 	children,
 	triggerLabel = 'Meer acties',
 	open,
@@ -260,11 +255,11 @@ const Menu = ({
 	onOpenChange,
 	isAtPointer = false,
 }: MenuProps) => {
-	// A ⋯ menu sits at the right end of a row, so it opens to the left; a choice and tiles open centred on their
-	// element; a menu at the pointer opens to the right of it.
+	// A ⋯ menu sits at the right end of a row, so it opens to the left; a choice opens centred on its element; a menu
+	// at the pointer opens to the right of it.
 	let align: 'start' | 'center' | 'end' = 'end';
 
-	if (value !== undefined || layout === 'tiles') {
+	if (value !== undefined) {
 		align = 'center';
 	}
 
@@ -290,7 +285,6 @@ const Menu = ({
 				items={items}
 				value={value}
 				onValueChange={onValueChange}
-				layout={layout}
 				align={align}
 				isAtPointer={isAtPointer}
 			/>

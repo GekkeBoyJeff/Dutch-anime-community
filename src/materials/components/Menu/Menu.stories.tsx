@@ -1,4 +1,4 @@
-// Storybook stories for Menu: a ⋯ menu of actions and links, a choice, a panel of tiles and a choice of colours.
+// Storybook stories for Menu: a ⋯ menu of actions and links, a choice, and a choice of colours.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -11,7 +11,7 @@ const meta: Meta<typeof Menu> = {
 		docs: {
 			description: {
 				component:
-					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. With a `value` it is a choice, the picked item with a tick. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click. With `layout: tiles` the items are tiles, the icon above the name: the panel of actions at the bottom of a phone. Items with a `color` are swatches, for a choice of colours.',
+					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. With a `value` it is a choice, the picked item with a tick. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click. Items with a `color` are round swatches in a grid, for a choice of colours.',
 			},
 			// An open menu floats over the page, so each story gets its own frame on the docs page.
 			story: {
@@ -63,50 +63,9 @@ export const Choice: Story = {
 	},
 };
 
-export const Tiles: Story = {
-	args: {
-		open: true,
-		layout: 'tiles',
-		items: [
-			{
-				label: 'Pagina’s',
-				icon: 'file',
-				url: '/dashboard/inhoud/',
-			},
-			{
-				label: 'Posts',
-				icon: 'edit',
-				url: '/dashboard/inhoud/posts/',
-				count: 2,
-			},
-			{
-				label: 'Media',
-				icon: 'image',
-				url: '/dashboard/inhoud/media/',
-			},
-			{
-				label: 'Enquêtes',
-				icon: 'list',
-				url: '/dashboard/inhoud/enquetes/',
-			},
-			{
-				label: 'Archiveren',
-				icon: 'archive',
-				disabled: true,
-			},
-			{
-				label: 'Verwijderen',
-				icon: 'trash',
-				isDanger: true,
-			},
-		],
-	},
-};
-
 export const Colors: Story = {
 	args: {
 		open: true,
-		layout: 'tiles',
 		value: 'Rood',
 		items: [
 			{

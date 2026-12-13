@@ -83,8 +83,6 @@ const getSurveyHeader = (
 	const closeAction: HeaderAction = {
 		value: 'Sluiten',
 		variant: 'outline',
-		// On a phone the round button holds only "Exporteren".
-		phonePlace: 'hidden',
 		onClick: () => onOpenDialog('close'),
 	};
 
@@ -100,7 +98,10 @@ const getSurveyHeader = (
 				},
 			]
 			: [],
+		// "Exporteren" comes last, so below the desktop width it is the wide button above the tab bar and "Sluiten" is in
+		// the ⋯ menu beside it.
 		actions: [
+			...(isOpen ? [closeAction] : []),
 			{
 				value: 'Exporteren',
 				variant: 'outline',
@@ -109,7 +110,6 @@ const getSurveyHeader = (
 				disabled: !hasNumbers,
 				onClick: () => onOpenDialog('export'),
 			},
-			...(isOpen ? [closeAction] : []),
 		],
 		tabs: [
 			{

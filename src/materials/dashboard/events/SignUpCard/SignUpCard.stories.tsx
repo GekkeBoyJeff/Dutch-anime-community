@@ -1,7 +1,7 @@
 // Storybook stories for SignUpCard: the meetup the viewer can still sign up for (Default), signed up with the address
 // and "In je agenda" (SignedUp), second on the waiting list once it is full (Waitlist), a spot offered from the waiting
 // list (Offered), and full without a waiting list (Closed). The sheets open from the card's buttons, or with `sheet` in
-// the controls. On a phone the card hides what the page's round button does instead. Never confirm a sheet or press "In
+// the controls. Below the desktop width the card hides what the page's button above the tab bar does instead. Never confirm a sheet or press "In
 // je agenda": they save or download.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';

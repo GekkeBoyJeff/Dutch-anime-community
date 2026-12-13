@@ -397,8 +397,9 @@ const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPane
 };
 
 // The floating row of tabs at the bottom on a phone and a tablet: the first two modules, in the middle the tab that
-// opens the menu of every module and page, the fourth module and "Jij". It leaves the room of DashboardHeader's round
-// button (on a phone) on both sides, so it is centred and as wide on every page, with or without that button. The block
+// opens the menu of every module and page, the fourth module and "Jij". On a phone it spans the screen within the bar's
+// margin, on a tablet it is centred and at most 30rem wide; a page's own buttons float just above it at the same width
+// (DashboardHeader), so it is as wide on every page, with or without them. The block
 // that marks your tab is one marker that slides to the tab marked current, in a browser that can place it on that tab
 // (CSS anchor positioning); elsewhere that tab paints its own block. The row is the marker's containing block, so no
 // tab moves; the marker comes first, so the tabs are drawn over it. It has a view-transition name, so the page

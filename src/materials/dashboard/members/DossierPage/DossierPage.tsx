@@ -52,7 +52,8 @@ type DossierHeaderContext = {
 };
 
 // The header: "Lid" until the dossier has loaded, or when it does not exist; then the member's name, face, handle and
-// since when, "Ban" and "Warn geven" (on a phone also "Koppeling toevoegen" on "Koppelingen"), and the tabs with counts.
+// since when, "Ban" and "Warn geven" (below the desktop width also "Koppeling toevoegen" on "Koppelingen"), and the tabs
+// with counts.
 const getDossierHeader = (dossier: Dossier | undefined, {
 	part,
 	isOwnDossier,
@@ -66,8 +67,9 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 	}
 
 	const { member } = dossier;
-	// On a phone "Ban" and "Warn geven" stay under the title. Under "Koppelingen" a phone shows neither, but "Koppeling
-	// toevoegen" as the round button at the bottom of the screen; from the tablet up that button is in the card instead.
+	// Below the desktop width "Ban" and "Warn geven" stay in the header. Under "Koppelingen" "Koppeling toevoegen"
+	// floats above the tab bar instead, with "Ban" and "Warn geven" in the ⋯ menu beside it; a computer has that button
+	// in the card.
 	const isLinksPart = part === 'koppelingen';
 
 	return {
@@ -85,14 +87,14 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 				icon: 'ban',
 				disabled: dossier.standingBan !== undefined || isOwnDossier,
 				onClick: onBan,
-				phonePlace: isLinksPart ? 'hidden' : 'inline',
+				mobilePlace: isLinksPart ? 'bottom' : 'inline',
 			},
 			{
 				value: 'Warn geven',
 				icon: 'flag',
 				disabled: isOwnDossier,
 				onClick: onWarn,
-				phonePlace: isLinksPart ? 'hidden' : 'inline',
+				mobilePlace: isLinksPart ? 'bottom' : 'inline',
 			},
 			...(isLinksPart
 				? [{
@@ -100,7 +102,7 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 					variant: 'outline' as const,
 					icon: 'plus' as const,
 					onClick: onAddLink,
-					isPhoneOnly: true,
+					isMobileOnly: true,
 				}]
 				: []),
 		],
