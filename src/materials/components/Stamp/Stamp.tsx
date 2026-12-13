@@ -1,5 +1,6 @@
 // Stamp is a round stamp, such as the badge of a con where a member's card was scanned: a short name in a circle, with
 // what it stands for under it; the circle is dashed for a stamp that is still to come.
+// A consumer can set --stamp-size on the stamp for another width of a large circle; not set, it is 6rem.
 
 import { classNames } from '@/lib/classNames';
 

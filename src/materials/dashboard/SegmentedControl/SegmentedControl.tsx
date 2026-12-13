@@ -15,6 +15,8 @@ export type SegmentedControlItem<Value extends string> = {
 	label: string;
 	// How many things the choice shows, after the word ("Alles 6"). Defaults to none: no count.
 	count?: number;
+	// A short line under the word, such as the amount a supporter tier starts at ("€ 5,00"). Defaults to none.
+	sub?: string;
 	// An icon before the word. Defaults to none.
 	icon?: IconName;
 };
@@ -87,6 +89,7 @@ const SegmentedControl = <Value extends string>({
 								{COUNT_FORMAT.format(item.count)}
 							</span>
 						)}
+						{item.sub && <span className="segmented-control-sub">{item.sub}</span>}
 					</Interactive>
 				);
 			})}

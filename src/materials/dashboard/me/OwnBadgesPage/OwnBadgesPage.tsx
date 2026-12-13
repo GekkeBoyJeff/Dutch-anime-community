@@ -14,6 +14,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Stack from '@/materials/basics/Stack/Stack';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Stamp from '@/materials/components/Stamp/Stamp';
@@ -69,20 +70,27 @@ type OwnNextConCardProps = {
 
 // "Volgende kans": the next con, its days and its place, and the way to its page.
 const OwnNextConCard = ({ next }: OwnNextConCardProps) => (
-	<Card title="Volgende kans">
+	<Card ariaLabel="Volgende kans">
 		<div className="own-badges-next">
-			<p className="body own-badges-next-name">{next.eventName}</p>
+			<p className="own-badges-next-label">Volgende kans</p>
+			<Title
+				text={next.eventName}
+				size={4}
+				element="p"
+			/>
 			<p className="body is-small own-badges-next-when">{`${next.days} · ${next.place}`}</p>
 			<Button
 				value="Naar het event"
 				variant="outline"
+				icon="arrow-right"
 				url={buildEventPageUrl(next.eventId)}
+				isWide
 			/>
 		</div>
 	</Card>
 );
 
-type OwnBadgeYearCardProps = {
+type OwnBadgeYearProps = {
 	// The year: "2026".
 	year: string;
 	// The badges of that year, the oldest first.
@@ -91,24 +99,34 @@ type OwnBadgeYearCardProps = {
 	next?: OwnNextCon;
 };
 
-// One year: a stamp for every badge of it, and the next con dashed after them, with how to get it, when it falls in
-// that year.
-const OwnBadgeYearCard = ({ year, items, next }: OwnBadgeYearCardProps) => (
-	<Card title={year}>
-		{next && <p className="body is-small own-badges-hint">Scan je kaart bij de DAC-stand</p>}
-		<ul className="own-badges-stamps">
+// One year: its number, with how to get a badge beside it when the next con falls in that year, and under it a stamp
+// for every badge of it, four in a row, and the next con dashed after them.
+const OwnBadgeYear = ({ year, items, next }: OwnBadgeYearProps) => (
+	<div className="own-badges-year">
+		<div className="own-badges-year-head">
+			<Title
+				text={year}
+				size={4}
+				element="h2"
+			/>
+			{next && <p className="body is-small own-badges-year-hint">Scan je kaart bij de DAC-stand</p>}
+		</div>
+		<Columns>
 			{items.map((badge) => (
-				<li key={badge.eventId}>
+				<Column
+					key={badge.eventId}
+					span={3}
+				>
 					<Stamp
 						value={badge.shortName}
 						text={badge.edition}
 						title={badge.name}
 						sub={formatDate(badge.scannedOnDate, 'shortDay')}
 					/>
-				</li>
+				</Column>
 			))}
 			{next && (
-				<li>
+				<Column span={3}>
 					<Stamp
 						label="Volgende"
 						value={next.shortName}
@@ -117,10 +135,10 @@ const OwnBadgeYearCard = ({ year, items, next }: OwnBadgeYearCardProps) => (
 						sub={next.days}
 						isUpcoming
 					/>
-				</li>
+				</Column>
 			)}
-		</ul>
-	</Card>
+		</Columns>
+	</div>
 );
 
 type OwnBadgesContentProps = {
@@ -159,7 +177,7 @@ const OwnBadgesContent = ({ badges }: OwnBadgesContentProps) => {
 				) : (
 					<Stack>
 						{groupBadgesByYear(badges).map((badgeYear) => (
-							<OwnBadgeYearCard
+							<OwnBadgeYear
 								key={badgeYear.year}
 								year={badgeYear.year}
 								items={badgeYear.items}
