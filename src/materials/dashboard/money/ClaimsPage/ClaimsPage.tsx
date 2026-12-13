@@ -117,7 +117,8 @@ type PayableClaimListProps = {
 };
 
 // The list of "Te betalen" or "Uitbetaald": who, what, for which event, the account or the day it was paid, and the
-// amount, each row leading to its claim.
+// amount. The link of a row's chevron covers the whole row, so tapping anywhere opens the claim; the box to tick lies
+// above it.
 const PayableClaimList = ({
 	items,
 	people,

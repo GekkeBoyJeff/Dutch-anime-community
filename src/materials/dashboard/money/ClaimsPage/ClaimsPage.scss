@@ -45,9 +45,22 @@
 		}
 
 		.claims-row {
+			position: relative;
+
+			> .checkbox {
+				position: relative;
+				z-index: $z-base;
+			}
+
 			> .interactive {
 				flex: 0 0 var(--claims-chevron);
 				color: $color-tertiary;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
 			}
 
 			.claims-who {
