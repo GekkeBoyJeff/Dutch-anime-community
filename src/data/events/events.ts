@@ -367,9 +367,10 @@ export const toEventListItem = (loaded: LoadedEvent, isOwnList: boolean, actions
 	};
 };
 
-// Who comes, as the pill on a card under "Op de planning" on Start: the member's own place first ("Aangemeld",
-// "Wachtlijst · plek 3"), at a con the stand ("Kom langs bij de stand", not for its own staff, who have their shift),
-// otherwise how many come ("23 aangemeld") or how many spots are left ("Nog 5 plekken", "Vol · 3 op de wachtlijst").
+// Who comes, as the pill on a card under "Op de planning" on Start: the member's own place first ("Aangemeld" with a
+// check, "Wachtlijst · plek 3" with a clock), at a con the stand ("Kom langs bij de stand", not for its own staff, who
+// have their shift), otherwise how many come ("23 aangemeld") or how many spots are left ("Nog 5 plekken", "Vol · 3 op
+// de wachtlijst" with a clock).
 const buildEventCardStatus = (loaded: LoadedEvent): TagProps | undefined => {
 	const { event, signedUp, waiting } = loaded;
 
@@ -381,6 +382,7 @@ const buildEventCardStatus = (loaded: LoadedEvent): TagProps | undefined => {
 		return {
 			value: 'Aangemeld',
 			tone: 'good',
+			icon: 'check',
 		};
 	}
 
@@ -390,6 +392,7 @@ const buildEventCardStatus = (loaded: LoadedEvent): TagProps | undefined => {
 		return {
 			value: waitingPlace,
 			tone: 'yellow',
+			icon: 'clock',
 		};
 	}
 
@@ -397,6 +400,7 @@ const buildEventCardStatus = (loaded: LoadedEvent): TagProps | undefined => {
 		return {
 			value: formatFull(waiting),
 			tone: 'yellow',
+			icon: 'clock',
 		};
 	}
 

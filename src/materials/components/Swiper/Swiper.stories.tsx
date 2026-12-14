@@ -12,7 +12,7 @@ const meta: Meta<typeof Swiper> = {
 		docs: {
 			description: {
 				component:
-					'A row of slides you swipe, drag or step through one at a time, with a dash per slide and two round buttons under it (Default). Each child is one slide. With a `title` it opens with a head: the title, a `link` beside it and, from the laptop width, the two buttons beside the link, while only the dashes stay under the row below that width (WithHead). The consumer sets how wide a slide is with `--swiper-slide-size`, how far the row runs past its right edge with `--swiper-bleed`, and how faint the slides beside the current one are with `--swiper-off-opacity`.',
+					'A row of slides you swipe, drag or step through one at a time, with a dash per slide and two round buttons under it (Default). Each child is one slide. With a `title` it opens with a head: the title, a `link` beside it and, from the laptop width, the two buttons beside the link, while only the dashes stay under the row below that width (WithHead). The consumer sets how wide a slide is with `--swiper-slide-size`, how far the row runs past its right edge with `--swiper-bleed`, how faint the slides beside the current one are with `--swiper-off-opacity`, and the dashes with `--swiper-dash-length`, `--swiper-dash-active-length`, `--swiper-dash-thickness` and `--swiper-dashes-align` (as thick as they are long, they are dots).',
 			},
 		},
 	},

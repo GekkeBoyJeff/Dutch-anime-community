@@ -17,7 +17,14 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
+// The looks a card can have (see EventCardProps).
+type EventCardVariant = 'full-bleed';
+
 export type EventCardProps = {
+	// The look. Leave it out for the standard card: the photo in 16:10 inside the card, with a margin and its own round
+	// corners, and how soon it is and the cost as see-through tags on it; 'full-bleed' runs the photo in 16:9 to the
+	// card's top and sides, with how soon it is as a round pill in the tag colour of the surface around the card.
+	variant?: EventCardVariant;
 	// The name of the event.
 	title: string;
 	// The date, written out, e.g. "21 november".
@@ -34,8 +41,8 @@ export type EventCardProps = {
 	tag?: string;
 	// How soon it is, shown as a tag on the photo before the cost, e.g. "Over 10 dagen". Defaults to none.
 	countdown?: string;
-	// Who comes, as a pill under the time and place: "Aangemeld" (good), "Wachtlijst · plek 3" (yellow) or
-	// "23 aangemeld" with an icon. Defaults to none.
+	// Who comes, as a round tag under the time and place: "Aangemeld" (good, with a check), "Wachtlijst · plek 3"
+	// (yellow, with a clock) or "23 aangemeld" with an icon. Defaults to none.
 	status?: TagProps;
 	// The photo at the top. Defaults to none.
 	media?: MediaProps;
@@ -62,6 +69,7 @@ const IMAGE_SIZE: MediaSize = {
 };
 
 const EventCard = ({
+	variant,
 	title,
 	dateLabel,
 	weekdayLabel,
@@ -79,6 +87,8 @@ const EventCard = ({
 	calendarUrl,
 	className,
 }: EventCardProps) => {
+	const isFullBleed = variant === 'full-bleed';
+	const ratio = isFullBleed ? '16by9' : '16by10';
 	const facts: MetaItem[] = [];
 
 	if (timeLabel) {
@@ -96,19 +106,19 @@ const EventCard = ({
 	}
 
 	return (
-		<article className={classNames('event-card', url && 'is-linked', className)}>
+		<article className={classNames('event-card', variant && `is-${variant}`, url && 'is-linked', className)}>
 			<div className="event-card-photo">
 				{media?.src ? (
 					<Media
 						{...media}
 						size={IMAGE_SIZE}
-						ratio="16by10"
+						ratio={ratio}
 					/>
 				) : (
 					<PhotoPlaceholder
 						name={placeholder}
 						size={IMAGE_SIZE}
-						ratio="16by10"
+						ratio={ratio}
 					/>
 				)}
 				{(countdown || tag) && (
@@ -116,7 +126,8 @@ const EventCard = ({
 						{countdown && (
 							<Tag
 								value={countdown}
-								tone="glass"
+								tone={isFullBleed ? 'default' : 'glass'}
+								isPill={isFullBleed}
 							/>
 						)}
 						{tag && (
@@ -158,7 +169,6 @@ const EventCard = ({
 						value={status.value}
 						tone={status.tone}
 						icon={status.icon}
-						isPill
 					/>
 				)}
 

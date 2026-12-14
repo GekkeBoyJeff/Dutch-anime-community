@@ -29,6 +29,7 @@ const PlannedEvents = ({ items }: PlannedEventsProps) => (
 					<EventCard
 						key={item.url}
 						{...item}
+						variant="full-bleed"
 					/>
 				))}
 			</Swiper>
