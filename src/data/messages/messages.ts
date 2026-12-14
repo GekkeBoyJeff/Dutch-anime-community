@@ -11,7 +11,7 @@ import type { QueryData } from '@supabase/supabase-js';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
-import { cutQuotedReply } from '@/lib/messages/replyMarker';
+import { cutQuotedHtml, cutQuotedReply } from '@/lib/messages/replyMarker';
 import { toPlainText } from '@/lib/messages/toPlainText';
 import type { ConversationItem, ConversationItemState, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
@@ -48,10 +48,10 @@ export const ANSWER_FILES_BUCKET = 'mail-answer-files' as const;
 // The columns an answer needs.
 const ANSWER_COLUMNS = 'id, body, html, created_at, sent_at, send_error, sent_by';
 
-// The columns of every mail in a conversation: what an answer needs, and for a mail that came in who sent it, when, and
-// its files; an answer has files too, which wait in the bucket (storage_path) until it is in Sent. Both loaders nest
-// them under mail_messages.
-export const CONVERSATION_MAIL_COLUMNS = `${ANSWER_COLUMNS}, direction, from_address, from_name, sent_or_received_at, attachments:mail_attachments (id, file_name, content_type, size_bytes, storage_path)` as const;
+// The columns of every mail in a conversation: what an answer needs, and for a mail that came in who sent it, when, its
+// HTML, and its files and the pictures in its text; an answer has files too, which wait in the bucket (storage_path)
+// until it is in Sent. Both loaders nest them under mail_messages.
+export const CONVERSATION_MAIL_COLUMNS = `${ANSWER_COLUMNS}, direction, from_address, from_name, sent_or_received_at, attachments:mail_attachments (id, file_name, content_type, size_bytes, storage_path, content_id)` as const;
 
 const selectConversationMail = () => getSupabase().from('mail_messages').select(CONVERSATION_MAIL_COLUMNS);
 
@@ -123,15 +123,29 @@ export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, w
 };
 
 // A mail that came in as a bubble: who sent it, when, what they wrote (without the quote of an earlier mail, so the
-// conversation reads as a chat), and the files that came with it.
-export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem => ({
-	key: `mail-${mail.id}`,
-	author: mail.from_name ?? mail.from_address,
-	at: mail.sent_or_received_at,
-	text: cutQuotedReply(mail.body),
-	state: 'received',
-	attachments: mail.attachments,
-});
+// conversation reads as a chat), and the files that came with it. A mail with HTML shows that, with the pictures in its
+// text: the parts with a Content-ID, which mail-sync keeps only for a part the HTML shows. Its text stays for a mail
+// without HTML.
+export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem => {
+	const pictures = mail.attachments.filter((attachment) => attachment.content_id !== null);
+	const files = mail.attachments.filter((attachment) => attachment.content_id === null);
+
+	return {
+		key: `mail-${mail.id}`,
+		author: mail.from_name ?? mail.from_address,
+		at: mail.sent_or_received_at,
+		text: cutQuotedReply(mail.body),
+		mailHtml: mail.html
+			? {
+				mailId: mail.id,
+				html: cutQuotedHtml(mail.html),
+				pictures,
+			}
+			: undefined,
+		state: 'received',
+		attachments: files,
+	};
+};
 
 // Who a conversation is with and when it began: the address the form or its first mail came from, and when, as ISO
 // text.

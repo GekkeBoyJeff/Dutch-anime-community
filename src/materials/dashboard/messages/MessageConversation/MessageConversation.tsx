@@ -1,9 +1,10 @@
 // MessageConversation is an open conversation in "Berichten", as a chat: on top what it is and where it came in, its
-// subject and who it is with, whose name shows who that is, the button to archive it and a ⋯ menu; under
-// it the chat, which opens at its newest message, with what they sent on the left and the answers of DAC on the right,
-// with who wrote them, their formatting and files, how far sending got and a way to send a refused one again; and the
-// field to answer always at the bottom (MessageAnswerField). Below the desktop width it is a page of its own, with the
-// way back to the list above it. "Formulieren" and "Mail" both show their conversations with it.
+// subject and who it is with, whose name shows who that is, the button to archive it and a ⋯ menu; under it the chat,
+// which opens at its newest message, with what they sent on the left (a mail with HTML as its sender made it, MailHtml)
+// and the answers of DAC on the right, with who wrote them, their formatting and files, how far sending got and a way to
+// send a refused one again; and the field to answer always at the bottom (MessageAnswerField). Below the desktop width
+// it is a page of its own, with the way back to the list above it. "Formulieren" and "Mail" both show their
+// conversations with it.
 
 import { useState } from 'react';
 
@@ -33,6 +34,8 @@ import Popover from '@/materials/components/Popover/Popover';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
 import FileList from '@/materials/dashboard/FileList/FileList';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
+import MailHtml from '@/materials/dashboard/messages/MailHtml/MailHtml';
+import type { MailHtmlProps } from '@/materials/dashboard/messages/MailHtml/MailHtml';
 import MessageAnswerField from '@/materials/dashboard/messages/MessageAnswerField/MessageAnswerField';
 
 // A file that came with a mail or went with an answer. It stays in the mailbox until it is opened (openAttachment);
@@ -48,6 +51,8 @@ export type ConversationAttachment = {
 	size_bytes: number;
 	// Where it is in the bucket while its answer is not in Sent yet; null for a file in the mailbox.
 	storage_path: string | null;
+	// The Content-ID the HTML of its mail points at to show it in the text (cid:); null for a file without one.
+	content_id: string | null;
 };
 
 // How far sending an answer of DAC got: it waits for mail-sync, went out, or was refused by the mail server.
@@ -73,6 +78,9 @@ export type ConversationItem = {
 	text: string;
 	// What DAC wrote with its bold, italic and links, shown in place of the text. Defaults to none: the text as typed.
 	html?: string;
+	// A mail that came in with HTML, shown as its sender made it in place of the text. Defaults to none: the text as
+	// typed.
+	mailHtml?: MailHtmlProps;
 	// Something they sent sits on the left; an answer sits on the right and says how far sending got.
 	state: ConversationItemState;
 	// The fields of a form, above its message. Defaults to none.
@@ -430,7 +438,14 @@ const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
 								size="standard"
 							/>
 						)}
-						{!item.html && item.text && <p className="body message-conversation-text">{item.text}</p>}
+						{item.mailHtml && (
+							<MailHtml
+								mailId={item.mailHtml.mailId}
+								html={item.mailHtml.html}
+								pictures={item.mailHtml.pictures}
+							/>
+						)}
+						{!item.html && !item.mailHtml && item.text && <p className="body message-conversation-text">{item.text}</p>}
 						{item.attachments && item.attachments.length > 0 && (
 							<FileList
 								items={item.attachments.map((attachment) => ({
