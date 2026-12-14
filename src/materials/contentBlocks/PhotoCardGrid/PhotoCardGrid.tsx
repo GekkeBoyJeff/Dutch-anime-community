@@ -34,7 +34,7 @@ export type PhotoCardGridItem = {
 };
 
 export type PhotoCardGridProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head above the photos (see SectionHeadProps): a word above the title, one sentence with a full stop, an intro
 	// and a link to more. Defaults to none.

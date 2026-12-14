@@ -17,6 +17,15 @@
 		}
 	}
 
+	&.is-s {
+		inline-size: fit-content;
+		padding: spacing(s) spacing(m) spacing(s) spacing(s);
+		border-radius: $rounded-s;
+		background-color: $card;
+		box-shadow: 0 0 0 $line $border;
+		text-align: start;
+	}
+
 	&.is-l {
 		gap: spacing(l);
 

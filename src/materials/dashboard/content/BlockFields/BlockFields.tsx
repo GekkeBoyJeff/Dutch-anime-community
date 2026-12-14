@@ -377,7 +377,7 @@ type ColorsetFieldProps = {
 	onChange: (value: string | undefined) => void;
 };
 
-// The choices of "Vlak": "Standaard" (empty), then the five colorsets.
+// The choices of "Vlak": "Standaard" (empty), then the colorsets.
 const COLORSET_CHOICES: (Colorset | '')[] = ['', ...SECTION_COLORSETS];
 
 // "Vlak": the colour set of the block's section on the site, as a row of swatches that each show the colour they give

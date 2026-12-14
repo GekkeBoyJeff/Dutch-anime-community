@@ -36,7 +36,7 @@ export type PhotoTimelineProps = {
 	level?: 1 | 2;
 	// The moments, oldest first. Every moment is a row, so more moments make the line longer. Defaults to none.
 	items?: PhotoTimelineMoment[];
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 };
 

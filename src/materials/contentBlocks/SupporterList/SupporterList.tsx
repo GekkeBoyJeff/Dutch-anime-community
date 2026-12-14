@@ -32,7 +32,7 @@ export type SupporterLegendItem = {
 };
 
 export type SupporterListProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// A word above the big word, the word from the menu: 'Supporters'.
 	label?: string;

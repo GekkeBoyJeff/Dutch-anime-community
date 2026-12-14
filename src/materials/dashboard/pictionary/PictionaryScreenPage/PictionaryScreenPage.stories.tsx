@@ -1,5 +1,5 @@
 // Storybook stories for PictionaryScreenPage: the "Publieksscherm" as it opens, with what to do and that Anime
-// Pictionary is not connected (Default). Its other screens (waiting in full screen, the drawing as it is made, the
+// Pictionary is not connected (Default). Its other screens (the wait in full screen, the round with its clock, the
 // answer) only show when the game in another window sends them over the browser's BroadcastChannel, so this page alone
 // cannot reach them; PictionaryPublicScreen's stories show each of them.
 
@@ -22,7 +22,7 @@ const meta: Meta<typeof PictionaryScreenPage> = {
 		},
 		docs: {
 			description: {
-				component: '"Publieksscherm": the second window of Anime Pictionary, which the host drags to the beamer. It shows the audience only what they may see: "Raad de anime!" between rounds, the drawing as it is made, and the answer with DAC\'s stamp; never the hints. The game in the other window tells it what to show.',
+				component: '"Publieksscherm": the second window of Anime Pictionary, which the host drags to the beamer. It shows the audience only what they may see: "Raad mee!" with today\'s drawings between rounds, the round\'s clock with the drawing as it is made, and the answer with DAC\'s stamp once the round ended; never the hints before that. The game in the other window tells it what to show, and the screen counts the clock itself.',
 			},
 			story: {
 				inline: false,

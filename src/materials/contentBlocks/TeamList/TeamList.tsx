@@ -44,7 +44,7 @@ export type TeamListGroup = {
 export type TeamListResponsibilities = Partial<Record<RoleKey, string[]>>;
 
 export type TeamListProps = {
-	// The section's colour, one of the five colorsets. Defaults to Paper ('light').
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset?: Colorset;
 	// A head above the groups: label, title, intro and a link. Defaults to none.
 	heading?: SectionHeadProps;

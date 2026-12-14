@@ -29,7 +29,7 @@ export type HeroFigure = {
 };
 
 export type HeroProps = {
-	// The section's colour, one of the five colorsets. Defaults to Plum ('dark').
+	// The section's colour, one of the colorsets. Defaults to Plum ('dark').
 	colorset?: Colorset;
 	// The name in the pill above the title, next to the logo, e.g. the name of the organisation.
 	name: string;

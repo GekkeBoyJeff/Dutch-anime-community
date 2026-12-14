@@ -10,7 +10,7 @@ import CollageHeader from '@/materials/contentBlocks/CollageHeader/CollageHeader
 import type { CollageHeaderPhoto } from '@/materials/contentBlocks/CollageHeader/CollageHeader';
 
 export type TeamCollageHeaderProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The word from the menu: 'Het team'.
 	label?: string;

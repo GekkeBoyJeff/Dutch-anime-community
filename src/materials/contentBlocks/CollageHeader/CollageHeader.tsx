@@ -27,7 +27,7 @@ export type CollageHeaderPhoto = MediaProps & {
 };
 
 export type CollageHeaderProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The word from the menu: 'Over DAC'.
 	label?: string;

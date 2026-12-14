@@ -1,7 +1,6 @@
 // What: the kinds of field the page editor shows for a content block (text, number, link, photo, list …), the shape of a
 // block's editor file: its Dutch name, its group in "Blok toevoegen", the props a new block starts with, and its fields
-// in groups; and the names of the groups and of the five colour sets a block's section can have, as the editor shows
-// them.
+// in groups; and the names of the groups and of the colour sets a block's section can have, as the editor shows them.
 // Why: every content block describes its own fields in <Name>.editor.ts beside its component; the page editor reads
 // them all through src/materials/contentBlocks/contentBlocks.ts and draws the fields from these types.
 // Use: export const faqListEditor: BlockEditor = { label: 'Vragen', group: 'lists', startProps: {…}, sections: […] };
@@ -29,10 +28,11 @@ export const COLORSET_NAMES: Record<Colorset, string> = {
 	light: 'Papier',
 	secondary: 'Crème',
 	primary: 'Boter',
+	yellow: 'Geel',
 	dark: 'Plum',
 };
 
-// The five colour sets of a block's section. Every block can take each of them.
+// The colour sets of a block's section. Every block can take each of them.
 export const SECTION_COLORSETS = Object.keys(COLORSET_NAMES) as Colorset[];
 
 // Everything the page editor knows about one kind of block.
@@ -199,7 +199,7 @@ export type OnlyFor = {
 //   itemsPath: a list at that path in the same block or item whose items ({ value, label }) are added as choices after
 //   `items`; a contact form's choice field picks its start choice from its own choices this way.
 //   icon: see IconField.
-//   colorset: the block's colour theme (Vlak), one of the five colorsets.
+//   colorset: the block's colour theme (Vlak), one of the colorsets.
 //   lines: see LinesField. list: see BlockList.
 // onlyFor shows a field only for some values of another one (see OnlyFor).
 export type BlockField = (

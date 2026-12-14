@@ -7,6 +7,7 @@ import { setupWorker } from 'msw/browser';
 import { http, HttpResponse } from 'msw/http';
 import { mswLoader } from 'msw-storybook-addon/csf3';
 import { useEffect, useMemo } from 'storybook/preview-api';
+import { mocked, sb } from 'storybook/test';
 
 import { defaultFont } from '@/design-system/fonts';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
@@ -14,6 +15,7 @@ import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { buildViewerMap } from '@/lib/dashboardModules';
+import { openPublicScreen } from '@/lib/pictionary/publicScreen';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -24,12 +26,17 @@ import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 import './docs.css';
 import { withImageSizes } from './withImageSizes';
 
+// Anime Pictionary opens its "Publieksscherm" in a second window at the first click, at an address Storybook does not
+// have; every story keeps that window closed (beforeEach below), and the rest of the file works as it is.
+sb.mock('../src/lib/pictionary/publicScreen.ts', { spy: true });
+
 // What the design calls each colorset; the code keeps its own names.
 const COLORSET_NAMES: Record<Colorset, string> = {
 	white: 'White',
 	light: 'Paper',
 	secondary: 'Cream',
 	primary: 'Butter',
+	yellow: 'Yellow',
 	dark: 'Plum',
 };
 
@@ -366,6 +373,9 @@ const preview: Preview = {
 		colorset: 'white',
 	},
 	loaders: [mswLoader(startStoryWorker)],
+	beforeEach: () => {
+		mocked(openPublicScreen).mockImplementation(() => undefined);
+	},
 	decorators: [withDashboard, withDashboardButtons, withQueryCache, withSetting, withSiteFrame, withSiteStyles, withImageSizes],
 };
 

@@ -276,6 +276,32 @@
 	--primary-text: var(--color-on-light);
 }
 
+[data-colorset='yellow'] {
+	--background: var(--primary);
+	--color: var(--color-on-light);
+	--color-secondary: #5a4420;
+	--color-tertiary: #634e2e;
+	--border: #{rgba(#8a6410, 0.2)};
+	--border-strong: #{rgba(#8a6410, 0.3)};
+	--card: var(--background-white);
+	--card-shadow: 0 1px 2px #{rgba(#6e4b00, 0.08)}, 0 10px 28px -12px #{rgba(#6e4b00, 0.3)};
+	--card-shadow-hover: 0 2px 4px #{rgba(#6e4b00, 0.08)}, 0 24px 48px -18px #{rgba(#6e4b00, 0.4)};
+	--control: var(--background-white);
+	--control-shadow: none;
+	--control-shadow-hover: 0 8px 20px -10px #{rgba(#6e4b00, 0.4)};
+	--hover: var(--background-white);
+	--tag: #{rgba(#ffffff, 0.8)};
+	--action: var(--color-on-light);
+	--action-hover: #3d2e3f;
+	--on-action: var(--background-light);
+	--action-shadow: none;
+	--selected: var(--color-on-light);
+	--on-selected: var(--background-light);
+	--focus: var(--color-on-light);
+	--focus-glow: #{rgba(#1f1620, 0.1)};
+	--primary-text: var(--color-on-light);
+}
+
 [data-colorset='dark'] {
 	--background: var(--background-dark);
 	--color: var(--color-on-dark);

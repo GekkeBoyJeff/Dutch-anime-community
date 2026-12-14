@@ -36,7 +36,7 @@ export type SlidingRowsProps = {
 	// How many rows the names slide in: 2, or 1 so the page stays short (Home). With fewer than six names they always
 	// stand in one row (see MIN_ITEMS_FOR_TWO_ROWS). Defaults to 2.
 	rows?: 1 | 2;
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 };
 

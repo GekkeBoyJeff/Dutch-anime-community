@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import Section from './Section';
+import Section, { COLORSETS } from './Section';
 
 const meta: Meta<typeof Section> = {
 	title: 'Basics/Section',
@@ -19,7 +19,7 @@ const meta: Meta<typeof Section> = {
 		},
 		colorset: {
 			control: 'select',
-			options: [undefined, 'white', 'light', 'secondary', 'primary', 'dark'],
+			options: [undefined, ...COLORSETS],
 		},
 	},
 };

@@ -43,7 +43,7 @@ export type MediaGridNote = {
 };
 
 export type MediaGridProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head above the photos (see SectionHeadProps): a word above the title, one sentence with a full stop and an
 	// intro. Defaults to none.

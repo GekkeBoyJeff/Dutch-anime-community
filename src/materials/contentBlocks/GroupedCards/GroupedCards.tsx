@@ -55,7 +55,7 @@ export type GroupedCardsGroup = {
 };
 
 export type GroupedCardsProps = {
-	// The section's colour, one of the five colorsets. Defaults to Paper ('light').
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset?: Colorset;
 	// The section head: label, title and intro.
 	heading?: SectionHeadProps;

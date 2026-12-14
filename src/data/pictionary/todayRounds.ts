@@ -146,10 +146,12 @@ export const loadTodayRounds = async (day: string): Promise<TodayDrawing[]> => {
 };
 
 // The rounds of `day` on this device, for "Vandaag getekend" beside the stack, the next round's number and the count on
-// the last screen. The day is in the key, so the first look after midnight loads the new day, which starts empty.
-// Loaded once per day and opening of the game, because only this device adds to them and its save puts them in the
-// cache itself (useAddTodayRound); that also keeps the pictures of the drawings out of the dashboard's copy on the
-// device, which leaves such queries out. Tried without a network too, because the device answers it.
+// the last screen, and for the "Publieksscherm" between rounds. The day is in the key, so the first look after midnight
+// loads the new day, which starts empty. Loaded once per day and opening, because only the game adds to them and its
+// save puts them in its cache itself (useAddTodayRound); the "Publieksscherm", a second window of the same browser with
+// a cache of its own, reads the list again when the game says a round ended. Loading once also keeps the pictures of
+// the drawings out of the dashboard's copy on the device, which leaves such queries out. Tried without a network too,
+// because the device answers it.
 export const todayRoundsQuery = (day: string) => queryOptions({
 	queryKey: ['pictionary', 'today', day],
 	queryFn: () => loadTodayRounds(day),

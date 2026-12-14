@@ -185,13 +185,14 @@ width up; `@include bp(tablet, true)` is only below the tablet width.
 - **Layout is composed with Columns, Column and Stack**, not with `display: grid`, or a flex column with the grid's gap,
   in a component.
 - **Colours come from the colorset**, never as a fixed value. A colorset is a set of colour roles for one kind of
-  surface; there are five (`white`, `light`, `secondary`, `primary`, `dark`), each a `[data-colorset='…']` block in
-  `src/design-system/theme.scss` whose name is also listed in `COLORSETS` in
-  `src/materials/basics/Section/Section.tsx`. A Section puts the attribute on its element, and everything inside reads
-  the roles:
+  surface; there are six (`white`, `light`, `secondary`, `primary`, `yellow`, `dark`), each a `[data-colorset='…']`
+  block in `src/design-system/theme.scss` whose name is also listed in `COLORSETS` in
+  `src/materials/basics/Section/Section.tsx`, and in the database's `private.is_block_shape()`, so a section saves it.
+  A Section puts the attribute on its element, and everything inside reads the roles:
   - `$background`, `$color`, `$color-secondary`, `$color-tertiary`: the surface and its text;
   - `$border`, `$border-strong`, `$card`, `$control`, `$hover`, `$tag`, `$selected`, `$focus`: what sits on it;
-  - `$action`, `$action-hover`, `$on-action`: the main button, yellow except on `primary`, where it turns ink.
+  - `$action`, `$action-hover`, `$on-action`: the main button, yellow except on `primary` and `yellow`, where it
+    turns ink.
 
   A few colours are the same on every surface: Discord, the glass and photo fills (they sit on a photo), the rank
   metals of the member card, the status colours and the chart colours.

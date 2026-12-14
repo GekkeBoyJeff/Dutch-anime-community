@@ -33,7 +33,7 @@ export type WeeklyEvening = {
 };
 
 export type WeeklyEventTabsProps = {
-	// The section's colour, one of the five colorsets. Defaults to Paper ('light').
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset?: Colorset;
 	// The head: the label, the title and the intro.
 	heading?: SectionHeadProps;

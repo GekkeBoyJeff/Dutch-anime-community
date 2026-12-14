@@ -54,7 +54,7 @@ export type DownloadRowsPhotos = {
 };
 
 export type DownloadRowsProps = {
-	// The section's colour, one of the five colorsets. Defaults to Paper ('light').
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset?: Colorset;
 	// The head of the section (see SectionHeadProps): a word above the title, one sentence with a full stop ('Logo en
 	// foto’s.') and an intro beside it, which may contain a link such as the e-mail address.
