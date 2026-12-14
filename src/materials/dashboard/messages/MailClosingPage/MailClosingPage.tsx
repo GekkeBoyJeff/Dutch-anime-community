@@ -274,12 +274,12 @@ const MailClosingPreview = ({
 }: MailClosingPreviewProps) => (
 	<section
 		className="mail-closing-preview"
-		aria-label="Zo krijgt Lisa een antwoord"
+		aria-label="Zo krijgt iemand een antwoord"
 	>
 		<div className="mail-closing-preview-head">
 			<p className="body is-caption mail-closing-preview-title">
 				<Icon name="eye" />
-				Zo krijgt Lisa een antwoord
+				Zo krijgt iemand een antwoord
 			</p>
 			{viewAs && (
 				<div className="mail-closing-preview-view-as">
