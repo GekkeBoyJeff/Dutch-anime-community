@@ -9,7 +9,7 @@ const meta: Meta<typeof Checkbox> = {
 		docs: {
 			description: {
 				component:
-					'A single tick-box: empty, ticked or locked. As a row it selects one item of a list.',
+					'A single tick-box: empty, ticked or locked. As a row it selects one item of a list; as a card it is one of a few choices to tick.',
 			},
 		},
 	},
@@ -30,6 +30,14 @@ export const Row: Story = {
 		label: 'Name Surname',
 		description: 'Treinkaartje',
 		detail: '€ 18,40',
+		checked: true,
+	},
+};
+
+export const Card: Story = {
+	args: {
+		variant: 'card',
+		label: 'Pictionary',
 		checked: true,
 	},
 };

@@ -19,7 +19,9 @@ import Icon from '@/materials/basics/Icon/Icon';
 // row: a selectable row in a list, for doing many at once (paying out several declarations): the box, a title
 // with a line under it, and an optional detail such as an amount at the end. A row that cannot be selected is
 // disabled and says why in its line ("Je eigen declaratie. Iemand anders betaalt hem uit.").
-export type CheckboxVariant = 'default' | 'row';
+// card: an option card, one of a few choices to tick ("Wat heb je gedaan?"): the box and its label in a card with a line
+// around it, a firm ink line once it is ticked, like RadioGroup's card. The whole card can be tapped.
+export type CheckboxVariant = 'default' | 'row' | 'card';
 
 export type CheckboxProps = {
 	// The key the checkbox is submitted under in a form; a CheckboxGroup passes it. Defaults to none.

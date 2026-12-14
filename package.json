@@ -14,6 +14,7 @@
 		"typecheck": "tsc --noEmit",
 		"unused": "knip",
 		"names": "node scripts/checkNames.mjs",
+		"test": "vitest run --dir src",
 		"check": "tsc --noEmit && eslint . && knip && node scripts/checkNames.mjs",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
@@ -61,7 +62,8 @@
 		"sharp": "^0.35.5",
 		"storybook": "^11.0.2",
 		"typescript": "^5.7.0",
-		"vite": "^8.0.16"
+		"vite": "^8.0.16",
+		"vitest": "^5.1.2"
 	},
 	"overrides": {
 		"esbuild": "0.28.1",

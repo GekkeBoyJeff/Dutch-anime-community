@@ -23,7 +23,10 @@ import type { SelectOption } from '@/materials/forms/Select/Select';
 // card: an option card, one choice from a few with a line under it ("Zondag 14:00 – 16:00", "Eén blok"). The whole
 // card can be tapped. With `columns` the cards stand side by side, with the dot in the corner and an optional icon on
 // top, as when choosing what kind of event to make.
-export type RadioGroupVariant = 'default' | 'card';
+// box: a row of boxes of equal width with only the choice's words in them and no dot, the chosen one in ink with light
+// text: a score from 1 to 5 or 10, or two answers such as Ja and Nee. Below the tablet width at most five stand in a
+// row, so ten scores wrap into two rows of five.
+export type RadioGroupVariant = 'default' | 'card' | 'box';
 
 // One choice in the group.
 export type RadioGroupOption = SelectOption & {

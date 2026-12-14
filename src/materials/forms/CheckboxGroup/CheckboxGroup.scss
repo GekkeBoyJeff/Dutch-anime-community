@@ -3,7 +3,8 @@
 	flex-direction: column;
 	gap: spacing(m);
 
-	&.is-row {
+	&.is-row,
+	&.is-card {
 		gap: spacing(s);
 	}
 

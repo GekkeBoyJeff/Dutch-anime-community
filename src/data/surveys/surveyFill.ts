@@ -6,7 +6,7 @@
 import { queryOptions, useMutation } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers, SurveyQuestion } from '@/lib/surveys/surveyPages';
+import type { StoredSurveyPage, SurveyAnswers } from '@/lib/surveys/surveyPages';
 import type { Enums } from '@/types/database.types';
 
 // The columns a visitor may read of a survey: the fill-in page needs no more.
@@ -27,16 +27,16 @@ type SignedInMember = {
 
 export type SurveyFillData = {
 	survey: PublicSurvey;
-	// Every question of its pages, in order.
-	questions: SurveyQuestion[];
+	// Its pages, in order, with their questions, follow-up questions and rules.
+	pages: StoredSurveyPage[];
 	member?: SignedInMember;
 	// Whether this member already took part, whichever way.
 	hasAnswered: boolean;
 	// The member's own linked answers (account mode) by question key, to change or remove; empty when there are none.
-	ownAnswers: Map<string, SurveyAnswer>;
+	ownAnswers: SurveyAnswers;
 };
 
-// The survey and its questions, and for a signed-in member whether they took part and their own linked answers; null
+// The survey and its pages, and for a signed-in member whether they took part and their own linked answers; null
 // when RLS shows no such survey.
 const loadFill = async (surveyId: number): Promise<SurveyFillData | null> => {
 	const supabase = getSupabase();
@@ -52,9 +52,9 @@ const loadFill = async (surveyId: number): Promise<SurveyFillData | null> => {
 	const { pages, ...publicSurvey } = survey.data;
 	const loaded: SurveyFillData = {
 		survey: publicSurvey,
-		questions: (pages as StoredSurveyPage[]).flatMap((page) => page.questions),
+		pages: pages as StoredSurveyPage[],
 		hasAnswered: false,
-		ownAnswers: new Map(),
+		ownAnswers: {},
 	};
 	const userId = session.data.session?.user.id;
 
@@ -87,13 +87,13 @@ const loadFill = async (surveyId: number): Promise<SurveyFillData | null> => {
 	loaded.hasAnswered = participation.data !== null;
 
 	if (ownResponse.data) {
-		loaded.ownAnswers = new Map(Object.entries(ownResponse.data.answers as SurveyAnswers));
+		loaded.ownAnswers = ownResponse.data.answers as SurveyAnswers;
 	}
 
 	return loaded;
 };
 
-// What /enquete/?id= shows: the survey with its questions and the signed-in member's part in it (loadFill).
+// What /enquete/?id= shows: the survey with its pages and the signed-in member's part in it (loadFill).
 export const surveyFillQuery = (surveyId: number) => queryOptions({
 	queryKey: ['surveys', 'fill', surveyId],
 	queryFn: () => loadFill(surveyId),

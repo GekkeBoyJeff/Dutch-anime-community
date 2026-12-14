@@ -9,7 +9,7 @@ const meta: Meta<typeof RadioGroup> = {
 		docs: {
 			description: {
 				component:
-					'A set of choices of which one can be selected: dots, option cards, or option cards side by side. Name the group with ariaLabel.',
+					'A set of choices of which one can be selected: dots, option cards, option cards side by side, or boxes of equal width with only their words. Name the group with ariaLabel.',
 			},
 		},
 	},
@@ -87,5 +87,18 @@ export const CardsInColumns: Story = {
 				icon: 'ticket',
 			},
 		],
+	},
+};
+
+// Boxes of equal width with only their words: a score from 1 to 5.
+export const Boxes: Story = {
+	args: {
+		ariaLabel: 'Hoe vond je de stand?',
+		variant: 'box',
+		value: '4',
+		items: ['1', '2', '3', '4', '5'].map((score) => ({
+			value: score,
+			label: score,
+		})),
 	},
 };

@@ -48,6 +48,7 @@ import '@/materials/basics/Tag/Tag.scss';
 import '@/materials/forms/Checkbox/Checkbox.scss';
 import '@/materials/forms/TextInput/TextInput.scss';
 import '@/materials/forms/Select/Select.scss';
+import '@/materials/forms/Combobox/Combobox.scss';
 import '@/materials/forms/CheckboxGroup/CheckboxGroup.scss';
 import '@/materials/forms/Field/Field.scss';
 import '@/materials/forms/FieldRow/FieldRow.scss';

@@ -1,0 +1,32 @@
+.survey-question-step {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	.survey-question-step-head {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.survey-question-step-hint {
+			color: $color-secondary;
+		}
+	}
+
+	.survey-question-step-scale {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.survey-question-step-ends {
+			display: flex;
+			justify-content: space-between;
+			gap: spacing(l);
+			color: $color-tertiary;
+		}
+	}
+
+	&.is-follow-up {
+		gap: spacing(s);
+	}
+}

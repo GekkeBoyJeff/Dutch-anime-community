@@ -1,27 +1,31 @@
-// Storybook stories for SurveyFill: a sent survey that takes answers, with the three ways to fill it in (Default), a draft
-// opened as the editors' preview (Draft), a survey that is closed (Closed), one that does not exist (Missing), and the
-// page when loading fails (Failed). Mock Service Worker answers the survey with its pages. In Default, "Beginnen"
-// leads through the four kinds of question, and "Versturen" is answered, so the page ends at "Bedankt!". Storybook
-// keeps no session, so the states of a signed-in member (own answers to change, already filled in) do not show.
+// Storybook stories for SurveyFill: a sent survey on three pages that takes answers, with the three ways to fill it in
+// (Default), a draft opened as the editors' preview (Draft), a survey that is closed (Closed), one that does not exist
+// (Missing), and the page when loading fails (Failed). Mock Service Worker answers the survey with its pages, and
+// "Versturen", so the page ends at "Bedankt!". SkippedPage goes through it: Nee on the first page skips the second, so
+// the last is "Pagina 2 van 2". A follow-up question opening shows in SurveyPageStep's stories. Storybook keeps no
+// session, so the states of a signed-in member (own answers to change, already filled in) do not show.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
+import { expect } from 'storybook/test';
 
-import { DRAFT_SURVEY, SURVEY } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
+import { SURVEY_PAGES } from '@/materials/site/SurveyPageStep/SurveyPageStep.stories';
 
 import SurveyFill from './SurveyFill';
 
+import '@/materials/site/SurveyPageStep/SurveyPageStep.scss';
+import '@/materials/site/SurveyQuestionStep/SurveyQuestionStep.scss';
 import './SurveyFill.scss';
 
-// The survey with only the columns the page reads (`id, title, status, fill_modes, closes_on, pages`), as a list: it is
-// read with .maybeSingle().
+// The survey with only the columns the page reads (`id, title, status, fill_modes, closes_on, pages`): a sent survey
+// that closes far ahead. It is answered as a list, because it is read with .maybeSingle().
 const OPEN_SURVEY = {
-	id: SURVEY.id,
-	title: SURVEY.title,
-	status: SURVEY.status,
-	fill_modes: SURVEY.fill_modes,
-	closes_on: SURVEY.closes_on,
-	pages: SURVEY.pages,
+	id: 12,
+	title: 'Hoe was de con?',
+	status: 'open',
+	fill_modes: ['anonymous', 'discord_name', 'account'],
+	closes_on: '2099-01-31',
+	pages: SURVEY_PAGES,
 };
 
 const meta: Meta<typeof SurveyFill> = {
@@ -43,7 +47,7 @@ const meta: Meta<typeof SurveyFill> = {
 		],
 		docs: {
 			description: {
-				component: 'Filling in a survey at /enquete/?id=, for anyone with the link: first how (fully anonymous, with a Discord name, or signed in), then one question at a time, then "Bedankt!". A signed-in member can come back to change or remove their answers.',
+				component: 'Filling in a survey at /enquete/?id=, for anyone with the link: first how (fully anonymous, with a Discord name, or signed in), then page by page, the pages an earlier answer skips left out, then "Bedankt!". A follow-up question opens under the answer that asks for it. A signed-in member can come back to change or remove their answers.',
 			},
 			story: {
 				inline: false,
@@ -59,6 +63,17 @@ type Story = StoryObj<typeof SurveyFill>;
 
 export const Default: Story = {};
 
+export const SkippedPage: Story = {
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Beginnen' }));
+		await userEvent.click(canvas.getByRole('radio', { name: 'Nee' }));
+		await userEvent.click(canvas.getByRole('button', { name: 'Volgende' }));
+		await expect(canvas.getByText('Pagina 2 van 2 · anoniem')).toBeVisible();
+		await expect(canvas.getByText('Kom je volgend jaar weer?')).toBeVisible();
+		await expect(canvas.getByRole('button', { name: 'Versturen' })).toBeVisible();
+	},
+};
+
 export const Draft: Story = {
 	parameters: {
 		nextjs: {
@@ -69,12 +84,10 @@ export const Draft: Story = {
 		msw: [
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([
 				{
-					id: DRAFT_SURVEY.id,
-					title: DRAFT_SURVEY.title,
-					status: DRAFT_SURVEY.status,
-					fill_modes: DRAFT_SURVEY.fill_modes,
-					closes_on: DRAFT_SURVEY.closes_on,
-					pages: DRAFT_SURVEY.pages,
+					...OPEN_SURVEY,
+					id: 13,
+					status: 'draft',
+					fill_modes: ['anonymous'],
 				},
 			])),
 		],

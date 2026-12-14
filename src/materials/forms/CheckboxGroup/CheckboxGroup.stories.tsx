@@ -69,6 +69,29 @@ export const Rows: Story = {
 	},
 };
 
+// Option cards, a few choices of which any can be ticked, such as what someone did at the stand.
+export const Cards: Story = {
+	args: {
+		ariaLabel: 'Wat heb je gedaan?',
+		variant: 'card',
+		value: ['photo-booth', 'pictionary'],
+		items: [
+			{
+				value: 'photo-booth',
+				label: 'De fotobooth',
+			},
+			{
+				value: 'pictionary',
+				label: 'Pictionary',
+			},
+			{
+				value: 'merch',
+				label: 'Merch gekocht',
+			},
+		],
+	},
+};
+
 // A list of rows with a line above, between and below them, each with a line under its label, such as what DAC does at
 // a con.
 export const Divided: Story = {
