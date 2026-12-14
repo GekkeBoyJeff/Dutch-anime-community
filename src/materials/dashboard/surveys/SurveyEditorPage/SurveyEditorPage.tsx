@@ -38,12 +38,12 @@ import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
-import PreviewScreen from '@/materials/dashboard/content/PreviewScreen/PreviewScreen';
 import SendSurveyDialog from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
 import SurveyCanvas from '@/materials/dashboard/surveys/SurveyCanvas/SurveyCanvas';
 import SurveyPageList from '@/materials/dashboard/surveys/SurveyPageList/SurveyPageList';
 import SurveySettingsDialog from '@/materials/dashboard/surveys/SurveySettingsDialog/SurveySettingsDialog';
 import type { SurveySettingsDraft } from '@/materials/dashboard/surveys/SurveySettingsDialog/SurveySettingsDialog';
+import SurveyWalkthrough from '@/materials/dashboard/surveys/SurveyWalkthrough/SurveyWalkthrough';
 import type { Enums, Tables } from '@/types/database.types';
 
 // Whether the pages on screen are saved: 'saving' while a save waits or runs, 'failed' when the last one did not go
@@ -81,7 +81,7 @@ const describeSurveyProblems = (problems: SurveyProblem[]): string | undefined =
 };
 
 // The screens over the editor: "Doorlopen" and "Versturen". "Begin" opens the settings, which keep their own draft.
-type SurveyEditorDialog = 'preview' | 'send';
+type SurveyEditorDialog = 'walkthrough' | 'send';
 
 // Whether what is on screen is saved, for the bar: a failed save until a change saves again, else saving until the
 // pages on screen are the saved ones.
@@ -332,7 +332,8 @@ type SurveyEditorProps = {
 };
 
 // The editor of one draft: its pages with their undo history and autosave, the canvas or the list, the settings,
-// "Doorlopen" (the fill-in page as a member gets it) and "Versturen", after which the survey opens at its results.
+// "Doorlopen" (the pages on screen filled in as a member gets them, without keeping the answers) and "Versturen", after
+// which the survey opens at its results.
 const SurveyEditor = ({
 	survey,
 	openedPages,
@@ -373,18 +374,8 @@ const SurveyEditor = ({
 		}, { onSuccess: () => setSettingsDraft(undefined) });
 	};
 
-	// "Doorlopen" shows the saved pages, so a change that still waits is saved first. When that fails, the bar says "Niet
-	// opgeslagen" and the fill-in page shows what was saved before. Without edit access nothing is saved.
-	const handleWalkThrough = async () => {
-		if (canEdit) {
-			await autosave.flushPages();
-		}
-
-		setDialog('preview');
-	};
-
-	// Sending needs pages that send_survey() takes (findSurveyProblems); "Versturen" in the bar waits for that, the one
-	// over "Doorlopen" says what is wrong. The dialog opens at once; the size of the staff shows once it has loaded.
+	// Sending needs pages that send_survey() takes (findSurveyProblems), so "Versturen" in the bar waits for that. The
+	// dialog opens at once; the size of the staff shows once it has loaded.
 	const handleOpenSend = async () => {
 		if (problem) {
 			notify({
@@ -417,7 +408,7 @@ const SurveyEditor = ({
 				canRedo={history.canRedo}
 				onUndo={history.undo}
 				onRedo={history.redo}
-				onWalkThrough={handleWalkThrough}
+				onWalkThrough={() => setDialog('walkthrough')}
 				onSend={handleOpenSend}
 			/>
 
@@ -471,17 +462,10 @@ const SurveyEditor = ({
 				onFlush={autosave.flushPages}
 			/>
 
-			{dialog === 'preview' && (
-				<PreviewScreen
-					src={buildSurveyFillUrl(survey.id)}
-					title={survey.title}
-					action={canEdit
-						? {
-							value: 'Versturen',
-							variant: 'secondary',
-							onClick: handleOpenSend,
-						}
-						: undefined}
+			{dialog === 'walkthrough' && (
+				<SurveyWalkthrough
+					survey={survey}
+					pages={pages}
 					onClose={() => setDialog(undefined)}
 				/>
 			)}

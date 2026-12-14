@@ -42,7 +42,7 @@ const meta: Meta<typeof SurveysPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Inhoud › Enquêtes": every survey with its status, how many answered and when it closes. A row opens the survey; "Nieuwe enquête" makes a draft and opens it. The surveys after a con are listed here too.',
+				component: '"Inhoud › Enquêtes": every survey with its status, how many answered and when it closes. A row opens the survey; "Nieuwe enquête" asks for a copy of an earlier survey or a blank one, makes it and opens it. The surveys after a con are listed here too.',
 			},
 			story: {
 				inline: false,

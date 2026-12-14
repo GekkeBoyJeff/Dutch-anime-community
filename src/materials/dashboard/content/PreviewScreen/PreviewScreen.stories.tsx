@@ -18,7 +18,7 @@ const meta: Meta<typeof PreviewScreen> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: '"Voorbeeld": a post or a survey as it will be on the site, over the whole screen, before anything is live, on a computer, a tablet and a phone side by side. A bar on top says so and leads back to the editor or on to the next step.',
+				component: '"Voorbeeld": a post as it will be on the site, over the whole screen, before anything is live, on a computer, a tablet and a phone side by side. A bar on top says so and leads back to the editor or on to the next step.',
 			},
 			story: {
 				inline: false,

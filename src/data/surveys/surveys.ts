@@ -85,44 +85,77 @@ type SurveyOpenAnswerPage = {
 	}[];
 };
 
-const loadSurveys = async () => {
-	const { data } = await getSupabase().from('surveys').select('*').order('created_at', { ascending: false }).throwOnError();
-
-	return data;
+// A survey as its row and its pages of questions. The database's types know surveys.pages only as JSON; it holds the
+// shape of StoredSurveyPage.
+export type LoadedSurvey = {
+	survey: Tables<'surveys'>;
+	pages: StoredSurveyPage[];
 };
 
-// Every survey, newest first, for "Inhoud › Enquêtes"; the surveys after a con are among them.
+const toLoadedSurvey = (survey: Tables<'surveys'>): LoadedSurvey => ({
+	survey,
+	pages: survey.pages as StoredSurveyPage[],
+});
+
+const loadSurveys = async (): Promise<LoadedSurvey[]> => {
+	const { data } = await getSupabase().from('surveys').select('*').order('created_at', { ascending: false }).throwOnError();
+
+	return data.map(toLoadedSurvey);
+};
+
+// Every survey with its pages, newest first, for "Inhoud › Enquêtes" and the surveys "Nieuwe enquête" can copy; the
+// surveys after a con are among them.
 export const surveysQuery = () => queryOptions({
 	queryKey: SURVEYS_KEY,
 	queryFn: loadSurveys,
 });
 
-const createSurvey = async (): Promise<number> => {
-	const { data } = await getSupabase().from('surveys').insert({ title: 'Nieuwe enquête' }).select('id').single().throwOnError();
+// What "Nieuwe enquête" makes: a copy or a blank survey, about a con or about nothing in particular.
+type NewSurvey = {
+	// The earlier survey it copies. Defaults to none: a blank survey.
+	source?: LoadedSurvey;
+	// The con it is about, when it is made from that con's "Na afloop". Defaults to none.
+	eventId?: number;
+};
+
+// The most characters a survey's title has (surveys.title).
+const TITLE_MAX_LENGTH = 120;
+
+// What a copy's title ends in: "Hoe was Animecon? (kopie)".
+const COPY_SUFFIX = ' (kopie)';
+
+// Without a source the database starts it with no pages; either way it closes in 14 days (the column's default).
+const createSurvey = async ({ source, eventId }: NewSurvey): Promise<number> => {
+	const { data } = await getSupabase()
+		.from('surveys')
+		.insert({
+			title: source ? `${source.survey.title.slice(0, TITLE_MAX_LENGTH - COPY_SUFFIX.length)}${COPY_SUFFIX}` : 'Nieuwe enquête',
+			pages: source?.pages,
+			event_id: eventId,
+		})
+		.select('id')
+		.single()
+		.throwOnError();
 
 	return data.id;
 };
 
-// Makes a draft: "Nieuwe enquête". Returns its id, so the page opens it in its editor.
+// Makes a draft from "Nieuwe enquête": a copy of an earlier survey, "<titel> (kopie)" with every page, question,
+// follow-up question and rule of it, or a blank "Nieuwe enquête"; from a con's "Na afloop" linked to that con. RLS lets
+// only Inhoud with edit access make it, and link it only to a con, which has at most one survey. Returns its id, so the
+// page opens it in its editor.
 export const useCreateSurvey = () => useSave({
 	save: createSurvey,
 	failure: FAILURE,
-	refresh: [SURVEYS_KEY],
+	// A con's survey also shows on its event ("Na afloop").
+	refresh: [SURVEYS_KEY, ['events']],
 });
 
-// RLS hides a draft from whoever has no access to "Inhoud", so it is then null, as a survey that does not exist. The
-// pages are stored as JSON (surveys.pages), in the shape of StoredSurveyPage.
-const loadSurvey = async (surveyId: number) => {
+// RLS hides a draft from whoever has no access to "Inhoud", so it is then null, as a survey that does not exist.
+const loadSurvey = async (surveyId: number): Promise<LoadedSurvey | null> => {
 	const { data } = await getSupabase().from('surveys').select('*').eq('id', surveyId).maybeSingle().throwOnError();
 
-	if (!data) {
-		return null;
-	}
-
-	return {
-		survey: data,
-		pages: data.pages as StoredSurveyPage[],
-	};
+	return data ? toLoadedSurvey(data) : null;
 };
 
 // One survey with its pages of questions in order: a draft for its editor, a sent one for its results; null when it
@@ -358,9 +391,8 @@ const PAGES_SAVE_DELAY = 800;
 // after the other, so an older save never lands after a newer one. A failed save shows in the editor's bar, not as a
 // toast, and the next change saves the pages again. After a save the surveys count as changed without loading again
 // (refetchType 'none'): the open editor's own query of this survey does not load again after every save, and "Inhoud ›
-// Enquêtes" loads the list when it opens. "Doorlopen" and
-// "Versturen" call flushPages first: it saves what still waits and says whether what is on screen is saved. The policy
-// on surveys takes the pages only while the survey is a draft.
+// Enquêtes" loads the list when it opens. "Versturen" calls flushPages first: it saves what still waits and says
+// whether what is on screen is saved. The policy on surveys takes the pages only while the survey is a draft.
 export const useSurveyPagesAutosave = (surveyId: number, openedPages: StoredSurveyPage[], pages: StoredSurveyPage[]) => {
 	const queryClient = useQueryClient();
 	// The pages as the database holds them, as JSON. A ref, because a save waiting in line compares with what the save
@@ -443,7 +475,7 @@ type SurveySending = {
 	audience: Enums<'survey_audience'>;
 };
 
-// Sends a draft: "Versturen" on its page, and in the dialog of a con's "Na afloop". send_survey checks it all again: a
+// Sends a draft: "Versturen" in its editor, also for the survey after a con. send_survey checks it all again: a
 // draft, pages that are right (at least one question, every rule about a question before it), the closing day not
 // over; and it keeps who got it. The survey then shows its results.
 export const useSendSurvey = () => useSave({

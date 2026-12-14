@@ -1,4 +1,4 @@
-// PreviewScreen is "Voorbeeld": a post or a survey as it will be on the site, over the whole screen, before anything is
+// PreviewScreen is "Voorbeeld": a post as it will be on the site, over the whole screen, before anything is
 // live, on a computer, a tablet and a phone side by side, so all three can be checked at once. A bar on top says so and
 // leads back to the editor or on to the next step; a narrow window has no room for three, and shows the phone only.
 
@@ -11,9 +11,9 @@ import type { PreviewDevice } from '@/materials/dashboard/content/SitePreview/Si
 import SitePreview, { DEVICE_SIZES } from '@/materials/dashboard/content/SitePreview/SitePreview';
 
 export type PreviewScreenProps = {
-	// The preview page of the site: /voorbeeld/?post=<id> for a post, /enquete/?id=<id> for a survey.
+	// The preview page of the site: /voorbeeld/?post=<id>.
 	src: string;
-	// The name of the post or survey, for the frames' titles.
+	// The name of the post, for the frames' titles.
 	title: string;
 	// The next step beside "Terug naar bewerken" ("Ter goedkeuring", "Publiceren"). Defaults to none.
 	action?: ButtonProps;

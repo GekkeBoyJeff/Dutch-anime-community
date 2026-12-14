@@ -1,7 +1,7 @@
 // Filling in a survey at /enquete/?id=: loading it, sending the answers, and a member changing or removing their own.
-// RLS shows a visitor only a sent survey, and whoever has access to "Inhoud" a draft too, as a preview;
-// submit_survey_response() takes answers from anyone with the link, delete_my_survey_response() only from a signed-in
-// member.
+// The page loads only a sent survey: RLS shows a visitor nothing else, and an editor walks a draft through in its
+// editor ("Doorlopen"). submit_survey_response() takes answers from anyone with the link, delete_my_survey_response()
+// only from a signed-in member.
 
 import { queryOptions, useMutation } from '@tanstack/react-query';
 
@@ -36,12 +36,12 @@ export type SurveyFillData = {
 	ownAnswers: SurveyAnswers;
 };
 
-// The survey and its pages, and for a signed-in member whether they took part and their own linked answers; null
-// when RLS shows no such survey.
+// The sent survey and its pages, and for a signed-in member whether they took part and their own linked answers; null
+// when there is no such sent survey.
 const loadFill = async (surveyId: number): Promise<SurveyFillData | null> => {
 	const supabase = getSupabase();
 	const [survey, session] = await Promise.all([
-		supabase.from('surveys').select('id, title, status, fill_modes, closes_on, pages').eq('id', surveyId).maybeSingle().throwOnError(),
+		supabase.from('surveys').select('id, title, status, fill_modes, closes_on, pages').eq('id', surveyId).neq('status', 'draft').maybeSingle().throwOnError(),
 		supabase.auth.getSession(),
 	]);
 
