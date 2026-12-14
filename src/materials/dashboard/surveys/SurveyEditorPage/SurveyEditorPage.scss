@@ -50,6 +50,15 @@
 			}
 		}
 
+		> .tag {
+			order: 2;
+			padding-block: spacing(s);
+
+			@include bp(desktop) {
+				order: 0;
+			}
+		}
+
 		.survey-editor-bar-more {
 			margin-inline-start: auto;
 

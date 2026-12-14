@@ -16,4 +16,9 @@
 		flex: 1;
 		color: $color-secondary;
 	}
+
+	.survey-page-head-problem {
+		display: flex;
+		color: $status-error-text;
+	}
 }

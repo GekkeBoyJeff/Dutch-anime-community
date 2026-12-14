@@ -121,6 +121,10 @@
 								background-color: $background;
 								box-shadow: $card-shadow;
 
+								&.has-problem {
+									box-shadow: 0 0 0 $line-strong $status-error-border, $card-shadow;
+								}
+
 								.survey-canvas-card-head {
 									display: flex;
 									align-items: flex-start;
@@ -177,6 +181,10 @@
 								border-radius: $rounded-s;
 								background-color: $background;
 								box-shadow: inset 0 0 0 $line-strong $tint-purple;
+
+								&.has-problem {
+									box-shadow: inset 0 0 0 $line-strong $status-error-border;
+								}
 
 								&::before {
 									content: '';
@@ -243,11 +251,18 @@
 						&.is-rule {
 							stroke: $tint-purple-text;
 						}
+
+						&.has-problem {
+							stroke: $status-error-border;
+						}
 					}
 				}
 
 				.survey-canvas-rule {
 					position: absolute;
+					display: flex;
+					align-items: center;
+					gap: spacing(xs);
 					padding: spacing(xs) spacing(s);
 					border-radius: $rounded-full;
 					background-color: $tint-purple;
@@ -259,9 +274,18 @@
 					translate: -50% -50%;
 					pointer-events: none;
 
-					&.is-above {
-						translate: -50% -100%;
+					&.has-problem {
+						background-color: $status-error;
+						color: $status-error-text;
 					}
+				}
+
+				.survey-canvas-rule-label {
+					position: absolute;
+					display: flex;
+					border-radius: $rounded-full;
+					box-shadow: 0 0 0 $ring $background;
+					translate: -50% -100%;
 				}
 			}
 		}

@@ -1,11 +1,13 @@
-// Storybook story for SurveyCanvas: a draft after a con with three pages, the rule that skips the second page for whoever
-// was not at the stand, and follow-up questions under their answers (Default). A click on a question opens it on its
-// card; its changes go to the story's actions, so the cards stay as they are.
+// Storybook stories for SurveyCanvas: a draft after a con with three pages, the rule that skips the second page for
+// whoever was not at the stand, and follow-up questions under their answers (Default), and the same draft once the first
+// question became an open question, so the rule shows in red and its panel offers to put the question back
+// (RuleNoLongerHolds). A click on a question opens it on its card, a click on "Bij Ja" opens the rule; changes go to the
+// story's actions, so the cards stay as they are.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { EDITOR_PAGES, EDITOR_SURVEY } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { BROKEN_RULE_PAGES, EDITOR_PAGES, EDITOR_SURVEY } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
 
 import SurveyCanvas from './SurveyCanvas';
 
@@ -33,6 +35,7 @@ const meta: Meta<typeof SurveyCanvas> = {
 		canUndo: true,
 		canRedo: false,
 		onItemsChange: fn(),
+		earlierItems: [],
 		onUndo: fn(),
 		onRedo: fn(),
 		onOpenSettings: fn(),
@@ -44,3 +47,10 @@ export default meta;
 type Story = StoryObj<typeof SurveyCanvas>;
 
 export const Default: Story = {};
+
+export const RuleNoLongerHolds: Story = {
+	args: {
+		items: BROKEN_RULE_PAGES,
+		earlierItems: [EDITOR_PAGES],
+	},
+};

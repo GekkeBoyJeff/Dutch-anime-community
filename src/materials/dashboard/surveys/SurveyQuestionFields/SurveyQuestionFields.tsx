@@ -3,6 +3,7 @@
 // its answers. The canvas opens it on the question's card; the list on a phone opens it in a sheet.
 
 import { classNames } from '@/lib/classNames';
+import { toggleSurveyAnswer } from '@/lib/surveys/changeSurveyPages';
 import type { SurveyAnswersMove } from '@/lib/surveys/changeSurveyPages';
 import { describeSurveyAnswers } from '@/lib/surveys/describeSurveyCondition';
 import { changeQuestionKind, getQuestionKind, QUESTION_KINDS, startFollowUp } from '@/lib/surveys/questionKinds';
@@ -447,20 +448,10 @@ const SurveyShowWhenMenu = ({
 		);
 	}
 
-	const handleToggle = (place: number) => {
-		const isTicked = showWhen.values.includes(place);
-
-		if (isTicked && showWhen.values.length === 1) {
-			return;
-		}
-
-		const values = isTicked ? showWhen.values.filter((value) => value !== place) : [...showWhen.values, place];
-
-		onChange({
-			operator: 'is',
-			values: values.toSorted((first, second) => first - second),
-		});
-	};
+	const handleToggle = (place: number) => onChange({
+		operator: 'is',
+		values: toggleSurveyAnswer(showWhen.values, place),
+	});
 
 	return (
 		<Menu

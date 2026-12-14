@@ -1,7 +1,8 @@
 // SurveyPageList is the pages of a survey under each other: each page with its number, its name and the rule that can
 // skip it, and its questions as numbered rows with their follow-up questions in lilac under them. In a draft's editor
-// below the desktop width a row opens its question in a sheet, and "+ Vraag" and "Pagina" add to it; on a sent survey's
-// "Vragen" tab it is only read.
+// below the desktop width a row opens its question in a sheet, the rule opens in a sheet of its own, "+ Vraag" and
+// "Pagina" add to it, and what stops the draft from being sent shows in red at its page; on a sent survey's "Vragen" tab
+// it is only read.
 
 import { useState } from 'react';
 
@@ -12,7 +13,8 @@ import {
 	changeSurveyQuestion,
 } from '@/lib/surveys/changeSurveyPages';
 import type { SurveyPagesChange } from '@/lib/surveys/changeSurveyPages';
-import { describeSurveyCondition, describeSurveyRule } from '@/lib/surveys/describeSurveyCondition';
+import { describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
+import { findSurveyProblems } from '@/lib/surveys/findSurveyProblems';
 import { buildKindMenuItems, startQuestion } from '@/lib/surveys/questionKinds';
 import { getSurveyQuestionTitle, hasSurveyPageRule, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage, SurveyQuestion, SurveyQuestionKind } from '@/lib/surveys/surveyPages';
@@ -24,12 +26,16 @@ import Modal from '@/materials/components/Modal/Modal';
 import SurveyPageHead from '@/materials/dashboard/surveys/SurveyPageHead/SurveyPageHead';
 import SurveyQuestionFields from '@/materials/dashboard/surveys/SurveyQuestionFields/SurveyQuestionFields';
 import SurveyQuestionNumber from '@/materials/dashboard/surveys/SurveyQuestionNumber/SurveyQuestionNumber';
+import SurveyRuleLabel from '@/materials/dashboard/surveys/SurveyRuleLabel/SurveyRuleLabel';
 
 export type SurveyPageListProps = {
 	// The pages, in order.
 	items: StoredSurveyPage[];
 	// Called with every change, in a draft's editor. Defaults to none: the list is only read, as on a sent survey.
 	onItemsChange?: SurveyPagesChange;
+	// The pages as they were before each change, oldest first, so a rule's sheet can put back the question that broke
+	// it, in a draft's editor. Defaults to none.
+	earlierItems?: StoredSurveyPage[][];
 };
 
 type SurveyPageListRowProps = {
@@ -68,8 +74,11 @@ const SurveyPageListRow = ({
 const SurveyPageList = ({
 	items,
 	onItemsChange,
+	earlierItems,
 }: SurveyPageListProps) => {
 	const [openKey, setOpenKey] = useState<string>();
+	const [openRuleKey, setOpenRuleKey] = useState<string>();
+	const problems = onItemsChange ? findSurveyProblems(items) : [];
 	const numbers = numberSurveyQuestions(items);
 	const openPlace = items.findIndex((page) => page.questions.some((question) => question.key === openKey));
 	const openPage = items[openPlace];
@@ -96,13 +105,20 @@ const SurveyPageList = ({
 						page={page}
 						pages={items}
 						place={place}
+						problem={problems.find((problem) => problem.pageKey === page.key)?.text}
 						onItemsChange={onItemsChange}
+						onOpenRule={setOpenRuleKey}
 					/>
 					{hasSurveyPageRule(page) && (
-						<span className="survey-page-list-rule">
-							<Icon name="branch" />
-							{describeSurveyRule(items, page, 'only')}
-						</span>
+						<SurveyRuleLabel
+							page={page}
+							pages={items}
+							wording="only"
+							open={openRuleKey === page.key}
+							onOpenChange={(isOpen) => setOpenRuleKey(isOpen ? page.key : undefined)}
+							earlierItems={earlierItems}
+							onItemsChange={onItemsChange}
+						/>
 					)}
 					{page.questions.length > 0 && (
 						<ol className="survey-page-list-questions">

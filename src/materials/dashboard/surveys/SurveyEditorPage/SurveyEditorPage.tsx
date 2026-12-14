@@ -1,8 +1,9 @@
 'use client';
 
 // SurveyEditorPage is the editor of a survey draft over the whole screen, at /dashboard/inhoud/enquetes/bewerken/?id=…:
-// a bar with the way back, the title, whether it is saved, "Doorlopen" and "Versturen"; from the desktop width the pages
-// on a canvas, below it the pages as a list. Every change is saved a moment after it is made, and can be taken back.
+// a bar with the way back, the title, whether it is saved, what stops it from being sent, "Doorlopen" and "Versturen";
+// from the desktop width the pages on a canvas, below it the pages as a list. Every change is saved a moment after it
+// is made, and can be taken back.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -25,6 +26,7 @@ import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { buildSurveyFillUrl, buildSurveyPageUrl, SURVEYS_URL } from '@/lib/surveys/buildSurveyUrls';
 import { describeFillModes } from '@/lib/surveys/fillModes';
+import { describeSurveyProblems, findSurveyProblems } from '@/lib/surveys/findSurveyProblems';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -78,6 +80,9 @@ type SurveyEditorBarProps = {
 	title: string;
 	// Whether the pages are saved.
 	saveState: SurveySaveState;
+	// What stops the draft from being sent ("1 regel klopt niet meer"), in red before the steps; "Versturen" waits until
+	// it is gone. Defaults to none.
+	problem?: string;
 	// Edit access to "Inhoud": whether it is saved, the ⋯ menu and "Versturen" show.
 	canEdit: boolean;
 	// Whether there is a change to take back.
@@ -92,12 +97,13 @@ type SurveyEditorBarProps = {
 	onSend: () => void;
 };
 
-// The bar on top: back to the surveys, the title as the page's heading with "Concept" and whether it is saved, and the
-// steps. Below the desktop width the steps stand at the bottom of the screen, and a ⋯ menu holds undo and redo, which
-// the canvas has in its own bar.
+// The bar on top: back to the surveys, the title as the page's heading with "Concept" and whether it is saved, what
+// stops the draft from being sent, and the steps. Below the desktop width the steps stand at the bottom of the screen,
+// and a ⋯ menu holds undo and redo, which the canvas has in its own bar.
 const SurveyEditorBar = ({
 	title,
 	saveState,
+	problem,
 	canEdit,
 	canUndo,
 	canRedo,
@@ -138,6 +144,14 @@ const SurveyEditorBar = ({
 					</span>
 				)}
 			</div>
+			{canEdit && problem && (
+				<Tag
+					value={problem}
+					tone="red"
+					icon="warning"
+					isPill
+				/>
+			)}
 			{canEdit && (
 				<span className="survey-editor-bar-more">
 					<Menu
@@ -169,6 +183,7 @@ const SurveyEditorBar = ({
 					<Button
 						className="survey-editor-bar-send"
 						value="Versturen"
+						disabled={problem !== undefined}
 						onClick={onSend}
 					/>
 				)}
@@ -316,6 +331,7 @@ const SurveyEditor = ({
 	const [staffCount, setStaffCount] = useState<number>();
 	const saveSettings = useSaveSurveySettings();
 	const questionCount = pages.flatMap((page) => page.questions).length;
+	const problem = describeSurveyProblems(findSurveyProblems(pages));
 
 	const handleOpenSettings = () => setSettingsDraft({
 		title: survey.title,
@@ -348,11 +364,12 @@ const SurveyEditor = ({
 		setDialog('preview');
 	};
 
-	// Sending needs a question. The dialog opens at once; the size of the staff shows once it has loaded.
+	// Sending needs pages that send_survey() takes (findSurveyProblems); "Versturen" in the bar waits for that, the one
+	// over "Doorlopen" says what is wrong. The dialog opens at once; the size of the staff shows once it has loaded.
 	const handleOpenSend = async () => {
-		if (questionCount === 0) {
+		if (problem) {
 			notify({
-				title: 'Voeg eerst een vraag toe.',
+				title: `${problem}.`,
 				type: 'error',
 			});
 			return;
@@ -375,6 +392,7 @@ const SurveyEditor = ({
 			<SurveyEditorBar
 				title={survey.title}
 				saveState={saveState}
+				problem={problem}
 				canEdit={canEdit}
 				canUndo={history.canUndo}
 				canRedo={history.canRedo}
@@ -393,6 +411,7 @@ const SurveyEditor = ({
 					canUndo={history.canUndo}
 					canRedo={history.canRedo}
 					onItemsChange={history.change}
+					earlierItems={history.pastValues}
 					onUndo={history.undo}
 					onRedo={history.redo}
 					onOpenSettings={handleOpenSettings}
@@ -409,6 +428,7 @@ const SurveyEditor = ({
 					<SurveyPageList
 						items={pages}
 						onItemsChange={canEdit ? history.change : undefined}
+						earlierItems={history.pastValues}
 					/>
 				</div>
 			)}

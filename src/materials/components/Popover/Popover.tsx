@@ -14,6 +14,16 @@ import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 
+// One more button in a panel, before its main button.
+export type PopoverAction = {
+	// Its text ("Regel weghalen").
+	value: string;
+	// 'text-danger' takes away what the panel is about, in red words at the start of the row; 'outline' leads on from
+	// it, with a line beside the main button ("Regel aanpassen").
+	variant: 'text-danger' | 'outline';
+	onClick: () => void;
+};
+
 export type PopoverProps = {
 	// Whether the panel is open. The parent keeps track of it, so the page can also open or close it itself.
 	open: boolean;
@@ -34,6 +44,12 @@ export type PopoverProps = {
 	isConfirmDisabled?: boolean;
 	// Called when the main button is pressed. The panel stays open until the parent closes it.
 	onConfirm: () => void;
+	// The text of the button that closes the panel and does nothing more. Defaults to 'Annuleren'. Empty for a panel
+	// whose fields change things as they are used, so its main button only closes it ("Klaar").
+	cancelLabel?: string;
+	// One more button before the main one (see PopoverAction). On a phone it stands under the fields, where a dialog
+	// keeps such a button. Defaults to none.
+	action?: PopoverAction;
 };
 
 // The gap between the button and the panel, in pixels (Base UI places the panel in pixels): spacing(s).
@@ -52,6 +68,8 @@ const Popover = ({
 	confirmLabel,
 	isConfirmDisabled = false,
 	onConfirm,
+	cancelLabel = 'Annuleren',
+	action,
 }: PopoverProps) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 
@@ -68,10 +86,20 @@ const Popover = ({
 					title={title}
 					confirmLabel={confirmLabel}
 					isConfirmDisabled={isConfirmDisabled}
+					cancelLabel={cancelLabel}
 					onConfirm={onConfirm}
 					onClose={() => onOpenChange(false)}
 				>
 					{children}
+					{action && (
+						<div>
+							<Button
+								variant={action.variant}
+								value={action.value}
+								onClick={action.onClick}
+							/>
+						</div>
+					)}
 				</Modal>
 			) : (
 				<BasePopover.Portal>
@@ -92,15 +120,25 @@ const Popover = ({
 							/>
 							{children}
 							<div className="popover-actions">
-								<BasePopover.Close
-									render={(
-										<Button
-											variant="outline"
-											size="small"
-											value="Annuleren"
-										/>
-									)}
-								/>
+								{action && (
+									<Button
+										variant={action.variant}
+										size={action.variant === 'outline' ? 'small' : undefined}
+										value={action.value}
+										onClick={action.onClick}
+									/>
+								)}
+								{cancelLabel && (
+									<BasePopover.Close
+										render={(
+											<Button
+												variant="outline"
+												size="small"
+												value={cancelLabel}
+											/>
+										)}
+									/>
+								)}
 								<Button
 									size="small"
 									value={confirmLabel}
