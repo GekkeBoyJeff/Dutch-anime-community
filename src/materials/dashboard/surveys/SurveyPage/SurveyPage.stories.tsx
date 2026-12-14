@@ -1,6 +1,6 @@
 // Storybook stories for SurveyPage: a sent survey at its results (Default), its "Vragen" tab (Questions), its "Wie" tab
-// (People), a draft in its editor (Draft), a survey that does not exist (Missing), and the page when loading fails
-// (Failed). Mock Service Worker answers the survey with its pages, its numbers and the first open answers.
+// (People), a draft, which leads to its editor (Draft), a survey that does not exist (Missing), and the page when loading
+// fails (Failed). Mock Service Worker answers the survey with its pages, its numbers and the first open answers.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -212,7 +212,7 @@ const meta: Meta<typeof SurveyPage> = {
 		msw: SURVEY_ANSWERS,
 		docs: {
 			description: {
-				component: 'One survey under "Inhoud › Enquêtes": a draft opens in its editor, with "Voorbeeld" and "Versturen"; a sent survey at its results, in three tabs ("Resultaten", "Vragen", "Wie"), with "Exporteren" and, while it runs, "Sluiten".',
+				component: 'One sent survey under "Inhoud › Enquêtes": its results, in three tabs ("Resultaten", "Vragen" with its pages, "Wie"), with "Exporteren" and, while it runs, "Sluiten". A draft leads to its editor.',
 			},
 			story: {
 				inline: false,

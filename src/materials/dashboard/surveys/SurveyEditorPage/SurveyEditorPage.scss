@@ -1,0 +1,127 @@
+.survey-editor {
+	position: fixed;
+	inset: 0;
+	z-index: $z-overlay;
+	display: flex;
+	flex-direction: column;
+	background-color: $background;
+	color: $color;
+
+	&.is-empty {
+		align-items: center;
+		justify-content: center;
+		padding: spacing(xl);
+	}
+
+	.survey-editor-bar {
+		position: relative;
+		z-index: $z-base;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(m) spacing(l);
+		padding: max(#{spacing(m)}, env(safe-area-inset-top)) spacing(l) spacing(m);
+		background-color: $background;
+		box-shadow: 0 $line 0 $border;
+
+		.survey-editor-bar-title {
+			display: flex;
+			flex-basis: 100%;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: spacing(s) spacing(m);
+			order: 1;
+			min-inline-size: 0;
+
+			.survey-editor-bar-saved {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(xs);
+				color: $color-secondary;
+
+				.icon {
+					color: $color-tertiary;
+				}
+			}
+
+			@include bp(desktop) {
+				flex: 1;
+				order: 0;
+			}
+		}
+
+		.survey-editor-bar-more {
+			margin-inline-start: auto;
+
+			@include bp(desktop) {
+				display: none;
+			}
+		}
+
+		.survey-editor-bar-steps {
+			position: fixed;
+			inset-inline: spacing(m);
+			inset-block-end: max(#{spacing(l)}, env(safe-area-inset-bottom));
+			z-index: $z-sticky;
+			display: flex;
+			gap: spacing(s);
+			padding: spacing(s);
+			border-radius: $rounded-m;
+			background-color: $background;
+			box-shadow: $shadow-large;
+
+			.survey-editor-bar-send {
+				flex: 1;
+			}
+
+			@include bp(desktop) {
+				position: static;
+				padding: 0;
+				box-shadow: none;
+
+				.survey-editor-bar-send {
+					flex: none;
+				}
+			}
+		}
+	}
+
+	.survey-editor-list {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(m);
+		padding: spacing(l) spacing(l) spacing(5xl);
+		overflow-y: auto;
+
+		.survey-editor-begin {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-m;
+			background-color: $card;
+			box-shadow: $card-shadow;
+
+			.survey-editor-begin-icon {
+				display: flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				inline-size: 2.125rem;
+				aspect-ratio: 1;
+				border-radius: $rounded-xs;
+				background-color: $page;
+			}
+
+			.survey-editor-begin-text {
+				display: flex;
+				flex-direction: column;
+
+				.survey-editor-begin-modes {
+					color: $color-tertiary;
+				}
+			}
+		}
+	}
+}

@@ -137,6 +137,7 @@ const PracticalPartFields = ({
 					isInvalid={part.title.trim() === ''}
 				>
 					<TextInput
+						variant="plain"
 						size="small"
 						aria-label={`Titel van onderdeel ${number}`}
 						value={part.title}
@@ -180,6 +181,7 @@ const PracticalPartFields = ({
 					className="convention-practical-editor-line"
 				>
 					<TextInput
+						variant="plain"
 						size="small"
 						className="convention-practical-editor-label"
 						aria-label={`Regel ${index + 1}: waarover`}

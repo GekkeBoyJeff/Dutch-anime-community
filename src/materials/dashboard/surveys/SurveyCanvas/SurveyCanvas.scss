@@ -1,0 +1,309 @@
+.survey-canvas {
+	position: relative;
+	flex: 1;
+	min-block-size: 0;
+	background-color: $background;
+	background-image: radial-gradient(circle, $border-strong 0.075rem, transparent 0.08rem);
+	background-size: 1.5rem 1.5rem;
+	color: $color;
+
+	.survey-canvas-plane {
+		position: relative;
+		inline-size: 100%;
+		block-size: 100%;
+		overflow: hidden;
+		cursor: grab;
+
+		.survey-canvas-content {
+			inline-size: fit-content;
+			block-size: fit-content;
+
+			.survey-canvas-row {
+				position: relative;
+				display: flex;
+				align-items: flex-start;
+				gap: spacing(3xl);
+				padding: spacing(5xl) spacing(2xl) spacing(6xl);
+
+				.survey-canvas-begin {
+					display: flex;
+					flex: none;
+					flex-direction: column;
+					align-items: flex-start;
+					gap: spacing(xs);
+					inline-size: 10.5rem;
+					padding: spacing(m);
+					border-radius: $rounded-m;
+					background-color: $card;
+					box-shadow: $card-shadow;
+
+					.survey-canvas-begin-icon {
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						inline-size: 2.125rem;
+						aspect-ratio: 1;
+						margin-block-end: spacing(xs);
+						border-radius: $rounded-xs;
+						background-color: $page;
+					}
+
+					.survey-canvas-begin-text {
+						color: $color-tertiary;
+					}
+				}
+
+				.survey-canvas-end {
+					display: flex;
+					flex: none;
+					flex-direction: column;
+					align-items: flex-start;
+					gap: spacing(xs);
+					inline-size: 9.5rem;
+					padding: spacing(m);
+					border-radius: $rounded-m;
+					background-color: $card;
+					box-shadow: $card-shadow;
+
+					.media {
+						inline-size: 2.75rem;
+					}
+
+					.survey-canvas-end-text {
+						color: $color-tertiary;
+					}
+				}
+
+				.survey-canvas-page {
+					position: relative;
+					display: flex;
+					flex: none;
+					flex-direction: column;
+					gap: spacing(s);
+					inline-size: 16.5rem;
+					margin-block-start: spacing(xl);
+					padding: spacing(xs) spacing(s) spacing(s);
+					border-radius: $rounded-m;
+					background-color: $background;
+					box-shadow: inset 0 0 0 $line $border;
+					cursor: default;
+
+					&.is-chosen {
+						box-shadow: inset 0 0 0 $line-strong $color;
+					}
+
+					&.has-open-question {
+						inline-size: 21rem;
+						box-shadow: inset 0 0 0 $line $border;
+					}
+
+					.survey-page-head {
+						padding-inline-start: spacing(s);
+					}
+
+					.survey-canvas-page-questions {
+						display: flex;
+						flex-direction: column;
+						gap: spacing(s);
+
+						.survey-canvas-question {
+							display: flex;
+							flex-direction: column;
+							gap: spacing(s);
+
+							.survey-canvas-card {
+								display: flex;
+								flex-direction: column;
+								gap: spacing(s);
+								inline-size: 100%;
+								padding: spacing(m);
+								border-radius: $rounded-s;
+								background-color: $background;
+								box-shadow: $card-shadow;
+
+								.survey-canvas-card-head {
+									display: flex;
+									align-items: flex-start;
+									gap: spacing(s);
+
+									.survey-canvas-card-text {
+										display: flex;
+										flex-direction: column;
+										min-inline-size: 0;
+
+										.survey-canvas-card-title {
+											font-weight: $weight-medium;
+										}
+
+										.survey-canvas-card-kind {
+											color: $color-tertiary;
+											@include type(caption);
+										}
+									}
+								}
+
+								.survey-canvas-card-answers {
+									display: flex;
+									flex-wrap: wrap;
+									gap: spacing(xs);
+									padding-inline-start: spacing(2xl);
+
+									.survey-canvas-card-answer {
+										padding: spacing(xs) spacing(s);
+										border-radius: $rounded-full;
+										background-color: $tag;
+										color: $color-secondary;
+										@include type(caption);
+									}
+
+									&.is-scale {
+										.survey-canvas-card-answer {
+											min-inline-size: 1.75rem;
+											border-radius: $rounded-xs;
+											background-color: transparent;
+											box-shadow: inset 0 0 0 $line $border-strong;
+											text-align: center;
+										}
+									}
+								}
+							}
+
+							.survey-canvas-follow-up {
+								position: relative;
+								display: flex;
+								flex-direction: column;
+								margin-inline-start: spacing(xl);
+								padding: spacing(s) spacing(m);
+								border-radius: $rounded-s;
+								background-color: $background;
+								box-shadow: inset 0 0 0 $line-strong $tint-purple;
+
+								&::before {
+									content: '';
+									position: absolute;
+									inset-block-start: calc(-1 * #{spacing(m)});
+									inset-inline-start: calc(-1 * #{spacing(m)});
+									inline-size: 0.75rem;
+									block-size: 1.875rem;
+									border-inline-start: $line-strong solid $tint-purple;
+									border-block-end: $line-strong solid $tint-purple;
+									border-end-start-radius: $rounded-xs;
+								}
+
+								.survey-canvas-follow-up-when {
+									display: inline-flex;
+									align-items: center;
+									gap: spacing(xs);
+									color: $tint-purple-text;
+									@include type(caption);
+									font-weight: $weight-semibold;
+								}
+
+								.survey-canvas-follow-up-title {
+									font-weight: $weight-medium;
+								}
+
+								.survey-canvas-follow-up-kind {
+									color: $color-tertiary;
+									@include type(caption);
+								}
+							}
+						}
+
+						.survey-canvas-open {
+							padding: spacing(m);
+							border-radius: $rounded-s;
+							background-color: $background;
+							box-shadow: inset 0 0 0 $line-strong $color, $shadow-medium;
+							cursor: auto;
+						}
+					}
+
+					> .button {
+						align-self: flex-start;
+					}
+				}
+
+				.survey-canvas-arrows {
+					position: absolute;
+					inset-block-start: 0;
+					inset-inline-start: 0;
+					z-index: -1;
+					max-inline-size: none;
+					overflow: visible;
+					pointer-events: none;
+
+					.survey-canvas-arrow {
+						fill: none;
+						stroke: $border-strong;
+						stroke-width: $line-strong;
+						stroke-linecap: round;
+						stroke-linejoin: round;
+
+						&.is-rule {
+							stroke: $tint-purple-text;
+						}
+					}
+				}
+
+				.survey-canvas-rule {
+					position: absolute;
+					padding: spacing(xs) spacing(s);
+					border-radius: $rounded-full;
+					background-color: $tint-purple;
+					box-shadow: 0 0 0 $ring $background;
+					color: $tint-purple-text;
+					@include type(caption);
+					font-weight: $weight-semibold;
+					white-space: nowrap;
+					translate: -50% -50%;
+					pointer-events: none;
+
+					&.is-above {
+						translate: -50% -100%;
+					}
+				}
+			}
+		}
+	}
+
+	.survey-canvas-toolbar {
+		position: absolute;
+		inset-block-end: spacing(xl);
+		inset-inline-start: 50%;
+		display: flex;
+		align-items: center;
+		gap: spacing(xs);
+		padding: spacing(xs);
+		border-radius: $rounded-s;
+		background-color: $card;
+		box-shadow: $shadow-large;
+		translate: -50% 0;
+
+		.survey-canvas-toolbar-group {
+			display: flex;
+			align-items: center;
+			gap: spacing(xs);
+			padding-inline-start: spacing(xs);
+			border-inline-start: $line solid $border;
+
+			&:first-child {
+				padding-inline-start: 0;
+				border-inline-start: 0;
+			}
+
+			.button {
+				&:disabled {
+					background-color: transparent;
+				}
+			}
+
+			.survey-canvas-toolbar-zoom {
+				min-inline-size: 2.75rem;
+				color: $color-secondary;
+				font-variant-numeric: tabular-nums;
+				text-align: center;
+			}
+		}
+	}
+}

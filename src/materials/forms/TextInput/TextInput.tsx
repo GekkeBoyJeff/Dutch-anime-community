@@ -4,10 +4,11 @@
 // described and marked invalid automatically. `className` goes on the box around the <input>, every other attribute on
 // the <input> itself. A date or time field opens the browser's calendar or clock when it is clicked, and can still be
 // typed in.
+// As `plain` it is a line of text typed in place, such as the name of a page or the title of a question: no box and no
+// line until the pointer is on it or it has the focus, so it reads as the text it holds.
 // A consumer can hide the browser's own picker button of a date or time field with --text-input-picker-display: none;
-// not set, the browser shows it as it always does. A consumer can take away the field's line at rest and on hover with
-// --field-control-shadow: none and --field-control-shadow-hover: none, for a title or a label typed in place; not set,
-// the line shows. Keyboard focus and an error keep their ring either way.
+// not set, the browser shows it as it always does. It can set the side the text stands on with --text-input-align
+// (end, for a word at the right end of a scale); not set, the text starts at the start.
 
 // 'use client' makes this component also run in the browser: Base UI's input reads the Field around it through React
 // context, which Next.js allows only there.
@@ -22,12 +23,17 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 // with small type, square corners and no shadow (a narrow panel full of fields, such as the page editor's).
 export type TextInputSize = 'default' | 'small' | 'compact';
 
+// How a field looks: 'field' (a box with a line) or 'plain' (text typed in place, a line only on hover and focus).
+export type TextInputVariant = 'field' | 'plain';
+
 // Every attribute a native <input> takes (type, name, placeholder, value, onChange, disabled, readOnly, ref, …)
 // plus the props below. The native `size` (a width in characters) and `prefix` attributes are left out because
 // this component uses those names for its own props.
 export type TextInputProps = Omit<ComponentProps<'input'>, 'size' | 'prefix'> & {
 	// How tall the field is (see TextInputSize). Defaults to default.
 	size?: TextInputSize;
+	// How the field looks (see TextInputVariant). Defaults to field.
+	variant?: TextInputVariant;
 	// An icon in front of the text, such as `discord` for a name that comes from Discord or `search`. Defaults to none.
 	icon?: IconName;
 	// A short text in front of the value, such as "€" for an amount. Defaults to none.
@@ -41,6 +47,7 @@ const PICKER_TYPES = new Set(['date', 'time', 'datetime-local']);
 // bare line, so it never reads as something to fill in.
 const TextInput = ({
 	size = 'default',
+	variant = 'field',
 	icon,
 	prefix,
 	type = 'text',
@@ -66,7 +73,7 @@ const TextInput = ({
 	};
 
 	return (
-		<span className={classNames('text-input', size !== 'default' && `is-${size}`, className)}>
+		<span className={classNames('text-input', size !== 'default' && `is-${size}`, variant !== 'field' && `is-${variant}`, className)}>
 			{icon && (
 				<Icon name={icon} />
 			)}

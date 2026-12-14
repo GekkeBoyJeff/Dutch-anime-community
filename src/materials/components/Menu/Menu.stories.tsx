@@ -1,5 +1,5 @@
-// Storybook stories for Menu: a ⋯ menu of actions and links, one with a setting that is on, a choice, a choice with a
-// heading and actions after it, and a choice of colours.
+// Storybook stories for Menu: a ⋯ menu of actions and links, one with a setting that is on, actions with a heading and
+// more actions after them, a choice, a choice with a heading and actions after it, and a choice of colours.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -13,7 +13,7 @@ const meta: Meta<typeof Menu> = {
 		docs: {
 			description: {
 				component:
-					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. An item with `checked` is a setting with a switch, here with a `description` under it. With a `value` it is a choice, the picked item with a tick, with a `heading` above it and `actions` after it below a line when given. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click. Items with a `color` are round swatches in a grid, for a choice of colours.',
+					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. An item with `checked` is a setting with a switch, here with a `description` under it. A `heading` stands above the items and `actions` follow them below a line, when given. With a `value` it is a choice, the picked item with a tick. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click. Items with a `color` are round swatches in a grid, for a choice of colours.',
 			},
 			// An open menu floats over the page, so each story gets its own frame on the docs page.
 			story: {
@@ -73,6 +73,41 @@ export const WithSetting: Story = {
 				label: 'Verwijderen',
 				icon: 'trash',
 				isDanger: true,
+				onClick: fn(),
+			},
+		],
+	},
+};
+
+export const ActionsWithHeading: Story = {
+	args: {
+		open: true,
+		heading: 'Toevoegen aan pagina 3',
+		items: [
+			{
+				label: 'Eén keuze',
+				icon: 'circle-dot',
+				description: 'Rondjes, één antwoord',
+				onClick: fn(),
+			},
+			{
+				label: 'Cijfer',
+				icon: 'star',
+				description: 'Van 1 tot 5 of 1 tot 10',
+				onClick: fn(),
+			},
+			{
+				label: 'Open vraag',
+				icon: 'text-cursor',
+				description: 'Een tekstvak, kort of lang',
+				onClick: fn(),
+			},
+		],
+		actions: [
+			{
+				label: 'Pagina',
+				icon: 'smartphone',
+				description: 'Een nieuw scherm na pagina 3',
 				onClick: fn(),
 			},
 		],
