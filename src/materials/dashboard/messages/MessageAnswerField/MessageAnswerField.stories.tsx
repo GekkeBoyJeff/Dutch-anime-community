@@ -1,6 +1,6 @@
-// Storybook stories for MessageAnswerField: the answer to a mail conversation with DAC's closing in grey under it
-// (Default), to a form by a member who chose their own closing (OwnClosing), and without a closing when the closings did
-// not load (Failed). Mock Service Worker answers the closings.
+// Storybook stories for MessageAnswerField: the answer to a mail conversation, which names the mailbox it goes out from,
+// with DAC's closing once something is typed (Default), to a form by a member who chose their own closing (OwnClosing),
+// and without a closing when the closings did not load (Failed). Mock Service Worker answers the closings.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -29,7 +29,7 @@ const meta: Meta<typeof MessageAnswerField> = {
 				height: '32rem',
 			},
 			description: {
-				component: 'The answer to an open conversation in "Berichten" while it is written: to whom and from which address it goes, its text, the closing chosen for it in grey with DAC\'s logo, and one row of tools under it: bold, italic, a link, a picture and a file, then the button of the closing (a choice under the heading "Afsluiting van dit antwoord": DAC\'s, your own, none, then "Aanpassen in deze mail" and "Naar Afsluiting") and "Versturen". A closing changed in this mail is typed in place and uses the same row. On a phone it is one round field with the picture, the file and a round send button, the closing as a button above it that opens a sheet. "Versturen" uploads the files and stores the answer; mail-sync sends it within a minute.',
+				component: 'The answer to an open conversation in "Berichten" while it is written. At rest it is one line: "Schrijf een antwoord aan …", for a mail the mailbox it goes out from, and a paperclip. Typing opens it into a box: the text, the chosen files, the closing as one grey line, and under it the paperclip and "Versturen". A click on the closing line opens the choice under the heading "Afsluiting van dit antwoord": DAC\'s, your own, none, then "Aanpassen in deze mail", which opens the closing as text in the box for this answer only, with "Terugzetten", and "Naar Afsluiting". Selected words get a bar with bold, italic and a link just above them; ⌘B and ⌘I work too. On a phone it is one round field that opens the same way, with the closing line, the paperclip and a round send button in one row; the closing line opens a sheet with the same choices. "Versturen" uploads the files and stores the answer; mail-sync sends it within a minute.',
 			},
 		},
 	},
@@ -40,7 +40,6 @@ const meta: Meta<typeof MessageAnswerField> = {
 		},
 		contactAddress: 'organisatie@example.com',
 		contactName: 'Name Surname',
-		mailboxAddress: 'contact@example.com',
 	},
 };
 
@@ -48,7 +47,11 @@ export default meta;
 
 type Story = StoryObj<typeof MessageAnswerField>;
 
-export const Default: Story = {};
+export const Default: Story = {
+	args: {
+		mailboxAddress: 'contact@example.com',
+	},
+};
 
 export const OwnClosing: Story = {
 	args: {
@@ -57,7 +60,6 @@ export const OwnClosing: Story = {
 			id: 31,
 		},
 		contactAddress: 'naam@example.com',
-		mailboxAddress: 'contact@dutchanimecommunity.nl',
 	},
 	parameters: {
 		msw: [

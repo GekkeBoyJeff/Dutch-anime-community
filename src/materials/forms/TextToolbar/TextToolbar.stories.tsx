@@ -1,5 +1,5 @@
-// Storybook stories for TextToolbar: the bar with bold, italic and "Link" (Default), with tools a field adds before and
-// after them, one of them as an icon (WithItems), and all as icons, with a picture and a file added (Icons).
+// Storybook stories for TextToolbar: the bar with bold, italic and "Link" (Default), and with tools a field adds before
+// and after them (WithItems).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -40,29 +40,6 @@ export const WithItems: Story = {
 			},
 			{
 				value: 'Lijst',
-				onClick: fn(),
-			},
-			{
-				value: 'Afbeelding',
-				icon: 'image',
-				onClick: fn(),
-			},
-		],
-	},
-};
-
-export const Icons: Story = {
-	args: {
-		variant: 'icon',
-		items: [
-			{
-				value: 'Afbeelding',
-				icon: 'image',
-				onClick: fn(),
-			},
-			{
-				value: 'Bestand',
-				icon: 'paperclip',
 				onClick: fn(),
 			},
 		],
