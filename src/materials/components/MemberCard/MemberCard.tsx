@@ -547,10 +547,10 @@ const MemberCard = ({
 	// Loads three.js and starts the scene, only for an interactive card, with WebGL, without reduced motion. The two faces
 	// stay real HTML, so the text is crisp and read by screen readers; CSS turns them in 3D, the front half the card's
 	// thickness in front of the middle and the back half behind it. three.js draws only what HTML cannot: the edge between
-	// the faces, as a rounded slab as thick as a bank card, lit by a light that follows the pointer. CSS and three.js use
-	// the same view distance and rotation, so the edge meets the faces, and the card never becomes 0 px wide while it
-	// turns. Without WebGL, or with less motion asked for, the card stays flat. The function the effect returns stops the
-	// loop and frees three.js when the card goes or these values change.
+	// the faces, the side of a rounded slab as thick as a bank card, lit by a light that follows the pointer. CSS and
+	// three.js use the same view distance and rotation, so the edge meets the faces, and the card never becomes 0 px wide
+	// while it turns. Without WebGL, or with less motion asked for, the card stays flat. The function the effect returns
+	// stops the loop and frees three.js when the card goes or these values change.
 	useEffect(() => {
 		const body = bodyRef.current;
 		// A card that swings in stands on its edge (the style on its turn) until the loop turns it. Without 3D that
