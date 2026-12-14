@@ -1,14 +1,17 @@
--- pgTAP tests for Enquêtes (migration create_surveys): who reads and writes surveys and questions; that a concept is
--- Inhoud's alone and a sent survey no longer changes; that sending opens it, notifies the audience and logs it; that an
--- anonymous response is never linked to the member, not even through a column a reader could join on; that the
--- answers are never readable without edit access to Inhoud; that each member answers once (account mode changes its
--- own answers instead); that a visitor without an account reads a sent survey, answers anonymously or with a typed
--- Discord name, and is held to 20 answers per internet address; and that a closed survey refuses answers. Everything
--- runs in one transaction that is rolled back at the end.
+-- pgTAP tests for Enquêtes (migrations create_surveys and put_survey_questions_on_pages): who reads and writes surveys
+-- and their pages; that a draft is Inhoud's alone and a sent survey no longer changes; that sending refuses pages that
+-- are not right, opens the survey, notifies the audience, keeps who it went to and logs it; that each kind of question
+-- takes a right answer and refuses a wrong one; that the rules decide which pages and follow-up questions show, that
+-- only what showed is required and kept; that an anonymous response is never linked to the member; that Inhoud with
+-- read access reads the numbers and the open answers without names and never a response; that the results and the
+-- open answers take filters; that each member answers once (account mode changes its own answers instead); that a
+-- visitor without an account reads a sent survey, answers anonymously or with a typed Discord name, and is held to 20
+-- answers per internet address; and that a closed survey refuses answers. Everything runs in one transaction that is
+-- rolled back at the end.
 
 begin;
 
-select plan(74);
+select plan(132);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, created as the database owner so RLS does not get in the way here.
@@ -53,21 +56,27 @@ begin
 end;
 $$;
 
--- The ids of test rows. Security definer, so they find the row whoever is signed in; RLS would hide it from most.
-create function pg_temp.survey_id()
-returns bigint
-language sql
-security definer
+-- Acts as a visitor without an account (the anon role), coming from the given internet address, the way PostgREST
+-- passes it on in request.headers.
+create function pg_temp.visit_from(ip text)
+returns void
+language plpgsql
 as $$
-	select id from public.surveys where title = 'Pgtap enquête';
+begin
+	reset role;
+	perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+	perform set_config('request.headers', json_build_object('x-forwarded-for', ip || ', 10.0.0.1')::text, true);
+	set local role anon;
+end;
 $$;
 
-create function pg_temp.question_id(question_title text)
+-- The ids of test rows. Security definer, so they find the row whoever is signed in; RLS would hide it from most.
+create function pg_temp.survey_id(survey_title text default 'Pgtap enquête')
 returns bigint
 language sql
 security definer
 as $$
-	select id from public.survey_questions where survey_id = pg_temp.survey_id() and title = question_title;
+	select id from public.surveys where title = survey_title;
 $$;
 
 create function pg_temp.member_id(handle text)
@@ -78,7 +87,7 @@ as $$
 	select id from public.members where discord_handle = handle;
 $$;
 
--- The staff count as the database owner sees it, to compare count_staff() with.
+-- The staff count as the database owner sees it, to compare count_staff() and the audience count with.
 create function pg_temp.staff_count()
 returns integer
 language sql
@@ -87,28 +96,89 @@ as $$
 	select count(*)::integer from public.members where rank <> 'member' and auth_user_id is not null;
 $$;
 
--- Answers to all three questions: choice 1 of the choice question, a 4, and an open text.
-create function pg_temp.full_answers(text_answer text)
+-- The stored answers of the one response filled in this way, as the database owner sees them.
+create function pg_temp.stored_answers(fill_mode public.survey_fill_mode)
 returns jsonb
 language sql
 security definer
 as $$
+	select answers from public.survey_responses where survey_id = pg_temp.survey_id() and mode = fill_mode;
+$$;
+
+-- The survey's four pages:
+--   1  one choice with "Iets anders" (whose follow-up asks "Wat dan?"), and yes or no;
+--   2  only when the answer on page 1 is Ja, else on to page 4: a score up to 10 (whose follow-up asks what can be
+--      better after a 1 or a 2), and several choices, at most two;
+--   3  a list, not required;
+--   4  an open question of at most 20 characters, not required.
+create function pg_temp.pages()
+returns jsonb
+language sql
+as $$
+	select '[
+		{"key": "p1", "title": "Jij", "questions": [
+			{"key": "q-single", "kind": "single", "title": "Welke meetup?", "isRequired": true,
+				"items": ["Spelletjesmiddag", "Karaoke", "Picknick"], "hasOther": true,
+				"followUps": [
+					{"key": "f-why", "kind": "open", "title": "Wat dan?", "isRequired": true, "items": [],
+						"showWhen": {"operator": "is", "values": [3]}}
+				]},
+			{"key": "q-yes", "kind": "yes_no", "title": "Kom je weer?", "isRequired": true, "items": ["Ja", "Nee"],
+				"followUps": []}
+		]},
+		{"key": "p2", "title": "De meetup", "rule": {"conditions": [{"questionKey": "q-yes", "operator": "is", "values": [0]}],
+			"otherwisePageKey": "p4"}, "questions": [
+			{"key": "q-rating", "kind": "rating", "title": "Hoe was het?", "isRequired": true, "items": [], "scaleMax": 10,
+				"followUps": [
+					{"key": "f-better", "kind": "open", "title": "Wat kan beter?", "isRequired": true, "items": [],
+						"showWhen": {"operator": "is", "values": [1, 2]}}
+				]},
+			{"key": "q-multiple", "kind": "multiple", "title": "Welke dagen?", "isRequired": true,
+				"items": ["Vrijdag", "Zaterdag", "Zondag"], "maxChoices": 2, "followUps": []}
+		]},
+		{"key": "p3", "title": "Waar", "questions": [
+			{"key": "q-list", "kind": "list", "title": "Welke provincie?", "isRequired": false,
+				"items": ["Groningen", "Utrecht", "Limburg"], "hasSearch": true, "followUps": []}
+		]},
+		{"key": "p4", "title": "Tot slot", "questions": [
+			{"key": "q-open", "kind": "open", "title": "Nog een idee?", "isRequired": false, "items": [], "maxLength": 20,
+				"followUps": []}
+		]}
+	]'::jsonb;
+$$;
+
+-- Answers that say Ja on page 1, so every page shows: a choice, Ja, an 8, two days ticked as three (one twice), a
+-- province and the given open text; with change laid over them.
+create function pg_temp.yes_answers(open_text text default 'Een idee', change jsonb default '{}')
+returns jsonb
+language sql
+as $$
 	select jsonb_build_object(
-		pg_temp.question_id('Welke meetup?')::text, 1,
-		pg_temp.question_id('Hoe was het?')::text, 4,
-		pg_temp.question_id('Nog een idee?')::text, text_answer
-	);
+		'q-single', 1,
+		'q-yes', 0,
+		'q-rating', 8,
+		'q-multiple', jsonb_build_array(2, 0, 2),
+		'q-list', 2,
+		'q-open', open_text
+	) || change;
+$$;
+
+-- Answers that say Nee on page 1, so pages 2 and 3 do not show: a choice and the open text.
+create function pg_temp.no_answers(open_text text)
+returns jsonb
+language sql
+as $$
+	select jsonb_build_object('q-single', 1, 'q-yes', 1, 'q-open', open_text);
 $$;
 
 
 -- ---------------------------------------------------------------------------------------------------
--- RLS is on, and an anonymous response has nothing to join on
+-- RLS is on, and an anonymous response has nothing to join on (4)
 -- ---------------------------------------------------------------------------------------------------
 
 select ok(
 	(select bool_and(relrowsecurity) from pg_class where oid in (
-		'public.surveys'::regclass, 'public.survey_questions'::regclass, 'public.survey_participants'::regclass,
-		'public.survey_responses'::regclass, 'public.survey_answers'::regclass
+		'public.surveys'::regclass, 'public.survey_participants'::regclass, 'public.survey_responses'::regclass
 	)),
 	'RLS is on for every survey table'
 );
@@ -119,10 +189,10 @@ select is(
 	'a participation holds only the survey and the member: no time, no response'
 );
 select is(
-	(select count(*)::int from information_schema.columns
-	where table_schema = 'public' and table_name in ('survey_responses', 'survey_answers')
-		and (data_type like 'timestamp%' or data_type = 'date' or column_default like 'nextval%')),
-	0, 'responses and answers have no time and no sequence number'
+	(select array_agg(column_name::text order by column_name::text) from information_schema.columns
+	where table_schema = 'public' and table_name = 'survey_responses'),
+	array['answers', 'discord_handle', 'id', 'member_id', 'mode', 'survey_id'],
+	'a response holds no time and no sequence number, and its answers no day or duration'
 );
 select is(
 	(select column_default from information_schema.columns
@@ -132,7 +202,179 @@ select is(
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Making a concept: Inhoud with edit access only
+-- The helpers: the answers a question can have, a condition, the pages a member saw, the length in the push (8)
+-- ---------------------------------------------------------------------------------------------------
+
+select results_eq(
+	$$
+		select test.place, array(
+			select answer_place from private.list_survey_answer_places(test.question) as answer_place order by answer_place
+		)
+		from (
+			values
+				(1, '{"kind": "single", "items": ["Ja", "Nee", "Misschien"], "hasOther": true}'::jsonb),
+				(2, '{"kind": "multiple", "items": ["Vrijdag", "Zaterdag"]}'::jsonb),
+				(3, '{"kind": "rating", "items": [], "scaleMax": 10}'::jsonb),
+				(4, '{"kind": "open", "items": [], "maxLength": 20}'::jsonb)
+		) as test (place, question)
+		order by test.place
+	$$,
+	$$
+		values (1, array[0, 1, 2, 3]), (2, array[0, 1]), (3, array[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), (4, array[]::integer[])
+	$$,
+	'an answer is the place of a choice with "Iets anders" last, or a score; an open question has none'
+);
+
+select results_eq(
+	$$
+		select test.place, private.is_survey_condition_met(test.answer, test.condition)
+		from (
+			values
+				(1, '2'::jsonb, '{"operator": "is", "values": [1, 2]}'::jsonb),
+				(2, '3'::jsonb, '{"operator": "is", "values": [1, 2]}'::jsonb),
+				(3, null::jsonb, '{"operator": "is", "values": [1]}'::jsonb),
+				(4, '[0, 2]'::jsonb, '{"operator": "is", "values": [2]}'::jsonb),
+				(5, '[0, 2]'::jsonb, '{"operator": "is", "values": [1]}'::jsonb),
+				(6, '2'::jsonb, '{"operator": "is_not", "values": [1]}'::jsonb),
+				(7, '1'::jsonb, '{"operator": "is_not", "values": [1]}'::jsonb),
+				(8, null::jsonb, '{"operator": "is_not", "values": [1]}'::jsonb),
+				(9, '[0, 2]'::jsonb, '{"operator": "is_not", "values": [1]}'::jsonb),
+				(10, '"tekst"'::jsonb, '{"operator": "filled", "values": []}'::jsonb),
+				(11, null::jsonb, '{"operator": "filled", "values": []}'::jsonb),
+				(12, null::jsonb, '{"operator": "empty", "values": []}'::jsonb),
+				(13, '0'::jsonb, '{"operator": "empty", "values": []}'::jsonb)
+		) as test (place, answer, condition)
+		order by test.place
+	$$,
+	$$
+		values (1, true), (2, false), (3, false), (4, true), (5, false), (6, true), (7, false), (8, false), (9, true),
+			(10, true), (11, false), (12, true), (13, false)
+	$$,
+	'a condition holds for one of its values, a ticked one of several, an answer or none; is and is_not need an answer'
+);
+select is(
+	(select array_agg(shown.question ->> 'key' order by shown.place)
+	from private.find_shown_survey_pages(pg_temp.pages(), '{"q-single": 1, "q-yes": 0, "q-rating": 2}') with ordinality as shown (page_key, question, place)),
+	array['q-single', 'q-yes', 'q-rating', 'f-better', 'q-multiple', 'q-list', 'q-open'],
+	'after Ja every page shows, and a 2 opens its follow-up question'
+);
+select is(
+	(select array_agg(shown.page_key || ' ' || (shown.question ->> 'key') order by shown.place)
+	from private.find_shown_survey_pages(pg_temp.pages(), '{"q-single": 3, "q-yes": 1, "q-rating": 2}') with ordinality as shown (page_key, question, place)),
+	array['p1 q-single', 'p1 f-why', 'p1 q-yes', 'p4 q-open'],
+	'after Nee the rule skips to page 4, an answer on a page that did not show counts for nothing, and "Iets anders" opens its follow-up question'
+);
+select is(private.survey_length(1), 'Eén vraag, één minuut', 'the push says one question in words');
+select is(private.survey_length(4), 'Vier vragen, twee minuten', 'and four');
+select is(private.survey_length(12), 'Twaalf vragen, zes minuten', 'and twelve');
+select is(private.survey_length(13), '13 vragen, zeven minuten', 'and in figures above twelve');
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- What is wrong with a survey (24)
+-- ---------------------------------------------------------------------------------------------------
+
+select is(private.find_survey_problem(pg_temp.pages()), null::text, 'the test survey has nothing wrong');
+select is(private.find_survey_problem('[]'), 'a survey needs a question', 'a survey needs a page');
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{2,questions}', '[]')),
+	'page 3 has no question', 'every page needs a question'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{1,rule,conditions,0,questionKey}', '"q-list"')),
+	'the rule of page 2 looks at a question that is not on an earlier page',
+	'a rule cannot look at a question on its own page or a later one'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{1,rule,conditions,0,questionKey}', '"q-gone"')),
+	'the rule of page 2 looks at a question that is not on an earlier page',
+	'nor at a question that is no longer there'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{1,rule,conditions,0,values}', '[2]')),
+	'the rule of page 2 looks for an answer its question does not have',
+	'a rule looks for an answer its question can have'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{1,rule,otherwisePageKey}', '"p1"')),
+	'the rule of page 2 leads to a page that is not after it',
+	'a rule only skips ahead'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{0,questions,0,followUps,0,showWhen}', '{"operator": "is", "values": [4]}')),
+	'follow-up question f-why looks for an answer its question does not have',
+	'a follow-up question looks for an answer the question above it can have'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{3,questions,0,followUps}', '[{"key": "f-open", "kind": "open", "title": "En?", "isRequired": false, "items": [], "showWhen": {"operator": "is", "values": [1]}}]')),
+	'follow-up question f-open compares an open answer: only filled or empty can',
+	'an open answer is only filled or empty'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{1,questions,0,scaleMax}', '7')),
+	'question q-rating is not a score up to 5 or 10', 'a score goes up to 5 or 10'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{2,questions,0,key}', '"q-single"')),
+	'the key q-single is used more than once', 'every key is used once'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{1,questions,1,maxChoices}', '4')),
+	'question q-multiple lets you tick a number of choices it does not have', 'at most as many to tick as there are choices'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{1}', '"Pagina twee"')),
+	'page 2 is not a page', 'a page is an object'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{0,questions,1,kind}', '"slider"')),
+	'question q-yes has no kind', 'a question is one of the six kinds'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{0,questions,1,isRequired}', '"ja"')),
+	'question q-yes does not say whether it is required', 'a question says with true or false whether it is required'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{0,questions,1,items}', '["Ja", "Nee", "Misschien"]')),
+	'question q-yes has the wrong number of choices for its kind', 'yes or no has two choices'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{2,questions,0,items}', '["Utrecht"]')),
+	'question q-list has the wrong number of choices for its kind', 'a list has at least two'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{0,questions,0,items,1}', '5')),
+	'a choice of question q-single is not a line of 1 to 100 characters', 'a choice is text'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{0,questions,0,items,1}', to_jsonb(repeat('a', 101)))),
+	'a choice of question q-single is not a line of 1 to 100 characters', 'of at most 100 characters'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{1,questions,0,hasOther}', 'true')),
+	'question q-rating cannot have "Iets anders"', '"Iets anders" is only for a choice'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{3,questions,0,maxLength}', '0')),
+	'question q-open allows no answer of 1 to 2000 characters', 'an open answer may be 1 to 2000 characters long'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{1,questions,0,lowLabel}', to_jsonb(repeat('a', 41)))),
+	'question q-rating has a word at an end of its score that is not a text of at most 40 characters',
+	'the words at the ends of a score are at most 40 characters'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{2,questions,0,hasSearch}', '"ja"')),
+	'question q-list has a switch that is not true or false', 'a switch is true or false'
+);
+select is(
+	private.find_survey_problem(jsonb_set(pg_temp.pages(), '{0,questions,0,followUps,0,followUps}', '[{"key": "f-deep", "kind": "open", "title": "Nog dieper?", "isRequired": false, "items": [], "showWhen": {"operator": "filled", "values": []}}]')),
+	'follow-up question f-why has follow-up questions of its own', 'a follow-up question goes one level deep'
+);
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- Making a draft: Inhoud with edit access only (12)
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('sv_member');
@@ -152,42 +394,55 @@ select lives_ok(
 	$$ insert into public.surveys (title) values ('Pgtap enquête') $$,
 	'an editor makes a survey'
 );
-select is((select status::text from public.surveys where id = pg_temp.survey_id()), 'draft', 'a new survey is a concept');
+select is((select status::text from public.surveys where id = pg_temp.survey_id()), 'draft', 'a new survey is a draft');
+select is((select pages from public.surveys where id = pg_temp.survey_id()), '[]'::jsonb, 'without pages');
 select throws_ok(
 	format($$ update public.surveys set status = 'open' where id = %s $$, pg_temp.survey_id()),
 	'42501', null, 'the status is not changed directly'
 );
+select throws_ok(
+	format($$ update public.surveys set audience = 'everyone', audience_count = 1 where id = %s $$, pg_temp.survey_id()),
+	'42501', null, 'nor who it went to'
+);
 select lives_ok(
-	format($$ insert into public.survey_questions (survey_id, position, kind, title, items) values
-		(%1$s, 1, 'single', 'Welke meetup?', '{Spelletjesmiddag,Karaoke,Picknick}'),
-		(%1$s, 2, 'rating', 'Hoe was het?', '{}'),
-		(%1$s, 3, 'open', 'Nog een idee?', '{}') $$, pg_temp.survey_id()),
-	'an editor adds questions to a concept'
-);
-update public.survey_questions set is_required = false where id = pg_temp.question_id('Nog een idee?');
-select throws_ok(
-	format($$ insert into public.survey_questions (survey_id, kind, title, items) values (%s, 'single', 'Eén optie', '{Alleen}') $$, pg_temp.survey_id()),
-	'23514', null, 'a choice question has at least two choices'
+	format($$ update public.surveys set pages = pg_temp.pages() where id = %s $$, pg_temp.survey_id()),
+	'an editor writes the pages of a draft'
 );
 select throws_ok(
-	format($$ insert into public.survey_questions (survey_id, kind, title, items) values (%s, 'single', 'Te lang', array['Ja', repeat('a', 101)]) $$, pg_temp.survey_id()),
-	'23514', null, 'every choice is a line of at most 100 characters'
+	format($$ update public.surveys set pages = '{}' where id = %s $$, pg_temp.survey_id()),
+	'23514', null, 'the pages are a list'
 );
-
-select pg_temp.sign_in('sv_member');
-select is((select count(*)::int from public.surveys where id = pg_temp.survey_id()), 0, 'a member does not see a concept');
-select is((select count(*)::int from public.survey_questions where survey_id = pg_temp.survey_id()), 0, 'nor its questions');
 select throws_ok(
-	format($$ select public.submit_survey_response(%s, 'anonymous', '{}') $$, pg_temp.survey_id()),
-	'P0002', null, 'a concept takes no answers'
+	format($$ update public.surveys set pages = jsonb_build_array(repeat('a', 200000)) where id = %s $$, pg_temp.survey_id()),
+	'23514', null, 'of less than 200 kB'
 );
 
 select pg_temp.sign_in('sv_yakuza');
-select is((select count(*)::int from public.survey_questions where survey_id = pg_temp.survey_id()), 3, 'a yakuza (Inhoud read) reads a concept and its questions');
+select is(
+	(select jsonb_array_length(pages) from public.surveys where id = pg_temp.survey_id()),
+	4, 'a yakuza (Inhoud read) reads a draft and its pages'
+);
+update public.surveys set pages = '[]' where id = pg_temp.survey_id();
+select is(
+	(select jsonb_array_length(pages) from public.surveys where id = pg_temp.survey_id()),
+	4, 'but does not change them'
+);
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Sending
+-- A draft stays with Inhoud (2)
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('sv_member');
+select is((select count(*)::int from public.surveys where id = pg_temp.survey_id()), 0, 'a member does not see a draft');
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', '{}') $$, pg_temp.survey_id()),
+	'P0002', null, 'a draft takes no answers'
+);
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- Sending (15)
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('sv_member');
@@ -203,11 +458,32 @@ select throws_ok(
 );
 
 select pg_temp.sign_in('sv_editor');
+insert into public.surveys (title, pages)
+values ('Pgtap kapot', jsonb_set(pg_temp.pages(), '{1,rule,conditions,0,questionKey}', '"q-gone"'));
+select throws_ok(
+	format($$ select public.send_survey(%s, 'everyone') $$, pg_temp.survey_id('Pgtap kapot')),
+	'23514', 'send_survey: the rule of page 2 looks at a question that is not on an earlier page',
+	'a survey whose rule looks at a question that is gone is not sent'
+);
+select is(
+	public.survey_results(pg_temp.survey_id('Pgtap kapot')) - 'members',
+	'{"responses": 0, "complete": 0, "modes": {"anonymous": 0, "discord_name": 0, "account": 0}, "audience_count": null, "people": [], "pages": [], "questions": []}'::jsonb,
+	'a draft, whose pages are not checked yet, gives the numbers of no responses'
+);
+insert into public.surveys (title) values ('Pgtap leeg');
+select throws_ok(
+	format($$ select public.send_survey(%s, 'everyone') $$, pg_temp.survey_id('Pgtap leeg')),
+	'23514', 'send_survey: a survey needs a question', 'nor one without a question'
+);
 select lives_ok(
 	format($$ select public.send_survey(%s, 'staff') $$, pg_temp.survey_id()),
 	'an editor sends the survey to the staff'
 );
 select is((select status::text from public.surveys where id = pg_temp.survey_id()), 'open', 'a sent survey is open');
+select is(
+	(select audience::text || ' · ' || audience_count from public.surveys where id = pg_temp.survey_id()),
+	'staff · ' || pg_temp.staff_count(), 'it keeps who it went to and how many got it'
+);
 select throws_ok(
 	format($$ select public.send_survey(%s, 'everyone') $$, pg_temp.survey_id()),
 	'23514', null, 'a survey is sent once'
@@ -227,7 +503,7 @@ select is(
 select is(
 	(select body from public.notifications
 	where href = '/enquete/?id=' || pg_temp.survey_id() and member_id = pg_temp.member_id('sv_editor')),
-	'3 vragen, 2 minuten. Tik om mee te doen.', 'the push says how long it takes'
+	'Zes vragen, drie minuten. Tik om mee te doen.', 'the push says in words how long it takes, without the follow-up questions'
 );
 select is(
 	(select details ->> 'title' from public.audit_log where action = 'survey_sent' and (details ->> 'survey_id')::bigint = pg_temp.survey_id()),
@@ -235,49 +511,112 @@ select is(
 );
 
 select pg_temp.sign_in('sv_editor');
-update public.surveys set title = 'Veranderd' where id = pg_temp.survey_id();
-update public.survey_questions set title = 'Veranderd' where survey_id = pg_temp.survey_id();
-delete from public.survey_questions where survey_id = pg_temp.survey_id();
+update public.surveys set title = 'Veranderd', pages = '[]' where id = pg_temp.survey_id();
 select is(
-	(select count(*)::int from public.survey_questions where survey_id = pg_temp.survey_id() and title <> 'Veranderd'),
-	3, 'a sent survey and its questions no longer change'
+	(select title || ' · ' || jsonb_array_length(pages) from public.surveys where id = pg_temp.survey_id()),
+	'Pgtap enquête · 4', 'a sent survey and its pages no longer change'
 );
+select is(public.count_staff(), pg_temp.staff_count(), 'count_staff counts stand-staff and up with an account');
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Filling in
+-- An answer of each kind, right and wrong (19)
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('sv_member');
-select is((select count(*)::int from public.survey_questions where survey_id = pg_temp.survey_id()), 3, 'a member reads a sent survey''s questions');
 select throws_ok(
 	format($$ insert into public.survey_responses (survey_id, mode) values (%s, 'anonymous') $$, pg_temp.survey_id()),
 	'42501', null, 'nobody writes a response directly'
 );
 select throws_ok(
-	format($$ select public.submit_survey_response(%s, 'anonymous', jsonb_build_object(%s::text, 1)) $$, pg_temp.survey_id(), pg_temp.question_id('Welke meetup?')),
-	'23514', null, 'a required question needs an answer'
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-gone": 1}')) $$, pg_temp.survey_id()),
+	'23514', null, 'an answer is to a question of the survey'
 );
 select throws_ok(
-	format($$ select public.submit_survey_response(%s, 'anonymous', jsonb_build_object(%s::text, 7, %s::text, 4)) $$,
-		pg_temp.survey_id(), pg_temp.question_id('Welke meetup?'), pg_temp.question_id('Hoe was het?')),
-	'23514', null, 'an answer must be one of the choices'
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-single": 4}')) $$, pg_temp.survey_id()),
+	'23514', null, 'one choice: one of the choices or "Iets anders", not past it'
 );
 select throws_ok(
-	format($$ select public.submit_survey_response(%s, 'anonymous', jsonb_build_object(%s::text, 1, %s::text, 9)) $$,
-		pg_temp.survey_id(), pg_temp.question_id('Welke meetup?'), pg_temp.question_id('Hoe was het?')),
-	'23514', null, 'a score is 1 to 5'
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-yes": 2}')) $$, pg_temp.survey_id()),
+	'23514', null, 'yes or no: one of the two'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-rating": 11}')) $$, pg_temp.survey_id()),
+	'23514', null, 'a score: not above its highest'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-rating": 2.5}')) $$, pg_temp.survey_id()),
+	'23514', null, 'a score: a whole number'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-multiple": [0, 7]}')) $$, pg_temp.survey_id()),
+	'23514', null, 'several choices: each one of the choices'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-multiple": [0, 1, 2]}')) $$, pg_temp.survey_id()),
+	'23514', null, 'several choices: no more than may be ticked'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-multiple": 1}')) $$, pg_temp.survey_id()),
+	'23514', null, 'several choices: a list'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-list": 3}')) $$, pg_temp.survey_id()),
+	'23514', null, 'a list: one of its choices, and without "Iets anders" nothing past them'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers('Eenentwintig tekens!!')) $$, pg_temp.survey_id()),
+	'23514', null, 'an open answer: not longer than its question allows'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-open": 5}')) $$, pg_temp.survey_id()),
+	'23514', null, 'an open answer: text'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers() - 'q-rating') $$, pg_temp.survey_id()),
+	'23514', 'submit_survey_response: question q-rating needs an answer', 'a required question that showed needs an answer'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers(change => '{"q-rating": 2}')) $$, pg_temp.survey_id()),
+	'23514', 'submit_survey_response: question f-better needs an answer', 'so does a required follow-up question that showed'
+);
+select throws_ok(
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.no_answers('Nee') || '{"q-single": 3}') $$, pg_temp.survey_id()),
+	'23514', 'submit_survey_response: question f-why needs an answer', 'and the one under "Iets anders"'
 );
 select lives_ok(
-	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.full_answers('Een middag samen tekenen.')) $$, pg_temp.survey_id()),
-	'a member answers anonymously'
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.yes_answers('  Een middag tekenen ')) $$, pg_temp.survey_id()),
+	'a member answers anonymously, with a right answer of every kind'
+);
+select is(
+	pg_temp.stored_answers('anonymous'),
+	'{"q-single": 1, "q-yes": 0, "q-rating": 8, "q-multiple": [0, 2], "q-list": 2, "q-open": "Een middag tekenen"}'::jsonb,
+	'the answers are kept: each choice once in order, the text without the spaces around it'
 );
 select throws_ok(
-	format($$ select public.submit_survey_response(%s, 'account', pg_temp.full_answers('Nog een keer.')) $$, pg_temp.survey_id()),
+	format($$ select public.submit_survey_response(%s, 'account', pg_temp.yes_answers()) $$, pg_temp.survey_id()),
 	'23505', null, 'a member answers once, also in another mode'
 );
 select is((select count(*)::int from public.survey_participants where survey_id = pg_temp.survey_id()), 1, 'a member reads their own participation');
-select is((select count(*)::int from public.survey_responses where survey_id = pg_temp.survey_id()), 0, 'but not their anonymous response');
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- What did not show (4)
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('sv_member_two');
+select lives_ok(
+	format(
+		$$ select public.submit_survey_response(%s, 'discord_name', '{"q-single": 3, "f-why": "Een quiz", "q-yes": 1, "q-rating": 9, "f-better": "Niets", "q-multiple": [], "q-list": 1, "q-open": " Ramen eten "}', '  noor.draws ') $$,
+		pg_temp.survey_id()
+	),
+	'after Nee, the required questions of the page that did not show need no answer'
+);
+select is(
+	pg_temp.stored_answers('discord_name'),
+	'{"q-single": 3, "f-why": "Een quiz", "q-yes": 1, "q-open": "Ramen eten"}'::jsonb,
+	'and their answers are not kept'
+);
 
 reset role;
 select is(
@@ -285,112 +624,174 @@ select is(
 	where survey_id = pg_temp.survey_id() and mode = 'anonymous' and member_id is null and discord_handle is null),
 	1, 'the anonymous response holds no member and no name'
 );
-
-select pg_temp.sign_in('sv_member_two');
-select lives_ok(
-	format($$ select public.submit_survey_response(%s, 'discord_name', pg_temp.full_answers('Ramen eten in Rotterdam.'), '  noor.draws ') $$, pg_temp.survey_id()),
-	'a member answers with a Discord name'
-);
-
-select pg_temp.sign_in('sv_member_three');
-select lives_ok(
-	format($$ select public.submit_survey_response(%s, 'account', pg_temp.full_answers('Een gamenight.')) $$, pg_temp.survey_id()),
-	'a member answers logged in'
-);
-select is((select count(*)::int from public.survey_responses where survey_id = pg_temp.survey_id()), 1, 'a member reads their own linked response');
-select lives_ok(
-	format($$ select public.submit_survey_response(%s, 'account', pg_temp.full_answers('Toch een karaoke-avond.')) $$, pg_temp.survey_id()),
-	'logged in, answering again changes the answers'
-);
-select is(
-	(select text_answer from public.survey_answers where question_id = pg_temp.question_id('Nog een idee?')),
-	'Toch een karaoke-avond.', 'the changed answer replaced the old one'
-);
-select is((select count(*)::int from public.survey_participants where survey_id = pg_temp.survey_id() and member_id <> pg_temp.member_id('sv_member_three')), 0, 'a member never reads who else took part');
-
-select pg_temp.sign_in('sv_editor');
 select is(
 	(select discord_handle from public.survey_responses where survey_id = pg_temp.survey_id() and mode = 'discord_name'),
 	'noor.draws', 'the typed Discord name is kept, without the spaces around it'
 );
-select is((select response_count from public.surveys where id = pg_temp.survey_id()), 3, 'three members answered; the change counted once');
-select is((select count(*)::int from public.survey_participants where survey_id = pg_temp.survey_id()), 0, 'the redactie never reads who took part');
-select is((select count(*)::int from public.survey_answers where question_id = pg_temp.question_id('Nog een idee?')), 3, 'an editor reads the answers');
-select is(
-	(public.survey_results(pg_temp.survey_id()) -> 'questions' -> 0 -> 'counts'),
-	'[0, 3, 0]'::jsonb, 'survey_results counts each choice'
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- Changing your answers after signing in (6)
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('sv_member_three');
+select lives_ok(
+	format(
+		$$ select public.submit_survey_response(%s, 'account', '{"q-single": 0, "q-yes": 0, "q-rating": 2, "f-better": "Meer pauzes", "q-multiple": [1], "q-open": "Een gamenight"}') $$,
+		pg_temp.survey_id()
+	),
+	'a member answers signed in'
+);
+select is((select count(*)::int from public.survey_responses where survey_id = pg_temp.survey_id()), 1, 'a member reads their own linked response');
+select lives_ok(
+	format(
+		$$ select public.submit_survey_response(%s, 'account', '{"q-single": 0, "q-yes": 0, "q-rating": 2, "f-better": "Kortere rijen", "q-multiple": [1]}') $$,
+		pg_temp.survey_id()
+	),
+	'signed in, answering again changes the answers'
 );
 select is(
-	(public.survey_results(pg_temp.survey_id()) ->> 'anonymous'),
-	'1', 'survey_results counts the anonymous answers'
+	(select answers from public.survey_responses where survey_id = pg_temp.survey_id()),
+	'{"q-single": 0, "q-yes": 0, "q-rating": 2, "f-better": "Kortere rijen", "q-multiple": [1]}'::jsonb,
+	'the changed answers replaced the old ones, also the one left out'
+);
+select is((select count(*)::int from public.survey_participants where survey_id = pg_temp.survey_id() and member_id <> pg_temp.member_id('sv_member_three')), 0, 'a member never reads who else took part');
+
+select pg_temp.sign_in('sv_editor');
+select is((select response_count from public.surveys where id = pg_temp.survey_id()), 3, 'three members answered; the change counted once');
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- The results (12)
+-- ---------------------------------------------------------------------------------------------------
+
+select is((select count(*)::int from public.survey_participants where survey_id = pg_temp.survey_id()), 0, 'the redactie never reads who took part');
+select is((select count(*)::int from public.survey_responses where survey_id = pg_temp.survey_id()), 3, 'an editor reads the responses');
+select is(
+	public.survey_results(pg_temp.survey_id()) - 'people' - 'questions' - 'members' - 'pages',
+	jsonb_build_object(
+		'responses', 3,
+		'complete', 2,
+		'modes', jsonb_build_object('anonymous', 1, 'discord_name', 1, 'account', 1),
+		'audience_count', pg_temp.staff_count()
+	),
+	'survey_results counts the responses, the complete ones (every question that showed answered) and each way of filling in'
+);
+select is(
+	public.survey_results(pg_temp.survey_id()) -> 'pages',
+	'[{"key": "p1", "people": 3}, {"key": "p2", "people": 2}, {"key": "p3", "people": 2}, {"key": "p4", "people": 3}]'::jsonb,
+	'and how many people each page showed to'
+);
+select is(
+	public.survey_results(pg_temp.survey_id()) -> 'questions',
+	'[
+		{"key": "q-single", "answered": 3, "counts": [1, 1, 0, 1]},
+		{"key": "f-why", "answered": 1, "counts": []},
+		{"key": "q-yes", "answered": 3, "counts": [2, 1]},
+		{"key": "q-rating", "answered": 2, "counts": [0, 1, 0, 0, 0, 0, 0, 1, 0, 0]},
+		{"key": "f-better", "answered": 1, "counts": []},
+		{"key": "q-multiple", "answered": 2, "counts": [1, 1, 1]},
+		{"key": "q-list", "answered": 1, "counts": [0, 0, 1]},
+		{"key": "q-open", "answered": 2, "counts": []}
+	]'::jsonb,
+	'and per question and follow-up question how many answered and picked each answer, "Iets anders" last'
 );
 select is(
 	(select jsonb_agg(person - 'response') from jsonb_array_elements(public.survey_results(pg_temp.survey_id()) -> 'people') as person),
 	'[{"mode": "account", "name": "Name Surname 6"}, {"mode": "discord_name", "name": "noor.draws"}]'::jsonb,
-	'and names the others, also members the redactie cannot read itself'
+	'and names who answered with a name, also members the redactie cannot read itself'
 );
-select is(public.count_staff(), pg_temp.staff_count(), 'count_staff counts stand-staff and up with an account');
+select is(
+	(public.survey_results(pg_temp.survey_id(), '[{"questionKey": "q-yes", "operator": "is", "values": [0]}]') -> 'modes'),
+	'{"anonymous": 1, "discord_name": 0, "account": 1}'::jsonb,
+	'a filter counts only who gave that answer'
+);
+select is(
+	(public.survey_results(pg_temp.survey_id(), '[{"questionKey": "q-yes", "operator": "is", "values": [0]}, {"questionKey": "q-open", "operator": "filled", "values": []}]') ->> 'responses'),
+	'1', 'and every filter must hold'
+);
+select is(
+	(select jsonb_agg(answer.value order by answer.value ->> 'text') from jsonb_array_elements(public.survey_open_answers(pg_temp.survey_id(), 'q-open') -> 'answers') as answer (value)),
+	'[{"text": "Een middag tekenen", "opened_by": null, "mode": "anonymous", "name": null}, {"text": "Ramen eten", "opened_by": null, "mode": "discord_name", "name": "noor.draws"}]'::jsonb,
+	'survey_open_answers gives the open answers with how they were filled in, and the name to edit access'
+);
+select is(
+	public.survey_open_answers(pg_temp.survey_id(), 'q-open', search => 'RAMEN') ->> 'total',
+	'1', 'it searches, in any case'
+);
+select is(
+	public.survey_open_answers(pg_temp.survey_id(), 'f-better', opened_by => 2) -> 'answers' -> 0 -> 'opened_by',
+	'2'::jsonb, 'it gives a follow-up question''s answers after one answer to the question above it, with that answer'
+);
+select is(
+	public.survey_open_answers(pg_temp.survey_id(), 'q-open', '[{"questionKey": "q-yes", "operator": "is", "values": [1]}]') ->> 'total',
+	'1', 'and takes filters'
+);
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- Inhoud with read access: the numbers and the open answers, without names (6)
+-- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('sv_yakuza');
-select is((select count(*)::int from public.survey_responses where survey_id = pg_temp.survey_id()), 0, 'a yakuza (Inhoud read) reads no responses, so no names');
-select is((select count(*)::int from public.survey_answers where question_id = pg_temp.question_id('Nog een idee?')), 3, 'but reads the answers, which hold no name');
+select is((select count(*)::int from public.survey_responses where survey_id = pg_temp.survey_id()), 0, 'a yakuza (Inhoud read) reads no responses');
 select is(
 	(public.survey_results(pg_temp.survey_id()) -> 'questions' -> 0 -> 'counts'),
-	'[0, 3, 0]'::jsonb, 'and the numbers'
+	'[1, 1, 0, 1]'::jsonb, 'but reads the numbers'
 );
 select is(
 	(public.survey_results(pg_temp.survey_id()) -> 'people'),
 	'[]'::jsonb, 'without the names of who answered with one'
 );
+select is(
+	(select count(answer.value ->> 'name')::int || ' · ' || count(*) from jsonb_array_elements(public.survey_open_answers(pg_temp.survey_id(), 'q-open') -> 'answers') as answer (value)),
+	'0 · 2', 'and the open answers without names'
+);
 
 select pg_temp.sign_in('sv_event_manager');
-select is((select count(*)::int from public.survey_answers where question_id = pg_temp.question_id('Nog een idee?')), 0, 'an event manager without Inhoud reads no answers');
+select throws_ok(
+	format($$ select public.survey_results(%s) $$, pg_temp.survey_id()),
+	'42501', null, 'an event manager without Inhoud reads no numbers'
+);
+select throws_ok(
+	format($$ select public.survey_open_answers(%s, 'q-open') $$, pg_temp.survey_id()),
+	'42501', null, 'and no open answers'
+);
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Filling in without an account
+-- Filling in without an account (16)
 -- ---------------------------------------------------------------------------------------------------
-
--- A concept next to the sent survey, to check a visitor never sees one.
-reset role;
-insert into public.surveys (title) values ('Pgtap concept');
-
--- Acts as a visitor without an account (the anon role), coming from the given internet address, the way PostgREST
--- passes it on in request.headers.
-create function pg_temp.visit_from(ip text)
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '{"role": "anon"}', true);
-	perform set_config('request.headers', json_build_object('x-forwarded-for', ip || ', 10.0.0.1')::text, true);
-	set local role anon;
-end;
-$$;
 
 select pg_temp.visit_from('203.0.113.7');
 select is((select count(*)::int from public.surveys where title = 'Pgtap enquête'), 1, 'a visitor reads a sent survey');
-select is((select count(*)::int from public.surveys where title = 'Pgtap concept'), 0, 'but never a concept');
-select is((select count(*)::int from public.survey_questions where survey_id = pg_temp.survey_id()), 3, 'a visitor reads a sent survey''s questions');
+select is((select count(*)::int from public.surveys where title = 'Pgtap kapot'), 0, 'but never a draft');
+select is(
+	(select pages from public.surveys where title = 'Pgtap enquête'),
+	pg_temp.pages(), 'a visitor reads a sent survey''s pages'
+);
 select throws_ok(
 	$$ select response_count from public.surveys $$,
 	'42501', null, 'a visitor does not read how many answered'
 );
+select throws_ok(
+	$$ select audience_count from public.surveys $$,
+	'42501', null, 'nor how many got it'
+);
 select lives_ok(
-	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.full_answers('Een boekenruil met manga.')) $$, pg_temp.survey_id()),
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.no_answers('Boekenruil')) $$, pg_temp.survey_id()),
 	'a visitor answers anonymously'
 );
 select lives_ok(
-	format($$ select public.submit_survey_response(%s, 'discord_name', pg_temp.full_answers('Karaoke.'), 'kiwi.cos') $$, pg_temp.survey_id()),
+	format($$ select public.submit_survey_response(%s, 'discord_name', pg_temp.no_answers('Karaoke'), 'kiwi.cos') $$, pg_temp.survey_id()),
 	'a visitor answers with a Discord name'
 );
 select throws_ok(
-	format($$ select public.submit_survey_response(%s, 'discord_name', pg_temp.full_answers('Zonder naam.'), '   ') $$, pg_temp.survey_id()),
+	format($$ select public.submit_survey_response(%s, 'discord_name', pg_temp.no_answers('Zonder naam'), '   ') $$, pg_temp.survey_id()),
 	'23514', null, 'the Discord name way needs a name'
 );
 select throws_ok(
-	format($$ select public.submit_survey_response(%s, 'account', pg_temp.full_answers('Zonder account.')) $$, pg_temp.survey_id()),
+	format($$ select public.submit_survey_response(%s, 'account', pg_temp.no_answers('Zonder account')) $$, pg_temp.survey_id()),
 	'42501', null, 'a visitor cannot answer with an account'
 );
 select throws_ok(
@@ -398,31 +799,29 @@ select throws_ok(
 	'42501', null, 'a visitor reads no responses'
 );
 select throws_ok(
+	format($$ select public.survey_results(%s) $$, pg_temp.survey_id()),
+	'42501', null, 'nor the numbers'
+);
+select throws_ok(
 	$$ select public.count_staff() $$,
 	'42501', null, 'a visitor counts no staff'
 );
 select lives_ok(
-	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.full_answers('Nog een.')) from generate_series(1, 18) $$, pg_temp.survey_id()),
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.no_answers('Nog een')) from generate_series(1, 18) $$, pg_temp.survey_id()),
 	'one internet address gives 20 answers in an hour'
 );
 select throws_ok(
-	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.full_answers('De 21e.')) $$, pg_temp.survey_id()),
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.no_answers('De 21e')) $$, pg_temp.survey_id()),
 	'PT429', null, 'the 21st from that address is refused'
 );
 
 select pg_temp.visit_from('198.51.100.4');
 select lives_ok(
-	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.full_answers('Van een ander adres.')) $$, pg_temp.survey_id()),
+	format($$ select public.submit_survey_response(%s, 'anonymous', pg_temp.no_answers('Ander adres')) $$, pg_temp.survey_id()),
 	'another address still answers'
 );
 
 reset role;
-select is(
-	(select array_agg(column_name::text order by column_name::text) from information_schema.columns
-	where table_schema = 'private' and table_name = 'survey_answers_by_ip'),
-	array['created_at', 'ip_hash', 'survey_id'],
-	'what the limit keeps holds no response and no address, only its hash'
-);
 select is(
 	(select response_count from public.surveys where id = pg_temp.survey_id()),
 	24, 'the 21 answers of visitors count, the refused one does not'
@@ -430,7 +829,7 @@ select is(
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Removing your answers, and closing
+-- Removing your answers, and closing (4)
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('sv_member_three');
@@ -448,7 +847,7 @@ select lives_ok(
 
 select pg_temp.sign_in('sv_member_three');
 select throws_ok(
-	format($$ select public.submit_survey_response(%s, 'account', pg_temp.full_answers('Te laat.')) $$, pg_temp.survey_id()),
+	format($$ select public.submit_survey_response(%s, 'account', pg_temp.yes_answers()) $$, pg_temp.survey_id()),
 	'23514', null, 'a closed survey refuses answers'
 );
 

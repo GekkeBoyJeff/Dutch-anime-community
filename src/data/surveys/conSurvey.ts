@@ -1,14 +1,15 @@
 // The survey after a con: making it from "Na afloop" and loading it into the dialog that sends it (with useSendSurvey,
 // as every survey is sent), and its numbers on the con's "Enquête" page. Making needs edit access to "Inhoud"
-// (create_con_survey()); the numbers come for anyone with access to "Inhoud" (survey_results() and RLS on
-// survey_answers), and the page shows them without names.
+// (create_con_survey()); the numbers and the open answers come for anyone with access to "Inhoud" (survey_results() and
+// survey_open_answers()), and the page shows them without names.
 
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import { loadQuestionResults, loadSurveyNumbers, selectQuestions } from '@/data/surveys/surveys';
+import { loadQuestionResults, loadSurveyNumbers } from '@/data/surveys/surveys';
 import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { useSave } from '@/data/useSave';
+import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { Tables } from '@/types/database.types';
@@ -39,15 +40,13 @@ const loadConSurvey = async (eventId: number): Promise<LoadedConSurvey | null> =
 		return null;
 	}
 
-	const [questionsResult, numbers] = await Promise.all([
-		selectQuestions(survey.id),
-		loadSurveyNumbers(survey.id),
-	]);
+	const numbers = await loadSurveyNumbers(survey.id);
+	const questions = (survey.pages as StoredSurveyPage[]).flatMap((page) => page.questions);
 
 	return {
 		survey,
 		isOpen: isSurveyOpen(survey),
-		results: await loadQuestionResults(questionsResult.data, numbers),
+		results: await loadQuestionResults(survey.id, questions, numbers),
 		numbers,
 		// A scan that lost its member (two years old, or of a forgotten member) is nobody in particular.
 		scannedPeople: new Set(scansResult.data.flatMap((scan) => (scan.member_id === null ? [] : [scan.member_id]))).size,
@@ -72,18 +71,12 @@ export type SurveyToSend = {
 // The survey "Enquête versturen" opens with, loaded by the click on "Een enquête?" right after it was made, so the
 // dialog does not change while it is open.
 export const loadSurveyToSend = async (surveyId: number): Promise<SurveyToSend> => {
-	const supabase = getSupabase();
-	const [surveyResult, questionsResult] = await Promise.all([
-		supabase.from('surveys').select('*').eq('id', surveyId).single().throwOnError(),
-		supabase.from('survey_questions').select('id', {
-			count: 'exact',
-			head: true,
-		}).eq('survey_id', surveyId).throwOnError(),
-	]);
+	const { data } = await getSupabase().from('surveys').select('*').eq('id', surveyId).single().throwOnError();
+	const pages = data.pages as StoredSurveyPage[];
 
 	return {
-		survey: surveyResult.data,
-		questionCount: questionsResult.count ?? 0,
+		survey: data,
+		questionCount: pages.flatMap((page) => page.questions).length,
 	};
 };
 

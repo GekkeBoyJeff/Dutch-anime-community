@@ -2,15 +2,16 @@
 // link to all of them, or the bars of a choice or a rating.
 
 import { buildSurveyAnswersUrl } from '@/lib/surveys/buildSurveyUrls';
+import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
 import Card from '@/materials/components/Card/Card';
 import QuoteList from '@/materials/dashboard/QuoteList/QuoteList';
 import SurveyQuestionBars from '@/materials/dashboard/surveys/SurveyQuestionBars/SurveyQuestionBars';
-import type { Tables } from '@/types/database.types';
 
 // One question of a survey with its numbers and, for an open question, its first answers.
 export type SurveyQuestionResult = {
-	// The question, with the survey it is in.
-	question: Tables<'survey_questions'>;
+	// The survey the question is in, for the link to all its answers.
+	surveyId: number;
+	question: SurveyQuestion;
 	// How many answered it.
 	answered: number;
 	// How many picked each choice (or score 1 to 5), in order; empty for an open question.
@@ -28,7 +29,7 @@ export type SurveyResultCardProps = {
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
 const SurveyResultCard = ({ result }: SurveyResultCardProps) => {
-	const { question, answered, counts, firstAnswers } = result;
+	const { surveyId, question, answered, counts, firstAnswers } = result;
 	const isOpenQuestion = question.kind === 'open';
 
 	return (
@@ -38,7 +39,7 @@ const SurveyResultCard = ({ result }: SurveyResultCardProps) => {
 			link={isOpenQuestion && answered > 0
 				? {
 					value: `Alle ${NUMBER_FORMAT.format(answered)}`,
-					url: buildSurveyAnswersUrl(question.survey_id, question.id),
+					url: buildSurveyAnswersUrl(surveyId, question.key),
 				}
 				: undefined}
 		>

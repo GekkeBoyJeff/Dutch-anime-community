@@ -119,7 +119,7 @@ const ConSurvey = ({
 
 							return (
 								<Column
-									key={question.id}
+									key={question.key}
 									span={{
 										default: 12,
 										tablet: 4,
@@ -136,7 +136,7 @@ const ConSurvey = ({
 
 						{cardResults.map((result) => (
 							<Column
-								key={result.question.id}
+								key={result.question.key}
 								span={{
 									default: 12,
 									desktop: result.question.kind === 'open' ? 5 : 7,

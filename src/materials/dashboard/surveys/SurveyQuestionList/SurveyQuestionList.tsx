@@ -2,20 +2,20 @@
 // ⋯ menu per row. The editor of a draft and the "Vragen" tab of a sent survey both show it.
 
 import { animateListRows } from '@/lib/animateListRows';
+import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
-import type { Tables } from '@/types/database.types';
 
 export type SurveyQuestionListProps = {
 	// The questions, in their order in the survey.
-	items: Tables<'survey_questions'>[];
+	items: SurveyQuestion[];
 	// The items of a question's ⋯ menu ("Aanpassen", "Eerder", "Later" …). Defaults to none: the list without menus, as
 	// the "Vragen" tab of a sent survey shows it.
-	getMenuItems?: (question: Tables<'survey_questions'>, index: number) => MenuItem[];
+	getMenuItems?: (question: SurveyQuestion, index: number) => MenuItem[];
 };
 
 // The words under a question in the list, such as "Eén keuze · 5 opties" or "Open vraag · niet verplicht".
-const describeQuestion = (question: Tables<'survey_questions'>): string => {
+const describeQuestion = (question: SurveyQuestion): string => {
 	const parts: string[] = [];
 
 	if (question.kind === 'single') {
@@ -28,7 +28,7 @@ const describeQuestion = (question: Tables<'survey_questions'>): string => {
 		parts.push('Open vraag');
 	}
 
-	if (!question.is_required) {
+	if (!question.isRequired) {
 		parts.push('niet verplicht');
 	}
 
@@ -46,7 +46,7 @@ const SurveyQuestionList = ({
 		>
 			{items.map((question, index) => (
 				<li
-					key={question.id}
+					key={question.key}
 					className="survey-question-list-row"
 				>
 					<span className="survey-question-list-number">{index + 1}</span>

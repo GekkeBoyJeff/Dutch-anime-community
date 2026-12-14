@@ -122,8 +122,9 @@ select is(
 			where grantee = 'anon' and table_schema = 'public'
 		) as granted
 		-- The exceptions: what is live on the site, which its build reads (migration create_content), and a sent survey
-		-- with its questions, which anyone with the link fills in (migration create_surveys).
-		where table_name not in ('pages', 'page_versions', 'posts', 'post_partnerships', 'surveys', 'survey_questions')
+		-- with its pages of questions, which anyone with the link fills in (migrations create_surveys and
+		-- put_survey_questions_on_pages).
+		where table_name not in ('pages', 'page_versions', 'posts', 'post_partnerships', 'surveys')
 			-- And reading these columns of the published events and their programme, which the build reads for the agenda
 			-- (migrations site_reads_events_and_team and add_contribution_amount): never who made an event or who runs a
 			-- part of its programme.
@@ -179,7 +180,7 @@ select set_eq(
 			and has_function_privilege('authenticated', oid, 'execute')
 	$$,
 	array['current_member_id', 'current_rank', 'access_level', 'is_con_staff', 'can_see_con',
-		'is_web_developer', 'are_survey_items_valid', 'is_page_address', 'can_delete_notes', 'is_in_team',
+		'is_web_developer', 'is_page_address', 'can_delete_notes', 'is_in_team',
 		'may_hold_mailbox', 'can_use_mailbox', 'can_use_forms', 'is_receipt_used', 'is_pictionary_picture_used', 'find_media_uses',
 		'is_convention_staff', 'can_answer_mail'],
 	'authenticated executes only the private helpers that policies and checks call'

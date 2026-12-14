@@ -223,8 +223,8 @@ const MembersWishCard = ({ wish }: MembersWishCardProps) => {
 // Where "Ideeën uit de enquête" leads: the answers to the newest survey's open question, or else the survey's results.
 // Undefined without a survey.
 const findIdeasUrl = (wish: MembersWish | undefined): string | undefined => {
-	if (wish?.openQuestionId) {
-		return buildSurveyAnswersUrl(wish.surveyId, wish.openQuestionId);
+	if (wish?.openQuestionKey) {
+		return buildSurveyAnswersUrl(wish.surveyId, wish.openQuestionKey);
 	}
 
 	if (wish) {

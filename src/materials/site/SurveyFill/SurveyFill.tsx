@@ -13,6 +13,7 @@ import { surveyFillQuery, useRemoveOwnSurveyResponse, useSubmitSurveyResponse } 
 import type { SurveyFillData } from '@/data/surveys/surveyFill';
 import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
 import { FILL_MODES } from '@/lib/surveys/fillModes';
+import type { SurveyAnswer, SurveyQuestion } from '@/lib/surveys/surveyPages';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -25,9 +26,8 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { QuestionAnswer } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
 import SurveyQuestionStep, { isAnswered } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
-import type { Enums, Tables } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
 
 // The steps that show a message instead of the survey: it did not load, does not exist, is closed, was already
 // answered, or was just sent.
@@ -315,13 +315,13 @@ const SurveyFillStart = ({
 };
 
 type SurveyFillQuestionProps = {
-	question: Tables<'survey_questions'>;
+	question: SurveyQuestion;
 	// Its place among the questions, from 0, and how many there are.
 	index: number;
 	count: number;
 	whoLine: string;
-	answer: QuestionAnswer | undefined;
-	onAnswerChange: (answer: QuestionAnswer) => void;
+	answer: SurveyAnswer | undefined;
+	onAnswerChange: (answer: SurveyAnswer) => void;
 	sendError: string | undefined;
 	isNextDisabled: boolean;
 	// Whether the answers are being sent: "Versturen" shows a spinner then.
@@ -356,7 +356,7 @@ const SurveyFillQuestion = ({
 				{[
 					`Vraag ${index + 1} van ${count}`,
 					whoLine,
-					question.is_required ? undefined : 'niet verplicht',
+					question.isRequired ? undefined : 'niet verplicht',
 				].filter(Boolean).join(' · ')}
 			</p>
 			<SurveyQuestionStep
@@ -396,7 +396,7 @@ const SurveyFill = () => {
 	// Discord handle and their own answers.
 	const [modeDraft, setModeDraft] = useState<FillMode>();
 	const [discordNameDraft, setDiscordNameDraft] = useState<string>();
-	const [answersDraft, setAnswersDraft] = useState<Map<number, QuestionAnswer>>();
+	const [answersDraft, setAnswersDraft] = useState<Map<string, SurveyAnswer>>();
 	const [sendError, setSendError] = useState<string>();
 	const [isRemoving, setIsRemoving] = useState(false);
 	const submit = useSubmitSurveyResponse();
@@ -404,7 +404,7 @@ const SurveyFill = () => {
 	const step = getSurveyStep(fill, progress);
 	const mode = modeDraft ?? loaded?.survey.fill_modes[0];
 	const discordName = discordNameDraft ?? loaded?.member?.discordHandle ?? '';
-	const answers = answersDraft ?? loaded?.ownAnswers ?? new Map<number, QuestionAnswer>();
+	const answers = answersDraft ?? loaded?.ownAnswers ?? new Map<string, SurveyAnswer>();
 
 	const handleSend = () => {
 		if (!loaded || !mode) {
@@ -499,10 +499,10 @@ const SurveyFill = () => {
 						index={step.index}
 						count={questions.length}
 						whoLine={getWhoLine(mode, discordName, loaded?.member?.name)}
-						answer={answers.get(question.id)}
-						onAnswerChange={(answer) => setAnswersDraft(new Map(answers).set(question.id, answer))}
+						answer={answers.get(question.key)}
+						onAnswerChange={(answer) => setAnswersDraft(new Map(answers).set(question.key, answer))}
 						sendError={sendError}
-						isNextDisabled={(question.is_required && !isAnswered(answers.get(question.id))) || (isLastQuestion && isPreview)}
+						isNextDisabled={(question.isRequired && !isAnswered(answers.get(question.key))) || (isLastQuestion && isPreview)}
 						isNextPending={isLastQuestion && submit.isPending}
 						onBack={() => setProgress(step.index === 0
 							? { name: 'choose' }

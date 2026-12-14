@@ -8,6 +8,7 @@ import { surveyResultsQuery } from '@/data/surveys/surveys';
 import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { calculatePercent } from '@/lib/calculatePercent';
 import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
+import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Stack from '@/materials/basics/Stack/Stack';
@@ -26,7 +27,7 @@ export type SurveyResultsProps = {
 	// The sent survey.
 	survey: Tables<'surveys'>;
 	// Its questions, in order, for "Vragen".
-	questions: Tables<'survey_questions'>[];
+	questions: SurveyQuestion[];
 	// The tab that is open.
 	part: SurveyResultsPart;
 	// Edit access to "Inhoud": also the "Wie" tab (who answered with a name). With read access the numbers and the
@@ -100,7 +101,7 @@ const SurveyResultsOverview = ({
 
 				return (
 					<Column
-						key={result.question.id}
+						key={result.question.key}
 						span={{
 							default: 6,
 							desktop: 4,
@@ -126,7 +127,7 @@ const SurveyResultsOverview = ({
 					<Stack>
 						{choiceResults.map((result) => (
 							<SurveyResultCard
-								key={result.question.id}
+								key={result.question.key}
 								result={result}
 							/>
 						))}
@@ -143,7 +144,7 @@ const SurveyResultsOverview = ({
 					<Stack>
 						{openResults.map((result) => (
 							<SurveyResultCard
-								key={result.question.id}
+								key={result.question.key}
 								result={result}
 							/>
 						))}
@@ -163,7 +164,7 @@ type SurveyPeopleTableProps = {
 const SurveyPeopleTable = ({ numbers }: SurveyPeopleTableProps) => (
 	<>
 		<p className="body">
-			{numbers.anonymous === 1 ? '1 persoon vulde hem anoniem in.' : `${NUMBER_FORMAT.format(numbers.anonymous)} mensen vulden hem anoniem in.`}
+			{numbers.modes.anonymous === 1 ? '1 persoon vulde hem anoniem in.' : `${NUMBER_FORMAT.format(numbers.modes.anonymous)} mensen vulden hem anoniem in.`}
 		</p>
 		{numbers.people.length > 0 && (
 			<DataTable
