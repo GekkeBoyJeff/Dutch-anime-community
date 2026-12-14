@@ -107,12 +107,13 @@ export type CardScene = {
 	recolor: () => void;
 	// Builds the slab again at the card's current size (it changes at a breakpoint).
 	resize: () => void;
-	// Frees what three.js holds on the graphics card (the slab, its material, the renderer) when the card goes.
+	// Frees what three.js holds on the graphics card (the slab, its materials, the renderer) when the card goes.
 	dispose: () => void;
 };
 
 // Sets up three.js on the canvas behind the faces: a camera with the same view as the CSS perspective, the card's
-// slab (its outline extruded by its thickness) and two lights. The colour of the edge is the canvas's CSS colour.
+// slab (its outline extruded by its thickness, of which only the edge is drawn) and two lights. The colour of the edge
+// is the canvas's CSS colour.
 export const createCardScene = (THREE: typeof Three, canvas: HTMLCanvasElement, body: HTMLElement, isMetal: boolean): CardScene => {
 	const renderer = new THREE.WebGLRenderer({
 		canvas,
@@ -130,7 +131,12 @@ export const createCardScene = (THREE: typeof Three, canvas: HTMLCanvasElement, 
 		metalness: isMetal ? 0.6 : 0.1,
 		roughness: isMetal ? 0.3 : 0.6,
 	});
-	const slab = new THREE.Mesh(new THREE.BufferGeometry(), material);
+	// ExtrudeGeometry draws the slab's front and back with the first of two materials and its edge with the second. The
+	// front and back are not drawn: the HTML faces stand there. Drawn, they would show around the faces in any frame in
+	// which the faces and the canvas do not line up exactly (one a frame behind the other, or a paint that lays the 3D
+	// faces flat, as WebKit's screenshots do): a shape as large as the card in the edge's colour, black on a dark card.
+	const hiddenFaces = new THREE.MeshBasicMaterial({ visible: false });
+	const slab = new THREE.Mesh(new THREE.BufferGeometry(), [hiddenFaces, material]);
 	scene.add(slab);
 
 	scene.add(new THREE.AmbientLight(0xffffff, 1.4));
@@ -181,6 +187,7 @@ export const createCardScene = (THREE: typeof Three, canvas: HTMLCanvasElement, 
 		recolor,
 		dispose: () => {
 			slab.geometry.dispose();
+			hiddenFaces.dispose();
 			material.dispose();
 			renderer.dispose();
 		},
