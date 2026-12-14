@@ -109,4 +109,21 @@
 		padding-block: spacing(xs);
 		border-radius: $rounded-full;
 	}
+
+	&.is-control {
+		min-block-size: $tap-target;
+		padding-inline: spacing(l);
+		border-radius: $rounded-full;
+		background-color: $control;
+		box-shadow: $control-shadow;
+		color: $color;
+		@include type(small);
+		font-weight: $weight-semibold;
+
+		&.is-expired {
+			.tag-dot {
+				background-color: $color-tertiary;
+			}
+		}
+	}
 }

@@ -34,6 +34,11 @@ export type TagTone =
 // How large a tag is: default (30 high), or small (as high as its caption text, in capitals) beside a name.
 export type TagSize = 'default' | 'small';
 
+// How a tag is filled: 'tinted' in its tone's colours, or 'control' like the buttons beside it (white, with a hairline,
+// dark text, fully round and as high as a tap), its tone only in its dot, for a status among buttons such as in the bar
+// of a full-screen tool ("● Publieksscherm verbonden").
+export type TagLook = 'tinted' | 'control';
+
 export type TagProps = {
 	// The visible text: a word or two, never a sentence.
 	value: string;
@@ -46,6 +51,8 @@ export type TagProps = {
 	// Draws the tag as a lower, fully rounded pill: the status and kind pills in the dashboard's rows and the kind
 	// above a post. Defaults to false.
 	isPill?: boolean;
+	// How the tag is filled (see TagLook). Defaults to 'tinted'.
+	look?: TagLook;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
@@ -59,10 +66,11 @@ const Tag = ({
 	icon,
 	size = 'default',
 	isPill = false,
+	look = 'tinted',
 	className,
 }: TagProps) => {
 	return (
-		<span className={classNames('tag', `is-${tone}`, size !== 'default' && `is-${size}`, isPill && 'is-pill', className)}>
+		<span className={classNames('tag', `is-${tone}`, size !== 'default' && `is-${size}`, isPill && 'is-pill', look === 'control' && 'is-control', className)}>
 			{STATUS_TONES.includes(tone) && !icon && (
 				<span
 					className="tag-dot"

@@ -4,12 +4,19 @@
 	align-items: center;
 	gap: spacing(m);
 
-	> .button {
+	.button {
 		flex: none;
 
 		&.is-icon-only {
-			padding: calc((3.25rem - 1em) / 2);
-			font-size: 1.375rem;
+			font-size: 1.25rem;
+		}
+
+		&:not(.is-icon-only) {
+			--button-padding-inline: #{spacing(l)};
+
+			padding-block: spacing(m);
+			@include type(small);
+			font-weight: $weight-medium;
 		}
 	}
 
@@ -17,28 +24,80 @@
 		animation: tool-bar-action-enter $speed $ease backwards;
 	}
 
-	.tool-bar-name {
+	.tool-bar-start {
 		display: flex;
 		flex: 1;
 		align-items: center;
-		gap: spacing(s);
+		gap: spacing(m);
 		min-inline-size: 0;
-		@include type(body);
-		font-weight: $weight-medium;
-		white-space: nowrap;
 
-		.media {
-			flex: none;
-			inline-size: 1.625rem;
+		.tool-bar-name {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			min-inline-size: 0;
+			@include type(body);
+			font-weight: $weight-medium;
+			white-space: nowrap;
 
-			@include bp(tablet) {
-				inline-size: 1.875rem;
+			.media {
+				flex: none;
+				inline-size: 1.625rem;
+
+				@include bp(tablet) {
+					inline-size: 1.875rem;
+				}
+			}
+
+			.tool-bar-title {
+				overflow: hidden;
+				text-overflow: ellipsis;
 			}
 		}
 
-		.tool-bar-title {
-			overflow: hidden;
-			text-overflow: ellipsis;
+		.tool-bar-clock {
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			gap: spacing(s);
+			min-block-size: $tap-target;
+			padding-inline: spacing(m) spacing(l);
+			border-radius: $rounded-full;
+			background-color: $control;
+			box-shadow: $control-shadow;
+			@include type(body);
+			font-weight: $weight-semibold;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+
+			.tool-bar-clock-ring {
+				flex: none;
+				inline-size: 1.25rem;
+				block-size: 1.25rem;
+
+				.tool-bar-clock-track,
+				.tool-bar-clock-left {
+					fill: none;
+					stroke-width: 4;
+				}
+
+				.tool-bar-clock-track {
+					stroke: $border-strong;
+				}
+
+				.tool-bar-clock-left {
+					stroke: currentColor;
+					stroke-linecap: round;
+				}
+			}
+
+			&.is-waiting {
+				color: $color-tertiary;
+			}
+
+			&.is-ending {
+				color: $status-error-text;
+			}
 		}
 	}
 
@@ -51,6 +110,11 @@
 		@include bp(desktop) {
 			flex-basis: auto;
 			order: 0;
+		}
+
+		> .interactive {
+			display: flex;
+			border-radius: $rounded-full;
 		}
 	}
 }

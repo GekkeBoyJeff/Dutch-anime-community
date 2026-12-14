@@ -151,6 +151,8 @@ const useMenuPath = (pathname: string) => {
 type DashboardValueSource = {
 	// The viewer's map of modules, once it has loaded.
 	readyMap?: ViewerMap;
+	// Whether the open page is a tool that fills the screen, without the menu.
+	isFullScreen: boolean;
 	// The signed-in member, once they have loaded.
 	readyOwn?: OwnMember;
 	// Opens the search (⌘K).
@@ -165,15 +167,17 @@ type DashboardValueSource = {
 // loaded.
 const useDashboardValue = ({
 	readyMap,
+	isFullScreen,
 	readyOwn,
 	openSearch,
 	openCard,
 	setMenuPath,
 }: DashboardValueSource) => {
 	// The counts beside the pages in the menu. A save refreshes the count of its own page at once, and every count loads
-	// again each minute (menuCounts.ts), so what changed elsewhere, such as a new mail, shows within a minute.
+	// again each minute (menuCounts.ts), so what changed elsewhere, such as a new mail, shows within a minute. A tool
+	// that fills the screen shows no menu, so it loads none: at a con every request goes over the venue's wifi.
 	const counts = useQueries({
-		queries: readyMap ? menuCountQueries(readyMap) : [],
+		queries: readyMap && !isFullScreen ? menuCountQueries(readyMap) : [],
 		combine: getMenuCounts,
 	});
 
@@ -340,12 +344,17 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	const isOnline = useSyncExternalStore(subscribeToNetwork, isBrowserOnline, isOnlineWhileBuilding);
 	const readyMap = loaded.data?.map;
 	const readyOwn = loaded.data?.own;
+	const isClosed = readyMap !== undefined && isClosedToViewer(readyMap, pathname);
+	// A tool for the stand or the podium (Anime Pictionary) fills the screen and draws its own bar; closed to the viewer,
+	// it stays in the frame and says it does not exist.
+	const isFullScreen = readyMap !== undefined && isFullScreenPage(pathname) && !isClosed;
 	// useCallback keeps the function the same between renders, so the value pages read stays the same too.
 	const openSearch = useCallback(() => setIsSearchOpen(true), []);
 	const { menuPath, setMenuPath } = useMenuPath(pathname);
 	const ownCardViewer = useOwnCardViewer(readyOwn);
 	const dashboard = useDashboardValue({
 		readyMap,
+		isFullScreen,
 		readyOwn,
 		openSearch,
 		openCard: ownCardViewer.open,
@@ -355,7 +364,8 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	const { startPageTransition, finishPageUpdate } = useCreatePageTransition(readyMap);
 
 	useSessionCheck(loaded.data);
-	usePrefetchModules(readyMap, prefetchPage);
+	// A tool that fills the screen has no menu to open a module from, so nothing is fetched ahead while it is open.
+	usePrefetchModules(isFullScreen ? undefined : readyMap, prefetchPage);
 
 	const handleOpenNotifications = () => setIsNotificationsOpen(true);
 	const handleSignOut = () => signOutEverywhere();
@@ -378,12 +388,10 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	}
 
 	const { member, map } = loaded.data;
-	const isClosed = isClosedToViewer(map, pathname);
 
-	// A tool for the stand or the podium (Anime Pictionary) fills the screen and draws its own bar, so the layout gives it
-	// only the dashboard's context and the toasts, once the session and the access are known. Closed to the viewer, it
-	// stays in the frame and says it does not exist.
-	if (isFullScreenPage(pathname) && !isClosed) {
+	// A tool that fills the screen gets only the dashboard's context and the toasts, once the session and the access are
+	// known.
+	if (isFullScreen) {
 		return (
 			<DashboardProviders
 				dashboard={dashboard}

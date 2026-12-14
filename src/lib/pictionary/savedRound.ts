@@ -4,9 +4,26 @@
 // anime and hints with the time that was left, not a fresh minute. sessionStorage survives a reload and ends with the
 // tab, so leaving the stage ends the round. (The hints themselves need no saving: they come out the same every time.)
 // Use: saveRound(round) after every change, loadRound() when the page opens, clearRound() when the round ends;
-// getRemainingSeconds(round, settings.roundSeconds, Date.now()) every second, shown as formatRoundTime(seconds).
+// getRoundClock(round, settings.roundSeconds, now) for what a clock shows, as formatRoundTime(clock.seconds);
+// <Button {...ADD_TIME_BUTTON} onClick={() => onRoundChange(addSeconds(round, roundSeconds, ADD_SECONDS, Date.now()))} />.
+
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 
 const STORAGE_KEY = 'dac-pictionary:round';
+
+// The time the "+ 30 sec" button beside the clock adds.
+export const ADD_SECONDS = 30;
+
+// The words and icon of that button, the same beside the clock in the bar and under the clock on paper.
+export const ADD_TIME_BUTTON: ButtonProps = {
+	value: `${ADD_SECONDS} sec`,
+	icon: 'plus',
+	iconPosition: 'start',
+	ariaLabel: `${ADD_SECONDS} seconden erbij`,
+};
+
+// From this many seconds left, the clock turns red.
+const ENDING_SECONDS = 10;
 
 // One round, from the anime the player chose until the host says how it ended.
 export type PictionaryRound = {
@@ -90,6 +107,35 @@ export const getRemainingSeconds = (round: PictionaryRound, roundSeconds: number
 	const totalSeconds = roundSeconds + round.extraSeconds;
 
 	return Math.max(0, totalSeconds - getElapsedSeconds(round, now));
+};
+
+// What a clock of the round shows at `now`, in the bar and on paper alike.
+export type RoundClockTime = {
+	// The seconds it shows: those left, or without a limit those drawn so far.
+	seconds: number;
+	// How much of the time is left, from 1 (all of it) to 0. Without a limit there is none.
+	left?: number;
+	// Whether the time is in its last ENDING_SECONDS, or up.
+	isEnding: boolean;
+};
+
+// The clock of the round at `now`: the time left, how much of the whole time that is, and whether it is ending; without
+// a limit the time drawn so far, counting up.
+export const getRoundClock = (round: PictionaryRound, roundSeconds: number, now: number): RoundClockTime => {
+	if (round.hasNoLimit) {
+		return {
+			seconds: getElapsedSeconds(round, now),
+			isEnding: false,
+		};
+	}
+
+	const seconds = getRemainingSeconds(round, roundSeconds, now);
+
+	return {
+		seconds,
+		left: seconds / (roundSeconds + round.extraSeconds),
+		isEnding: seconds <= ENDING_SECONDS,
+	};
 };
 
 // The round with `seconds` more to draw from `now`. After the time ran out it counts from now: "+30 s" on 0:00 gives

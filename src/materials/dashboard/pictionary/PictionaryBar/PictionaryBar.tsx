@@ -1,16 +1,60 @@
-// PictionaryBar is the bar on top of Anime Pictionary (a ToolBar): a back arrow to leave what is open, DAC's logo with
-// the app's name, whether the "Publieksscherm" is connected with a button to open it (when the player draws on this
-// screen, not on a phone), the library (for whoever may change "Apps") and the settings.
+// PictionaryBar is the bar on top of Anime Pictionary (a ToolBar). Off a round it shows the way back, DAC's logo with
+// the app's name, a pill about the "Publieksscherm" that opens it, the library (for whoever may change "Apps") and the
+// settings; in a round the button that stops it, the clock with "+ 30 sec", what the "Publieksscherm" shows, and the
+// settings under ⋯.
 
+import { ADD_TIME_BUTTON } from '@/lib/pictionary/savedRound';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
+import type { MenuItem } from '@/materials/components/Menu/Menu';
 import ToolBar from '@/materials/dashboard/ToolBar/ToolBar';
+import type { ToolBarClock } from '@/materials/dashboard/ToolBar/ToolBar';
+
+// What the "Publieksscherm" does now: 'closed' while no screen answers; 'connected' while one waits between rounds;
+// 'chosen' while a round is chosen and the screen waits for its time to start; 'drawing' while it shows the drawing as
+// it is made; 'answer' while it shows how the round ended.
+export type PublicScreenStatus = 'closed' | 'connected' | 'chosen' | 'drawing' | 'answer';
+
+// The pill for each status: green while a screen is ready, red while the audience sees the round, grey otherwise.
+const SCREEN_PILLS: Record<PublicScreenStatus, TagProps> = {
+	closed: {
+		value: 'Publieksscherm niet verbonden',
+		tone: 'expired',
+	},
+	connected: {
+		value: 'Publieksscherm verbonden',
+		tone: 'good',
+	},
+	chosen: {
+		value: 'Publieksscherm wacht',
+		tone: 'expired',
+	},
+	drawing: {
+		value: 'Live op het publieksscherm',
+		tone: 'red',
+	},
+	answer: {
+		value: 'Het publiek ziet het antwoord',
+		tone: 'red',
+	},
+};
 
 export type PictionaryBarProps = {
-	// The back arrow at the start: a link back to "Apps" while choosing, a button that ends the round during one.
+	// The round button at the start, with its icon, its name for a screen reader and a url or an onClick: ← "Terug naar
+	// het dashboard" on the stack, × "Ronde stoppen" in a round and ← "Terug naar Anime Pictionary" on its result.
 	action: ButtonProps;
-	// Whether the "Publieksscherm" answers.
-	isScreenConnected: boolean;
-	// Opens the "Publieksscherm"; without it (drawing on paper) the bar shows nothing about it. Defaults to none.
+	// Whether a round is on screen, from choosing its hint to its result: the bar then leaves out the logo and the
+	// app's name, and puts the settings and opening the "Publieksscherm" again under ⋯. Defaults to false.
+	isRound?: boolean;
+	// The round's clock, while the player draws on this screen. Defaults to none.
+	clock?: ToolBarClock;
+	// Adds ADD_SECONDS to the round: "+ 30 sec" beside the clock, so only with a clock. Defaults to none.
+	onTimeAdd?: () => void;
+	// What the "Publieksscherm" does now, for the pill (PublicScreenStatus). Defaults to none: no pill, while the game
+	// sends the "Publieksscherm" nothing.
+	screenStatus?: PublicScreenStatus;
+	// Opens the "Publieksscherm", or brings it to the front: the pill off a round, an item under ⋯ in one. Defaults to
+	// none.
 	onScreenOpen?: () => void;
 	// Opens the library of hints; without it the bar shows no button for it. Defaults to none.
 	onLibraryOpen?: () => void;
@@ -18,28 +62,51 @@ export type PictionaryBarProps = {
 	onSettingsOpen: () => void;
 };
 
-const PictionaryBar = ({
-	action,
-	isScreenConnected,
-	onScreenOpen,
-	onLibraryOpen,
-	onSettingsOpen,
-}: PictionaryBarProps) => {
-	const actions: ButtonProps[] = [];
+// The settings, and opening the "Publieksscherm" again, out of the way under ⋯ during a round.
+const getRoundMenu = (onSettingsOpen: () => void, onScreenOpen?: () => void): MenuItem[] => {
+	const items: MenuItem[] = [
+		{
+			label: 'Instellingen',
+			icon: 'sliders',
+			onClick: onSettingsOpen,
+		},
+	];
 
 	if (onScreenOpen) {
-		actions.push({
-			value: 'Publieksscherm',
+		items.push({
+			label: 'Publieksscherm opnieuw openen',
 			icon: 'monitor',
-			iconPosition: 'start',
-			ariaLabel: 'Publieksscherm openen',
 			onClick: onScreenOpen,
 		});
 	}
 
+	return items;
+};
+
+// The round's clock, with "+ 30 sec" beside it while time can be added.
+const attachTimeButton = (clock?: ToolBarClock, onTimeAdd?: () => void): ToolBarClock | undefined => {
+	if (!clock || !onTimeAdd) {
+		return clock;
+	}
+
+	return {
+		...clock,
+		action: {
+			...ADD_TIME_BUTTON,
+			onClick: onTimeAdd,
+		},
+	};
+};
+
+// The library, when there is one, and the settings, at the end of the bar off a round.
+const getAppActions = (onSettingsOpen: () => void, onLibraryOpen?: () => void): ButtonProps[] => {
+	const actions: ButtonProps[] = [];
+
 	if (onLibraryOpen) {
 		actions.push({
+			value: 'Bibliotheek',
 			icon: 'book',
+			iconPosition: 'start',
 			ariaLabel: 'Bibliotheek',
 			onClick: onLibraryOpen,
 		});
@@ -51,20 +118,42 @@ const PictionaryBar = ({
 		onClick: onSettingsOpen,
 	});
 
+	return actions;
+};
+
+const PictionaryBar = ({
+	action,
+	isRound = false,
+	clock,
+	onTimeAdd,
+	screenStatus,
+	onScreenOpen,
+	onLibraryOpen,
+	onSettingsOpen,
+}: PictionaryBarProps) => {
+	const pill = screenStatus ? SCREEN_PILLS[screenStatus] : undefined;
+	// Off a round the pill opens the "Publieksscherm"; its name says the state and what a tap does.
+	const canOpenFromPill = pill && onScreenOpen && !isRound;
+
 	return (
 		<ToolBar
-			action={{
-				...action,
-				icon: 'arrow-left',
-			}}
-			title="Anime Pictionary"
-			tag={onScreenOpen
+			action={action}
+			title={isRound ? undefined : 'Anime Pictionary'}
+			clock={attachTimeButton(clock, onTimeAdd)}
+			tag={pill
 				? {
-					value: isScreenConnected ? 'Publieksscherm verbonden' : 'Zonder publieksscherm',
-					tone: isScreenConnected ? 'good' : 'default',
+					...pill,
+					look: 'control',
 				}
 				: undefined}
-			actions={actions}
+			tagAction={canOpenFromPill
+				? {
+					ariaLabel: `${pill.value}, openen`,
+					onClick: onScreenOpen,
+				}
+				: undefined}
+			actions={isRound ? [] : getAppActions(onSettingsOpen, onLibraryOpen)}
+			menuItems={isRound ? getRoundMenu(onSettingsOpen, onScreenOpen) : undefined}
 		/>
 	);
 };
