@@ -2,8 +2,8 @@
 // each group holds.
 // Why: Het team puts people in these groups and says what each role does, and the member card of someone in the team
 // says their group at its foot, also their own card on Jij and Start. All of them must decide it the same way. Someone
-// has a group exactly when the database counts them in the team (private.is_in_team(), which team_members() and the
-// banner uploads use), so the two must change together.
+// has a group exactly when the database counts them in the team (private.is_in_team(), which team_members() uses), so
+// the two must change together.
 // Use: const group = getTeamGroup(member.rank, member.roles); const title = group && TEAM_GROUP_TITLES[group];
 
 import type { InternalRole, RoleKey } from '@/lib/access/internalRoles';

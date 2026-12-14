@@ -7,7 +7,6 @@ import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 
 import { useDeleteAccount } from '@/data/me/account';
-import { useDashboard } from '@/hooks/useDashboard';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/basics/ListItem/ListItem';
@@ -23,7 +22,7 @@ const CONFIRM_WORD = 'VERWIJDEREN';
 const WHAT_GOES = [
 	'Je kaart en je bezoeken aan de stand',
 	'Je aanmeldingen en je wachtlijsten',
-	'Je gegevens, je foto, je banner en je meldingen',
+	'Je gegevens, je foto en je meldingen',
 	'Je antwoorden op enquêtes die op jouw naam staan',
 ];
 const WHAT_STAYS = [
@@ -77,7 +76,6 @@ const DeleteAccount = ({
 	sub,
 	variant,
 }: DeleteAccountProps) => {
-	const { own } = useDashboard();
 	const router = useRouter();
 	const deleteAccount = useDeleteAccount();
 	const [isOpen, setIsOpen] = useState(false);
@@ -94,7 +92,7 @@ const DeleteAccount = ({
 		setTyped(event.target.value);
 	};
 
-	const handleDelete = () => deleteAccount.mutate(own.id, {
+	const handleDelete = () => deleteAccount.mutate(undefined, {
 		onSuccess: () => router.replace('/account-verwijderd/'),
 	});
 

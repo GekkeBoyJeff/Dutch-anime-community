@@ -70,7 +70,6 @@ import '@/materials/dashboard/me/BadgeStamps/BadgeStamps.scss';
 import '@/materials/dashboard/me/OwnStatus/OwnStatus.scss';
 import '@/materials/dashboard/me/SupporterTier/SupporterTier.scss';
 import '@/materials/dashboard/me/StandingHistory/StandingHistory.scss';
-import '@/materials/dashboard/me/BannerField/BannerField.scss';
 import '@/materials/dashboard/me/DeleteAccount/DeleteAccount.scss';
 import '@/materials/dashboard/me/ReceiptCamera/ReceiptCamera.scss';
 import '@/materials/dashboard/me/OwnOverviewPage/OwnOverviewPage.scss';
