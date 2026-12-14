@@ -21,8 +21,8 @@ const getFilteredPool = (pool: CatalogAnime[], filters: AnimeFilters): CatalogAn
 export const useAnimeStack = (loaded: AnimeCatalogAndHints | undefined, animeById: Map<number, CatalogAnime>) => {
 	const [filters, setFilters] = useState(DEFAULT_ANIME_FILTERS);
 	const [deck, setDeck] = useState<DeckState | null>(null);
-	// The stack follows the hints: an anime that gets a hint with a picture in the library joins it the next time the
-	// stack fills up.
+	// The stack follows the hints: an anime that gets its third hint in the library joins it the next time the stack
+	// fills up.
 	const pool = useMemo(() => (loaded ? buildDeckPool(loaded.catalog, loaded.hintList) : []), [loaded]);
 	const filteredPool = useMemo(() => getFilteredPool(pool, filters), [pool, filters]);
 

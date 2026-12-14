@@ -1,21 +1,18 @@
 // What: builds the anime catalogue of Anime Pictionary ("Apps › Anime Pictionary") ahead of time:
-// public/apps/pictionary/anime-catalog.json (every searchable anime: titles, popularity, genres, drawable tags, cover,
-// prequel) and public/apps/pictionary/anime-characters.json (the top characters with portraits of every anime that at
-// least ~1000 AniList users know). It downloads manami-project's anime-offline-database (the titles, seasons and MAL
-// ids), enriches every entry from AniList (50 ids per GraphQL call; adult titles never enter), and fetches characters.
-// Why: a round must not wait on a third-party API while a player stands on stage, the hints must be the same on every
-// visit, and a convention's wifi shares one IP for every device. So the app reads static files, and this script makes
-// the catalog and the characters; the hand-picked hints live in the database, by the same MAL id.
-// Use: npm run pictionary. AniList allows ~30 requests a minute, so a full run takes ~30 minutes; its answers are kept
-// in scripts/.anilist-*.json (not in git), so an interrupted run goes on where it stopped and a second run is nearly
-// instant. Delete those files before a con to refresh popularity and pick up new shows. If AniList blocks the IP,
-// Kitsu's REST API has the same fields.
+// public/apps/pictionary/anime-catalog.json (every searchable anime: titles, popularity, genres, cover, prequel). It
+// downloads manami-project's anime-offline-database (the titles, seasons and MAL ids) and enriches every entry from
+// AniList (50 ids per GraphQL call; adult titles never enter).
+// Why: a round must not wait on a third-party API while a player stands on stage, and a convention's wifi shares one
+// IP for every device. So the app reads a static file, and this script makes it; the hand-written hints live in the
+// database, by the same MAL id.
+// Use: npm run pictionary. AniList allows ~30 requests a minute, so a full run takes a while; its answers are kept
+// in scripts/.anilist-cache.json (not in git), so an interrupted run goes on where it stopped and a second run is nearly
+// instant. Delete that file before a con to refresh popularity and pick up new shows. If AniList blocks the IP, Kitsu's
+// REST API has the same fields.
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-import { DRAWABLE_TAGS } from '../src/lib/pictionary/drawableTags.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -23,9 +20,7 @@ const RELEASE_API =
 	'https://api.github.com/repos/manami-project/anime-offline-database/releases/latest';
 const ASSET_NAME = 'anime-offline-database-minified.json';
 const CATALOG_PATH = resolve(__dirname, '..', 'public', 'apps', 'pictionary', 'anime-catalog.json');
-const CHARACTERS_PATH = resolve(__dirname, '..', 'public', 'apps', 'pictionary', 'anime-characters.json');
 const MEDIA_CACHE_PATH = resolve(__dirname, '.anilist-cache.json');
-const CHARACTER_CACHE_PATH = resolve(__dirname, '.anilist-characters-cache.json');
 
 const ANILIST_ENDPOINT = 'https://graphql.anilist.co/';
 const ANILIST_BATCH_SIZE = 50;
@@ -51,21 +46,6 @@ const MAX_SYNONYMS = 8;
 // A longer synonym is a sentence, not a title.
 const MAX_SYNONYM_LENGTH = 60;
 
-// Tags below this AniList rank do not describe the show well enough.
-const MIN_TAG_RANK = 60;
-const MAX_TAGS = 8;
-
-// Characters are fetched for shows at least this well known (~10k shows). Below that nobody in a convention audience
-// would guess the drawing anyway.
-const CHARACTER_MIN_POPULARITY = 1000;
-// Three hints plus one spare for when a portrait is missing.
-const CHARACTERS_PER_SHOW = 4;
-// A few extra are asked, because some have AniList's default picture instead of a portrait.
-const CHARACTERS_ASKED = CHARACTERS_PER_SHOW + 2;
-// Every AniList character portrait lives under this prefix; storing only the file name keeps anime-characters.json
-// about 60% smaller.
-const CHARACTER_IMAGE_BASE = 'https://s4.anilist.co/file/anilistcdn/character/large/';
-
 // Latin script only: synonyms in Thai, Cyrillic or Hanzi never help a Dutch convention crowd and match the wrong
 // anime.
 const LATIN_ONLY = /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}\p{S}]+$/u;
@@ -89,31 +69,12 @@ const MEDIA_QUERY = `
 				popularity
 				genres
 				synonyms
-				tags { name rank isMediaSpoiler isAdult }
 				title { english romaji }
 				coverImage { extraLarge color }
 				relations {
 					edges {
 						relationType(version: 2)
 						node { idMal type format popularity }
-					}
-				}
-			}
-		}
-	}
-`;
-
-const CHARACTER_QUERY = `
-	query ($ids: [Int]) {
-		Page(page: 1, perPage: ${ANILIST_BATCH_SIZE}) {
-			media(idMal_in: $ids, type: ANIME) {
-				idMal
-				characters(sort: [ROLE, RELEVANCE, ID], perPage: ${CHARACTERS_ASKED}) {
-					edges {
-						node {
-							name { full userPreferred }
-							image { large }
-						}
 					}
 				}
 			}
@@ -193,40 +154,16 @@ const pickPrequel = (media) => {
 };
 
 // Keeps only what the catalogue needs, so the cache file stays small.
-const compactMedia = (media) => {
-	const usableTags = (media.tags ?? []).filter(
-		(tag) => !tag.isMediaSpoiler && !tag.isAdult && tag.rank >= MIN_TAG_RANK
-	);
-	const bestTags = usableTags.sort((a, b) => b.rank - a.rank).slice(0, MAX_TAGS);
-	return {
-		isAdult: Boolean(media.isAdult),
-		popularity: media.popularity ?? null,
-		genres: media.genres ?? [],
-		tags: bestTags.map((tag) => tag.name.toLowerCase()),
-		synonyms: media.synonyms ?? [],
-		title_english: media.title?.english ?? null,
-		cover: media.coverImage?.extraLarge ?? null,
-		color: media.coverImage?.color ?? null,
-		prequel: pickPrequel(media),
-	};
-};
-
-// [name, image file] pairs for the show's first characters with a real portrait (not AniList's default.jpg).
-const compactCharacters = (media) => {
-	const characters = (media.characters?.edges ?? []).map((edge) => ({
-		name: edge?.node?.name?.userPreferred ?? edge?.node?.name?.full,
-		image: edge?.node?.image?.large ?? '',
-	}));
-	const charactersWithPortrait = characters.filter(
-		(character) =>
-			character.name &&
-			character.image.startsWith(CHARACTER_IMAGE_BASE) &&
-			!character.image.endsWith('/default.jpg')
-	);
-	return charactersWithPortrait
-		.slice(0, CHARACTERS_PER_SHOW)
-		.map((character) => [character.name, character.image.slice(CHARACTER_IMAGE_BASE.length)]);
-};
+const compactMedia = (media) => ({
+	isAdult: Boolean(media.isAdult),
+	popularity: media.popularity ?? null,
+	genres: media.genres ?? [],
+	synonyms: media.synonyms ?? [],
+	title_english: media.title?.english ?? null,
+	cover: media.coverImage?.extraLarge ?? null,
+	color: media.coverImage?.color ?? null,
+	prequel: pickPrequel(media),
+});
 
 const cleanSynonyms = (...synonymLists) => {
 	const seenKeys = new Set();
@@ -302,8 +239,6 @@ const buildCatalogEntry = (anime, malId, aniListMedia) => ({
 	picture: aniListMedia.cover ?? anime.picture ?? null,
 	color: aniListMedia.color,
 	genres: aniListMedia.genres,
-	// Only tags that map to something drawable; rank order is kept, so the most characteristic thing comes first.
-	tags: (aniListMedia.tags ?? []).filter((tag) => tag in DRAWABLE_TAGS),
 	popularity: aniListMedia.popularity,
 	prequel: aniListMedia.prequel,
 });
@@ -359,15 +294,6 @@ const buildCatalog = (animeByMalId, mediaCache) => {
 	return catalog;
 };
 
-// The characters per MAL id, for the shows that have any.
-const pickCharacters = (characterIds, characterCache) => {
-	const characters = {};
-	for (const id of characterIds) {
-		if (characterCache[id]?.length) characters[id] = characterCache[id];
-	}
-	return characters;
-};
-
 const main = async () => {
 	console.log('→ Resolving latest manami release…');
 	const release = await resolveRelease();
@@ -391,36 +317,12 @@ const main = async () => {
 	}
 
 	const catalog = buildCatalog(animeByMalId, mediaCache);
-	const characterIds = catalog
-		.filter((entry) => (entry.popularity ?? 0) >= CHARACTER_MIN_POPULARITY)
-		.map((entry) => entry.mal_id);
-	const characterCache = await loadCache(CHARACTER_CACHE_PATH);
-	const characterFailures = await fillCache({
-		label: 'AniList characters',
-		query: CHARACTER_QUERY,
-		malIds: characterIds,
-		cache: characterCache,
-		cachePath: CHARACTER_CACHE_PATH,
-		compact: compactCharacters,
-	});
-	if (characterFailures > 0) {
-		throw new Error(`${characterFailures} character batches failed — run again to resume`);
-	}
-
-	const characters = pickCharacters(characterIds, characterCache);
-	const generatedAt = new Date().toISOString();
 	await writeJson(CATALOG_PATH, {
-		generated_at: generatedAt,
+		generated_at: new Date().toISOString(),
 		source: release.url,
 		release: release.tag,
 		total: catalog.length,
 		data: catalog,
-	});
-	await writeJson(CHARACTERS_PATH, {
-		generated_at: generatedAt,
-		image_base: CHARACTER_IMAGE_BASE,
-		total: Object.keys(characters).length,
-		data: characters,
 	});
 };
 

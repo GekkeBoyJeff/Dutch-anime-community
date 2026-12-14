@@ -6,9 +6,11 @@
 import type { CSSProperties } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
+import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { classNames } from '@/lib/classNames';
 import { formatRoundOutcome, getRoundOutcomeTone } from '@/lib/pictionary/formatRoundOutcome';
 import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
+import { HINT_KINDS } from '@/lib/pictionary/hintShape';
 import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import Button from '@/materials/basics/Button/Button';
@@ -21,14 +23,13 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import DrawingView from '@/materials/dashboard/pictionary/DrawingView/DrawingView';
-import type { PictionaryHint } from '@/materials/dashboard/pictionary/HintTile/HintTile';
 import RoundStamp from '@/materials/dashboard/pictionary/RoundStamp/RoundStamp';
 
 export type RoundResultProps = {
 	// The anime that was drawn.
 	anime: CatalogAnime;
-	// The hints, each with a picture.
-	hints: PictionaryHint[];
+	// The hints, each a kind and its words.
+	hints: AnimeHint[];
 	// The places of the hints that were drawn.
 	drawnHints: number[];
 	// How the round ended: how fast it was guessed, and the event and the day in DAC's stamp.
@@ -52,8 +53,6 @@ const AMELIA_SIZE: MediaSize = {
 	tablet: 160,
 	desktop: 190,
 };
-// The width of a hint's picture in the list of hints.
-const HINT_PICTURE_SIZE = 28;
 
 type RoundResultFrameProps = {
 	// The anime that was drawn, for its cover.
@@ -110,8 +109,8 @@ const RoundResultFrame = ({
 };
 
 type RoundResultHintsProps = {
-	// The hints, each with a picture.
-	hints: PictionaryHint[];
+	// The hints, each a kind and its words.
+	hints: AnimeHint[];
 	// The places of the hints that were drawn.
 	drawnHints: number[];
 };
@@ -131,11 +130,7 @@ const RoundResultHints = ({
 					className={classNames('round-result-hint', isDrawn && 'is-drawn')}
 				>
 					<span className="round-result-number">{isDrawn ? <Icon name="check" /> : index + 1}</span>
-					<Media
-						src={hint.media.src}
-						ratio="1by1"
-						size={HINT_PICTURE_SIZE}
-					/>
+					<Icon name={HINT_KINDS[hint.kind].icon} />
 					{hint.text}
 				</li>
 			);

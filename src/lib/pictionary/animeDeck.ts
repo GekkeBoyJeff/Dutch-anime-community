@@ -1,17 +1,15 @@
 // What: the swipe deck of Anime Pictionary: which anime it may show, in which random order, and stepping forward and
 // back through it.
-// Why: a drawer who gets an anime nobody in the audience knows cannot win the round, and an even pick from the whole
-// catalog shows children's ONAs, two-minute commercials and worse on a stage screen. So the deck only holds anime a
-// convention crowd recognises, and the well-known and recent ones tend to come first.
+// Why: a drawer needs hints that point at the anime, and someone at the stand wrote three for every anime the deck may
+// show; an even pick from the whole catalog would show children's ONAs, two-minute commercials and worse on a stage
+// screen. So the deck holds the anime with three hints that are safe to show, and the well-known and recent ones tend
+// to come first.
 // Use: const pool = buildDeckPool(catalog, hintList); let deck = createDeckState(pool); deck = advanceDeck(deck, pool);
 // the card on screen is deck.order[deck.position].
 
 import type { AnimeCatalog, AnimeType, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHintList } from '@/data/pictionary/animeHints';
-import { hasHintPicture } from '@/lib/pictionary/findAnimeHints';
-
-// The fewest AniList users an anime needs for the deck: a convention crowd knows an anime that this many people track.
-const DECK_MIN_POPULARITY = 60000;
+import { hasAllHints } from '@/lib/pictionary/findAnimeHints';
 
 // How much an anime's age counts in the order, newest first: an anime gets the weight of the first row its year
 // reaches, and one without a year counts as the oldest. Popularity alone favours the classics, which had the most years
@@ -50,8 +48,8 @@ export type DeckState = {
 	position: number;
 };
 
-// A sequel less popular than the anime it continues stays out: "Attack on Titan Season 2" is the same drawing as the
-// first season.
+// A sequel less popular than the anime it continues stays out: "Attack on Titan Season 2" has the hints of the first
+// season, so it would be the same drawing.
 const isOvershadowedSequel = (anime: CatalogAnime): boolean => {
 	if (!anime.prequel) {
 		return false;
@@ -68,28 +66,28 @@ const hasAired = (anime: CatalogAnime, now: Date): boolean => {
 	return anime.year <= now.getFullYear();
 };
 
-// Whether an anime is well known and safe enough for the deck. Ecchi stays out, because the deck shows on a stage
-// screen.
+// Whether an anime is safe and fit for the deck: a series or a film with a cover that has aired, and not a sequel the
+// first season already stands for. Ecchi stays out, because the deck shows on a stage screen.
 const isDeckWorthy = (anime: CatalogAnime, now: Date): boolean => {
 	if (!DECK_TYPES.has(anime.type) || !anime.picture || anime.genres.includes('Ecchi')) {
 		return false;
 	}
 
-	if ((anime.popularity ?? 0) < DECK_MIN_POPULARITY || isOvershadowedSequel(anime)) {
+	if (isOvershadowedSequel(anime)) {
 		return false;
 	}
 
 	return hasAired(anime, now);
 };
 
-// The anime the deck may show: well known and safe, and with hand-picked hints of which at least one has a picture, so
-// every card swiped to has a hint that points at it and something to draw from. The search still finds the others, and
-// an anime that gets a picture in the library joins the deck.
+// The anime the deck may show: safe and fit, and with all three hand-written hints, so every card swiped to has hints
+// that point at it. The search still finds the others, and an anime that gets its third hint in the library joins the
+// deck.
 export const buildDeckPool = (catalog: AnimeCatalog, hintList: AnimeHintList): CatalogAnime[] => {
 	const now = new Date();
 	const animeById = new Map(catalog.data.map((anime) => [anime.mal_id, anime]));
 
-	return catalog.data.filter((anime) => isDeckWorthy(anime, now) && hasHintPicture(hintList, anime, animeById));
+	return catalog.data.filter((anime) => isDeckWorthy(anime, now) && hasAllHints(hintList, anime, animeById));
 };
 
 const getRecencyWeight = (year: number | null): number => {

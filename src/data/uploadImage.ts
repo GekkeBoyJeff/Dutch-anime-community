@@ -1,6 +1,6 @@
 // What: puts images in Storage and takes them out. uploadImage uploads an image to a public bucket (the media library,
-// event photos, Anime Pictionary's own pictures) at most 2000 pixels large, or smaller when asked, together with the
-// image in each width of IMAGE_WIDTHS, under a random name, and returns the path of the image itself. storePickedImage
+// event photos) at most 2000 pixels large, together with the image in each width of IMAGE_WIDTHS, under a random name,
+// and returns the path of the image itself. storePickedImage
 // gives the path for what an image field holds (PickedImage), uploading a file just picked. removeImage removes an
 // image with its widths. uploadReceipt uploads a receipt or an invoice into the private bucket receipts, and
 // removeReceipt removes one.
@@ -10,7 +10,6 @@
 // it the same way, and a file nothing points at any more is removed: it is shown nowhere, and a receipt can hold
 // personal data.
 // Use: const path = await uploadImage('media', file); // '3f2a….webp', with '3f2a…-640.webp' and the others beside it
-//      const path = await uploadImage('pictionary-pictures', file, { longestSide: 800 }); // at most 800 pixels large
 //      const path = await storePickedImage('event-photos', draft.photo); // the new path, the kept one, or null
 //      await removeImage('event-photos', oldPath); // once no row points at it
 //      const path = await uploadReceipt(`${memberId}/`, file); // '12/3f2a….jpg' in the bucket receipts
@@ -21,7 +20,7 @@ import { getImagePaths, getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidth
 import { resizeImage } from '@/lib/resizeImage';
 
 // The public buckets whose images have widths.
-type ImageBucket = 'media' | 'event-photos' | 'pictionary-pictures';
+type ImageBucket = 'media' | 'event-photos';
 
 // An image in a form's image field: one already in Storage, or a file just picked that is not uploaded yet.
 export type PickedImage = {
@@ -36,19 +35,9 @@ export type PickedImage = {
 // Large enough for an image across a large screen at twice its sharpness.
 const LONGEST_SIDE = 2000;
 
-// How large an image may be.
-type UploadImageOptions = {
-	// The longest side in pixels. Defaults to LONGEST_SIDE.
-	longestSide?: number;
-};
-
-export const uploadImage = async (
-	bucket: ImageBucket,
-	file: File,
-	{ longestSide = LONGEST_SIDE }: UploadImageOptions = {},
-): Promise<string> => {
+export const uploadImage = async (bucket: ImageBucket, file: File): Promise<string> => {
 	const storage = getSupabase().storage.from(bucket);
-	const image = await resizeImage(file, longestSide, longestSide);
+	const image = await resizeImage(file, LONGEST_SIDE, LONGEST_SIDE);
 	const extension = image.name.split('.').pop()?.toLowerCase() ?? 'webp';
 	const path = `${crypto.randomUUID()}.${extension}`;
 	const uploads = [{ path, file: image }];

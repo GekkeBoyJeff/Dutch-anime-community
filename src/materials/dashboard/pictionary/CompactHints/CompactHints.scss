@@ -32,20 +32,28 @@
 			background-color: $card;
 			box-shadow: inset 0 0 0 $line-strong $selected;
 
-			> .media {
-				--media-radius: #{$rounded-s};
-
+			> .icon {
 				flex: none;
-				inline-size: 3rem;
+				font-size: 1.5rem;
 			}
 
 			.compact-hints-text {
-				display: -webkit-box;
+				display: flex;
 				flex: 1;
-				overflow: hidden;
-				font-weight: $weight-medium;
-				-webkit-box-orient: vertical;
-				-webkit-line-clamp: 2;
+				flex-direction: column;
+				min-inline-size: 0;
+
+				.compact-hints-kind {
+					color: $color-secondary;
+				}
+
+				.compact-hints-words {
+					display: -webkit-box;
+					overflow: hidden;
+					font-weight: $weight-medium;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 2;
+				}
 			}
 
 			&.is-closed {
@@ -87,13 +95,6 @@
 			gap: spacing(xs);
 			padding: spacing(xs) spacing(s) spacing(xs) spacing(xs);
 			border-radius: $rounded-full;
-
-			> .media {
-				--media-radius: #{$rounded-full};
-
-				flex: none;
-				inline-size: 1.5rem;
-			}
 		}
 
 		> .interactive {

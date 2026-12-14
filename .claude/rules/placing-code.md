@@ -63,7 +63,7 @@ themselves.
 | `messages` | forms, mail, mailboxes, conversations, attachments, the contact form | Berichten |
 | `money` | claims, costs, incomes, the year overview, receipts, supporters | Geld |
 | `notifications` | the notifications and marking them read | Meldingen |
-| `pictionary` | Anime Pictionary: catalog, hints, wiki pictures, rounds, settings | Apps › Pictionary |
+| `pictionary` | Anime Pictionary: catalog, hints, rounds, settings | Apps › Pictionary |
 | `start` | what Start shows that no other subject holds | Start |
 | `surveys` | surveys, questions, answers, results, filling one in | Inhoud › Enquêtes, the survey page, a con's survey |
 

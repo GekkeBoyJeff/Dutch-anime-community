@@ -1,57 +1,44 @@
-// What: finds an anime's hand-picked hints and wiki in the hint list (its own, an alias's, or its first season's),
-// whether it has a hint with something to draw from, and the list with one anime's hints saved.
+// What: finds an anime's hand-written hints in the hint list (its own, an alias's, or its first season's), whether it
+// has all three, and the list with one anime's hints saved.
 // Why: a sequel or a film shares the hints of the series it belongs to, and the deck, the round and the library must
 // find them the same way.
-// Use: const entries = findAnimeHints(hintList, anime, animeById);
-// const wiki = findAnimeWiki(hintList, anime, animeById);
-// const hasPicture = hasHintPicture(hintList, anime, animeById);
-// after a save: const next = addSavedHints(hintList, malId, entries, wiki);
+// Use: const hints = findAnimeHints(hintList, anime, animeById);
+// const isComplete = hasAllHints(hintList, anime, animeById);
+// after a save: const next = addSavedHints(hintList, malId, hints);
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
-import type { AnimeHintEntry, AnimeHintList } from '@/data/pictionary/animeHints';
+import type { AnimeHint, AnimeHintList } from '@/data/pictionary/animeHints';
+import { MAX_HINTS } from '@/lib/pictionary/hintShape';
 
 // How far back a sequel's line of prequels is followed to find its entry; a long franchise has fewer entries than this.
 const MAX_PREQUEL_STEPS = 12;
 
-// The list with the hints of one anime saved: its hints, and its wiki or none.
-export const addSavedHints = (hintList: AnimeHintList, malId: number, entries: AnimeHintEntry[], wikiHost: string | null): AnimeHintList => {
-	const key = String(malId);
-	const wikis = { ...hintList.wikis };
+// The list with the hints of one anime saved.
+export const addSavedHints = (hintList: AnimeHintList, malId: number, hints: AnimeHint[]): AnimeHintList => ({
+	...hintList,
+	hints: {
+		...hintList.hints,
+		[String(malId)]: hints,
+	},
+});
 
-	if (wikiHost) {
-		wikis[key] = wikiHost;
-	} else {
-		delete wikis[key];
-	}
-
-	return {
-		...hintList,
-		hints: {
-			...hintList.hints,
-			[key]: entries,
-		},
-		wikis,
-	};
-};
-
-// The entry of an anime in one of the hint list's lists (its hints or its wiki): its own, the one of the entry it is an
-// alias of, or the first one along its line of prequels. A sequel gets the hints of its first season.
-const findAnimeEntry = <T>(
-	entries: Record<string, T>,
-	aliases: Record<string, number>,
+// The hand-written hints of an anime: its own, the ones of the entry it is an alias of, or the first ones along its
+// line of prequels, so a sequel gets the hints of its first season; null when it has none.
+export const findAnimeHints = (
+	hintList: AnimeHintList,
 	anime: CatalogAnime,
 	animeById: Map<number, CatalogAnime>,
-): T | null => {
+): AnimeHint[] | null => {
 	let current: CatalogAnime | undefined = anime;
 
 	for (let step = 0; current && step < MAX_PREQUEL_STEPS; step += 1) {
-		const ownEntry = entries[String(current.mal_id)];
-		const aliasId = aliases[String(current.mal_id)];
-		const aliasEntry = aliasId === undefined ? undefined : entries[String(aliasId)];
-		const entry = ownEntry ?? aliasEntry;
+		const ownHints = hintList.hints[String(current.mal_id)];
+		const aliasId = hintList.aliases[String(current.mal_id)];
+		const aliasHints = aliasId === undefined ? undefined : hintList.hints[String(aliasId)];
+		const hints = ownHints ?? aliasHints;
 
-		if (entry) {
-			return entry;
+		if (hints) {
+			return hints;
 		}
 
 		current = current.prequel ? animeById.get(current.prequel.mal_id) : undefined;
@@ -60,29 +47,10 @@ const findAnimeEntry = <T>(
 	return null;
 };
 
-// The hand-picked hints of an anime (its own, an alias's, or its first season's), or null when it has none.
-export const findAnimeHints = (
+// Whether an anime has all three hand-written hints (its own, the ones it is an alias of, or its first season's): the
+// deck deals only such anime, and the library lists the others to finish them.
+export const hasAllHints = (
 	hintList: AnimeHintList,
 	anime: CatalogAnime,
 	animeById: Map<number, CatalogAnime>,
-): AnimeHintEntry[] | null => findAnimeEntry(hintList.hints, hintList.aliases, anime, animeById);
-
-// The host of an anime's Fandom wiki (its own, an alias's, or its first season's), or null when it has none.
-export const findAnimeWiki = (
-	hintList: AnimeHintList,
-	anime: CatalogAnime,
-	animeById: Map<number, CatalogAnime>,
-): string | null => findAnimeEntry(hintList.wikis, hintList.aliases, anime, animeById);
-
-// Whether an anime has a hand-picked hint with something to draw from (its own, the one it is an alias of, or its first
-// season's): a picture from Danbooru, from the wiki or uploaded in the library, or a character's portrait. The deck
-// only deals such anime, and the library lists the others to give them one.
-export const hasHintPicture = (
-	hintList: AnimeHintList,
-	anime: CatalogAnime,
-	animeById: Map<number, CatalogAnime>,
-): boolean => {
-	const entries = findAnimeHints(hintList, anime, animeById);
-
-	return entries !== null && entries.some((entry) => Boolean(entry.picture || entry.portrait));
-};
+): boolean => findAnimeHints(hintList, anime, animeById)?.length === MAX_HINTS;

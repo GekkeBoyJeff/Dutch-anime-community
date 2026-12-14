@@ -1,8 +1,7 @@
-// Anime Pictionary's two data files, the anime catalog and their characters, and what the game waits for before it
-// starts: these two and the hints. The files are static, in public/apps/pictionary/, made by `npm run pictionary`
+// Anime Pictionary's anime catalog, and what the game waits for before it starts: the catalog and the hints. The
+// catalog is a static file, public/apps/pictionary/anime-catalog.json, made by `npm run pictionary`
 // (scripts/buildPictionaryCatalog.mjs); the service worker keeps a copy on the device (src/sw.ts), so a failing network
-// at a convention still serves them. The hand-picked hints and wikis live in the database (animeHints.ts), by the same
-// MAL id.
+// at a convention still serves it. The hand-written hints live in the database (animeHints.ts), by the same MAL id.
 
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -12,7 +11,6 @@ import type { AnimeHintList } from '@/data/pictionary/animeHints';
 import { combineQueries } from '@/lib/combineQueries';
 
 const CATALOG_URL = '/apps/pictionary/anime-catalog.json';
-const CHARACTERS_URL = '/apps/pictionary/anime-characters.json';
 
 // Every anime in the catalog has this key once. Counting it in the text that has come in, against the file's `total`,
 // says how far the download is; the size in bytes cannot, because the server sends the file compressed and the browser
@@ -58,8 +56,6 @@ export type CatalogAnime = {
 	color: string | null;
 	// AniList's genres, in English ("Action").
 	genres: string[];
-	// AniList's tags that have a drawable thing (drawableTags.ts), in rank order.
-	tags: string[];
 	// How many AniList users track the anime.
 	popularity: number | null;
 	prequel: AnimePrequel | null;
@@ -70,16 +66,9 @@ export type AnimeCatalog = {
 	data: CatalogAnime[];
 };
 
-// The characters file: per MAL id the most relevant characters as [name, image file], with the image folder once.
-export type AnimeCharactersFile = {
-	image_base: string;
-	data: Record<string, [string, string][]>;
-};
-
-// What the game starts with: every anime, their characters and their hand-picked hints.
+// What the game starts with: every anime and their hand-written hints.
 export type AnimeCatalogAndHints = {
 	catalog: AnimeCatalog;
-	characters: AnimeCharactersFile;
 	hintList: AnimeHintList;
 };
 
@@ -139,51 +128,31 @@ const loadCatalogFile = async (onProgress: LoadProgress): Promise<AnimeCatalog> 
 	return JSON.parse(await readCatalogText(response, onProgress)) as AnimeCatalog;
 };
 
-const loadCharactersFile = async (): Promise<AnimeCharactersFile> => {
-	const response = await fetchFile(CHARACTERS_URL);
-
-	return JSON.parse(await response.text()) as AnimeCharactersFile;
-};
-
-// How both files load. The files never change during a visit, so each loads once and never again by itself (static),
-// and stays for as long as the dashboard is open (gcTime), so opening the game again does not wait for the large catalog.
-// It is also tried without a network (offlineFirst), because the service worker answers from its copy.
-const DATA_FILE_OPTIONS = {
-	staleTime: 'static',
-	gcTime: Infinity,
-	networkMode: 'offlineFirst',
-} as const;
-
 // The catalog, which every screen of the game reads; `onProgress` hears the share that has come in, from 0 to 1, for
-// "Animes laden".
+// "Animes laden". The file never changes during a visit, so it loads once and never again by itself (static), and stays
+// for as long as the dashboard is open (gcTime), so opening the game again does not wait for it. It is also tried
+// without a network (offlineFirst), because the service worker answers from its copy.
 export const animeCatalogQuery = (onProgress: LoadProgress) => queryOptions({
 	queryKey: ['pictionary', 'catalog'],
 	queryFn: () => loadCatalogFile(onProgress),
-	...DATA_FILE_OPTIONS,
+	staleTime: 'static',
+	gcTime: Infinity,
+	networkMode: 'offlineFirst',
 });
 
-// The characters file, for the hints and the portraits in the library's hint editor.
-export const animeCharactersQuery = () => queryOptions({
-	queryKey: ['pictionary', 'characters'],
-	queryFn: loadCharactersFile,
-	...DATA_FILE_OPTIONS,
-});
-
-// What "Anime Pictionary" starts with: the catalog, the characters and the hand-picked hints, there once all three
-// have loaded, failed as soon as one of them failed, with how far the catalog has come in (`progress`, from 0 to 1) and a
-// retry that loads the failed ones again with the bar from 0; what loaded stays.
+// What "Anime Pictionary" starts with: the catalog and the hand-written hints, there once both have loaded, failed as
+// soon as one of them failed, with how far the catalog has come in (`progress`, from 0 to 1) and a retry that loads the
+// failed one again with the bar from 0; what loaded stays.
 export const useAnimeCatalogAndHints = () => {
 	const [progress, setProgress] = useState(0);
 	const catalog = useQuery(animeCatalogQuery(setProgress));
-	const characters = useQuery(animeCharactersQuery());
 	const hintList = useQuery(animeHintsQuery());
-	// One object for as long as none of the three changes, so what the game builds from it is built again only then.
-	const loaded = useMemo((): AnimeCatalogAndHints | undefined => catalog.data && characters.data && hintList.data && {
+	// One object for as long as neither changes, so what the game builds from it is built again only then.
+	const loaded = useMemo((): AnimeCatalogAndHints | undefined => catalog.data && hintList.data && {
 		catalog: catalog.data,
-		characters: characters.data,
 		hintList: hintList.data,
-	}, [catalog.data, characters.data, hintList.data]);
-	const catalogAndHints = combineQueries([catalog, characters, hintList], loaded);
+	}, [catalog.data, hintList.data]);
+	const catalogAndHints = combineQueries([catalog, hintList], loaded);
 
 	return {
 		...catalogAndHints,

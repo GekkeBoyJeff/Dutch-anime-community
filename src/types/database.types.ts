@@ -1913,19 +1913,16 @@ export type Database = {
           hints: Json | null
           hints_from: number | null
           mal_id: number
-          wiki: string | null
         }
         Insert: {
           hints?: Json | null
           hints_from?: number | null
           mal_id: number
-          wiki?: string | null
         }
         Update: {
           hints?: Json | null
           hints_from?: number | null
           mal_id?: number
-          wiki?: string | null
         }
         Relationships: [
           {

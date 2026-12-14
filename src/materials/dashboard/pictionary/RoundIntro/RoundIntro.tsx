@@ -1,11 +1,11 @@
-// RoundIntro is the start of a round: the anime the player draws, with its cover and what it is about, its hints, and a
-// tile with things the anime is known for that have no picture. The hints and the tile stay closed until the player
-// opens them, because the audience may see this screen; with the hints open, the player picks one to draw, with them
-// closed they draw something they know themselves.
+// RoundIntro is the start of a round: the anime the player draws, with its cover and what it is about, and its hints.
+// The hints stay closed until the player opens them, because the audience may see this screen; with the hints open, the
+// player picks one to draw, with them closed they draw something they know themselves.
 
 import { useEffect, useEffectEvent, useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
+import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
@@ -25,15 +25,12 @@ import Modal from '@/materials/components/Modal/Modal';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import HintsHead from '@/materials/dashboard/pictionary/HintsHead/HintsHead';
 import HintTile from '@/materials/dashboard/pictionary/HintTile/HintTile';
-import type { PictionaryHint } from '@/materials/dashboard/pictionary/HintTile/HintTile';
 
 export type RoundIntroProps = {
 	// The anime the player draws.
 	anime: CatalogAnime;
-	// The hints, each with a picture.
-	hints: PictionaryHint[];
-	// Things the anime is known for without a picture, on a tile of their own, in Dutch.
-	words: string[];
+	// The hints, each a kind and its words; none for an anime without hints yet.
+	hints: AnimeHint[];
 	// What the anime is about, in English from AniList, under its title; null while it loads, empty when there is none.
 	text: string | null;
 	// The place of the hint the player picked, or null.
@@ -72,10 +69,8 @@ type RoundCountdownTarget = {
 };
 
 type HintChoicesProps = {
-	// The hints, each with a picture.
-	hints: PictionaryHint[];
-	// Things the anime is known for without a picture, on a tile of their own, in Dutch.
-	words: string[];
+	// The hints, each a kind and its words.
+	hints: AnimeHint[];
 	// Whether the hints show; closed, every tile is a placeholder.
 	isShowingHints: boolean;
 	// The place of the hint the player picked, or null.
@@ -84,11 +79,9 @@ type HintChoicesProps = {
 	onPick: (hintIndex: number) => void;
 };
 
-// The hints to pick from and the tile with the words that have no picture: in the screen's column from the tablet up,
-// in the sheet on a phone.
+// The hints to pick from: in the screen's column from the tablet up, in the sheet on a phone.
 const HintChoices = ({
 	hints,
-	words,
 	isShowingHints,
 	chosenHintIndex,
 	onPick,
@@ -108,31 +101,12 @@ const HintChoices = ({
 				/>
 			</Column>
 		))}
-		{words.length > 0 && (
-			<Column span={HINT_SPAN}>
-				<div className="hint-choices-words">
-					<p className="body is-small hint-choices-words-label">Goed om te weten</p>
-					{isShowingHints ? (
-						<ul className="body is-small hint-choices-words-list">
-							{words.map((word) => (
-								<li key={word}>{word}</li>
-							))}
-						</ul>
-					) : (
-						<span className="hint-choices-words-lines">
-							<Skeleton />
-							<Skeleton width="55%" />
-						</span>
-					)}
-				</div>
-			</Column>
-		)}
 	</Columns>
 );
 
 type RoundCountdownProps = {
 	// The hint the player draws, or undefined while they draw something they know themselves.
-	hint: PictionaryHint | undefined;
+	hint: AnimeHint | undefined;
 	// Called after 3, 2, 1: the time starts.
 	onEnd: () => void;
 };
@@ -239,7 +213,6 @@ const RoundIntroDescription = ({ text }: RoundIntroDescriptionProps) => {
 const RoundIntro = ({
 	anime,
 	hints,
-	words,
 	text,
 	chosenHintIndex,
 	roundSeconds,
@@ -253,7 +226,7 @@ const RoundIntro = ({
 	const [isHintsSheetOpen, setIsHintsSheetOpen] = useState(false);
 	const [countdown, setCountdown] = useState<RoundCountdownTarget | null>(null);
 	const countdownHint = countdown && countdown.hintIndex !== null ? hints[countdown.hintIndex] : undefined;
-	// With the hints open the player draws one of them; an anime whose hints all lack a picture has none to pick.
+	// With the hints open the player draws one of them; an anime without hints yet has none to pick.
 	const isChoiceNeeded = isShowingHints && hints.length > 0;
 
 	const handleHintsToggle = () => {
@@ -318,7 +291,6 @@ const RoundIntro = ({
 					{!isPhone && (
 						<HintChoices
 							hints={hints}
-							words={words}
 							isShowingHints={isShowingHints}
 							chosenHintIndex={chosenHintIndex}
 							onPick={onPick}
@@ -353,7 +325,6 @@ const RoundIntro = ({
 			>
 				<HintChoices
 					hints={hints}
-					words={words}
 					isShowingHints={isShowingHints}
 					chosenHintIndex={chosenHintIndex}
 					onPick={onPick}
