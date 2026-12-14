@@ -1,0 +1,45 @@
+.combobox {
+	@include field-control;
+	display: flex;
+	align-items: center;
+	gap: spacing(s);
+	inline-size: 100%;
+	min-inline-size: 0;
+
+	.combobox-input {
+		flex: 1;
+		min-inline-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		letter-spacing: inherit;
+		outline: none;
+		appearance: none;
+
+		&::placeholder {
+			color: $color-tertiary;
+		}
+	}
+}
+
+.combobox-positioner {
+	z-index: $z-popover;
+	inline-size: var(--anchor-width);
+	min-inline-size: 12em;
+
+	.combobox-popup {
+		max-block-size: min(22.5rem, var(--available-height));
+		@include option-list('.combobox-option', '.combobox-option-label', '.combobox-option-indicator', '.combobox-check');
+
+		.combobox-empty {
+			padding-block: spacing(s);
+			padding-inline: spacing(m);
+			color: $color-tertiary;
+			@include type(small);
+
+			&:empty {
+				padding: 0;
+			}
+		}
+	}
+}
