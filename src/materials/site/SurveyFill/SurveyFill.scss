@@ -27,78 +27,28 @@
 	}
 
 	.survey-fill-panel {
+		--survey-form-frame-padding: #{spacing(l)};
+
 		display: flex;
 		flex: 1;
 		flex-direction: column;
 		margin-inline: spacing(s);
-		padding: spacing(xl) spacing(l) 0;
+		padding: spacing(xl) var(--survey-form-frame-padding) 0;
 		border-start-start-radius: var(--panel-radius);
 		border-start-end-radius: var(--panel-radius);
 		background-color: $background;
 		color: $color;
 
 		@include bp(tablet) {
+			--survey-form-frame-padding: #{spacing(2xl)};
+			--survey-form-frame-radius: var(--panel-radius);
+
 			flex: none;
 			inline-size: calc(100% - #{spacing(2xl)});
 			max-inline-size: panel-width(m);
 			margin: 0 auto spacing(3xl);
-			padding: spacing(2xl) spacing(2xl) 0;
+			padding-block-start: spacing(2xl);
 			border-radius: var(--panel-radius);
-		}
-
-		.survey-fill-body {
-			display: flex;
-			flex: 1;
-			flex-direction: column;
-			gap: spacing(l);
-			padding-block-end: spacing(2xl);
-
-			> .media {
-				inline-size: 8rem;
-			}
-
-			.survey-fill-meta {
-				color: $tint-purple-text;
-				@include type(small);
-			}
-
-			.survey-fill-note,
-			.survey-fill-step {
-				color: $color-secondary;
-			}
-
-			.survey-fill-error {
-				color: $status-error-text;
-			}
-
-			> .progress {
-				--progress-color: #{$chart-plum};
-
-				block-size: 0.5rem;
-				background-color: $tag;
-			}
-		}
-
-		.survey-fill-foot {
-			position: sticky;
-			inset-block-end: 0;
-			display: flex;
-			gap: spacing(m);
-			margin-inline: calc(-1 * #{spacing(l)});
-			padding: spacing(l) spacing(l) max(#{spacing(l)}, env(safe-area-inset-bottom));
-			background-color: $background;
-			box-shadow: 0 calc(-1 * #{$line}) 0 $border;
-
-			.button:last-child {
-				flex: 1;
-			}
-
-			@include bp(tablet) {
-				margin-inline: calc(-1 * #{spacing(2xl)});
-				padding-inline: spacing(2xl);
-				border-end-start-radius: var(--panel-radius);
-				border-end-end-radius: var(--panel-radius);
-			}
 		}
 	}
 }

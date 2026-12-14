@@ -358,9 +358,8 @@ const PAGES_SAVE_DELAY = 800;
 // after the other, so an older save never lands after a newer one. A failed save shows in the editor's bar, not as a
 // toast, and the next change saves the pages again. After a save the surveys count as changed without loading again
 // (refetchType 'none'): the open editor's own query of this survey does not load again after every save, and "Inhoud ›
-// Enquêtes" loads the list when it opens. "Doorlopen" and
-// "Versturen" call flushPages first: it saves what still waits and says whether what is on screen is saved. The policy
-// on surveys takes the pages only while the survey is a draft.
+// Enquêtes" loads the list when it opens. "Versturen" calls flushPages first: it saves what still waits and says
+// whether what is on screen is saved. The policy on surveys takes the pages only while the survey is a draft.
 export const useSurveyPagesAutosave = (surveyId: number, openedPages: StoredSurveyPage[], pages: StoredSurveyPage[]) => {
 	const queryClient = useQueryClient();
 	// The pages as the database holds them, as JSON. A ref, because a save waiting in line compares with what the save
