@@ -1,30 +1,14 @@
 // The signed-in member's account on "Jij › Gegevens": downloading everything kept about them, and deleting it. A member
 // can only reach their own: RLS gives them only their own rows, and delete_my_account() only deletes the caller.
 
-import { CARD_BANNER_BUCKET } from '@/data/members/cardBanners';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { downloadFile } from '@/lib/downloadFile';
 
-// First every file in the member's own folder of card-banners (each banner with its widths, also one a save failed to
-// remove), through the Storage API, because SQL may not remove files; if that fails, nothing is deleted yet. Then the
-// account through delete_my_account().
-const deleteAccount = async (memberId: number) => {
-	const storage = getSupabase().storage.from(CARD_BANNER_BUCKET).throwOnError();
-	// data is typed as possibly null even with throwOnError(); it is a list here.
-	const { data: files } = await storage.list(String(memberId));
-
-	if (files?.length) {
-		await storage.remove(files.map((file) => `${memberId}/${file.name}`));
-	}
-
-	await getSupabase().rpc('delete_my_account').throwOnError();
-};
-
 // Deletes the account: "Account verwijderen" on "Jij › Gegevens". The page then leads to /account-verwijderd/, which
 // signs them out.
 export const useDeleteAccount = () => useSave({
-	save: deleteAccount,
+	save: () => getSupabase().rpc('delete_my_account').throwOnError(),
 	failure: 'Je account is niet verwijderd. Probeer het nog eens.',
 	refresh: [],
 });
@@ -38,7 +22,7 @@ export const downloadOwnData = async (memberId: number) => {
 	const [member, internalRoles, notificationPreferences, notifications, pushSubscriptions] = await Promise.all([
 		supabase
 			.from('members')
-			.select('id, discord_id, discord_name, discord_handle, discord_avatar_url, rank, in_server, display_name, favourite_anime, card_photo, show_on_thank_you_wall, shows_in_who_goes, about, card_banner_path, shows_card_banner, created_at')
+			.select('id, discord_id, discord_name, discord_handle, discord_avatar_url, rank, in_server, display_name, favourite_anime, card_photo, show_on_thank_you_wall, shows_in_who_goes, about, created_at')
 			.eq('id', memberId)
 			.single()
 			.throwOnError(),

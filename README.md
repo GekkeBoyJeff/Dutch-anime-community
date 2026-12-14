@@ -166,7 +166,7 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs, MemberCard … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
-| `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamGrid …), each named after its form, and `contentBlocks.ts`, the list of them |
+| `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamList …), each named after its form, and `contentBlocks.ts`, the list of them |
 | `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer, Article |
 | `src/materials/dashboard/` | pieces only the dashboard uses: DashboardShell (its frame), DashboardMenu, DashboardHeader, EventList …; and per subject (`members/`, `events/` …) the dashboard's pages and the parts written for them |
 | `src/materials/site/` | the public site's screens outside the blocks: signing in, filling in a survey, the preview, the page after deleting an account |

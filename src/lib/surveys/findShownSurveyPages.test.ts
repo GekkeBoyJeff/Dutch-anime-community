@@ -1,18 +1,17 @@
 // Tests for the rules of a survey's pages, with the cases of the pgTAP tests of their SQL twins
-// (supabase/tests/surveys.test.sql): the answers a question can have, the table of conditions, and which pages and
-// follow-up questions show after Ja and after Nee. A case that changes here changes there too, so the browser and the
+// (supabase/tests/surveys.test.sql): the table of conditions, and which pages and follow-up questions show after Ja and
+// after Nee. A case that changes here changes there too, so the browser and the
 // database keep deciding the same.
 
 import { describe, expect, it } from 'vitest';
 
-import type { StoredSurveyPage, SurveyAnswer, SurveyQuestion, SurveyShowWhen } from '@/lib/surveys/surveyPages';
+import type { StoredSurveyPage, SurveyAnswer, SurveyShowWhen } from '@/lib/surveys/surveyPages';
 
 import {
 	areSurveyConditionsMet,
 	findShownSurveyPages,
 	isSurveyAnswerGiven,
 	isSurveyConditionMet,
-	listSurveyAnswerPlaces,
 } from './findShownSurveyPages';
 
 // The survey of the pgTAP tests, on four pages:
@@ -134,65 +133,6 @@ const PAGES: StoredSurveyPage[] = [
 		],
 	},
 ];
-
-describe('listSurveyAnswerPlaces', () => {
-	// The table of the pgTAP test, in its order: the question, and the answers it can have.
-	it.each<[string, SurveyQuestion, number[]]>([
-		[
-			'one choice, with "Iets anders" last',
-			{
-				key: 'single',
-				kind: 'single',
-				title: 'Een keuze',
-				isRequired: true,
-				items: ['Ja', 'Nee', 'Misschien'],
-				hasOther: true,
-				followUps: [],
-			},
-			[0, 1, 2, 3],
-		],
-		[
-			'several choices',
-			{
-				key: 'multiple',
-				kind: 'multiple',
-				title: 'Meer keuzes',
-				isRequired: true,
-				items: ['Vrijdag', 'Zaterdag'],
-				followUps: [],
-			},
-			[0, 1],
-		],
-		[
-			'a score up to 10',
-			{
-				key: 'rating',
-				kind: 'rating',
-				title: 'Een cijfer',
-				isRequired: true,
-				items: [],
-				scaleMax: 10,
-				followUps: [],
-			},
-			[1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-		],
-		[
-			'an open question has none',
-			{
-				key: 'open',
-				kind: 'open',
-				title: 'Een open vraag',
-				isRequired: true,
-				items: [],
-				maxLength: 20,
-				followUps: [],
-			},
-			[],
-		],
-	])('%s', (_case, question, places) => {
-		expect(listSurveyAnswerPlaces(question)).toEqual(places);
-	});
-});
 
 describe('isSurveyConditionMet', () => {
 	// The table of the pgTAP test, in its order: the answer (null for none), the condition, and whether it holds.

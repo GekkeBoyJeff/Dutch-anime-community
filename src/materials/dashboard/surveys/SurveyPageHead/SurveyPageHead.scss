@@ -1,0 +1,19 @@
+.survey-page-head {
+	display: flex;
+	align-items: center;
+	gap: spacing(s);
+
+	.title {
+		flex: none;
+	}
+
+	.text-input {
+		flex: 1;
+		color: $color-secondary;
+	}
+
+	.survey-page-head-name {
+		flex: 1;
+		color: $color-secondary;
+	}
+}

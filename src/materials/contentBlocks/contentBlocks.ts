@@ -67,8 +67,10 @@ import StatusTable from './StatusTable/StatusTable';
 import { statusTableEditor } from './StatusTable/StatusTable.editor';
 import SupporterList from './SupporterList/SupporterList';
 import { supporterListEditor } from './SupporterList/SupporterList.editor';
-import TeamGrid from './TeamGrid/TeamGrid';
-import { teamGridEditor } from './TeamGrid/TeamGrid.editor';
+import TeamCollageHeader from './TeamCollageHeader/TeamCollageHeader';
+import { teamCollageHeaderEditor } from './TeamCollageHeader/TeamCollageHeader.editor';
+import TeamList from './TeamList/TeamList';
+import { teamListEditor } from './TeamList/TeamList.editor';
 import TextWithContents from './TextWithContents/TextWithContents';
 import { textWithContentsEditor } from './TextWithContents/TextWithContents.editor';
 import WeeklyEventTabs from './WeeklyEventTabs/WeeklyEventTabs';
@@ -205,9 +207,14 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		editor: supporterListEditor,
 		load: loadSupporters,
 	},
-	TeamGrid: {
-		component: TeamGrid,
-		editor: teamGridEditor,
+	TeamCollageHeader: {
+		component: TeamCollageHeader,
+		editor: teamCollageHeaderEditor,
+		load: loadTeam,
+	},
+	TeamList: {
+		component: TeamList,
+		editor: teamListEditor,
 		load: loadTeam,
 	},
 	TextWithContents: {

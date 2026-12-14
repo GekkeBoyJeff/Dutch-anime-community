@@ -94,10 +94,10 @@ The build puts `src/design-system/_tokens.scss` and `_interactions.scss` in fron
 `press` (the small shrink while it is pressed), `focus-outline` (the keyboard focus ring Interactive draws, for a ring on
 any other element), `link-underline` (the underline of a text link), `overlay-backdrop` and `popup-enter-exit` (the dim
 layer behind a dialog, and how a popup comes and goes), `children-enter-in-turn` (on a dashboard page, what a layout
-piece holds entering one after another), `field-control` (the look every text field shares), `switch-control` (the
-track and thumb of every switch: Switch and the switch row in Menu), `choice-card` (the bordered card of a choice:
-RadioGroup's card and box, Checkbox's card) and `soft-lines` (the gold lines behind a member
-card).
+piece holds entering one after another), `field-control` (the look every text field shares), `option-list` (the
+popup list of options, with each option's row and its check: Select and Combobox), `switch-control` (the track and
+thumb of every switch: Switch and the switch row in Menu), `choice-card` (the bordered card of a choice: RadioGroup's
+card and box, Checkbox's card) and `soft-lines` (the gold lines behind a member card).
 
 - **Logical properties:** `inline-size`, `block-size`, `margin-block`, `padding-inline`, `inset-inline-start` …, not
   `width`, `height`, `margin-top` or `left`. They follow the direction of the text; the physical ones only where no
@@ -116,7 +116,7 @@ measurements of the member card, a screen height a media query asks for. A size 
 the component's own value, written where it is used:
 - used by one rule: in that rule (`inline-size: 0.5rem;` on a dot);
 - used by several rules of the component: a custom property on their nearest shared class
-  (`.team-member { --team-member-face: 6rem; }`);
+  (`.navigation { --navigation-dot: 0.4375rem; }`);
 - needed in a media query: a `$` variable at the top of the rule block that uses it
   (`.card-viewer { $short-screen-height: 30rem; … }`), because `var()` does not work inside `@media`.
 

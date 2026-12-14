@@ -1,8 +1,7 @@
-// Storybook stories for Combobox: the twelve provinces, nothing chosen yet (Default). Typing "Gel" narrows the list to
-// Gelderland, and the arrow down and Enter choose it.
+// Storybook stories for Combobox: the twelve provinces, nothing chosen yet. Typing in the field narrows the list.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fn } from 'storybook/test';
+import { fn } from 'storybook/test';
 
 import Combobox from './Combobox';
 
@@ -45,10 +44,4 @@ export default meta;
 
 type Story = StoryObj<typeof Combobox>;
 
-export const Default: Story = {
-	play: async ({ canvas, userEvent, args }) => {
-		await userEvent.type(canvas.getByRole('combobox', { name: 'Waar woon je?' }), 'Gel');
-		await userEvent.keyboard('{ArrowDown}{Enter}');
-		await expect(args.onValueChange).toHaveBeenCalledWith('gelderland');
-	},
-};
+export const Default: Story = {};

@@ -1,11 +1,13 @@
 // What: the shape of a survey's questions as the database stores them (surveys.pages) and of a filled-in survey's
 // answers (survey_responses.answers): pages a member goes through one by one, each with its questions, the follow-up
-// questions under an answer, and a rule that decides whether the page shows.
+// questions under an answer, and a rule that decides whether the page shows; and the few rules of that shape: the
+// answers a question can have, what a question without a title is called, its number in the survey, and whether a page
+// has a rule.
 // Why: the generated database types know both columns only as JSON, while the editor, the fill-in page, the results and
 // the export all read them, and the database checks them under the same names (find_survey_problem(),
-// submit_survey_response(), migration put_survey_questions_on_pages).
+// submit_survey_response(), list_survey_answer_places(), migration put_survey_questions_on_pages).
 // Use: const pages = survey.pages as StoredSurveyPage[]; const questions = pages.flatMap((page) => page.questions);
-// const answers: SurveyAnswers = { [question.key]: 2 };
+// const answers: SurveyAnswers = { [question.key]: 2 }; listSurveyAnswers(question); numberSurveyQuestions(pages)
 
 // One choice (round buttons), several choices (boxes to tick), yes or no, a score, one choice from a long list with a
 // search, or open text.
@@ -37,7 +39,7 @@ export type SurveyPageRule = {
 };
 
 // What a question and a follow-up question both have.
-type SurveyQuestionFields = {
+type SurveyAskedFields = {
 	// Unique within the survey, and kept by a copy: the answers are stored by it.
 	key: string;
 	kind: SurveyQuestionKind;
@@ -67,13 +69,16 @@ type SurveyQuestionFields = {
 };
 
 // A question that shows under an answer to the question above it, one level deep.
-export type SurveyFollowUp = SurveyQuestionFields & {
+export type SurveyFollowUp = SurveyAskedFields & {
 	showWhen: SurveyShowWhen;
 };
 
-export type SurveyQuestion = SurveyQuestionFields & {
+export type SurveyQuestion = SurveyAskedFields & {
 	followUps: SurveyFollowUp[];
 };
+
+// Something a member is asked: a question or a follow-up question, which share SurveyAskedFields.
+export type SurveyAsked = SurveyQuestion | SurveyFollowUp;
 
 // One page of a survey, as stored in surveys.pages.
 export type StoredSurveyPage = {
@@ -95,3 +100,65 @@ export type SurveyAnswer = number | number[] | string;
 export type SurveyAnswers = {
 	[questionKey: string]: SurveyAnswer;
 };
+
+// The answer one place after the last choice, when a question has it (hasOther).
+export const OTHER_ANSWER = 'Iets anders';
+
+// A score runs from 1 to this, unless it says 10.
+export const DEFAULT_SCALE_MAX = 5;
+
+// One answer a question can have: the number it is stored as, and its words.
+export type SurveyAnswerOption = {
+	place: number;
+	word: string;
+};
+
+// Every answer a question can have, in order, as list_survey_answer_places() counts them in the database: each choice
+// from 0 with "Iets anders" after the last, or every score from 1; none for an open question. A choice not typed yet is
+// called by its place ("Keuze 2").
+export const listSurveyAnswers = (asked: SurveyAsked): SurveyAnswerOption[] => {
+	if (asked.kind === 'rating') {
+		return Array.from({ length: asked.scaleMax ?? DEFAULT_SCALE_MAX }, (_, index) => ({
+			place: index + 1,
+			word: String(index + 1),
+		}));
+	}
+
+	const answers = asked.items.map((item, place) => ({
+		place,
+		word: item.trim() || `Keuze ${place + 1}`,
+	}));
+
+	if (asked.hasOther) {
+		answers.push({
+			place: asked.items.length,
+			word: OTHER_ANSWER,
+		});
+	}
+
+	return answers;
+};
+
+// A question's title, or until it has one what the cards and the list call it.
+export const getSurveyQuestionTitle = (asked: SurveyAsked): string => {
+	if (asked.title) {
+		return asked.title;
+	}
+
+	return 'showWhen' in asked ? 'Nieuwe vervolgvraag' : 'Nieuwe vraag';
+};
+
+// The number of every question in the survey by its key, counted from 1 over the pages in order. A follow-up question
+// has no number of its own.
+export const numberSurveyQuestions = (pages: StoredSurveyPage[]): Map<string, number> => {
+	const numbers = new Map<string, number>();
+
+	for (const question of pages.flatMap((page) => page.questions)) {
+		numbers.set(question.key, numbers.size + 1);
+	}
+
+	return numbers;
+};
+
+// Whether a page has a rule that can skip it: one with at least one condition.
+export const hasSurveyPageRule = (page: StoredSurveyPage): boolean => (page.rule?.conditions.length ?? 0) > 0;

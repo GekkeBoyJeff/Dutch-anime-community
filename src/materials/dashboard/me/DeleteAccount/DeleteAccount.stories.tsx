@@ -1,6 +1,5 @@
 // Storybook stories for DeleteAccount: the row "Account verwijderen", which opens the dialog that lists what goes and
-// what stays before you type VERWIJDEREN (Default). Mock Service Worker answers the delete: the member's folder of card
-// banners, which is empty, and delete_my_account().
+// what stays before you type VERWIJDEREN (Default). Mock Service Worker answers the delete: delete_my_account().
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -14,7 +13,6 @@ const meta: Meta<typeof DeleteAccount> = {
 		layout: 'padded',
 		dashboard: true,
 		msw: [
-			http.post('*/storage/v1/object/list/card-banners', () => HttpResponse.json([])),
 			http.post('*/rest/v1/rpc/delete_my_account', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {

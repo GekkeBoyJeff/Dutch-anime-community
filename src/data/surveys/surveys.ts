@@ -5,8 +5,9 @@
 // draft, reads the responses for the export and sees who answered with a name, and send_survey() and close_survey()
 // check it all again.
 
-import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, keepPreviousData, queryOptions, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
@@ -15,7 +16,8 @@ import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers, SurveyQuestion } fr
 import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
 
-// Every save about a survey loads the surveys again: the list, the survey, its numbers and a con's survey.
+// Every save about a survey loads the surveys again: the list, the survey, its numbers and a con's survey. Only the
+// editor's own saves of the pages do not (useSurveyPagesAutosave).
 const SURVEYS_KEY = ['surveys'];
 
 // The toast for a change the database did not take.
@@ -101,7 +103,7 @@ const createSurvey = async (): Promise<number> => {
 	return data.id;
 };
 
-// Makes a draft: "Nieuwe enquête". Returns its id, so the page opens it.
+// Makes a draft: "Nieuwe enquête". Returns its id, so the page opens it in its editor.
 export const useCreateSurvey = () => useSave({
 	save: createSurvey,
 	failure: FAILURE,
@@ -123,11 +125,18 @@ const loadSurvey = async (surveyId: number) => {
 	};
 };
 
-// One survey with its pages of questions in order, for its page: a draft in its editor, a sent one at its results;
-// null when it does not exist.
+// One survey with its pages of questions in order: a draft for its editor, a sent one for its results; null when it
+// does not exist.
 export const surveyQuery = (surveyId: number) => queryOptions({
 	queryKey: [...SURVEYS_KEY, surveyId],
 	queryFn: () => loadSurvey(surveyId),
+});
+
+// The same survey for a draft's editor, loaded again each time the editor opens: the editor starts from its pages once,
+// so it must not start from an older copy in the cache.
+export const surveyEditorQuery = (surveyId: number) => queryOptions({
+	...surveyQuery(surveyId),
+	refetchOnMount: 'always',
 });
 
 // The numbers of a survey, for its results, the page of one open question, a con's "Enquête" page and "Wat leden
@@ -341,21 +350,79 @@ export const countStaff = async (): Promise<number> => {
 	return data;
 };
 
-// Which survey, its pages after a change in its editor, and the toast that says what happened (defaults to none).
-type SurveyPagesChange = {
-	surveyId: number;
-	pages: StoredSurveyPage[];
-	success?: string;
-};
+// How long after the last change a draft's pages are saved, so typing a word is one save and not one per letter.
+const PAGES_SAVE_DELAY = 800;
 
-// Saves a draft's pages after a change in its editor: a question added, changed, moved, copied or removed. The policy
-// on surveys takes them only while the survey is a draft.
-export const useSaveSurveyPages = () => useSave({
-	save: ({ surveyId, pages }: SurveyPagesChange) => getSupabase().from('surveys').update({ pages }).eq('id', surveyId).throwOnError(),
-	success: ({ success }) => success,
-	failure: FAILURE,
-	refresh: [SURVEYS_KEY],
-});
+// The pages of a draft as its editor changes them, saved as a whole: a moment after the last change
+// (PAGES_SAVE_DELAY), and only when they differ from what is saved, so undoing back to them saves again. Saves run one
+// after the other, so an older save never lands after a newer one. A failed save shows in the editor's bar, not as a
+// toast, and the next change saves the pages again. After a save the surveys count as changed without loading again
+// (refetchType 'none'): the open editor's own query of this survey does not load again after every save, and "Inhoud ›
+// Enquêtes" loads the list when it opens. "Doorlopen" and
+// "Versturen" call flushPages first: it saves what still waits and says whether what is on screen is saved. The policy
+// on surveys takes the pages only while the survey is a draft.
+export const useSurveyPagesAutosave = (surveyId: number, openedPages: StoredSurveyPage[], pages: StoredSurveyPage[]) => {
+	const queryClient = useQueryClient();
+	// The pages as the database holds them, as JSON. A ref, because a save waiting in line compares with what the save
+	// before it stored.
+	const savedPages = useRef(JSON.stringify(openedPages));
+	// The same, for the bar that says whether what is on screen is saved.
+	const [savedText, setSavedText] = useState(() => JSON.stringify(openedPages));
+	const [hasSaveFailed, setHasSaveFailed] = useState(false);
+	// The saves, one after the other.
+	const saving = useRef<Promise<void>>(Promise.resolve());
+
+	// useCallback keeps it the same function between renders, so the effect below runs again only when the pages change.
+	const savePages = useCallback((toSave: StoredSurveyPage[]) => {
+		saving.current = saving.current.then(async () => {
+			const text = JSON.stringify(toSave);
+
+			if (text === savedPages.current) {
+				return;
+			}
+
+			try {
+				await getSupabase().from('surveys').update({ pages: toSave }).eq('id', surveyId).throwOnError();
+				savedPages.current = text;
+				setSavedText(text);
+				setHasSaveFailed(false);
+				queryClient.invalidateQueries({
+					queryKey: surveysQuery().queryKey,
+					refetchType: 'none',
+				});
+			} catch {
+				// The bar says "Niet opgeslagen"; the next change saves the pages again.
+				setHasSaveFailed(true);
+			}
+		});
+	}, [queryClient, surveyId]);
+
+	useEffect(() => {
+		if (JSON.stringify(pages) === savedPages.current) {
+			return undefined;
+		}
+
+		const timer = setTimeout(() => savePages(pages), PAGES_SAVE_DELAY);
+
+		return () => clearTimeout(timer);
+	}, [pages, savePages]);
+
+	const flushPages = async (): Promise<boolean> => {
+		if (JSON.stringify(pages) !== savedPages.current) {
+			savePages(pages);
+		}
+
+		await saving.current;
+
+		return JSON.stringify(pages) === savedPages.current;
+	};
+
+	return {
+		isSaved: JSON.stringify(pages) === savedText,
+		hasSaveFailed,
+		flushPages,
+	};
+};
 
 // Which survey, and its new settings.
 type SurveySettingsChange = {

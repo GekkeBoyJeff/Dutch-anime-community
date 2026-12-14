@@ -1,7 +1,7 @@
 // What: the rules of a survey's pages, under the names of the SQL helpers they follow (migration
-// put_survey_questions_on_pages): the answers a question can have (listSurveyAnswerPlaces), whether a condition holds
-// (isSurveyConditionMet) and a list of them (areSurveyConditionsMet), and what a member with these answers is shown
-// (findShownSurveyPages).
+// put_survey_questions_on_pages): whether a condition holds (isSurveyConditionMet) and a list of them
+// (areSurveyConditionsMet), and what a member with these answers is shown (findShownSurveyPages). The answers a question
+// can have are listSurveyAnswers() in surveyPages.ts.
 // Why: the fill-in page decides in the browser which pages and follow-up questions show and what is required, and the
 // database decides it again when the answers arrive (submit_survey_response()). The two must agree, so each function
 // here does what its SQL twin does, step by step, and the tests beside it hold the cases of the pgTAP tests.
@@ -11,20 +11,16 @@ import type {
 	StoredSurveyPage,
 	SurveyAnswer,
 	SurveyAnswers,
+	SurveyAsked,
 	SurveyCondition,
-	SurveyFollowUp,
-	SurveyQuestion,
 	SurveyShowWhen,
 } from '@/lib/surveys/surveyPages';
 
 // One row of findShownSurveyPages(): a question or follow-up question that showed, with the key of its page.
 export type ShownSurveyQuestion = {
 	pageKey: string;
-	question: SurveyQuestion | SurveyFollowUp;
+	question: SurveyAsked;
 };
-
-// The kinds whose answer is the place of a choice in items.
-const CHOICE_KINDS = new Set(['single', 'multiple', 'yes_no', 'list']);
 
 // Text without the spaces around it, as btrim() leaves it: spaces only, not other white space.
 const trimSpaces = (text: string): string => text.replace(/^ +| +$/g, '');
@@ -45,24 +41,6 @@ export const isSurveyAnswerGiven = (answer: SurveyAnswer | null | undefined): an
 	}
 
 	return true;
-};
-
-// list_survey_answer_places(): the numbers an answer can be. A score: 1 to scaleMax. One choice, several choices, yes or
-// no and a list: the places of the items from 0, with "Iets anders" one place after the last. An open question: none.
-export const listSurveyAnswerPlaces = (question: SurveyQuestion | SurveyFollowUp): number[] => {
-	const places: number[] = [];
-	const highestScore = question.kind === 'rating' ? (question.scaleMax ?? 0) : 0;
-	const choiceCount = CHOICE_KINDS.has(question.kind) ? question.items.length + (question.hasOther ? 1 : 0) : 0;
-
-	for (let score = 1; score <= highestScore; score += 1) {
-		places.push(score);
-	}
-
-	for (let place = 0; place < choiceCount; place += 1) {
-		places.push(place);
-	}
-
-	return places;
 };
 
 // is_survey_condition_met(): whether a condition holds for an answer, or for no answer (undefined).

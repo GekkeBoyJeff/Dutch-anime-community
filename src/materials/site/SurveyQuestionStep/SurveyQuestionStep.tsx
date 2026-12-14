@@ -7,52 +7,59 @@
 import { useId } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { listSurveyAnswerPlaces } from '@/lib/surveys/findShownSurveyPages';
-import type { SurveyAnswer, SurveyFollowUp, SurveyQuestion } from '@/lib/surveys/surveyPages';
+import { listSurveyAnswers } from '@/lib/surveys/surveyPages';
+import type { SurveyAnswer, SurveyAsked } from '@/lib/surveys/surveyPages';
 import Title from '@/materials/basics/Title/Title';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Combobox from '@/materials/forms/Combobox/Combobox';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
+import type { RadioGroupOption } from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 export type SurveyQuestionStepProps = {
 	// The question or follow-up question on screen.
-	question: SurveyQuestion | SurveyFollowUp;
+	question: SurveyAsked;
 	// The answer so far, in the shape submit_survey_response() takes; undefined before anything is picked or typed.
 	answer?: SurveyAnswer;
 	// For a question that shuffles its choices: the places of its items in the order they show, which the page keeps for
 	// the whole fill-in. Defaults to the order of items. "Iets anders" always comes last.
 	choiceOrder?: number[];
-	// Called with the new answer on every change.
-	onAnswerChange: (answer: SurveyAnswer) => void;
+	// Called with the new answer on every change, and with undefined when a list's field is cleared.
+	onAnswerChange: (answer: SurveyAnswer | undefined) => void;
 };
-
-// The last choice of a question that has "Iets anders", at the place after its items.
-const OTHER_CHOICE = 'Iets anders';
 
 // The longest open answer the database takes when the question sets no length of its own.
 const DEFAULT_MAX_LENGTH = 2000;
 
-// One choice as the fields show it: its place in items (the answer) and its words.
-type SurveyChoice = {
-	place: number;
-	label: string;
-};
-
 // The field's props: the question's, the id of the title that names the field (so a screen reader reads the question
-// with the field), and its choices in the order they show.
+// with the field), and the answers it can have in the order they show (listSurveyChoices).
 type SurveyAnswerFieldProps = SurveyQuestionStepProps & {
 	titleId: string;
-	choices: SurveyChoice[];
+	choices: RadioGroupOption[];
 };
 
-// The choices as the fields take them: the place as text, because the groups work with text.
-const toFieldItems = (choices: SurveyChoice[]) => choices.map((choice) => ({
-	value: String(choice.place),
-	label: choice.label,
-}));
+// Every answer the question can have (listSurveyAnswers) as the fields take it: its place as text, because the groups
+// work with text, and its words. The choices stand in their own order, or for a question that shuffles them in the
+// order the page made for this fill-in; "Iets anders" is not in that order, so it always comes last. A score's answers
+// are its scores.
+const listSurveyChoices = (question: SurveyAsked, choiceOrder: number[] | undefined): RadioGroupOption[] => {
+	const answers = listSurveyAnswers(question);
+
+	const getTurn = (place: number): number => {
+		const turn = choiceOrder ? choiceOrder.indexOf(place) : place;
+
+		return turn === -1 ? answers.length : turn;
+	};
+
+	const orderedAnswers = answers.toSorted((first, second) => getTurn(first.place) - getTurn(second.place));
+
+	return orderedAnswers.map((option) => ({
+		value: String(option.place),
+		label: option.word,
+	}));
+};
 
 // The place of the chosen choice or score, as text; null before anything is chosen.
 const toChosenValue = (answer: SurveyAnswer | undefined): string | null => (typeof answer === 'number' ? String(answer) : null);
@@ -70,7 +77,7 @@ const SurveyChoiceField = ({
 		variant={question.kind === 'yes_no' ? 'box' : 'card'}
 		value={toChosenValue(answer) ?? ''}
 		onValueChange={(value) => onAnswerChange(Number(value))}
-		items={toFieldItems(choices)}
+		items={choices}
 	/>
 );
 
@@ -93,9 +100,9 @@ const SurveyChecksField = ({
 			value={picked.map(String)}
 			onValueChange={(places) => onAnswerChange(places.map(Number))}
 			items={choices.map((choice) => ({
-				value: String(choice.place),
+				value: choice.value,
 				label: choice.label,
-				disabled: isFull && !picked.includes(choice.place),
+				disabled: isFull && !picked.includes(Number(choice.value)),
 			}))}
 		/>
 	);
@@ -108,6 +115,7 @@ const SurveyScoreField = ({
 	answer,
 	onAnswerChange,
 	titleId,
+	choices,
 }: SurveyAnswerFieldProps) => (
 	<div className="survey-question-step-scale">
 		<RadioGroup
@@ -115,10 +123,7 @@ const SurveyScoreField = ({
 			variant="box"
 			value={toChosenValue(answer) ?? ''}
 			onValueChange={(value) => onAnswerChange(Number(value))}
-			items={listSurveyAnswerPlaces(question).map((score) => ({
-				value: String(score),
-				label: String(score),
-			}))}
+			items={choices}
 		/>
 		{(question.lowLabel || question.highLabel) && (
 			<p className="body is-small survey-question-step-ends">
@@ -129,29 +134,27 @@ const SurveyScoreField = ({
 	</div>
 );
 
-// A list: a field that narrows the list as you type when the question has a search, else a dropdown. Neither takes the
-// title's id, so each is named by the title's text.
+// A list: a field that narrows the list as you type when the question has a search, else a dropdown, which takes no
+// title's id and is named by the title's text. A field cleared of its choice leaves the question unanswered.
 const SurveyListField = ({
 	question,
 	answer,
 	onAnswerChange,
+	titleId,
 	choices,
 }: SurveyAnswerFieldProps) => {
-	// Select hands back null for no choice, which never replaces a choice made.
 	const handleValueChange = (value: string | null) => {
-		if (value !== null) {
-			onAnswerChange(Number(value));
-		}
+		onAnswerChange(value === null ? undefined : Number(value));
 	};
 
 	if (question.hasSearch) {
 		return (
 			<Combobox
-				ariaLabel={question.title}
+				aria-labelledby={titleId}
 				placeholder="Zoek je antwoord"
 				value={toChosenValue(answer)}
 				onValueChange={handleValueChange}
-				items={toFieldItems(choices)}
+				items={choices}
 			/>
 		);
 	}
@@ -162,7 +165,7 @@ const SurveyListField = ({
 			placeholder="Kies je antwoord"
 			value={toChosenValue(answer)}
 			onValueChange={handleValueChange}
-			items={toFieldItems(choices)}
+			items={choices}
 		/>
 	);
 };
@@ -231,22 +234,6 @@ const SurveyQuestionStep = ({
 	const titleId = useId();
 	// Only a follow-up question has a showWhen: the answer above it that opens it.
 	const isFollowUp = 'showWhen' in question;
-	const ownChoices = question.items.map((label, place) => ({
-		place,
-		label,
-	}));
-	const orderedChoices = choiceOrder
-		? ownChoices.toSorted((first, second) => choiceOrder.indexOf(first.place) - choiceOrder.indexOf(second.place))
-		: ownChoices;
-	const choices = question.hasOther
-		? [
-			...orderedChoices,
-			{
-				place: ownChoices.length,
-				label: OTHER_CHOICE,
-			},
-		]
-		: orderedChoices;
 	const hints = [
 		question.isRequired ? undefined : 'Niet verplicht',
 		question.kind === 'multiple' && question.maxChoices ? `Kies er hooguit ${question.maxChoices}` : undefined,
@@ -270,7 +257,7 @@ const SurveyQuestionStep = ({
 				answer={answer}
 				onAnswerChange={onAnswerChange}
 				titleId={titleId}
-				choices={choices}
+				choices={listSurveyChoices(question, choiceOrder)}
 			/>
 		</div>
 	);

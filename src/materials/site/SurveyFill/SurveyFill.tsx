@@ -353,7 +353,7 @@ type SurveyFillStepProps = {
 	answers: SurveyAnswers;
 	// The order of the shuffled choices, by question key (see SurveyPageStep).
 	choiceOrders: Record<string, number[]>;
-	onAnswerChange: (questionKey: string, answer: SurveyAnswer) => void;
+	onAnswerChange: (questionKey: string, answer: SurveyAnswer | undefined) => void;
 	sendError: string | undefined;
 	// Whether this is the last page that shows: it sends the answers instead of going on.
 	isLast: boolean;
@@ -500,6 +500,16 @@ const SurveyFill = () => {
 		goToPage(0);
 	};
 
+	// A cleared answer leaves the question out, as a question nobody answered.
+	const handleAnswerChange = (questionKey: string, answer: SurveyAnswer | undefined) => {
+		const otherAnswers = Object.fromEntries(Object.entries(answers).filter(([key]) => key !== questionKey));
+
+		setAnswersDraft(answer === undefined ? otherAnswers : {
+			...otherAnswers,
+			[questionKey]: answer,
+		});
+	};
+
 	const survey = loaded?.survey;
 	const isPreview = survey?.status === 'draft';
 	const place = step.name === 'page' ? step.place : 0;
@@ -569,10 +579,7 @@ const SurveyFill = () => {
 						whoLine={getWhoLine(mode, discordName, loaded?.member?.name)}
 						answers={answers}
 						choiceOrders={choiceOrders ?? {}}
-						onAnswerChange={(questionKey, answer) => setAnswersDraft({
-							...answers,
-							[questionKey]: answer,
-						})}
+						onAnswerChange={handleAnswerChange}
 						sendError={sendError}
 						isLast={isLastPage}
 						isNextDisabled={isAnswerMissing || (isLastPage && isPreview)}

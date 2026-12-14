@@ -15,8 +15,8 @@ export type SurveyPageStepProps = {
 	// once per fill-in so the order holds when the member comes back to the page. A question without one shows its items
 	// in their own order.
 	choiceOrders: Record<string, number[]>;
-	// Called with the key of the question that changed and its new answer.
-	onAnswerChange: (questionKey: string, answer: SurveyAnswer) => void;
+	// Called with the key of the question that changed and its new answer, or undefined when its answer was cleared.
+	onAnswerChange: (questionKey: string, answer: SurveyAnswer | undefined) => void;
 };
 
 // A follow-up question shows when its showWhen holds for the answer to the question above it, as the database decides
