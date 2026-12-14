@@ -1,0 +1,127 @@
+.anime-hints {
+	.anime-hints-main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(l);
+		padding-block-end: spacing(l);
+
+		@include bp(tablet) {
+			padding-block-end: spacing(xl);
+		}
+
+		.anime-hints-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+
+			.anime-hints-place {
+				display: none;
+				color: $color-secondary;
+				font-weight: $weight-semibold;
+
+				@include bp(tablet) {
+					display: block;
+				}
+			}
+
+			.anime-hints-actions {
+				display: flex;
+				gap: spacing(s);
+				margin-inline-start: auto;
+			}
+		}
+
+		> .spinner {
+			align-self: center;
+			margin-block: spacing(4xl);
+		}
+
+		> .empty-state {
+			flex: 1;
+			justify-content: center;
+		}
+
+		.anime-hints-anime {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: flex-start;
+			gap: spacing(l);
+
+			@include bp(desktop) {
+				flex-direction: column;
+				flex-wrap: nowrap;
+				align-items: stretch;
+			}
+
+			> .media {
+				--media-radius: #{$rounded-s};
+
+				flex: none;
+				inline-size: 5.5rem;
+
+				@include bp(tablet) {
+					inline-size: 7rem;
+				}
+
+				@include bp(desktop) {
+					inline-size: 100%;
+				}
+			}
+
+			.anime-hints-facts {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				gap: spacing(xs);
+				min-inline-size: 0;
+
+				@include bp(desktop) {
+					flex: none;
+				}
+
+				.anime-hints-rank,
+				.anime-hints-meta {
+					color: $color-tertiary;
+				}
+
+				.anime-hints-genres {
+					display: flex;
+					flex-wrap: wrap;
+					gap: spacing(xs);
+					margin-block-start: spacing(s);
+				}
+			}
+
+			.anime-hints-stack {
+				display: flex;
+				flex-basis: 100%;
+				flex-direction: column;
+				gap: spacing(xs);
+				padding-block-start: spacing(l);
+				border-block-start: $line solid $border-strong;
+
+				@include bp(desktop) {
+					flex-basis: auto;
+				}
+
+				.anime-hints-stack-text {
+					color: $color-tertiary;
+				}
+			}
+		}
+
+		.card {
+			--card-padding: #{spacing(s)} #{spacing(s)} #{spacing(l)};
+			--card-head-padding: #{spacing(m)} #{spacing(m)} 0;
+			--card-content-gap: #{spacing(xs)};
+
+			.anime-hints-preview {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+				padding-inline: spacing(xs);
+			}
+		}
+	}
+}

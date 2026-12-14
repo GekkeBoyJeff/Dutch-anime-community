@@ -15,7 +15,7 @@ import { NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_UR
 import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/members/buildMemberUrls';
 import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/messages/buildMessageUrls';
 import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/money/buildMoneyUrls';
-import { PICTIONARY_LIBRARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
+import { PICTIONARY_ANIME_HINTS_URL, PICTIONARY_LIBRARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { SURVEYS_URL } from '@/lib/surveys/buildSurveyUrls';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Database } from '@/types/database.types';
@@ -285,7 +285,7 @@ export const MODULES: ModuleEntry[] = [
 		description: 'Pictionary en de andere apps voor de stand',
 		url: APPS_URL,
 		pages: [],
-		fullScreenUrls: [PICTIONARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_LIBRARY_URL],
+		fullScreenUrls: [PICTIONARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_LIBRARY_URL, PICTIONARY_ANIME_HINTS_URL],
 	},
 	{
 		key: 'members',

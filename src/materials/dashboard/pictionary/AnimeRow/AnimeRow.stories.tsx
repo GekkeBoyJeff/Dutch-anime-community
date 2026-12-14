@@ -1,11 +1,11 @@
-// Storybook stories for AnimeRow: Attack on Titan in the library's list, with its cover, title and facts, the labels
-// that it has its three hints and that one of them is too long to keep, and an arrow (Default). With `isEnterTarget`
-// (in the controls) it stands out in yellow with the Enter key, as the first row under the field that names an anime.
-// The row draws its own list item.
+// Storybook stories for AnimeRow: Attack on Titan in the library's list, a link to the page of its hints, with its
+// cover, title and facts, the labels that it has its three hints and that one of them is too long to keep, and an arrow
+// (Default). With `isEnterTarget` (in the controls) it stands out in yellow with the Enter key, as the first row under
+// the field that names an anime, where `onChoose` makes it a button. The row draws its own list item.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { fn } from 'storybook/test';
 
+import { buildAnimeHintsUrl } from '@/lib/pictionary/buildPictionaryUrls';
 import { ATTACK_ON_TITAN } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
 
 import AnimeRow from './AnimeRow';
@@ -19,7 +19,7 @@ const meta: Meta<typeof AnimeRow> = {
 		column: 6,
 		docs: {
 			description: {
-				component: 'One anime in a list to choose from in Anime Pictionary, in the library or under the field that names an anime: its cover, its title and facts, its labels (how far its hints are; under the facts on a phone, at the end of the row from a tablet), and an arrow; pressing it opens or chooses the anime. The row that Enter chooses stands out and shows the Enter key instead of the arrow.',
+				component: 'One anime in a list to choose from in Anime Pictionary, in the library or under the field that names an anime: its cover, its title and facts, its labels (how far its hints are; under the facts on a phone, at the end of the row from a tablet), and an arrow; pressing it opens the anime\'s page (with `url`, a link) or chooses the anime (with `onChoose`, a button). The row that Enter chooses stands out and shows the Enter key instead of the arrow.',
 			},
 		},
 	},
@@ -38,7 +38,7 @@ const meta: Meta<typeof AnimeRow> = {
 			},
 		],
 		isEnterTarget: false,
-		onChoose: fn(),
+		url: buildAnimeHintsUrl(ATTACK_ON_TITAN.mal_id, new URLSearchParams()),
 	},
 };
 

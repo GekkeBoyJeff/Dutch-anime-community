@@ -1,6 +1,6 @@
 // AnimeRow is one anime in a list to choose from, in the library or under the field that names an anime: its cover, its
-// title and facts, its labels (how far its hints are), and an arrow; pressing it opens or chooses the anime. The row
-// that Enter chooses stands out and shows the Enter key instead of the arrow.
+// title and facts, its labels (how far its hints are), and an arrow; pressing it opens the anime's page (a link) or
+// chooses the anime (a button). The row that Enter chooses stands out and shows the Enter key instead of the arrow.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { classNames } from '@/lib/classNames';
@@ -21,8 +21,12 @@ export type AnimeRowProps = {
 	tags?: TagProps[];
 	// Whether Enter chooses this row. Defaults to false.
 	isEnterTarget?: boolean;
-	// Called with the anime when the row is pressed.
-	onChoose: (anime: CatalogAnime) => void;
+	// Where pressing the row goes, which makes it a link: in the library, the page of the anime's hints. Defaults to
+	// none: the row is a button that calls onChoose.
+	url?: string;
+	// Called with the anime when the row is pressed, under the field that names an anime. Defaults to none: the row is a
+	// link to url.
+	onChoose?: (anime: CatalogAnime) => void;
 	// Whether it cannot be pressed, for whoever may only look. Defaults to false.
 	disabled?: boolean;
 };
@@ -34,13 +38,15 @@ const AnimeRow = ({
 	anime,
 	tags = [],
 	isEnterTarget = false,
+	url,
 	onChoose,
 	disabled = false,
 }: AnimeRowProps) => (
 	<li className={classNames('anime-row', isEnterTarget && 'is-enter-target')}>
 		<Interactive
+			url={url}
 			disabled={disabled}
-			onClick={() => onChoose(anime)}
+			onClick={onChoose ? () => onChoose(anime) : undefined}
 		>
 			{anime.picture ? (
 				<Media

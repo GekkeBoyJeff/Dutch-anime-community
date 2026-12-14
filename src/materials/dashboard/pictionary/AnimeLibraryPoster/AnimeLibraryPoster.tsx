@@ -1,9 +1,7 @@
-// AnimeLibraryPoster is one anime in the library's grid: its cover with its place on AniList, its title, three dots
-// that count its own hints, and its labels; pressing it opens the anime to write its hints.
+// AnimeLibraryPoster is one anime in the library's grid: its cover with its place on AniList, its title, how many of
+// its own hints are written (HintCount), and its labels; it is a link to the page of the anime's hints.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
-import { classNames } from '@/lib/classNames';
-import { MAX_HINTS } from '@/lib/pictionary/hintShape';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
@@ -12,6 +10,7 @@ import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import HintCount from '@/materials/dashboard/pictionary/HintCount/HintCount';
 
 export type AnimeLibraryPosterProps = {
 	// The anime the poster shows.
@@ -22,8 +21,8 @@ export type AnimeLibraryPosterProps = {
 	hintCount: number;
 	// The labels under the dots. Defaults to none.
 	tags?: TagProps[];
-	// Called with the anime when the poster is pressed.
-	onChoose: (anime: CatalogAnime) => void;
+	// The page of the anime's hints, where the poster goes.
+	url: string;
 	// Whether it cannot be pressed, for whoever may only look. Defaults to false.
 	disabled?: boolean;
 };
@@ -42,13 +41,13 @@ const AnimeLibraryPoster = ({
 	rank,
 	hintCount,
 	tags = [],
-	onChoose,
+	url,
 	disabled = false,
 }: AnimeLibraryPosterProps) => (
 	<Interactive
+		url={url}
 		className="anime-library-poster"
 		disabled={disabled}
-		onClick={() => onChoose(anime)}
 	>
 		<span className="anime-library-poster-cover">
 			{anime.picture ? (
@@ -75,15 +74,7 @@ const AnimeLibraryPoster = ({
 			size="card"
 			element="span"
 		/>
-		<span className="anime-library-poster-hints">
-			{Array.from({ length: MAX_HINTS }, (_, index) => (
-				<span
-					key={index}
-					className={classNames('anime-library-poster-dot', index < hintCount && 'is-filled')}
-				/>
-			))}
-			<span className="body is-small anime-library-poster-count">{`${hintCount} van ${MAX_HINTS} hints`}</span>
-		</span>
+		<HintCount value={hintCount} />
 		{tags.map((tag) => (
 			<Tag
 				key={tag.value}

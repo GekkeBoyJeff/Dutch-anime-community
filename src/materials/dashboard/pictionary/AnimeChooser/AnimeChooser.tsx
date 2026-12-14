@@ -24,6 +24,7 @@ import {
 } from '@/lib/pictionary/animeFilters';
 import type { AnimeFilters, AnimeTypeBucket } from '@/lib/pictionary/animeFilters';
 import { canDrawAnime, findAnimeHints } from '@/lib/pictionary/findAnimeHints';
+import { getCatalogFailedState } from '@/lib/pictionary/readAnimeCatalog';
 import { EMPTY_SEARCH_RESULT, searchAnime } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -286,18 +287,7 @@ const AnimeChooser = ({
 									</span>
 								</div>
 							</div>
-							{hasFailed && (
-								<EmptyState
-									title="De animes laden niet"
-									text="Controleer de wifi van de stand en probeer het opnieuw. Wat al geladen was, blijft bewaard."
-									icon="rotate"
-									action={{
-										value: 'Opnieuw',
-										icon: 'rotate',
-										onClick: onCatalogRetry,
-									}}
-								/>
-							)}
+							{hasFailed && <EmptyState {...getCatalogFailedState(onCatalogRetry)} />}
 							{loaded && items.length === 0 && (
 								<EmptyState
 									title="Geen anime met deze filters"

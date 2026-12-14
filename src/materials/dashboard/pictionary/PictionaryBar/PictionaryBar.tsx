@@ -1,7 +1,8 @@
 // PictionaryBar is the bar on top of Anime Pictionary (a ToolBar). Off a round it shows the way back, DAC's logo with
 // the app's name, a pill about the "Publieksscherm" that opens it, the link to the library (for whoever may change
 // "Apps") and the settings; in a round the button that stops it, the clock with "+ 30 sec", what the "Publieksscherm"
-// shows, and the settings under ⋯. In the library the way back to the game, the app's name and the pill.
+// shows, and the settings under ⋯. In the library and on the page of one anime's hints the way back to the game, the
+// app's name and the pill.
 
 import { ADD_TIME_BUTTON } from '@/lib/pictionary/savedRound';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -58,7 +59,7 @@ export type PictionaryBarProps = {
 	// The address of the library of hints; without it the bar shows no link to it. Defaults to none.
 	libraryUrl?: string;
 	// Opens the settings: a button off a round, an item under ⋯ in one. Defaults to none: off a round no button, as in
-	// the library, which has no round.
+	// the library and on the page of one anime's hints, which have no round.
 	onSettingsOpen?: () => void;
 };
 

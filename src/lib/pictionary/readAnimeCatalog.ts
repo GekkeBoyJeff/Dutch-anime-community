@@ -1,9 +1,11 @@
 // What: reads an anime of Anime Pictionary's catalog the way the game shows it: its title, what its type is called, and
-// the facts under its title.
-// Why: every screen of the game shows an anime the same way.
+// the facts under its title; and what a screen of the game says when the catalog does not load.
+// Why: every screen of the game shows an anime, and a catalog that failed to load, the same way.
 // Use: getDisplayTitle(anime), getAnimeFacts(anime);
+// <EmptyState {...getCatalogFailedState(catalogAndHints.refetch)} />
 
 import type { AnimeType, CatalogAnime } from '@/data/pictionary/animeCatalog';
+import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 
 // The title the game shows: the English title when there is one, otherwise the main title.
 export const getDisplayTitle = (anime: CatalogAnime): string => anime.title_english?.trim() || anime.title;
@@ -39,3 +41,16 @@ export const getAnimeFacts = (anime: CatalogAnime): string => {
 
 	return facts.filter(Boolean).join(' · ');
 };
+
+// What a screen of the game says when the anime do not load (the stack, the library, one anime's hints), with
+// "Opnieuw", which loads them again.
+export const getCatalogFailedState = (onRetry: () => void): EmptyStateProps => ({
+	title: 'De animes laden niet',
+	text: 'Controleer de wifi van de stand en probeer het opnieuw. Wat al geladen was, blijft bewaard.',
+	icon: 'rotate',
+	action: {
+		value: 'Opnieuw',
+		icon: 'rotate',
+		onClick: onRetry,
+	},
+});

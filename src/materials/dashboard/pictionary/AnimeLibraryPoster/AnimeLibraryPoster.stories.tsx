@@ -2,8 +2,8 @@
 // three hints, which is too long to keep (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { fn } from 'storybook/test';
 
+import { buildAnimeHintsUrl } from '@/lib/pictionary/buildPictionaryUrls';
 import { ONE_PIECE } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
 
 import AnimeLibraryPoster from './AnimeLibraryPoster';
@@ -16,7 +16,7 @@ const meta: Meta<typeof AnimeLibraryPoster> = {
 		column: 3,
 		docs: {
 			description: {
-				component: 'One anime in the grid of the library of Anime Pictionary: its cover with its place on AniList, its title, three dots that count its own hints, and its labels; pressing it opens the anime to write its hints.',
+				component: 'One anime in the grid of the library of Anime Pictionary: its cover with its place on AniList, its title, three dots that count its own hints, and its labels; it is a link to the page of the anime\'s hints.',
 			},
 		},
 	},
@@ -31,7 +31,7 @@ const meta: Meta<typeof AnimeLibraryPoster> = {
 				icon: 'warning',
 			},
 		],
-		onChoose: fn(),
+		url: buildAnimeHintsUrl(ONE_PIECE.mal_id, new URLSearchParams()),
 	},
 };
 

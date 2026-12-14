@@ -144,17 +144,10 @@ const TodayDrawings = ({
 
 	return (
 		<Card
-			ariaLabel="Vandaag getekend"
+			title="Vandaag getekend"
+			note={items.length === 1 ? '1 ronde' : `${items.length} rondes`}
 			className="today-drawings"
 		>
-			<div className="today-drawings-head">
-				<Title
-					text="Vandaag getekend"
-					size="card"
-					element="h2"
-				/>
-				<p className="body is-small today-drawings-count">{items.length === 1 ? '1 ronde' : `${items.length} rondes`}</p>
-			</div>
 			<ul className="today-drawings-list">
 				{items.map((item) => (
 					<TodayDrawingItem

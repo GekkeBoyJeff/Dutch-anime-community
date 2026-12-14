@@ -1,12 +1,13 @@
-// Tests for the rules of a hint's text (countHintWords, isHintSavable), with the cases of the pgTAP test of their SQL
-// twins, private.are_pictionary_hint_texts_short() and private.are_pictionary_hints_valid()
-// (supabase/tests/pictionary_anime.test.sql), so the hint editor saves exactly what the database takes.
+// Tests for the rules of a hint's text and of an anime's hints (countHintWords, isHintSavable, areHintsSavable), with
+// the cases of the pgTAP test of their SQL twins, private.are_pictionary_hint_texts_short() and
+// private.are_pictionary_hints_valid() (supabase/tests/pictionary_anime.test.sql), so the page of an anime's hints
+// saves exactly what the database takes.
 
 import { describe, expect, it } from 'vitest';
 
 import type { AnimeHint } from '@/data/pictionary/animeHints';
 
-import { countHintWords, isHintSavable } from './hintShape';
+import { areHintsSavable, countHintWords, isHintSavable } from './hintShape';
 
 describe('countHintWords', () => {
 	// The table of the pgTAP test, in its order: a text, and how many words it has.
@@ -75,5 +76,32 @@ describe('isHintSavable', () => {
 		],
 	])('%s', (_, hint, isSavable) => {
 		expect(isHintSavable(hint)).toBe(isSavable);
+	});
+});
+
+describe('areHintsSavable', () => {
+	const hint: AnimeHint = {
+		kind: 'object',
+		text: 'Een strohoed',
+	};
+
+	it.each<[string, AnimeHint[], boolean]>([
+		['no hints', [], false],
+		['one hint', [hint], true],
+		['three hints', [hint, hint, hint], true],
+		['four hints', [hint, hint, hint, hint], false],
+		[
+			'a hint of seven words among good ones',
+			[
+				hint,
+				{
+					kind: 'moment',
+					text: 'Een twee drie vier vijf zes zeven',
+				},
+			],
+			false,
+		],
+	])('%s', (_, hints, isSavable) => {
+		expect(areHintsSavable(hints)).toBe(isSavable);
 	});
 });
