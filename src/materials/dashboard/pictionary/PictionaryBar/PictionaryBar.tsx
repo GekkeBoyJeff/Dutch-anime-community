@@ -1,7 +1,7 @@
 // PictionaryBar is the bar on top of Anime Pictionary (a ToolBar). Off a round it shows the way back, DAC's logo with
-// the app's name, a pill about the "Publieksscherm" that opens it, the library (for whoever may change "Apps") and the
-// settings; in a round the button that stops it, the clock with "+ 30 sec", what the "Publieksscherm" shows, and the
-// settings under ⋯.
+// the app's name, a pill about the "Publieksscherm" that opens it, the link to the library (for whoever may change
+// "Apps") and the settings; in a round the button that stops it, the clock with "+ 30 sec", what the "Publieksscherm"
+// shows, and the settings under ⋯. In the library the way back to the game, the app's name and the pill.
 
 import { ADD_TIME_BUTTON } from '@/lib/pictionary/savedRound';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -41,7 +41,7 @@ const SCREEN_PILLS: Record<PublicScreenStatus, TagProps> = {
 
 export type PictionaryBarProps = {
 	// The round button at the start, with its icon, its name for a screen reader and a url or an onClick: ← "Terug naar
-	// het dashboard" on the stack, × "Ronde stoppen" in a round and ← "Terug naar Anime Pictionary" on its result.
+	// het dashboard" on the stack, × "Ronde stoppen" in a round and × "Terug naar Anime Pictionary" on its result.
 	action: ButtonProps;
 	// Whether a round is on screen, from choosing its hint to its result: the bar then leaves out the logo and the
 	// app's name, and puts the settings and opening the "Publieksscherm" again under ⋯. Defaults to false.
@@ -56,14 +56,15 @@ export type PictionaryBarProps = {
 	// Opens the "Publieksscherm", or brings it to the front: the pill off a round, an item under ⋯ in one. Defaults to
 	// none.
 	onScreenOpen?: () => void;
-	// Opens the library of hints; without it the bar shows no button for it. Defaults to none.
-	onLibraryOpen?: () => void;
-	// Opens the settings.
-	onSettingsOpen: () => void;
+	// The address of the library of hints; without it the bar shows no link to it. Defaults to none.
+	libraryUrl?: string;
+	// Opens the settings: a button off a round, an item under ⋯ in one. Defaults to none: off a round no button, as in
+	// the library, which has no round.
+	onSettingsOpen?: () => void;
 };
 
 // The settings, and opening the "Publieksscherm" again, out of the way under ⋯ during a round.
-const getRoundMenu = (onSettingsOpen: () => void, onScreenOpen?: () => void): MenuItem[] => {
+const getRoundMenu = (onSettingsOpen?: () => void, onScreenOpen?: () => void): MenuItem[] => {
 	const items: MenuItem[] = [
 		{
 			label: 'Instellingen',
@@ -98,25 +99,27 @@ const attachTimeButton = (clock?: ToolBarClock, onTimeAdd?: () => void): ToolBar
 	};
 };
 
-// The library, when there is one, and the settings, at the end of the bar off a round.
-const getAppActions = (onSettingsOpen: () => void, onLibraryOpen?: () => void): ButtonProps[] => {
+// The library and the settings, each when there is one, at the end of the bar off a round.
+const getAppActions = (libraryUrl?: string, onSettingsOpen?: () => void): ButtonProps[] => {
 	const actions: ButtonProps[] = [];
 
-	if (onLibraryOpen) {
+	if (libraryUrl) {
 		actions.push({
 			value: 'Bibliotheek',
 			icon: 'book',
 			iconPosition: 'start',
 			ariaLabel: 'Bibliotheek',
-			onClick: onLibraryOpen,
+			url: libraryUrl,
 		});
 	}
 
-	actions.push({
-		icon: 'sliders',
-		ariaLabel: 'Instellingen',
-		onClick: onSettingsOpen,
-	});
+	if (onSettingsOpen) {
+		actions.push({
+			icon: 'sliders',
+			ariaLabel: 'Instellingen',
+			onClick: onSettingsOpen,
+		});
+	}
 
 	return actions;
 };
@@ -128,7 +131,7 @@ const PictionaryBar = ({
 	onTimeAdd,
 	screenStatus,
 	onScreenOpen,
-	onLibraryOpen,
+	libraryUrl,
 	onSettingsOpen,
 }: PictionaryBarProps) => {
 	const pill = screenStatus ? SCREEN_PILLS[screenStatus] : undefined;
@@ -152,7 +155,7 @@ const PictionaryBar = ({
 					onClick: onScreenOpen,
 				}
 				: undefined}
-			actions={isRound ? [] : getAppActions(onSettingsOpen, onLibraryOpen)}
+			actions={isRound ? [] : getAppActions(libraryUrl, onSettingsOpen)}
 			menuItems={isRound ? getRoundMenu(onSettingsOpen, onScreenOpen) : undefined}
 		/>
 	);

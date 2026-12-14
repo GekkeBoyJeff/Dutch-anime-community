@@ -4,7 +4,9 @@
 // Why: the round is kept in the tab (savedRound.ts), so a laptop that reloads in the middle of a round comes back to it;
 // every change goes through here, so the tab's copy and the screen never differ.
 // Use: const { round, result, drawing, now, changeDrawing, changeRound, choose, chooseOwnIdea, start, stop, end,
-// nameResultAnime, clearResult } = usePictionaryRound();
+// nameResultAnime, clearResult } = usePictionaryRound(); start(number) with the round's number of the day,
+// end(guessedAfterSeconds, drawnTime) with the seconds it took to guess or null, and how long it was drawn
+// (getDrawnTime).
 
 import { useEffect, useState } from 'react';
 
@@ -12,7 +14,7 @@ import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import { EMPTY_DRAWING } from '@/lib/pictionary/renderDrawing';
 import { clearRound, loadRound, saveRound } from '@/lib/pictionary/savedRound';
-import type { PictionaryRound } from '@/lib/pictionary/savedRound';
+import type { PictionaryRound, RoundDrawnTime } from '@/lib/pictionary/savedRound';
 
 // A round that ended, for the last screen.
 export type PictionaryResult = {
@@ -20,9 +22,15 @@ export type PictionaryResult = {
 	isOwnIdea: boolean;
 	// The MAL id of the anime; null for a round without a card whose anime the player has not named yet.
 	malId: number | null;
+	// Its number of the day on this device.
+	number: number;
 	drawnHints: number[];
 	// The seconds it took to guess, or null when nobody guessed it.
 	guessedAfterSeconds: number | null;
+	// The seconds it was drawn: until it was guessed or ended, and when the time ran out first, the time it had.
+	drawnSeconds: number;
+	// Whether nobody guessed it before the time ran out ("Tijd op").
+	isTimeUp: boolean;
 	// When it ended, for the day in DAC's stamp.
 	endedAt: Date;
 };
@@ -58,6 +66,7 @@ export const usePictionaryRound = () => {
 			isOwnIdea: false,
 			malId: anime.mal_id,
 			drawnHints: [],
+			number: null,
 			startedAt: null,
 			extraSeconds: 0,
 			hasNoLimit: false,
@@ -72,6 +81,7 @@ export const usePictionaryRound = () => {
 			isOwnIdea: true,
 			malId: null,
 			drawnHints: [],
+			number: null,
 			startedAt: null,
 			extraSeconds: 0,
 			hasNoLimit: false,
@@ -79,11 +89,12 @@ export const usePictionaryRound = () => {
 		setDrawing(EMPTY_DRAWING);
 	};
 
-	// The time starts, with the hint the player opened.
-	const start = () => {
+	// The time starts, with the hint the player opened or their own idea, and the round gets its number of the day.
+	const start = (number: number) => {
 		if (round) {
 			changeRound({
 				...round,
+				number,
 				startedAt: Date.now(),
 			});
 		}
@@ -95,8 +106,9 @@ export const usePictionaryRound = () => {
 		setRound(null);
 	};
 
-	const end = (guessedAfterSeconds: number | null) => {
-		if (!round) {
+	// Only a round whose time runs can end; it is numbered when its time starts.
+	const end = (guessedAfterSeconds: number | null, drawnTime: RoundDrawnTime) => {
+		if (!round || round.number === null) {
 			return;
 		}
 
@@ -104,8 +116,11 @@ export const usePictionaryRound = () => {
 		setResult({
 			isOwnIdea: round.isOwnIdea,
 			malId: round.malId,
+			number: round.number,
 			drawnHints: round.drawnHints,
 			guessedAfterSeconds,
+			drawnSeconds: drawnTime.seconds,
+			isTimeUp: guessedAfterSeconds === null && drawnTime.isTimeUp,
 			endedAt: new Date(),
 		});
 		setRound(null);

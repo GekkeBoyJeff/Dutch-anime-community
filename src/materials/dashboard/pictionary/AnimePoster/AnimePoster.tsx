@@ -3,6 +3,7 @@
 // round needs them.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
+import { canDrawAnime } from '@/lib/pictionary/findAnimeHints';
 import { MAX_HINTS } from '@/lib/pictionary/hintShape';
 import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -22,10 +23,6 @@ export type AnimePosterProps = {
 	onChoose: (anime: CatalogAnime) => void;
 };
 
-// Whether an anime with this many hand-written hints can be drawn: a round needs all three. The poster, the search's
-// line about the library and Enter in the search all go by it.
-export const canDrawAnime = (hintCount: number): boolean => hintCount >= MAX_HINTS;
-
 // The widest a cover is drawn: two in a row on a phone, three on a tablet, five on a computer.
 const COVER_SIZE: MediaSize = {
 	default: 180,
@@ -33,8 +30,9 @@ const COVER_SIZE: MediaSize = {
 	desktop: 260,
 };
 
-// The label on the cover: "✓ 3 hints" in green once it can be drawn, otherwise how far its hints are, in grey.
-const getHintTag = (hintCount: number): TagProps => {
+// The label on the cover: "✓ 3 hints" in green once it can be drawn, otherwise how far its hints are, in grey. A row
+// of the library shows the same label.
+export const getHintTag = (hintCount: number): TagProps => {
 	if (canDrawAnime(hintCount)) {
 		return {
 			value: `${MAX_HINTS} hints`,

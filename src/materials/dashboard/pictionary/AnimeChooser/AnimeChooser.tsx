@@ -23,7 +23,7 @@ import {
 	TYPE_BUCKETS,
 } from '@/lib/pictionary/animeFilters';
 import type { AnimeFilters, AnimeTypeBucket } from '@/lib/pictionary/animeFilters';
-import { findAnimeHints } from '@/lib/pictionary/findAnimeHints';
+import { canDrawAnime, findAnimeHints } from '@/lib/pictionary/findAnimeHints';
 import { EMPTY_SEARCH_RESULT, searchAnime } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -34,7 +34,6 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import AnimeFilterSheet from '@/materials/dashboard/pictionary/AnimeFilterSheet/AnimeFilterSheet';
-import { canDrawAnime } from '@/materials/dashboard/pictionary/AnimePoster/AnimePoster';
 import AnimeResults from '@/materials/dashboard/pictionary/AnimeResults/AnimeResults';
 import type { FoundAnime } from '@/materials/dashboard/pictionary/AnimeResults/AnimeResults';
 import AnimeStack from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack';

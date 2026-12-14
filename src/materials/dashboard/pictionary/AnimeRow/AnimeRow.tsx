@@ -1,5 +1,6 @@
-// AnimeRow is one anime in a list to choose from, in the search results or the library: its cover, its title and facts,
-// and an arrow. The row that Enter opens stands out and shows the Enter key instead of the arrow.
+// AnimeRow is one anime in a list to choose from, in the library or under the field that names an anime: its cover, its
+// title and facts, its labels (how far its hints are), and an arrow; pressing it opens or chooses the anime. The row
+// that Enter chooses stands out and shows the Enter key instead of the arrow.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { classNames } from '@/lib/classNames';
@@ -8,28 +9,39 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
+import Tag from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
 export type AnimeRowProps = {
 	// The anime the row shows.
 	anime: CatalogAnime;
-	// Whether Enter opens this row. Defaults to false.
+	// The labels beside its title: under the facts on a phone, at the end of the row from a tablet. Defaults to none.
+	tags?: TagProps[];
+	// Whether Enter chooses this row. Defaults to false.
 	isEnterTarget?: boolean;
 	// Called with the anime when the row is pressed.
 	onChoose: (anime: CatalogAnime) => void;
+	// Whether it cannot be pressed, for whoever may only look. Defaults to false.
+	disabled?: boolean;
 };
 
-// The width of a cover in a row: small, so a search shows many anime at once.
+// The width of a cover in a row: small, so the list shows many anime at once.
 const COVER_SIZE = 40;
 
 const AnimeRow = ({
 	anime,
+	tags = [],
 	isEnterTarget = false,
 	onChoose,
+	disabled = false,
 }: AnimeRowProps) => (
 	<li className={classNames('anime-row', isEnterTarget && 'is-enter-target')}>
-		<Interactive onClick={() => onChoose(anime)}>
+		<Interactive
+			disabled={disabled}
+			onClick={() => onChoose(anime)}
+		>
 			{anime.picture ? (
 				<Media
 					src={anime.picture}
@@ -51,6 +63,16 @@ const AnimeRow = ({
 				/>
 				<span className="body is-small anime-row-facts">{getAnimeFacts(anime)}</span>
 			</span>
+			{tags.length > 0 && (
+				<span className="anime-row-tags">
+					{tags.map((tag) => (
+						<Tag
+							key={tag.value}
+							{...tag}
+						/>
+					))}
+				</span>
+			)}
 			{isEnterTarget ? <Shortcut value="Enter" /> : <Icon name="chevron-right" />}
 		</Interactive>
 	</li>

@@ -1,9 +1,10 @@
 // What: finds an anime's hand-written hints in the hint list (its own, an alias's, or its first season's), whether it
 // has all three, and the list with one anime's hints saved.
 // Why: a sequel or a film shares the hints of the series it belongs to, and the deck, the round and the library must
-// find them the same way.
+// find them the same way. A round needs all three hints, so the deck, the search and the library count them by one
+// rule.
 // Use: const hints = findAnimeHints(hintList, anime, animeById);
-// const isComplete = hasAllHints(hintList, anime, animeById);
+// const isComplete = hasAllHints(hintList, anime, animeById); canDrawAnime(hints.length)
 // after a save: const next = addSavedHints(hintList, malId, hints);
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
@@ -47,10 +48,14 @@ export const findAnimeHints = (
 	return null;
 };
 
+// Whether an anime with this many hand-written hints can be drawn: a round needs all three. The search's posters, its
+// line about the library, Enter in the search and the deck all go by it.
+export const canDrawAnime = (hintCount: number): boolean => hintCount >= MAX_HINTS;
+
 // Whether an anime has all three hand-written hints (its own, the ones it is an alias of, or its first season's): the
-// deck deals only such anime, and the library lists the others to finish them.
+// deck deals only such anime.
 export const hasAllHints = (
 	hintList: AnimeHintList,
 	anime: CatalogAnime,
 	animeById: Map<number, CatalogAnime>,
-): boolean => findAnimeHints(hintList, anime, animeById)?.length === MAX_HINTS;
+): boolean => canDrawAnime(findAnimeHints(hintList, anime, animeById)?.length ?? 0);

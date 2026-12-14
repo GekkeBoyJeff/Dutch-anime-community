@@ -1,15 +1,16 @@
 // What: the shape of a survey's questions as the database stores them (surveys.pages) and of a filled-in survey's
 // answers (survey_responses.answers): pages a member goes through one by one, each with its questions, the follow-up
 // questions under an answer, and a rule that decides whether the page shows; and the few rules of that shape: the limits
-// the database holds it to, every question listed with its place, the answers a question can have, what a question
-// without a title is called, its number in the survey, how many questions and pages a survey has in words, and whether a
-// page has a rule.
+// the database holds it to, every question listed with its place, the answers a question can have, a score's average,
+// what a question without a title is called, its number in the survey, how many questions and pages a survey has in
+// words, and whether a page has a rule.
 // Why: the generated database types know both columns only as JSON, while the editor, the fill-in page, the results and
 // the export all read them, and the database checks them under the same names (find_survey_problem(),
 // submit_survey_response(), list_survey_answer_places(), migration put_survey_questions_on_pages).
 // Use: const pages = survey.pages as StoredSurveyPage[]; const questions = pages.flatMap((page) => page.questions);
 // const answers: SurveyAnswers = { [question.key]: 2 }; listSurveyAnswers(question); numberSurveyQuestions(pages);
-// describeSurveySize(pages); listSurveyQuestions(pages); <TextInput maxLength={MAX_SURVEY_TITLE} />
+// formatSurveyAverage(calculateSurveyAverage(question, counts, answered)); describeSurveySize(pages);
+// listSurveyQuestions(pages); <TextInput maxLength={MAX_SURVEY_TITLE} />
 
 // One choice (round buttons), several choices (boxes to tick), yes or no, a score, one choice from a long list with a
 // search, or open text.
@@ -184,6 +185,31 @@ export const listSurveyAnswers = (asked: SurveyAsked): SurveyAnswerOption[] => {
 
 	return answers;
 };
+
+// The average of a score: every score times how many gave it, divided by how many answered. counts are in the order
+// listSurveyAnswers() gives the scores; null before anyone answered.
+export const calculateSurveyAverage = (asked: SurveyAsked, counts: number[], answered: number): number | null => {
+	if (answered === 0) {
+		return null;
+	}
+
+	let total = 0;
+
+	listSurveyAnswers(asked).forEach((answer, index) => {
+		total += answer.place * (counts[index] ?? 0);
+	});
+
+	return total / answered;
+};
+
+// An average score with one decimal: "4,2".
+const AVERAGE_FORMAT = new Intl.NumberFormat('nl-NL', {
+	minimumFractionDigits: 1,
+	maximumFractionDigits: 1,
+});
+
+// A score's average as the results and the pdf write it: "4,2", or "–" before anyone answered.
+export const formatSurveyAverage = (average: number | null): string => (average === null ? '–' : AVERAGE_FORMAT.format(average));
 
 // A question's title, or until it has one what the cards and the list call it.
 export const getSurveyQuestionTitle = (asked: SurveyAsked): string => {

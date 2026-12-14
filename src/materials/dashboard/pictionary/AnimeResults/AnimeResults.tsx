@@ -6,6 +6,7 @@
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { TYPE_BUCKETS } from '@/lib/pictionary/animeFilters';
 import type { AnimeTypeBucket } from '@/lib/pictionary/animeFilters';
+import { canDrawAnime } from '@/lib/pictionary/findAnimeHints';
 import { TYPE_NAMES, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import { SEARCH_TIP } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
@@ -13,7 +14,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
-import AnimePoster, { canDrawAnime } from '@/materials/dashboard/pictionary/AnimePoster/AnimePoster';
+import AnimePoster from '@/materials/dashboard/pictionary/AnimePoster/AnimePoster';
 
 // One anime the search found, with how many hand-written hints it has.
 export type FoundAnime = {

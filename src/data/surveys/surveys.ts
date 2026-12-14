@@ -31,6 +31,7 @@ import type { QuoteProps } from '@/materials/dashboard/Quote/Quote';
 import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import type { SendSurveyAudience } from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
 import type { SurveyOpenAnswerItem } from '@/materials/dashboard/surveys/SurveyOpenAnswerList/SurveyOpenAnswerList';
+import type { SurveyReportAnswers } from '@/materials/dashboard/surveys/SurveyReport/SurveyReport';
 import type { SurveyFollowUpResult, SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { SurveyResultPageItem } from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
@@ -521,7 +522,7 @@ export const openAnswersQuery = (surveyId: number, asked: SurveyAsked, selection
 });
 
 // Every answer to one open question that the selection holds (none: every answer), also for read access: for the pdf,
-// and for the csv of one question. Loaded when "Exporteren" is pressed.
+// and for the csv of one question, loaded when its "Exporteren" is pressed.
 export const loadAllOpenAnswers = (surveyId: number, questionKey: string, selection: SurveyAnswerSelection = EVERY_ANSWER) => loadInPages(async (from, to) => {
 	const page = await loadOpenAnswerPage(surveyId, questionKey, selection, from, to - from + 1);
 
@@ -530,6 +531,36 @@ export const loadAllOpenAnswers = (surveyId: number, questionKey: string, select
 		data: page.answers,
 		error: null,
 	};
+});
+
+// Every answer to each open question and open follow-up question that has any, in the order of the survey, as quotes
+// with who gave it and, under a follow-up question that several answers open, the answer that opened it ("Gaf een 2 ·
+// Anoniem"); with filters, only of the responses that gave those answers. The pages come from the survey's own query.
+const loadReportAnswers = async (surveyId: number, filters: SurveyCondition[], client: QueryClient): Promise<SurveyReportAnswers[]> => {
+	const loaded = await client.query(surveyQuery(surveyId));
+	const openQuestions = listSurveyQuestions(loaded?.pages ?? []).filter(({ asked }) => asked.kind === 'open');
+	const groups = await Promise.all(openQuestions.map(async ({ asked, parent }) => {
+		const answers = await loadAllOpenAnswers(surveyId, asked.key, {
+			...EVERY_ANSWER,
+			filters,
+		});
+
+		return {
+			asked,
+			parent,
+			items: answers.map((answer) => toAnswerQuote(answer, asked, parent)),
+		};
+	}));
+
+	return groups.filter((group) => group.items.length > 0);
+};
+
+// "Alle open antwoorden achteraan" in the pdf of a survey's results, and how many pages they take in "Exporteren":
+// every answer to each open question that has any. survey_open_answers() refuses whoever has no access to "Inhoud", and
+// gives the names only to edit access.
+export const surveyReportAnswersQuery = (surveyId: number, filters: SurveyCondition[] = []) => queryOptions({
+	queryKey: [...SURVEYS_KEY, surveyId, 'report-answers', filters],
+	queryFn: ({ client }) => loadReportAnswers(surveyId, filters, client),
 });
 
 // Every response to a survey with how it was filled in and its answers, for the csv: RLS gives them to edit access

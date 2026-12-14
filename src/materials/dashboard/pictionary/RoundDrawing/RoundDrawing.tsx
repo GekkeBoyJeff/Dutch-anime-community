@@ -17,8 +17,8 @@ import { getGenreLabels } from '@/lib/pictionary/animeFilters';
 import type { DrawingPlace } from '@/lib/pictionary/pictionarySettings';
 import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
-import { ADD_SECONDS, ADD_TIME_BUTTON, addSeconds, formatRoundTime, getElapsedSeconds, getRemainingSeconds, getRoundClock, OWN_IDEA_TITLE } from '@/lib/pictionary/savedRound';
-import type { PictionaryRound } from '@/lib/pictionary/savedRound';
+import { ADD_SECONDS, ADD_TIME_BUTTON, addSeconds, formatRoundTime, getDrawnTime, getRoundClock, OWN_IDEA_TITLE } from '@/lib/pictionary/savedRound';
+import type { PictionaryRound, RoundDrawnTime } from '@/lib/pictionary/savedRound';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -66,8 +66,9 @@ export type RoundDrawingProps = {
 	onStart: () => void;
 	// Puts the anime back in the stack and takes the next card ("Andere anime"), before the time starts.
 	onSkip: () => void;
-	// Ends the round, with the seconds it took when it was guessed, or null when it was not.
-	onEnd: (guessedAfterSeconds: number | null) => void;
+	// Ends the round: whether it was guessed, and how long it was drawn (getDrawnTime), which for a guess is how long it
+	// took.
+	onEnd: (isGuessed: boolean, drawnTime: RoundDrawnTime) => void;
 };
 
 // The keys that press "Geraden!": Enter on a keyboard, and the "next" button of a presentation clicker, which sends
@@ -551,10 +552,12 @@ const RoundDrawing = ({
 	const idea = round.isOwnIdea ? OWN_IDEA_HEADING : openHint?.text ?? null;
 	// A round with a card waits for a hint; one without a card can start at once.
 	const canStart = round.isOwnIdea || round.drawnHints.length > 0;
-	const isTimeUp = isStarted && !round.hasNoLimit && getRemainingSeconds(round, roundSeconds, now) === 0;
+	const isTimeUp = getDrawnTime(round, roundSeconds, now).isTimeUp;
 
 	const handleTimeAdd = (seconds: number) => onRoundChange(addSeconds(round, roundSeconds, seconds, Date.now()));
-	const handleGuessed = () => onEnd(getElapsedSeconds(round, Date.now()));
+	const endRound = (isGuessed: boolean) => onEnd(isGuessed, getDrawnTime(round, roundSeconds, Date.now()));
+	const handleGuessed = () => endRound(true);
+	const handleNotGuessed = () => endRound(false);
 
 	// Before the time starts a hint opened replaces the one opened before, so the player can still choose; once it runs,
 	// it is drawn as well.
@@ -631,7 +634,7 @@ const RoundDrawing = ({
 						onOwnIdea={onOwnIdea}
 						onStart={onStart}
 						onSkip={onSkip}
-						onNotGuessed={() => onEnd(null)}
+						onNotGuessed={handleNotGuessed}
 						onGuessed={handleGuessed}
 					/>
 				</Column>
@@ -639,7 +642,7 @@ const RoundDrawing = ({
 			<TimeUpDialog
 				open={isTimeUp}
 				onGuessed={handleGuessed}
-				onNotGuessed={() => onEnd(null)}
+				onNotGuessed={handleNotGuessed}
 				onTimeAdd={handleTimeAdd}
 				onNoLimit={() => onRoundChange({
 					...round,

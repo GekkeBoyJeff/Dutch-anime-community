@@ -8,8 +8,8 @@
 // signed-in member. A page that narrows a query with `select` shares its cache entry, so its base query is listed;
 // Start, whose frame combines several queries, lists the first of them, the events. Not listed: the page editor, which
 // forgets its page as soon as it closes (gcTime 0), so a page fetched ahead would be gone before it opens; the pages
-// without a query of their own (Apps, the placeholders); and Anime Pictionary, which starts from three queries and,
-// like the page editor, forgets one of them, its hints, as soon as the game closes (gcTime 0).
+// without a query of their own (Apps, the placeholders); and Anime Pictionary with its library, which start from
+// several queries and, like the page editor, forget one of them, the hints, as soon as they close (gcTime 0).
 
 import type { QueryClient } from '@tanstack/react-query';
 
@@ -43,7 +43,7 @@ import { moneyEventCostsQuery } from '@/data/money/costsOfYear';
 import { incomesQuery } from '@/data/money/incomes';
 import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import { notificationsQuery } from '@/data/notifications/notifications';
-import { surveyQuery, surveysQuery, questionAnswersQuery } from '@/data/surveys/surveys';
+import { questionAnswersQuery, surveyQuery, surveyResultsQuery, surveysQuery } from '@/data/surveys/surveys';
 import { isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
 import { readSurveyFilters } from '@/lib/surveys/buildSurveyUrls';
 
@@ -83,7 +83,13 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/geld/jaaroverzicht/': (client) => client.prefetchQuery(moneyEventsQuery()),
 	'/dashboard/inhoud/': (client) => client.prefetchQuery(sitePagesQuery()),
 	'/dashboard/inhoud/enquetes/': (client) => client.prefetchQuery(surveysQuery()),
-	'/dashboard/inhoud/enquetes/enquete/': (client, params) => client.prefetchQuery(surveyQuery(getId(params))),
+	// The survey, and its results with the filters in its address, which its "Resultaten" shows at once.
+	'/dashboard/inhoud/enquetes/enquete/': async (client, params) => {
+		await Promise.all([
+			client.prefetchQuery(surveyQuery(getId(params))),
+			client.prefetchQuery(surveyResultsQuery(getId(params), readSurveyFilters(params))),
+		]);
+	},
 	'/dashboard/inhoud/enquetes/enquete/antwoorden/': (client, params) => client.prefetchQuery(questionAnswersQuery(getId(params), params.get('vraag') ?? '', readSurveyFilters(params))),
 	'/dashboard/inhoud/media/': (client) => client.prefetchQuery(mediaWithEventsQuery()),
 	'/dashboard/inhoud/posts/': (client) => client.prefetchQuery(postsQuery()),
