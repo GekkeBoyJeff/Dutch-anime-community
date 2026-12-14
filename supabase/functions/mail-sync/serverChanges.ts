@@ -9,6 +9,7 @@
 import type { Buffer } from 'node:buffer';
 
 import type { ImapFlow } from 'npm:imapflow@2.10.0';
+import { htmlToText } from 'npm:html-to-text@9.0.5';
 import { simpleParser } from 'npm:mailparser@3.14.1';
 
 import { withFolder } from '../_shared/mailServer.ts';
@@ -116,6 +117,17 @@ export const findMailFiles = (parsed: Awaited<ReturnType<typeof simpleParser>>) 
 		part: attachment.partId ?? '1',
 	}));
 
+// The text of a parsed mail. A mail written as HTML only (some mail apps send a reply that way) has no text part, and
+// mailparser then gives no text when the HTML is inside a multipart mail; its HTML is turned into text the way
+// mailparser does it for a mail that is only HTML.
+const getMailText = (parsed: Awaited<ReturnType<typeof simpleParser>>): string => {
+	if (parsed.text) {
+		return parsed.text;
+	}
+
+	return typeof parsed.html === 'string' ? htmlToText(parsed.html) : '';
+};
+
 // Stores one new mail from the inbox where it is on the server, then a row for each file that came with it. A mail
 // read in webmail before it got here comes in read.
 const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFolder, mail: ListedMail, source: Buffer) => {
@@ -137,7 +149,7 @@ const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFol
 			from_name: sender?.name ? sender.name.slice(0, MAX_NAME_LENGTH) : null,
 			to_address: mailbox.address,
 			subject: (parsed.subject ?? '').slice(0, MAX_SUBJECT_LENGTH),
-			body: (parsed.text ?? '').slice(0, MAX_BODY_LENGTH),
+			body: getMailText(parsed).slice(0, MAX_BODY_LENGTH),
 			sent_or_received_at: (parsed.date ?? new Date()).toISOString(),
 			// The database finds the conversation of the mail from these two.
 			in_reply_to: parsed.inReplyTo && parsed.inReplyTo.length <= MAX_HEADER_LENGTH ? parsed.inReplyTo : null,
