@@ -1,10 +1,12 @@
-// What: the round on stage, kept for this tab: the anime, the hints drawn, when the time started and the time added, and
-// the seconds left or used.
+// What: the round on stage, kept for this tab: the anime, the hints drawn, its number of the day, when the time started
+// and the time added, and the seconds left or used.
 // Why: on stage a bumped laptop can reload the page in the middle of a round; the drawer must come back to the same
-// anime and hints with the time that was left, not a fresh minute. sessionStorage survives a reload and ends with the
-// tab, so leaving the stage ends the round. (The hints themselves need no saving: they come out the same every time.)
+// anime and hints with the time that was left and the same number, not a fresh minute. sessionStorage survives a
+// reload and ends with the tab, so leaving the stage ends the round. (The hints themselves need no saving: they come
+// out the same every time.)
 // Use: saveRound(round) after every change, loadRound() when the page opens, clearRound() when the round ends;
 // getRoundClock(round, settings.roundSeconds, now) for what a clock shows, as formatRoundTime(clock.seconds);
+// getDrawnTime(round, settings.roundSeconds, now) for whether the time ran out and how long it was drawn when it ends;
 // <Button {...ADD_TIME_BUTTON} onClick={() => onRoundChange(addSeconds(round, roundSeconds, ADD_SECONDS, Date.now()))} />.
 
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -33,6 +35,9 @@ export type PictionaryRound = {
 	// the others are drawn as well. Empty until the player opens one, and while they draw something they know
 	// themselves.
 	drawnHints: number[];
+	// Its number of the day on this device ("Ronde 12"), given when the time starts: the rounds kept today plus one.
+	// Null until "Start de tijd".
+	number: number | null;
 	// When the time started, in milliseconds; null until "Start de tijd".
 	startedAt: number | null;
 	// The seconds the host added on top of the time per round.
@@ -47,8 +52,9 @@ let memoryRound: string | null = null;
 
 const isRound = (value: unknown): value is PictionaryRound => {
 	const round = value as PictionaryRound | null;
+	const hasNumber = round?.number === null || typeof round?.number === 'number';
 
-	return typeof round?.malId === 'number' && Array.isArray(round.drawnHints) && typeof round.extraSeconds === 'number';
+	return typeof round?.malId === 'number' && Array.isArray(round.drawnHints) && hasNumber && typeof round.extraSeconds === 'number';
 };
 
 // The round of this tab, or null. There is no window while the page is rendered for the static export.
@@ -95,7 +101,7 @@ export const clearRound = (): void => {
 };
 
 // The seconds from the start until `now` (in milliseconds); 0 before the start.
-export const getElapsedSeconds = (round: PictionaryRound, now: number): number => {
+const getElapsedSeconds = (round: PictionaryRound, now: number): number => {
 	if (round.startedAt === null) {
 		return 0;
 	}
@@ -104,7 +110,7 @@ export const getElapsedSeconds = (round: PictionaryRound, now: number): number =
 };
 
 // The seconds left at `now`: all of them before the start, 0 once the time is up.
-export const getRemainingSeconds = (round: PictionaryRound, roundSeconds: number, now: number): number => {
+const getRemainingSeconds = (round: PictionaryRound, roundSeconds: number, now: number): number => {
 	const totalSeconds = roundSeconds + round.extraSeconds;
 
 	return Math.max(0, totalSeconds - getElapsedSeconds(round, now));
@@ -136,6 +142,33 @@ export const getRoundClock = (round: PictionaryRound, roundSeconds: number, now:
 		seconds,
 		left: seconds / (roundSeconds + round.extraSeconds),
 		isEnding: seconds <= ENDING_SECONDS,
+	};
+};
+
+// How long a round was drawn at `now`, and whether its time ran out: when it ends, for its last screen, and while it
+// runs, for the question "De tijd is om".
+export type RoundDrawnTime = {
+	// The seconds since the start; when the time ran out, the time the round had, however long the host then took to
+	// say how it ended.
+	seconds: number;
+	// Whether the time ran out. Never before the start or without a limit.
+	isTimeUp: boolean;
+};
+
+export const getDrawnTime = (round: PictionaryRound, roundSeconds: number, now: number): RoundDrawnTime => {
+	const elapsedSeconds = getElapsedSeconds(round, now);
+	const totalSeconds = roundSeconds + round.extraSeconds;
+
+	if (round.hasNoLimit || elapsedSeconds < totalSeconds) {
+		return {
+			seconds: elapsedSeconds,
+			isTimeUp: false,
+		};
+	}
+
+	return {
+		seconds: totalSeconds,
+		isTimeUp: true,
 	};
 };
 

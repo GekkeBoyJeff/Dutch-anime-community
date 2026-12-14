@@ -1,225 +1,277 @@
-// RoundResult is the end of a round, for everyone to see: the drawing (when it was drawn on this screen, to keep as a
-// picture) or the anime's cover, as large as the screen allows, with Amelia waving; whether it was guessed and how fast,
-// which anime it was, the hints with the drawn ones marked, and DAC's stamp with the event and the day. Then the next
-// player.
+// RoundResult is how a round of Anime Pictionary ended, on the drawer's screen: the drawing with DAC's stamp in it (for
+// a round drawn on paper, the anime's cover), the round's number and anime, whether it was guessed, and its facts (the
+// time, the hint drawn and today's guessed rounds), with the way to the next round.
 
 import type { CSSProperties } from 'react';
 
-import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { classNames } from '@/lib/classNames';
-import { formatRoundOutcome, getRoundOutcomeTone } from '@/lib/pictionary/formatRoundOutcome';
 import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import { HINT_KINDS } from '@/lib/pictionary/hintShape';
-import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
+import { formatRoundTime } from '@/lib/pictionary/savedRound';
 import Button from '@/materials/basics/Button/Button';
-import Column from '@/materials/basics/Column/Column';
-import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaSize } from '@/materials/basics/Media/Media';
-import Tag from '@/materials/basics/Tag/Tag';
+import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
+import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import DrawingView from '@/materials/dashboard/pictionary/DrawingView/DrawingView';
 import RoundStamp from '@/materials/dashboard/pictionary/RoundStamp/RoundStamp';
 
+// How many of today's rounds on this device were guessed and how many were played, this one included.
+export type TodayRoundCount = {
+	guessed: number;
+	played: number;
+};
+
 export type RoundResultProps = {
-	// The anime that was drawn.
-	anime: CatalogAnime;
-	// The hints, each a kind and its words.
-	hints: AnimeHint[];
-	// The places of the hints that were drawn.
-	drawnHints: number[];
-	// How the round ended: how fast it was guessed, and the event and the day in DAC's stamp.
+	// The round's number of the day on this device: "Ronde 12".
+	number: number;
+	// How the round ended: what was drawn, how fast it was guessed, and the event and the day in DAC's stamp.
 	answer: RoundAnswer;
-	// The drawing made on this screen, shown instead of the cover; null when the player drew on paper.
+	// The seconds it was drawn: until it was guessed, or until it ended; when the time ran out first, the time it had.
+	drawnSeconds: number;
+	// Whether nobody guessed it before the time ran out: its time then says "Tijd op".
+	isTimeUp: boolean;
+	// The hints of the anime, each a kind and its words.
+	hints: AnimeHint[];
+	// The places of the hints that were drawn, the first one opened first; empty when none was, and the facts then leave
+	// the hint out.
+	drawnHints: number[];
+	// How many of today's rounds on this device were guessed and played, this one included: "26 van 34".
+	todayCount: TodayRoundCount;
+	// Whether the "Publieksscherm" shows the answer now; the text under the outcome then says so.
+	isOnPublicScreen: boolean;
+	// The drawing made on this screen; null when it was drawn on paper, and the cover shows instead.
 	drawing: PictionaryDrawing | null;
-	// Saves the drawing as a picture ("Tekening bewaren").
+	// The anime's cover, for a round drawn on paper. Defaults to none: an empty frame.
+	media?: MediaProps;
+	// Saves the drawing as a picture ("Tekening bewaren"), which only a round with a drawing offers.
 	onSave: () => void;
-	// Back to the stack for the next player.
+	// Back to the stack ("Terug naar het overzicht").
+	onOverview: () => void;
+	// Opens the next card at once ("Volgende ronde").
 	onNext: () => void;
 };
 
-// The widest the cover and Amelia are drawn.
+// The widest the cover is drawn: as high as up to half the screen, and on a desktop at most as wide as a drawing.
 const COVER_SIZE: MediaSize = {
-	default: 360,
+	default: 320,
 	tablet: 480,
-	desktop: 560,
-};
-const AMELIA_SIZE: MediaSize = {
-	default: 96,
-	tablet: 160,
-	desktop: 190,
+	desktop: 460,
 };
 
-type RoundResultFrameProps = {
-	// The anime that was drawn, for its cover.
-	anime: CatalogAnime;
-	// The drawing made on this screen, shown instead of the cover; null when the player drew on paper.
+// The colour of a fact's circle: green for a guess, orange for a round nobody guessed, yellow for the rest.
+type RoundFactTint = 'green' | 'orange' | 'yellow';
+
+// One fact under the outcome: an icon in a coloured circle, its value and what it is.
+type RoundFact = {
+	icon: IconName;
+	tint: RoundFactTint;
+	value: string;
+	label: string;
+};
+
+// What the drawer reads under "Geraden!" or "Niet geraden", and, while it does, that the "Publieksscherm" shows the
+// answer.
+const getOutcomeText = (guessedAfterSeconds: number | null, isOnPublicScreen: boolean): string => {
+	const outcome = guessedAfterSeconds === null
+		? 'Niemand had hem op tijd.'
+		: `Het publiek had hem in ${formatRoundTime(guessedAfterSeconds)}.`;
+
+	if (!isOnPublicScreen) {
+		return outcome;
+	}
+
+	return `${outcome} Het publieksscherm laat nu het antwoord zien.`;
+};
+
+// The hint the player chose to draw, by its number and its kind; none when no hint was drawn.
+const getHintFact = (hints: AnimeHint[], drawnHints: number[]): RoundFact | null => {
+	const firstIndex = drawnHints[0];
+	const firstHint = firstIndex === undefined ? undefined : hints[firstIndex];
+
+	if (firstIndex === undefined || !firstHint) {
+		return null;
+	}
+
+	return {
+		icon: HINT_KINDS[firstHint.kind].icon,
+		tint: 'yellow',
+		value: `Hint ${firstIndex + 1}`,
+		label: HINT_KINDS[firstHint.kind].label,
+	};
+};
+
+type RoundResultPaperProps = {
+	// How the round ended, for DAC's stamp.
+	answer: RoundAnswer;
+	// The drawing made on this screen, or null for the cover.
 	drawing: PictionaryDrawing | null;
+	// The anime's cover, or none for an empty frame.
+	media?: MediaProps;
 };
 
-// The drawing or the cover, as large as its shape fits in the room there is, with Amelia waving beside it.
-const RoundResultFrame = ({
-	anime,
+// The drawing on its white sheet, or the cover, as large as its shape fits in the room there is, with DAC's stamp in its
+// corner.
+const RoundResultPaper = ({
+	answer,
 	drawing,
-}: RoundResultFrameProps) => {
-	// The frame takes the shape of the drawing (the cover's is the stylesheet's own), and the stylesheet makes it as
-	// large as that shape fits in the room there is.
-	const frameStyle = drawing ? { '--round-result-ratio': 1 / drawing.aspect } as CSSProperties : undefined;
+	media,
+}: RoundResultPaperProps) => {
+	// The room takes the shape of the drawing (the cover's is the stylesheet's own), and the stylesheet makes the paper as
+	// large as that shape fits in it.
+	const roomStyle = drawing ? { '--round-result-ratio': 1 / drawing.aspect } as CSSProperties : undefined;
 
 	return (
 		<div
-			className="round-result-frame"
-			style={frameStyle}
+			className="round-result-room"
+			style={roomStyle}
 		>
-			{drawing && (
-				<div className="round-result-drawing">
-					<DrawingView drawing={drawing} />
-				</div>
-			)}
-			{!drawing && anime.picture && (
-				<Media
-					src={anime.picture}
-					alt=""
-					ratio="2by3"
-					size={COVER_SIZE}
-					className="round-result-picture"
-				/>
-			)}
-			{!drawing && !anime.picture && (
-				<PhotoPlaceholder
-					ratio="2by3"
-					size={COVER_SIZE}
-					className="round-result-picture"
-				/>
-			)}
-			<Media
-				variant="plain"
-				src="/media/amelia-zwaait.webp"
-				alt=""
-				size={AMELIA_SIZE}
-				ratio="1by1"
-				className="round-result-amelia"
-			/>
-		</div>
-	);
-};
-
-type RoundResultHintsProps = {
-	// The hints, each a kind and its words.
-	hints: AnimeHint[];
-	// The places of the hints that were drawn.
-	drawnHints: number[];
-};
-
-// The anime's hints in a row, the drawn ones green with a check.
-const RoundResultHints = ({
-	hints,
-	drawnHints,
-}: RoundResultHintsProps) => (
-	<ul className="round-result-hints">
-		{hints.map((hint, index) => {
-			const isDrawn = drawnHints.includes(index);
-
-			return (
-				<li
-					key={hint.text}
-					className={classNames('round-result-hint', isDrawn && 'is-drawn')}
-				>
-					<span className="round-result-number">{isDrawn ? <Icon name="check" /> : index + 1}</span>
-					<Icon name={HINT_KINDS[hint.kind].icon} />
-					{hint.text}
-				</li>
-			);
-		})}
-	</ul>
-);
-
-const RoundResult = ({
-	anime,
-	hints,
-	drawnHints,
-	answer,
-	drawing,
-	onSave,
-	onNext,
-}: RoundResultProps) => (
-	<div className="round-result">
-		<Columns>
-			<Column
-				span={{
-					default: 12,
-					desktop: 6,
-				}}
-				className="round-result-cover"
-			>
-				<RoundResultFrame
-					anime={anime}
-					drawing={drawing}
-				/>
-			</Column>
-			<Column
-				span={{
-					default: 12,
-					desktop: 6,
-				}}
-				className="round-result-text"
-			>
-				<Tag
-					value={formatRoundOutcome(answer.guessedAfterSeconds)}
-					tone={getRoundOutcomeTone(answer.guessedAfterSeconds)}
-					isPill
-				/>
-				<div className="round-result-anime">
-					<Title
-						text={getDisplayTitle(anime)}
-						size={1}
+			<div className="round-result-paper">
+				{drawing && (
+					<div className="round-result-drawing">
+						<DrawingView drawing={drawing} />
+					</div>
+				)}
+				{!drawing && media?.src && (
+					<Media
+						src={media.src}
+						alt={media.alt}
+						ratio="2by3"
+						size={COVER_SIZE}
 					/>
-					<p className="body round-result-facts">{getAnimeFacts(anime)}</p>
-				</div>
-				<RoundResultHints
-					hints={hints}
-					drawnHints={drawnHints}
-				/>
-				<div className="round-result-actions">
-					<Button
-						value="Volgende speler"
-						icon="arrow-right"
-						iconPosition="start"
-						className="round-result-next"
-						onClick={onNext}
+				)}
+				{!drawing && !media?.src && (
+					<PhotoPlaceholder
+						ratio="2by3"
+						size={COVER_SIZE}
 					/>
-					{drawing && (
-						<Button
-							variant="outline"
-							value="Tekening bewaren"
-							icon="download"
-							iconPosition="start"
-							className="round-result-save is-hidden"
-							onClick={onSave}
-						/>
-					)}
-					{drawing && (
-						<Button
-							variant="outline"
-							icon="download"
-							ariaLabel="Tekening bewaren"
-							className="round-result-save-icon is-hidden"
-							onClick={onSave}
-						/>
-					)}
-				</div>
+				)}
 				<RoundStamp
 					eventName={answer.eventName}
 					day={answer.day}
 					size="s"
 				/>
-			</Column>
-		</Columns>
-	</div>
+			</div>
+		</div>
+	);
+};
+
+type RoundResultFactsProps = {
+	// The facts, in the order they are read.
+	items: RoundFact[];
+};
+
+// The facts in a row, or on a phone as a list on a card.
+const RoundResultFacts = ({ items }: RoundResultFactsProps) => (
+	<Card>
+		<ul className="round-result-facts">
+			{items.map((fact) => (
+				<li
+					key={fact.label}
+					className="round-result-fact"
+				>
+					<span className={classNames('round-result-fact-icon', `is-${fact.tint}`)}>
+						<Icon name={fact.icon} />
+					</span>
+					<span className="round-result-fact-text">
+						<Title
+							text={fact.value}
+							size="card"
+							element="span"
+						/>
+						<span className="body is-caption round-result-fact-label">{fact.label}</span>
+					</span>
+				</li>
+			))}
+		</ul>
+	</Card>
 );
+
+const RoundResult = ({
+	number,
+	answer,
+	drawnSeconds,
+	isTimeUp,
+	hints,
+	drawnHints,
+	todayCount,
+	isOnPublicScreen,
+	drawing,
+	media,
+	onSave,
+	onOverview,
+	onNext,
+}: RoundResultProps) => {
+	const isGuessed = answer.guessedAfterSeconds !== null;
+	const hintFact = getHintFact(hints, drawnHints);
+	const facts: RoundFact[] = [
+		{
+			icon: isGuessed ? 'check' : 'timer',
+			tint: isGuessed ? 'green' : 'orange',
+			value: formatRoundTime(drawnSeconds),
+			label: isTimeUp ? 'Tijd op' : 'Tijd',
+		},
+		...(hintFact ? [hintFact] : []),
+		{
+			icon: 'stack',
+			tint: 'yellow',
+			value: `${todayCount.guessed} van ${todayCount.played}`,
+			label: 'Vandaag geraden',
+		},
+	];
+
+	return (
+		<div className="round-result">
+			<div className="round-result-answer">
+				<RoundResultPaper
+					answer={answer}
+					drawing={drawing}
+					media={media}
+				/>
+				<Title
+					text={`Ronde ${number} · ${answer.title}`}
+					size="caption-caps"
+					className="round-result-round"
+				/>
+				<Title
+					value={isGuessed ? 'Geraden!' : 'Niet geraden'}
+					size={2}
+					element="h1"
+					className="round-result-outcome"
+				/>
+				<p className="body round-result-text is-hidden">{getOutcomeText(answer.guessedAfterSeconds, isOnPublicScreen)}</p>
+				<RoundResultFacts items={facts} />
+			</div>
+			<div className="round-result-actions">
+				{drawing && (
+					<Button
+						variant="outline"
+						value="Tekening bewaren"
+						icon="download"
+						iconPosition="start"
+						className="round-result-save"
+						onClick={onSave}
+					/>
+				)}
+				<Button
+					variant="outline"
+					value="Terug naar het overzicht"
+					className="round-result-overview is-hidden"
+					onClick={onOverview}
+				/>
+				<Button
+					value="Volgende ronde"
+					icon="arrow-right"
+					onClick={onNext}
+				/>
+			</div>
+		</div>
+	);
+};
 
 export default RoundResult;
