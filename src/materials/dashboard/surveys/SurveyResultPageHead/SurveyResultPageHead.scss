@@ -1,0 +1,13 @@
+.survey-result-page-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(s) spacing(m);
+
+	.survey-result-page-head-people {
+		margin-inline-start: auto;
+		color: $color-tertiary;
+		@include type(caption);
+		font-weight: $weight-regular;
+	}
+}

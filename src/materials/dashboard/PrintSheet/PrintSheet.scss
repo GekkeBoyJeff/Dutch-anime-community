@@ -1,8 +1,14 @@
 .print-sheet {
-	display: none;
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
 
 	@media print {
-		display: block;
+		position: static;
+		overflow: visible;
+		visibility: visible;
 		color: $color;
 	}
 }

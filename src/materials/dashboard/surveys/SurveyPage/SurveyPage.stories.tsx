@@ -1,6 +1,7 @@
 // Storybook stories for SurveyPage: a sent survey at its results, page by page with every kind of question, its rule
-// and its follow-up questions (Default), its "Vragen" tab (Questions), its "Wie" tab (People), a draft, which leads to
-// its editor (Draft), a survey that does not exist (Missing), and the page when loading fails (Failed). Mock Service
+// and its follow-up questions (Default), the results filtered in the address on who said Nee to "Kom je volgend jaar
+// weer?" (Filtered), its "Vragen" tab (Questions), its "Wie" tab (People), a draft, which leads to its editor (Draft), a
+// survey that does not exist (Missing), and the page when loading fails (Failed). Mock Service
 // Worker answers the survey with its pages, its numbers and the first answers to each open question.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -472,6 +473,19 @@ export default meta;
 type Story = StoryObj<typeof SurveyPage>;
 
 export const Default: Story = {};
+
+export const Filtered: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '12',
+					filter: 'come-again:is:2',
+				},
+			},
+		},
+	},
+};
 
 export const Questions: Story = {
 	parameters: {

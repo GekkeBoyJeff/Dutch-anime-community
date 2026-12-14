@@ -1,12 +1,14 @@
-// Storybook stories for RoundResult: a round drawn on paper and guessed in 0:42, with the anime's cover, hint 2 marked as
-// drawn and Story Con in the stamp (Default), and a round drawn on this screen that nobody guessed, with the drawing in
-// the place of the cover and "Tekening bewaren" (DrawnOnScreen). The story only reports a save; it downloads nothing.
+// Storybook stories for RoundResult: round 12, Attack on Titan, drawn on this screen and guessed in 0:42 with hint 2 as
+// the hint drawn, while the "Publieksscherm" shows the answer (Default); the same round nobody guessed before its 1:30
+// ran out (NotGuessed); and a round drawn on paper, with the anime's cover in the place of the drawing and no
+// "Tekening bewaren" (OnPaper). The page holds the round, so the buttons are only reported.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
+import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import { ATTACK_ON_TITAN } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
 import { STORY_DRAWING } from '@/materials/dashboard/pictionary/DrawingView/DrawingView.stories';
 import { ANIME_HINTS } from '@/materials/dashboard/pictionary/HintRow/HintRow.stories';
@@ -22,6 +24,17 @@ export const STORY_ROUND_ANSWER: RoundAnswer = {
 	day: 'Zaterdag 7 maart 2099',
 };
 
+// The face of the stories on a sheet as wide as a laptop's, a quarter lower than wide: its lines a fifth of the width
+// higher, so it stands in the middle.
+const LANDSCAPE_DRAWING: PictionaryDrawing = {
+	...STORY_DRAWING,
+	aspect: 3 / 4,
+	steps: STORY_DRAWING.steps.map((step) => ({
+		...step,
+		points: step.points.map((value, index) => (index % 2 === 1 ? value - 0.2 : value)),
+	})),
+};
+
 const meta: Meta<typeof RoundResult> = {
 	title: 'Dashboard/Pictionary/RoundResult',
 	component: RoundResult,
@@ -32,21 +45,29 @@ const meta: Meta<typeof RoundResult> = {
 		fullScreenTool: true,
 		docs: {
 			description: {
-				component: 'The end of a round of Anime Pictionary, for everyone to see: the drawing (when it was drawn on this screen) or the anime\'s cover, with Amelia waving; whether it was guessed and how fast, which anime it was, the hints with the drawn ones marked, and DAC\'s stamp with the event and the day.',
+				component: 'How a round of Anime Pictionary ended, on the drawer\'s screen: the drawing with DAC\'s stamp in it (for a round drawn on paper, the anime\'s cover), the round\'s number and anime, whether it was guessed, and its facts (the time, the hint drawn and today\'s guessed rounds), with "Tekening bewaren", "Terug naar het overzicht" and "Volgende ronde". On a phone the facts are a list and the buttons stand under each other.',
 			},
 			story: {
 				inline: false,
-				height: '44rem',
+				height: '52rem',
 			},
 		},
 	},
 	args: {
-		anime: ATTACK_ON_TITAN,
+		number: 12,
+		answer: STORY_ROUND_ANSWER,
+		drawnSeconds: 42,
+		isTimeUp: false,
 		hints: ANIME_HINTS,
 		drawnHints: [1],
-		answer: STORY_ROUND_ANSWER,
-		drawing: null,
+		todayCount: {
+			guessed: 26,
+			played: 34,
+		},
+		isOnPublicScreen: true,
+		drawing: LANDSCAPE_DRAWING,
 		onSave: fn(),
+		onOverview: fn(),
 		onNext: fn(),
 	},
 };
@@ -57,16 +78,24 @@ type Story = StoryObj<typeof RoundResult>;
 
 export const Default: Story = {};
 
-export const DrawnOnScreen: Story = {
+export const NotGuessed: Story = {
 	args: {
-		drawnHints: [
-			1,
-			2,
-		],
 		answer: {
 			...STORY_ROUND_ANSWER,
 			guessedAfterSeconds: null,
 		},
-		drawing: STORY_DRAWING,
+		drawnSeconds: 90,
+		isTimeUp: true,
+		todayCount: {
+			guessed: 25,
+			played: 34,
+		},
+	},
+};
+
+export const OnPaper: Story = {
+	args: {
+		drawing: null,
+		media: { src: '/media/demo.png' },
 	},
 };

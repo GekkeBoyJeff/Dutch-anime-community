@@ -47,19 +47,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: spacing(m);
-
-		.survey-results-page-head {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: spacing(s) spacing(m);
-
-			.survey-results-people {
-				margin-inline-start: auto;
-				color: $color-tertiary;
-				@include type(caption);
-				font-weight: $weight-regular;
-			}
-		}
 	}
 }

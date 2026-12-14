@@ -50,6 +50,7 @@ import {
 	Film,
 	Flag,
 	Funnel,
+	GalleryVerticalEnd,
 	Gamepad2,
 	Gem,
 	GitBranch,
@@ -105,6 +106,7 @@ import {
 	Tablet,
 	TextCursorInput,
 	Ticket,
+	Timer,
 	ToggleRight,
 	Trash2,
 	TriangleAlert,
@@ -326,6 +328,8 @@ const ICONS = {
 	sparkle: Sparkle,
 	// A choice of more answers: a box with a tick.
 	'square-check': SquareCheck,
+	// A pile of cards seen from the side: the rounds played today in Anime Pictionary.
+	stack: GalleryVerticalEnd,
 	star: Star,
 	success: CircleCheck,
 	sun: Sun,
@@ -334,6 +338,8 @@ const ICONS = {
 	'text-cursor': TextCursorInput,
 	ticket: Ticket,
 	tiktok: TikTokLogo,
+	// A stopwatch: the time a round of Anime Pictionary had, when it ran out.
+	timer: Timer,
 	// A choice between two: yes or no.
 	toggle: ToggleRight,
 	trash: Trash2,

@@ -4,8 +4,8 @@
 // from a stack or a search, draws one of its three hints on paper or on this screen, and the audience guesses which
 // anime it is. It fills the screen (dashboardModules.ts). This page loads the anime and their hints, holds which screen
 // shows (choosing, the round, or how it ended) and the drawing, and keeps the "Publieksscherm" in the other window up
-// to date; each round that ends goes into today's rounds on this device. The bar links to the library, where the hints
-// are written.
+// to date; a round is numbered after today's rounds on this device when its time starts, and goes into them when it
+// ends. The bar links to the library, where the hints are written.
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
@@ -21,7 +21,7 @@ import type { PictionaryResult } from '@/hooks/pictionary/usePictionaryRound';
 import { useSendPublicScreen } from '@/hooks/pictionary/useSendPublicScreen';
 import { useDashboard } from '@/hooks/useDashboard';
 import { DASHBOARD_URL, hasEditAccess } from '@/lib/dashboardModules';
-import { formatDate } from '@/lib/formatDates';
+import { formatDate, getDutchDay } from '@/lib/formatDates';
 import { PICTIONARY_LIBRARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { downloadDrawing } from '@/lib/pictionary/downloadDrawing';
 import { findAnimeHints } from '@/lib/pictionary/findAnimeHints';
@@ -33,7 +33,7 @@ import { getScreenStatus, openPublicScreen } from '@/lib/pictionary/publicScreen
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock } from '@/lib/pictionary/savedRound';
-import type { PictionaryRound } from '@/lib/pictionary/savedRound';
+import type { PictionaryRound, RoundDrawnTime } from '@/lib/pictionary/savedRound';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import AnimeChooser from '@/materials/dashboard/pictionary/AnimeChooser/AnimeChooser';
@@ -139,7 +139,9 @@ const PictionaryPage = () => {
 	const animeById = useMemo(() => new Map(loaded?.catalog.data.map((anime) => [anime.mal_id, anime])), [loaded?.catalog]);
 	const stack = useAnimeStack(loaded, animeById);
 	const { settings, events, chosenEvent, changeSettings } = usePictionarySettings();
-	const todayRounds = useQuery(todayRoundsQuery());
+	// Today's rounds on this device, which the round that ends joins at once; a new day starts empty.
+	const todayRounds = useQuery(todayRoundsQuery(getDutchDay(new Date())));
+	const todayDrawings = todayRounds.data ?? [];
 	const saveTodayRound = useAddTodayRound();
 	const {
 		round,
@@ -192,11 +194,18 @@ const PictionaryPage = () => {
 		setIsStopOpen(false);
 	};
 
-	// The round that ends goes into today's rounds on this device, with a small picture of the drawing made on this
-	// screen or, drawn on paper, the anime's cover; "Vandaag getekend" beside the stack shows it at once.
-	const handleEnd = (guessedAfterSeconds: number | null) => {
-		if (round && currentAnime) {
+	// The round gets its number of the day when its time starts: one more than today's rounds.
+	const handleStart = () => start(todayDrawings.length + 1);
+
+	// The round that ends goes into today's rounds on this device, with its number, a small picture of the drawing made
+	// on this screen or, drawn on paper, the anime's cover; "Vandaag getekend" beside the stack shows it at once. A guess
+	// took as long as the round was drawn, so one called after the time ran out took the round's time.
+	const handleEnd = (isGuessed: boolean, drawnTime: RoundDrawnTime) => {
+		const guessedAfterSeconds = isGuessed ? drawnTime.seconds : null;
+
+		if (round && round.number !== null && currentAnime) {
 			saveTodayRound.mutate({
+				number: round.number,
 				malId: currentAnime.mal_id,
 				title: getDisplayTitle(currentAnime),
 				guessedAfterSeconds,
@@ -206,18 +215,27 @@ const PictionaryPage = () => {
 			});
 		}
 
-		end(guessedAfterSeconds);
+		end(guessedAfterSeconds, drawnTime);
 	};
 
-	// "Andere anime" before the time starts: the anime goes back in the stack, and the next card takes its place; one
-	// that came from the search takes the card on top. With no other card, back to the stack.
-	const handleSkip = () => {
-		const isFromStack = round?.malId === stack.items[0]?.mal_id;
-		const nextAnime = isFromStack ? stack.items[1] : stack.items[0];
+	// After an anime is drawn or skipped, the stack moves on when it was the card on top; one that came from the search
+	// leaves the stack as it was. Returns the card on top after that, if there is one.
+	const moveStackOn = (malId: number | undefined): CatalogAnime | undefined => {
+		const isFromStack = malId === stack.items[0]?.mal_id;
 
-		if (isFromStack) {
-			stack.next();
+		if (!isFromStack) {
+			return stack.items[0];
 		}
+
+		stack.next();
+
+		return stack.items[1];
+	};
+
+	// "Andere anime" before the time starts: the anime goes back in the stack, and the next card takes its place. With no
+	// other card, back to the stack.
+	const handleSkip = () => {
+		const nextAnime = moveStackOn(round?.malId);
 
 		if (nextAnime) {
 			choose(nextAnime);
@@ -227,15 +245,21 @@ const PictionaryPage = () => {
 		stop();
 	};
 
-	// The next player gets a new anime, unless the last one came from the search.
-	const handleNextPlayer = () => {
-		const isFromStack = result?.malId === stack.items[0]?.mal_id;
+	// "Terug naar het overzicht": back to the stack, with a new card on top.
+	const handleOverview = () => {
+		moveStackOn(result?.malId);
+		clearResult();
+	};
 
-		if (isFromStack) {
-			stack.next();
-		}
+	// "Volgende ronde": the next card opens at once; with no other card, back to the stack.
+	const handleNextRound = () => {
+		const nextAnime = moveStackOn(result?.malId);
 
 		clearResult();
+
+		if (nextAnime) {
+			choose(nextAnime);
+		}
 	};
 
 	const handleSave = () => {
@@ -249,9 +273,9 @@ const PictionaryPage = () => {
 	const getBarAction = (): ButtonProps => {
 		if (result) {
 			return {
-				icon: 'arrow-left',
+				icon: 'close',
 				ariaLabel: 'Terug naar Anime Pictionary',
-				onClick: handleNextPlayer,
+				onClick: handleOverview,
 			};
 		}
 
@@ -311,13 +335,22 @@ const PictionaryPage = () => {
 					)}
 					{currentAnime && result && answer && (
 						<RoundResult
-							anime={currentAnime}
+							number={result.number}
+							answer={answer}
+							drawnSeconds={result.drawnSeconds}
+							isTimeUp={result.isTimeUp}
 							hints={hints}
 							drawnHints={result.drawnHints}
-							answer={answer}
+							todayCount={{
+								guessed: todayDrawings.filter((todayDrawing) => todayDrawing.guessedAfterSeconds !== null).length,
+								played: todayDrawings.length,
+							}}
+							isOnPublicScreen={isDrawingOnScreen && isScreenConnected}
 							drawing={isDrawingOnScreen && drawing.steps.length > 0 ? drawing : null}
+							media={currentAnime.picture ? { src: currentAnime.picture } : undefined}
 							onSave={handleSave}
-							onNext={handleNextPlayer}
+							onOverview={handleOverview}
+							onNext={handleNextRound}
 						/>
 					)}
 					{currentAnime && round && (
@@ -331,7 +364,7 @@ const PictionaryPage = () => {
 							drawing={drawing}
 							onDrawingChange={changeDrawing}
 							onRoundChange={changeRound}
-							onStart={start}
+							onStart={handleStart}
 							onSkip={handleSkip}
 							onEnd={handleEnd}
 						/>

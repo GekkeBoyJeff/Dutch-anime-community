@@ -1,6 +1,7 @@
 // Storybook stories for SurveyResultCard: a score with its average and bars and the answers to its follow-up question
 // under it (Default), a yes-or-no question beside who skipped the next page for it (YesNo), and an open question with its
-// first answers in a grid, the link to all of them and a yes-or-no follow-up question (OpenQuestion).
+// first answers in a grid, the link to all of them and a yes-or-no follow-up question (OpenQuestion). Every page with
+// its questions' results is shared with the stories of the pdf.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -11,6 +12,7 @@ import { describeFillMode } from '@/lib/surveys/fillModes';
 import { numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
 import { NUMBERS, OPEN_ANSWERS, PAGES, SURVEY } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
+import type { SurveyResultPageItem } from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 
 import SurveyResultCard from './SurveyResultCard';
 import type { SurveyQuestionResult } from './SurveyResultCard';
@@ -67,9 +69,19 @@ const toResult = (question: SurveyQuestion): SurveyQuestionResult => {
 	};
 };
 
+// Every page of the survey with how many it showed to and its questions' results, as loadQuestionResults gives them.
+export const RESULT_PAGES: SurveyResultPageItem[] = PAGES.map((page, place) => ({
+	page,
+	place,
+	people: NUMBERS.pages.find((each) => each.key === page.key)?.people ?? 0,
+	results: page.questions.map(toResult),
+}));
+
 const meta: Meta<typeof SurveyResultCard> = {
 	title: 'Dashboard/Surveys/SurveyResultCard',
 	component: SurveyResultCard,
+	// The pages with their results are shared data, not a story: the stories of the pdf show them too.
+	excludeStories: ['RESULT_PAGES'],
 	parameters: {
 		layout: 'padded',
 		column: 6,

@@ -33,7 +33,7 @@
 		.interactive {
 			position: relative;
 			display: inline-flex;
-			flex: none;
+			flex: var(--segmented-control-item-flex, none);
 			align-items: center;
 			justify-content: center;
 			gap: spacing(s);
