@@ -12,6 +12,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
+import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import { countBlocksInDay } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
@@ -144,7 +145,10 @@ const EventPreview = ({
 	const days = isCon ? buildPreviewDays(conDraft) : [];
 
 	return (
-		<div className="event-preview">
+		<Card
+			variant="filled"
+			className="event-preview"
+		>
 			<p className="body is-caption event-preview-caption">{isCon ? 'Zo staat het in de agenda' : 'Zo staat het op de site'}</p>
 
 			<article className="event-preview-card">
@@ -217,7 +221,7 @@ const EventPreview = ({
 					layout="list"
 				/>
 			)}
-		</div>
+		</Card>
 	);
 };
 

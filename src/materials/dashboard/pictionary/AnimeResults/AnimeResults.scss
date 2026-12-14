@@ -77,17 +77,8 @@
 		padding: spacing(3xl) spacing(xl);
 		text-align: center;
 
-		.anime-results-icon {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			inline-size: 4rem;
-			block-size: 4rem;
+		> .icon-mark {
 			margin-block-end: spacing(m);
-			border-radius: $rounded-full;
-			background-color: $tag;
-			color: $color-secondary;
-			font-size: 1.5rem;
 		}
 
 		.anime-results-tip {

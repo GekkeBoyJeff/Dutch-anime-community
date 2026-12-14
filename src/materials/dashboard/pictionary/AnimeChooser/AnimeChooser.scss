@@ -194,16 +194,8 @@
 
 				flex: none;
 
-				.anime-chooser-own-idea-icon {
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					inline-size: 3rem;
-					block-size: 3rem;
+				.icon-mark {
 					margin-block-end: spacing(s);
-					border-radius: $rounded-s;
-					background-color: $tag;
-					font-size: 1.375rem;
 				}
 
 				.anime-chooser-own-idea-text {

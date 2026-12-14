@@ -65,6 +65,12 @@
 		}
 	}
 
+	&.is-filled {
+		overflow: visible;
+		background-color: $card;
+		box-shadow: none;
+	}
+
 	&.is-inset {
 		overflow: visible;
 		border-radius: 0;

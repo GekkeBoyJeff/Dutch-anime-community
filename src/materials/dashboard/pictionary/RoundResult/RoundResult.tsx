@@ -7,14 +7,14 @@ import type { CSSProperties } from 'react';
 
 import type { AnimeCatalog, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHint } from '@/data/pictionary/animeHints';
-import { classNames } from '@/lib/classNames';
 import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import { HINT_KINDS } from '@/lib/pictionary/hintShape';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import { formatRoundTime } from '@/lib/pictionary/savedRound';
 import Button from '@/materials/basics/Button/Button';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
+import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
@@ -73,13 +73,11 @@ const COVER_SIZE: MediaSize = {
 	desktop: 460,
 };
 
-// The colour of a fact's circle: green for a guess, orange for a round nobody guessed, yellow for the rest.
-type RoundFactTint = 'green' | 'orange' | 'yellow';
-
-// One fact under the outcome: an icon in a coloured circle, its value and what it is.
+// One fact under the outcome: an icon in a coloured circle (green for a guess, orange for a round nobody guessed,
+// yellow for the rest), its value and what it is.
 type RoundFact = {
 	icon: IconName;
-	tint: RoundFactTint;
+	tone: IconMarkTone;
 	value: string;
 	label: string;
 };
@@ -109,7 +107,7 @@ const getHintFact = (hints: AnimeHint[], drawnHints: number[]): RoundFact | null
 
 	return {
 		icon: HINT_KINDS[firstHint.kind].icon,
-		tint: 'yellow',
+		tone: 'yellow',
 		value: `Hint ${firstIndex + 1}`,
 		label: HINT_KINDS[firstHint.kind].label,
 	};
@@ -125,7 +123,8 @@ type RoundResultPaperProps = {
 };
 
 // The drawing on its white sheet, or the cover, as large as its shape fits in the room there is, with DAC's stamp in its
-// corner.
+// corner. The sheet is drawn here, not as a Card: the drawing fills the sheet's height, and in a Card's flex boxes it
+// would make the card as tall as the drawing's own height, past the sheet and behind the stamp.
 const RoundResultPaper = ({
 	answer,
 	drawing,
@@ -184,9 +183,11 @@ const RoundResultFacts = ({ items }: RoundResultFactsProps) => (
 					key={fact.label}
 					className="round-result-fact"
 				>
-					<span className={classNames('round-result-fact-icon', `is-${fact.tint}`)}>
-						<Icon name={fact.icon} />
-					</span>
+					<IconMark
+						icon={fact.icon}
+						size="s"
+						tone={fact.tone}
+					/>
 					<span className="round-result-fact-text">
 						<Title
 							text={fact.value}
@@ -223,14 +224,14 @@ const RoundResult = ({
 	const facts: RoundFact[] = [
 		{
 			icon: isGuessed ? 'check' : 'timer',
-			tint: isGuessed ? 'green' : 'orange',
+			tone: isGuessed ? 'green' : 'orange',
 			value: formatRoundTime(drawnSeconds),
 			label: isTimeUp ? 'Tijd op' : 'Tijd',
 		},
 		...(hintFact ? [hintFact] : []),
 		{
 			icon: 'stack',
-			tint: 'yellow',
+			tone: 'yellow',
 			value: `${todayCount.guessed} van ${todayCount.played}`,
 			label: 'Vandaag geraden',
 		},

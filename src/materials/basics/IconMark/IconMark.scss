@@ -1,0 +1,58 @@
+.icon-mark {
+	--icon-mark-size: 2.5rem;
+
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--icon-mark-size);
+	block-size: var(--icon-mark-size);
+	border-radius: $rounded-full;
+	background-color: $tag;
+	color: $color;
+	font-size: 1.25rem;
+
+	&.is-s {
+		--icon-mark-size: 1.875rem;
+
+		font-size: 1rem;
+
+		@include bp(tablet) {
+			--icon-mark-size: 2.25rem;
+		}
+	}
+
+	&.is-l {
+		--icon-mark-size: 3rem;
+
+		font-size: 1.375rem;
+	}
+
+	&.is-xl {
+		--icon-mark-size: 4rem;
+
+		font-size: 1.5rem;
+	}
+
+	&.is-muted {
+		color: $color-secondary;
+	}
+
+	&.is-yellow {
+		background-color: $tint-yellow;
+	}
+
+	&.is-green {
+		background-color: $tint-green;
+		color: $tint-green-text;
+	}
+
+	&.is-orange {
+		background-color: $tint-orange;
+		color: $tint-orange-text;
+	}
+
+	&.is-square {
+		border-radius: $rounded-s;
+	}
+}

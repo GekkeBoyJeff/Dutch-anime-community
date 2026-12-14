@@ -11,14 +11,14 @@ const meta: Meta<typeof Card> = {
 		docs: {
 			description: {
 				component:
-					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard, `outline`, `inset` with the head above a surface in the card colour, and `plain` without a surface, with a small heading (grey capitals on a phone) for a page drawn without cards.',
+					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard, `outline`, `filled` in the card colour without a line, `inset` with the head above a surface in the card colour, and `plain` without a surface, with a small heading (grey capitals on a phone) for a page drawn without cards.',
 			},
 		},
 	},
 	argTypes: {
 		variant: {
 			control: 'inline-radio',
-			options: [undefined, 'outline', 'inset', 'plain'],
+			options: [undefined, 'outline', 'filled', 'inset', 'plain'],
 		},
 	},
 	args: {
@@ -54,6 +54,14 @@ export const Outline: Story = {
 			value: 'Onderdeel toevoegen',
 			icon: 'plus',
 		},
+	},
+};
+
+export const Filled: Story = {
+	args: {
+		variant: 'filled',
+		title: 'Aanmelden',
+		link: undefined,
 	},
 };
 

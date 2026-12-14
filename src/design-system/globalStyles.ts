@@ -31,6 +31,7 @@ import '@/materials/basics/Container/Container.scss';
 import '@/materials/basics/DateLine/DateLine.scss';
 import '@/materials/basics/DateTile/DateTile.scss';
 import '@/materials/basics/Divider/Divider.scss';
+import '@/materials/basics/IconMark/IconMark.scss';
 import '@/materials/basics/LetterMark/LetterMark.scss';
 import '@/materials/basics/Link/Link.scss';
 import '@/materials/basics/ListItem/ListItem.scss';

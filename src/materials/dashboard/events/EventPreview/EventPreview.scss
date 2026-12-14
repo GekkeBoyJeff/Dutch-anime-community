@@ -1,10 +1,5 @@
 .event-preview {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(m);
-	padding: $card-padding;
-	border-radius: $card-radius;
-	background-color: $card;
+	--card-content-gap: #{spacing(m)};
 
 	.event-preview-caption {
 		color: $color-secondary;
@@ -132,7 +127,7 @@
 		}
 	}
 
-	> .event-publish-checklist {
+	.event-publish-checklist {
 		margin-block-start: spacing(l);
 	}
 }
